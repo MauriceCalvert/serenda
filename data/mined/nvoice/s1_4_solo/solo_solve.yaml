@@ -1,0 +1,6462 @@
+summary:
+  per_plan:
+  - genre: prelude
+    seed: 1
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 27
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 2
+    key: F
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 21
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 3
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 21
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 4
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 19
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 41
+      s14: 41
+      gapless: 41
+      stamped: 41
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 5
+    key: Eb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 23
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: 43
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 6
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 15
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: 43
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 7
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 8
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 35
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 9
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks:
+    - start: 19
+      end: 20
+      voice: 1
+      walk_run_start: 16
+      walk_run_bars:
+      - 16
+      - 17
+      - 18
+      head_seats_inside:
+      - 50
+      - 55
+      head_before:
+      - bar: 18
+        voice: 1
+        midi: 53
+      reenters: false
+    t_windows: 2
+    t_windows_w0: 2
+    t_spun_windows: 2
+    moved:
+      in_block: 2
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head:
+      - 'v1 bar 19: seat T is scripted -- a tacet seat is None in the script'
+      - 'v1 bar 20: seat T is scripted -- a tacet seat is None in the script'
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 20
+    gather_in_block: true
+    tacet_to_sounding: []
+    body_floor:
+      head: 44
+      s14: 44
+      gapless: 44
+      stamped: 44
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 10
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 20
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 11
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 23
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 44
+      s14: 44
+      gapless: 44
+      stamped: 44
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 12
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 17
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 13
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 23
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 41
+      s14: 41
+      gapless: 41
+      stamped: 41
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 14
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks:
+    - start: 24
+      end: 25
+      voice: 1
+      walk_run_start: 15
+      walk_run_bars:
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      head_seats_inside:
+      - 55
+      - 48
+      head_before:
+      - bar: 23
+        voice: 1
+        midi: 50
+      reenters: false
+    t_windows: 2
+    t_windows_w0: 2
+    t_spun_windows: 2
+    moved:
+      in_block: 2
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head:
+      - 'v1 bar 24: seat T is scripted -- a tacet seat is None in the script'
+      - 'v1 bar 25: seat T is scripted -- a tacet seat is None in the script'
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 25
+    gather_in_block: true
+    tacet_to_sounding: []
+    body_floor:
+      head: 45
+      s14: 45
+      gapless: 45
+      stamped: 45
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 15
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 27
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 16
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 21
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 41
+      s14: 41
+      gapless: 41
+      stamped: 41
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 17
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 18
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 18
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 25
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 19
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks:
+    - start: 28
+      end: 29
+      voice: 1
+      walk_run_start: 15
+      walk_run_bars:
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 26
+      - 27
+      head_seats_inside:
+      - 55
+      - 48
+      head_before:
+      - bar: 27
+        voice: 1
+        midi: 55
+      reenters: false
+    t_windows: 2
+    t_windows_w0: 2
+    t_spun_windows: 2
+    moved:
+      in_block: 2
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head:
+      - 'v1 bar 28: seat T is scripted -- a tacet seat is None in the script'
+      - 'v1 bar 29: seat T is scripted -- a tacet seat is None in the script'
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 29
+    gather_in_block: true
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 20
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 17
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: 43
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 21
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 27
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 22
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks:
+    - start: 23
+      end: 24
+      voice: 1
+      walk_run_start: 14
+      walk_run_bars:
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      head_seats_inside:
+      - 48
+      - 53
+      head_before:
+      - bar: 22
+        voice: 1
+        midi: 50
+      reenters: false
+    t_windows: 2
+    t_windows_w0: 2
+    t_spun_windows: 2
+    moved:
+      in_block: 2
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head:
+      - 'v1 bar 23: seat T is scripted -- a tacet seat is None in the script'
+      - 'v1 bar 24: seat T is scripted -- a tacet seat is None in the script'
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 24
+    gather_in_block: true
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 23
+    key: Eb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 30
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude
+    seed: 24
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 24
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 1
+    key: G
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 27
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 39
+      s14: 39
+      gapless: 39
+      stamped: 39
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 2
+    key: C
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 21
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 3
+    key: G
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 21
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 4
+    key: G
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 19
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 5
+    key: F
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 23
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 6
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 15
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: 43
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 7
+    key: D
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: toccata_prelude
+    seed: 8
+    key: G
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 35
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 39
+      s14: 39
+      gapless: 39
+      stamped: 39
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: prelude_arch
+    seed: 1000
+    key: C
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1001
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1002
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1003
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1004
+    key: C
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1005
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1006
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1007
+    key: F
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1008
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1009
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1010
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1011
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1012
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1013
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1014
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1015
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1016
+    key: Eb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1017
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1018
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1019
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1020
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1021
+    key: Bb
+    p4_approved: true
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1022
+    key: Bb
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1023
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: prelude_arch
+    seed: 1024
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: script
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: null
+    gather_in_block: null
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: null
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: null
+  - genre: invention
+    seed: 1000
+    key: A
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 8: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 14: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 15: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 16: seat 76 sounds [74,88], hi > apex 85'
+      s14:
+      - 'apex_supremacy v0 bar 8: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 14: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 15: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 16: seat 76 sounds [74,88], hi > apex 85'
+      gapless:
+      - 'apex_supremacy v0 bar 8: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 14: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 15: seat 76 sounds [74,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 16: seat 76 sounds [74,88], hi > apex 85'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 35
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1001
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v0 bar 10: 17 > 13 (entry)'
+      - 'reach v0 bar 12: 12 > 10 (sequence_walk)'
+      s14:
+      - 'reach v0 bar 10: 17 > 13 (entry)'
+      - 'reach v0 bar 12: 12 > 10 (sequence_walk)'
+      gapless:
+      - 'reach v0 bar 10: 17 > 13 (entry)'
+      - 'reach v0 bar 12: 12 > 10 (sequence_walk)'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 35
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1002
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 4: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 18: seat 70 sounds [74,86], hi > apex 85'
+      - 'apex_supremacy v0 bar 25: seat 70 sounds [74,86], hi > apex 85'
+      s14:
+      - 'reach v1 bar 4: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 18: seat 70 sounds [74,86], hi > apex 85'
+      - 'apex_supremacy v0 bar 25: seat 70 sounds [74,86], hi > apex 85'
+      gapless:
+      - 'reach v1 bar 4: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 18: seat 70 sounds [74,86], hi > apex 85'
+      - 'apex_supremacy v0 bar 25: seat 70 sounds [74,86], hi > apex 85'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 36
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1003
+    key: A
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+      s14:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+      gapless:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 36
+      s14: 36
+      gapless: 36
+      stamped: 36
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1004
+    key: A
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 3: seat 69 sounds [73,88], hi > apex 84'
+      - 'apex_supremacy v0 bar 17: seat 74 sounds [69,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 69 sounds [73,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 69 sounds [73,88], hi > apex 84'
+      s14:
+      - 'apex_supremacy v0 bar 3: seat 69 sounds [73,88], hi > apex 84'
+      - 'apex_supremacy v0 bar 17: seat 74 sounds [69,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 69 sounds [73,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 69 sounds [73,88], hi > apex 84'
+      gapless:
+      - 'apex_supremacy v0 bar 3: seat 69 sounds [73,88], hi > apex 84'
+      - 'apex_supremacy v0 bar 17: seat 74 sounds [69,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 69 sounds [73,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 69 sounds [73,88], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 30
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 34
+      s14: 34
+      gapless: 34
+      stamped: 34
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1005
+    key: A
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 13: seat 76 sounds [73,87], hi > apex 84'
+      s14:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 13: seat 76 sounds [73,87], hi > apex 84'
+      gapless:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 9: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 10: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 11: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 12: seat 76 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 13: seat 76 sounds [73,87], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 37
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 36
+      s14: 36
+      gapless: 36
+      stamped: 36
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1006
+    key: D
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 22: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 23: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 24: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 26: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 29: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 39: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 40: seat 74 sounds [73,87], hi > apex 84'
+      s14:
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 22: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 23: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 24: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 26: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 29: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 39: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 40: seat 74 sounds [73,87], hi > apex 84'
+      gapless:
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 22: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 23: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 24: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 25: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 26: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 28: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 29: seat 76 sounds [74,89], hi > apex 84'
+      - 'apex_supremacy v0 bar 39: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 40: seat 74 sounds [73,87], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 40
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 46
+      s14: 46
+      gapless: 46
+      stamped: 46
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1007
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 22: seat 74 sounds [70,84], hi > apex 83'
+      s14:
+      - 'apex_supremacy v0 bar 22: seat 74 sounds [70,84], hi > apex 83'
+      gapless:
+      - 'apex_supremacy v0 bar 22: seat 74 sounds [70,84], hi > apex 83'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 33
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1008
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 72 sounds [79,86], hi > apex 84'
+      s14:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 72 sounds [79,86], hi > apex 84'
+      gapless:
+      - 'reach v1 bar 28: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 72 sounds [79,86], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 36
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 34
+      s14: 34
+      gapless: 34
+      stamped: 34
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1009
+    key: G
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v0 bar 4: 12 > 10 (sequence_walk)'
+      - 'reach v0 bar 31: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 3: 17 > 13 (entry)'
+      - 'reach v1 bar 18: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 28: 24 > 10 (sequence_walk)'
+      - 'reach v1 bar 35: 24 > 13 (entry)'
+      - 'reach v1 bar 36: 12 > 10 (sequence_walk)'
+      - 'clearance v0/1 bar 3: 0 < 8'
+      - 'clearance v0/1 bar 30: 0 < 8'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 62 sounds [69,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 21: seat 60 sounds [67,86], hi > apex 85'
+      s14:
+      - 'reach v0 bar 4: 12 > 10 (sequence_walk)'
+      - 'reach v0 bar 31: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 3: 17 > 13 (entry)'
+      - 'reach v1 bar 18: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 28: 24 > 10 (sequence_walk)'
+      - 'reach v1 bar 35: 24 > 13 (entry)'
+      - 'reach v1 bar 36: 12 > 10 (sequence_walk)'
+      - 'clearance v0/1 bar 3: 0 < 8'
+      - 'clearance v0/1 bar 30: 0 < 8'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 62 sounds [69,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 21: seat 60 sounds [67,86], hi > apex 85'
+      gapless:
+      - 'reach v0 bar 4: 12 > 10 (sequence_walk)'
+      - 'reach v0 bar 31: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 3: 17 > 13 (entry)'
+      - 'reach v1 bar 18: 12 > 10 (sequence_walk)'
+      - 'reach v1 bar 28: 24 > 10 (sequence_walk)'
+      - 'reach v1 bar 35: 24 > 13 (entry)'
+      - 'reach v1 bar 36: 12 > 10 (sequence_walk)'
+      - 'clearance v0/1 bar 3: 0 < 8'
+      - 'clearance v0/1 bar 30: 0 < 8'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [73,87], hi > apex 85'
+      - 'apex_supremacy v0 bar 12: seat 62 sounds [69,88], hi > apex 85'
+      - 'apex_supremacy v0 bar 21: seat 60 sounds [67,86], hi > apex 85'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 37
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 36
+      s14: 36
+      gapless: 36
+      stamped: 36
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1010
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 33
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 41
+      s14: 41
+      gapless: 41
+      stamped: 41
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1011
+    key: D
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 31: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 32: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 33: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 34: seat 74 sounds [73,87], hi > apex 84'
+      s14:
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 31: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 32: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 33: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 34: seat 74 sounds [73,87], hi > apex 84'
+      gapless:
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 31: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 32: seat 74 sounds [76,85], hi > apex 84'
+      - 'apex_supremacy v0 bar 33: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 34: seat 74 sounds [73,87], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 42
+      s14: 42
+      gapless: 42
+      stamped: 42
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1012
+    key: D
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v0 bar 26: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 69 sounds [71,85], hi > apex 82'
+      - 'apex_supremacy v0 bar 28: seat 74 sounds [78,83], hi > apex 82'
+      - 'apex_supremacy v0 bar 29: seat 74 sounds [73,87], hi > apex 82'
+      - 'apex_supremacy v0 bar 30: seat 74 sounds [73,87], hi > apex 82'
+      s14:
+      - 'reach v0 bar 26: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 69 sounds [71,85], hi > apex 82'
+      - 'apex_supremacy v0 bar 28: seat 74 sounds [78,83], hi > apex 82'
+      - 'apex_supremacy v0 bar 29: seat 74 sounds [73,87], hi > apex 82'
+      - 'apex_supremacy v0 bar 30: seat 74 sounds [73,87], hi > apex 82'
+      gapless:
+      - 'reach v0 bar 26: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 12: seat 69 sounds [71,85], hi > apex 82'
+      - 'apex_supremacy v0 bar 28: seat 74 sounds [78,83], hi > apex 82'
+      - 'apex_supremacy v0 bar 29: seat 74 sounds [73,87], hi > apex 82'
+      - 'apex_supremacy v0 bar 30: seat 74 sounds [73,87], hi > apex 82'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 30
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 34
+      s14: 34
+      gapless: 34
+      stamped: 34
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1013
+    key: A
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 29: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+      s14:
+      - 'reach v1 bar 29: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+      gapless:
+      - 'reach v1 bar 29: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 38
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 36
+      s14: 36
+      gapless: 36
+      stamped: 36
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1014
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1015
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 39
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1016
+    key: D
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 9: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 36: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 37: seat 74 sounds [73,87], hi > apex 84'
+      s14:
+      - 'reach v1 bar 9: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 36: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 37: seat 74 sounds [73,87], hi > apex 84'
+      gapless:
+      - 'reach v1 bar 9: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 4: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 5: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 6: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 7: seat 74 sounds [74,86], hi > apex 84'
+      - 'apex_supremacy v0 bar 36: seat 74 sounds [73,87], hi > apex 84'
+      - 'apex_supremacy v0 bar 37: seat 74 sounds [73,87], hi > apex 84'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 37
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 45
+      s14: 45
+      gapless: 45
+      stamped: 45
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1017
+    key: A
+    p4_approved: false
+    stage_reached: plan
+    head_refusal:
+      stage: plan
+      type: AssertionError
+      message_first_line: '64 draws of the inventions walk over the development''s key areas of [5, 5, 4, 5, 4] bars met none
+        of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition
+        owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first
+        arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest
+        mined exchange span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and
+        no W1 run of equal entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 5, ''too few exchange
+        panels'': 59}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten
+        the key path or narrow the genre''s deploy_exchange -- never a shortened block or a relaxed bound (L021)'
+      raised_at: src/planner/development_draw.py:124
+  - genre: invention
+    seed: 1018
+    key: A
+    p4_approved: false
+    stage_reached: plan
+    head_refusal:
+      stage: plan
+      type: AssertionError
+      message_first_line: '64 draws of the inventions walk over the development''s key areas of [4, 5, 6, 3, 5] bars met none
+        of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition
+        owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first
+        arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest
+        mined exchange span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and
+        no W1 run of equal entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47,
+        ''too few exchange panels'': 14, ''no ground block'': 3}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE,
+        or its mined length distribution), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened
+        block or a relaxed bound (L021)'
+      raised_at: src/planner/development_draw.py:124
+  - genre: invention
+    seed: 1019
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v0 bar 20: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 3: seat 72 sounds [72,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+      - 'apex_supremacy v0 bar 29: seat 72 sounds [77,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 37: seat 72 sounds [72,84], hi > apex 83'
+      s14:
+      - 'reach v0 bar 20: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 3: seat 72 sounds [72,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+      - 'apex_supremacy v0 bar 29: seat 72 sounds [77,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 37: seat 72 sounds [72,84], hi > apex 83'
+      gapless:
+      - 'reach v0 bar 20: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 3: seat 72 sounds [72,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 23: seat 74 sounds [74,86], hi > apex 83'
+      - 'apex_supremacy v0 bar 29: seat 72 sounds [77,84], hi > apex 83'
+      - 'apex_supremacy v0 bar 37: seat 72 sounds [72,84], hi > apex 83'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 39
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 35
+      s14: 35
+      gapless: 35
+      stamped: 35
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1020
+    key: C
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 70 sounds [77,84], hi > apex 82'
+      s14:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 70 sounds [77,84], hi > apex 82'
+      gapless:
+      - 'reach v1 bar 8: 12 > 10 (sequence_walk)'
+      - 'apex_supremacy v0 bar 23: seat 70 sounds [77,84], hi > apex 82'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 39
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 43
+      s14: 43
+      gapless: 43
+      stamped: 43
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1021
+    key: F
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 37
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 41
+      s14: 41
+      gapless: 41
+      stamped: 41
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1022
+    key: G
+    p4_approved: false
+    stage_reached: done
+    head_refusal: null
+    regime: legacy
+    head_rungs: []
+    blocks: []
+    t_windows: 0
+    t_windows_w0: 0
+    t_spun_windows: 0
+    moved:
+      in_block: 0
+      walk_run: 0
+      outside_walk_run: 0
+    reseated: 0
+    violations:
+      head:
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [71,86], hi > apex 83'
+      s14:
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [71,86], hi > apex 83'
+      gapless:
+      - 'apex_supremacy v0 bar 8: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 9: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 10: seat 74 sounds [73,87], hi > apex 83'
+      - 'apex_supremacy v0 bar 11: seat 74 sounds [71,86], hi > apex 83'
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    ladder_entry:
+      head: false
+      s14: false
+      gapless: false
+    presence_faults:
+      head: []
+      s14: []
+      gapless: []
+    gapless_equal: true
+    gather_bar: 34
+    gather_in_block: false
+    tacet_to_sounding: []
+    body_floor:
+      head: 36
+      s14: 36
+      gapless: 36
+      stamped: 36
+    floor_changed: false
+    floor_delta: 0
+    final_floor_walk: true
+  - genre: invention
+    seed: 1023
+    key: A
+    p4_approved: false
+    stage_reached: plan
+    head_refusal:
+      stage: plan
+      type: AssertionError
+      message_first_line: '64 draws of the inventions walk over the development''s key areas of [4, 4, 3, 6, 6] bars met none
+        of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition
+        owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first
+        arrival); every key area holds its slice -- an exchange panel needs 6 bars in one key area (1 of subject, the shortest
+        mined exchange span of 2 and the area''s 3-bar opening ground), and the ledger owes no pile at the far point; and
+        no W1 run of equal entry gaps exceeds Bach''s bound of 2. Draws rejected: {''a key area cannot hold its slice'': 47,
+        ''no ground block'': 4, ''too few exchange panels'': 13}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE,
+        or its mined length distribution), shorten the key path or narrow the genre''s deploy_exchange -- never a shortened
+        block or a relaxed bound (L021)'
+      raised_at: src/planner/development_draw.py:124
+  - genre: invention
+    seed: 1024
+    key: C
+    p4_approved: false
+    stage_reached: plan
+    head_refusal:
+      stage: plan
+      type: AssertionError
+      message_first_line: '64 draws of the inventions walk over the development''s key areas of [5, 5, 4, 4, 4] bars met none
+        of the five conditions: the walk carries a ground block; it carries the 1 exchange-capable panel(s) the exhibition
+        owes; the key areas seat its panels (at most 2 per key area, and the home area at most 1, a sequence into the first
+        arrival); every key area holds its slice -- an exchange panel needs 8 bars in one key area (2 of subject, the shortest
+        mined exchange span of 2 and the area''s 4-bar opening ground), and the ledger owes no pile at the far point; and
+        no W1 run of equal entry gaps exceeds Bach''s bound of 2. Draws rejected: {''no ground block'': 10, ''too few exchange
+        panels'': 54}. Lengthen the body (the genre''s length draw: GENRE_BARS_RANGE, or its mined length distribution), shorten
+        the key path or narrow the genre''s deploy_exchange -- never a shortened block or a relaxed bound (L021)'
+      raised_at: src/planner/development_draw.py:124
+  totals:
+    plans: 82
+    solved: 78
+    head_refused:
+    - - invention
+      - 1017
+    - - invention
+      - 1018
+    - - invention
+      - 1023
+    - - invention
+      - 1024
+    t_plans:
+    - - prelude
+      - 9
+    - - prelude
+      - 14
+    - - prelude
+      - 19
+    - - prelude
+      - 22
+    t_windows: 8
+    t_windows_w0: 8
+    t_spun_windows: 8
+    moved:
+      in_block:
+      - - prelude
+        - 9
+        - 1
+        - 19
+        - 0
+      - - prelude
+        - 9
+        - 1
+        - 20
+        - 0
+      - - prelude
+        - 14
+        - 1
+        - 24
+        - 0
+      - - prelude
+        - 14
+        - 1
+        - 25
+        - 0
+      - - prelude
+        - 19
+        - 1
+        - 28
+        - 0
+      - - prelude
+        - 19
+        - 1
+        - 29
+        - 0
+      - - prelude
+        - 22
+        - 1
+        - 23
+        - 0
+      - - prelude
+        - 22
+        - 1
+        - 24
+        - 0
+      walk_run: []
+      outside_walk_run: []
+    reseated: []
+    presence_faults:
+      head: 8
+      s14: 0
+      gapless: 0
+    gapless_equal: 78
+    ladder_entries:
+      head: []
+      s14: []
+      gapless: []
+    reentry:
+      head: []
+      s14: []
+      gapless: []
+    tacet_to_sounding: []
+    gather_in_block:
+    - - prelude
+      - 9
+      - 20
+    - - prelude
+      - 14
+      - 25
+    - - prelude
+      - 19
+      - 29
+    - - prelude
+      - 22
+      - 24
+    plans_touched:
+    - - prelude
+      - 9
+    - - prelude
+      - 14
+    - - prelude
+      - 19
+    - - prelude
+      - 22
+    p4_approved_touched: []
+    floor_changed: []
+    floors:
+    - genre: prelude
+      seed: 9
+      head: 44
+      s14: 44
+      gapless: 44
+      stamped: 44
+      floor_delta: 0
+      final_floor_walk: true
+    - genre: prelude
+      seed: 14
+      head: 45
+      s14: 45
+      gapless: 45
+      stamped: 45
+      floor_delta: 0
+      final_floor_walk: true
+    - genre: prelude
+      seed: 19
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+      floor_delta: 0
+      final_floor_walk: true
+    - genre: prelude
+      seed: 22
+      head: 40
+      s14: 40
+      gapless: 40
+      stamped: 40
+      floor_delta: 0
+      final_floor_walk: true
+  cross_check:
+    census_iii:
+      verdict: match
+      blocks:
+      - - prelude
+        - 9
+        - 19
+      - - prelude
+        - 14
+        - 24
+      - - prelude
+        - 19
+        - 28
+      - - prelude
+        - 22
+        - 23
+      missing: []
+      extra: []
+      shape_mismatch: []
+      seats_inside_mismatch: []
+      seat_before_mismatch: []
+      reentry_mismatch: []
+    census_i:
+      verdict: match
+      t_spun_windows: 8
+      census_solo_windows: 8
+      mismatch: []
+rows:
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 0
+  bar: 3
+  window: 0
+  head_target: 71
+  head_lo: 68
+  head_hi: 74
+  s14_target: 71
+  s14_lo: 68
+  s14_hi: 74
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 16
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 0
+  bar: 8
+  window: 0
+  head_target: 76
+  head_lo: 73
+  head_hi: 79
+  s14_target: 76
+  s14_lo: 73
+  s14_hi: 79
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 11
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 0
+  bar: 13
+  window: 0
+  head_target: 81
+  head_lo: 78
+  head_hi: 84
+  s14_target: 81
+  s14_lo: 78
+  s14_hi: 84
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 6
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 0
+  bar: 15
+  window: 0
+  head_target: 81
+  head_lo: 78
+  head_hi: 84
+  s14_target: 81
+  s14_lo: 78
+  s14_hi: 84
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 4
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 1
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: 48
+  s14_lo: 45
+  s14_hi: 51
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 18
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 2
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 17
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 4
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 15
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 5
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 14
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 6
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 13
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 7
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 12
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 9
+  window: 0
+  head_target: 47
+  head_lo: 44
+  head_hi: 50
+  s14_target: 47
+  s14_lo: 44
+  s14_hi: 50
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 10
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 10
+  window: 0
+  head_target: 52
+  head_lo: 49
+  head_hi: 55
+  s14_target: 52
+  s14_lo: 49
+  s14_hi: 55
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 9
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 11
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 8
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 12
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 7
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 14
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: 5
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 16
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: true
+  bars_before_block: 3
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 17
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: true
+  bars_before_block: 2
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 18
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 19
+  in_walk_run: true
+  bars_before_block: 1
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 19
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 9
+  p4_approved: false
+  voice: 1
+  bar: 20
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 19
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 3
+  window: 0
+  head_target: 76
+  head_lo: 73
+  head_hi: 79
+  s14_target: 76
+  s14_lo: 73
+  s14_hi: 79
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 21
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 6
+  window: 0
+  head_target: 70
+  head_lo: 67
+  head_hi: 73
+  s14_target: 70
+  s14_lo: 67
+  s14_hi: 73
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 18
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 9
+  window: 0
+  head_target: 76
+  head_lo: 73
+  head_hi: 79
+  s14_target: 76
+  s14_lo: 73
+  s14_hi: 79
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 15
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 10
+  window: 0
+  head_target: 67
+  head_lo: 64
+  head_hi: 70
+  s14_target: 67
+  s14_lo: 64
+  s14_hi: 70
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 14
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 11
+  window: 0
+  head_target: 72
+  head_lo: 69
+  head_hi: 75
+  s14_target: 72
+  s14_lo: 69
+  s14_hi: 75
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 13
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 12
+  window: 0
+  head_target: 67
+  head_lo: 64
+  head_hi: 70
+  s14_target: 67
+  s14_lo: 64
+  s14_hi: 70
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 12
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 0
+  bar: 14
+  window: 0
+  head_target: 71
+  head_lo: 68
+  head_hi: 74
+  s14_target: 71
+  s14_lo: 68
+  s14_hi: 74
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 10
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 1
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 23
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 2
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 22
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 4
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 20
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 5
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 19
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 7
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 17
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 8
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 16
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 13
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: 11
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 15
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: 48
+  s14_lo: 45
+  s14_hi: 51
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 9
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 16
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 8
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 17
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 7
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 18
+  window: 0
+  head_target: 52
+  head_lo: 49
+  head_hi: 55
+  s14_target: 52
+  s14_lo: 49
+  s14_hi: 55
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 6
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 19
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 5
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 20
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 4
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 21
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 3
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 22
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 2
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 23
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 24
+  in_walk_run: true
+  bars_before_block: 1
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 24
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 14
+  p4_approved: false
+  voice: 1
+  bar: 25
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 24
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 3
+  window: 0
+  head_target: 77
+  head_lo: 74
+  head_hi: 80
+  s14_target: 77
+  s14_lo: 74
+  s14_hi: 80
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 25
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 3
+  window: 1
+  head_target: 74
+  head_lo: 74
+  head_hi: 80
+  s14_target: 74
+  s14_lo: 74
+  s14_hi: 80
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 25
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 6
+  window: 0
+  head_target: 74
+  head_lo: 71
+  head_hi: 77
+  s14_target: 74
+  s14_lo: 71
+  s14_hi: 77
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 22
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 6
+  window: 1
+  head_target: 72
+  head_lo: 71
+  head_hi: 77
+  s14_target: 72
+  s14_lo: 71
+  s14_hi: 77
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 22
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 9
+  window: 0
+  head_target: 72
+  head_lo: 69
+  head_hi: 75
+  s14_target: 72
+  s14_lo: 69
+  s14_hi: 75
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 19
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 11
+  window: 0
+  head_target: 74
+  head_lo: 71
+  head_hi: 77
+  s14_target: 74
+  s14_lo: 71
+  s14_hi: 77
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 17
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 12
+  window: 0
+  head_target: 79
+  head_lo: 76
+  head_hi: 82
+  s14_target: 79
+  s14_lo: 76
+  s14_hi: 82
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 16
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 13
+  window: 0
+  head_target: 72
+  head_lo: 69
+  head_hi: 75
+  s14_target: 72
+  s14_lo: 69
+  s14_hi: 75
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 15
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 14
+  window: 0
+  head_target: 77
+  head_lo: 74
+  head_hi: 80
+  s14_target: 77
+  s14_lo: 74
+  s14_hi: 80
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 14
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 0
+  bar: 14
+  window: 1
+  head_target: 70
+  head_lo: 74
+  head_hi: 80
+  s14_target: 70
+  s14_lo: 74
+  s14_hi: 80
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 14
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 1
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 27
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 1
+  window: 1
+  head_target: 58
+  head_lo: 50
+  head_hi: 56
+  s14_target: 58
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 27
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 2
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 26
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 2
+  window: 1
+  head_target: 55
+  head_lo: 54
+  head_hi: 60
+  s14_target: 55
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 26
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 4
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 24
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 4
+  window: 1
+  head_target: 60
+  head_lo: 52
+  head_hi: 58
+  s14_target: 60
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 24
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 5
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 23
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 5
+  window: 1
+  head_target: 52
+  head_lo: 50
+  head_hi: 56
+  s14_target: 52
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 23
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 7
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 21
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 7
+  window: 1
+  head_target: 50
+  head_lo: 43
+  head_hi: 49
+  s14_target: 50
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 21
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 8
+  window: 0
+  head_target: 43
+  head_lo: 40
+  head_hi: 46
+  s14_target: 43
+  s14_lo: 40
+  s14_hi: 46
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 20
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 10
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 18
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 10
+  window: 1
+  head_target: 48
+  head_lo: 50
+  head_hi: 56
+  s14_target: 48
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: 18
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 15
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 13
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 15
+  window: 1
+  head_target: 62
+  head_lo: 54
+  head_hi: 60
+  s14_target: 62
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 13
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 16
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 12
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 16
+  window: 1
+  head_target: 52
+  head_lo: 52
+  head_hi: 58
+  s14_target: 52
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 12
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 17
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 11
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 17
+  window: 1
+  head_target: 62
+  head_lo: 54
+  head_hi: 60
+  s14_target: 62
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 11
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 18
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 10
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 18
+  window: 1
+  head_target: 53
+  head_lo: 52
+  head_hi: 58
+  s14_target: 53
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 10
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 19
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 9
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 19
+  window: 1
+  head_target: 43
+  head_lo: 43
+  head_hi: 49
+  s14_target: 43
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 9
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 20
+  window: 0
+  head_target: 45
+  head_lo: 42
+  head_hi: 48
+  s14_target: 45
+  s14_lo: 42
+  s14_hi: 48
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 8
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 20
+  window: 1
+  head_target: 41
+  head_lo: 42
+  head_hi: 48
+  s14_target: 41
+  s14_lo: 42
+  s14_hi: 48
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 8
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 21
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 7
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 21
+  window: 1
+  head_target: 43
+  head_lo: 43
+  head_hi: 49
+  s14_target: 43
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 7
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 22
+  window: 0
+  head_target: 45
+  head_lo: 42
+  head_hi: 48
+  s14_target: 45
+  s14_lo: 42
+  s14_hi: 48
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 6
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 23
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 5
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 23
+  window: 1
+  head_target: 55
+  head_lo: 47
+  head_hi: 53
+  s14_target: 55
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 5
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 24
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 4
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 24
+  window: 1
+  head_target: 62
+  head_lo: 54
+  head_hi: 60
+  s14_target: 62
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 4
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 25
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 3
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 25
+  window: 1
+  head_target: 52
+  head_lo: 52
+  head_hi: 58
+  s14_target: 52
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 3
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 26
+  window: 0
+  head_target: 57
+  head_lo: 54
+  head_hi: 60
+  s14_target: 57
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 2
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 26
+  window: 1
+  head_target: 53
+  head_lo: 54
+  head_hi: 60
+  s14_target: 53
+  s14_lo: 54
+  s14_hi: 60
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 2
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 27
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 28
+  in_walk_run: true
+  bars_before_block: 1
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 28
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 19
+  p4_approved: false
+  voice: 1
+  bar: 29
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 28
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 3
+  window: 0
+  head_target: 75
+  head_lo: 72
+  head_hi: 78
+  s14_target: 75
+  s14_lo: 72
+  s14_hi: 78
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 20
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 6
+  window: 0
+  head_target: 75
+  head_lo: 72
+  head_hi: 78
+  s14_target: 75
+  s14_lo: 72
+  s14_hi: 78
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 17
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 8
+  window: 0
+  head_target: 67
+  head_lo: 64
+  head_hi: 70
+  s14_target: 67
+  s14_lo: 64
+  s14_hi: 70
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 15
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 9
+  window: 0
+  head_target: 69
+  head_lo: 66
+  head_hi: 72
+  s14_target: 69
+  s14_lo: 66
+  s14_hi: 72
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 14
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 10
+  window: 0
+  head_target: 70
+  head_lo: 67
+  head_hi: 73
+  s14_target: 70
+  s14_lo: 67
+  s14_hi: 73
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 13
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 11
+  window: 0
+  head_target: 69
+  head_lo: 66
+  head_hi: 72
+  s14_target: 69
+  s14_lo: 66
+  s14_hi: 72
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 12
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 0
+  bar: 13
+  window: 0
+  head_target: 79
+  head_lo: 76
+  head_hi: 82
+  s14_target: 79
+  s14_lo: 76
+  s14_hi: 82
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 10
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 1
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 22
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 2
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: 48
+  s14_lo: 45
+  s14_hi: 51
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 21
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 4
+  window: 0
+  head_target: 55
+  head_lo: 52
+  head_hi: 58
+  s14_target: 55
+  s14_lo: 52
+  s14_hi: 58
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 19
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 5
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: 48
+  s14_lo: 45
+  s14_hi: 51
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 18
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 7
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 16
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 12
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: 53
+  s14_lo: 50
+  s14_hi: 56
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: 11
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 14
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 9
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 15
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 8
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 16
+  window: 0
+  head_target: 45
+  head_lo: 42
+  head_hi: 48
+  s14_target: 45
+  s14_lo: 42
+  s14_hi: 48
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 7
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 17
+  window: 0
+  head_target: 46
+  head_lo: 43
+  head_hi: 49
+  s14_target: 46
+  s14_lo: 43
+  s14_hi: 49
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 6
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 18
+  window: 0
+  head_target: 43
+  head_lo: 40
+  head_hi: 46
+  s14_target: 43
+  s14_lo: 40
+  s14_hi: 46
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 5
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 19
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: 48
+  s14_lo: 45
+  s14_hi: 51
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 4
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 20
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 3
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 21
+  window: 0
+  head_target: 51
+  head_lo: 48
+  head_hi: 54
+  s14_target: 51
+  s14_lo: 48
+  s14_hi: 54
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 2
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 22
+  window: 0
+  head_target: 50
+  head_lo: 47
+  head_hi: 53
+  s14_target: 50
+  s14_lo: 47
+  s14_hi: 53
+  moved: false
+  in_block: false
+  block_start: 23
+  in_walk_run: true
+  bars_before_block: 1
+  spun: true
+  reseated: false
+  class: null
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 23
+  window: 0
+  head_target: 48
+  head_lo: 45
+  head_hi: 51
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
+- genre: prelude
+  seed: 22
+  p4_approved: false
+  voice: 1
+  bar: 24
+  window: 0
+  head_target: 53
+  head_lo: 50
+  head_hi: 56
+  s14_target: null
+  s14_lo: null
+  s14_hi: null
+  moved: true
+  in_block: true
+  block_start: 23
+  in_walk_run: false
+  bars_before_block: null
+  spun: true
+  reseated: false
+  class: in_block
