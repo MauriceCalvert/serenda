@@ -10,19 +10,11 @@ summary:
         passed: 24
       refused_seeds: []
       refusal_sites: {}
-      entry_plans: 7
-      entry_violations_total: 16
-      fired_seeds:
-      - 1
-      - 7
-      - 10
-      - 13
-      - 14
-      - 17
-      - 24
-      rung_firings: 7
-      cleared_at_rung:
-        1: 7
+      entry_plans: 0
+      entry_violations_total: 0
+      fired_seeds: []
+      rung_firings: 0
+      cleared_at_rung: {}
     toccata_prelude:
       plans: 8
       stage_reached:
@@ -33,13 +25,11 @@ summary:
         passed: 8
       refused_seeds: []
       refusal_sites: {}
-      entry_plans: 1
-      entry_violations_total: 2
-      fired_seeds:
-      - 8
-      rung_firings: 1
-      cleared_at_rung:
-        1: 1
+      entry_plans: 0
+      entry_violations_total: 0
+      fired_seeds: []
+      rung_firings: 0
+      cleared_at_rung: {}
     prelude_arch:
       plans: 25
       stage_reached:
@@ -86,10 +76,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 3
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 2
@@ -148,10 +136,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 2
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 8
@@ -180,10 +166,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 2
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 11
@@ -212,10 +196,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 2
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 14
@@ -224,10 +206,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 2
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 15
@@ -256,10 +236,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 4
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude
   seed: 18
@@ -328,10 +306,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 1
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: toccata_prelude
   seed: 1
@@ -410,10 +386,8 @@ rows:
   regime: script
   stage_reached: done
   refusal: null
-  entry_violations: 2
-  rungs:
-  - rung: 1
-    residual: 0
+  entry_violations: 0
+  rungs: []
   gate: passed
 - genre: prelude_arch
   seed: 1000

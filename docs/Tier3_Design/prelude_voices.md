@@ -1844,6 +1844,13 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
   pedal-tail cure); the 3/8 refusal moves only the seat-clearance rows of prelude 15 and prelude_arch 1014/1015
   (their redrawn 16th cells) and one S1.5 candidate row of prelude 4 (its liquidation no longer augments, so
   `cell` leaves its causes).
+- **Census re-staged 2026-09-24** after S1.0 C29 (`2d07bc979`: the figuration walk's apex refused where its seat is
+  chosen, so the ladder's rung 1 no longer drops every bar's top seat). Every band, verdict and the S1 seed set are
+  unchanged, and every moved row is one of C29's eight predicted plans (prelude 1, 7, 10, 13, 14, 17, 24; toccata 8):
+  the ladder fires on no prelude or toccata plan (all eight firings were `apex_supremacy` on the walk); their
+  seat-clearance rows re-seat, re-octave rising 4 -> 10 of 909 (prelude 10: 1, prelude 24: 3 -> 4, toccata 8: 4), in
+  band at .011; prelude 14's solo block seats inside at 55/48 (was 43/48). prelude_arch, invention and every other
+  row are byte-identical.
 
 **S0 N=2 census, outcome** (82 plans, 78 planned, 4 refused; every number from the staged artefacts):
 - **(i) seat clearance, IN BAND.** Re-octave is .004 of the DP-seated spun windows: 4 of 909 over prelude and
@@ -1853,8 +1860,11 @@ under the operator's delegation, 2026-09-23, and each is a `definitions` token i
   seeds 1-5. Three of the four
   re-octaves exist only under R3's comparator, HEAD's at-or-below rule for a bass-led support: at each, the seat
   nearest the target already clears and HEAD takes it. A nearest-only comparator gives 1 of 909. The verdict holds
-  either way.
-- **(ii) ladder.** It fires on 7 of 24 preludes and 1 of 8 toccatas, and every firing clears at rung 1. Invention
+  either way. (Since C29's re-stage: 10 of 909, .011, still in band; the self-checks 3,855 applications, none
+  failed.)
+- **(ii) ladder.** It fires on 7 of 24 preludes and 1 of 8 toccatas, and every firing clears at rung 1. (Since
+  S1.0 C29 it fires on none: every firing was the walk passing the frame's apex, which the DP now refuses where
+  the seat is chosen.) Invention
   traces 76 entry violations over 15 of its 21 planned seeds but never climbs the ladder (see §3.6). **Four
   invention seeds refuse at plan time: 1017, 1018, 1023 and 1024.** They refuse in the W1 development draw
   (`development_draw.py:111`), not in the register plan. That is a HEAD fact of the fingerprints campaign's W1,

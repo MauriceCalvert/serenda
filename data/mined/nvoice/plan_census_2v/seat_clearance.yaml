@@ -75,11 +75,11 @@ summary:
         reoctave_share: 0.0
       10:
         windows: 17
-        kept: 17
-        reoctave: 0
+        kept: 16
+        reoctave: 1
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.0
+        reoctave_share: 0.059
       11:
         windows: 42
         kept: 42
@@ -173,11 +173,11 @@ summary:
         reoctave_share: 0.0
       24:
         windows: 40
-        kept: 37
-        reoctave: 3
+        kept: 36
+        reoctave: 4
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.075
+        reoctave_share: 0.1
     toccata_prelude:
       1:
         windows: 27
@@ -230,11 +230,11 @@ summary:
         reoctave_share: 0.036
       8:
         windows: 35
-        kept: 35
-        reoctave: 0
+        kept: 31
+        reoctave: 4
         relaxed: 0
         mismatch: 0
-        reoctave_share: 0.0
+        reoctave_share: 0.114
     prelude_arch:
       1000:
         windows: 30
@@ -414,18 +414,18 @@ summary:
   by_genre:
     prelude:
       windows: 720
-      kept: 717
-      reoctave: 3
+      kept: 715
+      reoctave: 5
       relaxed: 0
       mismatch: 0
-      reoctave_share: 0.004
+      reoctave_share: 0.007
     toccata_prelude:
       windows: 189
-      kept: 188
-      reoctave: 1
+      kept: 184
+      reoctave: 5
       relaxed: 0
       mismatch: 0
-      reoctave_share: 0.005
+      reoctave_share: 0.026
     prelude_arch:
       windows: 747
       kept: 747
@@ -439,11 +439,11 @@ summary:
     - prelude
     - toccata_prelude
     windows: 909
-    kept: 905
-    reoctave: 4
+    kept: 899
+    reoctave: 10
     relaxed: 0
     mismatch: 0
-    reoctave_share: 0.004
+    reoctave_share: 0.011
     solo:
       windows: 8
       kept: 8
@@ -476,7 +476,7 @@ summary:
       applied: 731
       failed: 0
     kept_is_head_seat:
-      applied: 1652
+      applied: 1646
       failed: 0
     relaxed_is_widest_gap:
       applied: 0
@@ -516,10 +516,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -556,10 +556,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -676,10 +676,10 @@ rows:
   planned_fig_root: 50
   fig_root: 50
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -716,10 +716,10 @@ rows:
   planned_fig_root: 52
   fig_root: 52
   fig_root_matches_plan: true
-  target: 64
-  unfiltered_seat: 64
-  head_seat: 64
-  gap_head: 12
+  target: 76
+  unfiltered_seat: 76
+  head_seat: 76
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -796,10 +796,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -816,10 +816,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -836,10 +836,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -856,10 +856,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -876,10 +876,10 @@ rows:
   planned_fig_root: 79
   fig_root: 79
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 36
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -896,10 +896,10 @@ rows:
   planned_fig_root: 76
   fig_root: 76
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 36
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -916,10 +916,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -956,10 +956,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -1016,10 +1016,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -3836,10 +3836,10 @@ rows:
   planned_fig_root: 75
   fig_root: 75
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 36
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -3896,10 +3896,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -3916,10 +3916,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -3956,10 +3956,10 @@ rows:
   planned_fig_root: 68
   fig_root: 68
   fig_root_matches_plan: true
-  target: 44
-  unfiltered_seat: 44
-  head_seat: 44
-  gap_head: 24
+  target: 56
+  unfiltered_seat: 56
+  head_seat: 56
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -3976,10 +3976,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4036,10 +4036,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -4096,10 +4096,10 @@ rows:
   planned_fig_root: 43
   fig_root: 43
   fig_root_matches_plan: true
-  target: 67
-  unfiltered_seat: 67
-  head_seat: 67
-  gap_head: 24
+  target: 79
+  unfiltered_seat: 79
+  head_seat: 79
+  gap_head: 36
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4116,10 +4116,10 @@ rows:
   planned_fig_root: 53
   fig_root: 53
   fig_root_matches_plan: true
-  target: 65
-  unfiltered_seat: 65
-  head_seat: 65
-  gap_head: 12
+  target: 77
+  unfiltered_seat: 77
+  head_seat: 77
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4176,10 +4176,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -4196,10 +4196,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -4256,10 +4256,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4276,10 +4276,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4316,10 +4316,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -4356,10 +4356,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -4376,10 +4376,10 @@ rows:
   planned_fig_root: 75
   fig_root: 75
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 36
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6036,10 +6036,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6056,13 +6056,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: prelude
   seed: 10
   bar: 3
@@ -6076,10 +6076,10 @@ rows:
   planned_fig_root: 52
   fig_root: 52
   fig_root_matches_plan: true
-  target: 64
-  unfiltered_seat: 64
-  head_seat: 64
-  gap_head: 12
+  target: 76
+  unfiltered_seat: 76
+  head_seat: 76
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6096,10 +6096,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6136,10 +6136,10 @@ rows:
   planned_fig_root: 53
   fig_root: 53
   fig_root_matches_plan: true
-  target: 65
-  unfiltered_seat: 65
-  head_seat: 65
-  gap_head: 12
+  target: 77
+  unfiltered_seat: 77
+  head_seat: 77
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6156,10 +6156,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -6176,10 +6176,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -6196,10 +6196,10 @@ rows:
   planned_fig_root: 53
   fig_root: 53
   fig_root_matches_plan: true
-  target: 65
-  unfiltered_seat: 65
-  head_seat: 65
-  gap_head: 12
+  target: 77
+  unfiltered_seat: 77
+  head_seat: 77
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6236,10 +6236,10 @@ rows:
   planned_fig_root: 76
   fig_root: 76
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 36
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6276,10 +6276,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -6356,10 +6356,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -7816,10 +7816,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -7876,10 +7876,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -7896,10 +7896,10 @@ rows:
   planned_fig_root: 75
   fig_root: 75
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 36
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -7916,10 +7916,10 @@ rows:
   planned_fig_root: 50
   fig_root: 50
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -7956,10 +7956,10 @@ rows:
   planned_fig_root: 63
   fig_root: 63
   fig_root_matches_plan: true
-  target: 39
-  unfiltered_seat: 39
-  head_seat: 39
-  gap_head: 24
+  target: 51
+  unfiltered_seat: 51
+  head_seat: 51
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -7996,10 +7996,10 @@ rows:
   planned_fig_root: 51
   fig_root: 51
   fig_root_matches_plan: true
-  target: 63
-  unfiltered_seat: 63
-  head_seat: 63
-  gap_head: 12
+  target: 75
+  unfiltered_seat: 75
+  head_seat: 75
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8076,10 +8076,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -8156,10 +8156,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -8236,10 +8236,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8276,10 +8276,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8296,10 +8296,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8316,10 +8316,10 @@ rows:
   planned_fig_root: 52
   fig_root: 52
   fig_root_matches_plan: true
-  target: 64
-  unfiltered_seat: 64
-  head_seat: 64
-  gap_head: 12
+  target: 76
+  unfiltered_seat: 76
+  head_seat: 76
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8336,10 +8336,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8356,10 +8356,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8396,10 +8396,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8416,10 +8416,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8436,10 +8436,10 @@ rows:
   planned_fig_root: 52
   fig_root: 52
   fig_root_matches_plan: true
-  target: 64
-  unfiltered_seat: 64
-  head_seat: 64
-  gap_head: 12
+  target: 76
+  unfiltered_seat: 76
+  head_seat: 76
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8516,10 +8516,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8576,10 +8576,10 @@ rows:
   planned_fig_root: 79
   fig_root: 79
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 36
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8596,10 +8596,10 @@ rows:
   planned_fig_root: 81
   fig_root: 81
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 36
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8616,10 +8616,10 @@ rows:
   planned_fig_root: 76
   fig_root: 76
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 36
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8636,10 +8636,10 @@ rows:
   planned_fig_root: 81
   fig_root: 81
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 36
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8656,10 +8656,10 @@ rows:
   planned_fig_root: 81
   fig_root: 81
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 36
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8676,10 +8676,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8696,10 +8696,10 @@ rows:
   planned_fig_root: 77
   fig_root: 77
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 36
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 24
   gap_widest: 48
   any_clear: true
   class: kept
@@ -8716,10 +8716,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -8736,10 +8736,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -9976,10 +9976,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -9996,10 +9996,10 @@ rows:
   planned_fig_root: 67
   fig_root: 72
   fig_root_matches_plan: null
-  target: 43
-  unfiltered_seat: 48
-  head_seat: 48
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 60
+  head_seat: 60
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10216,10 +10216,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -10316,10 +10316,10 @@ rows:
   planned_fig_root: 50
   fig_root: 50
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10336,10 +10336,10 @@ rows:
   planned_fig_root: 50
   fig_root: 42
   fig_root_matches_plan: null
-  target: 62
-  unfiltered_seat: 54
-  head_seat: 54
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 66
+  head_seat: 66
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10376,10 +10376,10 @@ rows:
   planned_fig_root: 64
   fig_root: 64
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -10396,10 +10396,10 @@ rows:
   planned_fig_root: 64
   fig_root: 69
   fig_root_matches_plan: null
-  target: 40
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10416,10 +10416,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10436,10 +10436,10 @@ rows:
   planned_fig_root: 67
   fig_root: 65
   fig_root_matches_plan: null
-  target: 43
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10496,10 +10496,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -10516,10 +10516,10 @@ rows:
   planned_fig_root: 62
   fig_root: 57
   fig_root_matches_plan: null
-  target: 38
-  unfiltered_seat: 33
-  head_seat: 33
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 45
+  head_seat: 45
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -10536,10 +10536,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -10556,10 +10556,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14156,10 +14156,10 @@ rows:
   planned_fig_root: 38
   fig_root: 38
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 24
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 36
   gap_widest: 48
   any_clear: true
   class: kept
@@ -14176,10 +14176,10 @@ rows:
   planned_fig_root: 38
   fig_root: 43
   fig_root_matches_plan: null
-  target: 62
-  unfiltered_seat: 55
-  head_seat: 55
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 67
+  head_seat: 67
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14216,10 +14216,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14236,10 +14236,10 @@ rows:
   planned_fig_root: 62
   fig_root: 59
   fig_root_matches_plan: null
-  target: 38
-  unfiltered_seat: 35
-  head_seat: 35
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 47
+  head_seat: 47
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14256,10 +14256,10 @@ rows:
   planned_fig_root: 40
   fig_root: 40
   fig_root_matches_plan: true
-  target: 64
-  unfiltered_seat: 64
-  head_seat: 64
-  gap_head: 24
+  target: 76
+  unfiltered_seat: 76
+  head_seat: 76
+  gap_head: 36
   gap_widest: 48
   any_clear: true
   class: kept
@@ -14276,10 +14276,10 @@ rows:
   planned_fig_root: 40
   fig_root: 45
   fig_root_matches_plan: null
-  target: 64
-  unfiltered_seat: 57
-  head_seat: 57
-  gap_head: 12
+  target: 76
+  unfiltered_seat: 69
+  head_seat: 69
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14296,10 +14296,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14316,10 +14316,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14456,10 +14456,10 @@ rows:
   planned_fig_root: 50
   fig_root: 50
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14476,13 +14476,13 @@ rows:
   planned_fig_root: 50
   fig_root: 55
   fig_root_matches_plan: null
-  target: 62
-  unfiltered_seat: 55
+  target: 74
+  unfiltered_seat: 67
   head_seat: 67
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: reoctave
+  class: kept
 - genre: prelude
   seed: 24
   bar: 13
@@ -14536,10 +14536,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14596,13 +14596,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: prelude
   seed: 24
   bar: 16
@@ -14616,10 +14616,10 @@ rows:
   planned_fig_root: 57
   fig_root: 66
   fig_root_matches_plan: null
-  target: 45
-  unfiltered_seat: 42
-  head_seat: 42
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 54
+  head_seat: 54
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14636,10 +14636,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14656,10 +14656,10 @@ rows:
   planned_fig_root: 67
   fig_root: 64
   fig_root_matches_plan: null
-  target: 43
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14676,10 +14676,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14696,10 +14696,10 @@ rows:
   planned_fig_root: 62
   fig_root: 67
   fig_root_matches_plan: null
-  target: 38
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14756,10 +14756,10 @@ rows:
   planned_fig_root: 64
   fig_root: 64
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14776,10 +14776,10 @@ rows:
   planned_fig_root: 64
   fig_root: 69
   fig_root_matches_plan: null
-  target: 40
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14796,10 +14796,10 @@ rows:
   planned_fig_root: 65
   fig_root: 65
   fig_root_matches_plan: true
-  target: 41
-  unfiltered_seat: 41
-  head_seat: 41
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 53
+  head_seat: 53
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -14816,10 +14816,10 @@ rows:
   planned_fig_root: 65
   fig_root: 64
   fig_root_matches_plan: null
-  target: 41
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 53
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14836,13 +14836,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: prelude
   seed: 24
   bar: 23
@@ -14856,10 +14856,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -14876,10 +14876,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -17976,10 +17976,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -17996,13 +17996,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: toccata_prelude
   seed: 8
   bar: 3
@@ -18036,13 +18036,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: toccata_prelude
   seed: 8
   bar: 5
@@ -18056,10 +18056,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18076,10 +18076,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18096,10 +18096,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18156,10 +18156,10 @@ rows:
   planned_fig_root: 49
   fig_root: 49
   fig_root_matches_plan: true
-  target: 61
-  unfiltered_seat: 61
-  head_seat: 61
-  gap_head: 12
+  target: 73
+  unfiltered_seat: 73
+  head_seat: 73
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18216,10 +18216,10 @@ rows:
   planned_fig_root: 50
   fig_root: 50
   fig_root_matches_plan: true
-  target: 62
-  unfiltered_seat: 62
-  head_seat: 62
-  gap_head: 12
+  target: 74
+  unfiltered_seat: 74
+  head_seat: 74
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18256,10 +18256,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -18336,10 +18336,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18356,10 +18356,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18376,10 +18376,10 @@ rows:
   planned_fig_root: 64
   fig_root: 64
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -18436,10 +18436,10 @@ rows:
   planned_fig_root: 76
   fig_root: 76
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 36
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18456,10 +18456,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18476,10 +18476,10 @@ rows:
   planned_fig_root: 64
   fig_root: 64
   fig_root_matches_plan: true
-  target: 40
-  unfiltered_seat: 40
-  head_seat: 40
-  gap_head: 24
+  target: 52
+  unfiltered_seat: 52
+  head_seat: 52
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -18496,10 +18496,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -18516,10 +18516,10 @@ rows:
   planned_fig_root: 62
   fig_root: 62
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 24
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 12
   gap_widest: 24
   any_clear: true
   class: kept
@@ -18536,10 +18536,10 @@ rows:
   planned_fig_root: 66
   fig_root: 66
   fig_root_matches_plan: true
-  target: 42
-  unfiltered_seat: 42
-  head_seat: 42
-  gap_head: 24
+  target: 54
+  unfiltered_seat: 54
+  head_seat: 54
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18556,10 +18556,10 @@ rows:
   planned_fig_root: 67
   fig_root: 67
   fig_root_matches_plan: true
-  target: 43
-  unfiltered_seat: 43
-  head_seat: 43
-  gap_head: 24
+  target: 55
+  unfiltered_seat: 55
+  head_seat: 55
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18576,13 +18576,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: toccata_prelude
   seed: 8
   bar: 32
@@ -18596,10 +18596,10 @@ rows:
   planned_fig_root: 66
   fig_root: 66
   fig_root_matches_plan: true
-  target: 42
-  unfiltered_seat: 42
-  head_seat: 42
-  gap_head: 24
+  target: 54
+  unfiltered_seat: 54
+  head_seat: 54
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18616,13 +18616,13 @@ rows:
   planned_fig_root: 57
   fig_root: 57
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
+  target: 57
+  unfiltered_seat: 57
   head_seat: 45
   gap_head: 12
   gap_widest: 24
   any_clear: true
-  class: kept
+  class: reoctave
 - genre: toccata_prelude
   seed: 8
   bar: 34
@@ -18636,10 +18636,10 @@ rows:
   planned_fig_root: 69
   fig_root: 69
   fig_root_matches_plan: true
-  target: 45
-  unfiltered_seat: 45
-  head_seat: 45
-  gap_head: 24
+  target: 57
+  unfiltered_seat: 57
+  head_seat: 57
+  gap_head: 12
   gap_widest: 36
   any_clear: true
   class: kept
@@ -18656,10 +18656,10 @@ rows:
   planned_fig_root: 74
   fig_root: 74
   fig_root_matches_plan: true
-  target: 38
-  unfiltered_seat: 38
-  head_seat: 38
-  gap_head: 36
+  target: 50
+  unfiltered_seat: 50
+  head_seat: 50
+  gap_head: 24
   gap_widest: 36
   any_clear: true
   class: kept

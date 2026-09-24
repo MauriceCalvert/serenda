@@ -294,12 +294,12 @@ rows:
     bars: 2
     dropped_voice: 1
     seats_inside:
-    - 43
+    - 55
     - 48
     seat_before:
       bar: 23
       voice: 1
-      midi: 38
+      midi: 50
     before_reason: null
     seat_after: null
     after_reason: cadence
