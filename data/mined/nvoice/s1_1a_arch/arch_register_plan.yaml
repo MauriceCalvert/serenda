@@ -24,7 +24,7 @@ summary:
         continuity: 1
         octave_to_home: 4
       census_vi_moves: 5
-      walk_notes_changed: 58
+      walk_notes_changed: 61
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -34,8 +34,8 @@ summary:
       e010_b: 0
       notes_a: 579
       notes_b: 579
-      notes_changed: 58
-      moved_note_share: 0.1002
+      notes_changed: 61
+      moved_note_share: 0.1054
       bars_changed: 21
       close_identical: true
       staff_homes_a:
@@ -67,7 +67,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 15
+      walk_notes_changed: 14
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -77,8 +77,8 @@ summary:
       e010_b: 0
       notes_a: 304
       notes_b: 304
-      notes_changed: 15
-      moved_note_share: 0.0493
+      notes_changed: 14
+      moved_note_share: 0.0461
       bars_changed: 7
       close_identical: true
       staff_homes_a:
@@ -122,7 +122,7 @@ summary:
       notes_b: 704
       notes_changed: 141
       moved_note_share: 0.2003
-      bars_changed: 30
+      bars_changed: 26
       close_identical: true
       staff_homes_a:
         0: 1
@@ -153,7 +153,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 50
+      walk_notes_changed: 54
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -163,9 +163,9 @@ summary:
       e010_b: 0
       notes_a: 566
       notes_b: 566
-      notes_changed: 50
-      moved_note_share: 0.0883
-      bars_changed: 18
+      notes_changed: 54
+      moved_note_share: 0.0954
+      bars_changed: 19
       close_identical: true
       staff_homes_a:
         0: 1
@@ -196,7 +196,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 4
-      walk_notes_changed: 11
+      walk_notes_changed: 14
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -206,9 +206,9 @@ summary:
       e010_b: 0
       notes_a: 225
       notes_b: 225
-      notes_changed: 11
-      moved_note_share: 0.0489
-      bars_changed: 7
+      notes_changed: 14
+      moved_note_share: 0.0622
+      bars_changed: 10
       close_identical: true
       staff_homes_a:
         0: 1
@@ -239,7 +239,7 @@ summary:
         continuity: 1
         octave_to_home: 4
       census_vi_moves: 5
-      walk_notes_changed: 66
+      walk_notes_changed: 57
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -249,9 +249,9 @@ summary:
       e010_b: 0
       notes_a: 619
       notes_b: 619
-      notes_changed: 66
-      moved_note_share: 0.1066
-      bars_changed: 20
+      notes_changed: 57
+      moved_note_share: 0.0921
+      bars_changed: 16
       close_identical: true
       staff_homes_a:
         0: 1
@@ -281,7 +281,7 @@ summary:
       move_classes:
         octave_to_home: 10
       census_vi_moves: 10
-      walk_notes_changed: 109
+      walk_notes_changed: 100
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -291,9 +291,9 @@ summary:
       e010_b: 0
       notes_a: 692
       notes_b: 692
-      notes_changed: 109
-      moved_note_share: 0.1575
-      bars_changed: 26
+      notes_changed: 100
+      moved_note_share: 0.1445
+      bars_changed: 21
       close_identical: true
       staff_homes_a:
         0: 1
@@ -323,7 +323,7 @@ summary:
       move_classes:
         continuity: 1
       census_vi_moves: 4
-      walk_notes_changed: 59
+      walk_notes_changed: 60
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -333,9 +333,9 @@ summary:
       e010_b: 0
       notes_a: 529
       notes_b: 529
-      notes_changed: 59
-      moved_note_share: 0.1115
-      bars_changed: 19
+      notes_changed: 60
+      moved_note_share: 0.1134
+      bars_changed: 20
       close_identical: true
       staff_homes_a:
         0: 1
@@ -366,7 +366,7 @@ summary:
         continuity: 1
         octave_to_home: 4
       census_vi_moves: 5
-      walk_notes_changed: 62
+      walk_notes_changed: 58
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -376,9 +376,9 @@ summary:
       e010_b: 0
       notes_a: 606
       notes_b: 606
-      notes_changed: 62
-      moved_note_share: 0.1023
-      bars_changed: 26
+      notes_changed: 58
+      moved_note_share: 0.0957
+      bars_changed: 20
       close_identical: true
       staff_homes_a:
         0: 1
@@ -409,7 +409,7 @@ summary:
         continuity: 3
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 53
+      walk_notes_changed: 58
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -419,9 +419,9 @@ summary:
       e010_b: 0
       notes_a: 349
       notes_b: 349
-      notes_changed: 53
-      moved_note_share: 0.1519
-      bars_changed: 21
+      notes_changed: 58
+      moved_note_share: 0.1662
+      bars_changed: 23
       close_identical: true
       staff_homes_a:
         0: 1
@@ -452,7 +452,7 @@ summary:
         continuity: 2
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 104
+      walk_notes_changed: 93
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -462,9 +462,9 @@ summary:
       e010_b: 0
       notes_a: 581
       notes_b: 581
-      notes_changed: 104
-      moved_note_share: 0.179
-      bars_changed: 24
+      notes_changed: 93
+      moved_note_share: 0.1601
+      bars_changed: 25
       close_identical: true
       staff_homes_a:
         0: 1
@@ -506,7 +506,7 @@ summary:
       notes_b: 636
       notes_changed: 113
       moved_note_share: 0.1777
-      bars_changed: 24
+      bars_changed: 25
       close_identical: true
       staff_homes_a:
         0: 1
@@ -536,7 +536,7 @@ summary:
       move_classes:
         octave_to_home: 2
       census_vi_moves: 6
-      walk_notes_changed: 81
+      walk_notes_changed: 80
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -546,8 +546,8 @@ summary:
       e010_b: 0
       notes_a: 730
       notes_b: 730
-      notes_changed: 81
-      moved_note_share: 0.111
+      notes_changed: 80
+      moved_note_share: 0.1096
       bars_changed: 19
       close_identical: true
       staff_homes_a:
@@ -579,7 +579,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 6
-      walk_notes_changed: 66
+      walk_notes_changed: 68
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -589,9 +589,9 @@ summary:
       e010_b: 0
       notes_a: 638
       notes_b: 638
-      notes_changed: 66
-      moved_note_share: 0.1034
-      bars_changed: 21
+      notes_changed: 68
+      moved_note_share: 0.1066
+      bars_changed: 20
       close_identical: true
       staff_homes_a:
         0: 1
@@ -634,7 +634,7 @@ summary:
       notes_b: 322
       notes_changed: 72
       moved_note_share: 0.2236
-      bars_changed: 24
+      bars_changed: 23
       close_identical: true
       staff_homes_a:
         0: 1
@@ -665,7 +665,7 @@ summary:
         continuity: 2
         octave_to_home: 4
       census_vi_moves: 6
-      walk_notes_changed: 53
+      walk_notes_changed: 54
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -675,9 +675,9 @@ summary:
       e010_b: 0
       notes_a: 347
       notes_b: 347
-      notes_changed: 53
-      moved_note_share: 0.1527
-      bars_changed: 21
+      notes_changed: 54
+      moved_note_share: 0.1556
+      bars_changed: 23
       close_identical: true
       staff_homes_a:
         0: 1
@@ -707,7 +707,7 @@ summary:
       move_classes:
         octave_to_home: 7
       census_vi_moves: 7
-      walk_notes_changed: 133
+      walk_notes_changed: 128
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -717,9 +717,9 @@ summary:
       e010_b: 0
       notes_a: 425
       notes_b: 425
-      notes_changed: 133
-      moved_note_share: 0.3129
-      bars_changed: 32
+      notes_changed: 128
+      moved_note_share: 0.3012
+      bars_changed: 31
       close_identical: true
       staff_homes_a:
         0: 1
@@ -750,7 +750,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 122
+      walk_notes_changed: 123
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -760,9 +760,9 @@ summary:
       e010_b: 0
       notes_a: 641
       notes_b: 641
-      notes_changed: 122
-      moved_note_share: 0.1903
-      bars_changed: 28
+      notes_changed: 123
+      moved_note_share: 0.1919
+      bars_changed: 24
       close_identical: true
       staff_homes_a:
         0: 1
@@ -793,7 +793,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 4
-      walk_notes_changed: 80
+      walk_notes_changed: 85
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -803,8 +803,8 @@ summary:
       e010_b: 0
       notes_a: 505
       notes_b: 505
-      notes_changed: 80
-      moved_note_share: 0.1584
+      notes_changed: 85
+      moved_note_share: 0.1683
       bars_changed: 22
       close_identical: true
       staff_homes_a:
@@ -878,7 +878,7 @@ summary:
       move_classes:
         continuity: 2
       census_vi_moves: 6
-      walk_notes_changed: 122
+      walk_notes_changed: 111
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -888,9 +888,9 @@ summary:
       e010_b: 0
       notes_a: 689
       notes_b: 689
-      notes_changed: 122
-      moved_note_share: 0.1771
-      bars_changed: 28
+      notes_changed: 111
+      moved_note_share: 0.1611
+      bars_changed: 27
       close_identical: true
       staff_homes_a:
         0: 1
@@ -921,7 +921,7 @@ summary:
         continuity: 3
         octave_to_home: 2
       census_vi_moves: 5
-      walk_notes_changed: 146
+      walk_notes_changed: 153
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -931,8 +931,8 @@ summary:
       e010_b: 0
       notes_a: 935
       notes_b: 935
-      notes_changed: 146
-      moved_note_share: 0.1561
+      notes_changed: 153
+      moved_note_share: 0.1636
       bars_changed: 29
       close_identical: true
       staff_homes_a:
@@ -964,7 +964,7 @@ summary:
         continuity: 2
         octave_to_home: 2
       census_vi_moves: 5
-      walk_notes_changed: 126
+      walk_notes_changed: 125
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -974,9 +974,9 @@ summary:
       e010_b: 0
       notes_a: 401
       notes_b: 401
-      notes_changed: 126
-      moved_note_share: 0.3142
-      bars_changed: 28
+      notes_changed: 125
+      moved_note_share: 0.3117
+      bars_changed: 29
       close_identical: true
       staff_homes_a:
         0: 1
@@ -1007,7 +1007,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 4
-      walk_notes_changed: 116
+      walk_notes_changed: 107
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -1017,9 +1017,9 @@ summary:
       e010_b: 0
       notes_a: 756
       notes_b: 756
-      notes_changed: 116
-      moved_note_share: 0.1534
-      bars_changed: 22
+      notes_changed: 107
+      moved_note_share: 0.1415
+      bars_changed: 21
       close_identical: true
       staff_homes_a:
         0: 1
@@ -1050,7 +1050,7 @@ summary:
         continuity: 1
         octave_to_home: 3
       census_vi_moves: 5
-      walk_notes_changed: 64
+      walk_notes_changed: 62
       fig_notes_changed: 0
       pedal_notes_changed: 0
     render:
@@ -1060,9 +1060,9 @@ summary:
       e010_b: 0
       notes_a: 323
       notes_b: 323
-      notes_changed: 64
-      moved_note_share: 0.1981
-      bars_changed: 21
+      notes_changed: 62
+      moved_note_share: 0.192
+      bars_changed: 22
       close_identical: true
       staff_homes_a:
         0: 1
@@ -1119,12 +1119,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1000
   key: C
@@ -1147,13 +1147,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
   peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_after: 1
 - seed: 1000
   key: C
   metre: 2/2
@@ -1231,12 +1231,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1000
   key: C
@@ -1292,7 +1292,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 2
   peer_notes_after: 2
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 2
 - seed: 1000
   key: C
@@ -1343,12 +1343,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1000
   key: C
@@ -1455,8 +1455,8 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
@@ -1483,12 +1483,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 4
 - seed: 1000
   key: C
@@ -1567,12 +1567,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1000
   key: C
@@ -1623,12 +1623,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 4
 - seed: 1000
   key: C
@@ -1684,7 +1684,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 5
   peer_in_lane_after: 6
 - seed: 1000
   key: C
@@ -1768,7 +1768,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 0
   peer_in_lane_after: 2
 - seed: 1000
   key: C
@@ -1819,8 +1819,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
@@ -1852,8 +1852,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 0
-  peer_in_lane_after: 3
+  peer_in_lane_before: 1
+  peer_in_lane_after: 4
 - seed: 1000
   key: C
   metre: 2/2
@@ -1903,13 +1903,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1000
   key: C
   metre: 2/2
@@ -1931,12 +1931,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1000
   key: C
@@ -2491,8 +2491,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
@@ -3107,13 +3107,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1002
   key: C
   metre: 4/4
@@ -3135,13 +3135,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
-  peer_in_lane_after: 3
+  peer_in_lane_before: 1
+  peer_in_lane_after: 2
 - seed: 1002
   key: C
   metre: 4/4
@@ -3163,12 +3163,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1002
   key: C
@@ -3197,7 +3197,7 @@ rows:
   peer_notes_before: 12
   peer_notes_after: 12
   peer_in_lane_before: 3
-  peer_in_lane_after: 8
+  peer_in_lane_after: 7
 - seed: 1002
   key: C
   metre: 4/4
@@ -3247,13 +3247,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1002
   key: C
   metre: 4/4
@@ -3275,12 +3275,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 9
-  walk_notes_changed: 9
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 4
+  peer_in_lane_before: 5
   peer_in_lane_after: 10
 - seed: 1002
   key: C
@@ -3303,12 +3303,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 6
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1002
   key: C
@@ -3331,12 +3331,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1002
   key: C
@@ -3387,12 +3387,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1002
   key: C
@@ -3443,12 +3443,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 5
+  peer_in_lane_before: 4
   peer_in_lane_after: 10
 - seed: 1002
   key: C
@@ -3499,8 +3499,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 9
-  walk_notes_changed: 9
+  notes_changed: 10
+  walk_notes_changed: 10
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
@@ -3527,13 +3527,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 3
 - seed: 1002
   key: C
   metre: 4/4
@@ -3611,8 +3611,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -3639,12 +3639,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 9
+  walk_notes_changed: 9
   fig_notes_changed: 0
   peer_notes_before: 11
   peer_notes_after: 11
-  peer_in_lane_before: 7
+  peer_in_lane_before: 4
   peer_in_lane_after: 11
 - seed: 1002
   key: C
@@ -3672,8 +3672,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 4
-  peer_in_lane_after: 7
+  peer_in_lane_before: 3
+  peer_in_lane_after: 6
 - seed: 1002
   key: C
   metre: 4/4
@@ -3728,8 +3728,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 2
-  peer_in_lane_after: 4
+  peer_in_lane_before: 1
+  peer_in_lane_after: 3
 - seed: 1002
   key: C
   metre: 4/4
@@ -3751,12 +3751,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 2
 - seed: 1002
   key: C
@@ -3779,12 +3779,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 5
   peer_in_lane_after: 6
 - seed: 1002
   key: C
@@ -3812,7 +3812,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
+  peer_in_lane_before: 4
   peer_in_lane_after: 8
 - seed: 1002
   key: C
@@ -3835,13 +3835,13 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_after: 3
 - seed: 1002
   key: C
   metre: 4/4
@@ -3919,12 +3919,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 8
+  walk_notes_changed: 8
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 7
+  peer_in_lane_before: 5
   peer_in_lane_after: 9
 - seed: 1002
   key: C
@@ -4087,12 +4087,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1003
   key: C
@@ -4227,12 +4227,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1003
   key: C
@@ -4260,8 +4260,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_before: 1
+  peer_in_lane_after: 1
 - seed: 1003
   key: C
   metre: 2/2
@@ -4311,12 +4311,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 6
 - seed: 1003
   key: C
@@ -4395,13 +4395,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_after: 1
 - seed: 1003
   key: C
   metre: 2/2
@@ -4428,8 +4428,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_before: 1
+  peer_in_lane_after: 1
 - seed: 1003
   key: C
   metre: 2/2
@@ -4451,12 +4451,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1003
   key: C
@@ -4540,8 +4540,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_before: 1
+  peer_in_lane_after: 1
 - seed: 1003
   key: C
   metre: 2/2
@@ -4591,13 +4591,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 2
-  peer_in_lane_after: 3
+  peer_in_lane_after: 2
 - seed: 1003
   key: C
   metre: 2/2
@@ -4815,12 +4815,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 8
-  walk_notes_changed: 8
+  notes_changed: 9
+  walk_notes_changed: 9
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 9
 - seed: 1003
   key: C
@@ -4843,8 +4843,8 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
@@ -5263,12 +5263,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 2
   peer_notes_after: 2
-  peer_in_lane_before: 2
+  peer_in_lane_before: 1
   peer_in_lane_after: 2
 - seed: 1004
   key: C
@@ -5291,12 +5291,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 1
   peer_notes_after: 1
-  peer_in_lane_before: 1
+  peer_in_lane_before: 0
   peer_in_lane_after: 1
 - seed: 1004
   key: C
@@ -5319,12 +5319,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1004
   key: C
@@ -5688,7 +5688,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1004
   key: C
@@ -5935,12 +5935,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1005
   key: C
@@ -5991,12 +5991,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 3
 - seed: 1005
   key: C
@@ -6047,13 +6047,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 1
-  peer_in_lane_after: 1
+  peer_in_lane_after: 2
 - seed: 1005
   key: C
   metre: 2/2
@@ -6075,12 +6075,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 7
 - seed: 1005
   key: C
@@ -6299,8 +6299,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
@@ -6383,13 +6383,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1005
   key: C
   metre: 2/2
@@ -6500,7 +6500,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1005
   key: C
@@ -6523,13 +6523,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
   peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_after: 1
 - seed: 1005
   key: C
   metre: 2/2
@@ -6551,12 +6551,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 2
 - seed: 1005
   key: C
@@ -6579,8 +6579,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
@@ -6607,13 +6607,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
   peer_in_lane_before: 3
-  peer_in_lane_after: 4
+  peer_in_lane_after: 3
 - seed: 1005
   key: C
   metre: 2/2
@@ -6641,7 +6641,7 @@ rows:
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_after: 5
 - seed: 1005
   key: C
   metre: 2/2
@@ -6691,12 +6691,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 2
 - seed: 1005
   key: C
@@ -6943,13 +6943,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1006
   key: Eb
   metre: 2/2
@@ -7055,13 +7055,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
-  peer_in_lane_after: 0
+  peer_in_lane_before: 1
+  peer_in_lane_after: 1
 - seed: 1006
   key: Eb
   metre: 2/2
@@ -7083,8 +7083,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -7111,12 +7111,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 8
+  walk_notes_changed: 8
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 8
 - seed: 1006
   key: Eb
@@ -7335,8 +7335,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
@@ -7424,7 +7424,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 2
+  peer_in_lane_before: 0
   peer_in_lane_after: 3
 - seed: 1006
   key: Eb
@@ -7452,7 +7452,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 9
 - seed: 1006
   key: Eb
@@ -7564,7 +7564,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
+  peer_in_lane_before: 0
   peer_in_lane_after: 4
 - seed: 1006
   key: Eb
@@ -7587,12 +7587,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 3
 - seed: 1006
   key: Eb
@@ -7643,13 +7643,13 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 0
-  peer_in_lane_after: 7
+  peer_in_lane_after: 1
 - seed: 1006
   key: Eb
   metre: 2/2
@@ -7699,13 +7699,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1006
   key: Eb
   metre: 2/2
@@ -7727,12 +7727,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 3
 - seed: 1006
   key: Eb
@@ -7755,13 +7755,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1006
   key: Eb
   metre: 2/2
@@ -7816,7 +7816,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1006
   key: Eb
@@ -8119,12 +8119,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1007
   key: F
@@ -8259,13 +8259,13 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
   peer_in_lane_before: 0
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1007
   key: F
   metre: 6/8
@@ -8376,7 +8376,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1007
   key: F
@@ -8483,12 +8483,12 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 5
   peer_in_lane_after: 5
 - seed: 1007
   key: F
@@ -8763,12 +8763,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1007
   key: F
@@ -8959,12 +8959,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1008
   key: C
@@ -8987,13 +8987,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1008
   key: C
   metre: 2/2
@@ -9015,13 +9015,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1008
   key: C
   metre: 2/2
@@ -9071,12 +9071,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 2
 - seed: 1008
   key: C
@@ -9155,8 +9155,8 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
@@ -9183,12 +9183,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 6
 - seed: 1008
   key: C
@@ -9267,12 +9267,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1008
   key: C
@@ -9323,12 +9323,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1008
   key: C
@@ -9379,8 +9379,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
@@ -9435,8 +9435,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -9463,12 +9463,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 2
+  peer_in_lane_before: 1
   peer_in_lane_after: 3
 - seed: 1008
   key: C
@@ -9524,7 +9524,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1008
   key: C
@@ -9609,7 +9609,7 @@ rows:
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 2
-  peer_in_lane_after: 3
+  peer_in_lane_after: 2
 - seed: 1008
   key: C
   metre: 2/2
@@ -9720,7 +9720,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 5
 - seed: 1008
   key: C
@@ -9771,12 +9771,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1008
   key: C
@@ -10051,12 +10051,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1009
   key: Bb
@@ -10135,12 +10135,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1009
   key: Bb
@@ -10168,7 +10168,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 5
 - seed: 1009
   key: Bb
@@ -10196,7 +10196,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 1
+  peer_in_lane_before: 0
   peer_in_lane_after: 3
 - seed: 1009
   key: Bb
@@ -10415,12 +10415,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1009
   key: Bb
@@ -10471,12 +10471,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1009
   key: Bb
@@ -11283,8 +11283,8 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
@@ -11367,12 +11367,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 3
+  peer_in_lane_before: 4
   peer_in_lane_after: 7
 - seed: 1010
   key: Bb
@@ -11395,12 +11395,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 1
   peer_in_lane_after: 3
 - seed: 1010
   key: Bb
@@ -11423,12 +11423,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 4
+  peer_in_lane_before: 2
   peer_in_lane_after: 8
 - seed: 1010
   key: Bb
@@ -11535,12 +11535,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 5
 - seed: 1010
   key: Bb
@@ -11563,12 +11563,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 1
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1010
   key: Bb
@@ -11591,12 +11591,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 6
+  peer_in_lane_before: 7
   peer_in_lane_after: 10
 - seed: 1010
   key: Bb
@@ -11675,12 +11675,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 5
+  peer_in_lane_before: 6
   peer_in_lane_after: 10
 - seed: 1010
   key: Bb
@@ -11703,12 +11703,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1010
   key: Bb
@@ -11731,12 +11731,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 7
 - seed: 1010
   key: Bb
@@ -11759,8 +11759,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 9
-  walk_notes_changed: 9
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
@@ -12179,8 +12179,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 8
-  walk_notes_changed: 8
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
@@ -12207,12 +12207,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 2
 - seed: 1011
   key: Eb
@@ -12375,13 +12375,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 1
-  peer_in_lane_after: 1
+  peer_in_lane_after: 2
 - seed: 1011
   key: Eb
   metre: 4/4
@@ -12436,8 +12436,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 3
-  peer_in_lane_after: 6
+  peer_in_lane_before: 2
+  peer_in_lane_after: 5
 - seed: 1011
   key: Eb
   metre: 4/4
@@ -12459,12 +12459,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 12
-  walk_notes_changed: 12
+  notes_changed: 9
+  walk_notes_changed: 9
   fig_notes_changed: 0
   peer_notes_before: 12
   peer_notes_after: 12
-  peer_in_lane_before: 5
+  peer_in_lane_before: 4
   peer_in_lane_after: 12
 - seed: 1011
   key: Eb
@@ -12487,12 +12487,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 7
+  peer_in_lane_before: 1
   peer_in_lane_after: 8
 - seed: 1011
   key: Eb
@@ -12571,12 +12571,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 3
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1011
   key: Eb
@@ -12661,7 +12661,7 @@ rows:
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 0
-  peer_in_lane_after: 2
+  peer_in_lane_after: 3
 - seed: 1011
   key: Eb
   metre: 4/4
@@ -12912,8 +12912,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 2
-  peer_in_lane_after: 5
+  peer_in_lane_before: 1
+  peer_in_lane_after: 3
 - seed: 1012
   key: Eb
   metre: 9/8
@@ -12935,12 +12935,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 2
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1012
   key: Eb
@@ -13075,12 +13075,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 5
 - seed: 1012
   key: Eb
@@ -13103,8 +13103,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
@@ -13131,13 +13131,13 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 1
-  peer_in_lane_after: 3
+  peer_in_lane_after: 5
 - seed: 1012
   key: Eb
   metre: 9/8
@@ -13243,8 +13243,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -13271,13 +13271,13 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 2
-  peer_in_lane_after: 2
+  peer_in_lane_before: 3
+  peer_in_lane_after: 7
 - seed: 1012
   key: Eb
   metre: 9/8
@@ -13299,12 +13299,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 7
 - seed: 1012
   key: Eb
@@ -13383,13 +13383,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 2
-  peer_in_lane_after: 3
+  peer_in_lane_after: 2
 - seed: 1012
   key: Eb
   metre: 9/8
@@ -13523,13 +13523,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
-  peer_in_lane_after: 6
+  peer_in_lane_before: 1
+  peer_in_lane_after: 4
 - seed: 1012
   key: Eb
   metre: 9/8
@@ -13803,12 +13803,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1013
   key: C
@@ -14055,12 +14055,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 6
 - seed: 1013
   key: C
@@ -14083,12 +14083,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 1
   peer_in_lane_after: 3
 - seed: 1013
   key: C
@@ -14167,12 +14167,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 1
 - seed: 1013
   key: C
@@ -14195,8 +14195,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
@@ -14223,12 +14223,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 4
 - seed: 1013
   key: C
@@ -14284,7 +14284,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 4
+  peer_in_lane_before: 6
   peer_in_lane_after: 7
 - seed: 1013
   key: C
@@ -14363,12 +14363,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 2
 - seed: 1013
   key: C
@@ -14419,8 +14419,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
@@ -14447,13 +14447,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
   peer_in_lane_before: 2
-  peer_in_lane_after: 3
+  peer_in_lane_after: 2
 - seed: 1013
   key: C
   metre: 2/2
@@ -14503,13 +14503,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 0
 - seed: 1013
   key: C
   metre: 2/2
@@ -14564,7 +14564,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 6
 - seed: 1013
   key: C
@@ -14587,8 +14587,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
@@ -14615,12 +14615,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 1
   peer_in_lane_after: 4
 - seed: 1013
   key: C
@@ -15119,12 +15119,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1014
   key: F
@@ -15343,8 +15343,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
@@ -15432,7 +15432,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1014
   key: F
@@ -15455,12 +15455,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1014
   key: F
@@ -15539,12 +15539,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 1
+  peer_in_lane_before: 3
   peer_in_lane_after: 3
 - seed: 1014
   key: F
@@ -15567,12 +15567,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 1
+  peer_in_lane_before: 0
   peer_in_lane_after: 4
 - seed: 1014
   key: F
@@ -15875,12 +15875,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1015
   key: F
@@ -16043,12 +16043,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1015
   key: F
@@ -16463,13 +16463,13 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
   peer_in_lane_before: 0
-  peer_in_lane_after: 3
+  peer_in_lane_after: 0
 - seed: 1015
   key: F
   metre: 3/8
@@ -16939,12 +16939,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 4
   peer_in_lane_after: 4
 - seed: 1016
   key: Eb
@@ -17000,7 +17000,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1016
   key: Eb
@@ -17056,7 +17056,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1016
   key: Eb
@@ -17079,12 +17079,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 5
 - seed: 1016
   key: Eb
@@ -17224,7 +17224,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 3
+  peer_in_lane_before: 0
   peer_in_lane_after: 6
 - seed: 1016
   key: Eb
@@ -17247,12 +17247,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1016
   key: Eb
@@ -17387,12 +17387,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1016
   key: Eb
@@ -17471,8 +17471,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
@@ -17561,7 +17561,7 @@ rows:
   peer_notes_before: 3
   peer_notes_after: 3
   peer_in_lane_before: 0
-  peer_in_lane_after: 3
+  peer_in_lane_after: 2
 - seed: 1016
   key: Eb
   metre: 3/4
@@ -17863,8 +17863,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
@@ -17919,8 +17919,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 8
-  walk_notes_changed: 8
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 12
   peer_notes_after: 12
@@ -17947,8 +17947,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -18003,12 +18003,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 6
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1017
   key: C
@@ -18031,13 +18031,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1017
   key: C
   metre: 4/4
@@ -18064,7 +18064,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1017
   key: C
@@ -18171,13 +18171,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1017
   key: C
   metre: 4/4
@@ -18199,13 +18199,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1017
   key: C
   metre: 4/4
@@ -18311,13 +18311,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 1
-  peer_in_lane_after: 2
+  peer_in_lane_after: 1
 - seed: 1017
   key: C
   metre: 4/4
@@ -18395,8 +18395,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -18423,12 +18423,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 7
+  peer_in_lane_before: 3
   peer_in_lane_after: 8
 - seed: 1017
   key: C
@@ -18451,8 +18451,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 8
+  walk_notes_changed: 8
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
@@ -18591,13 +18591,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 8
-  walk_notes_changed: 8
+  notes_changed: 10
+  walk_notes_changed: 10
   fig_notes_changed: 0
   peer_notes_before: 12
   peer_notes_after: 12
-  peer_in_lane_before: 8
-  peer_in_lane_after: 12
+  peer_in_lane_before: 7
+  peer_in_lane_after: 11
 - seed: 1017
   key: C
   metre: 4/4
@@ -18624,7 +18624,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 6
+  peer_in_lane_before: 7
   peer_in_lane_after: 10
 - seed: 1017
   key: C
@@ -18815,12 +18815,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 6
+  peer_in_lane_before: 5
   peer_in_lane_after: 8
 - seed: 1018
   key: C
@@ -18927,12 +18927,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 6
+  peer_in_lane_before: 5
   peer_in_lane_after: 7
 - seed: 1018
   key: C
@@ -18955,12 +18955,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 3
+  peer_in_lane_before: 0
   peer_in_lane_after: 5
 - seed: 1018
   key: C
@@ -19039,8 +19039,8 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
@@ -19179,12 +19179,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1018
   key: C
@@ -19207,12 +19207,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 1
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1018
   key: C
@@ -19235,12 +19235,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 4
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1018
   key: C
@@ -19352,7 +19352,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1018
   key: C
@@ -19380,7 +19380,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 1
+  peer_in_lane_before: 3
   peer_in_lane_after: 4
 - seed: 1018
   key: C
@@ -19464,7 +19464,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1018
   key: C
@@ -19655,12 +19655,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 0
   peer_in_lane_after: 4
 - seed: 1019
   key: F
@@ -19800,7 +19800,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 7
 - seed: 1019
   key: F
@@ -19963,8 +19963,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 2
   peer_notes_after: 2
@@ -20131,12 +20131,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 5
 - seed: 1019
   key: F
@@ -20187,13 +20187,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 1
-  peer_in_lane_after: 0
+  peer_in_lane_before: 2
+  peer_in_lane_after: 5
 - seed: 1019
   key: F
   metre: 3/4
@@ -20215,12 +20215,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 0
   peer_in_lane_after: 5
 - seed: 1019
   key: F
@@ -20299,13 +20299,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
   peer_in_lane_before: 3
-  peer_in_lane_after: 0
+  peer_in_lane_after: 4
 - seed: 1019
   key: F
   metre: 3/4
@@ -20327,13 +20327,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 0
-  peer_in_lane_after: 5
+  peer_in_lane_before: 4
+  peer_in_lane_after: 4
 - seed: 1019
   key: F
   metre: 3/4
@@ -20360,7 +20360,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 4
 - seed: 1019
   key: F
@@ -20439,12 +20439,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1019
   key: F
@@ -20529,7 +20529,7 @@ rows:
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 0
-  peer_in_lane_after: 1
+  peer_in_lane_after: 3
 - seed: 1019
   key: F
   metre: 3/4
@@ -20803,12 +20803,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 6
 - seed: 1020
   key: F
@@ -20948,8 +20948,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 0
-  peer_in_lane_after: 4
+  peer_in_lane_before: 1
+  peer_in_lane_after: 2
 - seed: 1020
   key: F
   metre: 6/8
@@ -20971,12 +20971,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 3
+  peer_in_lane_before: 0
   peer_in_lane_after: 6
 - seed: 1020
   key: F
@@ -20999,12 +20999,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1020
   key: F
@@ -21083,13 +21083,13 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 1
-  peer_in_lane_after: 3
+  peer_in_lane_after: 1
 - seed: 1020
   key: F
   metre: 6/8
@@ -21111,13 +21111,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 0
-  peer_in_lane_after: 7
+  peer_in_lane_before: 1
+  peer_in_lane_after: 1
 - seed: 1020
   key: F
   metre: 6/8
@@ -21144,8 +21144,8 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
-  peer_in_lane_after: 3
+  peer_in_lane_before: 2
+  peer_in_lane_after: 6
 - seed: 1020
   key: F
   metre: 6/8
@@ -21167,8 +21167,8 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -21279,13 +21279,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 3
-  peer_in_lane_after: 6
+  peer_in_lane_before: 2
+  peer_in_lane_after: 4
 - seed: 1020
   key: F
   metre: 6/8
@@ -21307,12 +21307,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 2
+  peer_in_lane_before: 4
   peer_in_lane_after: 5
 - seed: 1020
   key: F
@@ -21424,7 +21424,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 4
+  peer_in_lane_before: 3
   peer_in_lane_after: 5
 - seed: 1020
   key: F
@@ -21447,12 +21447,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 4
+  peer_in_lane_before: 5
   peer_in_lane_after: 8
 - seed: 1020
   key: F
@@ -21475,12 +21475,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 9
-  walk_notes_changed: 9
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 9
 - seed: 1020
   key: F
@@ -21503,8 +21503,8 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -21531,8 +21531,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
@@ -21615,12 +21615,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 8
 - seed: 1020
   key: F
@@ -21643,12 +21643,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
-  peer_in_lane_before: 1
+  peer_in_lane_before: 0
   peer_in_lane_after: 3
 - seed: 1020
   key: F
@@ -21816,7 +21816,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 3
+  peer_in_lane_before: 5
   peer_in_lane_after: 9
 - seed: 1021
   key: Bb
@@ -21839,12 +21839,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 8
+  peer_in_lane_before: 7
   peer_in_lane_after: 10
 - seed: 1021
   key: Bb
@@ -21867,13 +21867,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
-  peer_in_lane_after: 6
+  peer_in_lane_before: 2
+  peer_in_lane_after: 4
 - seed: 1021
   key: Bb
   metre: 9/8
@@ -21895,12 +21895,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 3
+  peer_in_lane_before: 5
   peer_in_lane_after: 9
 - seed: 1021
   key: Bb
@@ -21951,8 +21951,8 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
@@ -22041,7 +22041,7 @@ rows:
   peer_notes_before: 5
   peer_notes_after: 5
   peer_in_lane_before: 1
-  peer_in_lane_after: 5
+  peer_in_lane_after: 4
 - seed: 1021
   key: Bb
   metre: 9/8
@@ -22208,7 +22208,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
-  peer_in_lane_before: 2
+  peer_in_lane_before: 6
   peer_in_lane_after: 10
 - seed: 1021
   key: Bb
@@ -22231,12 +22231,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 5
+  peer_in_lane_before: 3
   peer_in_lane_after: 8
 - seed: 1021
   key: Bb
@@ -22371,12 +22371,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 8
 - seed: 1021
   key: Bb
@@ -22567,12 +22567,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 12
-  walk_notes_changed: 12
+  notes_changed: 10
+  walk_notes_changed: 10
   fig_notes_changed: 0
   peer_notes_before: 12
   peer_notes_after: 12
-  peer_in_lane_before: 2
+  peer_in_lane_before: 3
   peer_in_lane_after: 12
 - seed: 1021
   key: Bb
@@ -22651,8 +22651,8 @@ rows:
   seat_moved: true
   census_vi_moves: null
   move_class: continuity
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 8
+  walk_notes_changed: 8
   fig_notes_changed: 0
   peer_notes_before: 11
   peer_notes_after: 11
@@ -22679,8 +22679,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 8
+  walk_notes_changed: 8
   fig_notes_changed: 0
   peer_notes_before: 10
   peer_notes_after: 10
@@ -22875,12 +22875,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 6
-  walk_notes_changed: 6
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1022
   key: Bb
@@ -23132,7 +23132,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1022
   key: Bb
@@ -23155,13 +23155,13 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 3
-  peer_in_lane_after: 6
+  peer_in_lane_after: 5
 - seed: 1022
   key: Bb
   metre: 3/4
@@ -23273,7 +23273,7 @@ rows:
   peer_notes_before: 6
   peer_notes_after: 6
   peer_in_lane_before: 0
-  peer_in_lane_after: 6
+  peer_in_lane_after: 5
 - seed: 1022
   key: Bb
   metre: 3/4
@@ -23547,13 +23547,13 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
-  peer_in_lane_after: 3
+  peer_in_lane_before: 1
+  peer_in_lane_after: 2
 - seed: 1022
   key: Bb
   metre: 3/4
@@ -23580,7 +23580,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 4
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1022
   key: Bb
@@ -23608,7 +23608,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1022
   key: Bb
@@ -23631,12 +23631,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 5
+  peer_in_lane_before: 1
   peer_in_lane_after: 6
 - seed: 1022
   key: Bb
@@ -24023,12 +24023,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 3
+  peer_in_lane_before: 4
   peer_in_lane_after: 8
 - seed: 1023
   key: C
@@ -24051,12 +24051,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 2
+  peer_in_lane_before: 5
   peer_in_lane_after: 8
 - seed: 1023
   key: C
@@ -24079,12 +24079,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 5
+  peer_in_lane_before: 4
   peer_in_lane_after: 9
 - seed: 1023
   key: C
@@ -24196,7 +24196,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 9
 - seed: 1023
   key: C
@@ -24219,12 +24219,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 8
-  walk_notes_changed: 8
+  notes_changed: 5
+  walk_notes_changed: 5
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 1
+  peer_in_lane_before: 4
   peer_in_lane_after: 9
 - seed: 1023
   key: C
@@ -24247,8 +24247,8 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 7
   peer_notes_after: 7
@@ -24336,7 +24336,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 9
 - seed: 1023
   key: C
@@ -24359,12 +24359,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 7
-  walk_notes_changed: 7
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 8
   peer_notes_after: 8
-  peer_in_lane_before: 1
+  peer_in_lane_before: 4
   peer_in_lane_after: 8
 - seed: 1023
   key: C
@@ -24387,13 +24387,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 7
+  walk_notes_changed: 7
   fig_notes_changed: 0
   peer_notes_before: 9
   peer_notes_after: 9
   peer_in_lane_before: 4
-  peer_in_lane_after: 9
+  peer_in_lane_after: 7
 - seed: 1023
   key: C
   metre: 9/8
@@ -24667,12 +24667,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1024
   key: F
@@ -24891,12 +24891,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 1
-  walk_notes_changed: 1
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 4
 - seed: 1024
   key: F
@@ -24919,12 +24919,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1024
   key: F
@@ -24947,12 +24947,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 1
+  walk_notes_changed: 1
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 0
+  peer_in_lane_before: 2
   peer_in_lane_after: 3
 - seed: 1024
   key: F
@@ -24980,7 +24980,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 0
+  peer_in_lane_before: 3
   peer_in_lane_after: 4
 - seed: 1024
   key: F
@@ -25003,12 +25003,12 @@ rows:
   seat_moved: true
   census_vi_moves: true
   move_class: octave_to_home
-  notes_changed: 3
-  walk_notes_changed: 3
+  notes_changed: 2
+  walk_notes_changed: 2
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
-  peer_in_lane_before: 0
+  peer_in_lane_before: 1
   peer_in_lane_after: 3
 - seed: 1024
   key: F
@@ -25115,12 +25115,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 4
+  walk_notes_changed: 4
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1024
   key: F
@@ -25143,12 +25143,12 @@ rows:
   seat_moved: false
   census_vi_moves: true
   move_class: null
-  notes_changed: 0
-  walk_notes_changed: 0
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
-  peer_in_lane_before: 4
+  peer_in_lane_before: 1
   peer_in_lane_after: 4
 - seed: 1024
   key: F
@@ -25171,12 +25171,12 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 5
-  walk_notes_changed: 5
+  notes_changed: 6
+  walk_notes_changed: 6
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 4
   peer_in_lane_after: 6
 - seed: 1024
   key: F
@@ -25199,8 +25199,8 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 0
+  walk_notes_changed: 0
   fig_notes_changed: 0
   peer_notes_before: 3
   peer_notes_after: 3
@@ -25232,7 +25232,7 @@ rows:
   fig_notes_changed: 0
   peer_notes_before: 6
   peer_notes_after: 6
-  peer_in_lane_before: 1
+  peer_in_lane_before: 2
   peer_in_lane_after: 6
 - seed: 1024
   key: F
@@ -25255,12 +25255,12 @@ rows:
   seat_moved: false
   census_vi_moves: null
   move_class: null
-  notes_changed: 2
-  walk_notes_changed: 2
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 5
   peer_notes_after: 5
-  peer_in_lane_before: 3
+  peer_in_lane_before: 2
   peer_in_lane_after: 5
 - seed: 1024
   key: F
@@ -25339,13 +25339,13 @@ rows:
   seat_moved: false
   census_vi_moves: false
   move_class: null
-  notes_changed: 4
-  walk_notes_changed: 4
+  notes_changed: 3
+  walk_notes_changed: 3
   fig_notes_changed: 0
   peer_notes_before: 4
   peer_notes_after: 4
   peer_in_lane_before: 0
-  peer_in_lane_after: 4
+  peer_in_lane_after: 0
 - seed: 1024
   key: F
   metre: 3/4

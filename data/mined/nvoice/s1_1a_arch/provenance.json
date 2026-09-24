@@ -1,6 +1,6 @@
 {
  "tool": "tools/nvoice_s1_1a_reporter.py",
- "run_at": "2026-09-24T07:24:17+02:00",
+ "run_at": "2026-09-24T10:18:38+02:00",
  "genre": "prelude_arch",
  "register_slice": "preludes",
  "seeds": [
@@ -37,7 +37,7 @@
   1021
  ],
  "code": {
-  "head": "f60695cfc44a33774fbafaca66f481fa1d8463fc",
+  "head": "1c2e06b346344020be6239614b02ab142ff6086a",
   "import_closure_files": 815,
   "import_closure_scan_roots": [
    "src",
