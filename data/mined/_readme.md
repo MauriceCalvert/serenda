@@ -70,6 +70,28 @@ census (i) (`plan_census_2v/seat_clearance.yaml`, whose sha256 the provenance st
 registration's). Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A pre-S1.3 measurement: once B1
 wires A1 into the walk spans the reporter refuses at its own precondition, so the topic is reproduced at the commit its
 provenance names.
+`s1_4_solo/` is S1.4's DARK REPORTER (`tools/nvoice_s1_4_reporter.py`, prelude_voices.md §10 S1.4): per plan of the census
+population, HEAD's own register chain solved three ways -- HEAD; S14, each T walk bar (a D.solo span's non-runner, its
+texture seat role T) replaced by production's voiceless tacet node (`register_script_costs.tacet_nodes`); and the
+GAPLESS diagnostic, those bars deleted -- each followed by the later windows, the ledger, the report-only validator and
+the presence rule (`src/planner/register_presence.py`). A BLOCK is a maximal run of T bars resting one voice; its
+WALK RUN is HEAD's spans before it, taken back along the DP chain from the block's first T walk while each shares a
+voice with the span after it, and never into an earlier block -- the only spans before a block the DP's seam edge lets
+S14 move. It follows the chain, not the bar numbers, so the walk either side of a mid-piece cadence (which has no
+span) is one run. A bar AFTER a block moves only where the chain's next span shares the block's T voice (the T voice
+walking on after the solo); such a move is outside every walk run -- a hard stop, since S1.4's prediction rests on each
+block being the chain's tail or followed by another voice's walk -- unless it lies in a later block's walk run.
+`solo_solve.yaml` holds one row per (voice, bar, window) HEAD or S14 scripts on a plan with a T seat (both lanes,
+whether it moved, whether it is `reseated` -- moved and still scripted in S14, a lane re-seated rather than voided,
+its sound left to the render -- in a block, in the walk run or outside every one), the per-plan summaries (the blocks
+and walk runs, moves per class, per solve the violations, `reentry` rows, the script regime's ladder entry and the
+presence faults, `gapless_equal`, the gather's bar, the tacet-to-sounding boundaries, the close's body floor and its
+final's `floor_walk` flag) and the totals, with the cross-checks against census (iii) (`plan_census_2v/solo.yaml`: the
+blocks, HEAD's seats inside and before each, and a re-entry exactly where the block's `after_reason` names a span
+after it) and census (i) (the T spun windows per plan, as census (i)'s own DP pool counts them), both sha256s stamped
+beside the population's and the registration's. Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A
+pre-S1.4 measurement: once S1.4's B3 asserts presence in the register step the reporter refuses at its own
+precondition, before it reads a census artefact, so the topic is reproduced at the commit its provenance names.
 `plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/census_nvoice_plans.py`).
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the
 pipeline's own files, other tools write into a slice folder (the full list is

@@ -8,8 +8,9 @@ tests hold on every window, S13 seats from HEAD's own set, HEAD's re-solve is th
 layer) -- never a measured number (E008). Once B1 lands the smoke test must be flipped to assert the landed refusal,
 the S1.1a precedent. Falsifiers (E007): a chain whose walk spans already name an A1 row ("S1.3 has landed"), a walk
 span without C29's apex hook, a solver refusal that is not the empty-admissible one, a malformed A1 row, a malformed or
-duplicated census (i) row, a plan filter or approved plan outside the population, and a cross-check that disagrees
-with the census are each REFUSED or reported as a mismatch.
+duplicated census (i) row, and a cross-check that disagrees with the census are each REFUSED or reported as a
+mismatch. The CLI shell (the plan arguments, the population, the approved plans, the staging) is the shared one's,
+held by `nvoice_reporter_shell_test`.
 """
 from __future__ import annotations
 
@@ -213,21 +214,7 @@ def check_a_malformed_census_row_is_refused(rows: list[dict[str, object]]) -> No
         reporter.census_windows(rows)
 
 
-# -- the arguments and the totals ------------------------------------------------------------------------------------
-
-def check_a_plan_argument_reads_as_genre_and_seeds() -> None:
-    assert reporter.plan_seeds("g:1,20") == ("g", (1, 20))
-    for text in ("g", "g:", ":1", "g:1,x"):
-        with pytest.raises(AssertionError, match="is not `genre:seed"):
-            reporter.plan_seeds(text)
-
-
-def check_a_plan_or_an_approved_seed_outside_the_population_is_refused() -> None:
-    with pytest.raises(AssertionError, match="are not plans of the census population"):
-        reporter.population([(GENRE, (1,))])
-    with pytest.raises(AssertionError, match="are not plans of the census population"):
-        reporter.approved_plans(GENRE, (1,), [])
-
+# -- the totals ------------------------------------------------------------------------------------------------------
 
 def _plan(seed: int, *, refused: str | None = None, approved: bool = False, entry: str | None = None,
           floors: dict[str, int] | None = None) -> dict[str, object]:

@@ -38,14 +38,12 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
-import yaml
-
 import nvoice_s1_1a_plan as plan_layer
 import nvoice_s1_1a_render as render_layer
-from nvoice_code_state import (PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state,
-                               write_plan_provenance)
+from nvoice_code_state import PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state
 from nvoice_plan_population_load import load_plan_population
 from nvoice_plan_read import DONE, brief_dict, plan_read, tally
+from nvoice_reporter_shell import stage
 from nvoice_settings import PROVENANCE_FILE
 
 TOOL = "tools/nvoice_s1_1a_reporter.py"
@@ -139,16 +137,6 @@ def provenance(topic: Path, *, genre: str, slice_name: str, seeds: Sequence[int]
             "artefacts": [ARTEFACT, PROVENANCE_FILE]}
 
 
-def stage(topic: Path, artefact: Mapping[str, object], record: Mapping[str, object]) -> None:
-    """The old provenance first (a part-written topic never pins a HEAD to a table it did not write), the table,
-    the provenance LAST."""
-    topic.mkdir(parents=True, exist_ok=True)
-    (topic / PROVENANCE_FILE).unlink(missing_ok=True)
-    (topic / ARTEFACT).write_text(yaml.safe_dump(dict(artefact), sort_keys=False, width=120, allow_unicode=False),
-                                  encoding="utf-8")
-    write_plan_provenance(topic, record)
-
-
 def report(per_seed: Sequence[Mapping[str, object]], total: Mapping[str, object]) -> None:
     for s in per_seed:
         p, c, r = s["plan"], s["counts"] or {}, s["render"] or {}
@@ -183,8 +171,9 @@ def main(argv: Sequence[str]) -> int:
         print(f"[{len(per_seed)}/{len(seeds)}] {args.genre} {seed}: {summary['plan']['stage_reached']}", flush=True)
     total = totals(per_seed, args.audition)
     record = provenance(topic, genre=args.genre, slice_name=args.slice_name, seeds=seeds, audition=args.audition)
-    stage(topic, {"summary": {"genre": args.genre, SLICE_KEY: args.slice_name, "per_seed": per_seed,
-                              "totals": total}, "rows": rows}, record)
+    stage(topic=topic, name=ARTEFACT, artefact={"summary": {"genre": args.genre, SLICE_KEY: args.slice_name,
+                                                            "per_seed": per_seed, "totals": total}, "rows": rows},
+          record=record)
     report(per_seed, total)
     print(f"elapsed {time.perf_counter() - started:.1f}s")
     return 0

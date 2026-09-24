@@ -3,15 +3,17 @@ under the total lexicographic tie-break, the tie-break must be total, and the gl
 not lock to a greedy prev-domination chain (the seed-23 rosalia class). The S1.0 hooks
 (prelude_voices.md S10 C11: `admissible`, `edge_admissible`, `free_voices`) are honoured and
 still optimal against a brute force that applies them itself, and a span they leave empty is an
-L030 refusal by name (RQ12).
+L030 refusal by name (RQ12). A TACET node (`register_script_costs.tacet_nodes`, prelude_voices.md
+S10 S1.4: voiceless, one empty state at cost 0) is held to the same brute force mid-chain and at
+the tail.
 """
 import itertools
 from dataclasses import replace
 
 import pytest
 
-from common.testing.dto_builders import a_scoring
-from planner.register_script_costs import DPSpan, voice_candidates
+from common.testing.dto_builders import a_figuration_spec, a_scoring
+from planner.register_script_costs import DPSpan, tacet_nodes, voice_candidates
 from planner.register_script_solve import (_edge_cost, _seats, _span_value, _states,
                                            solve_placements)
 
@@ -54,6 +56,13 @@ def _instances():
     yield (_span(voices=(0,), candidates={0: (55, 67, 79)}, home_seat={0: 66}),
            _span(voices=(1,), candidates={1: (43, 55)}, home_seat={1: 50}),      # tacet gap on 0
            _span(voices=(0, 1), candidates={0: (55, 67), 1: (43, 55)}, home_seat={0: 60, 1: 48}))
+    (tacet,) = tacet_nodes(fg=a_figuration_spec(start_bar=1, bars=1))            # S1.4: a voiceless node
+    yield (_span(voices=(1,), candidates={1: (48, 60)}, home_seat={1: 57}), tacet,
+           _span(voices=(1,), candidates={1: (48, 60)}, home_seat={1: 50}))
+    yield (_span(voices=(0, 1), candidates={0: (60, 72), 1: (43, 55)}, home_seat={0: 70, 1: 52}), tacet,
+           _span(voices=(1,), candidates={1: (41, 53, 65)}, home_seat={1: 60}),
+           _span(voices=(0,), candidates={0: (62, 74)}, home_seat={0: 71}))
+    yield (_span(voices=(1,), candidates={1: (36, 48, 60)}, home_seat={1: 47}), tacet)   # at the tail
 
 
 def check_dp_matches_bruteforce() -> None:

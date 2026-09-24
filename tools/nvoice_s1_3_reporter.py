@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import hashlib
 import sys
 import time
 from pathlib import Path
@@ -46,10 +45,10 @@ import yaml
 import census_nvoice_plans as census
 import nvoice_s1_3_plan as plan_layer
 import plan_census_seats as seats
-from nvoice_code_state import (PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state,
-                               write_plan_provenance)
-from nvoice_plan_population_load import POPULATION_FILE, PlanKey, load_plan_population
+from nvoice_code_state import PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state
+from nvoice_plan_population_load import POPULATION_FILE, PlanKey
 from nvoice_plan_read import DONE, plan_read
+from nvoice_reporter_shell import approved_plans, file_sha256, plan_seeds, population, stage
 from nvoice_settings import PROVENANCE_FILE
 
 TOOL = "tools/nvoice_s1_3_reporter.py"
@@ -60,34 +59,6 @@ MATCH, MISMATCH = "match", "mismatch"
 CENSUS_KEYS = ("genre", "seed", "bar", "window", "class", "head_seat")   # the census (i) columns read here
 Window = tuple[str, int, int]            # (genre, seed, bar): a first window
 CensusRows = Mapping[tuple[str, int, int, int], Mapping[str, object]]
-
-
-def plan_seeds(text: str) -> tuple[str, tuple[int, ...]]:
-    """`genre:seed,seed,...` read as (genre, seeds)."""
-    genre, sep, seeds = text.partition(":")
-    assert sep and genre and seeds and all(part.isdigit() for part in seeds.split(",")), (
-        f"S1.3 reporter: {text!r} is not `genre:seed,seed,...`")
-    return genre, tuple(int(part) for part in seeds.split(","))
-
-
-def population(filters: Sequence[tuple[str, tuple[int, ...]]]) -> tuple[PlanKey, ...]:
-    """The census population's plans, narrowed to `filters` (none = all), each of which must be one of them."""
-    keys = load_plan_population(CENSUS_TOPIC)
-    wanted = {(genre, seed) for genre, seeds in filters for seed in seeds}
-    unknown = sorted(wanted - {(genre, seed) for genre, seed, _key in keys})
-    assert not unknown, f"S1.3 reporter: {unknown} are not plans of the census population {CENSUS_TOPIC}"
-    return tuple(key for key in keys if not wanted or key[:2] in wanted)
-
-
-def approved_plans(referent_genre: str, referent: Sequence[int] | None,
-                   extra: Sequence[tuple[str, tuple[int, ...]]]) -> set[tuple[str, int]]:
-    """The P4-approved plans: the registration's referent seeds of its genre, and each `--approved` genre's seeds --
-    every one a plan of the census population."""
-    approved = {(referent_genre, seed) for seed in referent or ()} | {
-        (genre, seed) for genre, seeds in extra for seed in seeds}
-    unknown = sorted(approved - {(genre, seed) for genre, seed, _key in load_plan_population(CENSUS_TOPIC)})
-    assert not unknown, f"S1.3 reporter: the approved plans {unknown} are not plans of the census population"
-    return approved
 
 
 def census_windows(rows: Sequence[Mapping[str, object]]) -> dict[tuple[str, int, int, int], Mapping[str, object]]:
@@ -168,10 +139,6 @@ def totals(per_plan: Sequence[Mapping[str, object]], rows: Sequence[Mapping[str,
                            for name in plan_layer.DIAGNOSTICS}}
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def provenance(topic: Path, *, keys: Sequence[PlanKey], approved: set[tuple[str, int]],
                registration_sha256: str) -> dict[str, object]:
     """The run's record, its draw path ASSERTED clean over the whole import closure; nothing written."""
@@ -179,20 +146,10 @@ def provenance(topic: Path, *, keys: Sequence[PlanKey], approved: set[tuple[str,
     return {"tool": TOOL, "run_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
             "plans": [list(key) for key in keys], "p4_approved": sorted([list(a) for a in approved]),
             "census": {"topic": CENSUS_TOPIC.relative_to(REPO).as_posix(), "registration_sha256": registration_sha256,
-                       "population_sha256": _sha256(CENSUS_TOPIC / POPULATION_FILE),
-                       "seat_clearance_sha256": _sha256(CENSUS_TOPIC / seats.ARTEFACT)},
+                       "population_sha256": file_sha256(path=CENSUS_TOPIC / POPULATION_FILE),
+                       "seat_clearance_sha256": file_sha256(path=CENSUS_TOPIC / seats.ARTEFACT)},
             "code": state, "dirty_measurement_files": sorted(set(dirty_paths(PLAN_MEASUREMENT_ROOTS)) & set(import_closure())),
             "artefacts": [ARTEFACT, PROVENANCE_FILE]}
-
-
-def stage(topic: Path, artefact: Mapping[str, object], record: Mapping[str, object]) -> None:
-    """The old provenance first (a part-written topic never pins a HEAD to a table it did not write), the table,
-    the provenance LAST."""
-    topic.mkdir(parents=True, exist_ok=True)
-    (topic / PROVENANCE_FILE).unlink(missing_ok=True)
-    (topic / ARTEFACT).write_text(yaml.safe_dump(dict(artefact), sort_keys=False, width=120, allow_unicode=False),
-                                  encoding="utf-8")
-    write_plan_provenance(topic, record)
 
 
 def _brief(block: Mapping[str, object]) -> dict[str, object]:
@@ -233,8 +190,9 @@ def main(argv: Sequence[str]) -> int:
     args = ap.parse_args(argv)
     topic = args.topic.resolve()
     plan_draw_state(topic)   # a dirty draw path refuses before a single plan is built
-    reg, keys = census.registration(CENSUS_TOPIC), population(args.plans)
-    approved = approved_plans(reg.referent_genre, reg.p4_approved, args.approved)
+    reg, keys = census.registration(topic=CENSUS_TOPIC), population(census_topic=CENSUS_TOPIC, filters=args.plans)
+    approved = approved_plans(census_topic=CENSUS_TOPIC, referent_genre=reg.referent_genre, referent=reg.p4_approved,
+                              extra=args.approved)
     census_rows = census_windows(yaml.safe_load((CENSUS_TOPIC / seats.ARTEFACT).read_text(encoding="utf-8"))["rows"])
     started, per_plan, rows = time.perf_counter(), [], []
     for genre, seed, home_key in keys:
@@ -247,7 +205,8 @@ def main(argv: Sequence[str]) -> int:
                         refused_bars(per_plan, plan_layer.S13))
     total = totals(per_plan, rows)
     record = provenance(topic, keys=keys, approved=approved, registration_sha256=reg.sha256)
-    stage(topic, {"summary": {"per_plan": per_plan, "totals": total, "cross_check": check}, "rows": rows}, record)
+    stage(topic=topic, name=ARTEFACT, artefact={"summary": {"per_plan": per_plan, "totals": total, "cross_check": check},
+                                                "rows": rows}, record=record)
     report(per_plan, total, check)
     print(f"elapsed {time.perf_counter() - started:.1f}s")
     return 0

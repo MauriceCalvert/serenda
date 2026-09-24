@@ -13,7 +13,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   plan-hard clearance from its runner over HEAD's own candidates: the runner roots, the `admissible` hook on
   every chord window and the hook composition (prelude_voices.md §10 S1.3; wired at B1 into `_figuration_bars`,
   after C29's apex hook, which is why it imports nothing from `register_script_costs`; measured first by
-  `tools/nvoice_s1_3_reporter.py`);
+  `tools/nvoice_s1_3_reporter.py`); `register_presence.py` — the PRESENCE rule, T iff None: the texture's seats
+  are the authority for R/C/H/T, so the runner is never scripted and a non-runner is None in the script exactly
+  where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
+  and presence", §10 S1.4; unwired until S1.4 B3, which asserts it in `run_register_plan` right after the solve;
+  measured first by `tools/nvoice_s1_4_reporter.py`);
 - `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
   register hull artefact in the rank schema (one loader at every N, S1.0 C9), its hull axes, and the per-piece
   frame drawn from it;

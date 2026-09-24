@@ -79,9 +79,13 @@ SEAT_MATERIAL_FIGURE: str = "figure"
 # A non-runner in a D.solo span, rendered and then dropped by the span loop (S1.0 C7 to S1.4, when a
 # solo's non-runners stop being rendered at all). Its seat is role T.
 SEAT_MATERIAL_DROPPED: str = "dropped_after_render"
+# A seat that RESTS: the material a T seat takes once S1.4 B1 retires `dropped_after_render` (a D.solo
+# non-runner is then `(T, rest)`, neither rendered nor, from B3, scripted). Named at S1.4 R, whose presence
+# fixtures build the T seat in that form already.
+SEAT_MATERIAL_REST: str = "rest"
 SEAT_MATERIALS: frozenset[str] = frozenset({
     SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
-    SEAT_MATERIAL_DROPPED, "rest",
+    SEAT_MATERIAL_DROPPED, SEAT_MATERIAL_REST,
 })
 
 # The PRINCIPAL companion's row per span FAMILY (prelude_voices.md S4.6; E, C2): its role, its material and

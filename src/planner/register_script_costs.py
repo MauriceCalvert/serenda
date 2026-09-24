@@ -11,6 +11,11 @@ from the bar's own chord root (`root_degree_in_frame(slot_at(grid, bar))`), so t
 cost `|seat-home|` + edge cost `|seat-prev_bar|` IS the state joint cost the render seats to a
 zero-distance winner; the imitative chain yields per-span entry/episode DPSpans over a moderate
 default reach (tonic-anchored, unchanged -- the exact material reach is an S3/S4 concern).
+
+A bar whose walk voice is TACET (a D.solo span's non-runner, prelude_voices.md S10 S1.4) is one
+VOICELESS node (`tacet_nodes`): one empty state at cost 0, sharing no voice with either neighbour, so
+no seam edge crosses it and the assembly leaves its bars None. Stated at S1.4 R for the dark reporter;
+`_figuration_bars` builds it from S1.4 B3.
 """
 from collections.abc import Callable, Mapping
 from fractions import Fraction
@@ -43,7 +48,7 @@ _DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-
 @dataclass(frozen=True)
 class DPSpan:
     bars: tuple[int, ...]                          # 1-based bars this span fills
-    voices: tuple[int, ...]                        # sounding voices, ascending
+    voices: tuple[int, ...]                        # sounding voices, ascending; EMPTY on a tacet node
     candidates: dict[int, tuple[int, ...]]         # voice -> ordered seat candidates (root MIDI)
     home_seat: dict[int, int]                      # voice -> home in SEAT space
     window: dict[int, dict[int, tuple[int, int]]]  # voice -> seat -> (lo, hi) sounding-surface
@@ -160,6 +165,16 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
                               spec=fg, roles=roles, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
                               runners=runners))))
     return out
+
+
+def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
+    """One VOICELESS node per bar of a span whose walk voice is tacet (prelude_voices.md S10 S1.4): one empty
+    state at cost 0 that shares no voice with a neighbour, so no seam edge crosses it (the solver's tacet
+    promise, register_script_solve's module docstring) and `assemble_script` leaves its bars None. A node, not
+    a gap: deleting the bars would join the spans either side of a solo that is not the chain's tail. Stated
+    once for `_figuration_bars` (from S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
+    return [DPSpan(bars=(bar,), voices=(), candidates={}, home_seat={}, window={})
+            for bar in range(fg.start_bar, fg.start_bar + fg.bars)]
 
 
 def _apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
