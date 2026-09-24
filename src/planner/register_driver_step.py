@@ -1,10 +1,13 @@
-"""The driver's DARK register plan step (register_authority_specs.md S4, S4.8 wiring).
+"""The driver's register plan step (register_authority_specs.md S4, S4.8 wiring).
 
 One call the driver makes right after the plan is built, before any note is rendered: read the
 plan's frame (drawn by `formal_planner.plan` before the spans, S1.0 C8), classify the events, solve
 the script, build + validate (report-only) the ledger, run the ladder if it reports anything, and
-trace the planned table. No renderer reads the result -- S1
-is byte-inert (E008); the ONLY production readers are this dark path and the tracer. Membership
+trace the planned table. The script is READ: its walk seats are stamped onto the spun spans' lane door
+(`GaitVariant.lanes`, S1.0 C14), the spun seat's input, and the close handover stamps the frame's gather and
+the script's body floor onto the final retrieved cadence (C17). On the dark imitative chain the ledger only
+reports -- the ladder never climbs there, only its entry line is traced -- and only the scripted chain's
+gate refuses. Membership
 is DATA, never a genre name in code (M010, finding #0339): a genre that declares
 `register_slice:` in its YAML draws the hull of that slice; the canon takes the degenerate exempt
 path off its `canon:` lock (S4.7); every other genre returns None (its register authority joins
@@ -38,7 +41,8 @@ class RegisterPlanResult:
 
 def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
                       pair: GeneratedSubjectPair | None = None) -> RegisterPlanResult | None:
-    """Draw + solve + validate the register plan, dark; None where no artefact covers the genre.
+    """Solve + validate the register plan on the plan's frame (drawn in formal_planner, S1.0 C8); None where the
+    genre draws no frame.
 
     `pair` is the imitative chain's material: its entries claim their own lines' reach
     (`entry_material_reach`), so the plan must be handed the pair that sounds them."""
@@ -69,9 +73,9 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # The LADDER belongs to the gating regime (Q1, below). Its rungs change the DP's input and
     # its terminal rung REFUSES the seed (L030), which is a proportionate answer for a plan a
     # renderer reads and an indefensible one for a plan nothing reads: the imitative chain is
-    # dark, and a piece may not be thrown away because a diagnostic could not be proved. The
-    # ladder's own docstring still reads the other way (rung 5 refuses "on a committed-subject
-    # path"); that predates Q1 and Q1 governs. Measured on the imitative chain once its windows
+    # dark, and a piece may not be thrown away because a diagnostic could not be proved (the ladder's
+    # docstring says so since S1.0 C24; before, it read the other way, predating Q1). Measured on the
+    # imitative chain once its windows
     # became the material's real extent: one 1-semitone apex breach on invention C/1000 came back
     # from rung 1 -- which drops the top candidate from EVERY span, harmless while a span had one
     # candidate -- with nine seam-reach violations, and rung 5 refused the seed. Six of twelve

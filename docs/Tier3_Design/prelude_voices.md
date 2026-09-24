@@ -994,7 +994,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 **RegisterScript** (domain_register.py)
 - Keyed (voice, bar, window). A bar with one window has w=0 only.
 - `window()` gains the window index.
-- The validators iterate windows. A split bar's w=1 entries appear from S1.0 (the derived principal seat) and are judged from S1.3.
+- The validators iterate windows. A split bar's w=1 entries appear from S1.0 (the derived principal seat) and are judged from S1.3. The realized trace reads them per window since C24 (`R3 Realized bar B wW`, each window's median against its own planned target; a pooled median against w=0's target reported the second chord's seat as drift).
 - **As built at S1.0 (C12):** `bars` stays each bar's FIRST window (w=0) per voice, and `RegisterScript.later` maps (voice, bar, w>=1) to a split bar's later windows; the script refuses a later window on a TACET first window, a w=0 or skipped window, and an unscripted voice or bar. `window(..., w=0)` reads either, refusing a window the bar does not have, and keeps its event guard at every w. `planner/register_later_windows.with_later_windows` derives the principal's (the walk voice's) later windows of every split spun bar: the target is the support root `register.support_seat.pair_seats_at` seats for that chord window aimed at the bar's first-window target -- `pair_seats` is `pair_seats_at` aimed at `support_target`, the stamped walk seat -- so it is the render's own pick; the bounds are the first window's. `solve_register_script` and `apply_ladder` (each rung, from its own first windows) attach it; every validator, the ledger, `_body_floor`, `_walk_targets` and the R2 trace read w=0 only. The split was the half-bar clock's until now (prelude_break_plan.md S5.3 B3), decided at render alone. **The two kinds of target differ until S1.3, and S1.3 must read them so:** a w=0 target is the DP's AIM (the render's `support_octave` may re-octave it to clear the figure -- census (i)'s `reoctave` class), while a w>=1 target is the render's SEAT, after that filter, and may lie outside the first window's copied bounds. S1.3 makes w=0 the lane's own clearing seat, which is when the two mean the same thing; its validators will also need to enumerate a bar's windows, since `window(w>=1)` refuses an unscripted one rather than returning None.
 
 **DPSpan**
@@ -1109,7 +1109,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 **DP nodes (one solver, co-equal costs, class-keyed grain).**
 - **Principal, figuration material:** one node per bar, its downbeat window. This is HEAD's grain (register_script_costs.py:105-111).
   - Its second window in a split bar is DERIVED at plan time by HEAD's render rule: the second chord's root seat nearest the bar seat among those clearing the planned figure root by 8 on its own side, at or below for a bass-led (upper) principal, widest gap if none clears (spun_seat.py:58-103, :157-180).
-  - That rule moves into one shared seat function in `register/`, read by the planner and the render (A007); `bar_windows` (realizer/realize_window.py:39) moves there with it (ruled 2026-09-23). The derived seat's node cost is not counted (`free_voices` excludes it), so the downbeat optimum is HEAD's.
+  - That rule moves into one shared seat function in `register/`, read by the planner and the render (A007); `bar_windows` (realizer/realize_window.py:39) moves there with it (ruled 2026-09-23). The derived seat is no DP node at all -- `with_later_windows` derives it after the solve (C12) -- so the downbeat optimum is HEAD's by construction, and S1.3's check of the w=1 seat is an `admissible` closure over the node's w=0 seat. (Revision 7 named `free_voices` as the exclusion here; the build derived the seat outside the DP instead, and `free_voices`' reader is S2's secondary window nodes, below -- S1.0 Chaz pass, 2026-09-24.)
 - **Secondaries (N>=3):** a node per chord window, pedal windows included. The runner's and the principal's planned seats are context rows at each node.
 - **Imitative material:** entry and episode spans, as HEAD (register_script_costs.py:115-180, built at :217-218).
 - **Edges.** Continuity edges join nodes sharing a voice. At a carrier swap the principal's edge drops because it changes voice index (S13.8 decision 2). A secondary keeps its edge across an outer swap.
@@ -2204,7 +2204,7 @@ One row per audition (§5.3): C1 clock, C2 strike rules, C3 density, C4 clearanc
 - Hold patterns before the solve, with DP tie rows.
 - Arcs and phi, with draw-time feasibility.
 - No quotes (Q3 INCONCLUSIVE; S4 A/B only).
-- Secondary nodes per window, pedal windows included.
+- Secondary nodes per window, pedal windows included. Such a node carries the runner's and the principal's planned seats as CONTEXT rows, priced already at their own nodes, so `DPSpan.free_voices` names the secondaries alone -- the hook's one reader (C11 built it inert).
 - Member seats; allocation and the quality owner.
 - A2, plan-level parallel and approach rows; RegisterScript and validator rows per window for secondaries.
 - Companion rhythms (N=3), from the **fig13 + trusted4** profile, its floor counted in movement bars (R10).
@@ -2348,7 +2348,8 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
   - formal_planner.py (frame draw in `plan()` before `build_spans` at `:416`; grandfathered).
 - **planner register:**
   - register_driver_step.py (reads `plan.register_frame` in place of the draw at `:52-53`, dropping `RegisterPlanResult.frame` `:37`; lane door; `_stamp_close_handover`'s gate `:226` over every `layout.present` voice);
-  - register_script_costs.py (`free_voices`; derived half; S1.3 candidate set);
+  - register_script_costs.py (`free_voices`, read by S2's secondary window nodes; S1.3 candidate set) -- the
+    derived half is NOT a DP node (`register_later_windows`, C12);
   - register_script_solve.py (hooks; L030 on an empty set) and register_ladder.py (`apply_ladder` re-assembles the script at `:76-77`): both call the one w>=1 seat derivation, never register_driver_step;
   - register_ledger_build.py and plan_invariants_register.py (per-(bar, w) rows with class and bound);
   - register_frame_draw.py and register_frame_load.py (rank rows; the rank-schema loader goes in a sibling of register_frame_load, at 72);
@@ -2453,8 +2454,8 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - spun_vertical.py:90-111 docstring: note-level clearance stays ranked; seat clearance is plan-hard.
 - spun_gesture.py:186-190 comment: `elaborate` no longer gates companion semantics.
 - prelude_arch.py:50-56 docstring (seam veto on; register plan).
-- register_ladder.py:1-13 docstring: one rung list; only the scripted chain climbs it, and only its gate refuses (since `59cfc1a03`).
-- register_driver_step.py:1-13 docstring (the frame is drawn in formal_planner; the script is read by the prelude family's render).
+- ~~register_ladder.py:1-13 docstring: one rung list; only the scripted chain climbs it, and only its gate refuses (since `59cfc1a03`).~~ DONE at C24.
+- ~~register_driver_step.py:1-13 docstring (the frame is drawn in formal_planner; the script is read by the prelude family's render).~~ DONE at C8 (the frame) and C24 (the readers).
 - spun_carry.py:35-37 "strictly two-voice".
 - ~~realize_companion_draw.py docstring (the pick is planned).~~ DONE at C21.
 - ~~cadence_gesture_render.py:189-199 comments (the two-line test is :194); cadence_retrieval.py:1-78 module docstring, :164-179 (`_appropriate`) and :289-306 (`draw_retrieved_final`) docstrings; cadence_retrieval_voices.py:3-14; final_coverage.py:1-13 (line-source rows, not voice count).~~ DONE: the retrieval and coverage docstrings at C15/C16, the render's comments at C22.
@@ -2468,7 +2469,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - unified_close.md: the 4-voice claim (:335-340), and the draw, seatability and render splits on `voice_count` or the line count (:100-101, :113-115, :123-128), which read the line-source row. prelude_break_plan.md: B3 refit (f) is kept per family (:743); A2's migration seam (:419-424) and B6's per-sub-block restart (:907-909) belong to the OwnerSchedule, not `_swap_roles`.
 - ~~data/genres/_readme.md (`texture:` key).~~ DONE at C4.
 - **From the S1.0 build plan (2026-09-23; every cite read at `00dd0d069`):**
-  - Tier 1 (all three DONE at C4, 2026-09-23; the term is **owner**, `carrier` kept in its established names):
+  - Tier 1 (all three DONE at C4, 2026-09-23 -- save grammar.md's `FormalPlan.register_frame`, which arrived at C8 and was added at C24; the term is **owner**, `carrier` kept in its established names):
     - `vocabulary.md` §4 (:80-93), which defines none of them at HEAD, gains owner, turn, tenure law, runner and texture preset. It reconciles **owner** with the fingerprints W6 **carrier**, which is the same idea: which voice carries per bar (`fingerprints_w6_episodes.md` §3.5, :397-402, "the carrier's per-bar role exchange"; `EpisodeTexture.carriers` on the parked `s/link-texture`). That idea is already spelled carrier in `mix/mix_resolve_carrier.py:1`, `render_mix.md` §4.1 (:340-350) and the carrier swap (`CARRIER_SWAP_COPRIME_BARS`). W6 §5's release and arpeggio carriers are realisation paths (`render_carrier_ladder`), a second sense the entry keeps apart. One spelling wins and the other docs follow it.
     - `grammar.md`: the genre production (:195-298) gains `texture:` (one preset name; `/`, `\`, `.`, `..` refused). A TexturePreset production is added for `data/grammars/device_schedule/textures/*.yaml`. `ResolvedBrief` (:127-150) gains `texture`; `FormalPlan` (:117-125) gains `owner_schedule` and `register_frame`.
     - `definitions.md`: the preset names, kept apart from §Textures (:779-784, `polyphonic` / `homophonic`), which uses the same word.

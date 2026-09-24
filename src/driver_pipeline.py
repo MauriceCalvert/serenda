@@ -298,7 +298,7 @@ def _gate_and_score(
     the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""
     # The realized-register rows (register_authority_specs S13.5): diagnostics only, final stream.
     trace_realized_register(script=plan.register_script, notes=all_notes, bar_length=bl,
-                            tracer=tracer)
+                            grid=plan.harmonic_grid, tracer=tracer)
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     faults: list[PieceFault] = check_piece(
         notes=all_notes,

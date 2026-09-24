@@ -24,8 +24,9 @@ from register.support_seat import pair_seats_at
 
 def with_later_windows(*, script: RegisterScript, figurations: list[FigurationSpec],
                        grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction) -> RegisterScript:
-    """*script* with every split spun bar's later principal windows (none without a grid: the imitative
-    chain's entry seat solves before its grid exists, and has no spun bars)."""
+    """*script* with every split spun bar's later principal windows. A None *grid* adds none: no production
+    caller passes one today (`plan.harmonic_grid` is never None); it is kept for the imitative chain's entry
+    seat (register-authority S4/W5), which will solve before its grid exists and has no spun bars."""
     if grid is None:
         return script
     layout = from_scoring(scoring=scoring)

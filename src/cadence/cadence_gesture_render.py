@@ -190,7 +190,7 @@ def render_retrieved(
     # covers every seated voice (S1.0 C17), so a partial one is a planner fault, never a quiet fallback (C22).
     assert gather is None or all(v in gather for v in layout.present), (
         f"the close's gather target {gather} misses seated voice(s) {[v for v in layout.present if v not in gather]}: "
-        f"register_driver_step._stamp_close_handover stamps one only when it covers every present voice")
+        f"the register plan's close handover stamps one only when it covers every present voice (S1.0 C17)")
     targets: tuple[int, ...] | None = tuple(gather[v] for v in layout.present) if gather is not None else None
     top_ceiling: int = scoring.assignments[layout.top].sounding_high
 

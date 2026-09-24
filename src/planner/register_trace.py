@@ -3,7 +3,8 @@
 Two flat sections the driver emits through the tracer. The PLANNED table (per bar per voice
 `planned(target, lo, hi) | TACET`, the events, the regime tag) is read from the script via its
 `window` accessor (so `RegisterScript.window` has a production caller, S4.8). The REALIZED
-columns (median sounding MIDI per bar per voice + delta from the planned target) are stamped
+columns (median sounding MIDI per bar per voice -- per chord window on a split bar the plan scripts
+later windows for, S1.0 C24 -- + delta from the planned target) are stamped
 after the driver's `all_notes.sort` -- diagnostics only, never a seat input (design S12 risk 1),
 the drift-within-window observable the axes-tension curve never had. `trace_realized_register` is
 called by `driver_pipeline._gate_and_score` on the final stream (wired 2026-09-15, S13.5); a plan
@@ -12,10 +13,13 @@ builders return lists
 (testable, tracer-free); the `trace_*` wrappers push them through `tracer.trace_register` (the
 persistent buffer that survives tree mode, S4.6) -- and so do the ladder's own R4 rung lines.
 """
+from collections.abc import Sequence
 from fractions import Fraction
 from statistics import median
 
-from common.domain_register import RegisterFrame, RegisterScript, event_bar
+from common.domain import HarmonicGrid, Note
+from common.domain_register import BarWindow, RegisterFrame, RegisterScript, event_bar
+from register.chord_window import bar_windows
 
 
 def register_plan_lines(*, script: RegisterScript, frame: RegisterFrame, bar_length: Fraction,
@@ -45,19 +49,55 @@ def register_plan_lines(*, script: RegisterScript, frame: RegisterFrame, bar_len
     return lines
 
 
-def realized_register_lines(*, script: RegisterScript, notes, bar_length: Fraction) -> list[str]:
-    by_cell: dict[tuple[int, int], list[int]] = {}
+def realized_register_lines(*, script: RegisterScript, notes: Sequence[Note], bar_length: Fraction,
+                            grid: HarmonicGrid) -> list[str]:
+    """R3: each bar's median sounding MIDI per voice and its delta from the planned target. A bar the plan
+    scripts LATER windows for (a split bar's principal, S1.0 C12) is read per chord window against each
+    window's own target -- `bar B wW` -- since its pooled median against the first window's target reports
+    drift that is only the second chord's seat (S1.0 C24)."""
+    by_cell: dict[tuple[int, int], list[Note]] = {}
     for note in notes:
-        by_cell.setdefault((event_bar(onset=note.onset, bar_length=bar_length), note.voice),
-                           []).append(note.pitch)
+        by_cell.setdefault((event_bar(onset=note.onset, bar_length=bar_length), note.voice), []).append(note)
     lines: list[str] = []
-    for (bar, voice), pitches in sorted(by_cell.items()):
+    for (bar, voice), cell in sorted(by_cell.items()):
+        if (voice, bar, 1) in script.later:
+            lines.extend(_window_lines(script=script, cell=cell, bar=bar, voice=voice, bar_length=bar_length,
+                                       grid=grid))
+            continue
         windows = script.bars.get(voice, ())
         planned = windows[bar - 1].target if 1 <= bar <= len(windows) and windows[bar - 1] else None
-        sounded = round(median(pitches))
-        delta = "" if planned is None else f" delta {sounded - planned:+d}"
-        lines.append(f"R3 Realized bar {bar} v{voice}: median {sounded}{delta}")
+        lines.append(_r3(label=f"bar {bar}", voice=voice, pitches=[n.pitch for n in cell], planned=planned))
     return lines
+
+
+def _window_lines(*, script: RegisterScript, cell: list[Note], bar: int, voice: int, bar_length: Fraction,
+                  grid: HarmonicGrid) -> list[str]:
+    """A split bar's R3 lines, one per chord window that sounds, each against its own planned window."""
+    windows = bar_windows(bar=bar, bar_length=bar_length, grid=grid)
+    scripted: list[int] = sorted(w for v, b, w in script.later if (v, b) == (voice, bar))
+    assert scripted == list(range(1, len(windows))), (
+        f"bar {bar} has {len(windows)} chord windows but voice {voice}'s plan scripts later windows {scripted}: "
+        f"the script's windows are the grid's (register_later_windows)")
+    assert all(any(win.win_start <= n.onset < win.win_end for win in windows) for n in cell), (
+        f"bar {bar}: voice {voice} sounds outside every chord window of the grid -- the grid covers every bar "
+        f"contiguously, so a note in a gap is a grid fault")
+    out: list[str] = []
+    for w, win in enumerate(windows):
+        pitches: list[int] = [n.pitch for n in cell if win.win_start <= n.onset < win.win_end]
+        # w=0 of a scripted split bar is never TACET (RegisterScript refuses a later window on one), and
+        # window() refuses an unscripted w >= 1, so every window here carries a target
+        planned: BarWindow | None = script.window(voice=voice, bar=bar, bar_length=bar_length,
+                                                  onset=win.win_start, w=w)
+        assert planned is not None, f"bar {bar} window {w} of voice {voice} is TACET under a scripted split"
+        if pitches:
+            out.append(_r3(label=f"bar {bar} w{w}", voice=voice, pitches=pitches, planned=planned.target))
+    return out
+
+
+def _r3(*, label: str, voice: int, pitches: list[int], planned: int | None) -> str:
+    sounded: int = round(median(pitches))
+    delta: str = "" if planned is None else f" delta {sounded - planned:+d}"
+    return f"R3 Realized {label} v{voice}: median {sounded}{delta}"
 
 
 def trace_register_plan(*, script: RegisterScript, frame: RegisterFrame, bar_length: Fraction,
@@ -69,9 +109,9 @@ def trace_register_plan(*, script: RegisterScript, frame: RegisterFrame, bar_len
 
 
 def trace_realized_register(*, script: RegisterScript | None, notes, bar_length: Fraction,
-                            tracer) -> None:
+                            grid: HarmonicGrid, tracer) -> None:
     """Stamp the R3 realized rows for a plan's register script; a plan without one traces nothing."""
     if script is None:
         return
     tracer.trace_register(realized_register_lines(
-        script=script, notes=notes, bar_length=bar_length))
+        script=script, notes=notes, bar_length=bar_length, grid=grid))

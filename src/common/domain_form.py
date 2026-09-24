@@ -85,8 +85,9 @@ class FormalPlan:
     # genre and on the canon path (its by-construction frame, S4.7).
     register_script:    object | None = None
     # The piece's REGISTER FRAME (register_authority_specs.md S4.1): drawn in `formal_planner.plan` BEFORE
-    # the spans are built (S1.0 C8), so the span builder can seat against it (S1.1+), and read by the
-    # register plan (`register_driver_step`), which drew it after the plan until C8. None where the genre
+    # the spans are built (S1.0 C8). Its readers at S1.0 are the register plan (`register_driver_step`, which
+    # drew it after the plan until C8) and the engraver's planned homes; S2's arcs and phi seat the spans
+    # against it. None where the genre
     # declares no `register_slice:` and on the canon path, whose by-construction band is its own (S4.7).
     register_frame:     RegisterFrame | None = None
     # The solo line's architecture in the drawn key, carried from `PlanSpans.model_plan`

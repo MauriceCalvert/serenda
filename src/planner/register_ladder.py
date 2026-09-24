@@ -1,15 +1,18 @@
 """The co-selection ladder: when the plan cannot be proved, the PLAN changes -- never the notes
 (register_authority_specs.md S4.4b, design S4.2).
 
-Runs when validate_register_plan reports violations. Every rung is a change to the DP's INPUT
-followed by a FULL RE-SOLVE of the chain (the ladder never edits a placement chain in place --
-local plan-repair would be the S1 disease reborn at plan time). Rungs, in order: 1 re-place the
-span (drop the extreme candidate), 2 insert a breath (the seam becomes an entry event, relaxing
-its reach bound), 3 re-schedule/drop the exchange, 4 shorten/re-step the walk (narrow the
-candidate set). Rung 5 is terminal: on a committed-subject (imitative/DCP) path a NAMED L030
-plan-time refusal, never a pool walk; on a figuration path the best-effort placement (the cell
-reject is a draw concern). Built at S1 (dark); live from S2. Signature note: `m4_bounds` (to
-re-validate between rungs) is an S1 refinement over S4.4b, recorded in S12.
+Runs when validate_register_plan reports violations on the SCRIPTED chain -- the one a render reads;
+`run_register_plan` climbs it only when the plan has figuration spans (since 59cfc1a03 the dark imitative
+chain reports and never refuses). ONE rung list: every rung is a change to the DP's INPUT followed by a
+FULL RE-SOLVE of the chain (the ladder never edits a placement chain in place -- local plan-repair would
+be the S1 disease reborn at plan time). Rungs, in order: 1 re-place the span (drop the extreme candidate),
+2 insert a breath (the seam becomes an entry event, relaxing its reach bound), 3 re-schedule/drop the
+exchange, 4 shorten/re-step the walk (narrow the candidate set). The ladder then returns its last re-solve,
+and only the step's GATE refuses the seed (validate_register_plan's gating assert, not report-only: a
+plan-time refusal, L030); a chain
+carrying subject entries refuses here instead, never a pool walk -- no scripted chain carries one today.
+Live. Signature note: `m4_bounds` (to re-validate between rungs) is an S1 refinement over S4.4b,
+recorded in S12.
 """
 from dataclasses import replace
 from fractions import Fraction

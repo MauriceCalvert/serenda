@@ -308,14 +308,16 @@ def compose(
 
     bl: Fraction = bar_length(metre=brief.metre)
 
-    # Register authority (register_authority_specs.md S13.7): draw the frame, classify events,
-    # solve the per-bar script, validate + gate the WALK-voice ledger, trace the planned table --
+    # Register authority (register_authority_specs.md S13.7): read the frame the planner drew (formal_planner,
+    # S1.0 C8), classify events, solve the per-bar script, validate + gate the WALK-voice ledger, trace the
+    # planned table --
     # then stamp the walk voice's seat per chord window onto the figuration specs' DEDICATED lane
     # door, `GaitVariant.lanes` (S1.0 C14; NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
     # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
-    # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. Only
-    # prelude/invention are walk-stamped; canon's degenerate frame (S4.7) and every other genre (a
-    # None return) leave `plan` unchanged.
+    # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. The walk
+    # stamp reaches the figuration genres that declare a slice (prelude, toccata_prelude); the close
+    # handover every slice genre, the invention included; canon's degenerate frame (S4.7) and every other
+    # genre (a None return) leave `plan` unchanged.
     # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
     # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
     # Stage 3), for every genre alike.

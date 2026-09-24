@@ -125,6 +125,17 @@ FormalPlan      ::= genre: STRING
                     coverage_validated: BOOL
                     owner_schedule: OwnerSchedule | NULL  # the spun-path Forms' plan (S1.0 C3); NULL
                                                           # for every Form that plans none
+                    register_frame: RegisterFrame | NULL  # drawn before the spans (S1.0 C8); NULL
+                                                          # unless ResolvedBrief.draws_register_frame
+                                                          # (a register_slice and no canon lock)
+
+RegisterFrame   ::= home: { NAT: HomeBand }               # voice -> the band it lives in
+                    shape: { NAT: STRING }                # voice -> REGISTER_SHAPE_CLASSES
+                    apex: ApexSpan                        # the summit's bar span and pitch per voice
+                    opening: { NAT: INT }                 # voice -> semitones from its home at bar 1
+                    gather: GatherSpec                    # the pre-close gather target per voice
+                    home_shift: HomeShift | NULL
+                    inner: { NAT: InnerRank }             # the inner ranks (S1.0 C9); {} at two ranks
 
 OwnerSchedule   ::= turns: [OwnerTurn+]                   # contiguous, maximal (adjacent turns differ
                                                           # in owner or cause), one owner per body bar
@@ -156,6 +167,8 @@ ResolvedBrief   ::= genre: STRING
                     contract: "swap_dialogue" | "fixed_leaping_bass"   # default "swap_dialogue"
                     texture: STRING                       # the texture_preset stem; "" on a Form
                                                           # whose requires_texture is unset
+                    register_slice: STRING                # the mined slice whose register frame
+                                                          # the genre draws; "" for none
                     # sequenceability_weight / notes_per_bar / contour /
                     # interval_vocabulary: REMOVED 2026-09-21 (#0440) -- parsed and
                     # carried here, read by no planner, realizer or checker.

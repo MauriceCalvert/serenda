@@ -494,8 +494,9 @@ raised-pc slot seated at the compass ceiling with no raise reservation (design �
 - Plan table into the `.trace` (tree mode and flat): per bar per voice
   `planned(target, lo, hi) | TACET`, event kinds, regime tag (`script` | `legacy`).
 - REALIZED columns stamped after the `all_notes.sort` in `driver.py` (the driver hook,
-  `driver.py:290`): median sounding MIDI per bar per voice + delta. Diagnostics only — never
-  a seat input (design §12 risk 1).
+  `driver.py:290`): median sounding MIDI per bar per voice + delta -- per chord window, each against
+  its own planned window, on a split bar the script carries later windows for (`R3 Realized bar B wW`,
+  prelude_voices.md S1.0 C24). Diagnostics only — never a seat input (design §12 risk 1).
 - One cheap assert in `output/ornament_realise.py`: a realized ornament auxiliary stays
   within the carrying actuator's compass ceiling (design §12 risk 5's sounding-surface half).
 - Ladder/refusal log lines: rung id + seam. Bars print in engraved numbering if
@@ -756,8 +757,14 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_ladder.py` | `apply_ladder`, rungs 1–4 + L030 (35) | per-rung fixtures + DCP refusal + never-in-place check |
 | `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
-| `src/planner/register_trace.py` | plan/realized trace table (30) | trace shape check |
-| `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 dark-step production caller + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
+| `src/planner/register_trace.py` | plan/realized trace table; R3 per chord window on a split bar (prelude_voices S1.0 C24) | trace shape check |
+| `src/planner/register_rank_rows.py` | the rank-row frame artefact's rows, one `schema: ranks` reader at every N (prelude_voices S1.0 C9) | frame tests |
+| `src/planner/register_later_windows.py` | `with_later_windows`: a split spun bar's derived later principal windows (S1.0 C12) | later-window tests |
+| `src/planner/register_lanes.py` | `plan_lanes` / `stamp_lanes`: the script's walk seats onto the lane door (S1.0 C14) | lane tests |
+| `src/common/domain_lane.py` | `WindowLane`, `LaneDoor` -- the lane door's types (S1.0 C14) | lane tests |
+| `src/register/support_seat.py` | `support_target`, `pair_seats` / `pair_seats_at`, `support_octave`: the spun pair seat the planner and the render share (S1.0 C10) | seat tests |
+| `src/register/chord_window.py` | `bar_windows`, `ChordWindow`: the sub-bar chord window (S1.0 C10) | window tests |
+| `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 production caller (its script READ by the lane door and the close handover since prelude_voices S1.0 C14/C17) + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
 | `tools/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
 | `tests/register_wiring_test.py` | per-stage production-caller gates | itself |
 

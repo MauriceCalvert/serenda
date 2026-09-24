@@ -57,7 +57,8 @@ class DPSpan:
     # `edge_admissible` judges one transition, the previous span's seats then this span's (None = every
     # transition) -- EVERY consecutive pair, a tacet gap included, so it must allow a pair in which the
     # voices it reads are absent. `free_voices` names the voices whose NODE cost counts here (None =
-    # every voice -- a seat derived from another's is not the DP's to price). The solver refuses a span
+    # every voice) -- its reader is S2's secondary window node, whose outer seats ride as context already
+    # priced at their own nodes (prelude_voices.md S4.5). The solver refuses a span
     # they leave empty by name (L030, RQ12).
     admissible: Callable[[Mapping[int, int]], tuple[str, ...]] | None = None
     edge_admissible: Callable[[Mapping[int, int], Mapping[int, int]], bool] | None = None

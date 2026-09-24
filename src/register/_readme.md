@@ -10,7 +10,9 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
 - `seat_window.py` — how much compass a tiled cell needs (`cell_reach`) and the born-in-compass
   budget the spun figure seat reserves (`fig_seat_window`).
 - `support_seat.py` — the spun chord window's PAIR seat (#0264): `pair_seats` (the figure near
-  its planned target, the support among the octaves that clear it) and `support_octave`. The
+  its planned target, the support among the octaves that clear it), `pair_seats_at` (the same aimed
+  at a given support target -- the planner's derived later window, S1.0 C12), `support_target` (the
+  window's planned walk seat off the lane door, C14) and `support_octave`. The
   render seats every spun window through it; the draw-time prediction is
   `realizer/spun_seat.cell_seats_spans`. Moved out of the realizer at S1.0 C10.
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
