@@ -100,10 +100,11 @@ def render_spun_span(
     get that continuity from a post-hoc proximity re-octave instead (``_thread_bar_octave``, finding
     0175); that is deleted -- it broke L025 and, measured, manufactured seam leaps of its own.
 
-    ``carry`` is the PREVIOUS span's closing notes per voice (finding 0177). An elaborate span threads
+    ``carry`` is the PREVIOUS span's closing notes per voice (finding 0177). Every spun span threads
     it window to window, handing each window's second voice the previous WINDOW's closing pair -- the
     previous SPAN's at the first -- so the shared D013 authority sees the vertical pair that straddles
-    the boundary. A non-elaborate span passes the empty carry throughout and is byte-unchanged.
+    the boundary. It is a companion semantic, not runner elaboration, so it reads no Form flag
+    (prelude_voices.md S10 S1.1b); nor do the raised-pc exclusion and the quality want below.
 
     The loop walks each bar's CHORD WINDOWS (`register.chord_window.bar_windows`): one per bar wherever the
     harmony holds the bar -- every bar of a bar-clock piece, which therefore renders exactly as it
@@ -133,8 +134,8 @@ def render_spun_span(
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
     prev_sup_pos: int | None = None
     # The seam context handed to each window's second voice: the previous SPAN's close at the first
-    # window, then this span's own previous WINDOW (finding 0177). Empty off the elaborate path.
-    seam: SpunCarry = carry if spec.elaborate else EMPTY_SPUN_CARRY
+    # window, then this span's own previous WINDOW (finding 0177).
+    seam: SpunCarry = carry
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows: tuple[ChordWindow, ...] = bar_windows(
             bar=bar, bar_length=bar_length, grid=harmonic_grid)
@@ -146,8 +147,7 @@ def render_spun_span(
             raw[roles.walk_voice].extend(sup_notes)
             seam = bar_spun_carry(
                 fig_notes=fig_notes, fig_voice=roles.fig_voice,
-                sup_notes=sup_notes, sup_voice=roles.walk_voice,
-            ) if spec.elaborate else EMPTY_SPUN_CARRY
+                sup_notes=sup_notes, sup_voice=roles.walk_voice)
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: cell {spec.spun_cell.intervals} ({spec.lead_role}-led figure "
@@ -187,16 +187,15 @@ def _spin_window(
     # The support seats against the figure's PLANNED register, which is now the register that
     # actually sounds -- nothing re-octaves the bar after the fact -- so its imperfect-consonance/
     # parallel checks are against the emitted notes (L004). The applied-dominant leading-tone
-    # exclusion is device_schedule-only (elaborate), so a non-elaborate span (wtc_prelude /
-    # prelude_arch) keeps its byte-identical support.
+    # exclusion and the quality want hold on every spun Form (S1.1b): `elaborate` is runner
+    # elaboration only (the relief bars, the snap, the weave).
     sup_notes, sup_pos = frame.second_voice(SecondVoiceRequest(
         fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
         bar_start=window.win_start, bar_end=window.win_end, bar_span=(bar_start, bar_end), window_index=w,
         metre=frame.metre, inst_low=frame.sup_inst.sounding_low,
         inst_high=frame.sup_inst.sounding_high, prev_pos=prev_sup_pos, pos_midi=frame.pos_midi,
-        raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
-        quality_pcs=(quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
-                     if spec.elaborate else frozenset()),
+        raised_pcs=slot.raised_natural_pcs,
+        quality_pcs=quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc),
         chord_pcs=slot.chord_pcs,
         # The PLANNED root statement for this window's second voice (#0381): the planner stamped
         # the family's rule on the span, and this is the one place it becomes a pin. The families

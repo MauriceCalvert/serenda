@@ -48,13 +48,13 @@ the repertoire this Form composes. Determinism (A005): drawn ONCE in the planner
 Single home key (v1): the travel is the arch's harmonic-function + textural journey, not key
 modulation. The dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
 
-**The spun phases are deliberately NOT `elaborate`**, which is the contract `spun_dialogue`
-still names them under. That flag is `device_schedule`'s and gates three things at once (the
-mined relief-bar draw, the applied-dominant leading-tone exclusion, and the finding-0177
-cross-span seam veto). The arch therefore composes with the seam veto off, as the
-ear-approved version did; turning it on is a texture change to an ear-approved Form and wants
-the operator's ear, not a flag flip. The leading-tone half is inert here either way -- this
-model does not pass `applied_dominants` to the grid.
+**The spun phases are deliberately NOT `elaborate`**: that flag is `device_schedule`'s runner
+elaboration (the mined relief-bar draw, the strong-beat snap, the weave). The companion semantics it
+used to gate as well -- the applied-dominant leading-tone exclusion, the quality want and the
+finding-0177 cross-span seam veto -- read no Form flag since prelude_voices.md S10 S1.1b, so the arch
+composes with prelude's seam veto and quality want (one path keeps one rule: prelude's; heard blind
+by Bob against the seam-veto-off version, the ear delegated 2026-09-21). The leading-tone half is
+inert here -- this model does not pass `applied_dominants` to the grid.
 
 **The walk voice is seated by the register plan** (prelude_voices.md S10 S1.1a), as the device
 walk's is: the genre declares `register_slice:`, so the frame is drawn before these spans, the DP

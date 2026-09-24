@@ -83,11 +83,12 @@ def bar_spun_carry(
 
 def next_spun_carry(*, notes: list[Note], spec: FigurationSpec) -> SpunCarry:
     """One SPAN's closing notes per voice, for the next span's seam veto. A span that carries no
-    spun cell (the head intro, a pedal block), or a cell span that is not ``elaborate``, carries
-    NOTHING: its lines are not the spun figure/second-voice pair, so vetoing against them would
-    compare unrelated material, and a non-elaborate genre stays byte-identical. (The threaded
-    ``spin_model`` WHEEL, which always carried, was deleted 2026-09-15 with its renderer.)"""
-    if spec.spun_cell is None or not spec.elaborate:
+    spun cell (the head intro, a pedal block) carries NOTHING: its lines are not the spun
+    figure/second-voice pair, so vetoing against them would compare unrelated material. Every
+    spun span carries, ``elaborate`` or not (prelude_voices.md S10 S1.1b: the seam veto is a
+    companion semantic; the flag is runner elaboration only). (The threaded ``spin_model`` WHEEL,
+    which always carried, was deleted 2026-09-15 with its renderer.)"""
+    if spec.spun_cell is None:
         return EMPTY_SPUN_CARRY
     return SpunCarry(voices=tuple(
         _tail([n for n in notes if n.voice == v]) for v in range(_SPUN_VOICES)))

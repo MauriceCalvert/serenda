@@ -232,8 +232,8 @@ def _ranked_peer_positions(
         # State a mandatory quality tone (a 7th or dim/aug 5th) the figure did not reach this bar:
         # `want` is the still-unstated set, so this term is the harmonic obligation the checker holds
         # beyond the root -- ranked UNDER the metric safety (a consonant strong beat, clear of the
-        # figure) and OVER the melodic line, mirroring the downbeat root. `want` is EMPTY on a triad
-        # (and off the elaborate path), so the term is a constant 1 and the sort is byte-identical.
+        # figure) and OVER the melodic line, mirroring the downbeat root. `want` is EMPTY on a triad,
+        # so the term is a constant 1 and the sort is byte-identical there.
         states_want: int = 0 if (pos_midi(pos) % 12) in want else 1  # lawcheck: L028 midi -> pitch class
         # Clear of the figure's bar EXTREME by the ruled gap, not merely above/below it (#0264).
         # Every peer note sustains to the next peer onset -- an 8th over a 16th figure -- so a
@@ -349,7 +349,7 @@ def spin_bar_peer(
     # The mandatory quality tones (7th, dim/aug 5th) the FIGURE did not sound this bar: what the peer
     # is biased to reach for so a planned seventh/altered chord is actually heard. `want` shrinks as
     # the peer states them, so it grabs each once and no more (a doubled 7th is not the goal). Empty
-    # on a triad / off the elaborate path, so the peer is byte-unchanged there.
+    # on a triad, so the peer is byte-unchanged there.
     want: set[int] = set(quality_pcs) - {m % 12 for _o, _d, m, _g in fig_notes}  # lawcheck: L028 midi -> pitch class
     for j, onset in enumerate(peer_onsets):
         end: Fraction = peer_onsets[j + 1] if j + 1 < len(peer_onsets) else bar_end

@@ -146,7 +146,7 @@ def _ranked_support_positions(
         # the two moving voices left rootless-of-quality (a bare A+C over a vii-dim states no dim 5th
         # -- #0329 sub-case 3). Ranked UNDER the metric safety (a consonant support, clear of the
         # figure) and OVER the seat/root/line, mirroring the dialogue peer's `states_want`. Empty on
-        # a triad (and off the elaborate path), so the term is a constant and the sort byte-identical.
+        # a triad, so the term is a constant and the sort byte-identical there.
         0 if (pos_midi(ps[0]) % 12) in want else 1,  # lawcheck: L028 midi -> pitch class
         0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
         0 if (ps[0] - base_pos) % 7 == 0 else 1,  # lawcheck: L028 diatonic-octave residue: the root

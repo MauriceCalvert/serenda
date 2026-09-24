@@ -792,6 +792,9 @@ seam veto — and only `device_schedule` sets it. The arch therefore composes wi
 as the ear-approved version did. Turning it on is a texture change to an ear-approved Form and
 needs the operator's ear, not a flag flip here; the leading-tone half is inert either way, since
 this model does not pass `applied_dominants` to the grid.
+*Resolved at prelude_voices.md §10 S1.1b (2026-09-24):* the three companion semantics read no Form flag,
+so the arch runs prelude's seam veto and quality want -- measured byte-inert over its 25 census seeds (the
+arch's dialogue peer reads no seam carry; its figure states the vii° fifth on 129 of 132 bars).
 
 **Length is enumerated debt.** The phase bank fixes HEAD, GATHER and PEDAL and lets SPIN take the
 remainder, so the model cannot derive `body_bars` without authoring a circuit count — a hard-coded
