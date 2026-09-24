@@ -9,7 +9,7 @@ decisions are made here, only computations.
 - `harmony.py` — the facade: interval, consonance and diatonic-degree helpers.
 - `harmony_degrees.py` — degree arithmetic and pitch levels.
 - `harmony_intervals.py` — invertible-counterpoint consonance.
-- `harmony_scale.py` — key parsing and diatonic position → MIDI.
+- `harmony_scale.py` — key parsing and diatonic position → MIDI, and its exact inverse `diatonic_pos_of_midi` (None for a chromatic pitch, never the nearest degree; read by the solo line's `to_pos` and the N-voice companion thread, prelude_voices.md §10 S1.5a).
 - `root_motion.py` — the class of a move from one chord root to the next (falling fifth, rising step,
   ...; a key's own diminished fifth reads as a fifth): ONE definition, shared by the cello-prelude
   mines and the solo line's walk.

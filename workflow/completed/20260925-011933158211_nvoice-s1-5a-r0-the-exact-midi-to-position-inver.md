@@ -1,0 +1,3 @@
+## 2026-09-25 (01:19) — nvoice S1.5a R0: the exact MIDI-to-position inverse stated once
+
+S1.5a R0: the exact MIDI-to-position inverse stated once -- theory.harmony_scale.diatonic_pos_of_midi (None for a chromatic pitch, L025); solo_line_tiles.to_pos becomes its asserting reader (A007; violin/cello worktrees checked clean first). Q1 on the reach (C + V: cello 1, violin B/1004 G/1006 Bb/1000 Bm/1003): 50/50 files identical. Tests: tests/harmony_scale_inverse_test.py 10 (round trip over every key root x 4 scales x positions 14-56; must-rejects: chromatic -> None, to_pos refuses by name); importers 304 pass; solo_line_line/weave keep the SAME 14 pre-existing #0492 reds with and without R0. lawcheck clean; harmony_scale 52, solo_line_tiles 42.

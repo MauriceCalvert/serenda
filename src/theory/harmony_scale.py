@@ -1,5 +1,6 @@
-"""Key parsing and diatonic-position to MIDI realisation."""
-from common.constants import KEY_PC
+"""Key parsing and diatonic-position to MIDI realisation, and its exact inverse (`diatonic_pos_of_midi`)."""
+from common.constants import DIATONIC_DEGREE_COUNT, KEY_PC
+from common.domain_model_parts import PITCH_CLASSES
 
 MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
@@ -36,6 +37,23 @@ def diatonic_pos_to_midi(
     if pc < root_pc:
         return (octave + 2) * 12 + pc
     return (octave + 1) * 12 + pc
+
+
+def diatonic_pos_of_midi(*, midi: int, root_pc: int, scale: tuple[int, ...]) -> int | None:
+    """The diatonic position of *midi*: the EXACT inverse of `diatonic_pos_to_midi` on the same origin, or None
+    where its pitch class is no degree of *scale* on *root_pc* -- a chromatic pitch has no position, and is never
+    snapped to the nearest one (L025). Stated once for every reader that turns a natural pitch back into a
+    position (the solo line's `solo_line_tiles.to_pos`, the N-voice companion thread across a key seam)."""
+    rel = (midi - root_pc) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
+    if rel not in scale:
+        return None
+    step = scale.index(rel)
+    octave = (midi - root_pc - scale[step]) // PITCH_CLASSES - 1  # lawcheck: L028 pitch to octave, one unit
+    pos = octave * DIATONIC_DEGREE_COUNT + step  # lawcheck: L028 octave and step to position
+    assert diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale) == midi, (
+        f"MIDI {midi} does not round-trip through position {pos} (root pc {root_pc}, scale {scale}): the inverse "
+        f"and diatonic_pos_to_midi disagree on the origin")
+    return pos
 
 
 def degrees_to_midi_or_none(

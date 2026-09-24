@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from itertools import product
 
-from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi
+from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_of_midi, diatonic_pos_to_midi
 
 Key = tuple[int, str]
 _STEPS = 7
@@ -35,12 +35,10 @@ def to_midi(pos: int, key: Key) -> int:
 
 
 def to_pos(midi: int, key: Key) -> int:
-    """The diatonic position of a NATURAL pitch of `key` (the inverse of `to_midi`)."""
-    rel = (midi - key[0]) % _OCTAVE  # lawcheck: L028 pitch-class fold
-    assert rel in scale(key), f"MIDI {midi} is not on {key}'s natural scale; the line seats natural pitches only"
-    step = scale(key).index(rel)
-    pos = ((midi - key[0] - scale(key)[step]) // _OCTAVE - 1) * _STEPS + step  # lawcheck: L028 pitch to position, one unit
-    assert to_midi(pos, key) == midi, f"MIDI {midi} does not round-trip through position {pos} in {key}"
+    """The diatonic position of a NATURAL pitch of `key` (the inverse of `to_midi`): the one inverse,
+    `theory.harmony_scale.diatonic_pos_of_midi`, asserted to find one -- the line seats natural pitches only."""
+    pos = diatonic_pos_of_midi(midi=midi, root_pc=key[0], scale=scale(key))
+    assert pos is not None, f"MIDI {midi} is not on {key}'s natural scale; the line seats natural pitches only"
     return pos
 
 
