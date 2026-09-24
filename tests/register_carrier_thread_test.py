@@ -140,11 +140,12 @@ def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
 def check_pair_seats_seats_the_support_from_its_lane_and_leaves_the_figure() -> None:
     """The scripted read: `pair_seats` seats the SUPPORT off its window's lane -- a walk seat an
     octave lower drops the support to a lower octave -- while the FIGURE base is unchanged (the
-    figure keeps its own trajectory; only the walk/support voice is scripted at S2, S13.7).
+    figure keeps its own trajectory; only the walk/support voice is scripted at S2, S13.7). Each lane is a C
+    root seat clearing the figure, as the walk DP's lanes are since S1.3 (the support seats on it).
     Falsifiable: a seat that ignored the lane (the legacy `roles.walk_target + lift`) would
     return the SAME support base for both walk seats."""
-    fig_low, sup_low = _pair_seats_with_walk_seat(40)
-    fig_high, sup_high = _pair_seats_with_walk_seat(52)
+    fig_low, sup_low = _pair_seats_with_walk_seat(36)
+    fig_high, sup_high = _pair_seats_with_walk_seat(48)
     assert sup_low < sup_high, (sup_low, sup_high)      # the support octave tracks the walk seat
     assert fig_low == fig_high                          # the figure base is independent of the walk
 

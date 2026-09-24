@@ -109,10 +109,11 @@ def check_a_phase_layout_that_disagrees_with_the_plan_is_refused() -> None:
 
 def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
     """The legacy column is aimed at the home explicitly, so a stamped lane never moves it. Falsifiable: the lane
-    here aims the walk at 89, where the lane-reading `pair_seats` seats bar 7 on 89 and bar 8 on 84 -- a legacy
-    column that read the lane would report those instead of 65 and 72."""
-    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=89, lo=0, hi=127, derived=False)
-                                              for bar in range(1, TOTAL + 1)}})
+    here seats the walk on each bar's top root -- 89 on bar 7's F, 84 on bar 8's C -- where the lane-reading
+    `pair_seats` seats it (on its lane since S1.3); a legacy column that read the lane would report those instead
+    of 65 and 72."""
+    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=84 if bar == 8 else 89, lo=0, hi=127,
+                                                                  derived=False) for bar in range(1, TOTAL + 1)}})
     stamped = [replace(fg, gait_variant=walked) if fg.start_bar == 7 else fg for fg in _figurations()]
     assert arch.measure(_read(figurations=stamped)) == arch.measure(_read())
     (spec,) = [fg for fg in stamped if fg.start_bar == 7]

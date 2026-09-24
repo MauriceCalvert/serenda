@@ -2,14 +2,14 @@
 `realizer.spun_seat` so the planner reads the render's own rule, never a restatement).
 
 `support_octave` picks the support's octave AGAINST the figure's seat (#0264): the nearest clearing
-seat, a bass-led support at or below its target, and the widest gap -- logged -- where the compass
-admits none. `pair_seats` is the whole pair: the render's seat (`spun_gesture._seat`) returns exactly
-its seats, the support aimed at its window's lane on either lead (there is no plan-less target since
-S1.1a). Falsifiers (E007): a develop span with no trajectory, a support compass that holds no chord
-root, and a spun span with no gait variant or no lane door (the deleted plan-less path) are refused by
-name; a zero walk seat is refused in register_carrier_thread_test.
+seat, and a bass-led support at or below its target; where the compass admits none it refuses (S1.3 deleted
+the widest-gap relaxation: the plan refuses that window). `pair_seats` is the whole pair: the render's seat
+(`spun_gesture._seat`) returns exactly its seats, the support SEATED on its window's lane on either lead
+(there is no plan-less target since S1.1a). Falsifiers (E007): a compass with no clearing seat, a lane that is
+not a root seat, a lane that does not clear the figure, a develop span with no trajectory, a support compass
+that holds no chord root, and a spun span with no gait variant or no lane door (the deleted plan-less path) are
+refused by name; a zero walk seat is refused in register_carrier_thread_test.
 """
-import logging
 from dataclasses import replace
 from fractions import Fraction
 
@@ -62,14 +62,14 @@ def check_the_clearance_comes_before_at_or_below() -> None:
     assert _pick(RH_C, target=80, fig_root=66, fig_is_upper=False) == 84
 
 
-def check_where_nothing_clears_the_widest_gap_is_taken_and_said(caplog: pytest.LogCaptureFixture) -> None:
-    """Seats 60 and 72 under a bass-led figure root of 66: gaps -6 and 6, neither a minor sixth. The widest,
-    72, is taken although 60 is the target -- and the relaxation is logged, never silent."""
+def check_where_nothing_clears_the_pick_is_refused() -> None:
+    """Must-reject (S1.3): seats 60 and 72 under a bass-led figure root of 66 -- gaps -6 and 6, neither a minor
+    sixth. The widest gap used to be taken and logged; the plan now refuses such a window, so the pick names
+    it rather than relaxing."""
     seats = octave_seats(1, "C", 0, 53, 77)
     assert [m for _o, m in seats] == [60, 72]
-    with caplog.at_level(logging.DEBUG, logger="register.support_seat"):
-        assert _pick(seats, target=60, fig_root=66, fig_is_upper=False) == 72
-    assert "taking the widest gap available, 6" in caplog.text
+    with pytest.raises(AssertionError, match=r"no support seat \[60, 72\] clears the figure's root 66 by 8"):
+        _pick(seats, target=60, fig_root=66, fig_is_upper=False)
 
 
 # ---- pair_seats ----------------------------------------------------------------------------------------------
@@ -102,25 +102,36 @@ def check_the_render_seat_is_the_shared_function() -> None:
     tonic and a dominant window, soprano-led and bass-led."""
     scoring = a_scoring()
     dominant = a_slot(function="D", numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}))
-    for spec in (_spec(register_targets=(72,), walk_targets=(48,)),
-                 _spec(register_targets=(48,), walk_targets=(76,), lead_role="bass")):
+    for slot, register_target, lane, lead_role in ((a_slot(), 72, 48, "soprano"), (dominant, 72, 55, "soprano"),
+                                                    (a_slot(), 48, 72, "bass"), (dominant, 48, 67, "bass")):
+        spec = _spec(register_targets=(register_target,), walk_targets=(lane,), lead_role=lead_role)
         roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         up, down = cell_reach(CELL.intervals)
         frame = _SpanFrame(spec=spec, cell=CELL, roles=roles, pos_midi=_MIDI, up=up, down=down,
                            fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[roles.walk_voice],
                            metre=(4, 4), opens_on_root=True, second_voice=_strong_beat_support)
-        for slot in (a_slot(), dominant):
-            assert _seat(frame=frame, bar=1, slot=slot, w=0) == _seats(spec, slot=slot)
+        assert _seat(frame=frame, bar=1, slot=slot, w=0) == _seats(spec, slot=slot)
+        assert _MIDI(_seats(spec, slot=slot)[1]) == lane, "the support seats on the lane (S1.3)"
 
 
 def check_the_support_reads_its_walk_seat_on_either_lead() -> None:
     """Soprano-led: under a figure planned at 72 the walk seats 60 and 48 each seat the support there -- the
-    lane decides the octave. Bass-led: the RH support aimed at a lane of 76 sits at or below it, on 72, over a
-    figure planned at 48 (the pick rule, not a lift: the lift is the DP home's, never the seat's)."""
+    lane decides the octave. Bass-led: the RH support seats on its lane, 72 or 84, over a figure planned at 48."""
     assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,), walk_targets=(60,)))) == (72, 60)
     assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,), walk_targets=(48,)))) == (72, 48)
-    assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(48,), walk_targets=(76,),
-                                                lead_role="bass"))) == (48, 72)
+    for lane in (72, 84):
+        assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(48,), walk_targets=(lane,),
+                                                    lead_role="bass"))) == (48, lane)
+
+
+@pytest.mark.parametrize("register_target, lane, lead_role", [
+    (72, 72, "soprano"), (72, 54, "soprano"), (48, 76, "bass"), (48, 48, "bass"),
+], ids=["in the figure's octave", "not a root seat", "not a root seat, bass-led", "in the figure's octave, bass-led"])
+def check_a_lane_the_support_cannot_seat_on_is_refused(register_target: int, lane: int, lead_role: str) -> None:
+    """Must-reject (S1.3): the render seats on the plan's lane, so a lane that is no root seat, or one that does
+    not clear the figure, is a plan the walk DP did not prove -- refused by name, never re-seated."""
+    with pytest.raises(AssertionError, match=rf"the plan's lane {lane} is not the support seat the render picks"):
+        _seats(_spec(register_targets=(register_target,), walk_targets=(lane,), lead_role=lead_role))
 
 
 @pytest.mark.parametrize("lead_role", ["soprano", "bass"])

@@ -16,9 +16,10 @@ as a diagnostic. Stated here once, each over the engine's own seat functions (A0
   principal_runner_hook  the A1 hook of one walk bar. At w=0 the node's seat must clear the runner's root; at each
                          later window the seat the render derives from it -- `support_octave` over that window's
                          `support_seats`, aimed at the node's seat, as `register_later_windows` derives it -- must clear
-                         that window's runner root. A crossing (a negative gap) fails like a short one. The set of
-                         seats clearing a later window does not depend on the node, so a w>=1 row fails for every node
-                         or for none: a split bar whose later window cannot clear refuses at the solve (L030);
+                         that window's runner root. A crossing (a negative gap) fails like a short one. That pick is
+                         taken among the CLEARING seats and refuses where there are none, so a w>=1 row fails exactly
+                         where the window's `support_seats` hold no clearing seat -- for every node or for none, never
+                         derived per node: a split bar whose later window cannot clear refuses at the solve (L030);
   compose_admissible     one hook from several, each node's rows in hook order (C29's apex rows first, then A1's).
 
 A failed row is named `principal_runner v{walk}/v{runner} bar {b} w{w}` (the ledger's pair class,
@@ -36,7 +37,7 @@ from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import SpanRoles
-from register.support_seat import clearance_gap, figure_seat, support_octave, support_seats
+from register.support_seat import clearance_gap, figure_seat, support_seats
 
 Hook = Callable[[Mapping[int, int]], tuple[str, ...]]   # a DPSpan `admissible` hook: seats -> the rows it fails
 
@@ -67,19 +68,18 @@ def principal_runner_hook(*, spec: FigurationSpec, roles: SpanRoles, scoring: Sc
         f"principal_runner_hook: bar {bar} has {len(windows)} chord windows and the runner roots cover "
         f"{sorted(k for k in runners if k[0] == bar)} -- pass `runner_roots` of this bar's own spun span")
     sup_inst = scoring.assignments[roles.walk_voice]
-    later = tuple((w, support_seats(slot=window.slot, frame_key=spec.from_key, sup_inst=sup_inst, bar=bar))
-                  for w, window in enumerate(windows) if w)
     row = f"{PAIR_CLASS_PRINCIPAL_RUNNER} v{roles.walk_voice}/v{roles.fig_voice} bar {bar} w"
 
     def clears(seat: int, w: int) -> bool:
         return clearance_gap(seat_midi=seat, fig_root_midi=runners[(bar, w)],
                              fig_is_upper=roles.fig_is_upper) >= FIGURATION_SUPPORT_CLEARANCE
 
+    unclearable = tuple(f"{row}{w}" for w, window in enumerate(windows) if w and not any(
+        clears(midi, w) for _octave, midi in support_seats(slot=window.slot, frame_key=spec.from_key,
+                                                             sup_inst=sup_inst, bar=bar)))
+
     def failed(seats: Mapping[int, int]) -> tuple[str, ...]:
-        seat = seats[roles.walk_voice]
-        derived = [(w, dict(pool)[support_octave(seats=pool, target_midi=seat, fig_root_midi=runners[(bar, w)],
-                                                 fig_is_upper=roles.fig_is_upper, bar=bar)]) for w, pool in later]
-        return tuple(f"{row}{w}" for w, placed in [(0, seat), *derived] if not clears(placed, w))
+        return ((f"{row}0",) if not clears(seats[roles.walk_voice], 0) else ()) + unclearable
     return failed
 
 

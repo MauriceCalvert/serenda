@@ -9,7 +9,8 @@ clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
   kept      the unfiltered pick (nearest the support target; at or below it when bass-led) already clears the
             figure root by FIGURATION_SUPPORT_CLEARANCE on its own side, so HEAD seats it unchanged;
   reoctave  it does not, but another compass seat does, so HEAD re-octaves the support;
-  relaxed   no compass seat clears, so HEAD takes the widest gap (the logged relaxation S1.3 deletes);
+  relaxed   no compass seat clears: HEAD took the widest gap here until S1.3 deleted the relaxation, and the plan
+            now refuses such a window at the walk solve (A1);
   mismatch  window 0's figure root is not the PLANNED root (`register_targets`): S1.3's premise fails in that
             window, so it is REPORTED, never classed.
 

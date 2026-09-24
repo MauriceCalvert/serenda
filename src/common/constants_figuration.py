@@ -275,9 +275,11 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 BASS_LED_SUPPORT_LIFT: int = 12
 
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
-# number read at BOTH layers that decide the pitch (#0264): the SEAT chooses the pair of
-# octaves so the two are born this far apart (register.support_seat.support_octave), and the
-# support's chord-tone ranking keeps them so (realizer.spun_support._clears_the_figure).
+# number read at EVERY layer that decides the pitch (#0264): the walk DP refuses a seat that
+# does not clear its runner by it (A1, planner.register_principal_clearance, S1.3), the SEAT
+# picks the pair of octaves so the two are born this far apart and refuses where none is
+# (register.support_seat.support_octave), and the support's chord-tone ranking keeps them so
+# (realizer.spun_support._clears_the_figure).
 # It was _BASS_LED_SUPPORT_CLEARANCE, private to the note ranking, which is why the seat
 # could hand that ranking a bar with nothing left to rank.
 #

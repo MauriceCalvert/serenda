@@ -19,18 +19,19 @@ TOGETHER: ``support_octave`` picks the support's octave against the figure's cho
 pair is born clear rather than repaired after the fact (D008). Only the SUPPORT yields -- the
 figure's octave is the planner's (L025, #0229).
 
+Since S1.3 (prelude_voices.md S10) the clearance is PLAN-hard: the walk DP refuses a seat that does not clear its
+runner (A1, ``planner.register_principal_clearance``), so the render's pick is the plan's lane itself and
+``pair_seats`` asserts it; the pick rule survives for the plan's derivation of a split bar's later window
+(``pair_seats_at``), and a window whose compass holds no clearing seat is refused, never relaxed.
+
 Determinism (A005): integer arithmetic over the drawn cell, the grid and the scoring.
 """
-
-import logging
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicSlot, Instrument
 from register.seat_window import fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
 from register.span_frame import SpanRoles, fig_register_target
-
-_logger: logging.Logger = logging.getLogger(__name__)
 
 # The walk voice's HOME -- its role target, plus BASS_LED_SUPPORT_LIFT when bass-led -- is the register
 # DP's (`planner.register_script_costs`, register_authority_specs.md S13.7). The seat never reads that
@@ -63,23 +64,19 @@ def support_octave(
     overrule the plan -- the precise failure #0229 measured in 35 of 60 pieces. So the support
     yields, taking the seat nearest its OWN target among those that clear.
 
-    Where the compass admits no clearing seat the widest gap is taken and SAID -- the compass
-    has already made the decision and stating it is honest where pretending otherwise is not
-    (the sanctioned, logged relaxation of R014/D015, not a quality fallback: L021 forbids
-    degrading to avoid failure, and there is no non-degraded seat here to choose instead)."""
+    Where the compass admits no clearing seat the window is REFUSED (L030). The widest gap was
+    taken here, and logged, until S1.3 made the clearance plan-hard: the walk DP's A1 row now refuses
+    such a window where its seat is chosen, so reaching here without a clearing seat means the
+    seat was not chosen by that plan (census (i) measured no such window on the population)."""
     def gap(seat: tuple[int, int]) -> int:
         return clearance_gap(seat_midi=seat[1], fig_root_midi=fig_root_midi, fig_is_upper=fig_is_upper)
     clear: list[tuple[int, int]] = [
         s for s in seats if gap(s) >= FIGURATION_SUPPORT_CLEARANCE]
-    if not clear:
-        widest: tuple[int, int] = max(seats, key=lambda s: (gap(s), -abs(s[1] - target_midi)))
-        _logger.debug(
-            "bar %d: no support seat clears the figure's root %d by %d semitones "
-            "(%s-led); taking the widest gap available, %d",
-            bar, fig_root_midi, FIGURATION_SUPPORT_CLEARANCE,
-            "soprano" if fig_is_upper else "bass", gap(widest),
-        )
-        return widest[0]
+    assert clear, (
+        f"bar {bar}: no support seat {[m for _o, m in seats]} clears the figure's root {fig_root_midi} by "
+        f"{FIGURATION_SUPPORT_CLEARANCE} semitones on its own side ({'soprano' if fig_is_upper else 'bass'}-led). "
+        f"The plan refuses such a window at the walk solve (A1, planner.register_principal_clearance, S1.3): a "
+        f"seat reaching here unproven was not chosen by it -- seat off the register plan, never relax the gap")
     # A BASS-LED support is the UPPER voice: seat it AT-OR-BELOW its register target rather than
     # at the nearest root, so it sings AROUND its target (rising from below) instead of seated an
     # octave above it and climbing higher still -- the too-high bar-10 peer (D6 / the raised C#6,
@@ -154,12 +151,21 @@ def pair_seats(
     clearance: the figure's octave is authored and the support's is not.
 
     The support's target is `support_target`'s: the plan's lane for this chord window (*w*, its index
-    in the bar), which every spun span carries since S1.1a. Returns the (figure, support) root seats as
-    diatonic positions in *frame_key*.
+    in the bar), which every spun span carries since S1.1a -- and since S1.3 the support SEATS on it: the lane
+    is a root seat the walk DP chose clear of the figure (A1), on which the pick is idempotent, so a pick
+    that differs means the lane is not such a seat and the plan did not prove it (asserted, never re-seated).
+    Returns the (figure, support) root seats as diatonic positions in *frame_key*.
     """
-    return pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
-                         sup_inst=sup_inst, up=up, down=down,
-                         sup_target=support_target(spec=spec, roles=roles, bar=bar, w=w))
+    lane = support_target(spec=spec, roles=roles, bar=bar, w=w)
+    fig_base, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key,
+                                       fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down, sup_target=lane)
+    midi = key_pos_midi(frame_key)
+    assert midi(sup_base) == lane, (
+        f"bar {bar} window {w}: the plan's lane {lane} is not the support seat the render picks ({midi(sup_base)}) "
+        f"against the figure's root {midi(fig_base)}. A lane is one of the window's root seats clearing the figure "
+        f"by {FIGURATION_SUPPORT_CLEARANCE} on its own side -- the walk DP's A1 row proves it (S1.3); fix the plan "
+        f"that stamped this lane, never re-seat the support here")
+    return fig_base, sup_base
 
 
 def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) -> int:

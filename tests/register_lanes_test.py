@@ -77,8 +77,7 @@ def check_the_lanes_are_the_script_on_a_split_bar(lead_role: str) -> None:
 @pytest.mark.parametrize("seats, fig_root, fig_is_upper, branch", [
     (LH_C, 72, True, "nearest clearing (soprano-led)"),
     (RH_C, 48, False, "at or below (bass-led)"),
-    (octave_seats(1, "C", 0, 53, 77), 66, False, "widest gap (nothing clears)"),
-], ids=["nearest", "at-or-below", "widest"])
+], ids=["nearest", "at-or-below"])
 def check_the_pick_is_idempotent_on_its_own_seat(seats: tuple[tuple[int, int], ...], fig_root: int,
                                                   fig_is_upper: bool, branch: str) -> None:
     """For EVERY aim, re-aiming at the seat it picked picks that seat again -- so a later window aimed at its

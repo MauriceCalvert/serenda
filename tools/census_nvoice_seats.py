@@ -325,8 +325,8 @@ def clears(runner: int, seat: int, fig_is_upper: bool) -> bool:
 
 @dataclass(frozen=True)
 class Principal:
-    head: int                      # HEAD's support_octave pick
-    relaxed: bool                  # the pick fails A1 (HEAD's logged widest-gap relaxation)
+    head: int | None               # HEAD's support_octave pick; None where no seat clears A1
+    relaxed: bool                  # no seat clears A1: HEAD relaxed to the widest gap here until S1.3 deleted it
     candidates: tuple[int, ...]    # R9(a) order, A1-clearing only
 
 
@@ -341,11 +341,12 @@ def _principal(chord: Chord, inst: Instrument, fig_is_upper: bool, runner: int, 
     degree = root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
     seats = octave_seats(degree, chord.key, 0, inst.sounding_low, inst.sounding_high)
     assert seats, f"{chord.key} degree {degree}: no principal root seat in [{inst.sounding_low}, {inst.sounding_high}]"
-    octave = support_octave(seats=seats, target_midi=home, fig_root_midi=runner, fig_is_upper=fig_is_upper, bar=0)
-    head = dict(seats)[octave]
+    if not any(clears(runner, m, fig_is_upper) for _o, m in seats):
+        return Principal(head=None, relaxed=True, candidates=())   # support_octave refuses here since S1.3
+    head = dict(seats)[support_octave(seats=seats, target_midi=home, fig_root_midi=runner, fig_is_upper=fig_is_upper,
+                                      bar=0)]
     rest = sorted((m for _o, m in seats if m != head and clears(runner, m, fig_is_upper)), key=lambda m: (abs(m - home), m))
-    relaxed = not clears(runner, head, fig_is_upper)
-    return Principal(head=head, relaxed=relaxed, candidates=tuple(([] if relaxed else [head]) + rest))
+    return Principal(head=head, relaxed=False, candidates=(head, *rest))
 
 
 # --- the middle -------------------------------------------------------------------------------------------------

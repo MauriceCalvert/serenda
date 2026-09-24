@@ -1109,7 +1109,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 
 **DP nodes (one solver, co-equal costs, class-keyed grain).**
 - **Principal, figuration material:** one node per bar, its downbeat window. This is HEAD's grain (register_script_costs.py:105-111).
-  - Its second window in a split bar is DERIVED at plan time by HEAD's render rule: the second chord's root seat nearest the bar seat among those clearing the planned figure root by 8 on its own side, at or below for a bass-led (upper) principal, widest gap if none clears (spun_seat.py:58-103, :157-180).
+  - Its second window in a split bar is DERIVED at plan time by HEAD's render rule: the second chord's root seat nearest the bar seat among those clearing the planned figure root by 8 on its own side, at or below for a bass-led (upper) principal, widest gap if none clears (spun_seat.py:58-103, :157-180) *(until S1.3; since B2 a window with no clearing seat is refused, and the A1 row refuses it at the solve first)*.
   - That rule moves into one shared seat function in `register/`, read by the planner and the render (A007); `bar_windows` (realizer/realize_window.py:39) moves there with it (ruled 2026-09-23). The derived seat is no DP node at all -- `with_later_windows` derives it after the solve (C12) -- so the downbeat optimum is HEAD's by construction, and S1.3's check of the w=1 seat is an `admissible` closure over the node's w=0 seat. (Revision 7 named `free_voices` as the exclusion here; the build derived the seat outside the DP instead, and `free_voices`' reader is S2's secondary window nodes, below -- S1.0 Chaz pass, 2026-09-24.)
 - **Secondaries (N>=3):** a node per chord window, pedal windows included. The runner's and the principal's planned seats are context rows at each node.
 - **Imitative material:** entry and episode spans, as HEAD (register_script_costs.py:115-180, built at :217-218).
@@ -1286,6 +1286,7 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 - From S1.3, `_support_octave` (`register.support_seat.support_octave` since S1.0 C10) returns the lane's own seat and asserts it clears; the widest-gap relaxation (its no-clearing-seat branch; spun_seat.py:96-103 before C10) is deleted. The change is gated by:
   - a property test that the plan's figure root per window equals `_bar_bases`' `fig_base` (`pair_seats`' figure seat since C10; spun_seat.py:144-149 before it) and that `_support_octave` returns the lane seat;
   - the S0 census (i), which counts the windows where HEAD relaxes today.
+- **As built at S1.3 (B2):** `support_octave` asserts where no seat clears (the widest-gap branch and its DEBUG log deleted); `pair_seats`, the render's seat, seats on the lane and asserts the pick equals it -- a lane that is no root seat, or does not clear the figure, is a plan the walk DP did not prove, refused by name, never re-seated. The pick rule stays for the plan's derivation of a split bar's later window (`pair_seats_at`). The A1 hook no longer derives per node: that pick is taken among the clearing seats and refuses where there are none, so a later window's row fails exactly where its `support_seats` hold no clearing seat. Justified by plan-hard clearance and census (i) (0 relaxations on the population), not by L021. Q1: byte-identical to B1b. The census tools keep their classes: `plan_census_seats.classify` still names `reoctave`/`relaxed` for an aim (its sentinel pick never refuses), and `census_nvoice_seats` records a window with no A1-clearing seat as relaxed without asking the pick.
 
 **Companion semantics no longer read `elaborate`** (S1.1b).
 - The seam carry seeding (spun_gesture.py:137, :147-150; spun_carry.py:90-91), the raised-pc exclusion and the quality bias (spun_gesture.py:196-198) apply on every spun-path Form.
@@ -2183,6 +2184,7 @@ The principal keeps bar-grain seats with the derived half (§4.5). No N=2 change
 - **B1 as built (2026-09-24): the plan.** `_figuration_bars` composes `planner.register_principal_clearance`'s A1 hook after C29's apex hook on every bar of a spun span; a pedal span keeps the apex row alone, and the candidates stay HEAD's. The reporter's landed check is now structural (the span builder binds the hook), so it refuses at HEAD and is reproduced at `0b3bb9343`. Q1: P, A, I, X and C byte-identical; notes move on exactly the reporter's plans -- prelude 10 (bar 2's peer, and its close, bars 21-22, re-walked on the lowered body floor: two new contrary `beat_octaves` warnings, 0 errors), prelude 24 (bars 16-17, and bar 18 as the next bar) and toccata_prelude 8 (bars 1-2 and 32-35); toccata_prelude 7 moves its trace only. Under a BASS-led figure A1 admits the high seats and the apex the low ones, so a walk bar's admissible set is a band, not downward-closed: the C29 note in §4.5 no longer holds there, and a ladder rung that trims a hooked span may empty it -- the refusal is then that rung's (the C11 note's question, answered by the plan's default; the reporter measured 0 ladder entries).
 - **Gate.** E010 zero, Bob -> Chaz, then an A/B per genre with a non-empty list (seeds 8/15/23 as they compose on master included for prelude).
 - **B1b as built (2026-09-24): the ledger rows**, predicted inert and measured byte-identical to B1 (§4.5 Ledger).
+- **B2 as built (2026-09-24): the render seats on the lane; the relaxation deleted**, predicted and measured byte-identical to B1b (§4.7 "Seat and clearance at render").
 - **Hard stops:**
   - any refusal outside the reporter's list;
   - any `parallel_perfect` or `exposed_second` introduced (the S13.8 2b signal);
@@ -2389,7 +2391,7 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
   - constants_planner_axes.py (owner salt); constants_figuration.py (the lead-role -> rank map).
 - **realizer:**
   - new span_render_loop.py;
-  - spun_seat.py (lane reads; `_support_octave` and `_bar_bases`' seat arithmetic move to support_seat.py; S1.3 relaxation deleted; legacy branch deleted at S1.1a) *(since C10 the lane reads, the relaxation and the legacy branch are support_seat.py's; spun_seat.py keeps `cell_seats_spans`; the legacy branch DONE at S1.1a, `support_target`)*;
+  - spun_seat.py (lane reads; `_support_octave` and `_bar_bases`' seat arithmetic move to support_seat.py; S1.3 relaxation deleted; legacy branch deleted at S1.1a) *(since C10 the lane reads, the relaxation and the legacy branch are support_seat.py's; spun_seat.py keeps `cell_seats_spans`; the legacy branch DONE at S1.1a, `support_target`; the relaxation DONE at S1.3 B2)*;
   - spun_dialogue.py (lanes);
   - spun_gesture.py (semantics off `elaborate` at S1.1b; CompanionState at S1.5a);
   - spun_peer.py (its window-None path, `:247`, deleted at S1.1a) *(DONE at S1.1a: `window` required at both sites)*; spun_dialogue.py's `_NO_LANES` with it *(DONE at S1.1a)*;
@@ -2475,7 +2477,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
   - §13.11 cross-reference: gather stays inert at every N.
 - register_authority.md §6.8(iv): hands are derived feasibility.
 - spun_peer.py:78-83 docstring: strike rules are plan-recorded family data.
-- support_seat.py's `support_octave` and `pair_seats` comments (spun_seat.py:56-103 and :150-156 before C10): relaxation and legacy regime gone *(the legacy regime DONE at S1.1a, `support_target` and the module's lift comment; the relaxation is S1.3's)*.
+- support_seat.py's `support_octave` and `pair_seats` comments (spun_seat.py:56-103 and :150-156 before C10): relaxation and legacy regime gone *(the legacy regime DONE at S1.1a, `support_target` and the module's lift comment; the relaxation DONE at S1.3 B2)*.
 - spun_vertical.py:90-111 docstring: note-level clearance stays ranked; seat clearance is plan-hard.
 - spun_gesture.py:186-190 comment: `elaborate` no longer gates companion semantics.
 - prelude_arch.py:50-56 docstring (seam veto on; register plan) *(both DONE: the register plan at S1.1a, the seam veto at S1.1b)*.

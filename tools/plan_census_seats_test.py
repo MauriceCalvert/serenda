@@ -2,11 +2,14 @@
 
 No compose: every plan is hand-built (dto_builders) and read through HEAD's own seat (`register.support_seat.pair_seats`). The
 harpsichord default of `a_scoring` seats a C chord's support at 36/48/60 (LH 29-65) or 60/72/84 (RH 53-89);
-the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and 36/48 in the LH. One fixture per class,
-the bass-led at-or-below pick, a split bar, and the sentinel's equivalence to a hand-computed pick.
-Falsifiers (E007): a stamped walk seat of 0 on a spun bar, and a spun span with no lane door (the legacy row the
-census wrote before S1.1a deleted the plan-less seat), each surface HEAD's assert; a window-0 figure root that
-disagrees with the plan is a mismatch, never a class; each self-check reports the row that breaks it.
+the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and 36/48 in the LH. One fixture per class
+(`reoctave` and `relaxed` at `classify`: since S1.3 the render seats on the lane and refuses one that does not clear,
+so a measured window is `kept` or refused), the bass-led at-or-below pick, a split bar, and the sentinel's
+equivalence to a hand-computed pick. Falsifiers (E007): a stamped walk seat of 0 on a spun bar, a spun span with no
+lane door (the legacy row the census wrote before S1.1a deleted the plan-less seat), and a lane inside the figure's
+octave, off the root seats or in a compass with no clearing seat (the re-octave and relaxation S1.3 deleted) each
+surface HEAD's assert; a window-0 figure root that disagrees with the plan is a mismatch, never a class; each
+self-check reports the row that breaks it.
 """
 from __future__ import annotations
 
@@ -32,6 +35,9 @@ from common.domain_span_texture import seated_texture  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
+LH_C_SEATS = octave_seats(1, "C", 0, 29, 65)   # C roots 36, 48, 60
+NARROW = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
+          1: a_instrument(name="lh", sounding_low=55, sounding_high=65)}   # the LH seats C at 60 alone
 
 
 def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_role: str = "soprano",
@@ -81,27 +87,36 @@ def check_a_walk_seat_clearing_the_figure_is_kept() -> None:
     assert pcs.negative_results([row]) == []
 
 
-def check_a_walk_seat_inside_the_figures_octave_is_reoctaved() -> None:
-    """The DP seat 60 sits on the figure's own root; 48 clears, so HEAD re-octaves the support down to it."""
-    row = _one(_read(_spec(register_targets=(60,), walk_seats=(60,))))
-    assert _pick(row) == (60, 60, 60, 48, True, pcs.REOCTAVE)
+def check_a_walk_seat_inside_the_figures_octave_is_the_reoctave_class() -> None:
+    """The aim 60 sits on the figure's own root and 48 clears: the class HEAD re-octaved until S1.3."""
+    assert pcs.classify(seats=LH_C_SEATS, target=60, fig_root=60, fig_is_upper=True, bar=1) == (60, True, pcs.REOCTAVE)
 
 
-def check_a_narrow_support_compass_is_relaxed() -> None:
+def check_a_narrow_support_compass_is_the_relaxed_class() -> None:
     """A support compass of [55, 65] seats C only at 60, the figure's own root: nothing clears."""
-    narrow = a_scoring(assignments={0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
-                                    1: a_instrument(name="lh", sounding_low=55, sounding_high=65)})
-    row = _one(_read(_spec(register_targets=(60,), walk_seats=(60,)), scoring=narrow))
-    assert _pick(row) == (60, 60, 60, 60, False, pcs.RELAXED)
-    assert (row["gap_head"], row["gap_widest"]) == (0, 0)
-    assert pcs.negative_results([row]) == []
+    seats = octave_seats(1, "C", 0, 55, 65)
+    assert pcs.classify(seats=seats, target=60, fig_root=60, fig_is_upper=True, bar=1) == (60, False, pcs.RELAXED)
 
 
-def check_a_bass_led_support_is_seated_at_or_below_its_walk_seat() -> None:
-    """Bass-led: the support (the RH) aimed at a walk seat of 76 sits at or below it, on 72 -- the row the legacy
-    regime wrote for prelude_arch before S1.1a (64 + the 12 lift), now read off the lane like every other."""
-    row = _one(_read(_spec(register_targets=(48,), walk_seats=(76,), lead_role="bass")))
-    assert _pick(row) == (48, 76, 72, 72, True, pcs.KEPT)
+@pytest.mark.parametrize("walk_seat, scoring, match", [
+    (60, None, "the plan's lane 60 is not the support seat the render picks"),
+    (50, None, "the plan's lane 50 is not the support seat the render picks"),
+    (60, NARROW, r"no support seat \[60\] clears the figure's root 60 by 8"),
+], ids=["in the figure's octave", "off the root seats", "no clearing seat"])
+def check_a_lane_heads_render_cannot_seat_on_surfaces_its_assert(walk_seat: int, scoring: dict | None,
+                                                                 match: str) -> None:
+    """Must-reject (S1.3): the render seats on the lane, so the re-octave, the relaxation and a DP seat off the render
+    set -- classes this census counted on HEAD before S1.3 -- now surface the render's refusal, uncaught."""
+    with pytest.raises(AssertionError, match=match):
+        pcs.measure(_read(_spec(register_targets=(60,) if walk_seat == 60 else (72,), walk_seats=(walk_seat,)),
+                          scoring=None if scoring is None else a_scoring(assignments=scoring)))
+
+
+def check_a_bass_led_support_is_seated_on_its_walk_seat() -> None:
+    """Bass-led: the support (the RH) seats on its lane, 72 -- the row the legacy regime wrote for prelude_arch
+    before S1.1a (64 + the 12 lift), now read off the lane like every other."""
+    row = _one(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass")))
+    assert _pick(row) == (48, 72, 72, 72, True, pcs.KEPT)
     assert (row["seat_source"], row["lead_role"]) == (pcs.WALK_DP, "bass")
 
 
@@ -162,9 +177,9 @@ def check_a_window0_figure_root_off_the_plan_is_a_mismatch_not_a_class() -> None
 
 
 def check_a_dp_seat_outside_the_render_set_is_reported() -> None:
-    """A walk seat of 50 is no C root: the unfiltered pick lands on 48, so the DP seat is not a render seat."""
-    row = _one(_read(_spec(register_targets=(72,), walk_seats=(50,))))
-    assert row["class"] == pcs.KEPT
+    """A walk seat of 50 is no C root, so the unfiltered pick lands on 48: the DP seat is not a render seat. The
+    render refuses such a lane since S1.3, so the row is the measured kept row with its target moved."""
+    row = {**_one(_read(_spec(register_targets=(72,), walk_seats=(48,)))), "target": 50}
     assert [(n["check"], n["bar"], n["window"]) for n in pcs.negative_results([row])] == [
         ("dp_seat_in_render_set", 1, 0)]
 
@@ -175,9 +190,9 @@ def check_a_kept_row_off_the_head_seat_is_reported() -> None:
 
 
 def check_a_relaxed_row_short_of_the_widest_gap_is_reported() -> None:
-    row = {**_one(_read(_spec(register_targets=(60,), walk_seats=(60,)), scoring=a_scoring(assignments={
-        0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
-        1: a_instrument(name="lh", sounding_low=55, sounding_high=65)}))), "gap_head": -12}
+    """The render refuses a window with no clearing seat since S1.3, so the row is a measured one re-classed."""
+    row = {**_one(_read(_spec(register_targets=(72,), walk_seats=(48,)))), "class": pcs.RELAXED, "gap_head": -12,
+           "gap_widest": 0}
     assert [n["check"] for n in pcs.negative_results([row])] == ["relaxed_is_widest_gap"]
 
 
@@ -208,10 +223,11 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
 
 def check_the_summary_pools_by_seat_regime() -> None:
     """Every spun window is DP-seated since S1.1a, so the arch genre's pools with the rest (no genre is named in
-    the tool) and the legacy reference row is empty -- its shape kept, the staged census's."""
+    the tool) and the legacy reference row is empty -- its shape kept, the staged census's. The re-octave row is a
+    measured solo row re-classed: the render refuses a lane that does not clear since S1.3."""
     kept = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), seed=1))
-    reoct = pcs.measure(_read(_spec(register_targets=(60,), walk_seats=(60,), solo=True), seed=2,
-                              model=DeviceScheduleModel()))
+    reoct = [{**row, "class": pcs.REOCTAVE, "head_seat": 36} for row in pcs.measure(_read(
+        _spec(register_targets=(72,), walk_seats=(48,), solo=True), seed=2, model=DeviceScheduleModel()))]
     toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
     arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass"), genre="prelude_arch",
                              seed=1000))
