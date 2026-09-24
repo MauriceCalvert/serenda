@@ -1,5 +1,7 @@
 # Algorithmic fingerprints — the campaign
 
+**Status (2026-09-24), superseding the stale clauses below:** W3's imitative arm LANDED on `master` (`a28b64fbf`, `e061a8b3c`; `s/w3-seams` pruned); W6 §3, §3.3 and §3.4 LANDED (the sequence panel steps per bar, its halves follow the model, a delivering link closes on V). W6 §3.5 (the link's texture, item 4) is still OWED: two attempts were built and refused by blind Bob -- Stage A's planned texture and the operator's thematic-link pivot -- and the question they isolate (what realises a link's non-sequenced half) is the operator's (`fingerprints_w6_episodes.md` §3.5.R). Outstanding repairs landed with them: O3 (the far point's area reserves the pile it owes), O1 (the free tail is never re-seated), O4 (zone skeletons keep the certified countersubject's contour).
+
 **Status (2026-09-22): PARTLY BUILT, NOT complete** (the completion audit and its unblocking
 rulings are §5.1). Step 0 is measured (session S1, `b5c6baace`), re-mined on the 2026-09-21 corpus
 by #0523 (`924f55268`, `f6e59269d`); §3 carries the numbers with their populations, and §9 records

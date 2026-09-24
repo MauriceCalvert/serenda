@@ -1,5 +1,6 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
+**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; parked on `s/link-texture` and `s/thematic-links`). The open question is the operator's.
 **Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under
 its settled §3.1; the rest as below. **Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
 skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
@@ -388,7 +389,7 @@ at least as error-clean as §3.2's (18/18, 20/21, 21/21).
   5-8 and 42-46: *"one hand plays semiquaver broken chords while the other taps a single chord
   tone, then they swap"*, every bar.
 
-### 3.5 · The link's texture, and its join into the next entry (OWED; designed before code)
+### 3.5 · The link's texture, and its join into the next entry (OWED; two attempts refused, 3.5.R)
 
 The next W6 item after §3.4 (charter §5.1 item 2's gate names it: Bob's LS10 re-read heard the links as
 *"harmony filled in, not a melody"*). Nothing here is built. It holds what the design must answer, so
@@ -410,6 +411,53 @@ nothing named is lost.
   voices in the same direction"*), and on `master` at duetto G/1 bar 29 (*"a hidden octave with a
   leap"*). `laws.md`'s relaxation ladder already ranks the hidden octave (item 6.5); the join is
   simply outside every cost that reads it.
+
+#### 3.5.R · Two attempts, both refused by blind Bob -- the record (2026-09-23/24)
+
+Neither attempt is on `master`; each is parked on its branch with its full spec (3.5.1-3.5.4b in that
+branch's copy of this file), never to be merged as is. `master`'s links are still the carrier path.
+
+**The measurements that stand** (probes committed on the branches: `probe_link_texture`,
+`probe_our_link_texture`, `probe_gap_sequencing`, `probe_link_material`, `probe_link_geometry`):
+- Bach's entry-free bars (13 inventions + 4 duetti, 295 bars): SEQUENCE 0.56 (a model of 3/8 to 9/8 of a
+  whole note -- our half-bar or bar -- moved once or twice, 43/65 runs at most 2 units; longer gaps take
+  MORE run groups, not longer models, the step changing between groups 7/10), FREE counterpoint 0.37,
+  cross-voice restatement 0.05. Subject material leads a sequence only in BWV 772 (the SEQUENCE is his
+  constant; the thematic requirement is Bob's and the operator's). Free bars do not cluster at a gap's
+  edges (a null model refutes it).
+- What Bob hears as a sequence (calibration on every span he judged): a recognisable, non-scale cell
+  moved EXACTLY at a step or a third and continued on that interval, 2-3 units, then broken off; the
+  surface decides, not a fixed root frame.
+
+**Attempt 1, Stage A (`s/link-texture`): the planned two-voice texture** -- planner-owned role spans
+from Bach's entry-free spans, a carrier sweep / running line and a moving support that never taps.
+Every mechanical prediction held (taps 0.50 -> 0.03; role swap 0.92 -> 0.54). Blind Bob REFUSED both
+pieces: two moving lines built apart clash (parallel ninths, sevenths, fourths; octaves on eighths),
+and *"The episodes are made of scales and shakes, not the subject"*. He credited only sequences.
+
+**Attempt 2, thematic links (`s/thematic-links`; operator's pivot 2026-09-23): every half-bar of a
+same-key link is ONE half-bar cell of the subject pair on the certified exchange** -- runs of three
+(the model and two EXACT copies at a second or a third, the harmony following the line), joints on the
+walk, an approach on V or the seam stamp's roots; groups alternate voices; no carrier, no free tail.
+Four questions were decided under the operator's delegation (Device E retired from links; a role span
+is a group; coverage 0.59; Bob per passage). Designed by a judged three-design panel, built in five
+staged steps, reviewed. The confirming compose held its plan, identity and texture predictions
+(certified share 0.70 / 0.73, exact copies 210 of 244, taps 154 -> 10, no floor-3 run in a link) but
+refused two pieces: the frame's octaves came from each line's first note alone (fixed on the branch:
+the planner seats each leader configuration from its planned statements, I9). Blind Bob REFUSED both
+error-clean pieces for the DESIGN: *"Two half-bar cells make 41 statements, about 20 1/2 of 51
+bars"*, *"over-sequenced"*, *"flogged"*; the joints replay earlier statements at pitch (*"a literal
+restart"*, *"bar 30 is 28:3-29:2 verbatim"*); *"Repetition is a virtue only when each copy moves the
+harmony a fixed step towards somewhere new, and stops before the ear gets ahead of it."* He credited
+the runs that travel (*"the one sustained, purposeful descent"*, *"the only purposeful stretch"*).
+
+**What the two refusals isolate -- the operator's question.** A run of the subject's cell, moved
+exactly and broken off, is credited wherever it travels; the certified pair seats about 0.7 of such
+statements and exact copies hold. What no attempt has solved is **what realises the NON-sequenced half
+of a link** (Bach's free counterpoint): master's tapping carrier, Stage A's lines built apart, the cell
+at one pitch, the cell re-rooted on the walk, and the cell as joints have each been refused. Two causes
+sit outside W6: our links are long and same-key where Bach's long gaps modulate (W1's layout, 3.5.3 on
+the branches), and entries repeat at pitch.
 
 ---
 
