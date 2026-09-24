@@ -71,8 +71,10 @@ def extract_paired_skeleton(
 
     source: "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
 
-    The concurrent CS is the CS notes whose onset overlaps with the
-    subject zone's time span.
+    The concurrent CS is the CS notes sounding in the subject zone's time
+    span, clipped to it. BOTH lines keep their OWN pitch levels, rebased so
+    each line's first note is 0 (`_extract_zone_cs`): a level rebuilt from
+    degrees turns every leap of a fifth or wider round.
     """
     assert source in _VALID_SKELETON_SOURCES, (
         f"source must be one of {sorted(_VALID_SKELETON_SOURCES)}, got {source!r}"

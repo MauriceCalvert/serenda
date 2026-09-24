@@ -280,3 +280,19 @@ def check_resolve_recipe_voice_count_mismatch() -> None:
         brief: ResolvedBrief = _make_brief(voice_count=2)
         with pytest.raises(AssertionError):
             resolve_recipe(recipe=recipe, pair=pair, brief=brief)
+
+
+def check_resolve_material_subject_inverted_reflects_the_subjects_own_leaps() -> None:
+    """subject_inverted is the subject upside down, leaps included: a subject rising a sixth
+    (C4 A4, levels 0 5) and falling back a fourth (E4, level 2) inverts to a sixth DOWN (C4 E3,
+    level -5) and a fourth up (level -2). REJECT the shortest-path rebuild, which reads the inverted
+    degrees 1 3 6 as 0 2 5 -- a third up where the inverted subject falls a sixth."""
+    import dataclasses
+    pair: GeneratedSubjectPair = dataclasses.replace(
+        _make_pair(), subject_degrees=[1, 6, 3], subject_durations=[Fraction(1, 4)] * 3,
+        subject_pitch_levels=[0, 5, 2])
+    degrees, durations, levels, alteration = resolve_material(material="subject_inverted", pair=pair)
+    assert levels == [0, -5, -2]
+    assert degrees == [1, 3, 6]
+    assert levels != [0, 2, 5]
+    assert durations == [Fraction(1, 4)] * 3 and alteration is None

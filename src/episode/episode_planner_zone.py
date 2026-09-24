@@ -1,9 +1,9 @@
 """Subject-zone indexing and concurrent-CS extraction.
 
-Maps a skeleton source name to the subject note-index span of its zone,
-extracts the CS notes overlapping that zone's time span (clipping partial
-notes), counts them for viability, and reports whether a zone can produce a
-viable skeleton.  Split out of episode_planner for M008 size.
+Maps a skeleton source name to the subject note-index span of its zone, clips the CS notes
+overlapping that zone's time span (`_zone_cs_span`, the ONE clipping rule), extracts them with
+the countersubject's own pitch levels, and reports whether a zone can produce a viable skeleton.
+Split out of episode_planner for M008 size.
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from fractions import Fraction
 
 from common.constants import MIN_ZONE_SKELETON_NOTES
 from common.domain import GeneratedSubjectPair
-from theory.harmony import compute_pitch_levels
 from theory.metre import build_onset_list
 
 
@@ -30,6 +29,34 @@ def _zone_indices(
     assert False, f"Unknown source: {source!r}"
 
 
+def _zone_cs_span(
+    pair: GeneratedSubjectPair,
+    zone_start: Fraction,
+    zone_duration: Fraction,
+) -> tuple[tuple[int, ...], tuple[Fraction, ...]]:
+    """The CS notes sounding in [zone_start, zone_start + zone_duration): their INDICES into the
+    pair's CS1 line and their durations CLIPPED to the zone (a note partly outside it keeps only
+    the part inside). The one clipping rule the extraction and the viability count both read, so
+    the two can never disagree on which notes a zone holds."""
+    n: int = len(pair.cs1_degrees)
+    assert len(pair.cs1_durations) == n and len(pair.cs1_pitch_levels) == n, (
+        f"CS1 line is ragged: {n} degrees, {len(pair.cs1_durations)} durations, "
+        f"{len(pair.cs1_pitch_levels)} pitch levels -- the pair source must emit one of each "
+        f"per note")
+    cs_onsets: list[Fraction] = build_onset_list(durations=list(pair.cs1_durations))
+    zone_end: Fraction = zone_start + zone_duration
+    indices: list[int] = []
+    durations: list[Fraction] = []
+    for i in range(n):
+        note_end: Fraction = cs_onsets[i] + pair.cs1_durations[i]
+        clipped: Fraction = min(note_end, zone_end) - max(cs_onsets[i], zone_start)
+        if clipped <= Fraction(0):
+            continue
+        indices.append(i)
+        durations.append(clipped)
+    return tuple(indices), tuple(durations)
+
+
 def _extract_zone_cs(
     pair: GeneratedSubjectPair,
     zone_start: Fraction,
@@ -37,64 +64,24 @@ def _extract_zone_cs(
 ) -> tuple[tuple[int, ...], tuple[Fraction, ...], tuple[int, ...]]:
     """Extract concurrent CS material for a subject zone.
 
-    Returns (degrees, durations, pitch_levels) for CS notes overlapping
-    [zone_start, zone_start + zone_duration).  Notes partially outside
-    the zone are clipped.
+    Returns (degrees, durations, pitch_levels) for the CS notes `_zone_cs_span` clips to
+    [zone_start, zone_start + zone_duration). The pitch levels are the countersubject's OWN
+    (`pair.cs1_pitch_levels`), rebased so the first clipped note is 0 -- exactly as the subject
+    line keeps its own. They are never rebuilt from the degrees: `compute_pitch_levels` takes the
+    shortest diatonic path, so a leap of a fifth or wider comes out turned round (a rising sixth
+    as a falling third, an octave as a unison) and the episode would spin a countersubject whose
+    contour -- and whose vertical against the subject -- is not the certified one.
     """
-    cs_onsets: list[Fraction] = build_onset_list(durations=list(pair.cs1_durations))
-    zone_end: Fraction = zone_start + zone_duration
-
-    degrees: list[int] = []
-    durations: list[Fraction] = []
-
-    for i in range(len(pair.cs1_degrees)):
-        note_onset: Fraction = cs_onsets[i]
-        note_end: Fraction = note_onset + pair.cs1_durations[i]
-
-        # Skip notes that end before the zone
-        if note_end <= zone_start:
-            continue
-        # Stop at notes that start at or after zone end
-        if note_onset >= zone_end:
-            break
-
-        clipped_start: Fraction = max(note_onset, zone_start)
-        clipped_end: Fraction = min(note_end, zone_end)
-        dur: Fraction = clipped_end - clipped_start
-
-        if dur > Fraction(0):
-            degrees.append(pair.cs1_degrees[i])
-            durations.append(dur)
-
-    assert len(degrees) >= 1, (
-        f"No CS notes in zone [{zone_start}, {zone_end}); "
-        f"CS onsets: {cs_onsets}"
+    indices, durations = _zone_cs_span(
+        pair=pair, zone_start=zone_start, zone_duration=zone_duration)
+    assert len(indices) >= 1, (
+        f"No CS notes in zone [{zone_start}, {zone_start + zone_duration}); "
+        f"CS durations: {list(pair.cs1_durations)}"
     )
-
-    pls: list[int] = compute_pitch_levels(degrees=degrees)
-    return tuple(degrees), tuple(durations), tuple(pls)
-
-
-def _zone_cs_note_count(
-    pair: GeneratedSubjectPair,
-    zone_start: Fraction,
-    zone_duration: Fraction,
-) -> int:
-    """Count CS notes overlapping with a subject zone (for viability check)."""
-    cs_onsets: list[Fraction] = build_onset_list(durations=list(pair.cs1_durations))
-    zone_end: Fraction = zone_start + zone_duration
-    count: int = 0
-    for i in range(len(pair.cs1_degrees)):
-        note_onset: Fraction = cs_onsets[i]
-        note_end: Fraction = note_onset + pair.cs1_durations[i]
-        if note_end <= zone_start:
-            continue
-        if note_onset >= zone_end:
-            break
-        clipped_dur: Fraction = min(note_end, zone_end) - max(note_onset, zone_start)
-        if clipped_dur > Fraction(0):
-            count += 1
-    return count
+    base_pl: int = pair.cs1_pitch_levels[indices[0]]
+    degrees: tuple[int, ...] = tuple(pair.cs1_degrees[i] for i in indices)
+    pls: tuple[int, ...] = tuple(pair.cs1_pitch_levels[i] - base_pl for i in indices)
+    return degrees, durations, pls
 
 
 def _zone_viable(
@@ -102,6 +89,8 @@ def _zone_viable(
     source: str,
 ) -> bool:
     """Check whether a zone can produce a viable skeleton (MIN_ZONE_SKELETON_NOTES each voice).
+
+    The CS half counts exactly the notes `_extract_zone_cs` extracts (`_zone_cs_span`).
 
     The SUBJECT half of this test is also applied at subject CONSTRUCTION, where no CS exists yet
     (`counterpoint.gesture_legal.zones_developable`, #0496). The two share the constant rather
@@ -118,7 +107,5 @@ def _zone_viable(
     if zone_dur <= Fraction(0):
         return False
 
-    n_cs: int = _zone_cs_note_count(
-        pair=pair, zone_start=zone_onset, zone_duration=zone_dur,
-    )
-    return n_cs >= MIN_ZONE_SKELETON_NOTES
+    indices, _ = _zone_cs_span(pair=pair, zone_start=zone_onset, zone_duration=zone_dur)
+    return len(indices) >= MIN_ZONE_SKELETON_NOTES

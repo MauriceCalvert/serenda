@@ -42,7 +42,7 @@ from episode.episode_planner_gaps import (  # noqa: F401
 )
 from episode.episode_planner_zone import (  # noqa: F401
     _extract_zone_cs,
-    _zone_cs_note_count,
+    _zone_cs_span,
     _zone_indices,
     _zone_viable,
 )

@@ -4,7 +4,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
 from counterpoint.answer_transposition import second_entry
-from theory.harmony import compute_pitch_levels
+from theory.harmony_degrees import melodic_inversion
 
 VALID_MATERIALS: frozenset[str] = frozenset({
     "subject", "answer", "counter_subject", "counter_subject_with_answer",
@@ -74,13 +74,15 @@ def resolve_material(
     if material == "subject_inverted":
         # Inversion mirrors the intervals, so a stored semitone colour no longer
         # applies note-for-note; the inverted restatement is left diatonic.
-        inverted: list[int] = _invert_degrees(degrees=pair.subject_degrees)
-        return (
-            inverted,
-            list(pair.subject_durations),
-            compute_pitch_levels(degrees=inverted),
-            None,
-        )
+        # The subject's OWN levels are reflected (`melodic_inversion`): rebuilding them from the
+        # inverted degrees takes the shortest diatonic path and flips every leap of a fifth or
+        # wider, so the restatement would not be the subject upside down.
+        head: int = pair.subject_pitch_levels[0]
+        inverted, levels = melodic_inversion(
+            degrees=pair.subject_degrees,
+            pitch_levels=[pl - head for pl in pair.subject_pitch_levels],
+            opening_degree=pair.subject_degrees[0])
+        return (inverted, list(pair.subject_durations), levels, None)
     # material == "silent"
     return ([], [], [], None)
 
@@ -88,15 +90,3 @@ def resolve_material(
 def _alt(alteration: list[int] | None) -> list[int] | None:
     """Copy the alteration list (None stays None)."""
     return list(alteration) if alteration is not None else None
-
-
-def _invert_degrees(degrees: list[int]) -> list[int]:
-    """Mirror each degree around the first degree, wrapping to 1-7."""
-    assert len(degrees) > 0, "Cannot invert empty degree sequence"
-    pivot: int = degrees[0]
-    result: list[int] = []
-    for d in degrees:
-        raw: int = 2 * pivot - d
-        wrapped: int = ((raw - 1) % 7) + 1
-        result.append(wrapped)
-    return result

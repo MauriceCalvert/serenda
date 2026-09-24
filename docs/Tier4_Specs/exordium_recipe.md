@@ -149,14 +149,15 @@ Return `(degrees, durations, pitch_levels)` for the given material.
 | Material | degrees | durations | pitch_levels |
 |---|---|---|---|
 | `subject` | pair.subject_degrees | pair.subject_durations | pair.subject_pitch_levels |
-| `answer` | pair.answer_degrees | pair.answer_durations | `compute_pitch_levels(pair.answer_degrees)` |
+| `answer` | pair.answer_degrees | pair.answer_durations | `answer_pitch_levels(...)` via `second_entry(pair)` (the subject's contour moved; never rebuilt from degrees) |
 | `counter_subject` | pair.cs1_degrees | pair.cs1_durations | pair.cs1_pitch_levels |
-| `subject_inverted` | `invert_degrees(pair.subject_degrees)` | pair.subject_durations | computed from inverted degrees |
+| `subject_inverted` | `melodic_inversion(...)` degrees | pair.subject_durations | the subject's own levels negated (`melodic_inversion`) |
 | `silent` | `[]` | `[]` | `[]` |
 
-`invert_degrees` mirrors each degree around the first degree:
-`inverted[i] = 2 * degrees[0] - degrees[i]`. Wrap to 1-7 range.
-`compute_pitch_levels` is imported from `src.subject_generator.harmony`.
+`subject_inverted` is `theory.harmony_degrees.melodic_inversion` over the subject's OWN pitch levels
+(rebased on its head): each level is negated and the degree follows from it, so every leap keeps
+its size upside down. *(Corrected 2026-09-24: the levels were rebuilt from the inverted degrees by
+`compute_pitch_levels`, the shortest diatonic path, which flipped every leap of a fifth or wider.)*
 
 Assert material is in VALID_MATERIALS.
 

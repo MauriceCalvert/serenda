@@ -96,8 +96,8 @@ def extract_paired_skeleton(
     For "inverted_kopfmotiv": extracts the kopfmotiv skeleton, then
     negates all pitch levels in both voices (melodic inversion).
 
-    The concurrent CS is the CS notes whose onset falls within the
-    subject zone's time span.
+    The concurrent CS is the CS notes sounding in the subject zone's
+    time span, clipped to it.
     """
 ```
 
@@ -106,9 +106,15 @@ Algorithm:
 1. Determine note index range from `pair.zones` and `source`.
 2. Extract subject degrees, durations, and pitch_levels for that range.
 3. Compute the time span: `sum(subject_durations[start:end])`.
-4. Extract CS degrees and durations covering that time span using
-   `metre.build_onset_list` and `metre.degree_sounding_at`.
-5. Compute CS pitch_levels from CS degrees via `harmony.compute_pitch_levels`.
+4. Clip the CS to that time span (`episode_planner_zone._zone_cs_span`, onsets from
+   `metre.build_onset_list`): every CS note overlapping the span, its duration clipped to it,
+   so a note straddling a zone boundary is the last note of one zone and the first of the
+   next. `_zone_viable` counts the same clipped notes.
+5. Take the CS pitch levels from the pair's OWN `cs1_pitch_levels` for those notes, rebased
+   so the first is 0 -- exactly as the subject line keeps its own. Never rebuild them from the
+   degrees: `compute_pitch_levels` takes the shortest diatonic path and turns every leap of a
+   fifth or wider round (a rising sixth into a falling third), so the episode's CS would not be
+   the certified countersubject's contour, nor its vertical against the subject (O4, 2026-09-24).
 6. For "inverted_kopfmotiv": negate all pitch levels in both voices.
 7. Return PairedSkeleton.
 
