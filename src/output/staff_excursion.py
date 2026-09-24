@@ -43,16 +43,24 @@ def side_of(midi: int, split: int, hysteresis: int) -> int:
     return 0
 
 
-def home_staff(midis: list[int], split: int, preference: str) -> int:
-    """1 (upper) or 2 (lower) from the voice's median register; the scoring
-    register hint breaks an exact tie."""
-    ordered: list[int] = sorted(midis)
-    median: int = ordered[len(ordered) // 2]
-    if median > split:
+def staff_of_centre(centre: float, split: int, preference: str) -> int:
+    """1 (upper) or 2 (lower) for a register centre against the split; the
+    scoring register hint breaks an exact tie. The one divide both homes read:
+    the realised median's (`home_staff`) and the planned one's
+    (`staff_home_planned`)."""
+    if centre > split:
         return 1
-    if median < split:
+    if centre < split:
         return 2
     return 1 if preference == "high" else 2
+
+
+def home_staff(midis: list[int], split: int, preference: str) -> int:
+    """1 (upper) or 2 (lower) from the voice's median register. A texture
+    preset's voice takes its PLANNED home instead (`staff_home_planned`,
+    prelude_voices.md S4.10); this is every other genre's."""
+    ordered: list[int] = sorted(midis)
+    return staff_of_centre(ordered[len(ordered) // 2], split, preference)
 
 
 def assert_engravable(note: NotatedNote) -> None:

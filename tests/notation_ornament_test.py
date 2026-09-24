@@ -78,7 +78,7 @@ class CheckOrnamentThroughTheWriters:
             brief=a_brief(), scoring=scoring, total_bars=1, tempo_bpm=96,
         )
         config = config_for(scoring)
-        tags = resolve_layout(notes=stream, header=header, config=config)
+        tags = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
         return stream, header, config, tags, tmp_path
 
     def check_sign_rides_the_attack_piece_only(self, tmp_path) -> None:

@@ -129,6 +129,7 @@ New modules, each one cohesive job:
 | `src/output/rest_fill.py` | shared gap-fill: uncovered spans per bar/voice -> rest `NotatedNote`s (section 2.6, 3.9). |
 | `src/output/staff_layout.py` | `LayoutTag`, `LayoutConfig`, `resolve_layout`: the shared resolver orchestrator (a fold). |
 | `src/output/staff_assign.py` | A1 staff/hysteresis/min-dwell pass (pure). |
+| `src/output/staff_home_planned.py` | A1's planned HOME staves for a texture preset (S3.3 step 1; prelude_voices.md §4.10). |
 | `src/output/stem_assign.py` | A2 stem pass (pure). |
 | `src/output/beam_assign.py` | A3 half-bar beaming + secondary-beam subdivision + beamlet pass (pure). See M008 note below. |
 | `src/output/cross_staff.py` | A4 cross-staff flagging (pure). |
@@ -324,6 +325,9 @@ Supersedes the naive `Voice 0 -> P1, Voice 1 -> P2` mapping of the old
 `musicxml_writer.md` and the fixed voice->staff idea rejected in #0064: voice
 identity is stable across crossings BY DESIGN (L004), which is exactly what
 makes it unreadable on a grand staff. Assign by REGISTER + genre, not voice.
+A texture preset's HOME staff is PLANNED (S3.3 step 1): the frame's home register,
+or rank order where its genre draws no frame -- a plan fact, not the voice identity
+the crossings make unreadable; its excursions still follow the sounding register.
 
 ### 3.1 Signature and types
 
@@ -333,6 +337,7 @@ def resolve_layout(
     notes:  tuple[NotatedNote, ...],   # includes rests (section 2.6)
     header: ScoreHeader,
     config: LayoutConfig,
+    planned_homes: dict[int, int] | None = None,   # voice -> home staff, a texture preset's (S3.3 step 1)
 ) -> tuple[LayoutTag, ...]:
 ```
 
@@ -410,7 +415,11 @@ reads the prior passes' output and never revises it.
 Per voice, two-stage register sweep (the hard part of #0064):
 
 1. Each voice has a HOME staff: its median register decides upper (treble) or
-   lower (bass); ties go to the voice's `Scoring` body/register hint.
+   lower (bass); ties go to the voice's `Scoring` body/register hint. A texture
+   preset's voice takes its PLANNED home instead -- the register frame's home
+   centre against middle C, or rank order where the genre draws no frame
+   (`staff_home_planned`, prelude_voices.md S4.10, S1.0 C20); at most two voices
+   are planned native to one staff (R18).
 2. A note within `split_point +/- hysteresis` is AMBIGUOUS: it stays on the
    current staff and prints with a ledger line. This kills flicker on a note
    that merely brushes the divide.

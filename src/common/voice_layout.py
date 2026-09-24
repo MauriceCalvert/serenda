@@ -16,7 +16,11 @@ ROLE layer is built FROM a layout by the subsystem that owns it
 A layout is a SEAT, not the sounding truth: index 0 is the highest-seated voice and
 index n-1 the lowest, which is exactly what ``driver_scoring.keyboard_scoring``
 assigns. The OUTPUT register authorities (score_source, staff_assign, stem_assign)
-decide by actual median pitch and must never be routed through this module.
+decide by actual median pitch and must never be routed through this module. The one
+planned exception is a texture preset's HOME staff (``output.staff_home_planned``,
+prelude_voices.md S4.10, RQ3): a PLAN fact -- the frame's home, or this layout's
+rank where the genre draws no frame -- handed to staff_assign, which still decides
+every excursion, stem and number by pitch.
 """
 
 from collections.abc import Iterable

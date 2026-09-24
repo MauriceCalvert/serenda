@@ -22,7 +22,7 @@ def _resolve(notes, *, total_bars=3):
         brief=a_brief(), scoring=scoring, total_bars=total_bars, tempo_bpm=96,
     )
     config = config_for(scoring)
-    return stream, resolve_layout(notes=stream, header=header, config=config)
+    return stream, resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
 
 
 class CheckExcursionCandidacy:

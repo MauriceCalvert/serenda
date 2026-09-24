@@ -24,6 +24,7 @@ from output.layout_types import LayoutConfig
 from output.lilypond_writer import write_lilypond
 from output.musicxml_writer import write_musicxml
 from output.score_source import build_score_source
+from output.staff_home_planned import planned_homes
 from output.staff_layout import config_for, resolve_layout
 from scorer.evaluation_scorer import PieceScores
 
@@ -119,7 +120,8 @@ def engrave_score(
     policy now that the sink is `<direction>`, not the import-breaking `<lyric>`). Either flag needs
     `plan` and `scores` (the annotation is a pure function of them, S3); it is validated against the
     notes before write (S9). A re-barred score (`engrave_metre`) stays clean urtext on both backends
-    (the compose-bar marks cannot be re-barred)."""
+    (the compose-bar marks cannot be re-barred). A texture preset needs `plan` too: its voices' home
+    staves are planned (`staff_home_planned`, S1.0 C20)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
@@ -135,7 +137,10 @@ def engrave_score(
         # 2-voice stream and audio are untouched. LayoutConfig's non-policy
         # fields keep config_for's defaults (config_for sets policy alone).
         config = LayoutConfig(policy="single_staff")
-    tags = resolve_layout(notes=stream, header=header, config=config)
+    # The texture presets' voices take their home staff from the plan (S1.0 C20); every other genre's from
+    # its realised median, as before.
+    tags = resolve_layout(notes=stream, header=header, config=config,
+                          planned_homes=planned_homes(plan=plan, brief=brief, scoring=scoring, config=config))
     check_layout(notes=stream, tags=tags, header=header, config=config)
     annotation: Annotation | None = None
     # A re-barred score (engrave_metre) is clean urtext on BOTH backends: the annotation spans/marks

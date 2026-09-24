@@ -121,6 +121,11 @@ NOTATION_MIN_DWELL: Fraction = Fraction(1, 2)
 # piling past this many ledger lines reads worse than a staff change.
 NOTATION_LEDGER_LIMIT: int = 3
 
+# Voices NATIVE to one staff of a grand staff (#0064; prelude_voices.md R18, {S, A} / {T, B}): the S3.3 voice
+# numbering gives each staff two engraving voices (1/2 upper, 3/4 lower), so a third native is rung-4 polish
+# and is refused -- at the plan by `output.staff_home_planned`, at engraving by `staff_assign._numbering`.
+NOTATION_MAX_NATIVES: int = 2
+
 # The dwell trigger fires only for a PASSAGE: at least this many firmly-far
 # notes in the run (operator, 2026-07-03: a single sustained note a step past
 # the divide is ledger-line writing -- a clef event for ONE note is the

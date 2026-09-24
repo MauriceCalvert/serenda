@@ -1,7 +1,8 @@
 """A1 -- staff assignment by register, not voice identity (S3.3, #0064).
 
-Grand staff: each voice has a HOME staff from its median register; a
-committed excursion (staff_excursion) MOVES the run to the other staff --
+Grand staff: each voice has a HOME staff from its median register -- or,
+for a texture preset, from its plan (`staff_home_planned`, prelude_voices.md
+S4.10, S1.0 C20), passed in and never re-derived here; a committed excursion (staff_excursion) MOVES the run to the other staff --
 always (amended 2026-07-03, operator: the earlier occupied-destination
 clef-change realisation read horribly). When the destination is occupied
 the two voices SHARE the staff with opposed stems and the S3.3 voice
@@ -13,6 +14,7 @@ per voice, the clef from the voice's own register, no migration.
 
 from fractions import Fraction
 
+from common.constants import NOTATION_MAX_NATIVES
 from common.domain import Scoring
 from output.bar_geometry import BarGeometry
 from output.score_types import NotatedNote
@@ -52,7 +54,7 @@ def _numbering(homes: dict[int, int], midis_by_voice: dict[int, list[int]]) -> d
     for voice in sorted(homes, key=lambda v: (-max(midis_by_voice[v], default=0), v)):
         natives[homes[voice]].append(voice)
     for staff, voices in natives.items():
-        assert len(voices) <= 2, (
+        assert len(voices) <= NOTATION_MAX_NATIVES, (
             f"{len(voices)} voices are native to staff {staff}: distributing "
             f"3+ simultaneous voices on one staff is rung-4 polish (S12); "
             f"re-register the piece"
@@ -94,16 +96,22 @@ def _migrating(notes, indices: list[int], exc, geometry: BarGeometry) -> list[in
 
 def _grand_staff(
     *, notes: tuple[NotatedNote, ...], scoring: Scoring, split: int, hysteresis: int,
-    min_dwell, ledger_limit: int, geometry: BarGeometry,
+    min_dwell, ledger_limit: int, geometry: BarGeometry, planned_homes: dict[int, int] | None,
 ) -> StaffAssignment:
     """The braced two-staff assignment: a register HOME per voice plus committed
-    excursions onto the other staff (module docstring). Split from assign_staves (M008)."""
+    excursions onto the other staff (module docstring). Split from assign_staves (M008).
+    The home is the PLANNED one where the plan states it (`staff_home_planned`, S1.0 C20),
+    the realised median where *planned_homes* is None (a genre with no texture preset)."""
     voices: list[int] = sorted({n.voice for n in notes})
     midis_by_voice: dict[int, list[int]] = {
         v: [n.midi for n in notes if n.voice == v and not n.is_rest] for v in voices
     }
+    assert planned_homes is None or all(v in planned_homes for v in voices if midis_by_voice[v]), (
+        f"voices {[v for v in voices if midis_by_voice[v] and v not in planned_homes]} sound but have no planned "
+        f"home in {planned_homes}: plan a home for every sounding voice")
     homes: dict[int, int] = {
         v: home_staff(midis_by_voice[v], split, scoring.preferences.get(v, "high"))
+        if planned_homes is None else planned_homes[v]
         for v in voices if midis_by_voice[v]
     }
     staff: list[int] = [
@@ -146,7 +154,7 @@ def _grand_staff(
 def assign_staves(
     *, notes: tuple[NotatedNote, ...], scoring: Scoring, policy: str,
     split: int, hysteresis: int, min_dwell, ledger_limit: int,
-    geometry: BarGeometry,
+    geometry: BarGeometry, planned_homes: dict[int, int] | None,
 ) -> StaffAssignment:
     if policy == "one_per_voice":
         return _one_per_voice(notes, split)
@@ -156,4 +164,5 @@ def assign_staves(
     return _grand_staff(
         notes=notes, scoring=scoring, split=split, hysteresis=hysteresis,
         min_dwell=min_dwell, ledger_limit=ledger_limit, geometry=geometry,
+        planned_homes=planned_homes,
     )

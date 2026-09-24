@@ -124,7 +124,8 @@ voicer (§4). Reusable helpers: `chord_tone_degrees` (`:24`), `_seat_degree` (`:
 `key_pos_midi`/`PosMidi` (`_skeleton.py`).
 
 **2.8 Notation caps 2 native voices per staff.** `_numbering` asserts ≤2 native voice-indices per
-staff (`staff_assign.py:63`); home is by the **median** of a voice's midis vs split=`MIDDLE_C=60`
+staff (`staff_assign.py:63`); home is by the **median** of a voice's midis vs split=`MIDDLE_C=60` (a texture
+preset's is planned from S1.0 C20, prelude_voices.md §4.10)
 (`staff_excursion.py:46`, `constants_notation.py:23`); a keyboard body forces the grand staff
 (`staff_layout.py:31`). → 3 voices split 2+1 across the staves and **never** trip the ≤2 cap; the
 cap counts distinct voice-indices, so keeping the companion to one index is the guarantee. (A

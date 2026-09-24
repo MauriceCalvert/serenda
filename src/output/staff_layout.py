@@ -119,6 +119,7 @@ def resolve_layout(
     notes: tuple[NotatedNote, ...],
     header: ScoreHeader,
     config: LayoutConfig,
+    planned_homes: dict[int, int] | None,
 ) -> tuple[LayoutTag, ...]:
     geometry = BarGeometry(
         metre=header.metre, total_bars=header.total_bars,
@@ -129,7 +130,7 @@ def resolve_layout(
         notes=notes, scoring=header.scoring, policy=config.policy,
         split=config.split_point, hysteresis=config.hysteresis,
         min_dwell=config.min_dwell, ledger_limit=config.ledger_limit,
-        geometry=geometry,
+        geometry=geometry, planned_homes=planned_homes,
     )
     group_of = build_groups(notes=notes, member_of=member_of, geometry=geometry)
     stems = assign_stems(

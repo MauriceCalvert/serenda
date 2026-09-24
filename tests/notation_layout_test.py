@@ -26,7 +26,7 @@ def _resolve(notes, *, total_bars=2, metre=(4, 4), scoring=None, validate=True):
         total_bars=total_bars, tempo_bpm=96,
     )
     config = config_for(scoring)
-    tags = resolve_layout(notes=stream, header=header, config=config)
+    tags = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
     if validate:
         _check_layout(notes=stream, tags=tags, header=header, config=config)
     return stream, header, tags, config

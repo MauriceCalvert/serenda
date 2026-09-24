@@ -75,7 +75,7 @@ def _solo_clef(midis: list[int]) -> str:
     notes = _line(midis)
     assignment = assign_staves(
         notes=notes, scoring=None, policy="single_staff", split=60, hysteresis=0,
-        min_dwell=None, ledger_limit=0, geometry=None)
+        min_dwell=None, ledger_limit=0, geometry=None, planned_homes=None)
     marked = [c for c in assignment.clef_here if c is not None]
     assert len(marked) == 1, "a solo part marks exactly one opening clef"
     return marked[0]

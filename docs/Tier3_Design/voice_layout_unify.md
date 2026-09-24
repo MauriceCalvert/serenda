@@ -50,7 +50,10 @@ identical seat-in-tenor / voice-lead / `find_pair_parallels`-veto / try-third-fi
 **LAYER 1 — REGISTER: `src/common/voice_layout.py`** (frozen, pure, no figuration import).
 Index == register rank, honouring the scoring seat (idx 0 highest, idx n-1 lowest). It is
 a **SEAT**, not the sounding truth — the OUTPUT (`score_source._register_stable_inner`,
-`staff_assign`, `stem_assign`) stays the register authority by *actual median pitch*.
+`staff_assign`, `stem_assign`) stays the register authority by *actual median pitch*. The one
+planned exception (prelude_voices.md §4.10, S1.0 C20, RQ3): a texture preset's HOME staff is a plan
+fact -- the frame's home, or the layout's rank where its genre draws no frame -- read by
+`output.staff_home_planned` and handed to `staff_assign`, whose excursions stay by pitch.
 - ctors: `dense(voice_count)` (present = range(n)); `from_present(indices)` (top=min,
   bass=max, inner=middle — used where the renderer holds no voice_count: cadence keys of
   `spec.octaves`, episode keys of `scoring.assignments`); `from_scoring(scoring)`.
@@ -200,5 +203,6 @@ fill unification lands **independently of and before** any fortspinnung re-index
   still renders but the checker keeps stalling until 6.
 - Do NOT route the OUTPUT register oracle (`_register_stable_inner`, `staff_assign`,
   `stem_assign`) through an index layout — they are median-pitch authorities; the layout is a SEAT.
+  (A texture preset's planned HOME staff is the one exception, a plan fact handed in: see LAYER 1.)
 - Episode `== 0` / `(vc-1)-lead` byte-identical at vc2 but diverge at vc≥3; routing through the
   layout FIXES latent vc3 bugs but changes untested paths — validate by layout fixtures + vc2 tests.
