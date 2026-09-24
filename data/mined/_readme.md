@@ -88,9 +88,10 @@ and walk runs, moves per class, per solve the violations, `reentry` rows, the sc
 presence faults, `gapless_equal`, the gather's bar, the tacet-to-sounding boundaries, the close's body floor and its
 final's `floor_walk` flag) and the totals, with the cross-checks against census (iii) (`plan_census_2v/solo.yaml`: the
 blocks, HEAD's seats inside and before each, and a re-entry exactly where the block's `after_reason` names a span
-after it) and census (i) (the T spun windows per plan, as census (i)'s own DP pool counts them), both sha256s stamped
+after it) and census (i) (the T spun windows per plan, as census (i)'s own DP pool counts its rows flagged `solo` --
+the census as staged before S1.4 B3, which dropped the flag and the pools' `solo` blocks), both sha256s stamped
 beside the population's and the registration's. Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A
-pre-S1.4 measurement: once S1.4's B3 asserts presence in the register step the reporter refuses at its own
+pre-S1.4 measurement: since S1.4's B3 asserts presence in the register step the reporter refuses at its own
 precondition, before it reads a census artefact, so the topic is reproduced at the commit its provenance names.
 `plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/census_nvoice_plans.py`).
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Beside the

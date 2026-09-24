@@ -80,7 +80,7 @@ SEAT_CLASSES: frozenset[str] = frozenset({SEAT_CLASS_RUNNER, SEAT_CLASS_PRINCIPA
 SEAT_MATERIAL_FIGURE: str = "figure"
 # A seat that RESTS, the one material of a T seat (a D.solo span's non-runner, `(T, rest)`): not rendered
 # since S1.4 B1 -- the solo renders its runner alone (realizer.realize_spun_delegate) -- and not scripted
-# from B3.
+# since B3 (planner.register_script_costs.tacet_nodes).
 SEAT_MATERIAL_REST: str = "rest"
 SEAT_MATERIALS: frozenset[str] = frozenset({
     SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",

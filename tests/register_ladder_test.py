@@ -2,7 +2,8 @@
 input (never edits in place), the walk-only script never hands it an apex overshoot (the DP
 refuses the seat where it is chosen, prelude_voices.md S1.0 C29), and a committed-subject
 (imitative) path that exhausts the rungs refuses with a named L030, while a figuration path
-returns a best-effort placement.
+returns a best-effort placement. Rung 2 breathes at every span boundary but a voiceless TACET node's
+(prelude_voices.md S10 S1.4 B3), which seats nobody to breathe.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -11,15 +12,16 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterEvent, RegisterScript
-from common.testing.dto_builders import a_brief, a_plan, a_scoring, a_textured
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_textured
 from planner import register_driver_step
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
 from planner.register_events import classify_events
-from planner.register_ladder import apply_ladder
+from planner.register_ladder import _rung_breath, apply_ladder
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_frame_load import load_register_frame
+from planner.register_script_costs import DPSpan, tacet_nodes
 from planner.register_script_solve import solve_register_script
 from planner.plan_invariants_register import validate_register_plan
 from tracer import NULL_TRACER
@@ -133,6 +135,17 @@ def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
     assert not rung1.endswith("0 residual violations"), rung1     # rung 1 could not clear it
     assert rung2.endswith("0 residual violations"), rung2         # rung 2 did
     assert len(laddered.events) > len(events)                     # breaths inserted into the chain
+
+
+def check_rung_2_takes_no_breath_at_a_tacet_node() -> None:
+    """S1.4 B3: a walk bar, a voiceless tacet node, a walk bar -- rung 2 breathes at the walk's boundary after the
+    node and none at the node itself (reading `voices[0]` there was an IndexError), and leaves the spans as they are."""
+    walk = DPSpan(bars=(1,), voices=(1,), candidates={1: (48,)}, home_seat={1: 48}, window={1: {48: (45, 51)}})
+    (tacet,) = tacet_nodes(fg=a_figuration_spec(start_bar=2, bars=1))
+    after = replace(walk, bars=(3,))
+    spans, events = _rung_breath(spans=(walk, tacet, after), events=(), bar_length=_BL)
+    assert spans == (walk, tacet, after)
+    assert [(e.kind, e.onset, dict(e.carriage)) for e in events] == [("entry", 2 * _BL, {1: ("breath", "breath")})]
 
 
 def check_rung_3_exchange_drop_resolves_what_rungs_1_and_2_cannot() -> None:

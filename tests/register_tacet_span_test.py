@@ -1,0 +1,87 @@
+"""The walk span builder reads the planned texture (prelude_voices.md S4.3 DPSpan, S4.5 "Script and presence"; S10 S1.4
+B3): `register_script_costs._figuration_bars` scripts the span's texture PRINCIPAL, asserted to be the rank roles'
+walk voice, and a span whose principal the texture seats T (a D.solo's) is production's voiceless `tacet_nodes` --
+exactly, no apex hook and no A1 hook -- so the script leaves that walk None and `register_presence` holds it.
+
+A sounding span's nodes are the texture principal's, one per bar with the hooks, and a T span beside it does not
+touch them. Must-reject (E007, L021): a span with no planned texture, and one whose texture's principal is not its
+walk voice, are each refused by name.
+"""
+from dataclasses import replace
+from fractions import Fraction
+
+import pytest
+
+from common.constants_figuration import FIGURE_FAMILY_DIALOGUE
+from common.constants_texture import OWNER_CAUSE_SPIN
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
+from common.domain_register import RegisterFrame
+from common.domain_span_texture import seated_texture
+from common.testing.dto_builders import a_scoring, a_textured
+from planner.register_frame_draw import draw_frame
+from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
+
+_BL = Fraction(1, 2)
+_BARS = 4
+_CELL = GestureCell(intervals=(2, 2, 2, -2), durations=(Fraction(1, 8),) * 5)
+_DEG_PC_C = {1: 0, 4: 5, 5: 7}
+_WALK, _FIG = 1, 0                                       # soprano-led on a_scoring: v0 runs the figure, v1 walks
+
+
+def _grid() -> HarmonicGrid:
+    prog = (1, 4, 5, 1)
+    return HarmonicGrid(slots=tuple(
+        HarmonicSlot(start=(b - 1) * _BL, end=b * _BL, local_key="C", function="T", numeral="I",
+                     root_pc=_DEG_PC_C[prog[(b - 1) % 4]], chord_pcs=frozenset({0, 4, 7}),
+                     raised_natural_pcs=frozenset(), is_dominant_prep=False)
+        for b in range(1, _BARS + 1)))
+
+
+def _frame() -> RegisterFrame:
+    return draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=_BARS, seed=3)
+
+
+def _spec(*, start_bar: int) -> FigurationSpec:
+    return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", lead_voice=0, progression=(1, 4),
+                          spun_cell=_CELL)
+
+
+def _spans(*, figurations: list[FigurationSpec]) -> tuple[DPSpan, ...]:
+    return build_dp_spans(frame=_frame(), figurations=figurations, entries=[], episodes=[], grid=_grid(),
+                          scoring=a_scoring(), bar_length=_BL)
+
+
+def _shape(*, span: DPSpan) -> tuple[object, ...]:
+    """A node's placement data: everything the solver prices, less the hooks (closures compare by identity)."""
+    return span.bars, span.voices, span.candidates, span.home_seat, span.window
+
+
+def check_a_tacet_span_is_exactly_its_tacet_nodes() -> None:
+    solo = a_textured(spec=_spec(start_bar=3), scoring=a_scoring(), tacet=True)
+    assert _spans(figurations=[solo]) == tuple(tacet_nodes(fg=solo)), (
+        "a T walk is production's voiceless node, no hook on it")
+
+
+def check_a_sounding_span_scripts_its_principal_and_a_tacet_neighbour_leaves_it_alone() -> None:
+    sounding = a_textured(spec=_spec(start_bar=1), scoring=a_scoring())
+    solo = a_textured(spec=_spec(start_bar=3), scoring=a_scoring(), tacet=True)
+    alone = _spans(figurations=[sounding])
+    assert [span.bars for span in alone] == [(1,), (2,)]
+    assert all(span.voices == (sounding.texture.principal,) == (_WALK,) and span.admissible is not None
+               for span in alone), "one node per bar seating the texture's principal, the apex and A1 hooks on it"
+    chained = _spans(figurations=[sounding, solo])
+    assert [_shape(span=span) for span in chained[:2]] == [_shape(span=span) for span in alone]
+    assert chained[2:] == tuple(tacet_nodes(fg=solo))
+
+
+def check_a_span_with_no_planned_texture_is_refused() -> None:
+    with pytest.raises(AssertionError, match=r"span at bar 1: no planned texture .*planner.texture_plan"):
+        _spans(figurations=[_spec(start_bar=1)])
+
+
+def check_a_texture_whose_principal_is_not_the_walk_voice_is_refused() -> None:
+    swapped = seated_texture(runner_voice=_WALK, principal_voice=_FIG, family=FIGURE_FAMILY_DIALOGUE,
+                             cause=OWNER_CAUSE_SPIN, principal_tacet=False)
+    spec = replace(_spec(start_bar=1), figure_family=FIGURE_FAMILY_DIALOGUE, texture=swapped)
+    with pytest.raises(AssertionError, match=r"its texture's principal v0 is not its walk voice v1"):
+        _spans(figurations=[spec])

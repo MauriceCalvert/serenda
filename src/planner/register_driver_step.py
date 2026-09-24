@@ -2,10 +2,11 @@
 
 One call the driver makes right after the plan is built, before any note is rendered: read the
 plan's frame (drawn by `formal_planner.plan` before the spans, S1.0 C8), classify the events, solve
-the script, build + validate (report-only) the ledger, run the ladder if it reports anything, and
-trace the planned table. The script is READ: its walk seats are stamped onto the spun spans' lane door
-(`GaitVariant.lanes`, S1.0 C14), the spun seat's input, and the close handover stamps the frame's gather and
-the script's body floor onto the final retrieved cadence (C17). On the dark imitative chain the ledger only
+the script, assert its PRESENCE against the planned textures (`register_presence`, S1.4 B3: a T seat's
+walk is None, the runner unscripted), build + validate (report-only) the ledger, run the ladder if it
+reports anything, and trace the planned table. The script is READ: its walk seats are stamped onto the
+spun spans' lane door (`GaitVariant.lanes`, S1.0 C14), the spun seat's input, and the close handover
+stamps the frame's gather and the script's body floor onto the final retrieved cadence (C17). On the dark imitative chain the ledger only
 reports -- the ladder never climbs there, only its entry line is traced -- and only the scripted chain's
 gate refuses. Membership
 is DATA, never a genre name in code (M010, finding #0339): a genre that declares
@@ -30,6 +31,7 @@ from planner.register_frame_load import load_register_frame
 from planner.register_ladder import apply_ladder
 from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_presence import assert_presence
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import trace_register_plan
 
@@ -63,6 +65,13 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
                                    grid=plan.harmonic_grid, scoring=scoring,
                                    total_bars=plan.total_bars, bar_length=plan.bar_length,
                                    pair=pair)
+    # PRESENCE (prelude_voices.md S4.5, S1.4 B3): the solved script keeps the texture's seats -- the runner
+    # unscripted, a non-runner None exactly where its seat is T. Asserted HERE, before the ledger and the first
+    # validate, so a presence defect is named by its own rule and never first enters the ladder as a `reentry`
+    # row its terminal rung could refuse. The ladder builds its spans once through the same span builder and its
+    # rungs only trim candidates or edit events, so its script keeps presence by construction. Vacuous where no
+    # figuration span exists (the imitative chain); the canon path returned above.
+    assert_presence(script=script, figurations=plan.figurations)
     artefact = load_register_frame(slice_name=slice_dir)
     m4 = reach_bounds(artefact=artefact)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,

@@ -18,7 +18,7 @@ import pytest
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_lane import WindowLane
 from common.domain_register import RegisterScript
-from common.testing.dto_builders import a_scoring, a_variant
+from common.testing.dto_builders import a_scoring, a_textured, a_variant
 from common.voice_layout import from_scoring
 from planner.register_events import classify_events
 from planner.register_frame_draw import draw_frame
@@ -51,8 +51,10 @@ def _grid() -> HarmonicGrid:
 
 def _solved(*, lead_role: str) -> tuple[list[FigurationSpec], RegisterScript]:
     scoring = a_scoring()
-    figs = [FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0, progression=(1, 4, 5, 1),
-                           spun_cell=_CELL, gait_variant=a_variant(), lead_role=lead_role)]
+    # S1.4 B3: the walk is the texture's principal.
+    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
+                                           progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=a_variant(),
+                                           lead_role=lead_role), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
                              total_bars=_TOTAL, bar_length=_BL)

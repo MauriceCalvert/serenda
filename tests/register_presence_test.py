@@ -2,7 +2,8 @@
 S10 S1.4): the texture's seats are the authority for R/C/H/T, so the runner is never scripted and a non-runner is None
 in the script exactly where its seat is T.
 
-Unwired until S1.4 B3; the S1.4 dark reporter reads it first. The fixture is one soprano-led piece of four bars: a
+Asserted in `register_driver_step.run_register_plan` right after the solve since S1.4 B3; the S1.4 dark reporter read it
+first. The fixture is one soprano-led piece of four bars: a
 sounding spun span (bars 1-2, the walk v1 the principal peer) and a D.solo span (bars 3-4, v1 tacet), its T seat
 built directly in the form S1.4 B1 gives it, `(T, principal, rest, solo)`, so these fixtures outlive B1 unedited.
 Each fault names its seat (voice, bar) as fields, and its text as the assert quotes it.

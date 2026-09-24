@@ -15,7 +15,7 @@ default reach (tonic-anchored, unchanged -- the exact material reach is an S3/S4
 A bar whose walk voice is TACET (a D.solo span's non-runner, prelude_voices.md S10 S1.4) is one
 VOICELESS node (`tacet_nodes`): one empty state at cost 0, sharing no voice with either neighbour, so
 no seam edge crosses it and the assembly leaves its bars None. Stated at S1.4 R for the dark reporter;
-`_figuration_bars` builds it from S1.4 B3.
+`_figuration_bars` builds it since S1.4 B3, reading the T seat off the span's planned texture.
 """
 from collections.abc import Callable, Mapping
 from fractions import Fraction
@@ -146,9 +146,23 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     broke the apex, never has to. On a SPUN span a seat that does not clear its runner by the ruled gap, on every
     chord window of the bar, is inadmissible too (A1, `planner.register_principal_clearance`, prelude_voices.md
     S10 S1.3: seat clearance is plan-hard, where the render used to re-octave the seat after the fact); a pedal
-    span seats no runner against its walk and keeps the apex row alone."""
+    span seats no runner against its walk and keeps the apex row alone.
+
+    The walk is the span's planned texture's PRINCIPAL (`planner.texture_plan`, L021), asserted to be the rank
+    roles' walk voice. A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
+    `tacet_nodes` node per bar -- no candidate, no apex hook, no A1 hook -- so the script leaves its walk None
+    there and `register_presence` holds it to the texture. The T decision is the texture's own one test of a solo
+    span (`SpanTexture.runner_alone`: the principal is T), never the owner cause's."""
     roles = span_roles(spec=fg, layout=layout)
-    walk = roles.walk_voice
+    assert fg.texture is not None and fg.texture.principal == roles.walk_voice, (
+        f"span at bar {fg.start_bar}: " + ("no planned texture" if fg.texture is None else
+                                           f"its texture's principal v{fg.texture.principal} is not its walk voice "
+                                           f"v{roles.walk_voice}")
+        + " -- the register plan scripts the texture's principal (prelude_voices.md S4.5), stamped by "
+          "planner.texture_plan before the register plan (L021)")
+    walk = fg.texture.principal
+    if fg.texture.runner_alone:
+        return tacet_nodes(fg=fg)
     walk_home = walk_home_centre(roles=roles)
     runners = (runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid, bar_length=bar_length)
                if fg.spun_cell is not None else None)
@@ -172,7 +186,7 @@ def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
     state at cost 0 that shares no voice with a neighbour, so no seam edge crosses it (the solver's tacet
     promise, register_script_solve's module docstring) and `assemble_script` leaves its bars None. A node, not
     a gap: deleting the bars would join the spans either side of a solo that is not the chain's tail. Stated
-    once for `_figuration_bars` (from S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
+    once for `_figuration_bars` (since S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
     return [DPSpan(bars=(bar,), voices=(), candidates={}, home_seat={}, window={})
             for bar in range(fg.start_bar, fg.start_bar + fg.bars)]
 

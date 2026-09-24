@@ -5,7 +5,8 @@ not lock to a greedy prev-domination chain (the seed-23 rosalia class). The S1.0
 still optimal against a brute force that applies them itself, and a span they leave empty is an
 L030 refusal by name (RQ12). A TACET node (`register_script_costs.tacet_nodes`, prelude_voices.md
 S10 S1.4: voiceless, one empty state at cost 0) is held to the same brute force mid-chain and at
-the tail.
+the tail, and it UNCOUPLES the walk either side (S1.4 B3): each side seats at its own home, where
+the same two spans joined without it are dragged together by the seam edge.
 """
 import itertools
 from dataclasses import replace
@@ -68,6 +69,20 @@ def _instances():
 def check_dp_matches_bruteforce() -> None:
     for spans in _instances():
         assert solve_placements(spans) == _brute(spans), spans
+
+
+def check_a_tacet_node_uncouples_the_walk_either_side() -> None:
+    """A (home 70) -> tacet -> B (home 61), both over 60/72: across the node each side seats at its own home,
+    (72, 60) at cost 3. The GAPLESS chain -- the same two spans joined -- is coupled by the seam edge and seats
+    (60, 60) at cost 11 ((72, 72) costs 13, (72, 60) costs 15). Both asserted by equality: a `!= (72, 72)` form
+    would pass under coupling too."""
+    a = _span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 70})
+    b = replace(_span(voices=(0,), candidates={0: (60, 72)}, home_seat={0: 61}), bars=(3,))
+    (tacet,) = tacet_nodes(fg=a_figuration_spec(start_bar=2, bars=1))
+    across = solve_placements((a, tacet, b))
+    assert across == ({0: 72}, {}, {0: 60}) and _hooked_value((a, tacet, b), list(across))[0] == 3
+    gapless = solve_placements((a, b))
+    assert gapless == ({0: 60}, {0: 60}) and _hooked_value((a, b), list(gapless))[0] == 11
 
 
 def check_event_target_pulls_the_seat_and_matches_bruteforce() -> None:

@@ -156,7 +156,7 @@ def _solo_owners(*, solo_from: int, pedal_lead: str) -> OwnerSchedule:
 
 def _bass_pedal_fragment() -> list[FigurationSpec]:
     """The fragment with its b7-8 pedal bass-led: after a b3-6 bass solo the runner keeps the figure, and the
-    v0 that rested re-enters as the holder -- a T seat is never the next runner (S4.4, hard)."""
+    v0 that rested re-enters as the holder."""
     return [*_fragment()[:2], _span(start=7, bars=2, lead=_B, family="pedal")]
 
 
@@ -191,7 +191,7 @@ def _soprano_solo(*, after: str) -> tuple[list[FigurationSpec], OwnerSchedule]:
 
 def check_a_voice_resting_through_a_solo_re_enters_as_a_companion() -> None:
     """The soprano solo's T voice (v1) sounds again at b5 as the principal of a soprano-led span: the runner kept
-    the figure through the solo, so the resting voice comes back beside it (S4.4; S1.4 B2)."""
+    the figure through the solo, so the resting voice comes back beside it (S1.4 B2)."""
     spans, owners = _soprano_solo(after=_S)
     stamped = plan_texture(figurations=spans, owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[1].texture.tacet_voices == frozenset({1})
@@ -199,16 +199,18 @@ def check_a_voice_resting_through_a_solo_re_enters_as_a_companion() -> None:
         0, 1, frozenset()), stamped[2].texture
 
 
-def check_a_tacet_seat_that_runs_the_next_span_is_refused_by_name() -> None:
-    """Must-reject (S4.4 hard, S1.4 B2): the same soprano solo followed directly by a bass-owned turn hands the
-    figure to v1, the voice the solo seats T -- a T seat is never the next runner. So does the fragment's bass
-    solo handing on to its soprano pedal (v0 rested, v0 runs)."""
+def check_a_tacet_seat_may_run_the_next_span() -> None:
+    """The operator's ruling (2026-09-24): the S4.4 rule "a T seat is never the next runner" is withdrawn from
+    S1.4 -- it refused a plan the owner schedule produces -- and owed to the owner schedule at S2. So the soprano
+    solo followed directly by a bass-owned turn, which hands the figure to v1, the voice the solo seats T, is
+    stamped; so is the fragment's bass solo handing on to its soprano pedal (v0 rested, v0 runs)."""
     spans, owners = _soprano_solo(after=_B)
     for figurations, schedule, bar in ((spans, owners, 5), (_fragment(), _solo_owners(solo_from=3, pedal_lead=_S), 7)):
-        with pytest.raises(AssertionError, match=re.escape(
-                f"the spans at bars [{bar}] run the figure in a voice the span before seats tacet: a T seat is never "
-                f"the next runner")):
-            plan_texture(figurations=figurations, owners=schedule, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+        stamped = plan_texture(figurations=figurations, owners=schedule, scoring=a_scoring(),
+                               base_subdivision=_SUBDIVISION)
+        (before,) = [s for s in stamped if s.start_bar + s.bars == bar]
+        (after,) = [s for s in stamped if s.start_bar == bar]
+        assert after.texture.runner in before.texture.tacet_voices, (before.texture, after.texture)
 
 
 # ---- the stamped spans, stated per owner turn (turn_line) ---------------------------------------

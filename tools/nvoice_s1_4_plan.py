@@ -54,8 +54,8 @@ PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_driver_s
 handover's floor) and `close.close_append._final` (the final cadence, the one resolving last -- the close handover
 takes its final by the same rule).
 
-A PRE-S1.4 INSTRUMENT: `assert_not_landed` refuses to run once the register step asserts presence (S1.4's B3) --
-then HEAD's own walk is tacet on every T seat and there is no move left to measure.
+A PRE-S1.4 INSTRUMENT: `assert_not_landed` refuses to run now that the register step asserts presence (S1.4's B3,
+landed) -- HEAD's own walk is tacet on every T seat and there is no move left to measure.
 """
 from __future__ import annotations
 
@@ -217,7 +217,7 @@ def assert_not_landed() -> None:
     """S1.4 has landed when the register step asserts presence: B3 binds `assert_presence` in
     `planner.register_driver_step`, and from then HEAD's own walk spans are tacet nodes -- there is no HEAD solve left
     to measure the move from. The check is STRUCTURAL, and it runs FIRST (`solves`, and the reporter's `main` before
-    it reads a census artefact), before any chain is built: once B3 lands, the chain guard (`_t_bar`) would otherwise
+    it reads a census artefact), before any chain is built: since B3 landed, the chain guard (`_t_bar`) would otherwise
     refuse a solo seed under the wrong name, and once D re-stages the census its readers would."""
     assert not hasattr(step, "assert_presence"), (
         "S1.4 reporter: S1.4 has landed -- `register_driver_step` asserts presence (B3), so HEAD's walk is already "

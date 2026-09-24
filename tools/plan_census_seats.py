@@ -1,8 +1,9 @@
-"""plan_census_seats -- S0 N=2 census item (i): seat clearance incidence, one row per spun chord window.
+"""plan_census_seats -- S0 N=2 census item (i): seat clearance incidence, one row per sounding spun chord window.
 
-prelude_voices.md sec 10 S0, N=2 census (i); build plan sec 3 (i). For every chord window of every bar of every
-spun span (`spun_cell` set) of a finished plan -- EVERY window `register.chord_window.bar_windows` yields, never an
-assumed two -- the render's own seat (`register.support_seat.pair_seats`, called exactly as `spun_gesture._seat` calls it)
+prelude_voices.md sec 10 S0, N=2 census (i); build plan sec 3 (i). For every SOUNDING walk window -- every chord
+window of every bar of every spun span (`spun_cell` set) of a finished plan whose walk sounds, EVERY window
+`register.chord_window.bar_windows` yields, never an assumed two; a T walk (a D.solo's) has no window since S1.4 --
+the render's own seat (`register.support_seat.pair_seats`, called exactly as `spun_gesture._seat` calls it)
 gives the figure root and HEAD's support seat, and the window is classed against HEAD's pick rule with the
 clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
 
@@ -32,10 +33,11 @@ named in code: the seat regime pools. Since S1.1a the reference row is EMPTY on 
 refused by the seat itself (`support_target`) before a row is written, and this census lets HEAD's asserts surface
 -- so `legacy` labels only the windows of a census staged before S1.1a; the label and the pool are kept so a
 re-staged census keeps the staged artefact's shape and its diff shows S1.1a's move.
-D.solo windows are FLAGGED and COUNTED (`solo`: the span's planned texture seats its principal T, the texture's
-one test `SpanTexture.runner_alone` -- the seat the texture planner makes off the owner schedule's `solo` turns
-since S1.0 C21; the render renders such a span's runner alone since S1.4 B1, realizer.realize_spun_delegate, so
-its walk window is seated here but never heard); S1.3 would refuse in them.
+D.solo windows were FLAGGED and COUNTED until S1.4 (a per-row `solo` flag and a `solo` block in each pool). From
+S1.4 a D.solo's walk is tacet -- the span's planned texture seats its principal T (`tacet`, the texture's one test
+`SpanTexture.runner_alone`), the render renders its runner alone (S1.4 B1) and the register plan scripts no window
+for its walk (B3) -- so there is no window to seat, flag or count: the span is skipped, and the solo blocks are
+counted in (iii) (R2's design edit, S1.4 B3; the token `dp_seated_pooled` unchanged).
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
@@ -122,8 +124,9 @@ def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | 
             "any_clear": any_clear, "class": MISMATCH if matches is False else cls}
 
 
-def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[str, object]]:
-    """Every chord window of every bar of one spun span, seated by `pair_seats` exactly as `spun_gesture._seat`."""
+def span_rows(*, read: PlanRead, spec: FigurationSpec) -> list[dict[str, object]]:
+    """Every chord window of every bar of one spun span whose walk sounds, seated by `pair_seats` exactly as
+    `spun_gesture._seat`."""
     assert read.scoring is not None and read.plan is not None and spec.spun_cell is not None, (
         f"span_rows: {read.genre} seed {read.seed} span at bar {spec.start_bar} has no scoring, plan or cell")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=read.scoring))
@@ -140,7 +143,7 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
             seats = support_seats(slot=win.slot, frame_key=spec.from_key, sup_inst=sup_inst, bar=bar)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),
                          "span_start": spec.start_bar, "figure_family": spec.figure_family,
-                         "lead_role": spec.lead_role, "solo": solo, "seat_source": source,
+                         "lead_role": spec.lead_role, "seat_source": source,
                          **window_row(window=w, bar=bar, fig_root=pos(fig_base), head_seat=pos(sup_base), seats=seats,
                                       planned_fig_root=planned[bar - 1] if planned else None, target=target,
                                       fig_is_upper=roles.fig_is_upper)})
@@ -148,18 +151,20 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec, solo: bool) -> list[dict[
 
 
 def measure(read: PlanRead) -> list[dict[str, object]]:
-    """Item (i)'s rows for one plan: every spun chord window; [] for a refused plan or one with no spun span."""
+    """Item (i)'s rows for one plan: every sounding spun chord window, a T span's walk skipped (it is tacet, S1.4);
+    [] for a refused plan or one with no spun span."""
     if read.stage_reached != DONE:
         return []
     assert read.brief is not None and read.plan is not None, (
         f"measure: {read.genre} seed {read.seed} reached {DONE} without a brief and a plan")
-    return [row for spec in sorted(read.plan.figurations, key=lambda f: f.start_bar) if spec.spun_cell is not None
-            for row in span_rows(read=read, spec=spec, solo=tacet(spec))]
+    return [row for spec in sorted(read.plan.figurations, key=lambda f: f.start_bar)
+            if spec.spun_cell is not None and not tacet(spec=spec) for row in span_rows(read=read, spec=spec)]
 
 
 def tacet(spec: FigurationSpec) -> bool:
     """Whether the span's planned texture seats its principal T (a D.solo span, S1.0 C7): the texture's one test
-    (`SpanTexture.runner_alone`), by which the render renders the runner alone and not the T voice (S1.4 B1)."""
+    (`SpanTexture.runner_alone`), by which the render renders the runner alone and not the T voice (S1.4 B1), and
+    the register plan scripts that voice no window (S1.4 B3)."""
     assert spec.texture is not None, (
         f"plan_census_seats: the span at bar {spec.start_bar} carries no planned texture -- every span of a "
         f"spun-path Form is stamped by planner.texture_plan, and the render reads its tacet seats")
@@ -174,10 +179,9 @@ def counts(rows: Sequence[Row]) -> dict[str, object]:
 
 
 def pooled(rows: Sequence[Row], *, source: str) -> dict[str, object]:
-    """The windows one seat regime seats, pooled over every genre it serves, D.solo's own tally beside."""
+    """The windows one seat regime seats, pooled over every genre it serves."""
     mine = [r for r in rows if r["seat_source"] == source]
-    return {"seat_source": source, "genres": sorted({str(r["genre"]) for r in mine}), **counts(mine),
-            "solo": counts([r for r in mine if r["solo"]])}
+    return {"seat_source": source, "genres": sorted({str(r["genre"]) for r in mine}), **counts(mine)}
 
 
 def negative_results(rows: Sequence[Row]) -> list[dict[str, object]]:

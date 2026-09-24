@@ -56,7 +56,7 @@ class SeatRole:
         assert self.cause in OWNER_CAUSES, f"seat {self}: cause outside {sorted(OWNER_CAUSES)}"
         assert (self.role == SEAT_ROLE_TACET) == (self.material == SEAT_MATERIAL_REST), (
             f"seat {self}: a tacet seat rests and only a tacet seat does -- role {SEAT_ROLE_TACET!r} iff material "
-            f"{SEAT_MATERIAL_REST!r} (S1.4: a T seat is not rendered since B1 and, from B3, not scripted, so it has "
+            f"{SEAT_MATERIAL_REST!r} (S1.4: a T seat is not rendered since B1 and not scripted since B3, so it has "
             f"no other material)")
 
 
@@ -121,17 +121,18 @@ class SpanTexture:
     @property
     def tacet_voices(self) -> frozenset[int]:
         """The voices the span seats T (a D.solo span's non-runners, S1.0 C7): none is rendered -- the solo
-        renders its runner alone (`realizer.realize_spun_delegate`, S1.4 B1) -- and, from S1.4 B3, none is
-        scripted."""
+        renders its runner alone (`realizer.realize_spun_delegate`, S1.4 B1) -- and, since S1.4 B3, none is
+        scripted (`planner.register_script_costs.tacet_nodes`)."""
         return frozenset(s.voice for s in self.seats if s.role == SEAT_ROLE_TACET)
 
     @property
     def runner_alone(self) -> bool:
         """Whether the span sounds its runner ALONE: its principal is T, which only a D.solo seats, every other
         non-runner T beside it (S4.4, asserted above). The one test of a solo span -- the render reads it to
-        render the runner alone (`realizer.realize_spun_delegate`, S1.4 B1), and the solo trace line and the
-        census read it too. A T SECONDARY beside a sounding principal, a structural rest, is no solo: the type
-        admits one and no planner seats it yet."""
+        render the runner alone (`realizer.realize_spun_delegate`, S1.4 B1), the register plan's walk span
+        builder to script the walk as tacet nodes (`planner.register_script_costs._figuration_bars`, S1.4 B3),
+        and the solo trace line and the census read it too. A T SECONDARY beside a sounding principal, a
+        structural rest, is no solo: the type admits one and no planner seats it yet."""
         return self.principal in self.tacet_voices
 
 

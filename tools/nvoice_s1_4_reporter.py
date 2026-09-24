@@ -33,16 +33,18 @@ THE CROSS-CHECKS. Against census (iii) (`plan_census_2v/solo.yaml`): the same bl
 w=0 seats inside each equal to its `seats_inside`, its `seat_before` one of HEAD's seats at the bar before, and a
 tacet-to-sounding boundary after a block exactly where its `after_reason` names a span there (anything but a cadence
 bar or the piece's end: the census's own after-side cause, never its `reentry_null`, which names the BEFORE side
-first). Against census (i) (`plan_census_2v/seat_clearance.yaml`): per plan, HEAD's T spun windows equal to the D.solo
-windows its own DP pool counts (`plan_census_seats.pooled` over the plan's rows), which must total the census's
-`pooled_dp.solo.windows`. A mismatch is PRINTED LOUDLY and staged; the tool exits 0 either way, because it is a
-measurement, not a gate -- the build stops on it, not the tool.
+first). Against census (i) (`plan_census_2v/seat_clearance.yaml`, as staged BEFORE S1.4 B3): per plan, HEAD's T
+spun windows equal to the D.solo windows of its DP pool -- the plan's rows flagged `solo`, pooled by
+`plan_census_seats.pooled` over seat source `walk_dp`, the count it staged as its `solo` block until B3 dropped the
+flag and the block (a tacet walk has no window) -- which must total the census's `pooled_dp.solo.windows`. A
+mismatch is PRINTED LOUDLY and staged; the tool exits 0 either way, because it is a measurement, not a gate -- the
+build stops on it, not the tool.
 
-A PRE-S1.4 INSTRUMENT: `main` asks the plan layer's `assert_not_landed` FIRST -- once B3 lands the reporter refuses
-by that name ("S1.4 has landed") before it reads any census artefact, which D re-stages in the landed shape. The draw
-path is ASSERTED clean (`nvoice_code_state.plan_draw_state`) before the first plan and again, over the whole import
-closure, before anything is written; the table is written first and the provenance LAST, stamping the sha256 of the
-registration, the population, census (iii) and census (i).
+A PRE-S1.4 INSTRUMENT: `main` asks the plan layer's `assert_not_landed` FIRST -- since B3 landed the reporter refuses
+by that name ("S1.4 has landed") before it reads any census artefact, which D re-stages in the landed shape; it is
+reproduced at the commit its provenance names. The draw path is ASSERTED clean (`nvoice_code_state.plan_draw_state`)
+before the first plan and again, over the whole import closure, before anything is written; the table is written first
+and the provenance LAST, stamping the sha256 of the registration, the population, census (iii) and census (i).
 """
 from __future__ import annotations
 
@@ -136,9 +138,11 @@ def cross_check_blocks(*, per_plan: Sequence[Mapping[str, object]],
 # -- census (i): the T windows ---------------------------------------------------------------------------------------
 
 def census_solo_windows(*, artefact: Mapping[str, object]) -> dict[tuple[str, int], int]:
-    """Census (i)'s D.solo windows per plan, as its own DP pool counts them (`plan_census_seats.pooled` over the plan's
-    rows), which must total the census's `pooled_dp.solo.windows`. A row lacking a column read here or a window
-    stated twice is refused, and so is a census whose rows disagree with its own pool."""
+    """Census (i)'s D.solo windows per plan, as its DP pool counted them -- the rows flagged `solo`, pooled by
+    `plan_census_seats.pooled` over seat source `walk_dp`: the census's `solo` block until S1.4 B3 dropped the flag
+    and the block (this reader reads the census as staged before B3, the reporter's provenance) -- which must total
+    the census's `pooled_dp.solo.windows`. A row lacking a column read here or a window stated twice is refused, and
+    so is a census whose rows disagree with its own pool."""
     by_plan: dict[tuple[str, int], list[Mapping[str, object]]] = {}
     seen: set[tuple[str, int, int, int]] = set()
     for row in artefact["rows"]:
@@ -149,7 +153,8 @@ def census_solo_windows(*, artefact: Mapping[str, object]) -> dict[tuple[str, in
         assert window not in seen, f"S1.4 reporter: census (i) states window {window} twice"
         seen.add(window)
         by_plan.setdefault(window[:2], []).append(row)
-    out = {plan: int(seats.pooled(rows=rows, source=seats.WALK_DP)["solo"]["windows"]) for plan, rows in by_plan.items()}
+    out = {plan: int(seats.pooled([row for row in rows if row["solo"]], source=seats.WALK_DP)["windows"])
+           for plan, rows in by_plan.items()}
     pool = artefact["summary"]["pooled_dp"]["solo"]["windows"]
     assert sum(out.values()) == pool, (
         f"S1.4 reporter: census (i)'s rows pool {sum(out.values())} D.solo windows plan by plan, its own "

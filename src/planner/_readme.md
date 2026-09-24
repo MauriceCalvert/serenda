@@ -16,8 +16,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   `tools/nvoice_s1_3_reporter.py`); `register_presence.py` — the PRESENCE rule, T iff None: the texture's seats
   are the authority for R/C/H/T, so the runner is never scripted and a non-runner is None in the script exactly
   where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
-  and presence", §10 S1.4; unwired until S1.4 B3, which asserts it in `run_register_plan` right after the solve;
-  measured first by `tools/nvoice_s1_4_reporter.py`);
+  and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
+  became a voiceless `register_script_costs.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
 - `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
   register hull artefact in the rank schema (one loader at every N, S1.0 C9), its hull axes, and the per-piece
   frame drawn from it;
@@ -69,9 +69,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
-  pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1). It
-  states the S4.4 hard rule that a T seat is never the next span's runner (S1.4 B2), which the register
-  events' re-entry after a tacet (`register_events`, A7) relies on.
+  pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1; not
+  scripted since S1.4 B3, `register_script_costs.tacet_nodes`). It
+  does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
+  withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, and `assert_tenure_law`, the Form's side of the law contract.
 - `device_schedule_owner.py` — WHO carries the running figure in every body bar of a spun-path

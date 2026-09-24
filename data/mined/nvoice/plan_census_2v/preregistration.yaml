@@ -57,7 +57,8 @@ trade_clock_referent:
   as_written: .09/.32/.65 (prel2fig q10/50/90, X2/df 5.38)
 definitions:
   # R2: (i)'s band population = the DP-seated spun windows of prelude and toccata, pooled; prelude_arch is a
-  # reference row (S1.1a replaces its seat); D.solo windows are flagged and counted.
+  # reference row (S1.1a replaces its seat). D.solo windows were flagged and counted until S1.4; from S1.4 a
+  # D.solo's walk is tacet (no window to seat, flag or count) and the solo blocks are counted in (iii).
   reoctave_population: dp_seated_pooled
   # R3: on windows w>=1 the derived seat already filters by clearance, so HEAD's own pick rule with the
   # clearance switched off is staged as the comparator.

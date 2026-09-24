@@ -10,9 +10,10 @@ role is read as `role == SEAT_ROLE_TACET`, never off the material, so the T seat
 A fault is a `PresenceFault` -- the seat (voice, bar) it names and why -- so a reader takes the seat off the fault,
 never out of its text.
 
-Stated once for `register_driver_step.run_register_plan`, which asserts it right after the solve from S1.4 B3 (where
-a T seat's walk stops being scripted), and for the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`), which reads
-HEAD's faults -- one per T walk bar, the walk S1.4 voids -- before any src does. Unwired until B3.
+Stated once for `register_driver_step.run_register_plan`, which asserts it right after the solve since S1.4 B3 (where
+a T seat's walk stopped being scripted: `register_script_costs._figuration_bars` builds it as voiceless tacet nodes),
+and for the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`), which read HEAD's faults -- one per T walk bar, the
+walk S1.4 voids -- before any src did, and refuses to run now that B3 has landed.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass

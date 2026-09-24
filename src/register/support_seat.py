@@ -188,9 +188,9 @@ def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) 
     derived.
 
     There is ONE path (prelude_voices.md S10 S1.1a): every SOUNDING walk window of a spun span is seated off
-    the plan (a TACET walk, a D.solo's, is not seated at all since S1.4 B1 -- `realizer.spun_gesture._seat`),
-    so a span carrying no gait variant or no lane door, and a door without this window's lane, are refused. The
-    plan-less target -- the role target plus the bass-led lift, read where no lanes were stamped -- was
+    the plan (a TACET walk, a D.solo's, is not seated at all since S1.4 B1 -- `realizer.spun_gesture._seat` --
+    and since B3 the plan neither scripts it nor stamps it a lane), so a span carrying no gait variant or no
+    lane door, and a door without this window's lane, are refused. The plan-less target -- the role target plus the bass-led lift, read where no lanes were stamped -- was
     prelude_arch's until S1.1a and is deleted; a genre reaching here without lanes declares no
     `register_slice:`, and the fix is the genre file, never a default target here."""
     gv = spec.gait_variant

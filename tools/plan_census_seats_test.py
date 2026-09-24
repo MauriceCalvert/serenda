@@ -1,4 +1,5 @@
-"""tools/plan_census_seats: census item (i), seat clearance incidence per spun chord window.
+"""tools/plan_census_seats: census item (i), seat clearance incidence per sounding spun chord window (a T span, a
+D.solo's, yields no row since S1.4 B3: its walk is tacet, with no window to seat).
 
 No compose: every plan is hand-built (dto_builders) and read through HEAD's own seat (`register.support_seat.pair_seats`). The
 harpsichord default of `a_scoring` seats a C chord's support at 36/48/60 (LH 29-65) or 60/72/84 (RH 53-89);
@@ -82,8 +83,8 @@ def _pick(row: dict[str, object]) -> tuple[object, ...]:
 def check_a_walk_seat_clearing_the_figure_is_kept() -> None:
     row = _one(_read(_spec(register_targets=(72,), walk_seats=(48,))))
     assert _pick(row) == (72, 48, 48, 48, True, pcs.KEPT)
-    assert (row["seat_source"], row["fig_root_matches_plan"], row["gap_head"], row["solo"]) == (
-        pcs.WALK_DP, True, 24, False)
+    assert (row["seat_source"], row["fig_root_matches_plan"], row["gap_head"]) == (pcs.WALK_DP, True, 24)
+    assert "solo" not in row, "a row is a sounding window: the per-row solo flag went with S1.4 B3"
     assert pcs.negative_results([row]) == []
 
 
@@ -209,11 +210,14 @@ def check_a_refused_plan_or_a_plan_without_spun_spans_has_no_rows() -> None:
     assert pcs.measure(_read(replace(spec, spun_cell=None))) == []
 
 
-def check_a_solo_span_is_flagged_by_its_planned_mark() -> None:
-    """The render renders the runner alone where the span's texture seats its principal T (S1.0 C7; S1.4 B1:
-    `SpanTexture.runner_alone`), so that T seat is the flag, on any Form."""
-    assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,), solo=True)))["solo"] is True
-    assert _one(_read(_spec(register_targets=(72,), walk_seats=(48,))))["solo"] is False
+def check_a_t_span_yields_no_rows() -> None:
+    """Where the span's texture seats its principal T (S1.0 C7; `SpanTexture.runner_alone`) the render renders the
+    runner alone (S1.4 B1) and the plan scripts the walk no window and stamps it no lane (B3): the span is skipped
+    before the seat is read, lane or none, on any Form -- a lane-less T span would otherwise surface the seat's
+    refusal."""
+    assert pcs.measure(_read(_spec(register_targets=(72,), solo=True))) == []
+    assert pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,), solo=True))) == []
+    assert len(pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,))))) == 1
 
 
 def check_a_span_with_no_planned_texture_is_refused() -> None:
@@ -225,10 +229,11 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
 def check_the_summary_pools_by_seat_regime() -> None:
     """Every spun window is DP-seated since S1.1a, so the arch genre's pools with the rest (no genre is named in
     the tool) and the legacy reference row is empty -- its shape kept, the staged census's. The re-octave row is a
-    measured solo row re-classed: the render refuses a lane that does not clear since S1.3."""
+    measured row re-classed: the render refuses a lane that does not clear since S1.3. No pool carries a D.solo
+    block since S1.4 B3 (a tacet walk has no window)."""
     kept = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), seed=1))
     reoct = [{**row, "class": pcs.REOCTAVE, "head_seat": 36} for row in pcs.measure(_read(
-        _spec(register_targets=(72,), walk_seats=(48,), solo=True), seed=2, model=DeviceScheduleModel()))]
+        _spec(register_targets=(72,), walk_seats=(48,)), seed=2, model=DeviceScheduleModel()))]
     toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
     arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass"), genre="prelude_arch",
                              seed=1000))
@@ -239,7 +244,7 @@ def check_the_summary_pools_by_seat_regime() -> None:
     dp = summary["pooled_dp"]
     assert (dp["genres"], dp["windows"], dp["reoctave"], dp["reoctave_share"]) == (
         ["prelude", "prelude_arch", "toccata_prelude"], 4, 1, 0.25), "a share is written to SHARE_PLACES (3)"
-    assert (dp["solo"]["windows"], dp["solo"]["reoctave"]) == (1, 1), "a solo window is flagged AND counted"
+    assert "solo" not in dp and "solo" not in summary["reference_legacy"], "no pool counts a tacet walk"
     ref = summary["reference_legacy"]
     assert (ref["genres"], ref["windows"], ref["reoctave_share"]) == ([], 0, None)
     assert summary["self_checks"]["kept_is_head_seat"] == {"applied": 3, "failed": 0}, "the three kept windows"

@@ -22,7 +22,7 @@ from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.domain_lane import WindowLane
-from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring, a_slot, a_textured, a_variant
 from common.voice_layout import from_scoring
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_solve import solve_register_script
@@ -208,8 +208,8 @@ def _frame() -> RegisterFrame:
 
 
 def _walk_seat(spec: FigurationSpec, scoring: Scoring) -> int:
-    script = solve_register_script(frame=_frame(), events=(), figurations=[spec], entries=[], episodes=[],
-                                   grid=WHOLE, scoring=scoring, total_bars=1, bar_length=BL)
+    script = solve_register_script(frame=_frame(), events=(), figurations=[a_textured(spec=spec, scoring=scoring)],
+                                   entries=[], episodes=[], grid=WHOLE, scoring=scoring, total_bars=1, bar_length=BL)
     return script.bars[1][0].target
 
 

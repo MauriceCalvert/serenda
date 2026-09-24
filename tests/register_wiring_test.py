@@ -8,7 +8,8 @@ analysis (the call sites are known and stable) is enough. `register_driver_step.
 (which wraps run_register_plan) is the single production caller for the plan-side objects but one; the
 driver calls it; the tracer and the walk-target stamp carry the script's `window` accessor. The one is
 `draw_frame`, which `formal_planner.plan` calls BEFORE the spans are built (S1.0 C8), and the register
-step no longer does.
+step no longer does. The step asserts the script's presence (`register_presence.assert_presence`, S1.4 B3), and the
+walk span builder builds the tacet node a T walk is (`register_script_costs.tacet_nodes`).
 """
 from pathlib import Path
 
@@ -30,8 +31,16 @@ def check_step_calls_every_plan_object() -> None:
     step = _read("planner/register_driver_step.py")
     for name in ("classify_events(", "solve_register_script(",
                  "build_seam_ledger(", "validate_register_plan(", "apply_ladder(",
-                 "plan_lanes(", "stamp_lanes("):
+                 "plan_lanes(", "stamp_lanes(", "assert_presence("):
         assert name in step, f"the register-plan step does not call {name} -- {name[:-1]} is dark"
+
+
+def check_the_walk_span_builder_builds_the_tacet_node() -> None:
+    """S1.4 B3: a T walk is production's voiceless node, built by the walk span builder itself -- not only by the
+    S1.4 dark reporter that measured it first."""
+    costs = _read("planner/register_script_costs.py")
+    assert "return tacet_nodes(" in costs, (
+        "register_script_costs does not build tacet_nodes -- a T walk would be scripted, and presence refused")
 
 
 def check_the_frame_is_drawn_in_the_formal_planner_and_nowhere_after() -> None:

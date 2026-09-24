@@ -3,24 +3,27 @@ built, and in `main` before any census artefact is read), the T bars read off th
 schedule's solo turns, the S14 chain (HEAD's with each T walk bar a production tacet node) and the GAPLESS
 diagnostic, HEAD's presence faults as the rule's falsifier, a solve that never swallows an exception, the walk run
 (along the chain, across a cadence) and the move classes, the ladder entry, the gather, the close's floors and its
-final's floor-walk flag, its census (iii) and census (i) cross-checks and its totals, and one real solo plan end to
-end.
+final's floor-walk flag, its census (iii) and census (i) cross-checks and its totals, and one real solo plan, refused
+now that S1.4 has landed.
 
 Hand-built inputs throughout, except the smoke test. The fixture piece is eight bars: a span on bars 1-2 walking v0, a
 span on bars 3-4 walking v1, a D.solo span on bars 5-6 resting v1 -- its T seat built directly as `(T, principal,
-rest, solo)`, the form S1.4 B1 gives it, so these fixtures outlive B1 unedited -- and the close on bars 7-8. The smoke
-test plans ONE solo seed of the census registration's referent genre (both read from the staged census, never named:
-M010) and asserts its SHAPE -- HEAD's re-solve is the plan's (inside the plan layer), every T bar is TACET in S14, S14
-keeps presence -- never a measured number, and never the staged census (iii) (E008): that comparison is the reporter's
-output, and its MISMATCH paths are fixtured here. Once B3 lands the smoke test flips to the landed refusal (the S1.3
-precedent). The CLI shell (the arguments, the population, the approved plans, the staging) is the shared one's, held
-by `nvoice_reporter_shell_test`. Falsifiers (E007): the register step asserting presence ("S1.4 has landed", before
-any chain is built and before `main` reads a census artefact), T bars that are not the solo turns, a chain whose span
-on a T bar is not its one-bar T walk, a plan with no T seat whose variants are not HEAD's own chain, HEAD presence
-other than the T walk, an exception inside a solve, a block whose first bar starts no span, a stamped floor that is
-not HEAD's, a census (iii) or census (i) that disagrees -- a re-entry read off census (iii)'s after-side cause, never
-its before-first `reentry_null` -- a malformed or duplicated census row, and a census (i) disagreeing with its own
-pool are each REFUSED or reported as a mismatch.
+rest, solo)`, the form S1.4 B1 gives it, so these fixtures outlive B1 unedited -- and the close on bars 7-8. The
+plan layer's checks that run its solves stand in the pre-B3 register step (`assert_presence` unbound), as the S1.3
+reporter's tests stand in the pre-S1.3 builder. The smoke test plans ONE solo seed of the census registration's
+referent genre (both read from the staged census, never named: M010); before B3 it asserted the plan's SHAPE (HEAD's
+re-solve the plan's, every T bar TACET in S14, S14 keeping presence), and since B3 landed it asserts the landed
+refusal (the S1.3 precedent) -- on a real solo plan that production planned whole, `assert_presence` included, which
+is the landed check that matters. It never reads a measured number, and never the staged census (iii) (E008): that
+comparison is the reporter's output, and its MISMATCH paths are fixtured here. The CLI shell (the arguments, the
+population, the approved plans, the staging) is the shared one's, held by `nvoice_reporter_shell_test`. Falsifiers
+(E007): the register step asserting presence ("S1.4 has landed", before any chain is built and before `main` reads a
+census artefact), T bars that are not the solo turns, a chain whose span on a T bar is not its one-bar T walk, a plan
+with no T seat whose variants are not HEAD's own chain, HEAD presence other than the T walk, an exception inside a
+solve, a block whose first bar starts no span, a stamped floor that is not HEAD's, a census (iii) or census (i) that
+disagrees -- a re-entry read off census (iii)'s after-side cause, never its before-first `reentry_null` -- a
+malformed or duplicated census row, and a census (i) disagreeing with its own pool are each REFUSED or reported as a
+mismatch.
 """
 from __future__ import annotations
 
@@ -133,18 +136,19 @@ def _summary(got: plan_layer.Solves) -> dict[str, object]:
 
 # -- the landed precondition -----------------------------------------------------------------------------------------
 
-def check_the_precondition_passes_before_s1_4_lands() -> None:
-    """The register step as it stands before B3: it binds no `assert_presence`, so the reporter runs."""
+def check_the_precondition_passes_before_s1_4_lands(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The register step as it stood before B3: it bound no `assert_presence`, so the reporter ran."""
+    monkeypatch.delattr(plan_layer.step, "assert_presence")
     plan_layer.assert_not_landed()
 
 
 def check_a_register_step_asserting_presence_is_refused_before_any_chain_is_built(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """Must-reject: since B3 the step binds `assert_presence`, HEAD's walk is already tacet. The refusal comes FIRST --
-    a chain builder that raises is never reached on a read that would otherwise build."""
+    """Must-reject: since B3 the step binds `assert_presence` (production's own binding, not a stand-in), HEAD's walk
+    is already tacet. The refusal comes FIRST -- a chain builder that raises is never reached on a read that would
+    otherwise build."""
     def never(**_kwargs: object) -> None:
         raise RuntimeError("a chain was built before the landed precondition ran")
-    monkeypatch.setattr(plan_layer.step, "assert_presence", lambda **_kwargs: None, raising=False)
     monkeypatch.setattr(plan_layer, "classify_events", never)
     monkeypatch.setattr(plan_layer, "build_dp_spans", never)
     with pytest.raises(AssertionError, match="S1.4 has landed.*asserts presence"):
@@ -156,7 +160,6 @@ def check_main_refuses_a_landed_s1_4_before_it_reads_a_census_artefact(monkeypat
     and the draw-path check before them, are never reached."""
     def never(**_kwargs: object) -> None:
         raise RuntimeError("a census artefact was read before the landed precondition ran")
-    monkeypatch.setattr(plan_layer.step, "assert_presence", lambda **_kwargs: None, raising=False)
     for name in ("plan_draw_state", "census_blocks", "census_solo_windows", "population"):
         monkeypatch.setattr(reporter, name, never)
     with pytest.raises(AssertionError, match="S1.4 has landed"):
@@ -229,6 +232,7 @@ def check_an_exception_inside_a_solve_propagates_through_the_plan_layer(monkeypa
     `measure_plan` and `solves`, it propagates; it is never counted as a refused solve."""
     def refuse(**_kwargs: object) -> tuple[dict[int, int], ...]:
         raise AssertionError("register DP (L030): bars (3,) have NO admissible seat")
+    monkeypatch.delattr(plan_layer.step, "assert_presence")            # the pre-B3 step, whose solves this measured
     monkeypatch.setattr(plan_layer, "classify_events", lambda **_kwargs: ())
     monkeypatch.setattr(plan_layer, "build_dp_spans", lambda **_kwargs: HEAD_CHAIN)
     monkeypatch.setattr(plan_layer, "load_register_frame", lambda **_kwargs: None)
@@ -512,17 +516,17 @@ def check_the_report_prints_a_mismatch_loudly(capsys: pytest.CaptureFixture[str]
 
 # -- one real plan ---------------------------------------------------------------------------------------------------
 
-def check_one_real_solo_plan_voids_exactly_its_tacet_walk() -> None:
-    """The census referent genre's first solo seed (census (iii)'s `solo_seeds`), planned and solved whole: HEAD's
-    re-solve is the plan's and its presence faults the T walk (both asserted in the plan layer); in S14 every T bar is
-    TACET and the script keeps the texture's presence."""
+def check_one_real_solo_plan_is_refused_now_s1_4_has_landed() -> None:
+    """The census referent genre's first solo seed (census (iii)'s `solo_seeds`): production plans it whole -- its
+    register step now asserting presence over the tacet walk (S1.4 B3) -- and the plan layer refuses it by its
+    structural precondition, before any chain is built. A pre-S1.4 instrument, reproduced at its provenance commit
+    (the S1.3 precedent). Its measurement of this plan (every T bar TACET in S14, S14 keeping presence, HEAD's re-solve
+    the plan's) was run and staged at `e43b5cbee`, the commit its provenance names."""
     reg = reporter.census.registration(topic=reporter.CENSUS_TOPIC)
     staged = yaml.safe_load((reporter.CENSUS_TOPIC / solo.ARTEFACT).read_text(encoding="utf-8"))
     seeds_ = staged["summary"]["per_genre"][reg.referent_genre]["solo_seeds"]
     assert seeds_, f"the census draws no D.solo in the referent genre {reg.referent_genre!r}: no solo plan to smoke"
-    got = plan_layer.solves(read=plan_read(genre=reg.referent_genre, seed=seeds_[0], home_key=None))
-    s14 = got.by_name[S14]
-    assert got.tacet and all(s14.script.bars[voice][bar - 1] is None for bar, voice in got.tacet.items())
-    assert s14.faults == () and len(got.by_name[HEAD].faults) == len(got.tacet)
-    summary = _summary(got)
-    assert summary["blocks"] and summary["moved"][plan_layer.IN_BLOCK] == summary["t_windows"]
+    read = plan_read(genre=reg.referent_genre, seed=seeds_[0], home_key=None)
+    assert read.stage_reached == DONE, (read.stage_reached, read.refusal)
+    with pytest.raises(AssertionError, match="S1.4 has landed"):
+        plan_layer.solves(read=read)

@@ -466,7 +466,7 @@ replaces) — and the per-bar value admits **tacet**, with **no forward-fill**: 
 has no register, and forward-filling it would let the ledger prove bogus continuation seams
 across rests. This is present-tense correctness, not future-proofing — the device-schedule
 `solo` spans rest their non-runner (seated T and not rendered since prelude_voices.md S1.4 B1;
-still scripted until S1.4 B3), so today's carrier fills exactly such a hole. A tacet stretch is a **state, not an event**; re-entry after it is an **entry event
+TACET in the script since S1.4 B3), so today's carrier fills exactly such a hole. A tacet stretch is a **state, not an event**; re-entry after it is an **entry event
 whose breath is the rest itself**.
 
 **Solved globally, not greedily.** Each span has a small candidate set (the octave seats inside

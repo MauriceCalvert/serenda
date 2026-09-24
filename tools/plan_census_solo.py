@@ -22,16 +22,19 @@ own independent re-walk of the tiling:
            render rests the walk over all of it.
 
 `lead_role` is the piece's drawn solo carrier (`device_schedule_solo.solo_lead_role`), one draw per piece
-whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice is the
-solo spans' `span_roles(...).walk_voice` (at N=2 the one voice the render does not render), and `seats_inside` are
-that voice's DP seats, which
-`attach_register_plan` stamps into the lane door (`GaitVariant.lanes`) although nobody hears them. RE-ENTRY REACH is the one token
+whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice (the
+registration's R4 key: the voice the block RESTS) is the one voice its covering spans' textures seat T
+(`SpanTexture.tacet_voices`, asserted one: at N=2 the solo span's walk voice). Since S1.4 B3 the register plan
+scripts that voice no window there, so `attach_register_plan` stamps it no lane in the span's door, which is asserted
+(the door present, the lane absent): a lane on a T bar is a register-plan defect, and a missing door is never read as
+no lane. (Until B3 the walk was scripted through the solo and the block staged `seats_inside`, its DP
+seats in the lane door, which nobody heard.) RE-ENTRY REACH is the one token
 this module implements for the registration's `definitions.reentry_reach` (build plan R4, `walk_seat_leap`):
 |walk seat at bar end+1 - walk seat at bar start-1|, taken only when both neighbours are spun bars whose walk
 is the dropped voice. Otherwise it is null, and the reason names the side and the cause: outside the piece, a
 cadence bar, a pedal span (device_schedule's one unspun realisation), or a spun bar walking in the other voice.
-A solo or spun neighbour bar with no walk seat stamped THROWS: the register plan stamps one on every spun bar (a
-solo's too, until S1.4 B3), and a sounding walk without one would be the spun seat's own refusal
+A spun neighbour bar with no walk seat stamped THROWS: the register plan stamps one on every SOUNDING spun bar,
+and a sounding walk without one would be the spun seat's own refusal
 (`register.support_seat.pair_seats`), never a reach of 0. The registration binds this item to `no_prior.solo`, which the CLI
 quotes and never compares.
 
@@ -75,15 +78,15 @@ def solo_blocks(bars: Iterable[int]) -> list[tuple[int, int]]:
 
 def walk_seat(*, spec: FigurationSpec, bar: int, layout: VoiceLayout) -> dict[str, int]:
     """`{bar, voice, midi}`: the span's walk voice and its DP seat at `bar` (its first window's lane), as the
-    spun seat reads it."""
+    spun seat reads it. Read for a block's NEIGHBOURS only: a solo bar's walk is tacet and has no seat (S1.4 B3)."""
     walk = span_roles(spec=spec, layout=layout).walk_voice
     lanes = spec.gait_variant.lanes if spec.gait_variant is not None else None
     lane = None if lanes is None else lanes.get(walk, {}).get((bar, 0))
     assert lane is not None, (
         f"plan_census_solo: bar {bar} (span at bar {spec.start_bar}) has no walk seat stamped (no lane for v{walk} "
         f"at ({bar}, 0)). Item (iii) reads the register plan's DP walk seat (S13.7), which attach_register_plan "
-        f"stamps on every spun bar, a solo's included, and without which the render's spun seat refuses to render "
-        f"a sounding walk -- fix the register plan, never read a missing seat as a reach")
+        f"stamps on every SOUNDING spun bar, and without which the render's spun seat refuses to render a sounding "
+        f"walk -- fix the register plan, never read a missing seat as a reach")
     return {"bar": bar, "voice": walk, "midi": lane.target}
 
 
@@ -105,18 +108,32 @@ def neighbour(*, bar: int, plan: FormalPlan, covering: Mapping[int, FigurationSp
 
 def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec],
               layout: VoiceLayout) -> dict[str, object]:
-    """One unaccompanied passage: its bars, dropped voice, silent seats, both neighbours and the reach."""
-    seats = [walk_seat(spec=covering[bar], bar=bar, layout=layout) for bar in range(first, last + 1)]
-    voices = sorted({seat["voice"] for seat in seats})
+    """One unaccompanied passage: its bars, the voice it rests, both neighbours and the reach."""
+    assert all(f.texture is not None and f.gait_variant is not None and f.gait_variant.lanes is not None
+               for f in (covering[bar] for bar in range(first, last + 1))), (
+        f"plan_census_solo: a span covering the solo block at bars {first}-{last} carries no planned texture or no "
+        f"lane door -- planner.texture_plan stamps every span's texture and attach_register_plan every span's door "
+        f"(an empty one where the walk is tacet) before the census reads the plan: fix the plan's build, never read "
+        f"a missing door as no lane")
+    # The two `is not None` filters below only narrow the types: both are asserted above.
+    voices = sorted({voice for bar in range(first, last + 1) for texture in (covering[bar].texture,)
+                     if texture is not None for voice in texture.tacet_voices})
     assert len(voices) == 1, (
-        f"plan_census_solo: the solo block at bars {first}-{last} drops walk voices {voices}; one passage "
-        f"drops one voice (#0359: every solo block commits to the piece's one drawn carrier)")
+        f"plan_census_solo: the solo block at bars {first}-{last} rests voices {voices}; one passage rests one "
+        f"voice (#0359: every solo block commits to the piece's one drawn carrier)")
+    laned = [bar for bar in range(first, last + 1) for gv in (covering[bar].gait_variant,)
+             if gv is not None and gv.lanes is not None and any(b == bar for b, _w in gv.lanes.get(voices[0], {}))]
+    assert not laned, (
+        f"plan_census_solo: the solo block at bars {first}-{last} rests v{voices[0]}, yet bars {laned} carry a walk "
+        f"lane for it -- since S1.4 B3 the register plan leaves a tacet walk None in the script and "
+        f"attach_register_plan stamps a TACET bar no lane; fix the register plan (planner.register_script_costs), "
+        f"never read a lane on a T bar")
     before, before_why = neighbour(bar=first - 1, plan=plan, covering=covering, layout=layout, voice=voices[0])
     after, after_why = neighbour(bar=last + 1, plan=plan, covering=covering, layout=layout, voice=voices[0])
     why = next((f"{side}_{cause}" for side, cause in ((BEFORE, before_why), (AFTER, after_why)) if cause), None)
     reach = None if why or before is None or after is None else abs(after["midi"] - before["midi"])
     return {"start": first, "end": last, "bars": last - first + 1, "dropped_voice": voices[0],
-            "seats_inside": [seat["midi"] for seat in seats], "seat_before": before, "before_reason": before_why,
+            "seat_before": before, "before_reason": before_why,
             "seat_after": after, "after_reason": after_why, "reentry_reach": reach, "reentry_null": why}
 
 

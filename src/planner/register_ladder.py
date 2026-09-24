@@ -6,8 +6,13 @@ Runs when validate_register_plan reports violations on the SCRIPTED chain -- the
 chain reports and never refuses). ONE rung list: every rung is a change to the DP's INPUT followed by a
 FULL RE-SOLVE of the chain (the ladder never edits a placement chain in place -- local plan-repair would
 be the S1 disease reborn at plan time). Rungs, in order: 1 re-place the span (drop the extreme candidate),
-2 insert a breath (the seam becomes an entry event, relaxing its reach bound), 3 re-schedule/drop the
-exchange, 4 shorten/re-step the walk (narrow the candidate set). The ladder then returns its last re-solve,
+2 insert a breath (the seam becomes an entry event, relaxing its reach bound; a voiceless tacet node has no
+seat to breathe at and gets none, S1.4 B3), 3 re-schedule/drop the exchange, 4 shorten/re-step the walk
+(narrow the candidate set). The ladder's spans are built ONCE by `build_dp_spans`, the first solve's span
+builder, and each rung transforms the previous rung's spans only by trimming candidates or adding/dropping
+events -- never a voice -- so a T walk stays a tacet node and every re-solve keeps the texture's presence by
+construction (`register_presence`, asserted once after the first solve by `register_driver_step`). The ladder
+then returns its last re-solve,
 and only the step's GATE refuses the seed (validate_register_plan's gating assert, not report-only: a
 plan-time refusal, L030); a chain
 carrying subject entries refuses here instead, never a pool walk -- no scripted chain carries one today.
@@ -46,9 +51,10 @@ def _rung_replace(*, spans, events, bar_length):
 
 
 def _rung_breath(*, spans, events, bar_length):     # each span boundary becomes an entry
+    # A voiceless tacet node (S1.4 B3) seats nobody to breathe: it has no boundary seat to relax.
     breaths = tuple(RegisterEvent(kind="entry", onset=(s.bars[0] - 1) * bar_length,
                                   carriage={s.voices[0]: ("breath", "breath")})
-                    for s in spans[1:])
+                    for s in spans[1:] if s.voices)
     return spans, tuple(sorted(events + breaths, key=lambda e: e.onset))
 
 

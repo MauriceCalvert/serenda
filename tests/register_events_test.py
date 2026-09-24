@@ -97,6 +97,18 @@ def check_a_voice_back_from_a_tacet_enters() -> None:
     assert [(e.kind, e.onset, dict(e.carriage)) for e in events] == [("entry", 2 * _BL, {1: ("peer", "peer")})]
 
 
+def check_a_runner_back_from_a_tacet_enters_once_as_a_carrier_change() -> None:
+    """Must-reject a double entry: a soprano solo (v1 T) handing straight to a bass-led span gives the figure to
+    the voice that rested (the S4.4 next-runner rule was withdrawn, 2026-09-24). The runner is never scripted, so
+    it gets no A7 re-entry; the carrier change's entry is the boundary's one event, and v0 -- the solo's runner,
+    now the peer -- sounded through and does not re-enter."""
+    figs = [_planned(start_bar=1, bars=2, lead_role="soprano", tacet=True),
+            _planned(start_bar=3, bars=2, lead_role="bass")]
+    events = _classify(figurations=figs, total_bars=4)
+    assert [(e.kind, e.onset) for e in events] == [("entry", 2 * _BL)], events
+    assert list(events[0].carriage) == [1], events[0].carriage
+
+
 def check_no_reentry_where_the_voice_sounded_through_rests_on_or_meets_a_gap() -> None:
     """Must-reject: the same boundary with v1 sounding in the span before is no re-entry; neither is a boundary
     inside a solo turn tiled by two spans, where v1 is seated T again and rests on (only a SOUNDING seat

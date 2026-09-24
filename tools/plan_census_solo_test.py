@@ -1,11 +1,14 @@
-"""tools/plan_census_solo: census item (iii) -- solo blocks, the dropped voice's seats and the re-entry reach.
+"""tools/plan_census_solo: census item (iii) -- solo blocks, the voice each rests and the re-entry reach.
 
 No compose: plans are hand-built (dto_builders) with the walk seats `attach_register_plan` would stamp and the
 planned textures `plan_texture` would stamp -- a span whose START bar is named seats its principal T, as the planner
-seats a span starting in a `solo` owner turn (S1.0 C7, C21) -- and the named and device bar sets are handed in,
-as `measure` hands in the census's own re-walk (`named_solo_bars`) and the proved device blocks. A plan whose marks leave the named rule is RECORDED. Falsifiers (E007): a solo or spun neighbour bar with no walk seat, a block that drops two voices, a
-bar in no span and no cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are
-each REFUSED; a named or built solo bar whose walk the render does not rest is RECORDED, never asserted.
+seats a span starting in a `solo` owner turn (S1.0 C7, C21), and its walk carries no lane, as the register plan
+scripts a T walk no window (S1.4 B3) -- and the named and device bar sets are handed in, as `measure` hands in the
+census's own re-walk (`named_solo_bars`) and the proved device blocks. A plan whose marks leave the named rule is
+RECORDED. Falsifiers (E007): a spun neighbour bar with no walk seat, a solo bar whose resting voice carries a walk
+lane, a solo span with no lane door, a block whose spans rest two different voices, a bar in no span and no
+cadence, overlapping spans, a bar that is not 1-based and a duplicate summary row are each REFUSED; a named or built
+solo bar whose walk the render does not rest is RECORDED, never asserted.
 """
 from __future__ import annotations
 
@@ -37,11 +40,12 @@ RUNS = ((1, 2, S, True), (3, 2, S, True), (5, 1, S, True), (6, 2, S, False), (8,
 
 
 def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[int, ...] = WT,
-          marked: frozenset[int] = frozenset()) -> FormalPlan:
+          marked: frozenset[int] = frozenset(), laned_tacet: frozenset[int] = frozenset()) -> FormalPlan:
     """The plan, each span whose START bar is in *marked* seating its principal T; *targets* are the walk's
-    seats per bar, stamped as each spun span's walk-voice first-window lanes (a 0 seat leaves the bar unlaned).
-    Each span carries a texture shaped as the planner's (`a_textured`): a spun span a dialogue, an unspun one a
-    pedal (a walk holder every bar)."""
+    seats per bar, stamped as each SOUNDING spun span's walk-voice first-window lanes (a 0 seat leaves the bar
+    unlaned) -- a marked span's walk is tacet and gets none (S1.4 B3), save the bars in *laned_tacet*, the
+    register-plan defect the census refuses. Each span carries a texture shaped as the planner's (`a_textured`): a
+    spun span a dialogue, an unspun one a pedal (a walk holder every bar)."""
     spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=a_variant())
              for start, bars, role, _spun in runs]
     spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
@@ -50,7 +54,8 @@ def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[in
     for f in spans:
         walk = span_roles(spec=f, layout=layout).walk_voice
         for bar in range(f.start_bar, f.start_bar + f.bars):
-            if f.spun_cell is not None and bar <= len(targets) and targets[bar - 1]:
+            tacet = f.start_bar in marked and bar not in laned_tacet
+            if f.spun_cell is not None and not tacet and bar <= len(targets) and targets[bar - 1]:
                 lanes.setdefault(walk, {})[(bar, 0)] = WindowLane(target=targets[bar - 1], lo=0, hi=127,
                                                                   derived=False)
     spans = [replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans]
@@ -75,7 +80,7 @@ def check_solo_bars_group_into_contiguous_blocks() -> None:
 def check_the_reach_is_the_dropped_walk_seat_leap_across_the_solo() -> None:
     row = _row(named={3, 4, 9, 10}, device={3, 4, 9, 10})
     assert row["blocks"][0] == {
-        "start": 3, "end": 4, "bars": 2, "dropped_voice": BASS, "seats_inside": [55, 57],
+        "start": 3, "end": 4, "bars": 2, "dropped_voice": BASS,
         "seat_before": {"bar": 2, "voice": BASS, "midi": 52}, "before_reason": None,
         "seat_after": {"bar": 5, "voice": BASS, "midi": 48}, "after_reason": None,
         "reentry_reach": 4, "reentry_null": None}
@@ -98,11 +103,29 @@ def check_the_reach_is_null_beside_a_pedal_and_at_the_piece_start() -> None:
     assert second["seat_after"] == {"bar": 7, "voice": BASS, "midi": 62} and second["reentry_reach"] is None
 
 
-def check_a_solo_bar_with_no_walk_seat_stamped_is_refused() -> None:
-    with pytest.raises(AssertionError, match=r"bar 4 \(span at bar 3\) has no walk seat stamped"):
-        _row(plan=_plan(targets=WT[:3] + (0,) + WT[4:], marked=frozenset({3})), named={3, 4}, device={3, 4})
-    with pytest.raises(AssertionError, match=r"bar 3 .*no lane for v"):
-        _row(plan=_plan(targets=(), marked=frozenset({3})), named={3, 4}, device={3, 4})
+def check_a_solo_bar_is_read_with_no_walk_lane() -> None:
+    """S1.4 B3: a solo's walk is tacet, so the block reads no seat inside it -- none is stamped, and the row
+    stands on the neighbours alone."""
+    plan = _plan(marked=frozenset({3}))
+    assert all((bar, 0) not in plan.figurations[1].gait_variant.lanes.get(BASS, {}) for bar in (3, 4))
+    assert _row(plan=plan, named={3, 4}, device={3, 4})["blocks"][0]["reentry_reach"] == 4
+
+
+def check_a_solo_bar_with_a_walk_lane_is_refused() -> None:
+    """Must-reject: a lane on a T bar is the register plan scripting a tacet walk (S1.4 B3), never a seat to read."""
+    with pytest.raises(AssertionError, match=r"bars 3-4 rests v1, yet bars \[4\] carry a walk lane"):
+        _row(plan=_plan(marked=frozenset({3}), laned_tacet=frozenset({4})), named={3, 4}, device={3, 4})
+
+
+def check_a_solo_span_with_no_lane_door_is_refused() -> None:
+    """Must-reject: a T span carrying no lane door never reached `attach_register_plan`, so its lanes are unread,
+    never taken for none."""
+    plan = _plan(marked=frozenset({3}))
+    doorless = replace(plan.figurations[1], gait_variant=replace(plan.figurations[1].gait_variant, lanes=None))
+    plan = replace(plan, figurations=[plan.figurations[0], doorless, *plan.figurations[2:]])
+    with pytest.raises(AssertionError, match=r"a span covering the solo block at bars 3-4 carries no planned "
+                                             r"texture or no lane door"):
+        _row(plan=plan, named={3, 4}, device={3, 4})
 
 
 def check_a_spun_neighbour_with_no_walk_seat_is_refused() -> None:
@@ -110,8 +133,10 @@ def check_a_spun_neighbour_with_no_walk_seat_is_refused() -> None:
         _row(plan=_plan(targets=(50, 0) + WT[2:], marked=frozenset({3})), named={3, 4}, device={3, 4})
 
 
-def check_a_block_that_drops_two_voices_is_refused() -> None:
-    with pytest.raises(AssertionError, match=r"bars 8-10 drops walk voices \[0, 1\]"):
+def check_a_block_whose_spans_rest_two_voices_is_refused() -> None:
+    """Must-reject: the bass-led solo at bar 8 rests v0, the soprano-led one at 9-10 rests v1 -- one passage rests
+    one voice (the one-voice assert over the covering spans' `tacet_voices`)."""
+    with pytest.raises(AssertionError, match=r"bars 8-10 rests voices \[0, 1\]"):
         _row(named={8, 9, 10}, device={8, 9, 10})
 
 

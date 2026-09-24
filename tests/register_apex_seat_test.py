@@ -15,7 +15,7 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame, RegisterScript
-from common.testing.dto_builders import a_scoring
+from common.testing.dto_builders import a_scoring, a_textured
 from planner.register_frame_draw import draw_frame
 from planner.register_script_solve import solve_register_script
 
@@ -56,8 +56,9 @@ def _grid() -> HarmonicGrid:
 
 
 def _solve(frame: RegisterFrame) -> RegisterScript:
-    figs = [FigurationSpec(start_bar=start, bars=4, from_key="C", lead_voice=0, progression=(1, 4, 5, 1),
-                           spun_cell=_CELL) for start in (1, 5)]
+    figs = [a_textured(spec=FigurationSpec(start_bar=start, bars=4, from_key="C", lead_voice=0,
+                                           progression=(1, 4, 5, 1), spun_cell=_CELL), scoring=a_scoring())
+            for start in (1, 5)]       # the planned texture the walk span builder reads (S1.4 B3, L021)
     return solve_register_script(frame=frame, events=(), figurations=figs, entries=[], episodes=[], grid=_grid(),
                                  scoring=a_scoring(), total_bars=_BARS, bar_length=_BL)
 
