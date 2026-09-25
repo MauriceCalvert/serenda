@@ -207,6 +207,23 @@ def check_a_frame_names_exactly_one_cadence_span(genre: PassageGenre, monkeypatc
     load_frame_rules.cache_clear()
 
 
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_drawn_head_length_with_no_figure_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """G3's rewrite of V1's head assert (cello_prelude_passage.md S5.4): every head length a metre draws has a figure
+    in passages.yaml, per metre. Must reject: the first drawn metre gains a length one longer than its longest, with a
+    door of the file's own ruling and no figure."""
+    doc = _doc(genre, "frame.yaml")
+    pool = doc["pools"]["head"]
+    label = next(key for key in pool if key != "note")
+    options = pool[label]
+    options.append({"value": max(option["value"] for option in options) + 1, "door": "provisional",
+                    "ruled": next(iter(doc["rulings"]))})
+    _loaded_with(monkeypatch, "frame.yaml", doc)
+    with pytest.raises(AssertionError, match="a head figure for every drawn head length of every metre"):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
+
+
 def _each_stated() -> list[object]:
     return [pytest.param(genre, stated, id=f"{genre.stem}-{stated}") for genre in GENRES
             for stated in ("timing", "applied")]

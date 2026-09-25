@@ -168,6 +168,7 @@ _BACH = {
 }
 _ACCEPTED = ("1009/1 bar 1", "1006/1 bars 1-2")
 _CONDITION_SIX = "T on a beat head"          # S11.3: it fails condition 6 and nothing else
+_LENGTH = 5                                  # S11.3 condition 5: the head lasts one of the drawn lengths
 
 
 def _each_bach() -> list[object]:
@@ -183,7 +184,9 @@ def check_the_opening_class_accepts_and_rejects_bach(genre: PassageGenre, name: 
     if name in _ACCEPTED:
         assert not faults, f"{name} must be accepted, but fails conditions {faults}"
         return
-    assert faults, f"{name} must be rejected by the opening class"
+    drawn = metre in rules(genre).heads                # a metre the genre does not draw fails condition 5 anyway
+    assert faults and (drawn or set(faults) - {_LENGTH}), (
+        f"{name} must be rejected by the opening class on more than its length, fails {faults}")
     assert name != _CONDITION_SIX or faults == [6], f"{name} must fail condition 6 alone, fails {faults}"
 
 

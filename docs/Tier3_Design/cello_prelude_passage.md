@@ -1005,8 +1005,9 @@ Bm 1003, D 1000, A 1006 (once per session also `cmp`'d against the released file
 1000.
 **Gate set V** (the violin's, exact): `solo_line_frame_census_test, _frame_test, _frame_rules_test, _frame_swap_test,
 _passage_test, _passage_rules_test, _passage_reach_test, _passage_census_test, _engines_test, _walk_test,
-_walk_inputs_test, repetition_pedal_test, brief_keys_test`, the valve and the promotion test (646–846 s for the violin
-alone).
+_walk_inputs_test, _quality_test, _frame_values_test (from commit 5: the only tests of `above_tonic`, `distinct` and
+`third` before the cello lands), repetition_pedal_test, brief_keys_test`, the valve and the promotion test (646–846 s
+for the violin alone).
 
 | # | Commit | Screens / tests | Prediction |
 |---|---|---|---|
