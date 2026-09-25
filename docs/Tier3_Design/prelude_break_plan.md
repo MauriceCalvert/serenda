@@ -733,6 +733,68 @@ The canonical fix is to give the walk the ending that sounds -- the prep's roots
 terminal close wherever the final cadence takes the two-bar prep -- which re-plans the last phrase of
 every device-schedule prelude and is its own predicted, Bob-gated change, not part of the swell's.
 
+**The final-prep close, measured, and a fix attempted and PARKED (2026-09-25, tag
+`archive/final-prep-close`).** Over `prelude`
+and `toccata_prelude` seeds 1-30 on master `9e97ebfcf` (59 pieces; toccata G/26 has no `D.close`),
+the last body bars sound ONE root on two adjacent bars in 21 pieces -- in three different ways, only
+one of them this defect:
+(a) **the prep duplicated, 8 pieces** (`prelude` Bb/1, Bb/8, F/19, Eb/30; `toccata_prelude` C/19,
+F/30, G/1, G/8): the walk's last free bar is degree 2, the sequence's applied-dominant pass then blooms
+it V/V because the walk's next bar is 5, and the prep stamps V/V on the next bar too -- the same chord
+twice before the cadence; G/1's error is this;
+(b) **a key seam that keeps the root, 4 pieces** (`toccata_prelude` F/6, C/28, F/17, G/20): two phrases in
+different keys meet on one pitch class (G/20: D as I of D, then D as V of G -- its `literal_repeat`
+error), because the walk's run guard carries raw DEGREES across the seam, compared in two keys;
+(c) **the gather's held dominant, 9 pieces** (the `D.pedal` endings): V over the pedal for 2-3 bars
+is the gather's authored arc, not a fault.
+**Attempted: (a) only.** The walk's terminal close became the tail AS IT SOUNDS
+(`device_schedule_gather.terminal_close`): the prep's roots (2, 5) -- the V/V's root, the supertonic,
+then V -- whenever the final cadence takes the two-bar prep (`harmonic_planner_dominant.takes_
+dominant_prep`, one predicate shared with the prep); `TONIC_CLOSE` on a gather ending and on
+a self-prepared final, byte-identical. (b) is a walk in PITCH CLASSES across every key seam: it
+re-plans every piece's harmony after its first seam, which is the harmonic-walk campaign's work
+(#0404 class), not a drain -- G/20's error stays until then.
+
+*Predictions, written before code* (baseline `serenda-wt\_archive\final-prep-close\baseline`, prelude and toccata seeds 1-30,
+organ): the fourteen gather endings (`prelude` Bb/15, Bb/20, Bb/21, C/12, Eb/7, Eb/16, F/10;
+`toccata_prelude` A/12, D/7, D/16, F/10, G/15, G/20, G/21) byte-identical
+in `.note` and `.mid`; in every prep ending the ROOTS of every bar up to the last free bar are
+unchanged except that last free bar, the prep bars stay (V/V, V), and in the eight (a) pieces the last
+free bar is no longer the V/V's root; the realised notes may move in the last three body bars and,
+where the walk's draw count changed (the direction draw takes one or two tickets), in RELIEF bars
+anywhere in the piece -- `content_rng`'s next consumer; G/1's `literal_repeat` gone, G/20's unchanged,
+no new checker error. [a gather ending moves; a root before the last free bar changes; an (a) piece
+keeps its duplicate; a new error]
+
+*Outcome (one confirming compose, `serenda-wt\_archive\final-prep-close\after`):*
+**HELD** -- all fourteen gather endings and 30 more pieces byte-identical (44 of 59); in the 15 that
+moved, the downbeat root changed ONLY on the last free bar (G/3 moved by relief alone), and all eight (a) pieces lost their
+duplicate (G/1 b25 A -> F#, prelude Bb/1 b25 C -> A, Bb/8 b33 C -> F|G, F/19 b27 G -> Bb|D, Eb/30
+b18 F -> D|C, toccata C/19 b27 D -> F, F/30 b18 G -> E, G/8 b33 A -> D); earlier bars moved only as
+relief re-rolls (a breath moved: prelude Bb/22 b7, C/27 b9, toccata C/19 b17 and b24, G/3 b19, G/22
+b7, A/27 b9); G/1's `literal_repeat` is gone (0 errors, 0 warnings) and G/20's remains; no new error;
+177 targeted tests green. **Missed, both understood inside the final span:** Bb/8 b32's SECOND
+half-bar chord changed (A|D -> A|C) -- the half-bar clock reads the next bar's root; and prelude
+Eb/23 b25-26's second voice changed from the parallel-sixth shadow to the held support -- its new last
+free bar is V, so the bar before blooms to V/V, the sequence span now carries a V/V, and
+`auto_texture_sequences` upgrades the WHOLE span (Eb/23 now closes V/V V V/V V). Also surfaced:
+`toccata_prelude` seed 26 refuses to compose on master (*"no derivation of the head is admissible as
+its companion"*) -- the companion draw's designed loud refusal (A1), not this change's.
+**Bob, blind, 0 of 2 FIT -- and the change made a fault he names: PARKED, tag
+`archive/final-prep-close`.** Eb/23: *"the climax is jumped into and dropped out of"* -- a seventh
+up into bar 25, G6 at its peak, then *"a fall of an octave and a fifth into bar 28"*. The chain, traced:
+planning (2, 5) as the close newly ADMITS V on the last free bar (the old (5, 1) forbade it by the run
+rule, by accident), so Eb/23 drew B-flat there; the sequence pass then blooms the bar before (F, the
+supertonic, before V) into a V/V; that V/V makes the b25-27 sequence span "carry a V/V", so
+`auto_texture_sequences` flips the WHOLE span from the parallel shadow to the held support; and the
+figure re-seats with its second voice's family, an octave and more up (G#5-D#6 became C6-G6). The tail
+now reads V/V V V/V V. G/1: the literal repeat is gone, but the new b25 (F#-diminished) into the V/V
+reads as a C -> C# cross-relation to him. The coupled space answered a one-line fix with four moves,
+so the fix is NOT a close tuple: the walk has to plan the APPROACH to the final V/V -- which degree may
+precede a dominant-of-the-dominant (not V, not its own root), and what the bloom and the span texture
+do with it -- as the harmonic-walk campaign's work (#0404 class), together with (b). Until then G/1's and
+G/20's `literal_repeat` errors stand, recorded here.
+
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
 tonic-pedal openings are 846 (tonic held 2 bars), 861 (2.2), 860 (2.5, re-struck in octave eighths),
