@@ -293,28 +293,24 @@ Stage-0 rebuild REVERSES that for itself:** it is a roster change, so every id s
 in the Stage-0 DB). The rule stands for the NEXT same-roster rebuild: check which change happened
 first.
 
-**`cello_preludes/checker_calibration.yaml` WAS owed a re-mine, and the cello campaign owned it**
-*(superseded 2026-09-25: the calibration's RECORD is now the committed test
-`tests/analysis/checker_bowed_preludes_test.py`, run on today's corpus
-(`docs/Tier3_Design/cello_prelude_passage.md` §7.8), so the file is owed no re-mine and goes, with its
-miner, at the cello rewrite's flip (commit 6); the whole-chain re-mine for the stamp red below is a
-separate matter, unchanged)* —
-not on stamp evidence: it is stale against the CHECKER (violin V1 decision (i), 2026-09-23, under the
-operator's delegation; `docs/Tier3_Design/violin_prelude.md` §11.8 and §11.13, `cello_prelude.md`
-S8.6). It predates #0491 (`dead_repeat`, `unseated_repeat`), W4 (`beat_octaves`, the vocabulary
-partition), `final_sonority` and P1 (`checker/repetition_pedal.py`), so it still records 1007/1 bar 31
-and 1009/1 bar 45 as `literal_repeat` errors that the checker no longer reports. Its tool
-(`tools/mine_cello_prelude_checkcal.py`) refuses today, because `chains.yaml` and `arc.yaml` carry the
-2026-09-17 stamp, and re-mining those two moves the cello's notes: their leaves are promoted verbatim
-into `data/grammars/cello_prelude/` (R7), which composition reads, so it is an ear-gated change. The
-Stage-0 source swap (`violin_prelude.md` §5.7) changes the cello sources from 2 actuators to 1, so
-**re-mine the whole `cello_preludes/` chain once, after the swap, and then the calibration**. The tool
-already passes the cello's open strings to the checker, so that re-mine carries P1. The chain is
-already MIXED: `strands.yaml` was re-mined on the 2026-09-21 DB at `df2703ed4` (#0491's band
-re-derivation) while the promoted grammar stays on the 2026-09-17 stamp, so
-`tests/analysis/cello_prelude_grammar_test.py::check_every_cited_mine_carries_the_promoted_corpus_stamp`
-is red on the violin worktree's base `0b44d4f20` and on master (measured 2026-09-23, both trees'
-`cello_preludes/` and grammar identical); the same whole-chain re-mine and re-promotion closes it.
+**`cello_preludes/` since the cello rewrite (2026-09-25, `docs/Tier3_Design/cello_prelude_passage.md` §5.5).**
+The slice keeps the CENSUS CHAIN alone -- `figures`, `implied_harmony`, `arc`, `strands`, `register`, `chains`,
+`plan`, `census` and `provenance.json`, with their eight miners -- because it is the cited source of the one
+harmony both bowed preludes walk (`data/grammars/bowed_prelude/walk_free.yaml`, promoted verbatim from
+`census.yaml` under R7). Its other twelve files and their miners fed only the weave, its model files and its
+grammars, and were deleted with them; the checker calibration among them, whose RECORD is now the committed test
+`tests/analysis/checker_bowed_preludes_test.py`, run on today's corpus (§7.8). The calibration had been owed a
+re-mine against the CHECKER, not the corpus: it predated #0491, W4, `final_sonority` and P1, so it still recorded
+1007/1 bar 31 and 1009/1 bar 45 as `literal_repeat` errors the checker no longer reports (violin V1 decision (i),
+2026-09-23; `violin_prelude.md` §11.8).
+
+The chain was MIXED -- `strands.yaml` re-mined on the 2026-09-21 DB at `df2703ed4` (#0491's band re-derivation)
+while the rest stayed on 2026-09-17 -- and the promotion test was red on it, because the weave's `walk.yaml`
+cited `strands.yaml`. `walk.yaml` left with the weave; the test (now `tests/analysis/bowed_prelude_grammar_test.py`)
+takes its reference stamp from `walk_free.yaml`'s own, and the one mine it cites, `census.yaml`, carries it, so
+it is green. The chain is still stale against the canonical DB (Stage 0 moved the cello movements' content, one
+actuator where the played file had two): re-mining it re-promotes the shared harmony and moves notes of BOTH
+preludes, so it belongs to the harmony re-promotion (the violin's V4, with BWV 1006/1), never to a cello stage.
 
 Earlier wording here said "all five are stamped against the 2026-08-03 corpus", then "four
 slices ... 2026-09-17", then "... 2026-09-21"; the 2026-09-18, 2026-09-21 and 2026-09-23 re-mines
@@ -370,10 +366,10 @@ regenerating it is its owner's act, not a refresh:
   provenance and are re-keyed by hand; S1.0 C9 did so, to the rank schema (`schema: ranks`,
   `ranks: [top, bass]`), every value unchanged. Never re-mined here: their re-mine is the ear-gated one
   ruled 2026-09-22 (above), and `tools/mine_register_frame.py` now writes the rank schema.
-- **`cello_preludes/`** and the models and grammar promoted from it: owned by the cello campaign,
-  and Stage 0 moves their CONTENT, not only their ids -- each committed cello movement loads as one
-  actuator where the played file had two. Its six ids (368-403) and its comparator (770) have no
-  successor.
+- **`cello_preludes/`** and the shared harmony promoted from it (`data/grammars/bowed_prelude/`): re-mined with
+  the harmony re-promotion (the violin's V4), and Stage 0 moves their CONTENT, not only their ids -- each
+  committed cello movement loads as one actuator where the played file had two. Its six ids (368-403) and its
+  comparator (770) have no successor.
 - **`nvoice/`**: each topic's `provenance.json` `movements` list is pre-Stage-0 ids, but the bodies
   are keyed by (catalog, number, ordinal) triple and do not move with the renumbering. *(Since
   re-staged on the Stage-0 corpus, with Stage-0 ids: `texture_2v/` and `texture_3v/` on 2026-09-23,

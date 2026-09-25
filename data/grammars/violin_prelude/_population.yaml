@@ -5,7 +5,7 @@
 # walk grammar the genre names (V1 walks on the shared bowed_prelude slice's, PROVISIONAL; its population
 # is declared there, once, A007), the IDIOM from the six violin running-line movements, the INSTRUMENT
 # from its own data file only. `population` is PROVENANCE: the
-# piece-free valve (tests/analysis/cello_prelude_rules_piece_free_test.py) refuses any number of
+# piece-free valve (tests/analysis/solo_line_rules_piece_free_test.py) refuses any number of
 # `catalogue` wherever a composer could read one in this slice's rule files.
 schema_version: 1
 population:

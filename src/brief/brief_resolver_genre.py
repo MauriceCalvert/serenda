@@ -63,6 +63,10 @@ _RETIRED_KNOBS: dict[str, str] = {
                "2026-09-15 (#0375); restore it only together with a generator that reads it",
     "name": "read by nothing: the preset file's stem is the genre's identity, and no header ever "
             "printed it (#0380, operator 2026-09-15)",
+    "figure_hold_windows": "the solo line's weave engine that read it (how many figure windows held the "
+                           "principal figure, #0513) was deleted when the cello moved onto the passage "
+                           "engine (cello_prelude_passage.md S5.5); the passage engine holds each "
+                           "passage's figure by its own records",
 }
 
 

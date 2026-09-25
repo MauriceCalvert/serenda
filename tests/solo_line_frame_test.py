@@ -66,14 +66,16 @@ def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(genre: Pas
 
 def _each_length() -> list[object]:
     """Each (metre, timing, head) once, drawn in the first combination that takes it; its id
-    `<stem>-<timing>-<head>-<bars>`."""
+    `<stem>-<timing>-<head>-<bars>`, the metre added where the genre draws more than one (two metres can share a
+    timing, a head and a length)."""
     params: list[object] = []
     for genre in GENRES:
         first: dict[tuple, tuple[Combination, int]] = {}
         for combination, bars in genre.expected.combinations.items():
             first.setdefault((combination.metre, combination.timing, combination.head), (combination, bars))
-        params += [pytest.param(genre, c, bars, id=f"{genre.stem}-{c.timing}-{c.head}-{bars}")
-                   for c, bars in first.values()]
+        metres = len(genre.expected.rules.metres)
+        params += [pytest.param(genre, c, bars, id=f"{genre.stem}-{c.timing}-{c.head}-{bars}" + (
+            "" if metres == 1 else f"-{c.metre[0]}{c.metre[1]}")) for c, bars in first.values()]
     return params
 
 
@@ -139,7 +141,7 @@ def check_the_frame_walk_view_carries_every_walk_plan_field_with_its_type() -> N
     """The walk reads a frame through `FrameWalkView`, so it must satisfy `WalkPlan` field for field."""
     fields = typing.get_type_hints(FrameWalkView)
     members = [name for name, value in vars(WalkPlan).items() if isinstance(value, property)]
-    assert len(members) == 11
+    assert len(members) == 10, f"WalkPlan names {members}; the walk chain reads ten fields"
     for name in members:
         assert name in fields, f"FrameWalkView has no {name}, so it does not satisfy WalkPlan"
         assert typing.get_type_hints(getattr(WalkPlan, name).fget)["return"] == fields[name], name

@@ -7,7 +7,8 @@ mined file here) is a separate, deliberate act: re-mining a file here moves the 
 decision for *every* piece, so each file re-asserts its own published statistics at load and
 rejects a re-mine against a different population rather than adopting it silently.
 
-Three files sit at this root (two promoted grammars and one ruling); four subfolders hold their own stacks.
+Three files sit at this root (two promoted grammars and one ruling); four subfolders hold their own stacks: two
+promoted (`device_schedule/`, `bowed_prelude/`) and two authored (`cello_prelude/`, `violin_prelude/`).
 
 ## Map
 
@@ -16,19 +17,19 @@ Three files sit at this root (two promoted grammars and one ruling); four subfol
 - **`bowed_prelude/`** — the bowed solo preludes' SHARED harmony, `walk_free.yaml` (the hand-read free walk
   and applied-dominant shares of BWV 1007/1-1009/1), which every `solo_line` genre names as its
   `walk_grammar:`; promoted verbatim from `data/mined/cello_preludes/census.yaml` and re-proved by
-  `tests/analysis/cello_prelude_grammar_test.py`. A change to its tables moves notes of both preludes. See
+  `tests/analysis/bowed_prelude_grammar_test.py`. A change to its tables moves notes of both preludes. See
   its `_readme.md`.
-- **`cello_prelude/`** — the solo cello prelude's promoted walk, line and style grammar (each with
-  its M007 companion), every number a verbatim copy of a `data/mined/cello_preludes/` leaf and
-  re-proved by `tests/analysis/cello_prelude_grammar_test.py`. See its `_readme.md`.
+- **`cello_prelude/`** — the solo cello prelude's FRAME and PASSAGE rules, read by the `solo_line` Form's
+  passage engine (`docs/Tier3_Design/cello_prelude_passage.md` §7, C1). AUTHORED, like the violin's: every value a
+  record holding witnesses from two pieces or a door tagged with its ruling. The weave's promoted walk, line,
+  style and form grammars left with the weave (§5.5). See its `_readme.md`.
 - **`violin_prelude/`** — the solo violin prelude's FRAME and PASSAGE rules, read by the `solo_line` Form's
-  passage engine (`docs/Tier3_Design/violin_prelude.md` §11). The one AUTHORED slice: V1 carries no
-  violin-mined number, so every value is a record holding witnesses from two pieces or a door tagged with the
-  operator's ruling that admitted it (`composition_model/solo_line_frame_records.py`), never a band.
-  See its `_readme.md`.
+  passage engine (`docs/Tier3_Design/violin_prelude.md` §11). AUTHORED: V1 carries no violin-mined number, so
+  every value is a record holding witnesses from two pieces or a door tagged with the operator's ruling that
+  admitted it (`composition_model/solo_line_frame_records.py`), never a band. See its `_readme.md`.
 
 A solo-line slice declares its population in a `_population.yaml`, which the piece-free valve
-(`tests/analysis/cello_prelude_rules_piece_free_test.py`) reads: no catalogue number of the population may
+(`tests/analysis/solo_line_rules_piece_free_test.py`) reads: no catalogue number of the population may
 sit where the composer can read it. Every slice a `solo_line` genre reads -- the one it plans from
 (`plan_models:`) and the one its walk follows (`walk_grammar:`) -- must declare one. The instrument is not
 restated there: it is the one the genre's consort binds.

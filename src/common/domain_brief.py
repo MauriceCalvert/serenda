@@ -228,31 +228,23 @@ class ResolvedBrief:
     # loader). Read from the genre YAML `cadence_vocabulary:` through `brief_slice.slice_name`, which
     # refuses a path. "" alongside `confirm_key_seams` is REFUSED at the draw (L021: no default slice).
     cadence_vocabulary:     str = ""
-    # The corpus slice a solo line plans from, named by the genre YAML's `plan_models:` (M010:
-    # membership is DATA, never a genre name in code): its promoted grammar (`data/grammars/<slice>/`)
-    # and its model files (`data/models/<slice>/`). No model piece is drawn (R10 retired ruling R4,
-    # cello_prelude_rules_layer.md S12.1): the weave engine draws the form from the promoted rules and
-    # reads a model file only for the surface tables of the piece's own metre.
+    # The slice a solo line plans from, named by the genre YAML's `plan_models:` (M010: membership is
+    # DATA, never a genre name in code): its rule files, `data/grammars/<slice>/` (the passage engine's
+    # `frame.yaml` and `passages.yaml`). The key keeps its name from the weave's model files, which left
+    # with the weave (cello_prelude_passage.md S5.5).
     plan_models:            str = ""
     # Which LINE ENGINE plans and draws a solo line (`composition_model.solo_line_engines`: registry
-    # dispatch, A001), named by the genre YAML's `line_engine:` -- `weave` is the cello's. "" = the
+    # dispatch, A001), named by the genre YAML's `line_engine:` -- `passage` is both preludes'. "" = the
     # genre declares none, which the solo line REFUSES at dispatch, naming the legal set (L021: no
     # default engine). Read by nothing off the solo line.
     line_engine:            str = ""
     # The corpus slice whose promoted WALK grammar (`data/grammars/<slice>/walk_free.yaml`: the free
     # moves and holds, and the applied-dominant shares) a solo line's harmonic walk follows, named by
     # the genre YAML's `walk_grammar:`. Its own key because a family can walk on another family's
-    # grammar while its plan is its own (`docs/Tier3_Design/violin_prelude.md` S11.7: the violin design
-    # walks the cello's, PROVISIONAL). "" = none, which the weave engine REFUSES (L021: no default slice).
+    # grammar while its plan is its own (`docs/Tier3_Design/violin_prelude.md` S11.7; both preludes walk the
+    # shared `bowed_prelude`, cello_prelude_passage.md S5.3). "" = none, which the passage engine REFUSES
+    # (L021: no default slice).
     walk_grammar:           str = ""
-    # How many consecutive FIGURE WINDOWS a solo line holds its principal figure (#0513, operator
-    # ruling 2026-09-21: *"leave the hold length as a dial"*). Bach holds his commonest window shape
-    # in stretches of mean 5.3-6.3 windows and covers one window in five with it; a surface that
-    # draws every window afresh covered 0.024 in runs of ONE, which blind Bob heard as "there is no
-    # figure". The COVERAGE is the family's and lives in `solo_line_weave_figure`; the LENGTH is this
-    # knob, so the operator can lengthen the hold after hearing it without a re-mine. 0 = the genre
-    # declares none, which the solo line REFUSES at plan time (L021: no silent default).
-    figure_hold_windows:    int = 0
     # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
     # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
     # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to

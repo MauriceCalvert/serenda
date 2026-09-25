@@ -77,26 +77,14 @@ from common.domain_plan import (
 )
 from common.domain_cadence import CadenceSpec, DramaturgicArc, RetrievedFinal
 from common.domain_model_parts import (
-    PlanApex,
     PlanBars,
-    PlanClose,
-    PlanDevice,
     PlanPedal,
     PlanPhase,
     PlanRegion,
 )
-from common.domain_model_plan import ModelPlan
 from common.domain_walk_plan import WalkPlan
 from common.domain_frame import FrameDraw, FramePlan, FrameWalkView, Passage
 from common.domain_frame_rules import FramePedal, FrameRules, FrameSection, PassageRules
 from common.domain_passage_rules import SurfaceRules
-from common.domain_archetype import Archetype, ArchetypeLayout, ArchetypePhase
-from common.domain_form_rules import FormMode, FormRules
-from common.domain_synth import SynthForm, SynthPedal, SynthPlan
-from common.domain_synth_spans import SynthBlock, SynthRegion, SynthSpan, SynthSpans
-from common.domain_bass import BassAnchor, PlanBass
-from common.domain_clock import PlanClock
-from common.domain_top import PlanTop, TopAnchor
-from common.domain_weave import PlanWeave, WeaveSlot
-from common.domain_figure import LineNote, PlanFigure, PlanTemplate
+from common.domain_figure import LineNote
 from common.domain_form import FormalPlan

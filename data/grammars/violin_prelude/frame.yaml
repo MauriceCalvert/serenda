@@ -11,7 +11,7 @@
 #
 # `witnesses`, `clause`, `rulings` and `note` are PROVENANCE: a generator draws from `value` and never
 # reads them, so a piece may be named there and nowhere else (the piece-free valve,
-# tests/analysis/cello_prelude_rules_piece_free_test.py). A witness is a movement of the slice's
+# tests/analysis/solo_line_rules_piece_free_test.py). A witness is a movement of the slice's
 # population (`_population.yaml`), with its bars where the class is a passage.
 schema_version: 1
 

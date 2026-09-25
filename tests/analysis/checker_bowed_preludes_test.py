@@ -1,8 +1,8 @@
 """BACH THROUGH THE CHECKER: the twelve bowed running preludes, each one line, through the real `check_piece`.
 
 The committed calibration of the piece checker on the bowed-prelude family (`docs/Tier3_Design/cello_prelude_passage.md`
-S7.8), which replaces `data/mined/cello_preludes/checker_calibration.yaml` as the record: that file predates #0491,
-W4 and P1 and was measured on the 2026-09-17 corpus; this runs on TODAY's `canonical.db`. It is the committed form of
+S7.8), which replaced the cello miners' checker-calibration file as the record: that file predated #0491, W4 and P1,
+was measured on the 2026-09-17 corpus, and left with its miner (S5.5); this runs on TODAY's `canonical.db`. It is the committed form of
 the violin session's scratch `bach_real.py` and the design's `bach_check.py`, read exactly as they read it.
 
 THE READING. Each movement is read by catalogue triple (vMovement: the preferred movement), never by id, from the

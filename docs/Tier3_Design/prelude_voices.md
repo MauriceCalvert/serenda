@@ -2568,7 +2568,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
     - staff_excursion.home_staff (:46-55): the home is the planned rank home where the plan states one (C20), and the median otherwise *(done at C20)*;
     - vocab.voice_full and `_VOICE_FULL` (annotation/vocab.py:24-25, :116-118): names come from the layout (C19, RQ6) *(done at C19)*.
   - Specs: render_mix.md:345-346 (the carrier's `lead_role` comes from the OwnerSchedule); notation_output.md:412-413 (the home staff is the planned rank home) *(done at C20)*; canon_engine.md:1203-1204 (`bar_shape_repeat` reads the runner seat where a SpanTexture states one, C18 and RQ5; a canon states none and keeps the highest-mean lead). unified_close.md and prelude_break_plan.md are listed above.
-  - Tools: tools/mine_cello_prelude_checkcal.py:193-194 (`bar_shape_repeat`'s lead is the runner seat where a SpanTexture states one).
+  - Tools: tools/mine_cello_prelude_checkcal.py:193-194 (`bar_shape_repeat`'s lead is the runner seat where a SpanTexture states one). *(That tool was deleted with the cello weave, `cello_prelude_passage.md` §5.5, 2026-09-25.)*
   - The name clash: "Q1" means two things. It is §9's Q1 (the before/after compose read, ruled (c)). It is also register-authority's Q1 of 2026-08-27 (register_authority_specs.md:801, :1209; the figuration gate, register_driver_step.py:98-105). Qualify the register-authority uses still bare (§1's rulings list, §10 S1.0) by name, as §3.6, §4.5's gate and the Observed list below do.
 - **From S0 (revision 5):**
   - `data/mined/_readme.md` names each `nvoice/` topic;

@@ -47,9 +47,8 @@ block, the key and the legal set:
 
 - `metre` — `[numerator, denominator]`, two ints; denominator in `{2, 4, 8}`. A numerator of 1
   is an anacrusis marker, never a metre. A Form that pins its own metre composes in it instead
-  (`CompositionModel.pinned_metre`): the `solo_line` Form's `weave` engine draws it from the metres
-  its promoted form rules attest (`solo_line_synth.synthesized_plan`), and its `passage` engine takes the
-  metre its FRAME draws (`frame.yaml`'s metre pool, 3/4 alone in V1).
+  (`CompositionModel.pinned_metre`): the `solo_line` Form's `passage` engine takes the metre its FRAME
+  draws (`frame.yaml`'s metre pool: 3/4 alone for the violin's V1, 3/4 and 4/4 for the cello's C1).
 - `voice_count` — `1`, `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
   bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line carrying its own
   harmony, 2026-09-18); the Forms that need a partner keep their own floor.
@@ -125,47 +124,33 @@ block, the key and the legal set:
 
 ### Solo-line Form (`form: solo_line`)
 
-Two genres stand on it, one per line engine: `cello_prelude` (`weave`) and `violin_prelude` (`passage`, V1 of
-`docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12).
+Two genres stand on it, both on the `passage` line engine: `violin_prelude` (V1 of
+`docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12) and `cello_prelude` (C1 of
+`docs/Tier3_Design/cello_prelude_passage.md`, its four gate seeds pre-registered by §7.13). The cello's first engine,
+the weave, was deleted when the cello moved onto the passage engine (§5.5).
 
-- `plan_models` — the corpus SLICE the line engine plans from: its promoted grammar under
-  `data/grammars/<slice>/` and, for the weave, its model files under `data/models/<slice>/`. **No
-  model piece is drawn** (R10 retired ruling R4; `docs/Tier3_Design/cello_prelude_rules_layer.md`
-  S12.1). On the `weave` engine the architecture is the RULES': the metre and the key itinerary are
-  synthesised from the promoted form rules (`solo_line_synth.synthesized_plan`; the itinerary is the key
-  journey, so `scope` does not truncate it and a brief `--key_journey` is refused at plan time), the
-  length is the sum of the phases of a FORM ARCHETYPE drawn from `archetypes.yaml`
-  (`solo_line_rules_draw.drawn_form`), and phases, key regions, pedals, apex, close and harmonic devices
-  are assembled by `solo_line_rules_plan`. Only the SURFACE tables (`bass`, `top`, `clock`, `figure`,
-  `weave`, the final chord's intervals, `block_tile_end`) are still read from a model file: the ONE in
-  the piece's own metre, chosen, not drawn (`solo_line_rules_draw._surface`, rules layer S6.4).
-  On the `passage` engine the slice holds AUTHORED rule files, `frame.yaml` and `passages.yaml`, every value
-  a record with witnesses from two pieces or a door tagged with its ruling: a key-free FRAME is drawn from them per seed
-  and placed on the instrument (`solo_line_frame.drawn_frame` / `placed_frame`), and no models directory is
-  read (`docs/Tier3_Design/violin_prelude.md` S11). Required by both engines, each refusing without it. A
-  directory name, never a genre name in code (M010).
+- `plan_models` — the SLICE the line engine plans from: its AUTHORED rule files under `data/grammars/<slice>/`,
+  `frame.yaml` and `passages.yaml`, every value a record with witnesses from two pieces or a door tagged with its
+  ruling. A key-free FRAME is drawn from them per seed and placed on the instrument
+  (`solo_line_frame.drawn_frame` / `placed_frame`; `docs/Tier3_Design/violin_prelude.md` S11). Required by the
+  engine, which refuses without it. A directory name, never a genre name in code (M010); the key keeps the name it
+  had when it named the weave's model files.
 - `line_engine` — the LINE ENGINE that plans and draws the line (`composition_model/solo_line_engines.py`:
-  registry dispatch, A001). `weave` is the cello's: the rules' drawn form, Bach's walk conditioned on
-  it, a bass and a top anchor per bar and the woven surface between them. `passage` is the violin
-  prelude's (V1): a frame of held passages and gestures drawn from the slice's rule files, placed on the
-  instrument, the walk conditioned on what its surface can stand on, and each passage's figure re-fitted
-  bar by bar (`solo_line_passage_engine.py`). Required by the Form, which
+  registry dispatch, A001). `passage` is both preludes': a frame of held passages and gestures drawn from the
+  slice's rule files, placed on the instrument, the walk conditioned on what its surface can stand on, and each
+  passage's figure re-fitted bar by bar (`solo_line_passage_engine.py`). Required by the Form, which
   refuses a missing or unknown name and lists the registered ones (L021: no default engine).
 - `walk_grammar` — the directory under `data/grammars/` whose walk grammar (`walk_free.yaml`: the free
   moves and holds, and the applied-dominant shares) the harmonic walk follows. Its own key because a
   family may walk on another family's grammar while its plan stays its own
   (`docs/Tier3_Design/violin_prelude.md` S11.7): both preludes name the shared `bowed_prelude` slice
   (`docs/Tier3_Design/cello_prelude_passage.md` S5.3), PROVISIONAL for the violin (it carries no violin-mined
-  number). Required by both engines, each refusing without it. One directory name, refused if it is a path
+  number). Required by the engine, which refuses without it. One directory name, refused if it is a path
   (`brief/brief_slice.py`).
-- `figure_hold_windows` — how many consecutive FIGURE WINDOWS the line holds its principal figure
-  (finding #0513; **the operator's dial**, ruling 2026-09-21: *"leave the hold length as a dial"*).
-  Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows and covers one
-  window in five; a surface that drew every window afresh covered 0.024 in runs of ONE, which blind
-  Bob heard as *"there is no figure"*. The COVERAGE those stretches take is the family's 0.200 and is
-  not a knob (`composition_model/solo_line_weave_figure.py`); this is the LENGTH, so the hold can be
-  lengthened after hearing it without a re-mine. Required by the weave engine, which refuses without it;
-  the passage engine holds its figures by its frame's passages, reads no dial, and its genre declares none.
+- The weave's hold dial, the genre key that named how many consecutive figure windows its line held its principal
+  figure (#0513), is RETIRED with the weave: a genre file or a stale brief that still sets it is refused with the
+  reason (`brief/brief_resolver_genre._RETIRED_KNOBS`). The passage engine holds each passage's figure by its
+  frame's passages and reads no dial.
 - `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
   chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
 

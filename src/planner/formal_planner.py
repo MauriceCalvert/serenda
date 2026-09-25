@@ -132,9 +132,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "canon_engine": 8,
     # The arch's floor is DERIVED from its own phase budgets, never authored here.
     "prelude_arch": ARCH_MIN_BODY_BARS,
-    # solo_line self-sizes via body_bars: the length is the sum of the phases its line engine draws
-    # (the weave: a form archetype's realised phases, cello_prelude_rules_layer.md S9.3 -- R10 retired
-    # ruling R4's one-model length). This floor is the required registry entry, not the sizer.
+    # solo_line self-sizes via body_bars: the length is the sum of the sections its line engine's frame
+    # draws (the passage engine, violin_prelude.md S11.2). This floor is the required registry entry, not
+    # the sizer.
     "solo_line": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
@@ -149,8 +149,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "canon_engine": (16, 24),
     # The arch mirrors the prelude occasion's body range; BWV 846 itself is 35 bars.
     "prelude_arch": (30, 40),
-    # solo_line authors body_bars from its line engine's drawn phases; this range is the required
-    # registry entry, not the sizer. It spans the cello family's model lengths (42, 63, 88 bars).
+    # solo_line authors body_bars from its line engine's drawn frame; this range is the required
+    # registry entry, not the sizer, and only the debt route reads it. Its values are the lengths of the
+    # retired weave's cello models (42 and 88 bars; cello_prelude_passage.md S5.5).
     "solo_line": (42, 88),
 }
 
@@ -268,9 +269,6 @@ def _finalize_plan(
         harmonic_grid=spans.harmonic_grid,
         canon=spans.canon,
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
-        model_plan=spans.model_plan,
-        bass=spans.bass,
-        top=spans.top,
         line=spans.line,
         owner_schedule=spans.owner_schedule,
         register_frame=register_frame,

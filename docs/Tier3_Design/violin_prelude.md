@@ -4,7 +4,10 @@
 blind: 3 of 4 FIT, and the §11.13 release rule was NOT met (24 of the 26 predicted credits; the "Bob names a
 Bach source" stop fired in 4 of 4). The operator then listened to the four renders and ruled *"all 4 are
 astounding. commit,merge,ff.prune all"*, which releases V1 over the unmet rule (§11.15). Next: V2, aimed at
-Bob's top fault (§11.15, decision (D-d)).** — step 1, the line-engine
+Bob's top fault (§11.15, decision (D-d)). Since 2026-09-25 the cello composes on this engine too (C1 of
+`docs/Tier3_Design/cello_prelude_passage.md`), and the weave, its model files, the walk's device path and their tests are deleted
+(its §5.5): every mention of the weave below is the record of V1's build, not the live system (§7.2, §7.4, §8 V6,
+§11.7–§11.9 say so where they describe it).** — step 1, the line-engine
 registry: the `solo_line` Form dispatches on the genre's `line_engine:` (`solo_line_engines.py`), the
 cello's hooks moved verbatim into the `weave` engine, which reads the walk grammar from
 `walk_grammar:`. Step 2, the walk extensions: the chain reads a `WalkPlan` (`domain_walk_plan.py`),
@@ -323,6 +326,13 @@ absorb it later (Q8).
 | `repeat_runs`, archetypes | measured on cello | re-measured on F3 / F4 |
 | `genre_fixture.py` | one genre per Form | parameterised over genres first |
 
+*Resolved 2026-09-25: the cello rewrite (`docs/Tier3_Design/cello_prelude_passage.md`) put the cello on the passage engine, so none of
+the left column is live: every module and file it names that only the weave read -- the model plan type, the
+model-read surface, the apex seat, the rules island, the bass grammar and rules, the clock, the held figure and
+the close -- was deleted with the model files (its §5.5). The two cello facts that stay are shared: the #0491
+repeat-run law, re-measured on F3 (§11.8), and the harness, parameterised over every passage-engine genre (its
+§7.10). The table is the design's starting point.*
+
 **7.3 Instrument-general by construction.** Instrument facts only through `Scoring` (the copy in
 `style.yaml` deleted, moving 0 notes); each rule file declares population and instrument and the slice
 refuses a mismatched consort; register in instrument coordinates (e.g. the apex N semitones above the
@@ -345,7 +355,9 @@ apex is its must-reject fixture).
 - **Kept in V1 (Q14):** the S4d cell path, with its tests; the commit names #0492's reds (§11.9).
   V1 deletes nothing (§11.9), so the unreachable synth modules this line once listed with it
   (`solo_line_synth_spans`, `_synth_draw`, `_synth_bands`, read only by `tests/solo_line_synth_test.py`)
-  also stay, the cello campaign's to retire.
+  also stay, the cello campaign's to retire. *Superseded 2026-09-25 (the cello rewrite's F1, `docs/Tier3_Design/cello_prelude_passage.md`
+  §4.3): Q14's reason, S5, died with the weave, and the S4d cell path, its tests and the synth modules were
+  deleted at the flip (its §5.5).*
 - **Never carried over:** model files, the metre-chosen surface, the weave's per-slot marginals, the
   per-window coin, `strands.yaml` bands, cello-mined numbers.
 
@@ -481,7 +493,10 @@ sessions.
     and 1002/1 end on 4-note chords spanning 24 semitones.) *Stop:* a chord that cannot be held.
   - **V6 · Cello on the passage surface.** Gate: a blind Bob pass keeping every credited cello
     sentence; then delete the weave, the model files and their tests. *Stop:* two refusals, then the
-    operator rules on parking the weave.
+    operator rules on parking the weave. *Done, differently, 2026-09-25: the cello moved onto the passage
+    engine as C1 of `docs/Tier3_Design/cello_prelude_passage.md`, and the weave, the model files and their tests were deleted in
+    the same commit (its F1); the cello's gate is its own four pre-registered pieces read blind by Bob (its
+    §7.14), not a pass keeping the weave's credited sentences.*
 
 **Global stops:** a follow-on fault; a second recompose of the same change; a surprise; the same top
 fault surviving two landings; E011 on a gap no listener named; the budget.
@@ -956,7 +971,7 @@ pre-registration reads its seeds from those lines alone.
 
 ### 11.7 Genre, engine and data
 
-**`data/genres/violin_prelude.yaml`:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`, `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: violin_prelude`, `line_engine: passage`, `walk_grammar: cello_prelude` (PROVISIONAL), `consort: violin_unaccompanied`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]`, `scope: medium`, `default_affect: Freude`, `humanisation_intensity: 0.4`. There is no `figure_hold_windows`: only the weave reads it.
+**`data/genres/violin_prelude.yaml`:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`, `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: violin_prelude`, `line_engine: passage`, `walk_grammar: bowed_prelude` (PROVISIONAL; `cello_prelude` until the cello rewrite's commit 1 moved the walk grammar to the shared slice, `docs/Tier3_Design/cello_prelude_passage.md` §5.3), `consort: violin_unaccompanied`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]`, `scope: medium`, `default_affect: Freude`, `humanisation_intensity: 0.4`. There is no hold-length key: only the weave read it, and since the cello rewrite it is a retired knob, refused if a brief sets it (`brief_resolver_genre._RETIRED_KNOBS`).
 
 **Brief keys and labels:**
 - `line_engine` and `walk_grammar` join `_READ_BY_RESOLVER` (`brief_keys.py:27-37`).
@@ -983,6 +998,12 @@ pre-registration reads its seeds from those lines alone.
   dominant's licence is `solo_line_quality.applied_chord`, factored out of `applied_dominants` (the coin is drawn
   exactly where it was; the cello is byte-identical) so the census reads the same definition. Since step 6
   `data/genres/violin_prelude.yaml` names the engine.
+
+*Since the cello rewrite (2026-09-25, `docs/Tier3_Design/cello_prelude_passage.md` §5.5): the weave engine and its hooks are deleted;
+`ENGINES` holds `passage` alone and both prelude genres name it. The bullets above that name the weave are V1's
+build record. The piece-free valve below is `tests/analysis/solo_line_rules_piece_free_test.py` since the
+rewrite (its per-piece list emptied, every rule file held), and the promotion test that skipped the declaration is
+`tests/analysis/bowed_prelude_grammar_test.py`, gating the shared harmony alone.*
 
 **Instrument:** `violin.yaml` gains `gm_program: 40`.
 - It has none today, so `driver_scoring.py:113/:124` falls back to the harpsichord.
@@ -1028,7 +1049,8 @@ Now that a genre names the slice, the step-4 stand-ins go:
   name off `PassageEngine.name`. *(Since the cello rewrite's test harness, `cello_prelude_passage.md` §7.10: off
   EVERY passage-engine genre, `genre_fixture.engine_genres`, one `PassageGenre` each, every test run once per
   genre; the exact numbers of steps 4–5 are the genre's `tests/fixtures/passage/<slice>.yaml`, this slice's
-  `violin_prelude.yaml`.)*
+  `violin_prelude.yaml`. `engine_field` itself left with the weave's fixtures when the cello flipped to this
+  engine, commit 6.)*
 - the two `_population.yaml` files no longer restate an instrument: the consort is its one definition (A007).
 The valve now requires EVERY slice a `solo_line` genre reads, its `plan_models:` and its `walk_grammar:`, to
 declare a population. Its must-reject fixture is a solo line planning from, walking on, or naming no slice that
@@ -1108,7 +1130,7 @@ the swap (`cello_prelude.md` S8.6; `data/mined/_readme.md`). The miner's call si
 open strings (`_repeat_margin_rows`), so that re-mine carries P1. *Superseded 2026-09-25 (the cello rewrite's
 commit 4, `cello_prelude_passage.md` §7.8): the calibration RECORD is now the committed test
 `tests/analysis/checker_bowed_preludes_test.py`, run on today's corpus; `checker_calibration.yaml` is owed no
-re-mine and goes, with its miner, at the rewrite's flip (commit 6).*
+re-mine and went, with its miner, at the rewrite's flip (commit 6).*
 
 **Documents to update in the same commit:**
 - D019 and `piece_checker.md`;
@@ -1127,6 +1149,10 @@ re-mine and goes, with its miner, at the rewrite's flip (commit 6).*
 ### 11.9 Files
 
 Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
+
+*V1's file list, as built. Since the cello rewrite (2026-09-25, `docs/Tier3_Design/cello_prelude_passage.md` §5.5) the weave engine it
+lists as moved verbatim is deleted, with the 41 other weave-only `solo_line_*` modules, ten `common/domain_*`
+modules, the model files and their tests.*
 
 **New modules:**
 - `common/domain_walk_plan.py`, `common/domain_frame.py`;

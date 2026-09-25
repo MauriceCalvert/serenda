@@ -1,5 +1,10 @@
 # M5, PHRASING: what the corpus can say about how the line groups, and what it can never say
 
+> **SUPERSEDED 2026-09-25 by `docs/Tier3_Design/cello_prelude_passage.md`.** The cello prelude composes on
+> the violin's passage engine (C1), and the rules layer that commissioned this study was deleted with the
+> weave (that design's §5.5). The phrasing MEASUREMENTS here stay the corpus record the rewrite cites; no
+> code reads them.
+
 > Its own Tier-3 design. `cello_prelude.md` S22 is the POOLING SETTLEMENT and is a different
 > document; the rules-layer master that commissions both is `cello_prelude_rules_layer.md`.
 

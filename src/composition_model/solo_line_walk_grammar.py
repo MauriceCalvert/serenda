@@ -1,10 +1,12 @@
 """The solo line's walk GRAMMAR: how a chord moves and holds on a FREE bar line (cello_prelude.md S8.11).
 
 Split from `solo_line_walk` (M008). One promoted table, the slice grammar's `walk_free.yaml` `free_grammar`
-(`data/grammars/<slice>/`, the slice the genre names -- `solo_line_slice`): Bach's downbeat bar lines outside the static pedals and the model's devices, by the mode of
+(`data/grammars/<slice>/`, the slice the genre names with `walk_grammar:` -- `solo_line_slice`; both preludes name
+`bowed_prelude`): Bach's downbeat bar lines outside the static pedals and his harmonic devices, by the mode of
 the leaving chord's key and the degree it leaves -- where it moved (`moves`) and how often it stayed
-(`holds`). It is measured where the walk draws: the devices carry their own links at the model's bars, so a
-table that also counted them would draw their falling fifths twice. Every row is checked at load -- its
+(`holds`). It is measured where the walk draws: the walk places no device (the device path left with the weave,
+`docs/Tier3_Design/cello_prelude_passage.md` S5.5), and a table that also counted the devices' links would draw
+their falling fifths as free moves. Every row is checked at load -- its
 moves must add up to the times it changed -- so a mis-promoted table fails here, not as a skewed walk.
 """
 from __future__ import annotations

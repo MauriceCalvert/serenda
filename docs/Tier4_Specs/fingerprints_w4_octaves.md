@@ -667,7 +667,7 @@ docstring and `src/analysis/harmony/_readme.md`; `data/episode/_readme.md`; the 
 the HC7 row retired, a `beat_octave_cost` row added); the `solver_constraints_hard.py` docstrings;
 the `metre.py` count in the charter's §9 and `fingerprints_s0_measure.md`; the
 `mine_cello_prelude_checkcal.py` comments. NOT discharged, and not a doc: the regeneration of
-`data/mined/cello_preludes/checker_calibration.yaml` (§1.1's as-built bracket).]
+`data/mined/cello_preludes/checker_calibration.yaml` (§1.1's as-built bracket).] [2026-09-25: the calibration file and its miner were deleted with the weave (`docs/Tier3_Design/cello_prelude_passage.md` §5.5), so nothing is owed; the calibration's record is the committed test `tests/analysis/checker_bowed_preludes_test.py`.]
 
 ---
 

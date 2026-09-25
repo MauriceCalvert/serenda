@@ -9,7 +9,8 @@ The EXPECTATIONS of the passage-engine test harness (`tests/solo_line_frame_fixt
   slice names, and two genres on one slice each refuse at import.
 - **Exact.** Every number, key, pitch, seed, combination and text a harness test asserts or builds a fixture from
   lives here: the census counts, the pins and coordinates, the registered pieces' paths and bars, the summits, the
-  committed rules as the loader types them. An edit here changes what the engine is held to; it is never a tolerance.
+  committed rules as the loader types them -- the values of the records every slice must state (`dominant`, `other`,
+  `spacing`, `departure_bass`) among them, so a wrong value is caught by name. An edit here changes what the engine is held to; it is never a tolerance.
   The frame's vocabulary (the Q11 section roles, numerals, figures, timings) and its laws stay in the tests.
 - **Held to its shape** (`expected_from`): every table and probe stated, nothing else; each placement row, probe and
   declared must-reject stating exactly its keys.
@@ -21,8 +22,10 @@ The EXPECTATIONS of the passage-engine test harness (`tests/solo_line_frame_fixt
 
 Spelling: a pitch is `midi_name`'s sharp spelling (C4 = 60); lists of pitches, numerals and a bar's notes are
 space-separated; a combination is `<mode> <metre> <timing> <head>`; a placement `<gate key> <combination>`; a bar is
-1-based; a per-metre table (the head pool, the surface's figures, heads and summit run) is keyed `<beats>/<unit>`.
+1-based; a per-metre table (the head pool, the surface's figures, heads and summit run, and each gate key's summit)
+is keyed `<beats>/<unit>`.
 
 | File | Genre's slice | Provenance |
 |---|---|---|
-| `violin_prelude.yaml` | `violin_prelude` | V1's measured numbers (`violin_prelude.md` §11.4, §11.5, §11.11, §11.12), moved verbatim from the tests at the cello rewrite's commit 2; at commit 5 its head pool and surface restated per metre (`3/4`), every number unchanged, and its must-rejects joined by the one-piece record, G2's two 16-slot bass-clock cycles and the fall the clock admits (`cello_prelude_passage.md` §5.4, §7.10) |
+| `violin_prelude.yaml` | `violin_prelude` | V1's measured numbers (`violin_prelude.md` §11.4, §11.5, §11.11, §11.12), moved verbatim from the tests at the cello rewrite's commit 2; at commit 5 its head pool and surface restated per metre (`3/4`), every number unchanged, and its must-rejects joined by the one-piece record, G2's two 16-slot bass-clock cycles and the fall the clock admits (`cello_prelude_passage.md` §5.4, §7.10); at commit 6 its summits keyed by metre and its mandatory records' values stated, every number unchanged |
+| `cello_prelude.yaml` | `cello_prelude` | C1's measured numbers (`cello_prelude_passage.md` §7.12, §7.13, §7.5): the gate census (18 placements of nine draws in F minor, F-sharp minor, E and E-flat, the four registered among them), the registered pieces' root paths and every bar their placement fixes, the summits as emitted; written at commit 6, the flip, from the design prototype's census and restated by the build's own run; its must-rejects the 4/4 ones only the cello reaches (a PEDAL, a head) |

@@ -3,8 +3,8 @@
 """A frame draw's ARCHITECTURE in a key, as the harmonic walk reads it (`docs/Tier3_Design/violin_prelude.md`
 S11.2, S11.6).
 
-The sections of a draw laid end to end give every span the walk chain reads, reusing the plan parts the
-cello's plan is built from (`PlanBars`, `PlanPhase`, `PlanRegion`, `PlanPedal`):
+The sections of a draw laid end to end give every span the walk chain reads, in the walk's plan parts
+(`PlanBars`, `PlanPhase`, `PlanRegion`, `PlanPedal`):
 
   * the ARCH and the PHASES, one span per section -- the arrival's arch span is the walk's `close`, whose
     first bar is the final cadence and whose bar before is V (`solo_line_walk_anchors`);
@@ -58,7 +58,7 @@ def frame_view(*, draw: FrameDraw, rules: FrameRules, home_key: str, spans: tupl
         model=f"{draw.slice_name} seed {draw.seed}", metre=draw.metre, bars=draw.bars, home_key=home_key,
         arch=tuple(PlanBars(name=s.arch, first_bar=a, last_bar=b) for s, a, b in spans),
         phases=tuple(PlanPhase(name=s.role, first_bar=a, last_bar=b, arch=(s.arch,)) for s, a, b in spans),
-        regions=regions, pedals=pedals, block=blocks[0], devices=(),
+        regions=regions, pedals=pedals, block=blocks[0],
         phase_degrees=tuple((s.arch, (s.keeps,)) for s, _a, _b in spans if s.keeps is not None),
         admits={}, guarded=frozenset(), plain=frozenset())
 

@@ -29,8 +29,6 @@ from pathlib import Path
 
 from common import voice_layout
 from common.domain import (
-    BassAnchor,
-    TopAnchor,
     CadenceSpec,
     DramaturgicArc,
     EntrySpec,
@@ -40,7 +38,6 @@ from common.domain import (
     GeneratedSubjectPair,
     HarmonicGrid,
     LineNote,
-    ModelPlan,
     Note,
     ResolvedBrief,
     Scoring,
@@ -98,17 +95,6 @@ class PlanSpans:
     # register inversion is the design, not a fault. Empty everywhere else, so the driver's span
     # grid is byte-identical for every other genre.
     crossing_exempt_pairs: tuple[tuple[int, int], ...] = ()
-    # The solo line's architecture (cello_prelude.md S8.10; drawn from the promoted rules since R10,
-    # cello_prelude_rules_layer.md S12.1); the planner hands it to `FormalPlan.model_plan` for the
-    # render. None for every other Form.
-    model_plan: ModelPlan | None = None
-    # The planned bass anchors, one per bar (cello_prelude.md S8.13), handed to `FormalPlan.bass`. Empty
-    # for every Form that plans no bass of its own.
-    bass: tuple[BassAnchor, ...] = ()
-    # The planned top anchors, one per FIGURE WINDOW (cello_prelude.md S19), handed to `FormalPlan.top`:
-    # the upper strand the line must REACH, where `bass` is the floor it stands on. Empty for every Form
-    # that plans no upper strand of its own.
-    top: tuple[TopAnchor, ...] = ()
     # The planned line (cello_prelude.md S8.14), handed to `FormalPlan.line`. Empty for every Form
     # that lays its surface at render time instead of planning it.
     line: tuple[LineNote, ...] = ()

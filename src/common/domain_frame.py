@@ -15,7 +15,7 @@ exists (S11.12).
 `FramePlan` is that draw PLACED in a key on an instrument (`solo_line_frame.placed_frame`): the piece's
 coordinates -- the lowest tonic and the lowest dominant at or above the lowest open string, and the apex --
 the placement candidate it took, the resolved passages, and `walk`, the `WalkPlan` the harmonic walk reads.
-`FrameWalkView` carries the eleven fields the walk chain reads (`common.domain_walk_plan`) and the line
+`FrameWalkView` carries the ten fields the walk chain reads (`common.domain_walk_plan`) and the line
 engine's own conditioning of it: `admits` (1-based bar -> the roots its surface can stand on there),
 `guarded` (the bars a second consecutive hold may not enter) and `plain` (the bars that never become an
 applied dominant). Bars are 1-based and inclusive, as every plan part states them.
@@ -23,8 +23,7 @@ applied dominant). Bars are 1-based and inclusive, as every plan part states the
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from common.domain_model_parts import (PlanBars, PlanDevice, PlanPedal, PlanPhase, PlanRegion, assert_span,
-                                       assert_tiles)
+from common.domain_model_parts import PlanBars, PlanPedal, PlanPhase, PlanRegion, assert_span, assert_tiles
 
 MODES = ("major", "minor")
 FIGURES = ("fall", "pin")          # a held broken chord over its bass; a pin against a walking voice
@@ -94,7 +93,6 @@ class FrameWalkView:
     regions:       tuple[PlanRegion, ...]
     pedals:        tuple[PlanPedal, ...]
     block:         int
-    devices:       tuple[PlanDevice, ...]
     phase_degrees: tuple[tuple[str, tuple[str, ...]], ...]
     admits:        Mapping[int, frozenset[int]]
     guarded:       frozenset[int]

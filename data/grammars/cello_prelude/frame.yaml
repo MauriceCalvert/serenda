@@ -1,0 +1,285 @@
+# The FRAME of the solo cello prelude on the solo line's PASSAGE engine, C1
+# (docs/Tier3_Design/cello_prelude_passage.md S7.0-S7.2): the violin V1's frame in cello coordinates, with the
+# cello's own 4/4.
+#
+# AUTHORED, not mined: nothing here is read off a cello-mined number at compose (S4.1). Every decision below is a
+# RECORD -- a `value` with its provenance -- and `composition_model/solo_line_frame_records.py` refuses the file
+# unless each record either names `witnesses` from two or more PIECES of its layer's population
+# (`_population.yaml`; two passages of one movement are one witness, S7.0) or opens a `door:` tagged with the
+# ruling that admitted it (`ruled:`), and every ruling cited is quoted, with its date, in this file's own
+# `rulings:` header. A `door: sentence` quotes the clause of the listener sentence it serves (`clause:`), verbatim
+# from that ruling. No record carries a band: a `min`, `max` or `band` key anywhere refuses the file.
+#
+# `witnesses`, `clause`, `rulings` and `note` are PROVENANCE: a generator draws from `value` and never reads them,
+# so a piece may be named there and nowhere else (the piece-free valve,
+# tests/analysis/solo_line_rules_piece_free_test.py). A witness is a movement of the slice's population, with
+# its bars where the class is a passage.
+schema_version: 1
+
+rulings:
+  Q2:
+    date: '2026-09-23'
+    ruling: >-
+      the texture sentence, confirmed as Bob's acceptance line: "One unbroken running line of
+      semiquavers. A figure is held while the harmony changes under it; the lowest note lands on the same
+      beat bar after bar; in pedal passages an open string rings again and again against a voice walking
+      by step. The key is stated at the start and the opening comes back; the line climbs to a summit by
+      a run, never a jump, and comes home into a real cadence."
+  Q4:
+    date: '2026-09-23'
+    ruling: >-
+      the opening is the class 1006/1 and 1009/1 share (a two-octave fall T+24 -> T through the tonic
+      chord, one or two bars) in a figure of our own
+  op-2026-09-18:
+    date: '2026-09-18'
+    ruling: >-
+      on the exact half-bar bass clock (the bass struck at every half bar): "clock2 is very close, starting
+      to hear 2 voices well. final cadence note missing", then, with the final note, "the dog's bollocks.
+      commit,merge,ff,prune"
+  goal-2026-09-24:
+    date: '2026-09-24'
+    ruling: >-
+      the operator's unattended /goal delegation for the cello rewrite, "continue unattended as far as
+      possible ... if you need musical opinion, ask Bob. Make sensible decisions yourself"
+      (cello_prelude_passage.md S7.0): the violin V1's values the operator released by ear ("all 4 are
+      astounding") are the crude first piece's scale (F9), and the cello texture sentence (S4.2), every clause
+      quoted from the ear record, is Bob's acceptance line: "One unbroken running line of semiquavers, heard
+      as 2 melodies, a soprano and a bass, connected by the rolling chords. The bass sounds in a fixed
+      register and on a fixed beat, every bar, without exception; the soprano moves by step. One semiquaver
+      shape is held for stretches while the harmony changes under it, re-voiced bar by bar, so that what the
+      listener hears changing is the chord and the register, never the pattern. In pedal passages the
+      recurring pitch is a fixed voice against a voice walking by step, and an open string rings again and
+      again. The key is stated at the start over a tonic pedal figure that returns, and the opening comes
+      back; the line climbs to a summit by a run, never a jump, and a dominant pedal and a cadential 6/4 peak
+      end in a real cadence, on the final note."
+
+# ---------------------------------------------------------------------------------------------------
+# POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
+# weights, in the order metre -> timing -> head (`solo_line_frame.drawn_frame`: append, never insert). The
+# head pool is PER METRE (cello_prelude_passage.md S5.4 G3): the drawn metre's own list, under its label.
+pools:
+  metre:
+    note: the family's quaver grain (1010/1, 1012/1) and 12/8 (1012/1) are left out of C1 (S7.1)
+    options:
+      - value: [3, 4]
+        witnesses: [BWV 1006/1, BWV 1008/1, BWV 1009/1]
+      - value: [4, 4]
+        witnesses: [BWV 1007/1, BWV 1010/1, BWV 1011/1 bars 1-26]
+        ruled: op-2026-09-18
+        note: >-
+          the family's held-fall texture (1007/1, 1010/1) and the ear's one approved cello state, the half-bar
+          clock, are 4/4
+  timing:
+    note: >-
+      WHEN home is left. `early`: the departure follows the statement straight away. `late`: a second
+      home passage comes first, ending in a home cadence
+    major:
+      - value: early
+        witnesses: [BWV 1007/1, BWV 1009/1, BWV 1012/1]
+      - value: late
+        witnesses: [BWV 1006/1, BWV 1010/1]
+    minor:
+      - value: early
+        witnesses: [BWV 1008/1, BWV 1011/1]
+        weak: true
+        note: minor pieces leave early only; two witnesses, one of them the whole of 1011/1 read as one prelude
+  head:
+    note: >-
+      the opening's length in bars, the two-octave fall T+24 -> T through the tonic chord (S7.3), per metre:
+      a 4/4 bar at the cello's tempo lasts as long as V1's two-bar 3/4 head, so 4/4 draws one bar only
+    '3/4':
+      - value: 1
+        witnesses: [BWV 1009/1 bar 1]
+        door: sentence
+        ruled: Q4
+        clause: one or two bars
+      - value: 2
+        witnesses: [BWV 1006/1 bars 1-2]
+        door: sentence
+        ruled: Q4
+        clause: one or two bars
+    '4/4':
+      - value: 1
+        witnesses: [BWV 1009/1 bar 1, BWV 1006/1 bars 1-2]
+        door: sentence
+        ruled: Q4
+        clause: one or two bars
+
+# ---------------------------------------------------------------------------------------------------
+# KEYS, as the resolver's case-sensitive itinerary labels (planner/key_journey_resolver.py).
+keys:
+  home:
+    value: {major: I, minor: i}
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: law 7/7 -- the first onset is the tonic, the statement's first bar is tonic harmony, the last motion is V -> I
+  departure:
+    major:
+      value: V
+      witnesses: [BWV 1007/1, BWV 1009/1, BWV 1012/1]
+      note: the only departure target with two or more witnesses (3 of the 5 major pieces)
+    minor:
+      value: III
+      witnesses: [BWV 1008/1, BWV 1011/1 bars 15-17]
+      weak: true
+      note: the violin's Q13 had one witness; 1011/1's overture departs to III, the second
+
+# ---------------------------------------------------------------------------------------------------
+# THE APEX: the lowest member of the realised tonic triad STRICTLY above the lowest tonic T plus this many
+# semitones -- T+28 in major, T+27 in minor, the 6 of the summit's cadential 6/4.
+apex:
+  value: 24
+  witnesses: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+  door: sentence
+  ruled: Q4
+  clause: a two-octave fall T+24 -> T through the tonic chord
+  note: >-
+    the LAW is "the apex at or above T+24" (6/6 on the cello); the MEMBER is a door (S7.2): STRICTLY above T+24
+    because the head opens on T+24 and the apex is the piece's unique maximum, which matches 1011/1 alone (T+27 at
+    bar 220; 1007/1's apex is T+24). It sits over the four-string preludes' ceiling G4 by 1 in F minor (A-flat4),
+    2 in F-sharp minor (A4) and 1 in E (G-sharp4), 0 in E-flat (G4); the gate keys are not chosen for it
+
+# ---------------------------------------------------------------------------------------------------
+# THE DOMINANT COORDINATE D (cello_prelude_passage.md S5.4 G4): the dominant the approach's pedal and the
+# summit's slot 1 stand on. `above_tonic`: the lowest dominant above T, T+7 in every key. Every slice states
+# it; a silence would pick a coordinate for it (L031).
+dominant:
+  value: above_tonic
+  witnesses: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1011/1, BWV 1012/1]
+  note: >-
+    law 5/5, the dominant pedal lies above the tonic in every cello prelude that has one (D3 over G2, A3 over D2,
+    G2 over C2, G2 over C2, A3 over D2); 1010/1 has none, only a one-bar B-flat2 trill at bar 81. Its member is
+    the lowest above T, T+7, in 1007/1, 1009/1 and 1011/1; 1008/1 and 1012/1 take the open A3 at T+19, which the
+    approach's fall cannot voice under the apex -- C2 work. V1's `lowest` put D a fourth BELOW T on the cello in
+    most keys, and the summit then opened on a jump of twenty semitones
+
+# ---------------------------------------------------------------------------------------------------
+# THE SPAN: the two octaves the opening falls through, T+span -> T, and the last bar rises through,
+# T -> T+span. The apex lies strictly above it (`apex` is at least this), so the head's first note is
+# never the piece's maximum.
+span:
+  value: 24
+  witnesses: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+  ruled: Q4
+  note: law 6/6 on the cello, the last bar spans T..T+24; the Q4 opening is the same two octaves falling
+
+# ---------------------------------------------------------------------------------------------------
+# LENGTHS in bars, named by the sections below. `head` is not here: it is the drawn head length, and the
+# return is the head again. V1's lengths, the crude first piece's scale (F9): 20 + 2h bars early, 25 + 2h late.
+lengths:
+  statement:
+    value: 5
+    witnesses: [BWV 1006/1 bars 3-7, BWV 1007/1 bars 1-5]
+    note: a tonic pedal under changing harmony; the family's other statements run 1, 1, 3, 4 and 9 bars
+  departure:
+    value: 3
+    witnesses: [BWV 1010/1 bars 27-29, BWV 1010/1 bars 46-48]
+    weak: true
+    door: provisional
+    ruled: goal-2026-09-24
+    note: a held figure over three bars in the departure role; both witnesses are one piece, so it is a door (S7.0)
+  pin:
+    value: 5
+    door: provisional
+    ruled: goal-2026-09-24
+    note: >-
+      the violin V1's value; the cello's pin-and-walker joints run 3 (1009/1 bars 24-26) and 2 (1009/1 bars
+      35-36), so no length of the joint is witnessed
+  approach:
+    value: 3
+    witnesses: [BWV 1008/1 bars 43-46, BWV 1011/1 bars 171-174]
+    note: the witnesses' 4-bar dominant pedal, less its last bar, which the summit takes
+  summit:
+    value: 1
+    door: sentence
+    ruled: Q2
+    clause: the line climbs to a summit by a run, never a jump
+    note: >-
+      the summit is the dominant pedal's last bar, the cadence the next downbeat. No witness puts it there:
+      1008/1's summit is its pedal's second bar, 1007/1's its third
+  arrival:
+    value: 2
+    door: provisional
+    ruled: goal-2026-09-24
+    note: the violin V1's value (1006/1 bars 134-135); 1009/1's arrival runs 6
+  final:
+    value: 1
+    witnesses: [BWV 1006/1 last bar, BWV 1012/1 last bar]
+    note: the last bar is a two-octave arpeggio; five of the six cello preludes end on a chord (C2, ruling R3)
+
+# ---------------------------------------------------------------------------------------------------
+# ANCHORS: a degree numeral in the section's own key. `anchor:` fixes a section's FIRST bar to it -- every
+# section states one, `none` where its first bar keeps to no degree (L031) -- and `keeps:` holds EVERY bar of
+# the section to it.
+anchors:
+  tonic:
+    value: I
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: >-
+      laws 7/7 -- the statement's first bar is tonic harmony (1006/1 bar 3, 1007/1 bar 1, 1008/1 bar 1, 1009/1
+      bar 2, 1010/1 bar 1, 1011/1 bar 1, 1012/1 bar 1), the return is over tonic harmony, the last motion is V -> I
+  departure:
+    value: V
+    witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: law 7/7 -- home is left through an applied dominant of the target, so the departure opens on V of X
+  pin_opening:
+    value: I
+    door: provisional
+    ruled: goal-2026-09-24
+    note: >-
+      a pin passage opens on its region's tonic, the chord its pin (degree 1 or 5) and its walker's first note
+      belong to; the violin V1's value
+
+# ---------------------------------------------------------------------------------------------------
+# PEDALS: a bass degree re-struck under changing harmony. Sections naming one pedal in a row share ONE run;
+# the `block` run is the dominant block the walk anchors on.
+pedals:
+  statement:
+    value: {degree: I, changes_harmony: true, block: false, holds_apex: false}
+    witnesses: [BWV 1007/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: the statement as a tonic-pedal figure
+  dominant:
+    value: {degree: V, changes_harmony: true, block: true, holds_apex: true}
+    witnesses: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1011/1, BWV 1012/1]
+    note: the approach pedal is the home dominant, in the lowest voice, the harmony moving over it
+  close:
+    value: {degree: I, changes_harmony: true, block: false, holds_apex: false}
+    witnesses: [BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+    note: the closing tonic pedal; it must change harmony or the cadence bar could not be I
+
+# ---------------------------------------------------------------------------------------------------
+# THE SECTIONS, in the violin's Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the
+# walk's `close`, where the final cadence lands. `opens` starts a key region (`home` or `departure`, read from
+# `keys`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass `tonic`, `dominant`
+# or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which the return sounds again),
+# `summit` (the run to the apex over the dominant pedal, resolving) or `final` (the last bar's rise). Every
+# section STATES `timing`, the timings it sounds in, `applied`, whether the walk's falling fifths there may
+# become applied dominants (every bar of a section stating `false` is kept plain), and `anchor`, its first bar's
+# degree or `none`. None may be left out: a silence there would decide the form (L031).
+sections:
+  witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1012/1]
+  note: >-
+    V1's ten sections with one change: the statement's first bar is I (`anchor: tonic`), because the statement
+    opens on tonic harmony 7/7 (`anchors.tonic`) and V1, anchoring nothing there, drew IV or VI under the tonic
+    pedal (the violin's fault D6, the key clouded). The return of the opening in the close, after the summit, has
+    four witnesses against one for a return mid-piece
+  value:
+    - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, anchor: none,
+       keeps: tonic, gesture: head}
+    - {role: statement, arch: statement, bars: statement, timing: [early, late], applied: false, anchor: tonic,
+       pedal: statement, passage: fall, bass: tonic}
+    - {role: home, arch: home, bars: pin, timing: [late], applied: false, opens: home, anchor: pin_opening,
+       passage: pin}
+    - {role: M1, arch: M1, bars: departure, timing: [early, late], applied: true, opens: departure,
+       anchor: departure, passage: fall, bass: free}
+    - {role: M2, arch: M2, bars: pin, timing: [early, late], applied: false, anchor: pin_opening,
+       passage: pin}
+    - {role: approach, arch: approach, bars: approach, timing: [early, late], applied: false, opens: home,
+       anchor: none, pedal: dominant, passage: fall, bass: dominant}
+    - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, anchor: none,
+       pedal: dominant, gesture: summit}
+    - {role: arrival, arch: close, bars: arrival, timing: [early, late], applied: false, anchor: none,
+       pedal: close, passage: fall, bass: tonic}
+    - {role: return, arch: return, bars: head, timing: [early, late], applied: false, anchor: none,
+       keeps: tonic, gesture: head}
+    - {role: final, arch: final, bars: final, timing: [early, late], applied: false, anchor: none,
+       keeps: tonic, gesture: final}

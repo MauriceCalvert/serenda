@@ -15,18 +15,18 @@ direction the layering law enforces.
   `domain_harmony.py` (the functional grid),
   `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
-  recipe), `domain_arioso.py`, `domain_model_plan.py` (a model piece's architecture in the drawn
-  key -- `FormalPlan.model_plan`, the solo line's plan layer) with its parts in `domain_model_parts.py`
-  (arch, phase, region, pedal, apex, close and harmonic device), `domain_walk_plan.py` (`WalkPlan`, the
-  Protocol of exactly the plan fields the solo line's harmonic walk reads, which `ModelPlan` satisfies),
+  recipe), `domain_arioso.py`, `domain_walk_plan.py` (`WalkPlan`, the Protocol of exactly the ten plan
+  fields the solo line's harmonic walk reads) with the plan parts it reads in `domain_model_parts.py` (arch,
+  phase, region and pedal; the name is the model plans', kept because other code imports its
+  `PITCH_CLASSES`), `domain_figure.py` (`LineNote`, one note of the planned line -- `FormalPlan.line`),
   `domain_frame.py` (the passage engine's key-free `FrameDraw`, its placed `FramePlan` with its
   `Passage`s, and `FrameWalkView`, the frame as a `WalkPlan` with its walk conditioning) with the typed
   frame rules it is drawn from in `domain_frame_rules.py` and the surface they sound in
   `domain_passage_rules.py` (`SurfaceRules`: the grain, each passage's figure as a per-beat cycle of ranks,
   the re-fits, the openings, the summit and the last bar -- the figures, openings and summit run keyed by
-  metre -- holding the figure invariants, the fall's bass clock among them), and
-  `domain_bass.py` (the model's own free
-  bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
+  metre -- holding the figure invariants, the fall's bass clock among them). The weave's plan types -- its
+  model plan, bass, top, clock, weave and figure, and the rules layer's archetypes, form rules, devices and
+  synthesised spans, ten modules -- were deleted with it (`docs/Tier3_Design/cello_prelude_passage.md` §5.5).
   `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns
   the figure in every body bar, and why -- `FormalPlan.owner_schedule`) and each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo

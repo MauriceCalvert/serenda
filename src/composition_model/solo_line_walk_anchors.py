@@ -14,7 +14,7 @@ retired with the model plans, `docs/Tier3_Design/cello_prelude_passage.md` S7.10
   * every bar a LINE ENGINE conditions (`admits`, 1-based): only the roots its own surface can stand on
     there (the passage engine's frame computes them for its pin and `fall` bars, `solo_line_frame_walk`,
     `docs/Tier3_Design/violin_prelude.md` S11.4; the engine composes every genre that names it with
-    `line_engine:`). The weave conditions none, so the cello's anchors are the ones above.
+    `line_engine:`, both preludes since `docs/Tier3_Design/cello_prelude_passage.md` S5.1).
 
 Each anchor narrows a bar's roots on its own, so two that disagree leave none and the plan refuses rather than
 one silently overruling the other. The computation is `admitted_roots`, which returns a bar left with NONE as
@@ -80,12 +80,12 @@ def admitted(*, plan: WalkPlan, keys: list[tuple[int, str]], regions: list[int],
     return [tuple(sorted(roots)) for roots in found]
 
 
-def tonic_bars(*, bars: int, cadence: int) -> frozenset[int]:
+def _tonic_bars(*, bars: int, cadence: int) -> frozenset[int]:
     """The bars the architecture pins to the TONIC: where the piece opens, arrives and ends."""
     return frozenset({1, bars, cadence})
 
 
-def dominant_bars(*, pedals: tuple, block: int, cadence: int) -> frozenset[int]:
+def _dominant_bars(*, pedals: tuple, block: int, cadence: int) -> frozenset[int]:
     """The bars the architecture pins to the DOMINANT: the bar the final cadence is approached from,
     the bar the dominant block opens on, and every bar of a static pedal."""
     found = {cadence - 1, pedals[block].first_bar}
@@ -94,29 +94,13 @@ def dominant_bars(*, pedals: tuple, block: int, cadence: int) -> frozenset[int]:
     return frozenset(found)
 
 
-def pinned_bars(*, arch: tuple, pedals: tuple, block: int, bars: int) -> frozenset[int]:
-    """Every bar whose ROOT the architecture decides, so the walk does not get to.
-
-    ONE AUTHORITY (A007): `_admitted` narrows exactly these to a single degree, and
-    `solo_line_devices` reads them so a period-2 run is never seated across one. A device forces a
-    link out of every bar it covers, and a bar whose root is already fixed can honour that link only
-    by luck -- which is what refused five of the first thirteen seeds the rules-built plan composed,
-    each of them a device crossing the cadence, the bar before it, or the dominant block's own first
-    bar. It is not a stylistic rule but a feasibility one: the two constraints are on the same bar
-    and one of them was drawn without reading the other."""
-    cadence = next(span.first_bar for span in arch if span.name == CLOSE_ARCH)
-    found = tonic_bars(bars=bars, cadence=cadence) | dominant_bars(pedals=pedals, block=block,
-                                                                   cadence=cadence)
-    return frozenset(bar for bar in found if 1 <= bar <= bars)
-
-
 def _admitted(*, plan: WalkPlan, bar: int, keys: list[tuple[int, str]], cadence: int,
               admits: Mapping[int, frozenset[int]]) -> set[int]:
     key = keys[bar - 1]
     roots = set(natural_scale(key))
-    if bar in tonic_bars(bars=plan.bars, cadence=cadence):
+    if bar in _tonic_bars(bars=plan.bars, cadence=cadence):
         roots &= {_degree_root(key, _TONIC)}
-    if bar in dominant_bars(pedals=plan.pedals, block=plan.block, cadence=cadence):
+    if bar in _dominant_bars(pedals=plan.pedals, block=plan.block, cadence=cadence):
         roots &= {_degree_root(key, _DOMINANT)}
     for pedal in (p for p in plan.pedals if p.changes_harmony and p.first_bar == bar):
         roots = {r for r in roots if pedal.pitch_class in _triad(r, key)}

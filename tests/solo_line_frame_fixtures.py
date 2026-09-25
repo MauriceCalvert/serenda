@@ -85,7 +85,7 @@ _TABLES = frozenset({"seeds", "gate", "rules", "surface", "combinations", "place
                      "pins", "one_path", "m2_paths", "home_paths", "registered", "summits", "pedal_keys",
                      "must_reject"})
 _RULES = frozenset({"metres", "heads", "timings", "order", "lengths", "late", "section_timings", "applied", "gestures",
-                    "span", "pin_degrees", "walker_step"})
+                    "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass"})
 _SURFACE = frozenset({"grain", "summit_run", "heads", "fall", "open_pin", "stopped_second_beat"})
 _COUNTS = frozenset({"candidate", "skipped", "walks", "realisations"})
 _GENRE_KEYS = ("plan_models", "walk_grammar", "base_subdivision", "consort")
@@ -126,7 +126,9 @@ Metre = tuple[int, int]
 
 @dataclass(frozen=True)
 class FrameExpected:
-    """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre."""
+    """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre, and the
+    values of the records every slice must state (`cello_prelude_passage.md` S5.4 G4, G5, G7, G8) -- the dominant
+    coordinate, the other rank, the fall's spacing and the departure's bass as `{near, member}`."""
     metres:          tuple[Metre, ...]
     heads:           Mapping[Metre, tuple[int, ...]]
     timings:         Mapping[str, tuple[str, ...]]
@@ -139,6 +141,10 @@ class FrameExpected:
     span:            int
     pin_degrees:     tuple[int, ...]
     walker_step:     int
+    dominant:        str
+    other:           str
+    spacing:         int
+    departure_bass:  Mapping[str, object]
 
 
 @dataclass(frozen=True)
@@ -172,7 +178,7 @@ class Expected:
     m2_paths:          frozenset[tuple[str, ...]]
     home_paths:        Mapping[str, tuple[str, ...]]
     registered:        tuple[Registered, ...]
-    summits:           Mapping[str, tuple[str, ...]]
+    summits:           Mapping[str, Mapping[Metre, tuple[str, ...]]]
     pedal_keys:        tuple[str, ...]
     probes:            Mapping[str, Mapping[str, object]]
     must_reject:       Mapping[str, Mapping[str, object]]
@@ -250,7 +256,8 @@ def expected_from(*, doc: object, where: str) -> Expected:
             lengths=dict(rules["lengths"]), late=tuple(rules["late"]),
             section_timings=frozenset(tuple(t) for t in rules["section_timings"]), applied=tuple(rules["applied"]),
             gestures=tuple(rules["gestures"]), span=rules["span"], pin_degrees=tuple(rules["pin_degrees"]),
-            walker_step=rules["walker_step"]),
+            walker_step=rules["walker_step"], dominant=rules["dominant"], other=rules["other"],
+            spacing=rules["spacing"], departure_bass=dict(rules["departure_bass"])),
         surface=SurfaceExpected(
             grain=Fraction(surface["grain"]), summit_run=per_metre(surface["summit_run"], int),
             heads=per_metre(surface["heads"], dict), fall=per_metre(surface["fall"], cycle_of),
@@ -266,7 +273,8 @@ def expected_from(*, doc: object, where: str) -> Expected:
         m2_paths=frozenset(names(text) for text in doc["m2_paths"]),
         home_paths={key: names(text) for key, text in doc["home_paths"].items()},
         registered=tuple(_registered(text=text, entry=entry, where=where) for text, entry in doc["registered"].items()),
-        summits={key: names(text) for key, text in doc["summits"].items()}, pedal_keys=tuple(doc["pedal_keys"]),
+        summits={key: per_metre(table, names) for key, table in doc["summits"].items()},
+        pedal_keys=tuple(doc["pedal_keys"]),
         probes={name: _held(doc[name], keys, f"{where}: {name}") for name, keys in _PROBES.items()},
         must_reject={kind: _held(spec, MUST_REJECT[kind], f"{where}: must_reject.{kind}")
                      for kind, spec in kinds.items()})

@@ -788,8 +788,8 @@ def stat_bass_at_changes(strands: list[Strand]) -> dict:
 
 def stat_carrying(part: Part, figures: list[Strand], chord_strands: list[Strand]) -> dict:
     """How often a figure window CARRIES its chord window's bass -- strikes that pitch at all -- and, of
-    those, how often it strikes it FIRST on slot 0: the conditional the composer's bass clock draws
-    (`solo_line_clock`: a window is pinned only if it carries, #0491).
+    those, how often it strikes it FIRST on slot 0: the conditional the weave's bass clock drew (a window was
+    pinned only if it carried, #0491; the weave was deleted, `docs/Tier3_Design/cello_prelude_passage.md` S5.5).
 
     `figure_level.bass.first_strike_slot_0_share` is the MARGINAL over every window, clear ones
     included, and a clock that pins a carrying window at that rate pins too few. The chord window's
@@ -1204,15 +1204,16 @@ def stat_slots(part: Part, strands: list[Strand], chords: list[Window], level: s
 def stat_slots_no_adjacency(part: Part, strands: list[Strand], chords: list[Window], level: str) -> dict:
     """`stat_slots` over ONLY the windows the generator's no-adjacency law can write (#0491).
 
-    S4e's chord-statement band was read off EVERY figure window, but `solo_line_weave_deal` gives a
-    window one pitch per slot and forbids a slot the pitch the slot before it sounded, so a window
-    holding such a repeat inside it is one that generator can never write. A band read off a
+    S4e's chord-statement band was read off EVERY figure window, but the weave's deal gave a window one
+    pitch per slot and forbade a slot the pitch the slot before it sounded, so a window holding such a
+    repeat inside it was one that generator could never write (the weave was deleted,
+    `docs/Tier3_Design/cello_prelude_passage.md` S5.5). A band read off a
     population that ignores a constraint the generator obeys measures a different generator
     (operator ruling 2026-09-22), so this is the same histogram over the population the law leaves.
 
-    `figure_slots` beside it is UNTOUCHED and stays the whole-population read: `mine_cello_prelude_
-    surface.constant_weave_head` promotes S22.5's family scalars off it, and those are not what the
-    ruling re-derives. The window BOUNDARY is untouched here too, exactly as it is in the deal -- the
+    `figure_slots` beside it is UNTOUCHED and stays the whole-population read: the surface miner promoted
+    S22.5's family scalars off it (both left with the weave), and those are not what the ruling
+    re-derives. The window BOUNDARY is untouched here too, exactly as it is in the deal -- the
     family's runs of two are seam events (11 of 13 straddle a beat or a bar line) and a figure window
     IS that seam."""
     read = [(s, _no_adjacent_repeat(s)) for s in strands]

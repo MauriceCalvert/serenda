@@ -1,22 +1,23 @@
-"""The solo line (S1): one voice admitted, its plan material drawn, its figure seated, its clef read.
+"""The solo line (S1): one voice admitted, its frame drawn from the slice its genre names, its clef read.
 
 The Form is `solo_line` -- ONE sounding voice carrying its own harmony (cello_prelude.md S8.1).
-These are the S1 gates: what the resolver now admits, how a model is drawn, and what a solo part's
-staff does with a low line. Every refusal ships the input it must reject (E007). The walk is tested in
-solo_line_walk_test.py, the anchors in solo_line_bass_test.py and the line itself in
-solo_line_line_test.py.
+These are the S1 gates: what the resolver now admits, how a piece's plan material is drawn -- a FRAME from
+the slice every roster genre on the Form names (`docs/Tier3_Design/cello_prelude_passage.md` S5.5: the model
+files it once drew from are gone) -- and what a solo part's staff does with a low line. Every refusal ships the
+input it must reject (E007). The walk is tested in solo_line_walk_test.py, the frame in solo_line_frame_test.py
+and the line itself in solo_line_passage_test.py.
 """
 from __future__ import annotations
 
 import pytest
 
-from composition_model.solo_line_plan import drawn_model, model_bars, model_files
+from composition_model.solo_line_frame import drawn_frame
 from fractions import Fraction
 from output.score_types import NotatedNote
 from output.staff_assign import assign_staves
-from tests.solo_line_fixtures import MODELS
+from tests.solo_line_frame_fixtures import GENRES, PassageGenre, each_genre
 
-_CELLO_LOW, _CELLO_HIGH = 36, 74          # data/instruments/cello.yaml
+_SEEDS = range(8)
 
 
 def check_a_one_voice_count_is_admitted() -> None:
@@ -34,30 +35,26 @@ def check_a_voice_count_outside_one_to_four_still_refuses(voice_count) -> None:
         _validate_core(merged={"metre": [4, 4], "voice_count": voice_count, "form": "solo_line"})
 
 
-def check_the_models_are_the_major_ones_the_ruling_admits() -> None:
-    """Ruling R5: the 1008 minor model waits for an ear pass, so the directory holds two."""
-    plans = model_files(slice_name=MODELS)
-    assert [p["identity"]["bwv"] for p in plans] == ["1007", "1009"]
-    assert [model_bars(model=p) for p in plans] == [42, 88]
-
-
-def check_a_model_directory_that_is_a_path_refuses() -> None:
-    for name in ("../models", f"{MODELS}/..", ".", ".."):
+def check_a_slice_that_is_a_path_refuses() -> None:
+    """The genre's `plan_models:` is one folder name; a path through it is refused before any file is read."""
+    for name in ("../grammars", f"{GENRES[0].slice}/..", "a\\b", ".", ".."):
         with pytest.raises(AssertionError, match="plain directory name"):
-            model_files(slice_name=name)
+            drawn_frame(slice_name=name, seed=_SEEDS[0], mode="major")
 
 
-def check_a_missing_model_directory_refuses() -> None:
-    with pytest.raises(AssertionError, match="no models directory"):
-        model_files(slice_name="no_such_slice")
+def check_a_missing_slice_refuses() -> None:
+    with pytest.raises(AssertionError, match="no grammars directory"):
+        drawn_frame(slice_name="no_such_slice", seed=_SEEDS[0], mode="major")
 
 
-def check_one_model_is_drawn_per_piece_and_the_draw_is_stable() -> None:
-    """Ruling R4: a piece follows ONE model. The same seed draws the same one every call."""
-    drawn = [drawn_model(slice_name=MODELS, seed=seed, mode="major") for seed in range(8)]
-    again = [drawn_model(slice_name=MODELS, seed=seed, mode="major") for seed in range(8)]
-    assert [d["identity"]["bwv"] for d in drawn] == [a["identity"]["bwv"] for a in again]
-    assert len({d["identity"]["bwv"] for d in drawn}) == 2, "both models must be reachable"
+@pytest.mark.parametrize("genre", each_genre())
+def check_one_frame_is_drawn_per_piece_and_the_draw_is_stable(genre: PassageGenre) -> None:
+    """A piece draws ONE frame from its genre's slice: the same seed draws the same frame on every call, and the
+    seeds reach more than one."""
+    mode = next(iter(genre.expected.combinations)).mode
+    drawn = [drawn_frame(slice_name=genre.slice, seed=seed, mode=mode) for seed in _SEEDS]
+    assert drawn == [drawn_frame(slice_name=genre.slice, seed=seed, mode=mode) for seed in _SEEDS]
+    assert len({(d.metre, d.timing, d.head) for d in drawn}) > 1, "one frame for every seed: the pools draw nothing"
 
 
 def _line(midis: list[int]) -> tuple[NotatedNote, ...]:

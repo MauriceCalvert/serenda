@@ -325,7 +325,6 @@ def resolve(
         plan_models=str(merged.get("plan_models", "")),
         line_engine=str(merged.get("line_engine", "")),
         walk_grammar=slice_name(merged=merged, key="walk_grammar"),
-        figure_hold_windows=int(merged.get("figure_hold_windows", 0)),
         body_max_root_run=int(merged.get("body_max_root_run", 2)),
         cell_source=str(merged.get("cell_source", "mined")),
         cell_kind=str(merged.get("cell_kind", "figure")),

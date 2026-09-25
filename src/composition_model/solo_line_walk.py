@@ -3,8 +3,8 @@ model's architecture (`docs/Tier3_Design/cello_prelude.md` S8.11).
 
 The grammar is the hand grid's own: how often a degree moves to each other degree (the family transition
 counts, major and minor regions apart) and how often it is held across a free bar line (the census's
-downbeat holds). The architecture is `solo_line_walk_rules`: the anchors, the model's devices as link
-classes at their own bars, the run cap, the pivots and every region's V->I.
+downbeat holds). The architecture is `solo_line_walk_rules`: the anchors, the static pedals' holds, the run
+cap, the pivots and every region's V->I.
 
 The draw is EXACT conditioned sampling. A backward pass gives, for every bar and walk state, the weight of
 every way of finishing the piece that honours every rule after it; the forward draw then takes each next
@@ -14,12 +14,11 @@ a retry. A state is the root, whether the region's V->I has sounded, the last li
 run is (a hold is no link: it keeps both), and whether the bar was entered by a hold into a GUARDED bar
 (`held`): a second such hold is refused, so no guarded passage sounds one root three bars running. A move
 clears `held`. Where nothing is guarded it is never set, and every held state weighs exactly what its
-unheld twin does -- so a plan with no guard (the cello's) draws what it drew before the flag existed. A
-weight is rescaled bar by bar; only its ratios matter.
+unheld twin does -- so a plan with no guard draws what it drew before the flag existed. A weight is rescaled
+bar by bar; only its ratios matter.
 
 A line engine may condition the walk further: `admits` narrows the bars it names to the roots its surface
-can stand on, and `guarded` names the bars the guard watches (`solo_line_walk_rules`). The weave passes
-neither.
+can stand on, and `guarded` names the bars the guard watches (`solo_line_walk_rules`).
 """
 from __future__ import annotations
 
@@ -34,7 +33,7 @@ from composition_model.solo_line_walk_rules import HOLD, NUMERALS, BarRule, bar_
 from rng import RngSource
 from theory.root_motion import LINK_CLASSES, TRITONE, link_class
 
-_RUN_CAP = 2            # links of one class outside a device: four chords one way is a chain (S8.11)
+_RUN_CAP = 2            # links of one class: four chords one way is a chain, and the walk places none (S8.11)
 _RUN_PAST = 3           # a run is only ever compared with the cap, so every length past it is one state
 _CLASSES: tuple[str | None, ...] = (None,) + LINK_CLASSES + (TRITONE,)
 _DOMINANT, _TONIC = "V", "I"
@@ -56,7 +55,7 @@ def walk_roots(*, rules: tuple[BarRule, ...], grammar: WalkGrammar, beta: list[d
     """One root (pitch class) per bar, drawn forward through the backward weights `beta`."""
     start = start_state(rules=rules)
     assert start in beta[0], (
-        f"no walk honours every anchor and device from bar 1 -- the architecture cannot be realised "
+        f"no walk honours every anchor from bar 1 -- the architecture cannot be realised "
         f"with this grammar. {_dead(rules=rules, beta=beta)}")
     roots = [start[0]]
     state = start
@@ -75,9 +74,9 @@ def start_state(*, rules: tuple[BarRule, ...]) -> State:
 def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:
     """WHERE the backward pass ran out of live states, and what that bar was asked to be.
 
-    Without this the refusal names no bar and no rule, so a reader cannot tell a device forcing an
-    impossible chain from a two-bar key region with no room for its own V->I. L021 asks a refusal to
-    say what failed and where the fix is; this is that half."""
+    Without this the refusal names no bar and no rule, so a reader cannot tell a static pedal holding
+    across a bar the anchors move from a two-bar key region with no room for its own V->I. L021 asks a
+    refusal to say what failed and where the fix is; this is that half."""
     empty = [bar for bar, live in enumerate(beta) if not live]
     if not empty:
         return (f"every bar has a live state, so the architecture fails at its START: bar 1 admits "
@@ -87,10 +86,9 @@ def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:
     rule = rules[empty[-1]]
     return (f"Bar {empty[-1] + 1} is the deepest bar no walk can finish from. It admits roots "
             f"{rule.roots} in key {rule.key}, "
-            f"its link out is {rule.link!r} and it refuses {sorted(rule.refused)}"
+            f"its link out is {rule.link!r}"
             + (", it is a key region's LAST bar so that region's own V->I must have sounded by it"
                if rule.closes else "")
-            + (", it lies inside a harmonic device" if rule.in_device else "")
             + (", and it is guarded: no second consecutive hold enters it" if rule.guard else "")
             + f". The key regions open at bars {_region_firsts(rules)}.")
 
@@ -149,25 +147,24 @@ def step(*, rule: BarRule, following: BarRule, grammar: WalkGrammar, state: Stat
          root: int) -> tuple[float, State] | None:
     """The weight and the next state of moving from `state` at one bar to `root` at the next, or None
     when a rule forbids it. Read the leaving chord in its key and the arriving one in its own, as the
-    mined table counts a move across a region seam. A hold into a guarded bar sets `held`; a second one
-    while it is set is refused (the guard), and a move clears it."""
+    mined table counts a move across a region seam. A forced HOLD (a static pedal) admits no move. A hold
+    into a guarded bar sets `held`; a second one while it is set is refused (the guard), and a move clears
+    it."""
     here, heard, last, run, held = state
     heard = heard and following.region == rule.region
     mode, leaving = rule.key[1], _token(here, rule.key)
     if root == here:
-        free = rule.link is None and HOLD not in rule.refused
-        weight = grammar.hold(mode, leaving) if free else float(rule.link == HOLD)
+        weight = grammar.hold(mode, leaving) if rule.link is None else 1.0
         return (weight, (root, heard, last, run, following.guard)) if (
             weight > 0 and not (held and following.guard)) else None
-    cls = _link(here, rule.key, root, following.key)
-    forced = rule.link is not None
-    if (rule.link == HOLD or (forced and cls != rule.link)) or (not forced and cls in rule.refused):
+    if rule.link == HOLD:
         return None
+    cls = _link(here, rule.key, root, following.key)
     run = min(run + 1, _RUN_PAST) if cls == last else 1
-    if run > _RUN_CAP and not rule.in_device:
+    if run > _RUN_CAP:
         return None
     arriving = _token(root, following.key)
-    weight = 1.0 if forced else (1.0 - grammar.hold(mode, leaving)) * grammar.move(mode, leaving, arriving)
+    weight = (1.0 - grammar.hold(mode, leaving)) * grammar.move(mode, leaving, arriving)
     cadence = leaving == _DOMINANT and arriving == _TONIC and following.region == rule.region
     return (weight, (root, heard or cadence, cls, run, False)) if weight > 0 else None
 

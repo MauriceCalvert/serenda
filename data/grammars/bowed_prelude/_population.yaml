@@ -3,7 +3,7 @@
 # `walk_grammar:` (both solo-line preludes), whatever its consort.
 #
 # Moves no note: nothing on the compose path reads it. `population` is PROVENANCE: the piece-free valve
-# (tests/analysis/cello_prelude_rules_piece_free_test.py) refuses any number of `catalogue` wherever a
+# (tests/analysis/solo_line_rules_piece_free_test.py) refuses any number of `catalogue` wherever a
 # composer could read one in this slice's rule files. `harmony` is declared ONCE, here, where the harmony
 # lives (A007): walk_free.yaml is the hand-read free walk and applied-dominant shares of BWV 1007/1,
 # 1008/1 and 1009/1 (its minor rows can only come from 1008/1).

@@ -694,6 +694,9 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   inputs `arc`/`chains`/`plan` still carry 09-17, so
   `mine_cello_prelude_surface.py` will REFUSE to reduce them (`_check_inputs`). `surface.yaml` is
   unchanged and nothing composed reads a stamp. Completing the slice re-mine is #0405/#0523's item.
+  *(2026-09-25: the surface and voices miners and their files were deleted with the cello weave,
+  `docs/Tier3_Design/cello_prelude_passage.md` §5.5; the census chain that stays is re-mined with the shared
+  harmony's re-promotion, the violin's V4.)*
 - **`tools/compose_run.py:203`** sizes its pool at `min(seeds, cpu_count)`; many concurrent composes
   break the pool and it reports **every seed FAILED**. Use `--workers 2`.
 - **`analysis.io.ornament_collapse.beat_length`** restates the beat formula a third time. It AGREES

@@ -1,16 +1,17 @@
 """The walk interface a LINE ENGINE drives (`docs/Tier3_Design/violin_prelude.md` S11.6, V1 build step 2).
 
 The harmonic walk (`docs/Tier3_Design/cello_prelude.md` S8.11) takes a line engine's own conditioning beside
-the plan's anchors, and the cello's weave passes none of it:
+the plan's anchors:
 
-  * `WalkPlan`, exactly the plan fields the walk chain reads, which `ModelPlan` (the weave's plan, until the
-    flip) and the frame's `FrameWalkView` satisfy (`solo_line_frame_test` holds the view's fields);
+  * `WalkPlan`, exactly the ten plan fields the walk chain reads, which the frame's `FrameWalkView` satisfies
+    (`solo_line_frame_test` holds the view's fields; the model plans' devices, an eleventh, left with the weave,
+    `docs/Tier3_Design/cello_prelude_passage.md` S5.5);
   * `admits` (1-based bar -> roots): the roots the engine's surface can stand on at a bar. The anchors are
     computed once, by `admitted_roots`, which hands a placement search an EMPTY bar without refusing, and
     refused by `admitted`, which is what `bar_rules` calls;
   * `guarded` (1-based bars) and the walk state's `held`: a second consecutive hold into a guarded bar is
     refused, so a guarded passage never sounds one root three bars running. With nothing guarded every
-    held state weighs what its unheld twin does, which is why no cello note moves;
+    held state weighs what its unheld twin does, so a plan that guards nothing draws as it did before the flag;
   * `plain` (1-based bars): never an applied dominant, and passed over before its coin is drawn.
 
 The plan walked here is a FRAME's, with nothing conditioned: the first passage-engine genre's first gate plan (the
@@ -23,7 +24,6 @@ import ast
 import functools
 import importlib
 import random
-import typing
 from dataclasses import replace
 from itertools import product
 from pathlib import Path
@@ -31,7 +31,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from common.domain import FrameWalkView, ModelPlan, WalkPlan
+from common.domain import FrameWalkView, WalkPlan
 from composition_model.solo_line_plan import walk_grid
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_walk import backward, draw_walk, step, walk_roots
@@ -73,8 +73,7 @@ def _frame() -> tuple[FrameWalkView, tuple[BarRule, ...], list]:
 
 def _bar(*, guard: bool, closes: bool) -> BarRule:
     """A free bar of C major: every natural-scale root, its link drawn by the grammar."""
-    return BarRule(key=_C_MAJOR, region=0, closes=closes, roots=_SCALE, link=None, refused=frozenset(),
-                   in_device=False, guard=guard)
+    return BarRule(key=_C_MAJOR, region=0, closes=closes, roots=_SCALE, link=None, guard=guard)
 
 
 def _passage(*, guarded: bool) -> tuple[BarRule, ...]:
@@ -120,14 +119,6 @@ class _Coins:
 # --- the plan the walk reads ------------------------------------------------------------------------
 
 
-def check_model_plan_carries_every_walk_plan_field_with_its_type() -> None:
-    fields = typing.get_type_hints(ModelPlan)
-    assert _members(), "WalkPlan declares no field"
-    for name in _members():
-        assert name in fields, f"ModelPlan has no {name}, so it does not satisfy WalkPlan"
-        assert typing.get_type_hints(getattr(WalkPlan, name).fget)["return"] == fields[name], name
-
-
 def check_the_walk_chain_reads_exactly_the_walk_plan() -> None:
     """Every `plan` the chain takes is a `WalkPlan`, and between them they read every field and no other."""
     reads: set[str] = set()
@@ -140,13 +131,13 @@ def check_the_walk_chain_reads_exactly_the_walk_plan() -> None:
 
 
 def check_the_reader_refuses_a_field_outside_and_a_plan_typed_otherwise() -> None:
-    """The scan above is falsifiable: a read past the Protocol and a `plan` typed as the model are seen."""
+    """The scan above is falsifiable: a read past the Protocol and a `plan` typed as a concrete plan are seen."""
     assert _reads("def f(*, plan: WalkPlan) -> int:\n    return plan.apex\n") == ({"apex"}, set())
-    assert _reads("def g(*, plan: ModelPlan) -> int:\n    return plan.bars\n") == ({"bars"}, {"g"})
+    assert _reads("def g(*, plan: FramePlan) -> int:\n    return plan.bars\n") == ({"bars"}, {"g"})
 
 
 def check_the_chain_walks_a_plan_carrying_only_the_walk_plan_fields() -> None:
-    """A bare object with the eleven fields walks, colours and builds its grid exactly as the frame's view does."""
+    """A bare object with the ten fields walks, colours and builds its grid exactly as the frame's view does."""
     plan, _rules, _beta = _frame()
     bare = SimpleNamespace(**{name: getattr(plan, name) for name in _members()})
     shares = load_applied(slice_name=_GENRE.walk_grammar)

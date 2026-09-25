@@ -630,71 +630,15 @@ No repro, no id, and it is nobody's finding: recorded here so the next session t
 
 ## Master ships RED TESTS on purpose — know which, or you will think you broke them
 
-**CORRECTED TWICE ON 2026-09-22: the count is 16.** It was recorded as 14, then 15, then this.
-14 counted only the two `solo_line_*` files. 15 added
-`tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`,
-which is red on master and is NOT deliberate -- it reports a genuinely stale figure pool (see
-*"THE PRELUDE FIGURE POOL IS 81% STALE"* below). **16 is the landed state**: #0491's ruled
-re-derivation went to master as `df2703ed4`, taking `solo_line_weave_test.py` from 3 reds to 4.
-**`s/f0491-chord` (2026-09-23) takes it to 2, so the count is 14 once that lands.**
-
-**That this entry was stale within the hour is the lesson, not an accident.** It said the fourth
-failure lived on an uncommitted branch; the branch landed and was pruned, and the sentence stayed.
-A register of red tests is exactly the kind of document whose shelf life expires the moment
-anything integrates -- **re-run the file before believing any count here, including this one.**
-
-Recorded 2026-09-22 because a session that runs these will otherwise spend an hour bisecting its
-own innocent branch. **None of these is a regression and none may be made green by editing the
-test.**
-
-**Both counts are MEASURED, and by two different sessions, so you need not re-run them to trust
-them.** The 3 in `solo_line_weave_test.py` were measured by the session that landed #0491
-(`3 failed, 9 passed in 149s`), and the 11 in `solo_line_line_test.py` were measured independently
-afterwards by the supervising session (`11 failed, 54 passed in 387s`) -- deliberately by someone
-who had not written the register. The second run is the slow one: **six and a half minutes**, which
-is the other reason not to repeat it idly.
-
-**`tests/solo_line_line_test.py` — 11 failures, and they are CORRECT.** It gates the CELL path
-(`draw_line`, `solo_line_cell_chain`), which has exactly one caller in the repository: that test
-file. The solo line composes on the `weave` line engine (`solo_line_weave_engine.py`), which draws its
-surface with `draw_weave`, so **no composed note is affected**. Five of its
-checks were previously green over a population of ZERO and three died of a `ZeroDivisionError`
-while shipping none of the input they reject; the failures are that being fixed, not broken. It
-cannot go green without build item S5 of `cello_prelude_rules_layer.md`. See #0492.
-
-**`tests/solo_line_weave_test.py` — 2 failures once `s/f0491-chord` lands (2026-09-23), both
-`[1009-F]` and both older than #0491.** Measured on the branch: `2 failed, 10 passed`, against `4
-failed, 8 passed` at its base `a83280f0c`. The history, so the numbers above it are not re-read as
-current: 3 reds before `df2703ed4`, 4 after it, 2 after this branch.
-
-**#0491's two `[1007-C]` reds are GREEN, by generator changes, no band and no test edited.** Both
-were the model reading the weave's windows over two populations at once; the operator's 2026-09-22
-ruling put the per-slot table on the no-adjacency windows, and the per-window scalars now follow it.
-
-- `check_the_strands_sit_on_the_slots_the_model_gives_them[1007-C]` slot 0: **0.445 -> 0.518**
-  (floor 0.465). The mechanism that stood here -- *"`_strand_slots` draws ONE slot weighted by the
-  eight `bass_share` values ... 0.579/1.368 = 0.423"* -- was **REFUTED**: `_strand_slots` never
-  weight-draws slot 0; it is forced where the clock pinned the window and excluded otherwise. The
-  clock (`solo_line_clock.py`) pins only a CARRYING window, and it pinned at the MARGINAL share over
-  every window (0.524). The rate a carrying-only pin needs is the conditional: of Bach's
-  no-adjacency windows that carry the anchor, 39 of 62 open on it, **0.629**.
-- `check_a_slot_states_the_chord_as_often_as_the_model_does[1007-C]` slot 1: **0.783 -> 0.804**
-  (floor 0.791). The conditional clock alone takes it to 0.791 -- a slot after the pinned bass is
-  never boxed by the repeat law and a slot after a filler is -- and the roof's window gap and the two
-  strike histograms read over the no-adjacency windows the rest: every BWV 1007 window narrower than a
-  fourth restates a pitch
-  inside itself (4 of 4), so the all-window gap planned 3-seat windows whose one interior seat is a
-  non-chord step.
-- The two `[1009-F]` reds stand. The conditional clock moves that model's strand slot 0 to 0.452 and
-  its top slot 0 to 0.220, against [0.335, 0.451] and [0.221, 0.326], inside a check already red at
-  slot 2; the cause (1009's slot-0 row is per NOTE over its double stops, the gate per WINDOW) is
-  written in `cello_prelude_rules_layer.md` S5.
-
-**What the law bought, so the trade is judgeable:** immediate repeat links on `cello_prelude
-C/1006` go **95 -> 12** of 659 notes (0.144 -> 0.018 against Bach's 0.011), runs of three or more
-go 650/6709 -> **0/2366**, longest run 14 -> 2. Blind Bob, who had called this defect *"one note in
-six is an immediate repeat"*, separately identified the open-string bariolage the law exempts as
-*"the best writing in the piece"*.
+**STRUCK 2026-09-25: the solo-line reds are gone with their files.** The cello rewrite deleted the weave, its
+S4d cell path and every test that gated them (`docs/Tier3_Design/cello_prelude_passage.md` §5.5, the flip commit):
+`tests/solo_line_line_test.py` (the cell path's 11 reds, #0492, which no composed note reached) and
+`tests/solo_line_weave_test.py` (the weave's `[1009-F]` strand-slot reds, 2 once #0491's chord branch landed)
+no longer exist, and nothing is owed on them. The register's one remaining deliberate-looking red was never
+deliberate: `tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`,
+the stale figure pool below. The history (16 reds on 2026-09-22, 14 once `s/f0491-chord` landed, the refuted
+slot-0 mechanism, the no-adjacency law's trade of 95 -> 12 repeat links) is in the #0491 and #0492 records and
+`workflow/completed/`; the lesson stands: **re-run a file before believing any count of its reds.**
 
 **`tests/import_root_test.py` — GREEN at master, and this entry was stale.** Re-measured
 2026-09-22 at `cfaab0bf1`: **6 passed**. The block that stood here named seven probe scripts
@@ -723,11 +667,9 @@ Surfaced 2026-09-22 while gating #0404/#0415, and carried rather than filed. **I
 session's defect and it is bigger than it.**
 
 `tests/prelude_cell_pool_test.py::check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary`
-**fails on master**, and it is NOT one of the deliberate reds -- the register above named only
-`solo_line_line_test` (11) and `solo_line_weave_test` (then 3). Counting this one made it 15, and
-#0491's re-derivation landing (`df2703ed4`) took the weave file to 4, so the landed count is
-**16** -- and **14** once `s/f0491-chord` lands, which takes it back to 2. The register above is the
-authority; re-run the files rather than trusting any count.
+**fails on master**, and it is NOT one of the deliberate reds. The two solo-line files the register above
+named were deleted with the cello weave (2026-09-25), so this is the register's one red; re-run the file rather
+than trusting any count.
 
 **What it is reporting is true and load-bearing:**
 

@@ -19,8 +19,8 @@ A line engine may pass bars to keep PLAIN (`plain`, 1-based): such a bar never b
 and is passed over BEFORE its coin is drawn, so it spends nothing of the stream. An engine passes the bars
 its own surface cannot carry an applied chord on (the passage engine's frame keeps every bar but its
 departure's plain, `solo_line_frame_walk.plain_bars`, `docs/Tier3_Design/violin_prelude.md` S11.2, S11.4; the
-engine composes every genre that names it with `line_engine:`). The weave passes none, so the cello's draw is
-the one described above.
+engine composes every genre that names it with `line_engine:`, both preludes since
+`docs/Tier3_Design/cello_prelude_passage.md` S5.1).
 """
 from __future__ import annotations
 

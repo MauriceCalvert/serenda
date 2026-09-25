@@ -2,7 +2,8 @@
 `cello_prelude_passage.md` S5.4, S7.0), for every genre on the passage engine (the harness,
 `tests/solo_line_frame_fixtures.py`).
 
-The committed `frame.yaml` and `passages.yaml` load as the genre's expectation file states them, and every value in
+The committed `frame.yaml` and `passages.yaml` load as the genre's expectation file states them -- the mandatory
+records' values by name among them -- and every value in
 them came through a record held to its provenance (`solo_line_frame_records.checked`). Each refusal ships the input
 it must reject (E007): a band key anywhere, a one-witness value without a door, a two-witness value whose witnesses
 are ONE piece without a door (B2), a witness not naming its movement, a door without its ruling, a ruling missing
@@ -75,6 +76,17 @@ def check_the_committed_rules_load(genre: PassageGenre) -> None:
     assert all(s.timings in expected.section_timings for s in rules.sections)
     assert [s.role for s in rules.sections if s.applied] == list(expected.applied)
     assert rules.passages.pin_degrees == expected.pin_degrees and rules.passages.walker_step == expected.walker_step
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_the_mandatory_records_load_as_the_expectation_file_states(genre: PassageGenre) -> None:
+    """The VALUE each slice states for its mandatory records (P5) -- the dominant coordinate (G4), the other rank
+    (G7), the fall's spacing (G5) and the departure's bass (G8) -- as loaded: a wrong value is caught here, by name,
+    not only through the census numbers it would move (Chaz, commit 5's review)."""
+    rules, expected = load_frame_rules(slice_name=genre.slice), genre.expected.rules
+    passages = rules.passages
+    assert (rules.dominant, passages.other, passages.spacing) == (expected.dominant, expected.other, expected.spacing)
+    assert {"near": passages.departure_near, "member": passages.departure_member} == dict(expected.departure_bass)
 
 
 def _each_file() -> list[object]:

@@ -85,5 +85,8 @@ def _weights(genre: PassageGenre, census: tuple, degrees: tuple[int, ...]) -> li
 def check_a_literal_apex_is_caught(genre: PassageGenre) -> None:
     _key, _draw, plan = gate_placements(genre)[0]
     shifted = fifth_lower(genre, plan)
-    literal = replace(shifted, apex=plan.apex)
-    assert any(f.startswith("apex") for f in swap_faults(plan, literal)), "a literal apex must be caught"
+    # The original placed on the shifted apex's own pitch: one apex whatever the instrument. Built on the original
+    # side, which the plan's type admits in any genre -- the shifted instrument's compass may end under the
+    # original's apex (the cello's: the apex seven or fewer below its compass top).
+    literal = replace(plan, apex=shifted.apex)
+    assert any(f.startswith("apex") for f in swap_faults(literal, shifted)), "a literal apex must be caught"

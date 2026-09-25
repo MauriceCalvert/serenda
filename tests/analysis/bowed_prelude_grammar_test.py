@@ -1,14 +1,15 @@
-"""R7's gate: every number promoted into `data/grammars/cello_prelude/` and the shared harmony slice
-`data/grammars/bowed_prelude/` reproduces its mined source.
+"""R7's gate: every number promoted into the bowed preludes' shared harmony, `data/grammars/bowed_prelude/`,
+reproduces its mined source.
 
-The harmony (`walk_free.yaml`) moved byte-identical to `bowed_prelude/` (cello_prelude_passage.md S5.3), where
-both solo-line preludes read it; it is promoted from the same mined slice, so it stays under this gate.
+The harmony (`walk_free.yaml`) is the one promoted grammar left: both solo-line preludes walk it
+(`docs/Tier3_Design/cello_prelude_passage.md` S5.3), and every other rule file of theirs is an AUTHORED record held to
+its witnesses or its door by its own loader (`solo_line_frame_records`), never a mined leaf. The cello's promoted
+grammars, which this gate held until then, went with the weave (S5.5).
 
-`docs/Tier3_Design/cello_prelude.md` S8.9 promotes the cello-prelude measurements into a grammar
-at build stage S0, and ruling R7 makes the promotion falsifiable: a promoted number is a VERBATIM
-leaf of `data/mined/cello_preludes/`, and this test re-opens the mined file named in each entry's
-`source:` and asserts the two agree. Three ways a promotion could go silently wrong, each checked
-here and each with a fixture it must reject:
+`docs/Tier3_Design/cello_prelude.md` S8.9 promoted the cello-prelude measurements into a grammar at build stage S0,
+and ruling R7 makes the promotion falsifiable: a promoted number is a VERBATIM leaf of `data/mined/cello_preludes/`,
+and this test re-opens the mined file named in each entry's `source:` and asserts the two agree. Three ways a
+promotion could go silently wrong, each checked here and each with a fixture it must reject:
 
 - a **path that no longer resolves** -- a re-mine renamed or dropped the key, so the grammar cites
   a measurement that is gone;
@@ -18,7 +19,8 @@ here and each with a fixture it must reject:
   Outside `schema_version`, every number in these files must be the `value` of a sourced entry.
 
 The entry contract (`value`, `source`/`sources`+`combine`, `source_base`, `preludes`, `basis`) is
-written out in `data/grammars/cello_prelude/_readme.md`; this module is its executable half.
+written out in `data/grammars/bowed_prelude/_readme.md`, beside the promoted file; this module is its executable
+half.
 """
 from __future__ import annotations
 
@@ -29,20 +31,14 @@ import pytest
 import yaml
 
 _ROOT: Path = Path(__file__).resolve().parents[2]
-_GRAMMAR_DIR: Path = _ROOT / "data" / "grammars" / "cello_prelude"
-_HARMONY_DIR: Path = _ROOT / "data" / "grammars" / "bowed_prelude"
+_GRAMMAR_DIR: Path = _ROOT / "data" / "grammars" / "bowed_prelude"
 _HARMONY_FILE: str = "walk_free.yaml"
 _MINED_DIR: Path = _ROOT / "data" / "mined" / "cello_preludes"
-_CORE_FILES: tuple[str, ...] = ("walk.yaml", "line.yaml", "style.yaml", "form.yaml")
-# Each core file may carry M007 companions in the same directory (walk_degrees, line_seam,
-# style_open_strings); every one of them is checked, so a split never drops a number from the gate.
 # A leading `_` marks the slice's own declaration, not a promoted grammar: `_population.yaml` states the
-# population (the piece-free valve reads it, violin_prelude.md S11.7) and promotes nothing.
-_PROMOTED: list[Path] = [p for d in (_GRAMMAR_DIR, _HARMONY_DIR) for p in sorted(d.glob("*.yaml"))
-                         if not p.name.startswith("_")]
-_GRAMMAR_PATHS: dict[str, Path] = {p.name: p for p in _PROMOTED}
-assert len(_GRAMMAR_PATHS) == len(_PROMOTED), (
-    f"two promoted files share a name across {_GRAMMAR_DIR} and {_HARMONY_DIR}: the gate keys them by name")
+# population (the piece-free valve reads it, violin_prelude.md S11.7) and promotes nothing. Every other YAML file
+# here is promoted and checked, so a split at M007 never drops a number from the gate.
+_GRAMMAR_PATHS: dict[str, Path] = {p.name: p for p in sorted(_GRAMMAR_DIR.glob("*.yaml"))
+                                   if not p.name.startswith("_")}
 _GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(_GRAMMAR_PATHS))
 
 # Keys that carry structure or prose, never a promoted measurement.
@@ -54,12 +50,9 @@ _ANNOTATION_KEYS: frozenset[str] = frozenset({"preludes", "hand_read", "basis", 
 _UNSOURCED_NUMBER_KEYS: frozenset[str] = frozenset({"schema_version"})
 _MINED_SUFFIX: str = ".yaml"
 _M007_LINES: int = 200
-# The preludes an entry may declare. R1's three are what a piece is COMPOSED from; this is what a
-# promoted number may be MEASURED over, and the two stopped being the same list at R10's S9. The
-# `sequential` archetype is attested by BWV 1009 and BWV 1010, and 1010 is excluded from R1 for its
-# home share and its key itinerary, not for its phase structure -- so citing it is honest evidence
-# for a SHAPE while the laws that exclude it still govern what gets written. The gate's purpose is
-# that an entry announce its population; restricting that announcement to R1 was incidental.
+# The preludes an entry may declare: the mined family (`data/mined/cello_preludes/provenance.json`'s slice), BWV
+# 1011 by its intro alone. The gate's purpose is that an entry announce its population, and that the population be
+# one the mines read; the harmony's own is BWV 1007-1009 (its `_population.yaml`).
 _ATTESTABLE: tuple[str, ...] = ("BWV 1007", "BWV 1008", "BWV 1009", "BWV 1010", "BWV 1011 intro",
                                 "BWV 1012")
 
@@ -228,14 +221,12 @@ def assert_no_unsourced_number(doc: Any, *, name: str) -> None:
 # --------------------------------------------------------------------- the promoted files
 
 
-def check_the_grammar_directory_holds_the_three_promoted_files() -> None:
-    """S0 promotes the walk, the line and the style; R10's S1 adds the form, beside the readme."""
+def check_the_grammar_directory_holds_the_promoted_harmony() -> None:
+    """The shared harmony is promoted here, beside the readme that states its entry contract."""
     assert _GRAMMAR_DIR.is_dir(), f"{_GRAMMAR_DIR}: the promoted grammar directory is missing"
     assert (_GRAMMAR_DIR / "_readme.md").is_file(), "the grammar directory needs its _readme.md"
-    for name in _CORE_FILES:
-        assert name in _GRAMMAR_FILES, f"{name}: not promoted into {_GRAMMAR_DIR}"
-    assert _GRAMMAR_PATHS.get(_HARMONY_FILE) == _HARMONY_DIR / _HARMONY_FILE, (
-        f"the shared harmony {_HARMONY_FILE} must be checked here, from {_HARMONY_DIR} (cello_prelude_passage.md "
+    assert _GRAMMAR_PATHS.get(_HARMONY_FILE) == _GRAMMAR_DIR / _HARMONY_FILE, (
+        f"the shared harmony {_HARMONY_FILE} must be checked here, from {_GRAMMAR_DIR} (cello_prelude_passage.md "
         f"S5.3): a move that drops it from the gate stops checking the one grammar both preludes walk on")
 
 
@@ -266,7 +257,7 @@ def check_no_number_escapes_a_sourced_entry(name: str) -> None:
 
 @pytest.mark.parametrize("name", _GRAMMAR_FILES)
 def check_every_entry_says_which_preludes_it_came_from(name: str) -> None:
-    """R5 builds the major models first, so a pooled number must announce that it carries 1008."""
+    """A pooled number announces its population: the harmony's minor rows can only come from 1008."""
     doc = _load_yaml(_GRAMMAR_PATHS[name])
     for trail, _entry, _base, preludes in _entries(doc, trail=name, base=None, preludes=None):
         assert isinstance(preludes, list) and preludes, f"{trail}: `preludes` is not a list"
@@ -293,8 +284,9 @@ def check_the_promoted_sources_only_name_mined_cello_prelude_files() -> None:
 
 
 def check_every_cited_mine_carries_the_promoted_corpus_stamp() -> None:
-    """One corpus generation behind the whole grammar -- a mixed promotion is not a measurement."""
-    stamp = _load_yaml(_GRAMMAR_DIR / "walk.yaml")["corpus"]["stamp"]["value"]
+    """One corpus generation behind the whole grammar -- a mixed promotion is not a measurement. The reference is
+    the harmony's own promoted stamp (`walk_free.yaml`'s `corpus.stamp`)."""
+    stamp = _load_yaml(_GRAMMAR_PATHS[_HARMONY_FILE])["corpus"]["stamp"]["value"]
     for name in sorted(_cited_mines()):
         mined = _load_yaml(_MINED_DIR / name)["meta"]["corpus"]
         assert _same(stamp, mined), (
@@ -350,7 +342,7 @@ def check_a_promoted_value_with_no_source_is_refused() -> None:
 
 
 def check_an_entry_with_no_preludes_is_refused() -> None:
-    """A number whose population is unstated cannot be read under R5."""
+    """A number whose population is unstated cannot be read: every entry announces its preludes."""
     doc = {"schema_version": 1, "chord_members": {
         "family": {"value": _A_REAL_VALUE, "source": _A_REAL_PATH}}}
     with pytest.raises(AssertionError, match="no `preludes`"):
@@ -358,12 +350,11 @@ def check_an_entry_with_no_preludes_is_refused() -> None:
 
 
 def check_a_sum_that_disagrees_with_its_leaves_is_refused() -> None:
-    """`combine: sum` is checked against the leaves, not trusted."""
-    top = ["style.yaml", "preludes", "BWV 1007", "open_strings", "by_pitch_class_and_role"]
+    """`combine: sum` is checked against the leaves, not trusted: 1007's 33 hand spans and 1008's 65 are 98."""
     doc = _fixture({"value": 99, "combine": "sum",
-                    "sources": [top + ["C2", "class_by_role", "top"],
-                                top + ["G2", "class_by_role", "top"]]})
-    with pytest.raises(AssertionError, match="the mined data says 30"):
+                    "sources": [["census.yaml", "preludes", "BWV 1007", "hand_spans"],
+                                ["census.yaml", "preludes", "BWV 1008", "hand_spans"]]})
+    with pytest.raises(AssertionError, match="the mined data says 98"):
         verify_document(doc, name="fixture.yaml")
 
 

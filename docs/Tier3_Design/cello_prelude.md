@@ -1,5 +1,14 @@
 # Solo cello prelude: what Bach does, and the design that follows
 
+> **SUPERSEDED 2026-09-25 by `docs/Tier3_Design/cello_prelude_passage.md`.** The cello prelude composes on
+> the violin's passage engine (C1), and the design this document builds -- the model plans, the bass and top
+> anchors, the woven surface, the S4d cell path -- was deleted with the weave (that design's §5.5). Two parts
+> stay live: **S8.11-S8.12 remain the design record of the harmonic walk both preludes run** (the walk chain,
+> its anchors and bar-line rules, the applied dominants; the free grammar is
+> `data/grammars/bowed_prelude/walk_free.yaml`), and sections 1-5 remain the corpus MEASUREMENT record the
+> rewrite cites. Everything else here describes code that no longer exists. R10 still binds:
+> composing never reads a named Bach piece.
+
 ## 0. Status
 
 - **2026-09-17.** Operator ruling: the first solo-strings engine target is a prelude for solo cello in the manner of

@@ -6,7 +6,7 @@ The `solo_line` Form forwards the hooks that plan and draw a piece to the engine
 each engine by its own name; the Form forwards every hook, arguments unchanged, to the engine named and
 returns its answer; a genre naming no engine, or one the registry lacks, refuses with the legal set, both
 at the Form and end to end through the resolver; a resolved brief carries its genre's `line_engine:` and
-`walk_grammar:`; the weave engine refuses a brief with no walk grammar; and the test fixtures' per-engine
+`walk_grammar:`; the engine a genre names refuses a brief with no walk grammar; and the test fixtures' per-engine
 roster read refuses an engine no genre declares. Every refusal ships the input it must reject (E007).
 
 Genres are read off `data/genres/` by their `form:` (M010): no genre is named here.
@@ -14,6 +14,7 @@ Genres are read off `data/genres/` by their `form:` (M010): no genre is named he
 from __future__ import annotations
 
 import dataclasses
+import random
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -21,14 +22,14 @@ import pytest
 import yaml
 
 from brief.brief_resolver import resolve
-from common.domain import ResolvedBrief
+from common.domain import DramaturgicArc, ResolvedBrief
 from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_engines import ENGINES, line_engine
 from composition_model.solo_line_slice import slice_dir
-from composition_model.solo_line_weave_engine import _walk_grammar
-from driver_scoring import AFFECTS_DIR, GENRES_DIR
-from tests.genre_fixture import engine_field
-from tests.solo_line_fixtures import ENGINE, MODELS, WALK_GRAMMAR
+from driver_scoring import AFFECTS_DIR, GENRES_DIR, scoring_from_consort
+from mix.consort_loader import load_consort_binding
+from tests.genre_fixture import engine_genres
+from tracer import NullTracer
 
 _HOOKS: tuple[str, ...] = ("pinned_metre", "journey_labels", "body_bars", "plan_spine", "build_spans")
 _UNKNOWN: str = "no_such_engine"
@@ -137,7 +138,7 @@ def check_every_genre_on_the_form_names_a_registered_engine_and_a_walk_grammar(g
     declared: dict = _declared(GENRES_DIR / f"{genre}.yaml")
     assert declared.get("line_engine") in ENGINES, (
         f"{genre}.yaml names line_engine {declared.get('line_engine')!r}; the registry holds {sorted(ENGINES)}")
-    slice_dir(kind="grammars", slice_name=declared.get("walk_grammar"))
+    slice_dir(slice_name=declared.get("walk_grammar"))
 
 
 @pytest.mark.parametrize("genre", _SOLO_GENRES)
@@ -158,19 +159,29 @@ def check_a_brief_naming_an_unknown_engine_refuses_at_resolve(genre: str) -> Non
 def check_a_walk_grammar_that_is_a_path_refuses_at_resolve(genre: str) -> None:
     """REJECT: `walk_grammar:` becomes a path component, so it is ONE folder name (brief_slice)."""
     with pytest.raises(AssertionError, match="walk_grammar"):
-        _resolved(genre, walk_grammar=f"../{WALK_GRAMMAR}")
+        _resolved(genre, walk_grammar=f"../{_declared(GENRES_DIR / f'{genre}.yaml')['walk_grammar']}")
 
 
-def check_the_weave_engine_reads_the_briefs_walk_grammar_and_refuses_none() -> None:
-    """ACCEPT the walk grammar a weave genre names; REJECT a brief with none (L021: no default slice)."""
-    brief: ResolvedBrief = _resolved(next(g for g in _SOLO_GENRES
-                                          if _declared(GENRES_DIR / f"{g}.yaml")["line_engine"] == ENGINE))
-    assert _walk_grammar(brief=brief) == WALK_GRAMMAR
+@pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_the_engine_refuses_a_brief_with_no_walk_grammar(genre: str) -> None:
+    """REJECT, at the engine the genre names, a brief whose walk grammar is gone (L021: no default slice); the
+    brief as resolved carries the genre's own (`check_a_resolved_brief_carries_its_genres_engine_and_walk_grammar`)."""
+    brief: ResolvedBrief = _resolved(genre)
+    scoring = scoring_from_consort(load_consort_binding(brief.consort, voice_count=brief.voice_count))
+    bars: int = SoloLineModel().body_bars(brief=brief)
     with pytest.raises(AssertionError, match="walk_grammar:"):
-        _walk_grammar(brief=dataclasses.replace(brief, walk_grammar=""))
+        SoloLineModel().plan_spine(
+            brief=dataclasses.replace(brief, walk_grammar=""), pair=None, body_bars=bars, jitter_rng=None,
+            arc=DramaturgicArc(climax_bar=1, tension_curve=[0.0] * bars, register_apex={}), scoring=scoring,
+            metre=tuple(brief.metre), templates_path=Path(), inversion_interval=0, cadence_rng=random.Random(_SEED),
+            tracer=NullTracer())
 
 
 def check_the_fixtures_read_one_engines_genres_and_refuse_an_engine_none_declares() -> None:
-    assert engine_field(form=SoloLineModel.name, engine=ENGINE, field="plan_models") == MODELS
+    """The harness's per-engine roster read (`genre_fixture.engine_genres`) gives exactly the Form's genres that
+    name each engine, and refuses an engine no genre declares."""
+    for engine in {_declared(GENRES_DIR / f"{g}.yaml")["line_engine"] for g in _SOLO_GENRES}:
+        assert [stem for stem, _doc in engine_genres(form=SoloLineModel.name, engine=engine)] == [
+            g for g in _SOLO_GENRES if _declared(GENRES_DIR / f"{g}.yaml")["line_engine"] == engine]
     with pytest.raises(AssertionError, match=_UNKNOWN):
-        engine_field(form=SoloLineModel.name, engine=_UNKNOWN, field="plan_models")
+        engine_genres(form=SoloLineModel.name, engine=_UNKNOWN)

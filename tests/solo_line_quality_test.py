@@ -53,8 +53,8 @@ def _draws(genre: PassageGenre, index: int) -> tuple[FrameWalkView, tuple[BarRul
 
 
 def _wilson(count: int, n: int) -> tuple[float, float]:
-    """Bach's share `count / n` widened to `_Z` standard errors at his count `n` (the weave's tests hold their own
-    copy in `tests/solo_line_fixtures.py`, deleted with them at the flip, `cello_prelude_passage.md` S5.5)."""
+    """Bach's share `count / n` widened to `_Z` standard errors at his count `n` (the weave's tests held their own
+    copy, deleted with them at the flip, `cello_prelude_passage.md` S5.5)."""
     share = count / n
     centre = (share + _Z * _Z / (2 * n)) / (1 + _Z * _Z / n)
     half = _Z * math.sqrt(share * (1 - share) / n + _Z * _Z / (4 * n * n)) / (1 + _Z * _Z / n)

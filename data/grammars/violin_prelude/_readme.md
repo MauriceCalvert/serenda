@@ -4,12 +4,14 @@
 read by the `solo_line` Form's passage engine (`docs/Tier3_Design/violin_prelude.md` §11, V1). Built at V1
 step 4 (the plan) and step 5 (the surface: the grain, the figures, the re-fits, the opening, the summit and the
 last bar); since step 6 `data/genres/violin_prelude.yaml` names it (`plan_models:`), with the passage engine
-(`line_engine:`), the cello slice's walk grammar (`walk_grammar:`, PROVISIONAL) and the unaccompanied violin
+(`line_engine:`), the bowed preludes' shared walk grammar (`walk_grammar: bowed_prelude`, PROVISIONAL for the
+violin) and the unaccompanied violin
 (`consort:`), whose instrument file is the only source of the frame's coordinates.
 
 **Authored, not mined.** V1 carries no violin-mined number (§11.1): V2's passage tables are what re-measure
-it. So unlike `data/grammars/cello_prelude/`, whose every number is a verbatim copy of a mined leaf, every
-decision here is an authored RECORD — a `value` with its provenance — and the loader
+it. So unlike `data/grammars/bowed_prelude/`, whose every number is a verbatim copy of a mined leaf, every
+decision here is an authored RECORD -- as in `data/grammars/cello_prelude/`, the cello's slice on the same engine
+since the cello rewrite (`docs/Tier3_Design/cello_prelude_passage.md`) -- — a `value` with its provenance — and the loader
 (`composition_model/solo_line_frame_records.py`) refuses the file unless each record either
 
 - names **`witnesses` from two or more pieces** (a law n/n over its layer's population, or a pool option with
@@ -29,7 +31,7 @@ value that would flip if one member were added ([WEAK], §6.3).
 |---|---|---|
 | `frame.yaml` | the POOLS a seed draws from (metre, the departure's timing by mode, the head's length — per metre, under the metre's label), the KEYS (home and departure labels by mode — minor departs to III, Q13), the APEX offset, the DOMINANT coordinate (`lowest`, V1's), the SPAN the opening falls and the last bar rises through, the section LENGTHS, the ANCHORS, the PEDALS, and the SECTIONS in the Q11 order, each naming its arch span, region, pedal, and the passage or gesture it sounds, and STATING the timings it sounds in (`timing`), whether its falling fifths may become applied dominants (`applied`) and its first bar's anchor (`anchor`, `none` where there is none) — omitting any refuses (L031) | §11.2, §11.16 |
 | `passages.yaml` | the PLAN's half: where a pin passage's PIN goes (its degrees, the order candidates are tried in, and `near`, the T+12 a pin is measured against), the WALKER (one scale step per bar, down; the side tried first), what a passage bar must leave its free ranks — the OTHER rank on the far side of the pin (`far`), the FALL's complete voicing at a SPACING of 1 above its bass — and where the departure's free bass enters (`departure_bass: {near: 12, member: nearest}`); `other`, `fall`, `spacing` and `departure_bass` are mandatory. The SURFACE's half: the GRAIN every laid note lasts, each passage's FIGURE as an explicit per-beat cycle of ranks (a fall's; a pin passage's for an open and a stopped pin), the RE-FITS of the other rank and of a fall, the opening's figures by length (HEAD), the SUMMIT's run and resolution, and the last bar (FINAL); the figures, the heads and the summit's run per metre, under `'3/4'` | §11.3–§11.5, §11.16 |
-| `_population.yaml` | the population each layer's rules are drawn from (Q1, layered: FORM from the seven bowed preludes, IDIOM from the six violin running-line movements, HARMONY from the walk grammar the genre names — V1 walks on the cello slice's, PROVISIONAL) and the catalogue the piece-free valve refuses in a `value`. The instrument is not restated here: it is the one the genre's consort binds (A007) | §6.1, §11.7 |
+| `_population.yaml` | the population each layer's rules are drawn from (Q1, layered: FORM from the seven bowed preludes, IDIOM from the six violin running-line movements, HARMONY from the walk grammar the genre names — V1 walks on the shared `bowed_prelude`, PROVISIONAL) and the catalogue the piece-free valve refuses in a `value`. The instrument is not restated here: it is the one the genre's consort binds (A007) | §6.1, §11.7 |
 
 Every musical decision of the plan lives in these files with its witnesses or its door (L029); the code
 carries no pitch. The frame's coordinates are the instrument's (T and D are the lowest tonic and dominant at
@@ -38,7 +40,7 @@ or above its lowest open string), so the same rules place a frame on any instrum
 
 **No file here may name a piece where the composer can read it.** `witnesses:`, `rulings:`, `clause:`,
 `population:` and a prose `note:` are provenance — a generator draws from `value` and cannot read English —
-and `tests/analysis/cello_prelude_rules_piece_free_test.py` refuses any number of `population.catalogue`
+and `tests/analysis/solo_line_rules_piece_free_test.py` refuses any number of `population.catalogue`
 anywhere else.
 
 ## The doors, and what retires them

@@ -1850,7 +1850,7 @@ bracket. Where the spec and this paragraph disagree, this paragraph governs.
   delegates to `beat_length`. [As built, 2026-09-23: the reach tables are fixed (`final_sonority`,
   `dead_repeat`, `unseated_repeat` run on one voice, `beat_octaves` needs two; `_EXTRA_KINDS` is
   gone, the vocabulary being the tier partition), but
-  `data/mined/cello_preludes/checker_calibration.yaml` is NOT regenerated, so it still lacks rows
+  `data/mined/cello_preludes/checker_calibration.yaml` is NOT regenerated -- and never will be: it and its miner were deleted with the weave on 2026-09-25 (`cello_prelude_passage.md` §5.5), the calibration's record being `tests/analysis/checker_bowed_preludes_test.py` -- so it still lacked rows
   for the four kinds and still shows `in_PIECE_FAULT_KINDS: false` for `masked_resolution` /
   `exposed_second_over_sustain`. Gate follow-up: the tool now passes the engine cello's own open
   strings to `check_piece`, so `dead_repeat` / `unseated_repeat` run on Bach's lines; the
@@ -1906,7 +1906,7 @@ Then Bob blind on one seed per genre's episode bars, and Chaz on the trace again
 backpointer read. Left for the operator at the commit gate, not filed: two divergent beat
 restatements outside W4 (`extract_countersubject_streams` reads 6/4 as compound;
 `mine_cello_prelude_surface` reads 3/8 as compound, against #0476), and whether `_find_path` is
-priced. [Measured 2026-09-23. `mine_cello_prelude_surface` DELEGATES now: its one beat reader
+priced. [2026-09-25: that surface miner was deleted with the weave, `cello_prelude_passage.md` §5.5.] [Measured 2026-09-23. `mine_cello_prelude_surface` DELEGATES now: its one beat reader
 divides the clock of `census.yaml`'s three preludes, BWV 1007 4/4, 1008 3/4 and 1009 3/4, where the
 two rules agree, so no committed `surface.yaml` row moves (the 3/8 part, BWV 1011's fugue, is in no
 census). `extract_countersubject_streams` is LEFT: of its 78 movements only BWV 859's 6/4 fugue

@@ -1,13 +1,13 @@
 # The solo violin prelude, V1 (docs/Tier3_Design/violin_prelude.md S11).
 #
 # A second genre on the ONE `solo_line` Form: one sounding line carrying its own harmony, in running
-# semiquavers. The cello's genre plans its line with the `weave` engine; this one names the `passage`
-# engine, which draws a key-free FRAME from its slice's authored rule files (a statement, a departure, a
-# pin passage, an approach, a summit reached by a run, a cadence, the opening's return and a rising last
-# bar, in the Q11 order), places it on the instrument, walks the harmony on what that frame can stand on,
-# and re-fits each passage's figure bar by bar (S11.2-S11.5). Every musical decision is a RECORD in
-# data/grammars/violin_prelude/ with witnesses from two pieces or a door tagged with its ruling; nothing
-# musical is decided here.
+# semiquavers. It names the `passage` engine (as the cello's genre does since the cello rewrite,
+# docs/Tier3_Design/cello_prelude_passage.md), which draws a key-free FRAME from its slice's authored rule
+# files (a statement, a departure, a pin passage, an approach, a summit reached by a run, a cadence, the
+# opening's return and a rising last bar, in the Q11 order), places it on the instrument, walks the harmony
+# on what that frame can stand on, and re-fits each passage's figure bar by bar (S11.2-S11.5). Every musical
+# decision is a RECORD in data/grammars/violin_prelude/ with witnesses from two pieces or a door tagged with
+# its ruling; nothing musical is decided here.
 #
 # Layered (ruling Q1): FORM and HARMONY from the seven bowed preludes, IDIOM from the six violin
 # running-line movements, INSTRUMENT facts from data/instruments/violin.yaml only (S1, S6.1).

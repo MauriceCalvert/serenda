@@ -153,15 +153,25 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   them, deliberately, so the five test files that keep the periodic machinery alive keep working;
   they are the only dance composes left in the repository. **If a change can only be exercised
   through a dance, say so and STOP.**
-- **Solo lines** (`form: solo_line`, one line on one staff): `cello_prelude` (the `weave` engine) and
-  `violin_prelude` (the `passage` engine, V1 of `docs/Tier3_Design/violin_prelude.md` §11). Each draws its
-  own metre and key itinerary from the seed, and a brief whose metre or key journey is not the drawn one is
-  refused; the violin prelude's frame also fixes its length (22–29 bars). V1's gate is
-  four pre-registered pieces, each composed ONCE and read blind (§11.12): `--home-key B --seed 1004`,
-  `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's ear on 2026-09-24
-  (§11.15). They are the taste baseline V2 is read against. They were rendered by re-humanising each `.mid`
-  with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks --intensity 0.4`, then
-  `tools/reaper_render.py --consort violin_unaccompanied` (§3).
+- **Solo lines** (`form: solo_line`, one line on one staff), both on the `passage` engine: `violin_prelude` (V1
+  of `docs/Tier3_Design/violin_prelude.md` §11) and `cello_prelude` (C1 of
+  `docs/Tier3_Design/cello_prelude_passage.md`; the cello's weave engine is deleted). Each draws its own metre
+  and key itinerary from the seed, and a brief whose metre or key journey is not the drawn one is refused; the
+  frame also fixes the length (the violin 22–29 bars, the cello's gate 22–27).
+  - **Violin.** V1's gate is four pre-registered pieces, each composed ONCE and read blind (§11.12):
+    `--home-key B --seed 1004`, `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's
+    ear on 2026-09-24 (§11.15). They are the taste baseline V2 and the cello are read against. They were rendered
+    by re-humanising each `.mid` with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
+    --intensity 0.4`, then `tools/reaper_render.py --consort violin_unaccompanied` (§3).
+  - **Cello.** C1's gate is four pre-registered pieces (§7.13), each composed ONCE and read blind, landing on
+    Bob's verdict (§7.14): `--home-key Fm --seed 1006` (3/4, 24 bars), `F#m --seed 1002` (4/4, 22),
+    `E --seed 1002` (4/4, 27), `Eb --seed 1012` (3/4, 22). They are rendered with `tools/humanise_midi.py
+    --profile cello/cantabile --target vpo_ks --intensity 0.4`, then `tools/reaper_render.py --consort
+    cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. Every tonic places but **B major, which refuses** at
+    the coordinates (the apex D♯5 lies above the cello's compass top D5). C, C minor, G and G minor place, but
+    sound their tonic or dominant pedal on a source's own open string (a landmark by construction, §7.13), so no
+    gate piece is in them. The faults Bob is predicted to name, most likely first (§7.13): the mechanical,
+    bar-copying surface; stasis in the 4/4 pin bars; too short, nothing pulls; the floor rising into M2.
   - **The anti-copy gate** (`docs/Tier3_Design/cello_prelude_passage.md` §7.8), on every registered piece after
     the checker and before any read:
     `.venv\Scripts\python.exe tools\analysis\anticopy_cli.py --slice <slice> --db D:\projects\serenda\corpus\canonical.db --note <piece>.note --trace <piece>.trace`.

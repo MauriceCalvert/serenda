@@ -1,6 +1,8 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
-**Status (2026-09-25): DESIGNED, not built; revised after three critics (lessons and rulings, Chaz, violin
+**Status (2026-09-25): BUILT THROUGH COMMIT 6** -- C0's five commits and C1's flip: the cello composes on the
+passage engine and the weave is deleted (§5.5 and §7.10-§7.12, *As built*); next the registration (commit 7) and
+the read (commit 8). **Designed and revised after three critics (lessons and rulings, Chaz, violin
 preservation), every item applied or refused with a measured reason (§10, the fix ledger), then a verification
 pass whose two residues and seven fixes are applied (§10.1). No ruling is owed
 before the build; every decision that is not the operator's is tagged `ruled: goal-2026-09-24` (his /goal:
@@ -409,6 +411,61 @@ bannered docs and archives). `solo_line_walk_inputs_test` then holds the chain t
 chain both preludes run (S8.11–S8.12); with `cello_prelude_rules_layer.md` and `cello_prelude_phrasing.md` it is the
 corpus measurement record 133 files cite.
 
+**As built (commit 6, the deletion).** The map held; measured with the repo's M008 counter on the tree before the
+deletion and after it:
+- **Deleted whole:** the 42 `solo_line_*` modules (1,757 statements) and the 10 `common/domain_*` modules (353):
+  2,110 statements in 52 files. **Trimmed:** 240 statements over 14 kept modules -- `solo_line_plan` 70 → 13,
+  `solo_line_trace` 60 → 4, `solo_line_tiles` 42 → 16 (`to_midi` went too: its callers were all the weave's),
+  `solo_line_walk_rules` 42 → 17 and `solo_line_walk` 80 → 78 (the device path), `solo_line_walk_anchors` 61 → 57,
+  `solo_line_slice` 15 → 14, `domain_figure` 37 → 10, `domain_model_parts` 69 → 36, `domain_form` 24 → 21, `base`
+  59 → 56 and one each in `domain_brief`, `domain_frame` and `domain_walk_plan`. **src 51,570 → 49,220: 2,350
+  statements removed** (the estimate was about 2,320). Every edited module stays within M008 (the largest,
+  `solo_line_walk`, 78; its largest function, `step`, 17).
+- **Files deleted: 108 in this half** -- 52 src, 7 tests (the other 7 of §5.5's 14 went at the flip, which could not
+  collect them), 14 tools and 35 data files (19 grammar YAML, `data/models/` whole with its `_readme.md`, 12 mined
+  YAML). The census chain's 8 miners, 8 mined YAML and `provenance.json` are kept (R7).
+- **The device path went whole**, not only its loop: `BarRule.refused` and `BarRule.in_device` were empty and
+  False on every frame, so the walk's `step` lost the two branches they fed and `_links` returns the static
+  pedals' holds alone. The walk test's two device refusals went (70 → 68 items); the walk-inputs test holds the
+  chain to ten fields and drops its model-plan field check (`solo_line_frame_test` holds `FrameWalkView` to
+  `WalkPlan` field for field, and its count of the Protocol's fields goes 11 → 10: the one line the prediction
+  missed, caught by its first run), 13 → 12.
+- **Two follow-throughs the map did not list:** `solo_line_slice.slice_dir` lost its `kind` parameter (one kind was
+  left, `grammars`; the refusal's text is unchanged), and the walk anchors' `tonic_bars` and `dominant_bars` became
+  module-private (their other reader was the deleted `pinned_bars`).
+- **The two renamed tests:** `tests/analysis/bowed_prelude_grammar_test.py` gates `walk_free.yaml` alone, its
+  reference stamp `walk_free.yaml`'s own `corpus.stamp`; its sum fixture moved from the deleted `style.yaml` to
+  `census.yaml`'s per-prelude hand spans (33 + 65 = 98). The stamp red is gone with `walk.yaml`.
+  `tests/analysis/solo_line_rules_piece_free_test.py` holds every rule file of every declared slice (the list, its
+  skip and its shrink check gone), and `check_the_form_rules_are_on_the_clean_side` reads every `frame.yaml`.
+- **The retired knob:** `figure_hold_windows` left `ResolvedBrief`, the resolver and `_READ_BY_RESOLVER`, and
+  `brief_resolver_genre._RETIRED_KNOBS` refuses it with the reason.
+- **The import proof:** `pytest --collect-only -q tests` collects 7,591 with 0 errors; the closure
+  (`scratchpad\build6b\closure6b.py`, chaz's `closure.py` adapted to read the deleted domain names from the pre-deletion
+  tree and to check the trimmed names) finds 0 imports of a deleted module or name and 0 new orphans (the 13
+  orphans before and after are `vendor.barok` modules); no def in a kept `solo_line_*` or edited domain module
+  is unreferenced. The name scan (`scratchpad\build6b\scan.py`) finds the deleted names only in the three bannered docs,
+  this design, the archives and `workflow/completed/`, plus the dated build records that name what they built
+  and now say it was deleted (`violin_prelude.md`'s V1 record, `algorithmic_fingerprints.md`,
+  `fingerprints_w4_octaves.md`, `prelude_voices.md`, `workflow/continue_code_drain.md`) and the one functional
+  mention, the retired knob's own entry.
+- **The gate, after the deletion.** The violin screen (six pieces against the branch-point baseline): 18
+  `.note/.mid/.trace` files, 0 bytes; each `.brief` 74 → 73 fields, differing exactly in `walk_grammar` (commit
+  1) and the lost `figure_hold_windows: 0`. Set V and the harness under both genres, one file at a time: frame
+  census 210, frame 33, frame rules 61, frame swap 34, passage 144, passage rules 36, reach 2 (the union finds no
+  dead def), passage census 66, engines 21, walk 68, walk inputs 12, quality 41, frame values 10, repetition
+  pedal 28, brief keys 12, valve 12, promotion 17, `solo_line_test` 11 -- all passed. Anti-copy 30 and Bach
+  through the checker 16 RAN on `canonical.db` (`SERENDA_CORPUS`), 0 skipped; the brief round trip 15; the 15
+  roster sweeps green, none composing the cello in B major. Node ids against the flip's: every one kept but the
+  deleted files' parametrisations and the checks named above.
+- **Owed to the operator, not done:** §7.9's `CLAUDE.md` row. The build ran under a delegated session whose
+  harness refuses an agent-directed change to `CLAUDE.md`, so the row still points at
+  `cello_prelude_rules_layer.md`, whose SUPERSEDED banner now names this design and says R10 still binds. The
+  row it should read: *"The solo cello prelude | `docs/Tier3_Design/cello_prelude_passage.md` -- the cello on the
+  violin's passage engine (C1). **R10 still binds: composing never reads a named Bach piece.** The superseded
+  `cello_prelude.md` (its S8.11-S8.12 the walk both preludes run), `cello_prelude_rules_layer.md` and
+  `cello_prelude_phrasing.md` are the measurement record."*
+
 ---
 
 ## 6. Stages
@@ -559,6 +616,16 @@ the file's `rulings:` header; any `min`, `max` or `band` key; a section that doe
   two passages of one piece are one witness, slice B §2c and violin §6.3). The violin's `lengths.departure` (1010/1
   27–29 and 46–48, noted by V1 itself as "both witnesses are one piece") is re-tagged `door: provisional, ruled:
   goal-2026-09-23` in the same commit: 0 bytes.
+
+**As built (commit 6, the cello's rule files).** Each file's `rulings:` header quotes, dated and verbatim, the
+rulings its own records cite: `frame.yaml` Q2, Q4, op-2026-09-18 and goal-2026-09-24; `passages.yaml` Q4,
+op-2026-09-18, op-2026-09-18-register and goal-2026-09-24. goal-2026-09-24 quotes the /goal and the §4.2 sentence
+without its bracketed sources, so every clause a `goal-2026-09-24` sentence door quotes is verbatim in it. Where
+§7.0 gives Q2 the `grain` and the `summit` and §7.4/§7.5 tag the grain and the 4/4 run `ruled: goal-2026-09-24`
+(Q2's clause), the per-record tags are built: Q2 is cited by `lengths.summit` alone, the one summit record no
+section below tags (V1's own tag). `walker` (two pieces) and `departure_bass` (four) are witnessed laws with no
+door; `dominant` is the 5/5 law. The cello's `sections` record cites no ruling (Q11 is the violin's; its order is
+witnessed by the record's four pieces).
 
 ### 7.1 What C1 must earn, and what it leaves out
 
@@ -986,6 +1053,23 @@ commit-5 restatements for V1.1's owner: every restated record and its provenance
   brief (measured to hold, `chaz\roundtrip.py`); the 15 roster sweeps (A §3.9) resolve or compose the cello; a sweep
   that composes it in B major is a hard stop (fix the sweep to ask for a property, never widen the genre).
 
+**As built (commit 6, the flip).** The cello joins every harness test through
+`tests/fixtures/passage/cello_prelude.yaml`. Two tables grew for a second metre: a gate key's summit is keyed by
+metre (one key's 3/4 and 4/4 summits differ), and `check_the_sections_are_the_q11_order_with_their_bars` adds the
+metre to its id where a genre draws two (two metres share a timing, head and length; every violin id unchanged).
+Both expectation files state the LOADED values of the four mandatory records, which
+`check_the_mandatory_records_load_as_the_expectation_file_states` asserts by name (Chaz, commit 5's review). Of the checks commit 2 marked generic, all pass under the
+cello unchanged (the Bach opening class, the census anchor laws, the loader must-rejects at generic positions, the
+malformed draw, the grain) but one: the literal-apex fixture placed the ORIGINAL's apex on the shifted instrument,
+which lies over the shifted cello's compass top (A-flat4 over G4), so the fixture now places the shifted apex on
+the original, which every genre's plan admits. The cello declares two kinds only its tables reach: `pedal` (F-sharp
+minor's open-A3 PEDAL in both metres; the 4/4 piece's stopped twin refused) and `opening_head` (the 4/4 head with T
+on beat 4's head). The weave's tests that could not collect once no genre named the weave went at the flip
+(`tests/solo_line_fixtures.py`, with `genre_fixture.engine_field`, its only reader, and the six files importing it);
+`solo_line_engines_test.py` is re-grounded (the weave's walk-grammar check becomes the named engine refusing a brief
+with no walk grammar; the per-engine roster read is `engine_genres`) and `solo_line_test.py`'s model checks became
+frame draws.
+
 **Run only at the gates** (E009), one file at a time, serially (parallel runs on this machine return empty, slice D §5).
 
 ### 7.11 Build order, commits and screens
@@ -1115,6 +1199,17 @@ E 27 ~ 1010/1 49; E♭ 18 ~ 1009/1 13 and 1011/1 25, 22 ~ 1010/1 49). The hard g
 (`reviser\out\probe_entry_third.txt`), the rising free bass (`probe_rise.txt`, `m1_rise.txt`,
 `census_all24_rise.txt`: 102/102, the same walks and realisations, 0 errors), and the 4/4 half-bar pin cycle
 (`census_gate_r1.txt`: the backstop fires in E major).
+
+**As built (commit 6, the flip).** The reviser's census script, run on the worktree's own code with the slice named
+`cello_prelude` and the walk grammar `bowed_prelude`, reproduces both prototype runs line for line: the four
+registered pairs (94,023 walks, 106,042 realisations, 24 lines 0 errors, `literal_repeat` without P1 on F♯ minor's
+six only) and the 24-tonic census (102/102, 48 on #1, B♭ late #482, 2,095,530 walks, 2,362,512 realisations, 204
+lines 0 errors, 2 `bar_shape_repeat` warnings); B major refuses at the coordinates (*"the apex D#5 lies above the
+compass top D5"*). The harness's GATE is every combination of each gate key's mode, as the violin's is: 18
+placements of nine draws (Fm, F♯m 3 each; E, E♭ 6 each), 390,510 walks and 440,364 realisations, each placement's
+counts the 24-tonic census's line for it; §7.12's 94,023 / 106,042 are the four registered placements among them,
+asserted placement by placement, with every bar §7.13 fixes and the four summits of §7.5 as emitted. Every sampled
+line through the engine (6 per placement, 108) is error-free, and the −7 twin writes every bar a fifth lower.
 
 ### 7.13 Registration, pre-registration and prediction
 

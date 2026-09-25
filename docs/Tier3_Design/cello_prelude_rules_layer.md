@@ -1,5 +1,12 @@
 # The cello prelude's RULES LAYER — study, rules, compose, with a one-way valve
 
+> **SUPERSEDED 2026-09-25 by `docs/Tier3_Design/cello_prelude_passage.md`.** The cello prelude composes on
+> the violin's passage engine (C1); the rules island this document designed -- the drawn form, the archetypes,
+> the devices, the synthesised plan -- was deleted with the weave (that design's §5.5). **R10 still binds**:
+> study -> rules -> compose, and composing never reads a named Bach piece; its valve is
+> `tests/analysis/solo_line_rules_piece_free_test.py`, over every solo-line slice. The study half and its
+> measurements (S12.7 among them) stay the record the rewrite cites.
+
 Operator ruling, 2026-09-20, given as three steps:
 
 > 1. *study bach's cello preludes, their vocabulary, grammar, phrasing, etc.*

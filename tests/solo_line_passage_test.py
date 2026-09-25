@@ -7,7 +7,7 @@ notes read as a listener's score would be:
 
   * the summit: D the lowest note on slot 1 and T on the next downbeat; the summit's run rising by step to the apex
     and falling by step from it; the apex the piece's unique maximum; the bar the genre's table in every gate key
-    (the violin's: S11.5's);
+    and metre (the violin's: S11.5's);
   * the opening comes back note for note; the last bar sounds one pitch at a time, its last note held;
   * the engine states the frame's draw in the trace, which a pre-registration reads (S11.12);
   * the registered bars: each pin passage's first bar, and the openings, as the design wrote them (S11.12);
@@ -79,7 +79,7 @@ def check_the_summit_is_a_run_to_the_apex_over_d_resolving_to_v(genre: PassageGe
         pitches[peak] - pitches[peak + 1] in _STEP)
     assert pitches[peak] == plan.apex and [n.pitch for n in line.notes].count(plan.apex) == 1 and max(
         n.pitch for n in line.notes) == plan.apex, f"{key}: the apex {midi_name(plan.apex)} is not the unique maximum"
-    assert tuple(midi_name(p) for p in pitches) == genre.expected.summits[key]
+    assert tuple(midi_name(p) for p in pitches) == genre.expected.summits[key][plan.draw.metre]
 
 
 @pytest.mark.parametrize("genre, index", each_placement())

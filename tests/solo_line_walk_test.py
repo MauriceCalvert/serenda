@@ -9,10 +9,12 @@ the frame census's, exact per placement (`solo_line_frame_census_test`): the str
 
 Retired with the model-file plans (`cello_prelude_passage.md` S7.10, A's D-A6): the S3a gate, which held one model
 plan's link and degree shares to Bach's downbeat grid for that one piece (the grid left `walk_free.yaml` with it), and
-the checks that a model's devices sound at its bars. No product plan carries a model's architecture.
+the checks that a model's devices sound at its bars. The walk's device path itself, and its two refusals (a device
+forced against a static hold, a bar line both forced and refused), left with the weave (S5.5): no plan carries a
+device. No product plan carries a model's architecture.
 
 Every refusal ships the input it must reject (E007), built on a gate plan's own architecture with nothing conditioned:
-its arrival or its dominant block made a STATIC pedal, a device laid over it, or a grammar that cannot close a region.
+its arrival or its dominant block made a STATIC pedal, or a grammar that cannot close a region.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from dataclasses import replace
 
 import pytest
 
-from common.domain import FrameWalkView, PlanDevice
+from common.domain import FrameWalkView
 from composition_model.solo_line_walk import draw_walk, start_state, step, walk_roots
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, natural_scale
 from composition_model.solo_line_walk_grammar import WalkGrammar
@@ -32,7 +34,6 @@ from tests.solo_line_frame_fixtures import (DRAWS, GENRES, PassageGenre, each_pl
 from theory.harmony_scale import parse_key
 
 _GENRE = GENRES[0]          # the refusals are built on one genre's first gate plan: the chain they test is every genre's
-_CHORDS = 4                 # the chords of each device a refusal lays over the plan
 
 
 @functools.lru_cache(maxsize=None)
@@ -56,11 +57,6 @@ def _static_block(view: FrameWalkView) -> FrameWalkView:
     pedals = list(view.pedals)
     pedals[view.block] = replace(pedals[view.block], changes_harmony=False)
     return replace(view, pedals=tuple(pedals))
-
-
-def _chords(first: int) -> tuple[int, ...]:
-    """The bars a device's chords fall on, one a bar from `first`."""
-    return tuple(range(first, first + _CHORDS))
 
 
 @pytest.mark.parametrize("genre, index", each_placement())
@@ -115,28 +111,6 @@ def check_anchors_that_disagree_refuse() -> None:
     assert pedals != view.pedals, "the fixture needs the pedal run the arrival opens"
     with pytest.raises(AssertionError, match=f"bar {cadence} admits no root"):
         bar_rules(plan=replace(view, pedals=pedals), admits={}, guarded=frozenset())
-
-
-def check_a_device_forced_against_a_static_hold_refuses() -> None:
-    """A chain across a static pedal would have to move where the pedal holds."""
-    view = _static_block(_view())
-    bars = _chords(view.pedals[view.block].first_bar)
-    chain = PlanDevice(kind="chain", classes=("falling_fifth",), first_bar=bars[0], last_bar=bars[-1], positions=bars)
-    with pytest.raises(AssertionError, match="is forced to"):
-        bar_rules(plan=replace(view, devices=(chain,)), admits={}, guarded=frozenset())
-
-
-def check_a_line_both_forced_and_refused_refuses() -> None:
-    """A sequence ending where a chain begins with its own class forces what the chain refuses."""
-    view = _view()
-    run = _chords(next(p.first_bar for p in view.phases if p.name == "statement"))
-    chain = _chords(run[-1])
-    devices = (PlanDevice(kind="sequence", classes=("falling_fifth", "rising_step"), first_bar=run[0],
-                          last_bar=run[-1], positions=run),
-               PlanDevice(kind="chain", classes=("falling_fifth",), first_bar=chain[0], last_bar=chain[-1],
-                          positions=chain))
-    with pytest.raises(AssertionError, match="which a device refuses there"):
-        bar_rules(plan=replace(view, devices=devices), admits={}, guarded=frozenset())
 
 
 def check_a_grammar_that_cannot_close_a_region_refuses() -> None:

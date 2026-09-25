@@ -1,62 +1,56 @@
-# The solo-cello prelude (docs/Tier3_Design/cello_prelude.md).
+# The solo cello prelude, C1 (docs/Tier3_Design/cello_prelude_passage.md S7).
 #
-# Three measured rounds on BWV 1007, 1008 and 1009 say what this music is: ONE line that states a
-# chord per bar over a planned bass and re-hears its own figure as the harmony turns underneath it
-# (S8.1). The keyboard prelude genres are untouched beside it -- their half-bar clock, their
-# two-stream break events and their keyboard register frame are all measured wrong for this music
-# (S2.2, S2.9), which is why this is a new Form rather than a knob on `prelude.yaml`.
+# The second genre on the ONE `solo_line` Form's `passage` engine, the violin's (violin_prelude.md S11): one
+# sounding line carrying its own harmony, in running semiquavers. The engine draws a key-free FRAME from the
+# slice's authored rule files (a statement over a tonic pedal, a departure, pin passages, an approach, a summit
+# reached by a run, a cadence, the opening's return and a rising last bar), places it on the instrument, walks the
+# harmony on what that frame can stand on, and re-fits each passage's figure bar by bar. Every musical decision is
+# a RECORD in data/grammars/cello_prelude/ with witnesses from two pieces or a door tagged with its ruling; the
+# cello's differences from the violin are record VALUES the engine implements generally (the dominant above the
+# tonic, fall voicings a fifth above their bass, pins at T+19, the departure's bass on its applied dominant's
+# third, and the 4/4 half-bar clock), never code; nothing musical is decided here.
 #
-# STAGE: R10's wiring (docs/Tier3_Design/cello_prelude_rules_layer.md S12) on the woven surface. No
-# model piece is drawn (R10 retired ruling R4): the metre and key itinerary are synthesised from the
-# promoted form rules, the length and phases come from a drawn FORM ARCHETYPE, and the key regions,
-# pedals, apex, close and harmonic devices are assembled by the rules. Bach's walk is conditioned on
-# that plan, some falling fifths become applied dominants, one bass and one top anchor are planned per
-# bar, and the SURFACE is woven between them (S4e, S21), one principal figure held over stretches
-# (#0513). Only the surface tables are still read from a model file -- the one in the piece's own
-# metre, chosen, not drawn (rules layer S6.4). The S4d cell line (one CELL per notated beat, ruling R8)
-# is SUPERSEDED and composes nothing; it is kept (violin V1 ruling Q14) with #0492's reds. Still owed:
-# a surface from piece-free tables (S4's engine swap and S5, rules layer S12.6) and the FRAME blind Bob
-# found missing -- no statement, return, summit or cadence (rules layer S12.7).
+# Layered (F3): FORM from the seven bowed running preludes, HARMONY from the shared bowed_prelude walk grammar,
+# IDIOM from the six cello preludes, INSTRUMENT facts from data/instruments/cello.yaml only (S4.1). Composing
+# never reads canonical.db and never a named Bach piece (R10).
+#
+# C1's gate (S7.13): F minor 3/4 early h2 seed 1006, F-sharp minor 4/4 early h1 seed 1002, E 4/4 late h1 seed
+# 1002, E-flat 3/4 early h1 seed 1012, each the lowest seed >= 1000 whose drawn frame takes that combination.
+# Every other key composes; B major refuses at the coordinates (its apex D-sharp5 lies over the compass).
 occasion:            prelude
 # The solo line: one voice, its own harmony. A technique, not a genre (M009).
 form:                solo_line
 idiom:               broken_chord
 
-# One voice. The Form's whole point, and the reason `voice_count: 1` was admitted at resolve.
+# One cello, one line.
 voice_count:         1
-# One chord per bar, hand-measured at 0.91 / 0.89 / 0.98 of bars against the keyboard preludes'
-# 0.13-0.23 in 4/4 (S2.2). The half-bar clock is NOT used here.
+# One chord per bar: the frame's walk states one root per bar line.
 harmonic_rhythm:     bar
-# The corpus slice this genre plans from: its promoted grammar (data/grammars/cello_prelude/: the form
-# rules, archetypes and devices the plan is drawn from) and its model files (data/models/cello_prelude/),
-# read only for the surface tables of the piece's own metre. No model is followed (R10 retired R4), so
-# a minor piece is reachable (rules layer S12.6); the 1008 minor model is still not promoted (R5).
+# The grammar slice the passage engine plans from: frame.yaml (the pools, keys, apex, span, lengths and sections)
+# and passages.yaml (the pins, the walker, the figures, the re-fits, the opening, the summit and the last bar),
+# under data/grammars/cello_prelude/. The passage engine reads no models directory.
 plan_models:         cello_prelude
-# The LINE ENGINE that plans and draws the line (`composition_model/solo_line_engines.py`, registry
-# dispatch): `weave`, the rules' drawn form with Bach's walk on it and the woven surface.
-line_engine:         weave
-# The slice whose walk grammar (data/grammars/<slice>/walk_free.yaml: the free moves and the
-# applied-dominant shares) the harmonic walk follows -- the bowed preludes' shared harmony, hand-read over
-# BWV 1007/1-1009/1 (cello_prelude_passage.md S5.3).
+# The LINE ENGINE (`composition_model/solo_line_engines.py`, registry dispatch): `passage`, the frame of held
+# passages and gestures (S7.7).
+line_engine:         passage
+# The harmonic walk and its applied-dominant shares follow the bowed preludes' shared hand-read walk grammar
+# (data/grammars/bowed_prelude/walk_free.yaml, BWV 1007/1-1009/1; S5.3), conditioned on the frame.
 walk_grammar:        bowed_prelude
+# Unaccompanied cello (data/consorts/cello_solo.yaml): one sounding body, whose instrument file is the only source
+# of the frame's coordinates (the compass C2-D5, the open strings C2 G2 D3 A3).
 consort:             cello_solo
-# How many consecutive FIGURE WINDOWS the line holds its principal figure -- THE OPERATOR'S DIAL
-# (#0513, ruling 2026-09-21: "leave the hold length as a dial", lengthen it if the piece still sounds
-# forgetful). Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows over
-# BWV 1007, 1009 and 1010, so six is the family's own length; the SHARE those stretches cover is the
-# family's 0.200 and is not a knob (`solo_line_weave_figure`). A whole-piece hold is REFUSED by the
-# same ruling: it risks a monotone forty-bar piece.
-figure_hold_windows: 6
-# One staff. The clef is chosen from the line's own register, so a cello line reads in bass clef.
+# One staff; the clef is chosen from the line's own register, so a cello line reads in bass clef.
 engrave_solo:        true
-
-# The drawn form archetype's own phases decide a piece's length (their sum, rules layer S9.3), so this
-# is the scope band the rest of the resolver needs, not the piece length.
+# The grain the tempo is counted in: running semiquavers, the texture sentence's "one unbroken running line of
+# semiquavers" (passages.yaml `grain` is the same sixteenth for the surface).
+base_subdivision:    16
+# Declared because every genre must; the passage engine PINS the frame's drawn metre (`pinned_metre` ->
+# frame.yaml's metre pool, 3/4 or 4/4), so this value is never composed in on its own.
+metre:               [3, 4]
+# The scope band the rest of the resolver needs; the frame's sections decide the length (20 + 2h bars early,
+# 25 + 2h late), and `scope` does not truncate a frame's key itinerary.
 scope:               medium
-# Declared because every genre must; the SYNTHESISED metre governs (`pinned_metre` ->
-# `solo_line_synth.synthesized_plan`, drawn from the metres the form rules attest, rules layer S12.1),
-# so this value is never composed in on its own.
-metre:               [4, 4]
-# Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude.
+# Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude; 59 bpm in both metres,
+# the 3/4 rate the operator called "tempo is perfect" (S7.7).
 default_affect:      Zaertlichkeit
 humanisation_intensity: 0.4

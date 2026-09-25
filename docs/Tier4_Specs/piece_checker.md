@@ -378,8 +378,8 @@ hands `find_loops` the bowed solo's strings alone, so every other texture -- and
 `None` (the keyboard episode's cross-rep count, `find_loops_in_notes` and so `tools/repetition_cli.py`)
 -- is judged without P1. Calibration, measured on the built checker over one-line readings of the
 violin family F3 and the cello preludes on today's corpus, and COMMITTED as the test
-`tests/analysis/checker_bowed_preludes_test.py` (`cello_prelude_passage.md` §7.8; it replaces
-`data/mined/cello_preludes/checker_calibration.yaml` as the record): F3 `literal_repeat` 5 -> 3 (residues
+`tests/analysis/checker_bowed_preludes_test.py` (`cello_prelude_passage.md` §7.8; it replaced the cello
+miners' checker-calibration file as the record, and that file left with its miner at the cello rewrite, §5.5): F3 `literal_repeat` 5 -> 3 (residues
 1006/1 bars 92-93; 1005/4 bars 35-36, 95-96, all kept as errors), cello 10 -> 8. *(Corrected 2026-09-25:
 this read 7 -> 5, with 1005/4 77-78, 137-138 and 197-198, measured before the 2026-09-23 corpus rebuild,
 whose 1005/4 source wrote its repeats out.)*

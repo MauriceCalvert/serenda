@@ -1,11 +1,18 @@
-# The POPULATION this slice's rules are drawn from (docs/Tier3_Design/violin_prelude.md S11.7;
-# cello_prelude.md S8.9, rules layer S2). The instrument is the one the genre's consort binds, never
-# restated here (A007).
+# The POPULATION the solo cello prelude's rules are drawn from (docs/Tier3_Design/cello_prelude_passage.md S4.1,
+# S5.2). The instrument is the one the genre's consort binds (data/instruments/cello.yaml), never restated here
+# (A007).
+#
+# Layered (F3): the FORM from the seven bowed running preludes (F4: 1006/1's Preludio and the six cello preludes),
+# the IDIOM from the six cello preludes -- 1011/1 (scordatura) and 1012/1 (five strings) giving instrument-free
+# facts only -- the HARMONY from the walk grammar the genre names (the shared bowed_prelude slice, whose
+# population is declared there, once, A007), the INSTRUMENT from its own data file only.
 #
 # Moves no note: nothing on the compose path reads it. `population` is PROVENANCE: the piece-free valve
-# (tests/analysis/cello_prelude_rules_piece_free_test.py) refuses any number of `catalogue` wherever a
-# composer could read one in this slice's rule files -- the six suites and 1006, whose Preludio joins the
-# bowed-prelude family the frame study measured.
+# (tests/analysis/solo_line_rules_piece_free_test.py) refuses any number of `catalogue` wherever a composer
+# could read one in this slice's rule files, and the anti-copy gate (src/analysis/anticopy/) gates a line against
+# every movement of `form` and `idiom` beside the rule files' witnesses.
 schema_version: 1
 population:
   catalogue: [BWV 1006, BWV 1007, BWV 1008, BWV 1009, BWV 1010, BWV 1011, BWV 1012]
+  form: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
+  idiom: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]

@@ -6,13 +6,10 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from common.domain_bass import BassAnchor
-from common.domain_top import TopAnchor
 from common.domain_figure import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
-from common.domain_model_plan import ModelPlan
 from common.domain_span_texture import OwnerSchedule
 from common.domain_plan import (
     EntrySpec,
@@ -90,18 +87,6 @@ class FormalPlan:
     # against it. None where the genre
     # declares no `register_slice:` and on the canon path, whose by-construction band is its own (S4.7).
     register_frame:     RegisterFrame | None = None
-    # The solo line's architecture in the drawn key, carried from `PlanSpans.model_plan`
-    # (cello_prelude.md S8.10): drawn from the promoted rules since R10 retired ruling R4's one-model
-    # draw (cello_prelude_rules_layer.md S12.1), with only its surface tables read from a model file.
-    # The render reads it here instead of drawing it again (A005). None for every other Form.
-    model_plan:         ModelPlan | None = None
-    # The planned bass, one anchor per bar (cello_prelude.md S8.13), carried from `PlanSpans.bass`: the
-    # line stands on it (S4). Empty for every Form that plans no bass of its own.
-    bass:               tuple[BassAnchor, ...] = ()
-    # The planned upper strand, one anchor per FIGURE WINDOW (cello_prelude.md S19), from `PlanSpans.top`:
-    # the line reaches it as it stands on the bass, which is what makes the texture compound. Empty for
-    # every Form that plans no upper strand of its own.
-    top:                tuple[TopAnchor, ...] = ()
     # The planned LINE, note by note (cello_prelude.md S8.14), carried from `PlanSpans.line`: the Form
     # planned it with the grid so the grid can carry what it sounds, and the render only emits it. Empty
     # for every Form whose render lays its own surface.

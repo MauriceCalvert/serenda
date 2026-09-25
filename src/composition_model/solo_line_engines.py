@@ -12,11 +12,12 @@ forwards each call unchanged. What every engine shares stays on the Form: the in
 solo line states no subject, appends no cadence) and the render, which only emits the planned line.
 
 Registered:
-- `weave` (`solo_line_weave_engine`) -- the cello's: the rules' drawn form, Bach's walk conditioned on it,
-  a bass and a top anchor per bar, and the woven surface between them.
 - `passage` (`solo_line_passage_engine`) -- a FRAME of held passages and gestures drawn from the slice's
   rule files and placed on the instrument, the walk conditioned on what its surface can stand on, and each
-  passage's figure re-fitted bar by bar (`docs/Tier3_Design/violin_prelude.md` S11).
+  passage's figure re-fitted bar by bar (`docs/Tier3_Design/violin_prelude.md` S11). Both preludes take it
+  (`docs/Tier3_Design/cello_prelude_passage.md` S5.1); the cello's first engine, the weave, was deleted when
+  the cello moved onto it (S5.5). One entry is still a registry: the genre file names its engine, and a
+  name the registry lacks refuses with the legal set.
 """
 from __future__ import annotations
 
@@ -26,7 +27,6 @@ from typing import Protocol
 from common.domain import CadenceSpec, DramaturgicArc, GeneratedSubjectPair, ResolvedBrief, Scoring
 from composition_model.base import PlanSpans
 from composition_model.solo_line_passage_engine import PassageEngine
-from composition_model.solo_line_weave_engine import WeaveEngine
 from rng import RngSource
 from tracer import Tracer
 
@@ -55,7 +55,7 @@ class LineEngine(Protocol):
 
 
 # Keyed by each engine's own `name`, as `composition_model.MODELS` is by each Form's.
-ENGINES: dict[str, LineEngine] = {engine.name: engine for engine in (WeaveEngine(), PassageEngine())}
+ENGINES: dict[str, LineEngine] = {engine.name: engine for engine in (PassageEngine(),)}
 
 
 def line_engine(*, name: object) -> LineEngine:

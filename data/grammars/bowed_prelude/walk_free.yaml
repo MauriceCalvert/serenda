@@ -3,7 +3,7 @@
 # it, each through its genre's `walk_grammar:` (docs/Tier3_Design/cello_prelude_passage.md S5.3); the
 # design is docs/Tier3_Design/cello_prelude.md S8.11-S8.12 (build stages S3a, S3b). Every `value` is a
 # verbatim leaf of data/mined/cello_preludes/, named by its `source`, and re-derived by
-# tests/analysis/cello_prelude_grammar_test.py (R7). Contract: _readme.md beside this file.
+# tests/analysis/bowed_prelude_grammar_test.py (R7). Contract: _readme.md beside this file.
 # The free grammar is read at each bar's DOWNBEAT on the hand grid -- the census's statistic 6 -- because
 # the walk draws one chord per bar; the applied shares count every hand span before a falling fifth.
 schema_version: 1
@@ -21,11 +21,11 @@ free_grammar:
   note: >-
     The downbeat bar lines OUTSIDE the static pedals and the hand devices, by the mode of the leaving
     chord's key and the degree it leaves. `moves` is where it went (the arriving degree in its OWN bar's
-    key, as the hand grammar reads a region seam); `holds` how often it stayed. The walk draws its free
-    bars from these alone: the devices carry their own links at the model's bars, and the span table in
-    walk_degrees.yaml counts both, so drawing from it would sound the chains' falling fifths twice. A
-    degree missing from `holds` was never left freely, so it is never held; one missing from `moves` is
-    never left by a free move.
+    key, as the hand grammar reads a region seam); `holds` how often it stayed. The walk draws every free
+    bar from these alone. Bach's devices are left out of the count, and the walk places none (its device
+    path left with the weave, cello_prelude_passage.md S5.5); a span table counting the devices' links
+    would sound the chains' falling fifths as free moves. A degree missing from `holds` was never left
+    freely, so it is never held; one missing from `moves` is never left by a free move.
   preludes: [BWV 1007, BWV 1008, BWV 1009]
   basis: hand
   moves: {value: {major: {I: {II: 7, IV: 2, V: 3, VI: 1}, II: {I: 1, III: 1, V: 5}, III: {I: 1}, IV: {III: 1, V: 1}, V: {I: 9, II: 1,

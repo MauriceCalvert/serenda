@@ -43,9 +43,10 @@ chords over the stopped A2 -- was a four-run on a stopped pitch, a false error. 
 it passes, three single stopped A2s still fail, and the cello control's `dead_repeat` goes 12 -> 10
 (1008/1 bar 59, 1012/1 bar 30).
 
-The generator half of the same law is `composition_model.solo_line_weave_deal` -- no slot of a figure
-window sounds the seat the slot before it sounded -- which satisfies every clause by construction and
-puts the surface's only repeats on the window boundary, i.e. on the beat.
+The generator half of the same law was the cello weave's figure-window deal, deleted with the weave
+(`docs/Tier3_Design/cello_prelude_passage.md` S5.5). The passage engine, which composes both bowed
+preludes, is held to it by its census (`tests/solo_line_passage_census_test.py`): no realisation of any gate
+placement sounds one pitch three times running (S7.8).
 """
 from __future__ import annotations
 

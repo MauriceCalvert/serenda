@@ -2,8 +2,8 @@
 
 `docs/Tier3_Design/cello_prelude.md` S2.2 and S8.11. ONE definition, read by the cello-prelude mines
 (`tools/mine_cello_prelude_chains.py` publishes the hand chains, the period-2 runs and the link shares
-on it; the census's downbeat links reuse it) and by the solo line's walk, which holds those same classes
-at the model's bars. A walk that classed its moves any other way could not be judged against the mines.
+on it; the census's downbeat links reuse it) and by the solo line's walk, which caps a run of one class
+with it. A walk that classed its moves any other way could not be judged against the mines.
 
 A move is classed by the semitones UP from one root to the next: 1-2 a rising step, 3-4 a rising third,
 5 a falling fifth, 7 a rising fifth, 8-9 a falling third, 10-11 a falling step. A tritone is a FIFTH when
