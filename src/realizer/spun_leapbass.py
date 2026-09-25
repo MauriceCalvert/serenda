@@ -21,7 +21,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.seam_carry import SeamCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_request import SecondVoiceRequest, SpunSpanRender, owes_root
@@ -114,12 +114,12 @@ def _render_spun_leapbass_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     seed_pos: int | None,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> SpunSpanRender:
     """Render one toccata span: the drawn cell tiled per chord in the running voice over the
     leaping bass, every bar soprano-led (the fixed-division contract never swaps)."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_leaping_bass, seed_pos=seed_pos, label="SpunLeapbass", tracer=tracer,
-        carry=spun_carry)
+        carry=carry)

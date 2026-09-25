@@ -42,7 +42,7 @@ class SecondVoiceRequest:
     one half of it on a half-bar-clock piece (prelude_break_plan.md S5.3 B3). ``prev_pos`` is the
     threaded voice-leading state -- the previous window's, and at a span's first window the span's
     companion seed (``render_spun_span``'s ``seed_pos``), None at every unseeded span start -- and ``prev_fig`` /
-    ``prev_sup`` the previous window's / span's closing pair (the SpunCarry, finding 0177);
+    ``prev_sup`` the previous window's / span's closing pair (the seam carry, `seam_carry.SeamCarry`, finding 0177);
     ``raised_pcs`` is empty on a diatonic slot."""
     fig_notes:    list[RawNote]        # this window's figure notes, already seated and spelled
     base_pos:     int                  # the second voice's diatonic base position for the window
@@ -63,8 +63,8 @@ class SecondVoiceRequest:
                                        # so the quality bias is then inert
     chord_pcs:    frozenset[int]       # the window's chord: what a moving voice sounds where a chord
                                        # changes INSIDE the bar (the B3 refit's line onset)
-    prev_fig:     tuple[Note, ...]     # the seam carry: previous close, figure voice
-    prev_sup:     tuple[Note, ...]     # the seam carry: previous close, second voice
+    prev_fig:     tuple[Note, ...]     # the seam carry (SeamCarry): previous close, figure voice
+    prev_sup:     tuple[Note, ...]     # the seam carry (SeamCarry): previous close, second voice
     root_pin:     "RootPin | None"    # the plan's ROOT PIN for this window's second voice
                                        # (#0381), or None where it owes no root statement:
                                        # the family reads it, never re-derives it

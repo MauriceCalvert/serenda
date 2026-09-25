@@ -39,11 +39,7 @@ from register.skeleton import key_pos_midi
 from common import voice_layout
 from register.span_frame import SpanRoles, span_roles
 from realizer.spun_bar import _bar_fig_notes
-from realizer.spun_carry import (
-    EMPTY_SPUN_CARRY,
-    SpunCarry,
-    bar_spun_carry,
-)
+from realizer.seam_carry import SeamCarry, window_close
 from register.chord_window import ChordWindow, bar_windows
 from realizer.spun_cell import RawNote
 from realizer.spun_request import (
@@ -87,8 +83,8 @@ def render_spun_span(
     second_voice: SecondVoice | None,
     seed_pos: int | None,
     label: str,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    carry: SpunCarry = EMPTY_SPUN_CARRY,
     opens_on_root: bool = False,
 ) -> SpunSpanRender:
     """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
@@ -102,11 +98,13 @@ def render_spun_span(
     get that continuity from a post-hoc proximity re-octave instead (``_thread_bar_octave``, finding
     0175); that is deleted -- it broke L025 and, measured, manufactured seam leaps of its own.
 
-    ``carry`` is the PREVIOUS span's closing notes per voice (finding 0177). Every spun span threads
-    it window to window, handing each window's second voice the previous WINDOW's closing pair -- the
-    previous SPAN's at the first -- so the shared D013 authority sees the vertical pair that straddles
-    the boundary. It is a companion semantic, not runner elaboration, so it reads no Form flag
-    (prelude_voices.md S10 S1.1b); nor do the raised-pc exclusion and the quality want below.
+    ``carry`` is REQUIRED (L031): the PREVIOUS span's closing notes per voice (finding 0177), as a spun
+    span reads them (`realizer.seam_carry.spun_prior`: EMPTY at the piece's start and after a span with
+    no spun cell). Every spun span threads it window to window (`seam_carry.window_close`), handing each
+    window's second voice the previous WINDOW's closing pair -- the previous SPAN's at the first -- so the
+    shared D013 authority sees the vertical pair that straddles the boundary. It is a companion semantic,
+    not runner elaboration, so it reads no Form flag (prelude_voices.md S10 S1.1b); nor do the raised-pc
+    exclusion and the quality want below.
 
     The loop walks each bar's CHORD WINDOWS (`register.chord_window.bar_windows`): one per bar wherever the
     harmony holds the bar -- every bar of a bar-clock piece, which therefore renders exactly as it
@@ -147,8 +145,11 @@ def render_spun_span(
         f"this family). An unstamped span would silently owe no root statement, which is a "
         f"degrade, not a default (#0381, L030). Fix the planner's table, never default here."
     )
-    roles: SpanRoles = span_roles(
-        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+    layout: voice_layout.VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    assert len(carry.voices) == layout.voice_count, (
+        f"{label} span at bar {spec.start_bar} was handed a seam carry of {len(carry.voices)} voices for a "
+        f"{layout.voice_count}-voice scoring: build it for the piece's voices (realizer.seam_carry)")
+    roles: SpanRoles = span_roles(spec=spec, layout=layout)
     up, down = cell_reach(spec.spun_cell.intervals)
     frame: _SpanFrame = _SpanFrame(
         spec=spec, cell=spec.spun_cell, roles=roles, pos_midi=key_pos_midi(spec.from_key),
@@ -159,7 +160,7 @@ def render_spun_span(
     prev_sup_pos: int | None = seed_pos
     # The seam context handed to each window's second voice: the previous SPAN's close at the first
     # window, then this span's own previous WINDOW (finding 0177).
-    seam: SpunCarry = carry
+    seam: SeamCarry = carry
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows: tuple[ChordWindow, ...] = bar_windows(
             bar=bar, bar_length=bar_length, grid=harmonic_grid)
@@ -169,9 +170,9 @@ def render_spun_span(
                 prev_sup_pos=prev_sup_pos, seam=seam)
             raw[roles.fig_voice].extend(fig_notes)
             raw[roles.walk_voice].extend(sup_notes)
-            seam = bar_spun_carry(
+            seam = window_close(
                 fig_notes=fig_notes, fig_voice=roles.fig_voice,
-                sup_notes=sup_notes, sup_voice=roles.walk_voice)
+                sup_notes=sup_notes, sup_voice=roles.walk_voice, voice_count=layout.voice_count)
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: cell {spec.spun_cell.intervals} ({spec.lead_role}-led figure "
@@ -196,7 +197,7 @@ def render_spun_span(
 
 def _spin_window(
     *, frame: _SpanFrame, bar: int, bar_length: Fraction, w: int,
-    windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SpunCarry,
+    windows: tuple[ChordWindow, ...], prev_sup_pos: "int | None", seam: SeamCarry,
 ) -> tuple[list[RawNote], list[RawNote], int | None]:
     """Chord window *w* of the bar: seat its chord, spin the figure over it, and call the second voice on it.
     A whole-bar window takes the bar-clock path exactly (the figure's ``window`` is then None). The
@@ -277,8 +278,8 @@ def _render_spun_gesture_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     seed_pos: int | None,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> SpunSpanRender:
     """Render one HEAD/SPIN span: the drawn cell tiled per chord over an imperfect
     strong-beat support, carrier-swapped by ``spec.lead_role`` (the shipped prelude_arch
@@ -286,4 +287,4 @@ def _render_spun_gesture_span(
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_strong_beat_support, seed_pos=seed_pos, label="SpunGesture", tracer=tracer,
-        carry=spun_carry)
+        carry=carry)

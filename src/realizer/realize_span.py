@@ -1,11 +1,12 @@
 """The realizer driver -- one FigurationSpec span (recipe_driven_realizer.md S4.6).
 
 `realize_span` is the `render_body` seam replacement for one VM-eligible span. Phase 1 realizes the
-pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar budget over a held
-pedal DRONE in the low voice; both voices are spelled ONCE per span (A007) and the opening is
-seam-vetoed against the prior VM span's close. It drives the correct law-checked layers verbatim
-(span_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit, find_pair_parallels)
-and makes ONLY the middle: which notes, at which values, in which shape.
+pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar budget over the planned
+holder in the low voice (`texture.holder_by_bar`: a walk or a drone per bar); both voices are spelled ONCE
+per span (A007) and the opening is seam-checked against the prior pedal span's close -- LOGGED, never
+vetoed (`realizer.seam_carry.seam_faults`, prelude_voices.md S4.7). It drives the correct law-checked
+layers verbatim (span_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit,
+find_pair_parallels) and makes ONLY the middle: which notes, at which values, in which shape.
 """
 from __future__ import annotations
 
@@ -40,10 +41,9 @@ from realizer.realize_emit import emit_span
 from realizer.realize_pack import pack_runs
 from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan, SpanRecipe, span_locus
 from realizer.realize_recipe import MinedFigureRecipe
-from realizer.realize_seam import SpanCarry, empty_carry, next_carry, seam_faults
 from realizer.realize_spun_delegate import spun_span_notes
-from realizer.spun_carry import SpunCarry
 from realizer.realize_table import realize_figure
+from realizer.seam_carry import SeamCarry, seam_faults, spun_prior
 
 _LOG = logging.getLogger(__name__)
 
@@ -177,29 +177,32 @@ def _companion_ctx(
 
 def realize_span(
     *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
-    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SpanCarry, seed: CompanionSeed,
-    spun_carry: "SpunCarry | None" = None, tracer: Tracer = NULL_TRACER,
-) -> tuple[list[Note], SpanCarry, CompanionState]:
-    """Realize one VM span; return its spelled Notes + the updated seam carry + the companion state it hands the
-    next span. *seed* is REQUIRED (L031): the principal's companion seed, which the span-render loop computed
-    (`realizer.companion_state.companion_seed`, prelude_voices.md S10 S1.5a) -- `NO_SEED` where nothing threads."""
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SeamCarry, seed: CompanionSeed,
+    tracer: Tracer = NULL_TRACER,
+) -> tuple[list[Note], CompanionState]:
+    """Realize one VM span; return its spelled Notes + the companion state it hands the next span. *carry* is
+    REQUIRED (L031): the previous span's close (`realizer.seam_carry.span_close`, which the span-render loop builds
+    from the notes that span rendered) or `empty_carry` at the piece's start -- a spun span reads it through
+    `spun_prior`, a pedal span logs its seam against it. *seed* is REQUIRED (L031): the principal's companion seed,
+    which the span-render loop computed (`realizer.companion_state.companion_seed`, prelude_voices.md S10 S1.5a) --
+    `NO_SEED` where nothing threads."""
     # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the
     # VM owns the DISPATCH rather than the note-making: the ear-tuned spun engine renders it
     # unchanged. Re-deriving that surface would risk the one thing the operator has approved
     # by ear, and D2 rules it moves intact.
     #
     # It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit tail -- which
-    # is what "whole-span" means here and why it sits before the bar loop.
+    # is what "whole-span" means here and why it sits before the bar loop. It reads only a spun close
+    # (`spun_prior`): a pedal close hands a spun span nothing (S10 S1.1b).
     figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
     if figure_bars and figure_bars[0] == STATE_SUBJECT:
-        notes, state = spun_span_notes(
+        return spun_span_notes(
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=harmonic_grid, spun_carry=spun_carry, seed=seed, tracer=tracer,
+            harmonic_grid=harmonic_grid, carry=spun_prior(carry=carry), seed=seed, tracer=tracer,
         )
-        return notes, empty_carry(), state
-    # A PEDAL span neither takes a companion seed nor leaves a close: the thread runs spun span to spun span only
-    # (prelude_voices.md S10 S1.5a) -- `companion_seed` declines a span with no spun cell, and the span after this
-    # one starts unseeded. Whether a spun principal after a pedal span is ever seeded is the operator's question.
+    # A PEDAL span neither takes a companion seed nor leaves a companion close: the thread runs spun span to spun
+    # span only (prelude_voices.md S10 S1.5a) -- `companion_seed` declines a span with no spun cell, and the span
+    # after this one starts unseeded. Whether a spun principal after it is ever seeded is the operator's question.
     assert seed.decision == NONE, (
         f"the pedal span at bar {spec.start_bar} was handed a companion seed ({seed.decision!r}): the companion "
         f"thread runs spun span to spun span only (S1.5a) -- companion_seed declines a span with no spun cell")
@@ -228,6 +231,8 @@ def realize_span(
         runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice, pedal_pitch=sc.pedal_pitch,
         walk_bars=tuple(spec.start_bar + i for i, h in enumerate(sc.holders) if h != HOLDER_DRONE),
     )
+    # The seam against the previous span's close is LOGGED, never vetoed: `seam_faults` reads a pedal close only,
+    # and the checker's `parallel_perfect` warning is the backstop (prelude_voices.md S4.7 "One seam carry").
     for fault in seam_faults(
         notes=notes, carry=carry, runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice,
     ):
@@ -237,6 +242,4 @@ def realize_span(
         f"{spec.from_key}: F.arpeggio (v{sc.roles.fig_voice}) over held pedal degree "
         f"{spec.pedal_degree} (v{sc.roles.walk_voice})"
     )
-    return notes, next_carry(
-        notes=notes, runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice,
-    ), EMPTY_COMPANION_STATE
+    return notes, EMPTY_COMPANION_STATE

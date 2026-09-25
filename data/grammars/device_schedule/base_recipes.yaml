@@ -58,7 +58,7 @@ figures:
 # swap TRADE keeps the busy free-counterpoint dialogue. The peer (dialogue) and the held support both
 # keep off the applied-dominant leading tone, so ONLY the locked parallel-sixth shadow needs the upgrade.
 # The held-support families are NOT parallel-clean by construction, so their veto is now shown the pair
-# that STRADDLES a bar line and a span seam (the SpunCarry, realizer/spun_carry.py, #0177);
+# that STRADDLES a bar line and a span seam (the seam carry, realizer/seam_carry.py, #0177);
 # the earlier "carrier-swap seam" framing of that gap was WRONG -- the measured faults sit one BAR apart
 # INSIDE spans. KNOWN RESIDUE (#0177): a parallel the grid SPELLER creates after the veto has run is
 # invisible to it (the #0008 seam convention leaves the spelled surface to the checker), and a bar whose

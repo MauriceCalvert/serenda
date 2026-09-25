@@ -26,6 +26,7 @@ from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
 from common.voice_layout import from_scoring
 from planner.root_pin import _FAMILY_WINDOW_RULE, plan_root_pins, stamp_root_pins
+from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import _render_spun_gesture_span
 from register.span_frame import span_roles
 
@@ -156,8 +157,8 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
     with pytest.raises(AssertionError, match="carries no root-pin rule"):
         _render_spun_gesture_span(spec=spec, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
-                                  harmonic_grid=grid, seed_pos=None)
+                                  harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2))
     (stamped,) = stamp_root_pins(figurations=[spec], scoring=a_scoring())
     assert _render_spun_gesture_span(spec=stamped, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
-                                     harmonic_grid=grid, seed_pos=None).notes, (
+                                     harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2)).notes, (
         "the stamped span must render -- the refusal is about the missing stamp, nothing else")

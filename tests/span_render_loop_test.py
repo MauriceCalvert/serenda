@@ -4,8 +4,8 @@ What the loop owns, each pinned so breaking it fails here (E005):
 
 - both spun-path Forms reach it (a structural read of each `render_model_body`), and the probe
   that reads them REJECTS a Form keeping a private loop;
-- spans render in bar order, the VM seam carry is threaded span to span, and the spun carry is
-  taken from the notes each span RENDERED;
+- spans render in bar order, and the ONE seam carry (S10 S1.5b R0) is threaded span to span: the first span is
+  handed the EMPTY carry, span k the close (`span_close`) of the notes span k-1 RENDERED;
 - solo presence READS the plan (S1.0 C7; S1.4 B1): a span whose texture seats its principal T renders its runner
   alone -- the recorder stands in for `realize_spun_delegate` and renders a T span's runner only -- so a solo
   span sounds its FIGURE's voice whichever register leads, and a span seating no voice T sounds whole (the
@@ -17,7 +17,7 @@ What the loop owns, each pinned so breaking it fails here (E005):
   span k-1 returned, False the EMPTY state every time; a decision other than NONE is traced flat (`L2c companion`)
   and rides the span's tally for the tree's realise leaf, NONE traces nothing.
 
-`realize_span`, `next_spun_carry` and `companion_seed` are replaced by recorders, so the wiring is what is tested,
+`realize_span`, `span_close` and `companion_seed` are replaced by recorders, so the wiring is what is tested,
 not the spun engine (which its own suites cover; the runner-alone render is spun_runner_alone_test's, the seed rule
 companion_state_test's).
 """
@@ -32,18 +32,21 @@ import composition_model.device_schedule_model as device_schedule_model
 import composition_model.prelude_arch as prelude_arch
 import realizer.span_render_loop as loop
 from common import voice_layout
-from common.domain import FigurationSpec
+from common.domain import FigurationSpec, GestureCell
 from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_note, a_plan, a_scoring
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, OUT_OF_LANE, CompanionClose, CompanionSeed,
                                       CompanionState)
 from realizer.realize_plan import ResolvedPlan
-from realizer.realize_seam import empty_carry
+from realizer.seam_carry import empty_carry
 from register.span_frame import span_roles
 from tracer import NULL_TRACER, NullTracer
 
 _BAR: Fraction = Fraction(1)
+# A dialogue span carries its drawn cell, as the planner stamps every spun span: the loop's real `span_close` (the
+# refusal tests below do not replace it) asserts a spun family's span carries one.
+_CELL: GestureCell = GestureCell(intervals=(2, 2), durations=(Fraction(1, 16),) * 3)
 
 
 def _calls_in(source: str, method: str) -> set[str]:
@@ -75,27 +78,25 @@ def check_the_structural_probe_rejects_a_private_loop() -> None:
 
 
 class _Recorder:
-    """Stands in for `realize_span` / `next_spun_carry` / `companion_seed`: a note per bar in each voice the span's
+    """Stands in for `realize_span` / `span_close` / `companion_seed`: a note per bar in each voice the span's
     texture does not seat T (voice 0 above voice 1) -- a T span its runner alone, as `realize_spun_delegate` renders
-    it; *leaky*, every voice whatever the texture, the render-and-drop S1.4 B1 retired -- the VM carry named for
-    the span that produced it, the spun carry naming the voices it saw, and a companion state closing the span's
-    principal at its last bar. The seed is the one *seeds* names for the span's start (NONE elsewhere), whatever the
-    state it is handed, which it records."""
+    it; *leaky*, every voice whatever the texture, the render-and-drop S1.4 B1 retired -- the close naming the span
+    that produced it, the voice count it was built over and the voices it saw, and a companion state closing the
+    span's principal at its last bar. The seed is the one *seeds* names for the span's start (NONE elsewhere),
+    whatever the state it is handed, which it records."""
 
     def __init__(self, *, leaky: bool = False, seeds: dict[int, CompanionSeed] | None = None) -> None:
         self.leaky = leaky
         self.seeds = seeds or {}
         self.rendered: list[int] = []
-        self.vm_carry_in: dict[int, object] = {}
-        self.spun_carry_in: dict[int, object] = {}
+        self.carry_in: dict[int, object] = {}
         self.state_in: dict[int, CompanionState] = {}
         self.seed_in: dict[int, CompanionSeed] = {}
         self.state_out: dict[int, CompanionState] = {}
 
-    def realize_span(self, *, spec, carry, spun_carry, seed, **_kwargs):
+    def realize_span(self, *, spec, carry, seed, **_kwargs):
         self.rendered.append(spec.start_bar)
-        self.vm_carry_in[spec.start_bar] = carry
-        self.spun_carry_in[spec.start_bar] = spun_carry
+        self.carry_in[spec.start_bar] = carry
         self.seed_in[spec.start_bar] = seed
         resting = frozenset() if self.leaky else spec.texture.tacet_voices
         notes = [a_note(pitch=pitch, onset=(bar - 1) * _BAR, voice=voice)
@@ -103,11 +104,11 @@ class _Recorder:
                  for voice, pitch in ((0, 72), (1, 48)) if voice not in resting]
         self.state_out[spec.start_bar] = CompanionState(closes=(CompanionClose(
             voice=spec.texture.principal, klass="principal", bar=spec.start_bar + spec.bars - 1, midi=48),))
-        return notes, f"vm-carry-after-{spec.start_bar}", self.state_out[spec.start_bar]
+        return notes, self.state_out[spec.start_bar]
 
     @staticmethod
-    def next_spun_carry(*, notes, spec):
-        return ("spun-carry", spec.start_bar, tuple(sorted({n.voice for n in notes})))
+    def span_close(*, notes, spec, voice_count):
+        return ("close", spec.start_bar, voice_count, tuple(sorted({n.voice for n in notes})))
 
     def companion_seed(self, *, state, spec, scoring):
         self.state_in[spec.start_bar] = state
@@ -127,7 +128,8 @@ class _Lines(NullTracer):
 def _span(*, start: int, bars: int, lead_role: str = "soprano", solo: bool = False) -> FigurationSpec:
     """A dialogue span with its planned texture: the runner and the principal by the span's rank roles, the
     principal seated T on a solo span -- as the texture planner stamps it."""
-    spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_role=lead_role), figure_family="spun_dialogue")
+    spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_role=lead_role), figure_family="spun_dialogue",
+                   spun_cell=_CELL)
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
     return replace(spec, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_dialogue",
@@ -135,12 +137,12 @@ def _span(*, start: int, bars: int, lead_role: str = "soprano", solo: bool = Fal
 
 
 def _render(monkeypatch, *, figurations, leaky: bool = False, thread: bool = False,
-            seeds: dict[int, CompanionSeed] | None = None, tracer=NULL_TRACER):
+            seeds: dict[int, CompanionSeed] | None = None, tracer=NULL_TRACER, voice_count: int = 2):
     rec = _Recorder(leaky=leaky, seeds=seeds)
     monkeypatch.setattr(loop, "realize_span", rec.realize_span)
-    monkeypatch.setattr(loop, "next_spun_carry", rec.next_spun_carry)
+    monkeypatch.setattr(loop, "span_close", rec.span_close)
     monkeypatch.setattr(loop, "companion_seed", rec.companion_seed)
-    plan = a_plan(figurations=figurations, total_bars=10)
+    plan = a_plan(figurations=figurations, total_bars=10, voice_count=voice_count)
     resolved = ResolvedPlan(span_recipes={f.start_bar: None for f in figurations}, recipes={})
     notes, counts = loop.render_spans(
         plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), tracer=tracer,
@@ -166,14 +168,16 @@ def check_a_solo_span_sounds_its_figure_voice_alone_and_a_sounding_span_is_whole
     assert {start: tally.voices for start, tally in counts.items()} == {1: (2, 2), 3: expected_solo, 5: (3, 3)}
 
 
-def check_the_carries_thread_span_to_span_and_the_spun_carry_is_the_rendered_notes(monkeypatch) -> None:
+@pytest.mark.parametrize("voice_count", [2, 3])
+def check_the_seam_carry_threads_span_to_span_from_the_rendered_notes(monkeypatch, voice_count: int) -> None:
+    """The first span is handed the EMPTY carry over the PLAN's voices; span k the close of what span k-1 RENDERED,
+    built over the plan's voices -- one carry, whatever each span's family reads of it (`seam_carry.spun_prior`,
+    seam_carry_test). Must-reject (the 3-voice plan): a loop that builds the carry over a fixed two voices."""
     figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_role="bass", solo=True), _span(start=5, bars=2)]
-    rec, _notes, _counts = _render(monkeypatch, figurations=figurations)
-    assert rec.vm_carry_in[1] == empty_carry()
-    assert rec.vm_carry_in[3] == "vm-carry-after-1"
-    assert rec.vm_carry_in[5] == "vm-carry-after-3"
-    assert rec.spun_carry_in[3] == ("spun-carry", 1, (0, 1))
-    assert rec.spun_carry_in[5] == ("spun-carry", 3, (1,)), (
+    rec, _notes, _counts = _render(monkeypatch, figurations=figurations, voice_count=voice_count)
+    assert rec.carry_in[1] == empty_carry(voice_count=voice_count)
+    assert rec.carry_in[3] == ("close", 1, voice_count, (0, 1))
+    assert rec.carry_in[5] == ("close", 3, voice_count, (1,)), (
         "the carry into bar 5 must be built from the notes the solo span RENDERED (its runner, voice 1, alone)")
 
 

@@ -49,6 +49,7 @@ from composition_model.prelude_arch import PreludeArchModel  # noqa: E402
 from nvoice_plan_population_load import load_plan_population  # noqa: E402
 from nvoice_plan_read import brief_dict  # noqa: E402
 from realizer.companion_state import NO_SEED, NONE, SEEDED, CompanionSeed  # noqa: E402
+from realizer.seam_carry import empty_carry  # noqa: E402
 from realizer.span_render_loop import SpanTally  # noqa: E402
 from realizer.spun_suspension import _render_spun_suspension_span  # noqa: E402
 from register.skeleton import key_midi_pos  # noqa: E402
@@ -199,7 +200,8 @@ def check_the_lean_reading_finds_the_lean_the_engine_renders() -> None:
 
     def lean_of(seed_pos: int | None) -> dict[render_layer.LeanKey, tuple[Note, int]]:
         notes = tuple(_render_spun_suspension_span(spec=spec, scoring=a_scoring(), bar_length=Fraction(1),
-                                                   metre=(4, 4), harmonic_grid=_SEED_GRID, seed_pos=seed_pos).notes)
+                                                   metre=(4, 4), harmonic_grid=_SEED_GRID, seed_pos=seed_pos,
+                                                   carry=empty_carry(voice_count=2)).notes)
         return render_layer.leans(piece=render_layer.Piece(
             notes=notes, faults=(), trace="", plan=plan, scoring=a_scoring(), metre=(4, 4), stem=None, tally={},
             spans={1: notes}, refusal=None))

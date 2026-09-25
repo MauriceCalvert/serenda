@@ -207,7 +207,7 @@ not a build.**
 | driver | `realize_span.realize_span` | `realize_dialogue.run_dialogue` |
 | dispatch table | `_REALIZERS` (`realize_table.py:16`) — broken_chord, scale, hold, oscillate | `_COMPANIONS` (`realize_companion_table.py:43`) — drone, follower, walk, tacet |
 | its partner voice | **hardcoded** `drone_bar` (`realize_span.py:113`) | **injected** `lead_of` callable (`realize_dialogue.py:34`) |
-| seam object | `SpanCarry` (per span, keyed by role) | `CarrierToken` (per window, swapped) |
+| seam object | `SpanCarry` (per span, keyed by role; the voice-keyed `SeamCarry` since `prelude_voices.md` §10 S1.5b R0) | `CarrierToken` (per window, swapped) |
 | harmonic unit | the bar | `ChordWindow` (sub-bar) |
 | live user | `DeviceScheduleModel`, gather spans only | `LineEngineModel`, with a hand-written 8th-note runner (`dialogue_model.py:42-64`) |
 
@@ -314,7 +314,8 @@ One engine, over one substrate:
      roles      : which voice RUNS, which HOLDS            (LineRoles / SpanRoles)
      runner     : _REALIZERS[recipe.realize](ctx)          -> RawNote list
      holder     : _COMPANIONS[schedule.companion](ctx)     -> RawNote list, vetoed vs the runner
-     seam       : CarrierToken threaded by return; SpanCarry across spans
+     seam       : CarrierToken threaded by return; SpanCarry across spans (since S1.5b R0 the
+                  SeamCarry the span-render loop builds from each span's rendered notes)
    per SPAN
      spell_and_emit ONCE over both voices; assert_in_range; seam veto
 ```

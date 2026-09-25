@@ -25,7 +25,7 @@ from fractions import Fraction
 from common import voice_layout
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_lane import WindowLane
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.seam_carry import SeamCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
@@ -136,8 +136,8 @@ def _render_spun_dialogue_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     seed_pos: int | None,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> SpunSpanRender:
     """Render one dialogue span: the cell-tiled lead over a moving peer counter-line whose
     rhythm is the piece's DRAWN peer grammar (stamped by the planner, A005)."""
@@ -152,7 +152,7 @@ def _render_spun_dialogue_span(
             handover_bars=spec.peer_grammar.handover_bars,
             targets=spec.gait_variant.register_targets if spec.gait_variant is not None else (),
             lanes=_walk_lanes(spec=spec, scoring=scoring)),
-        seed_pos=seed_pos, label="SpunDialogue", tracer=tracer, carry=spun_carry)
+        seed_pos=seed_pos, label="SpunDialogue", tracer=tracer, carry=carry)
 
 
 def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int, int], WindowLane]:

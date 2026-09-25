@@ -27,7 +27,7 @@ from fractions import Fraction
 from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from register.skeleton import PosMidi
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.seam_carry import SeamCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_weave import figure_position
@@ -88,7 +88,7 @@ def _seam_shift(
     inside the bar is untouched -- it follows the figure exactly as before, an octave elsewhere.
 
     Reference point: the previous shadow note within the span, else the previous SPAN's closing
-    second-voice note (the SpunCarry, finding 0177). With neither -- the piece's first shadow bar
+    second-voice note (the seam carry, finding 0177). With neither -- the piece's first shadow bar
     -- there is nothing to join and the shift is zero."""
     anchor: "int | None" = (
         pos_midi(prev_pos) if prev_pos is not None else prev_midi)
@@ -202,8 +202,8 @@ def _render_spun_parallel_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     seed_pos: int | None,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> SpunSpanRender:
     """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths).
 
@@ -216,4 +216,4 @@ def _render_spun_parallel_span(
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_parallel_shadow, seed_pos=seed_pos, label="SpunParallel", tracer=tracer,
-        carry=spun_carry, opens_on_root=True)
+        carry=carry, opens_on_root=True)

@@ -42,8 +42,11 @@ def tacet(ctx: CompanionCtx) -> list[RawNote]:
 
 def drone(ctx: CompanionCtx) -> list[RawNote]:
     """The held-pedal companion: the surviving low seat (`carry.low_seat`) re-struck across the window
-    -- `drone_bar` generalised into the holder socket (S2). A static pitch forms no parallel by motion
-    (D013) and its dissonances are pedal-exempt (R015 amended), so it needs no filter."""
+    -- `drone_bar` generalised into the holder socket (S2). A static pitch is oblique within its window, so it
+    forms no parallel by motion there (D013), and its dissonances are pedal-exempt (R015 amended), so it takes no
+    filter. Its ENTRY across a seam can parallel the previous span's close; nothing vetoes that -- a pedal span
+    only logs its seam, against a pedal close (`seam_carry.seam_faults`), and the checker is the backstop
+    (prelude_voices.md S4.7 "One seam carry")."""
     assert ctx.carry.low_seat is not None, (
         f"drone companion over [{ctx.win_start}, {ctx.win_end}) has no pinned low_seat in the carrier "
         f"token -- seat the pedal in the planner and thread it (the drone holds a FIXED pitch)"

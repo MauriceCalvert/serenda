@@ -31,8 +31,8 @@ from realizer.realize_authored import authored_plan
 from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK, draw_companion
 from realizer.realize_context import Locus
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
-from realizer.realize_seam import empty_carry
 from realizer.realize_span import realize_span
+from realizer.seam_carry import empty_carry
 
 # The seed search's bound: the floors below are met well inside it on every Form; a plan chain that stops
 # drawing pedals or drones fails the floor loudly instead of passing on nothing.
@@ -112,9 +112,9 @@ def _probe(holders: tuple[str, ...]) -> tuple[FigurationSpec, ResolvedPlan]:
 
 
 def _render(spec: FigurationSpec, resolved: ResolvedPlan, seed: CompanionSeed = NO_SEED) -> list[Note]:
-    notes, _carry, state = realize_span(
+    notes, state = realize_span(
         spec=spec, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
-        harmonic_grid=a_grid(slots=(a_slot(end=_BARS * _BAR),)), carry=empty_carry(), seed=seed)
+        harmonic_grid=a_grid(slots=(a_slot(end=_BARS * _BAR),)), carry=empty_carry(voice_count=2), seed=seed)
     assert state == EMPTY_COMPANION_STATE, "a pedal span leaves no companion close (S1.5a: spun to spun only)"
     return notes
 

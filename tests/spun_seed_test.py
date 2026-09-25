@@ -20,6 +20,7 @@ from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
+from realizer.seam_carry import empty_carry
 from realizer.spun_leapbass import _move_class, _render_spun_leapbass_span
 from realizer.spun_request import SpunSpanRender
 from realizer.spun_suspension import _render_spun_suspension_span
@@ -52,7 +53,8 @@ def _walk_bar_one(render: SpunSpanRender) -> list[Note]:
 
 def check_a_seeded_leaping_bass_first_strike_leaps_from_the_seed() -> None:
     spec = _span(family="spun_leapbass")
-    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID)
+    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
+                  carry=empty_carry(voice_count=2))
     seeded = _walk_bar_one(_render_spun_leapbass_span(**render, seed_pos=key_midi_pos(key="C")(_C3)))[0]
     unseeded = _walk_bar_one(_render_spun_leapbass_span(**render, seed_pos=None))[0]
     assert _move_class(abs(seeded.pitch - _C3)) == 0, f"the seeded first strike {seeded.pitch} does not leap from C3"
@@ -62,7 +64,8 @@ def check_a_seeded_leaping_bass_first_strike_leaps_from_the_seed() -> None:
 
 def check_a_seeded_suspension_leans_where_its_filters_pass_and_an_unseeded_one_does_not() -> None:
     spec = _span(family="spun_suspension")
-    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID)
+    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
+                  carry=empty_carry(voice_count=2))
     seeded = _walk_bar_one(_render_spun_suspension_span(**render, seed_pos=key_midi_pos(key="C")(_D3)))
     unseeded = _walk_bar_one(_render_spun_suspension_span(**render, seed_pos=None))
     quarter, half = Fraction(1, 4), Fraction(1, 2)

@@ -81,7 +81,7 @@ previous bar is a median 3.50 semitones against 17.00 from the outgoing hand's; 
 is smaller in 95.5% of hand changes and larger in 0 of 50 movements. A per-role thread reports
 the two hands' median 21-semitone barline gap once per exchange -- the whole of the old
 "23-semitone lurch" -- so measuring the figure's register across a swap was measuring the wrong
-object. ``spun_carry`` is keyed by voice index for the same reason and says so.
+object. The seam carry (``realizer.seam_carry``) is keyed by voice index for the same reason and says so.
 
 This was DEFERRED for years because keying ``prev`` per voice under the OLD hard home-leash
 octaved the bass figure systematically DOWN (measured -12 on every moved bass bar; ``Am/1001``

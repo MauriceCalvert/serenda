@@ -10,13 +10,14 @@ a measurement: it aborts the run, as the render layer's body equality does (R-da
 MOVED CELLS (`moved_cells`) are the nvoice reporters' shared cell arithmetic (`nvoice_cells`) over each piece's whole
 surface: the per-cell changed count the stage's listed file predicts. PER SPAN of the body (`span_rows`): B's seed
 decision (A's is NONE throughout), whether the seed or the incoming spun carry changed (the tail each voice's
-`next_spun_carry` builds from the previous span's rendered notes; the voices whose tail changed), its moved notes, and
-its SWAP JOINS -- the notes moved at its last bar where that is a hand-over bar (`span_frame.handover_bars`, #0333) and
-at its first where it enters after one (the A2 entry), each counted apart. PER START B took a decision other than
-NONE at (`start_rows`): its identity, the notes moved in its span, whether its first principal note moved, whether
-that note lies inside the span's first lane (`companion_state.in_first_lane`, the seed's own admission) and the
-octave of the root it states where the plan pins the principal's root on that window (`spun_request.
-window_root_pin`), before and after, and the lean B strikes there with its preparation. PER PLAN (`plan_row`): the
+`seam_carry.span_close` builds from the previous span's rendered notes, read as a spun span reads it, `spun_prior`; the
+voices whose tail changed), its moved notes, and its SWAP JOINS -- the notes moved at its last bar where that is a
+hand-over bar (`span_frame.handover_bars`, #0333) and at its first where it enters after one (the A2 entry), each
+counted apart. PER START B took a decision other than NONE at (`start_rows`): its identity, the notes moved in its
+span, whether its first principal note moved, whether that note lies inside the span's first lane
+(`companion_state.in_first_lane`, the seed's own admission) and the octave of the root it states where the plan pins
+the principal's root on that window (`spun_request.window_root_pin`), before and after, and the lean B strikes there
+with its preparation. PER PLAN (`plan_row`): the
 moved notes and their share of A's, the `.trace` delta per line prefix (`nvoice_note_delta.prefix_delta`, the R3
 lines among them), the fault INSTANCES (kind, onset, voices) each side alone has, per kind, and the E010 errors and
 S13.8 2b kinds B alone has; the lean count of each side and the preparation of every lean B alone strikes -- a lean
@@ -44,7 +45,7 @@ from nvoice_cells import cells, changed
 from nvoice_note_delta import prefix_delta, text_lines
 from nvoice_s1_5a_render import LeanKey, Piece, leans, prep
 from realizer.companion_state import NONE, SEEDED, in_first_lane
-from realizer.spun_carry import EMPTY_SPUN_CARRY, next_spun_carry
+from realizer.seam_carry import empty_carry, span_close, spun_prior
 from realizer.spun_request import window_root_pin
 from register.span_frame import handover_bars
 from theory.grid_harmony import slot_at
@@ -79,8 +80,9 @@ def span_rows(*, a: Piece, b: Piece, moved: Moved) -> list[dict[str, object]]:
     out: list[dict[str, object]] = []
     for k, fg in enumerate(specs):
         start, last = fg.start_bar, fg.start_bar + fg.bars - 1
-        carry = [next_spun_carry(notes=list(p.spans[specs[k - 1].start_bar]), spec=specs[k - 1]) if k else
-                 EMPTY_SPUN_CARRY for p in (a, b)]
+        carry = [spun_prior(carry=span_close(notes=list(p.spans[specs[k - 1].start_bar]), spec=specs[k - 1],
+                                             voice_count=a.plan.voice_count)) if k else
+                 empty_carry(voice_count=a.plan.voice_count) for p in (a, b)]
         out.append({"bar": start, "family": fg.figure_family, "decision": b.tally[start].seed.decision,
                     "seed_changed": a.tally[start].seed.pos != b.tally[start].seed.pos,
                     "carry_changed": [v for v, (x, y) in enumerate(zip(carry[0].voices, carry[1].voices)) if x != y],

@@ -129,7 +129,8 @@ same whole-octave shift written three times (`entry_planner_octaves.seam_octave_
 the session's inventory; the design below names each one it deletes.
 
 **Two seam-state contracts, two shapes, no shared authority:** the spun path threads
-`SpunCarry` (per-voice realized tails — and it genuinely feeds seats); the episode path threads
+`SpunCarry` (per-voice realized tails — and it genuinely feeds seats; since `prelude_voices.md` §10 S1.5b R0
+the ONE voice-keyed `realizer.seam_carry.SeamCarry` of every spun and pedal span); the episode path threads
 `ctx.prev_seam` (one vertical) — which reaches **only** a parallel veto, an exchange veto, and
 the post-hoc reseat. **No episode seat reads it** (`src\episode\render_grids_register.py` — the
 "register authority" `seat_voice` sees compass only). Register continuity across an episode
@@ -165,7 +166,7 @@ What determines where a span's music sits, and who can see it today:
 | determining input | seen today by |
 |---|---|
 | the whole piece's register shape (apex, gather) | nobody (arc apex fields exist, largely inert) |
-| the voice's own previous line (seam reach, L003) | spun path only (`SpunCarry`); episodes/entries/cadences: repairs only |
+| the voice's own previous line (seam reach, L003) | spun path only (`SpunCarry`; the voice-keyed `SeamCarry` since S1.5b R0); episodes/entries/cadences: repairs only |
 | the partner voice's concurrent line (L004) | `spun_seat._support_octave` only — the one joint seat in the tree (`register.support_seat.support_octave` since prelude_voices.md S1.0 C10) |
 | the material's own reach and contour | the seat window (`register\seat_window.py`) — this part works |
 | the instrument's hand compass (L003 hard bound) | inconsistently (five layers, two doors to `max_leap`) |
@@ -532,7 +533,10 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
   contract (per-voice tails, the SpunCarry shape — it is the one that already feeds seats),
   threaded through **every** boundary including cadence stamps and episodes. Its consumers are
   exact-pitch concerns only (the D013 parallel veto at seams, approach figures) — register
-  rescue is no longer among them, because the script already proved the seam.
+  rescue is no longer among them, because the script already proved the seam. *(Built for the figuration
+  spans at `prelude_voices.md` §10 S1.5b R0: the spun and pedal carries are one voice-keyed
+  `realizer.seam_carry.SeamCarry`, built from each span's rendered notes. The episode half, `ctx.prev_seam`,
+  and the cadence stamps are still owed.)*
 - **One compass authority.** `VoiceCapability` becomes the single door: seats, solvers,
   checker and gates all read the compass of **the actuator currently carrying the voice** (at
   two keyboard voices the voice→hand map is constant, which is what makes this "per-voice hand
@@ -779,7 +783,8 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    the enabling move — the disease it removes (N blind deciders, O(N²) unplanned boundaries)
    grows *quadratically* with voice count, and the tree below the register layer is already
    N-voice-shaped (`voice_count ∈ {2,3,4}` validated, per-voice `VoiceCapability` dicts,
-   all-pairs checker battery, `VoiceLayout` inner seats, `SpunCarry` per-voice tails). The
+   all-pairs checker battery, `VoiceLayout` inner seats, `SpunCarry` per-voice tails — `SeamCarry` since
+   `prelude_voices.md` §10 S1.5b R0). The
    event vocabulary is *fugue-native*: entries ARE how a fugue asserts register, every
    re-entry is pre-breathed by its rest, inner voices are the most stationary lines in the
    texture, and chord-statement pressure fades as voices multiply. What was at stake in S1's

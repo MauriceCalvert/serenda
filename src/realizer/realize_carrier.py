@@ -2,8 +2,10 @@
 
 The fortspinnung dialogue threads a MUTABLE `PeriodThreads` scratch (period_threads.py: a bundle
 of DialogueThread/LeadThread/LowThread/...). The socket replaces it with a frozen `CarrierToken`
-threaded exactly as `pack_runs` threads `run_ordinal`/`notes_before` and `SpanCarry` threads the
-cross-span seam: passed in on the ctx, returned by the driver, never mutated in place (V001).
+threaded exactly as `pack_runs` threads `run_ordinal`/`notes_before`: passed in on the ctx,
+returned by the driver, never mutated in place (V001). (The cross-span seam's `SeamCarry` is frozen
+too, but the span-render loop builds it from what each span rendered -- `seam_carry.span_close` --
+rather than taking it back from the driver.)
 
 The differential reset is the crux (S4.3). A carrier SWAP clears the dialogue answer (`prev_foll`/
 `prev_lead`, was `DialogueThread.restart()`) and the figure seat (`lead_seat`, was `LeadThread.reset()`)
@@ -42,7 +44,7 @@ class CarrierToken:
 
 
 def fresh_token() -> CarrierToken:
-    """The token before any dialogue window -- no memory (mirrors `empty_carry`, realize_seam.py)."""
+    """The token before any dialogue window -- no memory (mirrors `empty_carry`, seam_carry.py)."""
     return CarrierToken(
         prev_foll=None, prev_lead=None, lead_seat=None, low_seat=None,
         seam_lead=None, seam_foll=None,

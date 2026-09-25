@@ -11,7 +11,7 @@ RANKING, not an invariant: when the clear/compass constraints leave no imperfect
 tone the support takes a perfect one, and two such bars in a row plane. Every candidate
 is therefore vetoed against the shared D013 authority
 (spun_vertical._first_parallel_free) over the running figure -- and, given the
-previous bar's closing notes (the SpunCarry, finding 0177), over the pair that STRADDLES
+previous bar's closing notes (the seam carry, finding 0177), over the pair that STRADDLES
 the bar line or the span seam as well.
 
 Determinism (A005): every pitch is a function of the drawn cell and the grid; no RNG.
@@ -159,8 +159,8 @@ def spin_bar_support(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: int | None, pos_midi: PosMidi, root_pin: "RootPin | None",
+    prev_fig: tuple[Note, ...], prev_sup: tuple[Note, ...],
     raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice: a chord tone per strong beat, held to the next strong beat (or the
     bar line), imperfect against the figure sounding with it AND vetoed against D013 parallels with
@@ -175,9 +175,11 @@ def spin_bar_support(
     window, and this loop only asks ``owes_root`` which onset states it -- no register test here.
 
     ``prev_fig`` / ``prev_sup`` are the PREVIOUS bar's (or span's) closing figure and support notes,
-    the SpunCarry the span renderer threads. They SEED the detector's two lines, so a support that
-    would plane into a parallel fifth ONE BAR apart is vetoed at source instead of reaching the
-    whole-piece checker (finding 0177). Empty (the default) restores the within-bar reading."""
+    the seam carry (`seam_carry.SeamCarry`) the span renderer threads. They SEED the detector's two
+    lines, so a support that would plane into a parallel fifth ONE BAR apart is vetoed at source
+    instead of reaching the whole-piece checker (finding 0177). They are REQUIRED (L031): empty --
+    the piece's start, or a span after one with no spun cell -- is the within-bar reading, and only
+    the carry says so."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The figure's whole-bar extreme the support must clear so the lines never cross

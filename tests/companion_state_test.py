@@ -35,8 +35,8 @@ from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, NOT_DEGREE
                                       CompanionClose, CompanionSeed, CompanionState, companion_after,
                                       companion_label, companion_seed)
 from realizer.realize_plan import build_resolved_plan
-from realizer.realize_seam import empty_carry
 from realizer.realize_span import realize_span
+from realizer.seam_carry import empty_carry
 from realizer.spun_request import SpunSpanRender
 from register.skeleton import key_midi_pos, key_pos_midi
 from register.span_frame import span_roles
@@ -148,14 +148,14 @@ def check_through_realize_span_a_same_class_seam_seeds_and_a_swap_does_not() -> 
     first, same, swap = _span(start=1), _span(start=3), _span(start=3, lead_role="bass")
     resolved = build_resolved_plan(figurations=(first, same), recipes={}, base_subdivision=16)
     render = dict(resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
-                  carry=empty_carry())
-    notes, _carry, state = realize_span(spec=first, seed=NO_SEED, **render)
+                  carry=empty_carry(voice_count=2))
+    notes, state = realize_span(spec=first, seed=NO_SEED, **render)
     last = {voice: max((n for n in notes if n.voice == voice), key=lambda n: n.onset).pitch for voice in (0, 1)}
     assert state.closes == (CompanionClose(voice=0, klass=SEAT_CLASS_RUNNER, bar=2, midi=last[0]),
                             CompanionClose(voice=1, klass=SEAT_CLASS_PRINCIPAL, bar=2, midi=last[1]))
     seed = _seed(state=state, spec=same)
     assert seed == CompanionSeed(decision=SEEDED, pos=key_midi_pos(key="C")(last[1]))
-    seeded, _carry, after = realize_span(spec=same, seed=seed, **render)
+    seeded, after = realize_span(spec=same, seed=seed, **render)
     assert seeded and [c.bar for c in after.closes] == [4, 4]
     assert _seed(state=state, spec=swap) == NO_SEED
 

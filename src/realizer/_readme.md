@@ -8,8 +8,8 @@ freely.
 **Driver and context**
 
 - `span_render_loop.py` — the spun-path Forms' shared body loop (`device_schedule` and
-  `prelude_arch`): every figuration span in bar order through `realize_span`, threading three
-  seam states -- the two seam carries and the companion state -- and asserting that no span renders a
+  `prelude_arch`): every figuration span in bar order through `realize_span`, threading two
+  seam states -- the one seam carry and the companion state -- and asserting that no span renders a
   voice its planned texture seats T (a D.solo's non-runner, S1.0 C7): since S1.4 B1 a solo renders its
   runner alone (`realize_spun_delegate`, which calls `render_spun_span` with no second voice), never
   render-and-drop. Its per-span `SpanTally` feeds the trace tree's realise leaf.
@@ -27,7 +27,10 @@ freely.
 - `realize_contract.py` — the pre-emit construction contract: what must hold before a note is
   written.
 - `realize_pack.py` — the bar-budget run-packing loop.
-- `realize_seam.py` — cross-span seam continuity.
+- `seam_carry.py` — the ONE seam carry (prelude_voices.md §10 S1.5b R0): every span's close per voice
+  index, handed to the next span (`span_close`); a spun span reads only a spun close (`spun_prior`) and
+  threads its chord windows with `window_close`; a pedal span logs its seam against a pedal close
+  (`seam_faults`). It replaced `realize_seam.py`'s role-keyed `SpanCarry` and `spun_carry.py`'s `SpunCarry`.
 
 **Recipes and distributions**
 

@@ -21,7 +21,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, RootPin, Scoring
 from register.skeleton import PosMidi
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.seam_carry import SeamCarry
 from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_request import SecondVoiceRequest, SpunSpanRender, owes_root, window_strikes
@@ -113,8 +113,8 @@ def spin_bar_suspension(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, root_pin: "RootPin | None",
+    prev_fig: tuple[Note, ...], prev_sup: tuple[Note, ...],
     raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
     quality_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
@@ -128,7 +128,7 @@ def spin_bar_suspension(
     owes none (#0381) -- the same stamped rule the plain held support reads, since the fall-through
     path here IS that support.
 
-    ``prev_fig`` / ``prev_sup`` (the SpunCarry) seed the D013 detector with the previous bar's / span's
+    ``prev_fig`` / ``prev_sup`` (the seam carry) seed the D013 detector with the previous bar's / span's
     closing pair, so the PLAIN-support path cannot plane into a parallel across the bar line -- where
     every live parallel_perfect of finding 0177 sits. The suspension path needs no seeding: it
     RE-STRIKES the carried pitch, so the support does not move at the boundary and D013 (which
@@ -203,11 +203,11 @@ def _render_spun_suspension_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     seed_pos: int | None,
+    carry: SeamCarry,
     tracer: Tracer = NULL_TRACER,
-    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> SpunSpanRender:
     """Render one suspension span: the cell-tiled lead over a support that leans into 4-3/7-6 aches."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         second_voice=_suspension_support, seed_pos=seed_pos, label="SpunSuspension", tracer=tracer,
-        carry=spun_carry)
+        carry=carry)

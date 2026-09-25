@@ -106,7 +106,8 @@ so it refuses until `mine_cello_prelude_chains.py` and `mine_cello_prelude_arc.p
   `render_knots_decouple_rules`, `render_repetition_lines`, `render_seams` ×2, `solver_pair._seam_ok`
   — the joint solve's boundary the charter names, unpriced here because §4.1/§8 forbid growth in
   that file — `gait_walk_line`, `spun_suspension`, `surface_companion`) and the note-list backstops that only log
-  (`realize_dialogue`, `realize_emit`, `realize_seam`, `surface_contract`) and the hard filters that
+  (`realize_dialogue`, `realize_emit`, `seam_carry.seam_faults` (`realize_seam` until `prelude_voices.md`
+  §10 S1.5b R0), `surface_contract`) and the hard filters that
   cannot price (`realize_parallel_filter.clean_own_side`, `pseudo_third._drop_parallels`,
   `arioso_accompaniment`, `canon_gate.seat_penalty`): untouched and named. They judge note-to-note
   seams; the beat class is priced where candidates are RANKED (§4).

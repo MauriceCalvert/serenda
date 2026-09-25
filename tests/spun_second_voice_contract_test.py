@@ -46,7 +46,7 @@ _FIG: list[tuple[Fraction, Fraction, int, int]] = [
     (0 * _S, _S, 88, 3), (2 * _S, _S, 91, 5), (4 * _S, _S, 93, 6),
     (8 * _S, _S, 91, 5), (12 * _S, _S, 89, 4)]
 _BASE_POS: int = 45
-# The second voice's close in the previous bar (the SpunCarry): diatonic position 42 = C major's
+# The second voice's close in the previous bar (the seam carry): diatonic position 42 = C major's
 # C6 = MIDI 84, well inside the compass and a fourth under the figure's extreme.
 _PREV_POS: int = 42
 

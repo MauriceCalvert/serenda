@@ -29,8 +29,8 @@ from realizer.realize_companion_draw import planned_holders
 from realizer.realize_dist import make_dist
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan, span_locus
 from realizer.realize_recipe import MinedFigureRecipe, RecipeEvidence
-from realizer.realize_seam import empty_carry
 from realizer.realize_span import realize_span
+from realizer.seam_carry import empty_carry
 from register.span_frame import span_roles
 from tracer import NULL_TRACER, Tracer
 
@@ -80,9 +80,11 @@ def render_authored_arpeggio_span(
     would trip the runner's chord-tone contract (#0294), the same limit every VM span has.
     """
     claimed, resolved = authored_plan(spec=spec, scoring=scoring)
-    # NO_SEED: the probe's one-span plan has no span before it, so nothing threads into it (S1.5a).
-    notes, _carry, _state = realize_span(
-        spec=claimed, resolved=resolved, scoring=scoring, bar_length=bar_length,
-        metre=metre, harmonic_grid=harmonic_grid, carry=empty_carry(), seed=NO_SEED, tracer=tracer,
+    # NO_SEED and the EMPTY carry: the probe's one-span plan has no span before it, so nothing threads into it
+    # (S1.5a) and it closes against nothing (S1.5b).
+    notes, _state = realize_span(
+        spec=claimed, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid, seed=NO_SEED, tracer=tracer,
+        carry=empty_carry(voice_count=voice_layout.from_scoring(scoring=scoring).voice_count),
     )
     return notes

@@ -51,7 +51,7 @@ from common.constants import (
 )
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from realizer.companion_state import NONE, CompanionSeed, CompanionState, companion_after
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.seam_carry import SeamCarry
 from realizer.spun_dialogue import _render_spun_dialogue_span
 from realizer.spun_gesture import _render_spun_gesture_span, render_spun_span
 from realizer.spun_leapbass import _render_spun_leapbass_span
@@ -81,7 +81,7 @@ assert set(_SPUN_FAMILIES) == SPUN_FIGURE_FAMILIES, (
 def spun_span_notes(
     *, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid,
-    spun_carry: "SpunCarry | None", seed: CompanionSeed, tracer: Tracer = NULL_TRACER,
+    carry: SeamCarry, seed: CompanionSeed, tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[Note], CompanionState]:
     """Render one spin span through the spun engine, unchanged, and return its notes with the companion state it
     hands the next span (`realizer.companion_state.companion_after`).
@@ -92,7 +92,16 @@ def spun_span_notes(
     planned texture seats its principal TACET renders its runner alone (`_rendered`, S1.4 B1).
     *seed* is the principal's companion seed (prelude_voices.md S10 S1.5a): its position, None
     unless SEEDED, is the second voice's first `prev_pos`; a runner-alone span is never seeded.
+    *carry* is REQUIRED (L031): the previous span's close as a spun span reads it
+    (`realizer.seam_carry.spun_prior`, which `realize_span` applies) -- EMPTY at the piece's start
+    and after a span with no spun cell (S10 S1.1b). A close from a span with no spun cell is
+    REFUSED here, so a caller that skips `spun_prior` fails loudly instead of vetoing against a
+    pedal span's lines.
     """
+    assert carry.spun or not any(carry.voices), (
+        f"the spun span at bar {spec.start_bar} was handed the close of a span with no spun cell: a spun span "
+        f"reads only a spun close, anything else as EMPTY (prelude_voices.md S10 S1.1b) -- read the carry "
+        f"through realizer.seam_carry.spun_prior, never hand it on raw")
     assert spec.texture is not None, (
         f"the spun span at bar {spec.start_bar} carries no planned texture: every span of a spun-path Form "
         f"is stamped by planner.texture_plan, and the render reads it to know whether the span's walk voice "
@@ -110,7 +119,7 @@ def spun_span_notes(
     render = _rendered(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, tracer=tracer,
-        carry=spun_carry if spun_carry is not None else EMPTY_SPUN_CARRY,
+        carry=carry,
         runner_alone=spec.texture.runner_alone, seed_pos=seed.pos,
     )
     # Stamp the KEY each degree is expressed in -- this span's from_key -- exactly as the
@@ -128,7 +137,7 @@ def spun_span_notes(
 
 def _rendered(
     *, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction, metre: tuple[int, int],
-    harmonic_grid: HarmonicGrid, carry: SpunCarry, tracer: Tracer, runner_alone: bool, seed_pos: int | None,
+    harmonic_grid: HarmonicGrid, carry: SeamCarry, tracer: Tracer, runner_alone: bool, seed_pos: int | None,
 ) -> SpunSpanRender:
     """The span's render, before the key stamp: its family's pair, or -- *runner_alone*, where the texture seats
     the principal TACET (a D.solo, S1.4 B1) -- the runner alone, with no second voice built (module docstring).
@@ -136,7 +145,7 @@ def _rendered(
     if not runner_alone:
         return _SPUN_FAMILIES[spec.figure_family](
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=harmonic_grid, seed_pos=seed_pos, tracer=tracer, spun_carry=carry)
+            harmonic_grid=harmonic_grid, seed_pos=seed_pos, tracer=tracer, carry=carry)
     assert spec.figure_family != FIGURE_FAMILY_PARALLEL, (
         f"the D.solo span at bar {spec.start_bar} is a {FIGURE_FAMILY_PARALLEL} span: a spun_parallel span opens "
         f"its figure on the root for its shadow's sake (spun_parallel._render_spun_parallel_span, #0329); the "

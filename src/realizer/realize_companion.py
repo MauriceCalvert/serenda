@@ -2,8 +2,12 @@
 
 The runner runs the figure; the companion holds the frame the runner braids against (R.roleBraid).
 Phase 1's pedal-GATHER companion is a DRONE: the held pedal degree (dominant, degree 5) re-struck
-each strike and sustained -- a static pitch that can never form a parallel PERFECT by motion (D013)
-and whose dissonances the pedal exemption covers (R015 amended). The MOVING companions (`support`,
+each strike and sustained -- a static pitch, oblique to the runner inside its window, so it forms no
+parallel PERFECT by motion there (D013), and whose dissonances the pedal exemption covers (R015
+amended). Its ENTRY is another matter: the motion from the previous span's close into its first
+strike can parallel, and nothing vetoes it -- a pedal span only LOGS its seam, and only against a
+pedal close (`realizer.seam_carry.seam_faults`); the checker's `parallel_perfect` warning is the
+backstop (prelude_voices.md S4.7 "One seam carry"). The MOVING companions (`support`,
 `peer`) that enumerate chord-tone candidates and veto each via find_pair_parallels (S7.4.1) are a
 Phase-3 extension; Phase 1 needs only the drone.
 """

@@ -638,7 +638,9 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
    boundary; consumers are exact-pitch concerns only. This is also §2.9's legacy-boundary
    import mechanism. **Compass door**: the episode seat/solve/check layers converge on
    `VoiceCapability` here (the design §4.4 unification — `voice_compass()` survives only
-   where a body fact is genuinely meant).
+   where a body fact is genuinely meant). *(The figuration half is built: at `prelude_voices.md` §10
+   S1.5b R0 the spun and pedal carries became one voice-keyed `realizer.seam_carry.SeamCarry`. The
+   `ctx.prev_seam` half is still owed.)*
 5. Delete `render_rep_reseat.py` (trailing, at S4's opening).
 6. Acceptance: `compose --genre duetto --seed 1 --subject prize_C_314_168` → zero
    `physical_leap`/`voice_crossing` errors OR plan-time refusal naming the seam. Plus
@@ -1076,7 +1078,9 @@ transcription forced; the rest transcribes the mechanism.
      (A6) events — the full figuration event set (only `exchange` is episode-only). The design §4.3
      table's four trajectory behaviours (joint cost, marching+leash, `_DEVELOP_HOME_LIFT`, swap
      suppression) are ALL live on the prelude and ALL must be reproduced at S2.
-   - Prelude spun spans are `elaborate=True` (device schedule), so the seam carry (`SpunCarry`), the
+   - Prelude spun spans are `elaborate=True` (device schedule), so the seam carry (`SpunCarry`; the
+     voice-keyed `SeamCarry` since `prelude_voices.md` §10 S1.5b R0, and read on every spun Form since
+     S1.1b), the
      `raised_pcs`/`quality_pcs` exclusion, and the finding-0177 cross-span D013 veto are LIVE — the
      render path is `spun_dialogue` (moving peer) sharing `render_spun_span`/`_bar_bases` (verified).
 
@@ -1836,7 +1840,8 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
 **S3 — the episode path (§7).** Re-scope, not void.
 - *Survives:* episode **support/walk-voice** register from the script (§7.1–.2 `seat_voice` reads the
   script window **for the walk voice**); ledger rows for rep seams + boundaries as WALK-voice rows
-  (§7.3); the SpunCarry / `ctx.prev_seam` seam-state unification and the `VoiceCapability` compass door
+  (§7.3); the SpunCarry / `ctx.prev_seam` seam-state unification (its figuration half built at
+  `prelude_voices.md` §10 S1.5b R0, the one `SeamCarry`; `ctx.prev_seam` still owed) and the `VoiceCapability` compass door
   (§7.4 — voice-agnostic plumbing, untouched by the split); `render_rep_reseat.py` deletion (§7.5).
 - *Re-scoped:* `EpisodeSpec.opening_octave` derives from the script **for the walk voice**; the
   episode FIGURE keeps its trajectory/episode-figure register (the episode figure is not scripted).

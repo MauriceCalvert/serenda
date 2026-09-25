@@ -35,6 +35,7 @@ from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.companion_state import NO_SEED, SEEDED, CompanionSeed
 from realizer.realize_spun_delegate import spun_span_notes
+from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import render_spun_span
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
@@ -101,7 +102,7 @@ def _span(*, family: str, lead_role: str = "soprano", tacet: bool, door: str = _
 
 def _notes(spec: FigurationSpec, *, grid: str = _TONIC, seed: CompanionSeed = NO_SEED) -> list[Note]:
     notes, _state = spun_span_notes(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
-                                    harmonic_grid=_GRIDS[grid], spun_carry=None, seed=seed)
+                                    harmonic_grid=_GRIDS[grid], carry=empty_carry(voice_count=2), seed=seed)
     return notes
 
 
@@ -191,7 +192,7 @@ def check_a_seed_into_a_tacet_span_is_refused() -> None:
     renders, and closes its runner alone (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)
     render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC],
-                  second_voice=None, label="SpunRunnerAlone")
+                  second_voice=None, label="SpunRunnerAlone", carry=empty_carry(voice_count=2))
     with pytest.raises(AssertionError, match="nothing threads into a T span"):
         render_spun_span(**render, seed_pos=40)
     with pytest.raises(AssertionError, match="span at bar 1 was handed a companion seed"):

@@ -107,7 +107,9 @@ def companion_of(name: str) -> Companion: ...     # NEW dispatch seam mirroring 
 
 **Emit/veto tail (single authority).** Whatever a runner or companion returns is spelled by
 `spell_and_emit` and checked by `find_pair_parallels` (within-span `realize_emit.py`, cross-span
-`realize_seam.py`) — `L017`. No engine re-implements the veto. A companion that must avoid
+`realize_seam.py` — since `prelude_voices.md` §10 S1.5b R0 the voice-keyed `seam_carry.py`: a spun
+span reads only a spun close, against which its held-support families veto their second voice, and
+a pedal span's seam is only LOGGED) — `L017`. No engine re-implements the veto. A companion that must avoid
 parallels does so by **filtering its candidate set** through that same authority (`§4`), never by
 a private predicate.
 
@@ -173,7 +175,9 @@ planner-leg-local). The engine only obeys its `LineRoles`.
 
 **(3) Threaded memory → an immutable token, threaded by return.** `PeriodThreads` becomes a
 frozen `CarrierToken`, threaded exactly as `pack_runs` threads `run_ordinal`/`notes_before` and
-`SpanCarry` threads the cross-span seam:
+as the role-keyed `SpanCarry` threaded the cross-span seam until `prelude_voices.md` §10 S1.5b R0
+(since then the voice-keyed `SeamCarry`, which the span-render loop builds from what each span
+rendered, `seam_carry.span_close`, rather than taking it back from the driver):
 
 ```python
 @dataclass(frozen=True)
@@ -227,7 +231,8 @@ concern.
 Two deterministic mechanisms coexist and are both legal:
 
 - The runner's `Locus.stream_index` — a pure index into a mined distribution (no RNG, `A005`),
-  threaded immutably by `dataclasses.replace` (`pack_runs`) and `SpanCarry`.
+  threaded immutably by `dataclasses.replace` (`pack_runs`) and `SpanCarry` (the voice-keyed `SeamCarry`
+  since S1.5b R0).
 - The follower's **argmin** — also pure (no RNG). It is not position-indexed and does not use
   `Locus`; it is a separate deterministic kernel living inside the companion. Its only "state" is
   the `CarrierToken` values, passed in explicitly and returned — no hidden mutation (`V001`).

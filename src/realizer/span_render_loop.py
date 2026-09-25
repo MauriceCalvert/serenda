@@ -3,19 +3,19 @@ the VM, threading the seam state between them (prelude_voices.md S4.7, S10 S1.0 
 
 Both spun-path Forms render their body HERE -- `device_schedule` (the prelude and the toccata)
 and `prelude_arch` -- so the per-span state they thread is one piece of code (A007, L017), where
-it had been two copies of one loop. That state is three seam states:
+it had been two copies of one loop. That state is two seam states:
 
-- the VM SEAM carry (`realize_seam.SpanCarry`), returned by `realize_span`, which hands it back
-  empty after a spun span (the spun family renders the whole span itself);
-- the SPUN carry (`spun_carry.SpunCarry`): the previous span's closing notes per voice, so a
-  spun span's opening bar is parallel-vetoed against what actually sounded (finding 0177). It is
-  taken from the notes the span RENDERED, which are the surface the checker reads;
+- the SEAM CARRY (`seam_carry.SeamCarry`, S10 S1.5b R0): every span's close per voice index, built HERE
+  (`span_close`) from the notes the span RENDERED -- the surface the checker reads -- and handed to the
+  next span, whose opening is tested against what actually sounded (finding 0177). A spun span reads
+  only a spun close (`seam_carry.spun_prior`); a pedal span logs its seam against a pedal close. It
+  replaced two carries at R0, the role-keyed VM `SpanCarry` and the spun families' two-tail `SpunCarry`;
 - the COMPANION STATE (`companion_state.CompanionState`, S10 S1.5a): each voice's close of the span
   before, from which the loop computes the span's companion SEED (`companion_seed`) and hands it to
   `realize_span`, which returns the state the span leaves. The loop states the decision in the trace:
   the flat `L2c companion` line and, through the per-span tally, the tree's realise leaf (D003).
 
-Until S1.5a's thread is wired (its commit B), `thread_companions` gates the third: False -- every
+Until S1.5a's thread is wired (its commit B), `thread_companions` gates the second: False -- every
 production caller -- hands every span the EMPTY state, so every seed is NONE and every span start is
 unseeded, HEAD's own per-span `prev` reset (inside the family); only S1.5a's dark reporter passes True.
 
@@ -44,9 +44,8 @@ from realizer.companion_state import (
     companion_seed,
 )
 from realizer.realize_plan import ResolvedPlan
-from realizer.realize_seam import SpanCarry, empty_carry
 from realizer.realize_span import realize_span
-from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry, next_spun_carry
+from realizer.seam_carry import SeamCarry, empty_carry, span_close
 from tracer import Tracer
 
 
@@ -86,8 +85,7 @@ def render_spans(
     reaches this loop."""
     notes: list[Note] = []
     counts: dict[int, SpanTally] = {}
-    carry: SpanCarry = empty_carry()
-    spun: SpunCarry = EMPTY_SPUN_CARRY
+    carry: SeamCarry = empty_carry(voice_count=plan.voice_count)
     companion: CompanionState = EMPTY_COMPANION_STATE
     for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
         assert fg.start_bar in resolved.span_recipes, (
@@ -102,16 +100,16 @@ def render_spans(
         label: str = companion_label(seed=seed, voice=fg.texture.principal)
         if seed.decision != NONE:
             tracer.trace_decision(f"L2c companion b{fg.start_bar} {label}")
-        span_notes, carry, after = realize_span(
+        span_notes, after = realize_span(
             spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=plan.harmonic_grid, carry=carry, seed=seed, spun_carry=spun, tracer=tracer,
+            harmonic_grid=plan.harmonic_grid, carry=carry, seed=seed, tracer=tracer,
         )
         assert not {n.voice for n in span_notes} & fg.texture.tacet_voices, (
             f"the span at bar {fg.start_bar} rendered notes in voices "
             f"{sorted({n.voice for n in span_notes} & fg.texture.tacet_voices)} its texture seats T: a T seat is never "
             f"rendered -- a solo renders its runner alone (realizer.realize_spun_delegate), never render-and-drop "
             f"(prelude_voices.md S10 S1.4)")
-        spun = next_spun_carry(notes=span_notes, spec=fg)
+        carry = span_close(notes=span_notes, spec=fg, voice_count=plan.voice_count)
         companion = after if thread_companions else EMPTY_COMPANION_STATE
         notes.extend(span_notes)
         counts[fg.start_bar] = SpanTally(

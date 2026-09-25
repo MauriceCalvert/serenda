@@ -7,7 +7,7 @@ and a brief without `realizer: vm` is refused here (`resolved_plan`). This modul
 and with it WHICH slice's mined figure overlay conditions the realised figures (`_overlay_path`), so
 the models stay small (M008): it builds the VM `ResolvedPlan` from the frozen figurations (a
 deterministic re-derivation, no new FigurationSpec field -- P4). The spans themselves render in
-`realizer.span_render_loop`, which threads the seam carries through `realize_span`.
+`realizer.span_render_loop`, which threads the one seam carry through `realize_span`.
 """
 from __future__ import annotations
 

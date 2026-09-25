@@ -209,6 +209,14 @@ Each parked item carries an escalation reference.
                             ACCEPTANCE  (§10: ear-free layers + operator ear)
 ```
 
+*As built since `prelude_voices.md` §10 S1.5b R0 (the seam carry):* the role-keyed `SpanCarry` drawn here is
+retired. ONE voice-keyed carry, `realizer.seam_carry.SeamCarry`, holds every span's close, one tail per voice
+index; the shared span-render loop (`realizer.span_render_loop`) builds it from the notes each span RENDERED
+(`span_close`) and hands it to the next span, and `realize_span` returns only the notes and the companion state.
+A spun span reads only a spun close (`spun_prior`) and threads it chord window to chord window (`window_close`);
+a pedal span's opening is checked against a pedal close only and a parallel there is LOGGED (`seam_faults`),
+never vetoed -- the checker's `parallel_perfect` warning is the backstop.
+
 The realizer makes **only** the middle: which notes, at which values, in which shape. Harmony,
 spelling, register resolution, parallel vetoing, subject drawing, and the close are the existing
 law-checked layers, called at fixed points.
@@ -452,6 +460,9 @@ def realize_span(*, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scori
     assert_in_range, post-render stall guard, seam-veto the opening against `carry`. Returns Notes
     (onset,voice) + the updated SpanCarry (this span's closing runner/holder pitches, by ROLE)."""
 ```
+
+*(As built since S1.5b R0: `carry: SeamCarry` is required and voice-keyed, the return is `(notes,
+CompanionState)`, and the pedal path LOGS its seam rather than vetoing it -- §3's as-built note.)*
 
 ### 4.7 The bar-budget run-packing contract (`realize_pack.py`) — §5.0, the actual rhythm
 
@@ -761,7 +772,10 @@ class, sustain-aware at common offsets). Three application points (the draft onl
    spanning a bar boundary. A residual here is a construction defect, asserted.
 3. **Cross-span seam (prevent):** `realize_span` receives the prior span's closing runner/holder
    pitches via `SpanCarry` (keyed by ROLE, so a `_trade` carrier-swap maps correctly) and vetoes each
-   span's **opening** notes against them at construction — the opening seat is chosen clean, not
+   span's **opening** notes against them at construction *(as built since S1.5b R0: one VOICE-keyed
+   `SeamCarry` -- keyed by voice index because the checker reports `parallel_perfect` between voice indices,
+   so a carrier swap compares exactly the lines the checker will; a spun span's second voice is vetoed
+   against a spun close, a pedal span's opening only LOGGED against a pedal close -- §3's as-built note)* — the opening seat is chosen clean, not
    repaired (no D008 violation). `render_body` also runs a final whole-body `find_pair_parallels`
    pass across the body/gather/close merges; any residual there falls to the **D012 report-and-
    continue** path (the correct-by-construction claim is scoped to within-span + prevented seams;
@@ -786,7 +800,7 @@ The holder voice is not only a `hold`/`support` frame: a device carrying `bass_f
 figureed bass) has its **holder voice dispatch its own `realize_figure`** in the low band (the same
 `_REALIZERS` table, `RealizeRoles` inverted). The `_trade` device emits multiple spans that hand the
 running cell between voices (`lead_role='bass'` runs the fast figure low); the `SpanCarry` role-keyed
-seam veto (§7.4.3) covers the swap. **Scope:** the interface path is specced now; the full `_trade`
+seam veto (§7.4.3) covers the swap *(since S1.5b R0 the voice-keyed `SeamCarry`, §7.4.3's as-built note)*. **Scope:** the interface path is specced now; the full `_trade`
 multi-span dialogue is exercised **Phase 3** (no `_trade`/`bass_figure` device is scheduled by the v1
 `prelude_fortspinnung` genre, and the per-genre knob keeps such genres on legacy until the path is
 built — so nothing "renders wrong" in v1; the genre simply stays legacy). Escalation: §11 Phase 3.
@@ -830,7 +844,7 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 | `realize_table.py` | A001 dispatch `_REALIZERS` + `realize_figure` (asserts primitive bound). | 30 |
 | `realize_companion.py` | `_COMPANIONS` table (support/peer/drone) + fixed-order veto; returns `(notes, last_pos)`. | 60 |
 | `realize_emit.py` | RawVoices accumulate + per-span `spell_and_emit` + `assert_in_range` + stall guard (split from driver). | 46 |
-| `realize_seam.py` | `SpanCarry` + role-keyed cross-span/bar seam veto (§7.4.2-3). | 44 |
+| `realize_seam.py` | `SpanCarry` + role-keyed cross-span/bar seam veto (§7.4.2-3). *Deleted at S1.5b R0: `seam_carry.py`'s voice-keyed `SeamCarry` replaced it and `spun_carry.py`.* | 44 |
 | `realize_plan.py` | `SpanRecipe` + `ResolvedPlan` + `build_resolved_plan` (+ `figure_bars` Euclid spread of `expands`). | 58 |
 | `realize_contract.py` | `assert_run_realizes` — inverse-of-`figure_shapes` post-condition (imports the 4 hoisted consts); reject fixtures. | 62 |
 | `realize_span.py` | driver: uniform-subject delegate vs per-bar figuration; orchestrates pack/figure/contract/companion/emit/seam. | 60 |
@@ -841,7 +855,7 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 |---|---|
 | `common/constants.py` | Add the 4 inverse-contract constants (§4.0); `figure_run.py` imports them. |
 | `analysis/device/figure_run.py` | Import the 4 constants from `common` (as it already does `STEP_SEMITONES`). |
-| `composition_model/device_schedule_model.py` (`render_body`) | Route each span to `realize_span` when `brief.realizer=="vm"` and a `SpanRecipe` exists; thread `SpanCarry`; else legacy `render_figuration`. |
+| `composition_model/device_schedule_model.py` (`render_body`) | Route each span to `realize_span` when `brief.realizer=="vm"` and a `SpanRecipe` exists; thread `SpanCarry`; else legacy `render_figuration`. *(Since S1.0 C1 the loop is `realizer/span_render_loop.py`; since S1.5b R0 it threads the one `SeamCarry`.)* |
 | `data/grammars/device_schedule/figure_recipes.yaml` (NEW data file) | The mined recipes committed to the live grammar tree (M007: <200 lines). |
 | planner wiring (`build_spans`) | Build `ResolvedPlan` via `build_resolved_plan`; thread it to `render_body`. `recipe_types.FigureRecipe` and `FigurationSpec` **untouched**. |
 | `figure_schedule.bar_figures` | Phase-1: emit the **real** per-bar gather figure (honest trace, §9); Phase-2: whole-body honest schedule. |
@@ -1058,10 +1072,13 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   finding + roadmap item (D014).
 - **P8 — cross-span / bar-seam / trade-swap parallels.** Per-bar veto alone misses them.
   *Mitigation:* whole-span veto + role-keyed `SpanCarry` seam veto at construction (§7.4.2-3);
-  whole-body backstop pass reports residual (D012).
+  whole-body backstop pass reports residual (D012). *(Since S1.5b R0 the voice-keyed `SeamCarry`, which vetoes
+  a spun span's second voice and only logs a pedal span's seam -- §3's as-built note.)*
 - **P9 — holder register discontinuity.** Dropping the legacy `SecondVoice` `last_position` jumps the
   holder octave. *Mitigation:* `build_companion` returns `(notes, last_pos)`; `realize_span` threads
-  it across bars and (via `SpanCarry`) across spans, keeping voice0>voice1 (L004).
+  it across bars and (via `SpanCarry`) across spans, keeping voice0>voice1 (L004). *(As built, the seam carry
+  never seats: the pedal holder's register comes from the planned pedal pitch (`low_seat`), and since S1.5b R0
+  the carry is the voice-keyed `SeamCarry`.)*
 - **P10 — trace dishonesty from Phase 1.** VM-on-gather changes gather note counts. *Mitigation:*
   gather `bar_figures` + render counts made honest in **Phase 1** (not deferred, §9); whole-body honest
   schedule Phase 2, proven vs DETECT (OQ-2).
