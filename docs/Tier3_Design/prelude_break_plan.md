@@ -10,7 +10,10 @@ APPROVED `preludes3` the same day; the three fault classes were re-measured from
 B3 REFIT (§5.3 *B3 refit*, prediction §5.5 row 7b), BUILT on `s/prelude-b3-refit`: it removed the three classes
 and the hard stop fired on its follow-on faults (the second chord under-stated, strand collision, within-bar
 repeats, downbeat tritones) -- §5.3 *B3 refit Outcome*; delivered as `preludes4`, which the operator's ear
-APPROVED the same day, and MERGED on that ruling. The follow-on faults are the next B3 work.** Written against the five preludes the operator
+APPROVED the same day, and MERGED on that ruling. The follow-on faults are the next B3 work. 2026-09-25:
+A3 REVISED -- a drawn swell never diminishes; its density event (a second voice running a figure of its
+own) is the next build, A3b; a first design lifting the free peer was refused by Bob and archived (§5.3
+A3 REVISED, §5.6 item 6).** Written against the five preludes the operator
 auditioned (`d:\downloads\serenda\preludes`, seeds 1–5, master `1d5d4fbf`) and his verdict: *"they
 are all cut from the same cloth and each on its own has little variety, very predictable."*
 
@@ -437,6 +440,226 @@ regardless of drawn events — the pin is not touched. What changes is the DEFAU
 fires on pieces that draw `swell` or `staircase` instead of on every piece with a far point. That is
 a replacement of behaviour (the "32nds sparingly" complaint supports it) and is §5.6 item 6.
 
+**A3 REVISED 2026-09-25 — the swell is a DENSITY event at the running note value, never a
+diminution (swell-idiom).** The operator asked of `publish\006_Prelude_B_Minor_Organ` (Bm, 6/8, seed
+2366, trace `BREAK from BWV 821: swell@b20 x4`): *"is the 1/32 run starting bar 20 idiomatic?"* No.
+Bars 20-22 put the right hand into 72 unbroken 32nds (the 16th cell (-1, 1, -3, 3, 2) at twice
+speed, 35 % stepwise) over a left hand thinned to 2-3 held notes a bar, and bar 23 snaps back to
+16ths. That is A3 as built above: the drawn swell realised as the old climax diminution.
+
+*What a swell IS, measured* (`break_grammar.yaml` windows; the per-bar read and the 32nd census from
+`canonical.db`, by catalogue number, because the mined yaml's movement ids predate the corpus rebuild
+and now name other pieces). The mine's swell is a window whose notes per bar reach 1.25 x the
+opening's; inside the six swelling motion preludes, per bar:
+
+| BWV | metre | opening -> swell (notes/bar) | note value | what gains the notes | entry / exit |
+|---|---|---|---|---|---|
+| 821 | 4/4 | 17.25 -> 28.25 (b9-12) | 16th throughout | a third part joins the running 16ths (two busy parts become three) | gradual from b5 (20, 24, 30); plateau to b17 |
+| 860 | 4/4 (16th-triplet) | 30 -> 38.75 (b13-16) | 16th-triplet throughout | the non-figure hand rises from 8ths (6-8 a bar) to the running value (15-24); a mostly stepwise counter-line against the arpeggio | b11-12 both hands half-running, then b13; sustained to the final bar |
+| 863 | 6/8 | 18 -> 22.75 (b21-24) | 16th throughout | the upper voice leaves its held notes (3 a bar) for a running 16th counter-line (12 a bar, 59 % stepwise) over the bass's figure | abrupt at b22, out at b24: two bars |
+| 865 | 9/8 | 18 -> 24.75 (b9-12) | 16th throughout | the figure fills its bar (10 -> 14 onsets) and the cadence-bar dip is not taken | at a seam (b8 12 -> b9 24) |
+| 868 | 4/4 | 19 -> 25.25 (b9-12) | 16th throughout | two parts run 16ths at once where one held before | gradual both sides (b4-8, b13-16) |
+| 899 | 3/4 | 13.25 -> 22.25 (b9-12) | 32nd class | three WRITTEN-OUT TRILLS (11 notes, 3 pitches) traded hand to hand over 16ths | at a seam; b12 out |
+
+Five of six hold the note value and put the second hand (or a third part) into it: the density rises
+because the voices that were taking turns now RUN TOGETHER (homorhythm 0.28 -> 0.69 in 860, 0.18 ->
+0.65 in 868). The sixth is an ornament, not the figure. The second voice Bach writes in the swell is
+a counter-line of its own in the running value (863 b22-23, 860 b13-15), not the figure doubled.
+
+*Where a 32nd run IS idiomatic* (every run of >= 6 notes at <= a 32nd apart, both slices). 20 motion
+preludes: 27 runs in 5 pieces -- trills (861, 899), the toccata-surface 866, and the final flourishes
+of 847 (b34-36, 9 notes) and 850 (b33-34, 31 notes), stepwise, the other voice silent. 91 preludes:
+252 runs in 38 pieces. In compound metre (6/8, 9/8, 12/8, 12/16, 6/4): 28 trills and 9 figural runs,
+every one under one bar (turns of 4 pitches in 810; half-bar scale runs in 858). No compound-metre
+prelude has a figural 32nd passage a bar long. In simple metre the bar-long figural 32nd passages are
+the toccata / fantasia preludes (823, 852's opening, 894, 895, 900, 966, 996), most with the other
+voice silent or striking (<= 2.7 onsets a bar), and the closing flourishes. **No prelude anywhere
+states its running figure at double speed as a mid-piece density event.** Ours did: 72 notes, three
+bars, 6/8, two-thirds through, over a thinned bass.
+
+*The first design -- REFUSED by Bob, archived as tag `archive/swell-lift`.* A drawn swell is realised
+as the moving PEER LIFTED TO THE FIGURE'S RATE over the swell panel: both hands at the piece's running note value, the second hand a counter-line of its own
+(`spun_peer`: steps and thirds, contrary motion first, parallel-free). The panel is chosen as before
+(`swell_block`, the eligible block nearest the mined crest, widened and moved by the fifths as the
+climax panel always was); what changes is its texture and the currency:
+
+1. The swell block wears the MOVING PEER (`spun_dialogue`) whatever its device's own texture
+   (`device_schedule_break.swell_recipe`). A break event may split a phase (decision 9). The figure
+   keeps the head cell: the diminution is declined by the existing alternatives rule
+   (`transform_block_cell`: a block whose peer carries the lift never diminishes).
+2. The peer grammar LIFTS every bar of the panel to the figure's onset cap -- the seam's own
+   mechanism (A4), `stamp_peer_grammar(lift_bars=...)` -- so the peer attacks with every figure
+   onset, capped as always at the figure's count. The panel's bars are taken out of the rising
+   trajectory's stretch only where the swell IMPOSED the peer (the device had another texture), so
+   every other bar's drawn peer rhythm is byte-identical; the seam is left as built.
+3. The swell is placed only on a block that CAN carry a lifted peer: a spin device other than
+   `D.solo` (tacet second voice) -- never `D.pedal` (a drone). Before, a crest nearest a pedal or
+   solo block was placed there and made no sound, untraced.
+4. The `can_diminish(probe)` guard is dropped from the swell: it was the diminution's precondition,
+   read off the pre-seat PROBE cell that never reaches the surface, and it left swells unrealised
+   without a trace (D003). Under the fixed-leaping-bass contract (`toccata_prelude`) the swell is
+   UNREALISED and the trace says why: that contract is one texture for the whole piece and has no
+   moving peer to lift (a leaping-bass density event is not built).
+5. A lifted bar is marked on its trace leaf (`(peer lifted to the figure's rate)`), the seam's
+   bars included, read from `PeerBarGrammar.lift_bars`; the BREAK node names an unrealised swell's
+   reason.
+
+*What happens to the diminution.* Nothing is deleted. `diminish_cell`, `transform_block_cell`'s
+diminution branch and `plan_and_sustain_climax`'s far-point default stay: they are the path of a
+device-schedule genre whose `schedule_type` ships no break grammar -- none today (`prelude` and
+`toccata_prelude` both read `motion_preludes`), so the path is DORMANT, not removed. The corpus's
+one idiomatic 32nd place in these preludes is the closing flourish (847, 850: <= 31 notes, <= 2
+bars, stepwise, the other voice silent) -- the close engine's, not the break plan's, and not built
+here. Decision 6 is revised accordingly (§5.6).
+
+*The V/V inside a swell panel (first design).* A dialogue span never carries the sequence's applied dominant
+(`harmonic_planner_dominant`: the moving peer cannot keep off the raised leading tone), so a panel
+that was a V/V-bearing sequence loses its V/V -- the chord keeps its root and becomes the diatonic
+ii. Local to the panel.
+
+*Predictions for the first design, written before code* (baseline: this worktree at master `97fe7d523`, organ consort,
+`output\swell_idiom\baseline`; `prelude` seeds 1-12 and 2366, `toccata_prelude` seeds 1-16):
+
+- **Seed 2366 (Bm 6/8).** The panel stays b20-22 (`D.sequence.down`; the 1-bar follower cannot
+  donate). Right hand b20-22: 12 sixteenths a bar, the head cell stated twice a bar down the rosalia
+  (was 24 thirty-seconds). Left hand b20-22: 12 sixteenths a bar, a moving counter-line (was 2, 3, 2
+  held notes). b22's chord keeps root E and loses the V/V: leaf `D:E PD` (was `D:E D`). Every other
+  bar, b1-19 and b23-31, byte-identical in both voices; 513 notes (was 520); 0 errors.
+- **Seed 1 (Bb 3/8, 860 swell@22).** Panel b20-23 as today (`D.modulate` widened). Right hand 6
+  sixteenths a bar (was 12 thirty-seconds), left hand 6 sixteenths a bar (was one dotted crotchet).
+  No V/V in the panel today, so no harmony changes. b1-19 and b24-29 byte-identical.
+- **Seed 8 (Bb 4/4, 899 swell@15).** Panel b15-17 (`D.trade` widened, as today, where it was
+  inert). The non-runner in b15-17 attacks 16 sixteenths a bar (was 6-8; b17 is bass-led, so there
+  the SOPRANO is the lifted peer). The figure and every other bar byte-identical.
+- **Seed 11 (C 4/4, 863 swell@19).** Panel b17-18 (`D.sequence.down`; the `D.modulate` follower
+  cannot donate) -- NEW: the guard left it unrealised. Its parallel-sixth shadow (6 a bar) becomes
+  the lifted peer (16 a bar). Everything else byte-identical.
+- **Seed 5 (Eb 2/4, 863 swell@19).** Panel starts b17 (`D.sequence.down`), NEW; 2 bars, or 4
+  (b17-20) where the model's key journey lets it absorb two bars of the `D.sequence.up` follower. The
+  shadow (4 a bar) becomes the lifted peer (8 a bar). Outside the panel byte-identical, except the
+  follower's first remaining bar if the panel widened.
+- **Seeds 2, 4, 9, 10 (the other swells; F_2 swell@19, Bb_4 @8, C_9 @11, F_10 @7).** Each lands on
+  the `D.trade` sub-block nearest the crest (F_2 b14, Bb_4 b8, C_9 b11, F_10 b7) and lifts its
+  non-runner; a panel that is newly realised widens forward inside the ground, which can re-plan that
+  ground's carrier turns and head/companion schedule and, where a sequence bar joins the trade, the
+  peer trajectory. **Seed 7 (Eb, swell@28)** moves off `D.pedal` b26-27 to the nearest carrier,
+  `D.sequence.up` b23-25.
+- **Byte-identical in `.note` and `.mid`:** `prelude` seeds 3 (migration only), 6 and 12 (seam only);
+  every `toccata_prelude` seed 1-16 -- A_11, D_7 and F_5 draw a swell, which today realises nothing
+  and now traces `(unrealised: ...)`; `prelude_arch` seed 1.
+- **Across every recomposed prelude:** no 32nd in any body bar; in every swell panel both hands at
+  the running note value, the peer's onsets per bar equal to the figure's; 0 checker errors (the
+  pre-existing `toccata_prelude` G_1 error excepted, byte-identical); `parallel_perfect` 0 in every
+  panel.
+
+[a 32nd in a body bar; a non-swell piece or any bar named byte-identical above that moves; a swell
+panel whose peer attacks fewer than the figure's onsets; a checker error; a parallel perfect in a
+panel]
+
+*Outcome of the first design (2026-09-25, one confirming compose, `output\swell_idiom\after` against
+`baseline`; evidence in `serenda-wt\_archive\swell-lift`).*
+**HELD:** seed 2366 exactly -- 513 notes, 0 errors, b20-22 12 + 12 sixteenths a bar, b22's V/V gone
+(G natural for G sharp); seed 1 exactly (b20-23, 6 + 6 sixteenths, 256 notes, nothing else moved);
+seed 8 exactly (b15-17, the non-runner at 16 a bar); seed 11's panel b17-18; seed 5's panel at b17
+(2 bars: no widening); the panels of seeds 2, 4, 9, 10 at b14-15, b8-10, b11-15, b7-9, and seed 7's
+moved off the pedal to b23-25; `prelude` 3, 6, 12 and fourteen of sixteen `toccata_prelude` seeds
+byte-identical in `.note` and `.mid`; no 32nd in any body bar of any recomposed prelude; the peer's
+onsets equal the figure's in every panel bar; 0 checker errors (G_1's pre-existing error unchanged);
+no parallel anywhere; 322 targeted tests green. **MISSED, each understood without a second
+compose:** (1) the `toccata_prelude` seeds A_11 and D_7 MOVED where I predicted byte-identity: their
+swell realised nothing audible but was still PLACED, and the placement re-planned the tail -- D_7's
+swell@28 landed on its `D.pedal` b26-27 and the panel widening stretched the gather pedal to b26-29;
+A_11's panel on a ground sub-block (b10-15) kept the ground's companion figure out of those bars.
+With the swell unrealised under the fixed leaping bass both phantoms are gone (D_7's pedal is 2 bars
+again, A_11's b10-15 play the derived companion the phase schedule gives them). (2) Inside a panel
+whose second voice was a shadow or a held support, the FIGURE re-seats too (seed 11 b17-18 climbs a
+third, to A6; seed 5 b17-18; seed 7 b24): the figure's seat reads the family of the voice beside it.
+(3) The bar after a panel, when a parallel-sixth shadow, re-octaves by register continuity (seed
+2366 b23 C#3 -> C#4, which then steps into b24's B3 instead of leaping a sixth; seed 5 b19). (4) My
+arithmetic on seed 11: its figure attacks 12 times a bar, so the lifted peer does too, not 16.
+Warnings moved only inside panels: seed 5 loses a `chord_not_stated`, seed 7 loses two and gains a
+`monotone_pitch_field` (its panel's lost V/V was the piece's only E natural); `toccata_prelude` D_7
+gains a `bar_shape_repeat` at b29 (its sequence is no longer eaten by the pedal).
+
+**BOB, blind, 0 of 4 FIT (seeds 2366, 1, 11, 7) -- and every read names the swell panel as a fault of
+its own.** Seed 2366 b20-22: *"both voices run in equal semiquavers and the bass paces inside B2-G3.
+Neither voice leads; it is noodling"*. Seed 1 b20-23, his worst stretch: *"the bass wriggles around
+one pitch per bar"*, a struck seventh on every second beat, parallel sevenths. Seed 11 b17-18: the bass
+*"circles D3-G3 for 24 notes in a row ... has no direction"*. Seed 7 b23-25: *"both voices churn in
+semiquavers with nobody leading"*. (The rest of each read -- phrases that never arrive, recycled bars,
+bar-to-bar register lurches -- is the engine's standing carriers, not this change's.) **The hard stop
+fired: the lifted free peer is a follow-on fault.** Root, measured against the corpus: Bach's second
+voice in a swell MOVES -- its bar centres travel 3-8 semitones across the window (860 b13-18 72 -> 79
+-> 64, an arc; 863 54 -> 51; 868 58 -> 53), its verticals with the figure are 3rds/6ths 0.59-0.79,
+contrary 0.19-0.39 and parallel 0.23-0.52 of its co-onset moves -- because it is itself FIGURAL: a
+sequenced cell of its own (863 b22-23 step-down-and-arpeggio-up per dotted crotchet; 860 b13-15 a
+scale descent and arpeggio climb, a step higher each bar), the head in imitation (868 b9-10), or
+directed scale lines (868 b11-12, 821 b9-11). `spun_peer` chooses note by note -- nearest candidate,
+contrary to the figure's last move, pulled to its seat -- which at a 16th rate against a leaping
+arpeggio IS a wriggle in a fourth (seed 2366's left-hand bar centres 50, 50, 52). The parallel-sixth
+shadow is no answer either: the same seed 7 read refuses it as a bass (*"it shadows the treble rather
+than acting as a bass"*). The attempt is archived as tag `archive/swell-lift` (restore: `git branch
+s/swell-lift archive/swell-lift`); its carrier filter, fixed-leaping-bass refusal and trajectory
+skip are sound and wait there for the realisation below.
+
+**What LANDED (2026-09-25): a drawn swell's panel never diminishes; its density event is not built.**
+The fault the operator named is the 32nd run, and the provenance rule says fix it however few notes
+it moves. The swell keeps everything it had -- its placement (`swell_block`, the `can_diminish(probe)`
+gate included, so no panel appears or vanishes anywhere), its width and its fifths motion -- and the
+one thing that changes is that `transform_block_cell` diminishes only a FAR-POINT climax (the
+no-grammar default, dormant), never a drawn swell's panel (`far_point=break_plan is NO_BREAK_PLAN`).
+The BREAK node says so on every swell: *"no density event: the diminution is retired, its second
+running voice not built"* (D003). The panel spins the head cell at the running note value over its
+block's own texture, exactly as every neighbouring bar does.
+
+*Predictions, written before code* (against the same baseline; master moved to `8933d0470` in
+between, publisher code only): the two pieces whose panel diminished change inside the panel and
+nowhere else but a possible re-octave of the next bar's second voice (the seam carry); every other
+piece is byte-identical in `.note` and `.mid`.
+
+- **Seed 2366:** right hand b20-22 12 sixteenths a bar, the head cell twice a bar down the rosalia
+  on the bar's two chords -- b20 F#5 E5 F#5 C#5 F#5 A5 | G5 F#5 G5 D5 G5 B5, b22 on the V/V with its
+  G# kept; left hand the same suspension support, 2-3 held notes a bar, its pitches free to differ
+  where the figure's beat notes did. About 484 notes (was 520). b1-19 and b24-31 byte-identical.
+- **Seed 1:** right hand b20-23 6 sixteenths a bar (was 12 thirty-seconds), left hand one held note a
+  bar as before. About 236 notes (was 260). b1-19 and b25-29 byte-identical.
+- **Byte-identical:** `prelude` seeds 2-12 and every `toccata_prelude` seed 1-16 in `.note` and `.mid`
+  (their `.trace` changes only on a swell's BREAK note). 0 checker errors (G_1's pre-existing one
+  unchanged); no 32nd in any prelude body bar.
+
+[any other piece or bar moves; a 32nd left in a body bar; a checker error]
+
+*Outcome (one confirming compose, `output\swell_idiom\after`):* **every prediction HELD.** Seed 2366
+484 notes, right hand b20-22 exactly as written (b20 F#5 E5 F#5 C#5 F#5 A5 | G5 F#5 G5 D5 G5 B5, b22's
+G# kept), the support's rhythm unchanged and one pitch moved (b22's second held note E3 -> B3), so
+b23's shadow re-octaves by continuity (C#3 -> C#4, a step from B3 where it leapt); seed 1 236 notes,
+b20-23 6 + 1 a bar, its held bass untouched; `prelude` 2-12 and `toccata_prelude` 1-16 byte-identical
+in `.note` and `.mid`; 0 errors; no 32nd in any body bar; 145 targeted tests green. **Bob, blind, 0
+of 2 FIT -- on the standing carriers, not on this change.** Seed 2366: the stall of bars 14-25 (the
+figure re-dealt at the same pitches over roots that never move by fifth), the peak in bar 4, the
+slips of bars 10-15; he counts b20 and b22 among the stall's recycled half-bars -- true, and the
+measure of what the swell still lacks (A3b), not a fault the change made. Seed 1: the close (bars
+24-29), the cell by rote, parallels on the quaver pulse; bars 19-23 a "treadmill" whose escape-tone
+ninths he calls legitimate one by one -- against the lifted-peer version's *"grinding churn"*, his
+worst stretch there. Released under the operator's delegation on that reading: the named fault is
+gone and no blind read attributes a fault to the change. **Chaz:** the stall is the phrase walk's
+(`phrase_plan` / `harmonic_grammar`: a root that moves every bar, by step and third, re-seated by
+`spun_cell` at the same pitch -- the #0404 harmonic-walk carrier); the bar-4 peak is the register
+trajectory's (no planned apex; `figure_register_trajectory` optimises continuity against a fixed
+home); bar 12b is the half-bar clock's second chord against the figure seat (the B3 refit's recorded
+follow-on class). None of them runs through `transform_block_cell` or the break plan.
+
+*The swell's density event, next -- A3b, not built.* What the corpus asks, measured above: over the
+swell panel the second voice runs at the figure's note value a FIGURE OF ITS OWN -- a derived cell
+(the head's `run+`/`run-` step run, or its inversion, `planner/cell_derivations.py`) tiled per chord
+and sequenced so its bar centre TRAVELS 3-8 semitones across the panel (contrary to the figure's
+rosalia by default), 3rds and 6ths with the figure on the beat, mixed contrary and parallel motion,
+the parallel authority vetoing a seat that would make a perfect parallel (the cell is fixed, so the
+veto chooses the seat, not the note). That is a second SPUN voice on one span -- a new family beside
+`spun_dialogue`, whose spans today spin one cell -- and it is the build the swell waits on. The first
+design's carrier filter (no pedal, no solo), fixed-leaping-bass refusal and trajectory skip carry over
+from `archive/swell-lift`.
+
 **A4 — Seam (E3).** No "stepped" peer-curve class exists (`rising_shapes()` only; 850's curve is one
 row, and drawing one movement's curve is template replay). The seam is therefore a planned event
 realised at the render seam the peer already owns: in the dominant-preparation window before the
@@ -493,6 +716,22 @@ existing prelude.
   wired; no SLOC estimate is offered.
 *First follow-on fault:* the leaping bass against a moving figure without the peer's parallel veto —
 route it through `find_pair_parallels` at source as the peer does (the 2026-07-15 root fix).
+
+**Surfaced 2026-09-25 (swell-idiom): `toccata_prelude` G/1 carries one `literal_repeat` ERROR on
+master** -- the bass loops A3-E4 four times over bars 25-26 (then A3-D3 in 27). Root, traced: the
+body's phrase walk plans its last two bars against `TONIC_CLOSE` = (5, 1), but the final cadence's
+dominant prep (`harmonic_planner_dominant._apply_dominant_prep`, two bars V/V -> V before a
+two-bar final) then OVERWRITES them, so what sounds is (degree 2 as V/V, 5). The walk's run guard
+(`body_max_root_run: 1`, `harmonic_grammar_sampler._close_is_reachable`) checked the close that is
+overwritten, not the one heard, and let the walk put degree 2 (ii) on bar 25, immediately before the
+V/V on bar 26: one root, two bars, the body's own contract broken downstream of its check. The
+leaping bass strikes root and fifth, which ii and V/V share, so it states two identical bars. (Bach's
+850 bass does bounce an octave on a held chord for up to 10 strikes -- F#2-F#3 over bars 8-9 -- so the
+checker's error on the toccata is arguably strict; the corpus proof already reads `literal_repeat` as
+a warning, #0236. But the defect here is upstream: the plan breaks its own one-root-per-bar rule.)
+The canonical fix is to give the walk the ending that sounds -- the prep's roots, degree (2, 5), as its
+terminal close wherever the final cadence takes the two-bar prep -- which re-plans the last phrase of
+every device-schedule prelude and is its own predicted, Bob-gated change, not part of the swell's.
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
@@ -945,7 +1184,7 @@ with the first step that touches the peer (A4), not before.
 | 2 | **A1** — prelude pool + companion at source + trace labels — **BUILT 2026-09-16.** The pool is promoted from `data/mined/preludes/cell_vocabulary.yaml` (46 rows → 39 suitable → 37 figures; 15–17 candidates per common metre, 6 at 3/8; the corpus-wide pool retired as `corpus_wide_cells.yaml`), not re-mined: `mine_slice_cells` admits a soprano-only cell and yields 8 figures on the same slice. Confirming compose, seeds 1–5: all compose at 0 errors; heads BWV 855, 884, 887, 938, 938 (4 distinct of 5); companion bars 7 / 3 / 6 / 6 / 5, every one labelled `F.companion`; head-contour share 0.50 / 0.71 / 0.52 / 0.47 / 0.65 (was 0.77 / 0.86 / 0.62 / 0.74 / 0.65). **One surprise, understood and fixed at source:** the first compose ran the companion on two seeds only (4–5 bars) — the spine's forced key seams split the 15-bar ground into sub-blocks and the figure schedule restarted on the head in each (B6's seam-baseline drift); the schedule now runs over the MERGED ground (`device_schedule_seat.merged_grounds`), a key seam not being a figure seam. The below-50 % prediction was optimistic for 3–7 companion bars a piece; 2 of 5 reach it. | the same form on Bach's own prelude figures; the second figure audibly present where scheduled | every seed's cell has prelude provenance; head-contour bars fall below 50 % on the seeds that draw a companion; a companion bar is labelled as such; all five seeds compose (the companion draw refuses rather than drops) [a non-prelude source drawn; a scheduled companion absent from the notes; a refusal on the 3/8 pool] |
 | 3 | **A2** — migration — **BUILT 2026-09-16** (with A3/A4/A5, one draw: `planner/break_plan.py`, `composition_model/device_schedule_break.py`) | the tune sinks into the left hand for a section in the first half and comes back | the seeds that draw migration show a bass-led run ≥ 3 bars whose centre falls inside the mined migration window (span fraction 0.34–0.58); the others are byte-identical to step 2 [no bass-led run, a run outside the window, or a #0333-class seam leap] |
 | 4 | **B2** — derived companion per phase — **BUILT 2026-09-16.** `planner/cell_derivations.py` names the head's derivations by verb (inv, retro, run±, lift, drop, sub±; the ornament is a first-note figure, not a bar cell) and draws ONE admissible one (distinct, at the piece's currency, seatable) on the companion's own stream; `figure_slot_schedule.phase_figure_slots` assigns the figure PER PHASE — the ground's spine-split sub-blocks alternate head / derivation from the head (decision 9), replacing the 4–8-bar run band on the prelude; the trace labels a companion bar `F.subject~<verb>`. Confirming compose, seeds 1–5 (0 errors): companion bars 3 / 3 / 8 / 5 / 7, verbs inv, retro, inv, inv, inv (the inversion is admissible on every head; the draw favoured it); head-contour share 0.65 / 0.71 / 0.48 / 0.47 / 0.52. No bar is labelled a bare `F.companion` any more. | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] — **HELD** |
-| 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts — **BUILT 2026-09-16.** The plan draws ONE member's event set from `break_grammar.yaml` on its own stream (kinds co-occur as Bach's; loosening/staircase dropped as unbuilt); a swap-dialogue piece draws among event-carrying members only (decision 2), a self-carrying contract among all; each crest is the source's span fraction snapped to a block seam, the migration into the merged swap ground with room for its run, the swell to the climax-eligible block nearest its crest (the far-point default is retired, decision 6), the seam over the last body bars as a peer lift to the figure's onset cap. The trace's `BREAK` node states the draw and why an event left no mark. Confirming compose, seeds 1–5 (0 errors): 860 {swell@22, migration@9}, 860 {swell@19 unrealised, migration@9}, 901 {migration@8}, 899 {swell@8 unrealised}, 863 {swell@19, migration@9} — four-bar bass-led runs at 8–12 / 8–12 / 8–11 / 9–12, diminution panels at 20–21 and 17–18 only. A swell is unrealised on the two 21–23-bar pieces: no block after the 15-bar ground ends by the 0.75 closing bound, and the last block is the liquidation. No seed drew a seam (2 of 11 members carry one). | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
+| 5 | **A3 + A4 + A5** — swell as a drawn event, the seam, `none` on self-carrying contracts — **BUILT 2026-09-16.** The plan draws ONE member's event set from `break_grammar.yaml` on its own stream (kinds co-occur as Bach's; loosening/staircase dropped as unbuilt); a swap-dialogue piece draws among event-carrying members only (decision 2), a self-carrying contract among all; each crest is the source's span fraction snapped to a block seam, the migration into the merged swap ground with room for its run, the swell to the climax-eligible block nearest its crest (the far-point default is retired, decision 6), the seam over the last body bars as a peer lift to the figure's onset cap. The trace's `BREAK` node states the draw and why an event left no mark. Confirming compose, seeds 1–5 (0 errors): 860 {swell@22, migration@9}, 860 {swell@19 unrealised, migration@9}, 901 {migration@8}, 899 {swell@8 unrealised}, 863 {swell@19, migration@9} — four-bar bass-led runs at 8–12 / 8–12 / 8–11 / 9–12, diminution panels at 20–21 and 17–18 only. A swell is unrealised on the two 21–23-bar pieces: no block after the 15-bar ground ends by the 0.75 closing bound, and the last block is the liquidation. No seed drew a seam (2 of 11 members carry one). **REVISED 2026-09-25 (§5.3 A3 REVISED): the swell's panel no longer diminishes; its density event is the next build (A3b).** | some pieces flat, some crest, one thickens two bars before the end | event sets differ across seeds; a `none` toccata seed has no flurry; a seam seed's peer reaches the figure's rate in the pre-close window with 0 `parallel_perfect` there [all seeds draw the same set; a parallel inside the seam] |
 | 6 | **B1b** — the pedal-prelude line (tonic pedal opener, held), then oscillate only if the ear asks — step 1 re-analysed and specified in §5.3 B1 before build | a piece that opens on a sounding foundation | opens on a tonic pedal; bass out-onsets the treble only if the oscillate step is taken [an inverted arrival at bar 1]. **Step 1, written before code:** `prelude` seeds 1–5 byte-identical in `.note`/`.mid`/`.trace`; `pedal_prelude` seeds 1–5 compose at 0 errors, each in its `prelude` seed's key and metre, its WALK the `prelude` seed's walk with `D.pedal.tonic` prepended; bars 1–3 (± 1 from the tiling's rounding) are the drawn head figure, soprano-led, over ONE bass pitch — the tonic, struck on each strong beat — with bar 1 on I and every pedal bar's root in {I, IV, vi}, no two adjacent alike; the ground's carrier swap starts after the pedal; no swell on bars 1–3; 0 `parallel_perfect` and no dissonance fault inside the pedal [a `prelude` seed differs; a compose throws; the bass moves or leaves the tonic inside the pedal; a pedal bar on ii, iii, V or vii; an inverted arrival at bar 1; any checker error] — **step 1 BUILT 2026-09-16, every prediction HELD** (re-gated after rebasing onto master `da1806fe`, which itself moved `prelude` seeds 1/2/3/5 in their last two bars through #0346's final draw): `prelude` 1–5 byte-identical with and without the change; `pedal_prelude` Bb/1, F/2, Bb/3, Bb/4, Eb/5 at 0 errors, 3 bars longer than their `prelude` seed, the same walk with `D.pedal.tonic` first, the same head cell and break-plan source; bars 1–3 over one bass pitch, the tonic (B♭2 ×3, F3, E♭3), struck on each strong beat, roots I·vi·I / I·vi·IV / I·IV·I / I·vi·IV / I·IV·I; the carrier swap from bar 4; swell panels at b23–24 and b21, migrations at the `prelude`'s bars + 3. One warning is new to the opening: Bb/3's `bar_shape_repeat` at bar 1. **Blind Bob panel 0/5 FIT**: the carriers are the `prelude`'s own (the bass peer smearing the chord, no interior arrival, the parallel-sixth sequence, the close — #0404, #0407, #0399), with two readings of the opening itself: "B♭ major is established convincingly over the pedal" (Bb/4) and "opens cleanly" (F/2), against "the opening stands still for three bars — bar 3 is a copy of bar 1" on Bb/1, Bb/3 and Eb/5. Measured, that replay is the engine's, not the pedal's: `prelude` replays whole bars 1–3 times a piece; the I–x–I pedal walk puts it in bars 1–3 over an identical bass. Filed as **#0415** (distinct chords inside the pedal cannot fill four bars; the corpus's answer is a figure that travels across bars, which the spun engine lacks). Delivered to `d:\downloads\serenda\pedal_preludes`. **OPERATOR, same day: "preludes2 were quite good. pedal_preludes are bad" — the line is RETIRED and reverted from master; the A/B was confounded (only the last 2–4 bars of each piece matched its `prelude` seed, §5.3 B1).** |
 | 7 | **B3** — the half-bar clock — re-analysed and specified in §5.3 B3 before build | the harmony moves inside the bar; the same figure on two chords; a dominant bar still held into its arrival | two roots per bar in the trace, two re-seats per bar in the notes on `half_bar` seeds [`chord_not_stated` on second slots rises, or strong-beat non-chord tones against them]. **Written before code, against a fresh master baseline (`e28a6a72`, `prelude` seeds 1–5 composed to `output\pruned_worktrees\prelude-b3\b3_baseline`):** F_2 (3/8) and Eb_5 (3/4) byte-identical in `.note`/`.mid`/`.trace`/`.brief`, and `toccata_prelude` seeds 1–2, `prelude_arch` seed 1 and `invention` seed 1000 byte-identical in `.note`/`.mid` (`output\pruned_worktrees\prelude-b3\b3_baseline_others`); Bb_1 (4/4), Bb_3 (6/8) and Bb_4 (4/4) keep the baseline's walk, blocks, break plan, head cell, companion verb and downbeat root on every bar, their brief reads `harmonic_rhythm: half_bar`, and the spun bars holding ONE chord are exactly those the hold rule names from the baseline's roots — Bb_1 3, 4, 10, 16, 23, 26, 27 (7 of 27), Bb_3 2, 5, 6, 12–15, 20, 21 (9 of 21), Bb_4 7, 18, 19 (3 of 19), 28 % over the three against Bach's 13–35 % for duple swap dialogues — every other spun bar two slots split at the half (beat 3; the second dotted beat in 6/8), each split slot a triad; in every split bar the figure's note at the half bar sounds the second slot's chord, so Bb_1's beat-3 FREE marks in bars 1, 2, 5, 13 and 20–24 are gone; 0 checker errors on all five, `parallel_perfect` 0, `chord_not_stated` on a second slot at most 1 a piece [a triple-metre seed or another genre differs; a duple seed's walk, head or downbeat roots differ; a held bar other than those named; a split slot's half-bar note off its chord; `chord_not_stated` on second slots above 1 in a piece; any error] — **BUILT 2026-09-16 on `s/prelude-b3`, every structural prediction HELD** (byte-identity, walk/head/roots, two triads and the second chord's tone at every half, 0 errors, 0 `chord_not_stated`, 0 parallels) **with two misses in the bar list, not the rule** (Bb_1 b25 holds as an applied V/V; b23 is held, so its FREE mark stays). **Blind Bob 0 of 3 FIT, and three of his fault classes are B3's own** (the mid-statement re-seat, the bass leaping to two roots a bar, the second chord's context at seams and repeats; §5.3 B3 *Outcome*): the hard stop fired; delivered to `d:\downloads\serenda\preludes3`; MERGED by operator ruling ("commit, merge, ff, prune"), roots 1-3 the next work. |
 | 7b | **B3 refit** — the three fault classes (§5.3 *B3 refit*: (e) the strand re-fit, (f) the half as a line onset, (g) the pivot and no-repeat second chord) | the same pieces as `preludes3`, the second half of each bar landing on its chord, the bass stepping into it, no seam slide | **Written before code**, against a fresh master compose (`68275514`, `output\pruned_worktrees\prelude-b3-refit\refit_baseline`, byte-identical to `preludes3` in all five seeds' `.note`/`.mid`/`.trace`/`.brief`). *Unchanged:* F_2 and Eb_5 byte-identical in `.note`/`.mid`/`.trace`/`.brief`; `toccata_prelude` 1–2, `prelude_arch` 1, `invention` 1000 in `.note`/`.mid`. Bb_1, Bb_3, Bb_4 keep the walk, blocks, break plan, the CLOCK line's split count (its text now names the pivot and no-repeat rules), head, companion verb, every downbeat root and the split/held bar list; a statement that opens at the half keeps its notes wherever its second chord is unchanged. *Root 3:* the second chord's root changes in exactly eight bars — Bb_1 b12 D→A, b18 E→C; Bb_3 b9 G→E; Bb_4 b4 A→E♭, b5 A→G (a seam; E♭ is not in F), b6 G→A (it would repeat b5's new G), b12 A→G (a seam; the only pivot left), b17 G→B♭ — and in no other bar (replayed from the clock's own stream: the replay reproduces every `preludes3` second chord); no bar holds that split. A chord QUALITY may differ after a piece's first changed second chord (the quality draw's no-repeat chain); a root never. *Root 1:* the re-fitted tails, from the half, in the figure voice: Bb_1 b17 B♭4 F5 G5 A5 G5 A5 G5 F5 (E°: the low note moves up a step at a tie), b18 C5 F5 G5 A5 G5 A5 G5 F5 (C), b19 A4 E5 F5 G5 F5 G5 F5 E5 (D minor); Bb_3 b9 the bass G3 B♭2 F3 B♭2 E3 B♭2 (E°: the line up a third, the axis up a step), b10 C3 F2 B♭2 F2 A2 F2 (F: the literal continuation, the axis on F2); Bb_4 b17 B♭4 (⅛) D5 (⅜) (B♭). One weak sixteenth may differ where the weave states an owed quality tone. Over every re-fitted tail the pulse notes sound the second chord in all of Bb_1's and Bb_4's and exactly two of three in Bb_3's (a stepwise line of three cannot sit on a triad) [baseline 83 of 164 over every second half]. *Root 2:* at the 47 halves the peer still attacks every one; a melodic tritone into a half 0 [baseline 2]; a chord tone at ≥ 43 [42]; the root at ≤ 23 [28]; a repeat of its previous pitch at ≤ 5 [10]. Checker 0 errors on all five, `parallel_perfect` 0, `chord_not_stated` at most 1 a piece [a triple-metre seed or another genre differs; a downbeat root, walk, block, head or break plan differs; a second chord changes outside the eight or takes another root; a split bar holds; a named tail differs by more than one note; a tritone into a half; any checker error] — **BUILT 2026-09-16 on `s/prelude-b3-refit`: the byte-identities, the unchanged structure, the eight second chords (seven roots; Bb_1 b18's degree, spelled C♯° by the quality draw), five named tails exactly and the sixth within one note, no tritone into a half, the root at 9 halves and 0 errors HELD; MISSED: Bb_1 b13's downbeat root C → C♯ (the quality chain, #0360), repeats at the half 11 (≤ 5 predicted), Bb_1's tail pulse 62 of 64, and — the stop — `chord_not_stated` 8 in Bb_1 and 1 in Bb_4 (≤ 1 predicted) and a strand collision in Bb_3 b19 (D5 D5 D5)**: roots 1 and 2 are coupled through who states the second chord's root, and the inward tie rule is wrong for two strands a third apart (§5.3 *B3 refit Outcome*). Delivered as built to `d:\downloads\serenda\preludes4`. **OPERATOR, same day: "preludes4 approved" -- MERGED.** Re-gated after rebasing onto master `5e47e2d2` (which had landed #0394's retrieved close; `output\pruned_worktrees\prelude-b3-refit\regate_master` and `regate_branch`): master's own changes move only Bb_1 bars 28–29 (and add that close's three bar-28 `voice_crossing` warnings); the refit moves the same bars on the new master as on the old in all three duple pieces; F_2, Eb_5, `toccata_prelude` 1–2, `prelude_arch` 1 and `invention` 1000 byte-identical master against branch; the merged pieces differ from `preludes4` only in Bb_1 bars 28–29; 265 targeted tests green. |
@@ -973,7 +1212,15 @@ step 2 on is then heard against two textures rather than one.
    B4, B6 — the §5.5 table as written. **B1b step 1 built and retired by ear 2026-09-16** (§5.3 B1,
    §5.5 step 6); next is B3.
 6. **The climax default.** RULED: retire the universal far-point diminution; `swell` is a drawn
-   event (A3). The "32nds sparingly" complaint is the ground.
+   event (A3). The "32nds sparingly" complaint is the ground. **REVISED 2026-09-25 (swell-idiom,
+   decided under the operator's delegation of that session -- "make sensible decisions yourself", Bob
+   the musical gate -- after his question whether the 32nd run of `006_Prelude_B_Minor_Organ` b20 was
+   idiomatic):** the swell stays a drawn event, but it is no longer the diminution: its panel spins the running note value (A3 REVISED: five of six corpus swells hold
+   the note value; no prelude diminishes its running figure mid-piece; no compound-metre prelude has a
+   figural 32nd passage a bar long). Its density event -- a second voice running a figure of its own
+   -- is the next build (A3b); lifting the free peer to the figure's rate was built and refused by Bob
+   (`archive/swell-lift`). The diminution is not
+   deleted: it remains the far-point default of a break-grammar-less schedule type, dormant today.
 7. **The derivation thread.** RULED: one thread. The 2026-07-21 derivation-tree-with-memory
    direction is not superseded; B2 (the derived companion per phase) is its first step on the break
    plan, and recall of an earlier bar is the next element on the same plan. `prelude_derivation` is

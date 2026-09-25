@@ -7,11 +7,14 @@ old climax call, and reads the plan's migration and seam off the returned object
 that ships no break grammar (data/mined/<schedule_type>/break_grammar.yaml) keeps the far-point
 climax default and an empty plan -- byte-identical, the `has_journey_spine` pattern.
 
-What the plan changes (operator decision 6): the universal far-point diminution is retired. The
-diminution wave fires only where the piece DREW a swell, at the eligible block nearest the swell's
-mined crest; a migration hands the figure to the bass for its run inside the swap ground
-(device_isa); a seam lifts the moving peer to the figure's onset cap over the last bars of the body
-(peer_rhythm_source). Every drawn event is traced, realised or not (D003).
+What the plan changes (operator decision 6, revised 2026-09-25): the universal far-point diminution
+is retired, and a drawn SWELL places the climax panel -- its place, width and fifths motion -- at the
+eligible block nearest the swell's mined crest, but NEVER diminishes it (prelude_break_plan.md A3
+REVISED: Bach's swells hold the running note value; the swell's own density event, a second voice
+running a figure of its own, is not built, and the trace says so). A migration hands the figure to
+the bass for its run inside the swap ground (device_isa); a seam lifts the moving peer to the
+figure's onset cap over the last bars of the body (peer_rhythm_source). Every drawn event is traced,
+realised or not (D003).
 """
 from __future__ import annotations
 from common.constants import MINED_DIR
@@ -101,7 +104,7 @@ def plan_break(
     tracer.trace_decision(
         f"L2b Break plan from {plan.member or 'no member'}: "
         + (", ".join(f"{e.kind}@b{e.bar} x{e.run}" for e in plan.events) or "flat")
-        + (f"; swell -> block {climax}" if swell is not None else "")
+        + (f"; swell -> block {climax} (panel only, no diminution)" if swell is not None else "")
         + (" (swell: no eligible block, not realised)" if swell is not None and climax is None else "")
         + ("" if migration is None or _in_swap_ground(blocks=blocks, bar=migration.bar)
            else " (migration: no swap ground at its bar, not realised)"))

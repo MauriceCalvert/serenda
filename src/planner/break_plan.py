@@ -10,7 +10,9 @@ places each crest at this piece's corresponding span position, SNAPPED to the ne
 an event lands on a structural joint (the mine refuted the far-point anchor: 5 of 14; the crest
 position per kind is stable across 20 and 91 pieces). Operator decisions 2, 3 and 6: a swap-dialogue
 piece never draws a flat set (the flat class is refused there), the count is the member's own (no
-cap), and the diminution wave fires only as a drawn SWELL.
+cap), and the universal far-point diminution is retired: a drawn SWELL places the climax panel, and
+(decision 6 as revised 2026-09-25, A3 REVISED) the panel never diminishes -- Bach's swells hold the
+running note value.
 
 Deterministic in the seed (A005); the draw is the only RNG here.
 """
@@ -24,10 +26,11 @@ from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from planner.break_grammar_vocabulary import BreakGrammar, BreakMember
 from planner.climax_placement import CLIMAX_LATEST_END, CLIMAX_MAX_BARS
 
-# The event kinds the engine realises today: the swell is the climax diminution (device_schedule_
-# climax), the migration a bass-led run of the trade ground (device_isa), the seam the peer lifted to
-# the figure's onset cap before the close (peer_rhythm_source). Loosening is measured, not built (B5);
-# the staircase is step B4. A drawn member's other kinds are dropped and the trace says so.
+# The event kinds the engine places today: the swell places the climax panel and never diminishes it
+# (A3 REVISED -- its density event, a second voice running a figure of its own, is not built), the
+# migration a bass-led run of the trade ground (device_isa), the seam the peer lifted to the figure's
+# onset cap before the close (peer_rhythm_source). Loosening is measured, not built (B5); the staircase
+# is step B4. A drawn member's other kinds are dropped and the trace says so.
 REALISABLE_KINDS: frozenset[str] = frozenset({"swell", "migration", "seam"})
 
 

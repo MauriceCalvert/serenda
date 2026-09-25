@@ -1100,7 +1100,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - The hold exchange, drawn before the solve (§4.6).
 - **No quotes** (Q3 INCONCLUSIVE, pre-chosen branch (b), S0). They return only as an S4 A/B. At N=2 the share is 0.
 
-**Break events.** The seam lift touches the principal's peer slots only (`stamp_peer_grammar`'s lift). The swell is runner diminution. At the handover (#0333 Part 2), the seat that runs next gets the approach key.
+**Break events.** The seam lift touches the principal's peer slots only (`stamp_peer_grammar`'s lift). The swell places its panel and never diminishes the runner (prelude_break_plan.md A3 REVISED, 2026-09-25); its density event, a second voice running a figure of its own, is not built. At the handover (#0333 Part 2), the seat that runs next gets the approach key.
 
 **Pre-close.** The gather D.pedal block has the top running, the bass holding the dominant pedal per bar class, and secondaries as C lines on planned pedal-window lanes (§4.5). The appended retrieved final supplies the last bar. Nothing pulls toward the gather.
 

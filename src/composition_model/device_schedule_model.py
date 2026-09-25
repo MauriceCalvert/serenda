@@ -69,6 +69,7 @@ from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
 from composition_model.device_schedule_break import plan_break
+from planner.break_plan import NO_BREAK_PLAN
 from composition_model.device_schedule_climax import transform_block_cell
 from planner.develop_schedule import plan_develop_runs
 from planner.harmonic_grammar import TONIC_CLOSE
@@ -258,9 +259,10 @@ class DeviceScheduleModel(CompositionModel):
         # (device_schedule_climax): the mined diminution wave and density-ritard laws, the #0207
         # phase-2 sustain that gives a lone far-point arrival room to crest, and the descending-fifths
         # motion that keeps the widened panel's harmony moving so it does not pad into a literal repeat.
-        # ... UNDER the drawn BREAK PLAN (device_schedule_break, prelude_break_plan.md): the
-        # diminution fires only as a drawn swell, the migration hands the ground's figure to the
-        # bass over its run, the seam lifts the peer before the close. Empty off a break grammar.
+        # ... UNDER the drawn BREAK PLAN (device_schedule_break, prelude_break_plan.md): the climax
+        # panel is the drawn swell's and never diminishes (A3 REVISED), the migration hands the
+        # ground's figure to the bass over its run, the seam lifts the peer before the close. Empty
+        # off a break grammar, where the far-point climax and its diminution stay the default.
         blocks, body_roots, climax, liquidation, break_plan = plan_break(
             blocks=blocks, probe=probe, key_journey=key_journey, home=brief.home_key,
             total_bars=total_bars, body_roots=body_roots, brief=brief, tracer=tracer,
@@ -277,8 +279,9 @@ class DeviceScheduleModel(CompositionModel):
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)
-            # The climax panel diminishes the cell (the density wave), the liquidation augments it
-            # (the closing ritard); every other block keeps the probe -- device_schedule_climax.
+            # A FAR-POINT climax panel (no break grammar) diminishes the cell, the liquidation augments
+            # it (the closing ritard); every other block keeps the probe -- device_schedule_climax. A
+            # drawn swell's panel never diminishes (prelude_break_plan.md A3 REVISED).
             # The diminution is DECLINED where this block's own texture hands the lift to the PEER
             # (a moving-peer family carries the piece's drawn rising density trajectory): the corpus
             # states the far-point break devices as alternatives, so a piece takes one, not both.
@@ -288,7 +291,7 @@ class DeviceScheduleModel(CompositionModel):
             block_cell: GestureCell = transform_block_cell(
                 index=i, climax=climax, liquidation=liquidation, probe=probe,
                 peer_carries_lift=(recipe.figure_family or _MOVING_PEER_FAMILY)
-                == _MOVING_PEER_FAMILY,
+                == _MOVING_PEER_FAMILY, far_point=break_plan is NO_BREAK_PLAN,
                 block_rests_a_voice=owners.turn_at(bar=start).cause == OWNER_CAUSE_SOLO)
             # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
             # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar

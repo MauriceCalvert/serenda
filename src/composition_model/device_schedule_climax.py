@@ -23,13 +23,21 @@ from planner.climax_placement import climax_block, liquidation_block, widen_clim
 
 def transform_block_cell(
     *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
-    peer_carries_lift: bool, block_rests_a_voice: bool = False,
+    peer_carries_lift: bool, far_point: bool, block_rests_a_voice: bool = False,
 ) -> GestureCell:
     """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
     AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
     everywhere else. The transform is applied HERE, in the planner, so the renderer never reaches up
     into the transform vocabulary; `liquidation` cannot equal `climax` (a climax ends by 0.75 of the
     span), so the order of the tests is immaterial.
+
+    **Only a FAR-POINT climax diminishes** (*far_point*: the panel was placed by the no-grammar
+    default, `plan_and_sustain_climax`). A drawn SWELL's panel keeps the probe (prelude_break_plan.md
+    A3 REVISED, 2026-09-25): Bach's swells hold the running note value -- five of the six mined ones
+    -- and no prelude diminishes its figure mid-piece; the 32nd panel it made was an operator-named
+    fault. The panel keeps its place, width and fifths motion; its density event (a second voice
+    running a figure of its own) is not built. The diminution below is kept for the far-point path,
+    dormant today because every device-schedule genre's schedule type ships a break grammar.
 
     **The diminution is DECLINED where the peer already carries the lift** (2026-08-15). The
     motion_preludes dossier states the far-point break devices as ALTERNATIVES, not a stack: of the
@@ -59,7 +67,7 @@ def transform_block_cell(
     alternatives-not-a-stack reasoning above, applied to the other end of the arch."""
     if index == liquidation:
         return probe if block_rests_a_voice else augment_cell(cell=probe)
-    if index == climax and not peer_carries_lift:
+    if index == climax and far_point and not peer_carries_lift:
         return diminish_cell(cell=probe)
     return probe
 
@@ -101,7 +109,9 @@ def plan_and_sustain_climax(
     """Place, sustain and harmonise the far-point climax and the terminal liquidation, returning the
     (re-tiled blocks, panel-sequenced roots, climax index, liquidation index).
 
-    THE DIMINUTION WAVE at the tonal far point (the slice's mined climax law). One block's cell spins
+    THE DIMINUTION WAVE at the tonal far point (the slice's mined climax law -- NOT the motion
+    preludes': their swells hold the running note value, so a drawn swell never diminishes;
+    prelude_break_plan.md A3 REVISED). One block's cell spins
     at half its durations, so the surface currency halves for that panel and returns -- one of the
     three interchangeable devices the corpus places at or just after the far point, and the only one
     this engine can state. `can_diminish` is the vocabulary guard (a cell already at the grid unit
@@ -132,7 +142,8 @@ def sustain_climax(
     """The sustain half for a GIVEN climax block (None: no panel): the terminal liquidation, the
     widened panel and its descending-fifths motion. Shared with the break plan
     (device_schedule_break), which chooses the climax as a drawn SWELL at the block nearest the
-    swell's mined crest (operator decision 6) rather than at the far point."""
+    swell's mined crest (operator decision 6) rather than at the far point -- a panel that never
+    diminishes (A3 REVISED)."""
     liquidation: "int | None" = (
         liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
     )
