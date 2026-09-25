@@ -652,13 +652,18 @@ follow-on class). None of them runs through `transform_block_cell` or the break 
 *The swell's density event, next -- A3b, not built.* What the corpus asks, measured above: over the
 swell panel the second voice runs at the figure's note value a FIGURE OF ITS OWN -- a derived cell
 (the head's `run+`/`run-` step run, or its inversion, `planner/cell_derivations.py`) tiled per chord
-and sequenced so its bar centre TRAVELS 3-8 semitones across the panel (contrary to the figure's
-rosalia by default), 3rds and 6ths with the figure on the beat, mixed contrary and parallel motion,
-the parallel authority vetoing a seat that would make a perfect parallel (the cell is fixed, so the
-veto chooses the seat, not the note). That is a second SPUN voice on one span -- a new family beside
-`spun_dialogue`, whose spans today spin one cell -- and it is the build the swell waits on. The first
-design's carrier filter (no pedal, no solo), fixed-leaping-bass refusal and trajectory skip carry over
-from `archive/swell-lift`.
+and sequenced so its bar centre TRAVELS 3-8 semitones across the panel -- in EITHER relation to the
+figure's own travel (the two voices' bar centres move the same way in 821 b9-12 and 865 b9-12, opposite
+ways in 868 b9-12, and in 860 b13-18 the second voice arcs 72 -> 79 -> 64 over a figure that holds its
+register), so the direction is a drawn property of the event, not a contrary-motion default -- 3rds and
+6ths with the figure on the beat (0.59-0.79 of co-onsets), mixed contrary and parallel motion, the
+parallel authority vetoing a seat that would make a perfect parallel (the cell is fixed, so the veto
+chooses the seat, not the note). That is a second SPUN voice on one span -- a new family beside
+`spun_dialogue`, whose spans today spin one cell -- and it is the build the swell waits on. It touches
+the texture plan (`planner/texture_plan.py`, `constants_texture.PRINCIPAL_BY_FAMILY`), the root-pin
+table and the family dispatch, so it is built with the N-voice prelude's owner of those tables, not
+beside them. The first design's carrier filter (no pedal, no solo), fixed-leaping-bass refusal and
+trajectory skip carry over from `archive/swell-lift`.
 
 **A4 — Seam (E3).** No "stepped" peer-curve class exists (`rising_shapes()` only; 850's curve is one
 row, and drawing one movement's curve is template replay). The seam is therefore a planned event
