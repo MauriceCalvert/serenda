@@ -24,6 +24,7 @@ from analysis.io.barring import partition_barrable
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from analysis.io.paths import mined_dir
 from common.constants_rank import RANK_BASS, RANK_TOP
+from planner.register_frame_load import REGISTER_FRAME_FILE
 
 from mine_register_common import (MovementRef, open_ro, quantiles, strict_two_voice,
                                   two_voice)
@@ -254,7 +255,7 @@ def _write_slice(slice_name: str, vectors: list, stamp: dict, seam_rows: dict,
     text = _artefact_yaml(slice_name=slice_name, stamp=stamp, vectors=vectors,
                           seam_rows=seam_rows, dispersion=disp,
                           floor_exception=floor_exception, apex_slope=apex_slope)
-    out = Path(mined_dir(_SLICE_FOLDER.get(slice_name, slice_name))) / "register_frame.yaml"
+    out = Path(mined_dir(_SLICE_FOLDER.get(slice_name, slice_name))) / REGISTER_FRAME_FILE
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     flag = "" if len(vectors) >= _HULL_MIN else f"  *** UNDER FLOOR {len(vectors)} < {_HULL_MIN} ***"

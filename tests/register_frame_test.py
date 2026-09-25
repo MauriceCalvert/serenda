@@ -17,7 +17,7 @@ import yaml
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, InnerRank, RegisterEvent,
                                      RegisterFrame, RegisterScript)
 from common.testing.dto_builders import a_scoring
-from planner import register_frame_load
+from planner import register_frame_load, register_rank_rows
 from planner.register_frame_draw import draw_frame, _feasibility_violations
 from planner.register_frame_load import load_register_frame
 
@@ -88,7 +88,7 @@ def check_null_opening_and_gather_impute_to_zero() -> None:
 def _dump(tmp_path, monkeypatch, data) -> None:
     slice_dir = tmp_path / "s"
     slice_dir.mkdir()
-    (slice_dir / "register_frame.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    (slice_dir / register_frame_load.REGISTER_FRAME_FILE).write_text(yaml.safe_dump(data), encoding="utf-8")
     monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
 
 
@@ -115,7 +115,7 @@ def _valid(**over) -> dict:
 def check_loader_rejects_a_repeated_key(tmp_path, monkeypatch) -> None:
     """S1.0 C22: a repeated key silently overrides the first under plain safe_load; the loader refuses it."""
     _dump(tmp_path, monkeypatch, _valid())
-    path = tmp_path / "s" / "register_frame.yaml"
+    path = tmp_path / "s" / register_frame_load.REGISTER_FRAME_FILE
     path.write_text(path.read_text(encoding="utf-8") + "population: 3\n", encoding="utf-8")
     with pytest.raises(AssertionError, match="duplicate key 'population'"):
         load_register_frame(slice_name="s")
@@ -196,39 +196,176 @@ def check_loader_rejects_a_row_naming_its_movement_twice_or_not_at_all(tmp_path,
         load_register_frame(slice_name="s")
 
 
-_THREE_RANK = Path(__file__).resolve().parents[1] / "data" / "mined" / "nvoice" / "frame_ranks_3v" / "register_frame_ranks.yaml"
+_THREE_RANK_SLICE = "preludes_3v"
+_THREE_RANK = (Path(__file__).resolve().parents[1] / "data" / "mined" / _THREE_RANK_SLICE
+               / register_frame_load.REGISTER_FRAME_FILE)
 
 
 def _three_rank() -> dict:
     return yaml.safe_load(_THREE_RANK.read_text(encoding="utf-8"))
 
 
-def check_the_staged_three_rank_artefact_loads_and_agrees_with_its_s0_reader(monkeypatch) -> None:
-    """One `schema: ranks` loader at every N (RQ14): the staged 3-rank artefact loads here, its inner-rank fields
-    required and read, and EVERY value it shares with its S0 reader (tools/register_frame_ranks_load.py) is that
-    reader's -- `opening`/`gather` null imputed to 0.0 here, None there."""
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools"))
-    import register_frame_ranks_load as s0
-    ours = register_frame_load.parse_register_frame(raw=_three_rank(), source=str(_THREE_RANK))
-    theirs = s0.load_rank_frame(_THREE_RANK)
-    assert (ours.ranks, ours.population, ours.apex_h_log_slope, ours.floor_exception, ours.dispersion) == (
-        theirs.ranks, theirs.population, theirs.apex_h_log_slope, theirs.floor_exception, theirs.dispersion)
-    assert len(ours.ranks) == 3 and ours.seam_bounds == {}
-    assert {r: {k: (v.p50, v.p95, v.p99, v.n, v.trusted) for k, v in kinds.items()}
-            for r, kinds in ours.rank_seam_bounds.items()} == {
-        r: {k: (v.p50, v.p95, v.p99, v.n, v.trusted) for k, v in kinds.items()} for r, kinds in theirs.seam_bounds.items()}
-    assert {s: (f.companion_companion, f.companion_runner) for s, f in ours.floors.items()} == {
-        s: (f.companion_companion, f.companion_runner) for s, f in theirs.floors.items()}
-    for mine, s0_row in zip(ours.movements, theirs.movements, strict=True):
-        assert mine.movement is not None and mine.movement_id is None
-        assert (mine.work, mine.bars, mine.metre, dict(mine.gap_q), mine.state_bars, mine.state_homes, mine.phi) == (
-            s0_row.work, s0_row.bars, s0_row.metre, dict(s0_row.gap_q), s0_row.state_bars, s0_row.state_homes,
-            s0_row.phi)
-        for rank in ours.ranks:
-            a, b = mine.params[rank], s0_row.ranks[rank]
-            assert (a.home, a.home_sd, a.shape, a.apex_h, a.apex_frac, a.half_delta, a.bar_median_home, a.reach) == (
-                b.home, b.home_sd, b.shape, b.apex_h, b.apex_frac, b.half_delta, b.bar_median_home, b.reach)
-            assert (a.opening, a.gather) == (0.0 if b.opening is None else b.opening, 0.0 if b.gather is None else b.gather)
+def check_the_promoted_three_rank_artefact_loads_with_its_imputations_named() -> None:
+    """One `schema: ranks` loader at every N (RQ14): the promoted 3-rank artefact (S2.2) loads by its slice, its
+    inner-rank fields required and read, every row a catalogue triple, and each `opening`/`gather` null imputed
+    to 0.0 AND named in `imputed` -- the fact its retired S0 reader kept as a None, read here off the raw file."""
+    art = load_register_frame(slice_name=_THREE_RANK_SLICE)
+    raw = _three_rank()
+    assert art.ranks == tuple(raw["ranks"]) and len(art.ranks) == 3 and art.seam_bounds == {}
+    assert set(art.rank_seam_bounds) == set(art.ranks) and set(art.floors) == set(register_frame_load.FLOOR_BAR_SETS)
+    for row, raw_row in zip(art.movements, raw["movements"], strict=True):
+        assert row.movement == tuple(raw_row["movement"]) and row.movement_id is None
+        for rank in art.ranks:
+            stated = raw_row["ranks"][rank]
+            params = row.params[rank]
+            assert params.imputed == {k for k in ("opening", "gather") if stated[k] is None}
+            assert all(getattr(params, k) == 0.0 for k in params.imputed)
+
+
+# ---- the rank schema at three ranks: the checks of the retired S0 reader (tools/register_frame_ranks_load.py,
+# retired at S2.2), each held against the production loader. Built as parsed YAML: no file, no corpus.
+
+_RANKS3 = ["top", "mid", "bass"]
+_STATES3 = ["top", "mid", "bass", "none", "multi"]
+
+
+def _params3(home: float) -> dict:
+    return {"home": home, "home_sd": 3.0, "shape": "mid_crest", "apex_h": 10.0, "apex_frac": 0.4, "opening": None,
+            "gather": -3.0, "half_delta": 0.5, "bar_median_home": home, "reach": [-5.0, 6.0]}
+
+
+def _movement3(number: str) -> dict:
+    return {
+        "movement": ["BWV", number, 1], "work": f"BWV {number}", "bars": 30, "metre": "4/4",
+        "ranks": {"top": _params3(72.0), "mid": _params3(65.0), "bass": _params3(54.0)},
+        "gap_q": {"top_mid": [3.0, 8.0, 16.0], "mid_bass": [4.0, 10.0, 20.0], "outer": [12.0, 19.0, 28.0]},
+        "state_bars": {s: 3 for s in _STATES3},
+        "state_homes": {r: {s: 60.0 for s in _STATES3} for r in _RANKS3},
+        "phi": {"mid": {"top": 0.4, "mid": None, "bass": 0.7, "none": 0.6, "multi": None}}}
+
+
+def _seam3(n: int) -> dict:
+    empty = n == 0
+    return {"p50": None if empty else 2.0, "p95": None if empty else 7.0, "p99": None if empty else 10.0, "n": n,
+            "trusted": n >= 40}
+
+
+def _floors3(runner_top_mid: float) -> dict:
+    return {"companion_companion": {"top": 3.0, "bass": 3.0},
+            "companion_runner": {"top": {"mid": runner_top_mid}, "mid": {"top": 2.0, "bass": 1.4},
+                                 "bass": {"mid": 2.0}}}
+
+
+def _frame3(population: int = 2) -> dict:
+    sets = register_frame_load.FLOOR_BAR_SETS
+    return {
+        "corpus_stamp": {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]},
+        "schema": "ranks", "slice": "preludes_3v", "population": population, "ranks": list(_RANKS3),
+        "apex_h_log_slope": 0.3, "floor_exception": "operator-ruling-2026-09-17-q4",
+        "movements": [_movement3(str(861 + i)) for i in range(population)],
+        "seam_bounds": {r: {e: _seam3(0 if e == "entry" else 50)
+                            for e in ("continuation", "entry", "sequence_walk", "exchange", "gather")} for r in _RANKS3},
+        "floors": {sets[0]: _floors3(-1.0), sets[1]: _floors3(0.0)},
+        "dispersion": {"home_top": 0.57, "home_mid": 0.56, "home_bass": 0.58, "apex_h_top": 0.57,
+                       "opening_top": 0.58}}
+
+
+def _parse3(raw: dict):
+    return register_frame_load.parse_register_frame(raw=raw, source="fixture")
+
+
+def _rejects3(mutate, fragment: str) -> None:
+    raw = _frame3()
+    mutate(raw)
+    with pytest.raises(AssertionError, match=fragment):
+        _parse3(raw)
+
+
+def check_a_well_formed_three_rank_frame_loads() -> None:
+    frame = _parse3(_frame3())
+    assert frame.ranks == ("top", "mid", "bass") and frame.population == 2
+    assert frame.movements[0].phi["mid"]["mid"] is None and frame.movements[0].params["mid"].reach == (-5.0, 6.0)
+    assert frame.floors[register_frame_load.FLOOR_BAR_SETS[0]].companion_runner["mid"] == {"top": 2.0, "bass": 1.4}
+    assert frame.rank_seam_bounds["top"]["entry"].n == 0 and frame.rank_seam_bounds["top"]["entry"].p50 is None
+    assert frame.movements[0].params["top"].imputed == {"opening"} and frame.movements[0].params["top"].opening == 0.0
+
+
+def check_both_floor_bar_sets_are_read_back_separately() -> None:
+    frame = _parse3(_frame3())
+    sets = register_frame_load.FLOOR_BAR_SETS
+    assert set(frame.floors) == set(sets)
+    assert frame.floors[sets[0]].companion_runner["top"]["mid"] == -1.0
+    assert frame.floors[sets[1]].companion_runner["top"]["mid"] == 0.0
+
+
+def check_gap_and_state_names_follow_the_rank_order() -> None:
+    assert register_rank_rows.gap_names(("top", "mid", "bass")) == ("top_mid", "mid_bass", "outer")
+    assert register_rank_rows.gap_names(("top", "bass")) == ("top_bass",)
+    assert register_rank_rows.state_names(("top", "bass")) == ("top", "bass", "none", "multi")
+
+
+def _set_floor(bar_set: int, row: str, rank: str, value: object):
+    return lambda d: d["floors"][register_frame_load.FLOOR_BAR_SETS[bar_set]][row].__setitem__(rank, value)
+
+
+@pytest.mark.parametrize("mutate, fragment", [
+    (lambda d: d.__setitem__("extra", 1), "keys"),
+    (lambda d: d.pop("floors"), "keys"),
+    (lambda d: d.__setitem__("schema", "roles"), "schema"),
+    (lambda d: d.__setitem__("slice", None), "slice must be named"),
+    (lambda d: d.__setitem__("slice", ""), "slice must be named"),
+    (lambda d: d.__setitem__("slice", 3), "slice must be named"),
+    (lambda d: d.__setitem__("ranks", ["top", "alto", "bass"]), "ranks"),
+    (lambda d: d.pop("floor_exception"), "floor_exception"),
+    (lambda d: d.__setitem__("population", 3), "population"),
+    (lambda d: d["movements"].__setitem__(1, copy.deepcopy(d["movements"][0])), "twice"),
+    (lambda d: d["movements"][0].__setitem__("movement", ["BWV", 861, 1]), "triple"),
+    (lambda d: d["movements"][0].__setitem__("work", "BWV 999"), "work"),
+    (lambda d: d["movements"][0]["ranks"]["mid"].__setitem__("shape", "zigzag"), "shape"),
+    (lambda d: d["movements"][0]["ranks"]["top"].__setitem__("reach", [6.0, -5.0]), "ascend"),
+    (lambda d: d["movements"][0]["ranks"]["top"].__setitem__("apex_frac", 1.2), "apex_frac"),
+    (lambda d: d["movements"][0]["ranks"]["bass"].__setitem__("home", float("nan")), "finite"),
+    (lambda d: d["movements"][0]["ranks"]["bass"].__setitem__("home_sd", True), "number"),
+    (lambda d: d["movements"][0].__setitem__("metre", "4-4"), "metre"),
+    (lambda d: d["movements"][0]["gap_q"].pop("outer"), "gap_q"),
+    (lambda d: d["movements"][0]["phi"].__setitem__("top", {s: 0.5 for s in _STATES3}), "phi"),
+    (lambda d: d["movements"][0]["state_homes"]["mid"].__setitem__("top+bass", 60.0), "state_homes"),
+    (lambda d: d["movements"][0]["state_bars"].__setitem__("none", -1), "count"),
+    (lambda d: d["seam_bounds"]["mid"]["entry"].__setitem__("p50", 1.0), "empty kind"),
+    (lambda d: d["seam_bounds"]["mid"]["gather"].__setitem__("p99", None), "measured one all three"),
+    (_set_floor(0, "companion_runner", "top", {"bass": 2.0}), "companion_runner"),
+    (_set_floor(1, "companion_companion", "mid", 3.0), "companion_companion"),
+    (lambda d: d.__setitem__("floors", _floors3(-1.0)), "floors"),
+    (lambda d: d["floors"].pop(register_frame_load.FLOOR_BAR_SETS[1]), "floors"),
+    (lambda d: d["floors"].__setitem__("some_other_bars", _floors3(1.0)), "floors"),
+    (lambda d: d.__setitem__("dispersion", {}), "dispersion"),
+    (lambda d: d["dispersion"].__setitem__("home_alto", 0.5), "dispersion"),
+    (lambda d: d["dispersion"].pop("opening_top"), "dispersion"),
+    (lambda d: d["dispersion"].__setitem__("home_mid", "0.56"), "dispersion.home_mid"),
+    (lambda d: d["corpus_stamp"].__setitem__("schema", 1), "corpus schema"),
+    (lambda d: d["corpus_stamp"].__setitem__("db_label", ""), "db_label"),
+    (lambda d: d["corpus_stamp"].__setitem__("derivations", "load@2.0.0@x"), "derivations"),
+    (lambda d: d["corpus_stamp"].__setitem__("derivations", ["load@2.0.0@x", 7]), "derivations entries"),
+], ids=["unknown top key", "missing floors", "another schema", "null slice", "empty slice", "numeric slice",
+        "unknown rank order", "under floor, no ruling",
+        "population is not the row count", "duplicated movement", "malformed triple", "work not the movement's",
+        "unknown shape", "descending reach", "apex outside the movement", "non-finite home",
+        "boolean for a number", "metre not n/d", "missing gap pair", "phi on an outer rank",
+        "state outside the vocabulary", "negative bar count", "empty seam kind with quantiles",
+        "measured seam kind without quantiles", "runner floor for a non-adjacent companion",
+        "companion floor under an inner runner", "floors without their bar set", "missing floor bar set",
+        "unknown floor bar set", "empty dispersion", "unknown dispersion key", "missing dispersion key",
+        "non-numeric dispersion value", "stamp schema not a schema name", "empty stamp db_label",
+        "stamp derivations not a list", "non-string derivation row"])
+def check_a_malformed_three_rank_frame_is_refused_naming_the_key(mutate, fragment) -> None:
+    _rejects3(mutate, fragment)
+
+
+def check_a_missing_frame_names_how_to_regenerate_it(tmp_path, monkeypatch) -> None:
+    """A 3-rank artefact is MINED (a 2-rank one is restored from git): the refusal names the miner for it."""
+    monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
+    with pytest.raises(AssertionError, match="mine_register_frame_ranks"):
+        load_register_frame(slice_name=_THREE_RANK_SLICE)
 
 
 def _without(path: tuple, raw: dict) -> dict:

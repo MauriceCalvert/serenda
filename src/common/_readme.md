@@ -47,7 +47,8 @@ direction the layering law enforces.
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
-  vocabularies: why a bar has its owner). A constant used by one module lives in that
+  vocabularies: why a bar has its owner; and R8's ruled inner-seat hand span, `R8_HAND_SPAN`). A constant used
+  by one module lives in that
   module, not here.
 
 **Primitives and services**

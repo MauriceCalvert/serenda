@@ -14,7 +14,7 @@ The two lines used to be two independent argmins three lines apart -- each indiv
 compass and on the correct side, because the ROLE frame guarantees the side (L004) -- and "above"
 is satisfied by two semitones as happily as by two octaves. It is not a hypothetical: a
 SOPRANO-led ``ascend`` develop span opens the figure's home an octave BELOW its role target
-(``_DEVELOP_HOME_LIFT``), landing it on 52 -- the support's target exactly -- so both argmins chose
+(``DEVELOP_HOME_LIFT``), landing it on 52 -- the support's target exactly -- so both argmins chose
 the SAME octave for every bar of the span. The gate is now the compass and the ruled clearance
 TOGETHER: ``support_octave`` picks the support's octave against the figure's chosen one, so the
 pair is born clear rather than repaired after the fact (D008). Only the SUPPORT yields -- the
@@ -42,7 +42,7 @@ from register.span_frame import SpanRoles, fig_register_target
 
 # The DEVELOP opening lift ("a descend opens an octave HIGH and marches down into the middle",
 # operator ear 2026-07-15) used to be added to the register target in the seat. It lives in
-# ``planner.figure_register_trajectory._DEVELOP_HOME_LIFT`` (#0229 fix-direction item 3): with
+# ``planner.figure_register_trajectory.DEVELOP_HOME_LIFT`` (#0229 fix-direction item 3): with
 # the planner naming an EXACT octave, a second lift inside the seat would double-count it, and
 # "this descend span opens high" is a plan decision, so it is planned (A005).
 
@@ -122,7 +122,7 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: Sp
         spec.gait_variant is not None and spec.gait_variant.register_targets), (
         f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
         f"register trajectory. The develop opening lift is planned now "
-        f"(planner.figure_register_trajectory._DEVELOP_HOME_LIFT), not added in the seat, so a "
+        f"(planner.figure_register_trajectory.DEVELOP_HOME_LIFT), not added in the seat, so a "
         f"develop span without a trajectory would open at the plain target and march from the "
         f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
     )

@@ -1,4 +1,4 @@
-"""Falsifiable proof for the #0331 state-bar joint-cost seat choice in ``_seated_root``.
+"""Falsifiable proof for the #0331 state-bar joint-cost seat choice in ``seated_root``.
 
 A ``state`` bar takes the seat that minimises ``|m - home| + |m - prev|`` -- jointly nearest the
 register home and the previous line. The old hard home-leash filtered to +-7 of home and then
@@ -14,7 +14,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, Instrument, Scoring
 from planner.figure_register_trajectory import (
-    _REGISTER_LEASH, _seated_root, plan_figure_register,
+    REGISTER_LEASH, seated_root, plan_figure_register,
 )
 from tests.surface_fixtures import am_grid
 
@@ -33,7 +33,7 @@ def _two_voice_scoring() -> Scoring:
 
 
 def _seats(*midis: int) -> tuple[tuple[int, int], ...]:
-    """Octave seats as ``_seated_root`` consumes them: (octave, midi); only midi is read."""
+    """Octave seats as ``seated_root`` consumes them: (octave, midi); only midi is read."""
     return tuple((i, m) for i, m in enumerate(midis))
 
 
@@ -41,7 +41,7 @@ def check_stranded_state_seam_takes_joint_cost():
     """The exact Bb/15 b12 shape: home 64, seats C4=60 and C5=72, previous line at 82. The old
     leash held only C4=60 (|72-64|=8 > 7) and returned it -- a 25-st snap from the F6 close. The
     joint cost takes C5=72: |72-64|+|72-82| = 18 < |60-64|+|60-82| = 26. MUST REJECT 60."""
-    chosen = _seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
+    chosen = seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
     assert chosen == 72, f"stranded state seam must take 72 by joint cost, got {chosen}"
 
 
@@ -49,7 +49,7 @@ def check_settled_state_bar_takes_home():
     """When the previous line already sits near home the joint cost's minimum IS the home seat --
     the register does not wander. home 64, seats 60/72, prev 62: |60-64|+|60-62| = 6 beats
     |72-64|+|72-62| = 18 -> 60 (home), the same seat the old leash-and-tiebreak returned."""
-    chosen = _seated_root(seats=_seats(60, 72), home=64, prev=62, marching=False)
+    chosen = seated_root(seats=_seats(60, 72), home=64, prev=62, marching=False)
     assert chosen == 60, f"settled state bar must return to home 60, got {chosen}"
 
 
@@ -58,8 +58,8 @@ def check_state_register_returns_home_after_a_high_seam():
     seats 60/72) takes 72; feed that as prev to bar B whose harmony now offers 58/70 near home 64
     -- bar B takes 70 (|70-64|+|70-72| = 8 < |58-64|+|58-72| = 20), i.e. it steps back toward
     home rather than holding the height. A pure prev-follow would keep 72's octave."""
-    a = _seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
-    b = _seated_root(seats=_seats(58, 70), home=64, prev=a, marching=False)
+    a = seated_root(seats=_seats(60, 72), home=64, prev=82, marching=False)
+    b = seated_root(seats=_seats(58, 70), home=64, prev=a, marching=False)
     assert (a, b) == (72, 70), f"expected register to step home (72 -> 70), got {(a, b)}"
 
 
@@ -68,14 +68,14 @@ def check_marching_bar_holds_its_statement_not_prev():
     it must not chase prev to an out-of-leash seat. home 76, seats 70/82/94, prev 94: 94 is
     outside the leash (|94-76|=18) so it is inadmissible however close to prev; among 70/82 the
     home tie breaks to the one nearer prev -> 82. MUST REJECT 94 (the prev-chasing seat)."""
-    chosen = _seated_root(seats=_seats(70, 82, 94), home=76, prev=94, marching=True)
+    chosen = seated_root(seats=_seats(70, 82, 94), home=76, prev=94, marching=True)
     assert chosen == 82, f"marching bar must hold home-leash (82), got {chosen}"
-    assert abs(chosen - 76) <= _REGISTER_LEASH
+    assert abs(chosen - 76) <= REGISTER_LEASH
 
 
 def check_first_bar_opens_at_home():
     """prev None -> the piece's first figure bar opens at its home, nearest-seat-to-home."""
-    chosen = _seated_root(seats=_seats(58, 70), home=64, prev=None, marching=False)
+    chosen = seated_root(seats=_seats(58, 70), home=64, prev=None, marching=False)
     assert chosen == 58
 
 
@@ -99,14 +99,14 @@ def _spun_dev(start: int, role: str, develop: str, bars: int = 1) -> FigurationS
 
 def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
     """#0333 Part 1: a develop span that OPENS at a carrier swap seats at the PLAIN ``fig_target``
-    -- NOT ``fig_target + _DEVELOP_HOME_LIFT`` -- for the WHOLE span, and its ENTRY bar takes the
+    -- NOT ``fig_target + DEVELOP_HOME_LIFT`` -- for the WHOLE span, and its ENTRY bar takes the
     joint cost (``marching`` False) rather than the home-first marching rule; its continuation bars
     keep the marching rule at that plain home. The lift is a within-hand register statement and
     yields to continuity where the hand changes (corpus: the incoming figure opens in the incoming
     voice's own neighbourhood, never a register above it).
 
     Over [soprano-descend, bass-state, soprano-descend x2] the second soprano span opens at a swap.
-    A recorder returns each bar's home so the ``(home, marching)`` the plan hands ``_seated_root``
+    A recorder returns each bar's home so the ``(home, marching)`` the plan hands ``seated_root``
     is legible (the seat arithmetic is proven above). Bar 1 (not a swap) keeps the +12 lift (76,
     marching); bar 2 is the bass state swap (52, joint); bar 3 is the SWAP ENTRY -- home 64
     (UNLIFTED) and joint cost; bar 4 is the continuation -- home 64 (still unlifted, WHOLE span)
@@ -119,7 +119,7 @@ def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
         return home
 
     monkeypatch.setattr(
-        "planner.figure_register_trajectory._seated_root", _recorder)
+        "planner.figure_register_trajectory.seated_root", _recorder)
     plan_figure_register(
         figurations=[_spun_dev(1, "soprano", "descend"), _spun(2, "bass"),
                      _spun_dev(3, "soprano", "descend", bars=2)],
@@ -135,7 +135,7 @@ def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
     """#0333: at a carrier swap the figure changes HANDS, and each hand must continue from ITS
     OWN previous bar, not the outgoing hand's seat. Traced at the data-flow the change owns: over
     [soprano, bass, soprano] the `prev` fed to the second soprano bar must be the FIRST soprano
-    bar's own seat, not the intervening bass bar's. A recorder stands in for `_seated_root`,
+    bar's own seat, not the intervening bass bar's. A recorder stands in for `seated_root`,
     returning each bar's home (soprano 64, bass 52 -- distinct) so the threaded `prev` is legible;
     the seat arithmetic is proven separately above. MUST REJECT a global thread, which would feed
     the bass's 52 into bar 3."""
@@ -146,7 +146,7 @@ def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
         return home
 
     monkeypatch.setattr(
-        "planner.figure_register_trajectory._seated_root", _recorder)
+        "planner.figure_register_trajectory.seated_root", _recorder)
     plan_figure_register(
         figurations=[_spun(1, "soprano"), _spun(2, "bass"), _spun(3, "soprano")],
         harmonic_grid=am_grid(bars=3, bl=Fraction(1)), scoring=_two_voice_scoring(),

@@ -1149,7 +1149,7 @@ them. Reruns regenerate the tables; the per-slice hull artefacts land at
   root-motion-table failure).
 - **Cell**: per boundary per voice register move (span-before exit − span-after entry). **Reach
   bounds p50/p95/p99 per event kind** = the ledger's reach bounds. Plus: sequence-walk opening
-  displacement (intra-hand vs at-swap — replaces `_DEVELOP_HOME_LIFT`'s authored ±12);
+  displacement (intra-hand vs at-swap — replaces `DEVELOP_HOME_LIFT`'s authored ±12);
   within-voice consecutive-delta transition stats; cross-voice simultaneous-delta correlation at
   shared barlines; per-inter-event-stretch signed slope + reset size (declination).
 - **Test** (all pre-committed):
@@ -1340,7 +1340,7 @@ reach (|move| p50/p95/p99, n):
 | gather | 6.6% | 3.3 | 10.2 | 13.6 | 1,938 |
 
 The harmonic-root-motion sequence rate (**3.5%**, p99 10.2) sits between the melody-only brackets
-and its reach is a defensible replacement for `_DEVELOP_HOME_LIFT`'s authored ±12 (the walk is
+and its reach is a defensible replacement for `DEVELOP_HOME_LIFT`'s authored ±12 (the walk is
 instalments, not a leap). **Two findings SURVIVE the better detector — so they are the corpus, not
 detector slack.** (1) **Type separation is weak in the tail**: entry/gather p99 exceeds
 continuation p99 by only **0.5 st, shuffle-null p = 0.176 — not significant**. The first pass's

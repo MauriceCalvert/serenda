@@ -14420,7 +14420,7 @@ not_censused:
     for a state one. Measured instead of argued: leash_sensitivity re-runs every state cell with the leash removed and reports every share that
     moves'
 inputs:
-  frame: data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml
+  frame: data/mined/preludes_3v/register_frame.yaml
   frame_population: 13
   floors_by_bar_set:
     each_floor_own_bars:
@@ -14478,8 +14478,9 @@ inputs:
   - 53
   - 89
   hand_span: 12
-  hand_span_source: the operator's R8(b) ruling (sec 9), not a measurement and not harpsichord.yaml's own span of 10; stated once as nvoice_corpus.R8_HAND_SPAN,
-    which the finals census reads too
+  hand_span_source: the operator's R8(b) ruling (sec 9), not a measurement and not harpsichord.yaml's own span of 10; stated once, in production,
+    as common.constants_texture.R8_HAND_SPAN, and read through playability.playability_inner_seat.inner_seat_reach -- the reach the plan's A4
+    row reads, and the finals census's span too
   pedal_degree: 5
   keys: 24
   leash: 7
@@ -14492,13 +14493,14 @@ inputs:
 caveats:
 - windows are an enumeration (keys x diatonic chords x cell reaches x develop x leashed runner seats x pieces), weighted by the cell pool and
   uniform elsewhere; S2's plans weight them by what the planner draws
-- 'the principal''s DP continuity edge is not modelled: HEAD''s pick is _support_octave at the home'
+- 'the principal''s DP continuity edge is not modelled: HEAD''s pick is support_octave at the home'
 - 'the pedal runner seat ignores the gather''s summit headroom (the raised #4)'
 - the R7(b) and A2 floors are Bach bar medians against runner bar extremes; the census reads them against seats and lane reserves
 - 'every runner seat is leashed +-7 of its home, which is HEAD''s rule for a MARCHING bar only: a state bar minimises |m - home| + |m - prev|
   and a window here has no prev (figure_register_trajectory.py:230-247). See not_censused and leash_sensitivity'
 - R7(b) is censused on BOTH of the frame's floor readings (b on each_floor_own_bars, b_all_sounding on all_sounding_bars), because the A2 and
-  R7(b) floors were first read on different bar sets; R7 is owed and neither reading is chosen here
+  R7(b) floors were first read on different bar sets; R7 was ruled (b) on all_sounding_bars (sec 9 ruling 1) after both were censused, and neither
+  reading is chosen here
 - '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration
   results inherit this'
 restaged: '2026-09-17 verifier-defect re-stage: the prediction''s hard_stop now says the failure was in the census''s OWN seat geometry (the a_lane
@@ -14514,4 +14516,12 @@ restaged: '2026-09-17 verifier-defect re-stage: the prediction''s hard_stop now 
   with `inputs.hand_span_source` recording that 12 is the operator''s R8(b) RULING and not a measurement (harpsichord.yaml''s own span is 10).
   `_spun_runner_seats` also stopped calling the leash-off pass HEAD''s geometry for a `state` bar: HEAD costs a state bar jointly against the
   previous bar, which a census window does not have, so the leashed and unleashed readings BRACKET it and neither reproduces it (leash_sensitivity
-  reports the difference, as before).'
+  reports the difference, as before).
+
+
+  2026-09-25 S2.2 re-stage on the live corpus, no censused value moved. The frame is the PROMOTED artefact, data/mined/preludes_3v/register_frame.yaml
+  (re-mined on this corpus, every value identical by catalogue triple), read through production''s planner.register_frame_load, into which the
+  S0 reader retired; the ruled hand span has its production home, common.constants_texture.R8_HAND_SPAN, read through playability.playability_inner_seat.inner_seat_reach
+  (the reach the plan''s A4 row reads), which the census''s hand_reach retired into (`inputs.hand_span_source` says so); the +-7 leash rule is
+  one helper, `leashed_seats`. What moved, all text: `inputs.frame`, `inputs.hand_span_source`, the R7 caveat (R7 is ruled, no longer owed), the
+  continuity caveat''s `support_octave` (its S1.0 C10 promotion, first re-staged here), this note, and the corpus stamps.'

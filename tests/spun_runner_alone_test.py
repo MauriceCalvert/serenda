@@ -171,7 +171,7 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
 
 
 def check_figure_seat_refuses_a_develop_span_with_no_trajectory() -> None:
-    """Must-reject: the develop lift is planned (`_DEVELOP_HOME_LIFT`), so `figure_seat` -- the runner-alone
+    """Must-reject: the develop lift is planned (`DEVELOP_HOME_LIFT`), so `figure_seat` -- the runner-alone
     window's seat, as it is the pair's figure half -- refuses a develop span carrying no register trajectory; the
     same span with its trajectory seats (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)

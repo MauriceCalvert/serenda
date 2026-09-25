@@ -74,7 +74,7 @@ from nvoice_movement_key import (BWV, MovementKey, bwv_keys, key_from_triple, ke
 from nvoice_piece import NVoicePiece, _assemble
 from nvoice_population import (BAR_MEASURE_CENSUS_FULL, BAR_MEASURE_MOVEMENT, FROM_MEMBERS, Population,
                                Recipe)
-from nvoice_provenance import staged_dir, write_provenance
+from nvoice_provenance import corpus_record, staged_dir, write_provenance
 from nvoice_rederive import BasePool, Derivation, Rederivation, judge, load_population
 from nvoice_rederive_report import rederive
 from nvoice_select_lines import base_keys, lines_base, select_lines, slice_base
@@ -83,7 +83,7 @@ from nvoice_selection_sets import BASE_GENRE_SLICE, BASE_LINES_SCOPE, Base
 from nvoice_settings import (CAVEAT_0471, COMPOUND_BEAT_UNITS, CRITERIA, DUPLICATE_SOURCES, EPS,
                              FLOOR_EXCEPTION_3V,
                              FAMILY_LINES, FAMILY_STREAMS, NVOICE_SLICE, OCTAVE, PITCH_CLASSES,
-                             POPULATION_DATA, POPULATIONS, PROVENANCE_FILE, R8_HAND_SPAN, SELECTIONS,
+                             POPULATION_DATA, POPULATIONS, PROVENANCE_FILE, SELECTIONS,
                              movement_set, numbers_of, overlap_max_of, population, subset, without)
 from nvoice_stream_read import TickNote, read_actuators, stream_of
 from nvoice_verdict import Verdict, passes

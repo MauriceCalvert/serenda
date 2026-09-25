@@ -9,7 +9,10 @@ row. A row names its movement by exactly one of `id` (the pre-#0484 canonical id
 artefacts keep as provenance, RQ14) or `movement` (a catalogue triple, never an id, #0484).
 
 The one sanctioned imputation is `opening`/`gather` == null -> 0.0, the AR(1) open-at-home / gather-at-home
-stationary null (design S6.6). Nothing else is imputed; every other value is typed and checked.
+stationary null (design S6.6). Nothing else is imputed; every other value is typed and checked. A parameter set
+names what it imputed (`VoiceParams.imputed`), so a reader that must count only what the miner STATED -- the
+finals census's per-rank gather, since the S0 reader that kept the nulls retired into this loader (S2.2) -- reads
+the imputation as one and never as a measured 0.0.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -31,6 +34,7 @@ _PARAM_KEYS_INNER = frozenset({"bar_median_home", "reach"})
 _ROW_KEYS = frozenset({"work", "bars", "ranks", "gap_q"})
 _ROW_KEYS_INNER = frozenset({"metre", "state_bars", "state_homes", "phi"})
 _IDENTITY_KEYS = ("id", "movement")
+_IMPUTED_KEYS = ("opening", "gather")   # the parameters whose null is imputed to 0.0 (module docstring)
 
 
 @dataclass(frozen=True)
@@ -44,6 +48,7 @@ class VoiceParams:
     opening: float     # null in the artefact -> 0.0 (open at home)
     gather: float      # null -> 0.0 (gather at home)
     half_delta: float | None                   # None where the miner's half-split measured nothing
+    imputed: frozenset[str]                    # which of `opening`/`gather` were null and imputed to 0.0
     bar_median_home: float | None = None       # inner-rank schema only (N >= 3)
     reach: tuple[float, float] | None = None   # inner-rank schema only: bar-median p05/p95 about it
 
@@ -104,6 +109,7 @@ def params(*, raw: object, ranks: tuple[str, ...], source: str) -> VoiceParams:
         opening=_home_null(raw=d["opening"], source=f"{source} opening"),
         gather=_home_null(raw=d["gather"], source=f"{source} gather"),
         half_delta=optional(raw=d["half_delta"], source=f"{source} half_delta"),
+        imputed=frozenset(k for k in _IMPUTED_KEYS if d[k] is None),
         bar_median_home=number(raw=d["bar_median_home"], source=f"{source} bar_median_home") if inner(ranks) else None,
         reach=tuple(ascending(raw=d["reach"], length=REACH_COUNT, source=f"{source} reach")) if inner(ranks) else None)  # type: ignore[arg-type]
 

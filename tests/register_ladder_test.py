@@ -71,7 +71,7 @@ def _figs(*, grid, scoring, total_bars):
     """A plain span and a DEVELOP span, each carrying the figure's register trajectory as the model's
     build_spans stamps it before the register plan (`stamp_figure_register`): the plan seats the runner
     off it (`register_principal_clearance.runner_roots` -> `figure_seat`), and a develop span without one
-    is refused there (its lift is planned, `_DEVELOP_HOME_LIFT`). Both carry the planned texture too
+    is refused there (its lift is planned, `DEVELOP_HOME_LIFT`). Both carry the planned texture too
     (`a_textured`): the events read it where the two spans meet (S1.4 B2)."""
     return stamp_figure_register(figurations=[a_textured(spec=f, scoring=scoring)
                                               for f in (_fig(1), _fig(5, develop="descend"))],

@@ -4,8 +4,9 @@ A rank is a REGISTER position among N voices, not an actuator: `tActuator.ordina
 never register (CLAUDE.md), so rank is measured (`nvoice_piece` ranks by duration-weighted bar median)
 and then named here.
 
-ONE home (A007). Three S0 modules spelled this table independently -- `register_frame_ranks_load`
-as `RANK_ORDERS`, and `texture_grammar_clock` and `mine_sequence_trio` as character-identical
+ONE home (A007). Three S0 modules spelled this table independently -- `register_frame_ranks_load` (the
+S0 frame reader, retired into `planner.register_frame_load` at S2.2) as `RANK_ORDERS`, and
+`texture_grammar_clock` and `mine_sequence_trio` as character-identical
 `RANK_NAMES` dicts -- so a fourth rank could have been added to one and not the others, and the
 staged tables keyed by these names would then have disagreed about what "mid" meant.
 

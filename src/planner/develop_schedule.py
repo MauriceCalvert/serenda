@@ -24,7 +24,7 @@ Two operator rulings (2026-08-13) shape the draw and nothing else does:
 
 One further constraint, and it is a register fact not a musical restriction: a ``descend`` bar
 opens its figure +12 (high, room to fall) and an ``ascend`` bar -12 (figure_register_trajectory.
-_DEVELOP_HOME_LIFT), so a descend run seamed straight into an ascend run would leap the register
+DEVELOP_HOME_LIFT), so a descend run seamed straight into an ascend run would leap the register
 two octaves at the join. Opposite travels are therefore separated by a ``state`` pivot -- which
 is also how a real sequence reverses direction -- capping the register seam at one octave. So the
 schedule alternates travel and state: a marching run, a short arpeggiating pivot, a marching run

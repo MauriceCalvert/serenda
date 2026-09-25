@@ -23,7 +23,7 @@ traced down the falling-fifths circle -- and 75% of our steps reverse the previo
 Bach's 53%.
 
 So the trajectory says: **among the octaves that seat the figure in compass AND keep it within
-``_REGISTER_LEASH`` of its role's register target, take the one nearest the PREVIOUS bar's.**
+``REGISTER_LEASH`` of its role's register target, take the one nearest the PREVIOUS bar's.**
 The leash is one semitone looser than the argmin's own implicit +-6, so the register's HOME
 cannot move (the ear's standing ruling: a running spun bass lives in the bass, #0244). The only
 freedom it buys is the binary choice between the two octaves that both sit near the target --
@@ -34,8 +34,8 @@ it is wrong for a ``develop`` bar for a reason the derivation could not see: a r
 head and its close sit in the same register, so "the previous bar's register" has one value,
 while a marching bar's close is up to ``2 * (down_reach + cushion)`` semitones from its head. A
 chain threaded through HEADS is threading a staircase. So in a marching bar the two terms
-reverse: ``_DEVELOP_HOME_LIFT`` is the register STATEMENT ("this descend span opens high and
-marches down") and continuity is its tie-break. ``_seated_root`` carries the measurement.
+reverse: ``DEVELOP_HOME_LIFT`` is the register STATEMENT ("this descend span opens high and
+marches down") and continuity is its tie-break. ``seated_root`` carries the measurement.
 
 One rule gives both behaviours the four findings want. Within a phase the home is constant, so
 the figure holds its octave and the harmony moves inside it. At a carrier swap the ROLE changes,
@@ -95,7 +95,7 @@ measured over ``prelude`` seeds 1-24: 6 planned bars move, bass means unchanged 
 C5).
 
 THE MARCHING-BAR SWAP, TOO (#0333 Part 1, ear-approved 2026-08-26). A ``descend``/``ascend`` span
-that OPENS at a carrier swap no longer states its ``_DEVELOP_HOME_LIFT``: it seats at the PLAIN
+that OPENS at a carrier swap no longer states its ``DEVELOP_HOME_LIFT``: it seats at the PLAIN
 ``fig_target`` for the WHOLE span, and its ENTRY bar takes the state joint cost (a swap is a seam;
 seams take the joint cost since #0331), while its continuation bars keep the home-first marching
 rule at that plain home. The lift is a WITHIN-HAND register statement ("open high, march down");
@@ -107,7 +107,7 @@ entry-only suppression would re-state the +12 at bar 2. Non-swap develop spans k
 untouched (their statement is the one the ear ruled on, 2026-07-15; the C/1003 refutation of
 prev-first was derived intra-hand and stays intra-hand). Bb/15 b9->10 81->69 (+19 -> +7); the ascend
 suppression opens a bass-led swap at its home instead of an octave below, raising the bass mean 1-3
-st on the seeds that carry one (ear-approved). ``_seated_root`` and the entry classification carry
+st on the seeds that carry one (ear-approved). ``seated_root`` and the entry classification carry
 the measurement. The peer's seam close approaching the planned entry -- what tightens the population
 seam to Bach's compactness -- is #0333 Part 2, a separate ear-gated realize change.
 """
@@ -131,7 +131,7 @@ from theory.metre import bar_length
 # bars, against 15.2% at 7); every band above 8 trades home spread for an octave-event reduction
 # the ear has already refused in another form. It bounds the plan's freedom and is not a tuning
 # knob: widening it does not make the register smoother, it makes it wander.
-_REGISTER_LEASH: int = 7
+REGISTER_LEASH: int = 7
 
 # Semitones a DEVELOP span's home opens away from its role target so its within-bar march has
 # room in the right direction (operator ear 2026-07-15: a descend opening at the mid-register
@@ -142,7 +142,7 @@ _REGISTER_LEASH: int = 7
 # SCOPE: INTRA-HAND develop spans only. A develop span that OPENS at a carrier swap does NOT state
 # this lift (it seats at the plain target for the whole span, #0333 Part 1) -- the "open high" is a
 # within-hand statement and yields to continuity where the hand changes; see plan_figure_register.
-_DEVELOP_HOME_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
+DEVELOP_HOME_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
 
 
 def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
@@ -156,7 +156,7 @@ def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
     )
 
 
-def _span_seat(
+def span_seat(
     *, spec: FigurationSpec, scoring: Scoring,
 ) -> tuple[SpanRoles, int, int, int, int]:
     """One spun span's ``(roles, home target, max_offset, seat floor, seat ceiling)``.
@@ -168,21 +168,21 @@ def _span_seat(
     assert spec.spun_cell is not None, (
         f"span at bar {spec.start_bar} carries no spun cell; the register trajectory is "
         f"planned over spun spans only (the pedal and head-descent families seat their "
-        f"figure by their own vocabulary). Filter before calling _span_seat."
+        f"figure by their own vocabulary). Filter before calling span_seat."
     )
     roles: SpanRoles = span_roles(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     up, down = cell_reach(spec.spun_cell.intervals)
     max_offset, seat_low, seat_high = fig_seat_window(
         fig_inst=scoring.assignments[roles.fig_voice], up=up, down=down)
-    home: int = roles.fig_target + _DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
+    home: int = roles.fig_target + DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
     return roles, home, max_offset, seat_low, seat_high
 
 
-def _seated_root(
+def seated_root(
     *, seats: tuple[tuple[int, int], ...], home: int, prev: int | None, marching: bool,
 ) -> int:
-    """This bar's chosen root MIDI. A MARCHING bar takes the seat within ``_REGISTER_LEASH`` of
+    """This bar's chosen root MIDI. A MARCHING bar takes the seat within ``REGISTER_LEASH`` of
     *home* nearest the previous bar's root (ties toward home); a STATE bar takes the seat that
     minimises ``|m - home| + |m - prev|`` -- jointly nearest home and the previous line, the
     joint cost below. The piece's first figure bar (*prev* None) opens at its home; a marching
@@ -232,7 +232,7 @@ def _seated_root(
         return min(all_seats, key=lambda m: (abs(m - home), m))
     if marching:
         home_leashed: tuple[int, ...] = tuple(
-            m for m in all_seats if abs(m - home) <= _REGISTER_LEASH)
+            m for m in all_seats if abs(m - home) <= REGISTER_LEASH)
         return min(home_leashed or all_seats, key=lambda m: (abs(m - home), abs(m - prev), m))
     # STATE bar: the seat jointly nearest the register HOME and the previous line -- ONE cost,
     # no hard home-leash and no special-cased seam (#0331). The home term anchors the register
@@ -244,6 +244,15 @@ def _seated_root(
     # C5=72 (seam +13) and the descent finishes over 12->13 (+15), both legal. Ties toward home
     # (the register's anchor), then the lower seat (L021).
     return min(all_seats, key=lambda m: (abs(m - home) + abs(m - prev), abs(m - home), m))
+
+
+def bar_marches(*, spec: FigurationSpec, swap: bool) -> bool:
+    """The entry classification ``seated_root`` reads: a spun bar MARCHES (home first, within
+    ``REGISTER_LEASH``) when its span develops (``descend`` / ``ascend``) and the bar is not the one a
+    carrier swap hands the figure over on; every other spun bar is a STATE bar and takes the joint
+    cost -- a swap is a seam, and seams take it (#0331, #0333 Part 1). *swap*: the figure voice
+    differs from the previous spun bar's."""
+    return spec.spun_develop is not None and not swap
 
 
 def _filled(rough: list[int | None]) -> tuple[int, ...]:
@@ -293,7 +302,7 @@ def plan_figure_register(
         if spec is None:
             rough.append(None)
             continue
-        roles, home, max_offset, seat_low, seat_high = _span_seat(spec=spec, scoring=scoring)
+        roles, home, max_offset, seat_low, seat_high = span_seat(spec=spec, scoring=scoring)
         seats: tuple[tuple[int, int], ...] = octave_seats(
             root_degree_in_frame(
                 slot=slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length),
@@ -314,7 +323,7 @@ def plan_figure_register(
         # home term in the joint cost keeps a hand from drifting off its own register home, so
         # per-voice continuity does not run the bass down (the failure of the pre-joint-cost try).
         #
-        # A DEVELOP span that OPENS AT A SWAP suppresses its ``_DEVELOP_HOME_LIFT`` for the WHOLE
+        # A DEVELOP span that OPENS AT A SWAP suppresses its ``DEVELOP_HOME_LIFT`` for the WHOLE
         # span (#0333). The +-12 lift is a WITHIN-HAND register STATEMENT ("open high, march
         # down"); where a develop span BEGINS on a bar the incoming hand has just taken over, the
         # corpus opens the figure in that hand's OWN neighbourhood, never a register above it
@@ -329,10 +338,10 @@ def plan_figure_register(
         if swap and spec.spun_develop is not None:
             swap_span = spec
         unlifted: bool = spec is swap_span
-        chosen: int = _seated_root(
+        chosen: int = seated_root(
             seats=seats, home=roles.fig_target if unlifted else home,
             prev=prev_by_voice.get(roles.fig_voice),
-            marching=spec.spun_develop is not None and not swap)
+            marching=bar_marches(spec=spec, swap=swap))
         prev_by_voice[roles.fig_voice] = chosen
         prev_carrier = roles.fig_voice
         rough.append(chosen)

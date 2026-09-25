@@ -219,17 +219,20 @@ def check_stated_target_sets_add_the_bass_offset_to_the_bass_only() -> None:
 
 
 def _rank_params(home: float, gather: float | None) -> SimpleNamespace:
-    return SimpleNamespace(bar_median_home=home, gather=gather)
+    """A rank's parameters as production's loader returns them: an unstated (null) gather imputed to 0.0 and
+    named in `imputed` (planner.register_rank_rows)."""
+    unstated = frozenset({census.GATHER_FIELD}) if gather is None else frozenset()
+    return SimpleNamespace(bar_median_home=home, gather=0.0 if gather is None else gather, imputed=unstated)
 
 
 def _rank_frame(gathers: tuple[tuple[float | None, float | None, float | None], ...]) -> SimpleNamespace:
     homes = ((74.0, 66.0, 54.0), (73.0, 66.0, 54.0), (70.0, 62.0, 50.0))
     ranks = ("top", "mid", "bass")
-    movements = [SimpleNamespace(ranks={r: _rank_params(h, g) for r, h, g in zip(ranks, row_h, row_g)})
+    movements = [SimpleNamespace(params={r: _rank_params(h, g) for r, h, g in zip(ranks, row_h, row_g)})
                  for row_h, row_g in zip(homes, gathers)]
     return SimpleNamespace(ranks=ranks, movements=movements, slice_name="preludes_3v", population=3,
-                           floor_exception="ruling", corpus={"schema": "canonical", "db_label": "canonical.db",
-                                                             "derivations": ["select@1@t"]})
+                           floor_exception="ruling", corpus=SimpleNamespace(schema="canonical", db_label="canonical.db",
+                                                                            derivations=("select@1@t",)))
 
 
 def check_rank_frame_target_sets_read_each_rank_s_own_gather() -> None:
@@ -265,15 +268,16 @@ def check_primary_source_is_the_rank_frame_only_where_it_states_the_ranks() -> N
         census.primary_source(2)
 
 
-def check_stamp_record_reads_both_loaders_spellings_and_refuses_an_undated_stamp() -> None:
-    mapping = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["select@1@t"]}
-    assert census.stamp_record(mapping, source="fixture") == mapping
+def check_stamp_record_reads_the_loader_s_stamp_and_refuses_an_undated_one() -> None:
+    """Both frames are read through production's loader since S2.2, so the stamp has ONE spelling (its
+    `CorpusStampFields`), recorded in the live stamp's shape; a stamp with a blank field is refused."""
     fields = SimpleNamespace(schema="canonical", db_label="canonical.db", derivations=("select@1@t",))
-    assert census.stamp_record(fields, source="fixture")["derivations"] == ["select@1@t"]
-    for bad in ({"schema": "canonical", "db_label": "canonical.db", "derivations": []},
-                {"schema": "canonical", "db_label": "", "derivations": ["x"]},
-                SimpleNamespace(db_label="canonical.db", derivations=("x",))):
-        with pytest.raises(AssertionError):
+    assert census.stamp_record(fields, source="fixture") == {
+        "schema": "canonical", "db_label": "canonical.db", "derivations": ["select@1@t"]}
+    for bad in (SimpleNamespace(schema="canonical", db_label="canonical.db", derivations=()),
+                SimpleNamespace(schema="canonical", db_label="", derivations=("x",)),
+                SimpleNamespace(schema="", db_label="canonical.db", derivations=("x",))):
+        with pytest.raises(AssertionError, match="undated"):
             census.stamp_record(bad, source="fixture")
 
 

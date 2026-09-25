@@ -4,28 +4,29 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-17T15:23:02",
-   "load@2.0.0@2026-09-17T15:23:02",
-   "pin@2.0.0@2026-09-17T15:23:02",
-   "quantise@2.0.0@2026-09-17T15:23:02",
-   "select@2.0.0@2026-09-17T15:23:02"
+   "decorate@2.0.0@2026-09-23T20:46:15",
+   "inputs@1.1.0@2026-09-23T20:46:15",
+   "load@2.0.0@2026-09-23T20:46:15",
+   "pin@2.0.0@2026-09-23T20:46:15",
+   "quantise@2.0.0@2026-09-23T20:46:15",
+   "select@2.0.0@2026-09-23T20:46:15"
   ]
  },
  "movements": [
-  1128,
-  1134,
-  1137,
-  1152,
-  1473,
-  1562,
-  1616,
-  1618,
-  1626,
-  1632,
-  1636,
-  1671,
-  1731,
-  1776
+  1127,
+  1133,
+  1136,
+  1151,
+  1472,
+  1561,
+  1615,
+  1617,
+  1625,
+  1631,
+  1635,
+  1670,
+  1730,
+  1775
  ],
  "populations": {
   "fig13": [
@@ -231,5 +232,6 @@
  "voices": 3,
  "design_population": "fig13",
  "floor_exception": "operator-ruling-2026-09-17-Q4-figural-3v-preludes-are-the-13-without-846",
- "restaged": "2026-09-17 verifier-defect re-stage: both floors are now read on BOTH bar sets and keyed by the set, the first reading's values unchanged and the all_sounding_bars reading new (frame_ranks_report.yaml floor_bar_sets states what moved and which reading a design row is entitled to); the band literals are named constants. No measured value of the first reading moved.\n\n2026-09-18 verifier-defect re-stage, no measured value touched: floor_bar_sets's `companion_companion_identical_in_both_readings: true` is REPLACED by `companion_companion_has_one_reading`, prose. The boolean compared the A2 floor with itself -- `floor_readings` measures it once, because sounding_bars keeps only all-sounding bars and A2 therefore has no second bar set -- so it could not come out false and proved nothing. The construction it asserted is now pinned by a test on a piece with tacet bars instead. register_frame_ranks.yaml carries both readings under floors.<bar set>, and the middle-dock band carries its PAIRED_MIN_BARS fragility (bands[].fragility): the band passes at that floor only."
+ "artefact": "data/mined/preludes_3v/register_frame.yaml",
+ "restaged": "2026-09-17 verifier-defect re-stage: both floors are now read on BOTH bar sets and keyed by the set, the first reading's values unchanged and the all_sounding_bars reading new (frame_ranks_report.yaml floor_bar_sets states what moved and which reading a design row is entitled to); the band literals are named constants. No measured value of the first reading moved.\n\n2026-09-18 verifier-defect re-stage, no measured value touched: floor_bar_sets's `companion_companion_identical_in_both_readings: true` is REPLACED by `companion_companion_has_one_reading`, prose. The boolean compared the A2 floor with itself -- `floor_readings` measures it once, because sounding_bars keeps only all-sounding bars and A2 therefore has no second bar set -- so it could not come out false and proved nothing. The construction it asserted is now pinned by a test on a piece with tacet bars instead.\n\n2026-09-25 S2.2 re-stage on the live corpus, no measured value moved (movements compared by catalogue triple; the corpus stamp and the provenance ids move with the 2026-09-23 build). The tool reads the rank schema through production's planner.register_frame_load / register_rank_rows, into which its S0 reader (tools/register_frame_ranks_load.py) retired. The 3-rank artefact is PROMOTED: moved (git mv, L017) to data/mined/preludes_3v/register_frame.yaml and written there, its generated header naming that reader and R7 ruled (b); the report's `floor_bar_sets.pending_ruling` became `r7_ruling`, stating the ruling, and its R7(b) design-row key no longer says 'if R7 rules (b)'. The promoted artefact (`artefact` here) carries both readings under floors.<bar set>, and the middle-dock band carries its PAIRED_MIN_BARS fragility (bands[].fragility): the band passes at that floor only."
 }

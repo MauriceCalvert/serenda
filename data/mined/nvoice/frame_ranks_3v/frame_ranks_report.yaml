@@ -898,11 +898,11 @@ floor_bar_sets:
     A2 (sec 4.5 row A2, companion_companion target gap): 'all_sounding_bars: the row constrains two companions that both sound, and only a bar
       where both sound can measure their gap. A2''s own definition already reads that set, so its floor is the same number in both readings (by
       construction: see companion_companion_has_one_reading).'
-    R7(b) (sec 4.5 A1, the runner-adjacent companion bound, if R7 rules (b)): 'all_sounding_bars: the row is evaluated at N>=3 windows in which
-      the runner, the middle and the principal all sound, so its floor belongs on the bar set where all three sound. each_floor_own_bars also
-      counts lone-runner bars whose third rank is tacet, which is two-voice texture, not the row''s geometry.'
-  pending_ruling: 'this states the BAR SET, not the option: R7 (a) vs (b) is owed (sec 9), and the census stages both R7(b) floors side by side
-    rather than choosing one.'
+    R7(b) (sec 4.5 A1, the runner-adjacent companion bound, R7 ruled (b)): 'all_sounding_bars: the row is evaluated at N>=3 windows in which the
+      runner, the middle and the principal all sound, so its floor belongs on the bar set where all three sound. each_floor_own_bars also counts
+      lone-runner bars whose third rank is tacet, which is two-voice texture, not the row''s geometry.'
+  r7_ruling: 'this states the BAR SET, not the option. The option was ruled after both readings were staged: R7 (b), read on all_sounding_bars
+    (sec 9 ruling 1, 2026-09-17); the census still stages both R7(b) floors side by side, and the ruling is stated here, not made.'
 seam_bounds:
   top:
     continuation:

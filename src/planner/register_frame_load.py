@@ -15,8 +15,9 @@ What differs with the rank count is the inner ranks' own data, required iff `len
 bounds are CORPUS-WIDE by event kind at two ranks (reach is physical) and PER RANK from three, where a kind no
 movement exercised is stamped empty (n 0, null quantiles); the `floors` table, keyed by the bar set each floor was
 read on, exists only from three. `dispersion` holds `home_<rank>` for every rank and `apex_h`/`opening` for the
-top rank. The staged 3-rank artefact (`data/mined/nvoice/frame_ranks_3v`) loads through here; its S0 reader
-`tools/register_frame_ranks_load.py` retires into this one when S2 promotes it.
+top rank. The 3-rank artefact, `data/mined/preludes_3v/register_frame.yaml` (promoted from the S0 staging at S2.2,
+R7 ruled (b)), is mined by `tools/mine_register_frame_ranks.py --voices 3` and read only here: its S0 reader
+retired into this one, and the S0 census tools read it here too.
 """
 from collections import Counter
 from collections.abc import Mapping
@@ -30,6 +31,9 @@ from common.domain_register import REGISTER_EVENT_KINDS
 from planner.register_rank_rows import SCHEMA_RANKS, RegisterMovement, inner, movement, rank_list
 
 _MINED_DIR: Path = MINED_DIR
+# The file every slice folder holds its register frame under, at every rank count: stated here, where it is read,
+# and imported by the tools that write it (tools/mine_register_frame_ranks.py) or pin it (the S0 censuses).
+REGISTER_FRAME_FILE: str = "register_frame.yaml"
 _TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "ranks", "apex_h_log_slope",
                        "movements", "seam_bounds", "dispersion"})
 _TOP_KEYS_INNER = frozenset({"floors"})
@@ -93,8 +97,9 @@ def _bounds(*, raw: object, source: str, measured: bool) -> dict[str, SeamBound]
 
 def _floors(*, raw: object, ranks: tuple[str, ...], source: str) -> RankFloors:
     d = exact_keys(raw=raw, keys=_FLOOR_KEYS, source=source)
-    pairs = exact_keys(raw=d["companion_companion"], keys=frozenset((ranks[0], ranks[-1])), source=f"{source} pairs")
-    runner = exact_keys(raw=d["companion_runner"], keys=frozenset(ranks), source=f"{source} runner")
+    pairs = exact_keys(raw=d["companion_companion"], keys=frozenset((ranks[0], ranks[-1])),
+                       source=f"{source}.companion_companion")
+    runner = exact_keys(raw=d["companion_runner"], keys=frozenset(ranks), source=f"{source}.companion_runner")
     adjacent = {r: frozenset(ranks[j] for j in (i - 1, i + 1) if 0 <= j < len(ranks)) for i, r in enumerate(ranks)}
     return RankFloors(
         companion_companion={r: number(raw=v, source=f"{source}.companion_companion.{r}") for r, v in pairs.items()},
@@ -115,12 +120,14 @@ def _gates(*, movements: tuple[RegisterMovement, ...], population: int, src: str
 
 
 def load_register_frame(*, slice_name: str) -> RegisterArtefact:
-    """Load and validate data/mined/<slice_name>/register_frame.yaml."""
-    path = _MINED_DIR / slice_name / "register_frame.yaml"
+    """Load and validate data/mined/<slice_name>/REGISTER_FRAME_FILE."""
+    path = _MINED_DIR / slice_name / REGISTER_FRAME_FILE
     assert path.exists(), (
-        f"no register hull artefact at {path}; it is a hand re-key of the 2026-08-03 mine (RQ14) -- restore it "
-        f"from git. Re-running tools\\mine_register_frame.py changes its values (#0484): that is the "
-        f"ruled, ear-gated re-mine (algorithmic_fingerprints.md S5.1 item 9), never a refresh")
+        f"no register hull artefact at {path}. A 2-rank artefact (preludes, inventions) is a hand re-key of the "
+        f"2026-08-03 mine (RQ14) -- restore it from git; re-running tools\\mine_register_frame.py changes its values "
+        f"(#0484), and that is the ruled, ear-gated re-mine (algorithmic_fingerprints.md S5.1 item 9), never a "
+        f"refresh. The 3-rank artefact (preludes_3v) is mined: .venv\\Scripts\\python.exe "
+        f"tools\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\canonical.db --voices 3")
     return parse_register_frame(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
                                 source=str(path))
 
@@ -132,6 +139,7 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
     d = exact_keys(raw=raw, keys=_TOP_KEYS | (_TOP_KEYS_INNER if many else frozenset()), source=source,
                    optional=frozenset({"floor_exception"}))
     assert d["schema"] == SCHEMA_RANKS, f"{source}: schema {d['schema']!r} is not {SCHEMA_RANKS!r}"
+    assert isinstance(d["slice"], str) and d["slice"], f"{source}: slice must be named, got {d['slice']!r}"
     floor_exception = d.get("floor_exception")
     population = count(raw=d["population"], source=f"{source} population")
     assert_population_floor(population=population, floor_exception=floor_exception, source=source)
@@ -142,7 +150,7 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
     by_rank = exact_keys(raw=d["seam_bounds"], keys=frozenset(ranks), source=f"{source} seam_bounds") if many else {}
     return RegisterArtefact(
         corpus=parse_corpus_stamp(raw=d["corpus_stamp"], source=f"{source} corpus_stamp"),
-        slice_name=str(d["slice"]), population=population, ranks=ranks,
+        slice_name=d["slice"], population=population, ranks=ranks,
         apex_h_log_slope=number(raw=d["apex_h_log_slope"], source=f"{source} apex_h_log_slope"),
         floor_exception=None if floor_exception is None else str(floor_exception), movements=movements,
         seam_bounds={} if many else _bounds(raw=d["seam_bounds"], source=f"{source} seam_bounds", measured=True),

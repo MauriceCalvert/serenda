@@ -1,5 +1,13 @@
 # Harpsichord playability constraints
 # See: docs/Tier2_Architecture/voices.md
+#
+# Reach (R8, docs/Tier3_Design/prelude_voices.md S9): each hand's `span: 10`
+# below is the GENERAL hand span, which every genre plans and renders at. A
+# texture preset declaring `inner_seat` (the keyboard 3- and 4-voice preludes)
+# plans and renders its hands at R8's ruled 12 instead, and only through
+# src/playability/playability_inner_seat.py `inner_seat_reach`, which reads
+# this file and replaces the span with common.constants_texture.R8_HAND_SPAN;
+# the 10 here is not changed for them.
 
 name: harpsichord
 

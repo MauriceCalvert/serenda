@@ -1891,7 +1891,7 @@ arpeggiates, climbs and descends across its span.
   nothing. The literal-repeat census is `tools/probe_bar_repeats.py`.
 
 One register fact, not a musical restriction: a `descend` bar opens its figure +12 and an `ascend`
-bar −12 (`figure_register_trajectory._DEVELOP_HOME_LIFT`), so opposite travels seamed together would
+bar −12 (`figure_register_trajectory.DEVELOP_HOME_LIFT`), so opposite travels seamed together would
 leap the register two octaves. A **state pivot separates opposite travels** — which is also how a
 sequence reverses direction — capping the register seam at one octave.
 
@@ -2072,7 +2072,7 @@ the change must reach WITHIN the ground.
 **The seam is already there.** `_trade_specs` emits one `FigurationSpec` per maximal run of constant
 `(lead_role, develop)`, and EACH spec already carries its own `spun_cell` — the whole ground is one
 cell only because `build_spans` hands `realise_device` a single `cell` and `seat_spun_cell` then
-forces one seatable cell onto every spun span. The register trajectory (`_span_seat`) and the render
+forces one seatable cell onto every spun span. The register trajectory (`span_seat`) and the render
 (`render_figuration`) both read `spun_cell` PER SPEC, so per-span cells need no ISA, domain or engine
 change.
 

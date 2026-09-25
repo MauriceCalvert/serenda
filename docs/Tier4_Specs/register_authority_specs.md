@@ -557,7 +557,7 @@ OK-by-exemption (a named verdict, not an absent path).
 
 ### 5.2 Predictions (verified at the gate, per case)
 
-leash ≡ stationary frame + continuation costs; `_DEVELOP_HOME_LIFT` ≡ sequence-walk event
+leash ≡ stationary frame + continuation costs; `DEVELOP_HOME_LIFT` ≡ sequence-walk event
 entry (M4-drawn); swap suppression ≡ entry event in the incoming voice's neighbourhood;
 #0331 joint cost ≡ the DP at one boundary. Plus: per-bar sounding centres of unchanged spans
 preserved; per-voice |seat − home| sd within 3.4–3.9; seed-23 no `literal_repeat`; **the
@@ -1076,7 +1076,7 @@ transcription forced; the rest transcribes the mechanism.
      (marching) spans** (`spun_develop ∈ {descend, ascend}`) AND **state spans** (`spun_develop is
      None`). So the prelude exercises `sequence_walk` (A1), `entry` (A2 carrier swap), and `gather`
      (A6) events — the full figuration event set (only `exchange` is episode-only). The design §4.3
-     table's four trajectory behaviours (joint cost, marching+leash, `_DEVELOP_HOME_LIFT`, swap
+     table's four trajectory behaviours (joint cost, marching+leash, `DEVELOP_HOME_LIFT`, swap
      suppression) are ALL live on the prelude and ALL must be reproduced at S2.
    - Prelude spun spans are `elaborate=True` (device schedule), so the seam carry (`SpunCarry`; the
      voice-keyed `SeamCarry` since `prelude_voices.md` §10 S1.5b R0, and read on every spun Form since
@@ -1185,13 +1185,13 @@ shape placement. Per the prelude's event set (13.0.1):
   `FIGURATION_LOWER_TARGET_MIDI` and so flipped octaves as the root moved) is now DP-continuous. This
   is the owed-ears defect and the whole premise (#0331's Bob-approved figure patch was ear-insufficient
   because it never touched the walk voice).
-- **`_DEVELOP_HOME_LIFT` ≡ the `sequence_walk` event's entry.** A develop (marching) span is one
+- **`DEVELOP_HOME_LIFT` ≡ the `sequence_walk` event's entry.** A develop (marching) span is one
   `sequence_walk` event. Its per-bar `event_target` opens at the frame home lifted by the span's
   opening disposition (`frame.opening` / the ±12 lift: descend +12, ascend −12) and DESCENDS/ascends
   per bar following the harmony (the rosalia re-seats to the chord root each barline — `spun_rosalia`;
   displacement is instalments, not a leap — M4 `sequence_walk` p99 10.2). So the DP places the entry
   high and the body marches down within the reach bound: "opens high, marches down". **Prediction:
-  the develop span's opening height and descent reproduce the trajectory's `_DEVELOP_HOME_LIFT` +
+  the develop span's opening height and descent reproduce the trajectory's `DEVELOP_HOME_LIFT` +
   marching leash** (verified §13.4).
 - **swap suppression (#0333) ≡ the `entry` event in the incoming voice's own home neighbourhood.** A
   carrier swap fires an `entry` event (A2). The incoming voice is ALREADY anchored at ITS OWN frame

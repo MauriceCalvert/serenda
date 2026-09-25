@@ -42,7 +42,7 @@ four traceable places:
    (`spun_gesture.py:53-72`) **drops** it when the register seats the root at an unplayable leap,
    falling back to the third-opening. *This back-off is the "maybe it's acceptable this time"
    reflex, encoded.*
-3. **The register trajectory optimizes octave for continuity only.** `_seated_root`
+3. **The register trajectory optimizes octave for continuity only.** `seated_root`
    (`figure_register_trajectory.py:165-199`) ranks octave seats by `|m−home|, |m−prev|`; "admits a
    playable root-opening" is not a term, so it seats the root where the pin cannot be honored — the
    #0331 collision.
@@ -81,7 +81,7 @@ tone, so this is always consonant-safe. Two refinements:
 
 The first cut of this doc framed Stage 2 as a register-trajectory filter. Reading the realizer
 corrected it: the register trajectory already **root-anchors the figure's octave** per bar
-(`figure_register_trajectory._seated_root`); the leak is not the octave but **which voice sounds
+(`figure_register_trajectory.seated_root`); the leak is not the octave but **which voice sounds
 the root pitch class**. Per family:
 
 - **Bass-led figure** — the figure *is* the low voice and opens on the root

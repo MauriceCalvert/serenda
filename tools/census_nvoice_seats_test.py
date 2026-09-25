@@ -2,7 +2,8 @@
 
 Falsifiers first (E007): every admissibility row is shown REJECTING the middle seat it exists to refuse,
 the engine seat functions are read the way the census claims, and the pre-stated prediction test is shown
-to flip on its threshold. No corpus: the rows are pure, and the engine functions need only data/.
+to flip on its threshold. No corpus: the rows are pure, and the engine functions need only data/ (the frame
+the census reads is the promoted preludes_3v artefact, through production's loader).
 """
 from __future__ import annotations
 
@@ -14,7 +15,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_nvoice_seats as cs  # noqa: E402
-import nvoice_corpus as nc  # noqa: E402
+from axis_draw.axis_artefact import CorpusStampFields  # noqa: E402
+from common.constants import INSTRUMENTS_DIR  # noqa: E402
+from playability.playability_schema_loader import load_instrument_reach  # noqa: E402
 
 ALL_PCS = frozenset(range(12))
 
@@ -24,7 +27,7 @@ def _rows(r7: str = "a", *, upper: bool = True, floor: float = -1.0, a2: float =
     return cs.Rows(fig_is_upper=upper, r7=r7, r7_floor=floor, a2_floor=a2, compass=compass)
 
 
-REACH = cs.hand_reach(nc.R8_HAND_SPAN)
+REACH = cs.inner_seat_reach(instrument=cs.INSTRUMENT)
 TOP_RUNNER = cs.RunnerSeat(seat=72, lane_low=68, lane_high=79)
 
 
@@ -147,28 +150,32 @@ def check_an_empty_compass_is_refused() -> None:
     assert cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(compass=(64, 64)), REACH) == (64,)
 
 
-def check_the_ruled_hand_span_is_read_from_the_one_place_it_is_stated() -> None:
-    """A007: R8(b) was held twice, here and in nvoice_finals_census, under two names. One definition now."""
-    assert nc.R8_HAND_SPAN == 12
-    assert {a.span for a in cs.hand_reach(nc.R8_HAND_SPAN).actuators} == {nc.R8_HAND_SPAN}
-    assert {a.span for a in cs.load_instrument_reach(cs.INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
-        nc.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
+def check_the_census_reach_is_the_inner_seat_reach_the_plan_reads() -> None:
+    """A007 / L017: R8(b) was held twice, here and in nvoice_finals_census, then once in the S0 tools; since S2.2
+    it has its production home, and the census judges A4 on the very reach the plan's A4 row reads -- the reach
+    `build_context` hands every window, read off the context itself, never rebuilt here. The ruling must still
+    differ from the instrument file's own span, or it states nothing."""
+    ctx_reach = cs.build_context(cs.load_frame()).reach
+    assert ctx_reach == cs.inner_seat_reach(instrument=cs.INSTRUMENT)
+    assert {a.span for a in ctx_reach.actuators} == {cs.R8_HAND_SPAN}
+    assert {a.span for a in load_instrument_reach(INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
+        cs.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
 
 
 def check_every_r7_option_is_censused_once() -> None:
     assert cs.R7_CENSUSED == ("a", "b", "b_all_sounding", "a_lane")
     assert set(cs.R7_FLOOR_BAR_SET) == {cs.R7_LANE_FLOOR, cs.R7_LANE_FLOOR_ALL_SOUNDING}
-    assert list(cs.R7_FLOOR_BAR_SET.values()) == list(cs.rl.FLOOR_BAR_SETS)
+    assert list(cs.R7_FLOOR_BAR_SET.values()) == list(cs.FLOOR_BAR_SETS)
 
 
-def _floors(top_mid: float, a2: float = 3.0) -> "cs.rl.RankFloors":
-    return cs.rl.RankFloors(companion_companion={cs.RANK_TOP: a2, cs.RANK_BASS: a2},
+def _floors(top_mid: float, a2: float = 3.0) -> cs.RankFloors:
+    return cs.RankFloors(companion_companion={cs.RANK_TOP: a2, cs.RANK_BASS: a2},
                             companion_runner={cs.RANK_TOP: {cs.MID: top_mid}, cs.MID: {cs.RANK_TOP: 2.0, cs.RANK_BASS: 1.1},
                                               cs.RANK_BASS: {cs.MID: 2.0}})
 
 
 def _frame_floors(top_mid_own: float = -1.0, top_mid_shared: float = 0.0, a2_shared: float = 3.0) -> dict:
-    return {cs.rl.FLOOR_BAR_SETS[0]: _floors(top_mid_own), cs.rl.FLOOR_BAR_SETS[1]: _floors(top_mid_shared, a2_shared)}
+    return {cs.FLOOR_BAR_SETS[0]: _floors(top_mid_own), cs.FLOOR_BAR_SETS[1]: _floors(top_mid_shared, a2_shared)}
 
 
 def check_each_lane_floor_option_reads_its_own_bar_set() -> None:
@@ -190,7 +197,8 @@ STAMP = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["loa
 
 
 def check_a_frame_from_another_corpus_generation_is_refused() -> None:
-    frame = type("F", (), {"corpus": dict(STAMP)})()
+    frame = type("F", (), {"corpus": CorpusStampFields(schema=STAMP["schema"], db_label=STAMP["db_label"],
+                                                       derivations=tuple(STAMP["derivations"]))})()
     cs.require_frame_corpus(frame, dict(STAMP), source="fixture")   # type: ignore[arg-type]
     for live in ({**STAMP, "derivations": ["load@2.0.0@2026-09-16T09:00:00"]}, {**STAMP, "db_label": "bach.db"}):
         with pytest.raises(AssertionError, match="Re-mine the frame"):
@@ -218,18 +226,64 @@ def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
     leashed = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64)
     free = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64, leash=False)
     assert {s.seat for s in leashed} < {s.seat for s in free}
-    assert all(abs(s.seat - 64) <= cs._REGISTER_LEASH for s in leashed)
-    assert any(abs(s.seat - 64) > cs._REGISTER_LEASH for s in free)
+    assert all(abs(s.seat - 64) <= cs.REGISTER_LEASH for s in leashed)
+    assert any(abs(s.seat - 64) > cs.REGISTER_LEASH for s in free)
 
 
 def check_the_middle_window_needs_a_measured_phi() -> None:
-    import register_frame_ranks_load as rl
     scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
     roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
 
     class _Movement:
-        key = rl.nc.MovementKey("BWV", "861", 1)
+        movement = ("BWV", "861", 1)
+        movement_id = None
+        work = "BWV 861"
         phi = {"mid": {"top": None}}
     assert not cs.has_phi(_Movement(), roles)  # type: ignore[arg-type]
     with pytest.raises(AssertionError, match="phi"):
         cs.middle_window(_Movement(), roles, TOP_RUNNER, 52.0)  # type: ignore[arg-type]
+
+
+def check_leashed_seats_keep_the_seats_within_the_leash_else_the_nearest() -> None:
+    """The census's +-7 rule, stated once (`leashed_seats`): every seat within the leash, or -- when none is --
+    the one nearest the home, the lower on a tie. Falsifiable: a rule that kept only the nearest seat, or dropped
+    the fallback, fails the first or the second case."""
+    seats = [(3, 57), (4, 69), (5, 81)]
+    assert cs.leashed_seats(seats, 64) == [(3, 57), (4, 69)]                     # both within 7 of 64
+    assert cs.leashed_seats([(3, 50), (5, 90)], 70) == [(3, 50)]                 # 20 each way: the lower
+    assert cs.leashed_seats([(3, 50), (5, 90)], 71) == [(5, 90)]                 # nearer above
+    assert cs.leashed_seats([], 64) == []
+
+
+def check_a_frame_row_named_by_id_is_refused() -> None:
+    """The census keys a movement by its catalogue triple (#0484); a row the loader admits by `id` (the 2-rank
+    re-keyed artefacts' provenance) cannot be keyed, and is refused rather than guessed."""
+    class _ById:
+        movement = None
+        movement_id = 1889
+        work = "BWV 846"
+    with pytest.raises(AssertionError, match="catalogue triple"):
+        cs.movement_key(_ById())  # type: ignore[arg-type]
+
+    class _ByTriple:
+        movement = ("BWV", "861", 1)
+        movement_id = None
+        work = "BWV 861"
+    assert cs.movement_key(_ByTriple()).label == "BWV 861.1"  # type: ignore[arg-type]
+
+
+def check_a_frame_that_is_not_three_ranks_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The census is N=3: a frame the loader reads at any other rank count is refused by name, never censused."""
+    two = type("F", (), {"ranks": cs.RANK_NAMES[2]})()
+    monkeypatch.setattr(cs, "load_register_frame", lambda *, slice_name: two)
+    with pytest.raises(AssertionError, match="ranks"):
+        cs.load_frame()
+
+
+def check_the_census_reads_the_promoted_frame_through_production() -> None:
+    """The promoted artefact loads through production's loader at the census's three ranks, and every row keys by
+    its catalogue triple (structure only: no mined value is compared, E008)."""
+    frame = cs.load_frame()
+    assert frame.ranks == cs.RANK_NAMES[cs.VOICES] and len(frame.movements) == frame.population
+    assert len({cs.movement_key(m) for m in frame.movements}) == frame.population
+    cs.require_one_a2_floor(frame.floors, source="promoted frame")

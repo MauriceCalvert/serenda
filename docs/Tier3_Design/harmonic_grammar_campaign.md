@@ -3496,7 +3496,7 @@ bass-led, so its figure is voice 1, and the pedal span is soprano-led, so its fi
 The two-octave "leap" is the figure changing HANDS, which is the arch's design — voice 1 continues
 in voice 1's register and voice 0 in voice 0's, and no listener hears one line jump.
 
-Making the planner authoritative over pedal bars (`_span_seat` gaining a pedal vocabulary,
+Making the planner authoritative over pedal bars (`span_seat` gaining a pedal vocabulary,
 `plan_figure_register` no longer filtering them out, `_drone_bar` reading `fig_register_target`)
 was implemented and measured over the same 18-piece sweep: the seam moved **24.50 -> 23.17**
 (noise), the within-span median did not move at all (6.50 -> 6.50), and it **spawned a new hard
@@ -3586,7 +3586,7 @@ hands.** They are two different continuities and this engine currently conflates
 * **The carrier swap is a property of a ROLE** — "the figure" is a job that moves between the
   hands, and moving it is the whole point of the device.
 
-`figure_register_trajectory._seated_root` threads ONE `prev` chain through *the figure*, i.e.
+`figure_register_trajectory.seated_root` threads ONE `prev` chain through *the figure*, i.e.
 through the role. So at every carrier swap the chain asks the incoming hand to continue from
 where the OTHER hand left off, which is neither continuity: it perturbs the voice that should
 have been continuous, in the name of a line that is supposed to move. And measuring that same

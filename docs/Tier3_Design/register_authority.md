@@ -61,8 +61,8 @@ This is a correctness fix and the register half of the musical-life problem, in 
 
 | fault | patch shipped | patch's nature |
 |---|---|---|
-| #0331 Bb/15 b12 span-seam 25 st leap | `_seated_root` state-bar joint cost | new ranking rule in one decider |
-| #0333 P1 Bb/15 b9→10 swap-opening lift | whole-span `_DEVELOP_HOME_LIFT` suppression | special case in the same decider |
+| #0331 Bb/15 b12 span-seam 25 st leap | `seated_root` state-bar joint cost | new ranking rule in one decider |
+| #0333 P1 Bb/15 b9→10 swap-opening lift | whole-span `DEVELOP_HOME_LIFT` suppression | special case in the same decider |
 | #0333 P2 swap-seam tears (pop. median 7→3) | `approach_midi` peer ranking term | new term in a second decider |
 | C/17 b18 `parallel_perfect` | suspension resolution filtered through D013 | decline-and-fallback in a third |
 | Bb/22 b22 `voice_crossing` | `_seat_shadow` per-note side-guard | per-note guard in a fourth |
@@ -508,7 +508,7 @@ four hand-written rules of `figure_register_trajectory` fall out as special case
 |---|---|
 | state-bar joint cost `|m−home|+|m−prev|` (#0331) | the DP's node cost + edge cost at one boundary |
 | marching home-first + leash | a sequence-walk event: entry placed by frame, exit = entry + walk |
-| `_DEVELOP_HOME_LIFT` ±12 | the walk event's planned entry ("opens high, marches down") |
+| `DEVELOP_HOME_LIFT` ±12 | the walk event's planned entry ("opens high, marches down") |
 | swap suppression + per-voice prev (#0333) | an entry event: placed in the incoming voice's own frame neighbourhood |
 
 **The anchor becomes a planned degree of freedom.** This is the load-bearing musical change
@@ -1022,7 +1022,7 @@ Existing and sufficient to start: the register-seat curve (centres, sds, ρ, oct
 - **M4 seam-by-type**: boundary register moves split by boundary type — **all five events:
   continuation / entry / sequence-walk / exchange / into-cadence** (the first draft omitted
   sequence-walk, one of the vocabulary's own five; its walk-opening displacement column also
-  replaces `_DEVELOP_HOME_LIFT`'s authored ±12 with a mined distribution — the intra-hand
+  replaces `DEVELOP_HOME_LIFT`'s authored ±12 with a mined distribution — the intra-hand
   case has only the operator's 2026-07-15 ear behind it, the at-swap numbers are its
   falsification check). Today's numbers pool the types; the event model predicts they
   separate. **Circularity guard (pre-mortem):** the corpus carries no boundary-type labels,

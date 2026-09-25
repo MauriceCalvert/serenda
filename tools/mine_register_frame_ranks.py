@@ -6,9 +6,11 @@ sec 4.3 (RegisterFrame gains `inner`: phi per runner state, reach, adjacent gap 
 (homes by runner state, A2, R7), sec 9 (Q4: the 13 figural 3-voice preludes under a floor
 exception) and sec 10 S0 (predictions and hard stops).
 
-  --voices 3  figural-13 (nvoice_corpus.FIG13) -> data/mined/nvoice/frame_ranks_3v/
-              register_frame_ranks.yaml, the future preludes_3v rank artefact (read back only
-              through tools/register_frame_ranks_load.py), plus frame_ranks_report.yaml.
+  --voices 3  figural-13 (nvoice_corpus.FIG13) -> data/mined/preludes_3v/register_frame.yaml, the
+              PROMOTED 3-rank artefact (S2.2, R7 ruled (b)), read only through production's
+              planner.register_frame_load, into which its S0 reader retired; its report
+              (frame_ranks_report.yaml), preregistration and provenance stay staged in
+              data/mined/nvoice/frame_ranks_3v/, the provenance naming the promoted path.
               Sensitivity: fig3 (846 kept) and fig13_no_0405 (#0405).
   --voices 2  prel2fig -> data/mined/nvoice/frame_ranks_2v/frame_ranks_report.yaml, REPORT ONLY (C11:
               the engine's N=2 rows stay the re-keyed M1 values of data/mined/preludes/
@@ -43,9 +45,10 @@ THE BAR SET IS PART OF A FLOOR (verifier finding, fixed here). Neither floor def
 bars it is read on, and the two were read on DIFFERENT sets: A2 on lone-runner bars where every rank
 sounds, R7(b) on every lone-runner bar where that ONE adjacent companion sounds -- which counts bars whose
 third rank is tacet, i.e. two-voice texture. Both floors are therefore staged TWICE, keyed by their bar set
-(`register_frame_ranks_load.FLOOR_BAR_SETS`): `each_floor_own_bars` is the first staged reading, unchanged,
+(`planner.register_frame_load.FLOOR_BAR_SETS`): `each_floor_own_bars` is the first staged reading, unchanged,
 and `all_sounding_bars` reads both on the one set. `floor_bar_sets` in the report states which reading a
-design row is entitled to and what moved between them; the R7 ruling (a) vs (b) is NOT pre-empted here.
+design row is entitled to and what moved between them. R7 was ruled (b), on `all_sounding_bars` (sec 9 ruling
+1, 2026-09-17), after both readings were staged; both stay staged, and the ruling is stated, not re-made, here.
 
 Every band comparison is written into the report; a number outside its band is REPORTED, never tuned. The
 middle-dock band's sensitivity to PAIRED_MIN_BARS is measured beside it (`fragility`), never tuned into it.
@@ -92,23 +95,27 @@ import mine_register_m4 as M4
 import mine_register_m5 as M5
 import nvoice_corpus as nc
 import nvoice_preregistration as pre
-import register_frame_ranks_load as rl
+from common.constants_rank import RANK_NAMES
+from nvoice_code_state import REPO
 from mine_register_common import quantiles
 from mine_register_frame import _dispersion, _ols, _seam_bound_rows
 from mine_register_harmony import (cadence_bars, close_bars, final_cadence, grid_of, movement_class,
                                    prevailing_root_by_bar)
+# A007: the rank schema's names and its reader are production's (S1.0 C9); the S0 reader retired into it (S2.2).
+from planner.register_frame_load import FLOOR_BAR_SETS, REGISTER_FRAME_FILE, load_register_frame
+from planner.register_rank_rows import SCHEMA_RANKS, STATE_MULTI, STATE_NONE, gap_names, state_names
 
-RANK_NAMES: Mapping[int, tuple[str, ...]] = {2: rl.RANK_ORDERS[0], 3: rl.RANK_ORDERS[1]}
 TOPIC_BY_VOICES: Mapping[int, str] = {2: "frame_ranks_2v", 3: "frame_ranks_3v"}
 DESIGN_POPULATION: Mapping[int, nc.Population] = {2: nc.population("prel2fig"), 3: nc.population("fig13")}
 SENSITIVITY: Mapping[int, tuple[nc.Population, ...]] = {
     2: (nc.population("motion2"), nc.population("inv2fig"), nc.population("lute"), nc.population("plus850")), 3: (nc.population("fig3"), nc.population("fig13_no_0405"))}
-ARTEFACT_FILE = "register_frame_ranks.yaml"
+# The 3-rank artefact is PROMOTED (S2.2): written into its production slice under the name the production loader
+# reads in every slice folder (`planner.register_frame_load.REGISTER_FRAME_FILE`) -- the preludes' 2-rank frame is
+# the same file in its own slice. The report, the preregistration and the provenance stay in the staged topic.
 REPORT_FILE = "frame_ranks_report.yaml"
 SLICE_3V = "preludes_3v"
 FLOOR_EXCEPTION_3V = nc.FLOOR_EXCEPTION_3V
 PRELUDES_SLICE = "preludes"
-PRELUDES_FRAME = "register_frame.yaml"
 PAIRED_MIN_BARS = 3                  # wf3 m4_register.py: a within-piece state median needs >= 3 bars
 PAIRED_MIN_BARS_SENSITIVITY = (1, 3, 5)   # the floors the dock band is re-read at (PAIRED_MIN_BARS among them)
 BAND_QUANTILES = (0.10, 0.50, 0.90)
@@ -143,13 +150,27 @@ RESTAGE_NOTE = ("2026-09-17 verifier-defect re-stage: both floors are now read o
                 "`companion_companion_has_one_reading`, prose. The boolean compared the A2 floor with itself -- "
                 "`floor_readings` measures it once, because sounding_bars keeps only all-sounding bars and A2 "
                 "therefore has no second bar set -- so it could not come out false and proved nothing. The "
-                "construction it asserted is now pinned by a test on a piece with tacet bars instead.")
+                "construction it asserted is now pinned by a test on a piece with tacet bars instead."
+                "\n\n"
+                "2026-09-25 S2.2 re-stage on the live corpus, no measured value moved (movements compared by catalogue "
+                "triple; the corpus stamp and the provenance ids move with the 2026-09-23 build). The tool reads the "
+                "rank schema through production's planner.register_frame_load / register_rank_rows, into which its S0 "
+                "reader (tools/register_frame_ranks_load.py) retired. The 3-rank artefact is PROMOTED: moved (git mv, "
+                "L017) to data/mined/preludes_3v/register_frame.yaml and written there, its generated header naming "
+                "that reader and R7 ruled (b); the report's `floor_bar_sets.pending_ruling` became `r7_ruling`, "
+                "stating the ruling, and its R7(b) design-row key no longer says 'if R7 rules (b)'.")
 RESTAGE_NOTE_BY_VOICES: Mapping[int, str] = {
     2: "At N=2 the two bar sets coincide -- with two ranks, a bar where the one companion sounds IS a bar where every "
        "rank sounds -- so both readings hold the same floors over the same bars (frame_ranks_report.yaml proves it); "
        "report only either way (C11).",
-    3: "register_frame_ranks.yaml carries both readings under floors.<bar set>, and the middle-dock band carries its "
-       "PAIRED_MIN_BARS fragility (bands[].fragility): the band passes at that floor only."}
+    3: "The promoted artefact (`artefact` here) carries both readings under floors.<bar set>, and the middle-dock "
+       "band carries its PAIRED_MIN_BARS fragility (bands[].fragility): the band passes at that floor only."}
+
+
+def promoted_artefact() -> Path:
+    """The promoted 3-rank artefact: slice SLICE_3V's register_frame.yaml, where `planner.register_frame_load` reads
+    it (`load_register_frame(slice_name=SLICE_3V)`)."""
+    return Path(mined_dir(SLICE_3V)) / REGISTER_FRAME_FILE
 
 
 # --- the pre-registration ----------------------------------------------------------------------------
@@ -281,8 +302,8 @@ class SoundingBar:
 
 def runner_state(runner_ranks: Sequence[int], names: Sequence[str]) -> str:
     if not runner_ranks:
-        return rl.STATE_NONE
-    return names[runner_ranks[0]] if len(runner_ranks) == 1 else rl.STATE_MULTI
+        return STATE_NONE
+    return names[runner_ranks[0]] if len(runner_ranks) == 1 else STATE_MULTI
 
 
 def bar_all_sounding(row: Sequence[nc.VoiceBar]) -> bool:
@@ -313,10 +334,10 @@ def state_homes(bars: Sequence[SoundingBar], names: Sequence[str],
     homes: dict[str, dict[str, float | None]] = {}
     for r, name in enumerate(names):
         homes[name] = {}
-        for state in rl.state_names(tuple(names)):
+        for state in state_names(tuple(names)):
             values = [b.medians[r] for b in bars if b.state == state]
             homes[name][state] = float(statistics.median(values)) if len(values) >= min_bars else None
-    return {s: counts.get(s, 0) for s in rl.state_names(tuple(names))}, homes
+    return {s: counts.get(s, 0) for s in state_names(tuple(names))}, homes
 
 
 def phi_of(upper: float | None, inner: float | None, lower: float | None, *, where: str) -> float | None:
@@ -329,7 +350,7 @@ def phi_of(upper: float | None, inner: float | None, lower: float | None, *, whe
 
 def phi_table(homes: Mapping[str, Mapping[str, float | None]], names: Sequence[str], *, where: str) -> dict[str, dict[str, float | None]]:
     return {inner: {s: phi_of(homes[names[0]][s], homes[inner][s], homes[names[-1]][s], where=f"{where} {inner} {s}")
-                    for s in rl.state_names(tuple(names))}
+                    for s in state_names(tuple(names))}
             for inner in names[1:-1]}
 
 
@@ -338,7 +359,7 @@ def gap_quantiles(centres: Sequence[Mapping[int, float]], names: Sequence[str]) 
     pairs = list(zip(range(len(names)), range(1, len(names))))
     pairs += [(0, len(names) - 1)] if len(names) > len(RANK_NAMES[2]) else []
     out = {}
-    for label, (a, b) in zip(rl.adjacent_gap_names(tuple(names)), pairs):
+    for label, (a, b) in zip(gap_names(tuple(names)), pairs):
         gaps = [centres[a][bar] - centres[b][bar] for bar in centres[a].keys() & centres[b].keys()]
         q = quantiles(gaps, BAND_QUANTILES)
         out[label] = (q[0], q[1], q[2])
@@ -488,7 +509,7 @@ def clearance_table(obs: Sequence[ClearanceObs]) -> dict[str, dict[str, object]]
     return out
 
 
-FLOOR_BAR_SET_OWN, FLOOR_BAR_SET_ALL_SOUNDING = rl.FLOOR_BAR_SETS
+FLOOR_BAR_SET_OWN, FLOOR_BAR_SET_ALL_SOUNDING = FLOOR_BAR_SETS
 A2_ROW = "companion_companion"
 R7B_ROW = "companion_runner"
 
@@ -544,10 +565,10 @@ def companion_companion_floors(frames: Sequence[PieceFrame],
 
 def floor_readings(frames: Sequence[PieceFrame], obs: Sequence[ClearanceObs],
                    names: Sequence[str]) -> tuple[FloorReading, ...]:
-    """Both floors on every named bar set, in `rl.FLOOR_BAR_SETS` order."""
+    """Both floors on every named bar set, in `FLOOR_BAR_SETS` order."""
     a2, a2_bars = companion_companion_floors(frames, names)
     out = []
-    for bar_set in rl.FLOOR_BAR_SETS:
+    for bar_set in FLOOR_BAR_SETS:
         runner, runner_bars = companion_runner_floors(obs, names,
                                                       all_sounding_only=bar_set == FLOOR_BAR_SET_ALL_SOUNDING)
         out.append(FloorReading(bar_set=bar_set, companion_companion=a2, companion_runner=runner,
@@ -588,13 +609,14 @@ def floor_bar_sets(readings: Sequence[FloorReading]) -> dict[str, object]:
                 f"bar where both sound can measure their gap. A2's own definition already reads that set, so "
                 f"its floor is the same number in both readings (by construction: see "
                 f"{A2_ROW}_has_one_reading).",
-            "R7(b) (sec 4.5 A1, the runner-adjacent companion bound, if R7 rules (b))":
+            "R7(b) (sec 4.5 A1, the runner-adjacent companion bound, R7 ruled (b))":
                 f"{FLOOR_BAR_SET_ALL_SOUNDING}: the row is evaluated at N>=3 windows in which the runner, the "
                 f"middle and the principal all sound, so its floor belongs on the bar set where all three "
                 f"sound. {FLOOR_BAR_SET_OWN} also counts lone-runner bars whose third rank is tacet, which is "
                 f"two-voice texture, not the row's geometry."},
-        "pending_ruling": "this states the BAR SET, not the option: R7 (a) vs (b) is owed (sec 9), and the "
-                          "census stages both R7(b) floors side by side rather than choosing one."}
+        "r7_ruling": "this states the BAR SET, not the option. The option was ruled after both readings were staged: "
+                     "R7 (b), read on all_sounding_bars (sec 9 ruling 1, 2026-09-17); the census still stages both "
+                     "R7(b) floors side by side, and the ruling is stated here, not made."}
 
 
 # --- population summaries ------------------------------------------------------------------------------
@@ -628,11 +650,11 @@ def gap_summary(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str,
     pairs = list(zip(range(len(names)), range(1, len(names))))
     pairs += [(0, len(names) - 1)] if len(names) > len(RANK_NAMES[2]) else []
     out: dict[str, object] = {}
-    for label, (a, b) in zip(rl.adjacent_gap_names(tuple(names)), pairs):
+    for label, (a, b) in zip(gap_names(tuple(names)), pairs):
         bars = [bar for f in frames for bar in f.bars]
         down = [bar.downbeat[a] - bar.downbeat[b] for bar in bars if bar.downbeat[a] is not None and bar.downbeat[b] is not None]
         by_state = {s: _q([bar.medians[a] - bar.medians[b] for bar in bars if bar.state == s])
-                    for s in rl.state_names(tuple(names))}
+                    for s in state_names(tuple(names))}
         out[label] = {"bar_median_gap_q": _q([bar.medians[a] - bar.medians[b] for bar in bars]), "bars": len(bars),
                       "downbeat_gap_q": _q(down), "downbeat_crossed_share": _share(sum(d < 0 for d in down), len(down)),
                       "downbeat_unison_share": _share(sum(d == 0 for d in down), len(down)),
@@ -644,7 +666,7 @@ def rank_summary(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str
     out = {}
     for r, name in enumerate(names):
         rows = [f.ranks[r] for f in frames]
-        state = {s: _median([v for f in frames if (v := f.state_homes[name][s]) is not None]) for s in rl.state_names(tuple(names))}
+        state = {s: _median([v for f in frames if (v := f.state_homes[name][s]) is not None]) for s in state_names(tuple(names))}
         out[name] = {
             "bar_median_home_q": _q([x.bar_median_home for x in rows]),
             "m1_home_q": _q([x.voice.home for x in rows]), "apex_h_q": _q([x.voice.apex_h for x in rows]),
@@ -660,7 +682,7 @@ def rank_summary(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str
 
 def phi_summary(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str, object]:
     return {inner: {s: {"q": _q(v := [x for f in frames if (x := f.phi[inner][s]) is not None]), "pieces": len(v)}
-                    for s in rl.state_names(tuple(names))}
+                    for s in state_names(tuple(names))}
             for inner in names[1:-1]}
 
 
@@ -718,8 +740,11 @@ def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: 
     slope, _ = _ols([math.log(f.piece.n_bars) for f in frames], [f.ranks[0].voice.apex_h for f in frames])
     lines = [
         f"# regenerate: .venv\\Scripts\\python.exe tools\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\{db_label} --voices {len(names)}",
-        "# S0 rank register frame (prelude_voices.md rev 4 sec 4.3 RegisterFrame.inner, sec 4.5, Q4); never yaml.dump; read it "
-        "only through tools/register_frame_ranks_load.py. Rank rows reuse M1 (home..half_delta, body cut by the close window "
+        "# The preludes_3v rank register frame (prelude_voices.md sec 4.3 RegisterFrame.inner, sec 4.5, Q4), promoted at S2.2 "
+        "from the S0 staging (R7 ruled (b)); never yaml.dump, never hand-edited: regenerate it. Read it only through "
+        "planner/register_frame_load (with planner/register_rank_rows), the production loader its S0 reader retired into; "
+        "its report, preregistration and provenance stay in data/mined/nvoice/frame_ranks_3v/. "
+        "Rank rows reuse M1 (home..half_delta, body cut by the close window "
         "and final cadence bar) and M5 (gather = final_rel_home); bar_median_home/reach are the rank schema (median of "
         "duration-weighted bar medians; bar-median p05/p95 about it). state_homes: median bar median over all-sounding bars "
         "in a runner state (R1), null under PAIRED_MIN_BARS=3 such bars -- state_homes, phi and the report's middle-dock "
@@ -729,11 +754,12 @@ def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: 
         "companion_companion (A2) under a lone outer runner, companion_runner (R7(b)) runner bar extreme to adjacent "
         "companion bar median. 'each_floor_own_bars' is the first staged reading (A2 on all-sounding bars, R7(b) on every "
         "lone-runner bar where that companion sounds); 'all_sounding_bars' reads both on the one set. Which reading a design "
-        "row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 (a) vs (b) is owed. "
+        "row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 ruled (b), read on "
+        "all_sounding_bars (sec 9 ruling 1). "
         "apex_h_log_slope is fitted over this population's top rank. Movements are catalogue triples, never ids (#0484).",
         "corpus_stamp:", f"  schema: {stamp['schema']}", f"  db_label: {stamp['db_label']}",
         f"  derivations: {list(stamp['derivations'])}",
-        f"schema: {rl.SCHEMA_RANKS}", f"slice: {SLICE_3V}", f"population: {len(frames)}",
+        f"schema: {SCHEMA_RANKS}", f"slice: {SLICE_3V}", f"population: {len(frames)}",
         f"ranks: [{', '.join(names)}]", f"apex_h_log_slope: {_num(slope)}"]
     lines += [f"floor_exception: {FLOOR_EXCEPTION_3V}"] if len(frames) < HULL_MIN_POPULATION else []
     lines.append("movements:")
@@ -775,10 +801,10 @@ def preludes_frame_by_work() -> dict[str, Mapping[str, object]]:
     mined over strict-2-voice barrable preludes, not over the slice's feats). `work` is generation-independent and
     the frame's slice is `prelude`, so a work names at most one row -- asserted, never assumed."""
     folder = Path(mined_dir(PRELUDES_SLICE))
-    frame = yaml.safe_load((folder / PRELUDES_FRAME).read_text(encoding="utf-8"))
+    frame = yaml.safe_load((folder / REGISTER_FRAME_FILE).read_text(encoding="utf-8"))
     works = Counter(str(row["work"]) for row in frame["movements"])
     repeated = sorted(w for w, n in works.items() if n > 1)
-    assert not repeated, f"{folder}/{PRELUDES_FRAME}: works {repeated} hold several rows, so a work cannot name one"
+    assert not repeated, f"{folder}/{REGISTER_FRAME_FILE}: works {repeated} hold several rows, so a work cannot name one"
     return {str(row["work"]): row for row in frame["movements"]}
 
 
@@ -914,18 +940,23 @@ def main(argv: Sequence[str]) -> int:
         "bands": (bands_3v(summary, frames, names, reg) if ns.voices == len(RANK_NAMES[3])
                   else bands_2v(summary, reg)),
         "caveats": [nc.CAVEAT_0471]}
+    promoted: dict[str, object] = {}
     if ns.voices == len(RANK_NAMES[2]):
         report["schema_vs_register_frame_yaml"] = schema_comparison(frames, names)
     else:
         text = artefact_text(frames=frames, names=names, stamp=to_json(stamp_of(conn, ns.db)), db_label=Path(ns.db).name,
                              tallies=tallies, readings=readings)
-        (out / ARTEFACT_FILE).write_text(text, encoding="utf-8")
-        rl.load_rank_frame(out / ARTEFACT_FILE)
+        artefact = promoted_artefact()
+        artefact.parent.mkdir(parents=True, exist_ok=True)
+        artefact.write_text(text, encoding="utf-8")
+        load_register_frame(slice_name=SLICE_3V)   # the emitted artefact reads back through production's own loader
+        promoted["artefact"] = artefact.relative_to(REPO).as_posix()
     (out / REPORT_FILE).write_text(yaml.safe_dump(_plain(report), sort_keys=False, width=140), encoding="utf-8")
     nc.write_provenance(out, conn=conn, db_path=ns.db, tool="tools/mine_register_frame_ranks.py",
                         populations={p.name: p.members for p in (design, *SENSITIVITY[ns.voices])},
                         extra={"voices": ns.voices, "design_population": design.name,
                                "floor_exception": FLOOR_EXCEPTION_3V if ns.voices == len(RANK_NAMES[3]) else None,
+                               **promoted,
                                "restaged": f"{RESTAGE_NOTE} {RESTAGE_NOTE_BY_VOICES[ns.voices]}"})
     for band in report["bands"]:  # type: ignore[union-attr]
         print(f"{band['in_band']:>13}  {band['measure']}: {band['value']} (band {band['predicted_band']})")

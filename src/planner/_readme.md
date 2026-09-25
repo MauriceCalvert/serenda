@@ -19,7 +19,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
   became a voiceless `register_script_costs.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
 - `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
-  register hull artefact in the rank schema (one loader at every N, S1.0 C9), its hull axes, and the per-piece
+  register hull artefact in the rank schema (one loader at every N, S1.0 C9; the promoted 3-rank
+  `data/mined/preludes_3v/register_frame.yaml` is read here too since S2.2, the S0 census tools with it; the
+  file name every slice holds it under is stated once, `REGISTER_FRAME_FILE`), its hull axes, and the per-piece
   frame drawn from it;
   `formal_planner_trace.py` its harmony-grid trace.
 - `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
@@ -116,7 +118,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar
   indexed over the whole piece, so the line is continuous across span boundaries by construction;
   it replaced a proximity re-octave applied after the notes existed (#0229). Its docstring records
-  the measured ceiling of the lever, which is small — read it before driving anything from it.
+  the measured ceiling of the lever, which is small — read it before driving anything from it. Its leash,
+  develop lift, per-bar pick (`seated_root`), seat window (`span_seat`) and entry classification
+  (`bar_marches`) are public since S2.2, so the S0 seat census and the S2 reporter read HEAD's rule, never a copy.
 
 ## Outputs
 

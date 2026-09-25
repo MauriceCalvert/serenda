@@ -15,6 +15,11 @@ data and validated on load.
 - `playability_natural_brass.py` — the harmonic-series lock: a valveless trumpet or horn only
   has the notes it has.
 - `playability_vertical_veto.py` — the vertical veto and the consort-compass consumers.
+- `playability_inner_seat.py` — the INNER SEAT's reach: a keyboard's own reach with every hand at R8's ruled
+  span (`common.constants_texture.R8_HAND_SPAN`, 12), which a texture preset declaring `inner_seat` plans and
+  renders at; the instrument file's own span stays the general one (prelude_voices.md S9 R8). Anything but a
+  keyboard (two or more actuators, each a `span` hand) is refused by name, the harp's lone `span` actuator among
+  them.
 - `breath.py` — breath enforcement: open a rest when a wind line would overrun its breath.
 
 ## Outputs

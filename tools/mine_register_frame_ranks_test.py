@@ -19,7 +19,9 @@ import mine_register_frame_ranks as mr  # noqa: E402
 import mine_register_m1 as M1  # noqa: E402
 import mine_register_m4 as M4  # noqa: E402
 import nvoice_corpus as nc  # noqa: E402
-import register_frame_ranks_load as rl  # noqa: E402
+from planner import register_frame_load  # noqa: E402
+from planner.register_frame_load import FLOOR_BAR_SETS, REGISTER_FRAME_FILE, parse_register_frame  # noqa: E402
+from planner.register_rank_rows import STATE_MULTI, STATE_NONE  # noqa: E402
 
 NAMES = ("top", "mid", "bass")
 SIXTEENTH = 1 / 16
@@ -54,9 +56,9 @@ def _piece(bars: list[tuple[str, int | None, int | None, int | None]]) -> nc.NVo
 
 
 def check_runner_state_names_lone_none_and_multi() -> None:
-    assert mr.runner_state((), NAMES) == rl.STATE_NONE
+    assert mr.runner_state((), NAMES) == STATE_NONE
     assert mr.runner_state((1,), NAMES) == "mid"
-    assert mr.runner_state((0, 2), NAMES) == rl.STATE_MULTI
+    assert mr.runner_state((0, 2), NAMES) == STATE_MULTI
 
 
 def check_state_homes_need_the_paired_floor_of_bars() -> None:
@@ -148,7 +150,7 @@ def check_both_readings_are_staged_and_share_one_a2_floor() -> None:
     assert len(piece.bars) == 12 and len(frames[0].bars) == 9, "the three bass-tacet bars must be absent"
     obs = [o for f in frames for o in mr.clearance_obs(f.piece, NAMES)]
     readings = mr.floor_readings(frames, obs, NAMES)
-    assert [r.bar_set for r in readings] == list(rl.FLOOR_BAR_SETS)
+    assert [r.bar_set for r in readings] == list(FLOOR_BAR_SETS)
     assert readings[0].companion_companion == readings[1].companion_companion
     note = mr.floor_bar_sets(readings)
     assert "companion_companion_identical_in_both_readings" not in note, "the tautology must be gone"
@@ -205,20 +207,23 @@ def _text(frames: list[mr.PieceFrame]) -> str:
     tallies = {n: M4.SeamTally() for n in NAMES}
     for n in NAMES:
         tallies[n].moves["continuation"] += [1.0, 2.0, 3.0]
-    readings = (_reading(rl.FLOOR_BAR_SETS[0], -1.0), _reading(rl.FLOOR_BAR_SETS[1], 0.0))
+    readings = (_reading(FLOOR_BAR_SETS[0], -1.0), _reading(FLOOR_BAR_SETS[1], 0.0))
     stamp = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]}
     return mr.artefact_text(frames=frames, names=NAMES, stamp=stamp, db_label="canonical.db", tallies=tallies,
                             readings=readings)
 
 
 def check_the_emitted_frame_reads_back_through_the_loader() -> None:
-    frame = rl.parse_rank_frame(yaml.safe_load(_text(_frames())), source="emitted")
+    """The emission reads back through PRODUCTION's loader (planner.register_frame_load), the one reader of the
+    promoted artefact since the S0 reader retired into it (S2.2)."""
+    frame = parse_register_frame(raw=yaml.safe_load(_text(_frames())), source="emitted")
     assert frame.population == 3 and frame.floor_exception == mr.FLOOR_EXCEPTION_3V
-    assert frame.movements[1].key == nc.MovementKey("BWV", "863", 1)
+    assert frame.slice_name == mr.SLICE_3V and frame.ranks == NAMES
+    assert frame.movements[1].movement == ("BWV", "863", 1) and frame.movements[1].movement_id is None
     assert frame.movements[0].phi["mid"]["top"] == pytest.approx(12 / 25)   # runner bar median 73 (72/73/74 by 6/5/5), mid 60, bass 48
-    assert frame.seam_bounds["bass"]["entry"].n == 0
-    assert frame.floors[rl.FLOOR_BAR_SETS[0]].companion_runner["top"]["mid"] == -1.0
-    assert frame.floors[rl.FLOOR_BAR_SETS[1]].companion_runner["top"]["mid"] == 0.0
+    assert frame.rank_seam_bounds["bass"]["entry"].n == 0
+    assert frame.floors[FLOOR_BAR_SETS[0]].companion_runner["top"]["mid"] == -1.0
+    assert frame.floors[FLOOR_BAR_SETS[1]].companion_runner["top"]["mid"] == 0.0
 
 
 def check_the_emission_refuses_a_non_finite_value() -> None:
@@ -234,10 +239,10 @@ def check_the_register_frame_rows_are_keyed_by_a_work_named_once(tmp_path: Path,
     folder = tmp_path / mr.PRELUDES_SLICE
     folder.mkdir()
     rows = [{"id": 1, "work": "BWV 847"}, {"id": 2, "work": "BWV 848"}]
-    (folder / mr.PRELUDES_FRAME).write_text(yaml.safe_dump({"movements": rows}), encoding="utf-8")
+    (folder / REGISTER_FRAME_FILE).write_text(yaml.safe_dump({"movements": rows}), encoding="utf-8")
     monkeypatch.setattr(mr, "mined_dir", lambda name: tmp_path / name)
     assert set(mr.preludes_frame_by_work()) == {"BWV 847", "BWV 848"}
-    (folder / mr.PRELUDES_FRAME).write_text(yaml.safe_dump({"movements": rows + [{"id": 3, "work": "BWV 847"}]}), encoding="utf-8")
+    (folder / REGISTER_FRAME_FILE).write_text(yaml.safe_dump({"movements": rows + [{"id": 3, "work": "BWV 847"}]}), encoding="utf-8")
     with pytest.raises(AssertionError, match="several rows"):
         mr.preludes_frame_by_work()
 
@@ -282,4 +287,23 @@ def check_the_two_voice_bands_fail_outside_their_ranges() -> None:
 
 def check_the_emitted_frame_under_three_rows_is_refused_by_its_own_reader() -> None:
     with pytest.raises(AssertionError, match="dispersion"):
-        rl.parse_rank_frame(yaml.safe_load(_text(_frames()[:2])), source="emitted")
+        parse_register_frame(raw=yaml.safe_load(_text(_frames()[:2])), source="emitted")
+
+
+def check_the_emitted_header_names_the_production_reader_and_the_r7_ruling() -> None:
+    """The promoted artefact's header is GENERATED (never hand-edited): it names the loader that reads it and the
+    R7 ruling its floors are read under, and no longer the retired S0 reader."""
+    header = [line for line in _text(_frames()).splitlines() if line.startswith("#")]
+    assert any("planner/register_frame_load" in line and "R7 ruled (b)" in line for line in header)
+    assert not any("register_frame_ranks_load" in line for line in header)
+
+
+def check_the_promoted_artefact_is_where_production_reads_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The miner writes the 3-rank artefact where `load_register_frame(slice_name=SLICE_3V)` reads it. Both anchors
+    are moved to one tmp tree, so a promoted path that is not production's own fails to load."""
+    monkeypatch.setattr(mr, "mined_dir", lambda name: tmp_path / name)
+    monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
+    path = mr.promoted_artefact()
+    path.parent.mkdir(parents=True)
+    path.write_text(_text(_frames()), encoding="utf-8")
+    assert register_frame_load.load_register_frame(slice_name=mr.SLICE_3V).population == 3

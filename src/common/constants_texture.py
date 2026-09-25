@@ -3,7 +3,8 @@
 Normative closed sets read by the domain type that refuses anything else
 (`common.domain_span_texture.OwnerSchedule`), the planners that build it
 (`planner.device_schedule_owner`, `composition_model.prelude_arch`) and the census that proves it
-against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law.
+against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law. Beside
+them, the one ruled number an N-voice texture plans at: R8's hand span for an inner seat.
 """
 from common.constants_figuration import (
     FIGURE_FAMILY_DIALOGUE,
@@ -110,3 +111,11 @@ PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
     FIGURE_FAMILY_LEAPBASS:   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
     FIGURE_FAMILY_PEDAL:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
 }
+
+# The HAND SPAN, in semitones, a texture preset declaring `inner_seat` plans and renders at (prelude_voices.md
+# S9 R8, (b) adopted: 12). The OPERATOR's ruling, not a measurement: an instrument file's own span stays the
+# general hand span every other genre keeps (harpsichord.yaml says 10). It is read through
+# `playability.playability_inner_seat.inner_seat_reach` -- the plan's A4 row from S2, the close filter (ruling
+# (i)) and the render from S3 -- and by the S0 census tools, which held it as `nvoice_corpus.R8_HAND_SPAN`
+# until it took this one home (L017).
+R8_HAND_SPAN: int = 12

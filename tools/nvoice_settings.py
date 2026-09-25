@@ -60,14 +60,15 @@ OCTAVE = PITCH_CLASSES         # the same number read as an INTERVAL -- an octav
 
 COMPOUND_BEAT_UNITS = 3        # a compound beat is a DOTTED note: three of the metre denominator's units.
 
-# --- the one ruled number the S0 tools share (A007 again: two modules held it under two names) ----------------
-R8_HAND_SPAN = 12              # semitones one hand spans. The OPERATOR's R8(b) ruling, not a measurement and
+# (The ruled R8 hand span the S0 tools shared lived here as R8_HAND_SPAN until S2.2 gave it its production home,
+# common.constants_texture.R8_HAND_SPAN, read through playability.playability_inner_seat.inner_seat_reach.)
 
 # --- staging ---------------------------------------------------------------------------------------
 # The Q4 waiver stamped into every 3-voice artefact that falls under HULL_MIN_POPULATION. It was
 # spelled two DIFFERENT ways, in the texture mine and in the frame mine, and both are stamped as the
-# waiver `register_frame_ranks_load` looks for -- so two artefacts disagreed about the name of the
-# ruling that justifies them. One spelling, here, beside the population it is about (A007).
+# waiver the frame's loader looks for (`common.artefact_gates.assert_population_floor`, read through
+# `planner.register_frame_load` since S2.2 retired the S0 reader) -- so two artefacts disagreed about the name
+# of the ruling that justifies them. One spelling, here, beside the population it is about (A007).
 FLOOR_EXCEPTION_3V = "operator-ruling-2026-09-17-Q4-figural-3v-preludes-are-the-13-without-846"
 NVOICE_SLICE = "nvoice"
 
