@@ -17,15 +17,17 @@ MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_ba
 `lands: none` as one fixing no last bar.
 
 The NAMED KEY REGIONS and `lands` (C2, `cello_prelude_passage.md` S5.4 G9, G10) refuse, each naming the fix: a
-section opening a key no `keys` record states; a `keys` record no section opens; `keys` without `home`; a first
-section not opening `home`; a non-home key missing a mode; a `lands` naming no `anchors` record; and, in the LOADER, a
+section opening a key no `keys` record states; a `keys` record no section opens; `keys` without `home`, or not a
+mapping; a first section not opening `home`; a non-home key missing a mode or stating a stray one; an itinerary label
+empty (`home`'s or another key's) or not a string; a `lands` naming no `anchors` record; and, in the LOADER, a
 section that can be one bar long whose `anchor` and `lands` name different degrees (the head, drawn one bar long,
 among them). Must accept: two consecutive regions of one key (the late `home` pin re-opens `home`).
 
-The MIDDLE POOL (G11, `pools.middle`, per mode) refuses an option naming a role no section has, or a section that
-opens `home`; an empty pool; duplicate options, as lists or as sets; an option naming a role twice; and a stray key
-beside the modes. Must accept: a two-option pool loads per mode in the file's order, and a frame stating none loads
-one empty option per mode.
+The MIDDLE POOL (G11, `pools.middle`, per mode) refuses an option naming a role no section has, a section that
+opens `home`, or one that sounds in only some of the drawn timings; an option's value not a list of role names (a
+bare role, a nested list); an empty pool; duplicate options, as lists or as sets; an option naming a role twice; and a
+stray key beside the modes. Must accept: a two-option pool loads per mode in the file's order, and a frame stating
+none loads one empty option per mode.
 """
 from __future__ import annotations
 
@@ -451,6 +453,42 @@ def check_a_non_home_key_missing_a_mode_refuses(genre: PassageGenre, monkeypatch
 
 
 @pytest.mark.parametrize("genre", each_genre())
+def check_a_non_home_key_stating_a_stray_mode_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A non-home key states EXACTLY the two modes: a third record beside them refuses as a missing one does (the
+    loader reads a key by the modes, so nothing past it would see the stray)."""
+    doc = _doc(genre, "frame.yaml")
+    key = doc["keys"][_other_key(doc)]
+    key["dorian"] = copy.deepcopy(key["minor"])
+    _refuses(genre, monkeypatch, doc, "as one record per mode")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_keys_block_not_a_mapping_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`keys` maps each region's name to its record: the names written as a bare list refuse, naming the shape,
+    rather than failing on the first lookup."""
+    doc = _doc(genre, "frame.yaml")
+    doc["keys"] = list(doc["keys"])
+    _refuses(genre, monkeypatch, doc, "`keys` names the key regions the sections open")
+
+
+def _each_bad_label() -> list[object]:
+    return [pytest.param(genre, at_home, label, id=f"{genre.stem}-{'home' if at_home else 'other'}-{kind}")
+            for genre in GENRES for at_home, kind, label in ((False, "empty", ""), (False, "number", 5),
+                                                              (True, "empty", ""))]
+
+
+@pytest.mark.parametrize("genre, at_home, label", _each_bad_label())
+def check_a_key_label_not_a_named_label_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, at_home: bool,
+                                                label: object) -> None:
+    """Every key region's itinerary label, per mode, is a non-empty string: an empty label -- `home`'s or another
+    key's -- or a number refuses at load, before a region could be laid with no key."""
+    doc = _doc(genre, "frame.yaml")
+    record = doc["keys"][_HOME] if at_home else doc["keys"][_other_key(doc)]["minor"]
+    record["value"] = {**record["value"], "major": label} if at_home else label
+    _refuses(genre, monkeypatch, doc, "each an itinerary label per mode")
+
+
+@pytest.mark.parametrize("genre", each_genre())
 def check_a_section_omitting_its_lands_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
     """L031: `lands` fixes a section's last bar, a guard like `anchor` -- every committed section states it, and a
     section omitting it, or stating no name, refuses."""
@@ -553,14 +591,17 @@ def check_a_middle_pool_loads_per_mode_and_no_pool_is_one_empty_option(genre: Pa
 
 def _each_bad_middle() -> list[object]:
     return [pytest.param(genre, kind, id=f"{genre.stem}-{kind}") for genre in GENRES
-            for kind in ("unknown", "home", "empty", "duplicate", "reordered", "twice", "stray")]
+            for kind in ("unknown", "home", "empty", "duplicate", "reordered", "twice", "stray", "late_only", "bare",
+                         "nested")]
 
 
 @pytest.mark.parametrize("genre, kind", _each_bad_middle())
 def check_a_middle_pool_off_its_law_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, kind: str) -> None:
     """Must reject (G11), each naming the fix: an option naming a role no section has; an option naming a section
     that opens `home` (the approach); an empty pool; duplicate options, as lists or as sets; an option naming a role
-    twice; a stray key beside the modes."""
+    twice; a stray key beside the modes; an option naming a section that opens no `home` region but sounds in only
+    some drawn timings (M2 doctored to `timing: [late]`, so an early draw's middle would name a role it lacks); an
+    option's value not a list of role names -- a bare role, or a list nesting one."""
     role = _optional_role(genre)
     sections = {s.role: s for s in load_frame_rules(slice_name=genre.slice).sections}
     approach, second = "approach", "M1"
@@ -573,7 +614,13 @@ def check_a_middle_pool_off_its_law_refuses(genre: PassageGenre, monkeypatch: py
         "reordered": ([[role, second], [second, role]], "distinct options"),
         "twice": ([[role, role], []], "none naming a role twice"),
         "stray": ([[role], []], "exactly"),
+        "late_only": ([[role], []], "not such sections"),
+        "bare": ([[role], []], "each option's value a list of section roles"),
+        "nested": ([[[role]], []], "each option's value a list of section roles"),
     }[kind]
     doc = _with_middle(genre, {"major": options, "minor": [[role], []]})
-    doc["pools"]["middle"].update({"dorian": copy.deepcopy(doc["pools"]["middle"]["minor"])} if kind == "stray" else {})
+    middle = doc["pools"]["middle"]
+    middle.update({"dorian": copy.deepcopy(middle["minor"])} if kind == "stray" else {})
+    middle["minor"][0].update({"value": role} if kind == "bare" else {})
+    next(row for row in _rows(doc) if row["role"] == role).update({"timing": ["late"]} if kind == "late_only" else {})
     _refuses(genre, monkeypatch, doc, match)
