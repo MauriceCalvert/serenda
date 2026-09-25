@@ -4,9 +4,9 @@
 (§7.16).** C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
 minor FIT and E major, E♭ major and F♯ minor NOT FIT. No hard stop fired and no passage was named COPIED; the renders
-are in `d:\downloads\serenda\OURS_cello_v1\`. Next is §6.5's one redesign round, branch (i): Chaz's call is a
-melodic-sequence class aimed at *"nothing pulls"*. If it is not built, commits 5-8 stay on `s/cello-v` and master
-keeps the rules-drawn cello. **Designed and revised after three critics (lessons and rulings, Chaz, violin
+are in `d:\downloads\serenda\OURS_cello_v1\`. §6.5's one redesign round was measured and NOT spent: none of its three
+admissible changes reaches a top fault of A, C or D without putting a credited sentence at risk (§7.17). So commits
+5-8 stay on `s/cello-v`, master keeps the rules-drawn cello, and C1 waits for the operator's ear on the renders. **Designed and revised after three critics (lessons and rulings, Chaz, violin
 preservation), every item applied or refused with a measured reason (§10, the fix ledger), then a verification
 pass whose two residues and seven fixes are applied (§10.1). No ruling is owed
 before the build; every decision that is not the operator's is tagged `ruled: goal-2026-09-24` (his /goal:
@@ -2286,6 +2286,42 @@ Evidence (`scratchpad\c1\`): `prediction_c8.txt` (written first); `compose\` (th
 `.human.mid`, `.trace`, `.brief`, `.ly`, `.mxl`, `.pdf`, `.artefacts`, `log_*.txt`, `anticopy.txt`); `compare_c8.py`
 → `compare_c8.txt`; `bob\piece_A.note` … `piece_D.note`; `bob_c1_key_PRIVATE.txt`; `adjudication.md` (Chaz, with
 Bob's four reads quoted); `render_README.md`.
+
+### 7.17 The redesign round, measured, and not spent (2026-09-25)
+
+**Verdict: no change is chosen; §6.5's last bullet applies. C1 does not land: commits 5-8 stay on `s/cello-v`,
+master keeps the rules-drawn cello, the renders are delivered, the session reports.** No registered pair was composed a
+second time.
+
+Before spending the one round, its three admissible candidates were each built on a prototype of HEAD and measured at
+the bars Bob named (`scratchpad\redesign\`: `R_fresh.md`, `S_departure.md`, `P_pin.md`, each with its scripts), and a
+judge applied a criterion fixed before it read them (`design_round.md`): choose the change that removes or materially
+reduces the TOP fault, at Bob's bars, in the most of the three NOT FIT pieces; disqualify any change that moves a
+violin byte, fails a placement, or puts a C1-credited sentence at measured risk.
+
+| Candidate | What it is | Witnesses | Top faults of A / C / D | Credited sentences at risk |
+|---|---|---|---|---|
+| R | no bar re-sounds an earlier non-adjacent bar of its held run (`refit.fall: least_motion_fresh`) | 5 pieces; Bach's adjacent repeats (13 of 20, 3 pieces) kept legal | A1 reduced (the copies go, the tonic stall stays); C1, D1 unchanged | B (d), (f); A (d); D (a), (d), (f)/(g) |
+| S | the departure a falling-fifth chain entering X from V (`arrivals.departure: V`) | 6 of 7 read strictly | A1 unchanged; C1 marginal; D1 reduced (9=8 goes; the pin cell stays) | A (i); B's top fault worsens (its root-position A♭ goes) |
+| P | the pin passage's free note moves every beat | 66 of 78 cello pin bars, 5 pieces | A1, C1 unchanged; D1's one-cell clause removed | D (e) false by construction; fails 9 of 102 placements as specified |
+
+None removes a top fault in even one of A, C and D outright, and each puts a credited sentence at measured risk, so
+3 of 4 FIT is out of the round's reach. The strongest case for spending it (S, read clause by clause) ends at best at
+2 of 4 (B and D) for a second compose. Every candidate held the violin at 0 bytes.
+
+**What the three measurements establish for C2** (a diagnosis, not a measured design): A's stall comes from the late
+timing's eleven tonic bars plus the statement's I-V-I-V-I; C's and D's *"no middle"* from the middle's fall-then-pin
+structure and M1 root paths that repeat a root; *"never confirmed"* from the arrival in X on a six-four (the pin
+walker's entry on the fifth). C2 changes the section root paths, not the voicings or the pin's surface.
+
+**Fixed at source in the same pass:** `anticopy_gate.trace_roots` asserted on an applied numeral (`V/V`), reachable
+from HEAD because M1 is `applied: true` and V II V I is one of M1's root paths in every gate placement (the registered
+four happened not to draw it). It now reads `V/X` at a fifth above X's root and refuses any other applied form, with
+a must-accept (V/V in G, V/iii in A minor) and three must-rejects (`V7/V`, `V/bVII`, `vii/V`).
+
+**What the operator is asked** (his ear released the violin V1 over its unmet rule, violin §11.15): to listen to
+`d:\downloads\serenda\OURS_cello_v1\` (the four pieces, new, not an A/B) and rule whether C1 lands. If it does, the
+branch is ready: rebase, the violin screen, ff master, prune.
 
 ---
 
