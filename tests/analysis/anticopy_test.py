@@ -181,6 +181,15 @@ def check_our_roots_are_read_at_every_downbeat_and_a_missing_one_is_refused() ->
         trace_roots("L2h Harmony bar 1 G V7 D\n", bars=1)
 
 
+def check_an_applied_dominant_is_read_at_its_root_and_any_other_applied_form_is_refused() -> None:
+    """The passage engine writes its applied dominants `V/X` (solo_line_quality.applied_chord): the root lies a fifth
+    above X's. Must accept V/V in G (A) and V/iii in A minor (G); must reject every other applied form."""
+    assert trace_roots("L2h Harmony bar 1 G V/V D\nL2h Harmony bar 2 Am V/iii D\n", bars=2) == (9, 7)
+    for other in ("V7/V", "V/bVII", "vii/V"):
+        with pytest.raises(AssertionError, match="applied dominant"):
+            trace_roots(f"L2h Harmony bar 1 G {other} D\n", bars=1)
+
+
 def check_a_slices_sources_are_its_witnesses_and_its_population(tmp_path: Path) -> None:
     population = "population:\n  form: [BWV 1007/1]\n  idiom: [BWV 1001/4]\n"
     (tmp_path / "frame.yaml").write_text("a:\n  witnesses: [BWV 1009/1 bar 1, BWV 1006/1 bars 3-7]\n", encoding="utf-8")

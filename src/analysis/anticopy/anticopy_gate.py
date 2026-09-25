@@ -26,6 +26,8 @@ _HARD_BARS = 4           # the plan's HARD length: four consecutive bars (S7.8; 
 _EXACT_RUN_FLAG = 13     # Bach's own cross-piece maximum exact interval run (violin_prelude.md S6.6)
 _HARMONY = re.compile(r"^L2h Harmony bar (\d+) (\S+) (\S+) ")
 _NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII")
+_APPLIED = "V/"             # the one applied form the passage engine writes: the dominant of a bare degree
+_FIFTH = 7                  # an applied dominant's root lies a fifth above its target's
 
 
 @dataclass(frozen=True)
@@ -54,17 +56,22 @@ class Verdict:
 
 
 def trace_roots(trace: str, *, bars: int) -> tuple[int, ...]:
-    """Our downbeat root pitch class for bars 1..`bars`, from the trace's `L2h Harmony bar N KEY NUMERAL` lines."""
+    """Our downbeat root pitch class for bars 1..`bars`, from the trace's `L2h Harmony bar N KEY NUMERAL` lines: a
+    bare degree of KEY, or an applied dominant `V/X`, whose root lies a fifth above X's. Any other form refuses."""
     found: dict[int, int] = {}
     for line in trace.splitlines():
         match = _HARMONY.match(line)
         if not match:
             continue
         numeral = match.group(3)
-        assert numeral.upper() in _NUMERALS, f"bar {match.group(1)}: {numeral!r} is not a bare degree numeral"
+        applied = numeral.startswith(_APPLIED)
+        degree = numeral[len(_APPLIED):] if applied else numeral
+        assert degree.upper() in _NUMERALS, (
+            f"bar {match.group(1)}: {numeral!r} is neither a bare degree numeral nor {_APPLIED} one (the passage "
+            f"engine's applied dominant)")
         tonic, mode = parse_key(match.group(2))
         scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-        root = tonic + scale[_NUMERALS.index(numeral.upper())]
+        root = tonic + scale[_NUMERALS.index(degree.upper())] + (_FIFTH if applied else 0)
         found[int(match.group(1))] = root % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
     missing = [bar for bar in range(1, bars + 1) if bar not in found]
     assert not missing, f"the trace states no downbeat L2h Harmony root for bars {missing}; the gate needs every bar's"
