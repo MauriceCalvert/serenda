@@ -101,8 +101,10 @@ RULE_FILES: tuple[str, ...] = (
 _SHOWN = 5                        # differences named in a message; the count carries the rest
 
 # The closed rule for TEXT: a file with one of these suffixes is hashed as git stores it
-# (`text_digest_of`). Every input `tBuildInput` fingerprints is one; a `.mid` never is.
-TEXT_SUFFIXES: tuple[str, ...] = (".yaml",)
+# (`text_digest_of`). Every input `tBuildInput` fingerprints is one; a `.mid` never is. `.json` is text too
+# (`.gitattributes`: `* text=auto`); the corpus build fingerprints none, the census tools pin one
+# (`data/cadences/bach_finals.json`, nvoice_finals_census) -- adding it moves no build digest.
+TEXT_SUFFIXES: tuple[str, ...] = (".yaml", ".json")
 
 
 def input_paths() -> dict[str, str]:

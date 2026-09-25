@@ -24,7 +24,6 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime
-import hashlib
 import math
 import sqlite3
 import sys
@@ -37,6 +36,7 @@ import yaml
 
 import nvoice_corpus as nc
 from analysis.io.corpus_provenance import stamp_of, to_json
+from corpus.tools.canonical.canonical_inputs import text_digest_of
 
 TOPIC = "quotes_4v"
 REGISTRATION_FILE = "preregistration.yaml"
@@ -729,12 +729,12 @@ def main(argv: Sequence[str]) -> int:
     ap.add_argument("--topic", default=TOPIC, help="data/mined/nvoice/<topic>/ holding preregistration.yaml")
     ns = ap.parse_args(argv)
     out = nc.staged_dir(ns.topic)
-    reg, text = read_registration(out / REGISTRATION_FILE)
+    reg, _raw = read_registration(out / REGISTRATION_FILE)
     conn = nc.open_ro(ns.db)
     live = to_json(stamp_of(conn, ns.db))
     require_registered_corpus(live, reg)
     body, ran = run(conn, reg)
-    digest = hashlib.sha256(text).hexdigest()
+    digest = text_digest_of(path=str(out / REGISTRATION_FILE))   # as git stores it: CRLF-proof (A007: the one rule)
     record = {"schema": "nvoice_quote_result", "version": 1, "tool": TOOL,
               "run_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
               "registration": {"file": (Path("data/mined/nvoice") / ns.topic / REGISTRATION_FILE).as_posix(),

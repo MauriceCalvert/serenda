@@ -113,7 +113,6 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import hashlib
 import sqlite3
 import sys
 from collections import Counter
@@ -138,6 +137,7 @@ from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac,
 from cadence.cadence_retrieval_voices import _voice_pool
 from cadence.final_coverage import final_drawable
 from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
+from corpus.tools.canonical.canonical_inputs import text_digest_of
 from common.domain import RetrievedFinal
 from common.voice_layout import body_compasses
 from driver_scoring import keyboard_scoring
@@ -723,9 +723,10 @@ def stamp_record(stamp: object, *, source: str) -> dict[str, object]:
 
 
 def artefact_stamp(path: Path, stamp: object) -> dict[str, object]:
-    """Where a read artefact came from: repo path, sha256 of the exact bytes read, and its own corpus stamp."""
+    """Where a read artefact came from: repo path, its sha256 AS GIT STORES IT (`text_digest_of`: CRLF read as LF, so
+    the pin reproduces on any checkout), and its own corpus stamp."""
     assert path.is_file(), f"artefact_stamp: no artefact at {path}"
-    return {"path": path.relative_to(REPO).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    return {"path": path.relative_to(REPO).as_posix(), "sha256": text_digest_of(path=str(path)),
             "corpus_stamp": stamp_record(stamp, source=str(path))}
 
 
@@ -1287,7 +1288,7 @@ def main(argv: Sequence[str]) -> int:
     report["code"] = code_state(code_roots=CODE_SCAN_ROOTS, data_roots=DRAW_PATH_DATA)
     vocabulary = Path(CADENCE_BACH_FINALS_PATH)
     report["vocabulary"] = {"path": vocabulary.relative_to(REPO).as_posix(), "count": len(_library()),
-                            "sha256": hashlib.sha256(vocabulary.read_bytes()).hexdigest()}
+                            "sha256": text_digest_of(path=str(vocabulary))}
     out = nc.staged_dir(TOPIC)
     out.mkdir(parents=True, exist_ok=True)
     (out / CENSUS_FILE).write_text(yaml.safe_dump(report, sort_keys=False, width=120, default_flow_style=None), encoding="utf-8")
