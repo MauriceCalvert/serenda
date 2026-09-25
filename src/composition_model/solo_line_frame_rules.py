@@ -15,19 +15,22 @@ voicing (`fall`) and its `spacing` above the bass (G5: whole semitones, at least
 departure's free bass enters (`departure_bass: {near, member}`, G8: semitones above T, and a member rule of
 `solo_line_frame_walk.MEMBERS`). The head POOL is per metre (G3, `solo_line_passage_rules.by_metre`). A file
 that disagrees refuses, naming the fix (L021). Every section STATES its `timing` (the timings it sounds in),
-`applied` (whether its falling fifths may become applied dominants) and `anchor` (its first bar's degree, or
-`none`): a silence there would decide the form (L031), so omission refuses. The keys a section may leave out
-(`opens`, `keeps`, `pedal`, `passage`, `bass`, `gesture`) are absent where it sounds no such thing, and
-`FrameSection` holds them consistent. The SURFACE half of `passages.yaml` -- the grain, the figures, the
-re-fits, the head, the summit and the last bar -- is `solo_line_passage_rules.surface_rules`, held to the
-frame's metres.
+`applied` (whether its falling fifths may become applied dominants), `anchor` (its first bar's degree, or
+`none`) and `lands` (its LAST bar's degree, or `none`, resolved through `anchors` as `anchor` is): a silence
+there would decide the form (L031), so omission refuses, and a section one bar long in some draw may not fix
+that bar to two different degrees. The keys a section may leave out (`opens`, `keeps`, `pedal`, `passage`,
+`bass`, `gesture`) are absent where it sounds no such thing, and `FrameSection` holds them consistent. The KEY
+REGIONS a section may open are the frame's `keys` records by name: `home` one record mapping each mode to its
+itinerary label, every other key one record per mode. The SURFACE half of `passages.yaml` -- the grain, the
+figures, the re-fits, the head, the summit and the last bar -- is `solo_line_passage_rules.surface_rules`,
+held to the frame's metres.
 """
 from __future__ import annotations
 
 from functools import lru_cache
 
 from common.domain_frame import MODES
-from common.domain_frame_rules import FramePedal, FrameRules, FrameSection, PassageRules
+from common.domain_frame_rules import HOME, FramePedal, FrameRules, FrameSection, PassageRules
 from composition_model.solo_line_frame_keys import DOMINANTS
 from composition_model.solo_line_frame_pins import PIN_CRITERIA
 from composition_model.solo_line_frame_records import at, checked, value_of
@@ -38,10 +41,10 @@ from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS
 
 _FRAME, _PASSAGES = "frame.yaml", "passages.yaml"
 _HEAD = "head"                     # a section whose bars are the drawn head length
-_NO_ANCHOR = "none"                # a section's `anchor` when its first bar keeps to no degree (stated, L031)
-# What every section states (L031: `timing`, `applied` and `anchor` decide the form, so a silence there refuses),
-# and every key a section may carry; the rest are absent where the section sounds no such thing.
-_SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied", "anchor"})
+_NO_ANCHOR = "none"                # a section's `anchor` (`lands`) when its first (last) bar keeps to no degree
+# What every section states (L031: `timing`, `applied`, `anchor` and `lands` decide the form, so a silence there
+# refuses), and every key a section may carry; the rest are absent where the section sounds no such thing.
+_SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied", "anchor", "lands"})
 _SECTION_KEYS = _SECTION_STATES | {"opens", "keeps", "pedal", "passage", "bass", "gesture"}
 _PEDAL_KEYS = frozenset({"degree", "changes_harmony", "block", "holds_apex"})
 _DEPARTURE_BASS = frozenset({"near", "member"})
@@ -57,8 +60,7 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
     rules = FrameRules(
         slice_name=slice_name, metres=metres, timings=timings,
         heads=by_metre(doc=frame, path=("pools", "head"), metres=metres, where=where, read=_options),
-        home=_labels(value=value_of(doc=frame, path=("keys", "home"), where=where), where=where),
-        departure={mode: value_of(doc=frame, path=("keys", "departure", mode), where=where) for mode in MODES},
+        keys=_keys(frame=frame, where=where),
         apex_above=value_of(doc=frame, path=("apex",), where=where),
         dominant=value_of(doc=frame, path=("dominant",), where=where),
         span=value_of(doc=frame, path=("span",), where=where),
@@ -74,6 +76,12 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
         f"{rules.dominant!r}")
     assert [s.arch for s in rules.sections].count(CLOSE_ARCH) == 1, (
         f"{where}: exactly one section's `arch` is `{CLOSE_ARCH}`, the span the final cadence arrives on")
+    shortest = min(h for heads in rules.heads.values() for h in heads)
+    split = [s.role for s in rules.sections if None not in (s.anchor, s.lands) and s.anchor != s.lands
+             and (shortest if s.bars is None else s.bars) == 1]
+    assert not split, (
+        f"{where}: section(s) {split} can be one bar long, so the bar `anchor` fixes is the bar `lands` fixes, and "
+        f"the two name different degrees -- name one record for both, or `{_NO_ANCHOR}` for one of them")
     return rules
 
 
@@ -89,10 +97,12 @@ def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
     """The sections in the order they sound, each named record resolved."""
     raw = value_of(doc=frame, path=("sections",), where=where)
     assert isinstance(raw, list) and all(isinstance(s, dict) and _SECTION_STATES <= set(s) <= _SECTION_KEYS
-                                         and isinstance(s["anchor"], str) for s in raw), (
+                                         and isinstance(s["anchor"], str) and isinstance(s["lands"], str)
+                                         for s in raw), (
         f"{where}: each section states {sorted(_SECTION_STATES)} -- `timing` the timings it sounds in, `applied` "
-        f"true or false, `anchor` its first bar's degree or `{_NO_ANCHOR}` (L031: omitting any of them would "
-        f"decide the form by silence) -- and only {sorted(_SECTION_KEYS)}")
+        f"true or false, `anchor` its first bar's degree and `lands` its last bar's, each an `anchors` record or "
+        f"`{_NO_ANCHOR}` (L031: omitting any of them would decide the form by silence) -- and only "
+        f"{sorted(_SECTION_KEYS)}")
     assert all(isinstance(s["timing"], list) and s["timing"] and all(isinstance(t, str) for t in s["timing"])
                for s in raw), f"{where}: each section's `timing` lists the timings it sounds in, by name"
 
@@ -101,15 +111,29 @@ def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
 
     out = []
     for s in raw:
-        anchor = named("anchors", None if s["anchor"] == _NO_ANCHOR else s["anchor"])
+        anchor, lands = (named("anchors", None if s[k] == _NO_ANCHOR else s[k]) for k in ("anchor", "lands"))
         keeps, pedal = named("anchors", s.get("keeps")), s.get("pedal")
-        assert {anchor, keeps} <= set(NUMERALS) | {None}, f"{where}: section {s['role']}'s degrees are numerals"
+        assert {anchor, lands, keeps} <= set(NUMERALS) | {None}, (
+            f"{where}: section {s['role']}'s degrees are numerals")
         out.append(FrameSection(
             role=s["role"], arch=s["arch"], bars=None if s["bars"] == _HEAD else named("lengths", s["bars"]),
-            timings=tuple(s["timing"]), opens=s.get("opens"), anchor=anchor, keeps=keeps,
+            timings=tuple(s["timing"]), opens=s.get("opens"), anchor=anchor, lands=lands, keeps=keeps,
             pedal=None if pedal is None else _pedal(name=pedal, value=named("pedals", pedal), where=where),
             passage=s.get("passage"), bass=s.get("bass"), gesture=s.get("gesture"), applied=s["applied"]))
     return tuple(out)
+
+
+def _keys(*, frame: dict, where: str) -> dict[str, dict[str, str]]:
+    """Every key region the sections may open, by name: `home` one record mapping each mode to its itinerary
+    label, every other key one record per mode (FrameRules holds the stated keys to the opened ones)."""
+    names = at(doc=frame, path=("keys",), where=where)
+    assert isinstance(names, dict) and HOME in names and all(
+        name == HOME or (isinstance(names[name], dict) and set(names[name]) == set(MODES)) for name in names), (
+        f"{where}: `keys` names the key regions the sections open, `{HOME}` among them, and states every other "
+        f"key as one record per mode, exactly {list(MODES)}; got {sorted(names) if isinstance(names, dict) else names}")
+    return {name: _labels(value=value_of(doc=frame, path=("keys", HOME), where=where), where=where) if name == HOME
+            else {mode: value_of(doc=frame, path=("keys", name, mode), where=where) for mode in MODES}
+            for name in names}
 
 
 def _labels(*, value: object, where: str) -> dict[str, str]:

@@ -130,8 +130,8 @@ def walker_holds(*, key: str, root: int, passage: Passage, bar: int) -> bool:
 def frame_admits(*, keys: tuple[str, ...], passages: tuple[Passage, ...], anchors: dict[int, str], floor: int,
                  apex: int, rules: PassageRules) -> dict[int, frozenset[int]]:
     """Bar -> the roots it admits, for every bar a passage covers or an anchor fixes, under the slice's passage
-    `rules`. `keys` is each bar's key (index 0 is bar 1); `anchors` maps a section's first bar to its degree
-    numeral."""
+    `rules`. `keys` is each bar's key (index 0 is bar 1); `anchors` maps each bar a section fixes -- its first by
+    `anchor`, its last by `lands` (`solo_line_frame_keys.section_anchors`) -- to its degree numeral."""
     out: dict[int, frozenset[int]] = {}
     for bar, numeral in anchors.items():
         out[bar] = frozenset({natural_scale(parse_key(keys[bar - 1]))[NUMERALS.index(numeral)]})

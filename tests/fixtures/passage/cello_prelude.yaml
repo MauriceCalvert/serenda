@@ -231,3 +231,12 @@ must_reject:
   pedal:
     pieces: [F#m minor 3/4 early 1, F#m minor 4/4 early 1]
     stopped: F#m minor 4/4 early 1
+  # G10, `lands` LOAD-BEARING (cello_prelude_passage.md S11): this placement's M1 with its `lands` doctored. Stated
+  # `none`, 4,473 of its 17,337 walks end M1 on V, into the pin's I6/4; stated I, every one of its 6,516 walks ends
+  # M1 on I and none on V.
+  lands:
+    placement: E major 3/4 early 1
+    section: M1
+    lands: I
+    ends: V
+    walks: 4473

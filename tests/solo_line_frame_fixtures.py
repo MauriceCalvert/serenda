@@ -74,6 +74,7 @@ MUST_REJECT: Mapping[str, frozenset[str]] = {
     "fill": frozenset({"fall_beat", "short", "grain", "head", "metre"}),
     "opening_head": frozenset({"placement", "head", "figure"}),
     "pedal": frozenset({"pieces", "stopped"}),
+    "lands": frozenset({"placement", "section", "lands", "ends", "walks"}),
 }
 # The one-placement probes every genre states, and the keys of each.
 _PROBES: Mapping[str, frozenset[str]] = {

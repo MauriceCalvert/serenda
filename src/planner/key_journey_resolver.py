@@ -1,4 +1,13 @@
-"""Convert a Roman-numeral key journey and a concrete home key into concrete key strings."""
+"""Convert a Roman-numeral key journey and a concrete home key into concrete key strings.
+
+`ROMAN_OFFSETS` maps each itinerary label to its tonic's semitones above home and its mode. The labels are
+case-sensitive and read from the home's own degree, not from the key signature: `VI` is the MAJOR key +9 (from a
+minor home, the raised sixth -- F minor to D major), and `bVI` the major key +8, the flat submediant (F minor to
+D-flat, F-sharp minor to D, E minor to C), the cello prelude's third middle key in minor
+(`data/grammars/cello_prelude/frame.yaml` `keys.third`). The table is also the alphabet
+`imitative.imitative_journey` filters mined tokens by: a label added here widens it, and `bVI` is inert there
+while no mined token spells it.
+"""
 
 from common.constants import PITCH_CLASS_NAMES, PITCH_CLASS_NAMES_FLAT
 
@@ -15,6 +24,7 @@ ROMAN_OFFSETS: dict[str, tuple[int, str]] = {
     "iv":  (5,  "minor"),
     "v":   (7,  "minor"),
     "VI":  (9,  "major"),
+    "bVI": (8,  "major"),
 }
 
 SCOPE_LENGTHS: dict[str, int | None] = {

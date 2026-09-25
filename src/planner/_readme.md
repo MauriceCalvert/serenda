@@ -38,7 +38,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `journey_station_shape.py` — ruling (b): the `JourneyShape` a `device_grammar` slice measures
   (its `entry_spacing.yaml` station shares), and `journey_shape_for`, the one choice the executor
   and the route guard both read.
-- `key_journey_resolver.py` — an abstract journey plus a concrete home key → concrete keys.
+- `key_journey_resolver.py` — an abstract journey plus a concrete home key → concrete keys. Its `ROMAN_OFFSETS`
+  labels read from the home's degree: `VI` is the major key +9, `bVI` (the cello's third minor middle key) +8.
 - `harmonic_planner*.py` — the per-bar / sub-bar functional grid: prototypes from the sounding
   line and from cadence-owned bars (whose harmonies start where the stamped template's bass
   moves, #0393), the dominant-preparation override, the function table loaded from data, the

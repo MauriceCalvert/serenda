@@ -10,10 +10,17 @@ are ONE piece without a door (B2), a witness not naming its movement, a door wit
 from the header or quoted without its date, a sentence door whose clause is not the ruling's own words, an unknown
 door kind, a stray record key -- built on the committed files of each genre declaring the `records` kind, at the
 records and rulings its file names -- and, past the records and under every genre, a frame naming two cadence spans,
-a section omitting its `timing`, `applied` or `anchor` or naming no timing (L031), a head pool naming a metre the
-metre pool does not draw or silent on one it does (G3), a pin order the placement does not implement, and each
+a section omitting its `timing`, `applied`, `anchor` or `lands` or naming no timing (L031), a head pool naming a metre
+the metre pool does not draw or silent on one it does (G3), a pin order the placement does not implement, and each
 MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_bass` and its `near` and `member` (G8)
--- absent, or naming a value the engine does not implement. `anchor: none` loads as a section with no anchor.
+-- absent, or naming a value the engine does not implement. `anchor: none` loads as a section with no anchor, and
+`lands: none` as one fixing no last bar.
+
+The NAMED KEY REGIONS and `lands` (C2, `cello_prelude_passage.md` S5.4 G9, G10) refuse, each naming the fix: a
+section opening a key no `keys` record states; a `keys` record no section opens; `keys` without `home`; a first
+section not opening `home`; a non-home key missing a mode; a `lands` naming no `anchors` record; and, in the LOADER, a
+section that can be one bar long whose `anchor` and `lands` name different degrees (the head, drawn one bar long,
+among them). Must accept: two consecutive regions of one key (the late `home` pin re-opens `home`).
 """
 from __future__ import annotations
 
@@ -24,11 +31,13 @@ from pathlib import Path
 import pytest
 import yaml
 
+from common.domain_frame_rules import HOME as _HOME
 from composition_model import solo_line_frame_rules
 from composition_model.solo_line_frame_records import checked
 from composition_model.solo_line_frame_rules import load_frame_rules
+from composition_model.solo_line_frame_view import region_labels
 from composition_model.solo_line_slice import read_grammar
-from tests.solo_line_frame_fixtures import GENRES, PassageGenre, declarers, declaring, each_genre
+from tests.solo_line_frame_fixtures import GENRES, PassageGenre, combination_draw, declarers, declaring, each_genre
 
 _ROOT = Path(__file__).resolve().parents[1]
 _FILES = ("frame.yaml", "passages.yaml")
@@ -378,3 +387,128 @@ def check_an_other_rank_rule_the_walk_does_not_implement_refuses(genre: PassageG
     with pytest.raises(AssertionError, match="other is one of"):
         load_frame_rules(slice_name=genre.slice)
     load_frame_rules.cache_clear()
+
+
+# ------------------------------------------------------------------------------------------ key regions and `lands`
+def _rows(doc: dict) -> list[dict]:
+    return doc["sections"]["value"]
+
+
+def _refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, doc: dict, match: str) -> None:
+    """The frame `doc` refuses at load, the refusal naming the fix."""
+    _loaded_with(monkeypatch, "frame.yaml", doc)
+    with pytest.raises(AssertionError, match=match):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
+
+
+def _other_key(doc: dict) -> str:
+    """A key region the committed frame states beside `home` (both genres state `departure`)."""
+    return next(name for name in doc["keys"] if name != _HOME)
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_section_opening_a_key_no_record_states_refuses(genre: PassageGenre,
+                                                           monkeypatch: pytest.MonkeyPatch) -> None:
+    """Named key regions (`cello_prelude_passage.md` S5.4 G9): a section's `opens` names a `keys` record, so a name the
+    file does not state refuses, naming what is stated and what is opened."""
+    doc = _doc(genre, "frame.yaml")
+    next(row for row in _rows(doc) if row.get("opens") not in (None, _HOME))["opens"] = "nowhere"
+    _refuses(genre, monkeypatch, doc, "every key a section opens is stated")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_key_no_section_opens_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = _doc(genre, "frame.yaml")
+    doc["keys"]["stray"] = copy.deepcopy(doc["keys"][_other_key(doc)])
+    _refuses(genre, monkeypatch, doc, "every key stated is opened")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_keys_without_home_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = _doc(genre, "frame.yaml")
+    del doc["keys"][_HOME]
+    _refuses(genre, monkeypatch, doc, f"`{_HOME}` among them")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_first_section_not_opening_home_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = _doc(genre, "frame.yaml")
+    _rows(doc)[0]["opens"] = _other_key(doc)
+    _refuses(genre, monkeypatch, doc, f"the first section must open the `{_HOME}` key region")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_non_home_key_missing_a_mode_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = _doc(genre, "frame.yaml")
+    del doc["keys"][_other_key(doc)]["minor"]
+    _refuses(genre, monkeypatch, doc, "as one record per mode")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_section_omitting_its_lands_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """L031: `lands` fixes a section's last bar, a guard like `anchor` -- every committed section states it, and a
+    section omitting it, or stating no name, refuses."""
+    assert all("lands" in row for row in _rows(_doc(genre, "frame.yaml")))
+    for lands in (_OMITTED, None):
+        doc = _doc(genre, "frame.yaml")
+        row = _rows(doc)[1]
+        del row["lands"]
+        row.update({} if lands is _OMITTED else {"lands": lands})
+        _refuses(genre, monkeypatch, doc, "would decide the form by silence")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_lands_naming_no_anchor_record_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    doc = _doc(genre, "frame.yaml")
+    _rows(doc)[1]["lands"] = "nowhere"
+    _refuses(genre, monkeypatch, doc, r"`anchors\.nowhere` is missing; the rule file must state it")
+
+
+def _two_degrees(doc: dict) -> tuple[str, str]:
+    """Two `anchors` records naming different degrees."""
+    records = doc["anchors"]
+    first = next(iter(records))
+    return first, next(name for name in records if records[name]["value"] != records[first]["value"])
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_one_bar_section_fixing_two_degrees_refuses_at_load(genre: PassageGenre,
+                                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    """A section one bar long -- a fixed length of 1, or the head when the pool draws a one-bar head -- has one bar
+    for its `anchor` and its `lands`: the LOADER refuses the two naming different degrees, before any placement
+    could let one silently override the other (Chaz, C2 critique S2.4). Must accept: the same record named twice."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    one_bar = [i for i, s in enumerate(rules.sections) if s.bars == 1][0]
+    head = [i for i, s in enumerate(rules.sections) if s.bars is None][0]
+    assert any(1 in heads for heads in rules.heads.values()), "the pool draws a one-bar head"
+    for index in (one_bar, head):
+        doc = _doc(genre, "frame.yaml")
+        first, second = _two_degrees(doc)
+        _rows(doc)[index].update({"anchor": first, "lands": second})
+        _refuses(genre, monkeypatch, doc, "can be one bar long")
+        _rows(doc)[index]["lands"] = first
+        _loaded_with(monkeypatch, "frame.yaml", doc)
+        assert load_frame_rules(slice_name=genre.slice).sections[index].lands == (
+            load_frame_rules(slice_name=genre.slice).sections[index].anchor)
+        load_frame_rules.cache_clear()
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_lands_none_is_a_section_fixing_no_last_bar(genre: PassageGenre) -> None:
+    """The explicit `none` loads as no `lands`, and every other name as its `anchors` record's numeral."""
+    doc = _doc(genre, "frame.yaml")
+    loaded = load_frame_rules(slice_name=genre.slice).sections
+    for row, section in zip(_rows(doc), loaded, strict=True):
+        assert (section.lands is None) == (row["lands"] == _NONE)
+        assert row["lands"] == _NONE or section.lands == doc["anchors"][row["lands"]]["value"]
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_two_consecutive_regions_of_one_key_load(genre: PassageGenre) -> None:
+    """Must accept: a later section re-opening the key a region already holds (the late `home` pin re-opens `home`)
+    loads, and a late draw lays two consecutive regions with the home label."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    late = next(c for c in genre.expected.combinations if c.timing == "late")
+    labels = region_labels(draw=combination_draw(genre, late), rules=rules)
+    assert labels[0] == labels[1] == rules.keys[_HOME][late.mode], labels

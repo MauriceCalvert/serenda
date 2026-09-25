@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from common.domain_frame import FIGURES, MODES, SIDES
 from common.domain_passage_rules import GESTURES, Metre, SurfaceRules
 
-REGIONS = ("home", "departure")              # what a section's `opens` names: a key label of `keys`
+HOME = "home"                                # the key region a frame opens in; `opens` names a `keys` record
 BASSES = ("tonic", "dominant", "free")       # a fall's bass: T, D, or the nearest chord member
 
 
@@ -35,15 +35,16 @@ class FramePedal:
 @dataclass(frozen=True)
 class FrameSection:
     """One section of the frame. `bars` is None where it is the drawn head length. `anchor` fixes its first
-    bar's degree -- None where the file states `anchor: none` (every section states one, L031) -- and `keeps`
-    every bar's; `opens` starts a key region; `bass` is a fall's. It sounds either a `passage` or a
-    `gesture`."""
+    bar's degree -- None where the file states `anchor: none` (every section states one, L031) -- `lands` its
+    LAST bar's the same way, and `keeps` every bar's; `opens` starts a key region, named by the frame's `keys`
+    record of that name; `bass` is a fall's. It sounds either a `passage` or a `gesture`."""
     role:     str
     arch:     str
     bars:     int | None
     timings:  tuple[str, ...]
     opens:    str | None
     anchor:   str | None
+    lands:    str | None
     keeps:    str | None
     pedal:    FramePedal | None
     passage:  str | None
@@ -54,7 +55,8 @@ class FrameSection:
     def __post_init__(self) -> None:
         assert self.bars is None or (type(self.bars) is int and self.bars >= 1), (
             f"section {self.role!r}: bars {self.bars!r} must be a length >= 1 or the drawn head")
-        assert self.opens in REGIONS + (None,), f"section {self.role!r}: `opens` is one of {REGIONS}"
+        assert self.opens is None or (isinstance(self.opens, str) and self.opens), (
+            f"section {self.role!r}: `opens` names a record of the frame's `keys`, got {self.opens!r}")
         assert self.passage in FIGURES + (None,), f"section {self.role!r}: `passage` is one of {FIGURES}"
         assert (self.passage == FIGURES[0]) == (self.bass is not None) and self.bass in BASSES + (None,), (
             f"section {self.role!r}: a {FIGURES[0]} names its bass among {BASSES} and nothing else does, got "
@@ -89,15 +91,15 @@ class PassageRules:
 
 @dataclass(frozen=True)
 class FrameRules:
-    """A slice's frame: the pools (options in file order; the head lengths per metre, G3), the key labels by
-    mode, the apex offset and the dominant coordinate's rule (G4), the span the opening falls and the last bar
-    rises through, the sections in the order they sound, the passage rules and the surface they sound."""
+    """A slice's frame: the pools (options in file order; the head lengths per metre, G3), the KEYS -- each key
+    region a section may open, by name (`home` among them), its itinerary label per mode -- the apex offset and
+    the dominant coordinate's rule (G4), the span the opening falls and the last bar rises through, the sections
+    in the order they sound, the passage rules and the surface they sound."""
     slice_name: str
     metres:     tuple[Metre, ...]
     timings:    Mapping[str, tuple[str, ...]]
     heads:      Mapping[Metre, tuple[int, ...]]
-    home:       Mapping[str, str]
-    departure:  Mapping[str, str]
+    keys:       Mapping[str, Mapping[str, str]]
     apex_above: int
     dominant:   str
     span:       int
@@ -106,14 +108,20 @@ class FrameRules:
     surface:    SurfaceRules
 
     def __post_init__(self) -> None:
-        for what, pool in (("timing", self.timings), ("home key", self.home), ("departure key", self.departure)):
+        for what, pool in (("timing", self.timings), *((f"key {name}", key) for name, key in self.keys.items())):
             assert set(pool) == set(MODES), f"{self.slice_name}: the {what} names modes {sorted(pool)}, not {MODES}"
+        opened = {s.opens for s in self.sections} - {None}
+        assert HOME in self.keys and set(self.keys) == opened and all(
+            isinstance(label, str) and label for key in self.keys.values() for label in key.values()), (
+            f"{self.slice_name}: `keys` states {sorted(self.keys)} and the sections open {sorted(opened)} -- every key "
+            f"a section opens is stated, every key stated is opened, `{HOME}` among them, each an itinerary label "
+            f"per mode")
         assert self.metres and set(self.heads) == set(self.metres) and all(self.heads.values()) and all(
             self.timings.values()), (
             f"{self.slice_name}: a pool is empty, or the head pool does not name each drawn metre (metre "
             f"{self.metres}, head {dict(self.heads)}, timing {self.timings})")
-        assert self.sections and self.sections[0].opens is not None, (
-            f"{self.slice_name}: the first section must open a key region")
+        assert self.sections and self.sections[0].opens == HOME, (
+            f"{self.slice_name}: the first section must open the `{HOME}` key region")
         assert set(self.surface.heads) == set(self.metres) and all(
             set(self.surface.heads[m]) == set(self.heads[m]) for m in self.metres) and self.span >= 1 and (
             self.apex_above >= self.span), (

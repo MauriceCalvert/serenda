@@ -11,8 +11,9 @@ above T plus the frame's `apex` offset -- refused unless the compass reaches it 
 THE SEARCH works through every combination of pin candidates, one per pin passage in the order the
 passages sound, each passage's candidates in the order `solo_line_frame_pins` gives them (every pin, then
 every walker against it). For each combination the walk's conditioning is computed
-(`solo_line_frame_walk.frame_admits`) and read through the walk's own anchors (`admitted_roots`, one copy
-of them, A007):
+(`solo_line_frame_walk.frame_admits`, under the degrees the sections fix: each `anchor` on its first bar and
+each `lands` on its last, `section_anchors`) and read through the walk's own anchors (`admitted_roots`, one
+copy of them, A007):
 
   1. a combination leaving any bar no root is SKIPPED -- it cannot walk, and saying so costs no pass;
   2. the rest are walked backward (`bar_rules`, `backward`) and the FIRST whose start state is live is
@@ -92,6 +93,13 @@ def placement(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRules
     return found
 
 
+def section_anchors(*, spans: tuple[Span, ...]) -> dict[int, str]:
+    """Bar -> the degree numeral a section fixes there: its `anchor` on its first bar and its `lands` on its last.
+    One bar gets one degree: the loader refuses a section that can be one bar long with the two differing."""
+    return {bar: degree for s, first, last in spans for bar, degree in ((first, s.anchor), (last, s.lands))
+            if degree is not None}
+
+
 def _candidates(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRules, keys: tuple[str, ...],
                 coords: tuple[int, int, int], compass: tuple[int, int], open_strings: frozenset[int],
                 grammar: WalkGrammar, tried: list[str]) -> Iterator[Placement]:
@@ -106,7 +114,7 @@ def _candidates(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRul
                                                 floor=compass[0], open_strings=open_strings)
                 for side, line in walkers(key=keys[a - 1], pin=pin, bars=b - a + 1, rules=rules.passages,
                                           floor=compass[0], apex=apex)] for _s, a, b in pins]
-    anchors = {a: s.anchor for s, a, _b in spans if s.anchor is not None}
+    anchors = section_anchors(spans=spans)
     walk_keys, regions = bar_keys(plan=view)
     skipped = 0
     for number, combo in enumerate(product(*options), start=1):

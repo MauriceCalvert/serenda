@@ -106,7 +106,9 @@ pools:
         clause: one or two bars
 
 # ---------------------------------------------------------------------------------------------------
-# KEYS, as the resolver's case-sensitive itinerary labels (planner/key_journey_resolver.py).
+# KEYS, as the resolver's case-sensitive itinerary labels (planner/key_journey_resolver.py): one record per
+# key region a section `opens`, by name. `home` is one record mapping each mode to its label, and the first
+# section opens it; every other key is one record per mode. Every key stated is opened (the loader holds it).
 keys:
   home:
     value: {major: I, minor: i}
@@ -248,38 +250,40 @@ pedals:
 
 # ---------------------------------------------------------------------------------------------------
 # THE SECTIONS, in the violin's Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the
-# walk's `close`, where the final cadence lands. `opens` starts a key region (`home` or `departure`, read from
-# `keys`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass `tonic`, `dominant`
+# walk's `close`, where the final cadence lands. `opens` starts a key region, naming a `keys` record (here `home`
+# or `departure`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass `tonic`, `dominant`
 # or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which the return sounds again),
 # `summit` (the run to the apex over the dominant pedal, resolving) or `final` (the last bar's rise). Every
 # section STATES `timing`, the timings it sounds in, `applied`, whether the walk's falling fifths there may
-# become applied dominants (every bar of a section stating `false` is kept plain), and `anchor`, its first bar's
-# degree or `none`. None may be left out: a silence there would decide the form (L031).
+# become applied dominants (every bar of a section stating `false` is kept plain), `anchor`, its first bar's
+# degree or `none`, and `lands`, its LAST bar's degree or `none` (an `anchors` record, as `anchor` names one). None
+# may be left out: a silence there would decide the form (L031).
 sections:
   witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1012/1]
   note: >-
     V1's ten sections with one change: the statement's first bar is I (`anchor: tonic`), because the statement
     opens on tonic harmony 7/7 (`anchors.tonic`) and V1, anchoring nothing there, drew IV or VI under the tonic
     pedal (the violin's fault D6, the key clouded). The return of the opening in the close, after the summit, has
-    four witnesses against one for a return mid-piece
+    four witnesses against one for a return mid-piece. `lands` restated as a record under goal-2026-09-25, value
+    unchanged (C1 fixed no section's last bar)
   value:
     - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, anchor: none,
-       keeps: tonic, gesture: head}
+       lands: none, keeps: tonic, gesture: head}
     - {role: statement, arch: statement, bars: statement, timing: [early, late], applied: false, anchor: tonic,
-       pedal: statement, passage: fall, bass: tonic}
+       lands: none, pedal: statement, passage: fall, bass: tonic}
     - {role: home, arch: home, bars: pin, timing: [late], applied: false, opens: home, anchor: pin_opening,
-       passage: pin}
+       lands: none, passage: pin}
     - {role: M1, arch: M1, bars: departure, timing: [early, late], applied: true, opens: departure,
-       anchor: departure, passage: fall, bass: free}
+       anchor: departure, lands: none, passage: fall, bass: free}
     - {role: M2, arch: M2, bars: pin, timing: [early, late], applied: false, anchor: pin_opening,
-       passage: pin}
+       lands: none, passage: pin}
     - {role: approach, arch: approach, bars: approach, timing: [early, late], applied: false, opens: home,
-       anchor: none, pedal: dominant, passage: fall, bass: dominant}
+       anchor: none, lands: none, pedal: dominant, passage: fall, bass: dominant}
     - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, anchor: none,
-       pedal: dominant, gesture: summit}
+       lands: none, pedal: dominant, gesture: summit}
     - {role: arrival, arch: close, bars: arrival, timing: [early, late], applied: false, anchor: none,
-       pedal: close, passage: fall, bass: tonic}
+       lands: none, pedal: close, passage: fall, bass: tonic}
     - {role: return, arch: return, bars: head, timing: [early, late], applied: false, anchor: none,
-       keeps: tonic, gesture: head}
+       lands: none, keeps: tonic, gesture: head}
     - {role: final, arch: final, bars: final, timing: [early, late], applied: false, anchor: none,
-       keeps: tonic, gesture: final}
+       lands: none, keeps: tonic, gesture: final}

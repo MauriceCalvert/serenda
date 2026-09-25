@@ -9,8 +9,9 @@ The sections of a draw laid end to end give every span the walk chain reads, in 
   * the ARCH and the PHASES, one span per section -- the arrival's arch span is the walk's `close`, whose
     first bar is the final cadence and whose bar before is V (`solo_line_walk_anchors`);
   * the KEY REGIONS: a section that `opens` one starts it and it runs to the next opener. Its label is the
-    frame's `home` or `departure` key for the draw's mode, and the concrete keys are the resolver's own
-    (`resolve_journey`), so a sharp home spells its departure sharp;
+    frame's `keys` record the section names (`home`, `departure`, or any other key the frame states), for the
+    draw's mode, and the concrete keys are the resolver's own (`resolve_journey`), so a sharp home spells its
+    departure sharp;
   * the PEDALS: sections naming one pedal in a row are one run, re-struck on its degree in its region's
     key; exactly one run is the dominant BLOCK (its first bar is V);
   * the PHASE DEGREES: a section that `keeps` a degree holds every bar to it (the head, the return, the
@@ -24,7 +25,7 @@ from __future__ import annotations
 from itertools import groupby
 
 from common.domain_frame import FrameDraw, FrameWalkView
-from common.domain_frame_rules import REGIONS, FrameRules, FrameSection
+from common.domain_frame_rules import FrameRules, FrameSection
 from common.domain_model_parts import PlanBars, PlanPedal, PlanPhase, PlanRegion
 from composition_model.solo_line_walk_anchors import NUMERALS, natural_scale
 from planner.key_journey_resolver import resolve_journey
@@ -72,8 +73,7 @@ def region_labels(*, draw: FrameDraw, rules: FrameRules) -> list[str]:
 
 def _openers(*, rules: FrameRules, mode: str, spans: tuple[Span, ...]) -> list[tuple[int, str]]:
     """(first bar, label) of each section that opens a key region."""
-    labels_of = dict(zip(REGIONS, (rules.home, rules.departure)))
-    return [(first, labels_of[s.opens][mode]) for s, first, _last in spans if s.opens is not None]
+    return [(first, rules.keys[s.opens][mode]) for s, first, _last in spans if s.opens is not None]
 
 
 def _regions(*, rules: FrameRules, mode: str, home_key: str, spans: tuple[Span, ...]) -> tuple[PlanRegion, ...]:

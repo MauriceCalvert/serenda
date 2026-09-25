@@ -11,15 +11,18 @@ placed plan admits, through the walk chain's own `step`:
   * the walks number what the design measured (the violin's: S11.11, 505,924 over the gate), and each section's root
     paths are its counts for the registered pieces (S11.12);
   * every walk draws with the named anchors: a pin passage's bar 1 is I, the approach's bar 1 is V, the bar before
-    the cadence is V, region 0 closes V -> I, and a late frame's home passage walks into the departure -- over every
-    walk exactly, and on the walks `draw_walk` draws for every seed of the genre's sweep;
+    the cadence is V, region 0 closes V -> I, a section stating `lands` ends on it (G10), and a late frame's home
+    passage walks into the departure -- over every walk exactly, and on the walks `draw_walk` draws for every seed
+    of the genre's sweep (must reject: a walk ending M1 on V where it lands on I);
   * (a) every bar has an admitted root on a live walk -- which the search implies for a placed frame;
   * (b) every free rank has a pitch at every bar of every walk.
 
 Each assertion ships the input it must reject (E007), built from a genre's own values and run under every genre
 declaring it: fixture (a), a minor home passage every bar of which admits a root but under which no walk exists;
 fixture (b), a home pin on the compass floor with its walker above, fed to the walk without condition (2) -- it walks,
-and no walk leaves the other rank a pitch; and the minor-late draw, which the placement refuses.
+and no walk leaves the other rank a pitch; the minor-late draw, which the placement refuses; and `lands`, LOAD-BEARING
+(G10): the declared placement's section, its `lands` doctored to `none`, ends on another numeral on some walks, and,
+stated, on its numeral on every walk.
 """
 from __future__ import annotations
 
@@ -29,15 +32,16 @@ from dataclasses import replace
 
 import pytest
 
-from common.domain import FrameDraw, FramePlan, Passage
+from common.domain import FrameDraw, FramePlan, FrameWalkView, Passage
+from common.domain_frame_rules import FrameRules
 from common.note_event import midi_name
 from composition_model.solo_line_frame import placed_frame
-from composition_model.solo_line_frame_keys import coordinates
+from composition_model.solo_line_frame_keys import coordinates, placement, section_anchors
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_view import frame_view, section_spans
 from composition_model.solo_line_frame_walk import frame_admits, guarded_bars, ranks_hold, walker_holds
 from composition_model.solo_line_walk import backward, draw_walk, start_state
-from composition_model.solo_line_walk_anchors import admitted_roots, bar_keys, natural_scale, token
+from composition_model.solo_line_walk_anchors import NUMERALS, admitted_roots, bar_keys, natural_scale, token
 from composition_model.solo_line_walk_rules import bar_rules
 from tests.solo_line_frame_fixtures import (GENRES, PassageGenre, Registered, combination_draw, combination_of,
                                             declaring, drawn_combination, each_genre, each_placement, forward,
@@ -65,6 +69,17 @@ def _span(plan: FramePlan, role: str) -> tuple[int, int]:
 
 def _numerals(plan: FramePlan, first: int, path: tuple[int, ...]) -> tuple[str, ...]:
     return tuple(token(root=root, key=parse_key(key_at(plan, first + i))) for i, root in enumerate(path))
+
+
+def _landing(plan: FramePlan) -> dict[int, str]:
+    """Bar -> the numeral a section's `lands` fixes on its last bar (G10)."""
+    spans = section_spans(draw=plan.draw, rules=load_frame_rules(slice_name=plan.draw.slice_name))
+    return {last: s.lands for s, _first, last in spans if s.lands is not None}
+
+
+def _off_lands(landing: dict[int, str], degrees: list[int] | tuple[int, ...]) -> list[int]:
+    """The bars of `landing` a walk (1-based degrees, index 0 is bar 1) does not end on."""
+    return [bar for bar, numeral in sorted(landing.items()) if degrees[bar - 1] != NUMERALS.index(numeral) + 1]
 
 
 @pytest.mark.parametrize("genre", each_genre())
@@ -109,6 +124,7 @@ def check_every_walk_draws_with_the_named_anchors(genre: PassageGenre, index: in
     cadence = next(a.first_bar for a in plan.walk.arch if a.name == "close")
     fixed = {bar: "I" for p in plan.passages if p.figure == "pin" for bar in (p.first_bar,)}
     fixed.update({_span(plan, "approach")[0]: "V", cadence - 1: "V", cadence: "I", _span(plan, "M1")[0]: "V"})
+    fixed.update(_landing(plan))
     for bar, numeral in fixed.items():
         roots = {state[0] for state in counts[bar - 1]}
         assert {token(root=r, key=parse_key(key_at(plan, bar))) for r in roots} == {numeral}, (
@@ -129,6 +145,7 @@ def check_every_drawn_walk_keeps_the_anchors(genre: PassageGenre, index: int) ->
     """The walks `draw_walk` itself draws for every seed of the genre's sweep, under the plan's own conditioning."""
     key, draw, plan, *_ = _census(genre, index)
     first_region = range(1, plan.walk.regions[0].last_bar + 1)
+    landing = _landing(plan)
     for seed in genre.expected.seeds:
         degrees = draw_walk(plan=plan.walk, grammar=grammar(genre), rng=random.Random(seed),
                             admits=plan.walk.admits, guarded=plan.walk.guarded)
@@ -137,6 +154,20 @@ def check_every_drawn_walk_keeps_the_anchors(genre: PassageGenre, index: int) ->
         assert degrees[_span(plan, "M1")[0] - 1] == 5, f"{key} seed {seed}: the departure opens on V of X"
         assert any(degrees[b - 1] == 5 and degrees[b] == 1 for b in first_region[:-1]), (
             f"{key} {draw.timing} seed {seed}: region 0 does not close V -> I: {degrees}")
+        assert not _off_lands(landing, degrees), f"{key} seed {seed}: bars {_off_lands(landing, degrees)} off lands"
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_walk_off_its_sections_lands_is_refused(genre: PassageGenre) -> None:
+    """Must reject: a walk ending M1 on V where M1 lands on I (the landing doctored onto the genre's first gate
+    placement); the same walk ending it on I passes."""
+    plan = _gate(genre)[0][2]
+    last = _span(plan, "M1")[1]
+    degrees = [1] * plan.walk.bars
+    degrees[last - 1] = 5
+    assert _off_lands({last: "I"}, degrees) == [last]
+    degrees[last - 1] = 1
+    assert _off_lands({last: "I"}, degrees) == []
 
 
 @pytest.mark.parametrize("genre, index", each_placement())
@@ -212,7 +243,7 @@ def _fixture_a(genre: PassageGenre) -> tuple:
                             walker=tuple(midi_of(w) for w in names(walker))))
     passages.append(replace(m2, first_bar=next(a for s, a, _b in spans if s.role == "M2"),
                             last_bar=next(b for s, _a, b in spans if s.role == "M2")))
-    anchors = {a: s.anchor for s, a, _b in spans if s.anchor is not None}
+    anchors = section_anchors(spans=spans)
     admits = frame_admits(keys=keys, passages=tuple(passages), anchors=anchors, floor=genre.compass[0], apex=apex,
                           rules=rules.passages)
     return view, admits, admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits), passages
@@ -288,3 +319,55 @@ def check_a_minor_late_draw_is_refused(genre: PassageGenre) -> None:
     with pytest.raises(AssertionError, match="no pin passage lies in a minor region"):
         placed_frame(draw=minor_late, home_key=spec["key"], open_strings=genre.open_strings, compass=genre.compass,
                      walk_grammar=genre.walk_grammar)
+
+
+# ------------------------------------------------------------------------------------------ `lands`, load-bearing
+def _placed_under(genre: PassageGenre, rules: FrameRules, draw: FrameDraw, key: str) -> FrameWalkView:
+    """`draw` placed in `key` under `rules` -- a doctored copy of the loaded rules -- through the placement's own
+    functions (`placed_frame`'s steps, its memo and the committed file bypassed): the walk view, admits and guard."""
+    spans = section_spans(draw=draw, rules=rules)
+    view = frame_view(draw=draw, rules=rules, home_key=key, spans=spans)
+    _parsed, regions = bar_keys(plan=view)
+    keys = tuple(view.regions[r].key for r in regions)
+    coords = coordinates(home_key=key, apex_above=rules.apex_above, dominant_rule=rules.dominant,
+                         open_strings=genre.open_strings, compass=genre.compass)
+    found = placement(view=view, spans=spans, rules=rules, keys=keys, coords=coords, compass=genre.compass,
+                      open_strings=genre.open_strings, grammar=grammar(genre))
+    return replace(view, admits=found.admits, guarded=guarded_bars(passages=found.passages))
+
+
+def _ending_on(genre: PassageGenre, view: FrameWalkView, bar: int, numeral: str) -> tuple[int, int]:
+    """(every walk of the placed `view`, the walks whose `bar` takes `numeral`), exactly."""
+    rules = bar_rules(plan=view, admits=view.admits, guarded=view.guarded)
+    beta = backward(rules=rules, grammar=grammar(genre))
+    held = forward(genre, rules, beta, clean=lambda b, root: b != bar or token(
+        root=root, key=rules[bar - 1].key) == numeral)
+    return walks(forward(genre, rules, beta)), walks(held)
+
+
+def lands_load(genre: PassageGenre, spec: dict) -> tuple[tuple[int, int], tuple[int, int], tuple[int, int]]:
+    """The declared placement's section, its `lands` stated `none` -- (walks, those ending on `ends`) -- and stated as
+    `lands` -- (walks, those ending on `lands`), (walks, those ending on `ends`)."""
+    key, combination = placement_of(spec["placement"])
+    draw = combination_draw(genre, combination)
+    rules = load_frame_rules(slice_name=genre.slice)
+    last = next(b for s, _a, b in section_spans(draw=draw, rules=rules) if s.role == spec["section"])
+
+    def doctored(lands: str | None) -> FrameRules:
+        return replace(rules, sections=tuple(replace(s, lands=lands) if s.role == spec["section"] else s
+                                             for s in rules.sections))
+    free = _placed_under(genre, doctored(None), draw, key)
+    held = _placed_under(genre, doctored(spec["lands"]), draw, key)
+    return (_ending_on(genre, free, last, spec["ends"]), _ending_on(genre, held, last, spec["lands"]),
+            _ending_on(genre, held, last, spec["ends"]))
+
+
+@pytest.mark.parametrize("genre", declaring("lands"))
+def check_lands_is_load_bearing(genre: PassageGenre) -> None:
+    """G10: `lands` fixes a section's LAST bar. Stated `none`, the declared section ends on `ends` on `walks` of its
+    walks (the cello's: M1 on V, then the pin's I6/4); stated, every walk ends it on `lands` and none on `ends`."""
+    spec = genre.expected.must_reject["lands"]
+    (total, ending), (held, landing), (_held, still) = lands_load(genre, spec)
+    assert 0 < ending == spec["walks"] < total, f"with lands none, {ending} of {total} walks end on {spec['ends']}"
+    assert held == landing > 0 and still == 0, (
+        f"with lands {spec['lands']}: {landing} of {held} walks land on it, {still} end on {spec['ends']}")

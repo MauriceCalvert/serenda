@@ -1755,3 +1755,18 @@ the case.
 fix direction §11.15 D2 names. It is **not** V1.1b's `distinct` (whose hold-or-step and figured beat 2 are not part
 of it). V1.1 must therefore add a NEW value name for its rule rather than redefine `distinct`: a redefinition would
 move cello notes with no cello gate.
+
+**C2's shared records (the cello's middle, 2026-09-25; `cello_prelude_passage.md` §11).** Two more generalisations,
+each stated by the violin with V1's value, so nothing V1 sounds moves:
+- **Named key regions.** A section's `opens` names a record of the frame's `keys` (the code's fixed pair `home`,
+  `departure` is gone): the loader holds the keys stated to the keys opened, `home` among them, the first section
+  opening `home`, every non-home key a record per mode. The violin states its two, opened exactly as before.
+- **`lands`, a section's LAST bar's degree**, resolved through `anchors` as `anchor` is, and like it mandatory
+  (L031): the violin's ten rows state `lands: none`, *"restated as a record under goal-2026-09-25, value
+  unchanged"* (V1 fixed no section's last bar). A section that can be one bar long may not fix that bar to two
+  degrees; the loader refuses it.
+- The shared resolver table gains `bVI` (+8 major, `planner/key_journey_resolver.py`), which no violin label names.
+
+Measured at the commit: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical against master
+exported; every violin case of the targeted tests passing as before, the rules test gaining one case per genre for
+each new refusal.

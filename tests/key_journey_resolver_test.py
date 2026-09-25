@@ -37,6 +37,24 @@ def check_resolve_minor_home_sharp() -> None:
     assert result == ["Em", "G", "Bm"]
 
 
+def check_resolve_flat_submediant() -> None:
+    """`bVI` is the major key a minor sixth above the home tonic (the cello prelude's third middle key in minor):
+    F minor to D-flat, F-sharp minor to D, E minor to C, each home spelling its own way."""
+    assert resolve_journey(home_key="Fm", journey=["bVI"]) == ["Db"]
+    assert resolve_journey(home_key="F#m", journey=["bVI"]) == ["D"]
+    assert resolve_journey(home_key="Em", journey=["bVI"]) == ["C"]
+
+
+def check_the_table_s_twelve_labels_resolve_by_their_offsets() -> None:
+    """The labels `bVI` joined keep their keys: from C (a sharp home) and from F minor (a flat one), each label is its
+    offset's tonic in its mode -- `VI` the MAJOR key +9, not the flat submediant."""
+    labels = ["I", "ii", "iii", "IV", "V", "vi", "VII", "i", "III", "iv", "v", "VI"]
+    assert resolve_journey(home_key="C", journey=labels) == [
+        "C", "Dm", "Em", "F", "G", "Am", "A#", "Cm", "D#", "Fm", "Gm", "A"]
+    assert resolve_journey(home_key="Fm", journey=labels) == [
+        "F", "Gm", "Am", "Bb", "C", "Dm", "Eb", "Fm", "Ab", "Bbm", "Cm", "D"]
+
+
 def check_resolve_unknown_label() -> None:
     with pytest.raises(ValueError):
         resolve_journey(home_key="C", journey=["I", "X"])
