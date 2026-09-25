@@ -22,7 +22,7 @@ the violin's `violin_prelude.md` §6.6, which ran it as scratch). Library code o
   above 13 (Bach's own cross-piece maximum). Our roots are the trace's downbeat `L2h Harmony` numerals.
 - `anticopy_landmarks.py` — the LANDMARK report: a passage of ours that sounds a source's pitch (a pedal, a pin, the
   departure's bass), open or stopped, over the same tonic (mode-free), in the same role class — tonic pedal
-  (statement, arrival), departure (M1's first bar), region pedal (home, M2), dominant pedal (the approach with the
+  (statement, arrival), departure (the first bar of M1, M3 and M4), region pedal (home, M2), dominant pedal (the approach with the
   summit). Ours from the trace's L1 Frame lines, the sources' from the hand-read table `data/anticopy/landmarks.yaml`.
   One hit is (our role, our bars, source, source bars). Reported, not HARD: a registered piece's report must equal its
   committed landmark list (§7.13).

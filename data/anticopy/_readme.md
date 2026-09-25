@@ -20,8 +20,10 @@ source joined. A registered piece's report must equal its committed landmark lis
 | `key` | the key in force, spelt as `tools/mine_cello_prelude_arc.py`'s `_HAND_KEYS` spells it (`D# major`) |
 | `from` | where the row was read; required, so no row is unsourced |
 
-Our side maps the frame's roles onto the classes: statement and arrival → `tonic`, M1's first bar → `departure`,
-home and M2 → `region`, the approach with the summit (the trace's V pedal) → `dominant`.
+Our side maps the frame's roles onto the classes: statement and arrival → `tonic`, the first bar of M1 and of C2's
+later middle keys M3 and M4 → `departure` (each enters its key on its own V over a free bass), home and M2 →
+`region`, the approach with the summit (the trace's V pedal) → `dominant`. The class, not the role, decides the
+landmark's bars (`anticopy_landmarks.placed_roles`).
 
 **How it was read** (hand-read, ONE READER, the cello rewrite's design pass of 2026-09-25): every tonic pedal,
 dominant pedal, departure dominant and region pedal of BWV 1007/1–1012/1 in slice B of the cello study

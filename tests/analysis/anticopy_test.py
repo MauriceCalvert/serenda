@@ -10,7 +10,10 @@ population without its form or idiom are all refused.
 
 MUST REPORT: a 14-interval exact run, flagged (a 13-interval one is not); the landmark cases
 (`tests/fixtures/anticopy/landmark_cases.yaml`): the first draft's G minor as four hits, E-flat major's four with
-1010/1, F-sharp minor's two with 1012/1, E major's one; MUST NOT REPORT F minor. MUST ACCEPT: every passage-engine
+1010/1, F-sharp minor's two with 1012/1, E major's one, and C2's shape (S11): F minor's M3 with 1010/1 and F-sharp
+minor's three, its M4 with 1007/1 -- the middle's later keys read as DEPARTURE-class passages, bars chosen by class;
+MUST NOT REPORT F minor. The reader refuses a departure-class passage over a pinned bass and any other class over a
+free bass. MUST ACCEPT: every passage-engine
 genre's registered lines (`tests/fixtures/anticopy/lines/`), 0 HARD, with exactly their longest exact run, their
 cleared contour runs and their landmark report.
 
@@ -163,12 +166,25 @@ def check_a_trace_the_landmark_reader_cannot_place_is_refused() -> None:
     table = load_landmarks()
     trace = next(c["trace"] for c in _CASES.values() if not c["hits"])
     sources = frozenset(r.source for r in table)
-    with pytest.raises(AssertionError, match="only M1 falls over a free bass"):
+    with pytest.raises(AssertionError, match="only a departure-class passage"):
         landmark_hits(trace=trace.replace("fall over a free bass", "fall over G2"), table=table, sources=sources)
     with pytest.raises(AssertionError, match="V pedal does not begin with the approach"):
         landmark_hits(trace=trace.replace("V bars 16-19", "V bars 17-19"), table=table, sources=sources)
     with pytest.raises(AssertionError, match="not one"):
         landmark_hits(trace=trace.replace("L1 Surface", "L1 Surfaces"), table=table, sources=sources)
+
+
+def check_the_landmark_reader_reads_a_passage_by_its_class() -> None:
+    """C2's middle keys M3 and M4 are departures: over a PINNED bass the reader refuses them, as it refuses M1; and
+    a class that is not a departure (the approach's dominant pedal) over a FREE bass refuses too."""
+    table = load_landmarks()
+    sources = frozenset(r.source for r in table)
+    trace = next(c["trace"] for c in _CASES.values() if "M3 bars 15-16 fall over a free bass" in c["trace"])
+    assert [hit.role for hit in landmark_hits(trace=trace, table=table, sources=sources)] == ["M3"]
+    for doctored in (trace.replace("M3 bars 15-16 fall over a free bass", "M3 bars 15-16 fall over A2"),
+                     trace.replace("approach bars 17-19 fall over C3", "approach bars 17-19 fall over a free bass")):
+        with pytest.raises(AssertionError, match="only a departure-class passage"):
+            landmark_hits(trace=doctored, table=table, sources=sources)
 
 
 def check_our_roots_are_read_at_every_downbeat_and_a_missing_one_is_refused() -> None:

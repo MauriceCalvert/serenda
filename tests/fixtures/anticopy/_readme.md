@@ -5,8 +5,9 @@ The fixtures of the anti-copy gate's test (`tests/analysis/anticopy_test.py`; `d
 rest.
 
 - **`landmark_cases.yaml`** — the landmark rule's must-report and must-not-report cases: each a placement's frame trace
-  lines (keys, pedals, passages, and M1's first-bar voicing), CONSTRUCTED from the bars its placement fixes, never from a
-  compose of a registered pair, and the exact report it must give. A hit is written
+  lines (keys, pedals, passages, and each departure-class passage's first-bar voicing -- M1's, and in C2's shape M3's
+  and M4's), CONSTRUCTED from the bars its placement fixes, never from a compose of a registered pair, and the exact
+  report it must give. A hit is written
   `<our role> <our bars> <source> <source bars...>`.
 - **`lines/<slice>/`** — each passage-engine genre's REGISTERED lines, the gate's must-accepts: every `<stem>.note` with
   its `.trace`, identical to the composed files (the engine writes a `.trace` with CRLF endings, which the repository

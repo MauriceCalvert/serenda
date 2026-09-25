@@ -54,3 +54,26 @@ cases:
       L1 Frame passages: statement bars 3-7 fall over F2 | M1 bars 8-10 fall over a free bass | M2 bars 11-15 pin stopped G#3, walker below D#3 C#3 C3 A#2 G#2 | approach bars 16-18 fall over C3 | arrival bars 20-21 fall over F2
       L1 Surface: 8 G2-D#3-G3-A#3
     hits: []
+  # C2 (cello_prelude_passage.md S11): the middle's later keys M3 and M4 are DEPARTURE-class passages -- each enters
+  # its key on its own V over a free bass, and its landmark is that bass on its first bar. CONSTRUCTED in C2's
+  # shape, never composed: the frame lines are the placement's (the synthesis's S8 per-bar roots, D2's prototype
+  # census), and each departure's first-bar bass is the bar the placement fixes (V6 of its key, the leading tone in
+  # the bass). Only the lowest note of an L1 Surface voicing is read; the pitches above it are illustrative.
+  C2's F minor, one middle key after the pin (M3's landmark, 1010/1):
+    trace: |
+      L1 Frame keys: i Fm bars 1-7 | III Ab bars 8-14 | iv Bbm bars 15-16 | i Fm bars 17-25
+      L1 Frame pedals: I bars 3-7 | V bars 17-20 block apex | I bars 21-22
+      L1 Frame passages: statement bars 3-7 fall over F2 | M1 bars 8-9 fall over a free bass | M2 bars 10-14 pin stopped G#3, walker below D#3 C#3 C3 A#2 G#2 | M3 bars 15-16 fall over a free bass | approach bars 17-19 fall over C3 | arrival bars 21-22 fall over F2
+      L1 Surface: 8 G2-D#3-G3-A#3 | 15 A2-F3-A3-C4
+    hits:
+      - M3 15-15 BWV 1010/1 13-13
+  C2's F-sharp minor, two middle keys after the pin (M4's landmark, 1007/1):
+    trace: |
+      L1 Frame keys: i F#m bars 1-6 | III A bars 7-13 | iv Bm bars 14-15 | bVI D bars 16-17 | i F#m bars 18-25
+      L1 Frame pedals: I bars 2-6 | V bars 18-21 block apex | I bars 22-23
+      L1 Frame passages: statement bars 2-6 fall over F#2 | M1 bars 7-8 fall over a free bass | M2 bars 9-13 pin open A3, walker below E3 D3 C#3 B2 A2 | M3 bars 14-15 fall over a free bass | M4 bars 16-17 fall over a free bass | approach bars 18-20 fall over C#3 | arrival bars 22-23 fall over F#2
+      L1 Surface: 7 G#2-E3-G#3-B3 | 14 A#2-F#3-A#3-C#4 | 16 C#3-A3-C#4-E4
+    hits:
+      - M1 7-7 BWV 1012/1 7-7
+      - M2 9-13 BWV 1012/1 12-15
+      - M4 16-16 BWV 1007/1 6-6

@@ -2,15 +2,18 @@
 
 A landmark (`docs/Tier3_Design/cello_prelude_passage.md` S7.8, S10.1 fixes 4-5; the lessons critic's X2b,
 widened) is a source passage that sounds the SAME ABSOLUTE PITCH, open or stopped, in the SAME LOCAL FUNCTION,
-in the SAME FRAME ROLE as bars of ours. The pitch is a pedal, a pin, or the bass of the departure's applied
+in the SAME FRAME ROLE as bars of ours. The pitch is a pedal, a pin, or the bass of a departure's applied
 dominant; the local function is its degree in the key in force there -- the home key in the statement,
-approach and arrival, the region in M1, M2 and the home pin -- MODE-FREE, so a parallel key matches (the same
-pitch over the same tonic is the same degree). Four role classes: tonic pedal (statement, arrival), departure
-applied dominant (M1's first bar, its bass), region pedal (home, M2) and dominant pedal (the approach with the
-summit, one hit). Each class fixes the chord the pitch sounds in, so pitch, key and class decide the function.
+approach and arrival, the region in M1, M2, M3, M4 and the home pin -- MODE-FREE, so a parallel key matches (the
+same pitch over the same tonic is the same degree). Four role classes: tonic pedal (statement, arrival),
+departure applied dominant (the first bar of M1 and of the middle's later keys M3 and M4, its bass: each enters
+its key on its own V over a free bass), region pedal (home, M2) and dominant pedal (the approach with the summit,
+one hit). Each class fixes the chord the pitch sounds in, so pitch, key and class decide the function; and the
+CLASS, not the role, decides which bars a passage's landmark covers (a departure its first bar, the dominant
+pedal its whole run, every other class the passage) and that only a departure falls over a free bass.
 
 One HIT is (our role, our bars, source, source bars), every matching row of one source joined. Ours are read
-from the piece's `.trace` (the L1 Frame lines, and L1 Surface for M1's bass); the sources' from the hand-read
+from the piece's `.trace` (the L1 Frame lines, and L1 Surface for a departure's bass); the sources' from the hand-read
 table `data/anticopy/landmarks.yaml` (one reader; its `_readme.md` says where each row was read). REPORTED, not
 HARD: the registered pieces' reports must equal their committed landmark lists (S7.13; hard stop 5).
 """
@@ -28,8 +31,10 @@ from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import parse_key
 
 _TABLE = os.path.join(_ROOT, "data", "anticopy", "landmarks.yaml")
-_CLASS_OF = {"statement": "tonic", "arrival": "tonic", "M1": "departure", "home": "region", "M2": "region",
-             "approach": "dominant"}
+_CLASS_OF = {"statement": "tonic", "arrival": "tonic", "M1": "departure", "M3": "departure", "M4": "departure",
+             "home": "region", "M2": "region", "approach": "dominant"}
+_DEPARTURE = "departure"    # the class that falls over a free bass: its landmark is that bass on its first bar
+_DOMINANT = "dominant"      # the class whose landmark is the whole V pedal run the passage opens
 _ROW_KEYS = frozenset({"source", "role", "bars", "pitch", "key", "from"})
 _MIDI_OCTAVE_OFFSET = 1     # MIDI 60 is C4: octave n begins at (n + 1) octaves
 _PITCH = re.compile(r"^([A-G]#?)(\d)$")
@@ -108,11 +113,14 @@ def placed_roles(trace: str) -> tuple[tuple[str, tuple[int, int], int, int], ...
         match = _PASSAGE.match(entry)
         assert match and match.group(1) in _CLASS_OF, f"a frame passage the landmark reader does not know: {entry!r}"
         role, first, last = match.group(1), int(match.group(2)), int(match.group(3))
-        assert (role == "M1") == (match.group(4) == _FREE_BASS), f"only M1 falls over a free bass: {entry!r}"
-        pitch = surface[first] if role == "M1" else midi_of(match.group(4) or match.group(5))
+        kind, free = _CLASS_OF[role], match.group(4) == _FREE_BASS
+        assert free == (kind == _DEPARTURE), (
+            f"only a departure-class passage ({sorted(r for r, k in _CLASS_OF.items() if k == _DEPARTURE)}) falls "
+            f"over a free bass, and it always does: {entry!r}")
+        pitch = surface[first] if free else midi_of(match.group(4) or match.group(5))
         dominant = [(int(p.group(3)), int(p.group(4))) for p in pedals
                     if p and p.group(1) == "V" and int(p.group(3)) == first]
-        bars = {"M1": (first, first), "approach": dominant[0] if dominant else None}.get(role, (first, last))
+        bars = {_DEPARTURE: (first, first), _DOMINANT: dominant[0] if dominant else None}.get(kind, (first, last))
         assert bars, f"the trace's V pedal does not begin with the approach at bar {first}"
         tonic = [parse_key(k.group(2))[0] for k in keys if k and int(k.group(3)) <= first <= int(k.group(4))]
         assert len(tonic) == 1, f"bar {first} lies in {len(tonic)} of the trace's key spans, not one"
