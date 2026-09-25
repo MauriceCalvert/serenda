@@ -2,8 +2,9 @@
 # The instrument is the one the genre's consort binds, never restated here (A007).
 #
 # Layered (ruling Q1): the FORM from the seven bowed running preludes, the HARMONY from the hand-read
-# walk grammar the genre names (V1 walks on the cello slice's, PROVISIONAL), the IDIOM from the six violin
-# running-line movements, the INSTRUMENT from its own data file only. `population` is PROVENANCE: the
+# walk grammar the genre names (V1 walks on the shared bowed_prelude slice's, PROVISIONAL; its population
+# is declared there, once, A007), the IDIOM from the six violin running-line movements, the INSTRUMENT
+# from its own data file only. `population` is PROVENANCE: the
 # piece-free valve (tests/analysis/cello_prelude_rules_piece_free_test.py) refuses any number of
 # `catalogue` wherever a composer could read one in this slice's rule files.
 schema_version: 1
@@ -11,5 +12,4 @@ population:
   catalogue: [BWV 1001, BWV 1002, BWV 1003, BWV 1004, BWV 1005, BWV 1006, BWV 1007, BWV 1008, BWV 1009,
               BWV 1010, BWV 1011, BWV 1012]
   form: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
-  harmony: [BWV 1007/1, BWV 1009/1]
   idiom: [BWV 1006/1, BWV 1001/4, BWV 1002/2, BWV 1002/4, BWV 1003/4, BWV 1005/4]

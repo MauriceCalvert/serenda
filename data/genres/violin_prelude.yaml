@@ -33,9 +33,10 @@ plan_models:         violin_prelude
 # held passages and gestures (S11.7).
 line_engine:         passage
 # PROVISIONAL (S11.1, S11.7): V1 carries no violin-mined number, so the harmonic walk and its
-# applied-dominant shares follow the CELLO slice's hand-read walk grammar (data/grammars/cello_prelude/
-# walk_free.yaml), conditioned on the frame. The violin's own walk grammar is later work.
-walk_grammar:        cello_prelude
+# applied-dominant shares follow the bowed preludes' shared hand-read walk grammar
+# (data/grammars/bowed_prelude/walk_free.yaml, BWV 1007/1-1009/1; cello_prelude_passage.md S5.3), conditioned
+# on the frame. Re-promoting the harmony with 1006/1 is later work (V4).
+walk_grammar:        bowed_prelude
 # Unaccompanied violin: ONE sounding body (data/consorts/violin_unaccompanied.yaml), certified for the
 # listening temperament.
 consort:             violin_unaccompanied

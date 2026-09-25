@@ -1,4 +1,8 @@
-"""R7's gate: every number promoted into `data/grammars/cello_prelude/` reproduces its mined source.
+"""R7's gate: every number promoted into `data/grammars/cello_prelude/` and the shared harmony slice
+`data/grammars/bowed_prelude/` reproduces its mined source.
+
+The harmony (`walk_free.yaml`) moved byte-identical to `bowed_prelude/` (cello_prelude_passage.md S5.3), where
+both solo-line preludes read it; it is promoted from the same mined slice, so it stays under this gate.
 
 `docs/Tier3_Design/cello_prelude.md` S8.9 promotes the cello-prelude measurements into a grammar
 at build stage S0, and ruling R7 makes the promotion falsifiable: a promoted number is a VERBATIM
@@ -26,14 +30,20 @@ import yaml
 
 _ROOT: Path = Path(__file__).resolve().parents[2]
 _GRAMMAR_DIR: Path = _ROOT / "data" / "grammars" / "cello_prelude"
+_HARMONY_DIR: Path = _ROOT / "data" / "grammars" / "bowed_prelude"
+_HARMONY_FILE: str = "walk_free.yaml"
 _MINED_DIR: Path = _ROOT / "data" / "mined" / "cello_preludes"
 _CORE_FILES: tuple[str, ...] = ("walk.yaml", "line.yaml", "style.yaml", "form.yaml")
 # Each core file may carry M007 companions in the same directory (walk_degrees, line_seam,
 # style_open_strings); every one of them is checked, so a split never drops a number from the gate.
 # A leading `_` marks the slice's own declaration, not a promoted grammar: `_population.yaml` states the
 # population (the piece-free valve reads it, violin_prelude.md S11.7) and promotes nothing.
-_GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(p.name for p in _GRAMMAR_DIR.glob("*.yaml")
-                                               if not p.name.startswith("_")))
+_PROMOTED: list[Path] = [p for d in (_GRAMMAR_DIR, _HARMONY_DIR) for p in sorted(d.glob("*.yaml"))
+                         if not p.name.startswith("_")]
+_GRAMMAR_PATHS: dict[str, Path] = {p.name: p for p in _PROMOTED}
+assert len(_GRAMMAR_PATHS) == len(_PROMOTED), (
+    f"two promoted files share a name across {_GRAMMAR_DIR} and {_HARMONY_DIR}: the gate keys them by name")
+_GRAMMAR_FILES: tuple[str, ...] = tuple(sorted(_GRAMMAR_PATHS))
 
 # Keys that carry structure or prose, never a promoted measurement.
 _ENTRY_KEYS: frozenset[str] = frozenset({"value", "source", "sources", "combine"})
@@ -224,6 +234,9 @@ def check_the_grammar_directory_holds_the_three_promoted_files() -> None:
     assert (_GRAMMAR_DIR / "_readme.md").is_file(), "the grammar directory needs its _readme.md"
     for name in _CORE_FILES:
         assert name in _GRAMMAR_FILES, f"{name}: not promoted into {_GRAMMAR_DIR}"
+    assert _GRAMMAR_PATHS.get(_HARMONY_FILE) == _HARMONY_DIR / _HARMONY_FILE, (
+        f"the shared harmony {_HARMONY_FILE} must be checked here, from {_HARMONY_DIR} (cello_prelude_passage.md "
+        f"S5.3): a move that drops it from the gate stops checking the one grammar both preludes walk on")
 
 
 @pytest.mark.parametrize("name", _GRAMMAR_FILES)
@@ -234,27 +247,27 @@ def check_every_promoted_number_reproduces_its_mined_source(name: str) -> None:
     at M007 may be small (walk_free.yaml carries 11 entries) -- and the failure a count once stood in
     for, an entry whose `value`/`source` keys were mistyped so it silently stopped being checked, is
     caught exactly by `check_no_number_escapes_a_sourced_entry`: its numbers are left bare."""
-    checked = verify_document(_load_yaml(_GRAMMAR_DIR / name), name=name)
+    checked = verify_document(_load_yaml(_GRAMMAR_PATHS[name]), name=name)
     assert checked >= 1, f"{name}: promotes no entry at all"
 
 
 def check_no_promoted_file_outgrows_its_navigable_size() -> None:
     """M007: a data file splits into companions past ~200 lines rather than growing without end."""
     for name in _GRAMMAR_FILES:
-        lines = len((_GRAMMAR_DIR / name).read_text(encoding="utf-8").splitlines())
+        lines = len((_GRAMMAR_PATHS[name]).read_text(encoding="utf-8").splitlines())
         assert lines <= _M007_LINES, f"{name}: {lines} lines -- split it (M007, ~200)"
 
 
 @pytest.mark.parametrize("name", _GRAMMAR_FILES)
 def check_no_number_escapes_a_sourced_entry(name: str) -> None:
     """A number that is not promoted from the corpus is an authored constant; refuse it."""
-    assert_no_unsourced_number(_load_yaml(_GRAMMAR_DIR / name), name=name)
+    assert_no_unsourced_number(_load_yaml(_GRAMMAR_PATHS[name]), name=name)
 
 
 @pytest.mark.parametrize("name", _GRAMMAR_FILES)
 def check_every_entry_says_which_preludes_it_came_from(name: str) -> None:
     """R5 builds the major models first, so a pooled number must announce that it carries 1008."""
-    doc = _load_yaml(_GRAMMAR_DIR / name)
+    doc = _load_yaml(_GRAMMAR_PATHS[name])
     for trail, _entry, _base, preludes in _entries(doc, trail=name, base=None, preludes=None):
         assert isinstance(preludes, list) and preludes, f"{trail}: `preludes` is not a list"
         for work in preludes:
@@ -265,7 +278,7 @@ def _cited_mines() -> set[str]:
     """Every mined file the promoted grammar reads."""
     cited: set[str] = set()
     for name in _GRAMMAR_FILES:
-        doc = _load_yaml(_GRAMMAR_DIR / name)
+        doc = _load_yaml(_GRAMMAR_PATHS[name])
         for trail, entry, base, _preludes in _entries(doc, trail=name, base=None, preludes=None):
             paths = [entry["source"]] if "source" in entry else entry["sources"]
             cited.update(str(_full_path(path, base, where=trail)[0]) for path in paths)

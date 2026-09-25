@@ -36,8 +36,9 @@ plan_models:         cello_prelude
 # dispatch): `weave`, the rules' drawn form with Bach's walk on it and the woven surface.
 line_engine:         weave
 # The slice whose walk grammar (data/grammars/<slice>/walk_free.yaml: the free moves and the
-# applied-dominant shares) the harmonic walk follows -- the cello's own.
-walk_grammar:        cello_prelude
+# applied-dominant shares) the harmonic walk follows -- the bowed preludes' shared harmony, hand-read over
+# BWV 1007/1-1009/1 (cello_prelude_passage.md S5.3).
+walk_grammar:        bowed_prelude
 consort:             cello_solo
 # How many consecutive FIGURE WINDOWS the line holds its principal figure -- THE OPERATOR'S DIAL
 # (#0513, ruling 2026-09-21: "leave the hold length as a dial", lengthen it if the piece still sounds

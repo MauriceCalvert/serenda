@@ -7,12 +7,17 @@ mined file here) is a separate, deliberate act: re-mining a file here moves the 
 decision for *every* piece, so each file re-asserts its own published statistics at load and
 rejects a re-mine against a different population rather than adopting it silently.
 
-Three files sit at this root (two promoted grammars and one ruling); three subfolders hold their own stacks.
+Three files sit at this root (two promoted grammars and one ruling); four subfolders hold their own stacks.
 
 ## Map
 
 - **`device_schedule/`** — the live device-schedule grammars, figure-realisation recipes and cell
   vocabularies for the schedule Forms (preludes, motion_preludes, inventions). See its `_readme.md`.
+- **`bowed_prelude/`** — the bowed solo preludes' SHARED harmony, `walk_free.yaml` (the hand-read free walk
+  and applied-dominant shares of BWV 1007/1-1009/1), which every `solo_line` genre names as its
+  `walk_grammar:`; promoted verbatim from `data/mined/cello_preludes/census.yaml` and re-proved by
+  `tests/analysis/cello_prelude_grammar_test.py`. A change to its tables moves notes of both preludes. See
+  its `_readme.md`.
 - **`cello_prelude/`** — the solo cello prelude's promoted walk, line and style grammar (each with
   its M007 companion), every number a verbatim copy of a `data/mined/cello_preludes/` leaf and
   re-proved by `tests/analysis/cello_prelude_grammar_test.py`. See its `_readme.md`.
