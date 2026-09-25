@@ -5,8 +5,10 @@ renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), I
 `s/cello-c2` -- named key regions, `lands`, the landmark reader by class, the appended middle draw, the cello's
 records, and S5a, the V⁶₅ where each middle key's free bass enters (S5b, the seam re-fit, measured and refused) --
 measured, and REGISTERED before any compose of its pairs (§11.3: the L1 Frame lines, the exact fixed bars, the landmark
-lists, the alternates, the prediction, and the session's decision that C2 lands only if the rule holds); its read
-follows.** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+lists, the alternates, the prediction, and the session's decision that C2 lands only if the rule holds). C2 IS READ
+AND DOES NOT LAND (§11.4): 1 of 4 FIT (E♭ major), 31 of 31 credited items, 0 COPIED, no hard stop; it stays on
+`s/cello-c2`, master keeps C1, the renders are in `d:\downloads\serenda\OURS_cello_v2\`, and C3 opens on
+"Mechanical, bars copied".** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
 31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
 build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
@@ -3223,6 +3225,351 @@ alternates:
 ```
 
 ---
+
+### 11.4 The C2 read (2026-09-25)
+
+**Verdict: C2 does NOT land. Bob rated 1 of 4 FIT, and all 31 release items are credited:** the 30 of the C1 ledger,
+and A (g), which was missing in C1. E♭ major is FIT; E major, F minor and F♯ minor are NOT FIT.
+- Landing condition (c) fails on quality. Its C2+ clause fails as well:
+  - the target is gone in one piece;
+  - six C1 credited sentences are lost;
+  - new faults rank above the target in two.
+- No hard stop fired, and no read names a COPIED passage, so no alternate was composed.
+- Under the session's decision (§11.3), C2 stays on `s/cello-c2`, the renders are delivered anyway, and C3 follows.
+- **Chaz's call for C3 is §6.1's row "Mechanical, bars copied"**: rank 1 in E and E♭, and named in all four reads.
+- The prediction is left as registered (§11.3). Where the outcome differs, it is recorded here and never relabelled.
+
+In this section A–D are the registered pairs (A = E 1002, B = F minor 1006, C = E♭ 1012, D = F♯ minor 1002), never
+Bob's letters.
+
+**What ran.** `output\c2\tools\read_compose.sh` ran on `s/cello-c2` at `349538489`, the registration commit
+`2ba0fbcc4`'s successor. That successor is a correction of this section's text plus the violin `frame.yaml`'s
+`rulings:` header: two quoted rulings, with no record value, no code and no cello data. The script composed each
+registered pair exactly once, into a directory that did not exist before, from a clean tree, then ran the anti-copy
+CLI on `canonical.db`:
+
+| Pair | Metre | Bars | Notes | Checker | Anti-copy (HARD; LANDMARK lines) |
+|---|---|---|---|---|---|
+| A · E major 1002 | 4/4 | 30 | 471 | 0 errors, 0 warnings | 0; `home ours 7-11 BWV 1012/1 22-29`, `M4 ours 21-21 BWV 1012/1 7-7` |
+| B · F minor 1006 | 3/4 | 25 | 295 | 0 errors, 0 warnings | 0; `M3 ours 15-15 BWV 1010/1 13-13` |
+| C · E♭ major 1012 | 3/4 | 25 | 295 | 0 errors, 0 warnings | 0; the four 1010/1 lines (statement 2–6, M1 7, approach 18–21, arrival 22–23) |
+| D · F♯ minor 1002 | 4/4 | 25 | 391 | 0 errors, 0 warnings | 0; `M1 ours 7-7 BWV 1012/1 7-7`, `M2 ours 9-13 BWV 1012/1 12-15`, `M4 ours 16-16 BWV 1007/1 6-6` |
+
+- **The registration check: 0 mismatches.** `output\c2\read\compare_c2.py` parses every registered value from this
+  document's §11.3 text and makes 251 checks. It found 0 mismatches and 0 document inconsistencies, and it needed no
+  correction.
+  - Parsed and matched: the L1 Frame lines, the departures' `L1 Surface` entries, every fixed bar by MIDI (69), M2's
+    last two bars (8, each on a registered writing and on the path its trace's harmony took), the summits as emitted,
+    the bars and notes, the range with the apex the unique maximum, the `Faults:` lines, and the LANDMARK lines.
+  - It also checks every fixed-bar certainty:
+    - the 11 V⁶₅ → I confirmations;
+    - the units;
+    - the copies;
+    - the four locksteps;
+    - the 19 bass seams;
+    - the −19 and +17 leaps;
+    - the top lines through the middle.
+  - It parses §11.3 at `2ba0fbcc4` too. All 11 registered blocks are identical, so the successor moved no registered
+    value.
+  - It can fail: `mutate_c2.py` doctored copies of the composes, and 13 of 13 mutations were refused on their named
+    checks.
+- Every compose and every anti-copy run exited 0, so the backstop was silent. Each report prints `NO LANDMARK ROWS:
+  BWV 1006/1` and `0 HARD, 0 flagged`. `tempo_bpm: 59` is in every `.brief`.
+- Range: E E2–G♯4, F minor F2–A♭4, E♭ E♭2–G4, F♯ minor F♯2–A4. No note is below T, and each apex sounds once.
+- The varying bars:
+  - M2 took `I II I V I` in E and F minor, and `I II I II I` in E♭ and F♯ minor.
+  - The arrivals took I I (E, E♭) and i V (F minor, F♯ minor).
+  - F minor's approach took V V i. Its bar 18 repeats bar 17.
+- The notes hold 23 bars that repeat an earlier bar (`copies_c2.txt`): E 7, F minor 5, E♭ 7, F♯ minor 4.
+
+**Bob's four blind reads.** One reader per piece, by the §7.11 protocol: `workflow/bob.md` and one `piece_X.note`,
+each byte-identical to its compose. The key (`output\c2\read\bob_key_PRIVATE.txt`) is shuffled from the registration's
+order: piece_A = D, piece_B = A, piece_C = B, piece_D = C.
+
+| Pair | His letter | Bars | Verdict | His one sentence |
+|---|---|---|---|---|
+| A · E major | B | 30 | NOT FIT | *"Nice, solid E-major cello arpeggios, but it goes round the same two chords for ages and only starts going anywhere a few bars before it ends."* |
+| B · F minor | C | 25 | NOT FIT | *"A tidy, sombre little study: it sighs its way down, rocks in place for a while, flicks up to its peak, then plays its opening again and stops."* |
+| C · E♭ major | D | 25 | **FIT** | *"A tidy little arpeggio prelude that changes chords politely, sticks on a few bars, and ends by replaying its own opening."* |
+| D · F♯ minor | A | 25 | NOT FIT | *"A tidy, pleasant broken-chord prelude that knows where it is going, but plays the same pattern all the way there and slips a gear just before the climax."* |
+
+**His top three faults per pair**, in his ranking and words, mapped to §11.3's prediction and §6.1's rows:
+
+| Pair | # | Bars | Bob's words | Predicted | §6.1 row |
+|---|---|---|---|---|---|
+| A | 1 | 2–6, 27–28 (and 29) | *"A two-bar treadmill."* … *"bars 2, 4 and 6 are identical, and so are bars 3 and 5. Bar 2 then comes back unchanged at bars 27 and 28"* | A1, rank 1 | Mechanical |
+| A | 2 | 7–11, 14–18 | *"One texture for ten bars, and the second five bars are the first five moved up a fifth, note for note."* | A2, rank 2 | Mechanical (+ pin stasis) |
+| A | 3 | 22–23 | *"IV to V is played by sliding the whole chord shape up a tone"* … *"parallel octaves (A2/A3 to B2/B3) and parallel fifths (A2/E3 to B2/F#3)"* | new fault: the lockstep 22→23 | — (§11.2's lockstep; S5b refused) |
+| B | 1 | 10–14 | *"Five bars of treading water."* … *"A fifth of the piece goes nowhere, and it goes there by relaxing, at the point where a prelude should be building."* | **not predicted** | Stasis in the pin bars |
+| B | 2 | 21–24 | *"The close is assembled from spare parts."* | B2 | Mechanical |
+| B | 3 | 3–9, 15–22 | *"One chord per bar, broken the same way 14 times"* | not predicted for B | "No melody on top" / devices |
+| C | 1 | 3–4, 19–20, 22–23 | *"Whole bars repeated literally, note for note, with the bar next to them."* | C6 in part; 3 = 4, 5 = 2 and 19 = 20 not in C's row | Mechanical |
+| C | 2 | 22–25 | *"The close is second-hand."* | C6 | Mechanical |
+| C | 3 | 2–8, 14–23 | *"Mechanical surface. 17 of 25 bars use one 12-note mould"* | not predicted for C | "No melody on top" / devices |
+| D | 1 | 17–18 | *"the whole D-major chord slides down a semitone onto C# as one block: a gear slip at the piece's hinge."* | new fault: the lockstep 17→18, predicted; its rank 1 was not | — (§11.2's lockstep) |
+| D | 2 | 2–8, 14–20, 22–23 | *"One stencil."* | D2 | "No melody on top" / devices |
+| D | 3 | 9–13 | *"Five bars prolong A major with one four-note cell played four times a bar"* … *"so the relative major is prolonged but never confirmed, and the middle of the piece idles."* | D1 (predicted rank 1); *"never confirmed"* not predicted | Stasis in the pin bars (+ nothing pulls) |
+
+- Exact copies lead A and C. They are named in all four reads: A1; B2 and B4; C1 and C2; D4.
+- The pin's stasis leads B and is named in all four: A2, B1, C6, D3.
+- The lockstep into the dominant pedal leads D and is A3.
+- *"Every note a chord tone"*, one template, is in all four (A7, B3, C3, D2). It was predicted for D only.
+
+**The rest of his faults, against the prediction:**
+- **Predicted and seen:**
+  - A5 (the V region; A6's E2 → A♯2, *"a bass leap of an augmented fourth"*);
+  - A6 (*"The climax is only one step up."*, A5 predicted);
+  - B5's 16→17 (the lockstep seam, heard as *"an augmented second in the line the ear follows"*);
+  - C5 (the F4 ceiling);
+  - C6 (the drumming B♭3);
+  - D4 (the pasted close);
+  - D7's 6–7 (the upper leaps at 6→7).
+- **Not predicted:**
+  - A4, the bare fifths at 11 and 18 (C1's A4, carried by the unchanged pins);
+  - A7;
+  - B4 (*"Bar 18 repeats bar 17 exactly"*, the approach path V V i);
+  - B5's 5→6;
+  - B6 (*"sounds like a flourish, not an arrival"*);
+  - C4 (*"leaves out the leading note D in both octaves"*: C1's predicted fault 8, named for the first time);
+  - D5 (the dominant pedal on C♯3);
+  - D6 (the string crossings: C1's predicted fault 6, named for the first time);
+  - D7's 15–16;
+  - D8 (*"The leading note E#4 near the top of the cadence falls to C#4"*).
+- **Predicted and NOT seen:**
+  - **C's lurch.** It was predicted certain and heavier, possibly rank 1: stop 7's likeliest route (P ≈ 0.3). He
+    credits it instead: *"A rising augmented fourth to A2 (bar 7), which is bold but carried by its resolution up to
+    Bb2 (bar 8)."* and *"Bar 7 is the first real event."*
+  - The major approach copies, A 23 = 13 and C 18 = 8, both certain.
+  - B's six-four at 10, B4's height and B5 as a fault.
+  - The unit three times. He credits it: *"three applied dominants"* … *"Each one resolves properly"*.
+  - The 1007/1 row at D 16 and 1012/1's order.
+  - D's G4 at 16 before E♯4. He credits the climb: *"G4 at 16, A4 at 21"*.
+  - The bare B♭–F at C 13. Its path was not taken.
+
+**The target, "nothing pulls / no middle", before (§7.16) and after:**
+
+| Pair | Before | After | Outcome |
+|---|---|---|---|
+| A | A3: *"The harmony has almost nowhere to go."* | *"Bars 12-26: a sound tonal plan, clearly paced"*; *"Bars 19-26: the top voice has a real arch."*; against, A5 (rank 5): *"never confirmed by a root-position cadence."* … *"The new key is announced, never settled."*; *"There is no minor-mode passage"* | reduced; rank 3 → 5 |
+| B | B1: *"The move to Ab major is only touched, never confirmed."* | *"The relative major, Ab, is reached in bar 9 through Eb7/G (bar 8) and held through bar 14."*; *"The key plan is sound and you can hear it"*; then B1 at the pin: *"A fifth of the piece goes nowhere"* | key clauses gone; the stasis is rank 1 at the unchanged pin |
+| C | C1: *"There is no middle."* | *"Bars 14-17 are the best four bars."* … *"There is real harmonic pull here (high confidence)."* | **gone**; FIT |
+| D | D5–D6: *"no sequence, no second key and no working-out"* | *"Bars 14-17 are a real small sequence"*; *"The key scheme is i - III - iv - VI - V - i"*; against, D3: *"never confirmed"*; *"A major (7-13), reached through E7/G#, never by a root-position V-I"* | reduced |
+
+- The confirmation holds in the notes: V⁶₅ over the leading tone → I on its root, 11 of 11.
+- E and F♯ minor refuse it, and they name the first inversion. Every middle key enters on its dominant's third (G8,
+  G12), so no middle key in any pair has a root-position V. He is right on the notes.
+- New faults rank above the target in A (A3, the lockstep 22→23) and D (D1, the lockstep 17→18). In B, the rank-1
+  fault is the pin whether it is read as the target relocated or as a new fault.
+
+**The credits.** Chaz re-matched each of the 30 C1-ledger items (§6.4) and A (g) to Bob's C2 words, under C1's
+preconditions:
+- a credit exists only in his text;
+- a counter-fault is recorded beside it and does not cancel it;
+- (g) needs the dominant pedal, the peak over it and a real cadence;
+- (i) needs the bass on beats 1 and 3 and the bass as a line of its own.
+
+Every quotation is in `output\c2\read\adjudication.md` §3.
+
+| Item | A · E major | B · F minor | C · E♭ major | D · F♯ minor |
+|---|---|---|---|---|
+| (a) key over a tonic pedal | kept | kept | kept (C4, the run without D, beside it) | kept |
+| (b) the opening comes back | re-credited: *"It comes back at bar 29 as a frame"* | kept (descriptive) | kept: *"a neat mirror of the opening fall"* | kept: *"make a sensible frame"* |
+| (c) bass on a fixed beat, fixed register | kept | kept | re-credited: *"one 12-note mould (bass, then x y z \| x y z y \| x z y z)"* | kept |
+| (d) one shape held, re-voiced | re-credited: *"The figure keeps the same shape whatever the chord"* | re-credited: *"the harmony just changes underneath the same shape"* | re-credited: *"all resolved correctly by step"* | kept |
+| (e) a fixed voice against a walker | kept | re-credited: *"Figure B (10-14) rocks across the strings around the held note Ab3"* | kept (9–13): *"Bars 9-13 give true contrast."* | kept (9–13) |
+| (f) summit by a run | kept: *"a proper dominant approach"*; *"the surge is the piece's best-prepared moment"* | kept: *"The peak is saved and it arrives."* | kept | kept (21) |
+| (g) dominant pedal, peak, real cadence | **NEWLY credited**: *"The structural cadence is at 26-27: the dominant held from bar 23 resolves, with the bass falling B2 to E2, onto a root-position tonic."*, and *"a cadential 6/4"* | kept, and *"a proper cadential 6/4 (17-20)"* | kept, and *"V, I6/4 twice, then V"* | kept (18–22) |
+| (h) an open string against the walker | — | — | — | kept: *"Bars 9-13 use the open A string as a ringing pedal."* |
+| (i) bass as its own line, beats 1 and 3 | re-credited: *"It is a good, directed bass, the best-written line in the piece."* | — | — | kept: *"This is the best-composed line in the piece (high confidence)."* |
+| **Credited** | **8 of 8** | **7 of 7** | **7 of 7** | **9 of 9** |
+
+**31 of 31.** Predicted: 27 to 30 of the 30, with A (g) still missing (P ≈ 0.7).
+- **A (g) is credited: a prediction miss in the favourable direction.**
+  - A correlate, not a traced cause: C2's arrival drew I I (27–28), where C1's took ii (*"Bar 25 adds a plagal
+    colour over the E pedal"*).
+  - He names the I⁶₄ at 24.
+- **The at-risk rows all stay credited:**
+  - A (f): *"It is approached well."* became *"a proper dominant approach"*.
+  - A (i) and D (i): the new routes are themselves credited. *"Bars 18-20: the bass rises chromatically"*; *"climbs
+    chromatically A#2-B2-C#3-D3 through B minor and D major"*.
+  - B (d), C (d) and D (d): re-credited or kept.
+- The two non-ledger sentences at risk: B's long line is kept (*"Eb4 (12-15), E4 (17-18), F4 (19), then Ab4 (20)"*),
+  and D's lift is credited by new words (*"The top strand climbs over the whole piece"*).
+- **L5, item (i):**
+  - not refuted, with the scope as in C1: a line across bars;
+  - nearest yet: D, *"The implied strands are clearly separated, with the bass on the strong beats and three upper
+    strands that never merge into one"*;
+  - against it: *"The figure never states a line."*;
+  - *"Heard as 2 melodies"* is in no read. E credits a melody over the legs, 19–26 only: *"It is the only stretch
+    where a melody comes out of the figuration"*.
+
+**Six C1 credited sentences are lost** (§6.3's *"no credited sentence lost"* fails):
+
+| Pair · item | C1 | C2, at the same bars |
+|---|---|---|
+| B (e) | *"Bars 11-15 are the best passage."* | the same notes (now 10–14; §11.3 "K") are B's TOP fault: *"Five bars of treading water."* |
+| B (d) | *"Shared notes stay put and the others move by step … not a jump."* | *"Here they freeze in bars 12-14 and 17-18"*, and the augmented seconds at 16→17 and 5→6. The predicted cause, the 7→8 leaps, did not occur in this stream (each rank ≤ 2 semitones) |
+| B (g) | *"bar 16 returns at bar 18 (dominant - tonic six-four - dominant)"* | approach path V V i (registered at risk, P .110): *"Bar 18 repeats bar 17 exactly"* |
+| A (b) | *"… bar 24 is bar 2, so the listener hears the piece come home."* | the arrival 27–28 = 2 is inside A1 |
+| A (f) | *"The return is earned."* | *"the piece ends by repeating its opening rather than having earned a close."* |
+| A (d) | *"Chords connect smoothly … (for example 2->3: G#->F#, E->D#)."* | the same motion as A1's evidence: *"The only movement in 2-6 is a neighbour-note rocking (G#-F#, E-D#) over a bass that does not move."* |
+
+**L7, re-read as §6.1 requires before V1.1's C1 law.** The arrival's re-sounding of the statement's bars is faulted
+in all four reads and credited in none. The head's return with the final rise is credited as the frame in three: A,
+C and D.
+
+**The COPIED adjudication** (§7.14, fixed before the read). **0 COPIED namings.** Unlike C1, every read fills
+`copied[]`, and every entry is labelled a resemblance by Bob:
+
+| Pair | Named | Ours / source bars | His words | On the list? | Adjudication |
+|---|---|---|---|---|---|
+| A | BWV 1009/1 | 1–2 / *"about 1-3"* | *"family resemblance only, not a copy"* | yes, transposed (head class) | RESEMBLANCE: < 4 bars |
+| A | BWV 1007/1 | 2–6 / 1–4 | *"different chords (I-V-I-V-I here, I-IV-V-I there) and a different figure"* | no | RESEMBLANCE: not one-to-one; plan denied |
+| B | BWV 846, BWV 1007/1 | 3–7 / 1–4 | *"The notes, the figure and the bar-by-bar chord plan all differ"* | yes, transposed (1007/1 1–6's plan) | RESEMBLANCE |
+| C | BWV 1009/1 | 1–2 (and 24–25) / 1–2 | *"Family resemblance only, NOT a copy."* | yes, transposed (head class) | RESEMBLANCE: < 4 bars |
+| C | BWV 846 | 2–23 / *"no bar-for-bar correspondence"* | *"Method only, NOT a copy"* | no | RESEMBLANCE: no mapping |
+| D | **BWV 1007/1** | **2–5 / 1–4 (four bars, one-to-one)** | *"Family resemblance, not a copy. Both use the stock tonic-pedal opening plan (I - IV6/4 - dominant over the pedal - I, bass on beats 1 and 3), but the notes, figure, key and mode are all different, and ours departs from the plan at bar 6."* | **yes, transposed** (C1's near-miss) | **RESEMBLANCE** (below) |
+| D | BWV 846 | 2–8 / 1–7 | *"The chords, pattern and destination all differ"* | no | RESEMBLANCE |
+
+- B's read stands. Its one landmark, M3 15 against 1010/1 13, is not named: he calls bar 15 *"the best moment"*.
+- C's naming is not COPIED, so the A♭ major 1012 alternate is not composed.
+- **D's entry is the nearest approach in any cello read, and it is RESEMBLANCE.**
+  - It is the first `copied[]` entry to map four bars one-to-one on a listed entry, and he affirms a shared plan bar
+    for bar.
+  - §7.14 filters Bob's COPIED namings. It never promotes one he labels a resemblance. Asked the D-b question, he
+    answered *"Family resemblance, not a copy."*
+  - *"the stock … plan"* is the rule's own *"outline/layout is borrowed"*.
+  - He denies the notes and the figure in the same sentence. The HARD gate, which needs contour AND roots, passes the
+    passage by design.
+  - It is ledger L1's watch item, and the operator is told (§9.2). Whether the G♯ minor alternate would draw the same
+    statement path is not measured.
+
+**The landing rule (§6.3), as measured.**
+- **(a)** The violin screen: `output\c2\screens\regfix.log`, 24 of 24 files, 0 bytes, against master `f25217ab5`. It
+  ran on `2ba0fbcc4` plus exactly the two tracked files `349538489` commits. The committed tip itself was not
+  re-screened. That is the orchestrator's check at any landing.
+- **(b) Holds.**
+- **(c) FAILS:**
+  - **1 of 4 FIT**, where at least 3 are required;
+  - no read's TOP fault is a stop-9 category, and no read names a COPIED passage;
+  - the C2+ clause fails independently: the target is gone in C only, six credited sentences are lost, and new faults
+    rank above the target in A and D, with B's rank 1 the pin.
+- **(d) Holds, with this record:** "1 of 4 FIT", "31 of 31", every prediction miss below.
+
+**The instrument's variance, measured on identical notes** (the session's note, for the operator). F minor's pin
+passage is note-identical in C1 and C2 (§11.3 "K": the same pin, walker and path, re-barred 11–15 → 10–14). C1's
+blind reader called it *"Bars 11-15 are the best passage"*; C2's blind reader, on the same notes, ranks it first among
+the faults: *"Five bars of treading water."* One blind read per piece is the §7.11 protocol, and the landing rule
+counts its verdicts; the FIT count held at 1 of 4 while the FIT piece changed (F minor → E♭). The rule is kept as
+registered, and no piece is re-read: re-reading after a verdict is the re-draw the protocol forbids. Whether the gate
+should read each piece more than once is a change to register before a read, and it is the operator's to rule.
+
+**Hard stops (§11.3's read list).** None fired.
+
+| Stop | Result |
+|---|---|
+| 1 frame lines, bars, notes | Held (`compare_c2.txt`) |
+| 2 fixed bars, M2, summit, departures, range | Held: 69 fixed bars, 8 M2 bars, 11 departures, T..apex |
+| 3 checker, exits | Held: 0 errors; every exit 0 |
+| 4 anti-copy | Held: 0 HARD; LANDMARK lines exact |
+| 5 COPIED | Held: 0 COPIED namings |
+| 6 composes | Held: one per pair; no alternate; no redraw |
+| 7 a stop-9 category as a TOP fault | Held: each checked below |
+| 8 the tree | Held. The tip `349538489` is the registration's text-only correction: no `.py`, test or cello data changed; §11.3's 11 registered blocks are identical at both commits; the tree is clean; `common.constants` resolves under it; anti-copy ran on `canonical.db` |
+| 9 the violin | Held on the last screen (landing (a)) |
+
+**Stop 7, the TOP fault only**, each checked against its strongest case:
+- **A:** *"A two-bar treadmill."* It is repeats, none of the four categories. He finds the frame: *"the frame works"*.
+- **B:** *"Five bars of treading water."*
+  - Strongest case: one figure for the whole middle.
+  - Rejected: the middle is 8–16, and he names two figures in it, *"Figure A (3-9, 15-22)"* and *"Figure B
+    (10-14)"*. His `key` field places every region.
+- **C:** *"Whole bars repeated literally"*. It is repeats, and the read is FIT.
+- **D:** *"slides down a semitone onto C# as one block: a gear slip"*.
+  - Strongest case: a lurching bass.
+  - Rejected: the bass moves one semitone, D3 → C♯3, and the fault is the parallel motion of every rank. The
+    category's lineage is a bass leap. He finds the frame: *"make a sensible frame"*.
+
+**The prediction against the outcome.**
+- **Hits:**
+  - every gate;
+  - COPIED 0, with D the likeliest;
+  - A and D NOT FIT;
+  - A1 and A2 at ranks 1 and 2;
+  - B's key clauses gone;
+  - D's sequence and second key credited;
+  - the locksteps named in A and D;
+  - no ledger item lost.
+- **Misses:**
+  - **B was predicted FIT (P ≈ 0.75) and is NOT FIT.**
+  - **C was predicted NOT FIT and is FIT.** The count, 1, matches the expected 1.15. The piece is the wrong one.
+  - A (g) is credited.
+  - Four credited sentences registered K or unregistered are lost: B (e), A (b), A (f), A (d).
+  - B (d)'s loss has another cause than the predicted one.
+  - D's lift is credited.
+  - The target is not gone in B.
+  - The confirmation is refused in A and D.
+  - A's *"no minor-key region"* stays (*"There is no minor-mode passage"*).
+  - No sequence is named in A or C.
+  - C's lurch is not a fault.
+  - D1 is rank 3, not 1.
+  - The approach copies are not named.
+  - The chord-tone template is named in all four, not D alone.
+  - Eleven faults were not predicted at all (A4, A7, B1, B3, B4, B6, C3, C4, D5, D6, D8), and five only in part
+    (A5, B5, C1, D3, D7).
+
+**Chaz's next-stage call.**
+- **The plurality top fault is "Mechanical, bars copied"**: rank 1 in A and C.
+
+  | Row | Rank-1 fault in | Also named in |
+  |---|---|---|
+  | Mechanical, bars copied | **A, C** | B2, B4, D4 (4 of 4; mean rank 2.0) |
+  | Stasis in the pin bars | B | A2, C6, D3 (4 of 4; mean rank 3.0) |
+  | The lockstep into the pedal (§11.2) | D | A3 |
+  | Every note a chord tone; one template | — | A7, B3, C3, D2 |
+
+- **Its two named causes, at Bob's bars.** Every copy he names is exact (21 of 21, `copies_c2.txt`):
+  - **The arrival re-sounds the statement's bars:** A 27, 28; B 21, 22; C 22, 23; D 22, 23. That is 8 bars, in all
+    four reads.
+    - The arrival row in `frame.yaml` `sections` is the statement's kind, `passage: fall, bass: tonic`.
+    - `lengths.arrival: 2` is `door: provisional`.
+    - `solo_line_passage_ranks.fall_voicing` gives a passage's first bar the close voicing, `(bass,) + found[0]`, and
+      every later bar the least-motion voicing (`refit.fall: least_motion`). So an arrival opening on I over T writes
+      the statement's first bar.
+  - **A held fall re-sounds a bar in its own run:** the statement's A 4, 5, 6; C 4, 5; D 5; the approach's B 18 and
+    C 20. That is 8 bars, in three reads. `fall_voicing` is a pure function of the chord and the bar before, so a root
+    path that repeats a root repeats the bar.
+  - **The head's return** (A 29; B 23–24; C 24; D 24) is designed (Q4, L7), and is credited as the frame in A, C and
+    D. **Keep it.**
+- **Its candidates are §6.1's row:** the violin V1.1 laws C1 (*"the close copies nothing but the return"*) and RET
+  (held-run returns), stated as cello records, and §7.17's measured R (`least_motion_fresh`).
+- **Before any C3 build:**
+  1. Audit V1.1b's laws, read-only on the paused `s/violin-v11`, and §7.17's R measurement.
+  2. Resolve one named conflict. R keeps Bach's adjacent repeats legal (13 of 20, 3 pieces), and Bob names three
+     adjacent repeats (C 3 = 4, 19 = 20; B 17 = 18). His sentence is the spec.
+  3. Guard C, the FIT piece: its 9–13, its 14–17 and its frame.
+  4. Guard every sentence credited in §3 of the adjudication.
+- **The rejected targets, and the harm of each:**
+  - **The pin's stasis.** It is aimed at B's top fault only. It puts (e) at measured risk in all four and (h) in D.
+    §7.17's P: *"D (e) false by construction; fails 9 of 102 placements as specified"*. It leaves A's and C's rank-1
+    copies.
+  - **The lockstep.** It re-opens S5b, measured and refused (apex − 1 spent in minor 40 of 40; the (d) guard failed at
+    the seams; it caused the major approach copy), and it fixes one rank-1 fault.
+- **Told to the operator:**
+  - A copies stage leaves B's rank 1 (the pin) and D's rank 1 (the lockstep), and A's eleven-bar tonic stall. On the
+    reads' own words it reaches at most 2 of 4, so it is predicted not to land.
+  - The NOT FIT pieces carry three different rank-1 faults, and the chord-tone template is in all four. One fault
+    per stage needs at least two more stages after C3 before 3 of 4 is in reach, against §6.5's budget.
+
+Evidence (`output\c2\read\`):
+- `compose\` (the four pairs' outputs, `exits.txt`, `tip_sha.txt`, `tip_status.txt`, `anticopy_*.txt`);
+- `compare_c2.py` → `compare_c2.txt`;
+- `mutate_c2.py` → `mutate_c2.txt`;
+- `copies_c2.py` → `copies_c2.txt`;
+- `bob\piece_A.note` … `piece_D.note` and `bob_key_PRIVATE.txt`;
+- `adjudication.md` (Chaz, with Bob's four reads quoted);
+- the prediction, `output\c2\build\prediction_c2.txt`, written first;
+- the violin screen, `output\c2\screens\regfix.log`.
 
 ## Evidence index
 
