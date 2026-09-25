@@ -64,14 +64,13 @@ import plan_census_solo as solo
 from nvoice_code_state import PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state
 from nvoice_plan_population_load import POPULATION_FILE, PlanKey
 from nvoice_plan_read import DONE, plan_read
-from nvoice_reporter_shell import approved_plans, file_sha256, plan_seeds, population, stage
+from nvoice_reporter_shell import MATCH, MISMATCH, approved_plans, file_sha256, plan_seeds, population, stage
 from nvoice_settings import PROVENANCE_FILE
 
 TOOL = "tools/nvoice_s1_4_reporter.py"
 DEFAULT_TOPIC = REPO / "data" / "mined" / "nvoice" / "s1_4_solo"
 CENSUS_TOPIC = census.DEFAULT_TOPIC   # the S0 plan census: the population, the P4 referent, census (i) and (iii)
 ARTEFACT = "solo_solve.yaml"
-MATCH, MISMATCH = "match", "mismatch"
 SOLO_ROW_KEYS = ("genre", "seed", "blocks")                                  # the census (iii) columns read here
 SOLO_BLOCK_KEYS = ("start", "end", "dropped_voice", "seats_inside", "seat_before", "after_reason")
 SEAT_KEYS = ("bar", "voice", "midi")

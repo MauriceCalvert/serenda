@@ -48,14 +48,13 @@ import plan_census_seats as seats
 from nvoice_code_state import PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state
 from nvoice_plan_population_load import POPULATION_FILE, PlanKey
 from nvoice_plan_read import DONE, plan_read
-from nvoice_reporter_shell import approved_plans, file_sha256, plan_seeds, population, stage
+from nvoice_reporter_shell import MATCH, MISMATCH, approved_plans, file_sha256, plan_seeds, population, stage
 from nvoice_settings import PROVENANCE_FILE
 
 TOOL = "tools/nvoice_s1_3_reporter.py"
 DEFAULT_TOPIC = REPO / "data" / "mined" / "nvoice" / "s1_3_seat"
 CENSUS_TOPIC = census.DEFAULT_TOPIC   # the S0 plan census: the population, the P4 referent, census (i)
 ARTEFACT = "seat_solve.yaml"
-MATCH, MISMATCH = "match", "mismatch"
 CENSUS_KEYS = ("genre", "seed", "bar", "window", "class", "head_seat")   # the census (i) columns read here
 Window = tuple[str, int, int]            # (genre, seed, bar): a first window
 CensusRows = Mapping[tuple[str, int, int, int], Mapping[str, object]]

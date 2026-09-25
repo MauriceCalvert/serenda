@@ -8,9 +8,10 @@ threads it (prelude_voices.md sec 10 S1.5a; the S1.5a build plan, "Commit R" ste
 
 THE POPULATION is the S0 plan census's (`data/mined/nvoice/plan_census_2v/plan_population.yaml`), narrowed to the
 genres of the Forms that render through the shared span loop -- a model requiring a texture preset -- and read off
-their files, so no genre is named in code (M010); `--plans` narrows it further for a trial. The P4-APPROVED plans are
-the census registration's referent plus each `--approved genre:seeds`, marked per plan. The CLI shell (the
-arguments, the population, the approved plans, the staging order) is the nvoice reporters' shared one
+their files, so no genre is named in code (M010); `--plans` narrows it further for a trial, and a plan of any other
+genre is refused. The P4-APPROVED plans are the census registration's referent plus each `--approved genre:seeds`,
+marked per plan. The CLI shell (the arguments, the spun-path population and its models, the approved plans, census
+(vii)'s rows with their digest, the provenance record, the staging order) is the nvoice reporters' shared one
 (`nvoice_reporter_shell`). Per plan the render layer (`nvoice_s1_5a_render`) composes A and B in process and the rows
 layer (`nvoice_s1_5a_rows`) reads them into its tables and R-data's stops.
 
@@ -28,7 +29,8 @@ by `--folder name=genre:seeds` (the folders the stage's confirming compose write
 `nvoice_note_delta` listed set (`note_delta_listed` v1) of the folder's moved pieces, keyed by the stem their files
 are named by (`driver_pipeline.output_stem`), and validated by `load_listed` once written -- and beside it
 `<name>.predicted.yaml`, each moved piece's per-cell changed count and `.trace` delta per line prefix; and
-`provenance.json`, written LAST, stamping the sha256 of the registration, the population and census (vii).
+`provenance.json`, written LAST, stamping the sha256 of the registration, the population and census (vii) -- the
+shell's record (`provenance_record`), to which this reporter adds its folders.
 
 A PRE-S1.5a-B INSTRUMENT: `main` asks `assert_not_landed` FIRST -- once B deletes `render_spans`' `thread_companions`
 gate there is no unthreaded production left to compare against, and the reporter refuses by that name; it is
@@ -38,7 +40,6 @@ before the first plan and again before anything is written.
 from __future__ import annotations
 
 import argparse
-import datetime
 import inspect
 import re
 import sys
@@ -52,14 +53,12 @@ import census_nvoice_plans as census
 import nvoice_s1_5a_render as render_layer
 import nvoice_s1_5a_rows as rows_layer
 import plan_census_candidates as candidates
-from common.testing.spun_plans import genres_on, spun_path_forms
-from composition_model import MODELS
 from composition_model.base import CompositionModel
-from nvoice_code_state import PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state
+from nvoice_code_state import REPO, plan_draw_state
 from nvoice_note_delta import LISTED_SCHEMA, LISTED_VERSION, load_listed
-from nvoice_plan_population_load import POPULATION_FILE, PlanKey
 from nvoice_plan_read import brief_dict, tally
-from nvoice_reporter_shell import approved_plans, file_sha256, plan_seeds, population, stage
+from nvoice_reporter_shell import (MATCH, MISMATCH, approved_plans, plan_seeds, provenance_record,
+                                   spun_population, stage, staged_rows)
 from nvoice_settings import PROVENANCE_FILE
 from realizer.companion_state import NONE
 from realizer.span_render_loop import render_spans
@@ -68,7 +67,6 @@ TOOL = "tools/nvoice_s1_5a_reporter.py"
 DEFAULT_TOPIC = REPO / "data" / "mined" / "nvoice" / "s1_5a_companion"
 CENSUS_TOPIC = census.DEFAULT_TOPIC   # the S0 plan census: the population, the P4 referent, census (vii)
 ARTEFACT, LISTED, PREDICTED = "s1_5a_companion.yaml", ".listed.yaml", ".predicted.yaml"
-MATCH, MISMATCH = "match", "mismatch"
 CENSUS_KEYS = ("genre", "seed", "bar")   # the census (vii) S1.5a columns read here
 Folder = tuple[str, tuple[int, ...]]     # a confirming-compose folder's plans: (genre, seeds)
 _FOLDER_NAME = re.compile("[A-Za-z0-9_-]+")   # a folder name: a plain file-name stem, nothing a path parses
@@ -82,13 +80,6 @@ def assert_not_landed() -> None:
         "the companion state and there is no unthreaded compose left to measure the move from. A pre-S1.5a-B "
         "instrument: reproduce its artefact at the commit its provenance names "
         "(data/mined/nvoice/s1_5a_companion/provenance.json)")
-
-
-def spun_models() -> dict[str, CompositionModel]:
-    """genre -> its model, for every live genre on a Form that renders through the shared span loop (a Form requiring
-    a texture preset), read off the genre files -- through the spun-path plan tests' own statement of both
-    (`common.testing.spun_plans`: `spun_path_forms`, `genres_on`), never restated here."""
-    return {genre: MODELS[form] for form in spun_path_forms() for genre in genres_on(form=form)}
 
 
 def folder_arg(text: str) -> tuple[str, Folder]:
@@ -164,21 +155,6 @@ def totals(*, per_plan: Sequence[Mapping[str, object]]) -> dict[str, object]:
                       for name in rows_layer.STOPS}}
 
 
-def provenance(*, topic: Path, keys: Sequence[PlanKey], approved: set[tuple[str, int]],
-               folders: Mapping[str, Folder], registration_sha256: str) -> dict[str, object]:
-    """The run's record, its draw path ASSERTED clean over the whole import closure; nothing written."""
-    return {"tool": TOOL, "run_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-            "plans": [list(key) for key in keys], "p4_approved": sorted([list(a) for a in approved]),
-            "folders": {name: [genre, list(seeds)] for name, (genre, seeds) in folders.items()},
-            "census": {"topic": CENSUS_TOPIC.relative_to(REPO).as_posix(), "registration_sha256": registration_sha256,
-                       "population_sha256": file_sha256(path=CENSUS_TOPIC / POPULATION_FILE),
-                       "candidates_sha256": file_sha256(path=CENSUS_TOPIC / candidates.ARTEFACT)},
-            "code": plan_draw_state(out_dir=topic),
-            "dirty_measurement_files": sorted(set(dirty_paths(roots=PLAN_MEASUREMENT_ROOTS)) & set(import_closure())),
-            "artefacts": [ARTEFACT, *(f"{name}{suffix}" for name in folders for suffix in (LISTED, PREDICTED)),
-                          PROVENANCE_FILE]}
-
-
 def report(*, per_plan: Sequence[Mapping[str, object]], total: Mapping[str, object],
            check: Mapping[str, object]) -> None:
     for p in (p for p in per_plan if p["cells"] or p["stops"]):
@@ -206,8 +182,9 @@ def main(*, argv: Sequence[str]) -> int:
     assert_not_landed()   # by its own name, before any plan is composed
     topic = args.topic.resolve()
     plan_draw_state(out_dir=topic)   # a dirty draw path refuses before a single plan is composed
-    reg, models = census.registration(topic=CENSUS_TOPIC), spun_models()
-    keys = tuple(key for key in population(census_topic=CENSUS_TOPIC, filters=args.plans) if key[0] in models)
+    reg = census.registration(topic=CENSUS_TOPIC)
+    (models, keys), (rows, rows_sha256) = (spun_population(census_topic=CENSUS_TOPIC, filters=args.plans),
+                                           staged_rows(census_topic=CENSUS_TOPIC, name=candidates.ARTEFACT))
     approved = approved_plans(census_topic=CENSUS_TOPIC, referent_genre=reg.referent_genre, referent=reg.p4_approved,
                               extra=args.approved)
     started, per_plan = time.perf_counter(), []
@@ -215,10 +192,13 @@ def main(*, argv: Sequence[str]) -> int:
         per_plan.append(measure_plan(genre=genre, seed=seed, home_key=home_key, model=models[genre],
                                      approved=(genre, seed) in approved))
         print(f"[{len(per_plan)}/{len(keys)}] {genre} {seed}: stops {per_plan[-1]['stops']}", flush=True)
-    check = cross_check(per_plan=per_plan, census_rows=yaml.safe_load(
-        (CENSUS_TOPIC / candidates.ARTEFACT).read_text(encoding="utf-8"))["rows"])
+    check = cross_check(per_plan=per_plan, census_rows=rows)
     folders, total = dict(args.folder), totals(per_plan=per_plan)
-    record = provenance(topic=topic, keys=keys, approved=approved, folders=folders, registration_sha256=reg.sha256)
+    record = provenance_record(   # the shell's generic record, its draw path asserted clean; S1.5a adds its folders
+        tool=TOOL, topic=topic, census_topic=CENSUS_TOPIC, keys=keys, approved=approved,
+        census_shas={"registration_sha256": reg.sha256, "candidates_sha256": rows_sha256},
+        artefacts=[ARTEFACT, *(f"{name}{suffix}" for name in folders for suffix in (LISTED, PREDICTED))],
+        extra={"folders": {name: [genre, list(seeds)] for name, (genre, seeds) in folders.items()}})
     topic.mkdir(parents=True, exist_ok=True)
     (topic / PROVENANCE_FILE).unlink(missing_ok=True)   # the shell's order: no old provenance pins a new table
     for name, plans in folders.items():

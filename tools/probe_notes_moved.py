@@ -57,9 +57,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-_PERCENT: int = 100
-# The law's threshold. Stated here because this tool is where it is read.
-_E011_MIN_SHARE: float = 2.0
+PERCENT: int = 100
+# The law's threshold, in PERCENT of the notes. Stated here, the E011 screen, and read by one other tool: S1.5b's
+# seam reporter (`nvoice_s1_5b_reporter`) sets its move ceiling against it.
+E011_MIN_SHARE: float = 2.0
 
 
 def _notes(path: Path) -> Counter[tuple[str, str, str]]:
@@ -93,7 +94,7 @@ def report(*, rows: list[tuple[str, int, int, bool]], orphans: list[str]) -> Non
     total_notes: int = sum(c for _n, _m, c, _s in rows)
     identical: int = sum(1 for _n, m, _c, _s in rows if m == 0)
     for name, moved, compared, same_len in rows:
-        share: float = _PERCENT * moved / compared if compared else 0.0
+        share: float = PERCENT * moved / compared if compared else 0.0
         flag: str = "" if same_len else "   (note count differs)"
         print(f"  {name[:-5]:<28} {compared:>5} notes  {moved:>4} moved  {share:>6.2f}%{flag}")
     for name in orphans:
@@ -102,14 +103,14 @@ def report(*, rows: list[tuple[str, int, int, bool]], orphans: list[str]) -> Non
         "no notes were compared: the two directories share no .note file. Check the paths, "
         "and that both composes actually wrote output."
     )
-    share = _PERCENT * total_moved / total_notes
+    share = PERCENT * total_moved / total_notes
     print(f"\n  TOTAL {total_moved} of {total_notes} notes moved = {share:.2f}%")
     print(f"  pieces bit-identical: {identical} of {len(rows)}")
-    if share < _E011_MIN_SHARE:
-        print(f"\n  E011: {share:.2f}% MOVED is below the {_E011_MIN_SHARE:.0f}% bar, and")
+    if share < E011_MIN_SHARE:
+        print(f"\n  E011: {share:.2f}% MOVED is below the {E011_MIN_SHARE:.0f}% bar, and")
         print("  nothing unmoved can have improved -- so this REFUTES the change. Revert it.")
         return
-    print(f"\n  E011: {share:.2f}% moved, at or above the {_E011_MIN_SHARE:.0f}% bar. This")
+    print(f"\n  E011: {share:.2f}% moved, at or above the {E011_MIN_SHARE:.0f}% bar. This")
     print("  screen has now proved NOTHING -- moved is not improved. The ear decides from here.")
 
 

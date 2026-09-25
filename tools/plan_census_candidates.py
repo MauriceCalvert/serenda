@@ -19,6 +19,9 @@ S1.5b  A span with no `spun_cell` whose bar start-1 is spun: the first pedal bar
        (`draw_companion` at the span's Locus, ordinal 0) and the render reads, asserting its phrase index.
        The pin `FigurationSpec.companion` retired with no producer (RQ7), and with it the `pinned` column.
        prelude_arch's GATHER entry bar is such a bar, so the rule lists it; no phase is named here.
+       Beside it, `seam_class` classes ANY two consecutive spans by family -- spun or pedal on each side, so
+       spun_spun, spun_pedal, pedal_pedal, pedal_spun -- for S1.5b's seam reporter (`nvoice_s1_5b_seams`), which
+       reads every seam and checks its spun_pedal seams against this list.
 
 One Item writes both lists: every row carries `kind` (s1_5a | s1_5b), the artefact's rows ARE the two lists, and
 `summarise` counts them. A plan the engine refused composes nothing, so it has no candidates ([]).
@@ -33,6 +36,7 @@ from collections import Counter
 from typing import Mapping, Sequence
 
 from common import voice_layout
+from common.constants import FIGURE_FAMILY_PEDAL, SPUN_FIGURE_FAMILIES
 from common.domain import FigurationSpec, Scoring
 from composition_model.device_schedule_texture import SEQUENCE_APPLIED_FAMILY
 from nvoice_plan_read import DONE, Item, PlanRead, tally
@@ -44,6 +48,9 @@ KINDS = (KIND_A, KIND_B)
 # (cause token, the FigurationSpec field whose change it names), in the order a row lists them.
 CAUSES = (("key_seam", "from_key"), ("develop", "spun_develop"), ("cell", "spun_cell"), ("family", "figure_family"))
 BLOCK_SEAM = "block_seam"      # no listed field changed: the seam is the tiling's (a spine sub-block or device seam)
+# S1.5b's four seam classes (`seam_class`), and the two a pedal span enters by.
+SPUN_SPUN, SPUN_PEDAL, PEDAL_PEDAL, PEDAL_SPUN = "spun_spun", "spun_pedal", "pedal_pedal", "pedal_spun"
+PEDAL_ENTRY = (SPUN_PEDAL, PEDAL_PEDAL)
 
 
 def spun_by_bar(figurations: Sequence[FigurationSpec]) -> dict[int, FigurationSpec]:
@@ -76,6 +83,19 @@ def pedal_after_spun(figurations: Sequence[FigurationSpec]) -> list[tuple[Figura
     spun = spun_by_bar(figurations)
     return [(spec, spun[spec.start_bar - 1]) for spec in sorted(figurations, key=lambda f: f.start_bar)
             if spec.spun_cell is None and spec.start_bar - 1 in spun]
+
+
+def seam_class(*, prev: FigurationSpec, spec: FigurationSpec) -> str:
+    """S1.5b's seam classes: two consecutive spans, each a pedal span or a spun one by its family (one of
+    `SPUN_FIGURE_FAMILIES`). Any other family is refused: a spun-path Form plans nothing else."""
+    assert all(f.figure_family == FIGURE_FAMILY_PEDAL or f.figure_family in SPUN_FIGURE_FAMILIES
+               for f in (prev, spec)), (
+        f"plan_census_candidates: the seam into bar {spec.start_bar} joins families {prev.figure_family!r} -> "
+        f"{spec.figure_family!r}; a spun-path Form's spans are {FIGURE_FAMILY_PEDAL!r} or one of "
+        f"{sorted(SPUN_FIGURE_FAMILIES)} -- fix the plan, or teach this rule the new family")
+    by_pedal = {(False, False): SPUN_SPUN, (False, True): SPUN_PEDAL, (True, True): PEDAL_PEDAL,
+                (True, False): PEDAL_SPUN}   # (prev is pedal, this is pedal) -> class
+    return by_pedal[(prev.figure_family == FIGURE_FAMILY_PEDAL, spec.figure_family == FIGURE_FAMILY_PEDAL)]
 
 
 def holder_rows(*, pairs: Sequence[tuple[FigurationSpec, FigurationSpec]]) -> list[dict[str, object]]:

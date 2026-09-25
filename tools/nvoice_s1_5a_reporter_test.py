@@ -48,6 +48,7 @@ from common.testing.dto_builders import (a_cadence_spec, a_figuration_spec, a_gr
 from composition_model.prelude_arch import PreludeArchModel  # noqa: E402
 from nvoice_plan_population_load import load_plan_population  # noqa: E402
 from nvoice_plan_read import brief_dict  # noqa: E402
+from nvoice_reporter_shell import spun_models  # noqa: E402
 from realizer.companion_state import NO_SEED, NONE, SEEDED, CompanionSeed  # noqa: E402
 from realizer.seam_carry import empty_carry  # noqa: E402
 from realizer.span_render_loop import SpanTally  # noqa: E402
@@ -412,7 +413,7 @@ def check_one_real_plan_composes_unthreaded_and_threaded() -> None:
     whose `assert_body` proves both bodies reproduced by the loop. A is production: every start unseeded. Where B
     composes, it decides at exactly the plan's tenure starts less its solo starts, and the rows layer reads the
     pair; a B refusal is a measurement (R-data's stop), recorded, and then only A is read."""
-    models = reporter.spun_models()
+    models = spun_models()
     genre = next(name for name, model in models.items() if isinstance(model, PreludeArchModel))
     seed = next(s for g, s, _key in load_plan_population(directory=reporter.CENSUS_TOPIC) if g == genre)
     request = brief_dict(genre=genre, seed=seed, home_key=None, overlay=None)

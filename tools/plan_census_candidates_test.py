@@ -4,7 +4,7 @@ No compose: figuration spans and the scoring are hand-built (dto_builders), and 
 production's own `plan_texture`. The holder class is checked against `draw_companion` on a Locus written out by
 hand, at a span start whose stream index falls on the spread's first drone slot, so a wrong Locus cannot pass.
 Falsifiers (E007): a pedal span with no planned holder (in `holder_rows` and through `measure`), overlapping
-spans and a row of unknown kind are each REFUSED.
+spans, a row of unknown kind, and a seam on a family neither spun nor pedal (`seam_class`) are each REFUSED.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_candidates as cand  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.constants import FIGURE_FAMILY_PEDAL  # noqa: E402
+from common.constants import FIGURE_FAMILY_PEDAL, SPUN_FIGURE_FAMILIES  # noqa: E402
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
 from common.domain_span_texture import of_bars  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring  # noqa: E402
@@ -117,6 +117,28 @@ def check_a_cell_less_span_of_another_family_is_refused() -> None:
     cell_less = dataclasses.replace(_spun(3, 1), spun_cell=None)
     with pytest.raises(AssertionError, match="span at bar 3 .* carries no planned holder per bar"):
         _holders([_spun(1, 2), cell_less])
+
+
+# --- S1.5b: the seam classes --------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("family", sorted(SPUN_FIGURE_FAMILIES))
+def check_the_seam_class_reads_each_side_as_spun_or_pedal(family: str) -> None:
+    spun, pedal = _spun(1, 2, family=family), _pedal(3, 2)
+    pairs = ((spun, spun), (spun, pedal), (pedal, pedal), (pedal, spun))
+    assert [cand.seam_class(prev=a, spec=b) for a, b in pairs] == [
+        cand.SPUN_SPUN, cand.SPUN_PEDAL, cand.PEDAL_PEDAL, cand.PEDAL_SPUN]
+    assert cand.PEDAL_ENTRY == (cand.SPUN_PEDAL, cand.PEDAL_PEDAL)
+
+
+@pytest.mark.parametrize("family", [None, "broken_chord"])
+def check_a_seam_on_a_family_neither_spun_nor_pedal_is_refused(family: str | None) -> None:
+    """Must-reject: a span that is neither a pedal span nor a spun one (no family -- the brief's whole-piece one --
+    or a family the VM does not claim) has no seam class, on either side of the seam."""
+    other = dataclasses.replace(_spun(3, 1), figure_family=family)
+    with pytest.raises(AssertionError, match="the seam into bar 3 joins families"):
+        cand.seam_class(prev=_spun(1, 2), spec=other)
+    with pytest.raises(AssertionError, match="the seam into bar 4 joins families"):
+        cand.seam_class(prev=other, spec=_pedal(4, 1))
 
 
 # --- measure: the plan read, the route, the stamps ----------------------------------------------------------------
