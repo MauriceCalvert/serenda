@@ -70,8 +70,9 @@ class FrameSection:
 @dataclass(frozen=True)
 class PassageRules:
     """Where a pin passage's pin and walker go, what a passage bar leaves its free ranks -- the other rank's
-    rule (G7) and a fall's complete voicing at least `spacing` semitones above its bass (G5) -- and where the
-    departure's free bass enters: the `departure_member` (the member rule, G8) nearest T + `departure_near`."""
+    rule (G7) and a fall's voicing by its `fall` rule at least `spacing` semitones above its bass (G5, G12) -- and
+    where the departure's free bass enters: the `departure_member` (the member rule, G8) nearest T +
+    `departure_near`."""
     pin_degrees:      tuple[int, ...]
     pin_order:        tuple[str, ...]
     pin_near:         int

@@ -99,14 +99,29 @@ other:
     bars (its fault D2). Pitch-class exclusion ONLY (S5.4 G7): not the violin V1.1b's `distinct`, whose own
     rule takes a new name. A root that leaves O no pitch is not admitted
 fall:
-  value: complete
+  value: six_five
+  witnesses: [BWV 1008/1 bar 25, BWV 1011/1 bars 8 20, BWV 1012/1 bar 32]
   door: sentence
   ruled: goal-2026-09-24
   clause: re-voiced bar by bar
   note: >-
     a `fall` bar's three upper ranks sound the realised chord's three members, one each, `spacing` or more above
-    the bass and under the apex, never on a pinned bass's pitch. A root with no such complete voicing is not
-    admitted; where the bass is free (the departure) `departure_bass` decides where it enters
+    the bass and under the apex, never on a pinned bass's pitch (C1's `complete`, the sentence's door) -- but
+    where a FREE bass ENTERS on its chord's third (the first bar of M1, M3 and M4: each key's V6 over its leading
+    tone) they sound the chord's root, its fifth and the minor seventh above its root, one each, and never the
+    bass's pitch class: the V6 is a V6/5 and its leading tone is not doubled (C2 S5a, S5.4 G12). A V6/5 is a
+    dominant's, so `fall_voicings` refuses the rule over an entering chord that is not a major triad over its
+    third; every later bar of the passage is `complete`. The witnesses are Bach's dominants over their leading
+    tone whose upper voices sound the root, the fifth and the seventh and not the leading tone; each also sounds
+    a non-chord tone, and three of the four a flat ninth (1008/1 25, 1011/1 8, 1012/1 32), which ours does not.
+    Over all 16 dominants with the leading tone in the bass in the six preludes, the seventh sounds above the
+    bass in 16, the root in 14 and the fifth in 11; the leading tone's pitch class sounds above it in 5 -- 1010/1
+    38 as a chord tone of the B-flat7/D arpeggio, 1010/1 69 inside a diminished-seventh arpeggio, 1008/1 14 and
+    54 and 1012/1 102 in lines -- and an upper leading tone resolves in octaves with the bass in 0 of 16
+    (output/c2/s5/scripts/corpus_v6.out.txt); K-13, the first applied dominant a seventh, 6/7. The plan's triad
+    with its root doubled instead was measured and refused: its close voicing reaches 20 above the bass, over
+    the apex from T+8, and 39 more placements refuse (output/c2/s5/S5_spec.md S3.3). A root with no such voicing
+    is not admitted; where the bass is free `departure_bass` decides where it enters
 
 spacing:
   value: 7
@@ -122,8 +137,8 @@ spacing:
 
 # ---------------------------------------------------------------------------------------------------
 # WHERE THE DEPARTURE'S FREE BASS ENTERS (S5.4 G8): on the departure passage's first bar, the pitch nearest
-# T + `near` among the chord members the `member` rule admits and that carry a complete voicing -- `third`, the
-# chord's third -- ties lower; later bars hold it while it carries a voicing, else move to the nearest member
+# T + `near` among the chord members the `member` rule admits and that carry a voicing by `fall` -- `third`, the
+# chord's third, under its V6/5 (G12) -- ties lower; later bars hold it while it carries a voicing, else move to the nearest member
 # that does. The walk admits the departure's first root only if such a pitch exists.
 departure_bass:
   value: {near: 7, member: third}
@@ -227,9 +242,9 @@ refit:
     clause: re-voiced bar by bar
     note: >-
       the bass is pinned (a free bass holds while it is a member carrying a voicing, else moves to the nearest
-      such member, ties lower); the three upper ranks sound the chord's three members, one each, rising, `spacing`
-      or more above the bass and under the apex, and the voicing that moves least wins -- ties to the most held
-      notes, then the lower voicing. A passage's first bar takes the close voicing at `spacing` above its bass
+      such member, ties lower); the three upper ranks sound what `fall` voices, rising, `spacing` or more above
+      the bass and under the apex, and the voicing that moves least wins -- ties to the most held notes, then the
+      lower voicing. A passage's first bar takes the close voicing at `spacing` above its bass
 
 # ---------------------------------------------------------------------------------------------------
 # THE OPENING (S7.3), per metre and by its length in bars: one (member, steps) pair per note. Member 0 is

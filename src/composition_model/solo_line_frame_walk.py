@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
 """How the passage engine CONDITIONS the harmonic walk on its frame (`docs/Tier3_Design/violin_prelude.md`
-S11.4, S11.6; `cello_prelude_passage.md` S5.4 G5, G7, G8): `admits`, `guarded` and `plain`, the three things
+S11.4, S11.6; `cello_prelude_passage.md` S5.4 G5, G7, G8, G12): `admits`, `guarded` and `plain`, the three things
 `solo_line_walk_rules.bar_rules` and `solo_line_quality.applied_dominants` take from a line engine.
 
 `admits` narrows a bar to the roots the passage's SURFACE can stand on there, read as the grid will realise
@@ -13,13 +13,15 @@ each chord (`realised_triad`: the natural triad, but a minor key's V is the true
     O a pitch -- a member on the far side of the pin from the walker, never the pin's or the walker's
     pitch, inside the compass and under the apex; under `other: distinct` never their pitch CLASS either
     (`other_pitches`, G7);
-  * a FALL bar admits a root only if its chord has a complete voicing -- its three members, one each,
-    `spacing` semitones or more above the bass and under the apex (`voiced`, over `voicings`, the one
-    definition the surface's re-fit chooses among, G5); where the bass is free, above some member in the
-    compass -- on the passage's first bar a member the `departure_bass` rule lets it enter on
-    (`bass_classes`: any member, or the chord's third, G8).
+  * a FALL bar admits a root only if its chord has a voicing by the slice's `fall` rule, `spacing` semitones
+    or more above the bass and under the apex (`voiced`, over `fall_voicings`, the one definition the surface's
+    re-fit and its free bass choose among, G5, G12): `complete`, its three members, one each; `six_five`, the
+    same, but where a FREE bass ENTERS on its chord's third -- a dominant's leading tone -- the ranks sound the
+    root, the fifth and the minor seventh above the root, never the bass's pitch class (the V6 is a V6/5, C2
+    S5a); where the bass is free, above some member in the compass -- on the passage's first bar a member the
+    `departure_bass` rule lets it enter on (`bass_classes`: any member, or the chord's third, G8).
 
-(2) and the complete voicing are the free ranks having a pitch (`ranks_hold`): the plan census holds every
+(2) and the voicing are the free ranks having a pitch (`ranks_hold`): the plan census holds every
 walk to them bar by bar, and admitting on them is what makes that true by construction. `guarded` is every
 fall bar but each passage's first (two identical fall bars can only come from a hold, and the guard refuses
 a second consecutive one); `plain` is every bar outside the sections the frame lets carry an applied
@@ -40,7 +42,9 @@ from theory.harmony_scale import parse_key
 FAR = "far"                  # `passages.yaml` other: never the pin's or the walker's pitch (V1's)
 DISTINCT = "distinct"        # `passages.yaml` other: never their pitch class either (G7)
 OTHERS = (FAR, DISTINCT)     # the rules `other_pitches` implements
-COMPLETE = "complete"        # `passages.yaml` fall: the one rule `voiced` implements
+COMPLETE = "complete"        # `passages.yaml` fall: every member once above the bass (C1's, the violin's)
+SIX_FIVE = "six_five"        # `passages.yaml` fall: the same, but a free bass entering on its third under a V6/5
+FALLS = (COMPLETE, SIX_FIVE)  # the rules `fall_voicings` implements
 NEAREST = "nearest"          # `passages.yaml` departure_bass.member: any chord member (V1's)
 THIRD = "third"              # `passages.yaml` departure_bass.member: the chord's third (G8)
 MEMBERS = (NEAREST, THIRD)   # the rules `bass_classes` implements
@@ -50,6 +54,7 @@ DOMINANT_INDEX = NUMERALS.index("V")    # the dominant's index on a natural scal
 _MINOR = "minor"
 _FIFTH = 7                   # semitones from a triad's root to its fifth
 _THIRDS = (3, 4)             # semitones from a triad's root to its minor and its major third
+_SEVENTH = 10                # semitones from a root to the minor seventh above it
 
 
 def realised_triad(*, key: str, root: int) -> frozenset[int]:
@@ -73,13 +78,47 @@ def other_pitches(*, members: frozenset[int], passage: Passage, bar: int, floor:
                  if p % PITCH_CLASSES in members - taken and p not in (pin, walker))  # lawcheck: L028 pitch-class fold
 
 
-def voicings(*, members: frozenset[int], bass: int, apex: int, spacing: int) -> tuple[tuple[int, ...], ...]:
-    """Every COMPLETE voicing of a chord of these pitch classes over `bass`: its members, one each, rising,
-    `spacing` semitones or more above the bass and under the apex (G5) -- lowest first, so the first is the
-    close voicing."""
-    pool = [p for p in range(bass + spacing, apex) if p % PITCH_CLASSES in members]  # lawcheck: L028 pitch-class fold
+def voicings(*, members: frozenset[int], bass: int, apex: int, spacing: int,
+             upper: frozenset[int] | None = None) -> tuple[tuple[int, ...], ...]:
+    """Every voicing of a chord of these pitch classes over `bass`: as many ranks as it has members, rising,
+    `spacing` semitones or more above the bass and under the apex (G5), sounding exactly the pitch classes
+    `upper` -- the chord's members, one each (COMPLETE), when None -- lowest first, so the first is the close
+    voicing."""
+    sounds = members if upper is None else upper
+    pool = [p for p in range(bass + spacing, apex) if p % PITCH_CLASSES in sounds]  # lawcheck: L028 pitch-class fold
     return tuple(v for v in combinations(pool, len(members))
-                 if {p % PITCH_CLASSES for p in v} == members)  # lawcheck: L028 pitch-class fold
+                 if {p % PITCH_CLASSES for p in v} == sounds)  # lawcheck: L028 pitch-class fold
+
+
+def fall_voicings(*, members: frozenset[int], bass: int, entering: bool, apex: int, spacing: int,
+                  fall: str) -> tuple[tuple[int, ...], ...]:
+    """A fall bar's voicings over `bass` by the slice's `fall` rule (G12): `complete`, the chord's members, one
+    each; `six_five`, the same, but where a free bass ENTERS (`entering`, its passage's first bar) on the chord's
+    third, the root, the fifth and the minor seventh above the root, one each -- never the bass's pitch class
+    (C2 S5a). A V6/5 is a DOMINANT's, so under `six_five` an entering bass's chord must read a unique root and,
+    where the bass is its third, a major one: anything else refuses, naming the fix -- never a quiet `complete`."""
+    assert fall in FALLS, f"`fall` is one of {FALLS}, the rules a fall's voicing implements; got {fall!r}"
+    if fall == COMPLETE or not entering:
+        return voicings(members=members, bass=bass, apex=apex, spacing=spacing)
+    rooted = _rooted(members=members)
+    assert len(rooted) == 1 and (rooted[0][1] != bass % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
+                                 or (rooted[0][1] - rooted[0][0]) % PITCH_CLASSES == _THIRDS[-1]), (  # lawcheck: L028
+        f"`fall: {SIX_FIVE}` voices a free bass entering on its chord's third as a V6/5, a DOMINANT's, but the chord "
+        f"{sorted(members)} entered over MIDI {bass} is not a major triad over its third (its (root, third) readings: "
+        f"{rooted}) -- anchor the passage's first bar on the key's V (`anchor: departure`), or state "
+        f"`fall: {COMPLETE}`")
+    (root, third), = rooted
+    upper = (members - {third} | {(root + _SEVENTH) % PITCH_CLASSES}  # lawcheck: L028 pitch-class fold
+             if third == bass % PITCH_CLASSES else None)  # lawcheck: L028 pitch-class fold
+    return voicings(members=members, bass=bass, apex=apex, spacing=spacing, upper=upper)
+
+
+def _rooted(*, members: frozenset[int]) -> list[tuple[int, int]]:
+    """(root, third) for each member r whose fifth and exactly one of whose thirds are members: one pair where the
+    chord has a unique root (a major or minor triad), none for a diminished one."""
+    thirds = {r: [(r + t) % PITCH_CLASSES for t in _THIRDS if (r + t) % PITCH_CLASSES in members]  # lawcheck: L028
+              for r in members if (r + _FIFTH) % PITCH_CLASSES in members}  # lawcheck: L028 pitch-class fold
+    return [(r, found[0]) for r, found in thirds.items() if len(found) == 1]
 
 
 def bass_classes(*, members: frozenset[int], member: str) -> frozenset[int]:
@@ -90,22 +129,21 @@ def bass_classes(*, members: frozenset[int], member: str) -> frozenset[int]:
     assert member in MEMBERS, f"`departure_bass.member` is one of {MEMBERS}; got {member!r}"
     if member == NEAREST:
         return members
-    thirds = {r: [(r + t) % PITCH_CLASSES for t in _THIRDS if (r + t) % PITCH_CLASSES in members]  # lawcheck: L028
-              for r in members if (r + _FIFTH) % PITCH_CLASSES in members}  # lawcheck: L028 pitch-class fold
-    roots = [r for r, found in thirds.items() if len(found) == 1]
-    assert len(roots) == 1, (
+    found = _rooted(members=members)
+    assert len(found) == 1, (
         f"the chord {sorted(members)} has no unique root (a member with its fifth and one third), so it has no "
-        f"third for a free bass to enter on; found {roots}")
-    return frozenset(thirds[roots[0]])
+        f"third for a free bass to enter on; found {[root for root, _third in found]}")
+    return frozenset({found[0][1]})
 
 
 def voiced(*, members: frozenset[int], bass: int | None, floor: int, apex: int, spacing: int,
-           classes: frozenset[int]) -> bool:
-    """Whether a chord of these pitch classes has a complete voicing above `bass` -- or, a free bass (None),
-    above some pitch of `classes` in the compass."""
+           classes: frozenset[int], fall: str, entering: bool) -> bool:
+    """Whether a chord of these pitch classes has a voicing by the `fall` rule above `bass` -- or, a free bass
+    (None), above some pitch of `classes` in the compass, `entering` on its passage's first bar or not."""
     basses = [bass] if bass is not None else [
         p for p in range(floor, apex) if p % PITCH_CLASSES in classes]  # lawcheck: L028 pitch-class fold
-    return any(voicings(members=members, bass=low, apex=apex, spacing=spacing) for low in basses)
+    return any(fall_voicings(members=members, bass=low, entering=entering, apex=apex, spacing=spacing, fall=fall)
+               for low in basses)
 
 
 def ranks_hold(*, key: str, root: int, passage: Passage, bar: int, floor: int, apex: int,
@@ -118,7 +156,7 @@ def ranks_hold(*, key: str, root: int, passage: Passage, bar: int, floor: int, a
         entering = passage.bass is None and bar == passage.first_bar
         classes = bass_classes(members=members, member=rules.departure_member) if entering else members
         return voiced(members=members, bass=passage.bass, floor=floor, apex=apex, spacing=rules.spacing,
-                      classes=classes)
+                      classes=classes, fall=rules.fall, entering=entering)
     return bool(other_pitches(members=members, passage=passage, bar=bar, floor=floor, apex=apex, other=rules.other))
 
 

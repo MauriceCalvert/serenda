@@ -36,7 +36,7 @@ from common.domain_frame_rules import HOME, FramePedal, FrameRules, FrameSection
 from composition_model.solo_line_frame_keys import DOMINANTS
 from composition_model.solo_line_frame_pins import PIN_CRITERIA
 from composition_model.solo_line_frame_records import at, checked, value_of
-from composition_model.solo_line_frame_walk import COMPLETE, MEMBERS, OTHERS
+from composition_model.solo_line_frame_walk import FALLS, MEMBERS, OTHERS
 from composition_model.solo_line_passage_rules import by_metre, surface_rules
 from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS
@@ -195,8 +195,8 @@ def _passage_rules(*, slice_name: str) -> PassageRules:
         type(d) is int and 1 <= d <= len(NUMERALS) for d in rules.pin_degrees) and type(rules.pin_near) is int, (
         f"{where}: pin.order orders exactly {PIN_CRITERIA}, pin.degrees are scale degrees 1-{len(NUMERALS)} and "
         f"pin.near is whole semitones; got {rules}")
-    assert rules.other in OTHERS and rules.fall == COMPLETE, (
-        f"{where}: other is one of {OTHERS} and fall is `{COMPLETE}`, the rules the walk's conditioning "
+    assert rules.other in OTHERS and rules.fall in FALLS, (
+        f"{where}: other is one of {OTHERS} and fall one of {FALLS}, the rules the walk's conditioning "
         f"implements; got {rules.other!r} and {rules.fall!r}")
     assert type(rules.spacing) is int and rules.spacing >= 1 and type(rules.departure_near) is int and (
         rules.departure_member in MEMBERS), (

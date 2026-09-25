@@ -4,7 +4,8 @@ S11.3-S11.5, S11.9; `cello_prelude_passage.md` S5.4).
 Every bar of a placed frame is written by what covers it (`bar_parts`): its section's GESTURE, or its PASSAGE,
 whose figure -- the one the slice states for the draw's metre (G1) -- is laid over its ranks once they are
 re-fitted to the bar's chord from the bar before by the slice's passage rules (`solo_line_passage_ranks`: the
-other rank's rule, a fall's spacing, the departure bass's entry); a passage's first bar enters afresh.
+other rank's rule, a fall's spacing and its `fall` voicing, the departure bass's entry); a passage's first bar
+enters afresh.
 `bar_surface` is that one step -- a pure function of the bar, its chord and the rank state it inherits -- so the
 compose (`surface`, over the grid's chords) and the surface census (over every walk's realised chords) run the
 same code (A007). Nothing is drawn: the walk and its applied dominants chose the chords, and the surface follows
@@ -78,7 +79,7 @@ def bar_surface(*, plan: FramePlan, rules: FrameRules, part: BarPart, members: f
     if passage.figure == _FALL:
         voicing = fall_voicing(members=members, passage=passage, floor=plan.compass[0], apex=plan.apex,
                                entry=plan.tonic + rules.passages.departure_near, spacing=rules.passages.spacing,
-                               member=rules.passages.departure_member, before=held)
+                               member=rules.passages.departure_member, fall=rules.passages.fall, before=held)
         return laid(cycle=rules.surface.fall[plan.draw.metre], ranks=fall_ranks(voicing=voicing)), voicing
     other = other_rank(members=members, passage=passage, bar=part.bar, floor=plan.compass[0], apex=plan.apex,
                        other=rules.passages.other, before=held)

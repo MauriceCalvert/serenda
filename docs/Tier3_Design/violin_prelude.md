@@ -1775,6 +1775,12 @@ each stated by the violin with V1's value, so nothing V1 sounds moves:
   C2), and its middle is that stream's next draw. A stream drawing the middle before the head must fail it, on each
   genre's committed pools, the violin's one empty option among them. (A pool toggled on and off cannot hold the
   law: one `choice` over one option and over two uses up the same stream, so the insertion would go unseen.)
+- **`fall: six_five`** (C2's fifth commit, S5a; `cello_prelude_passage.md` §5.4 G12), a value beside V1's
+  `complete` that no violin file states: where a free bass ENTERS on its chord's third, a fall's ranks sound the
+  root, the fifth and the minor seventh (the V⁶ becomes a V⁶₅), refused over any entering chord but a major triad.
+  One definition, `solo_line_frame_walk.fall_voicings`, serves the admits, the re-fit and the free bass; the violin's
+  `complete` takes its first branch, the old `voicings` call, so no violin byte moves. The seam re-fit S5b
+  (`refit.fall: least_motion_seam`) was measured and refused; `refit.fall` stays `least_motion` in both slices.
 
 Measured at each of C2's commits: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical
 against master exported; every violin case of the targeted tests passing as before, the rules and draw tests gaining

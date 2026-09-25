@@ -11,9 +11,11 @@ placed plan admits, through the walk chain's own `step`:
   * the walks number what the design measured (the violin's: S11.11, 505,924 over the gate), and each section's root
     paths are its counts for the registered pieces (S11.12);
   * every walk draws with the named anchors: a pin passage's bar 1 is I, the approach's bar 1 is V, the bar before
-    the cadence is V, region 0 closes V -> I, a section stating `lands` ends on it (G10), and a late frame's home
-    passage walks into the departure -- over every walk exactly, and on the walks `draw_walk` draws for every seed
-    of the genre's sweep (must reject: a walk ending M1 on V where it lands on I);
+    the cadence is V, region 0 closes V -> I, a section stating an `anchor` opens on it and one stating `lands` ends
+    on it (G10) -- each read per section from the slice's rules (the cello's departures M1, M3 and M4 all open on
+    V), never one role hard-coded -- and a late frame's home passage walks into the departure -- over every walk
+    exactly, and on the walks `draw_walk` draws for every seed of the genre's sweep (must reject: a walk opening a
+    section off its `anchor`, and one ending M1 on V where it lands on I);
   * (a) every bar has an admitted root on a live walk -- which the search implies for a placed frame;
   * (b) every free rank has a pitch at every bar of every walk.
 
@@ -77,9 +79,15 @@ def _landing(plan: FramePlan) -> dict[int, str]:
     return {last: s.lands for s, _first, last in spans if s.lands is not None}
 
 
-def _off_lands(landing: dict[int, str], degrees: list[int] | tuple[int, ...]) -> list[int]:
-    """The bars of `landing` a walk (1-based degrees, index 0 is bar 1) does not end on."""
-    return [bar for bar, numeral in sorted(landing.items()) if degrees[bar - 1] != NUMERALS.index(numeral) + 1]
+def _anchoring(plan: FramePlan) -> dict[int, str]:
+    """Bar -> the numeral a section's `anchor` fixes on its first bar, every section the rules anchor."""
+    spans = section_spans(draw=plan.draw, rules=load_frame_rules(slice_name=plan.draw.slice_name))
+    return {first: s.anchor for s, first, _last in spans if s.anchor is not None}
+
+
+def _off(fixed: dict[int, str], degrees: list[int] | tuple[int, ...]) -> list[int]:
+    """The bars of `fixed` a walk (1-based degrees, index 0 is bar 1) does not take the numeral of."""
+    return [bar for bar, numeral in sorted(fixed.items()) if degrees[bar - 1] != NUMERALS.index(numeral) + 1]
 
 
 @pytest.mark.parametrize("genre", each_genre())
@@ -123,8 +131,8 @@ def check_every_walk_draws_with_the_named_anchors(genre: PassageGenre, index: in
     key, draw, plan, rules, beta, counts = _census(genre, index)
     cadence = next(a.first_bar for a in plan.walk.arch if a.name == "close")
     fixed = {bar: "I" for p in plan.passages if p.figure == "pin" for bar in (p.first_bar,)}
-    fixed.update({_span(plan, "approach")[0]: "V", cadence - 1: "V", cadence: "I", _span(plan, "M1")[0]: "V"})
-    fixed.update(_landing(plan))
+    fixed.update({_span(plan, "approach")[0]: "V", cadence - 1: "V", cadence: "I"})
+    fixed.update(_anchoring(plan) | _landing(plan))
     for bar, numeral in fixed.items():
         roots = {state[0] for state in counts[bar - 1]}
         assert {token(root=r, key=parse_key(key_at(plan, bar))) for r in roots} == {numeral}, (
@@ -145,16 +153,16 @@ def check_every_drawn_walk_keeps_the_anchors(genre: PassageGenre, index: int) ->
     """The walks `draw_walk` itself draws for every seed of the genre's sweep, under the plan's own conditioning."""
     key, draw, plan, *_ = _census(genre, index)
     first_region = range(1, plan.walk.regions[0].last_bar + 1)
-    landing = _landing(plan)
+    anchoring, landing = _anchoring(plan), _landing(plan)
     for seed in genre.expected.seeds:
         degrees = draw_walk(plan=plan.walk, grammar=grammar(genre), rng=random.Random(seed),
                             admits=plan.walk.admits, guarded=plan.walk.guarded)
         assert all(degrees[p.first_bar - 1] == 1 for p in plan.passages if p.figure == "pin")
         assert degrees[_span(plan, "approach")[0] - 1] == 5 and degrees[_span(plan, "summit")[0] - 1] == 5
-        assert degrees[_span(plan, "M1")[0] - 1] == 5, f"{key} seed {seed}: the departure opens on V of X"
+        assert not _off(anchoring, degrees), f"{key} seed {seed}: bars {_off(anchoring, degrees)} off their anchors"
         assert any(degrees[b - 1] == 5 and degrees[b] == 1 for b in first_region[:-1]), (
             f"{key} {draw.timing} seed {seed}: region 0 does not close V -> I: {degrees}")
-        assert not _off_lands(landing, degrees), f"{key} seed {seed}: bars {_off_lands(landing, degrees)} off lands"
+        assert not _off(landing, degrees), f"{key} seed {seed}: bars {_off(landing, degrees)} off lands"
 
 
 @pytest.mark.parametrize("genre", each_genre())
@@ -165,9 +173,29 @@ def check_a_walk_off_its_sections_lands_is_refused(genre: PassageGenre) -> None:
     last = _span(plan, "M1")[1]
     degrees = [1] * plan.walk.bars
     degrees[last - 1] = 5
-    assert _off_lands({last: "I"}, degrees) == [last]
+    assert _off({last: "I"}, degrees) == [last]
     degrees[last - 1] = 1
-    assert _off_lands({last: "I"}, degrees) == []
+    assert _off({last: "I"}, degrees) == []
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_walk_off_its_sections_anchor_is_refused(genre: PassageGenre) -> None:
+    """Must reject: on the genre's first gate placement, a walk taking every anchored bar's degree passes, and the
+    same walk moved off any ONE section's anchor -- each of the cello's M1, M3 and M4 among them -- is refused at
+    exactly that bar."""
+    plan = _gate(genre)[0][2]
+    anchoring = _anchoring(plan)
+    assert {role for role in ("M1", "M3", "M4") if role in dict(plan.draw.roles)} <= {
+        s.role for s, first, _last in section_spans(draw=plan.draw, rules=load_frame_rules(
+            slice_name=plan.draw.slice_name)) if first in anchoring}, "every departure the draw keeps is anchored"
+    on = [1] * plan.walk.bars
+    for bar, numeral in anchoring.items():
+        on[bar - 1] = NUMERALS.index(numeral) + 1
+    assert anchoring and _off(anchoring, on) == []
+    for bar in anchoring:
+        off = list(on)
+        off[bar - 1] = on[bar - 1] % len(NUMERALS) + 1
+        assert _off(anchoring, off) == [bar]
 
 
 @pytest.mark.parametrize("genre, index", each_placement())

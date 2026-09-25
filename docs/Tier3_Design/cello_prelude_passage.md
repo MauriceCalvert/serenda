@@ -1,9 +1,10 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
 **Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
-renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FOURTH COMMIT on
+renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FIFTH COMMIT on
 `s/cello-c2` -- named key regions, `lands`, the landmark reader by class, the appended middle draw, the cello's
-records -- measured, NOT composed for its registered pairs; its seams (S5) and its registration follow.** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+records, and S5a, the V⁶₅ where each middle key's free bass enters (S5b, the seam re-fit, measured and refused) --
+measured, NOT composed for its registered pairs; its registration follows.** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
 31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
 build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
@@ -319,6 +320,7 @@ The cello's `_population.yaml`: `catalogue: [BWV 1006 … BWV 1012]`, `form: [BW
 | **G9** named key regions (C2, §11) | C2's middle visits two or three more keys after the pin (K-1, K-2: vi / iv, then IV / ♭VI); V1's code named exactly two regions (`REGIONS = (home, departure)`), so a third key needed a new field per key | `keys: {home, departure}`, opened as before | `keys: {home, departure, second, third}` | `REGIONS` → `HOME`; `FrameRules.keys`; the loader holds the keys stated to the keys opened, `home` among them, the first section opening `home`, every non-home key a record per mode (`solo_line_frame_rules._keys`) | C2 1 (code); 4 (records) |
 | **G10** `lands`, a section's LAST bar (C2, §11) | K-4 (7/7): a middle key is CONFIRMED by V–I at the bar line; without a last-bar anchor M1 walks V V into the pin's I⁶₄ on 2,376 of 6,930 walks of E major 3/4 early 1 (measured) — B's *"only touched, never confirmed"* | `lands: none` ×10, *"restated as a record under goal-2026-09-25, value unchanged"* | M1, M3, M4 `lands: confirmed` (I); `none` elsewhere | `FrameSection.lands`, resolved through `anchors` like `anchor`; `solo_line_frame_keys.section_anchors`; a section that can be one bar long fixing two degrees refused in the LOADER | C2 1 (code); 4 (records) |
 | **G11** the middle pool (C2, §11) | the frozen middle all three C2 designs shared (C2 critique: 1–2 note-level middles per placement over 40 streams) — V001 and *"surface variety is not real variety"* | no `pools.middle`: each mode's one empty option, every section sounds (the draw appends one inert `choice`) | `pools.middle` per mode: `[M3, M4]` (legs) or `[M3]` (one key after the pin) | `FrameRules.middles`; `drawn_frame` APPENDS `rng.choice(rules.middles[mode])` after the head; `frame_draw(..., middle)` keeps an optional section only when the middle names it; `FrameDraw.middle` | C2 3 (code); 4 (records) |
+| **G12** the entering V⁶ (C2 S5a, §11.2) | `complete` over a free bass entering on its dominant's third doubles the leading tone, which moves in octaves with the bass into the tonic at every V⁶–I of M1, M3 and M4 (C2 built tree: 3–4 implied parallels per piece there; Bob D4 *"the leading note G# is doubled at the octave in bar 7"*). Over Bach's 16 dominants with the leading tone in the bass in the six preludes the seventh sounds above it in 16, and an upper leading tone resolves in octaves with the bass in 0 | `fall: complete` | `fall: six_five` -- where a FREE bass ENTERS on its chord's third the ranks sound the root, the fifth and the minor seventh, never the bass's pitch class; every other fall bar `complete` | `fall_voicings(fall, entering)`, the one definition the admits (`voiced`), the re-fit and the free bass share; the root is `bass_classes`'s (`_rooted`); an entering chord that is not a major triad over its third REFUSES (a V⁶₅ is a dominant's). The root doubled instead was measured and refused (39 more placements refuse) | C2 5 |
 
 **G8, specified exactly** (Chaz fix 7). `_free_bass` enters, on the departure passage's FIRST bar, on the member
 (`nearest`) or the chord's third (`third`) nearest T+`near`, ties lower. The root is read from the chord's own
@@ -825,7 +827,9 @@ The halves differ, so one held chord gives two copies of a 16-note cell, never t
 **`near: 19`** (1009/1 35–36 G3 over C2, 1008/1 44–47 A3 over D2; V1's 12 puts the walker on the C and G strings).
 **Walker:** `{step: −1, sides: [below, above]}`, below first (1009/1 24–26 below a stopped C4, 1008/1 44–47 above the
 open A3). Its entry is V1's (nearest the pin); the measured alternative `third` is refused in §5.4. **Other:**
-`distinct` (G7). **Re-fits:** `refit.other: hold`, `refit.fall: least_motion` (V1's).
+`distinct` (G7). **Re-fits:** `refit.other: hold`, `refit.fall: least_motion` (V1's). C2's fifth commit replaces the
+cello's `fall: complete` by `six_five`, the V⁶₅ where the free bass enters (§5.4 G12, §11.2); the violin keeps V1's
+`complete`, and both keep `refit.fall: least_motion` (S5b's seam re-fit refused, §11.2).
 
 **Every late major's home pin falls to T+12** (lessons critic A9, measured): under `distinct` the home pin at T+19
 leaves O no pitch under the apex, so the placement search takes the tonic an octave above T with the walker from
@@ -2569,8 +2573,9 @@ with no redesign. Both are applied, with its seven fixes:
 
 ## 11. C2 -- the middle: confirmed keys, a second leg, and the appended middle draw (2026-09-25)
 
-**Status: built through its fourth commit on `s/cello-c2`, measured, not composed.** The seams (S5) and the
-registration follow; the registered compose waits for the operator's question (§11.1, last paragraph).
+**Status: built through its fifth commit on `s/cello-c2`, measured, not composed.** The fifth is S5a, the V⁶₅
+where each middle key's free bass enters; S5b, the seam re-fit, was measured and refused (§11.2). The registration
+follows; the registered compose waits for the operator's question (§11.1, last paragraph).
 
 ### 11.1 The study and the design
 
@@ -2610,7 +2615,7 @@ stall of bars 2-11; the pin cell 9-13) lie outside C2 by construction, so the ex
 §6.3 (c)'s 3 of 4 is out of reach. **The operator decides before the one registered compose** (SYNTHESIS §11.4):
 land C2 on its own test, as he landed C1, or hold it until A's opening and D's pin passage are designed.
 
-### 11.2 As built (steps 1-4 of SYNTHESIS §12)
+### 11.2 As built (steps 1-5 of SYNTHESIS §12; step 5 is S5a only)
 
 | Commit | What |
 |---|---|
@@ -2618,6 +2623,7 @@ land C2 on its own test, as he landed C1, or hold it until A's opening and D's p
 | 2 | the anti-copy landmark reader chooses a passage's bars by its CLASS; M3, M4 join the departure class |
 | 3 | the appended middle draw (G11); neither slice states a pool yet |
 | 4 | the cello's records, its expectation file restated to the measured numbers, the S3b test restated, these docs |
+| 5 | S5a: the cello's `fall: six_five`, the V⁶₅ where each middle key's free bass enters (§5.4 G12); the registered fixed bars restated; S5b refused |
 
 **The cello's records** (`data/grammars/cello_prelude/frame.yaml`; every value witnessed from two pieces or a door):
 
@@ -2648,7 +2654,7 @@ streams 1..N, never the compose stream.
 | 3 pre-M1 retention | A 1.000, B .972, C .971, D .960 (D2's coupled method) |
 | 4 the 24-tonic census | 216 placements (24 tonics x every combination incl. the middle): 204 placed, 12 refused (B major's apex, as C1), 54 on #1, 615,246 walks = realisations; 1,220 sampled lines through `check_piece` (never a registered pair's compose stream), **0 errors**; 54 placements take other pins than C1's (C, F, G, A minor, E minor, B minor, every combination; no gate key) |
 | 5 the gate | 36 placements (the four gate keys x every combination incl. the middle), 103,128 walks = realisations (twice D2's 51,564); the surface laws on every realisation; sampled lines error-clean |
-| 6 exact copies | non-designed means A 3.88, B 3.00, C 3.72, D 2.92 = D2's; A 23 = 13 and C 18 = 8 certain (S5b's) |
+| 6 exact copies | non-designed means A 3.88, B 3.00, C 3.72, D 2.92 = D2's; A 23 = 13 and C 18 = 8 certain (standing after S5a; S5b refused, below) |
 | 8 middle variety | 10 distinct middles per mode across all placements (D2 5, C1 32); per key across its combinations 4 (6 in C, G, E minor, B minor; 2 in F, A minor), where D2 had one harmonic plan per key |
 | 10 M008 | every module <= 80, every function <= 30 (`domain_frame_rules` 69, `solo_line_frame_rules` 67, `anticopy_landmarks` 72, `domain_frame` 70, `solo_line_frame_keys` 48, `solo_line_frame` 30) |
 | 11 `lands` load-bearing | E major 3/4 early 1 legs: with M1's `lands` none, 2,376 of 6,930 walks walk M1 V V into the pin's I⁶₄; with it, 2,376 of 2,376 land on I |
@@ -2667,9 +2673,63 @@ the head. The first build toggled the pool on and off instead, and that check co
 one option and over two uses up the stream alike. A section's `anchor`, `lands` or `keeps` naming a record whose value
 is not a numeral refuses in the loader, and the refusal names the section, the field, the record and its value.
 
-**Not in C2's first four steps** (SYNTHESIS §12 steps 5-6): S5, the seams (the doubled leading tone at every V⁶→I,
-the lockstep into the pedal, the approach-bar copy A 23 = 13, C 18 = 8); the registration (the four `L1 Frame` line
-sets, the landmark lists and alternates, the prediction), then the operator's ruling, then one compose per pair.
+**S5a, the entering V⁶₅ (commit 5; design and prototype `output\c2\s5\S5_spec.md`, this build's evidence
+`output\c2\build\s5a\` and `measurements.md` §S5a).** Steps 1-4 doubled the leading tone at every middle key's V⁶:
+the free bass enters on the dominant's third (G8) and `complete` sounds all three members above it, so an upper
+leading tone moves in octaves with the bass into the tonic, inside M1, M3 and M4 and across the statement → M1 and
+M3 → M4 bar lines -- the class Bob named in D (*"the leading note G# is doubled at the octave in bar 7"*). The cello's
+`fall` is now `six_five` (G12): where a FREE bass ENTERS on its chord's third, the ranks sound the root, the fifth and
+the minor seventh above the root, one each, never the bass's pitch class. Its witnesses are Bach's V⁶₅ bars, 1008/1
+25, 1011/1 8 and 20, 1012/1 32 (1008/1 23, a vii°7, dropped), which also carry a ♭9 in three of the four and a
+non-chord tone in all; over his 16 dominants with the leading tone in the bass in the six preludes the seventh sounds
+in 16, the leading tone's pitch class above the bass in 5 (1010/1 38 a chord tone of the B♭7/D arpeggio, 1010/1 69
+inside a dim7 arpeggio, 1008/1 14 and 54 and 1012/1 102 in lines), and an upper leading tone resolves in octaves with
+the bass in 0. Every other fall bar stays `complete`; the violin states `complete`; `refit.fall` stays
+`least_motion` in both slices. One definition, `solo_line_frame_walk.fall_voicings(fall, entering)`, serves the
+admits (`voiced`), the re-fit and the free bass; `voicings` gains the pitch classes its ranks sound; `_rooted` is the
+root reading `bass_classes` already made. A V⁶₅ is a dominant's, so an entering chord that is not a major triad over
+its third REFUSES, naming the fix (must-rejects: every gate key's minor and diminished triads, through
+`fall_voicings` and through the surface's `fall_voicing`; `tests/solo_line_seam_test.py`).
+
+**The departure from the prototype:** S5_spec's `six_five` applied to any bar over a free bass on its chord's third,
+and asserting "a major triad" there would refuse every minor tonic after an entry, since the free bass tries each
+member of the chord in turn (`_free_bass`, `voiced`), and would give a later major triad over its third a seventh that
+is no dominant's. So the rule names the ENTRY bar, the V⁶ that `departure_bass: third` makes. On the three
+placements whose draw the prototype shares (A, C, D), this build's surfaces equal the prototype's S5a-only tree
+(`s5\tree_a`) on 40 of 40 content streams each.
+
+**S5b, the seam re-fit, was measured and refused** (`refit.fall: least_motion_seam`: a passage's first bar after a
+fall bar re-fitted from it by least motion among the voicings free of parallels with the bass; `S5_spec.md` §3.2,
+§6). It removes the last two parallels per piece, the lockstep into the dominant pedal, but in minor it spends
+apex − 1 at the approach's first bar in 40 of 40 streams (the violin's *"peak spent early"* class), it fails the (d)
+guard at the seams it re-fits, and it CAUSES the major approach copy it was meant to remove: on the S5a-only tree the
+approach's first bar has one voicing free of both the parallels and the copy, in 120 of 120 major gate lines (the S5
+critic, `s5\critic\copy_probe_tree_a.txt`), and S5b's re-fit of M4 leaves the copy as the only parallel-free voicing
+(`s5\scripts\copy_probe_s5.txt`). None of `least_motion_seam`, its seam threading through `bar_surface` or its
+parallel detector was built.
+
+**Measured** (streams 1-40 of the four registered placements through `engine_line`, never the compose stream; 12
+non-registered probes composed on commit 4's export and on this tree):
+
+| Screen | Result |
+|---|---|
+| implied parallels per piece (D2's detector) | A 6.00 → **2.00**, B 4.78 → **2.00**, C 6.42 → **2.00**, D 6.78 → **2.00**; the two left are the lockstep into the pedal (M4 → approach; B's M3 → approach). Probes 5.08 → 2.00 (12 of 12 at 2) |
+| the approach-bar copy in major | present, as predicted: A 23 = 13 and C 18 = 8 in 40 of 40 streams, before and after; 7 of 7 major probes |
+| exact copies, non-designed mean | A 3.88, B 3.00, C 3.73, D 2.92: unchanged; the probes' counts unchanged probe by probe |
+| (d) guard at every V⁶₅ → I | 40 of 40 held or stepped at every M1, M3, M4 pair of all four placements |
+| (d) guard at the seams (a predicted cost) | statement → M1, streams leaping (an upper rank > 2 semitones): B 29 → 36, C 19 → 40, D 24 → 34 (C's (7,8,9) in 9); M3 → M4: A and C (4,5,5) → (2,2,4), nearer, D (2,2,3) → (3,5,5); M4 → approach unchanged |
+| register | the highest note before the summit: A, B, C unchanged; D apex − 3 → apex − 2 in 37 of 40 (M4's V⁶₅, G4 under A4) |
+| what moved | only the entering bars (M1, M3, M4 first bars, 40 of 40 streams each); notes moved A 5.7%, B 4.7%, C 7.1%, D 6.9%, probes 4.1-7.1% (E011's bar does not apply: a listener named the class) |
+| admissibility | The cello 24-tonic census over (tonic, metre, timing, head, middle): 216 placements, **204 placed, 12 refused (B major's apex)**, 54 on #1, 12,510 skipped, 615,246 walks = realisations, every placement's candidate, skips, walks and pins identical to commit 4's (the registered four among them: #181, #6, #1, #1; 2,508, 3,710, 2,376, 3,710 walks); 1,220 sampled lines through `check_piece` (never a registered pair's compose stream), **0 errors**; warnings 168 → 102 (on the placements of C, G, A, E minor and B minor, `monotone_pitch_field` 18 → 0, `bar_shape_repeat` 20 = 20) |
+| the expectation file | only `registered.bars` moved: B 8, 15; D 7, 14, 16; A 12, 19, 21; C 7, 14, 16, restated to the measured V⁶₅ surfaces (D's bar 7 is now G♯2 · D4 B3 E3, an E⁷ over G♯); the bar sets, draws, placements, walks, paths, pins and gate totals unchanged |
+| checker | 0 errors in 24 probe composes |
+| violin | 24 of 24 files byte-identical against master; its 24-tonic census identical; the screen now refuses a run comparing fewer than 24 files |
+| M008 | `solo_line_frame_walk` 61 → 76 (`fall_voicings` 9), `solo_line_passage_ranks` 28 → 29, `anticopy_landmarks` 72 → 71 |
+
+**Not in C2's first five steps** (SYNTHESIS §12 step 6): the registration (the four `L1 Frame` line sets, the landmark
+lists and alternates, the prediction), then the operator's ruling, then one compose per pair. The lockstep into the
+pedal (2 per piece) and the major approach copy stand. In major, a seam rule that took the approach's one voicing
+free of both (the critic's count above) would reach the two together; none is designed, and minor is not measured.
 
 ---
 

@@ -5,7 +5,8 @@
 # in `plan_models:`, and its expectations are the file of that name here. Every value is EXACT -- measured on the
 # design's prototype and restated by the build's own runs (S7.12: the gate census, the registered pieces' root
 # paths and fixed bars; S7.5: the summits), and RESTATED at C2 step 4 to C2's measured numbers (S11.2: the middle
-# axis, M1 two bars, M3 and M4) -- so an edit here changes what the engine is held to; it is never a tolerance.
+# axis, M1 two bars, M3 and M4), then at C2 step 5 (S5a) the registered pieces' M1, M3 and M4 first bars to their
+# measured V6/5 surfaces -- so an edit here changes what the engine is held to; it is never a tolerance.
 #
 # Spelling: a pitch is the house's internal sharp spelling (`common.note_event.midi_name`); a pitch list, a
 # numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`, then the
@@ -158,12 +159,12 @@ registered:
       1: F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
       2: F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
       3: F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
-      8: G2 A#3 G3 D#3 A#3 G3 D#3 G3 A#3 D#3 G3 D#3
+      8: G2 C#4 A#3 D#3 C#4 A#3 D#3 A#3 C#4 D#3 A#3 D#3
       9: G#2 C4 G#3 D#3 C4 G#3 D#3 G#3 C4 D#3 G#3 D#3
       10: D#3 G#3 C4 G#3 C4 G#3 D#3 G#3 D#3 G#3 C4 G#3
       11: C#3 G#3 A#3 G#3 A#3 G#3 C#3 G#3 C#3 G#3 A#3 G#3
       12: C3 G#3 D#4 G#3 D#4 G#3 C3 G#3 C3 G#3 D#4 G#3
-      15: A2 C4 A3 F3 C4 A3 F3 A3 C4 F3 A3 F3
+      15: A2 D#4 C4 F3 D#4 C4 F3 C4 D#4 F3 C4 F3
       16: A#2 C#4 A#3 F3 C#4 A#3 F3 A#3 C#4 F3 A#3 F3
       17: C3 E4 C4 G3 E4 C4 G3 C4 E4 G3 C4 G3
       21: F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
@@ -175,14 +176,14 @@ registered:
     bars:
       1: F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
       2: F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
-      7: G#2 B3 G#3 E3 B3 G#3 E3 G#3 G#2 G#3 E3 G#3 B3 E3 G#3 E3
+      7: G#2 D4 B3 E3 D4 B3 E3 B3 G#2 B3 E3 B3 D4 E3 B3 E3
       8: A2 C#4 A3 E3 C#4 A3 E3 A3 A2 A3 E3 A3 C#4 E3 A3 E3
       9: E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3
       10: D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3
       11: C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3
-      14: A#2 C#4 A#3 F#3 C#4 A#3 F#3 A#3 A#2 A#3 F#3 A#3 C#4 F#3 A#3 F#3
+      14: A#2 E4 C#4 F#3 E4 C#4 F#3 C#4 A#2 C#4 F#3 C#4 E4 F#3 C#4 F#3
       15: B2 D4 B3 F#3 D4 B3 F#3 B3 B2 B3 F#3 B3 D4 F#3 B3 F#3
-      16: C#3 E4 C#4 A3 E4 C#4 A3 C#4 C#3 C#4 A3 C#4 E4 A3 C#4 A3
+      16: C#3 G4 E4 A3 G4 E4 A3 E4 C#3 E4 A3 E4 G4 A3 E4 A3
       17: D3 F#4 D4 A3 F#4 D4 A3 D4 D3 D4 A3 D4 F#4 A3 D4 A3
       18: C#3 F4 C#4 G#3 F4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 F4 G#3 C#4 G#3
       22: F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
@@ -198,14 +199,14 @@ registered:
       9: G#2 E3 B3 E3 B3 E3 G#2 E3 G#2 E3 B3 E3 B3 E3 G#2 E3
       10: F#2 E3 B3 E3 B3 E3 F#2 E3 F#2 E3 B3 E3 B3 E3 F#2 E3
       11: E2 E3 B3 E3 B3 E3 E2 E3 E2 E3 B3 E3 B3 E3 E2 E3
-      12: A#2 C#4 A#3 F#3 C#4 A#3 F#3 A#3 A#2 A#3 F#3 A#3 C#4 F#3 A#3 F#3
+      12: A#2 E4 C#4 F#3 E4 C#4 F#3 C#4 A#2 C#4 F#3 C#4 E4 F#3 C#4 F#3
       13: B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
       14: F#3 B3 D#4 B3 D#4 B3 F#3 B3 F#3 B3 D#4 B3 D#4 B3 F#3 B3
       15: E3 B3 C#4 B3 C#4 B3 E3 B3 E3 B3 C#4 B3 C#4 B3 E3 B3
       16: D#3 B3 F#4 B3 F#4 B3 D#3 B3 D#3 B3 F#4 B3 F#4 B3 D#3 B3
-      19: C3 D#4 C4 G#3 D#4 C4 G#3 C4 C3 C4 G#3 C4 D#4 G#3 C4 G#3
+      19: C3 F#4 D#4 G#3 F#4 D#4 G#3 D#4 C3 D#4 G#3 D#4 F#4 G#3 D#4 G#3
       20: C#3 E4 C#4 G#3 E4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 E4 G#3 C#4 G#3
-      21: G#2 B3 G#3 E3 B3 G#3 E3 G#3 G#2 G#3 E3 G#3 B3 E3 G#3 E3
+      21: G#2 D4 B3 E3 D4 B3 E3 B3 G#2 B3 E3 B3 D4 E3 B3 E3
       22: A2 C#4 A3 E3 C#4 A3 E3 A3 A2 A3 E3 A3 C#4 E3 A3 E3
       23: B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
       27: E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
@@ -216,14 +217,14 @@ registered:
     bars:
       1: D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
       2: D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
-      7: A2 C4 A3 F3 C4 A3 F3 A3 C4 F3 A3 F3
+      7: A2 D#4 C4 F3 D#4 C4 F3 C4 D#4 F3 C4 F3
       8: A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
       9: F3 A#3 D4 A#3 D4 A#3 F3 A#3 F3 A#3 D4 A#3
       10: D#3 A#3 C4 A#3 C4 A#3 D#3 A#3 D#3 A#3 C4 A#3
       11: D3 A#3 F4 A#3 F4 A#3 D3 A#3 D3 A#3 F4 A#3
-      14: B2 D4 B3 G3 D4 B3 G3 B3 D4 G3 B3 G3
+      14: B2 F4 D4 G3 F4 D4 G3 D4 F4 G3 D4 G3
       15: C3 D#4 C4 G3 D#4 C4 G3 C4 D#4 G3 C4 G3
-      16: G2 A#3 G3 D#3 A#3 G3 D#3 G3 A#3 D#3 G3 D#3
+      16: G2 C#4 A#3 D#3 C#4 A#3 D#3 A#3 C#4 D#3 A#3 D#3
       17: G#2 C4 G#3 D#3 C4 G#3 D#3 G#3 C4 D#3 G#3 D#3
       18: A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
       22: D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2

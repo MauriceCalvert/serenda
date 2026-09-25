@@ -80,8 +80,9 @@ branch in the pipeline.
   (which optional sections sound; one empty option where the slice states no middle pool) -- from its slice's
   AUTHORED rules (`solo_line_frame_rules.py`,
   every record held to witnesses from two pieces or a door tagged with its ruling by
-  `solo_line_frame_records.py`; the coordinate and voicing records -- `dominant`, `other`, `spacing`,
-  `departure_bass` -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
+  `solo_line_frame_records.py`; the coordinate and voicing records -- `dominant`, `other`, `fall` (a fall
+  bar's voicing, `solo_line_frame_walk.fall_voicings`: `complete`, or `six_five`, the V6/5 where a free bass enters
+  on its dominant's third), `spacing`, `departure_bass` -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
   `docs/Tier3_Design/cello_prelude_passage.md` §5.4) and places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, the key regions (each a
   `keys` record a section `opens`, by name) and pedals (and the resolver labels of its key itinerary),
   `solo_line_frame_keys.py` the coordinates, the degrees the sections fix (each `anchor` on its first bar, each

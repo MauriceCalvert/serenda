@@ -12,7 +12,8 @@ values (S5.4: reach counts functions), and are held here on the genre's own gate
   * `departure_bass.member: third` reads a major and a minor triad's third from the chord alone (each gate key's
     tonic triad: its scale degree 3), refuses a chord with no unique root (the key's diminished triad), and refuses
     a free bass whose chord has no voiced third -- never a fallback onto another member -- where `nearest` enters on
-    the one member that has a voicing, the root;
+    the one member that has a voicing, the root (under `fall: complete`, the voicing that apex is measured by: the
+    `six_five` voicing is held in `tests/solo_line_seam_test.py`);
   * each implementing function refuses a value it does not implement (the loader refuses it first, at load).
 """
 from __future__ import annotations
@@ -23,8 +24,8 @@ from common.domain_frame import MODES
 from common.domain_model_parts import PITCH_CLASSES
 from composition_model.solo_line_frame_keys import ABOVE_TONIC, coordinates
 from composition_model.solo_line_frame_rules import load_frame_rules
-from composition_model.solo_line_frame_walk import (DISTINCT, DOMINANT_INDEX, FAR, NEAREST, THIRD, bass_classes,
-                                                    other_pitches, realised_triad, voicings)
+from composition_model.solo_line_frame_walk import (COMPLETE, DISTINCT, DOMINANT_INDEX, FAR, NEAREST, THIRD,
+                                                    bass_classes, other_pitches, realised_triad, voicings)
 from composition_model.solo_line_passage_ranks import fall_voicing
 from composition_model.solo_line_walk_anchors import natural_scale
 from tests.solo_line_frame_fixtures import PassageGenre, each_genre, gate_placements, key_at
@@ -84,11 +85,11 @@ def check_a_third_entry_with_no_voiced_third_refuses(genre: PassageGenre) -> Non
     apex = next(a for a in range(plan.tonic + 1, plan.apex + 1)
                 if voicings(members=triad, bass=plan.tonic, apex=a, spacing=spacing))
     entered = fall_voicing(members=triad, passage=free, floor=plan.tonic, apex=apex, entry=plan.tonic,
-                           spacing=spacing, member=NEAREST, before=None)
+                           spacing=spacing, member=NEAREST, fall=COMPLETE, before=None)
     assert entered[0] == plan.tonic
     with pytest.raises(AssertionError, match="carries a voicing, so the free bass has nowhere to enter"):
         fall_voicing(members=triad, passage=free, floor=plan.tonic, apex=apex, entry=plan.tonic, spacing=spacing,
-                     member=THIRD, before=None)
+                     member=THIRD, fall=COMPLETE, before=None)
 
 
 @pytest.mark.parametrize("genre", each_genre())

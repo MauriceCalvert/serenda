@@ -31,10 +31,12 @@ from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import parse_key
 
 _TABLE = os.path.join(_ROOT, "data", "anticopy", "landmarks.yaml")
-_CLASS_OF = {"statement": "tonic", "arrival": "tonic", "M1": "departure", "M3": "departure", "M4": "departure",
-             "home": "region", "M2": "region", "approach": "dominant"}
-_DEPARTURE = "departure"    # the class that falls over a free bass: its landmark is that bass on its first bar
-_DOMINANT = "dominant"      # the class whose landmark is the whole V pedal run the passage opens
+# The four role classes, each named once. A DEPARTURE falls over a free bass: its landmark is that bass on its first
+# bar. The DOMINANT pedal's landmark is the whole V pedal run the passage opens. A tonic or region pedal's is the
+# passage.
+_TONIC, _DEPARTURE, _REGION, _DOMINANT = "tonic", "departure", "region", "dominant"
+_CLASS_OF = {"statement": _TONIC, "arrival": _TONIC, "M1": _DEPARTURE, "M3": _DEPARTURE, "M4": _DEPARTURE,
+             "home": _REGION, "M2": _REGION, "approach": _DOMINANT}
 _ROW_KEYS = frozenset({"source", "role", "bars", "pitch", "key", "from"})
 _MIDI_OCTAVE_OFFSET = 1     # MIDI 60 is C4: octave n begins at (n + 1) octaves
 _PITCH = re.compile(r"^([A-G]#?)(\d)$")
