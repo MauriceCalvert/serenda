@@ -518,7 +518,7 @@ that was a V/V-bearing sequence loses its V/V -- the chord keeps its root and be
 ii. Local to the panel.
 
 *Predictions for the first design, written before code* (baseline: this worktree at master `97fe7d523`, organ consort,
-`output\swell_idiom\baseline`; `prelude` seeds 1-12 and 2366, `toccata_prelude` seeds 1-16):
+`serenda-wt\_archive\swell-idiom\baseline`; `prelude` seeds 1-12 and 2366, `toccata_prelude` seeds 1-16):
 
 - **Seed 2366 (Bm 6/8).** The panel stays b20-22 (`D.sequence.down`; the 1-bar follower cannot
   donate). Right hand b20-22: 12 sixteenths a bar, the head cell stated twice a bar down the rosalia
@@ -556,8 +556,7 @@ ii. Local to the panel.
 panel whose peer attacks fewer than the figure's onsets; a checker error; a parallel perfect in a
 panel]
 
-*Outcome of the first design (2026-09-25, one confirming compose, `output\swell_idiom\after` against
-`baseline`; evidence in `serenda-wt\_archive\swell-lift`).*
+*Outcome of the first design (2026-09-25, one confirming compose, `after` against `baseline`; evidence in `serenda-wt\_archive\swell-lift`).*
 **HELD:** seed 2366 exactly -- 513 notes, 0 errors, b20-22 12 + 12 sixteenths a bar, b22's V/V gone
 (G natural for G sharp); seed 1 exactly (b20-23, 6 + 6 sixteenths, 256 notes, nothing else moved);
 seed 8 exactly (b15-17, the non-runner at 16 a bar); seed 11's panel b17-18; seed 5's panel at b17
@@ -629,7 +628,8 @@ piece is byte-identical in `.note` and `.mid`.
 
 [any other piece or bar moves; a 32nd left in a body bar; a checker error]
 
-*Outcome (one confirming compose, `output\swell_idiom\after`):* **every prediction HELD.** Seed 2366
+*Outcome (one confirming compose, `serenda-wt\_archive\swell-idiom\after`; the measurement scripts
+beside it):* **every prediction HELD.** Seed 2366
 484 notes, right hand b20-22 exactly as written (b20 F#5 E5 F#5 C#5 F#5 A5 | G5 F#5 G5 D5 G5 B5, b22's
 G# kept), the support's rhythm unchanged and one pitch moved (b22's second held note E3 -> B3), so
 b23's shadow re-octaves by continuity (C#3 -> C#4, a step from B3 where it leapt); seed 1 236 notes,
