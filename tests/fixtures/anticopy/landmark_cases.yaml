@@ -1,0 +1,56 @@
+# The LANDMARK rule's must-report and must-not-report cases (docs/Tier3_Design/cello_prelude_passage.md S7.8, S7.13,
+# S10.1 N1, N2 and fix 4). CONSTRUCTED from each placement's FIXED bars -- identical over 200 sampled walks, dumped by
+# the design's prototype (`reviser/out/registered_final.txt`; the first draft's G minor in `S/out/registered_third.txt`)
+# -- never from a compose of a registered pair, which happens once, at the rewrite's commit 8. Each case is the frame's
+# own trace lines for the placement: its keys, pedals and passages, and the L1 Surface voicing of M1's first bar (the
+# bar the placement fixes, its lowest note the departure's bass).
+#
+# `hits`: the report, one line a hit: `<our role> <our bars> <source> <source bars...>`, in passage order, then by
+# source. An empty list is a MUST-NOT-REPORT.
+cases:
+  the first draft's G minor, seed 1006 (S7.8, S10.1 N2, four hits):
+    trace: |
+      L1 Frame keys: i Gm bars 1-7 | III Bb bars 8-15 | i Gm bars 16-24
+      L1 Frame pedals: I bars 3-7 | V bars 16-19 block apex | I bars 20-21
+      L1 Frame passages: statement bars 3-7 fall over G2 | M1 bars 8-10 fall over a free bass | M2 bars 11-15 pin stopped A#3, walker below F3 D#3 D3 C3 A#2 | approach bars 16-18 fall over D3 | arrival bars 20-21 fall over G2
+      L1 Surface: 8 A2-F3-A3-C4
+    hits:
+      - statement 3-7 BWV 1007/1 1-5 16-18
+      - M1 8-8 BWV 1010/1 13-13
+      - approach 16-19 BWV 1007/1 37-41
+      - arrival 20-21 BWV 1007/1 1-5 16-18
+  E-flat major, seed 1012 (S7.13, fix 4, four hits, all with 1010/1):
+    trace: |
+      L1 Frame keys: I Eb bars 1-6 | V Bb bars 7-14 | I Eb bars 15-22
+      L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+      L1 Frame passages: statement bars 2-6 fall over D#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin stopped A#3, walker below F3 D#3 D3 C3 A#2 | approach bars 15-17 fall over A#2 | arrival bars 19-20 fall over D#2
+      L1 Surface: 7 A2-F3-A3-C4
+    hits:
+      - statement 2-6 BWV 1010/1 1-9 82-87
+      - M1 7-7 BWV 1010/1 13-13
+      - approach 15-18 BWV 1010/1 81-81
+      - arrival 19-20 BWV 1010/1 1-9 82-87
+  F-sharp minor, seed 1002 (S7.13, two hits with 1012/1):
+    trace: |
+      L1 Frame keys: i F#m bars 1-6 | III A bars 7-14 | i F#m bars 15-22
+      L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+      L1 Frame passages: statement bars 2-6 fall over F#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin open A3, walker below E3 D3 C#3 B2 A2 | approach bars 15-17 fall over C#3 | arrival bars 19-20 fall over F#2
+      L1 Surface: 7 G#2-E3-G#3-B3
+    hits:
+      - M1 7-7 BWV 1012/1 7-7
+      - M2 10-14 BWV 1012/1 12-15
+  E major, seed 1002 (S10.1 N1, one hit, the stopped E3 home pin):
+    trace: |
+      L1 Frame keys: I E bars 1-6 | I E bars 7-11 | V B bars 12-19 | I E bars 20-27
+      L1 Frame pedals: I bars 2-6 | V bars 20-23 block apex | I bars 24-25
+      L1 Frame passages: statement bars 2-6 fall over E2 | home bars 7-11 pin stopped E3, walker below B2 A2 G#2 F#2 E2 | M1 bars 12-14 fall over a free bass | M2 bars 15-19 pin stopped B3, walker below F#3 E3 D#3 C#3 B2 | approach bars 20-22 fall over B2 | arrival bars 24-25 fall over E2
+      L1 Surface: 12 A#2-F#3-A#3-C#4
+    hits:
+      - home 7-11 BWV 1012/1 22-29
+  F minor, seed 1006 (S7.13, slice B S5c, clean, MUST NOT REPORT):
+    trace: |
+      L1 Frame keys: i Fm bars 1-7 | III Ab bars 8-15 | i Fm bars 16-24
+      L1 Frame pedals: I bars 3-7 | V bars 16-19 block apex | I bars 20-21
+      L1 Frame passages: statement bars 3-7 fall over F2 | M1 bars 8-10 fall over a free bass | M2 bars 11-15 pin stopped G#3, walker below D#3 C#3 C3 A#2 G#2 | approach bars 16-18 fall over C3 | arrival bars 20-21 fall over F2
+      L1 Surface: 8 G2-D#3-G3-A#3
+    hits: []

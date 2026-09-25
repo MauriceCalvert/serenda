@@ -377,8 +377,12 @@ exempt when both hold:
 hands `find_loops` the bowed solo's strings alone, so every other texture -- and every caller passing
 `None` (the keyboard episode's cross-rep count, `find_loops_in_notes` and so `tools/repetition_cli.py`)
 -- is judged without P1. Calibration, measured on the built checker over one-line readings of the
-violin family F3 and the cello preludes: F3 `literal_repeat` 7 -> 5 (residues 1006/1 bars 92-93;
-1005/4 bars 35-36, 77-78, 137-138, 197-198, all kept as errors), cello 10 -> 8.
+violin family F3 and the cello preludes on today's corpus, and COMMITTED as the test
+`tests/analysis/checker_bowed_preludes_test.py` (`cello_prelude_passage.md` §7.8; it replaces
+`data/mined/cello_preludes/checker_calibration.yaml` as the record): F3 `literal_repeat` 5 -> 3 (residues
+1006/1 bars 92-93; 1005/4 bars 35-36, 95-96, all kept as errors), cello 10 -> 8. *(Corrected 2026-09-25:
+this read 7 -> 5, with 1005/4 77-78, 137-138 and 197-198, measured before the 2026-09-23 corpus rebuild,
+whose 1005/4 source wrote its repeats out.)*
 
 ### `dead_repeat` / `unseated_repeat` (#0491)
 
@@ -391,7 +395,8 @@ only on an open string, never more than three (`dead_repeat`, error); a run of t
 the voice lines, and groups the voices itself: a co-onset chord is a sonority and breaks the run it
 would join, where the voice line keeps only the chord's lowest member and would read it as a
 restatement (BWV 1008/1 bars 59-62, four chords over the stopped A2, passes; the same A2s as single
-notes fail). Over the cello control (BWV 1007-1012) the chord reading takes `dead_repeat` 12 -> 10.
+notes fail). Over the cello control (BWV 1007-1012) the chord reading takes `dead_repeat` 12 -> 10
+(`tests/analysis/checker_bowed_preludes_test.py`: 1012/1 bars 1, 2, 12, 13, 54, 55, 90-93).
 
 ### `span_boundary` (R016)
 

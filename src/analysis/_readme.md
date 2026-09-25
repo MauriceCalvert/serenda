@@ -78,6 +78,11 @@ there is a flat FILE, mapped phase-by-phase in `data/mined/_readme.md`:
 - `proof/` — the round trip: execute a mined `grammar.yaml` back into notes, then recover
   the grammar from them. An acceptance gate for COMPOSED output; it writes nothing into
   `data/mined/<slice>/`.
+- `anticopy/` — the anti-copy gate, the other acceptance gate for composed output: a piece's
+  line against every movement its slice cites (contour and roots, HARD; exact interval runs and
+  the landmark report, REPORTED), read-only by catalogue triple
+  (`docs/Tier3_Design/cello_prelude_passage.md` §7.8). It writes nothing; its CLI is
+  `tools/analysis/anticopy_cli.py`.
 
 ## Outputs
 

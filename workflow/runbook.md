@@ -162,6 +162,34 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   (§11.15). They are the taste baseline V2 is read against. They were rendered by re-humanising each `.mid`
   with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks --intensity 0.4`, then
   `tools/reaper_render.py --consort violin_unaccompanied` (§3).
+  - **The anti-copy gate** (`docs/Tier3_Design/cello_prelude_passage.md` §7.8), on every registered piece after
+    the checker and before any read:
+    `.venv\Scripts\python.exe tools\analysis\anticopy_cli.py --slice <slice> --db D:\projects\serenda\corpus\canonical.db --note <piece>.note --trace <piece>.trace`.
+    Exit 1 = a HARD hit (four or more bars equal in contour AND root motion to a source's, or equal in contour
+    where the source has no roots): a design fault, never a redraw. It REPORTS the longest exact interval run per
+    source (flagged above 13) and the LANDMARK hits (a source's pedal, pin or departure bass, same pitch, same
+    tonic, same frame role; `data/anticopy/landmarks.yaml`), which must equal the piece's committed landmark list.
+  - **The read protocol** (§7.11; this runbook and the design doc, NOT `bob.md`, so no other genre's reads
+    change): one isolated reader per piece, given `workflow/bob.md` and ONE `piece_X.note` whose body is the
+    composed file's, carrying no genre, key or seed (the key goes in a private file). The prompt, verbatim: *"You
+    are BOB. Read `<repo>/workflow/bob.md` first. Then read ONE piece, `<path>/piece_X.note` (CSV
+    offset,midi,duration,track,bar,beat,pitch): a complete prelude for unaccompanied `<instrument>` by a composer
+    you know nothing about. Read EVERY note, bar by bar. Open no other file and do not search the disk. Give FIT
+    or NOT FIT; what is good; the faults, most serious first, each with its 1-based bars; one sentence a listener
+    would say; then the opening, the key, what returns, the lowest line, the figure against the harmony, the high
+    point and the ending. Finally: does any passage sound COPIED from a piece you know — the same notes, or the
+    same passage plan bar for bar? Name the piece and the bars, ours and the source's, or say "none". A genre, a
+    method or a family resemblance is not a copy; say so if that is all you hear."* Answer schema: `verdict, good,
+    faults[{bars, fault}], one_sentence, opening, key, what_returns, lowest_line, figure_and_harmony, high_point,
+    ending, copied[{piece, our_bars, source_bars, kind}]`.
+  - **The COPIED adjudication** (§7.14, fixed before any read): Chaz counts a naming as COPIED only when its
+    `copied[]` maps source bars one-to-one onto ours for **four or more consecutive bars**, as the same notes or
+    the same passage plan bar for bar (the HARD gate's own length). No bar mapping, a mapping shorter than four
+    bars, or *"the outline is borrowed"* is RESEMBLANCE: recorded with its bars, never a stop.
+  - **The DB-backed gate tests** (`tests/analysis/anticopy_test.py`, `tests/analysis/checker_bowed_preludes_test.py`,
+    Bach's twelve bowed preludes through the checker) need `canonical.db`, which a worktree lacks: run them with
+    `SERENDA_CORPUS` set to the main checkout's corpus (PowerShell: `$env:SERENDA_CORPUS = 'D:\projects\serenda\corpus'`;
+    `tests/analysis/conftest.py`) and record that they RAN. A skip at a gate is not a green.
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The

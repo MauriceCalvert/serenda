@@ -1,0 +1,118 @@
+# The violin's RELEASED lines through the anti-copy gate: what the gate must ACCEPT (cello_prelude_passage.md S7.8).
+# The .note/.trace beside this file are V1's released pieces (the gate four and D, A; master d28d7e68c), unchanged
+# but for the .trace's line endings. Per piece: 0 HARD (asserted, not listed); `longest`, the longest exact interval
+# run over every source; `cleared`, every run of 4+ bars equal in contour that the roots clear; `landmarks`, the
+# landmark report.
+# Measured on the 2026-09-23 corpus at the cello rewrite's commit 4; B, G, Bb and Bm as the violin session measured
+# them (longest 7, 9, 7, 9; G's and Bm's M2 against 1009/1 45-60). Format: see ../../_readme.md.
+lines:
+  B_1004:
+    longest: 7
+    cleared: []
+    landmarks: []
+  G_1006:
+    longest: 9
+    cleared:
+      - BWV 1009/1 ours 16-20 source 45-49
+      - BWV 1009/1 ours 16-20 source 46-50
+      - BWV 1009/1 ours 16-20 source 47-51
+      - BWV 1009/1 ours 16-20 source 48-52
+      - BWV 1009/1 ours 16-20 source 49-53
+      - BWV 1009/1 ours 16-20 source 50-54
+      - BWV 1009/1 ours 16-20 source 51-55
+      - BWV 1009/1 ours 16-20 source 52-56
+      - BWV 1009/1 ours 16-20 source 53-57
+      - BWV 1009/1 ours 16-20 source 54-58
+      - BWV 1009/1 ours 16-20 source 55-59
+      - BWV 1009/1 ours 16-20 source 56-60
+      - BWV 1009/1 ours 16-19 source 57-60
+      - BWV 1009/1 ours 17-20 source 45-48
+    landmarks: []
+  Bb_1000:
+    longest: 7
+    cleared: []
+    landmarks: []
+  Bm_1003:
+    longest: 9
+    cleared:
+      - BWV 1009/1 ours 11-15 source 45-49
+      - BWV 1009/1 ours 11-15 source 46-50
+      - BWV 1009/1 ours 11-15 source 47-51
+      - BWV 1009/1 ours 11-15 source 48-52
+      - BWV 1009/1 ours 11-15 source 49-53
+      - BWV 1009/1 ours 11-15 source 50-54
+      - BWV 1009/1 ours 11-15 source 51-55
+      - BWV 1009/1 ours 11-15 source 52-56
+      - BWV 1009/1 ours 11-15 source 53-57
+      - BWV 1009/1 ours 11-15 source 54-58
+      - BWV 1009/1 ours 11-15 source 55-59
+      - BWV 1009/1 ours 11-15 source 56-60
+      - BWV 1009/1 ours 11-14 source 57-60
+      - BWV 1009/1 ours 12-15 source 45-48
+    landmarks: []
+  D_1000:
+    longest: 7
+    cleared:
+      - BWV 1009/1 ours 7-11 source 45-49
+      - BWV 1009/1 ours 7-11 source 46-50
+      - BWV 1009/1 ours 7-11 source 47-51
+      - BWV 1009/1 ours 7-11 source 48-52
+      - BWV 1009/1 ours 7-11 source 49-53
+      - BWV 1009/1 ours 7-11 source 50-54
+      - BWV 1009/1 ours 7-11 source 51-55
+      - BWV 1009/1 ours 7-11 source 52-56
+      - BWV 1009/1 ours 7-11 source 53-57
+      - BWV 1009/1 ours 7-11 source 54-58
+      - BWV 1009/1 ours 7-11 source 55-59
+      - BWV 1009/1 ours 7-11 source 56-60
+      - BWV 1009/1 ours 7-10 source 57-60
+      - BWV 1009/1 ours 8-11 source 45-48
+      - BWV 1009/1 ours 15-19 source 45-49
+      - BWV 1009/1 ours 15-19 source 46-50
+      - BWV 1009/1 ours 15-19 source 47-51
+      - BWV 1009/1 ours 15-19 source 48-52
+      - BWV 1009/1 ours 15-19 source 49-53
+      - BWV 1009/1 ours 15-19 source 50-54
+      - BWV 1009/1 ours 15-19 source 51-55
+      - BWV 1009/1 ours 15-19 source 52-56
+      - BWV 1009/1 ours 15-19 source 53-57
+      - BWV 1009/1 ours 15-19 source 54-58
+      - BWV 1009/1 ours 15-19 source 55-59
+      - BWV 1009/1 ours 15-19 source 56-60
+      - BWV 1009/1 ours 15-18 source 57-60
+      - BWV 1009/1 ours 16-19 source 45-48
+    landmarks:
+      - approach 20-23 BWV 1008/1 43-47
+      - approach 20-23 BWV 1012/1 68-74 90-91
+  A_1006:
+    longest: 9
+    cleared:
+      - BWV 1009/1 ours 8-12 source 45-49
+      - BWV 1009/1 ours 8-12 source 46-50
+      - BWV 1009/1 ours 8-12 source 47-51
+      - BWV 1009/1 ours 8-12 source 48-52
+      - BWV 1009/1 ours 8-12 source 49-53
+      - BWV 1009/1 ours 8-12 source 50-54
+      - BWV 1009/1 ours 8-12 source 51-55
+      - BWV 1009/1 ours 8-12 source 52-56
+      - BWV 1009/1 ours 8-12 source 53-57
+      - BWV 1009/1 ours 8-12 source 54-58
+      - BWV 1009/1 ours 8-12 source 55-59
+      - BWV 1009/1 ours 8-12 source 56-60
+      - BWV 1009/1 ours 8-11 source 57-60
+      - BWV 1009/1 ours 9-12 source 45-48
+      - BWV 1009/1 ours 16-20 source 45-49
+      - BWV 1009/1 ours 16-20 source 46-50
+      - BWV 1009/1 ours 16-20 source 47-51
+      - BWV 1009/1 ours 16-20 source 48-52
+      - BWV 1009/1 ours 16-20 source 49-53
+      - BWV 1009/1 ours 16-20 source 50-54
+      - BWV 1009/1 ours 16-20 source 51-55
+      - BWV 1009/1 ours 16-20 source 52-56
+      - BWV 1009/1 ours 16-20 source 53-57
+      - BWV 1009/1 ours 16-20 source 54-58
+      - BWV 1009/1 ours 16-20 source 55-59
+      - BWV 1009/1 ours 16-20 source 56-60
+      - BWV 1009/1 ours 16-19 source 57-60
+      - BWV 1009/1 ours 17-20 source 45-48
+    landmarks: []

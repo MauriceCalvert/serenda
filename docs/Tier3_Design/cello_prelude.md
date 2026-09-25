@@ -682,7 +682,9 @@ choice the mined data does not make for us):
   66, 68, 70) still fire. The same step made the repeat-run law (#0491) read the notes with chords intact, so
   1008 bars 59-62 -- four chords over the stopped A2 -- no longer read as a stopped four-run.
   `data/mined/cello_preludes/checker_calibration.yaml` still records 1007 bar 31 and 1009 bar 45 as
-  `literal_repeat` errors, and it is **OWED A RE-MINE BY THIS CAMPAIGN**, carried as documented drift
+  `literal_repeat` errors, and it is **OWED A RE-MINE BY THIS CAMPAIGN** *(superseded 2026-09-25: the record
+  is now the committed test `tests/analysis/checker_bowed_preludes_test.py`, `cello_prelude_passage.md` §7.8,
+  and the file goes with its miner at the rewrite's flip)*, carried as documented drift
   (violin V1 decision (i), 2026-09-23, under the operator's delegation; `violin_prelude.md` S11.8,
   S11.13). Its miner refuses because `chains.yaml` and `arc.yaml` carry the 2026-09-17 corpus stamp;
   re-mining those moves this Form's generator inputs (their leaves are promoted verbatim into

@@ -13,7 +13,8 @@ consecutive hold into a guarded bar is refused), `applied_dominants` takes `plai
 split into `admitted_roots` (an empty bar, unrefused, for the placement search) and `admitted` (the
 refusal); the weave passes none of them. Step 3, the checker: P1 (`checker/repetition_pedal.py`)
 spares an open-string pedal bariolage from `literal_repeat` in an unaccompanied bowed line, and the
-repeat-run law reads the notes with chords intact; on the built checker F3 `literal_repeat` 7 → 5, the
+repeat-run law reads the notes with chords intact; on the built checker F3 `literal_repeat` 7 → 5 (5 → 3 on
+the 2026-09-23 corpus: corrected 2026-09-25, §11.8), the
 cello's 10 → 8, `dead_repeat` 0 → 0 and 12 → 10, as §11.8 predicts. The cello checker calibration is
 NOT re-mined in V1: its miner refused on a stale input stamp, and decision (i), taken under the
 operator's delegation, carries it as documented drift for the cello campaign to re-mine after the
@@ -1068,6 +1069,10 @@ measured window, one bar longer than this table first said (decision (iii), §11
 
 **Bach, re-measured** (`bach_p1.py`, `dead_p.py`):
 - F3: `literal_repeat` 7 → **5** (1006/1 92–93; 1005/4 35–36, 77–78, 137–138, 197–198); `dead_repeat` 0 → 0.
+  *Corrected 2026-09-25 (the cello rewrite, `cello_prelude_passage.md` §7.8): on the 2026-09-23 corpus F3 reads
+  5 → **3** (1006/1 92–93; 1005/4 35–36, 95–96). This measurement's 1005/4 source wrote its repeats out, so each
+  of its two cells counted twice (77–78 restates 35–36; 137–138 and 197–198 are today's 95–96). The counts are
+  committed as `tests/analysis/checker_bowed_preludes_test.py`; the cello's are unchanged.*
 - Cello: `literal_repeat` 10 → **8** (1009/1 ×6; 1010/1 56–57; 1012/1 94); `dead_repeat` 12 → **10**.
 
 **The calibration is NOT re-mined in V1 (decision (i), §11.13).** The design had planned to re-mine
@@ -1091,7 +1096,10 @@ else moving. Neither half can hold now:
 So it is carried as documented drift: it still records 1007/1 bar 31 and 1009/1 bar 45 as
 `literal_repeat` errors, and the cello campaign re-mines it with the whole `cello_preludes` chain after
 the swap (`cello_prelude.md` S8.6; `data/mined/_readme.md`). The miner's call site already passes the
-open strings (`_repeat_margin_rows`), so that re-mine carries P1.
+open strings (`_repeat_margin_rows`), so that re-mine carries P1. *Superseded 2026-09-25 (the cello rewrite's
+commit 4, `cello_prelude_passage.md` §7.8): the calibration RECORD is now the committed test
+`tests/analysis/checker_bowed_preludes_test.py`, run on today's corpus; `checker_calibration.yaml` is owed no
+re-mine and goes, with its miner, at the rewrite's flip (commit 6).*
 
 **Documents to update in the same commit:**
 - D019 and `piece_checker.md`;
@@ -1104,7 +1112,7 @@ open strings (`_repeat_margin_rows`), so that re-mine carries P1.
 - **The "2" of (b)** is the module constant `repetition_pedal._RESTATED_BARS` (CLAUDE.md: no inline number), accepted by decision (ii). Nothing else is added: no pitch literal, no P2. `find_loops`'s `open_strings` is keyword-only with no default (L031); `_check_literal_repeats` hands it the `bowed_solo` voice's strings alone.
 - **The fixture windows were one bar longer than the table's labels** (the table now carries the measured windows, decision (iii)). `fixtures_v3.py`'s `window(b0, b1)` keeps bars b0 THROUGH b1, so "1006/1 13–30" measured 13–31, "60–82" 60–83, "3–12" 3–13, "1005/4 33–37" 33–38, "97–105"/"157–165" 97–106/157–166, "1007/1 31–33" 31–34 and "1009/1 45–47" 45–48. It matters once: 1007/1 bar 31's first beat has no A3, so a window ending at bar 33 holds two whole pedal bars and P1 rightly refuses it; the pedal runs on through bar 34, which is why the population run exempts bars 31–33. `tests/repetition_pedal_fixtures.py` holds the measured windows, literally.
 - **Added beyond the table:** V1's M2 PEDAL on the open A4 (§11.12's G and B-minor M2, walker F♯4→B3, O = D5 held, 5 bars) accepted, and its twin a semitone down on a stopped G♯4 refused; unit checks of (a)'s whole-bar floor (2 bars refused, 3 accepted), of (b) (a run holding two whole bars refused where the one-bar runs around it are exempt) and of "wholly"; and the chord pair (1008/1 57–62 passes, three single stopped A2s refused), through `check_piece`.
-- **Bach through the built checker** (`scratchpad/build/bach_real.py`, the study's population and one-line reading): F3 `literal_repeat` 7 → 5 with exactly the five residues above, cello 10 → 8 (1009/1 21–23, 62, 64, 66, 68, 70; 1010/1 56–57; 1012/1 94); `dead_repeat` F3 0 → 0, cello 12 → 10 (1008/1 59 and 1012/1 30 leave). `check_piece` given every note reports the same bars. The study's reading carried FLOAT onsets (`dline.one_line_segments` subtracts the grid's float segment start 0.0), which its P1 draft absorbed with `int()`; the built P1 keeps the Note contract's Fraction onsets, so the run reads the same values as exact Fractions.
+- **Bach through the built checker** (`scratchpad/build/bach_real.py`, the study's population and one-line reading): F3 `literal_repeat` 7 → 5 with exactly the five residues above (5 → 3 on the 2026-09-23 corpus: corrected 2026-09-25, above), cello 10 → 8 (1009/1 21–23, 62, 64, 66, 68, 70; 1010/1 56–57; 1012/1 94); `dead_repeat` F3 0 → 0, cello 12 → 10 (1008/1 59 and 1012/1 30 leave). `check_piece` given every note reports the same bars. The study's reading carried FLOAT onsets (`dline.one_line_segments` subtracts the grid's float segment start 0.0), which its P1 draft absorbed with `int()`; the built P1 keeps the Note contract's Fraction onsets, so the run reads the same values as exact Fractions.
 - **The calibration re-mine was BLOCKED, before any edit of this step, and the hard stop is resolved by decision (i)** (above, and §11.13). `tools/mine_cello_prelude_checkcal.py` refuses on its input-stamp assert: `data/mined/cello_preludes/chains.yaml` was measured on the 2026-09-17 corpus generation and `canonical.db` is the 2026-09-21 rebuild (*"re-run its tool on this DB first"*). The step's report named `solo_line_form_rules.py` and `solo_line_synth_spans.py` as readers of `chains.yaml` and `arc.yaml`; neither opens a `data/mined/` file — the two reach the compose path through the verbatim promotion into `data/grammars/cello_prelude/` described above. `checker_calibration.yaml` is byte-identical to the committed copy. The miner's own call site is updated (`_repeat_margin_rows` passes the cello's open strings), so the next re-mine carries P1.
 
 ### 11.9 Files
@@ -1456,7 +1464,8 @@ decisions yourself"*), after build step 3 stopped on the calibration:
 
   It is carried as documented drift (§11.8; `cello_prelude.md` S8.6; `data/mined/_readme.md`), to be
   re-mined with the whole `cello_preludes` chain after the swap by the cello campaign. The miner's call
-  site already passes the open strings, so that re-mine carries P1.
+  site already passes the open strings, so that re-mine carries P1. *(Superseded 2026-09-25: the record is
+  now `tests/analysis/checker_bowed_preludes_test.py`, and the file goes at the cello rewrite's flip; §11.8.)*
 - **(ii) `repetition_pedal._RESTATED_BARS`, the 2 of P1(b), is accepted** as a named constant:
   CLAUDE.md forbids an inline number, so §11.8's "no constant" gives way to it.
 - **(iii) The P1 fixtures hold the windows the design measured** (1007/1 bars 31–34, not the label's

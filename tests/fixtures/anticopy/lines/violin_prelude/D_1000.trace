@@ -1,0 +1,48 @@
+=== violin_prelude / Freude / D / 93 bpm ===
+L1 Frame draw: violin_prelude seed 1000 major, 3/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 27 bars
+L1 Frame placed: violin_prelude seed 1000 in D, T D4 D A3 apex F#6; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I D bars 1-6 | I D bars 7-11 | V A bars 12-19 | I D bars 20-27
+L1 Frame pedals: I bars 2-6 | V bars 20-23 block apex | I bars 24-25
+L1 Frame passages: statement bars 2-6 fall over D4 | home bars 7-11 pin open A4, walker below F#4 E4 D4 C#4 B3 | M1 bars 12-14 fall over a free bass | M2 bars 15-19 pin open E5, walker below C#5 B4 A4 G#4 F#4 | approach bars 20-22 fall over A3 | arrival bars 24-25 fall over D4
+L1 SeedForm: bars=27 close=0 journey=D-D-A-D jitter=on
+L1 Spans: 1 D head | 2-6 D statement | 7-11 D home | 12-14 A M1 | 15-19 A M2 | 20-22 D approach | 23 D summit | 24-25 D arrival | 26 D return | 27 D final
+L1 Surface: 2 D4-F#4-A4-D5 | 3 D4-E4-A4-C#5 | 4 D4-F#4-A4-D5 | 5 D4-E4-A4-C#5 | 6 D4-F#4-A4-D5 | 7 D5 | 8 C#5 | 9 D5 | 10 C#5 | 11 B4 | 12 E5-G#5-B5-E6 | 13 E5-A5-C#6-E6 | 14 E5-G#5-B5-E6 | 15 A5 | 16 G#5 | 17 A5 | 18 G#5 | 19 F#5 | 20 A3-C#4-E4-A4 | 21 A3-D4-F#4-A4 | 22 A3-C#4-E4-A4 | 24 D4-F#4-A4-D5 | 25 D4-G4-B4-E5
+L1 KeyJourney: D@1 D@7 A@12 D@20
+L2h Harmony bar 1 D I T
+L2h Harmony bar 2 D I T
+L2h Harmony bar 3 D V D
+L2h Harmony bar 4 D I T
+L2h Harmony bar 5 D V D
+L2h Harmony bar 6 D I T
+L2h Harmony bar 7 D I T
+L2h Harmony bar 8 D V D
+L2h Harmony bar 9 D I T
+L2h Harmony bar 10 D V D
+L2h Harmony bar 11 D ii PD
+L2h Harmony bar 12 A V D
+L2h Harmony bar 13 A I T
+L2h Harmony bar 14 A V D
+L2h Harmony bar 15 A I T
+L2h Harmony bar 16 A V D
+L2h Harmony bar 17 A I T
+L2h Harmony bar 18 A V D
+L2h Harmony bar 19 A ii PD
+L2h Harmony bar 20 D V D
+L2h Harmony bar 21 D I T
+L2h Harmony bar 22 D V D
+L2h Harmony bar 23 D V D
+L2h Harmony bar 24 D I T
+L2h Harmony bar 25 D ii PD
+L2h Harmony bar 26 D I T
+L2h Harmony bar 27 D I T
+L1 Plan: 27 bars (27 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 3/4 | tempo=93
+L3 Total: 319 notes
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.1352
+  mean_interval_st: 5.1132
+  harmonic_quality: 1.0000
+  key_correlation: 0.6774
+  tension_dtw: 6.7236
+  smoothness_v0: 0.1352

@@ -16,8 +16,10 @@ class. A literal run is exempt when BOTH hold:
 A beat is `onset // beat_length`, a bar `onset // bar_length` (same-unit coordinates, L028); a bar is
 WHOLE in a stretch when every onset of it lies there. `min_bars` is the gate's own `_MIN_LOOP_BARS`,
 passed in by `checker.repetition._voice_loops`, which imports this module (importing it here would close
-the cycle). Measured over the violin family F3 and the cello control (V1 step 3), P1 takes F3's
-`literal_repeat` 7 -> 5 and the cello's 10 -> 8, and nothing else: no pitch literal, no P2.
+the cycle). Measured over the violin family F3 and the cello control, P1 takes F3's `literal_repeat`
+5 -> 3 and the cello's 10 -> 8, and nothing else: no pitch literal, no P2 (on today's corpus, committed as
+`tests/analysis/checker_bowed_preludes_test.py`; V1 step 3 read F3 7 -> 5 before the 2026-09-23 rebuild,
+whose 1005/4 source wrote its repeats out).
 
 SCOPE is the caller's: the piece checker applies P1 to an unaccompanied bowed line only
 (`piece_checker_repeat_runs.bowed_solo`), the population it was measured on.

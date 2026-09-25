@@ -800,7 +800,8 @@ possible: 0 in the gate's 24 sampled lines, 2 `bar_shape_repeat` in the sweep's 
 (the miners' convention), test `tests/analysis/anticopy_test.py` on the `canonical_db` fixture. Sources are every
 witness in the slice's rule files plus the population's `form` and `idiom`, loaded read-only by triple.
 - **HARD:** ≥ 4 consecutive bars whose contours AND successive root intervals equal a source's; where the source
-  has no roots for those bars the run is HARD (fails closed, A's D-A10; roots from the kept `chains.yaml`). **Before
+  has no roots for those bars the run is HARD (fails closed, A's D-A10; roots: the grid the kept `chains.yaml`
+  publishes, imported from its miner, as built below). **Before
   it trusts a root, `anticopy_sources` asserts that each rooted source's bar count in `chains.yaml` (stamp
   2026-09-17, movement ids 368–403) equals its bar count in today's DB** (Chaz fix 9), with a must-reject fixture
   (a truncated root list).
@@ -838,6 +839,34 @@ witness in the slice's rule files plus the population's `form` and `idiom`, load
   construction for a frame with four tilings (V1 applied neither; A §6.1). **Every copy refusal on record is at plan
   level** (L1, L9, *"one plan in two keys"*), so C1's plan-level copy check is the landmark list (by rule and by
   hand, §7.13) plus Bob's COPIED question, whose *"the same passage plan bar for bar"* clause is the plan-level gate.
+- **As built (commit 4, 2026-09-25).** Four facts the design did not have, none a redesign:
+  - **The roots.** `chains.yaml` publishes the root grid (its position counts, `validation.*.positions`, and each
+    part's bars) but does not hold it: the grid is its miner's `_HAND_ROOTS` (1007–1009) and `_READ_ROOTS`
+    (1010–1012, 1011's intro only) in `tools/mine_cello_prelude_chains.py`, IMPORTED, never copied (the census and
+    calibration miners' precedent); the CLI loads the miner by path, a flat tool not being a package. `root_grid`
+    asserts the published position counts; `load_source` asserts that each grid's bars are one metre segment of the
+    movement in today's DB (measured: 1007 42, 1008 63, 1009 88, 1010 91, 1011 1–26, 1012 104 bars, all equal). The
+    sources are read by triple only; today's movement ids are 32–67, not the stamp's 368–403. A bar's root is the one
+    in force on its downbeat.
+  - **The local function.** Each role class fixes its chord (tonic pedal I, dominant pedal V, departure V of the
+    region; a region pin's own degree), so the tool matches pitch, tonic (mode-free) and class. The unit joins every
+    matching row of one source into one hit (G minor's statement 3–7 against 1007/1 1–5 and 16–18 is one), which gives
+    §10.1 fix 4's counts: G minor 4, E♭ 4, F♯ minor 2, E 1, F minor 0 (committed as fixtures).
+  - **The must-accept, measured on today's DB:** the violin's six released lines (the four gate pieces, D and A) —
+    0 HARD; longest exact run B 7, G 9, B♭ 7, B minor 9, D 7, A 9; a contour run of 4–5 bars against 1009/1 45–60 in
+    every open-PEDAL pin passage (G 16–20, B minor 11–15, D 7–11 and 15–19, A 8–12 and 16–20), every one cleared by
+    the roots; one landmark report, D 1000's approach 20–23 (the dominant pedal on A3) against 1012/1 68–74 and 90–91
+    and, by parallel mode, 1008/1 43–47. The table has no rows for 1006/1 or the violin idiom movements (slice B reads
+    the cello preludes); the CLI names every source without rows.
+  - **The sources moved under the violin's measurement.** Its scratch gate read `output/bwv*.note` (the E: roster);
+    on today's DB the cello preludes' top lines are identical bar for bar, 1006/1's differs only after onset 1521 of
+    1629, and the five violin idiom movements had their repeats written out, so today's runs against them can only be
+    shorter. The same repeat doubling is why the F3 calibration read 7 → 5 before the rebuild (above).
+  - **Fixtures** (`tests/fixtures/anticopy/`, with its `_readme.md`): `landmark_cases.yaml`, the five placements'
+    frame lines constructed from their fixed bars with the exact report each must give; `lines/<slice>/`, a passage
+    genre's registered lines with their expected verdicts, found through the roster (M010) — the violin's six copied
+    from the branch-point baseline, never recomposed (identical but for the `.trace`'s CRLF, stored as LF); the
+    cello's arrive with commit 8.
 
 ### 7.9 Files
 

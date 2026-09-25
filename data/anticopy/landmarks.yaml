@@ -1,0 +1,67 @@
+# The LANDMARK table of the anti-copy gate (docs/Tier3_Design/cello_prelude_passage.md S7.8, S10.1 fixes 4-5):
+# each source's pedals, pins and departure bass, by frame role, with the key in force there. HAND-READ, ONE READER
+# (the design session of 2026-09-25), from slice B of the cello study (`B_cello_corpus.md` S1 frame table, S2a
+# segmentation, S5a landmark list), checked note by note against the study's bar dumps of today's canonical.db.
+# Read by src/analysis/anticopy/anticopy_landmarks.py; the schema and the reading rules are in _readme.md.
+#
+# role:  tonic (the statement's and the return's tonic pedal) | departure (the bass of the departure's applied
+#        dominant, its first bar) | region (a pedal or pin inside a key region, home or away) | dominant (a V
+#        pedal in the home key, a one-bar event included)
+# pitch: sharp-spelt, as it sounds (open or stopped); key: the key in force there, as _HAND_KEYS spells it
+# from:  where the row was read; `S` = a section of slice B; `_HAND_KEYS` = tools/mine_cello_prelude_arc.py
+schema_version: 1
+landmarks:
+  # --- tonic pedals: the home key
+  - {source: BWV 1007/1, role: tonic, bars: [1, 5], pitch: G2, key: G major, from: "S1 statement 1-5 on open G2; S5a"}
+  - {source: BWV 1007/1, role: tonic, bars: [16, 18], pitch: G2, key: G major, from: "S5a tonic pedal 16-18; S2a F 16-18, the statement figure on G2 mid-piece"}
+  - {source: BWV 1008/1, role: tonic, bars: [1, 1], pitch: D3, key: D minor, from: "S1 statement 1 (D3, one bar); S5a open D3"}
+  - {source: BWV 1009/1, role: tonic, bars: [2, 2], pitch: C2, key: C major, from: "S1 statement 2 (C2 held, scale up)"}
+  - {source: BWV 1009/1, role: tonic, bars: [81, 85], pitch: C2, key: C major, from: "S5a open C2 81-85 (chords); S2a the close over a C2 tonic pedal"}
+  - {source: BWV 1010/1, role: tonic, bars: [1, 9], pitch: D#2, key: D# major, from: "S1 statement 1-9 on stopped Eb2; S5a"}
+  - {source: BWV 1010/1, role: tonic, bars: [82, 87], pitch: D#2, key: D# major, from: "S5a 82-87, the return of 1-6"}
+  - {source: BWV 1011/1, role: tonic, bars: [1, 9], pitch: C2, key: C minor, from: "S5a open C2 1-9 (the overture)"}
+  - {source: BWV 1011/1, role: tonic, bars: [209, 214], pitch: C2, key: C minor, from: "S5a open C2 209-214; S2a the fugue's tonic pedal"}
+  - {source: BWV 1012/1, role: tonic, bars: [1, 4], pitch: D3, key: D major, from: "S5a open D3 (T+12) 1-4; S2a UB 1-2, PO 3-4"}
+  - {source: BWV 1012/1, role: tonic, bars: [92, 93], pitch: D3, key: D major, from: "S5a 92-93; S2a UB/RET 92-93 = 1-2"}
+  # --- dominant pedals: V in the home key
+  - {source: BWV 1007/1, role: dominant, bars: [37, 41], pitch: D3, key: G major, from: "S1 approach pedal on open D3 37-41; S5a"}
+  - {source: BWV 1008/1, role: dominant, bars: [43, 47], pitch: A3, key: D minor, from: "S5a open A3 43-47 (the apex)"}
+  - {source: BWV 1008/1, role: dominant, bars: [59, 62], pitch: A2, key: D minor, from: "S5a A2 chords 59-62"}
+  - {source: BWV 1009/1, role: dominant, bars: [45, 60], pitch: G2, key: C major, from: "S1 open G2 45-60; S2a BP 45-60"}
+  - {source: BWV 1010/1, role: dominant, bars: [81, 81], pitch: A#2, key: D# major, from: "S2a TR 81, the Bb2 trill, the only V pedal (a one-bar dominant event counts, S7.8)"}
+  - {source: BWV 1011/1, role: dominant, bars: [10, 14], pitch: G2, key: C minor, from: "S1 the overture's open G2 10-14; S5a"}
+  - {source: BWV 1011/1, role: dominant, bars: [171, 174], pitch: G2, key: C minor, from: "S1 the fugue's open G2 171-174; S5a"}
+  - {source: BWV 1012/1, role: dominant, bars: [68, 74], pitch: A3, key: D major, from: "S1 open A3 68-74; S5a (the apex)"}
+  - {source: BWV 1012/1, role: dominant, bars: [90, 91], pitch: A3, key: D major, from: "S2a UB 90-91 on open A3, V before the return 92-93 (S5a's table omits it)"}
+  - {source: BWV 1012/1, role: dominant, bars: [98, 99], pitch: A2, key: D major, from: "S5a A2 chords 98-99"}
+  # --- departure: the applied dominant's bass as S1 names it, in the region it enters
+  - {source: BWV 1007/1, role: departure, bars: [6, 6], pitch: C#3, key: D major, from: "S1 6 A7/C# -> D; _HAND_KEYS 6-10 D major"}
+  - {source: BWV 1008/1, role: departure, bars: [6, 6], pitch: E3, key: F major, from: "S1 6 C7/E -> F (III), E3 on the downbeat; _HAND_KEYS 4-13 F major"}
+  - {source: BWV 1009/1, role: departure, bars: [8, 8], pitch: F#3, key: G major, from: "S1 8 D/F# -> G, F#3 on the downbeat; _HAND_KEYS 12-14 G major, bar 8 unread"}
+  - {source: BWV 1010/1, role: departure, bars: [13, 13], pitch: A2, key: A# major, from: "S1 13 F7/A -> Bb; _HAND_KEYS 14-16 A# major"}
+  - {source: BWV 1011/1, role: departure, bars: [16, 16], pitch: D2, key: D# major, from: "S1 16 Bb7/D -> Eb (III); _HAND_KEYS intro 15-17 D# major"}
+  - {source: BWV 1012/1, role: departure, bars: [7, 7], pitch: G#2, key: A major, from: "S1 7 E7/G# -> A; _HAND_KEYS 7-17 A major"}
+  # --- region pedals and pins, open and stopped (S2a's stopped ones included, S10.1 fix 5)
+  - {source: BWV 1007/1, role: region, bars: [11, 11], pitch: D3, key: A minor, from: "S2a PO 11 (D3); S5a; key: _HAND_KEYS unread, the passage enters the A minor arrival of bar 12"}
+  - {source: BWV 1007/1, role: region, bars: [31, 36], pitch: A3, key: G major, from: "S5a open A3 31-36 over V; S2a PO 31-36; key: _HAND_KEYS unread, G major on both sides (29-30, 37-42)"}
+  - {source: BWV 1008/1, role: region, bars: [49, 49], pitch: G3, key: G minor, from: "S2a PS 49 (G3); key: _HAND_KEYS unread, the passage opens the G minor region 50-54"}
+  - {source: BWV 1008/1, role: region, bars: [53, 53], pitch: G2, key: G minor, from: "S5a open G2 53 in G minor; _HAND_KEYS 50-54 G minor"}
+  - {source: BWV 1009/1, role: region, bars: [24, 25], pitch: C4, key: A minor, from: "S2a PS 24-26, pin C4 then B3; _HAND_KEYS 16-28 A minor"}
+  - {source: BWV 1009/1, role: region, bars: [26, 26], pitch: B3, key: A minor, from: "S2a PS 24-26, pin C4 then B3; _HAND_KEYS 16-28 A minor"}
+  - {source: BWV 1009/1, role: region, bars: [27, 28], pitch: E3, key: A minor, from: "S2a PS 27-32, pin E3 then G3; _HAND_KEYS 16-28 A minor"}
+  - {source: BWV 1009/1, role: region, bars: [29, 32], pitch: G3, key: C major, from: "S2a PS 27-32, pin E3 then G3; _HAND_KEYS 29-36 C major"}
+  - {source: BWV 1009/1, role: region, bars: [35, 36], pitch: G3, key: C major, from: "S2a PS 35-36 (top pin G3); _HAND_KEYS 29-36 C major"}
+  - {source: BWV 1010/1, role: region, bars: [52, 56], pitch: D2, key: G minor, from: "S5a D2 52-56, V of G minor; S2a F 52-55; _HAND_KEYS 44-64 G minor"}
+  - {source: BWV 1011/1, role: region, bars: [97, 97], pitch: G3, key: C minor, from: "S2a PO 97 (open G3); key: the fugue has no key reading, so the home key"}
+  - {source: BWV 1011/1, role: region, bars: [100, 100], pitch: D3, key: C minor, from: "S2a PO 100 (open D3); key: the fugue has no key reading, so the home key"}
+  - {source: BWV 1011/1, role: region, bars: [164, 170], pitch: D#4, key: C minor, from: "S2a HP 164-170 (the Eb4 apex pin); key: the fugue has no key reading, so the home key"}
+  - {source: BWV 1012/1, role: region, bars: [5, 5], pitch: G3, key: D major, from: "S2a PS 5-6, top pin G3 then F#3; _HAND_KEYS 1-6 D major"}
+  - {source: BWV 1012/1, role: region, bars: [6, 6], pitch: F#3, key: D major, from: "S2a PS 5-6, top pin G3 then F#3; _HAND_KEYS 1-6 D major"}
+  - {source: BWV 1012/1, role: region, bars: [12, 15], pitch: A3, key: A major, from: "S5a A3 12-15 (I of A); S2a UB 12-13, PO 14-15; _HAND_KEYS 7-17 A major"}
+  - {source: BWV 1012/1, role: region, bars: [16, 16], pitch: D4, key: A major, from: "S2a PS 16-17, pin D4 then C#4; _HAND_KEYS 7-17 A major"}
+  - {source: BWV 1012/1, role: region, bars: [17, 17], pitch: C#4, key: A major, from: "S2a PS 16-17, pin D4 then C#4; _HAND_KEYS 7-17 A major"}
+  - {source: BWV 1012/1, role: region, bars: [22, 29], pitch: E3, key: E minor, from: "S2a PS 23-29, the stopped E3 rocking pedal, from its downbeat E3 at 22 (S10.1 N1); _HAND_KEYS 19-33 E minor"}
+  - {source: BWV 1012/1, role: region, bars: [30, 32], pitch: E4, key: E minor, from: "S5a E4 30-32; S2a PO 30-32; _HAND_KEYS 19-33 E minor"}
+  - {source: BWV 1012/1, role: region, bars: [54, 57], pitch: G2, key: G major, from: "S5a G2 54-57 (IV); S2a UB 54-55, PO 56-57; _HAND_KEYS 52-59 G major"}
+  - {source: BWV 1012/1, role: region, bars: [60, 61], pitch: G2, key: G major, from: "S2a PO 60-61 (G2); key: _HAND_KEYS unread, it continues the G major region 52-59"}
+  - {source: BWV 1012/1, role: region, bars: [94, 95], pitch: E4, key: D major, from: "S5a E4 94-95; S2a PO 94-95, open E4 on top, the walker below; _HAND_KEYS 92-104 D major"}

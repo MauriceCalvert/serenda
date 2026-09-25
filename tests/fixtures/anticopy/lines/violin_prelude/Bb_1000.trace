@@ -1,0 +1,48 @@
+=== violin_prelude / Freude / Bb / 93 bpm ===
+L1 Frame draw: violin_prelude seed 1000 major, 3/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 27 bars
+L1 Frame placed: violin_prelude seed 1000 in Bb, T A#3 D F4 apex D6; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I Bb bars 1-6 | I Bb bars 7-11 | V F bars 12-19 | I Bb bars 20-27
+L1 Frame pedals: I bars 2-6 | V bars 20-23 block apex | I bars 24-25
+L1 Frame passages: statement bars 2-6 fall over A#3 | home bars 7-11 pin stopped A#4, walker below F4 D#4 D4 C4 A#3 | M1 bars 12-14 fall over a free bass | M2 bars 15-19 pin stopped C5, walker below A4 G4 F4 E4 D4 | approach bars 20-22 fall over F4 | arrival bars 24-25 fall over A#3
+L1 SeedForm: bars=27 close=0 journey=Bb-Bb-F-Bb jitter=on
+L1 Spans: 1 Bb head | 2-6 Bb statement | 7-11 Bb home | 12-14 F M1 | 15-19 F M2 | 20-22 Bb approach | 23 Bb summit | 24-25 Bb arrival | 26 Bb return | 27 Bb final
+L1 Surface: 2 A#3-D#4-G4-A#4 | 3 A#3-C4-F4-A4 | 4 A#3-D4-F4-A#4 | 5 A#3-D4-G4-A#4 | 6 A#3-C4-F4-A4 | 7 D5 | 8 D#5 | 9 D5 | 10 C5 | 11 D5 | 12 C5-E5-G5-C6 | 13 C5-F5-A5-C6 | 14 C5-E5-G5-C6 | 15 F5 | 16 E5 | 17 F5 | 18 E5 | 19 D5 | 20 F4-A4-C5-F5 | 21 F4-A#4-D5-F5 | 22 F4-A#4-D5-G5 | 24 A#3-D4-F4-A#4 | 25 A#3-D4-F4-A#4
+L1 KeyJourney: Bb@1 Bb@7 F@12 Bb@20
+L2h Harmony bar 1 Bb I T
+L2h Harmony bar 2 Bb IV PD
+L2h Harmony bar 3 Bb V D
+L2h Harmony bar 4 Bb I T
+L2h Harmony bar 5 Bb vi T
+L2h Harmony bar 6 Bb V D
+L2h Harmony bar 7 Bb I T
+L2h Harmony bar 8 Bb ii PD
+L2h Harmony bar 9 Bb I T
+L2h Harmony bar 10 Bb V D
+L2h Harmony bar 11 Bb I T
+L2h Harmony bar 12 F V D
+L2h Harmony bar 13 F I T
+L2h Harmony bar 14 F V D
+L2h Harmony bar 15 F I T
+L2h Harmony bar 16 F V D
+L2h Harmony bar 17 F I T
+L2h Harmony bar 18 F V D
+L2h Harmony bar 19 F ii PD
+L2h Harmony bar 20 Bb V D
+L2h Harmony bar 21 Bb I T
+L2h Harmony bar 22 Bb vi T
+L2h Harmony bar 23 Bb V D
+L2h Harmony bar 24 Bb I T
+L2h Harmony bar 25 Bb I T
+L2h Harmony bar 26 Bb I T
+L2h Harmony bar 27 Bb I T
+L1 Plan: 27 bars (27 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 3/4 | tempo=93
+L3 Total: 319 notes
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.1321
+  mean_interval_st: 5.2013
+  harmonic_quality: 1.0000
+  key_correlation: 0.8499
+  tension_dtw: 6.5177
+  smoothness_v0: 0.1321

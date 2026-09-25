@@ -274,7 +274,12 @@ Stage-0 rebuild REVERSES that for itself:** it is a roster change, so every id s
 in the Stage-0 DB). The rule stands for the NEXT same-roster rebuild: check which change happened
 first.
 
-**`cello_preludes/checker_calibration.yaml` IS owed a re-mine, and the cello campaign owns it** —
+**`cello_preludes/checker_calibration.yaml` WAS owed a re-mine, and the cello campaign owned it**
+*(superseded 2026-09-25: the calibration's RECORD is now the committed test
+`tests/analysis/checker_bowed_preludes_test.py`, run on today's corpus
+(`docs/Tier3_Design/cello_prelude_passage.md` §7.8), so the file is owed no re-mine and goes, with its
+miner, at the cello rewrite's flip (commit 6); the whole-chain re-mine for the stamp red below is a
+separate matter, unchanged)* —
 not on stamp evidence: it is stale against the CHECKER (violin V1 decision (i), 2026-09-23, under the
 operator's delegation; `docs/Tier3_Design/violin_prelude.md` §11.8 and §11.13, `cello_prelude.md`
 S8.6). It predates #0491 (`dead_repeat`, `unseated_repeat`), W4 (`beat_octaves`, the vocabulary
