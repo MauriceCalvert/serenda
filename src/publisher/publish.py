@@ -23,6 +23,7 @@ from checker.audition_gate import assert_audition_clean, error_faults
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
+from driver_pipeline import output_stem
 from humanisation.target import RenderTarget, flat_dynamics_allowed, load_target
 from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
@@ -144,7 +145,8 @@ def publish_piece(
     piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
     published_on: date = when if when is not None else date.today()
 
-    # Build EVERY artifact in a staging dir first, under compose's own stem;
+    # Build EVERY artifact in a staging dir first, under compose's own stem
+    # (`driver_pipeline.output_stem`, the one statement of it);
     # only once all of them succeed do we allocate the publish/ folder and move
     # them in (renamed). An edge step that throws (a missing consort, silent
     # render, LilyPond failure) therefore leaves NO half-written bundle behind.
@@ -161,7 +163,7 @@ def publish_piece(
         )
         assert result.brief is not None, "compose did not surface the resolved brief"
         brief = result.brief
-        trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
+        trace_name: str = output_stem(brief=brief)
 
         # E010: a piece with errors is not fit for audition. Publish is the audition
         # deliverable, so gate BEFORE the expensive FLAC/PDF render and the bundle --

@@ -11,27 +11,27 @@ exception propagates. Each composed plan must BE the plan layer's -- its figurat
 NOTES are compared as multisets of (onset, pitch, duration) per (bar, voice): a cell's CHANGED count (`changed`) is
 the larger of the notes A has that B lacks and the notes B has that A lacks, so a moved note counts once and an added
 or dropped one counts too. A note's bar is its onset over the plan's bar length, 1-based (no note before 0,
-asserted). E010 counts the checker's error faults (`checker.audition_gate.error_faults`, the one error idiom). The
-planned staff homes are `output.staff_home_planned.planned_homes` over the composed plan: A's are the frameless
-branch's rank order, so `staff_homes_rank_order` says whether B's frame keeps them. PRE-S1.1a: S1.1a deleted that
-branch (a frameless texture plan is refused) and the lane-less A it composed; the reporter's preconditions refuse
-before this layer runs on any checkout where S1.1a has landed.
+asserted). The cell arithmetic is the nvoice reporters' shared one (`nvoice_cells`). E010 counts the checker's error
+faults (`checker.audition_gate.error_faults`, the one error idiom). The planned staff homes are
+`output.staff_home_planned.planned_homes` over the composed plan: A's are the frameless branch's rank order, so
+`staff_homes_rank_order` says whether B's frame keeps them. PRE-S1.1a: S1.1a deleted that branch (a frameless
+texture plan is refused) and the lane-less A it composed; the reporter's preconditions refuse before this layer runs
+on any checkout where S1.1a has landed.
 """
 from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from fractions import Fraction
-from typing import Iterable, Mapping
+from typing import Mapping
 
 from checker.audition_gate import error_faults
-from common.domain import FormalPlan, Note
+from common.domain import FormalPlan
 from driver import compose
+from nvoice_cells import Cell, cells, changed
 from nvoice_plan_read import raised_at
 from output.staff_home_planned import planned_homes
 from output.staff_layout import config_for
 
-Cell = Counter   # (onset, pitch, duration) -> occurrences, one (bar, voice) of one piece
 NOTE_COLUMNS = ("notes_changed", "walk_notes_changed", "fig_notes_changed", "peer_notes_before", "peer_notes_after",
                 "peer_in_lane_before", "peer_in_lane_after")
 _EMPTY: Cell = Counter()
@@ -46,21 +46,6 @@ class Rendered:
     homes: Mapping[int, int] | None            # voice -> planned staff home
     plan: FormalPlan | None
     refusal: Mapping[str, str] | None          # type, message_first_line, raised_at
-
-
-def cells(notes: Iterable[Note], bar_length: Fraction) -> dict[tuple[int, int], Cell]:
-    """Every note in its (bar, voice) cell."""
-    out: dict[tuple[int, int], Cell] = {}
-    for note in notes:
-        assert note.onset >= 0, f"S1.1a render: a note at {note.onset}, before bar 1 -- the arch has no anacrusis"
-        out.setdefault((int(note.onset // bar_length) + 1, note.voice), Counter())[
-            (note.onset, note.pitch, note.duration)] += 1
-    return out
-
-
-def changed(before: Cell, after: Cell) -> int:
-    """The notes that differ between two cells: the larger of the two one-sided differences."""
-    return max(sum((before - after).values()), sum((after - before).values()))
 
 
 def in_lane(cell: Cell, lo: int, hi: int) -> int:
@@ -79,7 +64,7 @@ def render(request: Mapping[str, object]) -> Rendered:
     assert result.brief is not None and result.scoring is not None, "compose returns the brief and scoring it used"
     homes = planned_homes(plan=result.plan, brief=result.brief, scoring=result.scoring,
                           config=config_for(result.scoring))
-    return Rendered(cells=cells(result.notes, result.plan.bar_length), notes=len(result.notes),
+    return Rendered(cells=cells(notes=result.notes, bar_length=result.plan.bar_length), notes=len(result.notes),
                     errors=len(error_faults(faults=result.faults)), homes=homes, plan=result.plan, refusal=None)
 
 
@@ -99,9 +84,10 @@ def bar_notes(row: Mapping[str, object], a: Rendered, b: Rendered) -> dict[str, 
     voices = sorted({voice for cell_bar, voice in (*a.cells, *b.cells) if cell_bar == bar})
     was, now = a.cells.get((bar, walk), _EMPTY), b.cells.get((bar, walk), _EMPTY)
     out: dict[str, object] = {
-        "notes_changed": sum(changed(a.cells.get((bar, v), _EMPTY), b.cells.get((bar, v), _EMPTY)) for v in voices),
-        "walk_notes_changed": changed(was, now),
-        "fig_notes_changed": changed(a.cells.get((bar, fig), _EMPTY), b.cells.get((bar, fig), _EMPTY)),
+        "notes_changed": sum(changed(before=a.cells.get((bar, v), _EMPTY), after=b.cells.get((bar, v), _EMPTY))
+                             for v in voices),
+        "walk_notes_changed": changed(before=was, after=now),
+        "fig_notes_changed": changed(before=a.cells.get((bar, fig), _EMPTY), after=b.cells.get((bar, fig), _EMPTY)),
         "peer_notes_before": sum(was.values()), "peer_notes_after": sum(now.values())}
     if not row["rendered"]:
         return {**out, "peer_in_lane_before": None, "peer_in_lane_after": None}
@@ -115,7 +101,8 @@ def seed_render(a: Rendered, b: Rendered, *, body_end: int) -> dict[str, object]
                 "b_refusal": None if b.refusal is None else dict(b.refusal)}
     if a.refusal is not None or b.refusal is not None or a.notes is None:
         return {**refusals, "e010_a": a.errors, "e010_b": b.errors}
-    moved = {key: changed(a.cells.get(key, _EMPTY), b.cells.get(key, _EMPTY)) for key in {*a.cells, *b.cells}}
+    moved = {key: changed(before=a.cells.get(key, _EMPTY), after=b.cells.get(key, _EMPTY))
+             for key in {*a.cells, *b.cells}}
     total = sum(moved.values())
     return {**refusals, "e010_a": a.errors, "e010_b": b.errors, "notes_a": a.notes, "notes_b": b.notes,
             "notes_changed": total, "moved_note_share": round(total / a.notes, 4),

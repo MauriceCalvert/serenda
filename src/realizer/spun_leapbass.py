@@ -24,7 +24,7 @@ from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest, owes_root
+from realizer.spun_request import SecondVoiceRequest, SpunSpanRender, owes_root
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import _FIG_V, _fig_sounding, _first_parallel_free, figure_clear_midi
 from register.skeleton import PosMidi
@@ -107,16 +107,19 @@ def _leaping_bass(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
 
 
 def _render_spun_leapbass_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    seed_pos: int | None,
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one toccata span: the drawn cell tiled per chord in the running voice over the
     leaping bass, every bar soprano-led (the fixed-division contract never swaps)."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_leaping_bass, label="SpunLeapbass", tracer=tracer, carry=spun_carry)
+        second_voice=_leaping_bass, seed_pos=seed_pos, label="SpunLeapbass", tracer=tracer,
+        carry=spun_carry)

@@ -285,6 +285,10 @@ class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
     tenure_law = TENURE_LAW_EVEN_SPLIT
     device_table = DEVICE_TABLE_PHASE_BANK
+    # Whether the body loop threads the N-voice companion state (realizer.span_render_loop): False in production
+    # until S1.5a's thread is wired (prelude_voices.md S10 S1.5a, commit B deletes it); S1.5a's dark reporter
+    # composes through a subclass that sets it True.
+    thread_companions: bool = False
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the other non-imitative Forms
@@ -398,6 +402,6 @@ class PreludeArchModel(CompositionModel):
         the plan stamped."""
         notes, _counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
-            bar_length=bar_length, metre=brief.metre, tracer=tracer,
+            bar_length=bar_length, metre=brief.metre, tracer=tracer, thread_companions=self.thread_companions,
         )
         return notes

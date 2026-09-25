@@ -23,13 +23,13 @@ from collections.abc import Mapping
 from fractions import Fraction
 
 from common import voice_layout
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_lane import WindowLane
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
-from realizer.spun_request import SecondVoice, SecondVoiceRequest
+from realizer.spun_request import SecondVoice, SecondVoiceRequest, SpunSpanRender
 from register.span_frame import span_roles
 from tracer import NULL_TRACER, Tracer
 
@@ -129,14 +129,16 @@ def _window_onsets(
 
 
 def _render_spun_dialogue_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    seed_pos: int | None,
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one dialogue span: the cell-tiled lead over a moving peer counter-line whose
     rhythm is the piece's DRAWN peer grammar (stamped by the planner, A005)."""
     assert spec.peer_grammar is not None, (
@@ -150,7 +152,7 @@ def _render_spun_dialogue_span(
             handover_bars=spec.peer_grammar.handover_bars,
             targets=spec.gait_variant.register_targets if spec.gait_variant is not None else (),
             lanes=_walk_lanes(spec=spec, scoring=scoring)),
-        label="SpunDialogue", tracer=tracer, carry=spun_carry)
+        seed_pos=seed_pos, label="SpunDialogue", tracer=tracer, carry=spun_carry)
 
 
 def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int, int], WindowLane]:

@@ -2,7 +2,8 @@
 
 A device block node carries: the rules-in-scope, the op line, one leaf per bar (figure, lead-role,
 key:chord function, figure family), and one realise leaf per FigurationSpec (family + render
-counts). The per-bar harmony is spelled as a LETTER chord name -- never a roman numeral (CLAUDE.md
+counts, and the span start's companion seed decision where it took one, prelude_voices.md S10
+S1.5a). The per-bar harmony is spelled as a LETTER chord name -- never a roman numeral (CLAUDE.md
 notation / L026; S13): ``local_key:<root-letter> <function>``, and a bar the half-bar clock splits
 names both chords, ``local_key:<root> <function> | <root> <function>`` (prelude_break_plan.md B3).
 """
@@ -83,11 +84,15 @@ def _bar_leaf(
 def _realise_leaf(
     *, spec: FigurationSpec, counts: dict, multi: bool, voice_count: int,
 ) -> TraceNode:
-    per_voice: tuple[int, ...] = counts.get(spec.start_bar, tuple([0] * voice_count))
+    """The span's realise leaf from its render tally (`realizer.span_render_loop.SpanTally`): the family, the
+    per-voice note counts and, where the span start took a companion decision (S1.5a), its label (D003)."""
+    tally = counts.get(spec.start_bar)
+    per_voice: tuple[int, ...] = tally.voices if tally is not None else tuple([0] * voice_count)
     span: str = f" /b{spec.start_bar}-{spec.start_bar + spec.bars - 1}" if multi else ""
     body: str = " / ".join(
         f"{per_voice[v] if v < len(per_voice) else 0} v{v}" for v in range(voice_count))
-    return TraceNode(label=f"realise  {spec.figure_family}{span}  {body}")
+    seed: str = f"  {tally.companion_label}" if tally is not None and tally.companion_label else ""
+    return TraceNode(label=f"realise  {spec.figure_family}{span}  {body}{seed}")
 
 
 def block_node(

@@ -15,8 +15,12 @@ constructs it once per bar; widening the contract means adding a FIELD, which ev
 implementation keeps compiling against because it reads only the fields it needs. Every field
 is required -- the orchestrator knows all of them, so a default here would only hide a caller
 that forgot one.
+
+The orchestrator's own RETURN is stated here too, beside the request its second voice is handed:
+``SpunSpanRender``, the span's notes and each sounding voice's close (prelude_voices.md S10 S1.5a).
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable
@@ -36,7 +40,8 @@ from theory.metre import strong_beat_onsets_in_range
 class SecondVoiceRequest:
     """One CHORD WINDOW's worth of span context for a family's second voice -- the whole bar, or
     one half of it on a half-bar-clock piece (prelude_break_plan.md S5.3 B3). ``prev_pos`` is the
-    threaded voice-leading state (None at the piece's first bar) and ``prev_fig`` /
+    threaded voice-leading state -- the previous window's, and at a span's first window the span's
+    companion seed (``render_spun_span``'s ``seed_pos``), None at every unseeded span start -- and ``prev_fig`` /
     ``prev_sup`` the previous window's / span's closing pair (the SpunCarry, finding 0177);
     ``raised_pcs`` is empty on a diatonic slot."""
     fig_notes:    list[RawNote]        # this window's figure notes, already seated and spelled
@@ -63,6 +68,17 @@ class SecondVoiceRequest:
     root_pin:     "RootPin | None"    # the plan's ROOT PIN for this window's second voice
                                        # (#0381), or None where it owes no root statement:
                                        # the family reads it, never re-derives it
+
+
+@dataclass(frozen=True)
+class SpunSpanRender:
+    """What ``render_spun_span`` returns for one span: its spelled notes and, per SOUNDING voice, its CLOSE -- the
+    voice's last NATURAL pitch (MIDI): the figure's last raw note, and the second voice's threaded position read
+    through the span's key, never a spelled or shadow-raised pitch. The N-voice companion thread carries the closes
+    into the next span (``realizer.companion_state``, prelude_voices.md S10 S1.5a). A runner-alone render (a
+    D.solo, S1.4 B1) closes its runner only."""
+    notes:  list[Note]
+    closes: Mapping[int, int]          # voice -> its last natural pitch
 
 
 # A second-voice builder: given the bar's request, produce the second voice's notes and its

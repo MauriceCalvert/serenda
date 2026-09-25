@@ -27,6 +27,8 @@ from composition_model.device_schedule_tree import emit_plan_tree
 from composition_model.prelude_arch import PreludeArchModel, _trace_turns
 from device_schedule.device_schedule_plan_tree_texture import texture_node
 from planner.texture_plan import turn_line
+from realizer.companion_state import NO_SEED
+from realizer.span_render_loop import SpanTally
 from tracer import NullTracer
 from tracer_tree import TraceNode
 
@@ -328,8 +330,9 @@ def check_a_real_device_schedule_plan_tree_has_one_texture_node_per_owner_turn()
         where = (genre, _SEED)
         assert plan.voice_count == 2 and plan.owner_schedule is not None, where
         # The render tally feeds only the block leaves; the TEXTURE node reads none of it, so a zero
-        # tally per span stands in for the render that did not run.
-        counts = {f.start_bar: (0,) * plan.voice_count for f in plan.figurations}
+        # tally per span (no note, no companion decision) stands in for the render that did not run.
+        counts = {f.start_bar: SpanTally(voices=(0,) * plan.voice_count, seed=NO_SEED, companion_label="")
+                  for f in plan.figurations}
         tracer = _Recorder()
         emit_plan_tree(brief=brief, plan=plan, counts=counts, bar_length=plan.bar_length, tracer=tracer)
         assert len(tracer.trees) == 1, where

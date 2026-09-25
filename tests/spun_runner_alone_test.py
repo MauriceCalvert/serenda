@@ -15,8 +15,10 @@ Pinned here on hand-built two-bar spans in C major (dto_builders; no compose), e
   (`spun_dialogue._walk_lanes`) is never reached -- while the SAME span sounding is refused by that read
   (must-reject);
 - refusals (E007): a span with no planned texture; a develop span with no register trajectory at `figure_seat`
-  (the seat's own subject, moved there from `pair_seats_at`); and a T `spun_parallel` span, whose figure opens on
-  the root for its shadow's sake, which the runner-alone render does not reproduce.
+  (the seat's own subject, moved there from `pair_seats_at`); a T `spun_parallel` span, whose figure opens on
+  the root for its shadow's sake, which the runner-alone render does not reproduce; and a companion seed into a T
+  span (prelude_voices.md S10 S1.5a: nothing threads into a T span), at `render_spun_span` and at the delegate --
+  while the same span unseeded renders, closing its runner alone.
 """
 import re
 from dataclasses import replace
@@ -31,7 +33,9 @@ from common.peer_grammar import PeerBarGrammar
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
+from realizer.companion_state import NO_SEED, SEEDED, CompanionSeed
 from realizer.realize_spun_delegate import spun_span_notes
+from realizer.spun_gesture import render_spun_span
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import span_roles
@@ -95,9 +99,10 @@ def _span(*, family: str, lead_role: str = "soprano", tacet: bool, door: str = _
         cause="solo" if tacet else "spin", principal_tacet=tacet))
 
 
-def _notes(spec: FigurationSpec, *, grid: str = _TONIC) -> list[Note]:
-    return spun_span_notes(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[grid],
-                           spun_carry=None)
+def _notes(spec: FigurationSpec, *, grid: str = _TONIC, seed: CompanionSeed = NO_SEED) -> list[Note]:
+    notes, _state = spun_span_notes(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
+                                    harmonic_grid=_GRIDS[grid], spun_carry=None, seed=seed)
+    return notes
 
 
 @pytest.mark.parametrize("family, lead_role", [
@@ -178,6 +183,21 @@ def check_figure_seat_refuses_a_develop_span_with_no_trajectory() -> None:
     bare = replace(spec, spun_develop="descend", gait_variant=replace(spec.gait_variant, register_targets=()))
     with pytest.raises(AssertionError, match="sets spun_develop='descend' but carries no register trajectory"):
         figure_seat(spec=bare, **seat)
+
+
+def check_a_seed_into_a_tacet_span_is_refused() -> None:
+    """Must-reject (S1.5a): nothing threads into a T span. `render_spun_span` refuses a seed position where it builds
+    no second voice, and the delegate refuses a seeded decision on a runner-alone span; the same span unseeded
+    renders, and closes its runner alone (the accept half)."""
+    spec = _span(family="spun_dialogue", tacet=True)
+    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC],
+                  second_voice=None, label="SpunRunnerAlone")
+    with pytest.raises(AssertionError, match="nothing threads into a T span"):
+        render_spun_span(**render, seed_pos=40)
+    with pytest.raises(AssertionError, match="span at bar 1 was handed a companion seed"):
+        _notes(spec, seed=CompanionSeed(decision=SEEDED, pos=40))
+    alone = render_spun_span(**render, seed_pos=None)
+    assert alone.notes and set(alone.closes) == {_RUNNER["soprano"]}
 
 
 def check_a_tacet_parallel_span_is_refused() -> None:

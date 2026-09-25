@@ -3,10 +3,12 @@
 Pure seat and frame arithmetic: nothing here makes notes, and nothing here imports `realizer/` —
 so the planner reads the same rules the renderer seats by (A007), never a restatement.
 
-- `skeleton.py` — the per-bar base-position skeleton: a key's `pos -> midi` mapper, a chord
-  root's degree in the frame (`root_degree_in_frame`), the octaves that seat it
-  (`octave_seats`) and the throwing / non-throwing voice seats (`voice_base_pos`,
-  `voice_base_fits`).
+- `skeleton.py` — the per-bar base-position skeleton: a key's `pos -> midi` mapper
+  (`key_pos_midi`) and its exact mirror `midi -> pos` (`key_midi_pos`, None for a pitch that is no
+  degree of the key; the N-voice companion thread's key-seam re-expression, prelude_voices.md §10
+  S1.5a), both over one key -> scale selection, a chord root's degree in the frame
+  (`root_degree_in_frame`), the octaves that seat it (`octave_seats`) and the throwing /
+  non-throwing voice seats (`voice_base_pos`, `voice_base_fits`).
 - `seat_window.py` — how much compass a tiled cell needs (`cell_reach`) and the born-in-compass
   budget the spun figure seat reserves (`fig_seat_window`).
 - `support_seat.py` — the spun chord window's PAIR seat (#0264): `pair_seats` (the figure near
@@ -19,7 +21,9 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
   grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock
   splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).
-- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`) and the
-  figure's per-bar register target (`fig_register_target`).
+- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`), the
+  figure's per-bar register target (`fig_register_target`), and the one carrier comparison
+  (`carrier_changes`) that the spun hand-over bars (`handover_bars`) and the register events' entry
+  seam (`planner.register_events`) both read.
 - `chord_ladder_pos.py` — the chord-tone ladder in diatonic-position space (D4).
 - `melody_skeleton.py` — the melody core's register context and tonal-plane goal skeleton.

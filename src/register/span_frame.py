@@ -3,7 +3,8 @@
 The register-role binding (finding #0072) and the per-bar base-position and
 imperfect-consonance primitives it depends on. The VM realizer (realize_span), the
 device_schedule model (handover_bars; the solo span's roles) and the register planner
-(figure_register_trajectory, register_driver_step, register_events, register_script_costs),
+(figure_register_trajectory, register_driver_step, register_events -- which reads the one carrier
+comparison, carrier_changes, with handover_bars -- register_script_costs),
 the texture planner and the mix's carrier timeline resolve their voices through this frame,
 so a lower voice index stays above a higher one (L004) whichever line leads.
 
@@ -89,8 +90,15 @@ def handover_bars(*, figurations: list[FigurationSpec], scoring: Scoring) -> fro
         fg.start_bar + fg.bars - 1
         for fg in spun.values()
         if (nxt := spun.get(fg.start_bar + fg.bars)) is not None
-        and span_roles(spec=fg, layout=layout).fig_voice
-        != span_roles(spec=nxt, layout=layout).fig_voice)
+        and carrier_changes(prev=fg, nxt=nxt, layout=layout))
+
+
+def carrier_changes(*, prev: FigurationSpec, nxt: FigurationSpec, layout: VoiceLayout) -> bool:
+    """Whether the running figure rides another voice in *nxt* than in *prev* -- the carrier changes hands between
+    the two spans. The ONE comparison (A007) that `handover_bars` (the spun->spun seam gesture, #0333) and
+    `planner.register_events._carrier_changes` (the entry seam, every adjacent pair) both read; which pairs count is
+    each caller's."""
+    return span_roles(spec=prev, layout=layout).fig_voice != span_roles(spec=nxt, layout=layout).fig_voice
 
 
 def fig_register_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> int:

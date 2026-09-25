@@ -155,7 +155,9 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     spec = replace(bare, gait_variant=replace(a_variant(), lanes=lanes))
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
     with pytest.raises(AssertionError, match="carries no root-pin rule"):
-        _render_spun_gesture_span(spec, a_scoring(), Fraction(1), (4, 4), grid)
+        _render_spun_gesture_span(spec=spec, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
+                                  harmonic_grid=grid, seed_pos=None)
     (stamped,) = stamp_root_pins(figurations=[spec], scoring=a_scoring())
-    assert _render_spun_gesture_span(stamped, a_scoring(), Fraction(1), (4, 4), grid), (
+    assert _render_spun_gesture_span(spec=stamped, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
+                                     harmonic_grid=grid, seed_pos=None).notes, (
         "the stamped span must render -- the refusal is about the missing stamp, nothing else")

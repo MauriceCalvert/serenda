@@ -8,7 +8,8 @@ PRE-S1.1a instrument, so the smoke test asserts its landed refusal; its end-to-e
 checkout its provenance names, never a measured number (E008).
 Falsifiers (E007): a legacy brief that already declares a slice (hand-built, and the real arch genre since S1.1a),
 an overlay brief without it, a legacy plan that did not build, an overlay plan that moved beyond its lanes, a
-malformed entry violation, a composed plan that is not the plan layer's, and a note before bar 1 are each REFUSED.
+malformed entry violation and a composed plan that is not the plan layer's are each REFUSED (a note before bar 1 is
+refused by the shared cell arithmetic, `nvoice_cells_test`).
 """
 from __future__ import annotations
 
@@ -111,33 +112,17 @@ def check_the_move_class_reads_down_the_chain(seats: tuple[int, ...], expected: 
                                  new_seat=new) == expected
 
 
-# -- the render layer's note arithmetic ------------------------------------------------------------------------------
+# -- the render layer's note arithmetic (the cell arithmetic itself is `nvoice_cells`, tested in nvoice_cells_test) --
 
 def _rendered(notes: list[Note], *, refused: bool = False) -> render_layer.Rendered:
-    return render_layer.Rendered(cells={} if refused else render_layer.cells(notes, Fraction(1)),
+    return render_layer.Rendered(cells={} if refused else render_layer.cells(notes=notes, bar_length=Fraction(1)),
                                  notes=None if refused else len(notes), errors=None if refused else 0,
                                  homes=None if refused else {0: 1, 1: 2}, plan=None,
                                  refusal={"type": "AssertionError", "message_first_line": "x",
                                           "raised_at": "src/x.py:1"} if refused else None)
 
 
-def check_a_note_lands_in_its_bar_and_voice() -> None:
-    got = render_layer.cells([a_note(onset=Fraction(0), voice=0), a_note(onset=Fraction(5, 4), voice=1, pitch=48)],
-                             Fraction(1))
-    assert got == {(1, 0): Counter({(Fraction(0), 60, Fraction(1, 4)): 1}),
-                   (2, 1): Counter({(Fraction(5, 4), 48, Fraction(1, 4)): 1})}
-
-
-def check_a_note_before_bar_one_is_refused() -> None:
-    with pytest.raises(AssertionError, match="before bar 1"):
-        render_layer.cells([a_note(onset=Fraction(-1, 4))], Fraction(1))
-
-
-def check_a_moved_note_counts_once_and_an_added_one_counts_too() -> None:
-    a = Counter({(0, 60, 1): 1, (1, 62, 1): 1})
-    assert render_layer.changed(a, Counter({(0, 72, 1): 1, (1, 62, 1): 1})) == 1, "one note moved an octave"
-    assert render_layer.changed(a, Counter({(0, 60, 1): 1, (1, 62, 1): 1, (2, 64, 1): 1})) == 1, "one added"
-    assert render_layer.changed(a, a) == 0
+def check_a_cells_notes_inside_the_lane_are_counted() -> None:
     assert render_layer.in_lane(Counter({(0, 60, 1): 2, (1, 70, 1): 1}), 57, 63) == 2
 
 

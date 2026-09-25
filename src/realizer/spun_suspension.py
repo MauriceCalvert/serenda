@@ -24,7 +24,7 @@ from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
 from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest, owes_root, window_strikes
+from realizer.spun_request import SecondVoiceRequest, SpunSpanRender, owes_root, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import _ranked_support_positions
 from realizer.spun_vertical import (
@@ -196,16 +196,18 @@ def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
 
 
 def _render_spun_suspension_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    seed_pos: int | None,
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one suspension span: the cell-tiled lead over a support that leans into 4-3/7-6 aches."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_suspension_support, label="SpunSuspension", tracer=tracer,
+        second_voice=_suspension_support, seed_pos=seed_pos, label="SpunSuspension", tracer=tracer,
         carry=spun_carry)

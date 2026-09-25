@@ -25,13 +25,13 @@ the figure and the grid; no render-time RNG.
 from fractions import Fraction
 
 from common.constants import CHROMATIC_RAISE_SEMITONES
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from register.skeleton import PosMidi
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_weave import figure_position
-from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_request import SecondVoiceRequest, SpunSpanRender
 from tracer import NULL_TRACER, Tracer
 
 # A diatonic 6th = 5 diatonic steps between the parallel voices. A diatonic 6th is always a minor or
@@ -195,14 +195,16 @@ def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
 
 
 def _render_spun_parallel_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    seed_pos: int | None,
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths).
 
     The lead figure OPENS ON THE ROOT (``opens_on_root=True``), not the third an ordinary upper
@@ -213,5 +215,5 @@ def _render_spun_parallel_span(
     family alone."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_parallel_shadow, label="SpunParallel", tracer=tracer,
+        second_voice=_parallel_shadow, seed_pos=seed_pos, label="SpunParallel", tracer=tracer,
         carry=spun_carry, opens_on_root=True)

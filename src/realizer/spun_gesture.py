@@ -49,6 +49,7 @@ from realizer.spun_cell import RawNote
 from realizer.spun_request import (
     SecondVoice,
     SecondVoiceRequest,
+    SpunSpanRender,
     window_root_pin,
     window_strikes,
 )
@@ -84,11 +85,12 @@ def render_spun_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     second_voice: SecondVoice | None,
+    seed_pos: int | None,
     label: str,
     tracer: Tracer = NULL_TRACER,
     carry: SpunCarry = EMPTY_SPUN_CARRY,
     opens_on_root: bool = False,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
     SECOND voice the caller supplies -- the held strong-beat support (spun_gesture) or the
     moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
@@ -120,7 +122,20 @@ def render_spun_span(
     nothing of the second voice, so its RAW notes are the paired render's runner; the empty walk line is
     inert in the joint spelling (`spell_lines` reads notes only), which therefore spells the runner as the
     pair did wherever the pair's second voice sounded no natural of a raised pitch class
-    (`realize_spun_delegate` says where that holds)."""
+    (`realize_spun_delegate` says where that holds).
+
+    ``seed_pos`` is REQUIRED, and None is a decision, not a default (L031): the second voice's diatonic position,
+    in this span's key, that its FIRST chord window reads as ``prev_pos`` -- the companion seed the span-render loop
+    computed (`realizer.companion_state`, prelude_voices.md S10 S1.5a) -- or None at an unseeded span start, which
+    HEAD's own start is and every start stays until S1.5a is wired (B). A span with no second voice takes none:
+    nothing threads into a T span (S1.4). The span returns its notes and each sounding voice's CLOSE
+    (`SpunSpanRender`): the figure's last raw pitch and the second voice's last threaded position read through the
+    span's key -- natural pitches, never the spelled ones -- which the loop threads on (the runner alone closes its
+    runner only)."""
+    assert second_voice is not None or seed_pos is None, (
+        f"{label} span at bar {spec.start_bar} renders no second voice (its walk is TACET, S1.4 B1) but was handed "
+        f"a companion seed at position {seed_pos}: nothing threads into a T span (S1.4) -- the companion thread "
+        f"declines a runner-alone span (realizer.companion_state), so a seed here is a caller defect")
     assert spec.spun_cell is not None, (
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
@@ -141,7 +156,7 @@ def render_spun_span(
         sup_inst=scoring.assignments[roles.walk_voice], metre=metre,
         opens_on_root=opens_on_root, second_voice=second_voice)
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
-    prev_sup_pos: int | None = None
+    prev_sup_pos: int | None = seed_pos
     # The seam context handed to each window's second voice: the previous SPAN's close at the first
     # window, then this span's own previous WINDOW (finding 0177).
     seam: SpunCarry = carry
@@ -168,7 +183,15 @@ def render_spun_span(
         notes=notes, scoring=scoring,
         where=f"{label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}",
     )
-    return notes
+    # The closes (SpunSpanRender): the figure's last raw pitch, and the second voice's last threaded position read
+    # through the span's key -- none where the walk is TACET, whose position stays the (asserted None) seed.
+    assert raw[roles.fig_voice], (
+        f"{label} span at bar {spec.start_bar} spun no figure note: every chord window tiles its cell (`spun_bar`), "
+        f"so an empty figure is a render defect -- and the span would have no close to hand on")
+    fig_close: int = max(raw[roles.fig_voice], key=lambda n: n[0])[2]
+    closes: dict[int, int] = ({roles.fig_voice: fig_close} if prev_sup_pos is None else
+                              {roles.fig_voice: fig_close, roles.walk_voice: frame.pos_midi(prev_sup_pos)})
+    return SpunSpanRender(notes=notes, closes=closes)
 
 
 def _spin_window(
@@ -247,18 +270,20 @@ def _strong_beat_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
 
 
 def _render_spun_gesture_span(
+    *,
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    seed_pos: int | None,
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
-) -> list[Note]:
+) -> SpunSpanRender:
     """Render one HEAD/SPIN span: the drawn cell tiled per chord over an imperfect
     strong-beat support, carrier-swapped by ``spec.lead_role`` (the shipped prelude_arch
-    texture; byte-unchanged)."""
+    texture; byte-unchanged). ``seed_pos`` is the support's companion seed (`render_spun_span`)."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_strong_beat_support, label="SpunGesture", tracer=tracer,
+        second_voice=_strong_beat_support, seed_pos=seed_pos, label="SpunGesture", tracer=tracer,
         carry=spun_carry)

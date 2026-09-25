@@ -28,6 +28,15 @@ This module owns the per-bar register primitives they share:
     key. gait built this as a local ``key_pos_midi``; the excised figuration and
     ground renderers inlined the same one-key form. One definition now.
 
+``key_midi_pos(key)``
+    Its mirror, the ``midi -> pos`` closure over the exact inverse
+    ``theory.harmony_scale.diatonic_pos_of_midi``: a natural pitch's diatonic
+    position in the key, or None where the pitch is no degree of it (never the
+    nearest one, L025). The N-voice companion thread re-expresses a voice's close
+    in the next span's key through it (``realizer.companion_state``, prelude_voices.md
+    S10 S1.5a). Both mappers read the key's scale through one private selection
+    (``_key_scale``), which ``octave_seats`` reads too.
+
 ``voice_base_pos(...)``
     One voice's per-bar diatonic base position ``octave * 7 + (root - 1)``: the
     composition of the two primitives above. Its callers differ ONLY in the
@@ -53,10 +62,21 @@ from theory.harmony import (
     diatonic_pos_to_midi,
     parse_key,
 )
+from theory.harmony_scale import diatonic_pos_of_midi
 
 # A pos -> midi mapper for one diatonic key: takes a diatonic position
 # (octave * 7 + degree - 1) and returns its MIDI pitch.
 PosMidi = Callable[[int], int]
+# Its mirror, a midi -> pos mapper for one diatonic key: a natural pitch's diatonic
+# position, or None where the pitch is no degree of the key (never snapped, L025).
+MidiPos = Callable[[int], int | None]
+
+
+def _key_scale(key: str) -> tuple[int, tuple[int, ...]]:
+    """*key*'s root pitch class and natural scale: the one key -> scale selection every
+    mapper here reads (`key_pos_midi`, `key_midi_pos`, `octave_seats`)."""
+    root_pc, mode = parse_key(key=key)
+    return root_pc, MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
 
 
 def root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
@@ -85,8 +105,7 @@ def octave_seats(
     states the winner as an exact target, so the octave is authored rather than
     emergent (#0229). Both read the same set, so the plan and the seat can never
     disagree about what was available (A007)."""
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    root_pc, scale = _key_scale(key=frame_key)
     out: list[tuple[int, int]] = []
     for o in range(0, 9):
         base_pos: int = o * 7 + (root_degree - 1)
@@ -157,9 +176,18 @@ def key_pos_midi(key: str) -> PosMidi:
 
     Pure: the returned closure captures only the parsed root pitch-class and
     scale, never mutable state."""
-    root_pc, mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    root_pc, scale = _key_scale(key=key)
     return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+
+
+def key_midi_pos(key: str) -> MidiPos:
+    """The ``midi -> pos`` mapper for *key*'s diatonic scale, the mirror of
+    ``key_pos_midi``: a closure over the exact inverse ``diatonic_pos_of_midi``,
+    so ``key_pos_midi(key)(key_midi_pos(key)(m)) == m`` for every natural pitch *m*
+    of the key, and a pitch that is no degree of it maps to None -- never to the
+    nearest degree (L025). Pure, as its mirror."""
+    root_pc, scale = _key_scale(key=key)
+    return lambda midi: diatonic_pos_of_midi(midi=midi, root_pc=root_pc, scale=scale)
 
 
 def pedal_midi(

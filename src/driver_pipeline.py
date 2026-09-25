@@ -120,6 +120,13 @@ def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
         )
 
 
+def output_stem(*, brief: ResolvedBrief) -> str:
+    """The stem every output file of the piece *brief* composes is named by, `genre_key_seed`: stated once, for
+    the tracer's trace name and for every reader that must find a composed piece's files by name (the publisher's
+    staged bundle, `publisher.publish`; the nvoice stage reporters' listed cells, prelude_voices.md S10 S1.5a)."""
+    return f"{brief.genre}_{brief.home_key}_{brief.seed}"
+
+
 def _start_tracer(
     *,
     brief: ResolvedBrief,
@@ -128,11 +135,11 @@ def _start_tracer(
     tempo: int,
 ) -> tuple[object, str]:
     """Enable tracing, reset the tracer, and open the run. Returns the tracer and
-    the trace name (`genre_key_seed`) used for every output file stem. `tempo` is the
+    the trace name (`output_stem`, `genre_key_seed`) used for every output file stem. `tempo` is the
     resolved playback bpm, stamped in the trace header."""
     set_trace_enabled(trace)
     tracer = reset_tracer()
-    trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
+    trace_name: str = output_stem(brief=brief)
     tracer.start(
         genre=brief.genre,
         affect=brief.affect,

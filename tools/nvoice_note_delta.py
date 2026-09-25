@@ -6,7 +6,8 @@ composes read it the same way).
     .venv\\Scripts\\python.exe tools\\nvoice_note_delta.py --before <dir> --after <dir> --listed <file.yaml> --out <file.yaml>
 
 A PIECE is a `.note` file's stem. Its notes are read with `common.note_parse.parse_note` and keyed (bar, track): a
-CELL changes when its multiset of (offset, midi, duration) rows differs. A changed cell is LISTED (named in the
+CELL changes when its multiset of (offset, midi, duration) rows differs, by as many notes as `nvoice_cells.changed`
+counts (the nvoice reporters' shared cell arithmetic). A changed cell is LISTED (named in the
 listed set) or UNLISTED; a listed cell that did not change is LISTED-UNCHANGED. A piece's verdict, the first that
 applies: `missing` (its `.note` is in one folder only, or a listed piece is in neither), `unlisted`,
 `listed_unchanged`, `listed` (every change listed and every listed cell changed), `identical`. The first three
@@ -29,6 +30,7 @@ from typing import Mapping, Sequence
 
 import yaml
 
+import nvoice_cells
 from common.note_parse import parse_note
 
 NOTE, BRIEF, TRACE = ".note", ".brief", ".trace"
@@ -54,9 +56,13 @@ def note_cells(path: Path) -> dict[Cell, Counter]:
     return out
 
 
+def text_lines(*, text: str) -> Counter:
+    """A text's non-blank lines, as a multiset."""
+    return Counter(line for line in text.splitlines() if line.strip())
+
+
 def _lines(path: Path) -> Counter:
-    return Counter(line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()) if (
-        path.is_file()) else Counter()
+    return text_lines(text=path.read_text(encoding="utf-8")) if path.is_file() else Counter()
 
 
 def brief_delta(before: Path, after: Path) -> dict[str, list[str]]:
@@ -70,12 +76,17 @@ def prefix(line: str) -> str:
     return (line.strip(TREE_GLYPHS).split() or [""])[0]
 
 
-def trace_delta(before: Path, after: Path) -> dict[str, dict[str, int]]:
-    """Per line prefix, how many `.trace` lines only BEFORE has (removed) and only AFTER has (added)."""
-    was, now = _lines(before), _lines(after)
+def prefix_delta(*, was: Counter, now: Counter) -> dict[str, dict[str, int]]:
+    """Per line prefix, how many lines only *was* has (removed) and only *now* has (added) -- the `.trace` delta's
+    one statement, read by `trace_delta` over two files and by S1.5a's reporter over two in-process traces."""
     removed, added = Counter(prefix(line) for line in (was - now).elements()), Counter(
         prefix(line) for line in (now - was).elements())
     return {key: {"removed": removed[key], "added": added[key]} for key in sorted({*removed, *added})}
+
+
+def trace_delta(before: Path, after: Path) -> dict[str, dict[str, int]]:
+    """Per line prefix, how many `.trace` lines only BEFORE has (removed) and only AFTER has (added)."""
+    return prefix_delta(was=_lines(path=before), now=_lines(path=after))
 
 
 def verdict(*, missing: bool, unlisted: Sequence[Cell], unchanged: Sequence[Cell], changed: Sequence[Cell]) -> str:
@@ -89,8 +100,7 @@ def classify_piece(stem: str, *, before: Path, after: Path, listed: set[Cell]) -
     paths = (before / f"{stem}{NOTE}", after / f"{stem}{NOTE}")
     present = all(path.is_file() for path in paths)
     was, now = (note_cells(paths[0]), note_cells(paths[1])) if present else ({}, {})
-    moved = {cell: max(sum((was.get(cell, Counter()) - now.get(cell, Counter())).values()),
-                       sum((now.get(cell, Counter()) - was.get(cell, Counter())).values()))
+    moved = {cell: nvoice_cells.changed(before=was.get(cell, Counter()), after=now.get(cell, Counter()))
              for cell in {*was, *now}}
     changed = sorted(cell for cell, count in moved.items() if count)
     unlisted = [cell for cell in changed if cell not in listed]

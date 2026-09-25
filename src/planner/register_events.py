@@ -20,7 +20,7 @@ from common.constants_texture import SEAT_CLASS_RUNNER, SEAT_ROLE_TACET
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring)
 from common.domain_register import RegisterEvent
 from common.voice_layout import VoiceLayout, from_scoring
-from register.span_frame import span_roles
+from register.span_frame import carrier_changes, span_roles
 
 _ROSALIA_KINDS: frozenset[str] = frozenset({"descend", "ascend"})
 
@@ -64,10 +64,11 @@ def _carrier_changes(*, figurations: list[FigurationSpec], by_start: dict[int, F
     hands there, so the voice now scripted enters (the ledger's entry seam; `_reentry` reads it). Every
     adjacent pair counts -- a spun span into a pedal as much as a spun swap (S1.0 C28): the seam GESTURE
     (`span_frame.handover_bars`) is a spun->spun question, but which voice the script seats is not, and a
-    bass-led turn into a soprano-led pedal otherwise read as a re-entry after tacet."""
+    bass-led turn into a soprano-led pedal otherwise read as a re-entry after tacet. The comparison itself is
+    `span_frame.carrier_changes`, the one `handover_bars` reads (A007)."""
     return [fg for fg in sorted(figurations, key=lambda f: f.start_bar)
             if (prev := _span_ending_at(by_start=by_start, bar=fg.start_bar - 1)) is not None
-            and span_roles(spec=prev, layout=layout).fig_voice != span_roles(spec=fg, layout=layout).fig_voice]
+            and carrier_changes(prev=prev, nxt=fg, layout=layout)]
 
 
 def tacet_reentries(*, figurations: list[FigurationSpec]) -> list[tuple[int, int, str]]:

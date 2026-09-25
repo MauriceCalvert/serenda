@@ -23,11 +23,12 @@ from composition_model.device_schedule_geometry import (
 from composition_model.device_schedule_break import planned_break
 from composition_model.device_schedule_spine import has_journey_spine, spine_required_boundaries
 from device_schedule import device_schedule_plan_tree as plan_tree
+from realizer.span_render_loop import SpanTally
 from tracer import Tracer
 
 
 def emit_plan_tree(
-    *, brief: ResolvedBrief, plan: FormalPlan, counts: dict[int, tuple[int, ...]],
+    *, brief: ResolvedBrief, plan: FormalPlan, counts: dict[int, SpanTally],
     bar_length: Fraction, tracer: Tracer,
 ) -> None:
     """Build the single indented .trace tree from the frozen plan + the render tally and hand

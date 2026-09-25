@@ -8,10 +8,17 @@ freely.
 **Driver and context**
 
 - `span_render_loop.py` — the spun-path Forms' shared body loop (`device_schedule` and
-  `prelude_arch`): every figuration span in bar order through `realize_span`, threading the two
-  seam carries and asserting that no span renders a voice its planned texture seats T (a D.solo's
-  non-runner, S1.0 C7): since S1.4 B1 a solo renders its runner alone (`realize_spun_delegate`, which
-  calls `render_spun_span` with no second voice), never render-and-drop.
+  `prelude_arch`): every figuration span in bar order through `realize_span`, threading three
+  seam states -- the two seam carries and the companion state -- and asserting that no span renders a
+  voice its planned texture seats T (a D.solo's non-runner, S1.0 C7): since S1.4 B1 a solo renders its
+  runner alone (`realize_spun_delegate`, which calls `render_spun_span` with no second voice), never
+  render-and-drop. Its per-span `SpanTally` feeds the trace tree's realise leaf.
+- `companion_state.py` — the N-voice companion state (prelude_voices.md §10 S1.5a): each voice's close of
+  a spun span (`companion_after`) and whether it seeds the principal's first position in the next
+  (`companion_seed`: same seat class, the adjacent spun span, re-expressed exactly in the new key, inside
+  the first window's lane), with the one trace label (`companion_label`). Until S1.5a's commit B the loop
+  threads it only when asked (`thread_companions`, S1.5a's dark reporter); production starts every span
+  unseeded.
 - `realize_span.py` — the driver for one figuration span; `realize_table.py` — the figure
   primitive dispatch table; `realize_emit.py` — the per-span emit tail.
 - `realize_context.py` — the resolution context and its position-parameterised selector.

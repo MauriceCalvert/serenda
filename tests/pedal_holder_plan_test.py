@@ -9,10 +9,11 @@ pedal span's `holder_by_bar` equals `draw_companion` at the Locus written out by
 phrase index and its own start bar. The chromatic probe's one-span plan draws at the index its plan gives.
 
 The render READS the plan: two plans of one span differing only in their holders sound different holders, and
-the stall detector is handed exactly the bars whose planned holder walks. Must-reject (E007): the render
-refuses a pedal span with no texture, one whose holders were drawn at another phrase index, and one moved to
-another bar after its holders were drawn; a pedal texture with no holders, and a spun one carrying some, are
-refused at construction.
+the stall detector is handed exactly the bars whose planned holder walks. A pedal span leaves no companion close
+(prelude_voices.md S10 S1.5a: the thread runs spun span to spun span only). Must-reject (E007): the render
+refuses a pedal span with no texture, one whose holders were drawn at another phrase index, one moved to
+another bar after its holders were drawn, and one handed a companion seed; a pedal texture with no holders, and a
+spun one carrying some, are refused at construction.
 """
 import dataclasses
 from fractions import Fraction
@@ -25,6 +26,7 @@ from common.domain_span_texture import SpanTexture
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot
 from common.testing.spun_plans import SpunPlan, spun_path_forms, spun_plans
 from realizer import realize_emit
+from realizer.companion_state import EMPTY_COMPANION_STATE, NO_SEED, SEEDED, CompanionSeed
 from realizer.realize_authored import authored_plan
 from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK, draw_companion
 from realizer.realize_context import Locus
@@ -109,9 +111,11 @@ def _probe(holders: tuple[str, ...]) -> tuple[FigurationSpec, ResolvedPlan]:
     return dataclasses.replace(spec, texture=dataclasses.replace(spec.texture, holder_by_bar=holders)), resolved
 
 
-def _render(spec: FigurationSpec, resolved: ResolvedPlan) -> list[Note]:
-    notes, _carry = realize_span(spec=spec, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
-                                 harmonic_grid=a_grid(slots=(a_slot(end=_BARS * _BAR),)), carry=empty_carry())
+def _render(spec: FigurationSpec, resolved: ResolvedPlan, seed: CompanionSeed = NO_SEED) -> list[Note]:
+    notes, _carry, state = realize_span(
+        spec=spec, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
+        harmonic_grid=a_grid(slots=(a_slot(end=_BARS * _BAR),)), carry=empty_carry(), seed=seed)
+    assert state == EMPTY_COMPANION_STATE, "a pedal span leaves no companion close (S1.5a: spun to spun only)"
     return notes
 
 
@@ -147,6 +151,14 @@ def check_the_stall_detector_is_handed_the_walking_bars(monkeypatch: pytest.Monk
 def _refused(spec: FigurationSpec, resolved: ResolvedPlan, match: str) -> None:
     with pytest.raises(AssertionError, match=match):
         _render(spec, resolved)
+
+
+def check_the_render_refuses_a_seeded_pedal_span() -> None:
+    """The companion thread runs spun span to spun span only: `companion_seed` declines a span with no spun cell,
+    so a seed reaching a pedal span is a caller defect, refused by name."""
+    spec, resolved = _probe((HOLDER_WALK,) * _BARS)
+    with pytest.raises(AssertionError, match="pedal span at bar 1 was handed a companion seed"):
+        _render(spec, resolved, seed=CompanionSeed(decision=SEEDED, pos=21))
 
 
 def check_the_render_refuses_a_pedal_span_with_no_texture() -> None:

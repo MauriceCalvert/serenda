@@ -502,7 +502,7 @@ def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: Harmonic
 | pitch | `Note(pitch, onset, duration, voice, degree)` frozen | emitted only by `spell_and_emit` |
 | parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:74` |
 | ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `register/skeleton.py` (was `figuration/_skeleton.py`) |
-| whole subject span | `render_spun_span(..., second_voice, label)` (returns **spelled Notes**) | `realizer/spun_gesture.py:53` (was `figuration/figuration_spun_gesture.py`) |
+| whole subject span | `render_spun_span(..., second_voice, seed_pos, label)` (returns a **`SpunSpanRender`**: the spelled Notes, and each sounding voice's close -- its last natural pitch, prelude_voices.md §10 S1.5a) | `realizer/spun_gesture.py:80` (was `figuration/figuration_spun_gesture.py`) |
 | subject cell | `GestureCell(intervals, durations)` frozen | `common/domain_subject.py:10` |
 
 ---
@@ -1175,9 +1175,10 @@ numbers are the design-session reads and may have drifted.)
   the route lives in `composition_model/device_schedule_vm_route.py`.)
 - `device_schedule/device_schedule_device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
   `_FIFTHS_CYCLE` (asserts against a `cadence` policy; carries a `_trade` path).
-- `register/skeleton.py` (was `figuration/_skeleton.py`) — `key_pos_midi` `:159`, `voice_base_pos` `:200`,
-  `pedal_midi` `:170`, `PosMidi` `:56`.
-- `realizer/spun_gesture.py:53` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns spelled Notes; carries the
+- `register/skeleton.py` (was `figuration/_skeleton.py`) — `key_pos_midi` `:173` and its exact mirror `key_midi_pos`
+  `:183`, `voice_base_pos` `:223`, `pedal_midi` `:193`, `PosMidi` `:69`.
+- `realizer/spun_gesture.py:80` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns a `SpunSpanRender`: the
+  spelled Notes and each sounding voice's close, the companion thread's state, prelude_voices.md §10 S1.5a; carries the
   private seating/arch/develop-lift tuning — §5.6).
 - `realizer/spun_cell.py` (was `figuration/figuration_spun_cell.py`) — `rotation_anchors` `:144`,
   `spin_bar_figure` `:280` (un-snapped

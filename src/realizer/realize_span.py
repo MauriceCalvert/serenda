@@ -27,6 +27,7 @@ from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK
 from realizer.realize_companion_table import companion_of
+from realizer.companion_state import EMPTY_COMPANION_STATE, NONE, CompanionSeed, CompanionState
 from realizer.realize_roles import LineRoles
 
 # Each holder class's declared intensity (the closed set in realize_companion_ctx): the walk TILES
@@ -176,10 +177,12 @@ def _companion_ctx(
 
 def realize_span(
     *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
-    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SpanCarry,
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SpanCarry, seed: CompanionSeed,
     spun_carry: "SpunCarry | None" = None, tracer: Tracer = NULL_TRACER,
-) -> tuple[list[Note], SpanCarry]:
-    """Realize one VM span; return its spelled Notes + the updated seam carry."""
+) -> tuple[list[Note], SpanCarry, CompanionState]:
+    """Realize one VM span; return its spelled Notes + the updated seam carry + the companion state it hands the
+    next span. *seed* is REQUIRED (L031): the principal's companion seed, which the span-render loop computed
+    (`realizer.companion_state.companion_seed`, prelude_voices.md S10 S1.5a) -- `NO_SEED` where nothing threads."""
     # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the
     # VM owns the DISPATCH rather than the note-making: the ear-tuned spun engine renders it
     # unchanged. Re-deriving that surface would risk the one thing the operator has approved
@@ -189,10 +192,17 @@ def realize_span(
     # is what "whole-span" means here and why it sits before the bar loop.
     figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
     if figure_bars and figure_bars[0] == STATE_SUBJECT:
-        return spun_span_notes(
+        notes, state = spun_span_notes(
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=harmonic_grid, spun_carry=spun_carry, tracer=tracer,
-        ), empty_carry()
+            harmonic_grid=harmonic_grid, spun_carry=spun_carry, seed=seed, tracer=tracer,
+        )
+        return notes, empty_carry(), state
+    # A PEDAL span neither takes a companion seed nor leaves a close: the thread runs spun span to spun span only
+    # (prelude_voices.md S10 S1.5a) -- `companion_seed` declines a span with no spun cell, and the span after this
+    # one starts unseeded. Whether a spun principal after a pedal span is ever seeded is the operator's question.
+    assert seed.decision == NONE, (
+        f"the pedal span at bar {spec.start_bar} was handed a companion seed ({seed.decision!r}): the companion "
+        f"thread runs spun span to spun span only (S1.5a) -- companion_seed declines a span with no spun cell")
     sc = _build_span_ctx(
         spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid,
@@ -229,4 +239,4 @@ def realize_span(
     )
     return notes, next_carry(
         notes=notes, runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice,
-    )
+    ), EMPTY_COMPANION_STATE

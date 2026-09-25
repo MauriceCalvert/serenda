@@ -110,6 +110,10 @@ class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
     tenure_law = TENURE_LAW_PERIOD_PAIR
     device_table = DEVICE_TABLE_BASE_RECIPES
+    # Whether the body loop threads the N-voice companion state (realizer.span_render_loop): False in production
+    # until S1.5a's thread is wired (prelude_voices.md S10 S1.5a, commit B deletes it); S1.5a's dark reporter
+    # composes through a subclass that sets it True.
+    thread_companions: bool = False
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
@@ -380,7 +384,7 @@ class DeviceScheduleModel(CompositionModel):
         # S1.4 B1, realizer.realize_spun_delegate), and the tally feeds the trace tree.
         notes, counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
-            bar_length=bar_length, metre=brief.metre, tracer=tracer,
+            bar_length=bar_length, metre=brief.metre, tracer=tracer, thread_companions=self.thread_companions,
         )
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             emit_plan_tree(
