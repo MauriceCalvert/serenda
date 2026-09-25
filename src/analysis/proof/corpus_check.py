@@ -47,6 +47,7 @@ from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.canonical_stream import signed_streams
 from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceFault
+from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import Note
 
 
@@ -87,6 +88,29 @@ def simultaneity_refusal(conn: sqlite3.Connection, movement_id: int) -> str:
             f"Neither splitting it into sub-voices (an invented voice surface -- refused "
             f"work) nor keeping the top note (a reduction, not the music) would measure "
             f"what R6 asks, so the movement is refused whole.")
+
+
+def metre_refusal(metre: tuple[int, int]) -> str:
+    """Why `check_piece` cannot take this metre, or `''`. It asserts the denominator, so a driver
+    records a refusal instead of dying mid-slice; re-notating the bar would invent its beats. (One
+    statement for every R6 driver: `tools/nvoice_checker_calibration.py` reads it here.)"""
+    if metre[1] in PIECE_VALID_METRE_DENOMINATORS:
+        return ""
+    return (f"metre {metre[0]}/{metre[1]}: check_piece takes denominators "
+            f"{sorted(PIECE_VALID_METRE_DENOMINATORS)} only; re-notating the bar would invent its "
+            f"beats, so the movement is refused")
+
+
+def movement_metre_refusal(conn: sqlite3.Connection, movement_id: int) -> str:
+    """Why the checker cannot judge this movement's metre, or `''`: a metre change (`check_piece`
+    takes one metre, and `movement_notes` asserts it) or a denominator it does not take
+    (`metre_refusal`). A driver partitions on it beside `simultaneity_refusal`, for the same reason:
+    one such movement would otherwise end the run for every other (BWV 858, 12/16, did)."""
+    segments = movement_grid(conn, movement_id).metre.segments
+    if len(segments) != 1:
+        return (f"movement {movement_id}: the metre changes {len(segments) - 1} time(s), and "
+                f"check_piece takes one metre for the whole piece")
+    return metre_refusal((segments[0].num, segments[0].den))
 
 
 def _assert_voices_monophonic(*, notes: list[Note], movement_id: int) -> None:

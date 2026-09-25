@@ -130,6 +130,11 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # W4 (docs/Tier4_Specs/fingerprints_w4_octaves.md, checker.piece_checker_beat_octaves).
     "beat_octaves",           # octave/unison on two consecutive beats with a voice moving between
                               # them -- invisible to D013's common-offset walk
+    # The metric class (docs/Tier4_Specs/metric_parallels.md, checker.piece_checker_beat_octaves):
+    # delegated rulings 2026-09-25 (beat-parallels lane, Chaz root 3 of N-voice S1.6).
+    "metric_parallels",       # similar perfects or contrary octaves on consecutive beats or beat
+                              # subdivisions, both pitch classes moved, that neither D013 nor W4
+                              # already reports
     # Emitted by check_piece and tiered (PIECE_CADENCE_SCOPED_KINDS below), but missing from this
     # vocabulary until W4: the tier-partition assert after PIECE_WARNING_KINDS is what now refuses
     # such an omission at import.
@@ -239,6 +244,12 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "beat_octaves",     # W4: octaves on consecutive beats with a voice moving -- informs and
                         # steers, never gates; promote only on an operator ruling (2026-09-18:
                         # warning). Bach's own per-piece rate is the ceiling (T3, beat_verticals).
+    "metric_parallels", # the metric class minus D013's and W4's reports: a WARNING under the
+                        # 2026-09-18 precedent (delegated ruling 2026-09-25) -- Bach writes it: the
+                        # checker reports it 11 times in 7 of the 14 two-part inventions it checks
+                        # (checker_bach_calibration.md S5, P1), so an error tier would be stricter
+                        # than Bach. The seats are to PRICE its class, never veto it
+                        # (metric_parallels.md, C2).
     # Demoted from PIECE_ERROR_KINDS (operator ruling 2026-08-26, "perfection is not
     # reachable"). A slot whose planned chord tone never sounds, or a structural arrival
     # that lands inverted, is a harmonic-plan gap the root-pin machinery still tries to
@@ -359,7 +370,10 @@ PAIR_GATE_HARD_KINDS: tuple[str, ...] = tuple(sorted(
 # W4's beat_octaves is deliberately in NONE of these three sets: it is a piece WARNING (ruling
 # 2026-09-18) that the seats PRICE and never veto -- episode_exchange ranks by it, the pair solve
 # pays beat_octave_cost -- and a kind here would turn the certify / seat gates into a veto. Only the
-# subject solver's legal set forbids it outright (counterpoint.law_beat_octaves).
+# subject solver's legal set forbids it outright (counterpoint.law_beat_octaves). metric_parallels
+# (the metric class, delegated ruling 2026-09-25) is in none of them either, for the same reason:
+# a warning that nothing vetoes; the spun seat is to price its class under the safety keys (C2)
+# (docs/Tier4_Specs/metric_parallels.md).
 SUBJECT_CLASS_HARD_KINDS: tuple[str, ...] = (
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
 )

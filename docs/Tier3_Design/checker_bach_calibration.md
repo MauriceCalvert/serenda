@@ -8,7 +8,11 @@ gating an audition (E010), and `laws.md` D012/E010 now state that tier. Generati
 (`TWO_VOICE_HARD_ERROR_KINDS`, D010). The context- and rate-gated shapes of §5 were not built; the
 sections below are the proposal as written, kept as its record. [2026-09-23: §5 is SUPERSEDED — the
 beat-level octave class it reached for is the W4 kind `beat_octaves`, a WARNING priced at the seats
-(ruling 2026-09-18), its ceiling Bach's per-piece rate; see §5's head.] Answers the operator
+(ruling 2026-09-18), its ceiling Bach's per-piece rate; see §5's head.] [2026-09-25: a second
+metric kind, `metric_parallels` (similar perfects or contrary octaves on consecutive beats or
+subdivisions, both pitch classes moved, that neither `parallel_perfect` nor `beat_octaves`
+reports), is a WARNING under the same precedent (`docs/Tier4_Specs/metric_parallels.md`); its Bach
+counts, the committed provenance, are in §5's head.] Answers the operator
 observation (2026-08-28, during the R0.3 whole-set re-audit): *"our error rules are technically
 correct but real music allows them in small doses."* This measures how far the checker's ERROR bar
 sits from Bach's own practice, and proposes a recalibration. It is normative-adjacent (L004,
@@ -91,6 +95,36 @@ carriers' ranking), never vetoed. No error threshold sits above Bach's rate. The
 Bach's own PER-PIECE distribution, `data/mined/<slice>/beat_verticals.yaml` (S0's T3,
 `analysis/harmony/beat_verticals.py`), read against each composed piece — never a pooled mean and
 never a gate. See `laws.md` D012/D013 and `docs/Tier4_Specs/fingerprints_w4_octaves.md`.
+
+**[2026-09-25, `metric_parallels` — P1, the checker over Bach.]** The kind was run through this
+document's tool on the rebuilt `canonical.db` (read-only, 2026-09-25):
+
+- `tools/analysis/corpus_check_cli.py --catalog BWV --work-genre invention` — **11**
+  `metric_parallels` warnings over the 14 two-part inventions the tool checks (15 are barrable;
+  BWV 779 is refused, an actuator that double-stops), in 7 of them: BWV 772 1, 774 1, 777 2, 782 1,
+  784 1, 785 4, 786 1. Every other count is unchanged by the kind: `beat_octaves` 10 (BWV 773 1,
+  776 1, 777 2, 781 3, 782 1, 784 2, W4's own P1), `parallel_perfect` 15 (the 16 in §1 is the
+  pre-rebuild corpus, as W4 recorded), `voice_crossing` 10, `voice_unison` 5, and 0 errors.
+- `--catalog BWV --numbers <the 15 prel2fig works> --ordinals 1 --max-actuators 2` — 10 of the 15
+  are refused whole: nine for a double-stopping actuator (BWV 847, 848, 856, 860, 871, 875, 882,
+  924, 937) and BWV 858 because it is notated 12/16 and `check_piece` takes denominators 2, 4 and 8
+  only. **2** `metric_parallels` over the five checked, both in BWV 889; BWV 877, 879, 935 and 938
+  carry none. (BWV 858 first ENDED the run on `check_piece`'s denominator assert; the tool now
+  refuses it by name, `analysis.proof.corpus_check.movement_metre_refusal`, beside the double-stop
+  refusal, fixed at source 2026-09-25 with a must-reject fixture in `tests/analysis/corpus_check_test.py`.)
+
+**Against the prediction.** Per work, both runs equal the C0 instrument's CHECKER column (its rule
+over `movement_notes`, the tool's own reading) — but that column was built AFTER these runs, so P1
+confirms the instrument post hoc; it was not a prediction registered before the run. Against the
+scratch census (the top note of every stream, uncollapsed and unrefused, `metric_parallels.md` §1.2)
+the counts differ in three works by a cause the design's P1 list did not name: **ornament
+collapse** (#0235, `movement_notes`). The corpus writes a trill as alternating semiquavers; this
+tool reads it as one sign, so the trilling voice is oblique and its census hits go: BWV 879 5 to 0,
+BWV 781 2 to 0, BWV 786 2 to 1. It is recorded as a third, delegated P1 deviation class (after the
+top-note/lowest-note choice and the anacrusis phase), in `metric_parallels.md` §1.2.
+
+These are the committed counts; the census figures are commentary. The kind reports Bach in half
+the inventions, so a warning (never an error) is the tier the numbers allow.
 
 - **`parallel_perfect` → rate-and-context-gated.** Not every parallel is equal. The discriminators to
   measure next (a follow-up corpus pass, before coding): on-beat vs off-beat, exposed (outer-pair,

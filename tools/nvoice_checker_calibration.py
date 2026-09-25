@@ -60,11 +60,13 @@ from analysis.io.selection import Slice, select_movements
 # name is the lesser fault, and the fix is OWED SRC WORK, recorded in the artefact (`OWED_SRC_WORK`): promote it in
 # `analysis.proof.corpus_check` to a public name (or a `retiered_to_warning()` reader) and import that. This tool
 # may not edit src/ (S0 scope), so it is reported, not done.
-from analysis.proof.corpus_check import _GENERATOR_CALIBRATED, movement_notes, simultaneity_refusal
+from analysis.proof.corpus_check import (
+    _GENERATOR_CALIBRATED, metre_refusal, movement_notes, simultaneity_refusal,
+)
 from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceFault
 from common.constants import (
-    PIECE_CADENCE_SCOPED_KINDS, PIECE_ERROR_KINDS, PIECE_VALID_METRE_DENOMINATORS, PIECE_WARNING_KINDS,
+    PIECE_CADENCE_SCOPED_KINDS, PIECE_ERROR_KINDS, PIECE_WARNING_KINDS,
 )
 from common.domain import Note
 from corpus.tools.canonical.quantise_grid import whole_notes
@@ -206,14 +208,6 @@ class Refusal:
     key: nc.MovementKey
     movement_id: int
     reason: str
-
-
-def metre_refusal(metre: tuple[int, int]) -> str:
-    """Why `check_piece` cannot take this metre, or '' (it asserts the denominator; a refusal is recorded instead)."""
-    if metre[1] in PIECE_VALID_METRE_DENOMINATORS:
-        return ""
-    return (f"metre {metre[0]}/{metre[1]}: check_piece takes denominators {sorted(PIECE_VALID_METRE_DENOMINATORS)} "
-            f"only; re-notating the bar would invent its beats, so the movement is refused")
 
 
 def onset_gates(rows: Sequence[tuple[int, int]], offset_of: Callable[[int], Fraction],

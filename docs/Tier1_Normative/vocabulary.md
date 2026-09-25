@@ -91,6 +91,15 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   The N-voice engine is the delivered campaign in `docs/Tier3_Design/nvoice_readiness.md`.
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at
   beats; strong/weak is a property of the position.
+- **Subdivision** — the beat's FIRST subdivision: half a simple beat, a third of a compound
+  one (`theory.metre_beats.subdivision_length`) — an eighth in 4/4, 3/4, 6/8, 9/8 and 12/8, a
+  sixteenth in 3/8, a quarter in 2/2. Like the beat, a coordinate, never a container. Not
+  "section", which is reserved for the rhetorical division (§1, §8).
+- **Metric parallels** — two perfects of one class on consecutive points of the beat grid or
+  the subdivision grid, both pitch classes moved, in similar motion (fifths or octaves) or
+  contrary octaves, with any notes between (D013's metric class,
+  `docs/Tier4_Specs/metric_parallels.md`). The checker kind `metric_parallels` names the members
+  that neither `parallel_perfect` (D013's note-to-note walk) nor `beat_octaves` (W4) already names.
 - **Runner · owner · turn** — the *runner* is the voice running the running figure in a bar, the
   busier line of a spun texture. The planner's **owner schedule** (`prelude_voices.md` §4.4) names,
   for every body bar, the voice that is runner there -- the bar's *owner* -- and why (its *cause*:

@@ -6,12 +6,16 @@ The realised-pitch parallel-perfect detector -- the SINGLE authority
 re-exported from checker.piece_checker.
 
 This is the NOTE-TO-NOTE arm: it judges two consecutive common offsets, so a
-passing note between two octaves breaks its pair, and it exempts contrary and
-oblique motion. Its metric SIBLING, `checker.piece_checker_beat_octaves` (W4, the
-`beat_octaves` warning), samples the same voice pair on the metre's beats and
-reports an octave/unison on two consecutive beats with any voice moving between
-them -- the class this walk cannot see. The two are independent predicates side
-by side in check_piece; neither reads the other.
+passing note between two perfects breaks its pair, and it exempts contrary and
+oblique motion. Its metric SIBLING, `checker.piece_checker_beat_octaves`, samples
+the same voice pair on the metre's grids and holds two kinds this walk cannot
+see: W4's `beat_octaves` (an octave/unison on two consecutive beats with any voice
+moving between them) and the metric class's `metric_parallels` (this module's own
+similar-perfect predicate, or contrary octaves, on two consecutive beats or
+subdivisions with both pitch classes moved). The metric module READS
+`is_parallel_perfect_pair` (the class's spine) and this walk's common offsets (to
+drop what this kind already reports); this module reads nothing of it. All three
+kinds sit side by side in one check_piece statement.
 """
 
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
@@ -39,7 +43,9 @@ def is_parallel_perfect_pair(
     D013 parallels. Single source of truth (L017) for the checker walk
     below and the render-time seam contract (#0008). Contrary or oblique
     octaves on two consecutive BEATS are the sibling predicate's
-    (`piece_checker_beat_octaves.is_beat_octave_pair`), not this one's."""
+    (`piece_checker_beat_octaves.is_beat_octave_pair`), not this one's; the
+    metric class (`is_metric_parallel_pair`) reads this predicate verbatim as
+    its spine, on grid verticals rather than common offsets."""
     iv1: int = abs(a1 - b1) % 12
     iv2: int = abs(a2 - b2) % 12
     if iv1 not in PIECE_PERFECT_SEMITONE_CLASSES or iv2 != iv1:
@@ -105,8 +111,9 @@ def find_pair_parallels(
     reports for the same pair. Chromatic spelling is the checker's final
     authority: callers that pass natural-scale MIDI accept the #0008 seam
     convention that the checker remains the last word on the spelled
-    surface. The beat-sampled sibling, `find_pair_beat_octaves`, is the
-    same kind of single authority for W4's `beat_octaves` (it needs the
+    surface. The grid-sampled siblings, `find_pair_beat_octaves` (W4's
+    `beat_octaves`) and `find_pair_metric_parallels` (the metric class), are
+    the same kind of single authority for their classes (they need the
     metre; this does not)."""
     a_sorted: list[Note] = sorted(a_notes, key=lambda n: n.onset)
     b_sorted: list[Note] = sorted(b_notes, key=lambda n: n.onset)

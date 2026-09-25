@@ -15,7 +15,8 @@ fragment fails a walk phased on the fragment's own start. The PASS halves fail a
 held octave, skipped an open beat, or paired two beats that are not adjacent. The tier pins fail a
 kind left untiered, or one that leaked into a gate. The partition must-reject re-enacts the omission
 W4 found (masked_resolution emitted and tiered but absent from PIECE_FAULT_KINDS) on the constants'
-own source and must refuse it at import.
+own source and must refuse it at import. The pins cover both of the metric module's kinds: W4's
+`beat_octaves` and the metric class's `metric_parallels` (docs/Tier4_Specs/metric_parallels.md).
 """
 import ast
 from collections.abc import Callable
@@ -30,6 +31,7 @@ from checker.piece_checker import PieceFault, PieceSpan
 from checker.piece_checker import check_piece as _check_piece
 from checker.piece_checker_beat_octaves import (
     KIND,
+    METRIC_KIND,
     MOTIONS,
     find_pair_beat_octaves,
     is_beat_octave_pair,
@@ -249,10 +251,11 @@ def check_beat_octaves_is_a_warning_with_or_without_spans() -> None:
 
 
 def check_beat_octaves_is_tiered_and_enters_no_gate() -> None:
-    assert KIND in PIECE_FAULT_KINDS and KIND in PIECE_WARNING_KINDS
-    for gate in (PIECE_ERROR_KINDS, PIECE_CADENCE_SCOPED_KINDS, TWO_VOICE_HARD_ERROR_KINDS,
-                 PAIR_GATE_HARD_KINDS, SUBJECT_CLASS_HARD_KINDS):
-        assert KIND not in gate, gate
+    for kind in (KIND, METRIC_KIND):
+        assert kind in PIECE_FAULT_KINDS and kind in PIECE_WARNING_KINDS, kind
+        for gate in (PIECE_ERROR_KINDS, PIECE_CADENCE_SCOPED_KINDS, TWO_VOICE_HARD_ERROR_KINDS,
+                     PAIR_GATE_HARD_KINDS, SUBJECT_CLASS_HARD_KINDS):
+            assert kind not in gate, (kind, gate)
 
 
 def _load_constants_with(mutate: Callable[[ast.Module], None]) -> None:
@@ -300,10 +303,17 @@ def check_an_emitted_kind_missing_from_the_vocabulary_is_refused_at_import() -> 
 
 
 def check_an_untiered_kind_is_refused_at_import() -> None:
+    for kind in (KIND, METRIC_KIND):
+        with pytest.raises(AssertionError, match="severity tiers and PIECE_FAULT_KINDS disagree"):
+            _load_constants_with(_drop("PIECE_WARNING_KINDS", kind))
+
+
+def check_an_unlisted_metric_kind_is_refused_at_import() -> None:
     with pytest.raises(AssertionError, match="severity tiers and PIECE_FAULT_KINDS disagree"):
-        _load_constants_with(_drop("PIECE_WARNING_KINDS", KIND))
+        _load_constants_with(_drop("PIECE_FAULT_KINDS", METRIC_KIND))
 
 
 def check_a_kind_in_two_tiers_is_refused_at_import() -> None:
-    with pytest.raises(AssertionError, match="two severity tiers"):
-        _load_constants_with(_add("PIECE_ERROR_KINDS", KIND))
+    for kind in (KIND, METRIC_KIND):
+        with pytest.raises(AssertionError, match="two severity tiers"):
+            _load_constants_with(_add("PIECE_ERROR_KINDS", kind))

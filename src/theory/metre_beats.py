@@ -12,6 +12,14 @@ BEATS fall: every denominator unit of a simple metre (4/4 -> four quarters, 3/4 
 walk and the seats that price the class (W4, `docs/Tier4_Specs/fingerprints_w4_octaves.md`)
 read their beats here, so the rule and its prices share one beat model.
 
+The beat's first SUBDIVISION (`subdivision_length`: half a simple beat, a third of a compound one
+-- an eighth in 4/4, 3/4, 6/8, 9/8 and 12/8, a sixteenth in 3/8, a quarter in 2/2) is the second
+grid the metric-parallel walk samples (`checker.piece_checker_beat_octaves`, kind
+`metric_parallels`, `docs/Tier4_Specs/metric_parallels.md`). Both grids are one walk,
+`grid_onsets_in_range`, phased on the bar lines and stepped by a length that must tile the bar;
+`beat_onsets_in_range` is that walk stepped by the beat. ("Subdivision", never "section":
+vocabulary.md reserves the section for the rhetorical division.)
+
 The beat itself is `theory.metre.beat_length`, the one beat authority since #0476, imported
 rather than restated (A007). Its own module because `theory/metre.py` is a grandfathered
 module past the M008 cap (93 statements); it is not grown.
@@ -31,21 +39,45 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from theory.metre import bar_length, beat_length, is_strong_beat_onset
+from theory.metre import bar_length, beat_length, is_compound_metre, is_strong_beat_onset
 
 
-def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> list[Fraction]:
-    """Every beat onset in [start, end), absolute whole-note units from the piece's start."""
-    assert start < end, f"beat_onsets_in_range: [{start}, {end}) is not a range"
-    beat: Fraction = beat_length(metre=metre)
+def subdivision_length(*, metre: tuple[int, int]) -> Fraction:
+    """The beat's FIRST SUBDIVISION in whole-note units. A compound beat is a dotted unit, three of
+    the metre's denominator units (`theory.metre.beat_length`), so its first subdivision is that
+    denominator unit. A simple beat IS the denominator unit, and its first subdivision is its half:
+    the binary division of a simple beat, which `theory.metre` does not state and this does (a
+    delegated ruling of 2026-09-25, docs/Tier4_Specs/metric_parallels.md S1.1). 3/8 is simple
+    (#0476): its eighth beat subdivides into sixteenths."""
+    if is_compound_metre(metre=metre):
+        return Fraction(1, metre[1])
+    return beat_length(metre=metre) / 2  # lawcheck: L028 the binary division of a simple beat (metric_parallels.md S1.1): one time halved, one unit, no clock
+
+
+def grid_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int],
+                         step: Fraction) -> list[Fraction]:
+    """Every onset of the grid spaced by *step* in [start, end), absolute whole-note units from the
+    piece's start and phased on its bar lines. *step* must tile the bar: a grid that did not would
+    drift off the bar lines it is phased on."""
+    assert start < end, f"grid_onsets_in_range: [{start}, {end}) is not a range"
     bl: Fraction = bar_length(metre=metre)
-    onset: Fraction = bl * int(start / bl)      # the first bar line at or before `start`
+    assert step > 0 and bl % step == 0, (
+        f"grid_onsets_in_range: step {step} does not tile the {metre[0]}/{metre[1]} bar ({bl}) -- "
+        f"pass a whole-number division of the bar (the beat, or `subdivision_length`)")
+    onset: Fraction = bl * (start // bl)        # the first bar line at or before `start` (a floor, so
+                                                # a negative start is phased too, never truncated)
     out: list[Fraction] = []
     while onset < end:
         if onset >= start:
             out.append(onset)
-        onset += beat
+        onset += step
     return out
+
+
+def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> list[Fraction]:
+    """Every beat onset in [start, end), absolute whole-note units from the piece's start: the
+    grid stepped by the beat, which always tiles the bar (every bar is a whole number of beats)."""
+    return grid_onsets_in_range(start=start, end=end, metre=metre, step=beat_length(metre=metre))
 
 
 def is_beat_onset(*, onset: Fraction, metre: tuple[int, int]) -> bool:

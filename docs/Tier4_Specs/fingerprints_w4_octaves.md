@@ -18,7 +18,13 @@ design disagree, the settled design governs.] [2026-09-23, AS BUILT: the imitati
 on `s/w4-octaves` (§2, §3, §4.1, §4.2, §4.4 and their tests). Where the build departed from the
 settled design, an "as built" bracket in that section says what was built. §4.3 (the prelude arm)
 and pricing `_find_path` stay deferred; the §4.4 law reaches `master` only after the W7 re-sweep.
-The gate is charter §4 W4's P1–P12, then Bob and Chaz.]
+The gate is charter §4 W4's P1–P12, then Bob and Chaz.] [2026-09-25, metric parallels (C1 of
+`docs/Tier4_Specs/metric_parallels.md`): the metric arm grows a SECOND kind beside this one. `metric_parallels` samples each
+pair on the beat grid AND its first subdivision, takes D013's similar perfects (fifths included) and
+contrary octaves with both pitch classes moved, and reports only what neither `parallel_perfect` nor
+`beat_octaves` reports; `beat_octaves` itself is unchanged in rule, tier and every consumer. §4.3's
+prelude arm is REPLACED by that design's C2 (the seat prices the metric class, tiered under each
+ranker's safety keys) and is not built as written here.]
 
 **Ruling (2026-09-18, approved):** a new checker kind `beat_octaves` at WARNING tier (the tier list
 is ruled; #0396: "the checker tiers win"); at the seats the class is PRICED, never vetoed at zero;
@@ -38,7 +44,8 @@ proposal is superseded here). Corpus ground: S0's T3 `data/mined/<slice>/beat_ve
 (per-piece octave-beat and consecutive-octave shares by metre class).
 
 **Prerequisites:** S0 landed (T3). **The prelude arm (§4.3) after the n-voice preludes' S1.0 is on
-`master`** (the spun seats are that campaign's); the imitative arm does not wait for it (charter §5.1
+`master`** (the spun seats are that campaign's) [2026-09-25: S1.0 is on `master`; the prelude arm
+is now `docs/Tier4_Specs/metric_parallels.md`'s C2, not §4.3]; the imitative arm does not wait for it (charter §5.1
 item 1). And after the cello prelude's checker stage has landed or in one session with it (both
 touch `checker/`) — that is `cello_prelude.md` §8.9's **"S5 — the checker"** (§8.6's three changes
 with their must-reject fixtures, plus the Bach calibration test), NOT `cello_prelude_rules_layer.md`'s
@@ -60,6 +67,8 @@ registers its own kinds in the tier-partition assert of §3.2.]
 checker), `episode.render_exchange_interval`, `episode.render_certified_exchange` /
 `render_certified_arpeggio`; `theory.metre.beat_length` is the one beat authority;
 `realizer.spun_vertical` is the deferred prelude arm's; `episode.solver_path` is not touched.]
+[2026-09-25: `realizer.spun_vertical` is `docs/Tier4_Specs/metric_parallels.md`'s C2, which prices the metric class
+(`find_pair_metric_parallels`), not `find_pair_beat_octaves`.]
 
 ---
 
@@ -73,7 +82,7 @@ the spun vertical seat, the CP-SAT law in the subject solver, HC7's retirement, 
 reading, tests, docs.
 
 [2026-09-23, S4 settle: this session builds the IMITATIVE arm. The spun vertical seat (§4.3) is the
-deferred prelude arm; `_find_path` is not priced (R5, deferred to the operator's word); the CP-SAT
+deferred prelude arm [2026-09-25: superseded by `docs/Tier4_Specs/metric_parallels.md` C2]; `_find_path` is not priced (R5, deferred to the operator's word); the CP-SAT
 law is built but integrated into `master` only after the W7 re-sweep lands (charter §5.1 items 3,
 14). Added fix-not-file: `tools/mine_cello_prelude_checkcal.py`'s reach tables gain `beat_octaves`,
 `dead_repeat`, `unseated_repeat` and `final_sonority` (its `_surface_rows` raises KeyError on all
@@ -101,7 +110,10 @@ so it refuses until `mine_cello_prelude_chains.py` and `mine_cello_prelude_arc.p
   `PAIR_GATE_HARD_KINDS` (the weave/canon gate): unchanged — a warning kind does not enter them.
   The woven body is W8's (#0411).
 - Beat-level FIFTHS: not in the kind. T3 measures both classes; extending the kind to fifths is a
-  ruling on those numbers, not this session's.
+  ruling on those numbers, not this session's. [2026-09-25: ruled under the operator's delegation
+  as the SEPARATE kind `metric_parallels`, not an extension of this one — fifths (and octaves) in
+  similar motion across an intervening vertical, on the beat or its first subdivision, both pitch
+  classes moved; see `docs/Tier4_Specs/metric_parallels.md` §4. `beat_octaves` still reads octaves only.]
 - The nine four-pitch seam callers in eight modules that hold no onset (`render_free_tail_seam`,
   `render_knots_decouple_rules`, `render_repetition_lines`, `render_seams` ×2, `solver_pair._seam_ok`
   — the joint solve's boundary the charter names, unpriced here because §4.1/§8 forbid growth in
@@ -180,7 +192,12 @@ Settled with it: `_beat_verticals_for_pair` takes no `end` argument; its `start`
 onset of the two voices (not `Fraction(0)`, so an absolute-onset fragment is phased correctly) and
 its `end` the latest note end. `_check_beat_octaves` calls `find_pair_beat_octaves` per voice pair, so
 the checker walk and the seats share one authority, and the walk uses `_sounding_walk` by name, which
-`piece_checker_walk_test.py`'s equivalence test covers.]
+`piece_checker_walk_test.py`'s equivalence test covers.] [2026-09-25, metric parallels C1: the walk is
+renamed `_grid_verticals_for_pair(..., step)` and reads `theory.metre_beats.grid_onsets_in_range`;
+W4 passes the beat, so its verticals are identical. The same module now also holds the metric class
+(`is_metric_parallel_pair`, `find_pair_metric_parallels`, `_check_metric_parallels`), which walks the
+beat grid and its first subdivision; `check_piece`'s one D013/W4 statement gains it as a third term.
+`docs/Tier4_Specs/metric_parallels.md`.]
 
 `check_piece` (grandfathered, 32) adds one call, beside the parallels walk, passing `metre`. The
 fault's severity comes from `_assign_severities` as for every kind. [2026-09-23, S4 settle (R4): 32

@@ -14,7 +14,11 @@ check that has never rejected anything is visibly untested.
   voice moving between them, which the common-offset walk cannot see -- the `beat_octaves`
   WARNING, ruled 2026-09-18. One predicate for the checker walk, for the seats that price
   the class (`find_pair_beat_octaves`) and for T3's census (`motion_name`,
-  `analysis.harmony.beat_verticals`); beats are `theory.metre_beats`'s),
+  `analysis.harmony.beat_verticals`); beats are `theory.metre_beats`'s. The same module holds
+  the METRIC CLASS: similar perfects or contrary octaves on two consecutive beats or beat
+  subdivisions, both pitch classes moved -- `find_pair_metric_parallels` is the whole class,
+  and the `metric_parallels` WARNING reports only what `parallel_perfect` and `beat_octaves`
+  do not, `docs/Tier4_Specs/metric_parallels.md`),
   `piece_checker_dissonance.py` (unprepared strong-beat dissonance),
   `piece_checker_exposed_seconds.py`, `piece_checker_crossing.py` (persistent voice crossing),
   `piece_checker_chromatic.py` (chromatic warrant and cross-relations),

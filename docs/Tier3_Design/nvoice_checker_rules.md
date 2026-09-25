@@ -180,3 +180,11 @@ procedure: the kind entered
 pre-existing drift was fixed while there — the stale `spacing` kind, the six-kind vocabulary and
 the `PieceSpan` fields. The same session made the tier list a partition of `PIECE_FAULT_KINDS`,
 asserted at import, so the next build here cannot leave a kind untiered.
+
+**Procedure followed a second time, 2026-09-25 (`metric_parallels.md`, C1).** The kind
+`metric_parallels` (similar perfects or contrary octaves on consecutive beats or subdivisions, both
+pitch classes moved, minus what `parallel_perfect` and `beat_octaves` report) is not one of (a)–(d)
+either, and is N-voice by construction the same way (`_all_voice_pairs`). It entered
+`PIECE_FAULT_KINDS` and the warning tier in one commit (a warning under the 2026-09-18 precedent,
+delegated ruling 2026-09-25, so it adds no ERROR strictness), the partition assert enforcing it, and
+`piece_checker.md` was brought to it in the same commit.

@@ -3,9 +3,11 @@
 Checks a complete rendered piece -- a flat list of Notes across all
 voices -- for every kind in PIECE_FAULT_KINDS, among them:
 
-- parallel perfect intervals at common offsets (D013), and octaves on
+- parallel perfect intervals at common offsets (D013), octaves on
   consecutive BEATS with a voice moving between them (W4, the beat-sampled
-  arm the note-to-note walk cannot see)
+  arm the note-to-note walk cannot see), and similar perfects or contrary
+  octaves on consecutive beats or subdivisions that neither of those two
+  reports (`metric_parallels`, the metric class, docs/Tier4_Specs/metric_parallels.md)
 - unprepared strong-beat dissonance (R015)
 - range and spacing violations
 - span-boundary violations (R016)
@@ -42,7 +44,7 @@ from checker.piece_checker_applicator import (
     _verticals_for_pair,
     for_simultaneous_pairs,
 )
-from checker.piece_checker_beat_octaves import _check_beat_octaves
+from checker.piece_checker_beat_octaves import _check_beat_octaves, _check_metric_parallels
 from checker.piece_checker_chromatic import (
     _check_chromatic_warrant,
     _check_cross_relations,
@@ -190,10 +192,12 @@ def check_piece(
         metre=metre,
         runner_by_bar=runner_by_bar,
     ))
-    # D013's note-to-note walk and W4's beat-sampled one, side by side: one statement, because
-    # check_piece sits at the M008 function cap.
+    # D013's note-to-note walk, W4's beat-sampled one and the metric class neither of them reports
+    # (metric_parallels), side by side: one statement, because check_piece sits at the M008
+    # function cap.
     faults.extend(_check_parallel_perfects(by_voice=by_voice)
-                  + _check_beat_octaves(by_voice=by_voice, metre=metre))
+                  + _check_beat_octaves(by_voice=by_voice, metre=metre)
+                  + _check_metric_parallels(by_voice=by_voice, metre=metre))
     faults.extend(_check_strong_beat_dissonance(
         by_voice=by_voice,
         metre=metre,

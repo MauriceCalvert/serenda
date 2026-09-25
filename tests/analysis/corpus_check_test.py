@@ -13,7 +13,9 @@ import pytest
 # test case and error on a missing `conn` fixture.
 from analysis.io.canonical_stream import exact_duration as _exact
 from analysis.proof import corpus_check
-from analysis.proof.corpus_check import movement_notes, simultaneity_refusal
+from analysis.proof.corpus_check import (
+    metre_refusal, movement_metre_refusal, movement_notes, simultaneity_refusal,
+)
 from tests.analysis.analysis_slice_fixture import MovementSpec, build
 
 _PPQ = 480
@@ -76,3 +78,28 @@ def check_a_metre_change_is_refused_rather_than_read_off_the_first_segment() -> 
                  "VALUES (11, ?, 3, 4)", (_PPQ * 4,))
     with pytest.raises(AssertionError, match="changes metre"):
         movement_notes(conn, 11)
+
+
+def check_a_sixteenth_denominator_is_refused_by_name() -> None:
+    """Reject fixture: BWV 858 is notated 12/16, and `check_piece` asserts a denominator in
+    {2, 4, 8}, so an R6 run met it as an assert and lost every movement after it. The refusal
+    names the metre; the assert it replaces is pinned too, which is WHY the query exists."""
+    conn = build(MovementSpec(movement=12, actuators=2, notes=4, time_num=12, time_den=16))
+    why: str = movement_metre_refusal(conn, 12)
+    assert "12/16" in why and "refused" in why, why
+    with pytest.raises(AssertionError, match="denominator 16"):
+        corpus_check.check_movement(conn, 12)
+
+
+def check_a_metre_change_is_refused_by_name() -> None:
+    """Reject fixture: a metre change is the other metre `check_piece` cannot judge."""
+    conn = build(MovementSpec(movement=13, actuators=1, notes=4))
+    conn.execute("INSERT INTO tMovementMetre (movement, at_tick, num, den) "
+                 "VALUES (13, ?, 3, 4)", (_PPQ * 4,))
+    assert "the metre changes 1 time(s)" in movement_metre_refusal(conn, 13)
+
+
+def check_a_metre_the_checker_takes_is_not_refused() -> None:
+    conn = build(MovementSpec(movement=14, actuators=2, notes=4, time_num=12, time_den=8))
+    assert movement_metre_refusal(conn, 14) == ""
+    assert metre_refusal((4, 4)) == "" and metre_refusal((2, 2)) == ""

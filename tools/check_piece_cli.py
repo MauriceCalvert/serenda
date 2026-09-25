@@ -1,11 +1,19 @@
 """Run the piece-level checker over .note CSV files.
 
 Usage:
-    python tools/check_piece_cli.py output/episodes/Freude_C_45729.note ...
+    python tools/check_piece_cli.py --metre 3/8 output/episodes/Freude_C_45729.note ...
 
-Exit code is the total hard-fault count (0 = clean).
+`--metre N/D` is REQUIRED: the .note CSV carries no metre, and every metric arm of the checker
+(W4's beat octaves, the metric parallels, the strong-beat rules) reads the piece's beats from it.
+It used to be hard-coded to 4/4, which judged every 3/8, 6/8 or 2/2 file on the wrong beats.
+
+Exit status is 0 when no file carries an ERROR (the D012 tier E010 gates on) and 1 when any does;
+the error count itself is logged. The count is never the status: a shell reads a status modulo 256,
+so 256 errors would read clean, and argparse's usage error (2) and an assert (1) would read as
+counts. Warnings are logged and never counted.
 """
 
+import argparse
 import logging
 import sys
 from csv import DictReader
@@ -41,18 +49,32 @@ def load_note_csv(path: Path) -> list[Note]:
     return notes
 
 
+def parse_metre(text: str) -> tuple[int, int]:
+    """`N/D` -> (N, D). Anything else is refused: a guessed metre judges every beat wrongly."""
+    num, sep, den = text.partition("/")
+    assert sep == "/" and num.isdigit() and den.isdigit() and int(num) > 0, (
+        f"--metre {text!r}: expected N/D with positive whole numbers, e.g. 4/4, 3/8 or 12/8")
+    return int(num), int(den)
+
+
 def main(argv: list[str]) -> int:
-    assert len(argv) >= 1, "usage: check_piece_cli.py <file.note> [...]"
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--metre", required=True, type=parse_metre,
+                        help="the files' metre as N/D (4/4, 3/8, 12/8 ...)")
+    parser.add_argument("notes", nargs="+", type=Path, help=".note CSV files")
+    args: argparse.Namespace = parser.parse_args(argv)
     total: int = 0
-    for arg in argv:
-        path: Path = Path(arg)
+    for path in args.notes:
         notes: list[Note] = load_note_csv(path=path)
-        faults: list[PieceFault] = check_piece(notes=notes, metre=(4, 4))
+        faults: list[PieceFault] = check_piece(notes=notes, metre=args.metre)
         # check_piece no longer logs; a display site reports the final list itself.
-        report_faults(faults=faults, metre=(4, 4), layout=voice_layout.from_present(indices={n.voice for n in notes}))
-        _logger.info("%s: %d hard fault(s)", path.name, len(faults))
-        total += len(faults)
-    return total
+        report_faults(faults=faults, metre=args.metre,
+                      layout=voice_layout.from_present(indices={n.voice for n in notes}))
+        errors: int = sum(1 for f in faults if f.severity == "error")
+        _logger.info("%s: %d error(s), %d warning(s)", path.name, errors, len(faults) - errors)
+        total += errors
+    _logger.info("%d error(s) in all", total)
+    return 1 if total else 0
 
 
 if __name__ == "__main__":

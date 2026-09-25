@@ -1,23 +1,35 @@
-"""W4: octaves on consecutive BEATS -- the metric arm D013's note-to-note walk cannot see.
+"""D013's METRIC arm: octaves on consecutive BEATS (W4), and parallels on the metric grids (the
+metric class) -- what D013's note-to-note walk cannot see.
 
 D013 (`piece_checker_parallels`) judges two consecutive COMMON OFFSETS, so one passing note between
-two octaves breaks the pair, and it exempts contrary motion by design. An octave on one beat followed
-by an octave on the next, with a voice moving between them, is therefore invisible to it at every
-seat. This rule samples each voice pair on the metre's BEATS (`theory.metre_beats`, the one beat
-model: every quarter of 4/4, every eighth of 3/8, every dotted quarter of 12/8) and reports two
-successive beat verticals that are both a perfect octave/unison class while at least one voice
-changed pitch -- similar, contrary or oblique, with any notes between. A HELD octave (neither voice
-changed pitch, whatever figure it made between the beats) is one sonority and is not a fault. An OPEN
-beat (either voice silent) yields no vertical, so it breaks the chain.
+two perfects breaks the pair, and it exempts contrary motion by design. A perfect on one beat
+followed by a perfect on the next, with a voice moving between them, is therefore invisible to it
+at every seat. This module samples each voice pair on the metre's grids (`theory.metre_beats`, the
+one beat model: every quarter of 4/4, every eighth of 3/8, every dotted quarter of 12/8, and the
+beat's first subdivision) and holds two rules over them.
 
-ONE predicate, three consumers (L017): the checker walk (`_check_beat_octaves`, a WARNING kind by the
-2026-09-18 ruling -- it informs and steers, never gates), the seats that PRICE the class
-(`find_pair_beat_octaves`, the sibling of `find_pair_parallels`; its faults keep the default severity
-and a seat counts them, never filters them), and T3's census (`analysis.harmony.beat_verticals`),
-which reads its motion rule here so the ceiling and the rule cannot drift. Motion is read on PITCH
-levels, never degrees: an octave leap is motion.
+W4 (`beat_octaves`, fingerprints_w4_octaves.md): two successive BEAT verticals that are both a
+perfect octave/unison class while at least one voice changed pitch -- similar, contrary or oblique,
+with any notes between. A HELD octave (neither voice changed pitch, whatever figure it made between
+the beats) is one sonority and is not a fault. An OPEN beat (either voice silent) yields no
+vertical, so it breaks the chain. ONE predicate, three consumers (L017): the checker walk
+(`_check_beat_octaves`, a WARNING by the 2026-09-18 ruling), the seats that PRICE the class
+(`find_pair_beat_octaves`, the sibling of `find_pair_parallels`; its faults keep the default
+severity and a seat counts them) and T3's census (`analysis.harmony.beat_verticals`).
 
-Spec: docs/Tier4_Specs/fingerprints_w4_octaves.md.
+The METRIC CLASS (`metric_parallels`, docs/Tier4_Specs/metric_parallels.md, delegated rulings
+2026-09-25): a grid pair -- two points exactly one BEAT or one SUBDIVISION apart, both voices
+sounding at both -- in which BOTH voices changed pitch CLASS and which is either D013's
+similar-motion perfect (`is_parallel_perfect_pair`, the spine) or contrary octaves (the partner).
+Held, oblique, contrary-fifth and pitch-class-static pairs are never in it. One member per (voice
+pair, ARRIVAL) -- the arrival being the two notes sounding at t2, the audible event; the earliest
+grid point sampling it names it, the beat on a tie. `find_pair_metric_parallels` is the whole
+class, the one the spun seat is to price (the design's C2); the checker's kind
+(`_check_metric_parallels`) reports the class MINUS every arrival a sibling already reports (D013's
+`parallel_perfect` or W4's `beat_octaves` into those same two notes), so it never names an event a
+sibling names, and names each of its own once. (D013 and W4 can still both name one beat-grid
+octave: that overlap predates this kind and is theirs.) Both read one walk (`_members`). Motion is
+read on PITCH levels, never degrees.
 """
 from __future__ import annotations
 
@@ -26,14 +38,16 @@ from fractions import Fraction
 from common.constants_piece import PIECE_OCTAVE_CLASS, PIECE_OCTAVE_SEMITONES
 from common.domain import Note
 from theory.metre import beat_length
-from theory.metre_beats import beat_onsets_in_range
+from theory.metre_beats import grid_onsets_in_range, subdivision_length
 
-from checker.piece_checker_applicator import _all_voice_pairs
+from checker.piece_checker_applicator import _all_voice_pairs, _verticals_for_pair
 from checker.piece_checker_faults import PieceFault, VerticalPair
+from checker.piece_checker_parallels import _pair_parallels_from_verticals, is_parallel_perfect_pair
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import _sounding_walk
 
 KIND: str = "beat_octaves"
+METRIC_KIND: str = "metric_parallels"
 # How two voices got from one beat vertical to the next (T3's four names).
 MOTIONS: tuple[str, ...] = ("held", "oblique", "similar", "contrary")
 
@@ -59,20 +73,32 @@ def is_beat_octave_pair(*, a1: int, b1: int, a2: int, b2: int) -> bool:
             and motion_name(a1=a1, b1=b1, a2=a2, b2=b2) != "held")
 
 
-def _beat_verticals_for_pair(*, va: int, vb: int, a_notes: list[Note], b_notes: list[Note],
-                             metre: tuple[int, int]) -> list[VerticalPair]:
-    """The beat-sampled sibling of the applicator's common-offset walk (`_verticals_for_pair`): every
-    beat from the earlier first onset to the latest note end -- phased on the piece's bar lines, so a
-    fragment starting off the beat is read on the piece's beats, not its own -- one `_sounding_walk`
-    per voice over them, and a VerticalPair only where BOTH voices sound. Each list non-empty and
-    sorted by onset (the walk's precondition)."""
+def is_metric_parallel_pair(*, a1: int, b1: int, a2: int, b2: int) -> bool:
+    """Two grid verticals (a1, b1) -> (a2, b2) are the METRIC CLASS: both voices changed pitch
+    CLASS, and the pair is D013's similar perfect (the spine, verbatim) or contrary octaves (the
+    partner). The pitch-class clause is the only new one: it drops the octave re-voicings (an
+    oblique octave leap, a similar octave drop) Bach writes all the time."""
+    moved: bool = (a1 % PIECE_OCTAVE_SEMITONES != a2 % PIECE_OCTAVE_SEMITONES  # lawcheck: L028 a pitch-class identity
+                   and b1 % PIECE_OCTAVE_SEMITONES != b2 % PIECE_OCTAVE_SEMITONES)  # lawcheck: L028 a pitch-class identity
+    return moved and (is_parallel_perfect_pair(a1=a1, b1=b1, a2=a2, b2=b2)
+                      or (is_beat_octave_pair(a1=a1, b1=b1, a2=a2, b2=b2)
+                          and motion_name(a1=a1, b1=b1, a2=a2, b2=b2) == "contrary"))
+
+
+def _grid_verticals_for_pair(*, va: int, vb: int, a_notes: list[Note], b_notes: list[Note],
+                             metre: tuple[int, int], step: Fraction) -> list[VerticalPair]:
+    """The grid-sampled sibling of the applicator's common-offset walk (`_verticals_for_pair`): every
+    grid point *step* apart from the earlier first onset to the latest note end -- phased on the
+    piece's bar lines, so a fragment starting off the grid is read on the piece's grid, not its own
+    -- one `_sounding_walk` per voice over them, and a VerticalPair only where BOTH voices sound.
+    Each list non-empty and sorted by onset (the walk's precondition)."""
     start: Fraction = min(a_notes[0].onset, b_notes[0].onset)
     end: Fraction = max(n.onset + n.duration for n in a_notes + b_notes)
-    beats: list[Fraction] = beat_onsets_in_range(start=start, end=end, metre=metre)
-    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=beats)
-    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=beats)
+    points: list[Fraction] = grid_onsets_in_range(start=start, end=end, metre=metre, step=step)
+    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=points)
+    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=points)
     return [VerticalPair(va=va, vb=vb, t=t, na=na, nb=nb)
-            for t, na, nb in zip(beats, a_sound, b_sound) if na is not None and nb is not None]
+            for t, na, nb in zip(points, a_sound, b_sound) if na is not None and nb is not None]
 
 
 def _pair_beat_octaves(verticals: list[VerticalPair], *, beat: Fraction) -> list[PieceFault]:
@@ -91,6 +117,14 @@ def _pair_beat_octaves(verticals: list[VerticalPair], *, beat: Fraction) -> list
     return faults
 
 
+def _sorted_pair(a_notes: list[Note], b_notes: list[Note], *, who: str) -> tuple[list[Note], list[Note]]:
+    """Both voices sorted by onset, once every duration is known positive (the walks' precondition)."""
+    assert all(n.duration > 0 for n in a_notes + b_notes), (
+        f"{who}: a note with no duration sounds on no grid point -- fix the producer (D008), the "
+        f"detector does not repair it")
+    return sorted(a_notes, key=lambda n: n.onset), sorted(b_notes, key=lambda n: n.onset)
+
+
 def find_pair_beat_octaves(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int],
                            va: int = 0, vb: int = 1) -> list[PieceFault]:
     """The realised-pitch beat-octave detector over two monophonic voices (any onset order, onsets
@@ -100,13 +134,10 @@ def find_pair_beat_octaves(a_notes: list[Note], b_notes: list[Note], *, metre: t
     fallback. Faults keep the default severity; a seat counts them."""
     if not a_notes or not b_notes:
         return []
-    assert all(n.duration > 0 for n in a_notes + b_notes), (
-        "find_pair_beat_octaves: a note with no duration sounds on no beat -- fix the producer "
-        "(D008), the detector does not repair it")
-    verticals: list[VerticalPair] = _beat_verticals_for_pair(
-        va=va, vb=vb, a_notes=sorted(a_notes, key=lambda n: n.onset),
-        b_notes=sorted(b_notes, key=lambda n: n.onset), metre=metre)
-    return _pair_beat_octaves(verticals, beat=beat_length(metre=metre))
+    a_sorted, b_sorted = _sorted_pair(a_notes, b_notes, who="find_pair_beat_octaves")
+    beat: Fraction = beat_length(metre=metre)
+    return _pair_beat_octaves(_grid_verticals_for_pair(
+        va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted, metre=metre, step=beat), beat=beat)
 
 
 def _check_beat_octaves(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[PieceFault]:
@@ -115,4 +146,69 @@ def _check_beat_octaves(by_voice: dict[int, list[Note]], *, metre: tuple[int, in
     faults: list[PieceFault] = []
     for va, vb in _all_voice_pairs(sorted(by_voice)):
         faults.extend(find_pair_beat_octaves(by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb))
+    return faults
+
+
+def _members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int], va: int,
+             vb: int) -> list[tuple[PieceFault, bool]]:
+    """THE metric class over one pair, one member per ARRIVAL -- the two notes sounding at t2, the
+    audible event -- in time order, each paired with True when a sibling already REPORTS that
+    arrival: D013 (`parallel_perfect` names it at its own common offset, from whatever vertical
+    precedes it there) or W4 (`beat_octaves` names it at its beat). Keyed on the arrival, never on
+    the grid pair's t1 or on t2 alone: a member reached across a re-struck or off-grid note whose
+    last step D013 names, or an arrival sampled at a subdivision and again at the next beat, is one
+    event. The earliest grid point that samples the arrival names it, and the beat on a tie. An
+    empty voice has no grid point to sound on, so the pair has no member."""
+    if not a_notes or not b_notes:
+        return []
+    a_sorted, b_sorted = _sorted_pair(a_notes, b_notes, who="find_pair_metric_parallels")
+    common: list[VerticalPair] = _verticals_for_pair(va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted)
+    grids: dict[str, Fraction] = {"beat": beat_length(metre=metre),
+                                  "subdivision": subdivision_length(metre=metre)}
+    walks: dict[str, list[VerticalPair]] = {name: _grid_verticals_for_pair(
+        va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted, metre=metre, step=step)
+        for name, step in grids.items()}
+    # The notes sounding at a time are one pair whichever walk sampled it, so one map serves both.
+    sounding: dict[Fraction, tuple[Note, Note]] = {v.t: (v.na, v.nb) for v in common + walks["beat"]}
+    reported: set[tuple[Note, Note]] = {sounding[f.onset] for f in _pair_parallels_from_verticals(common)
+                                        + _pair_beat_octaves(walks["beat"], beat=grids["beat"])}
+    members: dict[tuple[Note, Note], PieceFault] = {}
+    for name, step in grids.items():
+        for prev, cur in zip(walks[name], walks[name][1:]):
+            pitches: dict[str, int] = {"a1": prev.na.pitch, "b1": prev.nb.pitch,
+                                       "a2": cur.na.pitch, "b2": cur.nb.pitch}
+            if cur.t - prev.t != step or not is_metric_parallel_pair(**pitches):
+                continue
+            interval: str = ("octaves/unisons" if (prev.na.pitch - prev.nb.pitch)
+                             % PIECE_OCTAVE_SEMITONES == PIECE_OCTAVE_CLASS  # lawcheck: L028 a pitch-class identity
+                             else "fifths")
+            fault: PieceFault = PieceFault(
+                kind=METRIC_KIND, onset=cur.t, voices=(cur.va, cur.vb),
+                detail=(f"{interval} on consecutive {name}s ({motion_name(**pitches)}): "
+                        f"{midi(prev.na.pitch, prev.nb.pitch)} -> {midi(cur.na.pitch, cur.nb.pitch)}"))
+            # min keeps the member already held on a tie, and the beat grid is walked first.
+            members[(cur.na, cur.nb)] = min(members.get((cur.na, cur.nb), fault), fault,
+                                            key=lambda f: f.onset)
+    return sorted(((fault, arrival in reported) for arrival, fault in members.items()),
+                  key=lambda member: member[0].onset)
+
+
+def find_pair_metric_parallels(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int],
+                               va: int = 0, vb: int = 1) -> list[PieceFault]:
+    """The WHOLE metric class over two monophonic voices (any onset order, onsets absolute from the
+    piece's bar-1 downbeat): the single authority the spun seat is to price (spun_vertical, the
+    design's C2). It counts the members D013 and W4 already report too -- a seat prices the event,
+    whoever reports it. Needs the metre: there is no default (L021). Faults keep the default
+    severity; a seat counts them."""
+    return [fault for fault, _ in _members(a_notes, b_notes, metre=metre, va=va, vb=vb)]
+
+
+def _check_metric_parallels(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[PieceFault]:
+    """The checker's `metric_parallels` kind: every unordered voice pair once, higher voice first,
+    reporting the class MINUS every arrival D013 or W4 already reports (`_members`' flag), so this
+    kind never names an event a sibling names."""
+    faults: list[PieceFault] = []
+    for va, vb in _all_voice_pairs(sorted(by_voice)):
+        faults.extend(fault for fault, reported in _members(
+            by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb) if not reported)
     return faults

@@ -1861,13 +1861,19 @@ bracket. Where the spec and this paragraph disagree, this paragraph governs.
 **Deferred — the prelude arm** (waits for the n-voice preludes' S1.0, §5.1 item 1): the spun
 vertical seat, `spun_vertical._first_parallel_free` and its four callers. Its corrections are
 recorded in the spec's §4.3; the prelude and toccata_prelude cells are report-only until then.
+[2026-09-25: S1.0 is on `master`, and the prelude arm is re-designed as `docs/Tier4_Specs/metric_parallels.md`: the
+spun seat is to price a METRIC class (similar perfects and contrary octaves on the beat or its first
+subdivision, both pitch classes moved), tiered under each ranker's safety keys, in its C2. Its C1,
+the checker kind `metric_parallels`, is built; C2 is not.]
 
 **Deferred — pricing `_find_path`** (not the imitative arm; it needs the operator's word). It does
 not price episodes: both episode `solve_voice` callers are solos, so its pairwise block runs in
 production only for `canon_bass` (canons are closed) and `gait_dev_span` (the dances' development
 bass), and pricing it would move notes in both (R5).
 
-**Not addressed by the ruled kind** (reported; extending the kind is a ruling): the Goal's root
+**Not addressed by the ruled kind** (reported; extending the kind is a ruling [2026-09-25: the
+fifths half was ruled under the operator's delegation as a SEPARATE kind, `metric_parallels`, not an
+extension of `beat_octaves`; `docs/Tier4_Specs/metric_parallels.md` §4]): the Goal's root
 doubled on strong beats, and probably the homed bare beat-four octave, a single octave (P7 measures
 it). Nor will invention C/1000's strong-beat octave share fall materially (R10).
 
@@ -2486,6 +2492,18 @@ answered by the operator):
     key at most 6 bars mid-piece, 41/41; our duetto median is 14), with item 20's shorter links
     designed alongside it. Order: crossing, 3-bar crossing, key plan.
 
+**Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
+beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
+the evidence for each, in `docs/Tier4_Specs/metric_parallels.md` §4, and on the operator's list: fifths enter a metric
+class (W4 §1.2 said this was a ruling); the beat's first subdivision is a second grid; similar
+perfects are the spine and contrary octaves the partner, both pitch classes moved; the class is a
+WARNING kind, `metric_parallels`, reporting only arrivals `parallel_perfect` and `beat_octaves` do not
+already name (the partition keyed on the arrival, decision 13);
+the spun seat prices it tiered under each ranker's safety keys (superseding W4 §4.3's placement
+above every key); the invention/sinfonia/duetto entry reach is kept under E011; Bob's prelude B♭_3
+bar 14 shape is priced although Bach writes it (BWV 893); the `check_piece_cli` metre and exit-code
+fixes; the window-seam seeding and the census re-mine are dropped.
+
 ---
 
 ## 6 · Gates, the genre matrix, and the re-assessment
@@ -2698,7 +2716,7 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 | S1 | Step 0 | **DONE** (`b5c6baace`, 2026-09-19). Seven tools under `tools/` (slice as an argument), eight shared modules under `src/analysis/` and `src/theory/`, their outputs committed under `data/mined/<slice>/` with provenance, and items 1–8 and 10 written into §3 with their populations and caveats. The pile / link / stretch definition is the subject-relative one; the entry population is `exact` by the hand-check, with `all` always written beside it. Items 9 and 11 stay with W7 and W5. Every number is PROVISIONAL until the corpus freeze, and §9 records the five claims the measurements refuted. [2026-09-22: re-mined on the 2026-09-21 corpus (#0523); item 9 answered by W7, item 11 measured and CLOSED (§5.1 item 11, §3.9); the freeze is granted and the numbers stay PROVISIONAL only until the last rebuild and the S1 re-run (§5.1 item 10).] |
 | S2 | W1 + W2 | **BUILT, on `master` 2026-09-19** (`d757106fb`, S2b `68437bdce`); gate NOT met (§5.1 item 2). Settled first: the fixed-point conditioning of `walk_schedule` and the journey reconciliation (a design, new); the entry-cause law and its data shape; the exhibition ledger's shape on `DeviceSchedule`; the retirement list (the constant, the three clocks, the interleave) and what replaces each in the same commit; predictions per matrix cell derived from Step 0 item 7. |
 | S3 | W3 | **IMITATIVE ARM BUILT 2026-09-23 and PARKED on `s/w3-seams`** (§4 W3 Outcome); unparked by §5.1 items 17-18, resumes there. [Was: **NOT BUILT**.] The imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
-| S4 | W4 | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; settled first in §4 W4 "Settled design" and §9's S4 table, R1–R10; status and gate in §4 W4); the prelude arm after S1.0 (§5.1 item 1). [Was: **NOT BUILT**.] Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
+| S4 | W4 | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; settled first in §4 W4 "Settled design" and §9's S4 table, R1–R10; status and gate in §4 W4); the prelude arm after S1.0 (§5.1 item 1). [2026-09-25: the prelude arm is `docs/Tier4_Specs/metric_parallels.md` (C1 the checker kind `metric_parallels`, built; C2 the seat's tiered price, not built).] [Was: **NOT BUILT**.] Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
 | S5 | W7 | **PARTLY BUILT**: option 1 (`6093bbd7f`); the re-sweep runs NOW, after the certifier fix, and Bob ranks the demos (§5.1 items 3–5). Settle first: Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
 | S6 | W6 | **§3, §3.3, §3.4 LANDED 2026-09-23** (`5a4b16bb2`, `cdd66453d`, `ac2dca4a3`: a same-key sequence panel steps per bar, its halves follow the model's roots, a same-key link closes on V; `fingerprints_w6_episodes.md` §3.1-§3.4); the link's texture is next. [Was: **NOT BUILT** (two sub-parts absorbed, §4 W6).] Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
 | — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. **W5 CLOSED** by #0521's direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5); **W8 PARTLY BUILT**, #0411 open (§4 W8). |

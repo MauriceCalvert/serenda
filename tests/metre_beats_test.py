@@ -9,10 +9,24 @@ REJECT halves: `is_beat_onset` must refuse a sub-beat onset in each family (an e
 sixteenth of 4/4, a quarter of 12/8) -- a predicate that read every denominator unit as a beat, or
 every onset as one, fails them. The onset lists fail a grid stepped by the denominator in a
 compound metre, or by a dotted group in 3/8.
+
+The beat's first SUBDIVISION (`subdivision_length`) is half a simple beat and a third of a compound
+one, written out by hand per metre below: a halving read everywhere fails 6/8, 9/8 and 12/8, a
+third read everywhere fails the simple metres, and a 3/8 read as compound fails 3/8. The general
+grid (`grid_onsets_in_range`) must REFUSE a step that does not tile the bar -- a quarter in 3/8
+would drift off the bar lines it is phased on.
 """
 from fractions import Fraction
 
-from theory.metre_beats import beat_onsets_in_range, is_beat_onset, next_strong_beat_onset
+import pytest
+
+from theory.metre_beats import (
+    beat_onsets_in_range,
+    grid_onsets_in_range,
+    is_beat_onset,
+    next_strong_beat_onset,
+    subdivision_length,
+)
 
 # One bar of each composable metre, and the beat onsets it holds, written out by hand.
 _ONE_BAR: dict[tuple[int, int], list[Fraction]] = {
@@ -75,3 +89,49 @@ def check_next_strong_beat_is_the_next_accent_strictly_after() -> None:
     assert next_strong_beat_onset(f(1, 4), (3, 4)) == f(3, 4)
     assert next_strong_beat_onset(f(0), (6, 8)) == f(3, 8)
     assert next_strong_beat_onset(f(1, 16), (6, 8)) == f(3, 8)
+
+
+# The first subdivision of each metre's beat, written out by hand.
+_SUBDIVISION: dict[tuple[int, int], Fraction] = {
+    (4, 4): Fraction(1, 8),
+    (3, 4): Fraction(1, 8),
+    (3, 8): Fraction(1, 16),
+    (2, 2): Fraction(1, 4),
+    (6, 8): Fraction(1, 8),
+    (9, 8): Fraction(1, 8),
+    (12, 8): Fraction(1, 8),
+}
+
+
+def check_subdivision_length_is_half_a_simple_beat_and_a_third_of_a_compound_one() -> None:
+    for metre, sub in _SUBDIVISION.items():
+        assert subdivision_length(metre=metre) == sub, f"{metre[0]}/{metre[1]}"
+
+
+def check_the_subdivision_grid_of_one_bar() -> None:
+    """3/8's six sixteenths and 6/8's six eighths, phased on the bar line."""
+    got38: list[Fraction] = grid_onsets_in_range(
+        start=Fraction(0), end=Fraction(3, 8), metre=(3, 8), step=subdivision_length(metre=(3, 8)))
+    assert got38 == [Fraction(k, 16) for k in range(6)]
+    got68: list[Fraction] = grid_onsets_in_range(
+        start=Fraction(1, 16), end=Fraction(3, 4), metre=(6, 8), step=subdivision_length(metre=(6, 8)))
+    assert got68 == [Fraction(k, 8) for k in range(1, 6)], "phased on the bar line, not on start"
+
+
+def check_the_beat_grid_is_the_general_grid_stepped_by_the_beat() -> None:
+    for metre, beats in _ONE_BAR.items():
+        end: Fraction = Fraction(metre[0], metre[1])
+        assert grid_onsets_in_range(start=Fraction(0), end=end, metre=metre,
+                                    step=beats[1] - beats[0]) == beats
+
+
+def check_a_step_that_does_not_tile_the_bar_is_refused() -> None:
+    with pytest.raises(AssertionError, match="does not tile"):
+        grid_onsets_in_range(start=Fraction(0), end=Fraction(3, 8), metre=(3, 8), step=Fraction(1, 4))
+
+
+def check_a_start_before_the_downbeat_is_phased_on_the_bar_line_before_it() -> None:
+    """Reject fixture: the first bar line at or before a NEGATIVE start is a floor. A truncation
+    toward zero starts the walk at 0 and silently drops the beat at -1/4 inside the range."""
+    assert grid_onsets_in_range(start=Fraction(-3, 8), end=Fraction(1, 2), metre=(4, 4),
+                                step=Fraction(1, 4)) == [Fraction(-1, 4), Fraction(0), Fraction(1, 4)]
