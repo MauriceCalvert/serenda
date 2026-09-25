@@ -50,8 +50,9 @@ hands:
     right_hand: [53, 89]
     left_hand: [29, 65]
   max_per_hand: 3
-  span_source: the operator's R8(b) ruling (sec 9), not a measurement and not this file's own span; stated once as nvoice_corpus.R8_HAND_SPAN,
-    which the N=3 seat census reads too
+  span_source: the operator's R8(b) ruling (sec 9), not a measurement and not this file's own span; stated once, in production,
+    as common.constants_texture.R8_HAND_SPAN, the span playability.playability_inner_seat.inner_seat_reach gives the plan's
+    A4 row, the N=3 seat census and this census's r8_span12 model
   models: {r8_span12: 'ranged, span 12 (R8)', span12_unranged: 'span 12, no range', instrument_file_span: 'ranged, the instrument
       file''s own span'}
 targets:
@@ -72,13 +73,13 @@ targets:
           bass: {gather_p10: -12.601, gather_p50: -7.697, gather_p90: 0.868}
       voices: [3]
       artefact:
-        path: data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml
-        sha256: cf952c5de084a7301fa5abbb67c6859ed0ea98f3abad213ff8c4eec9c5851b66
+        path: data/mined/preludes_3v/register_frame.yaml
+        sha256: ab4d723fb95fce31cac96b4db02aa93632efcdc3b4df2d6695fe953bb1ede956
         corpus_stamp:
           schema: canonical
           db_label: canonical.db
-          derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02',
-            'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']
+          derivations: ['decorate@2.0.0@2026-09-23T20:46:15', 'inputs@1.1.0@2026-09-23T20:46:15', 'load@2.0.0@2026-09-23T20:46:15',
+            'pin@2.0.0@2026-09-23T20:46:15', 'quantise@2.0.0@2026-09-23T20:46:15', 'select@2.0.0@2026-09-23T20:46:15']
     stated_2rank_gather:
       homes:
         3:
@@ -97,7 +98,7 @@ targets:
       voices: [3, 4]
       artefact:
         path: data/mined/preludes/register_frame.yaml
-        sha256: 94f59505e0fef7c0a1aa6467e8acf72f547bc081c56ff421a1576f0f2e36d010
+        sha256: 52e49b61567526bea8488cab753c4aeece151976f14edd54b9574932ea2a7d54
         corpus_stamp:
           schema: canonical
           db_label: canonical.db
@@ -13087,10 +13088,10 @@ target_source_agreement:
       abs_p90_identical: true
       r8_share_identical: true
 code:
-  head: 756d1b072d31ceb3571f1ab8b9ade01e7ca4bc35
-  import_closure_files: 652
+  head: 1e40445de41557152218463229cf12a747b5080b
+  import_closure_files: 697
   import_closure_scan_roots: [src, tools, data/cadences, data/genres, data/instruments]
   dirty_draw_path_files: []
   dirty_import_closure_files: []
   dirty_draw_path_data_files: []
-vocabulary: {path: data/cadences/bach_finals.json, count: 405, sha256: 660abb1e7a0e60a09d52f08af631641aaee8b4da3fd60fe59983de2b2cebcb31}
+vocabulary: {path: data/cadences/bach_finals.json, count: 405, sha256: 2881237c85d2ffd89d004e1299128f29985c367cd87006cbc2246175d196566f}
