@@ -11,8 +11,10 @@ AND DOES NOT LAND (§11.4): 1 of 4 FIT (E♭ major), 31 of 31 credited items, 0 
 "Mechanical, bars copied". C3, the copies (§12), IS BUILT THROUGH ITS THIRD COMMIT on `s/cello-c2` -- the walk's
 holds per pedal (`pedal_holds`, §5.4 G13) and the fresh entry (`refit.fall: least_motion_fresh_entry`, G14), with the
 census's copy laws -- and measured (§12.2: every arrival copy gone on all four registered placements, 0 of 80 exact or
-re-bassed, the violin byte-identical); its registration and the one compose per pair come next, and it is predicted
-not to land (about 0.9 of 4 FIT).** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+re-bassed, the violin byte-identical) -- and REGISTERED before any compose of its pairs (§12.3: the L1 Frame lines
+and the landmark lists C2's verbatim, the exact fixed bars with each arrival's first bar the one moved, the
+alternates, the prediction, and the session's decision that C3 lands only if the rule holds); the one compose per pair
+comes next, and it is predicted not to land (about 0.9 of 4 FIT).** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
 31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
 build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
@@ -3597,10 +3599,10 @@ Evidence (`output\c2\read\`):
 
 ## 12. C3 -- the copies: the walk's holds per pedal, and the fresh entry (2026-09-25)
 
-**Status: built through its third commit on `s/cello-c2` and measured (§12.2); NOT yet registered, and no registered
-pair is composed.** Commit 4, the registration and prediction (SYNTHESIS §10, §12), comes next, then the one compose per
-pair, the checker, the anti-copy gate, the blind Bob reads with the COPIED question, and Chaz (§6.2). The judge
-predicts about 0.9 of 4 FIT, so C3 is not expected to land and stays on `s/cello-c2` as C2 did.
+**Status: built through its third commit on `s/cello-c2`, measured (§12.2) and REGISTERED (§12.3, commit 4); no
+registered pair is composed.** The one compose per pair comes next, then the checker, the anti-copy gate, the blind Bob
+reads with the COPIED question, and Chaz (§6.2). The prediction is about 0.9 of 4 FIT, so C3 is not expected to land
+and stays on `s/cello-c2` as C2 did.
 
 ### 12.1 The study and the design
 
@@ -3732,9 +3734,567 @@ the L1 plan in A, .037, below the tip's .043 where §7 put it between the tip's 
    alternates' skipped). The census tool keeps back the alternates' compose streams too, so it samples 1,217 lines,
    not 1,220.
 
-**What follows:** commit 4, the registration and prediction, before the one compose per pair (SYNTHESIS §10, §12:
-the per-pair tables of §6, the prediction, the landmark lists with M6's probabilities, §8-§9's risks); then
+**What followed:** commit 4, the registration and prediction (§12.3), before the one compose per pair (SYNTHESIS §10,
+§12: the per-pair tables of §6, the prediction, the landmark lists with M6's probabilities, §8-§9's risks). After it,
 `tests/solo_line_passage_test.py`, which builds the registered pairs on their compose streams, joins the gate.
+
+### 12.3 Registration and prediction (before any compose)
+
+This section was written on `s/cello-c2` at `a537c8cce`: C3's three build commits and their review fix (§12.2). It was
+written **before any note of a registered pair exists under C3**. Nothing composed E 1002, F minor 1006, E♭ 1012 or F♯
+minor 1002: no `tools/compose.py` run, no `draw_walk`, no `build_spans`, and no compose stream on the built tree. **The
+disclosures, each checked against `output\c3\`:**
+- **A♭ major 1012 was composed as a probe during C2**, as §11.3 records: among D2's design probes, and among S5's and
+  S5a's non-registered probes, the last on C2's built tree.
+  - **Nothing has composed it since.** No `.note` of it exists under `output\c3\`. The C3 build kept its compose
+    stream back: its census tool, `reach_unregistered.py` and its probe lists all leave it out.
+  - Its compose stream, and F♯ major 1002's and G♯ minor 1002's, was drawn in memory, counts only (errors and
+    warnings), by the C3 study's and designers' 24-tonic censuses on their own trees. These are `study\census\`
+    (`cello_base.txt`, `cello_R.txt`, `cello_R3.txt`), `design\E1_constraint\census\`, `design\E2_line\census\` and
+    `design\critique_preserve\census\`: the alternates' `lines 6` rows.
+  - None of those censuses ran on the built tree, and no note of any alternate was written or read.
+  - Its C3 surface is therefore unknown, and its one READ stays blind (§7.14).
+- **The registered pairs.** E2's designer ran `tests/solo_line_passage_test.py` once on E2's variant tree
+  (`design\E2_line\design.md` §5.9), and the test builds the four pairs' compose streams in memory.
+  - No file was written.
+  - One failure message showed C's bar 22 beginning `D#2 D#4`: the bass T and the arrival's top T+24, which are certain
+    in every outcome and fixed below.
+  - The study's and designers' censuses kept the four pairs' compose streams back (their `lines 5` rows), and so did
+    the C3 build (§12.2, departure 6).
+- **After this commit `tests/solo_line_passage_test.py` joins the gate.** It computes the four compose streams in
+  memory, asserts laws and writes nothing. This registration read none of them.
+
+It is §11.3's method, run on C3's tree. The evidence is in `output\c3\build\registration\`: `register.py` →
+`registration.txt`, `registration.json`, `draw_lines.txt`; `check_expect.py` → `check_expect.txt`; `seams.py` →
+`seams.txt`; `probes.sh` → `probes\`; `compare_probes.py` → `compare_probes.txt`. What ran:
+
+1. **The draw lines.** `draw_line(drawn_frame(...))` for seeds 1000–1199 in each mode, written to a file first. Each
+   pair's seed and its probes were then read from that text alone.
+2. **The L1 Frame lines, as a compose prints them.** The resolved brief and the compose's scoring went through the
+   Form's `body_bars` and `plan_spine`, which writes the draw and placement lines and draws nothing. The harness's
+   `place` was asserted to print the same lines.
+3. **The census.** The exact walk census (`forward`, `section_paths`) and `surface_census`, which holds the surface
+   laws and C3's three copy laws (`fresh_entry`, `close`, `pedal_holds`) on every realisation, the twin a fifth lower.
+4. **The FIXED bars, exactly.** The surface census's own dynamic programme ran over walk state × colour × rank state,
+   with C3's rank state `(local, heard)` from `START`, each bar written by the built `bar_surface`. A bar is FIXED when
+   it has exactly one writing. Nothing was sampled. `check_expect.py` then held the result, by MIDI, to the expectation
+   file's `registered.bars` (content streams 1–200) and to C2's registration.
+5. **The landmark lists, derived.** The committed `landmark_hits` ran on `plan_spine`'s lines plus an `L1 Surface`
+   line of each departure's first bar: the one voicing every realisation writes there. Since C3 a rank state also
+   carries the strands heard, which vary; the voicing is its first half.
+6. **The landmark lists, TAKEN from probes.** For each pair and each alternate, the next two seeds of the same key that
+   draw the same frame (metre, timing, head and middle) were composed ONCE each, with `read_compose.sh`'s own command:
+   14 NON-registered probes. The anti-copy CLI ran on each (`SERENDA_CORPUS`, `canonical.db`). `compare_probes.py`
+   then held each probe to the derived values: its five L1 Frame lines with the seed aside, its departures' `L1
+   Surface` entries, every fixed bar note for note by MIDI (the summit as emitted), its `Faults:` line, and its
+   LANDMARK lines, exactly.
+
+**Verdict: every item is registered, and the probes confirm it (14 of 14, 0 differences; `check_expect.txt`, 0
+differences).** Landmarks are frame-determined: the two probes of every pair and every alternate print the same
+LANDMARK lines. Four things were found, each predicted by §12.2:
+- **The frame is C2's.** Every pair's and alternate's five L1 Frame lines, departures and LANDMARK lines are §11.3's,
+  verbatim. So are the fixed-bar SETS, the bars and the notes.
+- **One fixed bar per piece moved:** the arrival's first, by the fresh entry. That is A 27, B 21, C 22 and D 22 (and
+  in the alternates F♯ 27, A♭ 22, G♯m 22).
+- **The walk is smaller:** 700 / 1,100 / 588 / 1,100 walks (C2: 2,508 / 3,710 / 2,376 / 3,710). The paths are 25/22/21/22
+  in the statement, 7/9/7/9 in the approach and 2/3/2/3 in the arrival (§12.2 M2).
+- **The checker is quieter:** 0 warnings on all 14 probes. In C2, 4 of the 14 probes carried one `bar_shape_repeat`.
+
+**Pre-registration.** Each pair's seed is the lowest ≥ 1000 whose draw line has its whole C2 combination, read from
+the draw lines alone. The next two such seeds are its probes. The alternates' probes are found the same way. They are
+C2's seeds: the draw does not read the walk.
+
+| Pair | Combination | Seeds drawing it | Probes | Alternate's probes |
+|---|---|---|---|---|
+| A · E | major 4/4 late 1 M3+M4 | **1002**, 1020, 1024, 1027, 1036 | E 1020, 1024 | F♯ 1020, 1024 |
+| B · F minor | minor 3/4 early 2 M3 | **1006**, 1015, 1040, 1060, 1064 | Fm 1015, 1040 | — |
+| C · E♭ | major 3/4 early 1 M3+M4 | **1012**, 1014, 1022, 1026, 1032 | E♭ 1014, 1022 | A♭ 1014, 1022 |
+| D · F♯ minor | minor 4/4 early 1 M3+M4 | **1002**, 1009, 1020, 1024, 1025 | F♯m 1009, 1020 | G♯m 1009, 1020 |
+
+**The four pairs, registered:**
+
+| | A · E major 1002 | B · F minor 1006 | C · E♭ major 1012 | D · F♯ minor 1002 |
+|---|---|---|---|---|
+| Frame draw | 4/4, late, head 1, middle **[M3, M4]** (the legs) | 3/4, early, head 2, middle **[M3]** (one key) | 3/4, early, head 1, middle **[M3, M4]** | 4/4, early, head 1, middle **[M3, M4]** |
+| Bars / notes | 30 / 471 | 25 / 295 | 25 / 295 | 25 / 391 |
+| Placement | #181 (147 skipped); T E2, D B2, apex G♯4 | #6 (5 skipped); T F2, D C3, apex A♭4 | #1; T E♭2, D B♭2, apex G4 | #1; T F♯2, D C♯3, apex A4 |
+| Walks = realisations | **700** (C2 2,508) | **1,100** (3,710) | **588** (2,376) | **1,100** (3,710) |
+| Key regions | I E 1–6 · I E 7–11 · V B 12–18 · vi C♯m 19–20 · IV A 21–22 · I E 23–30 | i Fm 1–7 · III A♭ 8–14 · iv B♭m 15–16 · i Fm 17–25 | I E♭ 1–6 · V B♭ 7–13 · vi Cm 14–15 · IV A♭ 16–17 · I E♭ 18–25 | i F♯m 1–6 · III A 7–13 · iv Bm 14–15 · ♭VI D 16–17 · i F♯m 18–25 |
+| Pins | home stopped E3, walker B2 A2 G♯2 F♯2 E2; M2 stopped B3, walker F♯3 E3 D♯3 C♯3 B2 | M2 stopped A♭3, walker E♭3 D♭3 C3 B♭2 A♭2 | M2 stopped B♭3, walker F3 E♭3 D3 C3 B♭2 | M2 **open A3**, walker E3 D3 C♯3 B2 A2 |
+| Root paths | statement 25, home 1 (I II I V I), M1 / M3 / M4 V I, M2 2 (I II I II I, I II I V I), approach 7, arrival 2 (I II, I V) | statement 22, M1 / M3 V I, M2 2, approach 9, arrival 3 (I II, I IV, I V) | statement 21, M1 / M3 / M4 V I, M2 2, approach 7, arrival 2 (I II, I V) | statement 22, M1 / M3 / M4 V I, M2 2, approach 9, arrival 3 (I II, I IV, I V) |
+| Range | E2–G♯4 (T–apex) | F2–A♭4 | E♭2–G4 | F♯2–A4 |
+| Fixed bars | 1, 2, 7–16, 19–23, 26 (summit), 27, 29, 30 | 1, 2, 3, 8–12, 15, 16, 17, 20 (summit), 21, 23, 24, 25 | 1, 2, 7–11, 14–18, 21 (summit), 22, 24, 25 | 1, 2, 7–11, 14–18, 21 (summit), 22, 24, 25 |
+| Varying bars (distinct writings) | 3 (4), 4 (4), 5 (7), 6 (7), 17 (2), 18 (2), 24 (3), 25 (5), 28 (2) | 4 (4), 5 (6), 6 (6), 7 (7), 13 (2), 14 (2), 18 (4), 19 (5), 22 (3) | 3 (4), 4 (4), 5 (5), 6 (7), 12 (2), 13 (2), 19 (3), 20 (5), 23 (2) | 3 (4), 4 (6), 5 (6), 6 (7), 12 (2), 13 (2), 19 (4), 20 (5), 23 (3) |
+
+The approach's paths, as the walk's tokens: in major `V I II`, `V I IV`, `V I V`, `V I VI`, `V II I`, `V II V`, `V III
+I`; in minor `V I II`, `V I IV`, `V I V`, `V I VI`, `V II I`, `V II V`, `V IV I`, `V IV V`, `V VI V`. No note sounds
+below T in any pair. Colour is inert: realisations = walks.
+
+**The L1 Frame lines each compose must print, verbatim** (derived by `plan_spine`, never by a compose; §11.3's, unchanged):
+
+```
+L1 Frame draw: cello_prelude seed 1002 major, 4/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 30 bars
+L1 Frame placed: cello_prelude seed 1002 in E, T E2 D B2 apex G#4; candidate #181 (147 skipped on an empty bar)
+L1 Frame keys: I E bars 1-6 | I E bars 7-11 | V B bars 12-18 | vi C#m bars 19-20 | IV A bars 21-22 | I E bars 23-30
+L1 Frame pedals: I bars 2-6 | V bars 23-26 block apex | I bars 27-28
+L1 Frame passages: statement bars 2-6 fall over E2 | home bars 7-11 pin stopped E3, walker below B2 A2 G#2 F#2 E2 | M1 bars 12-13 fall over a free bass | M2 bars 14-18 pin stopped B3, walker below F#3 E3 D#3 C#3 B2 | M3 bars 19-20 fall over a free bass | M4 bars 21-22 fall over a free bass | approach bars 23-25 fall over B2 | arrival bars 27-28 fall over E2
+
+L1 Frame draw: cello_prelude seed 1006 minor, 3/4, timing early, head 2; head 2 | statement 5 | M1 2 | M2 5 | M3 2 | approach 3 | summit 1 | arrival 2 | return 2 | final 1; 25 bars
+L1 Frame placed: cello_prelude seed 1006 in Fm, T F2 D C3 apex G#4; candidate #6 (5 skipped on an empty bar)
+L1 Frame keys: i Fm bars 1-7 | III Ab bars 8-14 | iv Bbm bars 15-16 | i Fm bars 17-25
+L1 Frame pedals: I bars 3-7 | V bars 17-20 block apex | I bars 21-22
+L1 Frame passages: statement bars 3-7 fall over F2 | M1 bars 8-9 fall over a free bass | M2 bars 10-14 pin stopped G#3, walker below D#3 C#3 C3 A#2 G#2 | M3 bars 15-16 fall over a free bass | approach bars 17-19 fall over C3 | arrival bars 21-22 fall over F2
+
+L1 Frame draw: cello_prelude seed 1012 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 25 bars
+L1 Frame placed: cello_prelude seed 1012 in Eb, T D#2 D A#2 apex G4; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I Eb bars 1-6 | V Bb bars 7-13 | vi Cm bars 14-15 | IV Ab bars 16-17 | I Eb bars 18-25
+L1 Frame pedals: I bars 2-6 | V bars 18-21 block apex | I bars 22-23
+L1 Frame passages: statement bars 2-6 fall over D#2 | M1 bars 7-8 fall over a free bass | M2 bars 9-13 pin stopped A#3, walker below F3 D#3 D3 C3 A#2 | M3 bars 14-15 fall over a free bass | M4 bars 16-17 fall over a free bass | approach bars 18-20 fall over A#2 | arrival bars 22-23 fall over D#2
+
+L1 Frame draw: cello_prelude seed 1002 minor, 4/4, timing early, head 1; head 1 | statement 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 25 bars
+L1 Frame placed: cello_prelude seed 1002 in F#m, T F#2 D C#3 apex A4; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: i F#m bars 1-6 | III A bars 7-13 | iv Bm bars 14-15 | bVI D bars 16-17 | i F#m bars 18-25
+L1 Frame pedals: I bars 2-6 | V bars 18-21 block apex | I bars 22-23
+L1 Frame passages: statement bars 2-6 fall over F#2 | M1 bars 7-8 fall over a free bass | M2 bars 9-13 pin open A3, walker below E3 D3 C#3 B2 A2 | M3 bars 14-15 fall over a free bass | M4 bars 16-17 fall over a free bass | approach bars 18-20 fall over C#3 | arrival bars 22-23 fall over F#2
+```
+
+The departures' `L1 Surface` entries are the same on every realisation, and are §11.3's. Each is the V⁶₅ over the
+leading tone, and each decides that departure's landmark:
+- A `12 A#2-F#3-C#4-E4 | 19 C3-G#3-D#4-F#4 | 21 G#2-E3-B3-D4`
+- B `8 G2-D#3-A#3-C#4 | 15 A2-F3-C4-D#4`
+- C `7 A2-F3-C4-D#4 | 14 B2-G3-D4-F4 | 16 G2-D#3-A#3-C#4`
+- D `7 G#2-E3-B3-D4 | 14 A#2-F#3-C#4-E4 | 16 C#3-A3-E4-G4`
+
+**Every bar the placement fixes** (the exact census: every realisation writes it alike). Pitches are the house's one
+sharp spelling of MIDI (`midi_name`, one name per MIDI number; `registration.json` holds the numbers), with the beats run
+together. The summit is shown AS EMITTED (in minor the speller raises its 6th and 7th). The expectation file's
+`registered.bars` equal these bars, the summit aside. M2's last two bars and the arrival's second bar have one writing
+per root path, and every writing is listed. **(C3)** marks the one fixed bar whose notes differ from §11.3's:
+
+- **A · E major 1002:**
+
+  ```
+   1 E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
+   2 E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
+   7 B2 E3 G#3 E3 G#3 E3 B2 E3 B2 E3 G#3 E3 G#3 E3 B2 E3
+   8 A2 E3 F#3 E3 F#3 E3 A2 E3 A2 E3 F#3 E3 F#3 E3 A2 E3
+   9 G#2 E3 B3 E3 B3 E3 G#2 E3 G#2 E3 B3 E3 B3 E3 G#2 E3
+  10 F#2 E3 B3 E3 B3 E3 F#2 E3 F#2 E3 B3 E3 B3 E3 F#2 E3
+  11 E2 E3 B3 E3 B3 E3 E2 E3 E2 E3 B3 E3 B3 E3 E2 E3
+  12 A#2 E4 C#4 F#3 E4 C#4 F#3 C#4 A#2 C#4 F#3 C#4 E4 F#3 C#4 F#3
+  13 B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
+  14 F#3 B3 D#4 B3 D#4 B3 F#3 B3 F#3 B3 D#4 B3 D#4 B3 F#3 B3
+  15 E3 B3 C#4 B3 C#4 B3 E3 B3 E3 B3 C#4 B3 C#4 B3 E3 B3
+  16 D#3 B3 F#4 B3 F#4 B3 D#3 B3 D#3 B3 F#4 B3 F#4 B3 D#3 B3
+  17 C#3 B3 E4 B3 E4 B3 C#3 B3 C#3 B3 E4 B3 E4 B3 C#3 B3    (M2 I II I II I)
+  17 C#3 B3 F#4 B3 F#4 B3 C#3 B3 C#3 B3 F#4 B3 F#4 B3 C#3 B3    (M2 I II I V I)
+  18 B2 B3 D#4 B3 D#4 B3 B2 B3 B2 B3 D#4 B3 D#4 B3 B2 B3    (I II I II I)
+  18 B2 B3 F#4 B3 F#4 B3 B2 B3 B2 B3 F#4 B3 F#4 B3 B2 B3    (I II I V I)
+  19 C3 F#4 D#4 G#3 F#4 D#4 G#3 D#4 C3 D#4 G#3 D#4 F#4 G#3 D#4 G#3
+  20 C#3 E4 C#4 G#3 E4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 E4 G#3 C#4 G#3
+  21 G#2 D4 B3 E3 D4 B3 E3 B3 G#2 B3 E3 B3 D4 E3 B3 E3
+  22 A2 C#4 A3 E3 C#4 A3 E3 A3 A2 A3 E3 A3 C#4 E3 A3 E3
+  23 B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
+  26 B2 C#3 D#3 E3 F#3 G#3 A3 B3 C#4 D#4 E4 F#4 G#4 F#4 D#4 B3    (summit)
+  27 E2 E4 G#3 B2 E4 G#3 B2 G#3 E2 G#3 B2 G#3 E4 B2 G#3 B2    (C3: the fresh entry, E2 . B2 G#3 E4)
+  28 E2 F#4 A3 C#3 F#4 A3 C#3 A3 E2 A3 C#3 A3 F#4 C#3 A3 C#3    (arrival I II)
+  28 E2 D#4 F#3 B2 D#4 F#3 B2 F#3 E2 F#3 B2 F#3 D#4 B2 F#3 B2    (arrival I V)
+  29 E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
+  30 E2 G#2 B2 E3 G#3 B3 E4
+  ```
+
+- **B · F minor 1006:**
+
+  ```
+   1 F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
+   2 F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
+   3 F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
+   8 G2 C#4 A#3 D#3 C#4 A#3 D#3 A#3 C#4 D#3 A#3 D#3
+   9 G#2 C4 G#3 D#3 C4 G#3 D#3 G#3 C4 D#3 G#3 D#3
+  10 D#3 G#3 C4 G#3 C4 G#3 D#3 G#3 D#3 G#3 C4 G#3
+  11 C#3 G#3 A#3 G#3 A#3 G#3 C#3 G#3 C#3 G#3 A#3 G#3
+  12 C3 G#3 D#4 G#3 D#4 G#3 C3 G#3 C3 G#3 D#4 G#3
+  13 A#2 G#3 C#4 G#3 C#4 G#3 A#2 G#3 A#2 G#3 C#4 G#3    (M2 I II I II I)
+  13 A#2 G#3 D#4 G#3 D#4 G#3 A#2 G#3 A#2 G#3 D#4 G#3    (M2 I II I V I)
+  14 G#2 G#3 C4 G#3 C4 G#3 G#2 G#3 G#2 G#3 C4 G#3    (I II I II I)
+  14 G#2 G#3 D#4 G#3 D#4 G#3 G#2 G#3 G#2 G#3 D#4 G#3    (I II I V I)
+  15 A2 D#4 C4 F3 D#4 C4 F3 C4 D#4 F3 C4 F3
+  16 A#2 C#4 A#3 F3 C#4 A#3 F3 A#3 C#4 F3 A#3 F3
+  17 C3 E4 C4 G3 E4 C4 G3 C4 E4 G3 C4 G3
+  20 C3 G#3 A#3 C4 D4 E4 F4 G4 G#4 G4 E4 C4    (summit, emitted; written C3 G#3 A#3 C4 C#4 D#4 F4 G4 G#4 G4 E4 C4)
+  21 F2 F4 G#3 C3 F4 G#3 C3 G#3 F4 C3 G#3 C3    (C3: the fresh entry, F2 . C3 G#3 F4)
+  22 F2 E4 G3 C3 E4 G3 C3 G3 E4 C3 G3 C3    (arrival I V)
+  22 F2 F4 A#3 C#3 F4 A#3 C#3 A#3 F4 C#3 A#3 C#3    (arrival I IV)
+  22 F2 G4 A#3 C#3 G4 A#3 C#3 A#3 G4 C#3 A#3 C#3    (arrival I II)
+  23 F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
+  24 F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
+  25 F2 G#2 C3 F3 G#3 C4 F4
+  ```
+
+- **C · E♭ major 1012:**
+
+  ```
+   1 D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
+   2 D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
+   7 A2 D#4 C4 F3 D#4 C4 F3 C4 D#4 F3 C4 F3
+   8 A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
+   9 F3 A#3 D4 A#3 D4 A#3 F3 A#3 F3 A#3 D4 A#3
+  10 D#3 A#3 C4 A#3 C4 A#3 D#3 A#3 D#3 A#3 C4 A#3
+  11 D3 A#3 F4 A#3 F4 A#3 D3 A#3 D3 A#3 F4 A#3
+  12 C3 A#3 D#4 A#3 D#4 A#3 C3 A#3 C3 A#3 D#4 A#3    (M2 I II I II I)
+  12 C3 A#3 F4 A#3 F4 A#3 C3 A#3 C3 A#3 F4 A#3    (M2 I II I V I)
+  13 A#2 A#3 D4 A#3 D4 A#3 A#2 A#3 A#2 A#3 D4 A#3    (I II I II I)
+  13 A#2 A#3 F4 A#3 F4 A#3 A#2 A#3 A#2 A#3 F4 A#3    (I II I V I)
+  14 B2 F4 D4 G3 F4 D4 G3 D4 F4 G3 D4 G3
+  15 C3 D#4 C4 G3 D#4 C4 G3 C4 D#4 G3 C4 G3
+  16 G2 C#4 A#3 D#3 C#4 A#3 D#3 A#3 C#4 D#3 A#3 D#3
+  17 G#2 C4 G#3 D#3 C4 G#3 D#3 G#3 C4 D#3 G#3 D#3
+  18 A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
+  21 A#2 G3 G#3 A#3 C4 D4 D#4 F4 G4 F4 D4 A#3    (summit)
+  22 D#2 D#4 G3 A#2 D#4 G3 A#2 G3 D#4 A#2 G3 A#2    (C3: the fresh entry, D#2 . A#2 G3 D#4)
+  23 D#2 F4 G#3 C3 F4 G#3 C3 G#3 F4 C3 G#3 C3    (arrival I II)
+  23 D#2 D4 F3 A#2 D4 F3 A#2 F3 D4 A#2 F3 A#2    (arrival I V)
+  24 D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
+  25 D#2 G2 A#2 D#3 G3 A#3 D#4
+  ```
+
+- **D · F♯ minor 1002:**
+
+  ```
+   1 F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
+   2 F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
+   7 G#2 D4 B3 E3 D4 B3 E3 B3 G#2 B3 E3 B3 D4 E3 B3 E3
+   8 A2 C#4 A3 E3 C#4 A3 E3 A3 A2 A3 E3 A3 C#4 E3 A3 E3
+   9 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3
+  10 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3
+  11 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3
+  12 B2 A3 D4 A3 B2 A3 D4 A3 B2 A3 D4 A3 B2 A3 D4 A3    (M2 I II I II I)
+  12 B2 A3 E4 A3 B2 A3 E4 A3 B2 A3 E4 A3 B2 A3 E4 A3    (M2 I II I V I)
+  13 A2 A3 C#4 A3 A2 A3 C#4 A3 A2 A3 C#4 A3 A2 A3 C#4 A3    (I II I II I)
+  13 A2 A3 E4 A3 A2 A3 E4 A3 A2 A3 E4 A3 A2 A3 E4 A3    (I II I V I)
+  14 A#2 E4 C#4 F#3 E4 C#4 F#3 C#4 A#2 C#4 F#3 C#4 E4 F#3 C#4 F#3
+  15 B2 D4 B3 F#3 D4 B3 F#3 B3 B2 B3 F#3 B3 D4 F#3 B3 F#3
+  16 C#3 G4 E4 A3 G4 E4 A3 E4 C#3 E4 A3 E4 G4 A3 E4 A3
+  17 D3 F#4 D4 A3 F#4 D4 A3 D4 D3 D4 A3 D4 F#4 A3 D4 A3
+  18 C#3 F4 C#4 G#3 F4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 F4 G#3 C#4 G#3
+  21 C#3 D#3 F3 F#3 G#3 A3 B3 C#4 D#4 F4 F#4 G#4 A4 G#4 F4 C#4    (summit, emitted; written C#3 D3 E3 F#3 G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 G#4 F4 C#4)
+  22 F#2 F#4 A3 C#3 F#4 A3 C#3 A3 F#2 A3 C#3 A3 F#4 C#3 A3 C#3    (C3: the fresh entry, F#2 . C#3 A3 F#4)
+  23 F#2 F4 G#3 C#3 F4 G#3 C#3 G#3 F#2 G#3 C#3 G#3 F4 C#3 G#3 C#3    (arrival I V)
+  23 F#2 F#4 B3 D3 F#4 B3 D3 B3 F#2 B3 D3 B3 F#4 D3 B3 D3    (arrival I IV)
+  23 F#2 G#4 B3 D3 G#4 B3 D3 B3 F#2 B3 D3 B3 G#4 D3 B3 D3    (arrival I II)
+  24 F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
+  25 F#2 A2 C#3 F#3 A3 C#4 F#4
+  ```
+
+On each C2 read's own walk (M5, conditioned; §12.2), the arrival's second bar is: A ii (.867) or V; B V (1.000); C ii
+(.867) or V; D V (1.000).
+
+**What the fixed bars make certain** (`seams.txt`; every item is two fixed bars, or one fixed bar against every
+writing of its neighbour). Each is compared at the read like a fixed bar, never "read against the prediction":
+- **Unchanged from §11.3**, and certain as there:
+  - every middle key confirmed at the bar line, V⁶₅ over the leading tone then the tonic on its root, 11 of 11;
+  - the unit's recurrence, and M4 = M3 moved;
+  - the lockstep into the dominant pedal (A 22→23, B 16→17, C 17→18, D 17→18), the two implied parallels per piece;
+  - every bass seam;
+  - summit → arrival −19 in all four; arrival → return +15 or +17 (A, C), +16 or +17 (B, D);
+  - the top line through the middle.
+- **The copies.** The designed ones remain: the return is the head (A 29 = 1, B 23–24 = 1–2, C 24 = 1, D 24 = 1). **The
+  major approach copy** remains too: A 23 = 13 and C 18 = 8. **Nothing else is certain.** The arrival's first bar now
+  equals no bar; in C2 it was A 27 = 2, B 21 = 3, C 22 = 2 and D 22 = 2. No two adjacent fixed bars are identical.
+- **The arrival's first bar is new material.**
+  - Its three upper strands were sounded by no earlier fall bar, over any bass (census law `fresh_entry`, every
+    realisation).
+  - From the cadence bar to the return, no fall bar re-sounds an earlier fall bar, exactly or over another bass (law
+    `close`).
+  - Its top is T+24 in all four (A E4, B F4, C E♭4, D F♯4). The summit's leading tone (A D♯4, B E4, C D4, D E♯4) lies
+    a semitone under it, in its register (M5: 1.000 in all four).
+  - Inside it the figure crosses from T to T+24: 11 leaps over an octave per 4/4 arrival and 7 per 3/4 arrival, the
+    largest 26 (M4; C2's surface 3–4, the largest 19).
+- **The tops at the arrival:** A 27 E4, 28 F♯4 (ii) or D♯4 (V); B 21 F4, 22 E4 (V), F4 (iv) or G4 (ii°); C 22 E♭4,
+  23 F4 (ii) or D4 (V); D 22 F♯4, 23 E♯4 (V), F♯4 (iv) or G♯4 (ii°).
+
+**The landmark lists**, TAKEN from the probes: each pair's two non-registered probes print exactly these lines,
+and every report also prints `NO LANDMARK ROWS: BWV 1006/1`. They are the tool's hits in the §10.1 unit (role, our
+bars, source, source bars), the exact LANDMARK lines the CLI must print for the composed pair (hard stop 4 below). The
+derived lists (`register.py`) are the same. The last column is M6's L1 watch: P(the statement opens `I IV V I`,
+1007/1 1–6's plan), over every walk and on the C2 read's own walk.
+
+| Pair | LANDMARK lines (exact) | Against §11.3 | Probes | L1 watch: all walks / the read's walk |
+|---|---|---|---|---|
+| A · E | `LANDMARK home ours 7-11 BWV 1012/1 22-29`; `LANDMARK M4 ours 21-21 BWV 1012/1 7-7` | unchanged | E 1020, 1024: equal | .037 / 0 (`I V I V I`, P 1.000) |
+| B · F minor | `LANDMARK M3 ours 15-15 BWV 1010/1 13-13` | unchanged | Fm 1015, 1040: equal | .143 / 0 (`i V ii° V i` .970, `i V iv V i` .030) |
+| C · E♭ | `LANDMARK statement ours 2-6 BWV 1010/1 1-9, 82-87`; `LANDMARK M1 ours 7-7 BWV 1010/1 13-13`; `LANDMARK approach ours 18-21 BWV 1010/1 81-81`; `LANDMARK arrival ours 22-23 BWV 1010/1 1-9, 82-87` | unchanged | E♭ 1014, 1022: equal | .093 / .008 (`I IV V I vi`) |
+| D · F♯ minor | `LANDMARK M1 ours 7-7 BWV 1012/1 7-7`; `LANDMARK M2 ours 9-13 BWV 1012/1 12-15`; `LANDMARK M4 ours 16-16 BWV 1007/1 6-6` | unchanged | F♯m 1009, 1020: equal | .143 / **.956** (`i iv V i VI`, the C2 read's own) |
+
+Each list is frame-determined. It reads only the L1 Frame lines and the departures' fixed first bars, and C3 changes
+no plan, no pedal pitch and no departure. The arrival's new voicing is no landmark: a tonic pedal's landmark is its
+pitch. Section 6.5 (ii) counts ANY entry of a piece's list, in pitch or transposed. Each piece's full list is
+therefore its in-pitch rows above plus §11.3's C1 and C2 entries, unchanged. The watch column's one large value is D:
+its statement keeps the C2 read's `i iv V i VI` with P .956. That is the four bars Bob mapped one-to-one onto 1007/1 1–4
+in C2 and called *"Family resemblance, not a copy"* (§11.4).
+
+**The pre-registered alternates, re-measured without composing them.** They are §11.3's alternates. Each shares its
+pair's seed and mode, so it draws the same frame and middle. They are used only by the COPIED branch below: each is
+composed once and read once. Their landmark lists are TAKEN from their probes, like the pairs':
+
+| If Bob names COPIED on | Alternate | Draw | Placement | Walks (C2) | Bars | Range | Arrival's first bar (moved) | In-pitch landmarks (exact CLI lines; both probes) |
+|---|---|---|---|---|---|---|---|---|
+| A · E major | **F♯ major 1002** | major 4/4 late h1 [M3, M4] | #271 (216 skipped); T F♯2, D C♯3, apex A♯4 | 700 (2,508) | 30 | F♯2–A♯4 | 27 F♯2 · C♯3 A♯3 F♯4 | none (F♯ 1020, 1024) |
+| C · E♭ major | **A♭ major 1012** | major 3/4 early h1 [M3, M4] | #1; T G♯2, D D♯3, apex C5 | 588 (2,376) | 25 | G♯2–C5 | 22 A♭2 · E♭3 C4 A♭4 | **`LANDMARK M3 ours 14-14 BWV 1008/1 6-6`** (A♭ 1014, 1022), unchanged since §11.3 |
+| D · F♯ minor | **G♯ minor 1002** | minor 4/4 early h1 [M3, M4] | #6 (5 skipped); T G♯2, D D♯3, apex B4 | 1,100 (3,710) | 25 | G♯2–B4 | 22 G♯2 · D♯3 B3 G♯4 | none (G♯m 1009, 1020) |
+| B · F minor | **none** | — | — | — | — | — | — | a COPIED naming of an entry on B's list ends C3's read for B |
+
+Their five L1 Frame lines are §11.3's, verbatim (derived by `plan_spine`; each alternate's two probes print them with
+the seed aside):
+
+```
+L1 Frame draw: cello_prelude seed 1002 major, 4/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 30 bars
+L1 Frame placed: cello_prelude seed 1002 in F#, T F#2 D C#3 apex A#4; candidate #271 (216 skipped on an empty bar)
+L1 Frame keys: I F# bars 1-6 | I F# bars 7-11 | V C# bars 12-18 | vi D#m bars 19-20 | IV B bars 21-22 | I F# bars 23-30
+L1 Frame pedals: I bars 2-6 | V bars 23-26 block apex | I bars 27-28
+L1 Frame passages: statement bars 2-6 fall over F#2 | home bars 7-11 pin stopped F#3, walker below C#3 B2 A#2 G#2 F#2 | M1 bars 12-13 fall over a free bass | M2 bars 14-18 pin stopped C#4, walker below G#3 F#3 F3 D#3 C#3 | M3 bars 19-20 fall over a free bass | M4 bars 21-22 fall over a free bass | approach bars 23-25 fall over C#3 | arrival bars 27-28 fall over F#2
+
+L1 Frame draw: cello_prelude seed 1012 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 25 bars
+L1 Frame placed: cello_prelude seed 1012 in Ab, T G#2 D D#3 apex C5; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I Ab bars 1-6 | V Eb bars 7-13 | vi Fm bars 14-15 | IV Db bars 16-17 | I Ab bars 18-25
+L1 Frame pedals: I bars 2-6 | V bars 18-21 block apex | I bars 22-23
+L1 Frame passages: statement bars 2-6 fall over G#2 | M1 bars 7-8 fall over a free bass | M2 bars 9-13 pin stopped D#4, walker below A#3 G#3 G3 F3 D#3 | M3 bars 14-15 fall over a free bass | M4 bars 16-17 fall over a free bass | approach bars 18-20 fall over D#3 | arrival bars 22-23 fall over G#2
+
+L1 Frame draw: cello_prelude seed 1002 minor, 4/4, timing early, head 1; head 1 | statement 5 | M1 2 | M2 5 | M3 2 | M4 2 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 25 bars
+L1 Frame placed: cello_prelude seed 1002 in G#m, T G#2 D D#3 apex B4; candidate #6 (5 skipped on an empty bar)
+L1 Frame keys: i G#m bars 1-6 | III B bars 7-13 | iv C#m bars 14-15 | bVI E bars 16-17 | i G#m bars 18-25
+L1 Frame pedals: I bars 2-6 | V bars 18-21 block apex | I bars 22-23
+L1 Frame passages: statement bars 2-6 fall over G#2 | M1 bars 7-8 fall over a free bass | M2 bars 9-13 pin stopped B3, walker below F#3 E3 D#3 C#3 B2 | M3 bars 14-15 fall over a free bass | M4 bars 16-17 fall over a free bass | approach bars 18-20 fall over D#3 | arrival bars 22-23 fall over G#2
+```
+
+The alternates' departures are §11.3's: F♯ `12 C3-G#3-D#4-F#4 | 19 D3-A#3-F4-G#4 | 21 A#2-F#3-C#4-E4`, A♭ `7
+D3-A#3-F4-G#4 | 14 E3-C4-G4-A#4 | 16 C3-G#3-D#4-F#4`, G♯m `7 A#2-F#3-C#4-E4 | 14 C3-G#3-D#4-F#4 | 16 D#3-B3-F#4-A4`.
+Each alternate's two probes print its L1 Frame lines, its departures, its fixed bars and its LANDMARK lines exactly.
+The G♯m summit, bar 21, is not in the harness's summit table, so `compare_probes.py` checked 15 of its 16 fixed bars.
+Bar 21 was read by eye in both probes as the expected emitted form, E♯ and F𝄪 raised (`D#3 F3 G3 G#3 …` in the sharp
+spelling).
+
+**The COPIED adjudication, fixed before the read (§7.14's, unchanged).** Chaz counts a naming as COPIED only when Bob's
+`copied[]` maps source bars one-to-one onto ours for **4 or more consecutive bars**, as the same notes or as the same
+passage plan bar for bar (the HARD gate's own length). A naming with no bar mapping, a mapping shorter than 4 bars, or
+*"the outline/layout is borrowed"* is RESEMBLANCE under D-b. It is recorded in the ledger with its bars and is never
+a stop. §7.14 filters Bob's COPIED namings; it never promotes one he labels a resemblance (§11.4, D). The consequences:
+- **A COPIED naming whose source bars are on the piece's list** (any entry, in pitch or transposed): that piece is
+  replaced by its alternate, composed once and read once, and the other three reads stand.
+- **A COPIED naming off the list** means the copy instruments failed: stop and re-analyse the landmark rule, with no
+  redesign.
+- **Two or more COPIED namings:** C3 stops and reports.
+- **B has no alternate.** A COPIED naming of an entry on B's list ends C3's read for B: B is recorded COPIED, and
+  §6.3 (c) fails (*"no read names a COPIED passage"*), so C3 does not land.
+  - That includes B's one landmark, M3 15 against 1010/1 13, which is ONE bar. To count as COPIED, Bob must map four
+    consecutive bars, for instance 1010/1 13–16 onto our 15–18. Otherwise it is RESEMBLANCE.
+  - C2's reader called bar 15 *"the best moment"* (§11.4).
+
+**Credited items at risk.** These are the C2 read's 31 items (§11.4: the C1 ledger's 30 and A (g)), restated from
+SYNTHESIS §8 and §6.4's C3 rows for the stage as built and measured (M5, conditioned on each C2 read's walk). K means
+kept by construction: the bars it names are note-identical to the read with P ≥ .95, or the item is the figure, the
+pins or the frame. R means at risk as worded.
+
+| Piece | Items | Status | Guard / why |
+|---|---|---|---|
+| A | (a), (b), (c), (d), (e), (i) | K | bars 1–24 are the read's with P 1.000. Bar 25 moves at .067, and 27–28 with certainty. (b)'s *"It comes back at bar 29 as a frame"* is the designed return |
+| A | (f) *"a proper dominant approach"*; *"the surge is the piece's best-prepared moment"* | K | the approach `V I ii` is the read's, P .933; the summit is a fixed bar |
+| A | (g) *"onto a root-position tonic"*, *"a cadential 6/4"* | **R** | the arrival is `I ii` (.867), C1's shape when (g) was missing (correlated, not traced). Bars 23–27 keep the pedal, the six-four at 24 and the bass B2 → E2 |
+| B | (a), (b), (c), (d), (e) | K | the statement is the read's with P .970. The pin and walker are identical. (d)'s *"the harmony just changes underneath the same shape"* is the figure |
+| B | (f) *"The peak is saved and it arrives."* | **R** | apex − 1 at bar 19, P .186 (`V i ii°`, ii° voiced to G4 under A♭4). It is the pre-existing class, .099 → .127 over all walks. A ceiling record is on the do-not-re-propose list |
+| B | (g) *"a proper cadential 6/4 (17-20)"* | **R** | the approach is redrawn: `V VI V` (.268) sounds no six-four; `V i x` (.732) sounds it at 18 |
+| C | (a) *"confirmed at bar 3"*, (b), (c), (d) (*"bars 2-3"*), (e), (f) | K | the statement is the read's with P .987. Bars 7–17 and the frame are fixed or the read's with P 1.000, including the credited 9–13 and 14–17 |
+| C | (g) *"V, I6/4 twice, then V"* | **R** | "twice" was the named hold 19 = 20, which cannot recur. The pedal, the peak and the cadence are untouched |
+| D | (a) through (i) | K | only 22–23 change, with P .891. The statement (.956) keeps (d)'s *"A-B-G#-A, F#-F#-E#-F# and C#-D-C#-C# in bars 2-5"*. The open-A3 pin 9–13, the summit (21) and the cadence (21→22) are fixed; the approach is the read's with P .932 |
+
+- **The (d) guard.** At every changed bar pair it holds 40 of 40 changed arrival pairs (M4). On the reads' walks the
+  guard failures are A 1.000, B 3.030, C 2.013 and D 3.052, against the reads' 1, 3, 2 and 3 (M5).
+- **Two credited sentences are not ledger items.** B's long line (*"Eb4 (12-15), E4 (17-18), F4 (19), then Ab4
+  (20)"*) is at risk as worded: bar 18's top is F4 on every conditioned path. D's climb (*"The top strand climbs over
+  the whole piece"*) is kept: the tops change at 22–23 only, below the summit.
+- **L7 is REMOVED:** the arrival's bar 1 no longer equals the statement's bar 1. C2 faulted it in 4 of 4 reads and
+  credited it in 0 of 4.
+
+**The registered risks** (SYNTHESIS §9, each measured on the built tree; §12.2):
+1. **The arrival's leaps.** The open entry voicing crosses from T to T+24 inside the figure: 11 leaps over an octave
+   per 4/4 arrival and 7 per 3/4 arrival, the largest 26, against C2's surface at 3–4, the largest 19 (M4). This is
+   D6's class (*"every figure jumps from the lowest string to the highest"*). P(named) ≈ .25 in 4/4 and ≈ .15 in 3/4;
+   P(ranked above the copies) is low. It is the price of refusing the re-bassed arrival.
+2. **B's apex − 1 at 19**, P .186: the (f) row above.
+3. **C's F4 ceiling strengthened.** The approach's bar 20 tops F4 (.872), and the arrival's ii tops F4 at 23. This is
+   C5's class, rank 5 in C2. P(named) ≈ .3.
+4. **Block motion at the arrival's I → ii.** All three upper strands step up over the held tonic: A .50 and C .40 of
+   pairs, B .12 and D .07 (C2's surface .33 / .15 / .33 / .10). It is near A3's words (*"sliding the whole chord shape
+   up a tone"*), without the bass. P ≈ .15.
+5. **The statement returns and C 4 = 3 stay.** A's rank 1 (*"A two-bar treadmill"*, 2–6) is unchanged, and C1 is
+   reduced to 3–4. They are out of every legal reach measured: a walk ban on returns refuses 144 of 144 paths;
+   re-voicing costs the guard or D (d); a register plan is R3's class.
+6. **Parallels** stay at 2.00 per piece: the lockstep's two.
+7. **The violin:** 0 bytes predicted. Any byte is a stop (stop 7 below).
+
+**Watch items** (not rows, and not stops; each is read against its bars):
+- **D's 1007/1 row and the L1 line.** D keeps its statement with P .956: the four bars C2's reader mapped onto 1007/1
+  1–4 and called a resemblance. M4 16 still sounds 1007/1 6's C♯3 → D in pitch. The two are ten bars apart, so neither
+  is four consecutive mapped bars. The operator is told (§9.2).
+- **C on 1010/1's cadences.** C's statement, M1, approach and arrival are four in-pitch 1010/1 rows. Its middle adds
+  1010/1's 25→27 and 17→19 cadences in 1010/1's own key (§11.3), unchanged.
+- **D's 1012/1 order.** M1 7–8 (E⁷/G♯2 → A) runs straight into the open-A3 pin 9–13: 1012/1 7 → 12–15, at its pitch.
+- **A's two pins a fifth apart** (A2 in C2: *"note for note"*): 14–18 = 7–11 + 7.
+- **The arrival's re-voicing (new).** It enters on strands the piece has not sounded (W6's class, `refit.fall`'s
+  witnesses), open-spaced from T to T+24. Its leaps and its I → ii block rise are risks 1 and 4.
+
+**The prediction** (written first, as `output\c3\build\prediction_c3.txt`, which states the same in prose). It is the
+SYNTHESIS §12 form for the stage as built. Every §6 number was met on the built tree (M5), so the per-piece odds are
+the judge's, unchanged. "Certain" is a fixed bar; every other P is conditioned on the C2 read's own walk.
+
+| Piece | Faults that go | Faults that remain | New faults Bob may name | Verdict |
+|---|---|---|---|---|
+| **A** · E, 30 bars; only 27–28 change (P .808) | A1's second clause, *"Bar 2 then comes back unchanged at bars 27 and 28"* (27 = 2 and 28 = 2 gone, certain) | **A1** rank 1 at 2–6: 2 = 4 = 6 and 3 = 5 (P 1.000), *"it goes round the same two chords"*. **A2**, the pins a fifth apart. **A3**, the lockstep 22→23. A4, the bare fifths at 11 and 18. A5, no root-position V. A6, the climax one step up. A7, the chord-tone stencil. 23 = 13 (certain; unnamed in C2) | the arrival's leaps (11 over an octave); the I → ii block rise (.50); A (g) at risk | **NOT FIT**, P ≈ 0.07 |
+| **B** · F minor, 25 bars; the approach redrawn (four paths ≈ .25 each), the arrival `i V` (1.000) | **B4**, *"Bar 18 repeats bar 17 exactly"* (certain). **B2**, *"The close is assembled from spare parts"*, reduced to the designed return (21 = 3 and 22 = 4 gone) | **B1** rank 1, the pin 10–14 (*"Five bars of treading water."*: the same notes C1's reader called *"the best passage"*). B3, one chord per bar broken one way. B5, the augmented seconds. B6, the summit a flourish | apex − 1 at 19 (.186); 19 = 17 (.268, the waived return over the home dominant); no six-four on `V VI V` (.268); 6 = 4 and 7 = 3 (.030 each); the arrival's leaps (7) | **NOT FIT**, P ≈ 0.2 |
+| **C** · E♭, 25 bars; 20, 22 and 23 change (P .746 for exactly those) | **C1**'s 19–20 and 22–23 (certain). **C2**, *"The close is second-hand"*, reduced to the head's return | **C1** at 3–4 (4 = 3, P .987) and 5 = 2 (.996). **C3**, the mould. C4, the run without D. C6, the drumming B♭3. 18 = 8 (certain; unnamed) | the F4 ceiling strengthened (20 tops F4 at .872; 23's ii tops F4); the I → ii block rise (.40); the arrival's leaps (7); C (g)'s *"twice"* gone | **FIT**, P ≈ 0.5 |
+| **D** · F♯ minor, 25 bars; only 22–23 change (P .891) | **D4**, the pasted close, reduced to the head's return (22 = 2 and 23 = 4 gone). **D8** addressed: the summit still falls E♯4 → C♯4 inside its bar, but the arrival's top is now F♯4, a semitone above the E♯4 in its register (SYNTHESIS §6: *"This answers Bob's D8"*) | **D1** rank 1, the lockstep 17→18 (*"a gear slip at the piece's hinge"*). **D2**, the stencil. **D3**, the pin 9–13, *"never confirmed"*. 5 = 2 (.956). D5, the pedal on C♯3. D6, the string crossings. D7 | the arrival's leaps (11); 20 = 18 (.068); 6 = 2 (.044) | **NOT FIT**, P ≈ 0.12 |
+
+- **The copies at Bob's bars**, conditioned on each read's walk:
+  - **Gone, certain:** 10 of the 18 incidental copies. These are all 8 arrival copies (A 27, 28; B 21, 22; C 22, 23;
+    D 22, 23) and 2 of the 3 lone holds (B 18, C 20).
+  - **Remaining (SYNTHESIS §6):**
+    - A 4 = 2, 5 = 3 and 6 = 2 (1.000);
+    - C 4 = 3 (.987) and 5 = 2 (.996);
+    - D 5 = 2 (.956);
+    - the unnamed approach copies A 23 = 13 and C 18 = 8 (certain).
+
+    That is about 5.94 of the 16 Bob named, and about 7.9 of all 18.
+  - **New copies** come only from existing classes: B .33, D .16, C ≈ .01 and A 0 per piece. The designed return
+    stays.
+- **Expected FIT ≈ 0.89** (.07 + .2 + .5 + .12), matching SYNTHESIS §12's ≈ 0.9. **P(3 or more of 4) ≈ .022**, with the
+  four estimates taken as independent: exactly 3 is .0215 and all 4 is .0008. SYNTHESIS §12 wrote ≈ .01; the registrar
+  recomputed it, and the landing verdict does not change.
+  - These are judgements from measured bars. Each piece gets one blind read.
+  - The C1 → C2 flip on identical notes (§11.4, B's pin) sets the noise.
+  - C2's prediction had the count right and the pieces wrong.
+- **The gates.**
+  - Checker: 0 errors and **0 warnings** (1,217 sampled census lines and 14 of 14 probes: 0 of each).
+  - Anti-copy: 0 HARD, and LANDMARK lines equal to the lists above.
+  - **COPIED: 0 predicted**, every naming RESEMBLANCE; P(any COPIED) ≈ 0.1. The likeliest is D (its statement kept,
+    the four-bar 1007/1 mapping), then C (1010/1), then B (1010/1 13).
+- **Credits: 27 to 31 of the 31 re-credited.** The four R rows above are the likeliest losses. COPIED: 0 expected.
+  Under the L1 watch, D keeps its RESEMBLANCE plan with P .956, and C draws 1007/1's plan with P .008.
+- **The C2+ conditions (§6.3), read on the same four pairs against §11.4:**
+  - The target, *"Mechanical, bars copied"*, is reduced in all four and gone in none. A keeps A1 at 2–6, C keeps C1 at
+    3–4, and B and D keep the designed head's return, which C3 designed to keep. So even at FIT, the clause "the
+    target fault gone" is predicted to fail in A and C.
+  - No credited item is lost by mechanism. Four are at risk as worded.
+  - The likeliest new fault ranked above the target is the arrival's leaps (named at P ≈ .15–.25; as rank 1, low).
+
+**The landing arithmetic, and the session's decision.** §6.3 (c) lands a stage only if Bob rates at least 3 of 4 FIT.
+C3 is predicted to reach about 0.9 (C the likeliest), with P(3 or more) ≈ .02, so it is predicted NOT to land. As in
+C2, the session decided before the compose, under the /goal (goal-2026-09-25, *"Make sensible decisions yourself"*).
+The session's decision is: ***"C3 lands only if the rule holds, else it stays on s/cello-c2."*** The rule is §6.3's
+(a)–(d), with its C2+ clause read on the same four pairs against the C2 read (§11.4). The predicted outcome is
+therefore:
+- C3 stays on `s/cello-c2`;
+- the renders are delivered anyway (`d:\downloads\serenda\`, the new pieces alone, never an A/B);
+- the next stage opens on the read's plurality top fault. Predicted: A's statement treadmill (A1, whose one measured
+  route, a directed register plan, sits inside R3's dropped class and is the operator's question), B's pin stasis (B1),
+  or D's lockstep (D1).
+
+§6.5's *"the same top fault surviving two landings"* cannot fire, because C2 did not land. Chaz's C2 arithmetic still
+holds: at one fault per stage, 3 of 4 FIT is at least two stages away, which is for §6.5's budget and the operator. A
+ruling by the operator to land C3 over the rule would be his; this record would then be quoted in that commit
+unchanged.
+
+**Hard stops for the read** (§11.3's list, adapted; stop, record, re-analyse, never tune a knob). They are numbered so
+that **item 9 is §7.14's hard stop 9, the stop-9 category** that §6.3 (c) names: "stop 9" means the same thing in both
+lists. §11.3 listed that category as its item 7 and the violin as its item 9; here the two are swapped.
+1. **The frame lines.** A registered compose whose `L1 Frame draw`, `placed`, `keys`, `pedals` or `passages` line
+   differs from the lines above, verbatim; or whose bars or notes differ (A 30 / 471, B 25 / 295, C 25 / 295,
+   D 25 / 391).
+2. **The fixed bars and the copy laws.** Any of the following:
+   - any fixed bar other than its notes above, by MIDI, the arrival's first bar included;
+   - an M2 last-two bar or an arrival second bar that is none of its registered writings;
+   - a summit other than its emitted bar;
+   - a departure's `L1 Surface` entry other than above;
+   - a note outside T–apex, or an apex that is not the unique maximum;
+   - **a copy law broken in the composed piece**: an arrival first bar whose strands an earlier fall bar sounded; a
+     fall bar from the cadence bar to the return that re-sounds an earlier fall bar, exactly or re-bassed; a guarded
+     bar entered by a hold its pedal's rule refuses. Each law holds on every realisation, so a break is a surprise.
+
+   The certainties listed above are fixed bars, so they fall here too.
+3. **The checker.** Any checker error; a compose that exits non-zero (the backstop, or an engraving refusal).
+4. **The anti-copy gate.** An anti-copy HARD hit; LANDMARK lines other than the registered ones; or a
+   `NO LANDMARK ROWS` line naming anything but `BWV 1006/1`.
+5. **COPIED.** A COPIED naming off the piece's list; a second COPIED naming.
+6. **Composes.** A second compose of a registered pair (the read's compose script refuses a directory that exists); a
+   redraw; an alternate composed outside the COPIED branch, or twice.
+7. **The violin.** Any violin byte at the read's tip: the six-piece screen, 24 files, against master.
+8. **The tree.** Any of the following ends the read:
+   - the read's tip is not this registration's commit (any code change re-opens the registration);
+   - the tip is dirty;
+   - `common.constants.__file__` is not under the tree;
+   - a DB-backed anti-copy run skipped.
+9. **The stop-9 category, as any read's TOP fault** (§7.14's hard stop 9): a new figure every bar, one figure for the
+   whole middle, a lurching bass, or a frame Bob cannot find. C3 changes the arrival's voicing and the walk's holds and
+   reaches none of the four directly.
+   - The likeliest routes are the unchanged bass seams: C's E♭2 → A2 at 6→7, which C2's reader credited as *"bold but
+     carried by its resolution"*, and A's E2 → A♯2 at 11→12, inside his rank-5 fault in C2.
+   - The arrival's leaps are the figure's, over a held T. They are D6's class, not a bass.
+   - P ≈ 0.05 over the four reads.
+
+**What the read compares against this section:**
+- each composed trace's five L1 Frame lines, verbatim, and its departures' `L1 Surface` entries;
+- every fixed bar, note for note by MIDI, and each M2 last-two bar and arrival second bar against its writings;
+- the summit, as emitted;
+- the copy laws on the composed notes;
+- the range;
+- the bars and notes;
+- `Faults: 0 error(s)`;
+- the CLI's LANDMARK lines, exactly.
+
+The credits, the faults and the verdicts are read against the prediction above. Every miss is recorded and never
+relabelled.
+
+```yaml
+# cello_prelude_passage.md S12.3: the C3 registration, before any note of a pair exists under C3 (s/cello-c2 a537c8cce).
+# `cli` = the exact LANDMARK lines tools/analysis/anticopy_cli.py must print (hard stop 4); every report also prints
+# `NO LANDMARK ROWS: BWV 1006/1`. `fixed` = the exact fixed bars (the summit included); their notes are the blocks
+# above and tests/fixtures/passage/cello_prelude.yaml `registered.bars` (equal, by MIDI). `moved` = the fixed bars whose
+# notes differ from S11.3's (the fresh entry). The draws, placements, departures and `cli` are S11.3's, verbatim.
+schema_version: 1
+registered:
+  - {pair: A, key: E, seed: 1002, draw: major 4/4 late h1, middle: [M3, M4], bars: 30, notes: 471,
+     placement: {candidate: 181, skipped: 147, T: E2, D: B2, apex: G#4}, walks: 700, range: [E2, G#4],
+     fixed: [1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 26, 27, 29, 30], summit: 26, moved: [27],
+     departures: '12 A#2-F#3-C#4-E4 | 19 C3-G#3-D#4-F#4 | 21 G#2-E3-B3-D4',
+     cli: ['LANDMARK home ours 7-11 BWV 1012/1 22-29', 'LANDMARK M4 ours 21-21 BWV 1012/1 7-7'],
+     alternate: {key: 'F#', seed: 1002}}
+  - {pair: B, key: Fm, seed: 1006, draw: minor 3/4 early h2, middle: [M3], bars: 25, notes: 295,
+     placement: {candidate: 6, skipped: 5, T: F2, D: C3, apex: G#4}, walks: 1100, range: [F2, G#4],
+     fixed: [1, 2, 3, 8, 9, 10, 11, 12, 15, 16, 17, 20, 21, 23, 24, 25], summit: 20, moved: [21],
+     departures: '8 G2-D#3-A#3-C#4 | 15 A2-F3-C4-D#4',
+     cli: ['LANDMARK M3 ours 15-15 BWV 1010/1 13-13'],
+     alternate: none}
+  - {pair: C, key: Eb, seed: 1012, draw: major 3/4 early h1, middle: [M3, M4], bars: 25, notes: 295,
+     placement: {candidate: 1, skipped: 0, T: D#2, D: A#2, apex: G4}, walks: 588, range: [D#2, G4],
+     fixed: [1, 2, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 24, 25], summit: 21, moved: [22],
+     departures: '7 A2-F3-C4-D#4 | 14 B2-G3-D4-F4 | 16 G2-D#3-A#3-C#4',
+     cli: ['LANDMARK statement ours 2-6 BWV 1010/1 1-9, 82-87', 'LANDMARK M1 ours 7-7 BWV 1010/1 13-13',
+           'LANDMARK approach ours 18-21 BWV 1010/1 81-81', 'LANDMARK arrival ours 22-23 BWV 1010/1 1-9, 82-87'],
+     alternate: {key: Ab, seed: 1012}}
+  - {pair: D, key: 'F#m', seed: 1002, draw: minor 4/4 early h1, middle: [M3, M4], bars: 25, notes: 391,
+     placement: {candidate: 1, skipped: 0, T: 'F#2', D: 'C#3', apex: A4}, walks: 1100, range: ['F#2', A4],
+     fixed: [1, 2, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 24, 25], summit: 21, moved: [22],
+     departures: '7 G#2-E3-B3-D4 | 14 A#2-F#3-C#4-E4 | 16 C#3-A3-E4-G4',
+     cli: ['LANDMARK M1 ours 7-7 BWV 1012/1 7-7', 'LANDMARK M2 ours 9-13 BWV 1012/1 12-15',
+           'LANDMARK M4 ours 16-16 BWV 1007/1 6-6'],
+     alternate: {key: 'G#m', seed: 1002}}
+alternates:
+  - {key: 'F#', seed: 1002, replaces: A, bars: 30, placement: {candidate: 271, skipped: 216, T: 'F#2', D: 'C#3',
+     apex: 'A#4'}, walks: 700, range: ['F#2', 'A#4'], moved: [27], cli: []}
+  - {key: Ab, seed: 1012, replaces: C, bars: 25, placement: {candidate: 1, skipped: 0, T: 'G#2', D: 'D#3', apex: C5},
+     walks: 588, range: ['G#2', C5], moved: [22], cli: ['LANDMARK M3 ours 14-14 BWV 1008/1 6-6']}
+  - {key: 'G#m', seed: 1002, replaces: D, bars: 25, placement: {candidate: 6, skipped: 5, T: 'G#2', D: 'D#3',
+     apex: B4}, walks: 1100, range: ['G#2', B4], moved: [22], cli: []}
+```
 
 ## Evidence index
 
@@ -3743,7 +4303,10 @@ the per-pair tables of §6, the prediction, the landmark lists with M6's probabi
 `critique_preserve.md` with their evidence, the judge's `design\SYNTHESIS.md` and `design\judge\`; the build
 `build\build_log.md`, `build\measurements.md` (M1-M10) and its raw outputs `build\m\`, `build\lines\`,
 `build\census\`, `build\probes\`, `build\gate\`, the tools `build\tools\` (`gate.sh`, `reach_unregistered.py`,
-`census24.py`, `expect_cello.py`, `c3_expect.py`, `vprobe.sh`).
+`census24.py`, `expect_cello.py`, `c3_expect.py`, `vprobe.sh`); the registration (§12.3) `build\registration\`
+(`register.py` → `registration.txt`, `registration.json`, `draw_lines.txt`; `check_expect.py` → `check_expect.txt`;
+`seams.py` → `seams.txt`; `probes.sh` → `probes\`, 14 non-registered probes composed once each with their anti-copy
+reports; `compare_probes.py` → `compare_probes.txt`, 14 of 14 equal) and `build\prediction_c3.txt`, written first.
 
 **The C2 registration** (§11.3; `output\c2\build\registration\`, and `output\c2\build\prediction_c2.txt` written
 first):
