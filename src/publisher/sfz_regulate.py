@@ -9,7 +9,8 @@ high notes are very quiet compared to the bass drone"; measured 2026-09-25).
 The organ is velocity-flat (``amp_veltrack=0``) and plays each sample from its ``offset`` at its
 ``volume=``, so a region's loudness is its sample's loudness plus that ``volume``, and the fix is
 the ``volume`` itself. ``regulation_trims`` takes each sample's measured loudness (IO, in the
-tool: tools/regulate_sfz.py) and returns the trim that brings it to the rank's median; ``regulate``
+tool: tools/regulate_sfz.py) and returns the trim that brings it to the rank's median (committed
+as data: publisher.regulation_record); ``regulate``
 adds each trim to every region playing that sample, keeping every other line verbatim. A region
 whose sample has no measurement, or a measurement for a sample no region plays, is refused: a
 partial regulation leaves the rank uneven in a way the file no longer shows.

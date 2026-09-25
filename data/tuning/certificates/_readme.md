@@ -14,7 +14,8 @@ everywhere", replacing the Flemish Full) and cover its whole compass, keys 29-89
 from the generated `(down to key 29)` patches (`tools/extend_sfz_compass.py`). The organ
 certificate covers its whole compass, keys 36-96, on the Renaissance Organ (operator
 2026-09-25): 90-96 sound from the generated `(up to key 96) (regulated)` patch, whose
-every sample is also set to one loudness (`tools/regulate_sfz.py`).
+every sample is also set to one loudness (`tools/regulate_sfz.py`, from the committed trims
+in [`../regulation/`](../regulation/_readme.md)).
 
 ## Why a certificate, not a reading of the piece
 

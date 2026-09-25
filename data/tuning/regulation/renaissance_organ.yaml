@@ -1,0 +1,33 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Renaissance Organ - Full (up to key 96).sfz
+source_sha256: 0e33d86527ce067129f4d507dab00d4e7ee30449dada38c7d48965e9dbabec5e
+window_s: [0.2, 0.95]
+samples:
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_C1_rr1.wav, loudness_lufs: -14.763, trim_db: 0.81}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_D1_rr1.wav, loudness_lufs: -15.297, trim_db: 1.35}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_E1_rr1.wav, loudness_lufs: -14.397, trim_db: 0.45}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_F#1_rr1.wav, loudness_lufs: -10.876, trim_db: -3.07}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_G#1_rr1.wav, loudness_lufs: -13.087, trim_db: -0.86}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_A#1_rr1.wav, loudness_lufs: -12.822, trim_db: -1.13}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_C2_rr1.wav, loudness_lufs: -11.216, trim_db: -2.73}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_D2_rr1.wav, loudness_lufs: -12.995, trim_db: -0.95}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_E2_rr1.wav, loudness_lufs: -14.418, trim_db: 0.47}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_F#2_rr1.wav, loudness_lufs: -15.834, trim_db: 1.89}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_G#2_rr1.wav, loudness_lufs: -13.762, trim_db: -0.19}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_A#2_rr1.wav, loudness_lufs: -13.948, trim_db: 0.0}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_C3_rr1.wav, loudness_lufs: -14.74, trim_db: 0.79}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_D3_rr1.wav, loudness_lufs: -12.866, trim_db: -1.08}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_E3_rr1.wav, loudness_lufs: -11.959, trim_db: -1.99}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_F#3_rr1.wav, loudness_lufs: -13.962, trim_db: 0.01}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_G#3_rr1.wav, loudness_lufs: -14.655, trim_db: 0.71}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_A#3_rr1.wav, loudness_lufs: -12.768, trim_db: -1.18}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_C4_rr1.wav, loudness_lufs: -12.718, trim_db: -1.23}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_D4_rr1.wav, loudness_lufs: -14.08, trim_db: 0.13}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_E4_rr1.wav, loudness_lufs: -13.349, trim_db: -0.6}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_F#4_rr1.wav, loudness_lufs: -11.346, trim_db: -2.6}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_G#4_rr1.wav, loudness_lufs: -12.978, trim_db: -0.97}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_A#4_rr1.wav, loudness_lufs: -15.233, trim_db: 1.29}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_C5_rr1.wav, loudness_lufs: -15.283, trim_db: 1.33}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_D5_rr1.wav, loudness_lufs: -15.348, trim_db: 1.4}
+- {sample: Renaissance Organ/Full/RenOrgan_Full_Room_E5_rr1.wav, loudness_lufs: -17.244, trim_db: 3.3}

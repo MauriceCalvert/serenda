@@ -1,6 +1,10 @@
 # tuning
 
-**The temperament, as data.** One file, `werck3.scl`: Andreas Werckmeister's Temperament III
+**The temperament, as data** -- and, in [`regulation/`](regulation/_readme.md), the committed
+level trims that regulate a sampled rank (the house organ), and in
+[`certificates/`](certificates/_readme.md) each consort's temperament certificate.
+
+The temperament is one file, `werck3.scl`: Andreas Werckmeister's Temperament III
 (1681) expressed as a Scala scale file. This is the audition/publish tuning — every rendered
 `.flac` is Werckmeister III at A4=415 (audition condition; MEMORY, `publisher/publish.py`).
 It is a standard **Scala `.scl`** file, not YAML.
