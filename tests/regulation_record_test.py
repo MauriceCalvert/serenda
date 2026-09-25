@@ -1,11 +1,12 @@
 """Checks for `publisher.regulation_record` -- a rank's regulation committed as repo data
 (operator 2026-09-25: "commit the trims as data too").
 
-The positives: a record round-trips through its file, its trims are the median regulation of its
-stored loudness, a fresh identical measurement agrees, and the committed organ record reads. The
-reject fixtures (E007): a hand-edited trim, a malformed hash, a backward window, a sample listed
-twice, a missing field; and every disagreement a fresh measurement can have is named -- another
-source patch, another window, another sample set, a sample that measures differently.
+The positives: a record round-trips through its file, its trims are its target's regulation of its
+stored loudness (median or register curve), a fresh identical measurement agrees, and every
+committed record reads. The reject fixtures (E007): a hand-edited trim, a malformed hash, a
+backward window, a sample listed twice or keyless, a missing field; and every disagreement a fresh
+measurement can have is named -- another source patch, another window, another target, another
+sample set, a sample that measures differently.
 """
 from dataclasses import replace
 from pathlib import Path
@@ -22,10 +23,14 @@ _ROOT: Path = Path(__file__).resolve().parent.parent
 _SHA: str = "ab" * 32
 
 
-def _record(**loudness: float) -> RegulationRecord:
+_KEYS: dict[str, int] = {"C1.wav": 36, "D1.wav": 38, "E5.wav": 88}
+
+
+def _record(target: str = "median", **loudness: float) -> RegulationRecord:
+    measured: dict[str, float] = loudness or {"C1.wav": -14.0, "D1.wav": -15.0, "E5.wav": -17.0}
     return regulation_record(source="Organ (up to key 96).sfz", source_sha256=_SHA,
-                             window_s=(0.2, 0.95),
-                             loudness=loudness or {"C1.wav": -14.0, "D1.wav": -15.0, "E5.wav": -17.0})
+                             window_s=(0.2, 0.95), target=target,
+                             keys={s: _KEYS[s] for s in measured}, loudness=measured)
 
 
 def _written(tmp_path: Path, edit=None) -> Path:
@@ -52,10 +57,22 @@ def check_a_fresh_identical_measurement_agrees() -> None:
     assert disagreements(_record(), _record()) == []
 
 
+def check_a_curve_record_round_trips_through_its_file(tmp_path: Path) -> None:
+    path: Path = tmp_path / "rank.yaml"
+    write_regulation_record(_record("curve"), path)
+    assert read_regulation_record(path) == _record("curve")
+
+
 def check_the_committed_organ_record_reads() -> None:
     record = read_regulation_record(_ROOT / "data" / "tuning" / "regulation" / "renaissance_organ.yaml")
     assert record.source == "Renaissance Organ - Full (up to key 96).sfz"
-    assert len(record.trims_db) == 27
+    assert (record.target, len(record.trims_db)) == ("median", 27)
+
+
+@pytest.mark.parametrize("name", sorted(
+    p.name for p in (_ROOT / "data" / "tuning" / "regulation").glob("*.yaml")))
+def check_every_committed_record_reads(name: str) -> None:
+    assert read_regulation_record(_ROOT / "data" / "tuning" / "regulation" / name).trims_db
 
 
 def check_a_hand_edited_trim_is_refused(tmp_path: Path) -> None:
@@ -85,10 +102,17 @@ def check_a_sample_listed_twice_is_refused(tmp_path: Path) -> None:
         read_regulation_record(_written(tmp_path, twice))
 
 
+def check_a_keyless_sample_is_refused(tmp_path: Path) -> None:
+    def keyless(data: dict) -> None:
+        del data["samples"][1]["key"]
+    with pytest.raises(AssertionError, match="its key a MIDI number"):
+        read_regulation_record(_written(tmp_path, keyless))
+
+
 def check_a_missing_field_is_refused(tmp_path: Path) -> None:
     def drop(data: dict) -> None:
         del data["window_s"]
-    with pytest.raises(AssertionError, match="exactly source"):
+    with pytest.raises(AssertionError, match="holds exactly"):
         read_regulation_record(_written(tmp_path, drop))
 
 
@@ -98,6 +122,7 @@ def check_every_disagreement_is_named() -> None:
     record = _record()
     assert "source_sha256" in disagreements(record, replace(_record(), source_sha256="cd" * 32))[0]
     assert "window_s" in disagreements(record, replace(_record(), window_s=(0.1, 0.95)))[0]
-    assert "the patch plays" in disagreements(record, _record(**{"C1.wav": -14.0}))[0]
+    assert "target" in disagreements(record, _record("curve"))[0]
+    assert "the patch plays" in disagreements(record, _record(**{"C1.wav": -14.0, "D1.wav": -15.0}))[-1]
     moved = disagreements(record, _record(**{"C1.wav": -14.0, "D1.wav": -15.5, "E5.wav": -17.0}))
     assert moved == ["D1.wav measures -15.500 LUFS, the record -15.000"]

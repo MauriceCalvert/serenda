@@ -1,0 +1,61 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Harpsichord, English - Lute (down to key 29).sfz
+source_sha256: 5247bc14b94d4c65e7d7d206bdfec8181e620dbfcea35fc37ddabc421bb09119
+window_s: [0.0, 0.5]
+target: curve
+samples:
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#0_rr1.wav', key: 34, loudness_lufs: -31.553,
+  trim_db: 0.93}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C1_rr1.wav', key: 36, loudness_lufs: -29.249,
+  trim_db: -0.65}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D1_rr1.wav', key: 38, loudness_lufs: -29.315,
+  trim_db: 0.08}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E1_rr1.wav', key: 40, loudness_lufs: -28.223,
+  trim_db: -0.41}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#1_rr1.wav', key: 42, loudness_lufs: -27.704,
+  trim_db: -0.38}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#1_rr1.wav', key: 44, loudness_lufs: -27.018,
+  trim_db: -0.58}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#1_rr1.wav', key: 46, loudness_lufs: -27.486,
+  trim_db: 0.32}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D2_rr1.wav', key: 50, loudness_lufs: -29.035,
+  trim_db: 2.57}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E2_rr1.wav', key: 52, loudness_lufs: -26.865,
+  trim_db: 0.66}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#2_rr1.wav', key: 54, loudness_lufs: -27.059,
+  trim_db: 1.06}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#2_rr1.wav', key: 56, loudness_lufs: -25.838,
+  trim_db: -0.02}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#2_rr1.wav', key: 58, loudness_lufs: -25.981,
+  trim_db: 0.22}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C3_rr1.wav', key: 60, loudness_lufs: -25.504,
+  trim_db: -0.23}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D3_rr1.wav', key: 62, loudness_lufs: -23.64,
+  trim_db: -2.12}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E3_rr1.wav', key: 64, loudness_lufs: -25.924,
+  trim_db: 0.08}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#3_rr1.wav', key: 66, loudness_lufs: -26.222,
+  trim_db: 0.24}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#3_rr1.wav', key: 68, loudness_lufs: -26.541,
+  trim_db: 0.36}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#3_rr1.wav', key: 70, loudness_lufs: -23.956,
+  trim_db: -2.48}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C4_rr1.wav', key: 72, loudness_lufs: -27.978,
+  trim_db: 1.23}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D4_rr1.wav', key: 74, loudness_lufs: -27.605,
+  trim_db: 0.49}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E4_rr1.wav', key: 76, loudness_lufs: -26.559,
+  trim_db: -0.99}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#4_rr1.wav', key: 78, loudness_lufs: -26.969,
+  trim_db: -1.06}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#4_rr1.wav', key: 80, loudness_lufs: -29.392,
+  trim_db: 0.82}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#4_rr1.wav', key: 82, loudness_lufs: -29.113,
+  trim_db: -0.06}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C5_rr1.wav', key: 84, loudness_lufs: -26.878,
+  trim_db: -2.95}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D5_rr1.wav', key: 86, loudness_lufs: -34.092,
+  trim_db: 3.55}
+- {sample: 'Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E5_rr1.wav', key: 88, loudness_lufs: -35.155,
+  trim_db: 3.84}

@@ -11,7 +11,9 @@ uncertified -- so it does not render -- until a genre binds it (#0421, wontfix).
 harpsichord certificates (`harpsichord`, `harpsichord3`, `harpsichord4`, `flute_harpsichord`)
 were re-measured on the VCSL English harpsichord (operator 2026-09-16, "english harpsichord
 everywhere", replacing the Flemish Full) and cover its whole compass, keys 29-89: F1-A1 sound
-from the generated `(down to key 29)` patches (`tools/extend_sfz_compass.py`). The organ
+from the generated `(down to key 29)` patches (`tools/extend_sfz_compass.py`), re-certified on
+their `(regulated)` copies, as `clavichord` is on the Italian harpsichord's (every struck sample
+on its rank's register curve, `tools/regulate_sfz.py`). The organ
 certificate covers its whole compass, keys 36-96, on the Renaissance Organ (operator
 2026-09-25): 90-96 sound from the generated `(up to key 96) (regulated)` patch, whose
 every sample is also set to one loudness (`tools/regulate_sfz.py`, from the committed trims

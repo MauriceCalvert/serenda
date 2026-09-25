@@ -26,7 +26,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from statistics import linear_regression
 
-JUMP_DB: float = 2.0         # the operator's "a jump between neighbouring samples", above ~2 dB
+from common.constants import SAMPLE_JUMP_DB
+
+JUMP_DB: float = SAMPLE_JUMP_DB   # the operator's "a jump between neighbouring samples"
 TREND_SPAN_DB: float = 3.0   # a line that moves this much end to end is a register trend
 _KEYS_PER_OCTAVE: int = 12
 VERDICT_JUMPS: str = "artefact jumps"

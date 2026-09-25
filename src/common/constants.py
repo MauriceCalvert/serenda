@@ -2,7 +2,7 @@
 
 The constants themselves live in cohesive sibling modules (constants_root,
 constants_piece, constants_form, constants_cadence, constants_humanisation,
-constants_figuration, constants_notation, constants_duration); this module
+constants_figuration, constants_notation, constants_duration, constants_render); this module
 re-exports every public
 name so `from common.constants import X` keeps resolving unchanged. No value is
 defined here -- edit the owning sibling, not this facade. Grouped by theme for
@@ -10,6 +10,10 @@ navigation; the sibling module's own comment blocks carry each constant's
 rationale.
 """
 from common.constants_root import _ROOT, MINED_DIR
+
+from common.constants_render import (
+    SAMPLE_JUMP_DB, SAMPLE_READ_DECAYING_S, SAMPLE_READ_SUSTAINED_S,
+)
 
 from common.constants_duration import (
     VALID_DURATIONS,

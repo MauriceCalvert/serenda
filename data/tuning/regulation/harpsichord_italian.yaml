@@ -1,0 +1,71 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Harpsichord, Italian.sfz
+source_sha256: f83b4ae3c8798d04ac2e079e534abd7aaa2150243c33d36472c535cb9b408cc1
+window_s: [0.0, 0.5]
+target: curve
+samples:
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#0_1.wav', key: 30, loudness_lufs: -24.606,
+  trim_db: -0.93}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#0_1.wav', key: 32, loudness_lufs: -25.135,
+  trim_db: -0.36}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#0_1.wav', key: 34, loudness_lufs: -24.572,
+  trim_db: -0.85}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B0_1.wav', key: 35, loudness_lufs: -25.738,
+  trim_db: 0.35}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#1_1.wav', key: 37, loudness_lufs: -26.969,
+  trim_db: 1.68}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#1_1.wav', key: 39, loudness_lufs: -25.463,
+  trim_db: 0.29}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E1_1.wav', key: 40, loudness_lufs: -25.849,
+  trim_db: 0.74}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#1_1.wav', key: 42, loudness_lufs: -23.97,
+  trim_db: -1.0}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#1_1.wav', key: 44, loudness_lufs: -25.816,
+  trim_db: 1.01}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#1_1.wav', key: 46, loudness_lufs: -24.388,
+  trim_db: -0.24}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B1_1.wav', key: 47, loudness_lufs: -24.979,
+  trim_db: 0.45}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#2_1.wav', key: 49, loudness_lufs: -25.35,
+  trim_db: 1.03}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#2_1.wav', key: 51, loudness_lufs: -24.994,
+  trim_db: 0.9}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E2_1.wav', key: 52, loudness_lufs: -23.024,
+  trim_db: -0.95}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#2_1.wav', key: 54, loudness_lufs: -22.648,
+  trim_db: -1.07}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#2_1.wav', key: 56, loudness_lufs: -22.999,
+  trim_db: -0.44}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#2_1.wav', key: 58, loudness_lufs: -22.037,
+  trim_db: -1.11}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B2_1.wav', key: 59, loudness_lufs: -22.489,
+  trim_db: -0.51}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#3_1.wav', key: 61, loudness_lufs: -20.133,
+  trim_db: -2.54}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#3_1.wav', key: 63, loudness_lufs: -21.089,
+  trim_db: -1.24}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E3_1.wav', key: 64, loudness_lufs: -22.953,
+  trim_db: 0.8}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#3_1.wav', key: 66, loudness_lufs: -22.638,
+  trim_db: 0.85}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#3_1.wav', key: 68, loudness_lufs: -21.973,
+  trim_db: 0.58}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#3_1.wav', key: 70, loudness_lufs: -21.275,
+  trim_db: 0.29}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B3_1.wav', key: 71, loudness_lufs: -21.372,
+  trim_db: 0.59}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#4_1.wav', key: 73, loudness_lufs: -19.878,
+  trim_db: -0.47}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#4_1.wav', key: 75, loudness_lufs: -19.578,
+  trim_db: -0.31}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E4_1.wav', key: 76, loudness_lufs: -18.758,
+  trim_db: -0.9}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#4_1.wav', key: 78, loudness_lufs: -19.814,
+  trim_db: 0.64}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#4_1.wav', key: 80, loudness_lufs: -18.397,
+  trim_db: -0.27}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#4_1.wav', key: 82, loudness_lufs: -18.608,
+  trim_db: 0.46}
+- {sample: 'Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B4_1.wav', key: 83, loudness_lufs: -21.03,
+  trim_db: 3.15}

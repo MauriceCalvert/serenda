@@ -52,6 +52,7 @@ import soundfile as sf
 import yaml
 
 import reaper_render as rr
+from common.constants import SAMPLE_READ_DECAYING_S, SAMPLE_READ_SUSTAINED_S
 from common.note_event import midi_name
 from humanisation.profile import load_profile
 from mix.consort import consort_voice_count, load_consort
@@ -79,8 +80,6 @@ _DYNAMIC_CC: int = 1              # the CC a VPO patch reads its dynamic from
 _READS_CC1: re.Pattern[str] = re.compile(r"cc1$")   # gain_cc1, delay_cc1, amp_oncc1, xfin_locc1
 _RESIDUAL_WINDOW_S: float = 0.4   # one BS.1770 gating block before each onset
 _RESIDUAL_DB: float = 20.0        # a tail this far under a note moves its reading < 0.05 dB
-_SUSTAINED_WINDOW_S: tuple[float, float] = (0.2, 0.95)
-_DECAYING_WINDOW_S: tuple[float, float] = (0.0, 0.5)
 # Every fx_source mix, by how its note behaves: a string plucked or struck decays from its attack;
 # everything blown, bowed or winded holds a steady tone while the key is down.
 _DECAYING: frozenset[str] = frozenset({"harpsichord", "harpsichord_lute", "clavichord", "piano",
@@ -142,7 +141,7 @@ def _window(mix: str) -> tuple[float, float]:
     assert (mix in _DECAYING) != (mix in _SUSTAINED), (
         f"mix {mix!r} is classed neither decaying nor sustained (or both): add it to one of "
         f"_DECAYING / _SUSTAINED in {Path(__file__).name}, so its notes are read over the right window")
-    return _DECAYING_WINDOW_S if mix in _DECAYING else _SUSTAINED_WINDOW_S
+    return SAMPLE_READ_DECAYING_S if mix in _DECAYING else SAMPLE_READ_SUSTAINED_S
 
 
 def _library_patch(fx_path: Path) -> Path:

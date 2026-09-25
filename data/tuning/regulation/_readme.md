@@ -2,35 +2,60 @@
 
 **The level trims that regulate a sampled rank, as committed data** (operator 2026-09-25:
 *"commit the trims as data too"*). A sample set carries whatever level each recording happened
-to have; regulating it moves each sample's SFZ `volume=` so every key of the rank sounds equally
-loud, as an organ builder regulates a rank. The trims used to live only inside the generated
-patch on the sample drive, where nobody could review them; each record here holds them, with the
-measurement they came from.
+to have; regulating it moves each sample's SFZ `volume=` so the rank sounds even from key to key,
+as an organ builder regulates a rank or a harpsichord maker voices a keyboard. The trims used to
+live only inside the generated patch on the sample drive, where nobody could review them; each
+record here holds them, with the measurement they came from.
 
 - `renaissance_organ.yaml` — the house organ, VCSL "Renaissance Organ - Full" as extended to key
-  96. Its 27 samples spread **6.4 dB** (the top octave 5 dB under the tenor; operator: *"the high
-  notes are very quiet compared to the bass drone"*); the trims run −3.07 to +3.30 dB. Rendered
-  key by key after regulation, the organ spreads 1.7 dB across its compass, down from 6.7.
+  96, regulated to its **median**: flat, as an organ is by design. Its 27 samples spread **6.4 dB**
+  (the top octave 5 dB under the tenor; operator: *"the high notes are very quiet compared to the
+  bass drone"*); the trims run −3.07 to +3.30 dB. Measured key by key after regulation, centred,
+  the organ spreads 0.3 dB across its compass (`tools/measure_key_evenness.py`).
+- `harpsichord_english_normal.yaml`, `harpsichord_english_lute.yaml`, `harpsichord_italian.yaml`
+  — the VCSL English harpsichord's Normal and Lute stops (as extended down to key 29) and the
+  Italian harpsichord the clavichord stands in with, regulated to their **register curve**. Measured
+  key by key on 2026-09-25, their neighbouring samples jumped by 2-3 dB (Normal, 5 jumps; Italian,
+  3) and up to 7 dB (the Lute's top four keys, D6-F6); each rank also arches, softest in the bass,
+  loudest in the tenor, thinner at the top, and that register is kept. Trims: Normal −2.04 to
+  +4.38 dB, Lute −2.95 to +3.84, Italian −2.54 to +3.15. A keyboard's keys are independent strings
+  with no register mechanism, so a step between neighbours can only be the recording or one
+  plectrum's voicing. The winds and bowed strings are NOT regulated: a recorder's register break
+  and a violin's string change are real steps, and whether to touch them is the operator's call by
+  ear.
 
 ## The file
 
-Written by `tools/regulate_sfz.py --measure --write`, read by `publisher.regulation_record`:
+Written by `tools/regulate_sfz.py --measure --window W --target T --write`, read by
+`publisher.regulation_record`:
 
 - `source` — the patch the trims apply to, by file name (the regulated copy is written beside it
   as `<source stem> (regulated).sfz`), and `source_sha256`, its hash: trims measured on one patch
   are never applied to another.
-- `window_s` — the measurement window, seconds after each region's `offset`: the pipe's steady
-  speech after its onset.
-- `samples` — per sample its loudness (ITU-R BS.1770, as the sampler plays it: the sample from its
-  `offset`, plus its `volume=`) and its trim, the rank's median loudness minus its own.
+- `window_s` — the measurement window, seconds after each region's `offset`: the SUSTAINED window
+  (0.2-0.95 s, a pipe's steady speech) or the DECAYING one (0-0.5 s, a plucked string's attack,
+  where its loudness is) — `common.constants` `SAMPLE_READ_*`.
+- `target` — `median` (every sample at the rank's median loudness) or `curve` (every sample onto
+  the rank's register curve: the least-squares parabola through the samples' loudness by key,
+  fitted again without any sample more than 2 dB off the first fit, so the samples being moved do
+  not drag it) — `publisher.sfz_regulate`.
+- `samples` — per STRUCK sample its key (`pitch_keycenter`), its loudness (ITU-R BS.1770, as the
+  sampler plays it: the sample from its `offset`, plus its `volume=`) and its trim. A
+  release-triggered sample (a harpsichord's damper) is its own recording: neither measured nor
+  trimmed.
 
-**A record is a measurement, not a voicing.** Reading one refuses a trim that is not the median
-minus its loudness, so a hand-edited trim cannot pass. `tools/regulate_sfz.py` (without
-`--measure`) writes the regulated patch FROM the record, after measuring the samples again: it
-refuses unless the source patch, the window, the sample set and every loudness agree. A changed
-library is re-regulated deliberately (`--measure --write`), the record committed, and every
-consort using the patch re-certified (`tools/certify_temperament.py`), since the certificate
-hashes the regulated patch's tuned copy.
+**A record is a measurement, not a voicing.** Reading one refuses a trim that is not what its
+target makes of the stored loudness and keys, so a hand-edited trim cannot pass.
+`tools/regulate_sfz.py` (without `--measure`) writes the regulated patch FROM the record, after
+measuring the samples again: it refuses unless the source patch, the window, the target, the
+sample set, every key and every loudness agree. A changed library is re-regulated deliberately
+(`--measure`), the record committed, and every consort using the patch re-certified
+(`tools/certify_temperament.py`), since the certificate hashes the regulated patch's tuned copy.
+
+Only a patch whose struck regions all answer velocity alike can be regulated — one `amp_veltrack`
+for every struck region and no velocity or controller layering — so a sample's `volume=` moves it
+equally at every dynamic. The VPO patches (a sustained layer, a cross-faded attack layer and a CC1
+dynamic) and the piano (velocity layers) are refused.
 
 ## Outputs
 
