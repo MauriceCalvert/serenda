@@ -1785,3 +1785,18 @@ each stated by the violin with V1's value, so nothing V1 sounds moves:
 Measured at each of C2's commits: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical
 against master exported; every violin case of the targeted tests passing as before, the rules and draw tests gaining
 one case per genre for each new refusal or law.
+
+**C3's shared records (the cello's copies, 2026-09-25; `cello_prelude_passage.md` §12).** The walk's hold, stated per
+pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
+- **`pedal_holds`** (`frame.yaml`, beside `pedals`, MANDATORY): one walk-hold rule per `pedals` record, every pedal
+  named and no other key (L031). The violin states `{statement: once, dominant: once, close: once}` -- V1's walk
+  guard, one hold may enter a guarded fall bar and never two running -- `door: provisional, ruled: goal-2026-09-25`,
+  *"restated as a record under goal-2026-09-25 (cello C3) with its value unchanged"*; the violin's header already
+  quotes that ruling (C2's `lands` restatement). The values the walk implements beside `once`: `never` (no hold enters
+  a guarded bar over the pedal) and `never_on_root` (no hold of the chord on the pedal's own root; any other keeps
+  the guard). One definition, `solo_line_frame_keys.walk_guards`, gives the placement search and the placed plan
+  their `guarded` bars and the `unheld` roots (`FrameWalkView.unheld`, `BarRule.unheld`; the walk's `step` refuses a
+  hold on an unheld root, 0 statements); under `once` nothing is unheld, so every violin walk is V1's. The loader
+  refuses `pedal_holds` absent, a pedal left out, a key naming no pedal and a value the walk does not implement;
+  `bar_rules` refuses an unheld bar the guard does not watch and one a static pedal's forced hold enters.
+- For V1.1's owner: the walk's hold rule is this record. V1.1's planned walk refusals must reuse it, or say why not.

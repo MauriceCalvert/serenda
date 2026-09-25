@@ -77,7 +77,7 @@ class PassageEngine:
         plan = _placed(brief=brief, scoring=scoring)
         assert total_bars == plan.walk.bars, f"the piece is {total_bars} bars but the frame is {plan.walk.bars}"
         walk = draw_walk(plan=plan.walk, grammar=load_walk_grammar(slice_name=brief.walk_grammar), rng=content_rng,
-                         admits=plan.walk.admits, guarded=plan.walk.guarded)
+                         admits=plan.walk.admits, guarded=plan.walk.guarded, unheld=plan.walk.unheld)
         secondaries = applied_dominants(plan=plan.walk, walk=walk, shares=load_applied(slice_name=brief.walk_grammar),
                                         rng=content_rng, plain=plan.walk.plain)
         tracer.trace_decision(spans_line(spans=plan_spans(plan=plan.walk)))

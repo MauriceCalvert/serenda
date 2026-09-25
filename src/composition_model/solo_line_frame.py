@@ -16,7 +16,8 @@ length). `frame_draw` is that assembly without the chance, which a census reads 
 chosen combination.
 
 The PLACEMENT draws nothing: coordinates, the key regions and pedals (`solo_line_frame_view`), the pin
-passages' search (`solo_line_frame_keys`), and the walk's conditioning (`solo_line_frame_walk`). It refuses
+passages' search (`solo_line_frame_keys`), and the walk's conditioning (`solo_line_frame_walk`; its guards,
+`solo_line_frame_keys.walk_guards`, the one definition the search reads too). It refuses
 a draw that puts a pin passage in a MINOR region (S11.4, L021). The frame's pools never draw one -- minor
 leaves early, and departs to a major key -- so a minor pin bar is reached only by the plan census's
 fixture (a), a hand-built minor home passage under which no walk exists.
@@ -32,10 +33,10 @@ from dataclasses import replace
 from functools import lru_cache
 
 from common.domain_frame import FIGURES, MODES, FrameDraw, FramePlan
-from composition_model.solo_line_frame_keys import coordinates, placement
+from composition_model.solo_line_frame_keys import coordinates, placement, walk_guards
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_view import frame_view, section_spans
-from composition_model.solo_line_frame_walk import guarded_bars, plain_bars
+from composition_model.solo_line_frame_walk import plain_bars
 from composition_model.solo_line_walk_anchors import bar_keys
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from theory.harmony_scale import parse_key
@@ -93,7 +94,8 @@ def placed_frame(*, draw: FrameDraw, home_key: str, open_strings: frozenset[int]
                          open_strings=open_strings, compass=compass)
     found = placement(view=view, spans=spans, rules=rules, keys=keys, coords=coords, compass=compass,
                       open_strings=open_strings, grammar=load_walk_grammar(slice_name=walk_grammar))
-    walk = replace(view, admits=found.admits, guarded=guarded_bars(passages=found.passages),
+    guarded, unheld = walk_guards(spans=spans, passages=found.passages, pedal_holds=rules.pedal_holds)
+    walk = replace(view, admits=found.admits, guarded=guarded, unheld=unheld,
                    plain=plain_bars(bars=view.bars, applied=[(a, b) for s, a, b in spans if s.applied]))
     return FramePlan(draw=draw, home_key=home_key, tonic=coords[0], dominant=coords[1], apex=coords[2],
                      compass=compass, candidate=found.candidate, skipped=found.skipped, passages=found.passages,

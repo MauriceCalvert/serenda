@@ -70,8 +70,8 @@ branch in the pipeline.
   draw. The chain reads its plan as a `WalkPlan` (`common/domain_walk_plan.py`, exactly the ten fields it reads; the frame's `FrameWalkView` satisfies it)
   and takes a line engine's own conditioning beside the anchors: `admits` (the roots a bar's surface can
   stand on; `admitted_roots` hands a placement search an empty bar without refusing, `admitted` refuses
-  it), `guarded` (no second consecutive hold into a guarded bar) and `plain` (never an applied
-  dominant, no coin drawn).
+  it), `guarded` (no second consecutive hold into a guarded bar), `unheld` (guarded bar -> the roots no hold may
+  enter it on at all) and `plain` (never an applied dominant, no coin drawn).
   The PASSAGE engine (`solo_line_passage_engine.py`, `line_engine: passage`,
   `docs/Tier3_Design/violin_prelude.md` §11; its frame built at V1 step 4, its surface and its registration
   at step 5; named by both prelude genres, each planning from its own grammar slice, `violin_prelude` and
@@ -82,12 +82,15 @@ branch in the pipeline.
   every record held to witnesses from two pieces or a door tagged with its ruling by
   `solo_line_frame_records.py`; the coordinate and voicing records -- `dominant`, `other`, `fall` (a fall
   bar's voicing, `solo_line_frame_walk.fall_voicings`: `complete`, or `six_five`, the V6/5 where a free bass enters
-  on its dominant's third), `spacing`, `departure_bass` -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
+  on its dominant's third), `spacing`, `departure_bass`, and `pedal_holds` (one walk-hold rule per pedal: `once`,
+  `never`, `never_on_root`) -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
   `docs/Tier3_Design/cello_prelude_passage.md` §5.4) and places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, the key regions (each a
   `keys` record a section `opens`, by name) and pedals (and the resolver labels of its key itinerary),
   `solo_line_frame_keys.py` the coordinates, the degrees the sections fix (each `anchor` on its first bar, each
-  `lands` on its last) and the pin-passage search over `solo_line_frame_pins.py`'s candidates, and `solo_line_frame_walk.py` the `admits`, `guarded`
-  and `plain` it conditions the walk with. `solo_line_frame_trace.py` states the draw, the placement, the walk's
+  `lands` on its last), the pin-passage search over `solo_line_frame_pins.py`'s candidates and the walk's guards
+  (`walk_guards`: `guarded`, and the `unheld` roots each pedal's `pedal_holds` rule refuses; the one definition the
+  search and the placed plan read), and `solo_line_frame_walk.py` the `admits`, `guarded` and `plain` it conditions
+  the walk with. `solo_line_frame_trace.py` states the draw, the placement, the walk's
   spans and the surface's re-fits. Its SURFACE: `solo_line_passage.py` writes every bar by what covers it -- a passage's
   figure (`solo_line_passage_figure.py`, an explicit per-beat cycle of ranks laid by accumulation) over its
   ranks re-fitted to the bar's chord (`solo_line_passage_ranks.py`), or a gesture, the opening, the summit or

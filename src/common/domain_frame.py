@@ -18,13 +18,15 @@ coordinates -- the lowest tonic and the lowest dominant at or above the lowest o
 the placement candidate it took, the resolved passages, and `walk`, the `WalkPlan` the harmonic walk reads.
 `FrameWalkView` carries the ten fields the walk chain reads (`common.domain_walk_plan`) and the line
 engine's own conditioning of it: `admits` (1-based bar -> the roots its surface can stand on there),
-`guarded` (the bars a second consecutive hold may not enter) and `plain` (the bars that never become an
-applied dominant). Bars are 1-based and inclusive, as every plan part states them.
+`guarded` (the bars a second consecutive hold may not enter), `unheld` (guarded bar -> the roots, pitch classes,
+no hold may enter it on at all; a bar refusing none is not named, `cello_prelude_passage.md` S12) and `plain`
+(the bars that never become an applied dominant). Bars are 1-based and inclusive, as every plan part states them.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from common.domain_model_parts import PlanBars, PlanPedal, PlanPhase, PlanRegion, assert_span, assert_tiles
+from common.domain_model_parts import (PITCH_CLASSES, PlanBars, PlanPedal, PlanPhase, PlanRegion, assert_span,
+                                       assert_tiles)
 
 MODES = ("major", "minor")
 FIGURES = ("fall", "pin")          # a held broken chord over its bass; a pin against a walking voice
@@ -102,6 +104,7 @@ class FrameWalkView:
     phase_degrees: tuple[tuple[str, tuple[str, ...]], ...]
     admits:        Mapping[int, frozenset[int]]
     guarded:       frozenset[int]
+    unheld:        Mapping[int, frozenset[int]]
     plain:         frozenset[int]
 
     def __post_init__(self) -> None:
@@ -109,9 +112,13 @@ class FrameWalkView:
             assert_tiles(spans=spans, bars=self.bars, what=what)
         assert 0 <= self.block < len(self.pedals) and self.pedals[self.block].block, (
             f"{self.model}: the dominant block must index a pedal BLOCK, got {self.block} of {self.pedals}")
-        named = set(self.admits) | self.guarded | self.plain
+        named = set(self.admits) | self.guarded | set(self.unheld) | self.plain
         assert all(type(bar) is int and 1 <= bar <= self.bars for bar in named), (
             f"{self.model}: the walk's conditioning names bars {sorted(named)} outside 1-{self.bars}")
+        assert set(self.unheld) <= self.guarded and all(roots and all(
+            type(r) is int and 0 <= r < PITCH_CLASSES for r in roots) for roots in self.unheld.values()), (
+            f"{self.model}: `unheld` maps GUARDED bars to the roots no hold may enter them on, each a non-empty set of "
+            f"pitch classes 0-{PITCH_CLASSES - 1}; got {dict(self.unheld)} against guarded bars {sorted(self.guarded)}")
 
 
 @dataclass(frozen=True)

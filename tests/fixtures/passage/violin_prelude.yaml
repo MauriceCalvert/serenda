@@ -37,6 +37,7 @@ rules:
   other: far
   spacing: 1
   departure_bass: {near: 12, member: nearest}
+  pedal_holds: {statement: once, dominant: once, close: once}   # V1's guard, restated (C3, S12)
 
 surface:                       # per metre, but the grain
   grain: 1/16

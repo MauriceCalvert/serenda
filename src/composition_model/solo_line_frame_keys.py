@@ -16,15 +16,21 @@ each `lands` on its last, `section_anchors`) and read through the walk's own anc
 copy of them, A007):
 
   1. a combination leaving any bar no root is SKIPPED -- it cannot walk, and saying so costs no pass;
-  2. the rest are walked backward (`bar_rules`, `backward`) and the FIRST whose start state is live is
-     taken;
+  2. the rest are walked backward (`bar_rules`, `backward`) under the walk's guards (`walk_guards`) and the
+     FIRST whose start state is live is taken;
   3. if none is live the placement refuses, naming every candidate tried (L021).
+
+THE WALK'S GUARDS are `walk_guards`, the one definition the search and the placed plan read (`cello_prelude_passage.md`
+S12): every fall bar but each passage's first is GUARDED (`solo_line_frame_walk.guarded_bars`: a second hold running
+is refused), and a fall over a PEDAL refuses at its guarded bars the holds its pedal's rule (`frame.yaml`
+`pedal_holds`) names -- `once` none (V1's guard alone), `never` every root, `never_on_root` the chord on the pedal's own
+pitch class, its pinned bass. A fall over a free bass names no pedal and keeps the guard alone.
 
 Nothing is drawn here: a placement is a pure function of the draw, the key and the instrument.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from itertools import product
 
@@ -45,6 +51,10 @@ _FALL, _PIN = FIGURES
 LOWEST = "lowest"              # `frame.yaml` dominant: the lowest dominant at or above the lowest open string (V1's)
 ABOVE_TONIC = "above_tonic"    # `frame.yaml` dominant: the lowest dominant above T (G4)
 DOMINANTS = (LOWEST, ABOVE_TONIC)   # the rules `coordinates` implements
+ONCE = "once"                  # `frame.yaml` pedal_holds: V1's guard alone -- one hold may enter, never two running
+NEVER = "never"                # `frame.yaml` pedal_holds: no hold enters a guarded fall bar over the pedal
+NEVER_ON_ROOT = "never_on_root"   # pedal_holds: no hold of the chord on the pedal's own root; any other keeps ONCE
+PEDAL_HOLDS = (ONCE, NEVER, NEVER_ON_ROOT)   # the rules `walk_guards` implements
 
 
 @dataclass(frozen=True)
@@ -124,7 +134,8 @@ def _candidates(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRul
         admits = frame_admits(keys=keys, passages=passages, anchors=anchors, floor=compass[0], apex=apex,
                               rules=rules.passages)
         empty = not all(admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits))
-        walks = not empty and _walks(view=view, admits=admits, passages=passages, grammar=grammar)
+        walks = not empty and _walks(view=view, admits=admits, guards=walk_guards(
+            spans=spans, passages=passages, pedal_holds=rules.pedal_holds), grammar=grammar)
         skipped += empty
         tried.append(f"#{number} " + "; ".join(f"{p.role} {p.pin_kind} {midi_name(p.pin)} walker {p.side} "
                                                f"{'-'.join(midi_name(w) for w in p.walker)}" for p in placed)
@@ -132,8 +143,29 @@ def _candidates(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRul
         yield Placement(candidate=number, skipped=skipped, passages=passages, admits=admits, walks=walks)
 
 
-def _walks(*, view: FrameWalkView, admits: dict[int, frozenset[int]], passages: tuple[Passage, ...],
-           grammar: WalkGrammar) -> bool:
-    """Whether some walk honours every rule from bar 1."""
-    rules = bar_rules(plan=view, admits=admits, guarded=guarded_bars(passages=passages))
+def walk_guards(*, spans: tuple[Span, ...], passages: tuple[Passage, ...],
+                pedal_holds: Mapping[str, str]) -> tuple[frozenset[int], dict[int, frozenset[int]]]:
+    """(guarded, unheld) for these passages: every fall bar but each passage's first, and, of those, each bar of a
+    fall over a pedal whose rule refuses some hold, mapped to the roots it refuses (a bar refusing none is not
+    named). A fall passage is joined to its section's pedal through `spans`."""
+    rules = {s.role: pedal_holds[s.pedal.name] for s, _a, _b in spans if s.passage == _FALL and s.pedal is not None}
+    unheld = {bar: _refused(rule=rules[p.role], bass=p.bass) for p in passages if p.role in rules
+              for bar in guarded_bars(passages=(p,))}
+    return guarded_bars(passages=passages), {bar: roots for bar, roots in unheld.items() if roots}
+
+
+def _refused(*, rule: str, bass: int | None) -> frozenset[int]:
+    """The roots `rule` refuses a hold on, over a pedal re-struck on `bass`: each rule mapped explicitly, none by
+    default -- `once` nothing, `never` every pitch class, `never_on_root` the pedal's own."""
+    assert rule in PEDAL_HOLDS and bass is not None, (
+        f"a pedal's hold rule is one of {PEDAL_HOLDS}, over the pedal's own pitch, a pinned bass; got {rule!r} over "
+        f"{bass!r} -- a fall naming a pedal stands on `bass: tonic` or `dominant`")
+    return {ONCE: frozenset(), NEVER: frozenset(range(PITCH_CLASSES)),
+            NEVER_ON_ROOT: frozenset({bass % PITCH_CLASSES})}[rule]
+
+
+def _walks(*, view: FrameWalkView, admits: dict[int, frozenset[int]],
+           guards: tuple[frozenset[int], dict[int, frozenset[int]]], grammar: WalkGrammar) -> bool:
+    """Whether some walk honours every rule from bar 1, under the walk's `guards` (`walk_guards`)."""
+    rules = bar_rules(plan=view, admits=admits, guarded=guards[0], unheld=guards[1])
     return start_state(rules=rules) in backward(rules=rules, grammar=grammar)[0]

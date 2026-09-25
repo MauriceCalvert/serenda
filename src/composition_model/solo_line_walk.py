@@ -14,11 +14,14 @@ a retry. A state is the root, whether the region's V->I has sounded, the last li
 run is (a hold is no link: it keeps both), and whether the bar was entered by a hold into a GUARDED bar
 (`held`): a second such hold is refused, so no guarded passage sounds one root three bars running. A move
 clears `held`. Where nothing is guarded it is never set, and every held state weighs exactly what its
-unheld twin does -- so a plan with no guard draws what it drew before the flag existed. A weight is rescaled
-bar by bar; only its ratios matter.
+unheld twin does -- so a plan with no guard draws what it drew before the flag existed. A hold into a guarded
+bar on a root the bar names `unheld` is refused outright; it reads the next bar's rule, so the state is
+unchanged, and where nothing is unheld every walk is the one drawn before `unheld` existed. A weight is
+rescaled bar by bar; only its ratios matter.
 
 A line engine may condition the walk further: `admits` narrows the bars it names to the roots its surface
-can stand on, and `guarded` names the bars the guard watches (`solo_line_walk_rules`).
+can stand on, `guarded` names the bars the guard watches, and `unheld` the roots no hold may enter a guarded
+bar on (`solo_line_walk_rules`).
 """
 from __future__ import annotations
 
@@ -42,10 +45,10 @@ State = tuple[int, bool, "str | None", int, bool]     # root, heard, last class,
 
 
 def draw_walk(*, plan: WalkPlan, grammar: WalkGrammar, rng: RngSource, admits: Mapping[int, frozenset[int]],
-              guarded: frozenset[int]) -> tuple[int, ...]:
+              guarded: frozenset[int], unheld: Mapping[int, frozenset[int]]) -> tuple[int, ...]:
     """One degree (1-7) per bar, each in its own bar's key: the piece's harmonic walk, under a line engine's
-    own `admits` and `guarded` (1-based bars; `bar_rules`)."""
-    rules = bar_rules(plan=plan, admits=admits, guarded=guarded)
+    own `admits`, `guarded` and `unheld` (1-based bars; `bar_rules`)."""
+    rules = bar_rules(plan=plan, admits=admits, guarded=guarded, unheld=unheld)
     roots = walk_roots(rules=rules, grammar=grammar, beta=backward(rules=rules, grammar=grammar), rng=rng)
     return tuple(NUMERALS.index(token(root=root, key=rule.key)) + 1 for root, rule in zip(roots, rules))
 
@@ -90,6 +93,7 @@ def _dead(*, rules: tuple[BarRule, ...], beta: list[dict[State, float]]) -> str:
             + (", it is a key region's LAST bar so that region's own V->I must have sounded by it"
                if rule.closes else "")
             + (", and it is guarded: no second consecutive hold enters it" if rule.guard else "")
+            + (f", and no hold enters it on roots {sorted(rule.unheld)}" if rule.unheld else "")
             + f". The key regions open at bars {_region_firsts(rules)}.")
 
 
@@ -149,14 +153,14 @@ def step(*, rule: BarRule, following: BarRule, grammar: WalkGrammar, state: Stat
     when a rule forbids it. Read the leaving chord in its key and the arriving one in its own, as the
     mined table counts a move across a region seam. A forced HOLD (a static pedal) admits no move. A hold
     into a guarded bar sets `held`; a second one while it is set is refused (the guard), and a move clears
-    it."""
+    it. A hold into a bar on a root that bar names `unheld` is refused."""
     here, heard, last, run, held = state
     heard = heard and following.region == rule.region
     mode, leaving = rule.key[1], _token(here, rule.key)
     if root == here:
         weight = grammar.hold(mode, leaving) if rule.link is None else 1.0
         return (weight, (root, heard, last, run, following.guard)) if (
-            weight > 0 and not (held and following.guard)) else None
+            weight > 0 and not (held and following.guard) and root not in following.unheld) else None
     if rule.link == HOLD:
         return None
     cls = _link(here, rule.key, root, following.key)

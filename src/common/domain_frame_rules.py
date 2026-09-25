@@ -96,8 +96,8 @@ class FrameRules:
     option the optional sections a draw keeps -- one empty option where the slice states no middle pool, so every
     section sounds, G11), the KEYS -- each key region a section may open, by name (`home` among them), its
     itinerary label per mode -- the apex offset and the dominant coordinate's rule (G4), the span the opening falls
-    and the last bar rises through, the sections in the order they sound, the passage rules and the surface they
-    sound."""
+    and the last bar rises through, the sections in the order they sound, the PEDAL HOLDS -- one walk-hold rule per
+    pedal record, by name (`cello_prelude_passage.md` S12) -- the passage rules and the surface they sound."""
     slice_name: str
     metres:     tuple[Metre, ...]
     timings:    Mapping[str, tuple[str, ...]]
@@ -108,10 +108,14 @@ class FrameRules:
     dominant:   str
     span:       int
     sections:   tuple[FrameSection, ...]
+    pedal_holds: Mapping[str, str]
     passages:   PassageRules
     surface:    SurfaceRules
 
     def __post_init__(self) -> None:
+        assert {s.pedal.name for s in self.sections if s.pedal is not None} <= set(self.pedal_holds), (
+            f"{self.slice_name}: `pedal_holds` states a rule for {sorted(self.pedal_holds)}, but the sections name the "
+            f"pedals {sorted({s.pedal.name for s in self.sections if s.pedal is not None})} -- one rule per pedal")
         for what, pool in (("timing", self.timings), ("middle pool", self.middles),
                            *((f"key {name}", key) for name, key in self.keys.items())):
             assert set(pool) == set(MODES), f"{self.slice_name}: the {what} names modes {sorted(pool)}, not {MODES}"

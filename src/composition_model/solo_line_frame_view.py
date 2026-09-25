@@ -17,8 +17,8 @@ The sections of a draw laid end to end give every span the walk chain reads, in 
   * the PHASE DEGREES: a section that `keeps` a degree holds every bar to it (the head, the return, the
     final bar keep I).
 
-The view comes back UNCONDITIONED -- no `admits`, `guarded` or `plain` -- because those depend on where
-the placement puts the pins (`solo_line_frame_keys`).
+The view comes back UNCONDITIONED -- no `admits`, `guarded`, `unheld` or `plain`, each stated empty -- because
+those depend on where the placement puts the pins (`solo_line_frame_keys`).
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def frame_view(*, draw: FrameDraw, rules: FrameRules, home_key: str, spans: tupl
         phases=tuple(PlanPhase(name=s.role, first_bar=a, last_bar=b, arch=(s.arch,)) for s, a, b in spans),
         regions=regions, pedals=pedals, block=blocks[0],
         phase_degrees=tuple((s.arch, (s.keeps,)) for s, _a, _b in spans if s.keeps is not None),
-        admits={}, guarded=frozenset(), plain=frozenset())
+        admits={}, guarded=frozenset(), unheld={}, plain=frozenset())
 
 
 def region_labels(*, draw: FrameDraw, rules: FrameRules) -> list[str]:

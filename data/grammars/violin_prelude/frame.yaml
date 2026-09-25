@@ -256,6 +256,19 @@ pedals:
     witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
     note: the closing tonic pedal, five witnesses; it must change harmony or the cadence bar could not be I
 
+# WHICH HOLDS A FALL OVER EACH PEDAL MAY MAKE into its guarded bars (every fall bar but its passage's first), one
+# rule per `pedals` record, every pedal named (L031; `solo_line_frame_keys.walk_guards`): `once` is V1's walk guard
+# (one hold may enter, never two running); `never`, no hold enters; `never_on_root`, no hold of the chord on the
+# pedal's own root enters (any other root keeps V1's guard). A fall over a free bass names no pedal and keeps V1's
+# guard.
+pedal_holds:
+  value: {statement: once, dominant: once, close: once}
+  door: provisional
+  ruled: goal-2026-09-25
+  note: >-
+    V1's walk guard (one hold may enter a guarded fall bar, never two running), restated as a record under
+    goal-2026-09-25 (cello C3, cello_prelude_passage.md S12) with its value unchanged
+
 # ---------------------------------------------------------------------------------------------------
 # THE SECTIONS, in the Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the
 # walk's `close`, where the final cadence lands. `opens` starts a key region, naming a `keys` record

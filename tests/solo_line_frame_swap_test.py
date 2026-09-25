@@ -6,7 +6,8 @@ The genre's own instrument shifted down a fifth -- its compass and its open stri
 here and never read from another instrument's file -- is set against the original: each gate key on the original,
 and the key a fifth lower on the shifted one (`fifth_lower`). A frame in instrument coordinates must place both
 alike: the same candidate, equal walk counts, every pitch it places (T, D, the apex, each pin, walker and bass)
-seven semitones lower, every admitted root a fifth lower, and every walk drawn on the original the SAME walk on the
+seven semitones lower, every admitted root and every root no hold may enter on (`unheld`) a fifth lower, and every
+walk drawn on the original the SAME walk on the
 shifted one -- degree for degree, each bar line at the walk chain's own weight. (Not the same walk for the same
 stream: a bar's roots are offered in pitch-class order, which a transposition permutes, so one seed picks
 differently in two keys -- the walk's order, the cello's too, not a register decision.) A literal apex -- one pitch
@@ -47,6 +48,9 @@ def swap_faults(original: FramePlan, shifted: FramePlan) -> list[str]:
     fifth = {bar: frozenset((r + SHIFT) % _PITCH_CLASSES for r in roots) for bar, roots in original.walk.admits.items()}
     if dict(shifted.walk.admits) != fifth:
         faults.append("the admitted roots are not a fifth lower")
+    refused = {bar: frozenset((r + SHIFT) % _PITCH_CLASSES for r in roots) for bar, roots in original.walk.unheld.items()}
+    if dict(shifted.walk.unheld) != refused:
+        faults.append("the roots no hold may enter on (`unheld`) are not a fifth lower")
     return faults
 
 
@@ -59,7 +63,7 @@ def check_the_frame_moves_with_the_instrument(genre: PassageGenre, index: int) -
     assert walks(forward(genre, *original)) == walks(forward(genre, *moved))
     for seed in genre.expected.seeds:
         degrees = draw_walk(plan=plan.walk, grammar=grammar(genre), rng=random.Random(seed), admits=plan.walk.admits,
-                            guarded=plan.walk.guarded)
+                            guarded=plan.walk.guarded, unheld=plan.walk.unheld)
         assert _weights(genre, original, degrees) == _weights(genre, moved, degrees), (
             f"{key} seed {seed}: the walk {degrees} is not the same walk, weight for weight, a fifth lower")
 

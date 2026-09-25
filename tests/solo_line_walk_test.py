@@ -14,7 +14,8 @@ forced against a static hold, a bar line both forced and refused), left with the
 device. No product plan carries a model's architecture.
 
 Every refusal ships the input it must reject (E007), built on a gate plan's own architecture with nothing conditioned:
-its arrival or its dominant block made a STATIC pedal, or a grammar that cannot close a region.
+its arrival or its dominant block made a STATIC pedal, or a grammar that cannot close a region -- and a bar that
+refuses a hold (`unheld`, C3) where the static block's forced hold enters it, which no walk could cross.
 """
 from __future__ import annotations
 
@@ -81,7 +82,7 @@ def check_the_walk_is_seeded_and_varies_between_seeds(genre: PassageGenre, index
 
     def drawn(seed: int) -> tuple[int, ...]:
         return draw_walk(plan=view, grammar=grammar(genre), rng=random.Random(seed), admits=view.admits,
-                         guarded=view.guarded)
+                         guarded=view.guarded, unheld=view.unheld)
 
     assert drawn(7) == drawn(7)
     assert len(set(walks)) > DRAWS // 2, "the free bars must be drawn, not fixed"
@@ -110,7 +111,7 @@ def check_anchors_that_disagree_refuse() -> None:
     pedals = tuple(replace(p, changes_harmony=False) if p.first_bar == cadence else p for p in view.pedals)
     assert pedals != view.pedals, "the fixture needs the pedal run the arrival opens"
     with pytest.raises(AssertionError, match=f"bar {cadence} admits no root"):
-        bar_rules(plan=replace(view, pedals=pedals), admits={}, guarded=frozenset())
+        bar_rules(plan=replace(view, pedals=pedals), admits={}, guarded=frozenset(), unheld={})
 
 
 def check_a_grammar_that_cannot_close_a_region_refuses() -> None:
@@ -122,15 +123,28 @@ def check_a_grammar_that_cannot_close_a_region_refuses() -> None:
     crippled = WalkGrammar(moves={**walked.moves, mode: moves},
                            leaves={**walked.leaves, mode: {**walked.leaves[mode], "V": 1}}, holds=walked.holds)
     with pytest.raises(AssertionError, match="no walk honours every anchor"):
-        draw_walk(plan=view, grammar=crippled, rng=random.Random(1), admits={}, guarded=frozenset())
+        draw_walk(plan=view, grammar=crippled, rng=random.Random(1), admits={}, guarded=frozenset(), unheld={})
 
 
 def check_a_forced_hold_is_never_a_move() -> None:
     """The walk's own step refuses a move across a static-pedal bar line."""
-    rules = bar_rules(plan=_static_block(_view()), admits={}, guarded=frozenset())
+    rules = bar_rules(plan=_static_block(_view()), admits={}, guarded=frozenset(), unheld={})
     line = next(i for i, r in enumerate(rules) if r.link == HOLD)
     here = rules[line].roots[0]
     other = next(r for r in natural_scale(rules[line + 1].key) if r != here)
     assert step(rule=rules[line], following=rules[line + 1], grammar=grammar(_GENRE),
                 state=(here, True, None, 0, False), root=other) is None
     assert NUMERALS[4] == token(root=here, key=rules[line].key), "a static pedal holds V"
+
+
+def check_an_unheld_bar_a_static_pedal_forces_a_hold_into_refuses() -> None:
+    """Chaz (C3 critique S3.2 item 9): a bar refusing a hold that a static pedal's forced HOLD enters is a contradiction
+    no walk crosses, so `bar_rules` names it instead of letting the placement skip silently. Must accept: the same
+    refusal one bar off the forced line, where nothing forces a hold."""
+    view = _static_block(_view())
+    block = view.pedals[view.block]
+    inside, before = block.first_bar + 1, block.first_bar
+    roots = frozenset(range(12))
+    with pytest.raises(AssertionError, match="a static pedal forces a hold into each"):
+        bar_rules(plan=view, admits={}, guarded=frozenset({inside}), unheld={inside: roots})
+    assert bar_rules(plan=view, admits={}, guarded=frozenset({before}), unheld={before: roots})[before - 1].unheld == roots

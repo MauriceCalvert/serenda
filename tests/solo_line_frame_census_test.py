@@ -38,10 +38,10 @@ from common.domain import FrameDraw, FramePlan, FrameWalkView, Passage
 from common.domain_frame_rules import FrameRules
 from common.note_event import midi_name
 from composition_model.solo_line_frame import placed_frame
-from composition_model.solo_line_frame_keys import coordinates, placement, section_anchors
+from composition_model.solo_line_frame_keys import coordinates, placement, section_anchors, walk_guards
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_view import frame_view, section_spans
-from composition_model.solo_line_frame_walk import frame_admits, guarded_bars, ranks_hold, walker_holds
+from composition_model.solo_line_frame_walk import frame_admits, ranks_hold, walker_holds
 from composition_model.solo_line_walk import backward, draw_walk, start_state
 from composition_model.solo_line_walk_anchors import NUMERALS, admitted_roots, bar_keys, natural_scale, token
 from composition_model.solo_line_walk_rules import bar_rules
@@ -156,7 +156,7 @@ def check_every_drawn_walk_keeps_the_anchors(genre: PassageGenre, index: int) ->
     anchoring, landing = _anchoring(plan), _landing(plan)
     for seed in genre.expected.seeds:
         degrees = draw_walk(plan=plan.walk, grammar=grammar(genre), rng=random.Random(seed),
-                            admits=plan.walk.admits, guarded=plan.walk.guarded)
+                            admits=plan.walk.admits, guarded=plan.walk.guarded, unheld=plan.walk.unheld)
         assert all(degrees[p.first_bar - 1] == 1 for p in plan.passages if p.figure == "pin")
         assert degrees[_span(plan, "approach")[0] - 1] == 5 and degrees[_span(plan, "summit")[0] - 1] == 5
         assert not _off(anchoring, degrees), f"{key} seed {seed}: bars {_off(anchoring, degrees)} off their anchors"
@@ -274,19 +274,20 @@ def _fixture_a(genre: PassageGenre) -> tuple:
     anchors = section_anchors(spans=spans)
     admits = frame_admits(keys=keys, passages=tuple(passages), anchors=anchors, floor=genre.compass[0], apex=apex,
                           rules=rules.passages)
-    return view, admits, admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits), passages
+    guards = walk_guards(spans=spans, passages=tuple(passages), pedal_holds=rules.pedal_holds)
+    return view, admits, admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits), guards
 
 
 @pytest.mark.parametrize("genre", declaring("fixture_a"))
 def check_fixture_a_every_bar_admits_a_root_but_no_walk_exists(genre: PassageGenre) -> None:
     spec = genre.expected.must_reject["fixture_a"]
-    view, admits, roots, passages = _fixture_a(genre)
+    view, admits, roots, (guarded, unheld) = _fixture_a(genre)
     assert all(roots), f"fixture (a) must reach the walk: bars {[i + 1 for i, r in enumerate(roots) if not r]} empty"
     key = parse_key(spec["key"])
     assert spec["roots"], "fixture (a) names the bars whose admitted numerals it holds"
     for bar, numerals in spec["roots"].items():
         assert {token(root=r, key=key) for r in roots[bar - 1]} == set(names(numerals)), f"bar {bar}"
-    rules = bar_rules(plan=view, admits=admits, guarded=guarded_bars(passages=tuple(passages)))
+    rules = bar_rules(plan=view, admits=admits, guarded=guarded, unheld=unheld)
     beta = backward(rules=rules, grammar=grammar(genre))
     assert start_state(rules=rules) not in beta[0]
     assert not all(forward(genre, rules, beta)), "census (a) must reject fixture (a): no bar reaches a live walk"
@@ -320,7 +321,7 @@ def check_fixture_b_walks_without_condition_two_and_no_walk_is_rank_clean(genre:
     plan, with_two, without = _fixture_b(genre, tuple(midi_of(w) for w in names(spec["walker"])))
     first, last = _span(plan, "home")
     assert all(not with_two[bar] for bar in range(first, last + 1)), "with (2) every home bar admits nothing"
-    rules = bar_rules(plan=plan.walk, admits=without, guarded=plan.walk.guarded)
+    rules = bar_rules(plan=plan.walk, admits=without, guarded=plan.walk.guarded, unheld=plan.walk.unheld)
     beta = backward(rules=rules, grammar=grammar(genre))
     counts = forward(genre, rules, beta)
     assert walks(counts) == spec["walks"]
@@ -336,7 +337,7 @@ def check_fixture_b_walks_without_condition_two_and_no_walk_is_rank_clean(genre:
 def check_fixture_b_chaz_walker_cannot_walk_even_without_condition_two(genre: PassageGenre) -> None:
     chaz = genre.expected.must_reject["fixture_b"]["chaz"]
     plan, _with_two, without = _fixture_b(genre, tuple(midi_of(w) for w in names(chaz)))
-    rules = bar_rules(plan=plan.walk, admits=without, guarded=plan.walk.guarded)
+    rules = bar_rules(plan=plan.walk, admits=without, guarded=plan.walk.guarded, unheld=plan.walk.unheld)
     assert start_state(rules=rules) not in backward(rules=rules, grammar=grammar(genre))[0]
 
 
@@ -352,7 +353,7 @@ def check_a_minor_late_draw_is_refused(genre: PassageGenre) -> None:
 # ------------------------------------------------------------------------------------------ `lands`, load-bearing
 def _placed_under(genre: PassageGenre, rules: FrameRules, draw: FrameDraw, key: str) -> FrameWalkView:
     """`draw` placed in `key` under `rules` -- a doctored copy of the loaded rules -- through the placement's own
-    functions (`placed_frame`'s steps, its memo and the committed file bypassed): the walk view, admits and guard."""
+    functions (`placed_frame`'s steps, its memo and the committed file bypassed): the walk view, admits and guards."""
     spans = section_spans(draw=draw, rules=rules)
     view = frame_view(draw=draw, rules=rules, home_key=key, spans=spans)
     _parsed, regions = bar_keys(plan=view)
@@ -361,12 +362,13 @@ def _placed_under(genre: PassageGenre, rules: FrameRules, draw: FrameDraw, key: 
                          open_strings=genre.open_strings, compass=genre.compass)
     found = placement(view=view, spans=spans, rules=rules, keys=keys, coords=coords, compass=genre.compass,
                       open_strings=genre.open_strings, grammar=grammar(genre))
-    return replace(view, admits=found.admits, guarded=guarded_bars(passages=found.passages))
+    guarded, unheld = walk_guards(spans=spans, passages=found.passages, pedal_holds=rules.pedal_holds)
+    return replace(view, admits=found.admits, guarded=guarded, unheld=unheld)
 
 
 def _ending_on(genre: PassageGenre, view: FrameWalkView, bar: int, numeral: str) -> tuple[int, int]:
     """(every walk of the placed `view`, the walks whose `bar` takes `numeral`), exactly."""
-    rules = bar_rules(plan=view, admits=view.admits, guarded=view.guarded)
+    rules = bar_rules(plan=view, admits=view.admits, guarded=view.guarded, unheld=view.unheld)
     beta = backward(rules=rules, grammar=grammar(genre))
     held = forward(genre, rules, beta, clean=lambda b, root: b != bar or token(
         root=root, key=rules[bar - 1].key) == numeral)

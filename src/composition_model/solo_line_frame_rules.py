@@ -23,7 +23,9 @@ that bar to two different degrees. The keys a section may leave out (`opens`, `k
 REGIONS a section may open are the frame's `keys` records by name: `home` one record mapping each mode to its
 itinerary label, every other key one record per mode. The MIDDLE pool (`pools.middle`, per mode, drawn after the
 head) names in each option the optional sections a draw keeps; a slice stating none draws one empty option in
-each mode, so every section sounds (G11). The SURFACE half of `passages.yaml` -- the grain, the
+each mode, so every section sounds (G11). `pedal_holds` is MANDATORY: one walk-hold rule per `pedals` record, every
+pedal named and no other key (L031), each one of `solo_line_frame_keys.PEDAL_HOLDS` (`cello_prelude_passage.md`
+S12). The SURFACE half of `passages.yaml` -- the grain, the
 figures, the re-fits, the head, the summit and the last bar -- is `solo_line_passage_rules.surface_rules`,
 held to the frame's metres.
 """
@@ -33,7 +35,7 @@ from functools import lru_cache
 
 from common.domain_frame import MODES
 from common.domain_frame_rules import HOME, FramePedal, FrameRules, FrameSection, PassageRules
-from composition_model.solo_line_frame_keys import DOMINANTS
+from composition_model.solo_line_frame_keys import DOMINANTS, PEDAL_HOLDS
 from composition_model.solo_line_frame_pins import PIN_CRITERIA
 from composition_model.solo_line_frame_records import at, checked, value_of
 from composition_model.solo_line_frame_walk import FALLS, MEMBERS, OTHERS
@@ -62,6 +64,14 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
     where = f"{slice_name}/{_FRAME}"
     timings = {mode: _options(doc=frame, path=("pools", "timing", mode), where=where) for mode in MODES}
     metres = tuple(tuple(m) for m in _options(doc=frame, path=("pools", "metre", "options"), where=where))
+    holds, pedals = (value_of(doc=frame, path=("pedal_holds",), where=where),
+                     at(doc=frame, path=("pedals",), where=where))
+    assert isinstance(holds, dict) and isinstance(pedals, dict) and set(holds) == set(pedals), (
+        f"{where}: pedal_holds states exactly one walk-hold rule per `pedals` record -- "
+        f"{sorted(pedals) if isinstance(pedals, dict) else pedals!r}, each named (L031: a silent pedal would pick its "
+        f"guard) and no other; got {holds!r}")
+    assert all(rule in PEDAL_HOLDS for rule in holds.values()), (
+        f"{where}: each pedal_holds rule is one of {PEDAL_HOLDS}, the rules the walk implements; got {holds!r}")
     rules = FrameRules(
         slice_name=slice_name, metres=metres, timings=timings,
         heads=by_metre(doc=frame, path=("pools", "head"), metres=metres, where=where, read=_options),
@@ -70,7 +80,7 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
         apex_above=value_of(doc=frame, path=("apex",), where=where),
         dominant=value_of(doc=frame, path=("dominant",), where=where),
         span=value_of(doc=frame, path=("span",), where=where),
-        sections=_sections(frame=frame, where=where),
+        sections=_sections(frame=frame, where=where), pedal_holds=dict(holds),
         passages=_passage_rules(slice_name=slice_name),
         surface=surface_rules(slice_name=slice_name, metres=metres))
     assert type(rules.apex_above) is int and type(rules.span) is int and all(

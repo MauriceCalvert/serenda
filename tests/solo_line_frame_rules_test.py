@@ -12,8 +12,9 @@ door kind, a stray record key -- built on the committed files of each genre decl
 records and rulings its file names -- and, past the records and under every genre, a frame naming two cadence spans,
 a section omitting its `timing`, `applied`, `anchor` or `lands` or naming no timing (L031), a head pool naming a metre
 the metre pool does not draw or silent on one it does (G3), a pin order the placement does not implement, and each
-MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_bass` and its `near` and `member` (G8)
--- absent, or naming a value the engine does not implement. `anchor: none` loads as a section with no anchor, and
+MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_bass` and its `near` and `member` (G8),
+`pedal_holds` (C3, `cello_prelude_passage.md` S12) -- absent, or naming a value the engine does not implement; and
+`pedal_holds` missing a `pedals` record or naming a key no `pedals` record is. `anchor: none` loads as a section with no anchor, and
 `lands: none` as one fixing no last bar.
 
 The NAMED KEY REGIONS and `lands` (C2, `cello_prelude_passage.md` S5.4 G9, G10) refuse, each naming the fix: a
@@ -56,14 +57,15 @@ _UNDRAWN = "5/4"                  # a metre label no pool draws
 _OFF_SCALE = "VIII"               # a degree no numeral names
 # The records every slice must state (P5), each by the file and top-level key that holds it.
 _MANDATORY = (("frame.yaml", ("dominant",)), ("passages.yaml", ("other",)), ("passages.yaml", ("spacing",)),
-              ("passages.yaml", ("departure_bass",)))
+              ("passages.yaml", ("departure_bass",)), ("frame.yaml", ("pedal_holds",)))
 # A value of each mandatory record the engine does not implement: the file, the record (and key in its value), the
 # value, and what the refusal names.
 _UNKNOWN = (("frame.yaml", ("dominant",), "highest", "dominant is one of"),
             ("passages.yaml", ("spacing",), 0, "spacing is whole semitones, at least 1"),
             ("passages.yaml", ("spacing",), "wide", "spacing is whole semitones, at least 1"),
             ("passages.yaml", ("departure_bass", "near"), "high", "departure_bass.near is whole semitones"),
-            ("passages.yaml", ("departure_bass", "member"), "root", "departure_bass.member one of"))
+            ("passages.yaml", ("departure_bass", "member"), "root", "departure_bass.member one of"),
+            ("frame.yaml", ("pedal_holds", "dominant"), "twice", "each pedal_holds rule is one of"))
 
 
 def _doc(genre: PassageGenre, name: str) -> dict:
@@ -99,12 +101,13 @@ def check_the_committed_rules_load(genre: PassageGenre) -> None:
 @pytest.mark.parametrize("genre", each_genre())
 def check_the_mandatory_records_load_as_the_expectation_file_states(genre: PassageGenre) -> None:
     """The VALUE each slice states for its mandatory records (P5) -- the dominant coordinate (G4), the other rank
-    (G7), the fall's spacing (G5) and the departure's bass (G8) -- as loaded: a wrong value is caught here, by name,
+    (G7), the fall's spacing (G5), the departure's bass (G8) and each pedal's walk-hold rule (S12) -- as loaded: a wrong value is caught here, by name,
     not only through the census numbers it would move (Chaz, commit 5's review)."""
     rules, expected = load_frame_rules(slice_name=genre.slice), genre.expected.rules
     passages = rules.passages
     assert (rules.dominant, passages.other, passages.spacing) == (expected.dominant, expected.other, expected.spacing)
     assert {"near": passages.departure_near, "member": passages.departure_member} == dict(expected.departure_bass)
+    assert dict(rules.pedal_holds) == dict(expected.pedal_holds)
 
 
 def _each_file() -> list[object]:
@@ -331,6 +334,29 @@ def check_an_absent_mandatory_record_refuses(genre: PassageGenre, monkeypatch: p
         load_frame_rules(slice_name=genre.slice)
     load_frame_rules.cache_clear()
 
+
+
+def _each_pedal_hold_key() -> list[object]:
+    return [pytest.param(genre, kind, id=f"{genre.stem}-{kind}") for genre in GENRES for kind in ("missing", "stray")]
+
+
+@pytest.mark.parametrize("genre, kind", _each_pedal_hold_key())
+def check_pedal_holds_naming_other_than_the_pedals_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch,
+                                                           kind: str) -> None:
+    """L031 (C3, S12): `pedal_holds` states one rule per `pedals` record, every pedal named and no other key -- a pedal
+    left out (its guard would be picked by silence) and a key naming no pedal (a rule nothing reads) each refuse,
+    naming the pedals."""
+    doc = _doc(genre, "frame.yaml")
+    rules = doc["pedal_holds"]["value"]
+    assert set(rules) == set(doc["pedals"]), "the committed file names every pedal once"
+    if kind == "missing":
+        del rules[next(iter(doc["pedals"]))]
+    else:
+        rules["nowhere"] = "once"
+    _loaded_with(monkeypatch, "frame.yaml", doc)
+    with pytest.raises(AssertionError, match="pedal_holds states exactly one walk-hold rule per `pedals` record"):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
 
 def _each_departure_key() -> list[object]:
     return [pytest.param(genre, key, id=f"{genre.stem}-{key}") for genre in GENRES for key in ("near", "member")]

@@ -87,7 +87,8 @@ _TABLES = frozenset({"seeds", "gate", "rules", "surface", "combinations", "place
                      "pins", "one_path", "m2_paths", "home_paths", "registered", "summits", "pedal_keys",
                      "must_reject"})
 _RULES = frozenset({"metres", "heads", "timings", "middle", "order", "lengths", "late", "section_timings", "applied",
-                    "gestures", "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass"})
+                    "gestures", "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass",
+                    "pedal_holds"})
 _JOIN = "+"                        # a combination's middle: its roles joined, written only where it keeps any
 _SURFACE = frozenset({"grain", "summit_run", "heads", "fall", "open_pin", "stopped_second_beat"})
 _COUNTS = frozenset({"candidate", "skipped", "walks", "realisations"})
@@ -133,8 +134,9 @@ Metre = tuple[int, int]
 class FrameExpected:
     """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre, the middle
     pool per mode (G11: one empty option where the slice states none), and the values of the records every slice must
-    state (`cello_prelude_passage.md` S5.4 G4, G5, G7, G8) -- the dominant
-    coordinate, the other rank, the fall's spacing and the departure's bass as `{near, member}`."""
+    state (`cello_prelude_passage.md` S5.4 G4, G5, G7, G8; S12) -- the dominant
+    coordinate, the other rank, the fall's spacing, the departure's bass as `{near, member}` and the walk-hold rule
+    of each pedal (`pedal_holds`, pedal -> rule)."""
     metres:          tuple[Metre, ...]
     heads:           Mapping[Metre, tuple[int, ...]]
     timings:         Mapping[str, tuple[str, ...]]
@@ -152,6 +154,7 @@ class FrameExpected:
     other:           str
     spacing:         int
     departure_bass:  Mapping[str, object]
+    pedal_holds:     Mapping[str, str]
 
 
 @dataclass(frozen=True)
@@ -269,7 +272,8 @@ def expected_from(*, doc: object, where: str) -> Expected:
             section_timings=frozenset(tuple(t) for t in rules["section_timings"]), applied=tuple(rules["applied"]),
             gestures=tuple(rules["gestures"]), span=rules["span"], pin_degrees=tuple(rules["pin_degrees"]),
             walker_step=rules["walker_step"], dominant=rules["dominant"], other=rules["other"],
-            spacing=rules["spacing"], departure_bass=dict(rules["departure_bass"])),
+            spacing=rules["spacing"], departure_bass=dict(rules["departure_bass"]),
+            pedal_holds=dict(rules["pedal_holds"])),
         surface=SurfaceExpected(
             grain=Fraction(surface["grain"]), summit_run=per_metre(surface["summit_run"], int),
             heads=per_metre(surface["heads"], dict), fall=per_metre(surface["fall"], cycle_of),
@@ -450,7 +454,7 @@ def grammar(genre: PassageGenre) -> WalkGrammar:
 
 def plan_rules(genre: PassageGenre, plan: FramePlan) -> tuple[tuple[BarRule, ...], list[dict[State, float]]]:
     """The placed plan's bar rules under its own conditioning, and the backward pass over them."""
-    rules = bar_rules(plan=plan.walk, admits=plan.walk.admits, guarded=plan.walk.guarded)
+    rules = bar_rules(plan=plan.walk, admits=plan.walk.admits, guarded=plan.walk.guarded, unheld=plan.walk.unheld)
     return rules, backward(rules=rules, grammar=grammar(genre))
 
 

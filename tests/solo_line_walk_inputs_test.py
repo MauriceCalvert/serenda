@@ -12,6 +12,9 @@ the plan's anchors:
   * `guarded` (1-based bars) and the walk state's `held`: a second consecutive hold into a guarded bar is
     refused, so a guarded passage never sounds one root three bars running. With nothing guarded every
     held state weighs what its unheld twin does, so a plan that guards nothing draws as it did before the flag;
+  * `unheld` (guarded bar -> roots, C3, `cello_prelude_passage.md` S12): a hold into the bar on one of its roots is
+    refused and every other link keeps its weight and state; a bar outside `guarded`, and a view naming a bar
+    outside the piece, an unguarded bar, an empty root set or a root that is no pitch class, each refuse;
   * `plain` (1-based bars): never an applied dominant, and passed over before its coin is drawn.
 
 The plan walked here is a FRAME's, with nothing conditioned: the first passage-engine genre's first gate plan (the
@@ -67,13 +70,13 @@ def _grammar() -> WalkGrammar:
 def _frame() -> tuple[FrameWalkView, tuple[BarRule, ...], list]:
     """The genre's first gate plan with nothing conditioned: its walk view, its bar rules and the backward weights."""
     plan = gate_plans(_GENRE)[0].walk
-    rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
+    rules = bar_rules(plan=plan, admits={}, guarded=frozenset(), unheld={})
     return plan, rules, backward(rules=rules, grammar=_grammar())
 
 
 def _bar(*, guard: bool, closes: bool) -> BarRule:
     """A free bar of C major: every natural-scale root, its link drawn by the grammar."""
-    return BarRule(key=_C_MAJOR, region=0, closes=closes, roots=_SCALE, link=None, guard=guard)
+    return BarRule(key=_C_MAJOR, region=0, closes=closes, roots=_SCALE, link=None, guard=guard, unheld=frozenset())
 
 
 def _passage(*, guarded: bool) -> tuple[BarRule, ...]:
@@ -144,7 +147,7 @@ def check_the_chain_walks_a_plan_carrying_only_the_walk_plan_fields() -> None:
 
     def chain(walked: object) -> tuple:
         rng = random.Random(3)
-        walk = draw_walk(plan=walked, grammar=_grammar(), rng=rng, admits={}, guarded=frozenset())
+        walk = draw_walk(plan=walked, grammar=_grammar(), rng=rng, admits={}, guarded=frozenset(), unheld={})
         secondaries = applied_dominants(plan=walked, walk=walk, shares=shares, rng=rng, plain=frozenset())
         return walk, secondaries, walk_grid(plan=walked, walk=walk, secondaries=secondaries,
                                             key_journey=[(r.first_bar, r.key) for r in plan.regions], cadences=[])
@@ -183,7 +186,7 @@ def check_an_empty_bar_is_visible_to_the_search_without_refusing() -> None:
     with pytest.raises(AssertionError, match=f"bar {bar} admits no root.*the line engine admits there"):
         admitted(plan=plan, keys=keys, regions=regions, admits={bar: off_scale})
     with pytest.raises(AssertionError, match=f"bar {bar} admits no root"):
-        bar_rules(plan=plan, admits={bar: off_scale}, guarded=frozenset())
+        bar_rules(plan=plan, admits={bar: off_scale}, guarded=frozenset(), unheld={})
 
 
 def check_admits_narrows_its_bar_and_every_draw_keeps_to_it() -> None:
@@ -196,10 +199,11 @@ def check_admits_narrows_its_bar_and_every_draw_keeps_to_it() -> None:
     off_scale = frozenset(range(12)) - frozenset(natural_scale(keys[bar - 1]))
     narrowed = admitted_roots(plan=plan, keys=keys, regions=regions, admits={bar: kept | off_scale})
     assert narrowed[bar - 1] == kept, "a root the anchors refuse is never admitted"
-    conditioned = bar_rules(plan=plan, admits={bar: kept}, guarded=frozenset())
+    conditioned = bar_rules(plan=plan, admits={bar: kept}, guarded=frozenset(), unheld={})
     assert conditioned[bar - 1].roots == tuple(kept)
     assert conditioned[:bar - 1] + conditioned[bar:] == rules[:bar - 1] + rules[bar:], "only its bar narrows"
-    walk = draw_walk(plan=plan, grammar=_grammar(), rng=random.Random(0), admits={bar: kept}, guarded=frozenset())
+    walk = draw_walk(plan=plan, grammar=_grammar(), rng=random.Random(0), admits={bar: kept}, guarded=frozenset(),
+                     unheld={})
     assert natural_scale(keys[bar - 1])[walk[bar - 1] - 1] in kept, f"draw_walk left bar {bar}"
     beta_kept = backward(rules=conditioned, grammar=_grammar())
     for seed in range(_DRAWS):
@@ -214,7 +218,7 @@ def check_a_bar_outside_the_piece_refuses() -> None:
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
         admitted_roots(plan=plan, keys=keys, regions=regions, admits={0: frozenset({_TONIC})})
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
-        bar_rules(plan=plan, admits={}, guarded=frozenset({plan.bars + 1}))
+        bar_rules(plan=plan, admits={}, guarded=frozenset({plan.bars + 1}), unheld={})
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
         applied_dominants(plan=plan, walk=(1,) * plan.bars, shares=load_applied(slice_name=_GENRE.walk_grammar),
                           rng=_Coins(), plain=frozenset({0}))
@@ -284,6 +288,42 @@ def check_held_states_mirror_the_unheld_ones_when_nothing_is_guarded() -> None:
     guarded = backward(rules=_passage(guarded=True), grammar=_grammar())
     assert any({s[:4]: w for s, w in live.items() if s[4]} != {s[:4]: w for s, w in live.items() if not s[4]}
                for live in guarded), "a guard must make some held state weigh differently"
+
+
+def check_an_unheld_root_refuses_exactly_the_hold_on_it() -> None:
+    """Over every state and every root, into a guarded bar whose `unheld` names the tonic: the link is refused exactly
+    when it is a hold on the tonic, and every other link -- a hold on another root, every move -- is the one the bar
+    takes with nothing unheld, weight and state (must-accept); a hold the grammar allows is refused somewhere, so the
+    rule is tested."""
+    here = _bar(guard=True, closes=False)
+    following = _bar(guard=True, closes=False)
+    unheld = replace(following, unheld=frozenset({_TONIC}))
+    refused = kept = 0
+    for state in product(_SCALE, (False, True), _LASTS, _RUNS, (False, True)):
+        for root in following.roots:
+            open_ = step(rule=here, following=following, grammar=_grammar(), state=state, root=root)
+            got = step(rule=here, following=unheld, grammar=_grammar(), state=state, root=root)
+            if root == state[0] == _TONIC:
+                assert got is None, f"{state} -> {root}: a hold on an unheld root was let through"
+                refused += open_ is not None
+                continue
+            assert got == open_, f"{state} -> {root}: `unheld` changed a link it does not name"
+            kept += got is not None and root == state[0]
+    assert refused > 0 and kept > 0, "no allowed hold was refused, or no other hold kept: the fixture tests nothing"
+
+
+def check_unheld_off_the_guarded_bars_refuses() -> None:
+    """`bar_rules` refuses an `unheld` bar the guard does not watch; the frame's view refuses one outside the piece, off
+    `guarded`, with no root, or with a root that is no pitch class."""
+    plan, _rules, _beta = _frame()
+    with pytest.raises(AssertionError, match="that are not guarded"):
+        bar_rules(plan=plan, admits={}, guarded=frozenset({2}), unheld={3: frozenset({_TONIC})})
+    for guarded, unheld in ((frozenset({2}), {plan.bars + 1: frozenset({_TONIC})}),
+                            (frozenset({2}), {3: frozenset({_TONIC})}), (frozenset({2}), {2: frozenset()}),
+                            (frozenset({2}), {2: frozenset({12})})):
+        with pytest.raises(AssertionError, match="outside 1-|`unheld` maps GUARDED bars"):
+            replace(plan, guarded=guarded, unheld=unheld)
+    assert replace(plan, guarded=frozenset({2}), unheld={2: frozenset({_TONIC})}).unheld == {2: frozenset({_TONIC})}
 
 
 # --- plain -----------------------------------------------------------------------------------------
