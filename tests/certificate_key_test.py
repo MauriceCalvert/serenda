@@ -120,3 +120,17 @@ def check_slots_must_be_the_consorts_voices_in_order(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="not the consort's voices"):
         certificate_key(slots=[swapped, slot], scale="data/tuning/werck3.scl", scale_path=_WERCK3,
                         tonic="C", reference_hz=415.0, temperament=temperament)
+
+
+def check_an_fx_source_keys_the_same_with_lf_or_crlf_line_endings(tmp_path: Path) -> None:
+    """HOLD (2026-09-21): a tool rewrote organ.rpp with LF and it was certified at once, and no
+    CRLF checkout ever matched. The key is the checkout's CRLF form, whatever is on disk -- and a
+    real content change still stales it (the test above)."""
+    slot = _slot(tmp_path)
+    crlf = _key(slot)
+    text: bytes = slot.fx_path.read_bytes()
+    assert b"\r\n" in text or b"\n" in text
+    slot.fx_path.write_bytes(text.replace(b"\r\n", b"\n"))
+    lf = _key(slot)
+    slot.fx_path.write_bytes(text.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    assert _key(slot) == lf == crlf

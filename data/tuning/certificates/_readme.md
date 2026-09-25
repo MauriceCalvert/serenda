@@ -30,7 +30,8 @@ declared temperament, once through the library's own (#0469) — and each note c
 ## What a file holds
 
 - `consort`, and `key` — the content it was measured under (`src/publisher/certificate_key.py`):
-  per voice its index (the MIDI channel), mix, fx_source path and hash, every SFZ file its
+  per voice its index (the MIDI channel), mix, fx_source path and hash (of its CRLF checkout
+  form, whatever line endings the file on disk has: `.gitattributes` pins `*.rpp` to CRLF), every SFZ file its
   TUNED patch copy loads with their hashes, and its compass; for the consort the scale file's
   hash, tonic, reference pitch and the 12 tempered offsets.
 - `probe.passes` — notes per key per band.

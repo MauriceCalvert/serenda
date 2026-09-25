@@ -5,7 +5,8 @@ stale instead of silently still in force.
 Per voice:
 
 - **its index** -- the MIDI channel it sounds on;
-- **its mix** and **the fx_source it resolves to**, hashed: the saved Sforzando state holds which
+- **its mix** and **the fx_source it resolves to**, hashed in its checkout form (CRLF, as
+  ``.gitattributes`` pins every ``.rpp``): the saved Sforzando state holds which
   library patch it names and the A4 reference (``globalTuning``);
 - **every SFZ file its TUNED copy loads** (``publisher.temperament``, #0469), includes too,
   hashed: the text holds every key's ``tune=`` -- the temperament itself -- and ``pitch_random``;
@@ -33,6 +34,8 @@ from publisher.sfz_keys import sounding_keys
 from publisher.temperament import Temperament, patch_files, tuned_patch_path
 
 _OFFSET_DECIMALS: int = 3
+_CRLF: bytes = b"\r\n"
+_LF: bytes = b"\n"
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,15 @@ def instrument_compass(instrument: str) -> tuple[int, int]:
 def _sha256(path: Path) -> str:
     assert path.is_file(), f"{path} does not exist, so the temperament certificate cannot key it"
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _checkout_sha256(path: Path) -> str:
+    """An fx_source's hash in the form every checkout holds it: CRLF line endings (.gitattributes
+    pins ``*.rpp`` to CRLF), whatever the file on disk has. A tool that rewrites an fx_source
+    with LF and certifies at once then keys the same bytes a checkout will give; on 2026-09-21
+    the organ's certificate hashed an LF organ.rpp, and no checkout ever matched it."""
+    assert path.is_file(), f"{path} does not exist, so the temperament certificate cannot key it"
+    return hashlib.sha256(path.read_bytes().replace(_CRLF, _LF).replace(_LF, _CRLF)).hexdigest()
 
 
 def sounding_compass(instrument: str, patches: Sequence[Path]) -> tuple[int, int]:
@@ -84,7 +96,7 @@ def _voice_key(slot: VoiceSlot, temperament: Temperament) -> dict:
         f"and tools/certify_temperament.py write them before keying a certificate")
     return {"index": slot.index, "mix": slot.mix,
             "compass": list(sounding_compass(slot.instrument, patches)),
-            "fx_source": slot.fx_source, "fx_source_sha256": _sha256(slot.fx_path),
+            "fx_source": slot.fx_source, "fx_source_sha256": _checkout_sha256(slot.fx_path),
             "patches": [{"file": f.as_posix(), "sha256": _sha256(f)}
                         for patch in patches for f in patch_files(patch)]}
 

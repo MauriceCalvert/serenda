@@ -47,6 +47,17 @@ src/analysis/workflows/*.js  text eol=lf
 # the one that arrives broken.
 workflow/tools/lawcheck/pre-commit.sample  text eol=lf
 
+# REAPER projects (the fx_sources and the reverb buses): a temperament certificate
+# keys each consort on its fx_source's hash (publisher.certificate_key, #0412), and
+# every certificate was taken on a Windows checkout, where text=auto checks these
+# out CRLF. On 2026-09-21 a tool rewrote organ.rpp with LF and it was certified at
+# once; that certificate matched no checkout ever made, so every organ render was
+# refused until someone re-certified. Pin CRLF -- the form REAPER writes on Windows
+# and every committed certificate hashes -- so a checkout on any machine matches.
+# certificate_key hashes that same CRLF form whatever the file on disk holds, so a
+# tool writing LF cannot certify a form no checkout has either.
+*.rpp  text eol=crlf
+
 # The post-commit auto-publish hook: identical constraint, a third consumer. A
 # POSIX sh script copied VERBATIM into .git/hooks/ by install_git_hooks.py, so a
 # CR in the shebang would make it an invalid interpreter path. Pin LF so the
