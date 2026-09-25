@@ -427,6 +427,18 @@ still prints a per-voice reading of any piece, as a diagnostic: it cannot certif
 samples tune themselves, and read a flute whose bends reach it at full size as EQUAL (#0409,
 #0412).
 
+**Key-to-key evenness** — how evenly each instrument of a consort sounds across its keys (a sample
+that pops, a register that sinks), rendered and read in seconds a consort:
+
+```
+.venv\Scripts\python.exe tools\measure_key_evenness.py --consort <consort>
+```
+
+It prints each voice's spread, register trend, neighbour jumps net of the trend (with the samples
+they fall between) and a verdict, and writes `output\key_evenness\<consort>.yaml`. Re-run it
+whenever a patch changes. `--scale-mid <x.mid>` writes a slow chromatic scale of the same voices
+at the same fixed dynamic, for the ear. The method: `src\publisher\_readme.md` §5.1.
+
 ---
 
 ## 4. Publish (the packaged deliverable)

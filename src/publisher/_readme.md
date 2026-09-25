@@ -82,6 +82,10 @@ instrument compass chart:
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
 | `scala.py`, `temperament.py`, `sfz_temper.py`, `recording_pitch.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the tuned patch copy every render loads it through (with `sfz_temper.py`, the key-by-key SFZ tuner, #0469), where each note of a recording actually sounds (the per-note FFT), and the per-piece diagnostic reading of those pitches voice by voice (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `temperament_probe.py`, `probe_shift.py`, `probe_reading.py`, `sfz_keys.py`, `certificate_key.py`, `certificate_io.py`, `temperament_certificate.py` | certifying renders in temperament (#0412): the chromatic probe a consort plays once, the paired spectral shift of each probe note between its two renders, the per-band fit and reference pitch read back from them, which keys a patch can sound, what a certificate is keyed by, certificates as repo data (`data/tuning/certificates/`), and the rule and the render gate. |
+| `sfz_regions.py`, `sfz_blocks.py`, `sfz_extend.py`, `sfz_regulate.py`, `regulation_record.py` | reading and rewriting SFZ patches: every region with the opcodes it inherits (the one full-scope tokenizer, which `sfz_temper.py` tunes with), the one-opcode-a-line form the rewriters edit, a compass extended by transposing its outermost sample (`tools/extend_sfz_compass.py`), and a rank REGULATED so every sample sounds at one loudness, with its trims committed as data (`tools/regulate_sfz.py`, [`../../data/tuning/regulation/`](../../data/tuning/regulation/_readme.md)). |
+| `key_evenness.py` | how evenly an instrument sounds from key to key, read from one loudness per key (`tools/measure_key_evenness.py` renders and reads them): its spread, its neighbour JUMPS net of the register trend (a recording artefact at a sample boundary) and the TREND itself in dB per octave (maybe the instrument's character) -- see [§5.1](#51-key-to-key-evenness). |
+| `rpp_sforzando.py`, `rpp_sforzando_cegp.py`, `reaper_hidden_desktop.py` | the fx_sources' Sforzando state: repointing the SFZ path baked into an `.rpp` (`tools/fix_rpp_sample_paths.py`), the byte codec of that plugin state, and running REAPER on a desktop no one sees. |
+| `reverb_ir.py`, `wet_ir.py` | the reverb buses' rooms: the impulse response a bus convolves with, pointed at the repo's copy for each render (#0240, #0470), and the wet-only copy of an IR with its direct sound removed (`tools/derive_wet_ir.py`). |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
@@ -254,6 +258,28 @@ remains as a **diagnostic**: a per-voice reading of one piece's audio (the mix f
 every voice; `--voice N` for a stem). It is not the gate, and on a voice whose samples tune
 themselves its verdict is not evidence.
 
+### 5.1 Key-to-key evenness
+
+Every instrument is a sample set recorded note by note, each at whatever level its session gave
+it, so a key can pop or a line sink (the organ's top octave sat 5 dB under its tenor until it was
+regulated, 2026-09-25). One command reads every measured voice of a consort key by key:
+
+```
+.venv\Scripts\python.exe tools\measure_key_evenness.py --consort <consort>
+```
+
+Each key of the voice's certified compass is played alone, 8 times, at one fixed dynamic (the
+middle of its humanisation velocity window, and a flat CC1 for a VPO patch), through the
+consort's own tuned and certified tracks but CENTRED, dry and unnormalised; each note is read as
+BS.1770 loudness over 0.2-0.95 s (sustained) or 0-0.5 s (plucked or struck, where the attack is
+the loudness). It prints, per voice, the spread, the register trend in dB per octave, every
+neighbour jump over 2 dB NET of that trend with the two samples it falls between, the samples'
+own stereo balance range (what a panned seat turns into loudness), and a verdict:
+`artefact jumps` / `register trend` / `even` (`key_evenness.py`). Readings land in
+`output\key_evenness\<consort>.yaml`; the probe render is deleted. A reading is a measurement,
+not a fix: a jump is almost always a recording artefact, a trend may be the instrument's
+character, and changing either is the operator's call by ear.
+
 ---
 
 ## 6. The reverb room
@@ -263,9 +289,11 @@ recording of a real church (St Margaret's, NCEM York) — so the whole consort
 sounds as if playing together in one space. Each voice's `send` (in its consort
 descriptor, `[0,1]`) sets its **apparent distance**: more send = further back.
 
-There is exactly **one** room ([`fx_sources/reverb_bus.rpp`](fx_sources) +
-`fx_sources/ir/`), configured once by hand; the generator clones it and routes one
-`AUXRECV` per voice. Full concept, IR sourcing, and the one-time bus build:
+A render sounds in exactly **one** room, configured once by hand: the chamber
+([`fx_sources/reverb_bus.rpp`](fx_sources), St Margaret's), or the one its consort names with
+`reverb_room:` from `reaper.yaml` `reverb_rooms` (the organ plays in the Lady Chapel, St Albans,
+`fx_sources/reverb_bus_organ.rpp`); the IRs live in `fx_sources/ir/`. The generator clones the
+room's bus and routes one `AUXRECV` per voice. Full concept, IR sourcing, and the one-time bus build:
 [`../../docs/Tier5_Guides/reverb_setup.md`](../../docs/Tier5_Guides/reverb_setup.md).
 Reverb is **on by default**; render `--no-reverb` for a dry mix.
 
