@@ -47,6 +47,28 @@ rulings:
       violin_prelude.md S11.15): the build extended Q15's three quoted values to the records tagged with
       this id, each a provisional door, retired at V2 by the passage tables. The operator's release of the
       four V1 pieces (2026-09-24) is his ear on their sound, not a ratification of these records
+  goal-2026-09-24:
+    date: '2026-09-24'
+    ruling: >-
+      the operator's unattended /goal delegation for the cello rewrite, "continue unattended as far as
+      possible ... if you need musical opinion, ask Bob. Make sensible decisions yourself"
+      (cello_prelude_passage.md S7.0): the violin V1's values the operator released by ear ("all 4 are
+      astounding") are the crude first piece's scale (F9), and the cello texture sentence (S4.2), every clause
+      quoted from the ear record, is Bob's acceptance line: "One unbroken running line of semiquavers, heard
+      as 2 melodies, a soprano and a bass, connected by the rolling chords. The bass sounds in a fixed
+      register and on a fixed beat, every bar, without exception; the soprano moves by step. One semiquaver
+      shape is held for stretches while the harmony changes under it, re-voiced bar by bar, so that what the
+      listener hears changing is the chord and the register, never the pattern. In pedal passages the
+      recurring pitch is a fixed voice against a voice walking by step, and an open string rings again and
+      again. The key is stated at the start over a tonic pedal figure that returns, and the opening comes
+      back; the line climbs to a summit by a run, never a jump, and a dominant pedal and a cadential 6/4 peak
+      end in a real cadence, on the final note."
+  goal-2026-09-25:
+    date: '2026-09-25'
+    ruling: >-
+      the operator's unattended /goal for C2, the cello's middle (cello_prelude_passage.md S11): "continue
+      unattended as far as possible. you have unlimited permissions, including to commit,merge,ff,prune. if you
+      need musical opinion, ask Bob. Make sensible decisions yourself."
 
 # ---------------------------------------------------------------------------------------------------
 # POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
