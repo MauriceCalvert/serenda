@@ -157,7 +157,8 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   of `docs/Tier3_Design/violin_prelude.md` §11) and `cello_prelude` (C1 of
   `docs/Tier3_Design/cello_prelude_passage.md`; the cello's weave engine is deleted). Each draws its own metre
   and key itinerary from the seed, and a brief whose metre or key journey is not the drawn one is refused; the
-  frame also fixes the length (the violin 22–29 bars, the cello's gate 22–27).
+  frame also fixes the length (the violin 22–29 bars; the cello 23–32 since C2 -- M1 two bars, then one or two
+  two-bar keys after the pin as the drawn middle says, `cello_prelude_passage.md` §11 -- where C1's ran 22–27).
   - **Violin.** V1's gate is four pre-registered pieces, each composed ONCE and read blind (§11.12):
     `--home-key B --seed 1004`, `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's
     ear on 2026-09-24 (§11.15). They are the taste baseline V2 and the cello are read against. They were rendered
@@ -168,7 +169,9 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     `E --seed 1002` (4/4, 27), `Eb --seed 1012` (3/4, 22). **Read 2026-09-25 (§7.16): 1 of 4 FIT (F minor), 30
     of 31 credits, so C1 has not landed**; the next stage is §6.5's one redesign round. They are rendered with
     `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks --intensity 0.4`, then
-    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. Every tonic places but **B major, which refuses** at
+    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. **C2** (§11) is built on
+    `s/cello-c2`, NOT registered or composed: the same four seeds now draw 25, 25, 30 and 25 bars (F minor one key
+    after the pin; F♯ minor, E and E♭ two). Every tonic places but **B major, which refuses** at
     the coordinates (the apex D♯5 lies above the cello's compass top D5). C, C minor, G and G minor place, but
     sound their tonic or dominant pedal on a source's own open string (a landmark by construction, §7.13), so no
     gate piece is in them. **C1 is released for its four gate keys only** (§7.2): every other key composes (102/102 placements, 0 errors), but C, C♯, D, C minor, C♯ minor, D minor and E♭ minor are **known-faulty, bottom-heavy** (the operator's *"tessitura leans heavily to the bottom"*), and G, G minor, A♭, A, B♭, A minor, G♯ minor, B minor and B♭ minor sit **high, out of family**, until the register stage. The faults Bob is predicted to name, most likely first (§7.13): the mechanical,

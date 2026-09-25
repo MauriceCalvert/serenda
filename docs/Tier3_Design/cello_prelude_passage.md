@@ -1,7 +1,9 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
 **Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
-renders; §7.18), THEN COMMIT 9 (the survivor renames).** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FOURTH COMMIT on
+`s/cello-c2` -- named key regions, `lands`, the landmark reader by class, the appended middle draw, the cello's
+records -- measured, NOT composed for its registered pairs; its seams (S5) and its registration follow.** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
 31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
 build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
@@ -314,6 +316,9 @@ The cello's `_population.yaml`: `catalogue: [BWV 1006 … BWV 1012]`, `form: [BW
 | **G6** free-bass hold | V1's hold could strand the departure's bass on a member with no voicing: 7–10 of 10 sampled lines failed per minor combination with spacing 7 (M §9) | none (correctness) | none | The free bass holds, or moves, only among members that carry a voicing. V1 would have asserted where this differs; the violin's whole 24-tonic census never reaches that case (measured exact on the prototype) | 5 |
 | **G7** the other rank | V1's `far` lets O take W's pitch class: the hollow octave pin bars (violin D2) | `other: far` | `other: distinct` | `other_pitches(other)`; the admits and the re-fit share it. Pitch-class exclusion ONLY; V1.1b's hold-or-step and figured beat 2 are not part of it, and V1.1 must name its rule anew rather than redefine `distinct` (a redefinition would move cello notes with no cello gate) | record exists; `distinct` 6 |
 | **G8** the departure's bass | V1 entered at `pin.near` (T+12): the violin's D3, *"the floor jumps … peak spent early"*. Bach's departure applied dominants stand on their THIRD (slice B §1: A7/C♯, C7/E, D/F♯, F7/A, B♭7/D, E7/G♯), the third the lowest note in 4 of 6 (1007/1 6, 1010/1 13, 1011/1 16, 1012/1 7) | `departure_bass: {near: 12, member: nearest}` | `{near: 7, member: third}` | Below | record 5; `third` 6 |
+| **G9** named key regions (C2, §11) | C2's middle visits two or three more keys after the pin (K-1, K-2: vi / iv, then IV / ♭VI); V1's code named exactly two regions (`REGIONS = (home, departure)`), so a third key needed a new field per key | `keys: {home, departure}`, opened as before | `keys: {home, departure, second, third}` | `REGIONS` → `HOME`; `FrameRules.keys`; the loader holds the keys stated to the keys opened, `home` among them, the first section opening `home`, every non-home key a record per mode (`solo_line_frame_rules._keys`) | C2 1 (code); 4 (records) |
+| **G10** `lands`, a section's LAST bar (C2, §11) | K-4 (7/7): a middle key is CONFIRMED by V–I at the bar line; without a last-bar anchor M1 walks V V into the pin's I⁶₄ on 2,376 of 6,930 walks of E major 3/4 early 1 (measured) — B's *"only touched, never confirmed"* | `lands: none` ×10, *"restated as a record under goal-2026-09-25, value unchanged"* | M1, M3, M4 `lands: confirmed` (I); `none` elsewhere | `FrameSection.lands`, resolved through `anchors` like `anchor`; `solo_line_frame_keys.section_anchors`; a section that can be one bar long fixing two degrees refused in the LOADER | C2 1 (code); 4 (records) |
+| **G11** the middle pool (C2, §11) | the frozen middle all three C2 designs shared (C2 critique: 1–2 note-level middles per placement over 40 streams) — V001 and *"surface variety is not real variety"* | no `pools.middle`: each mode's one empty option, every section sounds (the draw appends one inert `choice`) | `pools.middle` per mode: `[M3, M4]` (legs) or `[M3]` (one key after the pin) | `FrameRules.middles`; `drawn_frame` APPENDS `rng.choice(rules.middles[mode])` after the head; `frame_draw(..., middle)` keeps an optional section only when the middle names it; `FrameDraw.middle` | C2 3 (code); 4 (records) |
 
 **G8, specified exactly** (Chaz fix 7). `_free_bass` enters, on the departure passage's FIRST bar, on the member
 (`nearest`) or the chord's third (`third`) nearest T+`near`, ties lower. The root is read from the chord's own
@@ -2559,6 +2564,108 @@ with no redesign. Both are applied, with its seven fixes:
 | 5 `landmarks.yaml` provenance | §7.8 | **Applied:** stopped region pedals (slice B §2a) and `_HAND_KEYS` regions included |
 | 6 the `canonical_db` fixture's path | §7.8 | **Applied:** `tests/analysis/conftest.py:54-57`; both DB tests under `tests/analysis/`, `mode=ro` |
 | 7 the violin 24-tonic census at commit 5 | §7.11 | **Applied:** the script named; 144 lines predicted (2 a placement) |
+
+---
+
+## 11. C2 -- the middle: confirmed keys, a second leg, and the appended middle draw (2026-09-25)
+
+**Status: built through its fourth commit on `s/cello-c2`, measured, not composed.** The seams (S5) and the
+registration follow; the registered compose waits for the operator's question (§11.1, last paragraph).
+
+### 11.1 The study and the design
+
+**The target** is the C1 read's plurality top fault (§7.16), *"nothing pulls / no middle"*: rank 1 in B (F minor,
+*"The move to Ab major is only touched, never confirmed"*) and C (E♭, *"no sequence, no episode, no confirmed second
+key and no build"*), named in all four reads. §7.17's diagnosis: change the SECTION ROOT PATHS -- the fall-then-pin
+middle and the six-four arrival in X -- not the voicings or the pin's surface.
+
+**The study** (`output\c2\study\`): U1 where every bar's root is decided and why the walk cannot sequence (the free
+grammar mined with devices excluded, the run cap, weight-0 moves); U2 Bach's middles as witnessed classes, n/n with
+bars -- K-1 two or more non-home keys 7/7; K-2 the second key vi or ii in major 5/5, iv by the second or third key in
+minor 2/2; K-3 each later middle key entered on its own V (21 of 31 regions, 6 of 7 pieces); K-4 a middle key
+CONFIRMED by V(7)-I at the bar line, its root or third in the bass, 7/7 (its fifth 0 of 22); K-9 a pin LEFT by a fall
+5/7; K-10 period-2 V-I legs 5/7; U3 the four C1 pieces bar by bar and the credited sentences inside the middle; U4 the
+violin's coupling and V2's failed frozen template; U5 the deleted device path.
+
+**Three designs, three critics, one judge** (`output\c2\design\`): D1 a forced six-chord device chain -- refused, its
+C-major and E-minor chain sounds BWV 1009/1 48-53's roots bar for bar in pitch and it was not buildable as specified;
+D2 records -- named key regions, `lands`, the middle left by two-bar V-I legs -- the base; D3 Bach's form order -- its
+landmark reader and its S3b restatement taken, its region split refused (M2 forced to one path in 102 of 102
+placements, one note-level middle in 40 of 40 streams) and its late turn refused (it deletes A (e)'s bars). The
+critics (`critique_chaz.md`, `critique_lessons.md`, `critique_preserve.md`) found what all three shared: a frozen
+middle (1-2 note-level middles per placement), tripled implied parallels at every V⁶→I and at the lockstep into the
+pedal, and the approach-bar copy in major. The judge's synthesis (`output\c2\design\SYNTHESIS.md`): D2's records, D3's
+landmark reader and S3b restatement, Chaz's `applied: false`, one APPENDED middle draw, and a measurement-gated seam
+voicing (S5, not yet built).
+
+**The frame** (Q11 order; `[M4]` sounds when the drawn middle names it): head h · statement 5 · [home 5, late] · M1 2
+· M2 5 · M3 2 · [M4 2] · approach 3 · summit 1 · arrival 2 · return h · final 1. Keys: major I · (I) · V · vi · [IV] ·
+I; minor i · III · iv · [♭VI] · i. M1, M3 and M4 each open on V of their key and land on its tonic (V⁶ -> I, the root
+in the bass); M2 is C1's pin in X with its two root paths; the middle's bass runs the leading tone -> X's root, the
+pin's walker, a semitone up to Y's leading tone and root, [Z's leading tone and root], the dominant.
+
+**What it is predicted to do, and what it cannot** (SYNTHESIS §0, §11): X, Y [and Z] confirmed in all four, legs in
+the three reads that named "no sequence" (A, C, D), B's rank-1 clauses reached. A's and D's rank-1 faults (the tonic
+stall of bars 2-11; the pin cell 9-13) lie outside C2 by construction, so the expected FIT is about 1.1 of 4 and
+§6.3 (c)'s 3 of 4 is out of reach. **The operator decides before the one registered compose** (SYNTHESIS §11.4):
+land C2 on its own test, as he landed C1, or hold it until A's opening and D's pin passage are designed.
+
+### 11.2 As built (steps 1-4 of SYNTHESIS §12)
+
+| Commit | What |
+|---|---|
+| 1 | named key regions (G9), `lands` (G10), `bVI` in the resolver; both slices state `lands: none` (C1's and V1's value) |
+| 2 | the anti-copy landmark reader chooses a passage's bars by its CLASS; M3, M4 join the departure class |
+| 3 | the appended middle draw (G11); neither slice states a pool yet |
+| 4 | the cello's records, its expectation file restated to the measured numbers, the S3b test restated, these docs |
+
+**The cello's records** (`data/grammars/cello_prelude/frame.yaml`; every value witnessed from two pieces or a door):
+
+| Record | Value | Witnesses / door |
+|---|---|---|
+| `keys.second` | major vi; minor iv (`weak`) | 1009/1 14-28, 1010/1 20-28, 1006/1 37-52; 1008/1 14-15, 1011/1 13-15 |
+| `keys.third` | major IV; minor ♭VI | 1012/1 50-61, 1006/1 57-80; ♭VI `door: provisional`, `ruled: goal-2026-09-25` (one piece, 1008/1 26-27) |
+| `lengths.departure` | 2 (was C1's 3-bar door, one piece) | 1007/1 6-7, 1011/1 16-17, 1010/1 18-19 |
+| `lengths.second` | 2 (M3, M4) | 1007/1 11-12, 1008/1 14-15, 1011/1 16-17 |
+| `anchors.confirmed` | I, the tonic a middle key lands on | K-4, 7 pieces |
+| `pools.middle` (appended after the head) | major `[M3, M4]` (1010/1, 1012/1, 1006/1), `[M3]` (1007/1, 1009/1, `weak`); minor `[M3, M4]` (1008/1, 1011/1, `weak`), `[M3]` `door: provisional`, `ruled: goal-2026-09-25` | better-witnessed first, as `timing` |
+| `sections` | 12 rows: M1 `lands: confirmed`, `applied: false`; M3 `{bars: second, opens: second, anchor: departure, lands: confirmed}` and M4 (`opens: third`) after M2, both `applied: false`, free-bass falls | the note: the pin is LEFT by one or two two-bar keys (K-9, K-10, K-4) |
+| `rulings` | `goal-2026-09-25` quoted, dated: *"continue unattended as far as possible. you have unlimited permissions, including to commit,merge,ff,prune. if you need musical opinion, ask Bob. Make sensible decisions yourself."* | the ruling C2's two doors cite |
+
+**The code** is §5.4's G9-G11 and the landmark reader (commit 2); `solo_line_walk.py` is untouched (78 of 80) and
+`WalkPlan` keeps its ten fields. The violin states `lands: none` on its ten rows and no middle pool; it moved no byte
+at any commit.
+
+**Measured on the built tree** (evidence `output\c2\build\`: `measurements.md`, `build_log.md`, `expect_cello.txt`,
+`registered_paths_c4.txt`, `census\`, `copies_c4.txt`, `variety_c4.txt`, `prefix_*.txt`, `probes\`, `gate\`,
+`screens\`). No registered pair was composed: their numbers are the walk census's, or `engine_line`'s on content
+streams 1..N, never the compose stream.
+
+| SYNTHESIS §13 | Result |
+|---|---|
+| 1 the registered pairs | draws exactly as §6.3 predicted: A E 1002 4/4 late h1 **legs**, B F minor 1006 3/4 early h2 **one key**, C E♭ 1012 3/4 early h1 **legs**, D F♯ minor 1002 4/4 early h1 **legs**; placements #181, #6, #1, #1; walks 2,508 / 3,710 / 2,376 / 3,710; bars 30 / 25 / 25 / 25; key regions, section paths and the middle's bar-by-bar basses as §8 (`measurements.md` §1) |
+| 2 `applied: false` inert | realisations = walks on all 36 gate placements and every placed 24-tonic placement; four non-registered probes composed with M1, M3, M4 `applied: true` and `false`: 12 of 12 files byte-identical |
+| 3 pre-M1 retention | A 1.000, B .972, C .971, D .960 (D2's coupled method) |
+| 4 the 24-tonic census | 216 placements (24 tonics x every combination incl. the middle): 204 placed, 12 refused (B major's apex, as C1), 54 on #1, 615,246 walks = realisations; 1,220 sampled lines through `check_piece` (never a registered pair's compose stream), **0 errors**; 54 placements take other pins than C1's (C, F, G, A minor, E minor, B minor, every combination; no gate key) |
+| 5 the gate | 36 placements (the four gate keys x every combination incl. the middle), 103,128 walks = realisations (twice D2's 51,564); the surface laws on every realisation; sampled lines error-clean |
+| 6 exact copies | non-designed means A 3.88, B 3.00, C 3.72, D 2.92 = D2's; A 23 = 13 and C 18 = 8 certain (S5b's) |
+| 8 middle variety | 10 distinct middles per mode across all placements (D2 5, C1 32); per key across its combinations 4 (6 in C, G, E minor, B minor; 2 in F, A minor), where D2 had one harmonic plan per key |
+| 10 M008 | every module <= 80, every function <= 30 (`domain_frame_rules` 69, `solo_line_frame_rules` 67, `anticopy_landmarks` 72, `domain_frame` 70, `solo_line_frame_keys` 48, `solo_line_frame` 30) |
+| 11 `lands` load-bearing | E major 3/4 early 1 legs: with M1's `lands` none, 2,376 of 6,930 walks walk M1 V V into the pin's I⁶₄; with it, 2,376 of 2,376 land on I |
+| 12 the S3b restatement; the anchor laws | a genre naming no applied section asserts no colour (the cello), a genre naming one keeps Bach's bands (the violin); the doctored must-reject refused; the `lands` law on every walk of the 50 gate placements, with its must-reject |
+| 13 the violin screens | 24 of 24 files byte-identical at every commit; the violin 24-tonic census identical (72 placed, 64 on #1, 402 skipped, 3,012,450 walks) |
+| 14 the piece-free valve | 12 passed at every commit |
+
+**Departures from the synthesis, each small and stated** (the full list is in `build_log.md`): the loader also
+refuses a middle option naming a section that does not sound in every drawn timing (a `[late]` section would give an
+early draw a middle naming a role it lacks); the non-home `keys` records must state exactly the two modes (a stray
+refuses); the `lands` fixture is a declared must-reject kind of the harness (the cello declares it); the harness
+writes a combination with its middle's roles joined by `+` (`major 4/4 late 1 M3+M4`), so the violin's strings are
+unchanged.
+
+**Not in C2's first four steps** (SYNTHESIS §12 steps 5-6): S5, the seams (the doubled leading tone at every V⁶→I,
+the lockstep into the pedal, the approach-bar copy A 23 = 13, C 18 = 8); the registration (the four `L1 Frame` line
+sets, the landmark lists and alternates, the prediction), then the operator's ruling, then one compose per pair.
 
 ---
 

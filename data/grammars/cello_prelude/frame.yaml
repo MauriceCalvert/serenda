@@ -1,6 +1,7 @@
 # The FRAME of the solo cello prelude on the solo line's PASSAGE engine, C1
 # (docs/Tier3_Design/cello_prelude_passage.md S7.0-S7.2): the violin V1's frame in cello coordinates, with the
-# cello's own 4/4.
+# cello's own 4/4; and C2's middle (S11): the pin in the departure key is LEFT by one or two two-bar keys, each
+# entered on its own V and landing on its tonic.
 #
 # AUTHORED, not mined: nothing here is read off a cello-mined number at compose (S4.1). Every decision below is a
 # RECORD -- a `value` with its provenance -- and `composition_model/solo_line_frame_records.py` refuses the file
@@ -52,13 +53,19 @@ rulings:
       again. The key is stated at the start over a tonic pedal figure that returns, and the opening comes
       back; the line climbs to a summit by a run, never a jump, and a dominant pedal and a cadential 6/4 peak
       end in a real cadence, on the final note."
+  goal-2026-09-25:
+    date: '2026-09-25'
+    ruling: >-
+      the operator's unattended /goal for C2, the cello's middle (cello_prelude_passage.md S11): "continue
+      unattended as far as possible. you have unlimited permissions, including to commit,merge,ff,prune. if you
+      need musical opinion, ask Bob. Make sensible decisions yourself."
 
 # ---------------------------------------------------------------------------------------------------
 # POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
 # weights, in the order metre -> timing -> head -> middle (`solo_line_frame.drawn_frame`: append, never
 # insert). The head pool is PER METRE (cello_prelude_passage.md S5.4 G3): the drawn metre's own list, under its
-# label. The MIDDLE pool (G11), per mode, names the optional sections a draw keeps; this slice states none, so each
-# mode draws its one empty option and every section sounds.
+# label. The MIDDLE pool (G11), per mode, names in each option the optional sections a draw keeps: M3 and M4 are
+# named, so each sounds only when the drawn option names it (every other section always sounds).
 pools:
   metre:
     note: the family's quaver grain (1010/1, 1012/1) and 12/8 (1012/1) are left out of C1 (S7.1)
@@ -106,6 +113,31 @@ pools:
         door: sentence
         ruled: Q4
         clause: one or two bars
+  middle:
+    note: >-
+      how many keys the middle visits after the pin: the optional middle sections the draw keeps, APPENDED after
+      the head (solo_line_frame.drawn_frame: append, never insert). Better-witnessed first, as `timing` (early,
+      three pieces, before late, two). The witnesses are the pieces whose middle visits three non-home keys (X, Y,
+      Z) or two (X, Y): U2's K-1 region counts 2, 4, 2, 7, 4, 4, 7 for 1007/1 ... 1006/1
+    major:
+      - value: [M3, M4]
+        witnesses: [BWV 1010/1, BWV 1012/1, BWV 1006/1]
+        note: three non-home middle keys, X, Y and Z
+      - value: [M3]
+        witnesses: [BWV 1007/1, BWV 1009/1]
+        weak: true
+        note: two, X and Y
+    minor:
+      - value: [M3, M4]
+        witnesses: [BWV 1008/1, BWV 1011/1]
+        weak: true
+        note: 1008/1 and 1011/1 visit four non-home keys each
+      - value: [M3]
+        door: provisional
+        ruled: goal-2026-09-25
+        note: >-
+          no minor middle has exactly two keys (1008/1 and 1011/1 visit four each); the major class (1007/1,
+          1009/1) carried to minor, so the minor middle is not one plan in every seed
 
 # ---------------------------------------------------------------------------------------------------
 # KEYS, as the resolver's case-sensitive itinerary labels (planner/key_journey_resolver.py): one record per
@@ -126,6 +158,34 @@ keys:
       witnesses: [BWV 1008/1, BWV 1011/1 bars 15-17]
       weak: true
       note: the violin's Q13 had one witness; 1011/1's overture departs to III, the second
+  # The middle's SECOND and THIRD keys (cello_prelude_passage.md S11, D2): every Bach middle visits two or more
+  # non-home keys (7/7, K-1); a major piece's second key is ii or vi (5/5, K-2) and a minor piece reaches iv by its
+  # second or third key (2/2, K-2m). vi, not ii, in major: ii's leading tone lies a TRITONE from the pin's last note
+  # (the departure key's tonic) in every major key, the lurch Bob named in E-flat's fault 2.
+  second:
+    major:
+      value: vi
+      witnesses: [BWV 1009/1 bars 14-28, BWV 1010/1 bars 20-28, BWV 1006/1 bars 37-52]
+      note: K-2's vi, three of the five major pieces
+    minor:
+      value: iv
+      witnesses: [BWV 1008/1 bars 14-15, BWV 1011/1 bars 13-15]
+      weak: true
+      note: K-2m, iv by the second or third key in both minor pieces
+  third:
+    major:
+      value: IV
+      witnesses: [BWV 1012/1 bars 50-61, BWV 1006/1 bars 57-80]
+      note: >-
+        vi then IV, 1012/1 (vi 31-49, IV 50-61) and 1006/1 (vi, V, then IV 57-80); IV then V is the approach's pull
+    minor:
+      value: bVI
+      door: provisional
+      ruled: goal-2026-09-25
+      note: >-
+        iv then the major key a minor sixth above the tonic, whose tonic falls a semitone onto the dominant pedal;
+        1008/1 bars 26-27 (V7 of VI after iv, 26.3-27) is one piece's passing tonicisation, so it is a door. The
+        resolver's `VI` is +9 major (from F minor, D major), so the label is `bVI` (+8)
 
 # ---------------------------------------------------------------------------------------------------
 # THE APEX: the lowest member of the realised tonic triad STRICTLY above the lowest tonic T plus this many
@@ -175,12 +235,18 @@ lengths:
     witnesses: [BWV 1006/1 bars 3-7, BWV 1007/1 bars 1-5]
     note: a tonic pedal under changing harmony; the family's other statements run 1, 1, 3, 4 and 9 bars
   departure:
-    value: 3
-    witnesses: [BWV 1010/1 bars 27-29, BWV 1010/1 bars 46-48]
-    weak: true
-    door: provisional
-    ruled: goal-2026-09-24
-    note: a held figure over three bars in the departure role; both witnesses are one piece, so it is a door (S7.0)
+    value: 2
+    witnesses: [BWV 1007/1 bars 6-7, BWV 1011/1 bars 16-17, BWV 1010/1 bars 18-19]
+    note: >-
+      the applied dominant on its third, then the new tonic at the next bar line (1007/1 A7/C-sharp -> D/F-sharp,
+      1011/1 B-flat7/D -> E-flat, 1010/1's V -> I confirming its first middle key at 19); replaces C1's 3-bar door.
+      1012/1 7-8 is not cited: its bar-7 downbeat is ambiguous (U2 S8). C1's door was one piece (1010/1 27-29, 46-48)
+  second:
+    value: 2
+    witnesses: [BWV 1007/1 bars 11-12, BWV 1008/1 bars 14-15, BWV 1011/1 bars 16-17]
+    note: >-
+      a middle key after the pin held two bars, entered on its own dominant and closed V-I (1007/1 ii, 1008/1 iv,
+      1011/1 III): M3 and M4
   pin:
     value: 5
     door: provisional
@@ -224,7 +290,17 @@ anchors:
   departure:
     value: V
     witnesses: [BWV 1006/1, BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1010/1, BWV 1011/1, BWV 1012/1]
-    note: law 7/7 -- home is left through an applied dominant of the target, so the departure opens on V of X
+    note: >-
+      law 7/7 -- home is left through an applied dominant of the target, so the departure opens on V of X; and
+      every later middle key is entered on its own V (K-3: 21 of 31 middle regions, 6 of 7 pieces), so M3 and M4
+      open on V of their keys
+  confirmed:
+    value: I
+    witnesses: [BWV 1007/1 bar 7, BWV 1008/1 bar 13, BWV 1009/1 bar 13, BWV 1010/1 bar 19, BWV 1011/1 bar 17,
+                BWV 1012/1 bar 8, BWV 1006/1 bar 79]
+    note: >-
+      K-4, 7/7: a middle key is confirmed by V(7)-I at the bar line, its tonic's root or third in the bass (19 and 7
+      of 27 middle cadences; its fifth 0 of 22 on the cello). `lands: confirmed` holds a section's LAST bar to I
   pin_opening:
     value: I
     door: provisional
@@ -252,22 +328,26 @@ pedals:
 
 # ---------------------------------------------------------------------------------------------------
 # THE SECTIONS, in the violin's Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the
-# walk's `close`, where the final cadence lands. `opens` starts a key region, naming a `keys` record (here `home`
-# or `departure`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass `tonic`, `dominant`
-# or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which the return sounds again),
-# `summit` (the run to the apex over the dominant pedal, resolving) or `final` (the last bar's rise). Every
-# section STATES `timing`, the timings it sounds in, `applied`, whether the walk's falling fifths there may
+# walk's `close`, where the final cadence lands. `opens` starts a key region, naming a `keys` record (here `home`,
+# `departure`, `second`, `third`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass
+# `tonic`, `dominant` or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which the return
+# sounds again), `summit` (the run to the apex over the dominant pedal, resolving) or `final` (the last bar's
+# rise). Every section STATES `timing`, the timings it sounds in, `applied`, whether the walk's falling fifths there may
 # become applied dominants (every bar of a section stating `false` is kept plain), `anchor`, its first bar's
 # degree or `none`, and `lands`, its LAST bar's degree or `none` (an `anchors` record, as `anchor` names one). None
 # may be left out: a silence there would decide the form (L031).
 sections:
   witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1012/1]
   note: >-
-    V1's ten sections with one change: the statement's first bar is I (`anchor: tonic`), because the statement
+    C2 (S11): the pin in the departure key is LEFT by one or two two-bar keys (M3; M4 where the drawn middle names
+    it), each entered on its own dominant and landing on its tonic (K-9 pin then fall, 5/7; K-10 period-2 V-I
+    legs, 5/7; K-4 each key confirmed); M1, two bars, lands on its key's tonic too, so X is confirmed before the pin.
+    `applied: false` on M1, M3 and M4: a key's own V -> I is never coloured, so the record states what sounds. C1
+    had V1's ten sections with one change: the statement's first bar is I (`anchor: tonic`), because the statement
     opens on tonic harmony 7/7 (`anchors.tonic`) and V1, anchoring nothing there, drew IV or VI under the tonic
     pedal (the violin's fault D6, the key clouded). The return of the opening in the close, after the summit, has
-    four witnesses against one for a return mid-piece. `lands` restated as a record under goal-2026-09-25, value
-    unchanged (C1 fixed no section's last bar)
+    four witnesses against one for a return mid-piece. `lands` was restated as a record under goal-2026-09-25 with
+    C1's value (none) on every row before M1's became `confirmed`
   value:
     - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, anchor: none,
        lands: none, keeps: tonic, gesture: head}
@@ -275,10 +355,14 @@ sections:
        lands: none, pedal: statement, passage: fall, bass: tonic}
     - {role: home, arch: home, bars: pin, timing: [late], applied: false, opens: home, anchor: pin_opening,
        lands: none, passage: pin}
-    - {role: M1, arch: M1, bars: departure, timing: [early, late], applied: true, opens: departure,
-       anchor: departure, lands: none, passage: fall, bass: free}
+    - {role: M1, arch: M1, bars: departure, timing: [early, late], applied: false, opens: departure,
+       anchor: departure, lands: confirmed, passage: fall, bass: free}
     - {role: M2, arch: M2, bars: pin, timing: [early, late], applied: false, anchor: pin_opening,
        lands: none, passage: pin}
+    - {role: M3, arch: M3, bars: second, timing: [early, late], applied: false, opens: second,
+       anchor: departure, lands: confirmed, passage: fall, bass: free}
+    - {role: M4, arch: M4, bars: second, timing: [early, late], applied: false, opens: third,
+       anchor: departure, lands: confirmed, passage: fall, bass: free}
     - {role: approach, arch: approach, bars: approach, timing: [early, late], applied: false, opens: home,
        anchor: none, lands: none, pedal: dominant, passage: fall, bass: dominant}
     - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, anchor: none,
