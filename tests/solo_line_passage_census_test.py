@@ -14,6 +14,13 @@ licenses, exactly (`tests/solo_line_passage_fixtures.py`):
   * on every realisation the same draw placed a fifth lower on the instrument shifted a fifth down writes every
     bar a fifth lower (the swap test through the surface, S11.9; `fifth_lower`).
 
+THE COPY LAWS (C3, `cello_prelude_passage.md` S12) each genre's `census_laws` declares hold on every realisation
+of its gate (the cello declares `fresh_entry`, `close` and `pedal_holds`), and each ships its must-reject on the
+placement its `census_laws` must-reject names: the same placement on the tip's records (`pedal_holds` all `once`,
+`refit.fall: least_motion`) breaks `fresh_entry` and `close` -- its arrival re-sounds the statement -- and the carry
+order the synthesis refused (the arrival entering on an approach bar's strands over T) breaks `close`; the placement
+walked on `once` breaks `pedal_holds`. Must accept: the committed surface on a fixed walk keeps both strand laws.
+
 Then SAMPLED LINES through the engine's own hooks (the Form's five, dispatched to the passage engine), the Form's
 render and the real `check_piece` with the grid and P1 -- the compose's own content stream first: no error on any
 line; `literal_repeat` without P1 on every line of a piece with an open-string PEDAL (the genre's `pedal_keys`; the
@@ -23,15 +30,23 @@ the surface's written one, but the minor summit, whose run the speller raises in
 from __future__ import annotations
 
 import functools
+from dataclasses import replace
 
 import pytest
 
 from checker.piece_checker import check_piece as _check_piece
 from common.domain import FramePlan
-from tests.solo_line_frame_fixtures import (PassageGenre, drawn_combination, each_genre, each_placement, fifth_lower,
-                                            gate_placements)
-from tests.solo_line_passage_fixtures import (SurfaceCensus, compose_stream, engine_line, scoring_of, sounded,
+from composition_model.solo_line_frame_keys import ONCE
+from composition_model.solo_line_passage import bar_parts, surface
+from composition_model.solo_line_passage_ranks import LEAST_MOTION
+from tests.solo_line_frame_fixtures import (CENSUS_LAWS, PassageGenre, combination_draw, declaring, drawn_combination,
+                                            each_genre, each_placement, fifth_lower, gate_placements, key_at, place,
+                                            placement_of)
+from tests.solo_line_passage_fixtures import (CLOSE, FRESH, PEDAL_HOLDS, SurfaceCensus, census_under, compose_stream,
+                                              copy_laws, engine_line, first_walk, rules, scoring_of, sounded,
                                               surface_census, written)
+from composition_model.solo_line_frame_walk import realised_triad
+from composition_model.solo_line_walk_anchors import natural_scale
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length
@@ -99,3 +114,70 @@ def _sounds_as_written(genre: PassageGenre, *, plan: FramePlan, notes: list, gri
         minor = parse_key(plan.home_key)[1] == "minor"
         assert sounding == pitches or (number == summit and minor), (
             f"bar {number}: sounds {sounding}, written {pitches}")
+
+
+# ------------------------------------------------------------------------------------------ the copy laws (C3)
+def _placed(genre: PassageGenre) -> object:
+    """The placement the genre's `census_laws` must-reject names, placed under the committed rules."""
+    key, combination = placement_of(genre.expected.must_reject["census_laws"]["placement"])
+    return place(genre, draw=combination_draw(genre, combination), home_key=key)
+
+
+def _tips(genre: PassageGenre) -> tuple[object, object]:
+    """The same placement on the TIP's records: the walk on V1's guard alone (nothing unheld), the surface on
+    `least_motion` with every pedal `once`."""
+    plan, frame = _placed(genre), rules(genre)
+    tip = replace(frame, pedal_holds={name: ONCE for name in frame.pedal_holds},
+                  surface=replace(frame.surface, fall_refit=LEAST_MOTION))
+    return replace(plan, walk=replace(plan.walk, unheld={})), tip
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_genre_declares_known_copy_laws(genre: PassageGenre) -> None:
+    assert set(genre.expected.census_laws) <= set(CENSUS_LAWS)
+
+
+@pytest.mark.parametrize("genre", declaring("census_laws"))
+def check_the_fresh_entry_law_refuses_the_tips_arrival(genre: PassageGenre) -> None:
+    plan, tip = _tips(genre)
+    with pytest.raises(AssertionError, match="census law fresh_entry: bar .*, the first bar of arrival"):
+        census_under(genre, plan=plan, twin=None, frame=tip, laws=(FRESH,))
+
+
+@pytest.mark.parametrize("genre", declaring("census_laws"))
+def check_the_close_law_refuses_the_tip_and_the_carry(genre: PassageGenre) -> None:
+    """The tip's arrival re-sounds the statement's first bar, exactly: `close` refuses it. The carry order (E1's,
+    refused by the synthesis) entered the arrival on an approach bar's strands over T -- the approach's second bar,
+    re-bassed, on the committed surface of a fixed walk: `close` refuses it too, and passes the walk as written."""
+    plan, tip = _tips(genre)
+    with pytest.raises(AssertionError, match=r"census law close: bar .* \(arrival\) re-sounds"):
+        census_under(genre, plan=plan, twin=None, frame=tip, laws=(CLOSE,))
+    plan, frame = _placed(genre), rules(genre)
+    walk = first_walk(genre, plan)
+    keys = [key_at(plan, b) for b in range(1, plan.walk.bars + 1)]
+    chords = [realised_triad(key=k, root=natural_scale(parse_key(k))[d - 1]) for k, d in zip(keys, walk)]
+    _bars, states = surface(plan=plan, rules=frame, chords=chords)
+    parts = bar_parts(plan=plan, rules=frame)
+    cadence = next(a.first_bar for a in plan.walk.arch if a.name == "close")
+    approach = next(p for p in plan.passages if p.role == "approach")
+    carried = list(states)
+    carried[cadence - 1] = (plan.tonic,) + states[approach.first_bar][1:]
+
+    def run(voicings: list, laws: tuple[str, ...]) -> None:
+        heard: frozenset = frozenset()
+        for part in (p for p in parts if p.passage is not None and p.passage.figure == "fall"):
+            heard = copy_laws(laws=laws, plan=plan, part=part, voicing=voicings[part.bar - 1], heard=heard,
+                              cadence=cadence)
+
+    run(list(states), (FRESH, CLOSE))
+    with pytest.raises(AssertionError, match=rf"census law close: bar {cadence} \(arrival\) re-sounds"):
+        run(carried, (CLOSE,))
+
+
+@pytest.mark.parametrize("genre", declaring("census_laws"))
+def check_the_pedal_holds_law_refuses_the_walk_on_once(genre: PassageGenre) -> None:
+    """The placement walked on V1's guard alone -- some walk holds into a bar its pedal's committed rule refuses --
+    and the law, reading the committed rule, refuses it."""
+    plan, _tip = _tips(genre)
+    with pytest.raises(AssertionError, match="census law pedal_holds: bar .* is entered by a hold"):
+        census_under(genre, plan=plan, twin=None, frame=rules(genre), laws=(PEDAL_HOLDS,))

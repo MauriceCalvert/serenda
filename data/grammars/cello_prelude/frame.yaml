@@ -332,12 +332,21 @@ pedals:
 # pedal's own root enters (any other root keeps V1's guard). A fall over a free bass names no pedal and keeps V1's
 # guard.
 pedal_holds:
-  value: {statement: once, dominant: once, close: once}
-  door: provisional
-  ruled: goal-2026-09-25
+  value: {statement: never_on_root, dominant: never, close: never}
+  witnesses: [BWV 1007/1, BWV 1008/1, BWV 1009/1, BWV 1011/1 bars 1-26]
+  door: sentence
+  ruled: goal-2026-09-24
+  clause: while the harmony changes under it
   note: >-
-    V1's walk guard (one hold may enter a guarded fall bar, never two running), restated as a record under
-    goal-2026-09-25 (C3's first commit, cello_prelude_passage.md S12) with its value unchanged
+    outside the echo-pair texture of 1010/1 and 1012/1 no bar re-sounds the bar next to it (0 in the 219 bars of
+    the four witnesses), and a chord held into the next bar takes a different figure, 12 of 12 (output/c3/study/
+    V2_bach_repeats.md W1, W2). A fall holds ONE figure, so a held chord re-sounds its bar, and any other voicing of
+    the same chord moves a rank by a chord-tone interval, which the texture's re-voicing by step refuses: the walk
+    is where a hold is refused. Over the dominant a chord has one or two voicings under the apex, and the close
+    copies nothing but the return, so both refuse every hold. Over the statement's pedal `never` fails the repo's
+    walk-variety law (97-98 distinct walks of 200 at 6 of 36 gate placements, output/c3/design/chaz/
+    walk_variety_on_E1_tree.txt); `never_on_root` passes it (minimum 121, E2_line/walk_variety_E2.txt), so a held
+    V over the tonic pedal still re-sounds its bar (the C2 read's E-flat 4 = 3), a registered fault
 
 # ---------------------------------------------------------------------------------------------------
 # THE SECTIONS, in the violin's Q11 order. `arch` is the span's name in the walk's arch: the arrival's is the

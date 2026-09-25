@@ -16,6 +16,17 @@ lowest note on the summit's slot 1 and T on the cadence's, the apex the unique m
 compass. A TWIN plan -- the same draw placed a fifth lower on the instrument shifted a fifth down -- is written in
 lock-step, every bar asserted to be the original's a fifth lower (the swap test through the surface).
 
+THE COPY LAWS (C3, `cello_prelude_passage.md` S12), asserted on every realisation of a genre whose expectation file
+declares them (`census_laws`; the cello declares all three, the violin none): `fresh_entry` -- a fall passage's
+first bar off the home dominant sounds no STRANDS (a voicing's three upper ranks) an earlier fall bar sounded, over
+any bass; `close` -- from the cadence bar to the return, no fall bar re-sounds an earlier fall bar, exactly or over
+another bass (V1.1b's C1 in its strand form); `pedal_holds` -- no guarded bar is entered by a hold its pedal's
+rule refuses, read from the genre's COMMITTED rules (`walk_guards`), so a plan walked under another rule is judged
+by the committed one. The census carries the strands the realisation has sounded beside the rank state when a strand
+law is declared. `census_under` runs the census under given rules and laws, which the laws' must-rejects need
+(the tip's records, the cello on `once`); `copy_laws` is one fall bar's check, which the carry-order fixture
+drives directly.
+
 A census bar is written from the surface's own written pitches: sounding for every chord bar; in minor the
 summit's run is written on the natural scale and the speller raises its 6th and 7th -- a bar no identity,
 repeat-run, range or apex law can tell apart from its spelling.
@@ -36,7 +47,9 @@ from common.domain import (DramaturgicArc, FormalPlan, FrameDraw, FramePlan, Not
 from common.domain_frame_rules import FrameRules
 from composition_model.base import PlanSpans
 from composition_model.solo_line import SoloLineModel
+from composition_model.solo_line_frame_keys import walk_guards
 from composition_model.solo_line_frame_rules import load_frame_rules
+from composition_model.solo_line_frame_view import section_spans
 from composition_model.solo_line_frame_walk import realised_triad
 from composition_model.solo_line_passage import START, BarPart, bar_parts, bar_surface, passage_line, surface
 from composition_model.solo_line_quality import applied_chord, load_applied
@@ -46,7 +59,8 @@ from composition_model.solo_line_walk_grid import SOLO_VOICE, walk_grid
 from composition_model.solo_line_walk_rules import BarRule
 from driver_scoring import Scoring, scoring_from_instrumentation
 from planner.key_journey_resolver import resolve_journey
-from tests.solo_line_frame_fixtures import ENGINE, PassageGenre, forward, grammar, key_at, plan_rules, walks
+from tests.solo_line_frame_fixtures import (CENSUS_LAWS, ENGINE, PassageGenre, forward, grammar, key_at, plan_rules,
+                                            walks)
 from theory.grid_harmony import dominant_triad_pcs, slot_at
 from theory.metre import bar_length
 from tracer import NullTracer
@@ -56,6 +70,8 @@ _FALLING_FIFTH = 5            # semitones up to the root a bar's root falls a fi
 _PITCH_CLASSES = 12
 _RUN = 3                      # a pitch this many times running, or this many identical bars, is refused
 _SUMMIT = "summit"
+_FALL = "fall"
+FRESH, CLOSE, PEDAL_HOLDS = CENSUS_LAWS          # the copy laws a genre may declare (`census_laws`, C3)
 
 
 def rules(genre: PassageGenre) -> FrameRules:
@@ -83,23 +99,32 @@ class SurfaceCensus:
 
 
 def surface_census(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None) -> SurfaceCensus:
-    """The exact surface census of `plan`, asserting S11.10 item 5's laws on every realisation, and `twin`'s
-    surface a fifth lower on every one (when given)."""
-    frame, (walk_rules, beta) = rules(genre), plan_rules(genre, plan)
+    """The exact surface census of `plan`, asserting S11.10 item 5's laws and the genre's declared copy laws on
+    every realisation, and `twin`'s surface a fifth lower on every one (when given)."""
+    return census_under(genre, plan=plan, twin=twin, frame=rules(genre), laws=genre.expected.census_laws)
+
+
+def census_under(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None, frame: FrameRules,
+                 laws: tuple[str, ...]) -> SurfaceCensus:
+    """`surface_census` with the surface written under `frame` and the copy laws `laws` asserted."""
+    walk_rules, beta = plan_rules(genre, plan)
     parts = bar_parts(plan=plan, rules=frame)
     keys = [key_at(plan, bar) for bar in range(1, plan.walk.bars + 1)]
     shares = load_applied(slice_name=genre.walk_grammar)
     cadence = next(a.first_bar for a in plan.walk.arch if a.name == CLOSE_ARCH)
-    write = _writer(genre, plan=plan, twin=twin, parts=parts, keys=keys, cadence=cadence)
+    write = _writer(genre, plan=plan, twin=twin, parts=parts, keys=keys, cadence=cadence, frame=frame)
+    strands = bool({FRESH, CLOSE} & set(laws))
+    refused = committed_refusals(genre, plan=plan) if PEDAL_HOLDS in laws else {}
     start = start_state(rules=walk_rules)
     front: dict[tuple, int] = {}
     for colour in _colours(plan=plan, bar=1):
         notes, rank = write(0, start[0], colour, START)
-        front[(start, colour, rank, notes, 1)] = 1
+        heard = _heard(laws=laws, plan=plan, part=parts[0], rank=rank, heard=frozenset(), cadence=cadence)
+        front[(start, colour, rank, notes, 1, heard if strands else None)] = 1
     written = len(front)
     for k in range(len(walk_rules) - 1):
         reached: dict[tuple, int] = {}
-        for (state, colour, rank, notes, same), count in front.items():
+        for (state, colour, rank, notes, same, heard), count in front.items():
             for root in walk_rules[k + 1].roots:
                 stepped = step(rule=walk_rules[k], following=walk_rules[k + 1], grammar=grammar(genre), state=state,
                                root=root)
@@ -107,6 +132,9 @@ def surface_census(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | No
                     continue
                 if colour and not _licensed(plan=plan, rules=walk_rules, shares=shares, k=k, here=state[0], there=root):
                     continue
+                assert not (root == state[0] and root in refused.get(k + 2, frozenset())), (
+                    f"census law pedal_holds: bar {k + 2} is entered by a hold on {root}, which its pedal's rule "
+                    f"refuses")
                 for colour2 in _colours(plan=plan, bar=k + 2):
                     notes2, rank2 = write(k + 1, root, colour2, rank)
                     same2 = same + 1 if notes2 == notes else 1
@@ -114,12 +142,45 @@ def surface_census(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | No
                     seq = notes[-(_RUN - 1):] + notes2
                     assert all(len(set(seq[i:i + _RUN])) > 1 for i in range(len(seq) - _RUN + 1)), (
                         f"bar {k + 2}: a pitch {_RUN} times running in {seq}")
-                    key = (stepped[1], colour2, rank2, notes2, same2)
+                    heard2 = _heard(laws=laws, plan=plan, part=parts[k + 1], rank=rank2, heard=heard or frozenset(),
+                                    cadence=cadence)
+                    key = (stepped[1], colour2, rank2, notes2, same2, heard2 if strands else None)
                     reached[key] = reached.get(key, 0) + count
         front = reached
         written += len(front)
     return SurfaceCensus(walks=walks(forward(genre, walk_rules, beta)), realisations=sum(front.values()),
                          bars_written=written)
+
+
+def committed_refusals(genre: PassageGenre, *, plan: FramePlan) -> dict[int, frozenset[int]]:
+    """The roots each guarded bar of `plan` refuses a hold on under the genre's COMMITTED `pedal_holds`."""
+    frame = rules(genre)
+    return walk_guards(spans=section_spans(draw=plan.draw, rules=frame), passages=plan.passages,
+                       pedal_holds=frame.pedal_holds)[1]
+
+
+def _heard(*, laws: tuple[str, ...], plan: FramePlan, part: BarPart, rank: tuple, heard: frozenset,
+           cadence: int) -> frozenset:
+    """The strands sounded after this bar, the copy laws held on it where it is a fall bar."""
+    if part.passage is None or part.passage.figure != _FALL:
+        return heard
+    return copy_laws(laws=laws, plan=plan, part=part, voicing=rank[0], heard=heard, cadence=cadence)
+
+
+def copy_laws(*, laws: tuple[str, ...], plan: FramePlan, part: BarPart, voicing: tuple[int, ...],
+              heard: frozenset, cadence: int) -> frozenset:
+    """C3's strand laws at one fall bar, given the strands the piece's earlier fall bars sounded, and the strands
+    sounded after it: `fresh_entry` (a passage's first bar off the home dominant) and `close` (every fall bar from
+    the cadence bar on) sound no strands an earlier fall bar sounded, over any bass."""
+    strands = voicing[1:]
+    first = part.bar == part.passage.first_bar and part.passage.bass != plan.dominant
+    assert not (FRESH in laws and first and strands in heard), (
+        f"census law fresh_entry: bar {part.bar}, the first bar of {part.passage.role}, sounds strands {strands} an "
+        f"earlier fall bar sounded")
+    assert not (CLOSE in laws and part.bar >= cadence and strands in heard), (
+        f"census law close: bar {part.bar} ({part.passage.role}) re-sounds the strands {strands} of an earlier fall "
+        f"bar after the cadence")
+    return heard | {strands}
 
 
 def _colours(*, plan: FramePlan, bar: int) -> tuple[bool, ...]:
@@ -137,9 +198,8 @@ def _licensed(*, plan: FramePlan, rules: tuple[BarRule, ...], shares: dict, k: i
 
 
 def _writer(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None, parts: tuple[BarPart, ...],
-            keys: list[str], cadence: int) -> Callable:
+            keys: list[str], cadence: int, frame: FrameRules) -> Callable:
     """Write bar k (0-based) under `root` and its colour after `rank`, holding it to the laws (and the twin)."""
-    frame = rules(genre)
     twin_parts = None if twin is None else bar_parts(plan=twin, rules=frame)
     twin_keys = None if twin is None else [key_at(twin, bar) for bar in range(1, twin.walk.bars + 1)]
 

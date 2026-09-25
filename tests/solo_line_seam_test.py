@@ -1,7 +1,8 @@
 """The V6/5 at a middle key's seam (`docs/Tier3_Design/cello_prelude_passage.md` S5.4 G12, S11.2; C2 S5a):
 `fall: six_five`, held on the cello's gate and against the fixtures it must refuse. S5b, the seam's own re-fit
-(`refit.fall: least_motion_seam`), was measured and refused (S11.2), so a fall's re-fit stays `least_motion` in
-both slices.
+(`refit.fall: least_motion_seam`), was measured and refused (S11.2), so a fall's re-fit stayed `least_motion` in
+both slices; since C3 (S12) the cello states `least_motion_fresh_entry` (a passage's first bar enters on strands no
+earlier fall bar sounded) and the violin `least_motion`.
 
   * where a FREE bass ENTERS on its chord's third -- the first bar of M1, M3 and M4, each key's V6 over its leading
     tone -- a fall's ranks sound the chord's root, its fifth and the minor seventh above its root, one each, and
@@ -27,7 +28,7 @@ from common.domain_model_parts import PITCH_CLASSES
 from composition_model import solo_line_frame_rules
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_walk import COMPLETE, SIX_FIVE, fall_voicings, realised_triad
-from composition_model.solo_line_passage_ranks import LEAST_MOTION, Voicing, fall_voicing
+from composition_model.solo_line_passage_ranks import FRESH_ENTRY, LEAST_MOTION, Voicing, fall_voicing
 from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_walk_anchors import NUMERALS, natural_scale
 from tests.solo_line_frame_fixtures import GENRES, gate_placements, key_at
@@ -64,7 +65,7 @@ def _dominant(plan: FramePlan, bar: int) -> tuple[int, frozenset[int]]:
 
 def check_the_cello_states_six_five_and_the_violin_complete() -> None:
     cello, violin = (load_frame_rules(slice_name=g.slice) for g in (_CELLO, _VIOLIN))
-    assert (cello.passages.fall, cello.surface.fall_refit) == (SIX_FIVE, LEAST_MOTION)
+    assert (cello.passages.fall, cello.surface.fall_refit) == (SIX_FIVE, FRESH_ENTRY)
     assert (violin.passages.fall, violin.surface.fall_refit) == (COMPLETE, LEAST_MOTION)
 
 

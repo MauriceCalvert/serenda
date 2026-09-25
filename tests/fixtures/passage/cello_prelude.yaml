@@ -6,7 +6,9 @@
 # design's prototype and restated by the build's own runs (S7.12: the gate census, the registered pieces' root
 # paths and fixed bars; S7.5: the summits), and RESTATED at C2 step 4 to C2's measured numbers (S11.2: the middle
 # axis, M1 two bars, M3 and M4), then at C2 step 5 (S5a) the registered pieces' M1, M3 and M4 first bars to their
-# measured V6/5 surfaces -- so an edit here changes what the engine is held to; it is never a tolerance.
+# measured V6/5 surfaces, then at C3 step 3 (S12.2) to C3's measured numbers: the walk's holds per pedal (every
+# placement's walks, the registered paths, the `lands` fixture's walks) and the fresh entry (each registered
+# arrival's first bar) -- so an edit here changes what the engine is held to; it is never a tolerance.
 #
 # Spelling: a pitch is the house's internal sharp spelling (`common.note_event.midi_name`); a pitch list, a
 # numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`, then the
@@ -41,7 +43,7 @@ rules:
   other: distinct
   spacing: 7
   departure_bass: {near: 7, member: third}
-  pedal_holds: {statement: once, dominant: once, close: once}   # V1's guard, restated (C3 commit 1, S12)
+  pedal_holds: {statement: never_on_root, dominant: never, close: never}   # C3's walk holds (S12)
 
 surface:                       # per metre, but the grain
   grain: 1/16
@@ -84,45 +86,45 @@ combinations:
 # nothing, so realisations = walks). Neither the head's length, the metre nor the middle changes a key's counts
 # (M1, M3 and M4 walk one path each, V I); the timing does. The four REGISTERED pairs' draws (S7.13, SYNTHESIS S8)
 # are Fm minor 3/4 early 2 M3 (#6), F#m minor 4/4 early 1 M3+M4 (#1), E major 4/4 late 1 M3+M4 (#181) and Eb
-# major 3/4 early 1 M3+M4 (#1): 12,304 walks between them.
+# major 3/4 early 1 M3+M4 (#1): 3,488 walks between them (C2: 12,304; C3's walk holds, S12).
 placements:
-  Fm minor 3/4 early 1 M3+M4: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  Fm minor 3/4 early 1 M3: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  Fm minor 3/4 early 2 M3+M4: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  Fm minor 3/4 early 2 M3: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  Fm minor 4/4 early 1 M3+M4: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  Fm minor 4/4 early 1 M3: {candidate: 6, skipped: 5, walks: 3710, realisations: 3710}
-  F#m minor 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  F#m minor 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  F#m minor 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  F#m minor 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  F#m minor 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  F#m minor 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 3710, realisations: 3710}
-  E major 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 3/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  E major 3/4 late 1 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  E major 3/4 late 2 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  E major 3/4 late 2 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  E major 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  E major 4/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  E major 4/4 late 1 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 3/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 3/4 late 1 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 3/4 late 2 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 3/4 late 2 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 2376, realisations: 2376}
-  Eb major 4/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-  Eb major 4/4 late 1 M3: {candidate: 181, skipped: 147, walks: 2508, realisations: 2508}
-gate_totals: {walks: 103128, realisations: 103128}
+  Fm minor 3/4 early 1 M3+M4: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  Fm minor 3/4 early 1 M3: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  Fm minor 3/4 early 2 M3+M4: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  Fm minor 3/4 early 2 M3: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  Fm minor 4/4 early 1 M3+M4: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  Fm minor 4/4 early 1 M3: {candidate: 6, skipped: 5, walks: 1100, realisations: 1100}
+  F#m minor 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  F#m minor 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  F#m minor 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  F#m minor 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  F#m minor 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  F#m minor 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 1100, realisations: 1100}
+  E major 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 3/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  E major 3/4 late 1 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  E major 3/4 late 2 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  E major 3/4 late 2 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  E major 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  E major 4/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  E major 4/4 late 1 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 3/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 3/4 early 1 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 3/4 early 2 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 3/4 early 2 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 3/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 3/4 late 1 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 3/4 late 2 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 3/4 late 2 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 4/4 early 1 M3+M4: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 4/4 early 1 M3: {candidate: 1, skipped: 0, walks: 588, realisations: 588}
+  Eb major 4/4 late 1 M3+M4: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+  Eb major 4/4 late 1 M3: {candidate: 181, skipped: 147, walks: 700, realisations: 700}
+gate_totals: {walks: 28656, realisations: 28656}
 
 # T, D and the apex per gate key (S7.2: D the lowest dominant above T; the apex the lowest tonic-triad member
 # strictly above T+24).
@@ -148,14 +150,14 @@ one_path: {head: I, summit: V, return: I, final: I}
 m2_paths: [I II I II I, I II I V I]
 home_paths: {E: I II I V I}
 
-# S7.13's registered pieces, their C2 draws: each section's root paths, and every bar the placement fixes but
-# the summit (the summits are their own table), as the engine emits them. The fixed bars were MEASURED as the
-# bars identical on content streams 1..200 (never the compose stream): head, the statement's first bar, M1's two,
-# the home pin (E), M2's first three, M3's and M4's two each, the approach's first, the arrival's first, the
-# return and the last bar.
+# S7.13's registered pieces, their C2 draws: each section's root paths (C3's since S12), and every bar the
+# placement fixes but the summit (the summits are their own table), as the engine emits them. The fixed bars were
+# MEASURED as the bars identical on content streams 1..200 (never the compose stream): head, the statement's first
+# bar, M1's two, the home pin (E), M2's first three, M3's and M4's two each, the approach's first, the arrival's
+# first (since C3, its fresh entry: the unheard voicing nearest the close one), the return and the last bar.
 registered:
   Fm minor 3/4 early 2 M3:
-    paths: {statement: 35, M2: 2, approach: 14, arrival: 4}
+    paths: {statement: 22, M2: 2, approach: 9, arrival: 3}
     bars:
       1: F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
       2: F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
@@ -168,12 +170,12 @@ registered:
       15: A2 D#4 C4 F3 D#4 C4 F3 C4 D#4 F3 C4 F3
       16: A#2 C#4 A#3 F3 C#4 A#3 F3 A#3 C#4 F3 A#3 F3
       17: C3 E4 C4 G3 E4 C4 G3 C4 E4 G3 C4 G3
-      21: F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
+      21: F2 F4 G#3 C3 F4 G#3 C3 G#3 F4 C3 G#3 C3
       23: F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
       24: F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
       25: F2 G#2 C3 F3 G#3 C4 F4
   F#m minor 4/4 early 1 M3+M4:
-    paths: {statement: 35, M2: 2, approach: 14, arrival: 4}
+    paths: {statement: 22, M2: 2, approach: 9, arrival: 3}
     bars:
       1: F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
       2: F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
@@ -187,11 +189,11 @@ registered:
       16: C#3 G4 E4 A3 G4 E4 A3 E4 C#3 E4 A3 E4 G4 A3 E4 A3
       17: D3 F#4 D4 A3 F#4 D4 A3 D4 D3 D4 A3 D4 F#4 A3 D4 A3
       18: C#3 F4 C#4 G#3 F4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 F4 G#3 C#4 G#3
-      22: F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
+      22: F#2 F#4 A3 C#3 F#4 A3 C#3 A3 F#2 A3 C#3 A3 F#4 C#3 A3 C#3
       24: F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
       25: F#2 A2 C#3 F#3 A3 C#4 F#4
   E major 4/4 late 1 M3+M4:
-    paths: {statement: 38, home: 1, M2: 2, approach: 11, arrival: 3}
+    paths: {statement: 25, home: 1, M2: 2, approach: 7, arrival: 2}
     bars:
       1: E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
       2: E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
@@ -210,11 +212,11 @@ registered:
       21: G#2 D4 B3 E3 D4 B3 E3 B3 G#2 B3 E3 B3 D4 E3 B3 E3
       22: A2 C#4 A3 E3 C#4 A3 E3 A3 A2 A3 E3 A3 C#4 E3 A3 E3
       23: B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
-      27: E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
+      27: E2 E4 G#3 B2 E4 G#3 B2 G#3 E2 G#3 B2 G#3 E4 B2 G#3 B2
       29: E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
       30: E2 G#2 B2 E3 G#3 B3 E4
   Eb major 3/4 early 1 M3+M4:
-    paths: {statement: 36, M2: 2, approach: 11, arrival: 3}
+    paths: {statement: 21, M2: 2, approach: 7, arrival: 2}
     bars:
       1: D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
       2: D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
@@ -228,7 +230,7 @@ registered:
       16: G2 C#4 A#3 D#3 C#4 A#3 D#3 A#3 C#4 D#3 A#3 D#3
       17: G#2 C4 G#3 D#3 C4 G#3 D#3 G#3 C4 D#3 G#3 D#3
       18: A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
-      22: D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
+      22: D#2 D#4 G3 A#2 D#4 G3 A#2 G3 D#4 A#2 G3 A#2
       24: D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
       25: D#2 G2 A#2 D#3 G3 A#3 D#4
 
@@ -268,6 +270,11 @@ summits:
     3/4: A#2 G3 G#3 A#3 C4 D4 D#4 F4 G4 F4 D4 A#3
     4/4: A#2 C3 D3 D#3 F3 G3 G#3 A#3 C4 D4 D#4 F4 G4 F4 D4 A#3
 
+# C3's copy laws (S12), asserted on every realisation of the surface census: a fall passage's first bar off the home
+# dominant re-sounds no earlier fall bar's strands; from the cadence bar no fall bar re-sounds an earlier one, exactly
+# or over another bass; no guarded bar is entered by a hold its pedal's rule refuses.
+census_laws: [fresh_entry, close, pedal_holds]
+
 pedal_keys: [F#m]              # S7.13: the gate key whose pieces sound an open-string PEDAL (open A3)
 
 # The engine's must-rejects built from this genre's own values (DECLARED kinds): the ones the cello's own tables
@@ -287,11 +294,17 @@ must_reject:
     pieces: [F#m minor 3/4 early 1 M3+M4, F#m minor 4/4 early 1 M3+M4]
     stopped: F#m minor 4/4 early 1 M3+M4
   # G10, `lands` LOAD-BEARING (cello_prelude_passage.md S11): this placement's M1 with its `lands` doctored. Stated
-  # `none`, 2,376 of its 6,930 walks end M1 V V, into the pin's I6/4; stated I (as committed, `confirmed`), every
-  # one of its 2,376 walks ends M1 on I and none on V.
+  # `none`, 588 of its 1,708 walks end M1 V V, into the pin's I6/4; stated I (as committed, `confirmed`), every
+  # one of its 588 walks ends M1 on I and none on V (C3's walk holds, S12).
   lands:
     placement: E major 3/4 early 1 M3+M4
     section: M1
     lands: I
     ends: V
-    walks: 2376
+    walks: 588
+  # C3's copy laws, LOAD-BEARING (cello_prelude_passage.md S12), on this non-registered placement: on the tip's records
+  # (every pedal `once`, `refit.fall: least_motion`) its arrival re-sounds the statement, which `fresh_entry` and
+  # `close` refuse, and its walk holds where the committed `pedal_holds` refuse, which `pedal_holds` refuses; the carry
+  # order the synthesis refused (the arrival on an approach bar's strands over T) is refused by `close`.
+  census_laws:
+    placement: E major 3/4 early 1 M3+M4

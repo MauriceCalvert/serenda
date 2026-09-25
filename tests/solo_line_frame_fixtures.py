@@ -18,7 +18,8 @@ middle pool), in the pools' order -- and must EQUAL the file's (`solo_line_frame
 so a pool change fails instead of silently changing what the census covers. A must-reject built from one genre's
 own values -- its keys, pitches, records, cycles -- is a DECLARED kind (`must_reject:`, `MUST_REJECT`): it runs under
 the genres whose file declares it, and every kind is declared by at least one genre (`declared`), so the engine never
-loses one.
+loses one. The surface census's C3 copy laws a genre holds itself to are declared the same way (`census_laws:`, among
+`CENSUS_LAWS`; `tests/solo_line_passage_fixtures.py`).
 
 THE CENSUS is exact: the walk chain's own `step` run forward from `start_state` through the live states of
 `backward`, counting every walk (never a sample). A walk's free ranks are held to `ranks_hold`, the same function the
@@ -76,7 +77,13 @@ MUST_REJECT: Mapping[str, frozenset[str]] = {
     "opening_head": frozenset({"placement", "head", "figure"}),
     "pedal": frozenset({"pieces", "stopped"}),
     "lands": frozenset({"placement", "section", "lands", "ends", "walks"}),
+    "census_laws": frozenset({"placement"}),
 }
+# The surface census's C3 laws a genre may declare (`census_laws:`; `tests/solo_line_passage_fixtures.py`,
+# `cello_prelude_passage.md` S12): a fall passage's first bar off the home dominant re-sounds no earlier fall bar's
+# strands (`fresh_entry`); from the cadence bar no fall bar re-sounds an earlier one, exactly or over another bass
+# (`close`); no guarded bar is entered by a hold its pedal's rule refuses (`pedal_holds`).
+CENSUS_LAWS = ("fresh_entry", "close", "pedal_holds")
 # The one-placement probes every genre states, and the keys of each.
 _PROBES: Mapping[str, frozenset[str]] = {
     "late_seam": frozenset({"key", "timing", "pairs"}),
@@ -85,7 +92,7 @@ _PROBES: Mapping[str, frozenset[str]] = {
 }
 _TABLES = frozenset({"seeds", "gate", "rules", "surface", "combinations", "placements", "gate_totals", "coordinates",
                      "pins", "one_path", "m2_paths", "home_paths", "registered", "summits", "pedal_keys",
-                     "must_reject"})
+                     "must_reject", "census_laws"})
 _RULES = frozenset({"metres", "heads", "timings", "middle", "order", "lengths", "late", "section_timings", "applied",
                     "gestures", "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass",
                     "pedal_holds"})
@@ -190,6 +197,7 @@ class Expected:
     registered:        tuple[Registered, ...]
     summits:           Mapping[str, Mapping[Metre, tuple[str, ...]]]
     pedal_keys:        tuple[str, ...]
+    census_laws:       tuple[str, ...]
     probes:            Mapping[str, Mapping[str, object]]
     must_reject:       Mapping[str, Mapping[str, object]]
 
@@ -258,6 +266,9 @@ def expected_from(*, doc: object, where: str) -> Expected:
     rules = _held(doc["rules"], _RULES, f"{where}: rules")
     surface = _held(doc["surface"], _SURFACE, f"{where}: surface")
     kinds = doc["must_reject"]
+    assert isinstance(doc["census_laws"], list) and set(doc["census_laws"]) <= set(CENSUS_LAWS), (
+        f"{where}: census_laws lists the surface census's laws the genre declares, among {CENSUS_LAWS}; got "
+        f"{doc['census_laws']!r}")
     assert isinstance(kinds, dict) and set(kinds) <= set(MUST_REJECT), (
         f"{where}: must_reject declares kinds among {sorted(MUST_REJECT)}; "
         f"{sorted(set(kinds) - set(MUST_REJECT)) if isinstance(kinds, dict) else kinds!r} is none of them")
@@ -290,7 +301,7 @@ def expected_from(*, doc: object, where: str) -> Expected:
         home_paths={key: names(text) for key, text in doc["home_paths"].items()},
         registered=tuple(_registered(text=text, entry=entry, where=where) for text, entry in doc["registered"].items()),
         summits={key: per_metre(table, names) for key, table in doc["summits"].items()},
-        pedal_keys=tuple(doc["pedal_keys"]),
+        pedal_keys=tuple(doc["pedal_keys"]), census_laws=tuple(doc["census_laws"]),
         probes={name: _held(doc[name], keys, f"{where}: {name}") for name, keys in _PROBES.items()},
         must_reject={kind: _held(spec, MUST_REJECT[kind], f"{where}: must_reject.{kind}")
                      for kind, spec in kinds.items()})

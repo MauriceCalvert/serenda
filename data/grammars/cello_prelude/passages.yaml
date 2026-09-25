@@ -236,15 +236,27 @@ refit:
       O holds while it is admissible (`other`); otherwise it takes the admissible pitch nearest it, ties lower. A
       passage's first bar takes the one nearest the pin. The violin V1's value
   fall:
-    value: least_motion
+    value: least_motion_fresh_entry
+    witnesses: [BWV 1007/1 bars 41-42, BWV 1008/1 bars 46-48, BWV 1009/1 bars 61-68, BWV 1012/1 bars 74-89]
     door: sentence
     ruled: goal-2026-09-24
     clause: re-voiced bar by bar
     note: >-
-      the bass is pinned (a free bass holds while it is a member carrying a voicing, else moves to the nearest
-      such member, ties lower); the three upper ranks sound what `fall` voices, rising, `spacing` or more above
-      the bass and under the apex, and the voicing that moves least wins -- ties to the most held notes, then the
-      lower voicing. A passage's first bar takes the close voicing at `spacing` above its bass
+      every bar is least_motion's (the bass pinned -- a free bass holds while it is a member carrying a voicing,
+      else moves to the nearest such member, ties lower; the three upper ranks sound what `fall` voices, rising,
+      `spacing` or more above the bass and under the apex; the voicing that moves least wins, ties to the most held
+      notes, then the lower voicing). A passage's first bar takes the close voicing at `spacing` above its bass,
+      unless an earlier fall bar of the piece sounded its three upper strands over ANY bass; then it takes, among
+      the voicings whose upper strands no earlier fall bar sounded, the one nearest the close voicing (the same
+      ties). Over the home dominant it takes the close voicing. The class: the arrival after a home-dominant pedal
+      of three bars or more re-sounds the statement in 0 of 5 pieces and enters on material near no earlier bar
+      (V2 W6 and v2_summary "vs any earlier": 1007/1 41-42 .12, 1008/1 47-48 .00, 1009/1 62-68 at most .50,
+      1012/1 75-89 at most .42). The upper-strand test, because a re-bassed bar keeps 11 of 12 notes (3/4) and 14 of
+      16 (4/4): the order nearest the line's last notes entered on the approach's tonic six-four over T, 1.62-1.73
+      bars a piece (output/c3/design/critique_lessons_evidence/rebass_all_out.txt), the close order on none. The
+      home-dominant waiver: the approach's fresh entry leaps at M4 -> approach in 40 of 40 major streams (E1 S7),
+      and Bach's one literal return inside a held run is over the home dominant (1009/1 57 = 55), a class Bob
+      credited (C1 F minor (g)). On the frame's rows it bites the arrival only
 
 # ---------------------------------------------------------------------------------------------------
 # THE OPENING (S7.3), per metre and by its length in bars: one (member, steps) pair per note. Member 0 is

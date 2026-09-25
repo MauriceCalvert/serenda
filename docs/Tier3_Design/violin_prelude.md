@@ -1780,7 +1780,8 @@ each stated by the violin with V1's value, so nothing V1 sounds moves:
   root, the fifth and the minor seventh (the V⁶ becomes a V⁶₅), refused over any entering chord but a major triad.
   One definition, `solo_line_frame_walk.fall_voicings`, serves the admits, the re-fit and the free bass; the violin's
   `complete` takes its first branch, the old `voicings` call, so no violin byte moves. The seam re-fit S5b
-  (`refit.fall: least_motion_seam`) was measured and refused; `refit.fall` stays `least_motion` in both slices.
+  (`refit.fall: least_motion_seam`) was measured and refused; `refit.fall` stayed `least_motion` in both slices (until
+  C3, below, where the cello states `least_motion_fresh_entry`; the violin keeps `least_motion`).
 
 Measured at each of C2's commits: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical
 against master exported; every violin case of the targeted tests passing as before, the rules and draw tests gaining
@@ -1807,4 +1808,13 @@ pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
   where it does, so under the violin's `least_motion` every state is V1's and the trace's `L1 Surface` is unchanged.
 - For V1.1's owner: the walk's hold rule is `pedal_holds`, and `least_motion_fresh_entry` is the cello's build of V1.1b's
   C1 law in its entry-only, strand form. V1.1's planned walk refusals and its planned `refit.fall: path` must reuse
-  these values, or state why not, so there is one definition of "the close copies nothing but the return".
+  these values, or state why not, so there is one definition of "the close copies nothing but the return". The cello
+  states `pedal_holds: {statement: never_on_root, dominant: never, close: never}` and `least_motion_fresh_entry` since
+  C3's third commit (`cello_prelude_passage.md` §12.2), with the census's copy laws (`fresh_entry`, `close`,
+  `pedal_holds`) declared by its expectation file; the violin declares none.
+- **R3, recorded here** (the paused V1.1b session's §12.0, "the operator's rulings of 2026-09-24, applied", as the
+  C3 study found it in that session's journal, `output\c3\study\journal\v11b_results.txt` line 23; the operator's
+  own words are not in the repo): `line.statement` is dropped, and so is every other `line.*` record; the RISE rule
+  is built into the generator -- over a tonic pedal no rank may rise one scale step twice running, holds in between
+  allowed -- a ruling, not a Bach law (1007/1 1-3 breaks it). C3 refused E2's `lines.rise`/`lines.fall` on it
+  (`cello_prelude_passage.md` §12.1): whether R3 binds the cello too is the operator's question.

@@ -8,7 +8,11 @@ measured, and REGISTERED before any compose of its pairs (§11.3: the L1 Frame l
 lists, the alternates, the prediction, and the session's decision that C2 lands only if the rule holds). C2 IS READ
 AND DOES NOT LAND (§11.4): 1 of 4 FIT (E♭ major), 31 of 31 credited items, 0 COPIED, no hard stop; it stays on
 `s/cello-c2`, master keeps C1, the renders are in `d:\downloads\serenda\OURS_cello_v2\`, and C3 opens on
-"Mechanical, bars copied".** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+"Mechanical, bars copied". C3, the copies (§12), IS BUILT THROUGH ITS THIRD COMMIT on `s/cello-c2` -- the walk's
+holds per pedal (`pedal_holds`, §5.4 G13) and the fresh entry (`refit.fall: least_motion_fresh_entry`, G14), with the
+census's copy laws -- and measured (§12.2: every arrival copy gone on all four registered placements, 0 of 80 exact or
+re-bassed, the violin byte-identical); its registration and the one compose per pair come next, and it is predicted
+not to land (about 0.9 of 4 FIT).** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
 31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
 build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
@@ -326,6 +330,8 @@ The cello's `_population.yaml`: `catalogue: [BWV 1006 … BWV 1012]`, `form: [BW
 | **G11** the middle pool (C2, §11) | the frozen middle all three C2 designs shared (C2 critique: 1–2 note-level middles per placement over 40 streams) — V001 and *"surface variety is not real variety"* | no `pools.middle`: each mode's one empty option, every section sounds (the draw appends one inert `choice`) | `pools.middle` per mode: `[M3, M4]` (legs) or `[M3]` (one key after the pin) | `FrameRules.middles`; `drawn_frame` APPENDS `rng.choice(rules.middles[mode])` after the head; `frame_draw(..., middle)` keeps an optional section only when the middle names it; `FrameDraw.middle` | C2 3 (code); 4 (records) |
 | **G12** the entering V⁶ (C2 S5a, §11.2) | `complete` over a free bass entering on its dominant's third doubles the leading tone, which moves in octaves with the bass into the tonic at every V⁶–I of M1, M3 and M4 (C2 built tree: one implied parallel per entering section, 2–3 per piece — B 2; A, C, D 3 — and 2.78–4.78 per piece
 counting the statement → M1 and M3 → M4 seams, `output\c2\build\s5a\cmp_base.txt`; Bob D4 *"the leading note G# is doubled at the octave in bar 7"*). Over Bach's 16 dominants with the leading tone in the bass in the six preludes the seventh sounds above it in 16, and an upper leading tone resolves in octaves with the bass in 0 | `fall: complete` | `fall: six_five` -- where a FREE bass ENTERS on its chord's third the ranks sound the root, the fifth and the minor seventh, never the bass's pitch class; every other fall bar `complete` | `fall_voicings(fall, entering)`, the one definition the admits (`voiced`), the re-fit and the free bass share; the root is `bass_classes`'s (`_rooted`); an entering chord that is not a major triad over its third REFUSES (a V⁶₅ is a dominant's). The root doubled instead was measured and refused (39 more placements refuse) | C2 5 |
+| **G13** the walk's holds per pedal (C3, §12) | a hold in the walk re-sounds a fall bar literally, because a fall holds ONE figure (C2 read: B 18 = 17, C 4 = 3 and 20 = 19); outside the echo-pair pieces Bach re-sounds no bar next to itself (0 in 219 bars) and re-figures a held chord, 12 of 12 (C3 study W1, W2). `hold: never` everywhere fails the walk-variety law (97-98 distinct walks of 200 at 6 of 36 gate placements) | `pedal_holds: {statement: once, dominant: once, close: once}`, V1's guard, *"restated as a record under goal-2026-09-25 ... with its value unchanged"* | `{statement: never_on_root, dominant: never, close: never}` | `FrameWalkView.unheld`, `BarRule.unheld`, `bar_rules(unheld=)`, `draw_walk(unheld=)`, all required; `step` refuses a hold on an unheld root (0 statements); `solo_line_frame_keys.walk_guards`, the one definition the placement search and the placed plan read, each rule mapped explicitly (`once` nothing, `never` every root, `never_on_root` the pedal's pinned bass); the loader holds the keys to the `pedals` names | C3 1 (code, `once`); 3 (the cello's values) |
+| **G14** the fresh entry (C3, §12) | `least_motion` enters every passage on its close voicing, so the arrival re-sounds the statement's first bar, 4 of 4 C2 pieces (8 of the 18 copies), where Bach's arrival after a home-dominant pedal re-sounds the statement in 0 of 5 (W6); the entry nearest the line's last notes re-basses the approach's tonic six-four over T (1.62-1.73 bars a piece) | `refit.fall: least_motion` (unchanged) | `least_motion_fresh_entry`: a passage's first bar enters on the voicing nearest the close one whose three upper strands no earlier fall bar sounded over ANY bass; over the home dominant the close voicing; every later bar least motion | `FALL_REFITS` (whether a re-fit remembers the strands sounded, the one predicate the surface and the loader read); `fall_voicing(heard=)` with its L030 refusal; the rank state `(local, heard)`, `_barred`; the census's copy laws `fresh_entry`, `close`, `pedal_holds`, declared by the cello's expectation file | C3 2 (code); 3 (the cello's value) |
 
 **G8, specified exactly** (Chaz fix 7). `_free_bass` enters, on the departure passage's FIRST bar, on the member
 (`nearest`) or the chord's third (`third`) nearest T+`near`, ties lower. The root is read from the chord's own
@@ -505,7 +511,7 @@ deletion and after it:
 
   | Fault Bob may name first | Candidate | Evidence / import |
   |---|---|---|
-  | Mechanical, bars copied (predicted 1) | **The violin V1.1 laws**: RET (held-run returns), C1 (the close copies nothing but the return), G1 (least-motion lawful path per fall section), S2 | V1.1b design (not built, session paused); when it lands on master the cello states its records; otherwise the same laws enter as cello records. **Before V1.1's C1 law is imported, re-read L7**: the arrival's return of the statement's figure is the ritornello Bob called *"the best thing here"*, and C1 must not delete it silently |
+  | Mechanical, bars copied (predicted 1) | **The violin V1.1 laws**: RET (held-run returns), C1 (the close copies nothing but the return), G1 (least-motion lawful path per fall section), S2 | V1.1b design (not built, session paused); when it lands on master the cello states its records; otherwise the same laws enter as cello records. **Before V1.1's C1 law is imported, re-read L7**: the arrival's return of the statement's figure is the ritornello Bob called *"the best thing here"*, and C1 must not delete it silently. **C3 (§12) built C1 in its entry-only, strand form for the cello** (`least_motion_fresh_entry`, with the census law `close`) and the walk's holds per pedal (`pedal_holds`): it reaches the 8 arrival copies and 2 of the 3 lone holds of the C2 read, and removes L7 (faulted 4 of 4, credited 0 of 4 in C2). It leaves the statement returns (a register plan, R3's class: the operator's question), C 4 = 3 (a held V over the tonic pedal) and the approach = M1 copies |
   | Stasis in the pin bars (predicted 2) | A walker, or the other rank, that moves every BEAT inside the pin passage (a cello `pin.open`/`pin.stopped` whose free note changes per beat) | 1007/1 31–36 moves its free notes every beat; 1009/1 45–60 in 14 of 16 bars (1009/1 47: G2 C4 D4 C4 \| G2 B3 D4 B3 \| G2 A3 D4 A3) |
   | Too short; nothing pulls (predicted 3) | Applied SEVENTHS at the departure; devices inside the frame (violin V4); lengthening past F9 | Bach's departure dominants are seventh chords in 5 of 6 (1007 A7, 1008 C7, 1010 F7, 1011 B♭7, 1012 E7; slice B §1) |
   | The bass: the floor rise into M2, the pin bass off the clock, the 6/4 opening and bare last bar of the pins (predicted 4, 5) | A bass line with direction through the departure (L14), planned jointly with the pin register; shorter pin walkers | Measured candidates refused for C1 in §5.4 (third entry; rising free bass; half-bar pin cycle), each with its cost. 1009/1 24–26 (a three-bar walker, E3 E♭3 D3, once a bar on slot 1) and 35–36 (two bars) |
@@ -615,6 +621,20 @@ never tune a knob. Bob is refuted only by measuring the same thing at the bars h
   - **L14** is credited in E major (*"It is a real bass line with a direction."*) and F♯ minor (*"The bass line is
     sound."*).
   - **L1's risk** is the watch item F♯ minor 2–5 against 1007/1 1–4, adjudicated RESEMBLANCE.
+
+  **At C3** (§12; SYNTHESIS §8, measured on the built tree, conditioned on each C2 read's walk): the items whose bars
+  C3 can move, each with its guard. The rest of the C2 ledger's 31 are kept by construction -- their bars are
+  note-identical to the reads with P ≥ .956, or the item is the figure, the pins or the frame (C's 9-17 and its
+  *"confirmed at bar 3"* with P .987, D's *"A-B-G#-A, F#-F#-E#-F# and C#-D-C#-C# in bars 2-5"* with P .956).
+
+  | Item | Risk | Guard / registration |
+  |---|---|---|
+  | B (f) *"The peak is saved and it arrives"* | apex − 1 at bar 19, P .186 (the pre-existing class, .099 → .127 over all walks) | registered; a ceiling record is do-not-re-propose |
+  | B (g) *"a proper cadential 6/4 (17-20)"* | B's approach is redrawn: `V VI V` (.268) sounds no six-four; `V i x` sounds it at 18 | registered |
+  | B's long line *"E4 (17-18), F4 (19)"* | bar 18's top is F4 on every conditioned path | registered (wording) |
+  | C (g) *"V, I6/4 twice, then V"* | "twice" was the named hold 19 = 20, which cannot recur; the pedal, the peak and the cadence are untouched | registered |
+  | A (g) *"onto a root-position tonic"*, *"a cadential 6/4"* | the arrival is `I ii` (.867), C1's shape when (g) was missing (correlated, not traced); bars 23-27 keep the pedal, the six-four at 24 and the bass B2 → E2 | registered |
+  | L7 (the arrival's bar 1 = the statement's bar 1) | REMOVED by the fresh entry | C2 faulted it 4 of 4 and credited it 0 of 4 |
 
 - **Bob's top three faults per piece**, ranked as he wrote them. C1's are in §7.16.
 - **Refuted claims** (slice C §2): *"dropped stitch"*, *"no rhythmic broadening"*, *"the chord has no fifth"*,
@@ -3571,7 +3591,153 @@ Evidence (`output\c2\read\`):
 - the prediction, `output\c2\build\prediction_c2.txt`, written first;
 - the violin screen, `output\c2\screens\regfix.log`.
 
+## 12. C3 -- the copies: the walk's holds per pedal, and the fresh entry (2026-09-25)
+
+**Status: built through its third commit on `s/cello-c2` and measured (§12.2); NOT yet registered, and no registered
+pair is composed.** Commit 4, the registration and prediction (SYNTHESIS §10, §12), comes next, then the one compose per
+pair, the checker, the anti-copy gate, the blind Bob reads with the COPIED question, and Chaz (§6.2). The judge
+predicts about 0.9 of 4 FIT, so C3 is not expected to land and stays on `s/cello-c2` as C2 did.
+
+### 12.1 The study and the design
+
+**The target** is the C2 read's *"Mechanical, bars copied"* (§11.4): the 18 incidental exact copies at Bob's bars, 16
+of them named -- the arrival re-sounding the statement (A 27, 28; B 21, 22; C 22, 23; D 22, 23), a lone walk hold (B 18;
+C 4 and 20), returns inside the statement (A 4, 5, 6; C 5; D 5), and the major approach re-sounding M1's landing bar
+(A 23, C 18, unnamed).
+
+**The study** (`output\c3\study\`): `V1_copies_code.md` traces every copy class to the code that writes it (a hold in
+the walk re-sounds a fall bar, because a fall holds ONE figure; `least_motion` enters every passage on the close
+voicing, so the arrival re-sounds the statement's first bar); `V2_bach_repeats.md` reads Bach's repeats n/n with bars --
+W1 an adjacent literal repeat only in the echo-pair pieces (0 in the 219 bars of 1007/1, 1008/1, 1009/1, 1011/1 bars
+1-26), W2 a chord held into the next bar takes another figure 12 of 12, W3 one literal return inside a held run, over
+the home dominant (1009/1 57 = 55), W5 returns re-voiced by a strand walking across the pedal, W6 the arrival after a
+home-dominant pedal of three bars or more re-sounds the statement in 0 of 5.
+
+**Two designs, three critics, one judge** (`output\c3\design\`): E1 (`E1_constraint\`) -- `hold: never` in the walk and
+a fresh entry on the fall's first bar; E2 (`E2_line\`) -- a planned line through each fall (`lines.rise`/`fall`) and a
+per-root walk cut. The critics (`critique_chaz.md`, `critique_lessons.md`, `critique_preserve.md`) found each design's
+fatal: E1's `never` fails the repo's walk-variety law at 6 of 36 gate placements (97-98 distinct walks of 200); E2's
+line is witnessed bar by bar by no two pieces and its only door is the `line.*` class the operator's R3 dropped; and
+E1's carry order enters the arrival on the approach's tonic six-four over T, re-bassed (1.62-1.73 bars a piece). **The
+judge's synthesis** (`SYNTHESIS.md`) builds E1's surface with two corrections -- the entry nearest the CLOSE voicing,
+and "heard" tested on the three upper strands over ANY bass -- and E2's legal walk cut (P11) re-keyed on each pedal's
+own root: `pedal_holds`. Refused, element by element: SYNTHESIS §14.
+
+**What it is predicted to do** (SYNTHESIS §0, §6, §12, conditioned on each C2 read's walk): 10 of the 18 copies go
+with certainty -- all 8 arrival copies and 2 of the 3 lone holds (B 18, C 20) -- and about 7.9 remain (A 4, 5, 6 and
+23; C 4 = 3, the V V hold `never_on_root` keeps, C 5 = 2, C 18; D 5 = 2); no new copy class; the statement bars stay
+note-identical to the reads with P ≥ .956. About 0.9 of 4 FIT; P(3 or more of 4) ≈ .01.
+
+**What the goal requires that C3 does not address** (SYNTHESIS §13): the statement returns (A's treadmill is certain;
+the one measured route, a directed register plan, sits inside R3's dropped class, so its scope for the cello is the
+operator's question), the approach = M1 copies, B's pin stasis, the lockstep into the pedal (A3, D1), the chord-tone
+stencil in all four reads, and *"no melody on top"*.
+
+### 12.2 As built (commits 1-3 of SYNTHESIS §10)
+
+| Commit | What |
+|---|---|
+| 1 `79b5cfa38` | the walk's `unheld` roots and `pedal_holds` (§5.4 G13), inert: both slices state V1's `once` on every pedal |
+| 2 `71648e2dd` | the fresh-entry machinery (§5.4 G14), inert: `FALL_REFITS`, the strand test, the rank state; the cello still `least_motion` |
+| 3 | the cello's values, the census's copy laws with their must-rejects, the expectation file restated to the measured numbers, these docs |
+
+**The records** (the cello's; the violin states V1's, `violin_prelude.md` §11.16):
+- `frame.yaml` `pedal_holds: {statement: never_on_root, dominant: never, close: never}` (MANDATORY, one rule per
+  `pedals` record): witnesses BWV 1007/1, 1008/1, 1009/1, 1011/1 bars 1-26 (W1, W2), and `door: sentence, ruled:
+  goal-2026-09-24, clause: "while the harmony changes under it"` for the derived part (lessons §2). Over the dominant
+  and in the close no hold enters a guarded fall bar; over the statement's tonic pedal no hold of the tonic enters (a
+  held V still may: C 4 = 3, registered). A fall over a free bass names no pedal and keeps V1's guard.
+- `passages.yaml` `refit.fall: least_motion_fresh_entry`: witnesses BWV 1007/1 41-42, 1008/1 46-48, 1009/1 61-68, 1012/1
+  74-89 (W6), beside the kept sentence door (`re-voiced bar by bar`, which still carries least motion on every later
+  bar, Chaz fix 2). A fall passage's first bar takes the close voicing unless an earlier fall bar sounded its three
+  upper strands over any bass; then, among the voicings whose strands no earlier fall bar sounded, the one nearest the
+  close voicing (the same ties); over the home dominant the close voicing (the waiver). On the frame's rows it bites
+  the arrival only.
+
+**The code** (SYNTHESIS §4): `BarRule.unheld`, `bar_rules(unheld=)`, `draw_walk(unheld=)` and `FrameWalkView.unheld`
+required (no default anywhere); `step` refuses a hold on an unheld root (0 statements); `solo_line_frame_keys.walk_guards`
+the one definition of `(guarded, unheld)` the placement search and the placed plan read, each rule mapped explicitly;
+the loader holds `pedal_holds` to the `pedals` names and to `PEDAL_HOLDS`; `bar_rules` refuses an unheld bar outside
+`guarded` and one a static pedal's forced `HOLD` enters (Chaz minor). `solo_line_passage_ranks.FALL_REFITS`, whether a
+re-fit remembers the strands sounded, is the one predicate the surface and the loader read (Chaz fix 3);
+`fall_voicing(heard=)` holds strands, refuses (L030) naming the passage, the chord and the bass when none is unheard;
+the rank state is `(local, heard)`, `_barred` bars the heard strands on a passage's first bar off the home dominant (no
+L028 tag, Chaz fix 6). No new trace line: `L1 Surface` prints one voicing per bar as before. **The census's copy laws**
+(`tests\solo_line_passage_fixtures.py`, declared per genre by the expectation file's `census_laws`; the cello declares
+all three, the violin none): `fresh_entry` -- no fall passage's first bar off the home dominant sounds strands an
+earlier fall bar sounded; `close` -- from the cadence bar to the return no fall bar re-sounds an earlier fall bar,
+exactly or over another bass (V1.1b's C1 in its strand form); `pedal_holds` -- no guarded bar is entered by a hold its
+pedal's COMMITTED rule refuses. Each ships its must-reject on a non-registered placement (E major 3/4 early 1 M3+M4):
+the tip's records break `fresh_entry` and `close` (the arrival = the statement), E1's carry order (the arrival on an
+approach bar's strands over T) breaks `close`, and the walk on `once` breaks `pedal_holds`.
+
+**Restated, none weakened:** the cello's expectation file to the measured numbers (the gate's 36 placements, 28,656
+walks = realisations, C2's 103,128; the registered paths; each registered arrival's first bar, the only fixed bar
+whose notes moved, the bar sets unchanged; the `lands` fixture, 588 of 1,708 walks), and `solo_line_seam_test`'s check
+of the committed values (the cello's `refit.fall` is the fresh entry now, the violin's `least_motion`).
+
+**Measured on the built tree** (SYNTHESIS §11, every number in `output\c3\build\measurements.md`; no registered pair
+composed -- the exact walk census, E1's exact and read-conditioned enumerations, and content streams 1-40 with the
+compose stream excluded):
+
+| M | Measure | Result |
+|---|---|---|
+| M2 | walks A / B / C / D; statement, approach, arrival paths | 700 / 1,100 / 588 / 1,100; 25/22/21/22, 7/9/7/9, 2/3/2/3 -- E2's P11 exactly |
+| M2 | the walk-variety law over the 36 gate placements | minimum 121 distinct of 200, none ≤ 100: byte-identical to E2's run |
+| M2 | the conditioned section paths on the reads | identical to the lessons critic's `cond_E2.txt` |
+| M3 | the cello 24-tonic census with the middle axis | 204 placed, 12 refused, 54 on #1, 12,510 skipped, placement lines = the tip's; walks = realisations = 171,372; the copy laws on every realisation, 0 hits, 0 L030; 1,217 sampled lines, 0 errors, 0 warnings (the tip 102) |
+| M4 | incidental exact copies per line (tip) | A 2.85 (4.88), B 2.10 (4.00), C 2.62 (4.72), D 1.95 (3.92); the arrival 0 in all four (1.73-1.82) |
+| M4 | arrival bars exact / re-bassed (of 80 per placement) | 0 / 0 in all four |
+| M4 | paired with the P11 walk + `least_motion` | only arrival bars move, 80 of 80 per placement; notes moved 3.8-4.7%; the (d) guard holds at 40 of 40 changed arrival pairs |
+| M4 | leaps over an octave per arrival (largest) | 11 / 7 / 7 / 11 (26); the tip's surface 3-4 (19) |
+| M4 | block motion at the arrival | A .50, B .12, C .40, D .07 |
+| M4 | `check_piece` on the 160 lines | no faults |
+| M5 | per piece, every walk weighted | copies A 2.577, B 2.009, C 2.328, D 2.009; guard 1.168 / 2.563 / 2.154 / 2.563; apex − 1 B and D .127; parallels 2.00; the arrival's top T+24 and the summit's leading tone stepping up into it, 1.000 in all four |
+| M5 | conditioned on each read | GONE: A 27, 28; B 18, 21, 22; C 20, 22, 23; D 22, 23. STAY: A 4, 5, 6, 23 (1.0); C 18 (1.0), 5 = 2 (.996), 4 = 3 (.987); D 5 = 2 (.956). NEW (existing classes): B 19 = 17 (.268), 6 = 4 and 7 = 3 (.030); C .004 each; D 20 = 18 (.068), 6 = 2 (.044), 5 = 4 (.032), 4 = 2 (.012). Guard 1.000 / 3.030 / 2.013 / 3.052; B apex − 1 at 19 .186. Likeliest pieces: A only 27-28 change (P .808), D only 22-23 (P .891) |
+| M5 | the arrival's first bar, certain | A 27 E2 · B2 G♯3 E4; B 21 F2 · C3 A♭3 F4; C 22 E♭2 · B♭2 G3 E♭4; D 22 F♯2 · C♯3 A3 F♯4 |
+| M6 | P(the statement opens `I IV V I`), the L1 watch | A .037, B .143, C .093, D .143 (tip .043 / .143 / .073 / .143) |
+| M7 | M008 by the repo counter | +35 statements over twelve modules, every module ≤ 80 (the largest `solo_line_walk` 78), every function ≤ 30; lawcheck exit 0 |
+| M8 | the violin | 24 of 24 files 0 differ against master at every commit; the 24-tonic census 72 / 64 / 402 / 3,012,450 / 3,380,520, line for line; the vacuity probe (`pedal_holds.dominant: never`) moves 12 of 24 files |
+| M9 | every must-reject and must-accept of SYNTHESIS §10 | as required (the gates of commits 1-3) |
+| M10 | twelve non-registered probes, tip -> built | every compose exit 0 and 0 errors; warnings 2 -> 0; copies 65 -> 35; parallels 24 -> 24; anti-copy HARD 0 -> 0; landmark lines identical |
+
+**Against the synthesis's predictions** (§6, §7): every §6 number is met (the walks, the paths, the conditioned copies
+and their P, the guard, B's .186, the arrival bars); §7's streams too but C's copies per line, 2.62 against ≈ 2.4, and
+the L1 plan in A, .037, below the tip's .043 where §7 put it between the tip's and E1's.
+
+**Departures from the spec** (each small; none a redesign):
+1. `solo_line_frame_keys` is 59 statements, not ≤ 56: `walk_guards` and its explicit rule map `_refused` (4 + 3) and the
+   four rule constants. `solo_line_passage_ranks` 33, not 32 (the `Strands` alias).
+2. `walk_guards(spans, passages, pedal_holds)`, not `(spans, pedal_holds)`: the pedal's own pitch is the passage's
+   pinned bass, which the spans do not carry; a pedal fall over a free bass refuses.
+3. `FrameWalkView.unheld` names only bars that refuse some root (each value non-empty), so a bar has one
+   representation; `FrameRules.__post_init__` also holds every pedal a section names to a rule.
+4. **The violin's `pedal_holds` door cites `goal-2026-09-25`** (the build's rule: a new door cites this stage's
+   delegation), not SYNTHESIS §3.1's `goal-2026-09-23`; its note says it restates V1's guard. The cello's interim
+   record at commit 1 was the same. The cello's record at commit 3 keeps the synthesis's `door: sentence, ruled:
+   goal-2026-09-24`: a sentence door's clause must be verbatim in its ruling, and only goal-2026-09-24 quotes the
+   texture sentence.
+5. The copy laws are the test harness's (`census_under`, `copy_laws`), declared through a new expectation table,
+   `census_laws`, and a new must-reject kind of the same name; E1's carry order, never built, is refused through a
+   doctored voicing on a fixed walk.
+6. The gate draws no registered pair's compose stream before the registration: `tests/solo_line_passage_test.py` is
+   not run (it runs after commit 4), the passage census's sampled lines skip the four registered gate indices, and the
+   reach test runs as `output\c3\build\tools\reach_unregistered.py` (its own check, those four lines and the three
+   alternates' skipped). The census tool keeps back the alternates' compose streams too, so it samples 1,217 lines,
+   not 1,220.
+
+**What follows:** commit 4, the registration and prediction, before the one compose per pair (SYNTHESIS §10, §12:
+the per-pair tables of §6, the prediction, the landmark lists with M6's probabilities, §8-§9's risks); then
+`tests/solo_line_passage_test.py`, which builds the registered pairs on their compose streams, joins the gate.
+
 ## Evidence index
+
+**C3** (§12; `output\c3\`): the study `study\` (`V1_copies_code.md`, `V2_bach_repeats.md`, `journal\`); the designs
+`design\E1_constraint\`, `design\E2_line\`, the critiques `design\critique_chaz.md`, `critique_lessons.md`,
+`critique_preserve.md` with their evidence, the judge's `design\SYNTHESIS.md` and `design\judge\`; the build
+`build\build_log.md`, `build\measurements.md` (M1-M10) and its raw outputs `build\m\`, `build\lines\`,
+`build\census\`, `build\probes\`, `build\gate\`, the tools `build\tools\` (`gate.sh`, `reach_unregistered.py`,
+`census24.py`, `expect_cello.py`, `c3_expect.py`, `vprobe.sh`).
 
 **The C2 registration** (§11.3; `output\c2\build\registration\`, and `output\c2\build\prediction_c2.txt` written
 first):
