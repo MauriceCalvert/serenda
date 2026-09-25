@@ -2661,7 +2661,11 @@ refuses a middle option naming a section that does not sound in every drawn timi
 early draw a middle naming a role it lacks); the non-home `keys` records must state exactly the two modes (a stray
 refuses); the `lands` fixture is a declared must-reject kind of the harness (the cello declares it); the harness
 writes a combination with its middle's roles joined by `+` (`major 4/4 late 1 M3+M4`), so the violin's strings are
-unchanged.
+unchanged. The append law is checked against a separate reference: a fresh salted stream that draws only metre,
+timing and head, then the middle (`tests/solo_line_frame_test.py`), with a must-reject that draws the middle before
+the head. The first build toggled the pool on and off instead, and that check could never fail: one `choice` over
+one option and over two uses up the stream alike. A section's `anchor`, `lands` or `keeps` naming a record whose value
+is not a numeral refuses in the loader, and the refusal names the section, the field, the record and its value.
 
 **Not in C2's first four steps** (SYNTHESIS §12 steps 5-6): S5, the seams (the doubled leading tone at every V⁶→I,
 the lockstep into the pedal, the approach-bar copy A 23 = 13, C 18 = 8); the registration (the four `L1 Frame` line

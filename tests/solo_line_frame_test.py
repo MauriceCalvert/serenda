@@ -7,9 +7,10 @@ its one trace line states everything a pre-registration reads -- the metre, the 
 genre's seed sweep is swept into the trace here. The placement's own plan states its walk conditioning: the guard
 covers every fall bar but each passage's first, and only the sections the rules mark `applied` may carry applied
 dominants. The MIDDLE (`cello_prelude_passage.md` S5.4 G11) is drawn AFTER the head: 200 seeds of each mode draw the
-same metre, timing and head with the slice's middle pool and without it (the append law), and a draw sounds every
-section but the optional ones its middle drops -- a genre stating no pool (the violin) every section its timing
-admits, as before; a middle no option names, or a draw's middle off its roles, refuses.
+metre, timing and head of a fresh salted stream drawing only those three, and the middle as its next draw (the
+append law; a stream drawing the middle before the head refuses), and a draw sounds every section but the optional
+ones its middle drops -- a genre stating no pool (the violin) every section its timing admits, as before; a middle
+no option names, or a draw's middle off its roles, refuses.
 
 The harness holds itself: the combinations DERIVED from each genre's pools equal its expectation file's (a pool the
 file does not state refuses); every passage genre pairs with exactly one expectation file (a missing or a stray file
@@ -19,18 +20,19 @@ declares refuses).
 from __future__ import annotations
 
 import copy
+import random
 import typing
+from collections.abc import Callable
 from dataclasses import replace
-from pathlib import Path
+from functools import partial
 
 import pytest
 import yaml
 
 from common.domain import FrameDraw, FrameWalkView, WalkPlan
-from composition_model import solo_line_frame_rules
-from composition_model.solo_line_frame import drawn_frame, frame_draw
+from common.domain_frame_rules import FrameRules
+from composition_model.solo_line_frame import _FRAME_RNG_SALT, drawn_frame, frame_draw
 from composition_model.solo_line_frame_rules import load_frame_rules
-from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_frame_trace import draw_line, placed_lines
 from tests.solo_line_frame_fixtures import (EXPECTATIONS, GENRES, Combination, PassageGenre, combination_draw,
                                             combinations, declared, derived_combinations, each_genre,
@@ -246,47 +248,63 @@ def check_a_kind_no_genre_declares_refuses() -> None:
 
 # ------------------------------------------------------------------------------------------ the middle draw (G11)
 _APPEND_SEEDS = range(200)        # the append law's seeds, per mode
+Drawn = tuple[tuple[int, int], str, int, tuple[str, ...]]     # a draw's (metre, timing, head, middle)
 
 
-def _toggled(genre: PassageGenre) -> dict:
-    """The genre's frame with its middle pool TOGGLED: removed where the file states one; where it states none, a
-    two-option pool added -- M2 (it opens no key region and sounds in every timing, so a middle may drop it) kept or
-    dropped, behind a door of the file's own first ruling."""
-    doc = yaml.safe_load((Path(__file__).resolve().parents[1] / "data" / "grammars" / genre.slice
-                          / "frame.yaml").read_text(encoding="utf-8"))
-    if doc["pools"].pop("middle", None) is not None:
-        return doc
-    door = {"door": "provisional", "ruled": next(iter(doc["rulings"]))}
-    doc["pools"]["middle"] = {mode: [{"value": ["M2"], **door}, {"value": [], **door}]
-                              for mode in genre.expected.rules.timings}
-    return doc
+def _appended(rules: FrameRules, *, seed: int, mode: str) -> Drawn:
+    """The law's REFERENCE, independent of `drawn_frame`: a fresh salted stream drawing exactly the three draws the
+    frame took before G11 -- metre, timing, head -- and then the middle, as the stream's next draw."""
+    rng = random.Random(seed + _FRAME_RNG_SALT)
+    metre = rng.choice(rules.metres)
+    timing = rng.choice(rules.timings[mode])
+    head = rng.choice(rules.heads[metre])
+    return metre, timing, head, rng.choice(rules.middles[mode])
 
 
-def _first_three(genre: PassageGenre, mode: str) -> list[tuple]:
-    """(metre, timing, head) of each append-law seed's draw, the memos cleared first."""
-    drawn_frame.cache_clear()
-    load_frame_rules.cache_clear()
-    return [(d.metre, d.timing, d.head) for d in (drawn_frame(slice_name=genre.slice, seed=s, mode=mode)
-                                                  for s in _APPEND_SEEDS)]
+def _inserted(rules: FrameRules, *, seed: int, mode: str) -> Drawn:
+    """The draw the law forbids: the middle INSERTED before the head."""
+    rng = random.Random(seed + _FRAME_RNG_SALT)
+    metre = rng.choice(rules.metres)
+    timing = rng.choice(rules.timings[mode])
+    middle = rng.choice(rules.middles[mode])
+    return metre, timing, rng.choice(rules.heads[metre]), middle
+
+
+def _drawn(genre: PassageGenre, *, seed: int, mode: str) -> Drawn:
+    """What `drawn_frame` draws for this seed and mode."""
+    draw = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
+    return draw.metre, draw.timing, draw.head, draw.middle
+
+
+def _append_law(rules: FrameRules, *, mode: str, draws: Callable[..., Drawn]) -> None:
+    """Every append-law seed of `mode` `draws` (called `draws(seed=, mode=)`) what the reference stream draws."""
+    off = [seed for seed in _APPEND_SEEDS if draws(seed=seed, mode=mode) != _appended(rules, seed=seed, mode=mode)]
+    assert not off, (
+        f"{rules.slice_name}: {len(off)} of {len(_APPEND_SEEDS)} {mode} seeds (seed {off[0]} first) break the "
+        f"append law: the frame's salted stream draws metre -> timing -> head -> middle -- append a draw after "
+        f"these, never insert one")
 
 
 @pytest.mark.parametrize("genre", each_genre())
-def check_the_middle_is_drawn_after_the_head(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+def check_the_middle_is_drawn_after_the_head(genre: PassageGenre) -> None:
     """THE APPEND LAW (G11): the middle is drawn from the frame's salted stream AFTER the head, so no seed's metre,
-    timing or head moves whether the slice states a middle pool or not -- 200 seeds of each mode draw the same three
-    under the committed file and under the file with its middle pool toggled (removed, or added where none is)."""
-    modes = sorted(genre.expected.rules.timings)
-    committed = {mode: _first_three(genre, mode) for mode in modes}
-    doc = _toggled(genre)
+    timing or head moves -- 200 seeds of each mode draw the metre, timing and head a fresh salted stream drawing only
+    those three draws (the frame before G11), and the middle as that stream's next draw. The reference never asks
+    `drawn_frame`, so a draw inserted before the head fails it whatever the pools' sizes (a `choice` over one option
+    and over two consumes the stream alike, so no toggled pool can show it)."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    for mode in sorted(rules.timings):
+        _append_law(rules, mode=mode, draws=partial(_drawn, genre))
 
-    def read(*, slice_name: str, name: str) -> dict:
-        return copy.deepcopy(doc) if name == "frame.yaml" else read_grammar(slice_name=slice_name, name=name)
-    monkeypatch.setattr(solo_line_frame_rules, "read_grammar", read)
-    toggled = {mode: _first_three(genre, mode) for mode in modes}
-    monkeypatch.undo()
-    drawn_frame.cache_clear()
-    load_frame_rules.cache_clear()
-    assert toggled == committed
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_middle_drawn_before_the_head_breaks_the_append_law(genre: PassageGenre) -> None:
+    """Must reject: a stream drawing the middle before the head, in each mode, on the genre's committed pools (the
+    violin's one empty option among them) -- the law's check can see the insertion it forbids."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    for mode in sorted(rules.timings):
+        with pytest.raises(AssertionError, match="break the append law"):
+            _append_law(rules, mode=mode, draws=partial(_inserted, rules))
 
 
 @pytest.mark.parametrize("genre", each_genre())

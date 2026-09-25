@@ -1764,12 +1764,17 @@ each stated by the violin with V1's value, so nothing V1 sounds moves:
 - **`lands`, a section's LAST bar's degree**, resolved through `anchors` as `anchor` is, and like it mandatory
   (L031): the violin's ten rows state `lands: none`, *"restated as a record under goal-2026-09-25, value
   unchanged"* (V1 fixed no section's last bar). A section that can be one bar long may not fix that bar to two
-  degrees; the loader refuses it.
+  degrees; the loader refuses it. A section's `lands`, `anchor` or `keeps` naming an `anchors` record whose value
+  is not a numeral is refused too, and the refusal names the section, the field, the record and its value.
 - The shared resolver table gains `bVI` (+8 major, `planner/key_journey_resolver.py`), which no violin label names.
 - **The appended middle draw** (C2's third commit): a frame draw now takes one more `choice` on its salted stream,
   AFTER the head, over the mode's middle pool, whose options name the optional sections a draw keeps. The violin
   states no `pools.middle`, so each mode draws its one empty option: every section sounds as before, and no seed's
-  metre, timing or head moves (the append law, held on 200 seeds per mode by `tests/solo_line_frame_test.py`).
+  metre, timing or head moves. The append law is held by `tests/solo_line_frame_test.py` on 200 seeds per mode:
+  each seed's metre, timing and head are those of a fresh salted stream that draws only those three (the frame before
+  C2), and its middle is that stream's next draw. A stream drawing the middle before the head must fail it, on each
+  genre's committed pools, the violin's one empty option among them. (A pool toggled on and off cannot hold the
+  law: one `choice` over one option and over two uses up the same stream, so the insertion would go unseen.)
 
 Measured at each of C2's commits: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical
 against master exported; every violin case of the targeted tests passing as before, the rules and draw tests gaining

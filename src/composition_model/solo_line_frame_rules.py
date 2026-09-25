@@ -44,6 +44,7 @@ from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS
 _FRAME, _PASSAGES = "frame.yaml", "passages.yaml"
 _HEAD = "head"                     # a section whose bars are the drawn head length
 _NO_ANCHOR = "none"                # a section's `anchor` (`lands`) when its first (last) bar keeps to no degree
+_DEGREES = (*NUMERALS, None)       # what a section's `anchor`, `lands` and `keeps` resolve to: a numeral, or none
 # What every section states (L031: `timing`, `applied`, `anchor` and `lands` decide the form, so a silence there
 # refuses), and every key a section may carry; the rest are absent where the section sounds no such thing.
 _SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied", "anchor", "lands"})
@@ -116,13 +117,16 @@ def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
 
     out = []
     for s in raw:
-        anchor, lands = (named("anchors", None if s[k] == _NO_ANCHOR else s[k]) for k in ("anchor", "lands"))
-        keeps, pedal = named("anchors", s.get("keeps")), s.get("pedal")
-        assert {anchor, lands, keeps} <= set(NUMERALS) | {None}, (
-            f"{where}: section {s['role']}'s degrees are numerals")
+        record = {k: None if s[k] == _NO_ANCHOR else s[k] for k in ("anchor", "lands")} | {"keeps": s.get("keeps")}
+        degree, pedal = {k: named("anchors", name) for k, name in record.items()}, s.get("pedal")
+        assert all(degree[k] in _DEGREES for k in record), (
+            f"{where}: section {s['role']}'s " + ", ".join(
+                f"`{k}` names anchors.{record[k]} = {degree[k]!r}" for k in record if degree[k] not in _DEGREES)
+            + f", not one of NUMERALS {NUMERALS} -- state that record's degree as a numeral")
         out.append(FrameSection(
             role=s["role"], arch=s["arch"], bars=None if s["bars"] == _HEAD else named("lengths", s["bars"]),
-            timings=tuple(s["timing"]), opens=s.get("opens"), anchor=anchor, lands=lands, keeps=keeps,
+            timings=tuple(s["timing"]), opens=s.get("opens"), anchor=degree["anchor"], lands=degree["lands"],
+            keeps=degree["keeps"],
             pedal=None if pedal is None else _pedal(name=pedal, value=named("pedals", pedal), where=where),
             passage=s.get("passage"), bass=s.get("bass"), gesture=s.get("gesture"), applied=s["applied"]))
     return tuple(out)

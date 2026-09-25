@@ -19,7 +19,8 @@ MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_ba
 The NAMED KEY REGIONS and `lands` (C2, `cello_prelude_passage.md` S5.4 G9, G10) refuse, each naming the fix: a
 section opening a key no `keys` record states; a `keys` record no section opens; `keys` without `home`, or not a
 mapping; a first section not opening `home`; a non-home key missing a mode or stating a stray one; an itinerary label
-empty (`home`'s or another key's) or not a string; a `lands` naming no `anchors` record; and, in the LOADER, a
+empty (`home`'s or another key's) or not a string; a `lands` naming no `anchors` record; a section's `anchor`,
+`lands` or `keeps` naming an `anchors` record whose degree is not a numeral; and, in the LOADER, a
 section that can be one bar long whose `anchor` and `lands` name different degrees (the head, drawn one bar long,
 among them). Must accept: two consecutive regions of one key (the late `home` pin re-opens `home`).
 
@@ -52,6 +53,7 @@ _BANDS = ("min", "max", "band")
 _NONE = "none"                    # a section's stated `anchor` when its first bar keeps to no degree
 _OMITTED = object()               # a section with no `anchor` key at all
 _UNDRAWN = "5/4"                  # a metre label no pool draws
+_OFF_SCALE = "VIII"               # a degree no numeral names
 # The records every slice must state (P5), each by the file and top-level key that holds it.
 _MANDATORY = (("frame.yaml", ("dominant",)), ("passages.yaml", ("other",)), ("passages.yaml", ("spacing",)),
               ("passages.yaml", ("departure_bass",)))
@@ -506,6 +508,24 @@ def check_a_lands_naming_no_anchor_record_refuses(genre: PassageGenre, monkeypat
     doc = _doc(genre, "frame.yaml")
     _rows(doc)[1]["lands"] = "nowhere"
     _refuses(genre, monkeypatch, doc, r"`anchors\.nowhere` is missing; the rule file must state it")
+
+
+def _each_degree_field() -> list[object]:
+    return [pytest.param(genre, field, id=f"{genre.stem}-{field}") for genre in GENRES
+            for field in ("anchor", "lands", "keeps")]
+
+
+@pytest.mark.parametrize("genre, field", _each_degree_field())
+def check_a_degree_not_a_numeral_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, field: str) -> None:
+    """A section's `anchor`, `lands` and `keeps` each resolve through `anchors` to a numeral: an `anchors` record
+    only that field names -- `off_scale`, `VIII`, a door of the file's own first ruling -- refuses at load, before a
+    placement could look the degree up, the refusal naming the section, the field, the record and its value."""
+    doc = _doc(genre, "frame.yaml")
+    doc["anchors"]["off_scale"] = {"value": _OFF_SCALE, "door": "provisional", "ruled": next(iter(doc["rulings"]))}
+    row = next(row for row in _rows(doc) if field in row)
+    row[field] = "off_scale"
+    _refuses(genre, monkeypatch, doc,
+             rf"section {row['role']}'s `{field}` names anchors\.off_scale = '{_OFF_SCALE}', not one of NUMERALS")
 
 
 def _two_degrees(doc: dict) -> tuple[str, str]:
