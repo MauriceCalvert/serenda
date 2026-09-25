@@ -340,8 +340,8 @@ pair, ARRIVAL) — the two notes sounding at t2, the audible event; the
 earliest grid point that samples it names it, the beat on a tie.
 
 `find_pair_metric_parallels(a_notes, b_notes, *, metre, va=0, vb=1)` is
-the whole class, the single authority the spun seat is to price (the
-design's C2): metre required, `[]` on an empty voice, an assert that every
+the whole class, the single authority a pricing seat would read (the
+design's C2, analysed and not built): metre required, `[]` on an empty voice, an assert that every
 duration is positive, faults at the default severity.
 
 The KIND reports the class MINUS every arrival a sibling already reports,

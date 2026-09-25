@@ -24,7 +24,7 @@ similar-motion perfect (`is_parallel_perfect_pair`, the spine) or contrary octav
 Held, oblique, contrary-fifth and pitch-class-static pairs are never in it. One member per (voice
 pair, ARRIVAL) -- the arrival being the two notes sounding at t2, the audible event; the earliest
 grid point sampling it names it, the beat on a tie. `find_pair_metric_parallels` is the whole
-class, the one the spun seat is to price (the design's C2); the checker's kind
+class, the one a pricing seat would read (the design's C2, analysed and not built); the checker's kind
 (`_check_metric_parallels`) reports the class MINUS every arrival a sibling already reports (D013's
 `parallel_perfect` or W4's `beat_octaves` into those same two notes), so it never names an event a
 sibling names, and names each of its own once. (D013 and W4 can still both name one beat-grid
@@ -196,8 +196,8 @@ def _members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int]
 def find_pair_metric_parallels(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int],
                                va: int = 0, vb: int = 1) -> list[PieceFault]:
     """The WHOLE metric class over two monophonic voices (any onset order, onsets absolute from the
-    piece's bar-1 downbeat): the single authority the spun seat is to price (spun_vertical, the
-    design's C2). It counts the members D013 and W4 already report too -- a seat prices the event,
+    piece's bar-1 downbeat): the single authority a pricing seat would read (the design's C2, analysed and not built:
+    metric_parallels.md). It counts the members D013 and W4 already report too -- a seat prices the event,
     whoever reports it. Needs the metre: there is no default (L021). Faults keep the default
     severity; a seat counts them."""
     return [fault for fault, _ in _members(a_notes, b_notes, metre=metre, va=va, vb=vb)]

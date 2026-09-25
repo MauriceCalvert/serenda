@@ -45,7 +45,7 @@ proposal is superseded here). Corpus ground: S0's T3 `data/mined/<slice>/beat_ve
 
 **Prerequisites:** S0 landed (T3). **The prelude arm (§4.3) after the n-voice preludes' S1.0 is on
 `master`** (the spun seats are that campaign's) [2026-09-25: S1.0 is on `master`; the prelude arm
-is now `docs/Tier4_Specs/metric_parallels.md`'s C2, not §4.3]; the imitative arm does not wait for it (charter §5.1
+is now `docs/Tier4_Specs/metric_parallels.md`'s C2, not §4.3; C2 was analysed and NOT built (docs/Tier4_Specs/metric_parallels.md, C2 status)]; the imitative arm does not wait for it (charter §5.1
 item 1). And after the cello prelude's checker stage has landed or in one session with it (both
 touch `checker/`) — that is `cello_prelude.md` §8.9's **"S5 — the checker"** (§8.6's three changes
 with their must-reject fixtures, plus the Bach calibration test), NOT `cello_prelude_rules_layer.md`'s
@@ -67,8 +67,9 @@ registers its own kinds in the tier-partition assert of §3.2.]
 checker), `episode.render_exchange_interval`, `episode.render_certified_exchange` /
 `render_certified_arpeggio`; `theory.metre.beat_length` is the one beat authority;
 `realizer.spun_vertical` is the deferred prelude arm's; `episode.solver_path` is not touched.]
-[2026-09-25: `realizer.spun_vertical` is `docs/Tier4_Specs/metric_parallels.md`'s C2, which prices the metric class
-(`find_pair_metric_parallels`), not `find_pair_beat_octaves`.]
+[2026-09-25: the prelude arm's seat is `docs/Tier4_Specs/metric_parallels.md`'s C2, which would price the metric class
+(`find_pair_metric_parallels`), not `find_pair_beat_octaves`; it was analysed and NOT built, so
+`realizer.spun_vertical` still reads D013 only.]
 
 ---
 
@@ -82,7 +83,7 @@ the spun vertical seat, the CP-SAT law in the subject solver, HC7's retirement, 
 reading, tests, docs.
 
 [2026-09-23, S4 settle: this session builds the IMITATIVE arm. The spun vertical seat (§4.3) is the
-deferred prelude arm [2026-09-25: superseded by `docs/Tier4_Specs/metric_parallels.md` C2]; `_find_path` is not priced (R5, deferred to the operator's word); the CP-SAT
+deferred prelude arm [2026-09-25: superseded by `docs/Tier4_Specs/metric_parallels.md` C2, analysed and not built]; `_find_path` is not priced (R5, deferred to the operator's word); the CP-SAT
 law is built but integrated into `master` only after the W7 re-sweep lands (charter §5.1 items 3,
 14). Added fix-not-file: `tools/mine_cello_prelude_checkcal.py`'s reach tables gain `beat_octaves`,
 `dead_repeat`, `unseated_repeat` and `final_sonority` (its `_surface_rows` raises KeyError on all

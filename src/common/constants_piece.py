@@ -248,8 +248,8 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
                         # 2026-09-18 precedent (delegated ruling 2026-09-25) -- Bach writes it: the
                         # checker reports it 11 times in 7 of the 14 two-part inventions it checks
                         # (checker_bach_calibration.md S5, P1), so an error tier would be stricter
-                        # than Bach. The seats are to PRICE its class, never veto it
-                        # (metric_parallels.md, C2).
+                        # than Bach. No seat prices it: the spun seat's price (metric_parallels.md
+                        # C2) was analysed and not built.
     # Demoted from PIECE_ERROR_KINDS (operator ruling 2026-08-26, "perfection is not
     # reachable"). A slot whose planned chord tone never sounds, or a structural arrival
     # that lands inverted, is a harmonic-plan gap the root-pin machinery still tries to
@@ -372,8 +372,8 @@ PAIR_GATE_HARD_KINDS: tuple[str, ...] = tuple(sorted(
 # pays beat_octave_cost -- and a kind here would turn the certify / seat gates into a veto. Only the
 # subject solver's legal set forbids it outright (counterpoint.law_beat_octaves). metric_parallels
 # (the metric class, delegated ruling 2026-09-25) is in none of them either, for the same reason:
-# a warning that nothing vetoes; the spun seat is to price its class under the safety keys (C2)
-# (docs/Tier4_Specs/metric_parallels.md).
+# a warning that nothing vetoes and no seat prices (the spun seat's price, C2 of
+# docs/Tier4_Specs/metric_parallels.md, was analysed and not built).
 SUBJECT_CLASS_HARD_KINDS: tuple[str, ...] = (
     "parallel_perfect", "unprepared_dissonance", "exposed_second",
 )

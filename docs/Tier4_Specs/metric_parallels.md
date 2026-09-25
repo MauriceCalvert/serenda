@@ -1,6 +1,6 @@
 # Spec: metric parallels — one class on two metric grids, a warning kind, priced tiered at the spun seat
 
-**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured* at the end) and it moved no note, so there was nothing for Bob to hear. C2 (the seat) NOT BUILT.
+**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured*) and it moved no note. C2 (the seat's price) ANALYSED and NOT BUILT (2026-09-25): attempt 1 was refused by Bob, and every variant a greedy seat can make either buys a fault Bob names or needs the render loop this lane may not touch (see *C2 status* at the end).
 
 **Ruling:** no new ruling from the operator. The lane follows W4's precedent (2026-09-18, approved:
 W4's `beat_octaves` is a WARNING kind, and the seats PRICE its class and never veto it). Everything this
@@ -322,6 +322,8 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
 
 ### 2.3 The seat's tiered price (`spun_vertical._first_parallel_free`, 35 statements at base)
 
+[2026-09-25: NOT BUILT. This section is the design attempt 1 built and Bob refused; see *C2 status*.]
+
 - **Input.** Each ranker returns `(pos, safety)` pairs in rank order. `safety` is the ranker's own
   safety prefix: the keys that protect a Bob-named or law-named fault. The ranker's sort key nests
   the prefix as its first element, so the order is byte-identical to today's flat key.
@@ -439,7 +441,7 @@ log, and goes on his list.
    contrary fifths and pitch-class-static pairs are excluded, and both pitch classes must move.
    *Delegated under `/goal`, 2026-09-25.*
 4. **Warning tier**, after the 2026-09-18 precedent. *Delegated under `/goal`, 2026-09-25.*
-5. **Priced, never vetoed, and TIERED under each ranker's safety prefix.** This supersedes W4 §4.3's
+5. [2026-09-25: NOT BUILT -- see *C2 status*.] **Priced, never vetoed, and TIERED under each ranker's safety prefix.** This supersedes W4 §4.3's
    placement above every key. The seat prices the metric class, not all of `beat_octaves`: oblique
    and pitch-class-static re-voicings are Bach's, and they are not priced.
    *Delegated under `/goal`, 2026-09-25.*
@@ -487,6 +489,14 @@ log, and goes on his list.
     differed on a shape the BEFORE never met, and both are subsumed, because both grids' members
     at one t2 share one arrival. *Delegated under `/goal`, 2026-09-25 (the C1 fixer, on the
     review's finding).*
+14. **C2 (the seat's price) is not built.** Attempt 1 cured every predicted instance, and blind Bob
+    refused 4 of the 11 moved pieces for faults the trade itself bought (held dissonances at weak
+    attacks; perfects relocated off the grids). A variant simulator, validated note for note on
+    attempt 1, shows every seat-local trade rule keeps that mechanism, and the only rules clean of it
+    need a judge that renders the rest of the span -- the render loop this lane was scoped out of --
+    for 9 to 30 cures of 119 and 1 of the 8 named sites. The cure is span-level planning of the
+    second voice, handed to the N-voice lane and the operator (*C2 status*). *Delegated under
+    `/goal`, 2026-09-25.*
 
 **Departures recorded at C1** (none changes a registered count):
 
@@ -519,8 +529,16 @@ and no finding is filed without asking the operator.
    - C0 counts the straddles: members whose t1 falls in the previous chord window.
    - Before the commit, that count goes into the outstanding list's resolution: "recorded decision,
      measured N straddles; S2 (the module's builder) and the operator told".
+   - [2026-09-25, resolved: C0 measured 0 peer straddles on the Q1 surfaces (1 seeded leapbass
+     straddle, inside the tail). The C2 redesign found the larger seam: prelude Bb_1 bars 12 and 13 and
+     Bb_3 bar 2 have a clean cure a seat could take only with the NEXT span in view, which renders after
+     this one (*C2 status*). S2 (Continue S2) and the operator are told.]
 2. **Off-phase one-beat perfects.** Bach writes them (§1.2), so they are outside the class. C_1004
-   bar 8's half-beat octave is one of them.
+   bar 8's half-beat octave is one of them. [2026-09-25: a listener has now named this shape: in both
+   of his C2 reads of prelude Bb_1 (the AFTER and its control, blind), Bob named the fifths at bars 17
+   and 19 (A2/E4 to C3/G4, G3/D5 to Bb3/F5, both voices rising a minor third through one passing
+   sixteenth, medium-high), which the class leaves out by this decision. Whether a named Bach-shaped
+   instance outranks the Bach grounding is the operator's question, asked, not taken.]
 3. **Pedal, gather, close and `spun_parallel` instances.** The seat cannot reach them. The checker
    reports them, and C0 lists them as unreachable.
 4. **Direct octaves** (prelude F_2 bar 7). They belong to the N-voice rule (d),
@@ -598,3 +616,75 @@ BEFORE `q1_before2`, AFTER `q1_c1_after`, the same day, sets P, A, S, T5, C, I, 
   `beat_octaves` 10, `parallel_perfect` 15, `voice_crossing` 10, `voice_unison` 5 and 0 errors
   unchanged; prel2fig checks 5 of 15 movements (9 refused for double stops, BWV 858 for its 12/16
   metre) and reports `metric_parallels` 2, both BWV 889.
+
+### C2 attempt 1 measured -- REFUSED by Bob (2026-09-25); not landed
+
+Confirming compose `q1_c2_after` against `q1_c2_before` (base `28fa45632`), the tiered price as §2.3
+states it.
+
+- **The registration held where it was read.** 142 of 27,683 notes moved (0.51%), all second-voice
+  rows (no figure row moved); I, X, C and V byte-identical. P, A and S moved exactly the registered
+  rows, every named site included. Seven K arches differ from the registered simulation in a few rows,
+  every one either the final onset of a hand-over bar (whose `approach` key reads the next bar's
+  planned figure target, which no trace prints -- the registration flagged the dependence) or inside
+  a window the simulation had flagged unreproduced before the compose (arch Eb_1016 bar 16, F_1020
+  bar 10). E010 0 errors on every moved piece; no fault kind rose in any piece; `metric_parallels`
+  fell P 5 to 2, A 17 to 4, S 3 to 0, K 59 to 9, `beat_octaves` fell (prelude Bb_1 bars 12-13 gone).
+- **Bob (blind, isolated, a same-prompt control of each BEFORE), 11 moved pieces:** PASS on the named
+  fault for arch C_1004 and F_1007 and preludes Bb_3, Eb_23, F_14 and F_19; BASELINE for arch
+  F_1020; **REFUSAL for prelude Bb_1 and arches Bb_1021, Bb_1010 and F_1019.** In every refused piece
+  the control named the predicted instances and the AFTER did not -- the cure worked -- but the AFTER
+  named new faults at moved bars the control did not.
+- **Root (Chaz), two mechanisms of the trade itself:**
+  1. **The weak peer prefix `(tier, melodic, clear, rub)` holds no consonance key.** The same-safety
+     replacement may therefore be dissonant at its attack and held there: prelude Bb_1 bar 13 (a
+     fourth D5/A2), arch F_1019 bars 2 and 8 (ninths A4/G3, E5/D3), and through the cascade of
+     `prev_pos` / `persist` prelude Bb_1 bar 7 (a tritone E5/A#2). The §2.3 sentence "the price never
+     buys a worse candidate on consonance" is FALSE for the weak peer row.
+  2. **The trade relocates perfects to positions the class cannot see.** The replacement or its
+     cascade makes an off-phase one-beat perfect (arch Bb_1010 bar 21, octaves C5/C4 to Bb4/Bb3 across
+     A4/Eb3; F_1019 bar 6, F4/F3 to E4/E3) or contrary octaves on adjacent off-grid sixteenths (arch
+     Bb_1021 bar 16, C5/C4 to Eb5/Eb3) -- shapes the class leaves out (§1.2) because Bach writes them,
+     so the seat's `<= priced` test and the checker are both blind to what the trade made.
+- **Consequence (hard stop, "the first follow-on fault"):** C2 attempt 1 is not landed. C1 stands on
+  master. The attempt is preserved as tag `archive/beat-parallels-c2a`. The re-design must make the
+  TRADE at least as clean as the top on consonance at the attack and on every perfect succession near
+  it, measured on the simulation before any new compose.
+
+### C2 status: analysed, NOT built (2026-09-25)
+
+**Decision (under the operator's delegation, decision 14):** C2 is not built. C1 stands on master, so the
+class is reported in every trace; no seat prices it.
+
+**The measurement behind it.** A variant simulator (scratch `c2b\`, then `c2r\`) replays every spun
+window of the 49 spun pieces of the Q1 sets, threading `prev_pos`, `prev_dir` and the seam tail as the
+render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_after` note for note
+(142 moved, 0 rows different). Over the 119 class members of that surface:
+
+| Trade rule | Notes moved | Class cured | Bought at the trade (dissonance / broad perfect) | Cascade faults |
+|---|---|---|---|---|
+| V1 attempt 1 (same-safety, first unpriced) | 142 | 83 | 45 / 5 | 22 dissonance, 19 perfect |
+| V2 + consonance no worse than the top's, at the attack and over held figure notes | 96 | 55 | 0 / 26 | 16 / 10 |
+| V3 + no perfect succession within one beat anywhere on the walk | 79 | 48 | 0 / 0 | 13 / 8 |
+| V4 + lookahead over the rest of the chord window | 46 | 32 | 0 / 0 | 2 / 1 (and 3 across the window seam) |
+| V6 lookahead to the end of the span | 38 | 30 | 0 / 0 | 0 / 1 (across the span seam) |
+| V12 V6 + no new direct octave on the beat, no new x-y-x-y, no change reaching the next span | 9 | 9 | 0 / 0 | 0 / 0 |
+
+- Every seat-local rule (V1-V3) keeps the mechanism Bob refused: the trade or its cascade buys held
+  dissonances and perfects the class does not see.
+- Every rule clean of Bob's refused faults (V6, V12) needs a JUDGE that renders the rest of the SPAN twice
+  per trade -- a factoring of `spun_gesture.render_spun_span`'s window loop, the render loop this lane
+  was scoped out of (its coordination with the N-voice S2 lane, whose S2.14 edits that function), and
+  replay contracts in `spun_request`. V12 would then move 9 of 27,683 notes and cure 1 of the 8 named
+  sites (F_1007 bar 21); prelude Bb_1 bars 12 and 13 and Bb_3 bar 2 have a clean cure the seat cannot
+  take only because the next span renders after this one.
+- **Where the cure lives (the hand-off).** The metric parallels Bob named are made by a second voice
+  chosen one note at a time with no view of what follows. A clean alternative exists where the voice's
+  line is chosen with the rest of its span in view (and across the span seam: the moving peer is unseeded
+  there, §5 item 1). That is span-level planning of the second voice -- Chaz's S1.6 roots 1 and 2 (the
+  figure tiled bar by bar with no carry; no harmonic resolution contract) and the peer's seam seed, all in
+  the N-voice lane's modules. The simulator, its validation and every variant's per-piece rows are the
+  starting point (scratch `c2r\variants.txt` / `.json`, V12's plan `c2b_plan.md`); attempt 1's code and
+  its registered predictions are tag `archive/beat-parallels-c2a`.
+- **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
+  instances Bob hears; the named sites stay residual, as they were before this lane.
