@@ -12,7 +12,9 @@ Definitions written before their results were read (wf3):
     medians, tacet bars skipped, >= 2 kept; level (range <= 2), rise (every step >= -1, net >= +2), fall
     (every step <= +1, net <= -2), arch / trough (>= 3 medians, an interior median 2 beyond both ends one
     way and not the other), else other; REVERSAL = a step of more than 1 semitone against the net sign
-    (turns with |net| >= 2). The length class counts the medians kept: 2, 3-4, 5+.
+    (turns with |net| >= 2). The length class counts the medians kept: 2, 3-4, 5+. The shape table by length
+    and class is staged twice: as measured, and over the PLAN VOCABULARY a CompanionArc can hold (rise, fall,
+    arch, level; sec 4.3), trough and other excluded and counted (`texture_grammar_stats`; re-staged 2026-09-25).
   * Q0 QUOTE (corpus3): a companion bar (onset role C, >= 5 onsets) shares a 4-interval gram (interval sign x
     size class {repeat, <= 2, <= 4, > 4} with its inter-onset intervals) with another voice's onset-role R
     bar in bars b-2..b (near); baselines: the far set (>= 8 bars away) sliced to the near count (corpus3's),
@@ -42,6 +44,11 @@ NET_MIN = 2
 ARCH_MARGIN = 2
 ARCH_MIN_MEDIANS = 3
 LENGTH_SHORT, LENGTH_MID, LENGTH_LONG = "2", "3-4", "5+"
+SHAPE_LEVEL, SHAPE_RISE, SHAPE_FALL, SHAPE_ARCH, SHAPE_TROUGH, SHAPE_OTHER = (
+    "level", "rise", "fall", "arch", "trough", "other")
+ARC_PLAN_SHAPES = (SHAPE_RISE, SHAPE_FALL, SHAPE_ARCH, SHAPE_LEVEL)   # sec 4.3 CompanionArc.shape
+ARC_EXCLUDED_SHAPES = (SHAPE_TROUGH, SHAPE_OTHER)                    # no CompanionArc holds them
+ARC_VARIABLES = ("turn_length", "class")
 MID_MAX_MEDIANS = 4
 GRAM_INTERVALS = 4
 QUOTE_MIN_ONSETS = 5
@@ -71,19 +78,19 @@ def arc_shape(medians: Sequence[float]) -> tuple[str, float, bool]:
     net = medians[-1] - medians[0]
     steps = [b - a for a, b in zip(medians, medians[1:])]
     if max(medians) - min(medians) <= LEVEL_RANGE:
-        return "level", net, False
+        return SHAPE_LEVEL, net, False
     reversal = abs(net) >= NET_MIN and any((x < -STEP_SLACK if net > 0 else x > STEP_SLACK) for x in steps)
     if all(x >= -STEP_SLACK for x in steps) and net >= NET_MIN:
-        return "rise", net, reversal
+        return SHAPE_RISE, net, reversal
     if all(x <= STEP_SLACK for x in steps) and net <= -NET_MIN:
-        return "fall", net, reversal
+        return SHAPE_FALL, net, reversal
     if len(medians) >= ARCH_MIN_MEDIANS:
         inner = medians[1:-1]
         up = max(inner) >= max(medians[0], medians[-1]) + ARCH_MARGIN
         down = min(inner) <= min(medians[0], medians[-1]) - ARCH_MARGIN
         if up != down:
-            return ("arch" if up else "trough"), net, reversal
-    return "other", net, reversal
+            return (SHAPE_ARCH if up else SHAPE_TROUGH), net, reversal
+    return SHAPE_OTHER, net, reversal
 
 
 def length_class(medians: int) -> str:
@@ -122,14 +129,16 @@ def arcs(studied: Sequence[Studied], voices: int) -> dict[str, object]:
         n = sum(counter.values())
         table[st.key_text(key)] = {
             "turns": n, "shares": {k: st.share(v, n) for k, v in counter.most_common()},
-            "monotone": st.share(counter["rise"] + counter["fall"], n), "net_q10_50_90": st.quantiles(nets[key]),
+            "monotone": st.share(counter[SHAPE_RISE] + counter[SHAPE_FALL], n), "net_q10_50_90": st.quantiles(nets[key]),
             "abs_net_q10_50_90": st.quantiles([abs(x) for x in nets[key]]),
             "reversal_against_net": {"reversals": reversals[key][0], "turns_with_net": reversals[key][1],
                                      "share": st.share(*reversals[key])}}
     by_length = {(key[1], key[0]): dict(v) for key, v in shapes.items()
                  if len(key) == 2 and key[1] != "all" and key[0] in (CLASS_PRINCIPAL, CLASS_SECONDARY)}
     return {"table": table,
-            "backoff_shape_by_length_and_class": st.backoff_table(by_length, ("turn_length", "class"))}
+            "backoff_shape_by_length_and_class": st.backoff_table(by_length, ARC_VARIABLES),
+            "plan_vocabulary": st.vocabulary_table(by_length, ARC_VARIABLES, vocabulary=ARC_PLAN_SHAPES,
+                                                   excluded=ARC_EXCLUDED_SHAPES)}
 
 
 # --- quotes (Q0) -------------------------------------------------------------------------------------------------

@@ -48,6 +48,18 @@ a tie is LEGAL when the pitch sounding 1/256 before the position has a pitch cla
 before and the chord at the position. A non-attack is classed: rest (nothing sounds just before);
 tie_legal; suspension_legal (the held pc is not in the new chord and the voice's next onset falls 1-2
 semitones onto a member of the chord there); held_into_new_chord_member; neither.
+
+PLAN OPTIONS (sec 4.6; re-staged 2026-09-25 for S2, prelude_voices.md sec 10 S0). A plan's secondary has two
+options at a position, attack or tie, and a tie only where it is legal; at an illegal position it attacks and
+nothing is drawn. So the tables a plan draws from are re-read at LEGAL positions only (full labels), over
+{attack, tie}: `tie` is tie_legal or held_into_new_chord_member (a held pc that is a member of the new chord),
+and rest, suspension_legal and neither are no option -- EXCLUDED and counted, never folded into tie
+(`texture_grammar_stats`, the plan vocabulary). A plan seats a companion as C or H, never R' (sec 8 item 4), so a
+row whose COUNTED voice is R' is excluded and counted too, never pooled into a parent a C or H cell backs off to --
+as the density and all-voice downbeat readings exclude it. The hold exchange is re-read on the same rows (the
+secondary's own legality and role), its conditions left as measured, and its backoff chain is ROOTED at the
+plan-option table's root, the tie_legal level, so the two tables share one root (`plan_options_record`). The
+measured exchange, which mixes legal and illegal positions, is staged beside it unchanged.
 """
 from __future__ import annotations
 
@@ -56,13 +68,13 @@ import collections
 import statistics
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import nvoice_corpus as nc
 import texture_grammar_stats as st
 from texture_grammar_clock import RANK_NAMES
 from nvoice_rank import CLASS_PRINCIPAL, CLASS_SECONDARY   # the companion class has ONE home
-from texture_grammar_roles import PALETTE_METRES, Studied, klass_of
+from texture_grammar_roles import EXCLUDED_ROLES, PALETTE_METRES, PLAN_ROLES, Studied, klass_of
 from theory.metre import has_half_bar, is_strong_beat_onset
 
 POS_DOWNBEAT = "downbeat"
@@ -85,6 +97,33 @@ STATE_SUSPENSION = "suspension_legal"
 STATE_INTO_MEMBER = "held_into_new_chord_member"
 STATE_NEITHER = "neither"
 HOLD_STATES = (STATE_TIE, STATE_SUSPENSION, STATE_INTO_MEMBER, STATE_NEITHER)
+LEGALITY_LEGAL = "tie_legal"
+LEGALITY_ILLEGAL = "tie_illegal"
+LEGALITY_READINGS = ((LEGAL_FULL, False), (LEGAL_TRIAD, True))    # (reading, triad only)
+OPTION_ATTACK = STATE_ATTACK
+OPTION_TIE = "tie"
+PLAN_OPTIONS = (OPTION_ATTACK, OPTION_TIE)                         # sec 4.6: a secondary attacks or ties
+TIE_STATES = (STATE_TIE, STATE_INTO_MEMBER)                        # the plan's tie: a held pc of the new chord
+EXCLUDED_STATES = (STATE_REST, STATE_SUSPENSION, STATE_NEITHER)    # no plan option holds them
+EXCHANGE_TABLES = ("given_principal_state", "given_previous_holders")
+EXCHANGE_VARIABLES = ("runner_seat", "condition")
+PLAN_OPTION_VARIABLES = ("runner_seat", "rank", "role")
+PLAN_OPTION_POSITIONS = ("LEGAL tie positions only (full labels, the voice's own legality): at an illegal position "
+                         "a plan's secondary attacks and nothing is drawn, so it is not read")
+PLAN_OPTION_VOICES = ("the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is "
+                      "R' is excluded and counted (`excluded_voice_rows`), never pooled into a parent a C or H cell "
+                      "backs off to (sec 8 item 4)")
+SHARED_ROOT_NAME = "plan_options.attack_given_tie_legal (all): the tie_legal level"
+# The roles module's excluded roles less T: R' (sec 8 item 4), the one excluded role a SOUNDING non-runner holds.
+# T is silent, so every reading here, which reads live voices alone, never meets it; a T reaching one would be
+# refused by name (`st.keeps`), never dropped.
+SOUNDING_EXCLUDED_ROLES = tuple(r for r in EXCLUDED_ROLES if r != nc.ROLE_TACET)
+DENSITY_BANDED_ROLE = nc.ROLE_COMPANION     # the density plan vocabulary bands C alone (H's attacks are its rule's)
+DENSITY_POPULATION = ("sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is "
+                      "silent, so it is outside the population, not excluded")
+ALL_METRES = "all_metres"
+BAR_SOLO = "solo_no_live_non_runner"
+BAR_OUTSIDE_VOCABULARY = "non_runner_outside_plan_vocabulary"
 
 
 def bar_positions(time_num: int, time_den: int) -> tuple[tuple[float, str], ...]:
@@ -126,8 +165,9 @@ def classify_non_attack(stream: nc.Stream, t: float, before: nc.ChordWindow, at:
 
 @dataclass(frozen=True)
 class ArticulationCounts:
-    """The five tallies one `articulation` pass fills. A share cell is [hits, n]; a distribution cell is a
-    Counter over its category. The key tuples are written out beside each table in `articulation_record`."""
+    """The seven tallies one `articulation` pass fills: five measured, and the two plan-option re-reads. A share cell
+    is [hits, n]; a distribution cell is a Counter over its category. Each key tuple is written out beside its
+    field."""
     # (runner seat, LIVE NON-RUNNER rank (C or H, never only C), klass, role, position) -> [attacks, positions]
     attack: dict[tuple[str, ...], list[int]] = field(default_factory=lambda: collections.defaultdict(lambda: [0, 0]))
     # (runner seat, live non-runner rank, klass, role, legality reading, tie legality) -> [attacks, positions]
@@ -142,6 +182,15 @@ class ArticulationCounts:
         default_factory=lambda: collections.defaultdict(lambda: [0, 0]))
     # (table name, runner seat, condition) -> the secondary's state counts
     exchange: dict[tuple[str, ...], collections.Counter] = field(
+        default_factory=lambda: collections.defaultdict(collections.Counter))
+    # PLAN OPTIONS (module docstring), read at LEGAL positions only, so every key opens with the legality token
+    # `plan_options_record` refuses anything but LEGALITY_LEGAL in:
+    # (legality, runner seat, live non-runner rank, role) -> that voice's state counts
+    legal_states: dict[tuple[str, ...], collections.Counter] = field(
+        default_factory=lambda: collections.defaultdict(collections.Counter))
+    # (legality, table name, runner seat, condition, the secondary's role) -> the secondary's state counts at ITS
+    # legal positions
+    exchange_legal: dict[tuple[str, ...], collections.Counter] = field(
         default_factory=lambda: collections.defaultdict(collections.Counter))
 
 
@@ -170,21 +219,27 @@ def articulation(studied: Sequence[Studied], voices: int, tolerance: float, runn
             last_owner = runner
             seat = names[runner]
             live = [r for r in range(voices) if r != runner and p.bars[b][r].role != nc.ROLE_TACET]
+            roles = {c: p.bars[b][c].role for c in live}
             for off, pos in positions:
                 t = b * p.bar_len + off
                 if runner_attack_only and not p.attack_at(runner, t, tolerance):
                     continue
-                states = _position_states(out, s, b, t, pos, runner, live, voices, tolerance, last_state)
-                last_holders = _exchange(out, seat, runner, voices, states, last_holders) if voices >= 3 else None
+                states, legal = _position_states(out, s=s, b=b, t=t, pos=pos, runner=runner, live=live, voices=voices,
+                                                 tolerance=tolerance, last_state=last_state)
+                last_holders = (_exchange(out, seat=seat, runner=runner, voices=voices, states=states, legal=legal,
+                                          roles=roles, last_holders=last_holders) if voices >= 3 else None)
     return out
 
 
-def _position_states(out: ArticulationCounts, s: Studied, b: int, t: float, pos: str, runner: int, live: Sequence[int],
-                     voices: int, tolerance: float, last_state: dict[int, str]) -> dict[int, str]:
+def _position_states(out: ArticulationCounts, *, s: Studied, b: int, t: float, pos: str, runner: int,
+                     live: Sequence[int], voices: int, tolerance: float,
+                     last_state: dict[int, str]) -> tuple[dict[int, str], dict[int, bool]]:
+    """Every live non-runner's state at one position, and whether a tie is legal for it there (full labels)."""
     p = s.piece
     names = RANK_NAMES[voices]
     before, at = nc.chord_at(s.windows, t - CHORD_BEFORE), nc.chord_at(s.windows, t)
     states: dict[int, str] = {}
+    legal_full: dict[int, bool] = {}
     for c in live:
         role, klass = p.bars[b][c].role, klass_of(c, runner, voices)
         hit = p.attack_at(c, t, tolerance)
@@ -194,13 +249,16 @@ def _position_states(out: ArticulationCounts, s: Studied, b: int, t: float, pos:
             cell[1] += 1
         if before is None or at is None:
             continue
-        for reading, triad in ((LEGAL_FULL, False), (LEGAL_TRIAD, True)):
-            legal = _tie_legal(p.voices[c], t, before, at, triad)
-            cell = out.legal[(names[runner], names[c], klass, role, reading, "tie_legal" if legal else "tie_illegal")]
+        legal = {reading: _tie_legal(p.voices[c], t, before, at, triad) for reading, triad in LEGALITY_READINGS}
+        for reading, _triad in LEGALITY_READINGS:
+            cell = out.legal[(names[runner], names[c], klass, role, reading, _legality(legal[reading]))]
             cell[0] += hit
             cell[1] += 1
         state = STATE_ATTACK if hit else classify_non_attack(p.voices[c], t, before, at, s.windows)
         states[c] = state
+        legal_full[c] = legal[LEGAL_FULL]
+        if legal[LEGAL_FULL]:
+            out.legal_states[(LEGALITY_LEGAL, names[runner], names[c], role)][state] += 1
         if not hit:
             out.non_attack[(names[runner], names[c], klass, pos)][state] += 1
         if pos not in WINDOW_START_CLASSES:
@@ -211,7 +269,11 @@ def _position_states(out: ArticulationCounts, s: Studied, b: int, t: float, pos:
             cell[0] += hit
             cell[1] += 1
         last_state[c] = state if state in (STATE_ATTACK, STATE_REST, STATE_TIE) else "hold_other"
-    return states
+    return states, legal_full
+
+
+def _legality(legal: bool) -> str:
+    return LEGALITY_LEGAL if legal else LEGALITY_ILLEGAL
 
 
 def _holders(states: dict[int, str], principal: int, secondary: int) -> str:
@@ -220,18 +282,24 @@ def _holders(states: dict[int, str], principal: int, secondary: int) -> str:
                                                                       else CLASS_SECONDARY)
 
 
-def _exchange(out: ArticulationCounts, seat: str, runner: int, voices: int, states: dict[int, str],
-              last_holders: str | None) -> str | None:
-    """The hold exchange at N=3: the secondary's state given the principal's, and given who held at the previous position."""
+def _exchange(out: ArticulationCounts, *, seat: str, runner: int, voices: int, states: Mapping[int, str],
+              legal: Mapping[int, bool], roles: Mapping[int, str], last_holders: str | None) -> str | None:
+    """The hold exchange at N=3: the secondary's state given the principal's, and given who held at the previous
+    position -- every position, and again at the secondary's LEGAL positions alone, keyed by its role (the
+    plan-option re-read, which excludes an R' secondary by that role)."""
     ranks = [r for r in range(voices) if r != runner]
     principal = next(r for r in ranks if klass_of(r, runner, voices) == CLASS_PRINCIPAL)
     secondaries = [r for r in ranks if klass_of(r, runner, voices) == CLASS_SECONDARY]
     if len(secondaries) != 1 or principal not in states or secondaries[0] not in states:
         return None
     secondary = secondaries[0]
-    out.exchange[("given_principal_state", seat, states[principal])][states[secondary]] += 1
-    if last_holders is not None:
-        out.exchange[("given_previous_holders", seat, last_holders)][states[secondary]] += 1
+    given_principal, given_previous = EXCHANGE_TABLES
+    conditions = [(given_principal, states[principal])]
+    conditions += [] if last_holders is None else [(given_previous, last_holders)]
+    for table, condition in conditions:
+        out.exchange[(table, seat, condition)][states[secondary]] += 1
+    for table, condition in conditions if legal[secondary] else []:
+        out.exchange_legal[(LEGALITY_LEGAL, table, seat, condition, roles[secondary])][states[secondary]] += 1
     return _holders(states, principal, secondary)
 
 
@@ -258,9 +326,9 @@ def articulation_record(counts: ArticulationCounts) -> dict[str, object]:
 def exchange_record(counts: ArticulationCounts) -> dict[str, object]:
     """The hold exchange tables, each backed off to its runner seat and to the pooled table."""
     out: dict[str, object] = {}
-    for table in ("given_principal_state", "given_previous_holders"):
+    for table in EXCHANGE_TABLES:
         cells = {(seat, cond): dict(v) for (name, seat, cond), v in counts.exchange.items() if name == table}
-        out[table] = st.backoff_table(cells, ("runner_seat", "condition"))
+        out[table] = st.backoff_table(cells, EXCHANGE_VARIABLES)
     return out
 
 
@@ -277,10 +345,78 @@ def attack_table_backoff(counts: ArticulationCounts) -> dict[str, object]:
     return st.backoff_table(kept, ("tie_legality", "runner_seat", "rank", "role"))
 
 
-def density(studied: Sequence[Studied], voices: int) -> dict[str, object]:
-    """wf3 m3_artic: sounding non-runner attacks per whole note in lone-runner bars (the last bar left out)."""
+def _legal_rows(counts: Mapping[tuple[str, ...], Mapping[str, int]], *,
+                what: str) -> dict[tuple[str, ...], dict[str, int]]:
+    """Rows recorded at a LEGAL position, the legality token stripped. Any other token is refused: an illegal
+    position has no plan option to draw, so it never enters a plan-option table."""
+    illegal = sorted(st.key_text(k) for k in counts if k[0] != LEGALITY_LEGAL)
+    assert not illegal, (f"{what}: rows {illegal} are not at a legal tie position; the plan-option tables read "
+                         f"legal positions only (an illegal position is an attack, with no draw)")
+    return {k[1:]: _as_options(v) for k, v in counts.items()}
+
+
+def _voice_rows(rows: Mapping[tuple[str, ...], Mapping[str, int]], *,
+                what: str) -> tuple[dict[tuple[str, ...], dict[str, int]], dict[str, int]]:
+    """PLAN_OPTION_VOICES: the rows whose LAST key value -- the counted voice's own role -- is in the plan vocabulary,
+    and the rows of an excluded role, counted by that role."""
+    kept: dict[tuple[str, ...], dict[str, int]] = {}
+    excluded: collections.Counter = collections.Counter()
+    for key, cell in rows.items():
+        if st.keeps(key[-1], vocabulary=PLAN_ROLES, excluded=SOUNDING_EXCLUDED_ROLES, where=f"{what} voice role"):
+            kept[key] = dict(cell)
+            continue
+        excluded[key[-1]] += sum(cell.values())
+    return kept, dict(sorted(excluded.items()))
+
+
+def _as_options(states: Mapping[str, int]) -> dict[str, int]:
+    """A position's states in the plan's option names: attack, tie (either tie state), the excluded states as they
+    are. An unknown state stays itself, for `vocabulary_split` to refuse by name."""
+    out: collections.Counter = collections.Counter()
+    for state, n in states.items():
+        out[OPTION_TIE if state in TIE_STATES else state] += n
+    return dict(out)
+
+
+def plan_options_record(counts: ArticulationCounts) -> dict[str, object]:
+    """sec 4.6's options at LEGAL positions (module docstring, PLAN OPTIONS): P(attack | tie legal, runner seat,
+    rank, role) over {attack, tie}, a C or H voice's rows alone, and the hold exchange re-read on a C or H
+    secondary's legal rows, its chain rooted at that table's root -- the tie_legal level -- so the two share one
+    root."""
+    what = "plan_options.attack_given_tie_legal"
+    legal, excluded_voices = _voice_rows(_legal_rows(counts.legal_states, what=what), what=what)
+    shared = st.shared_root(legal, name=SHARED_ROOT_NAME, vocabulary=PLAN_OPTIONS, excluded=EXCLUDED_STATES)
+    exchange = _legal_rows(counts.exchange_legal, what="plan_options.hold_exchange")
+    return {
+        "positions": PLAN_OPTION_POSITIONS, "voices": PLAN_OPTION_VOICES,
+        "options": {OPTION_ATTACK: [STATE_ATTACK], OPTION_TIE: list(TIE_STATES)},
+        "attack_given_tie_legal": {"excluded_voice_rows": excluded_voices,
+                                   **st.vocabulary_table(legal, PLAN_OPTION_VARIABLES, vocabulary=PLAN_OPTIONS,
+                                                         excluded=EXCLUDED_STATES)},
+        "hold_exchange": {name: _hold_exchange({k[1:]: v for k, v in exchange.items() if k[0] == name},
+                                               name=name, shared=shared)
+                          for name in EXCHANGE_TABLES},
+    }
+
+
+def _hold_exchange(rows: Mapping[tuple[str, ...], Mapping[str, int]], *, name: str,
+                   shared: st.SharedRoot) -> dict[str, object]:
+    """One legal-only exchange table: (runner seat, condition, the secondary's role) rows, an R' secondary's
+    excluded and counted, the role then dropped from the key (the exchange conditions on seat and condition)."""
+    kept, excluded_voices = _voice_rows(rows, what=f"plan_options.hold_exchange.{name}")
+    cells: dict[tuple[str, ...], collections.Counter] = collections.defaultdict(collections.Counter)
+    for key, cell in kept.items():
+        cells[key[:-1]].update(cell)
+    return {"excluded_voice_rows": excluded_voices,
+            **st.vocabulary_table({k: dict(v) for k, v in cells.items()}, EXCHANGE_VARIABLES,
+                                  vocabulary=PLAN_OPTIONS, excluded=EXCLUDED_STATES, root=shared)}
+
+
+def _density_rows(studied: Sequence[Studied], voices: int) -> list[tuple[tuple[str, str, str, str], float]]:
+    """((runner seat, rank, klass, role), attacks per whole note) for every sounding non-runner of a lone-runner bar,
+    the last bar left out."""
     names = RANK_NAMES[voices]
-    rates: dict[tuple[str, ...], list[float]] = collections.defaultdict(list)
+    rows: list[tuple[tuple[str, str, str, str], float]] = []
     for s in studied:
         p = s.piece
         for b in range(p.n_bars - 1):
@@ -291,8 +427,43 @@ def density(studied: Sequence[Studied], voices: int) -> dict[str, object]:
                 cell = p.bars[b][c]
                 if c == runner or cell.role == nc.ROLE_TACET:
                     continue
-                rates[(names[runner], names[c], klass_of(c, runner, voices), cell.role)].append(len(cell.onsets) / p.bar_len)
+                rows.append(((names[runner], names[c], klass_of(c, runner, voices), cell.role),
+                             len(cell.onsets) / p.bar_len))
+    return rows
+
+
+def density(studied: Sequence[Studied], voices: int) -> dict[str, object]:
+    """wf3 m3_artic: sounding non-runner attacks per whole note in lone-runner bars (the last bar left out)."""
+    rates: dict[tuple[str, ...], list[float]] = collections.defaultdict(list)
+    for key, rate in _density_rows(studied, voices):
+        rates[key].append(rate)
     return {st.key_text(k): {"n": len(v), "q10_50_90": st.quantiles(v)} for k, v in sorted(rates.items())}
+
+
+def density_plan_vocabulary(studied: Sequence[Studied], voices: int) -> dict[str, object]:
+    """The density table read over the plan vocabulary (module docstring, PLAN OPTIONS; `texture_grammar_stats`),
+    staged as its own table beside `density`: C-only bands, by (runner seat, class) and by class, the
+    attacks-per-bar referent a planned voice is compared with (in a 4/4 bar, attacks per whole note ARE attacks per
+    bar). H is in the vocabulary but has no band -- its attacks are its strike rule's -- and R' is excluded (sec 8
+    item 4), never folded into C; both are counted."""
+    by_seat: dict[str, list[float]] = collections.defaultdict(list)
+    by_class: dict[str, list[float]] = collections.defaultdict(list)
+    unbanded: dict[bool, collections.Counter] = {True: collections.Counter(), False: collections.Counter()}
+    for (seat, _rank, klass, role), rate in _density_rows(studied, voices):
+        kept = st.keeps(role, vocabulary=PLAN_ROLES, excluded=SOUNDING_EXCLUDED_ROLES, where="density_plan_vocabulary")
+        if role != DENSITY_BANDED_ROLE:
+            unbanded[kept][role] += 1
+            continue
+        by_seat[st.key_text((seat, klass))].append(rate)
+        by_class[klass].append(rate)
+    return {"unit": "attacks per whole note (a 4/4 bar: attacks per bar)", "population": DENSITY_POPULATION,
+            "banded_role": DENSITY_BANDED_ROLE, "vocabulary": list(PLAN_ROLES),
+            "excluded": list(SOUNDING_EXCLUDED_ROLES),
+            "by_runner_seat_and_class": {k: {"n": len(v), "q10_50_90": st.quantiles(v)}
+                                         for k, v in sorted(by_seat.items())},
+            "by_class": {k: {"n": len(v), "q10_50_90": st.quantiles(v)} for k, v in sorted(by_class.items())},
+            "voice_bars_not_banded": {"in_vocabulary": dict(sorted(unbanded[True].items())),
+                                      "excluded": dict(sorted(unbanded[False].items()))}}
 
 
 def downbeat_attack_palette(studied: Sequence[Studied], voices: int) -> dict[str, object]:
@@ -315,6 +486,60 @@ def downbeat_attack_palette(studied: Sequence[Studied], voices: int) -> dict[str
                 cell[0] += p.attack_at(c, b * p.bar_len)
                 cell[1] += 1
     return {st.key_text(k): {"attacks": v[0], "n": v[1], "share": st.share(*v)} for k, v in sorted(cells.items())}
+
+
+def downbeat_attack_all_voice(studied: Sequence[Studied], voices: int) -> dict[str, object]:
+    """The DENSITY-WALL referent (sec 11 risk 2; sec 10 S2, "planned all-voice downbeat attack share <= Bach + 2
+    SE"): at the downbeat of a lone-runner body bar (the last bar, the close, is left out), which sounding voices
+    strike it, POOLED over voices, the runner included. Strictly aligned, as `downbeat_attack_palette` is -- which
+    is a different reading, not a split of this one: per (runner seat, rank, role) over C/H non-runners, palette
+    metres only, the last bar and R'-bars kept, the runner never counted. A bar is read only when it has a live
+    non-runner and every live non-runner is in the plan vocabulary (C or H): a solo bar (no companion strikes with
+    the runner) and a bar with an R' non-runner are excluded and counted. Three readings per metre: every sounding
+    voice, the runner included (`all_voices`, the referent sec 10 S2's "all-voice downbeat attack share" names);
+    the non-runners alone (`non_runners`); and the bars in which every sounding voice strikes (`every_voice_bars`),
+    both staged beside it."""
+    cells: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    excluded: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    for s in studied:
+        p = s.piece
+        metre = f"{p.time_num}/{p.time_den}"
+        for b in range(p.n_bars - 1):
+            runner = p.lone_runner(b)
+            if runner is None:
+                continue
+            live = [c for c in range(voices) if c != runner and p.bars[b][c].role != nc.ROLE_TACET]
+            kept = [st.keeps(p.bars[b][c].role, vocabulary=PLAN_ROLES, excluded=SOUNDING_EXCLUDED_ROLES,
+                             where=f"downbeat_attack_all_voice {p.key.label} bar {b + 1}") for c in live]
+            reason = BAR_SOLO if not live else BAR_OUTSIDE_VOCABULARY if not all(kept) else None
+            if reason is not None:
+                excluded[metre][reason] += 1
+                continue
+            hits = [p.attack_at(c, b * p.bar_len) for c in live]
+            lead = p.attack_at(runner, b * p.bar_len)
+            for key in (metre, ALL_METRES):
+                cells[key].update({"voice_attacks": lead + sum(hits), "voices": 1 + len(hits),
+                                   "non_runner_attacks": sum(hits), "non_runners": len(hits),
+                                   "wall_bars": int(lead and all(hits)), "bars": 1})
+    keys = set(cells) | set(excluded) | ({ALL_METRES} if cells or excluded else set())
+    return {key: {"all_voices": {"attacks": v["voice_attacks"], "n": v["voices"],
+                                 "share": st.share(v["voice_attacks"], v["voices"])},
+                  "non_runners": {"attacks": v["non_runner_attacks"], "n": v["non_runners"],
+                                  "share": st.share(v["non_runner_attacks"], v["non_runners"])},
+                  "every_voice_bars": {"bars": v["wall_bars"], "n": v["bars"],
+                                       "share": st.share(v["wall_bars"], v["bars"])},
+                  "bars_excluded": dict(sorted(_excluded_for(excluded, key).items()))}
+            for key, v in ((k, cells.get(k, collections.Counter())) for k in sorted(keys))}
+
+
+def _excluded_for(excluded: Mapping[str, collections.Counter], key: str) -> collections.Counter:
+    """One metre's excluded bars, or every metre's pooled under ALL_METRES."""
+    if key != ALL_METRES:
+        return excluded.get(key, collections.Counter())
+    total: collections.Counter = collections.Counter()
+    for counter in excluded.values():
+        total.update(counter)
+    return total
 
 
 def _in_bar(onsets: Sequence[float], start: float) -> list[float]:

@@ -50,6 +50,16 @@ predicts is not a code change (#0524). `finals_census/prior_sec_3_4.yaml` is the
 NAME and says why in its header: it is a PRIOR, a previous measurement's answer kept so the census can
 state what it overturned, not a prediction and not a population. Neither belongs in `data/selection/`,
 which holds which movements a measurement READS and by what criteria.
+`texture_2v/`, `texture_3v/` and `companion_profile/` also stage the PLAN READINGS S2 draws from (re-staged
+2026-09-25, prelude_voices.md §10 S0), each beside the measured table it re-reads and never in its place: a
+`plan_vocabulary` block (the table over the outcomes a plan's options hold, every other outcome excluded and
+counted -- `tools/texture_grammar_stats.py`) in `secondary_roles` and `arcs`, and the C-only density bands as a
+table of their own, `density_plan_vocabulary.yaml`, beside `density.yaml`; a `plan_options` block in every
+`articulation_*` file (legal positions and C or H voices only, over attack/tie, an R' voice's rows excluded and
+counted, with the legal-only hold exchange rooted at its tie_legal level); `trading_rates` / `trading_rates_outer`
+in `clock.yaml`; the new `downbeat_attack_all_voice_strict.yaml`; and in `companion_profile.yaml`, R10's pool's
+secondary-C profile and per-piece densities in its `floor_units` candidate block, with `verdicts['4/4'].ruled`
+pointing to it (the one metre R10(a) ruled).
 `s1_1a_arch/` is S1.1a's DARK REPORTER (`tools/nvoice_s1_1a_reporter.py`, prelude_voices.md §10 S1.1a): per prelude_arch
 seed of the census population, its legacy plan and its plan with `register_slice: preludes` overlaid, both composed in
 process and joined per bar (the legacy seat, the DP seat, the lane, the new seat and its move class, the walk / figure /
@@ -357,7 +367,9 @@ regenerating it is its owner's act, not a refresh:
   actuator where the played file had two. Its six ids (368-403) and its comparator (770) have no
   successor.
 - **`nvoice/`**: each topic's `provenance.json` `movements` list is pre-Stage-0 ids, but the bodies
-  are keyed by (catalog, number, ordinal) triple and do not move with the renumbering.
+  are keyed by (catalog, number, ordinal) triple and do not move with the renumbering. *(Since
+  re-staged on the Stage-0 corpus, with Stage-0 ids: `texture_2v/` and `texture_3v/` on 2026-09-23,
+  `companion_profile/` on 2026-09-25 -- every body value identical, its ids renumbered by the map above.)*
   `populations/` still records the staged preludes base as 92 members (91 now); its owner
   re-derives it.
 - **`*_result.json` / `*_dossier.md`** (the agent workflows' output; the preludes one read a sample

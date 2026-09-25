@@ -28,6 +28,13 @@ verdict is left exactly as registered; `verdicts[metre].floor_units` states all 
 candidate pooled populations (fig13 alone, fig13+fig4_solo_clean, fig13+trusted4) with the R10(b) agreement check
 against fig13 for each, and R10 chooses the unit and the population. This tool chooses neither.
 
+THE RULED READING (R10, 2026-09-17: fig13 + trusted4, the floor in movement bars). The ruled pool's candidate
+block in `floor_units` also records what S2's companion rhythm draws from: its secondary-C profile (per-slot
+rates, Wilson intervals, jackknife) and its per-piece densities. `verdicts[metre].ruled` is staged only at the
+metre R10(a) ruled ({4/4}) and is a POINTER to that block -- pool, unit, ruling and the verdict read off it -- never
+a second copy; at any other metre nothing was ruled, so nothing is staged as ruled. It records the ruling; it
+does not re-decide it, and the registered `verdict` beside it is untouched.
+
   .venv\\Scripts\\python.exe tools\\mine_companion_profile.py --db D:\\projects\\serenda\\corpus\\canonical.db
 """
 from __future__ import annotations
@@ -35,6 +42,7 @@ from __future__ import annotations
 import argparse
 import collections
 import math
+import statistics
 import sys
 from dataclasses import dataclass
 from fractions import Fraction
@@ -83,6 +91,14 @@ CANDIDATE_POOLS: Mapping[str, tuple[str, ...]] = {
     "fig13_plus_trusted4": ("fig13", "trusted4")}
 FIG13 = "fig13"
 PREL2FIG = "prel2fig"
+# --- the RULED reading (R10, 2026-09-17; prelude_voices.md sec 9 ruling 2): the pool and unit R10 named -----------
+RULED_POOL = "fig13_plus_trusted4"
+RULED_UNIT = UNIT_MOVEMENT_BARS
+RULING = "R10 2026-09-17 (prelude_voices.md sec 9 ruling 2)"
+RULED_METRES = ("4/4",)   # R10(a): prelude3 in {4/4} (prelude4 too, second-set ruling 3); no other metre was ruled
+PIECE_DENSITY = ("per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over "
+                 "its secondary-C voice-bars in the metre; a piece's draw value, as a peer density is one median per "
+                 "movement (peer_rhythm.yaml `density_population`)")
 
 # --- the pre-registered expectations, evaluated in `preregistered_outcomes` ---------------------------------------
 DENSITY_BAND_PREL2FIG_C_P50 = (7.5, 8.5)   # sec 10 S0 prediction (F4): prel2fig C density p50, attacks/whole note
@@ -115,7 +131,13 @@ RESTAGE_NOTES: tuple[str, ...] = (
     "is the #0523 re-mine (solo strings refused; reference bars 3/4 3949, 4/4 2916, 6/8 792, 12/8 517), so every "
     "vs_2v_peer interval row moved. (2) 3/4 and 3/8 are accented on the downbeat alone (#0476, 086ab6a00), so 3/4 "
     "has 11 weak slots, not 10. Every pre-registered outcome (F1 HOLDS, F2 REFUTED, F3-F6 HOLD), every movement-bar "
-    "and secondary-C count, and the fig13 agreement the R10 ruling rests on are unchanged.")
+    "and secondary-C count, and the fig13 agreement the R10 ruling rests on are unchanged.",
+    "2026-09-25 re-stage, on the live (2026-09-23 Stage-0) corpus, for S2. ADDED what a plan draws from to R10's "
+    "ruled pool's candidate block (floor_units.candidates.fig13_plus_trusted4: `profile`, its secondary-C per-slot "
+    "rates, Wilson 95% and jackknife, and `per_piece_density`) at every metre, and verdicts['4/4'].ruled, a pointer "
+    "to that block in movement bars at the one metre R10(a) ruled. The registered verdict and every value staged "
+    "before are untouched; the corpus stamp and the movement ids in provenance move with the rebuild (movements "
+    "are compared by catalogue triple).")
 
 DEFINITIONS: Mapping[str, str] = {
     "voice_bar": "bar index b in 0..n_bars-2 (the last bar is the close) with exactly one R1 runner; each non-runner "
@@ -455,11 +477,14 @@ def counts_in_units(pooled: Profile | None, pieces: Sequence[nc.NVoicePiece], me
 
 def candidate_block(*, grid: SlotGrid, pool_names: Sequence[str], fig13: Profile | None,
                     reads: Mapping[str, Sequence[VoiceBarRead]], pieces: Mapping[str, Sequence[nc.NVoicePiece]],
-                    inside: bool | None) -> dict[str, object]:
+                    inside: bool | None, drawn: bool) -> dict[str, object]:
     """One candidate pooled population at one metre: its count in every unit, whether each clears the floor, the
-    verdict each unit gives, and whether the pooled profile agrees with fig13 slot by slot (R10(b)'s test)."""
+    verdict each unit gives, and whether the pooled profile agrees with fig13 slot by slot (R10(b)'s test). The
+    DRAWN pool (R10's, `RULED_POOL`) also records what a plan draws from, which no other candidate needs: its
+    secondary-C profile (per-slot rates, Wilson intervals, jackknife) and its per-piece densities."""
     added = [n for n in pool_names if n != FIG13]
-    pooled = profile([r for n in pool_names for r in reads[n]], grid, CLASS_SECONDARY)
+    pool_reads = [r for n in pool_names for r in reads[n]]
+    pooled = profile(pool_reads, grid=grid, klass=CLASS_SECONDARY)
     counts = counts_in_units(pooled, [p for n in pool_names for p in pieces[n]], grid.metre)
     fig13_counts = counts_in_units(fig13, pieces[FIG13], grid.metre)
     verdicts = {}
@@ -467,7 +492,7 @@ def candidate_block(*, grid: SlotGrid, pool_names: Sequence[str], fig13: Profile
         name, reason = verdict(n3=fig13_counts[unit], n_pool=counts[unit], inside=inside,
                                floor=PROFILE_FLOOR_BARS, unit=unit)
         verdicts[unit] = {"verdict": name, "reason": reason}
-    return {
+    block = {
         "populations": list(pool_names),
         "counts": counts, "fig13_counts": fig13_counts,
         "clears_floor": {unit: counts[unit] >= PROFILE_FLOOR_BARS for unit in FLOOR_UNITS},
@@ -478,6 +503,32 @@ def candidate_block(*, grid: SlotGrid, pool_names: Sequence[str], fig13: Profile
         "weak_slots_disagreeing_added_vs_fig13": (
             None if not added else agreement(fig13, profile([r for n in added for r in reads[n]], grid,
                                                             CLASS_SECONDARY)))}
+    if not drawn:
+        return block
+    densities = piece_densities(pool_reads, metre=grid.metre)
+    return {**block, "profile": profile_record(pooled),
+            "per_piece_density": {"definition": PIECE_DENSITY, "pieces": len(densities),
+                                  "q10_50_90": quantiles([row["density"] for row in densities]), "rows": densities}}
+
+
+def piece_densities(reads: Sequence[VoiceBarRead], metre: str) -> list[dict[str, object]]:
+    """PIECE_DENSITY: one row per movement with a secondary-C voice-bar in the metre."""
+    by: dict[nc.MovementKey, list[float]] = collections.defaultdict(list)
+    for r in reads:
+        if r.metre == metre and r.role == nc.ROLE_COMPANION and r.klass == CLASS_SECONDARY:
+            by[r.key].append(r.density)
+    return [{"movement": key.as_triple(), "voice_bars": len(values), "density": round(statistics.median(values), ROUND)}
+            for key, values in sorted(by.items())]
+
+
+def ruled_block(floor_units: Mapping[str, Any]) -> dict[str, object]:
+    """R10's ruled reading at a metre it ruled (`RULED_METRES`): a POINTER to the ruled pool's candidate block in the
+    ruled unit, which holds the counts, the verdict and the profile a plan draws from. The verdict is read off that
+    block, never recomputed, so the two cannot disagree."""
+    chosen = floor_units["candidates"][RULED_POOL]
+    return {"pool": RULED_POOL, "unit": RULED_UNIT, "ruling": RULING,
+            "verdict": chosen["verdict_by_unit"][RULED_UNIT]["verdict"],
+            "reads": f"floor_units.candidates.{RULED_POOL}"}
 
 
 def floor_units_block(*, grid: SlotGrid, fig13: Profile | None, reads: Mapping[str, Sequence[VoiceBarRead]],
@@ -485,7 +536,7 @@ def floor_units_block(*, grid: SlotGrid, fig13: Profile | None, reads: Mapping[s
     return {"note": FLOOR_UNITS_NOTE, "units": list(FLOOR_UNITS), "floor_bars": PROFILE_FLOOR_BARS,
             "registered_unit": UNIT_BARS, "registered_pool": list(CANDIDATE_POOLS["fig13_plus_fig4_solo_clean"]),
             "candidates": {label: candidate_block(grid=grid, pool_names=names, fig13=fig13, reads=reads,
-                                                  pieces=pieces, inside=inside)
+                                                  pieces=pieces, inside=inside, drawn=label == RULED_POOL)
                            for label, names in CANDIDATE_POOLS.items()}}
 
 
@@ -501,20 +552,22 @@ def metre_verdicts(grids: Sequence[SlotGrid], palette: set[str], reads: Mapping[
         inside = None if comparison is None else not comparison.outside_2v_wilson
         name, reason = verdict(n3=n3, n_pool=n3 + n4, inside=inside, floor=PROFILE_FLOOR_BARS, unit=UNIT_BARS)
         name, reason = (VERDICT_NEITHER, f"no 2-voice peer profile for {grid.metre}; {reason}") if ref is None else (name, reason)
+        floor = floor_units_block(grid=grid, fig13=p3, reads=reads, pieces=pieces, inside=inside)
         out[grid.metre] = {
             "in_prelude_palette": grid.metre in palette, "floor_bars": PROFILE_FLOOR_BARS,
             "secondary_c_bars": {"fig13": n3, "fig4_solo_clean": n4, "pooled": n3 + n4},
             "fig13_vs_2v_peer": comparison_record(comparison),
             "pooled_vs_2v_peer": comparison_record(compare(pool, ref) if pool is not None and ref is not None else None),
             "verdict": name, "reason": reason,
-            "floor_units": floor_units_block(grid=grid, fig13=p3, reads=reads, pieces=pieces, inside=inside),
+            "floor_units": floor,
             "beside_the_verdict": {
                 "note": "added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population "
                         "that clears the 100-bar floor and agrees with the figural subset'); same Z x combined-SE rule "
                         "as the 2-voice comparison; changes no verdict",
                 "trusted4_secondary_c_bars": nt, "fig13_plus_trusted4": n3 + nt,
                 "weak_slots_disagreeing_fig13_vs_fig4_solo_clean": agreement(p3, p4),
-                "weak_slots_disagreeing_fig13_vs_trusted4": agreement(p3, t4)}}
+                "weak_slots_disagreeing_fig13_vs_trusted4": agreement(p3, t4)},
+            **({"ruled": ruled_block(floor)} if grid.metre in RULED_METRES else {})}
     return out
 
 

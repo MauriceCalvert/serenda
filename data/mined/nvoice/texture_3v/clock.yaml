@@ -392,6 +392,174 @@ fig13:
     - 4
     turns: 6
     mean_tenure: 1.5
+  outer_owner_change:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    changes: 16
+    pairs: 134
+    pooled_rate: 0.119
+    per_piece:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+    - movement: BWV 873.1
+      changes: 0
+      pairs: 0
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+    - movement: BWV 881.1
+      changes: 1
+      pairs: 35
+    - movement: BWV 883.1
+      changes: 2
+      pairs: 33
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+    - movement: BWV 966.1
+      changes: 1
+      pairs: 3
+  trading_rates:
+    pair_definition: adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a change is a
+      pair whose two lone owners differ
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs:
+    - BWV 873.1
+    pieces: 10
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 1
+      pairs: 5
+      rate: 0.2
+    - movement: BWV 863.1
+      changes: 5
+      pairs: 8
+      rate: 0.625
+    - movement: BWV 864.1
+      changes: 3
+      pairs: 10
+      rate: 0.3
+    - movement: BWV 868.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    - movement: BWV 874.1
+      changes: 4
+      pairs: 9
+      rate: 0.444
+    - movement: BWV 878.1
+      changes: 17
+      pairs: 31
+      rate: 0.548
+    - movement: BWV 901.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    - movement: BWV 936.1
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    - movement: BWV 966.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    q10_50_90:
+    - 0.19
+    - 0.4
+    - 0.56
+    pooled:
+      changes: 39
+      pairs: 97
+      rate: 0.402
+  trading_rates_outer:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs:
+    - BWV 873.1
+    pieces: 10
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+      rate: 0.0
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+      rate: 0.5
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+      rate: 0.25
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+      rate: 0.0
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    - movement: BWV 966.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    q10_50_90:
+    - 0.0
+    - 0.12
+    - 0.5
+    pooled:
+      changes: 13
+      pairs: 66
+      rate: 0.197
 fig13_no_0405:
   pieces: 11
   bars: 397
@@ -754,6 +922,158 @@ fig13_no_0405:
     - 6
     turns: 11
     mean_tenure: 2.36
+  outer_owner_change:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    changes: 15
+    pairs: 131
+    pooled_rate: 0.115
+    per_piece:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+    - movement: BWV 881.1
+      changes: 1
+      pairs: 35
+    - movement: BWV 883.1
+      changes: 2
+      pairs: 33
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+  trading_rates:
+    pair_definition: adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a change is a
+      pair whose two lone owners differ
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs: []
+    pieces: 9
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 1
+      pairs: 5
+      rate: 0.2
+    - movement: BWV 863.1
+      changes: 5
+      pairs: 8
+      rate: 0.625
+    - movement: BWV 864.1
+      changes: 3
+      pairs: 10
+      rate: 0.3
+    - movement: BWV 868.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    - movement: BWV 874.1
+      changes: 4
+      pairs: 9
+      rate: 0.444
+    - movement: BWV 878.1
+      changes: 17
+      pairs: 31
+      rate: 0.548
+    - movement: BWV 901.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    - movement: BWV 936.1
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    q10_50_90:
+    - 0.18
+    - 0.4
+    - 0.56
+    pooled:
+      changes: 37
+      pairs: 92
+      rate: 0.402
+  trading_rates_outer:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs: []
+    pieces: 9
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+      rate: 0.0
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+      rate: 0.5
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+      rate: 0.25
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+      rate: 0.0
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    q10_50_90:
+    - 0.0
+    - 0.0
+    - 0.5
+    pooled:
+      changes: 12
+      pairs: 63
+      rate: 0.19
 fig3:
   pieces: 14
   bars: 511
@@ -1166,6 +1486,179 @@ fig3:
     - 4
     turns: 6
     mean_tenure: 1.5
+  outer_owner_change:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    changes: 16
+    pairs: 167
+    pooled_rate: 0.096
+    per_piece:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+    - movement: BWV 846.1
+      changes: 0
+      pairs: 33
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+    - movement: BWV 873.1
+      changes: 0
+      pairs: 0
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+    - movement: BWV 881.1
+      changes: 1
+      pairs: 35
+    - movement: BWV 883.1
+      changes: 2
+      pairs: 33
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+    - movement: BWV 966.1
+      changes: 1
+      pairs: 3
+  trading_rates:
+    pair_definition: adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a change is a
+      pair whose two lone owners differ
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 846.1
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs:
+    - BWV 873.1
+    pieces: 10
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 1
+      pairs: 5
+      rate: 0.2
+    - movement: BWV 863.1
+      changes: 5
+      pairs: 8
+      rate: 0.625
+    - movement: BWV 864.1
+      changes: 3
+      pairs: 10
+      rate: 0.3
+    - movement: BWV 868.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    - movement: BWV 874.1
+      changes: 4
+      pairs: 9
+      rate: 0.444
+    - movement: BWV 878.1
+      changes: 17
+      pairs: 31
+      rate: 0.548
+    - movement: BWV 901.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    - movement: BWV 936.1
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    - movement: BWV 966.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    q10_50_90:
+    - 0.19
+    - 0.4
+    - 0.56
+    pooled:
+      changes: 39
+      pairs: 97
+      rate: 0.402
+  trading_rates_outer:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 846.1
+    - BWV 881.1
+    - BWV 883.1
+    excluded_no_pairs:
+    - BWV 873.1
+    pieces: 10
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+      rate: 0.0
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+      rate: 0.5
+    - movement: BWV 864.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+      rate: 0.25
+    - movement: BWV 874.1
+      changes: 0
+      pairs: 5
+      rate: 0.0
+    - movement: BWV 878.1
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+      rate: 0.0
+    - movement: BWV 936.1
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    - movement: BWV 966.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    q10_50_90:
+    - 0.0
+    - 0.12
+    - 0.5
+    pooled:
+      changes: 13
+      pairs: 66
+      rate: 0.197
 bwv846:
   pieces: 1
   bars: 35
@@ -1302,6 +1795,48 @@ bwv846:
     - 11
     turns: 1
     mean_tenure: 34
+  outer_owner_change:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    changes: 0
+    pairs: 33
+    pooled_rate: 0.0
+    per_piece:
+    - movement: BWV 846.1
+      changes: 0
+      pairs: 33
+  trading_rates:
+    pair_definition: adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a change is a
+      pair whose two lone owners differ
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 846.1
+    excluded_no_pairs: []
+    pieces: 0
+    rows: []
+    q10_50_90: null
+    pooled:
+      changes: 0
+      pairs: 0
+      rate: null
+  trading_rates_outer:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading:
+    - BWV 846.1
+    excluded_no_pairs: []
+    pieces: 0
+    rows: []
+    q10_50_90: null
+    pooled:
+      changes: 0
+      pairs: 0
+      rate: null
 m11:
   pieces: 5
   bars: 101
@@ -1566,3 +2101,101 @@ m11:
     - 0
     turns: 5
     mean_tenure: 1.4
+  outer_owner_change:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    changes: 6
+    pairs: 20
+    pooled_rate: 0.3
+    per_piece:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+  trading_rates:
+    pair_definition: adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a change is a
+      pair whose two lone owners differ
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading: []
+    excluded_no_pairs: []
+    pieces: 5
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 1
+      pairs: 5
+      rate: 0.2
+    - movement: BWV 863.1
+      changes: 5
+      pairs: 8
+      rate: 0.625
+    - movement: BWV 868.1
+      changes: 2
+      pairs: 5
+      rate: 0.4
+    - movement: BWV 901.1
+      changes: 1
+      pairs: 3
+      rate: 0.333
+    q10_50_90:
+    - 0.25
+    - 0.4
+    - 0.57
+    pooled:
+      changes: 11
+      pairs: 25
+      rate: 0.44
+  trading_rates_outer:
+    pair_definition: 'adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone MIDDLE
+      owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair prelude3''s owner schedule
+      can realise: it seats the runner top or bass, never the middle (sec 4.4)'
+    population: the population's pieces less the non-trading class (non_trading.yaml `class`, decided once for all N) and
+      less every piece with no pair; one rate per piece, unweighted (the clock draws a per-piece rate, never a pooled one)
+    excluded_non_trading: []
+    excluded_no_pairs: []
+    pieces: 5
+    rows:
+    - movement: BWV 821.1
+      changes: 2
+      pairs: 4
+      rate: 0.5
+    - movement: BWV 861.1
+      changes: 0
+      pairs: 4
+      rate: 0.0
+    - movement: BWV 863.1
+      changes: 3
+      pairs: 6
+      rate: 0.5
+    - movement: BWV 868.1
+      changes: 1
+      pairs: 4
+      rate: 0.25
+    - movement: BWV 901.1
+      changes: 0
+      pairs: 2
+      rate: 0.0
+    q10_50_90:
+    - 0.0
+    - 0.25
+    - 0.5
+    pooled:
+      changes: 6
+      pairs: 20
+      rate: 0.3

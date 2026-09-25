@@ -1,0 +1,168 @@
+prel2fig:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 108
+      q10_50_90:
+      - 5.33
+      - 8.0
+      - 9.0
+    top|principal:
+      n: 250
+      q10_50_90:
+      - 5.33
+      - 8.0
+      - 8.0
+  by_class:
+    principal:
+      n: 358
+      q10_50_90:
+      - 5.33
+      - 8.0
+      - 8.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 19
+    excluded:
+      R': 78
+motion2:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 15
+      q10_50_90:
+      - 7.0
+      - 8.0
+      - 9.0
+    top|principal:
+      n: 33
+      q10_50_90:
+      - 6.0
+      - 8.0
+      - 8.8
+  by_class:
+    principal:
+      n: 48
+      q10_50_90:
+      - 6.47
+      - 8.0
+      - 9.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 1
+    excluded:
+      R': 6
+inv2fig:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 58
+      q10_50_90:
+      - 5.8
+      - 8.0
+      - 10.0
+    top|principal:
+      n: 83
+      q10_50_90:
+      - 5.47
+      - 8.0
+      - 8.0
+  by_class:
+    principal:
+      n: 141
+      q10_50_90:
+      - 5.33
+      - 8.0
+      - 9.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 13
+    excluded:
+      R': 114
+lute:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 1
+      q10_50_90:
+      - 6.0
+      - 6.0
+      - 6.0
+    top|principal:
+      n: 127
+      q10_50_90:
+      - 3.0
+      - 4.0
+      - 6.0
+  by_class:
+    principal:
+      n: 128
+      q10_50_90:
+      - 3.0
+      - 4.0
+      - 6.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 23
+    excluded: {}
+plus850:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    top|principal:
+      n: 29
+      q10_50_90:
+      - 4.0
+      - 4.0
+      - 4.0
+  by_class:
+    principal:
+      n: 29
+      q10_50_90:
+      - 4.0
+      - 4.0
+      - 4.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 1
+    excluded:
+      R': 1

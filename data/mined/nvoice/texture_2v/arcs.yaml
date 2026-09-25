@@ -404,6 +404,105 @@ prel2fig:
         - level: (all)
           n: 92
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 82
+      excluded: 10
+    excluded_counts:
+      total:
+        trough: 4
+        other: 6
+      by_cell:
+        3-4|principal:
+          other: 3
+        5+|principal:
+          other: 3
+          trough: 4
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 3
+    cells:
+      2|principal:
+        n: 41
+        observed:
+          level: 0.415
+          fall: 0.293
+          rise: 0.293
+        used: '2'
+        used_n: 41
+        distribution:
+          level: 0.415
+          fall: 0.293
+          rise: 0.293
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 41
+          kept: false
+        - level: '2'
+          n: 41
+          kept: true
+        - level: (all)
+          n: 82
+          kept: true
+      3-4|principal:
+        n: 31
+        observed:
+          fall: 0.581
+          arch: 0.29
+          rise: 0.129
+        used: 3-4
+        used_n: 31
+        distribution:
+          fall: 0.581
+          arch: 0.29
+          rise: 0.129
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 31
+          kept: false
+        - level: 3-4
+          n: 31
+          kept: true
+        - level: (all)
+          n: 82
+          kept: true
+      5+|principal:
+        n: 10
+        observed:
+          arch: 0.8
+          fall: 0.1
+          level: 0.1
+        used: 5+
+        used_n: 10
+        distribution:
+          arch: 0.8
+          fall: 0.1
+          level: 0.1
+        levels_dropped: 1
+        chain:
+        - level: 5+|principal
+          n: 10
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 82
+          kept: true
 motion2:
   table:
     ANY|ANY|2:
@@ -630,6 +729,74 @@ motion2:
         turns_with_net: 7
         share: 0.143
   backoff_shape_by_length_and_class:
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 2
+    cells:
+      2|principal:
+        n: 9
+        observed:
+          fall: 0.444
+          rise: 0.333
+          level: 0.222
+        used: (all)
+        used_n: 12
+        distribution:
+          fall: 0.417
+          rise: 0.25
+          arch: 0.167
+          level: 0.167
+        levels_dropped: 2
+        chain:
+        - level: 2|principal
+          n: 9
+          kept: false
+        - level: '2'
+          n: 9
+          kept: false
+        - level: (all)
+          n: 12
+          kept: true
+      3-4|principal:
+        n: 3
+        observed:
+          arch: 0.667
+          fall: 0.333
+        used: 3-4
+        used_n: 3
+        distribution:
+          arch: 0.667
+          fall: 0.333
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 3
+          kept: false
+        - level: 3-4
+          n: 3
+          kept: true
+        - level: (all)
+          n: 12
+          kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 12
+      excluded: 0
+    excluded_counts:
+      total: {}
+      by_cell: {}
+    cells_with_no_vocabulary_outcome: []
     rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
       SE (child n, parent share); else use the parent, recursively
     variables:
@@ -1103,6 +1270,109 @@ inv2fig:
         - level: (all)
           n: 59
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 53
+      excluded: 6
+    excluded_counts:
+      total:
+        trough: 4
+        other: 2
+      by_cell:
+        3-4|principal:
+          other: 1
+          trough: 3
+        5+|principal:
+          other: 1
+          trough: 1
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 3
+    cells:
+      2|principal:
+        n: 25
+        observed:
+          level: 0.48
+          rise: 0.28
+          fall: 0.24
+        used: '2'
+        used_n: 25
+        distribution:
+          level: 0.48
+          rise: 0.28
+          fall: 0.24
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 25
+          kept: false
+        - level: '2'
+          n: 25
+          kept: true
+        - level: (all)
+          n: 53
+          kept: true
+      3-4|principal:
+        n: 23
+        observed:
+          rise: 0.435
+          fall: 0.261
+          arch: 0.217
+          level: 0.087
+        used: 3-4
+        used_n: 23
+        distribution:
+          rise: 0.435
+          fall: 0.261
+          arch: 0.217
+          level: 0.087
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 23
+          kept: false
+        - level: 3-4
+          n: 23
+          kept: true
+        - level: (all)
+          n: 53
+          kept: true
+      5+|principal:
+        n: 5
+        observed:
+          rise: 0.6
+          arch: 0.2
+          level: 0.2
+        used: (all)
+        used_n: 53
+        distribution:
+          rise: 0.377
+          level: 0.283
+          fall: 0.226
+          arch: 0.113
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 5
+          kept: false
+        - level: 5+
+          n: 5
+          kept: false
+        - level: (all)
+          n: 53
+          kept: true
 lute:
   table:
     ANY|ANY|3-4:
@@ -1331,6 +1601,58 @@ lute:
         - level: (all)
           n: 12
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 3
+      excluded: 9
+    excluded_counts:
+      total:
+        trough: 6
+        other: 3
+      by_cell:
+        3-4|principal:
+          trough: 1
+        5+|principal:
+          other: 3
+          trough: 5
+    cells_with_no_vocabulary_outcome:
+    - 3-4|principal
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 1
+    cells:
+      5+|principal:
+        n: 3
+        observed:
+          arch: 0.667
+          fall: 0.333
+        used: (all)
+        used_n: 3
+        distribution:
+          arch: 0.667
+          fall: 0.333
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 3
+          kept: false
+        - level: 5+
+          n: 3
+          kept: false
+        - level: (all)
+          n: 3
+          kept: true
 plus850:
   table:
     ANY|ANY|3-4:
@@ -1536,4 +1858,50 @@ plus850:
           kept: false
         - level: (all)
           n: 2
+          kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 1
+      excluded: 1
+    excluded_counts:
+      total:
+        other: 1
+      by_cell:
+        5+|principal:
+          other: 1
+    cells_with_no_vocabulary_outcome:
+    - 5+|principal
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 1
+    cells:
+      3-4|principal:
+        n: 1
+        observed:
+          rise: 1.0
+        used: (all)
+        used_n: 1
+        distribution:
+          rise: 1.0
+        levels_dropped: 2
+        chain:
+        - level: 3-4|principal
+          n: 1
+          kept: false
+        - level: 3-4
+          n: 1
+          kept: false
+        - level: (all)
+          n: 1
           kept: true

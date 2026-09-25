@@ -568,6 +568,189 @@ prel2fig:
         - level: (all)
           n: 276
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 10
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 39
+        excluded: 6
+      excluded_counts:
+        total:
+          rest: 6
+        by_cell:
+          bass|top|C:
+            rest: 4
+          top|bass|C:
+            rest: 2
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 2
+      cells:
+        bass|top|C:
+          n: 11
+          observed:
+            attack: 0.545
+            tie: 0.455
+          used: (all)
+          used_n: 39
+          distribution:
+            attack: 0.564
+            tie: 0.436
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 11
+            kept: false
+          - level: bass|top
+            n: 12
+            kept: false
+          - level: bass
+            n: 12
+            kept: false
+          - level: (all)
+            n: 39
+            kept: true
+        bass|top|H:
+          n: 1
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 39
+          distribution:
+            attack: 0.564
+            tie: 0.436
+          levels_dropped: 3
+          chain:
+          - level: bass|top|H
+            n: 1
+            kept: false
+          - level: bass|top
+            n: 12
+            kept: false
+          - level: bass
+            n: 12
+            kept: false
+          - level: (all)
+            n: 39
+            kept: true
+        top|bass|C:
+          n: 18
+          observed:
+            attack: 0.889
+            tie: 0.111
+          used: top|bass|C
+          used_n: 18
+          distribution:
+            attack: 0.889
+            tie: 0.111
+          levels_dropped: 0
+          chain:
+          - level: top|bass|C
+            n: 18
+            kept: true
+          - level: top|bass
+            n: 27
+            kept: false
+          - level: top
+            n: 27
+            kept: false
+          - level: (all)
+            n: 39
+            kept: true
+        top|bass|H:
+          n: 9
+          observed:
+            tie: 1.0
+          used: top|bass|H
+          used_n: 9
+          distribution:
+            tie: 1.0
+          levels_dropped: 0
+          chain:
+          - level: top|bass|H
+            n: 9
+            kept: true
+          - level: top|bass
+            n: 27
+            kept: false
+          - level: top
+            n: 27
+            kept: false
+          - level: (all)
+            n: 39
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 39
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 39
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
 motion2:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -924,6 +1107,135 @@ motion2:
         - level: (all)
           n: 70
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 2
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 11
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 2
+      cells:
+        bass|top|C:
+          n: 4
+          observed:
+            attack: 1.0
+          used: (all)
+          used_n: 11
+          distribution:
+            attack: 1.0
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 4
+            kept: false
+          - level: bass|top
+            n: 4
+            kept: false
+          - level: bass
+            n: 4
+            kept: false
+          - level: (all)
+            n: 11
+            kept: true
+        top|bass|C:
+          n: 7
+          observed:
+            attack: 1.0
+          used: (all)
+          used_n: 11
+          distribution:
+            attack: 1.0
+          levels_dropped: 3
+          chain:
+          - level: top|bass|C
+            n: 7
+            kept: false
+          - level: top|bass
+            n: 7
+            kept: false
+          - level: top
+            n: 7
+            kept: false
+          - level: (all)
+            n: 11
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 11
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 11
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
 inv2fig:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -1389,6 +1701,138 @@ inv2fig:
         - level: (all)
           n: 170
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 13
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 9
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 2
+      cells:
+        bass|top|C:
+          n: 4
+          observed:
+            tie: 0.75
+            attack: 0.25
+          used: (all)
+          used_n: 9
+          distribution:
+            attack: 0.667
+            tie: 0.333
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 4
+            kept: false
+          - level: bass|top
+            n: 4
+            kept: false
+          - level: bass
+            n: 4
+            kept: false
+          - level: (all)
+            n: 9
+            kept: true
+        top|bass|C:
+          n: 5
+          observed:
+            attack: 1.0
+          used: (all)
+          used_n: 9
+          distribution:
+            attack: 0.667
+            tie: 0.333
+          levels_dropped: 3
+          chain:
+          - level: top|bass|C
+            n: 5
+            kept: false
+          - level: top|bass
+            n: 5
+            kept: false
+          - level: top
+            n: 5
+            kept: false
+          - level: (all)
+            n: 9
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 9
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 9
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
 lute:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -1548,6 +1992,88 @@ lute:
         - level: (all)
           n: 106
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows: {}
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 0
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 0
+      cells: {}
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 0
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 0
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
 plus850:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -1684,3 +2210,109 @@ plus850:
         - level: (all)
           n: 17
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows: {}
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 1
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 1
+      cells:
+        top|bass|H:
+          n: 1
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 1
+          distribution:
+            tie: 1.0
+          levels_dropped: 3
+          chain:
+          - level: top|bass|H
+            n: 1
+            kept: false
+          - level: top|bass
+            n: 1
+            kept: false
+          - level: top
+            n: 1
+            kept: false
+          - level: (all)
+            n: 1
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 1
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 0
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 1
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 0
+        cells: {}

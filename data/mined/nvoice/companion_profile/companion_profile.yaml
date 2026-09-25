@@ -183,6 +183,13 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 64 < 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile: null
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 0
+            q10_50_90: null
+            rows: []
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -337,6 +344,75 @@ verdicts:
               reason: fig13 movement_bars 119 >= 100 but weak slots fall outside the 2-voice interval; pooled movement_bars 119 >= 100
           weak_slots_disagreeing_pooled_vs_fig13: []
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 31
+            bars: 31
+            movements: 2
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 5
+            - 6
+            - 7
+            rates:
+            - 0.5806
+            - 0.0
+            - 0.4516
+            - 0.0
+            - 0.5806
+            - 0.0
+            - 0.4839
+            - 0.0
+            wilson95:
+            - - 0.4077
+              - 0.7358
+            - - 0.0
+              - 0.1103
+            - - 0.2916
+              - 0.6223
+            - - 0.0
+              - 0.1103
+            - - 0.4077
+              - 0.7358
+            - - 0.0
+              - 0.1103
+            - - 0.3197
+              - 0.6516
+            - - 0.0
+              - 0.1103
+            jackknife_se:
+            - 0.0463
+            - 0.0
+            - 0.0278
+            - 0.0
+            - 0.0463
+            - 0.0
+            - 0.0093
+            - 0.0
+            weak_attacks_per_bar: 0.9355
+            off_grid_onset_share: 0.0
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 2
+            q10_50_90:
+            - 4.0
+            - 4.0
+            - 4.0
+            rows:
+            - movement:
+              - BWV
+              - '881'
+              - 1
+              voice_bars: 27
+              density: 4.0
+            - movement:
+              - BWV
+              - '936'
+              - 1
+              voice_bars: 4
+              density: 4.0
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -505,6 +581,132 @@ verdicts:
               reason: 'fig13 movement_bars 97 < 100: the 2-voice comparison is undecidable; pooled movement_bars 808 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: []
           weak_slots_disagreeing_added_vs_fig13: []
+          profile:
+            voice_bars: 218
+            bars: 168
+            movements: 8
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            rates:
+            - 0.7248
+            - 0.0917
+            - 0.6422
+            - 0.1422
+            - 0.6881
+            - 0.0734
+            - 0.5413
+            - 0.1284
+            - 0.6422
+            - 0.0826
+            - 0.5459
+            - 0.0917
+            wilson95:
+            - - 0.662
+              - 0.7798
+            - - 0.0602
+              - 0.1375
+            - - 0.5766
+              - 0.7029
+            - - 0.102
+              - 0.1948
+            - - 0.6238
+              - 0.7459
+            - - 0.0457
+              - 0.1159
+            - - 0.475
+              - 0.6061
+            - - 0.0904
+              - 0.1794
+            - - 0.5766
+              - 0.7029
+            - - 0.0529
+              - 0.1267
+            - - 0.4796
+              - 0.6106
+            - - 0.0602
+              - 0.1375
+            jackknife_se:
+            - 0.0353
+            - 0.0467
+            - 0.0769
+            - 0.0426
+            - 0.0467
+            - 0.0219
+            - 0.0549
+            - 0.0664
+            - 0.0648
+            - 0.0355
+            - 0.0503
+            - 0.0479
+            weak_attacks_per_bar: 3.6697
+            off_grid_onset_share: 0.0021
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 8
+            q10_50_90:
+            - 2.67
+            - 5.33
+            - 6.67
+            rows:
+            - movement:
+              - BWV
+              - '534'
+              - 1
+              voice_bars: 62
+              density: 5.3333
+            - movement:
+              - BWV
+              - '878'
+              - 1
+              voice_bars: 22
+              density: 5.3333
+            - movement:
+              - BWV
+              - '883'
+              - 1
+              voice_bars: 27
+              density: 6.6667
+            - movement:
+              - BWV
+              - '885'
+              - 2
+              voice_bars: 42
+              density: 6.6667
+            - movement:
+              - BWV
+              - '899'
+              - 1
+              voice_bars: 17
+              density: 5.3333
+            - movement:
+              - BWV
+              - '910'
+              - 3
+              voice_bars: 34
+              density: 6.6667
+            - movement:
+              - BWV
+              - '964'
+              - 3
+              voice_bars: 12
+              density: 2.6667
+            - movement:
+              - BWV
+              - '965'
+              - 5
+              voice_bars: 2
+              density: 2.6667
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -665,6 +867,101 @@ verdicts:
               reason: 'fig13 movement_bars 29 < 100: the 2-voice comparison is undecidable; pooled movement_bars 248 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 108
+            bars: 82
+            movements: 3
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            rates:
+            - 0.7315
+            - 0.0648
+            - 0.537
+            - 0.0833
+            - 0.5556
+            - 0.0556
+            - 0.5833
+            - 0.0556
+            - 0.6481
+            - 0.1759
+            - 0.6759
+            - 0.1296
+            wilson95:
+            - - 0.641
+              - 0.8061
+            - - 0.0317
+              - 0.1278
+            - - 0.4433
+              - 0.6282
+            - - 0.0445
+              - 0.1508
+            - - 0.4615
+              - 0.6458
+            - - 0.0257
+              - 0.1159
+            - - 0.4891
+              - 0.6719
+            - - 0.0257
+              - 0.1159
+            - - 0.5544
+              - 0.7317
+            - - 0.1156
+              - 0.2585
+            - - 0.5829
+              - 0.7568
+            - - 0.0788
+              - 0.2059
+            jackknife_se:
+            - 0.1269
+            - 0.0046
+            - 0.0439
+            - 0.0601
+            - 0.0517
+            - 0.04
+            - 0.0772
+            - 0.04
+            - 0.1974
+            - 0.1268
+            - 0.2618
+            - 0.0934
+            weak_attacks_per_bar: 2.9815
+            off_grid_onset_share: 0.0085
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 3
+            q10_50_90:
+            - 2.93
+            - 4.0
+            - 6.13
+            rows:
+            - movement:
+              - BWV
+              - '543'
+              - 2
+              voice_bars: 92
+              density: 6.6667
+            - movement:
+              - BWV
+              - '863'
+              - 1
+              voice_bars: 10
+              density: 4.0
+            - movement:
+              - BWV
+              - '896'
+              - 2
+              voice_bars: 6
+              density: 2.6667
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -789,6 +1086,13 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 0 < 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile: null
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 0
+            q10_50_90: null
+            rows: []
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -913,6 +1217,121 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 1314 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 36
+            bars: 22
+            movements: 3
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 9
+            - 10
+            - 11
+            - 12
+            - 13
+            - 14
+            - 15
+            rates:
+            - 0.9444
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.6667
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.8056
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.8333
+            - 0.0
+            - 0.0
+            - 0.0
+            wilson95:
+            - - 0.8186
+              - 0.9846
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.5033
+              - 0.7979
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.6497
+              - 0.9025
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.6811
+              - 0.9213
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            - - 0.0
+              - 0.0964
+            jackknife_se:
+            - 0.0387
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.464
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.1353
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.58
+            - 0.0
+            - 0.0
+            - 0.0
+            weak_attacks_per_bar: 1.5
+            off_grid_onset_share: 0.0
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 3
+            q10_50_90:
+            - 2.0
+            - 2.0
+            - 3.6
+            rows:
+            - movement:
+              - BWV
+              - '540'
+              - 2
+              voice_bars: 1
+              density: 2.0
+            - movement:
+              - BWV
+              - '545'
+              - 2
+              voice_bars: 2
+              density: 2.0
+            - movement:
+              - BWV
+              - '548'
+              - 2
+              voice_bars: 33
+              density: 4.0
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1075,6 +1494,403 @@ verdicts:
               reason: 'fig13 movement_bars 97 < 100: the 2-voice comparison is undecidable; pooled movement_bars 3315 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: []
           weak_slots_disagreeing_added_vs_fig13: []
+          profile:
+            voice_bars: 1008
+            bars: 719
+            movements: 50
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 9
+            - 10
+            - 11
+            - 12
+            - 13
+            - 14
+            - 15
+            rates:
+            - 0.7063
+            - 0.0615
+            - 0.4613
+            - 0.1032
+            - 0.627
+            - 0.0565
+            - 0.5169
+            - 0.0883
+            - 0.6776
+            - 0.0635
+            - 0.495
+            - 0.1498
+            - 0.6438
+            - 0.0734
+            - 0.5298
+            - 0.13
+            wilson95:
+            - - 0.6775
+              - 0.7336
+            - - 0.0483
+              - 0.0781
+            - - 0.4307
+              - 0.4922
+            - - 0.0859
+              - 0.1235
+            - - 0.5967
+              - 0.6563
+            - - 0.0439
+              - 0.0726
+            - - 0.486
+              - 0.5476
+            - - 0.0723
+              - 0.1074
+            - - 0.6481
+              - 0.7057
+            - - 0.05
+              - 0.0803
+            - - 0.4643
+              - 0.5259
+            - - 0.1291
+              - 0.1732
+            - - 0.6138
+              - 0.6728
+            - - 0.0589
+              - 0.0912
+            - - 0.4989
+              - 0.5604
+            - - 0.1106
+              - 0.1521
+            jackknife_se:
+            - 0.018
+            - 0.0116
+            - 0.032
+            - 0.0148
+            - 0.0214
+            - 0.0067
+            - 0.0338
+            - 0.0111
+            - 0.0244
+            - 0.0096
+            - 0.0353
+            - 0.0211
+            - 0.0191
+            - 0.0094
+            - 0.0329
+            - 0.0209
+            weak_attacks_per_bar: 4.0
+            off_grid_onset_share: 0.0184
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 50
+            q10_50_90:
+            - 3.0
+            - 5.0
+            - 6.55
+            rows:
+            - movement:
+              - BWV
+              - '535'
+              - 2
+              voice_bars: 45
+              density: 5.0
+            - movement:
+              - BWV
+              - '541'
+              - 2
+              voice_bars: 53
+              density: 6.0
+            - movement:
+              - BWV
+              - '542'
+              - 2
+              voice_bars: 68
+              density: 6.0
+            - movement:
+              - BWV
+              - '544'
+              - 2
+              voice_bars: 76
+              density: 7.0
+            - movement:
+              - BWV
+              - '553'
+              - 2
+              voice_bars: 2
+              density: 5.0
+            - movement:
+              - BWV
+              - '566'
+              - 2
+              voice_bars: 78
+              density: 5.0
+            - movement:
+              - BWV
+              - '570'
+              - 1
+              voice_bars: 4
+              density: 4.0
+            - movement:
+              - BWV
+              - '571'
+              - 3
+              voice_bars: 16
+              density: 7.5
+            - movement:
+              - BWV
+              - '574'
+              - 1
+              voice_bars: 50
+              density: 5.0
+            - movement:
+              - BWV
+              - '578'
+              - 1
+              voice_bars: 42
+              density: 4.0
+            - movement:
+              - BWV
+              - '579'
+              - 1
+              voice_bars: 8
+              density: 3.5
+            - movement:
+              - BWV
+              - '605'
+              - 1
+              voice_bars: 2
+              density: 3.0
+            - movement:
+              - BWV
+              - '606'
+              - 1
+              voice_bars: 2
+              density: 4.5
+            - movement:
+              - BWV
+              - '636'
+              - 1
+              voice_bars: 4
+              density: 4.5
+            - movement:
+              - BWV
+              - '657'
+              - 1
+              voice_bars: 15
+              density: 5.0
+            - movement:
+              - BWV
+              - '727'
+              - 1
+              voice_bars: 1
+              density: 4.0
+            - movement:
+              - BWV
+              - '821'
+              - 1
+              voice_bars: 3
+              density: 4.0
+            - movement:
+              - BWV
+              - '821'
+              - 5
+              voice_bars: 1
+              density: 4.0
+            - movement:
+              - BWV
+              - '846'
+              - 2
+              voice_bars: 17
+              density: 7.0
+            - movement:
+              - BWV
+              - '850'
+              - 2
+              voice_bars: 17
+              density: 5.0
+            - movement:
+              - BWV
+              - '852'
+              - 1
+              voice_bars: 25
+              density: 3.0
+            - movement:
+              - BWV
+              - '857'
+              - 1
+              voice_bars: 8
+              density: 4.0
+            - movement:
+              - BWV
+              - '857'
+              - 2
+              voice_bars: 27
+              density: 5.0
+            - movement:
+              - BWV
+              - '861'
+              - 1
+              voice_bars: 8
+              density: 8.0
+            - movement:
+              - BWV
+              - '862'
+              - 2
+              voice_bars: 30
+              density: 6.0
+            - movement:
+              - BWV
+              - '863'
+              - 2
+              voice_bars: 2
+              density: 3.0
+            - movement:
+              - BWV
+              - '864'
+              - 1
+              voice_bars: 12
+              density: 4.0
+            - movement:
+              - BWV
+              - '865'
+              - 2
+              voice_bars: 31
+              density: 6.0
+            - movement:
+              - BWV
+              - '868'
+              - 1
+              voice_bars: 5
+              density: 4.0
+            - movement:
+              - BWV
+              - '868'
+              - 2
+              voice_bars: 21
+              density: 6.0
+            - movement:
+              - BWV
+              - '869'
+              - 2
+              voice_bars: 61
+              density: 6.0
+            - movement:
+              - BWV
+              - '870'
+              - 1
+              voice_bars: 14
+              density: 5.0
+            - movement:
+              - BWV
+              - '871'
+              - 2
+              voice_bars: 2
+              density: 4.0
+            - movement:
+              - BWV
+              - '872'
+              - 1
+              voice_bars: 7
+              density: 6.0
+            - movement:
+              - BWV
+              - '886'
+              - 2
+              voice_bars: 34
+              density: 5.0
+            - movement:
+              - BWV
+              - '895'
+              - 2
+              voice_bars: 2
+              density: 3.0
+            - movement:
+              - BWV
+              - '902'
+              - 1
+              voice_bars: 10
+              density: 6.5
+            - movement:
+              - BWV
+              - '904'
+              - 2
+              voice_bars: 51
+              density: 5.0
+            - movement:
+              - BWV
+              - '913'
+              - 2
+              voice_bars: 13
+              density: 5.0
+            - movement:
+              - BWV
+              - '914'
+              - 2
+              voice_bars: 7
+              density: 4.0
+            - movement:
+              - BWV
+              - '915'
+              - 2
+              voice_bars: 6
+              density: 3.0
+            - movement:
+              - BWV
+              - '916'
+              - 2
+              voice_bars: 1
+              density: 2.0
+            - movement:
+              - BWV
+              - '945'
+              - 1
+              voice_bars: 9
+              density: 3.0
+            - movement:
+              - BWV
+              - '946'
+              - 1
+              voice_bars: 5
+              density: 4.0
+            - movement:
+              - BWV
+              - '949'
+              - 1
+              voice_bars: 35
+              density: 5.0
+            - movement:
+              - BWV
+              - '955'
+              - 1
+              voice_bars: 28
+              density: 4.0
+            - movement:
+              - BWV
+              - '957'
+              - 1
+              voice_bars: 32
+              density: 4.5
+            - movement:
+              - BWV
+              - '963'
+              - 3
+              voice_bars: 2
+              density: 6.0
+            - movement:
+              - BWV
+              - '965'
+              - 4
+              voice_bars: 9
+              density: 5.0
+            - movement:
+              - BWV
+              - '966'
+              - 1
+              voice_bars: 7
+              density: 10.0
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1083,6 +1899,12 @@ verdicts:
       weak_slots_disagreeing_fig13_vs_fig4_solo_clean:
       - 12
       weak_slots_disagreeing_fig13_vs_trusted4: []
+    ruled:
+      pool: fig13_plus_trusted4
+      unit: movement_bars
+      ruling: R10 2026-09-17 (prelude_voices.md sec 9 ruling 2)
+      verdict: pooled_3v_4v_profile
+      reads: floor_units.candidates.fig13_plus_trusted4
   9/8:
     in_prelude_palette: true
     floor_bars: 100
@@ -1244,6 +2066,124 @@ verdicts:
               reason: 'fig13 movement_bars 62 < 100: the 2-voice comparison is undecidable; pooled movement_bars 150 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 51
+            bars: 37
+            movements: 2
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 13
+            - 14
+            - 15
+            - 16
+            - 17
+            rates:
+            - 0.8431
+            - 0.0392
+            - 0.5882
+            - 0.0392
+            - 0.7255
+            - 0.0392
+            - 0.902
+            - 0.0196
+            - 0.549
+            - 0.0392
+            - 0.7255
+            - 0.0392
+            - 0.902
+            - 0.0196
+            - 0.6078
+            - 0.0392
+            - 0.6863
+            - 0.0392
+            wilson95:
+            - - 0.7199
+              - 0.9183
+            - - 0.0108
+              - 0.1322
+            - - 0.4517
+              - 0.7125
+            - - 0.0108
+              - 0.1322
+            - - 0.5905
+              - 0.8289
+            - - 0.0108
+              - 0.1322
+            - - 0.7902
+              - 0.9574
+            - - 0.0035
+              - 0.103
+            - - 0.4138
+              - 0.6773
+            - - 0.0108
+              - 0.1322
+            - - 0.5905
+              - 0.8289
+            - - 0.0108
+              - 0.1322
+            - - 0.7902
+              - 0.9574
+            - - 0.0035
+              - 0.103
+            - - 0.4708
+              - 0.7297
+            - - 0.0108
+              - 0.1322
+            - - 0.5497
+              - 0.7967
+            - - 0.0108
+              - 0.1322
+            jackknife_se:
+            - 0.43
+            - 0.02
+            - 0.3
+            - 0.02
+            - 0.37
+            - 0.02
+            - 0.46
+            - 0.01
+            - 0.28
+            - 0.02
+            - 0.14
+            - 0.02
+            - 0.05
+            - 0.01
+            - 0.31
+            - 0.02
+            - 0.16
+            - 0.02
+            weak_attacks_per_bar: 4.1961
+            off_grid_onset_share: 0.0
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 2
+            q10_50_90:
+            - 3.11
+            - 4.89
+            - 6.67
+            rows:
+            - movement:
+              - BWV
+              - '547'
+              - 1
+              voice_bars: 50
+              density: 7.1111
+            - movement:
+              - BWV
+              - '873'
+              - 1
+              voice_bars: 1
+              density: 2.6667
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1368,6 +2308,150 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 181 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 12
+            bars: 12
+            movements: 1
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 12
+            - 13
+            - 14
+            - 15
+            - 16
+            - 17
+            - 18
+            - 19
+            - 20
+            - 21
+            - 22
+            - 23
+            rates:
+            - 0.6667
+            - 0.0833
+            - 0.1667
+            - 0.1667
+            - 0.8333
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.4167
+            - 0.3333
+            - 0.4167
+            - 0.3333
+            - 0.6667
+            - 0.0
+            - 0.0
+            - 0.0
+            - 0.5
+            - 0.25
+            - 0.4167
+            - 0.4167
+            - 0.6667
+            - 0.0
+            - 0.0
+            - 0.0833
+            wilson95:
+            - - 0.3906
+              - 0.8619
+            - - 0.0149
+              - 0.3539
+            - - 0.047
+              - 0.448
+            - - 0.047
+              - 0.448
+            - - 0.552
+              - 0.953
+            - - 0.0
+              - 0.2425
+            - - 0.0
+              - 0.2425
+            - - 0.0
+              - 0.2425
+            - - 0.1933
+              - 0.6805
+            - - 0.1381
+              - 0.6094
+            - - 0.1933
+              - 0.6805
+            - - 0.1381
+              - 0.6094
+            - - 0.3906
+              - 0.8619
+            - - 0.0
+              - 0.2425
+            - - 0.0
+              - 0.2425
+            - - 0.0
+              - 0.2425
+            - - 0.2538
+              - 0.7462
+            - - 0.0889
+              - 0.5323
+            - - 0.1933
+              - 0.6805
+            - - 0.1933
+              - 0.6805
+            - - 0.3906
+              - 0.8619
+            - - 0.0
+              - 0.2425
+            - - 0.0
+              - 0.2425
+            - - 0.0149
+              - 0.3539
+            jackknife_se:
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            - null
+            weak_attacks_per_bar: 5.75
+            off_grid_onset_share: 0.0
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 1
+            q10_50_90:
+            - 4.33
+            - 4.33
+            - 4.33
+            rows:
+            - movement:
+              - BWV
+              - '607'
+              - 1
+              voice_bars: 12
+              density: 4.3333
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1492,6 +2576,13 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 40 < 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile: null
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 0
+            q10_50_90: null
+            rows: []
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1674,6 +2765,159 @@ verdicts:
               reason: 'fig13 movement_bars 72 < 100: the 2-voice comparison is undecidable; pooled movement_bars 218 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: []
           weak_slots_disagreeing_added_vs_fig13: null
+          profile:
+            voice_bars: 12
+            bars: 12
+            movements: 3
+            weak_slots:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 13
+            - 14
+            - 15
+            - 16
+            - 17
+            - 19
+            - 20
+            - 21
+            - 22
+            - 23
+            rates:
+            - 0.6667
+            - 0.0
+            - 0.5
+            - 0.1667
+            - 0.5
+            - 0.1667
+            - 0.5833
+            - 0.0833
+            - 0.4167
+            - 0.0833
+            - 0.5
+            - 0.1667
+            - 0.5833
+            - 0.0
+            - 0.3333
+            - 0.0
+            - 0.3333
+            - 0.0833
+            - 0.5
+            - 0.0833
+            - 0.1667
+            - 0.0833
+            - 0.5
+            - 0.1667
+            wilson95:
+            - - 0.3906
+              - 0.8619
+            - - 0.0
+              - 0.2425
+            - - 0.2538
+              - 0.7462
+            - - 0.047
+              - 0.448
+            - - 0.2538
+              - 0.7462
+            - - 0.047
+              - 0.448
+            - - 0.3195
+              - 0.8067
+            - - 0.0149
+              - 0.3539
+            - - 0.1933
+              - 0.6805
+            - - 0.0149
+              - 0.3539
+            - - 0.2538
+              - 0.7462
+            - - 0.047
+              - 0.448
+            - - 0.3195
+              - 0.8067
+            - - 0.0
+              - 0.2425
+            - - 0.1381
+              - 0.6094
+            - - 0.0
+              - 0.2425
+            - - 0.1381
+              - 0.6094
+            - - 0.0149
+              - 0.3539
+            - - 0.2538
+              - 0.7462
+            - - 0.0149
+              - 0.3539
+            - - 0.047
+              - 0.448
+            - - 0.0149
+              - 0.3539
+            - - 0.2538
+              - 0.7462
+            - - 0.047
+              - 0.448
+            jackknife_se:
+            - 0.2985
+            - 0.0
+            - 0.1355
+            - 0.0452
+            - 0.1355
+            - 0.0452
+            - 0.203
+            - 0.0746
+            - 0.1867
+            - 0.0746
+            - 0.0859
+            - 0.0452
+            - 0.0815
+            - 0.0
+            - 0.1131
+            - 0.0
+            - 0.2985
+            - 0.1156
+            - 0.2609
+            - 0.0746
+            - 0.1492
+            - 0.0746
+            - 0.2609
+            - 0.0452
+            weak_attacks_per_bar: 4.3333
+            off_grid_onset_share: 0.0
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 3
+            q10_50_90:
+            - 2.8
+            - 3.33
+            - 4.93
+            rows:
+            - movement:
+              - BWV
+              - '874'
+              - 1
+              voice_bars: 7
+              density: 5.3333
+            - movement:
+              - BWV
+              - '901'
+              - 1
+              voice_bars: 4
+              density: 3.3333
+            - movement:
+              - BWV
+              - '965'
+              - 7
+              voice_bars: 1
+              density: 2.6667
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict
@@ -1799,6 +3043,13 @@ verdicts:
               reason: 'fig13 movement_bars 0 < 100: the 2-voice comparison is undecidable; pooled movement_bars 43 < 100'
           weak_slots_disagreeing_pooled_vs_fig13: null
           weak_slots_disagreeing_added_vs_fig13: null
+          profile: null
+          per_piece_density:
+            definition: 'per movement of the ruled pool, the MEDIAN attacks per whole note (a 4/4 bar: attacks per bar) over its secondary-C voice-bars
+              in the metre; a piece''s draw value, as a peer density is one median per movement (peer_rhythm.yaml `density_population`)'
+            pieces: 0
+            q10_50_90: null
+            rows: []
     beside_the_verdict:
       note: added after the first run from R10(b)'s own wording ('a pooled 3v+4v TRUSTED keyboard population that clears the 100-bar floor and
         agrees with the figural subset'); same Z x combined-SE rule as the 2-voice comparison; changes no verdict

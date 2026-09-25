@@ -15,6 +15,10 @@ Device labels are read from each staged run through that run's OWN args.json fea
 joined against live ids. The tables are measurements: a number outside its predicted band is written into
 `predictions.yaml` as out of band and is a HARD STOP for interpretation, never a reason to change a definition.
 
+THE PLAN READINGS (re-staged 2026-09-25 for S2, `RESTAGED_S2`): beside each table a plan draws from, the same
+table read over the outcomes the plan's options hold (`texture_grammar_stats`, THE PLAN VOCABULARY), and the
+clock's trading-only population, which needs the one non-trading class and is therefore added after it is decided.
+
 THE PREDICTED BANDS ARE DATA, not code (#0524, the operator's 2026-09-18 ruling): each run reads its own
 `data/mined/nvoice/texture_<N>v/preregistration.yaml` through `nvoice_preregistration`, BEFORE the corpus is
 opened, and refuses a registration it does not implement. Editing sec 10 S0's predictions is no longer a code
@@ -119,6 +123,37 @@ RESTAGED = {
     ],
 }
 
+RESTAGED_S2 = {
+    "when": "2026-09-25, re-staged on the live corpus with the readings S2 needs (prelude_voices.md sec 10 S0)",
+    "why": ("S2 draws from these tables, and a draw can produce only its options' outcomes: R' and T are no "
+            "secondary role a plan draws (sec 8 item 4), trough and other no CompanionArc shape, rest, "
+            "suspension_legal and neither no articulation option; the measured hold exchange mixes legal and "
+            "illegal tie positions; and the clock population is the TRADING pieces, whose quantiles sec 9 owed"),
+    "added": [
+        "secondary_roles.yaml (N=3): `plan_vocabulary` per population -- the table over {C, H}, R' and T "
+        "excluded and counted (never folded into C), backed off by the same rule.",
+        "density_plan_vocabulary.yaml (new table; density.yaml is a map of cells, so the reading sits beside it, "
+        "not in it): C-only bands by (runner seat, class) and by class; H (in the vocabulary, no band) and R' "
+        "(excluded) counted.",
+        "arcs.yaml: `plan_vocabulary` per population -- the shape-by-(length, class) table over {rise, fall, "
+        "arch, level}, trough and other excluded and counted.",
+        "articulation_*.yaml: `plan_options` per population -- P(attack | tie legal, runner seat, rank, role) over "
+        "{attack, tie} at LEGAL positions only (tie = tie_legal or held_into_new_chord_member; rest, "
+        "suspension_legal and neither excluded and counted; a row whose counted voice is R' excluded and "
+        "counted, never pooled into a parent a C or H cell backs off to), and the hold exchange re-read on a C or "
+        "H secondary's legal rows over the same options, its backoff chain rooted at that table's root (the "
+        "tie_legal level).",
+        "downbeat_attack_all_voice_strict.yaml (N=3, new table): the downbeat strikes pooled over voices, the "
+        "density-wall referent (sec 11 risk 2).",
+        "clock.yaml: `outer_owner_change` (per-piece counts over outer pairs), `trading_rates` and "
+        "`trading_rates_outer` per population (texture_grammar_clock module docstring, THE CLOCK POPULATION).",
+    ],
+    "unchanged": "every value staged before this re-stage: each addition is a new key or a new table",
+}
+PLAN_VOCABULARY_DEFINITION = ("texture_grammar_stats module docstring (THE PLAN VOCABULARY): a table a plan draws "
+                              "from, re-read over the outcomes the plan's options hold; every other outcome excluded "
+                              "and counted, never folded into a kept one; the kept counts backed off by the same rule")
+
 # --- sec 10 S0's PRE-REGISTERED bands and quoted design values: (low, high, the band as the design writes
 # it), read from `data/mined/nvoice/texture_<N>v/preregistration.yaml`. A number outside its band is a hard
 # stop for interpretation; a band is never moved to admit a number. The table was PYTHON until #0524, which
@@ -215,6 +250,7 @@ def sections_common(studied: Sequence[rl.Studied], voices: int, press: float) ->
         "articulation_plan_grain_tolerance": plan_tol,
         "articulation_plan_grain_strict": ar.articulation(studied, voices, 0.0, False),
         "density": ar.density(studied, voices),
+        "density_plan_vocabulary": ar.density_plan_vocabulary(studied, voices),
         "attack_totals": ar.attack_totals(studied, voices),
         "arcs": ln.arcs(studied, voices),
         "quotes_q0": ln.quotes_q0(studied, voices),
@@ -224,9 +260,12 @@ def sections_common(studied: Sequence[rl.Studied], voices: int, press: float) ->
 
 
 def sections_three(studied: Sequence[rl.Studied]) -> dict[str, object]:
-    return {"secondary_roles": rl.secondary_roles(studied, 3), "presence": rl.presence(studied),
+    return {"secondary_roles": {**rl.secondary_roles(studied, 3),
+                                "plan_vocabulary": rl.secondary_roles_plan_vocabulary(studied, 3)},
+            "presence": rl.presence(studied),
             "middle_given_top_runner_bass_companion": rl.middle_given_top_runner_bass_companion(studied),
             "downbeat_attack_palette_strict": ar.downbeat_attack_palette(studied, 3),
+            "downbeat_attack_all_voice_strict": ar.downbeat_attack_all_voice(studied, 3),
             "co_attack": ar.co_attack(studied, 3), "melodic_profile": ln.melodic_profile(studied, 3),
             "approach": ln.approach(studied, 3)}
 
@@ -235,7 +274,8 @@ def _staged(section: object) -> object:
     """Counts objects become their records; everything else is already plain data."""
     if isinstance(section, ar.ArticulationCounts):
         return {**ar.articulation_record(section), "hold_exchange": ar.exchange_record(section),
-                "attack_given_tie_legality_backed_off": ar.attack_table_backoff(section)}
+                "attack_given_tie_legality_backed_off": ar.attack_table_backoff(section),
+                "plan_options": ar.plan_options_record(section)}
     return section
 
 
@@ -472,23 +512,27 @@ def main(argv: Sequence[str]) -> int:
     conn = nc.open_ro(ns.db)
     results, meta = run(conn, ns.db, ns.voices)
     out = nc.staged_dir(TOPIC[ns.voices])
+    trading = non_trading_class(results, "prel2fig" if ns.voices == 2 else "fig13")
+    for r in results.values():   # the clock population needs the ONE class, decided over every population's clock
+        r["clock"].update(clk.trading_readings(r["clock"], non_trading=trading["class"]))
     tables = sorted({t for r in results.values() for t in r})
     for table in tables:
         _write(out, table, {name: _staged(r[table]) for name, r in results.items() if table in r})
     predict: Callable = predictions_two if ns.voices == 2 else predictions_three
     rows = predict(results, reg)
-    _write(out, "non_trading", non_trading_class(results, "prel2fig" if ns.voices == 2 else "fig13"))
+    _write(out, "non_trading", trading)
     _write(out, "negative_results", negative_results(results))
     _write(out, "predictions", {"hard_stop_rule": "a number outside its band is a hard stop for interpretation: report it, "
                                                   "never tune a definition to move it", "rows": rows})
     pops = _populations(ns.voices)
     extra = {"voices": ns.voices, "tables": tables + ["non_trading", "negative_results", "predictions"],
-             "restaged": RESTAGED, **meta,
+             "restaged": RESTAGED, "restaged_2026_09_25": RESTAGED_S2, **meta,
              "population_notes": {name: pop.cite for name, (pop, _) in pops.items()},
              "definitions": {"runner": "R1: 16th time-coverage >= half the bar (nvoice_corpus)",
                              "rank": "piece-median rank, 0 = top; melodic profile reads the per-bar rank",
                              "attack_tolerance_whole_notes": ar.ATTACK_TOLERANCE,
-                             "backoff": ("texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table ""(roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, ""quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per ""cell and are not backed off")}}
+                             "backoff": ("texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table ""(roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, ""quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per ""cell and are not backed off"),
+                             "plan_vocabulary": PLAN_VOCABULARY_DEFINITION}}
     if ns.voices == 3:
         extra["floor_exception"] = FLOOR_EXCEPTION_3V
         extra["exclusions_0405_sensitivity"] = [k.as_triple() for k in nc.movement_set("catalogue_key_wrong_0405")]

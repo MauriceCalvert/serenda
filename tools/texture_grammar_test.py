@@ -7,6 +7,8 @@ is legal, a suspension, a rest; an arch; a non-trading piece; a late-shortening 
 """
 from __future__ import annotations
 
+import copy
+import dataclasses
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -632,3 +634,321 @@ def check_a_negative_result_carries_its_claim_method_evidence_and_verdict() -> N
                                             ("c", "m", {}, "s"), ("c", "m", {"n": 1}, "")):
         with pytest.raises(AssertionError):
             st.negative_result(claim, method=method, evidence=evidence, holds=True, source=source)
+
+
+# ---- the plan vocabulary (the 2026-09-25 re-stage for S2) ------------------------------------------------------------
+
+def check_a_plan_vocabulary_table_counts_what_it_excludes_and_renormalises_what_it_keeps() -> None:
+    """top|C holds C 3, H 1, R' 2, T 1; bass|C holds C 1, H 1; mid|C holds T 2 alone. Over {C, H} the table keeps
+    six rows and counts five excluded; mid|C has no vocabulary outcome and is named, not staged as a cell; every
+    observed and backed-off distribution is over C and H alone."""
+    counts = {("top", "C"): {"C": 3, "H": 1, "R'": 2, "T": 1}, ("bass", "C"): {"C": 1, "H": 1}, ("mid", "C"): {"T": 2}}
+    table = st.vocabulary_table(counts, ("runner_seat", "principal_role"), vocabulary=rl.PLAN_ROLES,
+                                excluded=rl.EXCLUDED_ROLES)
+    assert table["rows"] == {"kept": 6, "excluded": 5}
+    assert table["excluded_counts"] == {"total": {"R'": 2, "T": 3},
+                                        "by_cell": {"mid|C": {"T": 2}, "top|C": {"R'": 2, "T": 1}}}
+    assert table["cells_with_no_vocabulary_outcome"] == ["mid|C"] and sorted(table["cells"]) == ["bass|C", "top|C"]
+    assert table["cells"]["top|C"]["observed"] == {"C": 0.75, "H": 0.25}
+    assert table["cells"]["bass|C"]["chain"][-1] == {"level": "(all)", "n": 6, "kept": True}
+    assert all(set(c["observed"]) | set(c["distribution"]) <= {"C", "H"} for c in table["cells"].values())
+
+
+def check_the_plan_vocabulary_refuses_r_prime_or_t_inside_it() -> None:
+    """R' and T are no role a plan draws (sec 8 item 4). The roles module's vocabulary is C and H with both
+    excluded, and the articulation readings' sounding exclusion is that set less T; a vocabulary naming R' as kept
+    AND excluded is refused; a label in neither set is refused rather than dropped; a record that DECLARES R' among
+    its kept roles is refused against the roles module's sets, however consistent it is with itself; and a staged
+    record whose cell keeps R' or T is refused."""
+    assert rl.PLAN_ROLES == (nc.ROLE_COMPANION, nc.ROLE_HELD)
+    assert set(rl.EXCLUDED_ROLES) == {nc.ROLE_ONSET_RUNNER, nc.ROLE_TACET}
+    assert ar.SOUNDING_EXCLUDED_ROLES == (nc.ROLE_ONSET_RUNNER,)
+    counts = {("top", "C"): {"C": 3, "H": 1, "R'": 1}}
+    with pytest.raises(AssertionError):
+        st.vocabulary_table(counts, ("a", "b"), vocabulary=("C", "H", "R'"), excluded=("R'", "T"))
+    with pytest.raises(AssertionError):
+        st.vocabulary_table(counts, ("a", "b"), vocabulary=("C", "H"), excluded=("T",))   # R' in neither set
+    with pytest.raises(AssertionError):
+        st.keeps(nc.ROLE_TACET, vocabulary=rl.PLAN_ROLES, excluded=ar.SOUNDING_EXCLUDED_ROLES, where="a live voice")
+    kept_r_prime = st.vocabulary_table(counts, ("a", "b"), vocabulary=("C", "H", "R'"), excluded=("T",))
+    with pytest.raises(AssertionError):
+        st.assert_vocabulary_record(kept_r_prime, vocabulary=rl.PLAN_ROLES, excluded=rl.EXCLUDED_ROLES)
+    record = st.vocabulary_table(counts, ("a", "b"), vocabulary=rl.PLAN_ROLES, excluded=rl.EXCLUDED_ROLES)
+    st.assert_vocabulary_record(record, vocabulary=rl.PLAN_ROLES, excluded=rl.EXCLUDED_ROLES)
+    for role in rl.EXCLUDED_ROLES:
+        bad = copy.deepcopy(record)
+        bad["cells"]["top|C"]["distribution"][role] = 0.1
+        with pytest.raises(AssertionError):
+            st.assert_vocabulary_record(bad, vocabulary=rl.PLAN_ROLES, excluded=rl.EXCLUDED_ROLES)
+
+
+def check_a_record_that_keeps_an_excluded_outcome_is_refused() -> None:
+    """An excluded outcome is counted, never kept: an arc table whose cell keeps `trough`, a plan-option table
+    whose cell keeps `rest`, and a record naming an outcome both kept and excluded are all refused."""
+    arcs = st.vocabulary_table({("2", "secondary"): {"fall": 2, "trough": 1}}, ln.ARC_VARIABLES,
+                               vocabulary=ln.ARC_PLAN_SHAPES, excluded=ln.ARC_EXCLUDED_SHAPES)
+    assert arcs["excluded_counts"]["total"] == {"trough": 1} and arcs["cells"]["2|secondary"]["observed"] == {"fall": 1.0}
+    arc_sets = {"vocabulary": ln.ARC_PLAN_SHAPES, "excluded": ln.ARC_EXCLUDED_SHAPES}
+    bad = copy.deepcopy(arcs)
+    bad["cells"]["2|secondary"]["observed"]["trough"] = 0.333
+    with pytest.raises(AssertionError):
+        st.assert_vocabulary_record(bad, **arc_sets)
+    options = st.vocabulary_table({("top", "mid", "C"): {"attack": 1, "tie": 2, "rest": 1}},
+                                  ("runner_seat", "rank", "role"), vocabulary=ar.PLAN_OPTIONS,
+                                  excluded=ar.EXCLUDED_STATES)
+    option_sets = {"vocabulary": ar.PLAN_OPTIONS, "excluded": ar.EXCLUDED_STATES}
+    bad = copy.deepcopy(options)
+    bad["cells"]["top|mid|C"]["distribution"][ar.STATE_REST] = 0.25
+    with pytest.raises(AssertionError):
+        st.assert_vocabulary_record(bad, **option_sets)
+    bad = copy.deepcopy(options)
+    bad["excluded"] = [ar.OPTION_TIE]
+    with pytest.raises(AssertionError):
+        st.assert_vocabulary_record(bad, **option_sets)
+    with pytest.raises(AssertionError):     # the reader's own sets overlap
+        st.assert_vocabulary_record(options, vocabulary=ar.PLAN_OPTIONS, excluded=(ar.OPTION_TIE,))
+
+
+def check_a_shared_root_is_the_chains_last_level_and_must_contain_the_table() -> None:
+    """A table rooted in another's level backs off INTO that level; the root is built from that table's kept
+    counts, its excluded outcomes left out; a root that does not hold the table's own rows, a nameless root, and a
+    root holding an outcome outside the vocabulary are refused."""
+    counts = {("top", "attack"): {"tie": 1, "attack": 1}}
+    root = st.SharedRoot(name="elsewhere", counts={"tie": 8, "attack": 2})
+    table = st.vocabulary_table(counts, ("runner_seat", "condition"), vocabulary=ar.PLAN_OPTIONS,
+                                excluded=ar.EXCLUDED_STATES, root=root)
+    assert table["root"] == {"shared_with": "elsewhere", "n": 10}
+    assert table["cells"]["top|attack"]["chain"][-1] == {"level": "(all)", "n": 10, "kept": True}
+    built = st.shared_root({("top", "mid", "C"): {"attack": 2, "tie": 5, "rest": 3}, ("top", "bass", "C"): {"tie": 3}},
+                           name="built", vocabulary=ar.PLAN_OPTIONS, excluded=ar.EXCLUDED_STATES)
+    assert built == st.SharedRoot(name="built", counts={"attack": 2, "tie": 8})
+    for bad in (st.SharedRoot(name="short", counts={"tie": 8}), st.SharedRoot(name="", counts={"tie": 8, "attack": 2})):
+        with pytest.raises(AssertionError):
+            st.backoff(counts, root=bad)
+    with pytest.raises(AssertionError):
+        st.vocabulary_table(counts, ("runner_seat", "condition"), vocabulary=ar.PLAN_OPTIONS,
+                            excluded=ar.EXCLUDED_STATES, root=st.SharedRoot(name="rest", counts={"rest": 20}))
+
+
+def check_the_secondary_role_plan_vocabulary_is_the_measured_table_less_r_prime_and_t() -> None:
+    """The trio's middle is H then C under a top runner: both are in the vocabulary, so nothing is excluded and
+    the table's cells are the measured table's cells, read over C/H."""
+    measured = rl.secondary_roles([_trio()], 3)
+    planned = rl.secondary_roles_plan_vocabulary([_trio()], 3)
+    assert planned["rows"] == {"kept": 2, "excluded": 0} and sorted(planned["cells"]) == sorted(measured["cells"])
+    assert planned["variables"] == measured["variables"] == list(rl.SECONDARY_ROLE_VARIABLES)
+
+
+def _legal_trio() -> rl.Studied:
+    """Three 4/4 bars over C major, the top the lone runner; the bass strikes quarters (C). The middle holds an E
+    through bar 1, strikes an E on bar 2's downbeat and lets it go 1/512 before the half bar: bar 1's half bar is
+    a legal TIE, bar 2's downbeat an ATTACK, and bar 2's half bar a REST at a legal position (the E still sounds
+    1/256 before it, so the position is legal, and nothing sounds just before it)."""
+    top = _stream(1, _runner(3, 72))
+    middle = _stream(2, [(0.0, 1.0, 64), (1.0, 0.5 - 1 / 512, 64)])
+    bass = _quarters(3, (0, 1, 2), 48)
+    return rl.Studied(piece=_piece([top, middle, bass]), labels={}, windows=_c_major(3))
+
+
+def check_the_plan_options_read_legal_positions_over_attack_and_tie_and_count_a_rest() -> None:
+    """Three positions are classed (the first downbeat has no window before it). The middle ties, attacks, then
+    rests at a legal position -- the rest is EXCLUDED and counted, never folded into tie; the bass attacks all
+    three. The exchange re-reads the middle's legal rows and is rooted at the plan-option root (5 rows)."""
+    record = ar.plan_options_record(ar.articulation([_legal_trio()], 3, ar.ATTACK_TOLERANCE, runner_attack_only=False))
+    table = record["attack_given_tie_legal"]
+    assert table["rows"] == {"kept": 5, "excluded": 1} and table["excluded_counts"]["total"] == {ar.STATE_REST: 1}
+    assert table["excluded_voice_rows"] == {}
+    assert table["cells"]["top|mid|H"]["observed"] == {ar.OPTION_ATTACK: 0.5, ar.OPTION_TIE: 0.5}
+    assert table["cells"]["top|bass|C"]["observed"] == {ar.OPTION_ATTACK: 1.0}
+    by_principal = record["hold_exchange"]["given_principal_state"]
+    assert by_principal["rows"] == {"kept": 2, "excluded": 1} and by_principal["root"]["n"] == 5
+    assert by_principal["cells"]["top|attack"]["chain"][-1] == {"level": "(all)", "n": 5, "kept": True}
+    previous = record["hold_exchange"]["given_previous_holders"]
+    assert previous["rows"] == {"kept": 1, "excluded": 1} and sorted(previous["cells"]) == ["top|secondary"]
+
+
+def _illegal_trio() -> rl.Studied:
+    """Three 4/4 bars, the top the lone runner, the bass striking quarters (C). The harmony is C major, then F major
+    from bar 1's half bar, then C major from bar 2. The middle holds an E through bar 1 and strikes an E held
+    through bar 2. Bar 1's half bar is ILLEGAL for the middle (E is in C major, not in F major) and it holds there
+    (`neither`); bar 2's downbeat is illegal too (E is not in F major) and it attacks; bar 2's half bar is legal
+    (C major to C major) and it ties. The bass's C is in all three chords: legal everywhere, three attacks."""
+    top = _stream(1, _runner(3, 72))
+    middle = _stream(2, [(0.0, 1.0, 64), (1.0, 1.0, 64)])
+    bass = _quarters(3, (0, 1, 2), 48)
+    windows = (nc.chord_window(0.0, 0.5, 0, "major"), nc.chord_window(0.5, 0.5, 5, "major"),
+               nc.chord_window(1.0, 1.0, 0, "major"), nc.chord_window(2.0, 1.0, 0, "major"))
+    return rl.Studied(piece=_piece([top, middle, bass]), labels={}, windows=windows)
+
+
+def check_an_illegal_position_never_enters_the_plan_options_or_the_legal_only_exchange() -> None:
+    """The middle's two illegal positions are MEASURED -- in `attack_given_tie_legality` as tie_illegal and in the
+    measured exchange -- and read by NO plan-option table: the plan-option table keeps the middle's one legal tie
+    and the bass's three legal attacks, and the legal-only exchange keeps only the middle's legal tie. (Recording
+    every position as legal would put a `neither` and an attack into both, and fail here.)"""
+    counts = ar.articulation([_illegal_trio()], 3, ar.ATTACK_TOLERANCE, runner_attack_only=False)
+    middle = ("top", "mid", nr.CLASS_SECONDARY, nc.ROLE_HELD, ar.LEGAL_FULL)
+    assert counts.legal[(*middle, ar.LEGALITY_ILLEGAL)] == [1, 2] and counts.legal[(*middle, ar.LEGALITY_LEGAL)] == [0, 1]
+    assert counts.exchange[("given_principal_state", "top", ar.STATE_ATTACK)] == {
+        ar.STATE_NEITHER: 1, ar.STATE_ATTACK: 1, ar.STATE_TIE: 1}
+    record = ar.plan_options_record(counts)
+    table = record["attack_given_tie_legal"]
+    assert table["rows"] == {"kept": 4, "excluded": 0}
+    assert table["cells"]["top|mid|H"]["observed"] == {ar.OPTION_TIE: 1.0}
+    assert table["cells"]["top|bass|C"]["observed"] == {ar.OPTION_ATTACK: 1.0}
+    by_principal = record["hold_exchange"]["given_principal_state"]
+    assert by_principal["rows"] == {"kept": 1, "excluded": 0} and by_principal["root"]["n"] == 4
+    assert by_principal["cells"]["top|attack"]["observed"] == {ar.OPTION_TIE: 1.0}
+    previous = record["hold_exchange"]["given_previous_holders"]
+    assert previous["rows"] == {"kept": 1, "excluded": 0} and sorted(previous["cells"]) == ["top|neither"]
+
+
+def check_an_illegal_position_inside_the_legal_only_exchange_is_refused() -> None:
+    """An illegal position is an attack with no draw, so the legal-only tables never read one: a row recorded at
+    an illegal position -- in the exchange or in the plan-option table -- refuses the record."""
+    counts = ar.articulation([_legal_trio()], 3, ar.ATTACK_TOLERANCE, runner_attack_only=False)
+    key = (ar.LEGALITY_ILLEGAL, "given_principal_state", "top", ar.STATE_ATTACK, nc.ROLE_HELD)
+    counts.exchange_legal[key][ar.STATE_ATTACK] += 1
+    with pytest.raises(AssertionError):
+        ar.plan_options_record(counts)
+    counts = ar.articulation([_legal_trio()], 3, ar.ATTACK_TOLERANCE, runner_attack_only=False)
+    counts.legal_states[(ar.LEGALITY_ILLEGAL, "top", "mid", nc.ROLE_HELD)][ar.STATE_ATTACK] += 1
+    with pytest.raises(AssertionError):
+        ar.plan_options_record(counts)
+
+
+def _onset_runner_trio() -> rl.Studied:
+    """Three 4/4 bars over C major, the top the lone R1 runner, the bass striking quarters (C). The middle strikes
+    eight 16ths on C from each bar start: onset-dense (onsets fill half the 16th slots) but its 16ths cover 7/16 of
+    the bar, under R1's half, so it is R' -- no role a plan seats. Its last 16th sounds into the half bar, a legal
+    tie there."""
+    top = _stream(1, _runner(3, 72))
+    middle = _stream(2, [(b + i / 16, 1 / 16, 60) for b in range(3) for i in range(8)])
+    bass = _quarters(3, (0, 1, 2), 48)
+    return rl.Studied(piece=_piece([top, middle, bass]), labels={}, windows=_c_major(3))
+
+
+def check_an_r_prime_voice_is_excluded_from_the_plan_options_and_counted() -> None:
+    """The R' middle's two legal ties (bars 1 and 2, half bar) are excluded and counted, never pooled into the root
+    a C or H cell backs off to: the root holds the bass's three legal attacks alone. As the R' middle is the
+    secondary, the legal-only exchange keeps nothing and counts its rows by role."""
+    studied = _onset_runner_trio()
+    assert [studied.piece.bars[b][1].role for b in range(2)] == [nc.ROLE_ONSET_RUNNER] * 2
+    record = ar.plan_options_record(ar.articulation([studied], 3, ar.ATTACK_TOLERANCE, runner_attack_only=False))
+    table = record["attack_given_tie_legal"]
+    assert table["excluded_voice_rows"] == {nc.ROLE_ONSET_RUNNER: 2}
+    assert table["rows"] == {"kept": 3, "excluded": 0} and sorted(table["cells"]) == ["top|bass|C"]
+    exchange = record["hold_exchange"]
+    assert exchange["given_principal_state"]["excluded_voice_rows"] == {nc.ROLE_ONSET_RUNNER: 2}
+    assert exchange["given_principal_state"]["cells"] == {} and exchange["given_principal_state"]["root"]["n"] == 3
+    assert exchange["given_previous_holders"]["excluded_voice_rows"] == {nc.ROLE_ONSET_RUNNER: 1}
+
+
+def _with_role(studied: rl.Studied, bar: int, rank: int, role: str) -> rl.Studied:
+    """The same piece with one voice-bar's role replaced: a role no classifier produces, for a refusal."""
+    p = studied.piece
+    row = tuple(dataclasses.replace(cell, role=role) if r == rank else cell for r, cell in enumerate(p.bars[bar]))
+    piece = dataclasses.replace(p, bars=tuple(row if b == bar else cells for b, cells in enumerate(p.bars)))
+    return dataclasses.replace(studied, piece=piece)
+
+
+def check_the_density_plan_vocabulary_bands_c_alone_and_counts_the_rest() -> None:
+    """The trio's one measured bar: the bass strikes four quarters (C, 4 attacks per whole note) under a top
+    runner; the middle holds (H), in the vocabulary but unbanded. An R' middle's voice-bars are excluded and
+    counted, never banded as C; a role in neither set is refused by name."""
+    table = ar.density_plan_vocabulary([_trio()], 3)
+    assert table["by_class"] == {nr.CLASS_PRINCIPAL: {"n": 1, "q10_50_90": [4.0, 4.0, 4.0]}}
+    assert table["by_runner_seat_and_class"] == {"top|principal": {"n": 1, "q10_50_90": [4.0, 4.0, 4.0]}}
+    assert table["voice_bars_not_banded"] == {"in_vocabulary": {nc.ROLE_HELD: 1}, "excluded": {}}
+    assert table["excluded"] == [nc.ROLE_ONSET_RUNNER]
+    onset = ar.density_plan_vocabulary([_onset_runner_trio()], 3)
+    assert onset["voice_bars_not_banded"] == {"in_vocabulary": {}, "excluded": {nc.ROLE_ONSET_RUNNER: 2}}
+    assert onset["by_class"] == {nr.CLASS_PRINCIPAL: {"n": 2, "q10_50_90": [4.0, 4.0, 4.0]}}
+    with pytest.raises(AssertionError):
+        ar.density_plan_vocabulary([_with_role(_trio(), 0, 1, "X")], 3)
+
+
+def check_the_arc_plan_vocabulary_drops_a_trough_and_counts_it() -> None:
+    """One three-bar top turn: the bass falls 55-52-48 (fall), the middle dips 66-60-65 (a trough, no CompanionArc
+    shape). The trough is excluded and counted, and its cell, left empty, is named rather than staged."""
+    top = _stream(1, _runner(3, 72))
+    middle = _stream(2, [(0.0, 1.0, 66), (1.0, 1.0, 60), (2.0, 1.0, 65)])
+    bass = _stream(3, [(b + i / 4, 1 / 4, pitch) for b, pitch in ((0, 55), (1, 52), (2, 48)) for i in range(4)])
+    studied = [rl.Studied(piece=_piece([top, middle, bass]), labels={}, windows=_c_major(3))]
+    table = ln.arcs(studied, 3)["plan_vocabulary"]
+    assert table["excluded_counts"]["total"] == {ln.SHAPE_TROUGH: 1}
+    assert table["cells_with_no_vocabulary_outcome"] == ["3-4|secondary"]
+    assert sorted(table["cells"]) == ["3-4|principal"]
+    assert table["cells"]["3-4|principal"]["observed"] == {ln.SHAPE_FALL: 1.0}
+
+
+def check_the_all_voice_downbeat_share_pools_voices_and_excludes_a_solo_bar() -> None:
+    """Four bars, the top running throughout; bars 1-3 are read (the last is the close). Bar 1: all three voices
+    strike the downbeat (a wall); bar 2: the middle holds over; bar 3: the others are silent, a solo bar, which is
+    excluded and counted."""
+    top = _stream(1, _runner(4, 72))
+    middle = _stream(2, [(0.0, 2.0, 60)])
+    bass = _quarters(3, (0, 1), 48)
+    studied = [rl.Studied(piece=_piece([top, middle, bass]), labels={}, windows=_c_major(4))]
+    table = ar.downbeat_attack_all_voice(studied, 3)
+    expect = {"all_voices": {"attacks": 5, "n": 6, "share": 0.833},
+              "non_runners": {"attacks": 3, "n": 4, "share": 0.75},
+              "every_voice_bars": {"bars": 1, "n": 2, "share": 0.5}, "bars_excluded": {ar.BAR_SOLO: 1}}
+    assert table == {"4/4": expect, ar.ALL_METRES: expect}
+
+
+def check_the_all_voice_downbeat_share_excludes_an_r_prime_bar_and_refuses_an_unknown_role() -> None:
+    """Every read bar of the onset-runner trio has an R' middle: each is excluded and counted, none read, so every
+    share is undefined rather than zero. A role in neither set is refused by name, never read as C or H."""
+    table = ar.downbeat_attack_all_voice([_onset_runner_trio()], 3)
+    empty = {"all_voices": {"attacks": 0, "n": 0, "share": None},
+             "non_runners": {"attacks": 0, "n": 0, "share": None},
+             "every_voice_bars": {"bars": 0, "n": 0, "share": None},
+             "bars_excluded": {ar.BAR_OUTSIDE_VOCABULARY: 2}}
+    assert table == {"4/4": empty, ar.ALL_METRES: empty}
+    with pytest.raises(AssertionError):
+        ar.downbeat_attack_all_voice([_with_role(_trio(), 0, 1, "X")], 3)
+
+
+# ---- the clock population (trading-only, and the outer pairs) -------------------------------------------------------
+
+def _voice(source: int, n_bars: int, running: set[int], pitch: int) -> nc.Stream:
+    """16ths in the `running` bars (an R1 runner), quarters in every other bar."""
+    notes = [(b + i / 16, 1 / 16, pitch + i % 3) for b in running for i in range(16)]
+    notes += [(b + i / 4, 1 / 4, pitch) for b in range(n_bars) if b not in running for i in range(4)]
+    return _stream(source, notes)
+
+
+def check_outer_pairs_count_only_lone_top_or_bass_neighbours() -> None:
+    """Runners top, top, mid, bass, top, top: the whole chain has five pairs and three changes; only three pairs
+    have two outer lone owners (top-top, bass-top, top-top), one of them a change. At two voices every lone owner
+    is outer, so the two counts are one."""
+    piece = _piece([_voice(1, 6, {0, 1, 4, 5}, 72), _voice(2, 6, {2}, 60), _voice(3, 6, {3}, 48)])
+    assert [piece.runners(b) for b in range(6)] == [(0,), (0,), (1,), (2,), (0,), (0,)]
+    clock = clk.piece_clock(piece, 0.65)
+    assert (clock.changes, clock.pairs) == (3, 5) and clk.outer_changes(piece) == (1, 3)
+    duo = _piece([_voice(1, 3, {0, 2}, 72), _voice(2, 3, {1}, 48)])
+    duo_clock = clk.piece_clock(duo, 0.65)
+    assert clk.outer_changes(duo) == (duo_clock.changes, duo_clock.pairs) == (2, 2)
+    report = clk.clock_report([piece], 3, 0.65)
+    assert report["outer_owner_change"]["per_piece"] == [{"movement": "BWV 999.1", "changes": 1, "pairs": 3}]
+    readings = clk.trading_readings(report, non_trading=set())
+    assert readings["trading_rates_outer"]["rows"] == [{"movement": "BWV 999.1", "changes": 1, "pairs": 3,
+                                                        "rate": 0.333}]
+    assert readings["trading_rates"]["rows"] == [{"movement": "BWV 999.1", "changes": 3, "pairs": 5, "rate": 0.6}]
+
+
+def check_the_trading_reading_drops_the_non_trading_class_and_pieces_with_no_pair() -> None:
+    """A 2/4 and C 1/5 trade; STILL is in the class (a class name outside the rows is simply absent); B has no
+    pair. Quantiles run over the two per-piece rates, unweighted; a row counting more changes than pairs is
+    refused."""
+    rows = [{"movement": "A", "changes": 2, "pairs": 4}, {"movement": "B", "changes": 0, "pairs": 0},
+            {"movement": "STILL", "changes": 0, "pairs": 10}, {"movement": "C", "changes": 1, "pairs": 5}]
+    reading = clk.trading_reading(rows, non_trading={"STILL", "ELSEWHERE"}, pair_definition=clk.WHOLE_CHAIN_PAIRS)
+    assert reading["excluded_non_trading"] == ["STILL"] and reading["excluded_no_pairs"] == ["B"]
+    assert reading["pieces"] == 2 and [r["rate"] for r in reading["rows"]] == [0.5, 0.2]
+    assert reading["q10_50_90"] == [0.23, 0.35, 0.47]
+    assert reading["pooled"] == {"changes": 3, "pairs": 9, "rate": 0.333}
+    with pytest.raises(AssertionError):
+        clk.trading_reading([{"movement": "X", "changes": 3, "pairs": 2}], non_trading=set(),
+                            pair_definition=clk.OUTER_PAIRS)

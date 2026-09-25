@@ -177,13 +177,14 @@ def check_candidate_block_states_every_unit_and_the_agreement_against_fig13() ->
     pieces = {"fig13": [_trio()], "fig4_solo_clean": [_trio(OTHER)], "trusted4": []}
     fig13 = cp.profile(reads["fig13"], grid, cp.CLASS_SECONDARY)
     alone = cp.candidate_block(grid=grid, pool_names=("fig13",), fig13=fig13, reads=reads, pieces=pieces,
-                              inside=None)
+                              inside=None, drawn=False)
     assert set(alone["counts"]) == set(cp.FLOOR_UNITS) and alone["counts"] == alone["fig13_counts"]
     assert alone["weak_slots_disagreeing_added_vs_fig13"] is None      # nothing is added to fig13
     assert set(alone["verdict_by_unit"]) == set(cp.FLOOR_UNITS)
     assert all(v["verdict"] == cp.VERDICT_NEITHER for v in alone["verdict_by_unit"].values())
     pooled = cp.candidate_block(grid=grid, pool_names=("fig13", "fig4_solo_clean"), fig13=fig13, reads=reads,
-                                pieces=pieces, inside=None)
+                                pieces=pieces, inside=None, drawn=False)
+    assert "profile" not in pooled and "per_piece_density" not in pooled     # an undrawn pool records no profile
     assert pooled["counts"][cp.UNIT_BARS] == 2 * alone["counts"][cp.UNIT_BARS]
     assert pooled["counts"][cp.UNIT_MOVEMENT_BARS] == 2 * alone["counts"][cp.UNIT_MOVEMENT_BARS]
     assert pooled["movements"] == {"fig13": 1, "fig4_solo_clean": 1}
@@ -254,3 +255,56 @@ def check_unit_disagreements_name_every_metre_the_unit_moves() -> None:
     lines = cp.unit_disagreements(record)
     assert len(lines) == 1 and lines[0].startswith("4/4 fig13_plus_trusted4:")
     assert "movement_bars 185" in lines[0]
+
+
+# ---- the RULED reading (R10: fig13 + trusted4, movement bars) ------------------------------------------------------
+
+def check_the_ruled_pool_is_one_of_the_candidates_counted_in_the_ruled_unit() -> None:
+    assert cp.RULED_POOL in cp.CANDIDATE_POOLS and cp.RULED_UNIT in cp.FLOOR_UNITS
+    assert cp.CANDIDATE_POOLS[cp.RULED_POOL] == (cp.FIG13, "trusted4")
+
+
+def check_piece_densities_are_one_median_per_movement_over_its_secondary_c_voice_bars() -> None:
+    """Each trio's middle strikes five times in each of its two measured bars (5 per whole note): one row per
+    movement, catalogue order, the principal's H bars never read."""
+    reads = cp.read_piece(_trio()) + cp.read_piece(_trio(OTHER))
+    rows = cp.piece_densities(reads, "4/4")
+    assert rows == [{"movement": OTHER.as_triple(), "voice_bars": 2, "density": 5.0},
+                    {"movement": KEY.as_triple(), "voice_bars": 2, "density": 5.0}]
+    assert cp.piece_densities(reads, "3/4") == []
+
+
+def _ruled_inputs() -> tuple[dict[str, list], dict[str, list]]:
+    """fig13 is one trio, trusted4 another, fig4_solo_clean empty."""
+    reads = {"fig13": cp.read_piece(_trio()), "fig4_solo_clean": [], "trusted4": cp.read_piece(_trio(OTHER))}
+    pieces = {"fig13": [_trio()], "fig4_solo_clean": [], "trusted4": [_trio(OTHER)]}
+    return reads, pieces
+
+
+def check_the_drawn_pool_records_its_profile_and_densities_in_its_own_candidate_block() -> None:
+    """The ruled pool's candidate block carries what a plan draws from: its pooled secondary-C profile (two
+    movements, two voice-bars each) and one density median per movement."""
+    grid = cp.slot_grid(4, 4)
+    reads, pieces = _ruled_inputs()
+    fig13 = cp.profile(reads["fig13"], grid, cp.CLASS_SECONDARY)
+    block = cp.candidate_block(grid=grid, pool_names=cp.CANDIDATE_POOLS[cp.RULED_POOL], fig13=fig13, reads=reads,
+                               pieces=pieces, inside=None, drawn=True)
+    assert block["profile"]["voice_bars"] == 4 and block["profile"]["movements"] == 2
+    assert block["per_piece_density"]["pieces"] == 2 and block["per_piece_density"]["q10_50_90"] == [5.0, 5.0, 5.0]
+
+
+def check_ruled_is_a_pointer_staged_only_at_the_metre_r10_ruled() -> None:
+    """4/4 is R10(a)'s metre: its `ruled` names the pool and unit and reads the verdict off that candidate block
+    (6 movement bars, under the floor: `neither`), holding no copy of the counts or the profile. 3/4 was not
+    ruled, so it stages no `ruled` at all."""
+    reads, pieces = _ruled_inputs()
+    record = cp.metre_verdicts([cp.slot_grid(4, 4), cp.slot_grid(3, 4)], {"4/4", "3/4"}, reads, pieces, {})
+    assert "ruled" not in record["3/4"] and cp.RULED_METRES == ("4/4",)
+    ruled = record["4/4"]["ruled"]
+    candidate = record["4/4"]["floor_units"]["candidates"][cp.RULED_POOL]
+    assert ruled == {"pool": cp.RULED_POOL, "unit": cp.UNIT_MOVEMENT_BARS, "ruling": cp.RULING,
+                     "verdict": cp.VERDICT_NEITHER, "reads": f"floor_units.candidates.{cp.RULED_POOL}"}
+    assert candidate["counts"][cp.UNIT_MOVEMENT_BARS] == 6
+    assert ruled["verdict"] == candidate["verdict_by_unit"][cp.UNIT_MOVEMENT_BARS]["verdict"]
+    assert "profile" in candidate and all("profile" not in c for label, c in
+                                         record["4/4"]["floor_units"]["candidates"].items() if label != cp.RULED_POOL)

@@ -11,6 +11,10 @@ R1 runner; never R), C, H, T. Ranks are piece-median ranks (0 = top). In a lone-
 the register bass unless it runs, else the top (sec 4.4); every other sounding non-runner is a SECONDARY
 (none at N=2). A device label is the staged run's most specific label for the bar (DEVICE_PRECEDENCE);
 a bar no device covers reads `none`.
+
+The secondary-role table is staged twice (sec 10 S0, the 2026-09-25 re-stage for S2): as measured, over every
+role Bach's secondaries take, and read over the PLAN VOCABULARY, C and H, the roles a plan seats a companion in
+(`texture_grammar_stats` module docstring). R' and T are excluded and counted there, never folded into C.
 """
 from __future__ import annotations
 
@@ -34,6 +38,9 @@ REST_ANCHOR_METHOD = ("share of middle tacet bars from bar 2 on whose PREVIOUS a
                       "read as holding only at a count of zero -- a non-zero count would need a baseline this "
                       "measurement does not carry")
 NEGATIVE_SOURCE = "prelude_voices.md sec 4.3 (negative results), sec 3.2 (Presence)"
+SECONDARY_ROLE_VARIABLES = ("runner_seat", "principal_role", "device")
+PLAN_ROLES = (nc.ROLE_COMPANION, nc.ROLE_HELD)            # the roles a plan seats a sounding companion in
+EXCLUDED_ROLES = (nc.ROLE_ONSET_RUNNER, nc.ROLE_TACET)    # R' (sec 8 item 4) and T: no plan option
 
 
 @dataclass(frozen=True)
@@ -107,8 +114,8 @@ def _turn_modal_vectors(seq: Sequence[tuple[int, str] | None]) -> list[str]:
     return out
 
 
-def secondary_roles(studied: Sequence[Studied], voices: int) -> dict[str, object]:
-    """sec 4.3: P(secondary role | runner seat, principal role, device label), backed off (N >= 3)."""
+def _secondary_role_counts(studied: Sequence[Studied], voices: int) -> dict[tuple[str, ...], dict[str, int]]:
+    """(runner seat, principal role, device label) -> the secondaries' role counts, over lone-runner bars."""
     assert voices >= 3, "secondary_roles: there is no secondary below three voices"
     names = RANK_NAMES[voices]
     counts: dict[tuple[str, str, str], collections.Counter] = collections.defaultdict(collections.Counter)
@@ -123,8 +130,21 @@ def secondary_roles(studied: Sequence[Studied], voices: int) -> dict[str, object
                     continue
                 key = (names[runner], s.piece.bars[b][principal].role, s.device(b))
                 counts[key][s.piece.bars[b][rank].role] += 1
-    return st.backoff_table({k: dict(v) for k, v in counts.items()},
-                             ("runner_seat", "principal_role", "device"))
+    return {k: dict(v) for k, v in counts.items()}
+
+
+def secondary_roles(studied: Sequence[Studied], voices: int) -> dict[str, object]:
+    """sec 4.3: P(secondary role | runner seat, principal role, device label), backed off (N >= 3)."""
+    return st.backoff_table(_secondary_role_counts(studied, voices), SECONDARY_ROLE_VARIABLES)
+
+
+def secondary_roles_plan_vocabulary(studied: Sequence[Studied], voices: int) -> dict[str, object]:
+    """The same table read over the roles a plan's role draw can give a secondary, C and H (a T seat is a solo
+    span's, drawn by nothing): R' and T are EXCLUDED and counted, never folded into C (sec 8 item 4 leaves R'
+    unaddressed), and the kept counts are backed off by the same rule, so every distribution is renormalised
+    over C/H."""
+    return st.vocabulary_table(_secondary_role_counts(studied, voices), SECONDARY_ROLE_VARIABLES,
+                               vocabulary=PLAN_ROLES, excluded=EXCLUDED_ROLES)
 
 
 def middle_given_top_runner_bass_companion(studied: Sequence[Studied]) -> dict[str, object]:

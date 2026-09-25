@@ -811,6 +811,173 @@ fig13:
         - level: (all)
           n: 85
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 75
+      excluded: 10
+    excluded_counts:
+      total:
+        trough: 4
+        other: 6
+      by_cell:
+        3-4|principal:
+          trough: 2
+        3-4|secondary:
+          trough: 1
+        5+|principal:
+          other: 3
+        5+|secondary:
+          other: 3
+          trough: 1
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 6
+    cells:
+      2|principal:
+        n: 22
+        observed:
+          level: 0.545
+          fall: 0.318
+          rise: 0.136
+        used: '2'
+        used_n: 45
+        distribution:
+          level: 0.578
+          fall: 0.333
+          rise: 0.089
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 22
+          kept: false
+        - level: '2'
+          n: 45
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      2|secondary:
+        n: 23
+        observed:
+          level: 0.609
+          fall: 0.348
+          rise: 0.043
+        used: '2'
+        used_n: 45
+        distribution:
+          level: 0.578
+          fall: 0.333
+          rise: 0.089
+        levels_dropped: 1
+        chain:
+        - level: 2|secondary
+          n: 23
+          kept: false
+        - level: '2'
+          n: 45
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      3-4|principal:
+        n: 10
+        observed:
+          fall: 0.9
+          level: 0.1
+        used: 3-4
+        used_n: 20
+        distribution:
+          fall: 0.7
+          level: 0.2
+          arch: 0.1
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      3-4|secondary:
+        n: 10
+        observed:
+          fall: 0.5
+          level: 0.3
+          arch: 0.2
+        used: 3-4
+        used_n: 20
+        distribution:
+          fall: 0.7
+          level: 0.2
+          arch: 0.1
+        levels_dropped: 1
+        chain:
+        - level: 3-4|secondary
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      5+|principal:
+        n: 7
+        observed:
+          fall: 0.571
+          arch: 0.429
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|principal
+          n: 7
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      5+|secondary:
+        n: 3
+        observed:
+          fall: 0.667
+          arch: 0.333
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|secondary
+          n: 3
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
 fig13_no_0405:
   table:
     ANY|ANY|2:
@@ -1624,6 +1791,175 @@ fig13_no_0405:
         - level: (all)
           n: 79
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 69
+      excluded: 10
+    excluded_counts:
+      total:
+        trough: 4
+        other: 6
+      by_cell:
+        3-4|principal:
+          trough: 2
+        3-4|secondary:
+          trough: 1
+        5+|principal:
+          other: 3
+        5+|secondary:
+          other: 3
+          trough: 1
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 6
+    cells:
+      2|principal:
+        n: 19
+        observed:
+          level: 0.474
+          fall: 0.368
+          rise: 0.158
+        used: '2'
+        used_n: 39
+        distribution:
+          level: 0.538
+          fall: 0.359
+          rise: 0.103
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 19
+          kept: false
+        - level: '2'
+          n: 39
+          kept: true
+        - level: (all)
+          n: 69
+          kept: true
+      2|secondary:
+        n: 20
+        observed:
+          level: 0.6
+          fall: 0.35
+          rise: 0.05
+        used: '2'
+        used_n: 39
+        distribution:
+          level: 0.538
+          fall: 0.359
+          rise: 0.103
+        levels_dropped: 1
+        chain:
+        - level: 2|secondary
+          n: 20
+          kept: false
+        - level: '2'
+          n: 39
+          kept: true
+        - level: (all)
+          n: 69
+          kept: true
+      3-4|principal:
+        n: 10
+        observed:
+          fall: 0.9
+          level: 0.1
+        used: (all)
+        used_n: 69
+        distribution:
+          fall: 0.493
+          level: 0.362
+          arch: 0.087
+          rise: 0.058
+        levels_dropped: 2
+        chain:
+        - level: 3-4|principal
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: false
+        - level: (all)
+          n: 69
+          kept: true
+      3-4|secondary:
+        n: 10
+        observed:
+          fall: 0.5
+          level: 0.3
+          arch: 0.2
+        used: (all)
+        used_n: 69
+        distribution:
+          fall: 0.493
+          level: 0.362
+          arch: 0.087
+          rise: 0.058
+        levels_dropped: 2
+        chain:
+        - level: 3-4|secondary
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: false
+        - level: (all)
+          n: 69
+          kept: true
+      5+|principal:
+        n: 7
+        observed:
+          fall: 0.571
+          arch: 0.429
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|principal
+          n: 7
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 69
+          kept: true
+      5+|secondary:
+        n: 3
+        observed:
+          fall: 0.667
+          arch: 0.333
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|secondary
+          n: 3
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 69
+          kept: true
 fig3:
   table:
     ANY|ANY|2:
@@ -2433,6 +2769,173 @@ fig3:
         - level: (all)
           n: 87
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 75
+      excluded: 12
+    excluded_counts:
+      total:
+        trough: 4
+        other: 8
+      by_cell:
+        3-4|principal:
+          trough: 2
+        3-4|secondary:
+          trough: 1
+        5+|principal:
+          other: 4
+        5+|secondary:
+          other: 4
+          trough: 1
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 6
+    cells:
+      2|principal:
+        n: 22
+        observed:
+          level: 0.545
+          fall: 0.318
+          rise: 0.136
+        used: '2'
+        used_n: 45
+        distribution:
+          level: 0.578
+          fall: 0.333
+          rise: 0.089
+        levels_dropped: 1
+        chain:
+        - level: 2|principal
+          n: 22
+          kept: false
+        - level: '2'
+          n: 45
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      2|secondary:
+        n: 23
+        observed:
+          level: 0.609
+          fall: 0.348
+          rise: 0.043
+        used: '2'
+        used_n: 45
+        distribution:
+          level: 0.578
+          fall: 0.333
+          rise: 0.089
+        levels_dropped: 1
+        chain:
+        - level: 2|secondary
+          n: 23
+          kept: false
+        - level: '2'
+          n: 45
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      3-4|principal:
+        n: 10
+        observed:
+          fall: 0.9
+          level: 0.1
+        used: 3-4
+        used_n: 20
+        distribution:
+          fall: 0.7
+          level: 0.2
+          arch: 0.1
+        levels_dropped: 1
+        chain:
+        - level: 3-4|principal
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      3-4|secondary:
+        n: 10
+        observed:
+          fall: 0.5
+          level: 0.3
+          arch: 0.2
+        used: 3-4
+        used_n: 20
+        distribution:
+          fall: 0.7
+          level: 0.2
+          arch: 0.1
+        levels_dropped: 1
+        chain:
+        - level: 3-4|secondary
+          n: 10
+          kept: false
+        - level: 3-4
+          n: 20
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      5+|principal:
+        n: 7
+        observed:
+          fall: 0.571
+          arch: 0.429
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|principal
+          n: 7
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
+      5+|secondary:
+        n: 3
+        observed:
+          fall: 0.667
+          arch: 0.333
+        used: 5+
+        used_n: 10
+        distribution:
+          fall: 0.6
+          arch: 0.4
+        levels_dropped: 1
+        chain:
+        - level: 5+|secondary
+          n: 3
+          kept: false
+        - level: 5+
+          n: 10
+          kept: true
+        - level: (all)
+          n: 75
+          kept: true
 bwv846:
   table:
     ANY|ANY|5+:
@@ -2651,6 +3154,34 @@ bwv846:
         - level: (all)
           n: 2
           kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 0
+      excluded: 2
+    excluded_counts:
+      total:
+        other: 2
+      by_cell:
+        5+|principal:
+          other: 1
+        5+|secondary:
+          other: 1
+    cells_with_no_vocabulary_outcome:
+    - 5+|principal
+    - 5+|secondary
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 0
+    cells: {}
 m11:
   table:
     ANY|ANY|2:
@@ -3216,4 +3747,142 @@ m11:
           kept: false
         - level: (all)
           n: 15
+          kept: true
+  plan_vocabulary:
+    vocabulary:
+    - rise
+    - fall
+    - arch
+    - level
+    excluded:
+    - trough
+    - other
+    rows:
+      kept: 13
+      excluded: 2
+    excluded_counts:
+      total:
+        trough: 2
+      by_cell:
+        3-4|principal:
+          trough: 1
+        5+|secondary:
+          trough: 1
+    cells_with_no_vocabulary_outcome:
+    - 5+|secondary
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - turn_length
+    - class
+    cells_backed_off: 5
+    cells:
+      2|principal:
+        n: 4
+        observed:
+          level: 0.75
+          fall: 0.25
+        used: (all)
+        used_n: 13
+        distribution:
+          fall: 0.462
+          level: 0.462
+          rise: 0.077
+        levels_dropped: 2
+        chain:
+        - level: 2|principal
+          n: 4
+          kept: false
+        - level: '2'
+          n: 8
+          kept: false
+        - level: (all)
+          n: 13
+          kept: true
+      2|secondary:
+        n: 4
+        observed:
+          level: 0.5
+          fall: 0.25
+          rise: 0.25
+        used: (all)
+        used_n: 13
+        distribution:
+          fall: 0.462
+          level: 0.462
+          rise: 0.077
+        levels_dropped: 2
+        chain:
+        - level: 2|secondary
+          n: 4
+          kept: false
+        - level: '2'
+          n: 8
+          kept: false
+        - level: (all)
+          n: 13
+          kept: true
+      3-4|principal:
+        n: 2
+        observed:
+          fall: 1.0
+        used: (all)
+        used_n: 13
+        distribution:
+          fall: 0.462
+          level: 0.462
+          rise: 0.077
+        levels_dropped: 2
+        chain:
+        - level: 3-4|principal
+          n: 2
+          kept: false
+        - level: 3-4
+          n: 4
+          kept: false
+        - level: (all)
+          n: 13
+          kept: true
+      3-4|secondary:
+        n: 2
+        observed:
+          fall: 0.5
+          level: 0.5
+        used: (all)
+        used_n: 13
+        distribution:
+          fall: 0.462
+          level: 0.462
+          rise: 0.077
+        levels_dropped: 2
+        chain:
+        - level: 3-4|secondary
+          n: 2
+          kept: false
+        - level: 3-4
+          n: 4
+          kept: false
+        - level: (all)
+          n: 13
+          kept: true
+      5+|principal:
+        n: 1
+        observed:
+          fall: 1.0
+        used: (all)
+        used_n: 13
+        distribution:
+          fall: 0.462
+          level: 0.462
+          rise: 0.077
+        levels_dropped: 2
+        chain:
+        - level: 5+|principal
+          n: 1
+          kept: false
+        - level: 5+
+          n: 1
+          kept: false
+        - level: (all)
+          n: 13
           kept: true

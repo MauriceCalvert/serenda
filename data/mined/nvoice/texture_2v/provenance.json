@@ -256,6 +256,7 @@
   "attack_totals",
   "clock",
   "density",
+  "density_plan_vocabulary",
   "entries",
   "harmony_anchor",
   "quality_tones",
@@ -291,6 +292,19 @@
     "status": "NOT taken: no defect finding names it, and moving 500 rows is a ruling, not a tidy-up."
    }
   ]
+ },
+ "restaged_2026_09_25": {
+  "when": "2026-09-25, re-staged on the live corpus with the readings S2 needs (prelude_voices.md sec 10 S0)",
+  "why": "S2 draws from these tables, and a draw can produce only its options' outcomes: R' and T are no secondary role a plan draws (sec 8 item 4), trough and other no CompanionArc shape, rest, suspension_legal and neither no articulation option; the measured hold exchange mixes legal and illegal tie positions; and the clock population is the TRADING pieces, whose quantiles sec 9 owed",
+  "added": [
+   "secondary_roles.yaml (N=3): `plan_vocabulary` per population -- the table over {C, H}, R' and T excluded and counted (never folded into C), backed off by the same rule.",
+   "density_plan_vocabulary.yaml (new table; density.yaml is a map of cells, so the reading sits beside it, not in it): C-only bands by (runner seat, class) and by class; H (in the vocabulary, no band) and R' (excluded) counted.",
+   "arcs.yaml: `plan_vocabulary` per population -- the shape-by-(length, class) table over {rise, fall, arch, level}, trough and other excluded and counted.",
+   "articulation_*.yaml: `plan_options` per population -- P(attack | tie legal, runner seat, rank, role) over {attack, tie} at LEGAL positions only (tie = tie_legal or held_into_new_chord_member; rest, suspension_legal and neither excluded and counted; a row whose counted voice is R' excluded and counted, never pooled into a parent a C or H cell backs off to), and the hold exchange re-read on a C or H secondary's legal rows over the same options, its backoff chain rooted at that table's root (the tie_legal level).",
+   "downbeat_attack_all_voice_strict.yaml (N=3, new table): the downbeat strikes pooled over voices, the density-wall referent (sec 11 risk 2).",
+   "clock.yaml: `outer_owner_change` (per-piece counts over outer pairs), `trading_rates` and `trading_rates_outer` per population (texture_grammar_clock module docstring, THE CLOCK POPULATION)."
+  ],
+  "unchanged": "every value staged before this re-stage: each addition is a new key or a new table"
  },
  "press_share": 0.65,
  "label_runs": {
@@ -616,6 +630,7 @@
   "runner": "R1: 16th time-coverage >= half the bar (nvoice_corpus)",
   "rank": "piece-median rank, 0 = top; melodic profile reads the per-bar rank",
   "attack_tolerance_whole_notes": 0.020833333333333332,
-  "backoff": "texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table (roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per cell and are not backed off"
+  "backoff": "texture_grammar_stats module docstring (sec 4.3); applied to every CATEGORICAL conditioned table (roles by device, secondary roles, attack given tie legality, hold exchange, arc shapes, melodic profile, quality-tone carriers, strong-beat members); quantile tables (density, attack totals, approach) record n per cell and are not backed off",
+  "plan_vocabulary": "texture_grammar_stats module docstring (THE PLAN VOCABULARY): a table a plan draws from, re-read over the outcomes the plan's options hold; every other outcome excluded and counted, never folded into a kept one; the kept counts backed off by the same rule"
  }
 }

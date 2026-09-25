@@ -14,7 +14,25 @@ its parent's observed share by more than 2 binomial standard errors at the CHILD
 computed from the parent's share (the spread a child of that size drawn from the parent would show).
 Otherwise the parent is used, recursively up to the unconditioned root. Every cell records its n, the
 parent chain with each level's n and verdict, and how many levels were dropped. This decides WHICH
-measured distribution is supported; it is not a musical decision from a fixed number (D018).
+measured distribution is supported; it is not a musical decision from a fixed number (D018). A chain may be
+ROOTED in another table's level (`SharedRoot`): the table's own unconditioned level is then that level, which
+must hold every row of the table, category by category (sec 4.6: the legal-only hold exchange is rooted at the
+tie_legal level of the plan-option articulation table, so the two share one root).
+
+THE PLAN VOCABULARY (prelude_voices.md sec 8 item 4, sec 10 S2). A plan draw can only produce the outcomes its
+options hold, so a table a plan draws from is re-read over those outcomes: every other outcome is EXCLUDED and
+COUNTED -- never folded into a kept one -- and the kept counts are backed off by the same rule, so each
+distribution is renormalised over the vocabulary. The partition is stated ONCE (`keeps`): a label in neither set
+is refused (an unknown label never falls silently to either side). A staged record is validated against the
+vocabulary its READER expects, not the one it declares (`assert_vocabulary_record`): it must declare exactly that
+vocabulary and exclusion, and keep no outcome outside it.
+
+WHICH ROWS a plan-vocabulary table reads. A condition on ANOTHER voice (the principal's role in the secondary-role
+table) is context and is left as measured: a cell keyed by a value no plan produces is kept, feeds its parents, and
+is never looked up. A condition on the COUNTED VOICE ITSELF (its own role, in the articulation plan options) is its
+population: a row whose counted voice holds a role no plan seats (R') is excluded and counted by the reading that
+reads it (`texture_grammar_artic`), since its outcomes would otherwise fold into every parent a kept cell backs off
+to.
 """
 from __future__ import annotations
 
@@ -160,13 +178,37 @@ def differs(child: Mapping[str, int], parent: Mapping[str, int]) -> bool:
     return False
 
 
-def backoff(counts: Mapping[tuple[str, ...], Mapping[str, int]]) -> dict[tuple[str, ...], BackoffCell]:
+@dataclass(frozen=True)
+class SharedRoot:
+    """Another table's level, standing in for a table's own unconditioned root (module docstring)."""
+    name: str
+    counts: Mapping[str, int]
+
+
+def _root(counts: Mapping[tuple[str, ...], Mapping[str, int]], shared: SharedRoot | None) -> collections.Counter:
+    """The table's own root, or the shared one -- which must contain every row of the table, category by category,
+    or the chain would back off into a population the table was never drawn from."""
+    own = _aggregate(counts, ())
+    if shared is None:
+        return own
+    root = collections.Counter(shared.counts)
+    assert shared.name and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in root.values()), (
+        f"backoff: shared root {shared.name!r} must be named and hold non-negative int counts, got {dict(root)}")
+    short = {c: (n, root[c]) for c, n in own.items() if n > root[c]}
+    assert not short, (f"backoff: shared root {shared.name!r} does not contain this table: category (table, root) "
+                       f"{short}. The root must be a level the table's rows are drawn from")
+    return root
+
+
+def backoff(counts: Mapping[tuple[str, ...], Mapping[str, int]],
+            root: SharedRoot | None = None) -> dict[tuple[str, ...], BackoffCell]:
     """Resolve every finest cell to the level the backoff rule supports (see the module docstring)."""
     width = _validate_counts(counts)
+    top = _root(counts, root)
     out: dict[tuple[str, ...], BackoffCell] = {}
     for key in sorted(counts):
         levels = [key[:i] for i in range(width, -1, -1)]
-        cells = [_aggregate(counts, level) for level in levels]
+        cells = [_aggregate(counts, level) for level in levels[:-1]] + [top]
         verdicts = [differs(cells[i], cells[i + 1]) for i in range(width)] + [True]
         used = next(i for i, kept in enumerate(verdicts) if kept)
         out[key] = BackoffCell(
@@ -197,11 +239,99 @@ def backoff_record(cells: Mapping[tuple[str, ...], BackoffCell], variables: Sequ
     }
 
 
-def backoff_table(counts: Mapping[tuple[str, ...], Mapping[str, int]], variables: Sequence[str]) -> dict[str, object]:
+def backoff_table(counts: Mapping[tuple[str, ...], Mapping[str, int]], variables: Sequence[str],
+                  root: SharedRoot | None = None) -> dict[str, object]:
     """`backoff` then `backoff_record`; a table no bar reached is staged as an empty table, never a refusal."""
     if not counts:
         return {"variables": list(variables), "cells_backed_off": 0, "cells": {}}
-    return backoff_record(backoff(counts), variables)
+    return backoff_record(backoff(counts, root=root), variables)
+
+
+# --- the plan vocabulary --------------------------------------------------------------------------------------
+
+Cells = dict[tuple[str, ...], dict[str, int]]
+
+
+def _assert_vocabulary(vocabulary: Sequence[str], excluded: Sequence[str]) -> None:
+    kept_set, excluded_set = set(vocabulary), set(excluded)
+    assert kept_set and not kept_set & excluded_set, (
+        f"plan vocabulary: {sorted(kept_set)} must be non-empty and share no outcome with the excluded "
+        f"{sorted(excluded_set)}; an outcome is either a plan option or excluded, never both")
+
+
+def keeps(label: str, *, vocabulary: Sequence[str], excluded: Sequence[str], where: str) -> bool:
+    """THE PLAN VOCABULARY's one partition (module docstring): True when `label` is in the vocabulary, False when it
+    is excluded (the caller counts it). A label in neither set is refused by name; `where` names the reading."""
+    _assert_vocabulary(vocabulary, excluded)
+    assert label in vocabulary or label in excluded, (
+        f"plan vocabulary ({where}): {label!r} is in neither the vocabulary {list(vocabulary)} nor the excluded "
+        f"{list(excluded)}; name it in one of them")
+    return label in vocabulary
+
+
+def vocabulary_split(counts: Mapping[tuple[str, ...], Mapping[str, int]], *, vocabulary: Sequence[str],
+                     excluded: Sequence[str]) -> tuple[Cells, Cells]:
+    """Each cell's counts split into its PLAN VOCABULARY outcomes and its EXCLUDED ones, by `keeps`."""
+    kept: Cells = {}
+    dropped: Cells = {}
+    for key, cell in counts.items():
+        side = {c: keeps(c, vocabulary=vocabulary, excluded=excluded, where=f"cell {key_text(key)}") for c in cell}
+        kept[key] = {c: n for c, n in cell.items() if side[c] and n}
+        dropped[key] = {c: n for c, n in cell.items() if not side[c] and n}
+    return kept, dropped
+
+
+def shared_root(counts: Mapping[tuple[str, ...], Mapping[str, int]], *, name: str, vocabulary: Sequence[str],
+                excluded: Sequence[str]) -> SharedRoot:
+    """A table's unconditioned level over the plan vocabulary, for another table to be ROOTED in: the very kept
+    counts `vocabulary_table` backs off (`vocabulary_split`), summed -- never re-filtered by hand."""
+    kept, _dropped = vocabulary_split(counts, vocabulary=vocabulary, excluded=excluded)
+    total: collections.Counter = collections.Counter()
+    for cell in kept.values():
+        total.update(cell)
+    return SharedRoot(name=name, counts=dict(total))
+
+
+def vocabulary_table(counts: Mapping[tuple[str, ...], Mapping[str, int]], variables: Sequence[str], *,
+                     vocabulary: Sequence[str], excluded: Sequence[str],
+                     root: SharedRoot | None = None) -> dict[str, object]:
+    """A table re-read over the plan vocabulary: the excluded outcomes counted (in total and per cell), a cell left
+    with no vocabulary outcome named and dropped, and the kept counts backed off by the one rule."""
+    assert root is None or set(root.counts) <= set(vocabulary), (
+        f"plan vocabulary: shared root {root.name!r} holds {sorted(set(root.counts) - set(vocabulary))}, outside "
+        f"the vocabulary {list(vocabulary)}; a root is read in the same outcomes as the table it roots")
+    kept, dropped = vocabulary_split(counts, vocabulary=vocabulary, excluded=excluded)
+    live = {key: cell for key, cell in kept.items() if cell}
+    total: collections.Counter = collections.Counter()
+    for cell in dropped.values():
+        total.update(cell)
+    record: dict[str, object] = {
+        "vocabulary": list(vocabulary), "excluded": list(excluded),
+        "rows": {"kept": sum(sum(c.values()) for c in live.values()), "excluded": sum(total.values())},
+        "excluded_counts": {"total": {c: total[c] for c in excluded if total[c]},
+                            "by_cell": {key_text(k): dict(sorted(v.items())) for k, v in sorted(dropped.items()) if v}},
+        "cells_with_no_vocabulary_outcome": sorted(key_text(k) for k in kept if k not in live),
+        **({} if root is None else {"root": {"shared_with": root.name, "n": sum(root.counts.values())}}),
+        **backoff_table(live, variables, root=root)}
+    assert_vocabulary_record(record, vocabulary=vocabulary, excluded=excluded)
+    return record
+
+
+def assert_vocabulary_record(record: Mapping[str, object], *, vocabulary: Sequence[str],
+                             excluded: Sequence[str]) -> None:
+    """A staged plan-vocabulary table, read by a reader that expects `vocabulary` and `excluded`: the record must
+    declare exactly those (a record listing R' among its kept roles is refused against the roles module's sets, not
+    trusted for declaring it), and no cell's observed or backed-off distribution may keep an outcome outside it."""
+    _assert_vocabulary(vocabulary, excluded)
+    declared = (set(record["vocabulary"]), set(record["excluded"]))
+    assert declared == (set(vocabulary), set(excluded)), (
+        f"plan vocabulary record: declares vocabulary {sorted(declared[0])} and excluded {sorted(declared[1])}, but "
+        f"its reader expects {sorted(vocabulary)} and {sorted(excluded)}; a record is read in its reader's vocabulary")
+    for key, cell in record["cells"].items():
+        for part in ("observed", "distribution"):
+            outside = set(cell[part]) - set(vocabulary)
+            assert not outside, (f"plan vocabulary record: cell {key} {part} keeps {sorted(outside)}, outside the "
+                                 f"vocabulary {sorted(vocabulary)}; an excluded outcome is counted, never kept")
 
 
 # --- negative results -----------------------------------------------------------------------------------------

@@ -2218,6 +2218,767 @@ fig13:
         - level: (all)
           n: 498
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 16
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 117
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 11
+      cells:
+        bass|mid|C:
+          n: 17
+          observed:
+            tie: 0.765
+            attack: 0.235
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|C
+            n: 17
+            kept: false
+          - level: bass|mid
+            n: 19
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        bass|mid|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|H
+            n: 2
+            kept: false
+          - level: bass|mid
+            n: 19
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        bass|top|C:
+          n: 17
+          observed:
+            tie: 0.882
+            attack: 0.118
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 17
+            kept: false
+          - level: bass|top
+            n: 20
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        bass|top|H:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: bass|top|H
+            n: 3
+            kept: false
+          - level: bass|top
+            n: 20
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        mid|bass|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|C
+            n: 4
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        mid|bass|H:
+          n: 3
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|H
+            n: 3
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        mid|top|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: mid|top|C
+          used_n: 4
+          distribution:
+            attack: 0.5
+            tie: 0.5
+          levels_dropped: 0
+          chain:
+          - level: mid|top|C
+            n: 4
+            kept: true
+          - level: mid|top
+            n: 14
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        mid|top|H:
+          n: 10
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: mid|top|H
+            n: 10
+            kept: false
+          - level: mid|top
+            n: 14
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        top|bass|C:
+          n: 12
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: top|bass
+          used_n: 22
+          distribution:
+            tie: 0.545
+            attack: 0.455
+          levels_dropped: 1
+          chain:
+          - level: top|bass|C
+            n: 12
+            kept: false
+          - level: top|bass
+            n: 22
+            kept: true
+          - level: top
+            n: 57
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        top|bass|H:
+          n: 10
+          observed:
+            tie: 0.6
+            attack: 0.4
+          used: top|bass
+          used_n: 22
+          distribution:
+            tie: 0.545
+            attack: 0.455
+          levels_dropped: 1
+          chain:
+          - level: top|bass|H
+            n: 10
+            kept: false
+          - level: top|bass
+            n: 22
+            kept: true
+          - level: top
+            n: 57
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        top|mid|C:
+          n: 25
+          observed:
+            tie: 0.84
+            attack: 0.16
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: top|mid|C
+            n: 25
+            kept: false
+          - level: top|mid
+            n: 35
+            kept: false
+          - level: top
+            n: 57
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+        top|mid|H:
+          n: 10
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 117
+          distribution:
+            tie: 0.786
+            attack: 0.214
+          levels_dropped: 3
+          chain:
+          - level: top|mid|H
+            n: 10
+            kept: false
+          - level: top|mid
+            n: 35
+            kept: false
+          - level: top
+            n: 57
+            kept: false
+          - level: (all)
+            n: 117
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows:
+          R': 9
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 67
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 117
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 8
+        cells:
+          bass|attack:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|attack
+              n: 10
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: bass|rest
+            used_n: 1
+            distribution:
+              attack: 1.0
+            levels_dropped: 0
+            chain:
+            - level: bass|rest
+              n: 1
+              kept: true
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|suspension_legal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|suspension_legal
+              n: 1
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|tie_legal:
+            n: 6
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|tie_legal
+              n: 6
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|attack:
+            n: 10
+            observed:
+              tie: 0.9
+              attack: 0.1
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|attack
+              n: 10
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|rest:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|rest
+              n: 1
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|tie_legal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|tie_legal
+              n: 3
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          top|attack:
+            n: 32
+            observed:
+              tie: 0.938
+              attack: 0.062
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: top|attack
+              n: 32
+              kept: false
+            - level: top
+              n: 35
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          top|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: top|rest
+            used_n: 1
+            distribution:
+              attack: 1.0
+            levels_dropped: 0
+            chain:
+            - level: top|rest
+              n: 1
+              kept: true
+            - level: top
+              n: 35
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          top|tie_legal:
+            n: 2
+            observed:
+              attack: 0.5
+              tie: 0.5
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: top|tie_legal
+              n: 2
+              kept: false
+            - level: top
+              n: 35
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+      given_previous_holders:
+        excluded_voice_rows:
+          R': 3
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 41
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 117
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 9
+        cells:
+          bass|both:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|both
+              n: 1
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|neither:
+            n: 2
+            observed:
+              attack: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|neither
+              n: 2
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|principal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|principal
+              n: 3
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          bass|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: bass|secondary
+              n: 1
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|neither:
+            n: 4
+            observed:
+              tie: 0.75
+              attack: 0.25
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|neither
+              n: 4
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|principal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|principal
+              n: 1
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          mid|secondary:
+            n: 6
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: mid|secondary
+              n: 6
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          top|neither:
+            n: 13
+            observed:
+              tie: 0.846
+              attack: 0.154
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: top|neither
+              n: 13
+              kept: false
+            - level: top
+              n: 23
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
+          top|secondary:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 117
+            distribution:
+              tie: 0.786
+              attack: 0.214
+            levels_dropped: 2
+            chain:
+            - level: top|secondary
+              n: 10
+              kept: false
+            - level: top
+              n: 23
+              kept: false
+            - level: (all)
+              n: 117
+              kept: true
 fig13_no_0405:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -4412,6 +5173,746 @@ fig13_no_0405:
         - level: (all)
           n: 464
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 14
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 111
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 12
+      cells:
+        bass|mid|C:
+          n: 16
+          observed:
+            tie: 0.812
+            attack: 0.188
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|C
+            n: 16
+            kept: false
+          - level: bass|mid
+            n: 18
+            kept: false
+          - level: bass
+            n: 37
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        bass|mid|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|H
+            n: 2
+            kept: false
+          - level: bass|mid
+            n: 18
+            kept: false
+          - level: bass
+            n: 37
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        bass|top|C:
+          n: 16
+          observed:
+            tie: 0.875
+            attack: 0.125
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 16
+            kept: false
+          - level: bass|top
+            n: 19
+            kept: false
+          - level: bass
+            n: 37
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        bass|top|H:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: bass|top|H
+            n: 3
+            kept: false
+          - level: bass|top
+            n: 19
+            kept: false
+          - level: bass
+            n: 37
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        mid|bass|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|C
+            n: 4
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 20
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        mid|bass|H:
+          n: 3
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|H
+            n: 3
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 20
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        mid|top|C:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: mid|top|C
+            n: 3
+            kept: false
+          - level: mid|top
+            n: 13
+            kept: false
+          - level: mid
+            n: 20
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        mid|top|H:
+          n: 10
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: mid|top|H
+            n: 10
+            kept: false
+          - level: mid|top
+            n: 13
+            kept: false
+          - level: mid
+            n: 20
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        top|bass|C:
+          n: 12
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: top|bass
+          used_n: 21
+          distribution:
+            tie: 0.571
+            attack: 0.429
+          levels_dropped: 1
+          chain:
+          - level: top|bass|C
+            n: 12
+            kept: false
+          - level: top|bass
+            n: 21
+            kept: true
+          - level: top
+            n: 54
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        top|bass|H:
+          n: 9
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: top|bass
+          used_n: 21
+          distribution:
+            tie: 0.571
+            attack: 0.429
+          levels_dropped: 1
+          chain:
+          - level: top|bass|H
+            n: 9
+            kept: false
+          - level: top|bass
+            n: 21
+            kept: true
+          - level: top
+            n: 54
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        top|mid|C:
+          n: 24
+          observed:
+            tie: 0.833
+            attack: 0.167
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: top|mid|C
+            n: 24
+            kept: false
+          - level: top|mid
+            n: 33
+            kept: false
+          - level: top
+            n: 54
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+        top|mid|H:
+          n: 9
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 111
+          distribution:
+            tie: 0.802
+            attack: 0.198
+          levels_dropped: 3
+          chain:
+          - level: top|mid|H
+            n: 9
+            kept: false
+          - level: top|mid
+            n: 33
+            kept: false
+          - level: top
+            n: 54
+            kept: false
+          - level: (all)
+            n: 111
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows:
+          R': 8
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 63
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 111
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 8
+        cells:
+          bass|attack:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|attack
+              n: 10
+              kept: false
+            - level: bass
+              n: 17
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          bass|suspension_legal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|suspension_legal
+              n: 1
+              kept: false
+            - level: bass
+              n: 17
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          bass|tie_legal:
+            n: 6
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|tie_legal
+              n: 6
+              kept: false
+            - level: bass
+              n: 17
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|attack:
+            n: 9
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|attack
+              n: 9
+              kept: false
+            - level: mid
+              n: 13
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|rest:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|rest
+              n: 1
+              kept: false
+            - level: mid
+              n: 13
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|tie_legal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|tie_legal
+              n: 3
+              kept: false
+            - level: mid
+              n: 13
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          top|attack:
+            n: 30
+            observed:
+              tie: 0.933
+              attack: 0.067
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: top|attack
+              n: 30
+              kept: false
+            - level: top
+              n: 33
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          top|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: top|rest
+            used_n: 1
+            distribution:
+              attack: 1.0
+            levels_dropped: 0
+            chain:
+            - level: top|rest
+              n: 1
+              kept: true
+            - level: top
+              n: 33
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          top|tie_legal:
+            n: 2
+            observed:
+              attack: 0.5
+              tie: 0.5
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: top|tie_legal
+              n: 2
+              kept: false
+            - level: top
+              n: 33
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+      given_previous_holders:
+        excluded_voice_rows:
+          R': 3
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 39
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 111
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 9
+        cells:
+          bass|both:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|both
+              n: 1
+              kept: false
+            - level: bass
+              n: 6
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          bass|neither:
+            n: 1
+            observed:
+              attack: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|neither
+              n: 1
+              kept: false
+            - level: bass
+              n: 6
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          bass|principal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|principal
+              n: 3
+              kept: false
+            - level: bass
+              n: 6
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          bass|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: bass|secondary
+              n: 1
+              kept: false
+            - level: bass
+              n: 6
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|neither:
+            n: 3
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|neither
+              n: 3
+              kept: false
+            - level: mid
+              n: 10
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|principal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|principal
+              n: 1
+              kept: false
+            - level: mid
+              n: 10
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          mid|secondary:
+            n: 6
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: mid|secondary
+              n: 6
+              kept: false
+            - level: mid
+              n: 10
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          top|neither:
+            n: 13
+            observed:
+              tie: 0.846
+              attack: 0.154
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: top|neither
+              n: 13
+              kept: false
+            - level: top
+              n: 23
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
+          top|secondary:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 111
+            distribution:
+              tie: 0.802
+              attack: 0.198
+            levels_dropped: 2
+            chain:
+            - level: top|secondary
+              n: 10
+              kept: false
+            - level: top
+              n: 23
+              kept: false
+            - level: (all)
+              n: 111
+              kept: true
 fig3:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -6657,6 +8158,787 @@ fig3:
         - level: (all)
           n: 624
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 16
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 120
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 11
+      cells:
+        bass|mid|C:
+          n: 17
+          observed:
+            tie: 0.765
+            attack: 0.235
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|C
+            n: 17
+            kept: false
+          - level: bass|mid
+            n: 19
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        bass|mid|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|H
+            n: 2
+            kept: false
+          - level: bass|mid
+            n: 19
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        bass|top|C:
+          n: 17
+          observed:
+            tie: 0.882
+            attack: 0.118
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 17
+            kept: false
+          - level: bass|top
+            n: 20
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        bass|top|H:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: bass|top|H
+            n: 3
+            kept: false
+          - level: bass|top
+            n: 20
+            kept: false
+          - level: bass
+            n: 39
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        mid|bass|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|C
+            n: 4
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        mid|bass|H:
+          n: 3
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|H
+            n: 3
+            kept: false
+          - level: mid|bass
+            n: 7
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        mid|top|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: mid|top|C
+          used_n: 4
+          distribution:
+            attack: 0.5
+            tie: 0.5
+          levels_dropped: 0
+          chain:
+          - level: mid|top|C
+            n: 4
+            kept: true
+          - level: mid|top
+            n: 14
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        mid|top|H:
+          n: 10
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: mid|top|H
+            n: 10
+            kept: false
+          - level: mid|top
+            n: 14
+            kept: false
+          - level: mid
+            n: 21
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        top|bass|C:
+          n: 12
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: top|bass
+          used_n: 23
+          distribution:
+            tie: 0.565
+            attack: 0.435
+          levels_dropped: 1
+          chain:
+          - level: top|bass|C
+            n: 12
+            kept: false
+          - level: top|bass
+            n: 23
+            kept: true
+          - level: top
+            n: 60
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        top|bass|H:
+          n: 11
+          observed:
+            tie: 0.636
+            attack: 0.364
+          used: top|bass
+          used_n: 23
+          distribution:
+            tie: 0.565
+            attack: 0.435
+          levels_dropped: 1
+          chain:
+          - level: top|bass|H
+            n: 11
+            kept: false
+          - level: top|bass
+            n: 23
+            kept: true
+          - level: top
+            n: 60
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        top|mid|C:
+          n: 25
+          observed:
+            tie: 0.84
+            attack: 0.16
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: top|mid|C
+            n: 25
+            kept: false
+          - level: top|mid
+            n: 37
+            kept: false
+          - level: top
+            n: 60
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+        top|mid|H:
+          n: 12
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 120
+          distribution:
+            tie: 0.792
+            attack: 0.208
+          levels_dropped: 3
+          chain:
+          - level: top|mid|H
+            n: 12
+            kept: false
+          - level: top|mid
+            n: 37
+            kept: false
+          - level: top
+            n: 60
+            kept: false
+          - level: (all)
+            n: 120
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows:
+          R': 9
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 69
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 120
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 9
+        cells:
+          bass|attack:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|attack
+              n: 10
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: bass|rest
+            used_n: 1
+            distribution:
+              attack: 1.0
+            levels_dropped: 0
+            chain:
+            - level: bass|rest
+              n: 1
+              kept: true
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|suspension_legal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|suspension_legal
+              n: 1
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|tie_legal:
+            n: 6
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|tie_legal
+              n: 6
+              kept: false
+            - level: bass
+              n: 18
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|attack:
+            n: 10
+            observed:
+              tie: 0.9
+              attack: 0.1
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|attack
+              n: 10
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|rest:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|rest
+              n: 1
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|tie_legal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|tie_legal
+              n: 3
+              kept: false
+            - level: mid
+              n: 14
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|attack:
+            n: 32
+            observed:
+              tie: 0.938
+              attack: 0.062
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: top|attack
+              n: 32
+              kept: false
+            - level: top
+              n: 37
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|held_into_new_chord_member:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: top|held_into_new_chord_member
+              n: 1
+              kept: false
+            - level: top
+              n: 37
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: top|rest
+            used_n: 1
+            distribution:
+              attack: 1.0
+            levels_dropped: 0
+            chain:
+            - level: top|rest
+              n: 1
+              kept: true
+            - level: top
+              n: 37
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|tie_legal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: top|tie_legal
+              n: 3
+              kept: false
+            - level: top
+              n: 37
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+      given_previous_holders:
+        excluded_voice_rows:
+          R': 3
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 43
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 120
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 9
+        cells:
+          bass|both:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|both
+              n: 1
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|neither:
+            n: 2
+            observed:
+              attack: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|neither
+              n: 2
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|principal:
+            n: 3
+            observed:
+              tie: 0.667
+              attack: 0.333
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|principal
+              n: 3
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          bass|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: bass|secondary
+              n: 1
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|neither:
+            n: 4
+            observed:
+              tie: 0.75
+              attack: 0.25
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|neither
+              n: 4
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|principal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|principal
+              n: 1
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          mid|secondary:
+            n: 6
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: mid|secondary
+              n: 6
+              kept: false
+            - level: mid
+              n: 11
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|neither:
+            n: 15
+            observed:
+              tie: 0.867
+              attack: 0.133
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: top|neither
+              n: 15
+              kept: false
+            - level: top
+              n: 25
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
+          top|secondary:
+            n: 10
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 120
+            distribution:
+              tie: 0.792
+              attack: 0.208
+            levels_dropped: 2
+            chain:
+            - level: top|secondary
+              n: 10
+              kept: false
+            - level: top
+              n: 25
+              kept: false
+            - level: (all)
+              n: 120
+              kept: true
 bwv846:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -6991,6 +9273,195 @@ bwv846:
         - level: (all)
           n: 126
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows: {}
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 3
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 2
+      cells:
+        top|bass|H:
+          n: 1
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 3
+          distribution:
+            tie: 1.0
+          levels_dropped: 3
+          chain:
+          - level: top|bass|H
+            n: 1
+            kept: false
+          - level: top|bass
+            n: 1
+            kept: false
+          - level: top
+            n: 3
+            kept: false
+          - level: (all)
+            n: 3
+            kept: true
+        top|mid|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 3
+          distribution:
+            tie: 1.0
+          levels_dropped: 3
+          chain:
+          - level: top|mid|H
+            n: 2
+            kept: false
+          - level: top|mid
+            n: 2
+            kept: false
+          - level: top
+            n: 3
+            kept: false
+          - level: (all)
+            n: 3
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 2
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 3
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 2
+        cells:
+          top|held_into_new_chord_member:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 3
+            distribution:
+              tie: 1.0
+            levels_dropped: 2
+            chain:
+            - level: top|held_into_new_chord_member
+              n: 1
+              kept: false
+            - level: top
+              n: 2
+              kept: false
+            - level: (all)
+              n: 3
+              kept: true
+          top|tie_legal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 3
+            distribution:
+              tie: 1.0
+            levels_dropped: 2
+            chain:
+            - level: top|tie_legal
+              n: 1
+              kept: false
+            - level: top
+              n: 2
+              kept: false
+            - level: (all)
+              n: 3
+              kept: true
+      given_previous_holders:
+        excluded_voice_rows: {}
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 2
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 3
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 1
+        cells:
+          top|neither:
+            n: 2
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 3
+            distribution:
+              tie: 1.0
+            levels_dropped: 2
+            chain:
+            - level: top|neither
+              n: 2
+              kept: false
+            - level: top
+              n: 2
+              kept: false
+            - level: (all)
+              n: 3
+              kept: true
 m11:
   after_last_live_window_start_state_pooled:
     after_attack:
@@ -8794,3 +11265,574 @@ m11:
         - level: (all)
           n: 113
           kept: true
+  plan_options:
+    positions: 'LEGAL tie positions only (full labels, the voice''s own legality): at an illegal position a plan''s secondary
+      attacks and nothing is drawn, so it is not read'
+    voices: the counted voice's own role is in the plan vocabulary (C or H); a row whose counted voice is R' is excluded and
+      counted (`excluded_voice_rows`), never pooled into a parent a C or H cell backs off to (sec 8 item 4)
+    options:
+      attack:
+      - attack
+      tie:
+      - tie_legal
+      - held_into_new_chord_member
+    attack_given_tie_legal:
+      excluded_voice_rows:
+        R': 11
+      vocabulary:
+      - attack
+      - tie
+      excluded:
+      - rest
+      - suspension_legal
+      - neither
+      rows:
+        kept: 38
+        excluded: 0
+      excluded_counts:
+        total: {}
+        by_cell: {}
+      cells_with_no_vocabulary_outcome: []
+      rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+        SE (child n, parent share); else use the parent, recursively
+      variables:
+      - runner_seat
+      - rank
+      - role
+      cells_backed_off: 10
+      cells:
+        bass|mid|C:
+          n: 7
+          observed:
+            tie: 0.857
+            attack: 0.143
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: bass|mid|C
+            n: 7
+            kept: false
+          - level: bass|mid
+            n: 7
+            kept: false
+          - level: bass
+            n: 13
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        bass|top|C:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: bass|top|C
+            n: 3
+            kept: false
+          - level: bass|top
+            n: 6
+            kept: false
+          - level: bass
+            n: 13
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        bass|top|H:
+          n: 3
+          observed:
+            tie: 0.667
+            attack: 0.333
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: bass|top|H
+            n: 3
+            kept: false
+          - level: bass|top
+            n: 6
+            kept: false
+          - level: bass
+            n: 13
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        mid|bass|C:
+          n: 2
+          observed:
+            attack: 1.0
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|C
+            n: 2
+            kept: false
+          - level: mid|bass
+            n: 4
+            kept: false
+          - level: mid
+            n: 6
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        mid|bass|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: mid|bass|H
+            n: 2
+            kept: false
+          - level: mid|bass
+            n: 4
+            kept: false
+          - level: mid
+            n: 6
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        mid|top|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: mid|top|H
+            n: 2
+            kept: false
+          - level: mid|top
+            n: 2
+            kept: false
+          - level: mid
+            n: 6
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        top|bass|C:
+          n: 4
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: top|bass|C
+            n: 4
+            kept: false
+          - level: top|bass
+            n: 10
+            kept: false
+          - level: top
+            n: 19
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        top|bass|H:
+          n: 6
+          observed:
+            attack: 0.5
+            tie: 0.5
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: top|bass|H
+            n: 6
+            kept: false
+          - level: top|bass
+            n: 10
+            kept: false
+          - level: top
+            n: 19
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        top|mid|C:
+          n: 7
+          observed:
+            tie: 0.571
+            attack: 0.429
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: top|mid|C
+            n: 7
+            kept: false
+          - level: top|mid
+            n: 9
+            kept: false
+          - level: top
+            n: 19
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+        top|mid|H:
+          n: 2
+          observed:
+            tie: 1.0
+          used: (all)
+          used_n: 38
+          distribution:
+            tie: 0.658
+            attack: 0.342
+          levels_dropped: 3
+          chain:
+          - level: top|mid|H
+            n: 2
+            kept: false
+          - level: top|mid
+            n: 9
+            kept: false
+          - level: top
+            n: 19
+            kept: false
+          - level: (all)
+            n: 38
+            kept: true
+    hold_exchange:
+      given_principal_state:
+        excluded_voice_rows:
+          R': 5
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 18
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 38
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 7
+        cells:
+          bass|attack:
+            n: 5
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: bass|attack
+              n: 5
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          bass|tie_legal:
+            n: 2
+            observed:
+              attack: 0.5
+              tie: 0.5
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: bass|tie_legal
+              n: 2
+              kept: false
+            - level: bass
+              n: 7
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          mid|attack:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: mid|attack
+              n: 1
+              kept: false
+            - level: mid
+              n: 2
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          mid|tie_legal:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: mid|tie_legal
+              n: 1
+              kept: false
+            - level: mid
+              n: 2
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          top|attack:
+            n: 6
+            observed:
+              tie: 0.833
+              attack: 0.167
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: top|attack
+              n: 6
+              kept: false
+            - level: top
+              n: 9
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          top|rest:
+            n: 1
+            observed:
+              attack: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: top|rest
+              n: 1
+              kept: false
+            - level: top
+              n: 9
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          top|tie_legal:
+            n: 2
+            observed:
+              attack: 0.5
+              tie: 0.5
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: top|tie_legal
+              n: 2
+              kept: false
+            - level: top
+              n: 9
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+      given_previous_holders:
+        excluded_voice_rows:
+          R': 2
+        vocabulary:
+        - attack
+        - tie
+        excluded:
+        - rest
+        - suspension_legal
+        - neither
+        rows:
+          kept: 8
+          excluded: 0
+        excluded_counts:
+          total: {}
+          by_cell: {}
+        cells_with_no_vocabulary_outcome: []
+        root:
+          shared_with: 'plan_options.attack_given_tie_legal (all): the tie_legal level'
+          n: 38
+        rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+          SE (child n, parent share); else use the parent, recursively
+        variables:
+        - runner_seat
+        - condition
+        cells_backed_off: 5
+        cells:
+          bass|neither:
+            n: 1
+            observed:
+              attack: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: bass|neither
+              n: 1
+              kept: false
+            - level: bass
+              n: 2
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          bass|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: bass|secondary
+              n: 1
+              kept: false
+            - level: bass
+              n: 2
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          mid|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: mid|secondary
+              n: 1
+              kept: false
+            - level: mid
+              n: 1
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          top|neither:
+            n: 4
+            observed:
+              attack: 0.5
+              tie: 0.5
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: top|neither
+              n: 4
+              kept: false
+            - level: top
+              n: 5
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true
+          top|secondary:
+            n: 1
+            observed:
+              tie: 1.0
+            used: (all)
+            used_n: 38
+            distribution:
+              tie: 0.658
+              attack: 0.342
+            levels_dropped: 2
+            chain:
+            - level: top|secondary
+              n: 1
+              kept: false
+            - level: top
+              n: 5
+              kept: false
+            - level: (all)
+              n: 38
+              kept: true

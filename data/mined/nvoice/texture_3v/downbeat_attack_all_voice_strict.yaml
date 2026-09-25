@@ -1,0 +1,393 @@
+fig13:
+  12/8:
+    all_voices:
+      attacks: 34
+      n: 54
+      share: 0.63
+    non_runners:
+      attacks: 22
+      n: 35
+      share: 0.629
+    every_voice_bars:
+      bars: 2
+      n: 19
+      share: 0.105
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  2/4:
+    all_voices:
+      attacks: 110
+      n: 158
+      share: 0.696
+    non_runners:
+      attacks: 71
+      n: 97
+      share: 0.732
+    every_voice_bars:
+      bars: 21
+      n: 61
+      share: 0.344
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 7
+  3/4:
+    all_voices:
+      attacks: 140
+      n: 200
+      share: 0.7
+    non_runners:
+      attacks: 94
+      n: 133
+      share: 0.707
+    every_voice_bars:
+      bars: 18
+      n: 67
+      share: 0.269
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 10
+  4/4:
+    all_voices:
+      attacks: 83
+      n: 114
+      share: 0.728
+    non_runners:
+      attacks: 59
+      n: 76
+      share: 0.776
+    every_voice_bars:
+      bars: 10
+      n: 38
+      share: 0.263
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 12
+  6/8:
+    all_voices:
+      attacks: 25
+      n: 33
+      share: 0.758
+    non_runners:
+      attacks: 14
+      n: 22
+      share: 0.636
+    every_voice_bars:
+      bars: 3
+      n: 11
+      share: 0.273
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  9/8:
+    all_voices:
+      attacks: 0
+      n: 0
+      share: null
+    non_runners:
+      attacks: 0
+      n: 0
+      share: null
+    every_voice_bars:
+      bars: 0
+      n: 0
+      share: null
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 6
+  all_metres:
+    all_voices:
+      attacks: 392
+      n: 559
+      share: 0.701
+    non_runners:
+      attacks: 260
+      n: 363
+      share: 0.716
+    every_voice_bars:
+      bars: 54
+      n: 196
+      share: 0.276
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 43
+fig13_no_0405:
+  12/8:
+    all_voices:
+      attacks: 34
+      n: 54
+      share: 0.63
+    non_runners:
+      attacks: 22
+      n: 35
+      share: 0.629
+    every_voice_bars:
+      bars: 2
+      n: 19
+      share: 0.105
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  2/4:
+    all_voices:
+      attacks: 110
+      n: 158
+      share: 0.696
+    non_runners:
+      attacks: 71
+      n: 97
+      share: 0.732
+    every_voice_bars:
+      bars: 21
+      n: 61
+      share: 0.344
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 7
+  3/4:
+    all_voices:
+      attacks: 140
+      n: 200
+      share: 0.7
+    non_runners:
+      attacks: 94
+      n: 133
+      share: 0.707
+    every_voice_bars:
+      bars: 18
+      n: 67
+      share: 0.269
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 10
+  4/4:
+    all_voices:
+      attacks: 66
+      n: 87
+      share: 0.759
+    non_runners:
+      attacks: 47
+      n: 58
+      share: 0.81
+    every_voice_bars:
+      bars: 9
+      n: 29
+      share: 0.31
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 12
+  6/8:
+    all_voices:
+      attacks: 25
+      n: 33
+      share: 0.758
+    non_runners:
+      attacks: 14
+      n: 22
+      share: 0.636
+    every_voice_bars:
+      bars: 3
+      n: 11
+      share: 0.273
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  all_metres:
+    all_voices:
+      attacks: 375
+      n: 532
+      share: 0.705
+    non_runners:
+      attacks: 248
+      n: 345
+      share: 0.719
+    every_voice_bars:
+      bars: 53
+      n: 187
+      share: 0.283
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 37
+fig3:
+  12/8:
+    all_voices:
+      attacks: 34
+      n: 54
+      share: 0.63
+    non_runners:
+      attacks: 22
+      n: 35
+      share: 0.629
+    every_voice_bars:
+      bars: 2
+      n: 19
+      share: 0.105
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  2/4:
+    all_voices:
+      attacks: 110
+      n: 158
+      share: 0.696
+    non_runners:
+      attacks: 71
+      n: 97
+      share: 0.732
+    every_voice_bars:
+      bars: 21
+      n: 61
+      share: 0.344
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 7
+  3/4:
+    all_voices:
+      attacks: 140
+      n: 200
+      share: 0.7
+    non_runners:
+      attacks: 94
+      n: 133
+      share: 0.707
+    every_voice_bars:
+      bars: 18
+      n: 67
+      share: 0.269
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 10
+  4/4:
+    all_voices:
+      attacks: 117
+      n: 216
+      share: 0.542
+    non_runners:
+      attacks: 93
+      n: 144
+      share: 0.646
+    every_voice_bars:
+      bars: 10
+      n: 72
+      share: 0.139
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 12
+  6/8:
+    all_voices:
+      attacks: 25
+      n: 33
+      share: 0.758
+    non_runners:
+      attacks: 14
+      n: 22
+      share: 0.636
+    every_voice_bars:
+      bars: 3
+      n: 11
+      share: 0.273
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  9/8:
+    all_voices:
+      attacks: 0
+      n: 0
+      share: null
+    non_runners:
+      attacks: 0
+      n: 0
+      share: null
+    every_voice_bars:
+      bars: 0
+      n: 0
+      share: null
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 6
+  all_metres:
+    all_voices:
+      attacks: 426
+      n: 661
+      share: 0.644
+    non_runners:
+      attacks: 294
+      n: 431
+      share: 0.682
+    every_voice_bars:
+      bars: 54
+      n: 230
+      share: 0.235
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 43
+bwv846:
+  4/4:
+    all_voices:
+      attacks: 34
+      n: 102
+      share: 0.333
+    non_runners:
+      attacks: 34
+      n: 68
+      share: 0.5
+    every_voice_bars:
+      bars: 0
+      n: 34
+      share: 0.0
+    bars_excluded: {}
+  all_metres:
+    all_voices:
+      attacks: 34
+      n: 102
+      share: 0.333
+    non_runners:
+      attacks: 34
+      n: 68
+      share: 0.5
+    every_voice_bars:
+      bars: 0
+      n: 34
+      share: 0.0
+    bars_excluded: {}
+m11:
+  12/8:
+    all_voices:
+      attacks: 9
+      n: 13
+      share: 0.692
+    non_runners:
+      attacks: 5
+      n: 8
+      share: 0.625
+    every_voice_bars:
+      bars: 1
+      n: 5
+      share: 0.2
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 2
+  4/4:
+    all_voices:
+      attacks: 39
+      n: 51
+      share: 0.765
+    non_runners:
+      attacks: 31
+      n: 34
+      share: 0.912
+    every_voice_bars:
+      bars: 6
+      n: 17
+      share: 0.353
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 9
+  6/8:
+    all_voices:
+      attacks: 25
+      n: 33
+      share: 0.758
+    non_runners:
+      attacks: 14
+      n: 22
+      share: 0.636
+    every_voice_bars:
+      bars: 3
+      n: 11
+      share: 0.273
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 4
+  all_metres:
+    all_voices:
+      attacks: 73
+      n: 97
+      share: 0.753
+    non_runners:
+      attacks: 50
+      n: 64
+      share: 0.781
+    every_voice_bars:
+      bars: 10
+      n: 33
+      share: 0.303
+    bars_excluded:
+      non_runner_outside_plan_vocabulary: 15

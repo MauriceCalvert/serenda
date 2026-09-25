@@ -928,6 +928,856 @@ fig13:
       - level: (all)
         n: 241
         kept: true
+  plan_vocabulary:
+    vocabulary:
+    - C
+    - H
+    excluded:
+    - R'
+    - T
+    rows:
+      kept: 196
+      excluded: 45
+    excluded_counts:
+      total:
+        R': 19
+        T: 26
+      by_cell:
+        bass|C|D.sequence.down:
+          R': 2
+        bass|C|D.sequence.up:
+          R': 3
+          T: 1
+        bass|C|D.trade:
+          R': 2
+          T: 2
+        bass|H|D.trade:
+          R': 1
+        bass|R'|D.sequence.up:
+          T: 1
+        bass|R'|D.trade:
+          R': 2
+          T: 2
+        mid|C|D.sequence.up:
+          R': 1
+        mid|C|D.trade:
+          R': 1
+        mid|R'|D.trade:
+          T: 1
+        top|C|D.sequence.up:
+          T: 3
+        top|C|D.trade:
+          R': 4
+          T: 14
+        top|C|none:
+          T: 2
+        top|H|D.sequence.up:
+          R': 2
+        top|R'|D.trade:
+          R': 1
+    cells_with_no_vocabulary_outcome:
+    - bass|R'|D.sequence.up
+    - mid|C|D.sequence.up
+    - top|H|D.sequence.up
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - runner_seat
+    - principal_role
+    - device
+    cells_backed_off: 30
+    cells:
+      bass|C|D.imitate:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.imitate
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|C|D.sequence.down:
+        n: 5
+        observed:
+          C: 0.8
+          H: 0.2
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.down
+          n: 5
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|C|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|C|D.trade:
+        n: 17
+        observed:
+          C: 0.765
+          H: 0.235
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.trade
+          n: 17
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|C|none:
+        n: 9
+        observed:
+          C: 0.889
+          H: 0.111
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|C|none
+          n: 9
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|H|D.trade:
+        n: 4
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.trade
+          n: 4
+          kept: false
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|H|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: bass|H|none
+        used_n: 1
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: bass|H|none
+          n: 1
+          kept: true
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|R'|D.modulate:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.modulate
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|R'|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|R'|D.trade:
+        n: 9
+        observed:
+          H: 0.667
+          C: 0.333
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.trade
+          n: 9
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      bass|T|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: bass|T|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|T
+          n: 1
+          kept: false
+        - level: bass
+          n: 51
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      mid|C|D.sequence.down:
+        n: 4
+        observed:
+          C: 0.75
+          H: 0.25
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|C|D.sequence.down
+          n: 4
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|C|D.trade:
+        n: 10
+        observed:
+          H: 0.8
+          C: 0.2
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|C|D.trade
+          n: 10
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|C|none:
+        n: 2
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|C|none
+          n: 2
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.close
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|H|D.pedal:
+        n: 1
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.pedal
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|H|D.trade:
+        n: 4
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.trade
+          n: 4
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|H|none:
+        n: 3
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|H|none
+          n: 3
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      mid|R'|D.trade:
+        n: 1
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 26
+        distribution:
+          H: 0.577
+          C: 0.423
+        levels_dropped: 2
+        chain:
+        - level: mid|R'|D.trade
+          n: 1
+          kept: false
+        - level: mid|R'
+          n: 1
+          kept: false
+        - level: mid
+          n: 26
+          kept: true
+        - level: (all)
+          n: 196
+          kept: true
+      top|C|D.modulate:
+        n: 2
+        observed:
+          H: 1.0
+        used: top|C|D.modulate
+        used_n: 2
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|C|D.modulate
+          n: 2
+          kept: true
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|C|D.sequence.down:
+        n: 11
+        observed:
+          C: 0.727
+          H: 0.273
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.sequence.down
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|C|D.sequence.up:
+        n: 8
+        observed:
+          C: 0.625
+          H: 0.375
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.sequence.up
+          n: 8
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|C|D.trade:
+        n: 48
+        observed:
+          C: 0.75
+          H: 0.25
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.trade
+          n: 48
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|C|none:
+        n: 11
+        observed:
+          C: 0.818
+          H: 0.182
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|C|none
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: top|H|D.close
+        used_n: 1
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|H|D.close
+          n: 1
+          kept: true
+        - level: top|H
+          n: 25
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|H|D.pedal:
+        n: 3
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.pedal
+          n: 3
+          kept: false
+        - level: top|H
+          n: 25
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: top|H
+          n: 25
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|H|D.trade:
+        n: 17
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.trade
+          n: 17
+          kept: false
+        - level: top|H
+          n: 25
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|H|none:
+        n: 3
+        observed:
+          H: 0.667
+          C: 0.333
+        used: top|H|none
+        used_n: 3
+        distribution:
+          H: 0.667
+          C: 0.333
+        levels_dropped: 0
+        chain:
+        - level: top|H|none
+          n: 3
+          kept: true
+        - level: top|H
+          n: 25
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|R'|D.sequence.up:
+        n: 3
+        observed:
+          H: 1.0
+        used: top|R'
+        used_n: 8
+        distribution:
+          H: 0.75
+          C: 0.25
+        levels_dropped: 1
+        chain:
+        - level: top|R'|D.sequence.up
+          n: 3
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: true
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|R'|D.trade:
+        n: 4
+        observed:
+          H: 0.75
+          C: 0.25
+        used: top|R'
+        used_n: 8
+        distribution:
+          H: 0.75
+          C: 0.25
+        levels_dropped: 1
+        chain:
+        - level: top|R'|D.trade
+          n: 4
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: true
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|R'|none:
+        n: 1
+        observed:
+          C: 1.0
+        used: top|R'
+        used_n: 8
+        distribution:
+          H: 0.75
+          C: 0.25
+        levels_dropped: 1
+        chain:
+        - level: top|R'|none
+          n: 1
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: true
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
+      top|T|none:
+        n: 6
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 196
+        distribution:
+          C: 0.699
+          H: 0.301
+        levels_dropped: 3
+        chain:
+        - level: top|T|none
+          n: 6
+          kept: false
+        - level: top|T
+          n: 6
+          kept: false
+        - level: top
+          n: 119
+          kept: false
+        - level: (all)
+          n: 196
+          kept: true
 fig13_no_0405:
   rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
     SE (child n, parent share); else use the parent, recursively
@@ -1833,6 +2683,832 @@ fig13_no_0405:
       - level: (all)
         n: 226
         kept: true
+  plan_vocabulary:
+    vocabulary:
+    - C
+    - H
+    excluded:
+    - R'
+    - T
+    rows:
+      kept: 184
+      excluded: 42
+    excluded_counts:
+      total:
+        R': 16
+        T: 26
+      by_cell:
+        bass|C|D.sequence.down:
+          R': 2
+        bass|C|D.sequence.up:
+          R': 2
+          T: 1
+        bass|C|D.trade:
+          R': 1
+          T: 2
+        bass|H|D.trade:
+          R': 1
+        bass|R'|D.sequence.up:
+          T: 1
+        bass|R'|D.trade:
+          R': 1
+          T: 2
+        mid|C|D.sequence.up:
+          R': 1
+        mid|C|D.trade:
+          R': 1
+        mid|R'|D.trade:
+          T: 1
+        top|C|D.sequence.up:
+          T: 3
+        top|C|D.trade:
+          R': 4
+          T: 14
+        top|C|none:
+          T: 2
+        top|H|D.sequence.up:
+          R': 2
+        top|R'|D.trade:
+          R': 1
+    cells_with_no_vocabulary_outcome:
+    - bass|R'|D.sequence.up
+    - mid|C|D.sequence.up
+    - top|H|D.sequence.up
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - runner_seat
+    - principal_role
+    - device
+    cells_backed_off: 29
+    cells:
+      bass|C|D.imitate:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.imitate
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 31
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|C|D.sequence.down:
+        n: 5
+        observed:
+          C: 0.8
+          H: 0.2
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.down
+          n: 5
+          kept: false
+        - level: bass|C
+          n: 31
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|C|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 31
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|C|D.trade:
+        n: 15
+        observed:
+          C: 0.8
+          H: 0.2
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.trade
+          n: 15
+          kept: false
+        - level: bass|C
+          n: 31
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|C|none:
+        n: 9
+        observed:
+          C: 0.889
+          H: 0.111
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|C|none
+          n: 9
+          kept: false
+        - level: bass|C
+          n: 31
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|H
+          n: 5
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|H|D.trade:
+        n: 3
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.trade
+          n: 3
+          kept: false
+        - level: bass|H
+          n: 5
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|H|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|H|none
+          n: 1
+          kept: false
+        - level: bass|H
+          n: 5
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|R'|D.modulate:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|R'|D.modulate
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 10
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|R'|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|R'|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 10
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|R'|D.trade:
+        n: 8
+        observed:
+          H: 0.625
+          C: 0.375
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|R'|D.trade
+          n: 8
+          kept: false
+        - level: bass|R'
+          n: 10
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      bass|T|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: bass|T|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|T
+          n: 1
+          kept: false
+        - level: bass
+          n: 47
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      mid|C|D.sequence.down:
+        n: 4
+        observed:
+          C: 0.75
+          H: 0.25
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|C|D.sequence.down
+          n: 4
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|C|D.trade:
+        n: 10
+        observed:
+          H: 0.8
+          C: 0.2
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|C|D.trade
+          n: 10
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|C|none:
+        n: 2
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|C|none
+          n: 2
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.close
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 6
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|H|D.trade:
+        n: 2
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.trade
+          n: 2
+          kept: false
+        - level: mid|H
+          n: 6
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|H|none:
+        n: 3
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|H|none
+          n: 3
+          kept: false
+        - level: mid|H
+          n: 6
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      mid|R'|D.trade:
+        n: 1
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 23
+        distribution:
+          H: 0.652
+          C: 0.348
+        levels_dropped: 2
+        chain:
+        - level: mid|R'|D.trade
+          n: 1
+          kept: false
+        - level: mid|R'
+          n: 1
+          kept: false
+        - level: mid
+          n: 23
+          kept: true
+        - level: (all)
+          n: 184
+          kept: true
+      top|C|D.modulate:
+        n: 2
+        observed:
+          H: 1.0
+        used: top|C|D.modulate
+        used_n: 2
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|C|D.modulate
+          n: 2
+          kept: true
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|C|D.sequence.down:
+        n: 11
+        observed:
+          C: 0.727
+          H: 0.273
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.sequence.down
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|C|D.sequence.up:
+        n: 8
+        observed:
+          C: 0.625
+          H: 0.375
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.sequence.up
+          n: 8
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|C|D.trade:
+        n: 48
+        observed:
+          C: 0.75
+          H: 0.25
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.trade
+          n: 48
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|C|none:
+        n: 11
+        observed:
+          C: 0.818
+          H: 0.182
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|C|none
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: top|H|D.close
+        used_n: 1
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|H|D.close
+          n: 1
+          kept: true
+        - level: top|H
+          n: 22
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|H|D.pedal:
+        n: 3
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.pedal
+          n: 3
+          kept: false
+        - level: top|H
+          n: 22
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: top|H
+          n: 22
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|H|D.trade:
+        n: 15
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.trade
+          n: 15
+          kept: false
+        - level: top|H
+          n: 22
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|H|none:
+        n: 2
+        observed:
+          C: 0.5
+          H: 0.5
+        used: top|H|none
+        used_n: 2
+        distribution:
+          C: 0.5
+          H: 0.5
+        levels_dropped: 0
+        chain:
+        - level: top|H|none
+          n: 2
+          kept: true
+        - level: top|H
+          n: 22
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|R'|D.sequence.up:
+        n: 3
+        observed:
+          H: 1.0
+        used: top|R'
+        used_n: 6
+        distribution:
+          H: 0.833
+          C: 0.167
+        levels_dropped: 1
+        chain:
+        - level: top|R'|D.sequence.up
+          n: 3
+          kept: false
+        - level: top|R'
+          n: 6
+          kept: true
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|R'|D.trade:
+        n: 2
+        observed:
+          H: 1.0
+        used: top|R'
+        used_n: 6
+        distribution:
+          H: 0.833
+          C: 0.167
+        levels_dropped: 1
+        chain:
+        - level: top|R'|D.trade
+          n: 2
+          kept: false
+        - level: top|R'
+          n: 6
+          kept: true
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|R'|none:
+        n: 1
+        observed:
+          C: 1.0
+        used: top|R'|none
+        used_n: 1
+        distribution:
+          C: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|R'|none
+          n: 1
+          kept: true
+        - level: top|R'
+          n: 6
+          kept: true
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
+      top|T|none:
+        n: 6
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 184
+        distribution:
+          C: 0.701
+          H: 0.299
+        levels_dropped: 3
+        chain:
+        - level: top|T|none
+          n: 6
+          kept: false
+        - level: top|T
+          n: 6
+          kept: false
+        - level: top
+          n: 114
+          kept: false
+        - level: (all)
+          n: 184
+          kept: true
 fig3:
   rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
     SE (child n, parent share); else use the parent, recursively
@@ -2765,6 +4441,857 @@ fig3:
       - level: (all)
         n: 275
         kept: true
+  plan_vocabulary:
+    vocabulary:
+    - C
+    - H
+    excluded:
+    - R'
+    - T
+    rows:
+      kept: 230
+      excluded: 45
+    excluded_counts:
+      total:
+        R': 19
+        T: 26
+      by_cell:
+        bass|C|D.sequence.down:
+          R': 2
+        bass|C|D.sequence.up:
+          R': 3
+          T: 1
+        bass|C|D.trade:
+          R': 2
+          T: 2
+        bass|H|D.trade:
+          R': 1
+        bass|R'|D.sequence.up:
+          T: 1
+        bass|R'|D.trade:
+          R': 2
+          T: 2
+        mid|C|D.sequence.up:
+          R': 1
+        mid|C|D.trade:
+          R': 1
+        mid|R'|D.trade:
+          T: 1
+        top|C|D.sequence.up:
+          T: 3
+        top|C|D.trade:
+          R': 4
+          T: 14
+        top|C|none:
+          T: 2
+        top|H|D.sequence.up:
+          R': 2
+        top|R'|D.trade:
+          R': 1
+    cells_with_no_vocabulary_outcome:
+    - bass|R'|D.sequence.up
+    - mid|C|D.sequence.up
+    - top|H|D.sequence.up
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - runner_seat
+    - principal_role
+    - device
+    cells_backed_off: 30
+    cells:
+      bass|C|D.imitate:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|C|D.imitate
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|C|D.sequence.down:
+        n: 5
+        observed:
+          C: 0.8
+          H: 0.2
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|C|D.sequence.down
+          n: 5
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|C|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|C|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|C|D.trade:
+        n: 17
+        observed:
+          C: 0.765
+          H: 0.235
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|C|D.trade
+          n: 17
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|C|none:
+        n: 9
+        observed:
+          C: 0.889
+          H: 0.111
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|C|none
+          n: 9
+          kept: false
+        - level: bass|C
+          n: 33
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|H|D.trade:
+        n: 4
+        observed:
+          C: 1.0
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|H|D.trade
+          n: 4
+          kept: false
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|H|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: bass|H|none
+        used_n: 1
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: bass|H|none
+          n: 1
+          kept: true
+        - level: bass|H
+          n: 6
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|R'|D.modulate:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.modulate
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|R'|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|R'|D.trade:
+        n: 9
+        observed:
+          H: 0.667
+          C: 0.333
+        used: bass|R'
+        used_n: 11
+        distribution:
+          H: 0.545
+          C: 0.455
+        levels_dropped: 1
+        chain:
+        - level: bass|R'|D.trade
+          n: 9
+          kept: false
+        - level: bass|R'
+          n: 11
+          kept: true
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      bass|T|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: bass
+        used_n: 51
+        distribution:
+          C: 0.745
+          H: 0.255
+        levels_dropped: 2
+        chain:
+        - level: bass|T|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|T
+          n: 1
+          kept: false
+        - level: bass
+          n: 51
+          kept: true
+        - level: (all)
+          n: 230
+          kept: true
+      mid|C|D.sequence.down:
+        n: 4
+        observed:
+          C: 0.75
+          H: 0.25
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|C|D.sequence.down
+          n: 4
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|C|D.trade:
+        n: 10
+        observed:
+          H: 0.8
+          C: 0.2
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|C|D.trade
+          n: 10
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|C|none:
+        n: 2
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|C|none
+          n: 2
+          kept: false
+        - level: mid|C
+          n: 16
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|H|D.close
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|H|D.pedal:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|H|D.pedal
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|H|D.trade:
+        n: 4
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|H|D.trade
+          n: 4
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|H|none:
+        n: 3
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|H|none
+          n: 3
+          kept: false
+        - level: mid|H
+          n: 9
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      mid|R'|D.trade:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: mid|R'|D.trade
+          n: 1
+          kept: false
+        - level: mid|R'
+          n: 1
+          kept: false
+        - level: mid
+          n: 26
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|C|D.modulate:
+        n: 2
+        observed:
+          H: 1.0
+        used: top|C|D.modulate
+        used_n: 2
+        distribution:
+          H: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|C|D.modulate
+          n: 2
+          kept: true
+        - level: top|C
+          n: 80
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|C|D.sequence.down:
+        n: 11
+        observed:
+          C: 0.727
+          H: 0.273
+        used: top|C
+        used_n: 80
+        distribution:
+          C: 0.725
+          H: 0.275
+        levels_dropped: 1
+        chain:
+        - level: top|C|D.sequence.down
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|C|D.sequence.up:
+        n: 8
+        observed:
+          C: 0.625
+          H: 0.375
+        used: top|C
+        used_n: 80
+        distribution:
+          C: 0.725
+          H: 0.275
+        levels_dropped: 1
+        chain:
+        - level: top|C|D.sequence.up
+          n: 8
+          kept: false
+        - level: top|C
+          n: 80
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|C|D.trade:
+        n: 48
+        observed:
+          C: 0.75
+          H: 0.25
+        used: top|C
+        used_n: 80
+        distribution:
+          C: 0.725
+          H: 0.275
+        levels_dropped: 1
+        chain:
+        - level: top|C|D.trade
+          n: 48
+          kept: false
+        - level: top|C
+          n: 80
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|C|none:
+        n: 11
+        observed:
+          C: 0.818
+          H: 0.182
+        used: top|C
+        used_n: 80
+        distribution:
+          C: 0.725
+          H: 0.275
+        levels_dropped: 1
+        chain:
+        - level: top|C|none
+          n: 11
+          kept: false
+        - level: top|C
+          n: 80
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|H|D.close:
+        n: 2
+        observed:
+          H: 1.0
+        used: top|H
+        used_n: 59
+        distribution:
+          H: 0.627
+          C: 0.373
+        levels_dropped: 1
+        chain:
+        - level: top|H|D.close
+          n: 2
+          kept: false
+        - level: top|H
+          n: 59
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|H|D.pedal:
+        n: 28
+        observed:
+          H: 0.893
+          C: 0.107
+        used: top|H|D.pedal
+        used_n: 28
+        distribution:
+          H: 0.893
+          C: 0.107
+        levels_dropped: 0
+        chain:
+        - level: top|H|D.pedal
+          n: 28
+          kept: true
+        - level: top|H
+          n: 59
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|H|D.sequence.down:
+        n: 3
+        observed:
+          H: 0.667
+          C: 0.333
+        used: top|H
+        used_n: 59
+        distribution:
+          H: 0.627
+          C: 0.373
+        levels_dropped: 1
+        chain:
+        - level: top|H|D.sequence.down
+          n: 3
+          kept: false
+        - level: top|H
+          n: 59
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|H|D.trade:
+        n: 17
+        observed:
+          C: 1.0
+        used: top|H|D.trade
+        used_n: 17
+        distribution:
+          C: 1.0
+        levels_dropped: 0
+        chain:
+        - level: top|H|D.trade
+          n: 17
+          kept: true
+        - level: top|H
+          n: 59
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|H|none:
+        n: 9
+        observed:
+          H: 0.889
+          C: 0.111
+        used: top|H
+        used_n: 59
+        distribution:
+          H: 0.627
+          C: 0.373
+        levels_dropped: 1
+        chain:
+        - level: top|H|none
+          n: 9
+          kept: false
+        - level: top|H
+          n: 59
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|R'|D.sequence.up:
+        n: 3
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: top|R'|D.sequence.up
+          n: 3
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: false
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|R'|D.trade:
+        n: 4
+        observed:
+          H: 0.75
+          C: 0.25
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: top|R'|D.trade
+          n: 4
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: false
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|R'|none:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 230
+        distribution:
+          C: 0.596
+          H: 0.404
+        levels_dropped: 3
+        chain:
+        - level: top|R'|none
+          n: 1
+          kept: false
+        - level: top|R'
+          n: 8
+          kept: false
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
+      top|T|none:
+        n: 6
+        observed:
+          C: 1.0
+        used: top|T
+        used_n: 6
+        distribution:
+          C: 1.0
+        levels_dropped: 1
+        chain:
+        - level: top|T|none
+          n: 6
+          kept: false
+        - level: top|T
+          n: 6
+          kept: true
+        - level: top
+          n: 153
+          kept: false
+        - level: (all)
+          n: 230
+          kept: true
 bwv846:
   rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
     SE (child n, parent share); else use the parent, recursively
@@ -2862,6 +5389,116 @@ bwv846:
       - level: (all)
         n: 34
         kept: true
+  plan_vocabulary:
+    vocabulary:
+    - C
+    - H
+    excluded:
+    - R'
+    - T
+    rows:
+      kept: 34
+      excluded: 0
+    excluded_counts:
+      total: {}
+      by_cell: {}
+    cells_with_no_vocabulary_outcome: []
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - runner_seat
+    - principal_role
+    - device
+    cells_backed_off: 4
+    cells:
+      top|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 34
+        distribution:
+          H: 1.0
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.close
+          n: 1
+          kept: false
+        - level: top|H
+          n: 34
+          kept: false
+        - level: top
+          n: 34
+          kept: false
+        - level: (all)
+          n: 34
+          kept: true
+      top|H|D.pedal:
+        n: 25
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 34
+        distribution:
+          H: 1.0
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.pedal
+          n: 25
+          kept: false
+        - level: top|H
+          n: 34
+          kept: false
+        - level: top
+          n: 34
+          kept: false
+        - level: (all)
+          n: 34
+          kept: true
+      top|H|D.sequence.down:
+        n: 2
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 34
+        distribution:
+          H: 1.0
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.sequence.down
+          n: 2
+          kept: false
+        - level: top|H
+          n: 34
+          kept: false
+        - level: top
+          n: 34
+          kept: false
+        - level: (all)
+          n: 34
+          kept: true
+      top|H|none:
+        n: 6
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 34
+        distribution:
+          H: 1.0
+        levels_dropped: 3
+        chain:
+        - level: top|H|none
+          n: 6
+          kept: false
+        - level: top|H
+          n: 34
+          kept: false
+        - level: top
+          n: 34
+          kept: false
+        - level: (all)
+          n: 34
+          kept: true
 m11:
   rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
     SE (child n, parent share); else use the parent, recursively
@@ -3449,3 +6086,552 @@ m11:
       - level: (all)
         n: 50
         kept: true
+  plan_vocabulary:
+    vocabulary:
+    - C
+    - H
+    excluded:
+    - R'
+    - T
+    rows:
+      kept: 38
+      excluded: 12
+    excluded_counts:
+      total:
+        R': 9
+        T: 3
+      by_cell:
+        bass|C|D.sequence.up:
+          R': 1
+        bass|C|D.trade:
+          R': 1
+        bass|H|D.trade:
+          R': 1
+        bass|R'|D.trade:
+          R': 1
+        mid|C|D.sequence.up:
+          R': 1
+        mid|R'|D.trade:
+          T: 1
+        top|C|D.sequence.up:
+          T: 2
+        top|C|D.trade:
+          R': 3
+        top|R'|D.trade:
+          R': 1
+    cells_with_no_vocabulary_outcome:
+    - mid|C|D.sequence.up
+    rule: keep a conditioning value only where some category's child share differs from the parent's by more than 2 binomial
+      SE (child n, parent share); else use the parent, recursively
+    variables:
+    - runner_seat
+    - principal_role
+    - device
+    cells_backed_off: 22
+    cells:
+      bass|C|D.imitate:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.imitate
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 8
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|C|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 8
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|C|D.sequence.up:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.sequence.up
+          n: 1
+          kept: false
+        - level: bass|C
+          n: 8
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|C|D.trade:
+        n: 2
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|C|D.trade
+          n: 2
+          kept: false
+        - level: bass|C
+          n: 8
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|C|none:
+        n: 3
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|C|none
+          n: 3
+          kept: false
+        - level: bass|C
+          n: 8
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|H|D.sequence.down:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.sequence.down
+          n: 1
+          kept: false
+        - level: bass|H
+          n: 3
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|H|D.trade:
+        n: 2
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|H|D.trade
+          n: 2
+          kept: false
+        - level: bass|H
+          n: 3
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|R'|D.modulate:
+        n: 1
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|R'|D.modulate
+          n: 1
+          kept: false
+        - level: bass|R'
+          n: 3
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      bass|R'|D.trade:
+        n: 2
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: bass|R'|D.trade
+          n: 2
+          kept: false
+        - level: bass|R'
+          n: 3
+          kept: false
+        - level: bass
+          n: 14
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      mid|C|D.trade:
+        n: 1
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 5
+        distribution:
+          H: 0.6
+          C: 0.4
+        levels_dropped: 2
+        chain:
+        - level: mid|C|D.trade
+          n: 1
+          kept: false
+        - level: mid|C
+          n: 1
+          kept: false
+        - level: mid
+          n: 5
+          kept: true
+        - level: (all)
+          n: 38
+          kept: true
+      mid|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 5
+        distribution:
+          H: 0.6
+          C: 0.4
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.close
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 3
+          kept: false
+        - level: mid
+          n: 5
+          kept: true
+        - level: (all)
+          n: 38
+          kept: true
+      mid|H|D.trade:
+        n: 1
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 5
+        distribution:
+          H: 0.6
+          C: 0.4
+        levels_dropped: 2
+        chain:
+        - level: mid|H|D.trade
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 3
+          kept: false
+        - level: mid
+          n: 5
+          kept: true
+        - level: (all)
+          n: 38
+          kept: true
+      mid|H|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: mid
+        used_n: 5
+        distribution:
+          H: 0.6
+          C: 0.4
+        levels_dropped: 2
+        chain:
+        - level: mid|H|none
+          n: 1
+          kept: false
+        - level: mid|H
+          n: 3
+          kept: false
+        - level: mid
+          n: 5
+          kept: true
+        - level: (all)
+          n: 38
+          kept: true
+      mid|R'|D.trade:
+        n: 1
+        observed:
+          C: 1.0
+        used: mid
+        used_n: 5
+        distribution:
+          H: 0.6
+          C: 0.4
+        levels_dropped: 2
+        chain:
+        - level: mid|R'|D.trade
+          n: 1
+          kept: false
+        - level: mid|R'
+          n: 1
+          kept: false
+        - level: mid
+          n: 5
+          kept: true
+        - level: (all)
+          n: 38
+          kept: true
+      top|C|D.sequence.up:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.sequence.up
+          n: 1
+          kept: false
+        - level: top|C
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|C|D.trade:
+        n: 7
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|C|D.trade
+          n: 7
+          kept: false
+        - level: top|C
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|C|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|C|none
+          n: 1
+          kept: false
+        - level: top|C
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|H|D.close:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.close
+          n: 1
+          kept: false
+        - level: top|H
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|H|D.pedal:
+        n: 2
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.pedal
+          n: 2
+          kept: false
+        - level: top|H
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|H|D.trade:
+        n: 5
+        observed:
+          C: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|H|D.trade
+          n: 5
+          kept: false
+        - level: top|H
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|H|none:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|H|none
+          n: 1
+          kept: false
+        - level: top|H
+          n: 9
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true
+      top|R'|D.trade:
+        n: 1
+        observed:
+          H: 1.0
+        used: (all)
+        used_n: 38
+        distribution:
+          C: 0.789
+          H: 0.211
+        levels_dropped: 3
+        chain:
+        - level: top|R'|D.trade
+          n: 1
+          kept: false
+        - level: top|R'
+          n: 1
+          kept: false
+        - level: top
+          n: 19
+          kept: false
+        - level: (all)
+          n: 38
+          kept: true

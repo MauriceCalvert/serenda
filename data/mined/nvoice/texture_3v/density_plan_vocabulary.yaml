@@ -1,0 +1,276 @@
+fig13:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 43
+      q10_50_90:
+      - 3.56
+      - 6.0
+      - 8.8
+    bass|secondary:
+      n: 38
+      q10_50_90:
+      - 3.8
+      - 4.0
+      - 7.3
+    mid|principal:
+      n: 18
+      q10_50_90:
+      - 4.7
+      - 8.0
+      - 8.0
+    mid|secondary:
+      n: 11
+      q10_50_90:
+      - 4.0
+      - 5.0
+      - 14.0
+    top|principal:
+      n: 103
+      q10_50_90:
+      - 4.0
+      - 6.67
+      - 8.0
+    top|secondary:
+      n: 88
+      q10_50_90:
+      - 4.0
+      - 5.33
+      - 8.0
+  by_class:
+    principal:
+      n: 164
+      q10_50_90:
+      - 4.0
+      - 6.0
+      - 8.0
+    secondary:
+      n: 137
+      q10_50_90:
+      - 4.0
+      - 5.0
+      - 8.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 98
+    excluded:
+      R': 46
+fig13_no_0405:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 39
+      q10_50_90:
+      - 3.87
+      - 6.0
+      - 8.2
+    bass|secondary:
+      n: 36
+      q10_50_90:
+      - 3.67
+      - 4.0
+      - 6.67
+    mid|principal:
+      n: 18
+      q10_50_90:
+      - 4.7
+      - 8.0
+      - 8.0
+    mid|secondary:
+      n: 8
+      q10_50_90:
+      - 3.7
+      - 4.33
+      - 5.33
+    top|principal:
+      n: 103
+      q10_50_90:
+      - 4.0
+      - 6.67
+      - 8.0
+    top|secondary:
+      n: 85
+      q10_50_90:
+      - 4.0
+      - 5.33
+      - 8.0
+  by_class:
+    principal:
+      n: 160
+      q10_50_90:
+      - 4.0
+      - 6.0
+      - 8.0
+    secondary:
+      n: 129
+      q10_50_90:
+      - 4.0
+      - 5.0
+      - 8.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 87
+    excluded:
+      R': 39
+fig3:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 43
+      q10_50_90:
+      - 3.56
+      - 6.0
+      - 8.8
+    bass|secondary:
+      n: 38
+      q10_50_90:
+      - 3.8
+      - 4.0
+      - 7.3
+    mid|principal:
+      n: 18
+      q10_50_90:
+      - 4.7
+      - 8.0
+      - 8.0
+    mid|secondary:
+      n: 11
+      q10_50_90:
+      - 4.0
+      - 5.0
+      - 14.0
+    top|principal:
+      n: 103
+      q10_50_90:
+      - 4.0
+      - 6.67
+      - 8.0
+    top|secondary:
+      n: 88
+      q10_50_90:
+      - 4.0
+      - 5.33
+      - 8.0
+  by_class:
+    principal:
+      n: 164
+      q10_50_90:
+      - 4.0
+      - 6.0
+      - 8.0
+    secondary:
+      n: 137
+      q10_50_90:
+      - 4.0
+      - 5.0
+      - 8.0
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 166
+    excluded:
+      R': 46
+bwv846:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class: {}
+  by_class: {}
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 68
+    excluded: {}
+m11:
+  unit: 'attacks per whole note (a 4/4 bar: attacks per bar)'
+  population: sounding non-runner voice-bars of lone-runner bars, the last bar left out; a T voice-bar is silent, so it is
+    outside the population, not excluded
+  banded_role: C
+  vocabulary:
+  - C
+  - H
+  excluded:
+  - R'
+  by_runner_seat_and_class:
+    bass|principal:
+      n: 10
+      q10_50_90:
+      - 4.0
+      - 6.0
+      - 8.6
+    bass|secondary:
+      n: 14
+      q10_50_90:
+      - 3.0
+      - 4.0
+      - 6.27
+    mid|principal:
+      n: 2
+      q10_50_90:
+      - 7.2
+      - 9.33
+      - 11.47
+    mid|secondary:
+      n: 2
+      q10_50_90:
+      - 4.07
+      - 4.33
+      - 4.6
+    top|principal:
+      n: 14
+      q10_50_90:
+      - 3.3
+      - 6.33
+      - 7.7
+    top|secondary:
+      n: 14
+      q10_50_90:
+      - 4.0
+      - 5.83
+      - 8.7
+  by_class:
+    principal:
+      n: 26
+      q10_50_90:
+      - 4.0
+      - 6.0
+      - 8.0
+    secondary:
+      n: 30
+      q10_50_90:
+      - 3.0
+      - 4.0
+      - 8.1
+  voice_bars_not_banded:
+    in_vocabulary:
+      H: 20
+    excluded:
+      R': 17

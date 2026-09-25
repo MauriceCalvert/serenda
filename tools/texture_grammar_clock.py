@@ -19,6 +19,14 @@ Definitions (wf3 m1_clock, unchanged):
     `swap_halves_at`), else LATE; its position quintile is int(5 x bar / bars);
   * a TURN is a maximal run of one lone owner, broken by any non-lone bar; its third is int(3 x start / bars).
 
+THE CLOCK POPULATION (sec 4.4, N=3; re-staged 2026-09-25 for S2, sec 10 S0). A plan draws one per-piece rate
+from the population's TRADING pieces, so each population's clock also stages `trading_rates` -- its per-piece
+rates less the non-trading class and less every piece with no pair, the reading sec 9 owed -- and
+`trading_rates_outer`, the same over the OUTER pair definition: an adjacent bar pair counts only when both bars
+are a lone TOP or a lone BASS runner, the pair prelude3's owner schedule can realise (it seats the runner top or
+bass, never the middle). At N=2 every lone owner is outer, so the two readings are one. The class is not decided
+here (above): `trading_readings` takes it from `non_trading.yaml`'s one decision.
+
 Pre-stated tests (written before their results were read):
   * LATE SHORTENING: a per-piece sign test over pieces with >= 3 adjacent pairs on each side of the press
     point; shortening is SUPPORTED only when late > early in more pieces than a fair coin gives at one-sided
@@ -31,7 +39,7 @@ from __future__ import annotations
 import collections
 import statistics
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Collection, Mapping, Sequence
 
 import nvoice_corpus as nc
 from nvoice_rank import RANK_NAMES
@@ -50,6 +58,14 @@ NEGATIVE_SOURCE = "prelude_voices.md sec 4.3 (negative results), sec 3.5, sec 10
 NON_TRADING_ELSEWHERE = ("decided once for all N from the DESIGN population's pooled rate: "
                          "mine_texture_grammar.non_trading_class -> non_trading.yaml (sec 4.3/4.4). "
                          "This report's per_piece counts are its input; it is not a per-population verdict.")
+WHOLE_CHAIN_PAIRS = ("adjacent lone-runner bar pairs, the chain reset by any non-lone bar (sec 3.5's clock); a "
+                     "change is a pair whose two lone owners differ")
+OUTER_PAIRS = ("adjacent bar pairs whose two bars are each a lone TOP or a lone BASS runner; a pair with a lone "
+               "MIDDLE owner or a non-lone bar is no pair; a change is a pair whose two owners differ. The pair "
+               "prelude3's owner schedule can realise: it seats the runner top or bass, never the middle (sec 4.4)")
+TRADING_POPULATION = ("the population's pieces less the non-trading class (non_trading.yaml `class`, decided once "
+                      "for all N) and less every piece with no pair; one rate per piece, unweighted (the clock "
+                      "draws a per-piece rate, never a pooled one)")
 
 
 def runner_states(piece: nc.NVoicePiece) -> list[tuple[int, ...]]:
@@ -196,9 +212,48 @@ def turn_ratio(clocks: Sequence[PieceClock], voices: int) -> dict[str, object]:
             "engine_constant_2v": "TWO_VOICE_UPPER_LOWER_RATIO 2.27 measures onset counts, a different quantity (sec 3.5)"}
 
 
+def outer_changes(piece: nc.NVoicePiece) -> tuple[int, int]:
+    """(changes, pairs) over OUTER pairs (module docstring, THE CLOCK POPULATION): adjacent bars that are each a
+    lone top or a lone bass runner."""
+    outer = (0, len(piece.voices) - 1)
+    states = runner_states(piece)
+    pairs = [(a[0], z[0]) for a, z in zip(states, states[1:])
+             if len(a) == 1 and len(z) == 1 and a[0] in outer and z[0] in outer]
+    return sum(1 for a, z in pairs if a != z), len(pairs)
+
+
+def trading_reading(rows: Sequence[Mapping[str, object]], *, non_trading: Collection[str],
+                    pair_definition: str) -> dict[str, object]:
+    """One pair definition's clock population (module docstring): per-piece (movement, changes, pairs) rows less the
+    non-trading class and less every piece with no pair, with the quantiles of the per-piece rates."""
+    assert all(0 <= row["changes"] <= row["pairs"] for row in rows), (
+        f"trading_reading: a row counts more changes than pairs: {[r for r in rows if r['changes'] > r['pairs']]}")
+    trading = [row for row in rows if row["movement"] not in non_trading]
+    kept = [row for row in trading if row["pairs"]]
+    changes, pairs = sum(row["changes"] for row in kept), sum(row["pairs"] for row in kept)
+    return {"pair_definition": pair_definition, "population": TRADING_POPULATION,
+            "excluded_non_trading": sorted(row["movement"] for row in rows if row["movement"] in non_trading),
+            "excluded_no_pairs": sorted(row["movement"] for row in trading if not row["pairs"]),
+            "pieces": len(kept),
+            "rows": [{"movement": row["movement"], "changes": row["changes"], "pairs": row["pairs"],
+                      "rate": st.share(row["changes"], row["pairs"])} for row in kept],
+            "q10_50_90": st.quantiles([row["changes"] / row["pairs"] for row in kept]),
+            "pooled": {"changes": changes, "pairs": pairs, "rate": st.share(changes, pairs)}}
+
+
+def trading_readings(clock: Mapping[str, object], *, non_trading: Collection[str]) -> dict[str, object]:
+    """A population's two clock-population readings, from the per-piece counts `clock_report` staged: the whole
+    lone-runner chain (`trading_rates`) and the outer pairs (`trading_rates_outer`)."""
+    return {"trading_rates": trading_reading(clock["per_piece"], non_trading=non_trading,
+                                             pair_definition=WHOLE_CHAIN_PAIRS),
+            "trading_rates_outer": trading_reading(clock["outer_owner_change"]["per_piece"], non_trading=non_trading,
+                                                   pair_definition=OUTER_PAIRS)}
+
+
 def clock_report(pieces: Sequence[nc.NVoicePiece], voices: int, press: float) -> dict[str, object]:
     names = RANK_NAMES[voices]
     clocks = [piece_clock(p, press) for p in pieces]
+    outer = [(p.key.label, *outer_changes(p)) for p in pieces]
     sets: collections.Counter = collections.Counter(state_name(s, voices) for p in pieces for s in runner_states(p))
     owners: collections.Counter = collections.Counter(names[r] for c in clocks for r in c.lone)
     rates = [c.changes / c.pairs for c in clocks if c.pairs]
@@ -227,4 +282,8 @@ def clock_report(pieces: Sequence[nc.NVoicePiece], voices: int, press: float) ->
                        "mean_tenure": (round(statistics.mean(t.length for t in c.turns), st.QUANTILE_PLACES)
                                        if c.turns else None)}
                       for c in clocks],
+        "outer_owner_change": {"pair_definition": OUTER_PAIRS, "changes": sum(c for _, c, _ in outer),
+                               "pairs": sum(n for _, _, n in outer),
+                               "pooled_rate": st.share(sum(c for _, c, _ in outer), sum(n for _, _, n in outer)),
+                               "per_piece": [{"movement": label, "changes": c, "pairs": n} for label, c, n in outer]},
     }
