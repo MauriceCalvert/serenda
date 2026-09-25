@@ -3742,8 +3742,11 @@ the L1 plan in A, .037, below the tip's .043 where §7 put it between the tip's 
 
 This section was written on `s/cello-c2` at `a537c8cce`: C3's three build commits and their review fix (§12.2). It was
 written **before any note of a registered pair exists under C3**. Nothing composed E 1002, F minor 1006, E♭ 1012 or F♯
-minor 1002: no `tools/compose.py` run, no `draw_walk`, no `build_spans`, and no compose stream on the built tree. **The
-disclosures, each checked against `output\c3\`:**
+minor 1002: no `tools/compose.py` run and no compose stream on the built tree. Their placements were read through the
+engine only on content streams other than the compose stream (`engine_line`, which calls `build_spans` and
+`draw_walk`): `output\c3\build\tools\expect_cello.py` on streams 1-200 for the expectation file's registered bars,
+and the streams 1-40 of §12.2's measurements (the registration check's D1, correcting this sentence's first text).
+**The disclosures, each checked against `output\c3\`:**
 - **A♭ major 1012 was composed as a probe during C2**, as §11.3 records: among D2's design probes, and among S5's and
   S5a's non-registered probes, the last on C2's built tree.
   - **Nothing has composed it since.** No `.note` of it exists under `output\c3\`. The C3 build kept its compose
@@ -3762,7 +3765,10 @@ disclosures, each checked against `output\c3\`:**
   - The study's and designers' censuses kept the four pairs' compose streams back (their `lines 5` rows), and so did
     the C3 build (§12.2, departure 6).
 - **After this commit `tests/solo_line_passage_test.py` joins the gate.** It computes the four compose streams in
-  memory, asserts laws and writes nothing. This registration read none of them.
+  memory, asserts laws and writes nothing. This registration read none of them. So did two runs of the post-commit
+  gate (`output\c3\build\gate\c4post\`; the build log discloses both): `tests/solo_line_passage_reach_test.py` and
+  the passage census's four registered sampled-line ids [3, 10, 22, 24], each building the four pairs' compose
+  streams through `engine_line` and writing nothing; neither draws an alternate (registration check D3).
 
 It is §11.3's method, run on C3's tree. The evidence is in `output\c3\build\registration\`: `register.py` →
 `registration.txt`, `registration.json`, `draw_lines.txt`; `check_expect.py` → `check_expect.txt`; `seams.py` →
@@ -4033,7 +4039,9 @@ therefore its in-pitch rows above plus §11.3's C1 and C2 entries, unchanged. Th
 its statement keeps the C2 read's `i iv V i VI` with P .956. That is the four bars Bob mapped one-to-one onto 1007/1 1–4
 in C2 and called *"Family resemblance, not a copy"* (§11.4).
 
-**The pre-registered alternates, re-measured without composing them.** They are §11.3's alternates. Each shares its
+**The pre-registered alternates, re-measured without composing them.** Their fixed bars and note counts are registered
+in the gitignored `output\c3\build\registration\registration.json`, pinned here by its SHA-256 `b100ab05c4194e55af8818dc0dadd30c304b058b865c54f425a23936b195c085`; the
+COPIED branch checks an alternate against that file only while its hash matches (the registration check's D4). They are §11.3's alternates. Each shares its
 pair's seed and mode, so it draws the same frame and middle. They are used only by the COPIED branch below: each is
 composed once and read once. Their landmark lists are TAKEN from their probes, like the pairs':
 
@@ -4149,9 +4157,9 @@ the judge's, unchanged. "Certain" is a fixed bar; every other P is conditioned o
 
 | Piece | Faults that go | Faults that remain | New faults Bob may name | Verdict |
 |---|---|---|---|---|
-| **A** · E, 30 bars; only 27–28 change (P .808) | A1's second clause, *"Bar 2 then comes back unchanged at bars 27 and 28"* (27 = 2 and 28 = 2 gone, certain) | **A1** rank 1 at 2–6: 2 = 4 = 6 and 3 = 5 (P 1.000), *"it goes round the same two chords"*. **A2**, the pins a fifth apart. **A3**, the lockstep 22→23. A4, the bare fifths at 11 and 18. A5, no root-position V. A6, the climax one step up. A7, the chord-tone stencil. 23 = 13 (certain; unnamed in C2) | the arrival's leaps (11 over an octave); the I → ii block rise (.50); A (g) at risk | **NOT FIT**, P ≈ 0.07 |
+| **A** · E, 30 bars; 27–28 change for certain, bar 25 with P .067 (.808 is the single likeliest piece: the approach V I ii with the arrival I ii) | A1's second clause, *"Bar 2 then comes back unchanged at bars 27 and 28"* (27 = 2 and 28 = 2 gone, certain) | **A1** rank 1 at 2–6: 2 = 4 = 6 and 3 = 5 (P 1.000), *"it goes round the same two chords"*. **A2**, the pins a fifth apart. **A3**, the lockstep 22→23. A4, the bare fifths at 11 and 18. A5, no root-position V. A6, the climax one step up. A7, the chord-tone stencil. 23 = 13 (certain; unnamed in C2) | the arrival's leaps (11 over an octave); the I → ii block rise (.50); A (g) at risk | **NOT FIT**, P ≈ 0.07 |
 | **B** · F minor, 25 bars; the approach redrawn (four paths ≈ .25 each), the arrival `i V` (1.000) | **B4**, *"Bar 18 repeats bar 17 exactly"* (certain). **B2**, *"The close is assembled from spare parts"*, reduced to the designed return (21 = 3 and 22 = 4 gone) | **B1** rank 1, the pin 10–14 (*"Five bars of treading water."*: the same notes C1's reader called *"the best passage"*). B3, one chord per bar broken one way. B5, the augmented seconds. B6, the summit a flourish | apex − 1 at 19 (.186); 19 = 17 (.268, the waived return over the home dominant); no six-four on `V VI V` (.268); 6 = 4 and 7 = 3 (.030 each); the arrival's leaps (7) | **NOT FIT**, P ≈ 0.2 |
-| **C** · E♭, 25 bars; 20, 22 and 23 change (P .746 for exactly those) | **C1**'s 19–20 and 22–23 (certain). **C2**, *"The close is second-hand"*, reduced to the head's return | **C1** at 3–4 (4 = 3, P .987) and 5 = 2 (.996). **C3**, the mould. C4, the run without D. C6, the drumming B♭3. 18 = 8 (certain; unnamed) | the F4 ceiling strengthened (20 tops F4 at .872; 23's ii tops F4); the I → ii block rise (.40); the arrival's leaps (7); C (g)'s *"twice"* gone | **FIT**, P ≈ 0.5 |
+| **C** · E♭, 25 bars; 20, 22 and 23 change for certain, 3 with P .013 and 5–6 with P .004 (.746 is the single likeliest piece) | **C1**'s 19–20 and 22–23 (certain). **C2**, *"The close is second-hand"*, reduced to the head's return | **C1** at 3–4 (4 = 3, P .987) and 5 = 2 (.996). **C3**, the mould. C4, the run without D. C6, the drumming B♭3. 18 = 8 (certain; unnamed) | the F4 ceiling strengthened (20 tops F4 at .872; 23's ii tops F4); the I → ii block rise (.40); the arrival's leaps (7); C (g)'s *"twice"* gone | **FIT**, P ≈ 0.5 |
 | **D** · F♯ minor, 25 bars; only 22–23 change (P .891) | **D4**, the pasted close, reduced to the head's return (22 = 2 and 23 = 4 gone). **D8** addressed: the summit still falls E♯4 → C♯4 inside its bar, but the arrival's top is now F♯4, a semitone above the E♯4 in its register (SYNTHESIS §6: *"This answers Bob's D8"*) | **D1** rank 1, the lockstep 17→18 (*"a gear slip at the piece's hinge"*). **D2**, the stencil. **D3**, the pin 9–13, *"never confirmed"*. 5 = 2 (.956). D5, the pedal on C♯3. D6, the string crossings. D7 | the arrival's leaps (11); 20 = 18 (.068); 6 = 2 (.044) | **NOT FIT**, P ≈ 0.12 |
 
 - **The copies at Bob's bars**, conditioned on each read's walk:

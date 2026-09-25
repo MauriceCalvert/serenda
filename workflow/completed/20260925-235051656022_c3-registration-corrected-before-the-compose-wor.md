@@ -1,0 +1,3 @@
+## 2026-09-25 (23:50) — C3 registration corrected before the compose (wording, D1-D4)
+
+The C3 registration check (fit for the compose) found four wording defects in S12.3, corrected before the one compose as C2s were: D1 the no-draw_walk/no-build_spans sentence (the engine ran on non-compose streams only; corrected), D2 two probability labels (the likeliest piece vs exactly-those-bars; corrected, verdicts unchanged), D3 two post-commit gate runs that built the pairs compose streams in memory (disclosed), D4 the alternates fixed bars pinned by the registration files SHA-256. Docs only: no code, no rule, so this commit is the registration commit the read names.
