@@ -1,0 +1,30 @@
+decision_rule: (b) stands if at least 13 of the 24 seeds can realise a rate inside Bach's q10-q90 at some P (S0's stop inverted)
+  and at least 16/24 of the production draws land in band
+rows:
+- name: realisable_seeds
+  reading: trading_rates_outer
+  band:
+  - 0.0
+  - 0.5
+  value: 24
+  at_least: 13
+  verdict: 'yes'
+- name: in_band_draws
+  reading: trading_rates_outer
+  band:
+  - 0.0
+  - 0.5
+  value: 24
+  at_least: 16
+  verdict: 'yes'
+verdict: map (b) stands
+stop: Otherwise the clock stop fires (risk 11). S2.5's N=3 rows and runner_companions_3v.yaml are HELD, so no prelude3 plan
+  exists; the drafted clock-design question goes to the operator, and only the inert commits that bind no clock rows continue.
+beside:
+  trading_rates:
+    realisable_seeds: 24
+    matched_in_band: 16
+comparator:
+  nominal_inversion:
+    trading_rates_outer: 24
+    trading_rates: 10

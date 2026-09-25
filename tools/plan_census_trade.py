@@ -43,9 +43,10 @@ import plan_census_trade_roles as tr
 import texture_grammar_stats as st
 from common.domain import FigurationSpec
 from composition_model.device_schedule_break import _in_swap_ground
+from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.device_schedule_seat import merged_grounds
-from nvoice_plan_blocks import Block, device_blocks, planned_roles, verify_blocks
+from nvoice_plan_blocks import Block, CensusClock, device_blocks, head_clock, planned_roles, verify_blocks
 from nvoice_plan_read import DONE, Item, PlanRead
 
 MEDIAN_OUTSIDE_ON_MAJORITY = "median_outside_range_on_majority"
@@ -64,19 +65,21 @@ class Trade:
     contract: str
     total_bars: int
     migration: tr.Migration
+    clock: CensusClock              # the clock the plan was built with (HEAD's: `planned_roles` asserts it)
 
 
 def trade_inputs(*, blocks: Sequence[Block], figurations: Sequence[FigurationSpec], contract: str,
-                 total_bars: int, migration: tr.Migration) -> Trade:
-    """The inputs of both rows, with self-checks (a), (b) and (c) ASSERTED on them (`verify_blocks`)."""
+                 total_bars: int, migration: tr.Migration, clock: CensusClock) -> Trade:
+    """The inputs of both rows, with self-checks (a), (b) and (c) ASSERTED on them (`verify_blocks`), under
+    HEAD's *clock* (`planned_roles` refuses any other)."""
     verify_blocks(blocks=blocks, figurations=figurations, planned=planned_roles(
-        blocks=blocks, contract=contract, total_bars=total_bars, migration=migration))
+        blocks=blocks, contract=contract, total_bars=total_bars, migration=migration, clock=clock))
     spans = [(f, range(f.start_bar, f.start_bar + f.bars)) for f in figurations]
     return Trade(blocks=tuple(blocks), swap=tuple(tr.swap_blocks(blocks=blocks, contract=contract,
-                                                                 total_bars=total_bars)),
+                                                                 total_bars=total_bars, clock=clock)),
                  roles={bar: f.lead_role for f, bars in spans for bar in bars},
                  spun=frozenset(bar for f, bars in spans if f.spun_cell is not None for bar in bars),
-                 contract=contract, total_bars=total_bars, migration=migration)
+                 contract=contract, total_bars=total_bars, migration=migration, clock=clock)
 
 
 def _trades(t: Trade) -> bool:
@@ -85,7 +88,7 @@ def _trades(t: Trade) -> bool:
 
 def halving_row(t: Trade) -> dict[str, object]:
     press = tr.one((b.press for b in t.swap), what="press bar")
-    affected = tr.halving_affected(blocks=t.swap, migration=t.migration)
+    affected = tr.halving_affected(blocks=t.swap, migration=t.migration, clock=t.clock)
     return {"contract": t.contract, "contract_fixed": (not _trades(t)) if t.swap else None,
             "total_bars": t.total_bars, "press_bar": press,
             "sub_blocks": [{"start": b.start, "bars": b.bars, "device": b.device,
@@ -96,7 +99,8 @@ def halving_row(t: Trade) -> dict[str, object]:
 
 def trade_clock_row(t: Trade) -> dict[str, object]:
     trades = _trades(t)
-    rates = tr.sweep(blocks=t.swap, plan_roles=t.roles, spun=t.spun, migration=t.migration) if trades else []
+    rates = (tr.sweep(blocks=t.swap, plan_roles=t.roles, spun=t.spun, migration=t.migration, clock=t.clock)
+             if trades else [])
     first, run = t.migration if t.migration is not None else (None, None)
     return {"contract": t.contract, "contract_fixed": (not trades) if t.swap else None, "trades": trades,
             "sub_blocks": [{"start": b.start, "bars": b.bars, "device": b.device, "swap": b.swap} for b in t.swap],
@@ -105,9 +109,10 @@ def trade_clock_row(t: Trade) -> dict[str, object]:
             "migration": {"bar": first, "run": run,
                           "in_swap_ground": None if first is None else _in_swap_ground(blocks=list(t.blocks),
                                                                                        bar=first),
-                          "flipped_bars": tr.flipped_bars(blocks=t.swap, migration=t.migration)},
+                          "flipped_bars": tr.flipped_bars(blocks=t.swap, migration=t.migration, clock=t.clock)},
             "realised": tr.scope_rates(roles=t.roles, spun=t.spun, blocks=t.swap),
-            "head_row": tr.head_row(blocks=t.swap, plan_roles=t.roles, migration=t.migration) if trades else None,
+            "head_row": (tr.head_row(blocks=t.swap, plan_roles=t.roles, migration=t.migration, clock=t.clock)
+                         if trades else None),
             "rates": rates, "realisable_range": tr.realisable_range(rates)}
 
 
@@ -115,9 +120,10 @@ def _read_trade(read: PlanRead) -> Trade | None:
     """The proved inputs of a finished DeviceScheduleModel plan; None for any other plan (no row)."""
     if read.stage_reached != DONE or not isinstance(read.model, DeviceScheduleModel):
         return None
-    found = device_blocks(read)
+    clock = head_clock(devices=recipes().devices)
+    found = device_blocks(read, clock=clock)
     return trade_inputs(blocks=found.blocks, figurations=read.plan.figurations, contract=read.brief.contract,
-                        total_bars=read.plan.total_bars, migration=found.break_plan.migration)
+                        total_bars=read.plan.total_bars, migration=found.break_plan.migration, clock=clock)
 
 
 def measure_halving(read: PlanRead) -> list[dict[str, object]]:

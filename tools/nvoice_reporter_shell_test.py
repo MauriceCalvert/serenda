@@ -1,6 +1,6 @@
 """tools/nvoice_reporter_shell: the nvoice stage reporters' shared CLI shell -- the `genre:seeds` argument, the census
 population narrowed to a trial, the P4-approved plans, the spun-path models and population, a census artefact's rows
-with their digest, the provenance record, and the staging order.
+with their digest (one digest on an LF and a CRLF checkout), the provenance record, and the staging order.
 
 Falsifiers (E007): a malformed plan argument, a plan or an approved seed the census population does not build, a
 trial of a census genre no spun-path Form plans (it would measure nothing, silently), a census artefact with no `rows`
@@ -11,6 +11,7 @@ state is stubbed: whether the tree is clean is the environment's, not the shell'
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -70,7 +71,20 @@ def check_the_spun_population_is_the_spun_genres_plans_and_refuses_any_other_gen
         shell.spun_population(census_topic=census.DEFAULT_TOPIC, filters=[(other, (other_seed,))])
 
 
-def check_a_census_artefacts_rows_come_with_the_digest_of_the_bytes_read(tmp_path: Path) -> None:
+def check_an_artefacts_digest_is_the_same_on_an_lf_and_a_crlf_checkout(tmp_path: Path) -> None:
+    """A staged pin must reproduce on every checkout: `* text=auto` checks text out native, so the LF and the CRLF
+    copy of one content are ONE digest -- the digest of the LF bytes git stores. A content change still moves it,
+    and a lone CR is content, never read as a line end."""
+    lf, crlf, other, lone = (tmp_path / f"{name}.yaml" for name in ("lf", "crlf", "other", "lone"))
+    lf.write_bytes(b"a: 1\nb: 2\n")
+    crlf.write_bytes(b"a: 1\r\nb: 2\r\n")
+    other.write_bytes(b"a: 1\nb: 3\n")
+    lone.write_bytes(b"a: 1\rb: 2\r")
+    assert shell.file_sha256(path=lf) == shell.file_sha256(path=crlf) == hashlib.sha256(b"a: 1\nb: 2\n").hexdigest()
+    assert shell.file_sha256(path=other) != shell.file_sha256(path=lf) != shell.file_sha256(path=lone)
+
+
+def check_a_census_artefacts_rows_come_with_the_digest_of_the_file_read(tmp_path: Path) -> None:
     (tmp_path / "table.yaml").write_text(yaml.safe_dump({"summary": {}, "rows": [{"kind": "k"}]}), encoding="utf-8")
     rows, sha = shell.staged_rows(census_topic=tmp_path, name="table.yaml")
     assert (rows, sha) == ([{"kind": "k"}], shell.file_sha256(path=tmp_path / "table.yaml"))

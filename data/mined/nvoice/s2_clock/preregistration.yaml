@@ -1,0 +1,67 @@
+# PRE-REGISTRATION: S2.1, the N=3 owner clock MEASURED before any clock code (the S2 build plan, "S2.1";
+# `docs/Tier3_Design/prelude_voices.md` sec 4.4 N=3, sec 9 "Still open": the realised-clock question and the
+# trading-only quantiles).
+#
+# `tools/nvoice_s2_clock.py` reads this file FIRST, whole, before it builds a plan, and refuses one it does not
+# implement. It was authored before the tool measured anything; the run's provenance pins its sha256. NOTHING BUT
+# THE DESIGN EDITS THIS FILE, and editing it is not a code change (#0524).
+#
+# THE QUESTION. prelude3's owner clock will draw one per-piece Bach owner-change RATE (S2.5's preset rows) and
+# must turn it into a period P of the period_pair law. The rate a P REALISES over the engine's own blocks is not
+# its nominal rate (sec 3.5's worked example; S0 (v) measured the press re-roll's medians .511/.356/.242/...
+# against the nominal 1.0/.667/.5/...), so the default map (b) MATCHES the realised rate, and the nominal
+# inversion (a) is staged beside it as the comparator. Both compare a rate with a rate (L028): no bar count is
+# turned into a rate to invert, and a rate is never divided.
+#
+# THE POPULATION is S0 (v)'s -- the S0 N=2 census's prelude seeds, at their seed-drawn keys -- and it is a PROXY
+# for prelude3's blocks: no prelude3 plan exists before S2.17, and its 4/4 overlay can tile other blocks (S2.16
+# re-measures on the overlay's own). Each seed's trade blocks and migration run are HEAD's, proved against its
+# plan (`nvoice_plan_blocks.device_blocks` and `plan_census_trade.trade_inputs`, at HEAD's N=2 clock), then
+# re-rolled under the N=3 law for every P. A seed whose plan the engine refuses realises nothing: it counts toward
+# neither threshold below (so it counts against (b)), and it is listed.
+#
+# ZERO RATES (a session decision under delegation, 2026-09-25): `trading_rates_outer` holds five real 0.0 rates,
+# pieces whose outer voices never trade the figure (every change they make passes a lone-MIDDLE bar). A rate is
+# admitted on [0, 1], NOT (0, 1]: a zero is a faithful Bach measurement, never refused or excluded. Drawn, it is
+# the NAMED case `no_outer_owner_change`, and both maps take it by the same nearest-rate rule as any other rate --
+# to the P whose rate lies nearest 0 -- never by a division and never as a sentinel P.
+schema: nvoice_s2_clock_preregistration
+version: 1
+source: the S2 build plan, S2.1; prelude_voices.md sec 4.4 (N=3), sec 9 (Still open)
+population:
+  census_topic: data/mined/nvoice/plan_census_2v
+  genre: prelude
+  seeds: {first: 1, last: 24}
+  proxy: S0 (v)'s prelude seeds stand in for prelude3's blocks, which do not exist before S2.17; S2.16 re-measures
+    on the prelude3 overlay's own 4/4 blocks
+law:
+  law: period_pair
+  ratio: 1.6
+  coprime: 7
+  halves_at: null
+  as_written: the N=3 law -- ratio 1.60, key 7, halves_at None, each seed's own migration run
+referent:
+  topic: data/mined/nvoice/texture_3v
+  artefact: clock.yaml
+  population: fig13
+  decision: trading_rates_outer
+  beside: trading_rates
+definitions:
+  # map (b), the default: the drawn rate goes to the P in 1..8 whose REALISED rate over the seed's own blocks lies
+  # nearest it
+  map: realised_rate_matching
+  # map (a), the comparator: the P in 1..8 whose NOMINAL rate (two owner changes per role cycle, sec 3.5) lies
+  # nearest it
+  comparator: nominal_inversion
+  # the realised rate the map matches and the band judges: the census's R6 whole-piece chain; trade_only beside
+  rate_scope: whole_piece_chain
+  # two periods equally near the drawn rate: the smaller wins
+  tie: smaller_period
+decision:
+  realisable_seeds: 13
+  in_band_draws: 16
+  as_written: (b) stands if at least 13 of the 24 seeds can realise a rate inside Bach's q10-q90 at some P (S0's
+    stop inverted) and at least 16/24 of the production draws land in band
+stop: Otherwise the clock stop fires (risk 11). S2.5's N=3 rows and runner_companions_3v.yaml are HELD, so no
+  prelude3 plan exists; the drafted clock-design question goes to the operator, and only the inert commits that
+  bind no clock rows continue.

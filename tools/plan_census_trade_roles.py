@@ -6,9 +6,11 @@ owner-change rate each period P in 1..8 REALISES over the seed's actual trade bl
 says why that is not the nominal 2/(P+b(P)): every block restarts on the top voice, the last turn is cut at the
 block's end, and the migration overrides roles. Nothing here restates HEAD's schedule. A block's roles are
 `nvoice_plan_blocks.block_roles`, which is production's own `swap_roles` followed by the migration run
-(`migrated`, planner.device_schedule_owner). Its bass turn is `bass_led_bars` at the N=2 clock's ratio,
-TWO_VOICE_UPPER_LOWER_RATIO, the one turn ratio built (registration token `two_voice_upper_lower`, build plan
-R7). A sweep changes only the period it hands over.
+(`migrated`, planner.device_schedule_owner). Its bass turn is `bass_led_bars` at the ratio of the CLOCK the caller
+hands (`nvoice_plan_blocks.CensusClock`, one value threaded through `swap_blocks`, `roll` and every function that
+rolls): the N=2 census hands `head_clock`, whose ratio is TWO_VOICE_UPPER_LOWER_RATIO (registration token
+`two_voice_upper_lower`, build plan R7), and S2.1's N=3 measurement (`nvoice_s2_clock`) the N=3 law's 1.60 with no
+halving. A sweep changes only the period it hands over.
 
 THE RATE (registration `definitions.rate_scope`, build plan R6). Both scopes are staged:
 - `whole_piece_chain` applies sec 3.5's clock to plan owners. A change is an adjacent pair of SPUN bars whose
@@ -25,7 +27,7 @@ from typing import Iterable, Mapping, Sequence
 
 from composition_model.device_schedule_geometry import recipes
 from device_schedule.device_schedule_contract import swap_period
-from nvoice_plan_blocks import Block, block_roles
+from nvoice_plan_blocks import Block, CensusClock, block_roles
 from planner.device_schedule_owner import press_bar
 from texture_grammar_stats import SHARE_PLACES
 
@@ -47,23 +49,25 @@ class SwapBlock:
     bars: int
     device: str
     swap: int | None     # HEAD's period under the piece's contract; None = the contract fixes the division
-    press: int | None    # the piece's press bar for this recipe (HEAD's press_bar); None = it never halves
+    press: int | None    # the piece's press bar under the clock's halving (HEAD's press_bar); None = it never halves
 
 
-def swap_blocks(*, blocks: Sequence[Block], contract: str, total_bars: int) -> list[SwapBlock]:
-    """The blocks whose recipe trades (it has a swap period), each with HEAD's period and press bar."""
+def swap_blocks(*, blocks: Sequence[Block], contract: str, total_bars: int, clock: CensusClock) -> list[SwapBlock]:
+    """The blocks whose recipe trades (it has a swap period), each with HEAD's period and the press bar of
+    *clock*'s halving (None under a clock that never halves)."""
     picked = [(start, bars, device, recipes().device(device)) for start, bars, device in blocks]
     return [SwapBlock(start=start, bars=bars, device=device,
                       swap=swap_period(contract=contract, recipe_swap=recipe.swap_period_bars),
-                      press=press_bar(halves_at=recipe.swap_halves_at, total_bars=total_bars))
+                      press=press_bar(halves_at=clock.halves_at, total_bars=total_bars))
             for start, bars, device, recipe in picked if recipe.swap_period_bars is not None]
 
 
-def roll(*, blocks: Sequence[SwapBlock], period: int | None, halving: str, migration: Migration) -> dict[int, str]:
-    """bar -> lead role over *blocks*. Each block restarts on the soprano, as `plan_owner_schedule` does. Its
-    period is *period*, or each block's own HEAD period when that is None; a fixed contract's None is kept, so
-    such a block never trades. The period halves from the press bar, or never. The roles are then migrated
-    (*migration* None gives the pre-migrate roles)."""
+def roll(*, blocks: Sequence[SwapBlock], period: int | None, halving: str, migration: Migration,
+         clock: CensusClock) -> dict[int, str]:
+    """bar -> lead role over *blocks*, at *clock*'s ratio and key. Each block restarts on the soprano, as
+    `plan_owner_schedule` does. Its period is *period*, or each block's own HEAD period when that is None; a fixed
+    contract's None is kept, so such a block never trades. The period halves from the block's press bar, or never.
+    The roles are then migrated (*migration* None gives the pre-migrate roles)."""
     assert period is None or (type(period) is int and period in PERIODS), (
         f"roll: period {period!r} is outside the census's P in {PERIODS.start}..{PERIODS.stop - 1}")
     assert halving in HALVINGS, f"roll: halving {halving!r} is not one of {HALVINGS}"
@@ -72,7 +76,7 @@ def roll(*, blocks: Sequence[SwapBlock], period: int | None, halving: str, migra
         swap = b.swap if period is None or b.swap is None else period
         out.update(zip(range(b.start, b.start + b.bars), block_roles(
             start=b.start, bars=b.bars, swap=swap, halve_from=b.press if halving == PRESS else None,
-            migration=migration)))
+            migration=migration, clock=clock)))
     return out
 
 
@@ -82,18 +86,20 @@ def differing(a: Mapping[int, str], b: Mapping[int, str]) -> list[int]:
     return sorted(bar for bar in a if a[bar] != b[bar])
 
 
-def halving_affected(*, blocks: Sequence[SwapBlock], migration: Migration) -> dict[str, list[int]]:
+def halving_affected(*, blocks: Sequence[SwapBlock], migration: Migration,
+                     clock: CensusClock) -> dict[str, list[int]]:
     """(iv): the bars HEAD's press-bar halving changes. Each map is rolled with and without the halving, and
     they are compared before the migration and after it (registration `definitions.halving_roles`, R5)."""
-    return {scope: differing(*(roll(blocks=blocks, period=None, halving=h, migration=m) for h in HALVINGS))
+    return {scope: differing(*(roll(blocks=blocks, period=None, halving=h, migration=m, clock=clock)
+                               for h in HALVINGS))
             for scope, m in ((PRE_MIGRATE, None), (POST_MIGRATE, migration))}
 
 
-def flipped_bars(*, blocks: Sequence[SwapBlock], migration: Migration) -> list[int]:
+def flipped_bars(*, blocks: Sequence[SwapBlock], migration: Migration, clock: CensusClock) -> list[int]:
     """(v): the bars the migration ACTUALLY flips in HEAD's schedule. A bar its run covers that already led
     from the bass is not one."""
-    return differing(roll(blocks=blocks, period=None, halving=PRESS, migration=None),
-                     roll(blocks=blocks, period=None, halving=PRESS, migration=migration))
+    return differing(roll(blocks=blocks, period=None, halving=PRESS, migration=None, clock=clock),
+                     roll(blocks=blocks, period=None, halving=PRESS, migration=migration, clock=clock))
 
 
 def scope_rates(*, roles: Mapping[int, str], spun: frozenset[int],
@@ -112,14 +118,14 @@ def _rate(*, roles: Mapping[int, str], pairs: Sequence[tuple[int, int]]) -> dict
 
 
 def sweep(*, blocks: Sequence[SwapBlock], plan_roles: Mapping[int, str], spun: frozenset[int],
-          migration: Migration) -> list[dict[str, object]]:
-    """The (v) table. For every P and halving the swap blocks are re-rolled and migrated; every other bar
-    keeps the plan's own lead role."""
+          migration: Migration, clock: CensusClock) -> list[dict[str, object]]:
+    """The (v) table. For every P and halving the swap blocks are re-rolled at *clock* and migrated; every
+    other bar keeps the plan's own lead role."""
     assert blocks and all(b.swap is not None for b in blocks), (
         f"sweep: the P sweep applies only where the contract trades; got swap blocks "
         f"{[(b.start, b.bars, b.swap) for b in blocks]}")
     return [{"P": p, "halving": h, **scope_rates(
-        roles={**plan_roles, **roll(blocks=blocks, period=p, halving=h, migration=migration)},
+        roles={**plan_roles, **roll(blocks=blocks, period=p, halving=h, migration=migration, clock=clock)},
         spun=spun, blocks=blocks)} for p in PERIODS for h in HALVINGS]
 
 
@@ -135,12 +141,13 @@ def _scope(row: Mapping[str, object], scope: str) -> Mapping[str, object]:
     return got
 
 
-def head_row(*, blocks: Sequence[SwapBlock], plan_roles: Mapping[int, str], migration: Migration) -> dict[str, object]:
+def head_row(*, blocks: Sequence[SwapBlock], plan_roles: Mapping[int, str], migration: Migration,
+             clock: CensusClock) -> dict[str, object]:
     """The sweep row at HEAD's own period with the press halving IS the plan's schedule. It is ASSERTED
     bar for bar: this is the P=2/press equality, which is build plan sec 2.4 self-check (c) seen from the
     sweep."""
     period = one((b.swap for b in blocks), what="swap period")
-    rolled = roll(blocks=blocks, period=period, halving=PRESS, migration=migration)
+    rolled = roll(blocks=blocks, period=period, halving=PRESS, migration=migration, clock=clock)
     wrong = {bar: (role, plan_roles.get(bar)) for bar, role in sorted(rolled.items()) if plan_roles.get(bar) != role}
     assert not wrong, f"head_row: the P={period}/{PRESS} row is not the plan's roles, bar -> (row, plan): {wrong}"
     return {"P": period, "halving": PRESS, "equals_plan": True, "bars_checked": len(rolled)}

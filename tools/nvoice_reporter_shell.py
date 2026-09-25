@@ -10,8 +10,9 @@ measures the S0 plan census's population (`nvoice_s1_3_reporter`, `nvoice_s1_4_r
   spun_models        genre -> model for every live genre on a spun-path Form, read off the genre files;
   spun_population    the reporters that COMPOSE a plan (S1.5a, S1.5b): those models and the population's plans of
                      their genres, a trial's `--plans` of any other genre REFUSED, never silently dropped;
-  file_sha256        a census artefact's digest, for the provenance;
-  staged_rows        a census artefact's `rows` and the digest of the very bytes they were read from;
+  file_sha256        a census artefact's digest, for the provenance, as git stores the file (CRLF read as LF), so a
+                     pin is one on every checkout;
+  staged_rows        a census artefact's `rows` and the digest of the file they were read from;
   MATCH, MISMATCH    a census cross-check's verdict;
   provenance_record  the generic half of a composing reporter's provenance (S1.5a, S1.5b): the run, its plans, the
                      census digests, the draw path ASSERTED clean; the caller adds its own columns and digests, never
@@ -24,7 +25,6 @@ The census topic is the caller's (`census_nvoice_plans.DEFAULT_TOPIC`), passed i
 from __future__ import annotations
 
 import datetime
-import hashlib
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -33,6 +33,7 @@ import yaml
 from common.testing.spun_plans import genres_on, spun_path_forms
 from composition_model import MODELS
 from composition_model.base import CompositionModel
+from corpus.tools.canonical.canonical_inputs import text_digest_of
 from nvoice_code_state import (PLAN_MEASUREMENT_ROOTS, REPO, dirty_paths, import_closure, plan_draw_state,
                                write_plan_provenance)
 from nvoice_plan_population_load import POPULATION_FILE, PlanKey, load_plan_population
@@ -89,20 +90,25 @@ def spun_population(*, census_topic: Path, filters: Sequence[tuple[str, tuple[in
 
 
 def file_sha256(*, path: Path) -> str:
-    """The file's sha256 hex digest."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """A staged YAML artefact's sha256 hex digest AS GIT STORES IT, every CRLF read as LF: the corpus build's one
+    text-digest rule (`corpus.tools.canonical.canonical_inputs.text_digest_of`, which refuses a non-YAML path).
+    `* text=auto` stores text LF and checks it out native, so a digest of the raw bytes would name the CHECKOUT, not
+    the file, and a staged pin would reproduce on no other checkout (a Windows one reads CRLF). Every nvoice plan
+    provenance pin is this digest: the census's (`census_nvoice_plans`), the reporters' and S2.1's."""
+    return text_digest_of(path=str(path))
 
 
 def staged_rows(*, census_topic: Path, name: str) -> tuple[list[Mapping[str, object]], str]:
-    """The census artefact *name*'s `rows` and the sha256 of the very bytes they were read from, so the provenance
-    stamps what the cross-check read. An artefact with no `rows` list of mappings is refused -- re-stage the census."""
+    """The census artefact *name*'s `rows` and the digest (`file_sha256`) of the file they were read from, so the
+    provenance stamps what the cross-check read. An artefact with no `rows` list of mappings is refused -- re-stage
+    the census."""
     path = census_topic / name
-    data = path.read_bytes()
-    artefact = yaml.safe_load(data.decode("utf-8"))
+    digest = file_sha256(path=path)
+    artefact = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(artefact, dict) and isinstance(artefact.get("rows"), list) and all(
         isinstance(row, dict) for row in artefact["rows"]), (
         f"nvoice reporter: {path} holds no `rows` list of mappings -- re-stage the census (census_nvoice_plans)")
-    return artefact["rows"], hashlib.sha256(data).hexdigest()
+    return artefact["rows"], digest
 
 
 def provenance_record(*, tool: str, topic: Path, census_topic: Path, keys: Sequence[PlanKey],

@@ -1,0 +1,185 @@
+{
+ "tool": "tools/nvoice_s2_clock.py",
+ "run_at": "2026-09-25T08:43:23+02:00",
+ "registration_sha256": "9502cf8da2aac2fab7fd48650f90e769fdb7c28ee6e18d8d9fdcb2f386962c93",
+ "population_sha256": "280bdb81e29b368d09e5a12d84a75814501cb3abc60c64b5b31d6545cace7ddc",
+ "plans": [
+  {
+   "genre": "prelude",
+   "seed": 1,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 2,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 3,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 4,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 5,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 6,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 7,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 8,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 9,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 10,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 11,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 12,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 13,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 14,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 15,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 16,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 17,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 18,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 19,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 20,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 21,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 22,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 23,
+   "home_key": null,
+   "stage_reached": "done"
+  },
+  {
+   "genre": "prelude",
+   "seed": 24,
+   "home_key": null,
+   "stage_reached": "done"
+  }
+ ],
+ "refused": [],
+ "cross_checks": {
+  "owner_bars_checked": 565,
+  "device_plans_proved": 24
+ },
+ "code": {
+  "head": "ca1b80b1b11d9c1d041fc5c7b79300d2168f10d5",
+  "import_closure_files": 763,
+  "import_closure_scan_roots": [
+   "src",
+   "data"
+  ],
+  "dirty_draw_path_files": [],
+  "dirty_import_closure_files": [],
+  "dirty_draw_path_data_files": []
+ },
+ "dirty_measurement_files": [
+  "tools/nvoice_plan_blocks.py",
+  "tools/nvoice_reporter_shell.py",
+  "tools/nvoice_s2_clock.py",
+  "tools/plan_census_trade.py",
+  "tools/plan_census_trade_roles.py"
+ ],
+ "census_topic": "data/mined/nvoice/plan_census_2v",
+ "referent": {
+  "path": "data/mined/nvoice/texture_3v/clock.yaml",
+  "sha256": "8379353b133e5627486be16a5220a80302bbe2f2aa4efc9b5c7897765292e5c1"
+ },
+ "artefacts": [
+  "clock_n3.yaml",
+  "predictions.yaml",
+  "provenance.json"
+ ]
+}

@@ -1,0 +1,3430 @@
+law:
+  ratio: 1.6
+  coprime: 7
+  halves_at: null
+  rate_scope: whole_piece_chain
+readings:
+  trading_rates_outer:
+    band:
+    - 0.0
+    - 0.5
+    rows: 10
+    zero_rates: 5
+  trading_rates:
+    band:
+    - 0.19
+    - 0.56
+    rows: 10
+    zero_rates: 0
+nominal_by_period:
+  1: 1.0
+  2: 0.667
+  3: 0.4
+  4: 0.333
+  5: 0.25
+  6: 0.2
+  7: 0.182
+  8: 0.154
+summary:
+  seeds: 24
+  built: 24
+  refused: []
+  by_reading:
+    trading_rates_outer:
+      realisable_seeds: 24
+      unrealisable: []
+      cases:
+        trading: 9
+        no_outer_owner_change: 15
+      zero_draws_realising_none:
+        matched: 3
+        nominal: 3
+      matched_in_band: 24
+      matched_out_of_band: []
+      nominal_in_band: 24
+      nominal_out_of_band: []
+    trading_rates:
+      realisable_seeds: 24
+      unrealisable: []
+      cases:
+        trading: 24
+        no_outer_owner_change: 0
+      zero_draws_realising_none:
+        matched: 0
+        nominal: 0
+      matched_in_band: 16
+      matched_out_of_band:
+      - 4
+      - 9
+      - 10
+      - 12
+      - 15
+      - 16
+      - 20
+      - 21
+      nominal_in_band: 10
+      nominal_out_of_band:
+      - 1
+      - 4
+      - 5
+      - 6
+      - 8
+      - 9
+      - 11
+      - 13
+      - 15
+      - 18
+      - 19
+      - 21
+      - 22
+      - 24
+  realised_median_by_period:
+    whole_piece_chain:
+      1:
+        median: 0.511
+        seeds: 24
+      2:
+        median: 0.348
+        seeds: 24
+      3:
+        median: 0.191
+        seeds: 24
+      4:
+        median: 0.174
+        seeds: 24
+      5:
+        median: 0.161
+        seeds: 24
+      6:
+        median: 0.091
+        seeds: 24
+      7:
+        median: 0.087
+        seeds: 24
+      8:
+        median: 0.085
+        seeds: 24
+    trade_only:
+      1:
+        median: 0.76
+        seeds: 24
+      2:
+        median: 0.538
+        seeds: 24
+      3:
+        median: 0.262
+        seeds: 24
+      4:
+        median: 0.223
+        seeds: 24
+      5:
+        median: 0.167
+        seeds: 24
+      6:
+        median: 0.154
+        seeds: 24
+      7:
+        median: 0.083
+        seeds: 24
+      8:
+        median: 0.08
+        seeds: 24
+rows:
+- genre: prelude
+  seed: 1
+  key: Bb
+  total_bars: 29
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 6
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 7
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.5748170597802481
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 26
+      rate: 0.385
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.25
+        case: trading
+      matched:
+        P: 2
+        realised: 0.231
+        in_band: 'yes'
+      nominal:
+        P: 5
+        realised: 0.154
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.4
+        case: trading
+      matched:
+        P: 1
+        realised: 0.385
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.154
+        in_band: 'no'
+- genre: prelude
+  seed: 2
+  key: F
+  total_bars: 23
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 6
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.2208396109351135
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 20
+      rate: 0.5
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 4
+      pairs: 11
+      rate: 0.364
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 5
+        realised: 0.1
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.1
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      drawn:
+        rate: 0.3
+        case: trading
+      matched:
+        P: 2
+        realised: 0.2
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.2
+        in_band: 'yes'
+- genre: prelude
+  seed: 3
+  key: Bb
+  total_bars: 23
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 8
+    bars: 8
+    device: D.trade
+    press: null
+  migration:
+    bar: 8
+    run: 4
+  u: 0.41510608768892465
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 20
+      rate: 0.6
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 20
+      rate: 0.4
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 7
+    whole_piece_chain:
+      changes: 4
+      pairs: 20
+      rate: 0.2
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 20
+      rate: 0.1
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 8
+        realised: 0.1
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.1
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      drawn:
+        rate: 0.4
+        case: trading
+      matched:
+        P: 2
+        realised: 0.4
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.2
+        in_band: 'yes'
+- genre: prelude
+  seed: 4
+  key: Bb
+  total_bars: 21
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 6
+    bars: 2
+    device: D.trade
+    press: null
+  - start: 8
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 11
+    bars: 2
+    device: D.trade
+    press: null
+  - start: 13
+    bars: 3
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.7001107775394529
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 18
+      rate: 0.667
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 18
+      rate: 0.333
+    trade_only:
+      changes: 4
+      pairs: 10
+      rate: 0.4
+  - P: 3
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 1
+      pairs: 10
+      rate: 0.1
+  - P: 4
+    whole_piece_chain:
+      changes: 2
+      pairs: 18
+      rate: 0.111
+    trade_only:
+      changes: 1
+      pairs: 10
+      rate: 0.1
+  - P: 5
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 18
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 2
+        realised: 0.333
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.111
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 1
+        realised: 0.667
+        in_band: 'no'
+      nominal:
+        P: 3
+        realised: 0.111
+        in_band: 'no'
+- genre: prelude
+  seed: 5
+  key: Eb
+  total_bars: 25
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 7
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.3089677153795076
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 7
+        realised: 0.091
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.091
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 2
+        realised: 0.364
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.182
+        in_band: 'no'
+- genre: prelude
+  seed: 6
+  key: F
+  total_bars: 17
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 5
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 13
+    bars: 1
+    device: D.trade
+    press: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.2205811567004189
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 13
+      pairs: 14
+      rate: 0.929
+    trade_only:
+      changes: 10
+      pairs: 10
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 6
+      pairs: 10
+      rate: 0.6
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 3
+      pairs: 10
+      rate: 0.3
+  - P: 4
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 5
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 6
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 7
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 10
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 4
+        realised: 0.0
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.0
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      - 3
+      drawn:
+        rate: 0.3
+        case: trading
+      matched:
+        P: 2
+        realised: 0.429
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.0
+        in_band: 'no'
+- genre: prelude
+  seed: 7
+  key: Eb
+  total_bars: 36
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    press: null
+  - start: 12
+    bars: 4
+    device: D.trade
+    press: null
+  migration:
+    bar: 12
+    run: 4
+  u: 0.42379171028785956
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 26
+      rate: 0.462
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 26
+      rate: 0.308
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 26
+      rate: 0.231
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 26
+      rate: 0.154
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 26
+      rate: 0.077
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 7
+        realised: 0.077
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.077
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      drawn:
+        rate: 0.4
+        case: trading
+      matched:
+        P: 1
+        realised: 0.462
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.231
+        in_band: 'yes'
+- genre: prelude
+  seed: 8
+  key: Bb
+  total_bars: 37
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    press: null
+  - start: 10
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 3
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.29852753837591606
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 14
+      pairs: 34
+      rate: 0.412
+    trade_only:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 10
+      pairs: 34
+      rate: 0.294
+    trade_only:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 34
+      rate: 0.176
+    trade_only:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 34
+      rate: 0.118
+    trade_only:
+      changes: 3
+      pairs: 14
+      rate: 0.214
+  - P: 5
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 34
+      rate: 0.059
+    trade_only:
+      changes: 1
+      pairs: 14
+      rate: 0.071
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 5
+        realised: 0.059
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.059
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.3
+        case: trading
+      matched:
+        P: 2
+        realised: 0.294
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.118
+        in_band: 'no'
+- genre: prelude
+  seed: 9
+  key: C
+  total_bars: 22
+  sub_blocks:
+  - start: 1
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 6
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 11
+    bars: 5
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.0714863105164475
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 19
+      rate: 0.632
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    whole_piece_chain:
+      changes: 6
+      pairs: 19
+      rate: 0.316
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 6
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 19
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 5
+        realised: 0.0
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.0
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      drawn:
+        rate: 0.118
+        case: trading
+      matched:
+        P: 5
+        realised: 0.0
+        in_band: 'no'
+      nominal:
+        P: 8
+        realised: 0.0
+        in_band: 'no'
+- genre: prelude
+  seed: 10
+  key: F
+  total_bars: 22
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    press: null
+  - start: 7
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 10
+    bars: 6
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.7604292888634883
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 14
+      pairs: 16
+      rate: 0.875
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 10
+      pairs: 16
+      rate: 0.625
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 16
+      rate: 0.25
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 7
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 16
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 3
+        realised: 0.25
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.25
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 3
+      - 4
+      - 5
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 2
+        realised: 0.625
+        in_band: 'no'
+      nominal:
+        P: 3
+        realised: 0.25
+        in_band: 'yes'
+- genre: prelude
+  seed: 11
+  key: C
+  total_bars: 25
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    press: null
+  - start: 10
+    bars: 6
+    device: D.trade
+    press: null
+  migration:
+    bar: 10
+    run: 4
+  u: 0.3267123432992395
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 22
+      rate: 0.545
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 7
+      pairs: 13
+      rate: 0.538
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 5
+    whole_piece_chain:
+      changes: 6
+      pairs: 22
+      rate: 0.273
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 6
+        realised: 0.091
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.091
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      - 5
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 2
+        realised: 0.364
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.182
+        in_band: 'no'
+- genre: prelude
+  seed: 12
+  key: C
+  total_bars: 19
+  sub_blocks:
+  - start: 1
+    bars: 6
+    device: D.trade
+    press: null
+  - start: 7
+    bars: 8
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.7534589225609072
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 14
+      pairs: 14
+      rate: 1.0
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 14
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 3
+        realised: 0.286
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.286
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 3
+      - 4
+      - 5
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 2
+        realised: 0.571
+        in_band: 'no'
+      nominal:
+        P: 3
+        realised: 0.286
+        in_band: 'yes'
+- genre: prelude
+  seed: 13
+  key: Eb
+  total_bars: 25
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 13
+    bars: 3
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.516438409477763
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 5
+      pairs: 12
+      rate: 0.417
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.25
+        case: trading
+      matched:
+        P: 3
+        realised: 0.182
+        in_band: 'yes'
+      nominal:
+        P: 5
+        realised: 0.091
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.4
+        case: trading
+      matched:
+        P: 2
+        realised: 0.364
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.182
+        in_band: 'no'
+- genre: prelude
+  seed: 14
+  key: F
+  total_bars: 27
+  sub_blocks:
+  - start: 1
+    bars: 8
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 12
+    bars: 4
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.7647660625343655
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 24
+      rate: 0.417
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 24
+      rate: 0.25
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 2
+        realised: 0.333
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.167
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 1
+        realised: 0.417
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.25
+        in_band: 'yes'
+- genre: prelude
+  seed: 15
+  key: Bb
+  total_bars: 29
+  sub_blocks:
+  - start: 1
+    bars: 11
+    device: D.trade
+    press: null
+  - start: 12
+    bars: 4
+    device: D.trade
+    press: null
+  migration:
+    bar: 12
+    run: 4
+  u: 0.17937707709766693
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 12
+      pairs: 23
+      rate: 0.522
+    trade_only:
+      changes: 10
+      pairs: 13
+      rate: 0.769
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 6
+      pairs: 13
+      rate: 0.462
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 4
+      pairs: 13
+      rate: 0.308
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 13
+      rate: 0.231
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 13
+      rate: 0.154
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 13
+      rate: 0.077
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 7
+        realised: 0.087
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.087
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      drawn:
+        rate: 0.2
+        case: trading
+      matched:
+        P: 4
+        realised: 0.174
+        in_band: 'no'
+      nominal:
+        P: 6
+        realised: 0.174
+        in_band: 'no'
+- genre: prelude
+  seed: 16
+  key: Eb
+  total_bars: 23
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 8
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: 8
+    run: 4
+  u: 0.8737412431932349
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 17
+      rate: 0.471
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 2
+        realised: 0.471
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.235
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      drawn:
+        rate: 0.548
+        case: trading
+      matched:
+        P: 1
+        realised: 0.588
+        in_band: 'no'
+      nominal:
+        P: 2
+        realised: 0.471
+        in_band: 'yes'
+- genre: prelude
+  seed: 17
+  key: C
+  total_bars: 20
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 5
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 9
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    press: null
+  migration:
+    bar: 9
+    run: 4
+  u: 0.45919067315866513
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 17
+      rate: 0.588
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 17
+      rate: 0.353
+    trade_only:
+      changes: 5
+      pairs: 11
+      rate: 0.455
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 17
+      rate: 0.235
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 4
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 0
+      pairs: 11
+      rate: 0.0
+  - P: 5
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 17
+      rate: 0.118
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 4
+        realised: 0.118
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.118
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      - 3
+      drawn:
+        rate: 0.4
+        case: trading
+      matched:
+        P: 2
+        realised: 0.353
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.235
+        in_band: 'yes'
+- genre: prelude
+  seed: 18
+  key: Bb
+  total_bars: 27
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 8
+    bars: 2
+    device: D.trade
+    press: null
+  - start: 10
+    bars: 6
+    device: D.trade
+    press: null
+  migration:
+    bar: null
+    run: null
+  u: 0.39638746926538826
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 14
+      pairs: 24
+      rate: 0.583
+    trade_only:
+      changes: 12
+      pairs: 12
+      rate: 1.0
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 24
+      rate: 0.333
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 24
+      rate: 0.167
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 24
+      rate: 0.083
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  - P: 8
+    whole_piece_chain:
+      changes: 0
+      pairs: 24
+      rate: 0.0
+    trade_only:
+      changes: 0
+      pairs: 12
+      rate: 0.0
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 7
+        realised: 0.0
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.0
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 2
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 2
+        realised: 0.333
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.167
+        in_band: 'no'
+- genre: prelude
+  seed: 19
+  key: F
+  total_bars: 31
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    press: null
+  - start: 11
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    press: null
+  migration:
+    bar: 11
+    run: 4
+  u: 0.3312787790813141
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 28
+      rate: 0.357
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 28
+      rate: 0.286
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 28
+      rate: 0.143
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 28
+      rate: 0.071
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 6
+        realised: 0.071
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.071
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.333
+        case: trading
+      matched:
+        P: 1
+        realised: 0.357
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.143
+        in_band: 'no'
+- genre: prelude
+  seed: 20
+  key: Bb
+  total_bars: 19
+  sub_blocks:
+  - start: 1
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 5
+    bars: 1
+    device: D.trade
+    press: null
+  - start: 6
+    bars: 9
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: 6
+    run: 4
+  u: 0.0590501575078024
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 14
+      rate: 0.714
+    trade_only:
+      changes: 8
+      pairs: 11
+      rate: 0.727
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 14
+      rate: 0.571
+    trade_only:
+      changes: 6
+      pairs: 11
+      rate: 0.545
+  - P: 3
+    whole_piece_chain:
+      changes: 6
+      pairs: 14
+      rate: 0.429
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 4
+    whole_piece_chain:
+      changes: 2
+      pairs: 14
+      rate: 0.143
+    trade_only:
+      changes: 1
+      pairs: 11
+      rate: 0.091
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 3
+      pairs: 11
+      rate: 0.273
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 7
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  - P: 8
+    whole_piece_chain:
+      changes: 4
+      pairs: 14
+      rate: 0.286
+    trade_only:
+      changes: 2
+      pairs: 11
+      rate: 0.182
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 4
+        realised: 0.143
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.286
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 3
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.118
+        case: trading
+      matched:
+        P: 4
+        realised: 0.143
+        in_band: 'no'
+      nominal:
+        P: 8
+        realised: 0.286
+        in_band: 'yes'
+- genre: prelude
+  seed: 21
+  key: Bb
+  total_bars: 29
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    press: null
+  - start: 11
+    bars: 4
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: 11
+    run: 4
+  u: 0.13417256701278024
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 22
+      rate: 0.455
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 22
+      rate: 0.364
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 22
+      rate: 0.182
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 22
+      rate: 0.091
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 6
+        realised: 0.091
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.091
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.2
+        case: trading
+      matched:
+        P: 3
+        realised: 0.182
+        in_band: 'no'
+      nominal:
+        P: 6
+        realised: 0.091
+        in_band: 'no'
+- genre: prelude
+  seed: 22
+  key: Bb
+  total_bars: 26
+  sub_blocks:
+  - start: 1
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 8
+    bars: 7
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: 8
+    run: 4
+  u: 0.22503794442699943
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 23
+      rate: 0.348
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 1
+      pairs: 12
+      rate: 0.083
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.0
+        case: no_outer_owner_change
+      matched:
+        P: 7
+        realised: 0.087
+        in_band: 'yes'
+      nominal:
+        P: 8
+        realised: 0.087
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.3
+        case: trading
+      matched:
+        P: 2
+        realised: 0.348
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.174
+        in_band: 'no'
+- genre: prelude
+  seed: 23
+  key: Eb
+  total_bars: 32
+  sub_blocks:
+  - start: 1
+    bars: 10
+    device: D.trade
+    press: null
+  - start: 11
+    bars: 3
+    device: D.trade
+    press: null
+  - start: 14
+    bars: 2
+    device: D.trade
+    press: null
+  migration:
+    bar: 11
+    run: 4
+  u: 0.9611412110557691
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 29
+      rate: 0.345
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 8
+      pairs: 29
+      rate: 0.276
+    trade_only:
+      changes: 7
+      pairs: 12
+      rate: 0.583
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 4
+      pairs: 12
+      rate: 0.333
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 29
+      rate: 0.138
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 29
+      rate: 0.069
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.5
+        case: trading
+      matched:
+        P: 1
+        realised: 0.345
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.138
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.625
+        case: trading
+      matched:
+        P: 1
+        realised: 0.345
+        in_band: 'yes'
+      nominal:
+        P: 2
+        realised: 0.276
+        in_band: 'yes'
+- genre: prelude
+  seed: 24
+  key: C
+  total_bars: 26
+  sub_blocks:
+  - start: 1
+    bars: 9
+    device: D.trade
+    press: null
+  - start: 10
+    bars: 5
+    device: D.trade
+    press: null
+  - start: 15
+    bars: 1
+    device: D.trade
+    press: null
+  migration:
+    bar: 10
+    run: 4
+  u: 0.6208150984842647
+  by_period:
+  - P: 1
+    whole_piece_chain:
+      changes: 10
+      pairs: 23
+      rate: 0.435
+    trade_only:
+      changes: 9
+      pairs: 12
+      rate: 0.75
+  - P: 2
+    whole_piece_chain:
+      changes: 6
+      pairs: 23
+      rate: 0.261
+    trade_only:
+      changes: 6
+      pairs: 12
+      rate: 0.5
+  - P: 3
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 4
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 5
+    whole_piece_chain:
+      changes: 4
+      pairs: 23
+      rate: 0.174
+    trade_only:
+      changes: 3
+      pairs: 12
+      rate: 0.25
+  - P: 6
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 7
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  - P: 8
+    whole_piece_chain:
+      changes: 2
+      pairs: 23
+      rate: 0.087
+    trade_only:
+      changes: 2
+      pairs: 12
+      rate: 0.167
+  readings:
+    trading_rates_outer:
+      band:
+      - 0.0
+      - 0.5
+      realisable_periods:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      drawn:
+        rate: 0.316
+        case: trading
+      matched:
+        P: 2
+        realised: 0.261
+        in_band: 'yes'
+      nominal:
+        P: 4
+        realised: 0.174
+        in_band: 'yes'
+    trading_rates:
+      band:
+      - 0.19
+      - 0.56
+      realisable_periods:
+      - 1
+      - 2
+      drawn:
+        rate: 0.444
+        case: trading
+      matched:
+        P: 1
+        realised: 0.435
+        in_band: 'yes'
+      nominal:
+        P: 3
+        realised: 0.174
+        in_band: 'no'

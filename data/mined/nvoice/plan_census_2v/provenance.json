@@ -1,8 +1,8 @@
 {
  "tool": "tools/census_nvoice_plans.py",
- "run_at": "2026-09-24T23:31:54+02:00",
+ "run_at": "2026-09-25T08:42:46+02:00",
  "registration_sha256": "87ccb3a2da5f497f002c8a735ed8b480e492ff98eeee194737f701970dc648ec",
- "population_sha256": "89eb28697f909d94f943c699672cf5b6f73428467c2b4e60c176c567a404d5fe",
+ "population_sha256": "280bdb81e29b368d09e5a12d84a75814501cb3abc60c64b5b31d6545cace7ddc",
  "plans": [
   {
    "genre": "prelude",
@@ -630,8 +630,8 @@
   "device_plans_proved": 32
  },
  "code": {
-  "head": "bf1d694b008c26d88e4637412ca348873aa7ec58",
-  "import_closure_files": 769,
+  "head": "ca1b80b1b11d9c1d041fc5c7b79300d2168f10d5",
+  "import_closure_files": 779,
   "import_closure_scan_roots": [
    "src",
    "data"
@@ -640,7 +640,14 @@
   "dirty_import_closure_files": [],
   "dirty_draw_path_data_files": []
  },
- "dirty_measurement_files": [],
+ "dirty_measurement_files": [
+  "tools/census_nvoice_plans.py",
+  "tools/nvoice_plan_blocks.py",
+  "tools/nvoice_reporter_shell.py",
+  "tools/plan_census_solo.py",
+  "tools/plan_census_trade.py",
+  "tools/plan_census_trade_roles.py"
+ ],
  "artefacts": [
   "ladder.yaml",
   "seat_clearance.yaml",

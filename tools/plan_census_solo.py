@@ -48,10 +48,10 @@ from typing import AbstractSet, Iterable, Mapping, Sequence
 import nvoice_preregistration as pre
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.voice_layout import VoiceLayout, from_scoring
-from composition_model.device_schedule_geometry import piece_total_bars, tiled_blocks
+from composition_model.device_schedule_geometry import piece_total_bars, recipes, tiled_blocks
 from composition_model.device_schedule_model import _SOLO_DEVICE, DeviceScheduleModel
 from composition_model.device_schedule_solo import solo_lead_role
-from nvoice_plan_blocks import device_blocks
+from nvoice_plan_blocks import device_blocks, head_clock
 from nvoice_plan_read import DONE, Item, PlanRead, tally
 from register.span_frame import span_roles
 from texture_grammar_stats import share
@@ -167,8 +167,8 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         return []
     assert read.brief is not None and read.plan is not None and read.scoring is not None, (
         f"plan_census_solo: {read.genre}/{read.seed} reached {DONE} without a brief, plan and scoring")
-    device = {bar for start, bars, dev in device_blocks(read).blocks if dev == _SOLO_DEVICE
-              for bar in range(start, start + bars)}
+    device = {bar for start, bars, dev in device_blocks(read, clock=head_clock(devices=recipes().devices)).blocks
+              if dev == _SOLO_DEVICE for bar in range(start, start + bars)}
     row = solo_row(plan=read.plan, scoring=read.scoring, named=named_solo_bars(brief=read.brief, plan=read.plan),
                    device=device)
     return [{"genre": read.genre, "seed": read.seed, "key": read.brief.home_key,

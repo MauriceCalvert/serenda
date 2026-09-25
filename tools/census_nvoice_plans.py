@@ -20,8 +20,9 @@
      itself, joined from (iii)'s and (v)'s rows; `predictions.yaml` holds one row per registered band (value,
      band, verdict by `nvoice_preregistration.band_verdict`) and the (v) stop row; `negative_results.yaml` every
      item's recorded self-check failures and every refused plan; `provenance.json` the registration's and the
-     population's sha256, the plans, the refusals and the cross-checks (the body bars `device_blocks`'s
-     self-check (c) proved, every bar and every owner cause, and those bars per cause), and the code state.
+     population's sha256 (each as git stores the file, CRLF read as LF: `nvoice_reporter_shell.file_sha256`),
+     the plans, the refusals and the cross-checks (the body bars `device_blocks`'s self-check (c) proved, every
+     bar and every owner cause, and those bars per cause), and the code state.
   5. The draw path is ASSERTED clean twice (`nvoice_code_state.plan_draw_state`): before the first plan, and after
      the last, over the whole import closure, BEFORE anything is written. Every artefact is computed whole first
      (`staged`), and only then written (`stage`): the old provenance removed, every table, the provenance LAST. A
@@ -34,7 +35,6 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import hashlib
 import sys
 import time
 from collections import Counter
@@ -53,11 +53,13 @@ import plan_census_seedset as seedset
 import plan_census_solo as solo
 import plan_census_trade as trade
 import plan_census_trade_roles as roles
+from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_model import DeviceScheduleModel
 from nvoice_code_state import REPO, plan_draw_state, plan_provenance, write_plan_provenance
-from nvoice_plan_blocks import device_blocks
+from nvoice_plan_blocks import device_blocks, head_clock
 from nvoice_plan_population_load import POPULATION_FILE, PlanKey, load_plan_population
 from nvoice_plan_read import DONE, Item, PlanRead, plan_read
+from nvoice_reporter_shell import file_sha256
 from nvoice_settings import PROVENANCE_FILE
 
 TOOL = "tools/census_nvoice_plans.py"
@@ -141,7 +143,7 @@ def registration(topic: Path) -> Registration:
         f"{design[BACH_CHANGE]!r}; the numbers restate that design value and cannot drift from it")
     _definitions(body["definitions"], where=f"{where}: definitions")
     return Registration(
-        sha256=hashlib.sha256((topic / pre.REGISTRATION_FILE).read_bytes()).hexdigest(),
+        sha256=file_sha256(path=topic / pre.REGISTRATION_FILE),
         referent_genre=pre.text(referent, "genre", where=f"{where}: referent"), referent_seeds=seeds,
         p4_approved=p4, bands=_bands(body["bands"], where=f"{where}: bands"),
         no_prior=_texts(body, "no_prior", NO_PRIOR_KEYS, where=where), design_values=design,
@@ -198,8 +200,8 @@ def check_population(reg: Registration, plans: Sequence[PlanKey], *, where: str)
 
 def measured(read: PlanRead) -> Measured:
     """Every item's rows for one plan, the seed set's plan properties, and the proved body bars."""
-    found = (device_blocks(read) if read.stage_reached == DONE and isinstance(read.model, DeviceScheduleModel)
-             else None)
+    found = (device_blocks(read, clock=head_clock(devices=recipes().devices))
+             if read.stage_reached == DONE and isinstance(read.model, DeviceScheduleModel) else None)
     return Measured(key=(read.genre, read.seed, read.home_key),
                     drawn_key=None if read.brief is None else read.brief.home_key, stage_reached=read.stage_reached,
                     refusal=None if read.refusal is None else dataclasses.asdict(read.refusal),
@@ -380,7 +382,7 @@ def main(argv: Sequence[str]) -> int:
     started = time.perf_counter()
     got = run(plans)
     artefacts = staged(reg, got)
-    record = provenance(topic, reg, got, hashlib.sha256((topic / POPULATION_FILE).read_bytes()).hexdigest())
+    record = provenance(topic, reg, got, file_sha256(path=topic / POPULATION_FILE))
     stage(topic, artefacts, record)
     report(artefacts[PREDICTIONS]["rows"], artefacts[seedset.ARTEFACT], got)
     print(f"elapsed {time.perf_counter() - started:.1f}s")

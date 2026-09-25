@@ -28,17 +28,20 @@ from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CON
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan  # noqa: E402
 from composition_model import get_model  # noqa: E402
+from composition_model.device_schedule_geometry import recipes  # noqa: E402
 
 S, B = "soprano", "bass"
 CELL = GestureCell(intervals=(1, -1), durations=(Fraction(1, 8),) * 3)
 PRESS_PIECE = [(1, 8, "D.solo"), (9, 8, "D.trade")]      # 20 bars: press = round(20 * .65) = 13
 REFERENT = {"q10": 0.09, "median": 0.32, "q90": 0.65}
 GENRE = "prelude"   # a row label the stop filters on, never resolved against data/genres
+HEAD = blk.head_clock(devices=recipes().devices)
 
 
 def _spans(blocks: list[tuple[int, int, str]], *, total_bars: int, contract: str = CONTRACT_SWAP_DIALOGUE,
            migration: tuple[int, int] | None = None) -> list[FigurationSpec]:
-    head = blk.planned_roles(blocks=blocks, contract=contract, total_bars=total_bars, migration=migration)
+    head = blk.planned_roles(blocks=blocks, contract=contract, total_bars=total_bars, migration=migration,
+                             clock=HEAD)
     return [replace(a_figuration_spec(start_bar=bar, bars=1, lead_role=head.get(bar, S)),
                     spun_cell=None if device == "D.pedal" else CELL)
             for start, bars, device in blocks for bar in range(start, start + bars)]
@@ -46,7 +49,7 @@ def _spans(blocks: list[tuple[int, int, str]], *, total_bars: int, contract: str
 
 def _trade(blocks: list[tuple[int, int, str]], *, total_bars: int, contract: str = CONTRACT_SWAP_DIALOGUE,
            migration: tuple[int, int] | None = None, spans: list[FigurationSpec] | None = None) -> pct.Trade:
-    return pct.trade_inputs(blocks=blocks, contract=contract, total_bars=total_bars, migration=migration,
+    return pct.trade_inputs(blocks=blocks, contract=contract, total_bars=total_bars, migration=migration, clock=HEAD,
                             figurations=spans if spans is not None else _spans(
                                 blocks, total_bars=total_bars, contract=contract, migration=migration))
 

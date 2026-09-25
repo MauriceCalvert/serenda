@@ -7,9 +7,15 @@ turn, one that owns other bars than the blocks, and a plan that carries none (c)
 seam (b); and a block union that differs from the figuration body (a). The trade view (`planned_roles`) is
 pinned to production's `plan_owner_schedule` on the swap bars. The re-derivation on real plans is proved by the
 census run itself, where every device_schedule plan passes these asserts.
+
+THE CLOCK is threaded, never read (S2 build plan S2.1, tests H4): `head_clock` is derived from its homes
+(`two_voice_clock`, the swap recipe's `swap_halves_at`), a block rolled under another ratio hands over where
+that ratio says, and the two calls that PROVE a HEAD plan (`planned_roles`, `device_blocks`) refuse a clock whose
+halving disagrees with the recipe's, or any other field off HEAD's; a vocabulary with two halvings has no one clock.
 """
 from __future__ import annotations
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -25,10 +31,11 @@ from common.domain_span_texture import OwnerSchedule, of_bars  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
-from planner.device_schedule_owner import plan_owner_schedule  # noqa: E402
+from planner.device_schedule_owner import plan_owner_schedule, two_voice_clock  # noqa: E402
 
 S, B = "soprano", "bass"
 BLOCKS = [(1, 4, "D.trade"), (5, 2, "D.pedal")]
+HEAD = blk.head_clock(devices=recipes().devices)
 
 
 def _spans(*runs: tuple[int, int, str]) -> list:
@@ -119,28 +126,28 @@ def check_overlapping_blocks_or_spans_are_refused() -> None:
 
 
 def check_a_fixed_contract_is_all_soprano_before_the_migration() -> None:
-    assert blk.block_roles(start=5, bars=4, swap=None, halve_from=None, migration=None) == [S] * 4
+    assert blk.block_roles(start=5, bars=4, swap=None, halve_from=None, migration=None, clock=HEAD) == [S] * 4
 
 
 def check_the_migration_flips_its_run_and_nothing_else() -> None:
-    before = blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=None)
-    after = blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=(4, 2))
+    before = blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=None, clock=HEAD)
+    after = blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=(4, 2), clock=HEAD)
     assert after == [B if bar in (4, 5) else role for bar, role in enumerate(before, start=1)]
-    assert blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=(20, 3)) == before
+    assert blk.block_roles(start=1, bars=8, swap=2, halve_from=None, migration=(20, 3), clock=HEAD) == before
     assert before[:2] == [S, S] and B in before, "a swap block hands the figure over"
 
 
 def check_an_empty_block_is_refused() -> None:
     with pytest.raises(AssertionError, match="is empty"):
-        blk.block_roles(start=3, bars=0, swap=2, halve_from=None, migration=None)
+        blk.block_roles(start=3, bars=0, swap=2, halve_from=None, migration=None, clock=HEAD)
 
 
 def check_only_swap_blocks_are_planned() -> None:
     swap = blk.planned_roles(blocks=[(1, 6, "D.trade"), (7, 3, "D.pedal")], contract=CONTRACT_SWAP_DIALOGUE,
-                             total_bars=12, migration=None)
+                             total_bars=12, migration=None, clock=HEAD)
     assert sorted(swap) == list(range(1, 7)) and B in swap.values()
     fixed = blk.planned_roles(blocks=[(1, 6, "D.trade"), (7, 3, "D.pedal")], contract=CONTRACT_FIXED_LEAPING_BASS,
-                              total_bars=12, migration=(2, 2))
+                              total_bars=12, migration=(2, 2), clock=HEAD)
     assert fixed == {1: S, 2: B, 3: B, 4: S, 5: S, 6: S}, "a fixed contract still migrates"
 
 
@@ -154,14 +161,58 @@ def check_the_trade_view_is_productions_schedule_on_the_swap_bars(contract: str,
     schedule: OwnerSchedule = plan_owner_schedule(blocks=blocks, devices=recipes().devices, contract=contract,
                                                   total_bars=16, migration=migration, solo_role=S, seed=1)
     trade = {bar: owner for bar, owner in blk.owner_roles(schedule).items() if bar <= 12}
-    assert blk.planned_roles(blocks=blocks, contract=contract, total_bars=16, migration=migration) == trade
+    assert blk.planned_roles(blocks=blocks, contract=contract, total_bars=16, migration=migration,
+                             clock=HEAD) == trade
+
+
+# --- the ONE clock, threaded -------------------------------------------------------------------------------
+
+def check_head_clock_is_two_voice_clock_and_the_swap_recipes_halving() -> None:
+    """Derived from its homes, never a literal (L017): the ratio and key of `two_voice_clock`, the halving of every
+    recipe that trades."""
+    devices = recipes().devices
+    base = two_voice_clock(devices=devices)
+    halvings = {r.swap_halves_at for r in devices.values() if r.swap_period_bars is not None}
+    assert (HEAD.ratio, HEAD.coprime, {HEAD.halves_at}) == (base.ratio, base.coprime, halvings)
+
+
+def check_a_block_rolls_at_the_clocks_ratio_not_a_global_one() -> None:
+    """A period-3 soprano turn: HEAD's ratio (2.27) ranks a one-bar bass turn (role period 4), the N=3 law's 1.60 a
+    two-bar one (role period 5, both coprime to the key), so the roles move with the clock handed and nothing else."""
+    lower = dataclasses.replace(HEAD, ratio=1.6)
+    assert blk.block_roles(start=1, bars=8, swap=3, halve_from=None, migration=None, clock=HEAD) == [
+        S, S, S, B, S, S, S, B]
+    assert blk.block_roles(start=1, bars=8, swap=3, halve_from=None, migration=None, clock=lower) == [
+        S, S, S, B, B, S, S, S]
+
+
+@pytest.mark.parametrize("field, value", [("halves_at", None), ("halves_at", 0.5), ("ratio", 1.6), ("coprime", 5)])
+def check_an_n2_call_refuses_a_clock_off_heads(field: str, value: object) -> None:
+    """MUST-REJECT (S2.1): the calls that prove a HEAD plan take HEAD's clock. A halving off the swap recipe's is two
+    homes for one value; another ratio or key is another law. Both proving calls refuse, naming the field."""
+    other = dataclasses.replace(HEAD, **{field: value})
+    with pytest.raises(AssertionError, match=rf"planned_roles: an N=2 call proves a HEAD plan.*'{field}'"):
+        blk.planned_roles(blocks=BLOCKS, contract=CONTRACT_SWAP_DIALOGUE, total_bars=6, migration=None, clock=other)
+    with pytest.raises(AssertionError, match=rf"device_blocks \(fixture seed 1\): an N=2 call.*'{field}'"):
+        blk.device_blocks(_read("device_schedule"), clock=other)
+
+
+def check_a_vocabulary_with_two_halvings_has_no_head_clock() -> None:
+    """MUST-REJECT: a second swap recipe halving elsewhere would be two clocks; the same halving restated is one."""
+    devices = dict(recipes().devices)
+    (trade,) = [name for name, r in devices.items() if r.swap_period_bars is not None]
+    devices["D.second_trade"] = dataclasses.replace(devices[trade], name="D.second_trade", swap_halves_at=0.5)
+    with pytest.raises(AssertionError, match=r"head_clock: the swap recipes halve at \[0.5, 0.65\]"):
+        blk.head_clock(devices=devices)
+    devices["D.second_trade"] = dataclasses.replace(devices[trade], name="D.second_trade")
+    assert blk.head_clock(devices=devices) == HEAD
 
 
 def check_a_plan_that_is_not_device_schedule_or_not_finished_is_refused() -> None:
     with pytest.raises(AssertionError, match="not a device_schedule one"):
-        blk.device_blocks(_read("imitative"))
+        blk.device_blocks(_read("imitative"), clock=HEAD)
     with pytest.raises(AssertionError, match="has no finished plan"):
-        blk.device_blocks(_read("device_schedule", stage="plan"))
+        blk.device_blocks(_read("device_schedule", stage="plan"), clock=HEAD)
 
 
 # --- the WIRING on real plans ---------------------------------------------------------------------------------
@@ -191,5 +242,5 @@ def check_device_blocks_proves_real_plans_every_bar_and_every_cause() -> None:
             read = plan_read(genre, seed, None)
             if read.stage_reached != DONE:
                 continue
-            proved = blk.device_blocks(read)
+            proved = blk.device_blocks(read, clock=HEAD)
             assert proved.checked_bars == sum(proved.checked_by_cause.values()) > 0, (genre, seed)
