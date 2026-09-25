@@ -1103,7 +1103,7 @@ for the violin alone).
 | — | **ff 0–4 to master** (rebase, re-screen first) | | |
 | 5 | G1–G8 with V1's values and provenance; the piece count; `anchor` required (`none` on the violin's seven rows); the mandatory records; the enumerated test edits (§7.10); `violin_prelude.md` §11.16 | both screens; set V; node ids; **the violin's 24-tonic census** (preservation E1) | 0 bytes; `.brief` unchanged; gate census exact (505,924 / 563,216 / 14 on #1); **24-tonic census exact: 72/72, 64 on #1, 402 skipped, 3,012,450 walks, 3,380,520 realisations, 144 sampled lines (2 per placement) 0 errors**, run by the reviser's census script in its all-keys mode on the worktree's own tree (`reviser\scripts\census.py`; the prototype's `reviser\out\violin_census_all24.txt`; V1's 2,880 was 40 lines a placement and is not re-run) |
 | 6 | **Flip + delete, one commit, built in two locally screened halves then squashed** (preservation P8): **6a** the cello-only values (`above_tonic`, `distinct`, `third`, the `'4/4'` records), the cello rule files and expectation file, the genre file, the weave's tests; **6b** §5.5 whole (src, data, tools, the device path, the two re-grounded tests), docs | violin screen after 6a and after 6b; set V + the cello through the harness; `pytest --collect-only`; the 15 sweeps; round trip; valve; promotion; Bach test | violin 0 bytes at both halves; each violin `.brief` loses exactly `figure_hold_windows: 0` (present today, `M\out\violin_before\*.brief:60-61`); the cello's census equals §7.12's |
-| 7 | Registration and prediction (§7.13): the four pairs, the fixed bars, the landmark lists, the pre-registered alternates, the credits and faults, committed | — | — |
+| 7 | Registration and prediction (§7.13): the four pairs, the fixed bars, the landmark lists, the pre-registered alternates, the credits and faults, committed; **as run: §7.15** | — | — |
 | 8 | The read, recorded: compose once, checker, anti-copy (landmark report = list), blind Bob, Chaz (adjudication), renders | — | as §7.13 |
 | 9 | Survivor renames: `solo_line_plan` → `solo_line_walk_grid`, `domain_figure` → `domain_line_note`, `solo_line_tiles` → `solo_line_pitch`, `spans_line` into `solo_line_frame_trace`. **`domain_model_parts` keeps its name** (§10.1 fix 3: master's `theory/harmony_scale.py` and the live N-voice session's `tools/nvoice_s1_5a_*.py` now import its `PITCH_CLASSES`) | violin screen + the four registered cello pairs recomposed as a SCREEN and `cmp`'d against commit 8's files | 0 bytes both |
 | — | Land (§7.14), then prune | | |
@@ -1224,6 +1224,10 @@ timing and head, read from the draw line alone before any walk or note exists (t
 | 2 | **F♯ minor** | 4/4 early h1 | 1002 | 22 | #1; T F♯2, D C♯3, apex A4 | M2 **open A3 PEDAL**, walker E3 D3 C♯3 B2 A2 | F♯2–A4 |
 | 3 | **E major** | 4/4 late h1 | 1002 | 27 | #181; T E2, D B2, apex G♯4 | home stopped E3, walker B2 A2 G♯2 F♯2 E2; M2 stopped B3, walker F♯3 E3 D♯3 C♯3 B2 | E2–G♯4 |
 | 4 | **E♭ major** | 3/4 early h1 | 1012 | 22 | #1; T E♭2, D B♭2, apex G4 | M2 stopped B♭3, walker F3 E♭3 D3 C3 B♭2 | E♭2–G4 |
+
+*(Added at registration, commit 7, §7.15; the table is left as it was registered.) The Range column is T–apex: in F
+minor and F♯ minor M1's last bar can sound a whole tone below T (D♯2 at bar 10, E2 at bar 9), the low step §7.12's "M1
+→ M2 +12" measured.*
 
 **Coverage:** major E, E♭ / minor Fm, F♯m; 3/4 Fm, E♭ / 4/4 F♯m, E; early ×3 / late E; h1 ×3 / h2 Fm; stopped
 tonic pedals ×4 (F2, F♯2, E2, E♭2); an open PEDAL pin (F♯m, open A3) / stopped pins ×4 (Fm, E home and M2, E♭);
@@ -1438,6 +1442,461 @@ if they are not.
 15. **a screen whose `common.constants.__file__` is not under the export, or a DB-backed gate test that skipped**
     instead of running (preservation P1, Chaz fix 3).
 
+### 7.15 Registration as run (commit 7)
+
+Run on `s/cello-v` at commit 6's tip (`f9542d15a`), from the built code, **before any note of a registered pair
+exists**: no `tools/compose.py`, no seeded walk (`draw_walk` is never called), no `.note`, `.mid` or `.trace`. The
+predictions were written first (`scratchpad\c1\prediction.txt`, from §7.5, §7.12, §7.13 and the expectation file).
+What ran:
+
+1. **The draw lines.** `draw_line(draw=drawn_frame(...))` on the genre's `plan_models` slice (`cello_prelude`) for
+   seeds 1000–1039 in each mode, written to a file first; each row's seed then read from that text alone, the violin's
+   §11.10 step 6 method (`preregister.py` → `draw_lines.txt`, `registration.txt`).
+2. **The placements.** The resolved brief (`brief_resolver.resolve`, genre `cello_prelude`, the key and the seed) and
+   the consort's scoring (`driver_pipeline._resolve_scoring`: `cello_solo`, compass C2–D5, open strings C2 G2 D3 A3)
+   through the Form's `body_bars` and the engine's own `plan_spine`, its trace recorded, stopping before
+   `build_spans`; the plan is the one the harness places (asserted equal). The walk census is exact (the harness's
+   `forward` and `section_paths`, every walk, never a sample).
+3. **The fixed bars.** An exact surface DP over walk state × M1 colour × rank state (the harness's surface census,
+   each bar written by the built `bar_surface` under the chord it sounds), pruned to realisations that complete: a bar
+   is FIXED when every realisation writes it the same. Every pin passage is also written whole, by `bar_surface`, on
+   each root path it can take. The summit is spelled by the built speller (`spell_line`) under the summit bar's grid
+   slot, taken from the grid of the harness's seedless lowest-root walk (`first_walk`); the summit is V on every walk
+   (`placements.py` → `placements.txt`, `placements.yaml`).
+4. **The landmark lists.** The committed tool (`landmark_hits`, `data/anticopy/landmarks.yaml`) against the CLI's own
+   sources (`slice_sources('cello_prelude')`, seven movements), on a trace made of `plan_spine`'s own `L1 Frame
+   keys/pedals/passages` lines plus the `L1 Surface` entry of M1's first bar (its voicing, the rank state
+   `bar_surface` returns, one on every realisation). Each constructed trace equals, byte for byte, the committed
+   fixture's (`tests/fixtures/anticopy/landmark_cases.yaml`), and the hits are the same against every source of the
+   table (`compare.py` checks all of it against the expectation file and this list).
+
+**Verdict: every item equals §7.13.** The seeds (1006, 1002, 1002, 1012) and all nine combinations' lowest seeds; the
+placements (T, D, apex, candidate, skips), the pins and walkers, the section root paths, the walks and realisations;
+the SET of fixed bars (exactly §7.13's "Every bar the placement fixes" and the expectation file's `registered` bars)
+and every one note for note; the summits as §7.5 emits them; the landmark lists (F minor none; F♯ minor 2; E 1; E♭ 4);
+the alternates' seeds (1002, 1012, 1002), placements (#271 with 216 skipped, #1, #6 with 5 skipped) and lists (none in
+pitch). No hard stop fired. One clarification of §7.13's Range column, which contradicts no fixed bar and no summit,
+is recorded below and pointed to from §7.13.
+
+**Pre-registration.** The lowest seed ≥ 1000 per combination, from the draw lines alone (all nine equal §7.13's):
+
+```
+major 3/4 early h1: 1012
+major 3/4 early h2: 1015
+major 3/4 late h1: 1000
+major 3/4 late h2: 1006
+major 4/4 early h1: 1003
+major 4/4 late h1: 1002
+minor 3/4 early h1: 1000
+minor 3/4 early h2: 1006
+minor 4/4 early h1: 1002
+```
+
+The draw lines, verbatim (the gate, then the alternates):
+
+```
+L1 Frame draw: cello_prelude seed 1006 minor, 3/4, timing early, head 2; head 2 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 2 | final 1; 24 bars
+L1 Frame draw: cello_prelude seed 1002 minor, 4/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame draw: cello_prelude seed 1002 major, 4/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 27 bars
+L1 Frame draw: cello_prelude seed 1012 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame draw: cello_prelude seed 1002 major, 4/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 27 bars
+L1 Frame draw: cello_prelude seed 1012 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame draw: cello_prelude seed 1002 minor, 4/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+```
+
+**The placements as built** (`plan_spine`'s trace lines, verbatim; the draw line is each trace's first):
+
+```
+L1 Frame placed: cello_prelude seed 1006 in Fm, T F2 D C3 apex G#4; candidate #6 (5 skipped on an empty bar)
+L1 Frame keys: i Fm bars 1-7 | III Ab bars 8-15 | i Fm bars 16-24
+L1 Frame pedals: I bars 3-7 | V bars 16-19 block apex | I bars 20-21
+L1 Frame passages: statement bars 3-7 fall over F2 | M1 bars 8-10 fall over a free bass | M2 bars 11-15 pin stopped G#3, walker below D#3 C#3 C3 A#2 G#2 | approach bars 16-18 fall over C3 | arrival bars 20-21 fall over F2
+
+L1 Frame placed: cello_prelude seed 1002 in F#m, T F#2 D C#3 apex A4; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: i F#m bars 1-6 | III A bars 7-14 | i F#m bars 15-22
+L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+L1 Frame passages: statement bars 2-6 fall over F#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin open A3, walker below E3 D3 C#3 B2 A2 | approach bars 15-17 fall over C#3 | arrival bars 19-20 fall over F#2
+
+L1 Frame placed: cello_prelude seed 1002 in E, T E2 D B2 apex G#4; candidate #181 (147 skipped on an empty bar)
+L1 Frame keys: I E bars 1-6 | I E bars 7-11 | V B bars 12-19 | I E bars 20-27
+L1 Frame pedals: I bars 2-6 | V bars 20-23 block apex | I bars 24-25
+L1 Frame passages: statement bars 2-6 fall over E2 | home bars 7-11 pin stopped E3, walker below B2 A2 G#2 F#2 E2 | M1 bars 12-14 fall over a free bass | M2 bars 15-19 pin stopped B3, walker below F#3 E3 D#3 C#3 B2 | approach bars 20-22 fall over B2 | arrival bars 24-25 fall over E2
+
+L1 Frame placed: cello_prelude seed 1012 in Eb, T D#2 D A#2 apex G4; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I Eb bars 1-6 | V Bb bars 7-14 | I Eb bars 15-22
+L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+L1 Frame passages: statement bars 2-6 fall over D#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin stopped A#3, walker below F3 D#3 D3 C3 A#2 | approach bars 15-17 fall over A#2 | arrival bars 19-20 fall over D#2
+```
+
+| Piece | Walks / realisations | Root paths (statement, home, M1, M2, approach, arrival) | Realised range |
+|---|---|---|---|
+| F minor 1006 | 28,938 / 32,648 | 35, —, 11, 2, 14, 4 | F2–G#4, or D#2–G#4 (D#2 at bar 10 in 11,130 of 32,648 realisations) |
+| F♯ minor 1002 | 28,938 / 32,648 | 35, —, 11, 2, 14, 4 | F#2–A4, or E2–A4 (E2 at bar 9 in 11,130 of 32,648 realisations) |
+| E major 1002 | 18,810 / 21,204 | 38, 1, 11, 2, 11, 3 | E2–G#4 |
+| E♭ major 1012 | 17,337 / 19,542 | 36, —, 11, 2, 11, 3 | D#2–G4 |
+
+**The Range column of §7.13 is T–apex.** In E and E♭ the realised floor is T. In both minor pieces M1's last bar, a
+fall over the free bass (G8) on the III region's fifth, can sound a whole tone BELOW T: F minor bar 10 on D♯2 (E♭2;
+the bar is V of A♭, its I⁶₄ or iii⁶ over E♭2), F♯ minor bar 9 on E2 (V of A, I⁶₄ or iii⁶ over E2), each in 11,130 of
+32,648 realisations (exact). It is not new: §7.12's probe drew it in 10 and 18 of 200 sampled walks (its "M1 → M2 +12"
+is the step from that low bar to M2's first walker note, D♯3 and E3), and §7.13's fault 4 predicts the +12. The
+composed range is therefore registered as T–apex, or T−2–apex with the low note on M1's last bar only; any other note
+below T, or one below T−2, is a surprise at commit 8. The prediction itself is unchanged. (G♯ minor, the F♯ minor
+alternate, likewise reaches F♯2 at bar 9; F♯ and A♭ major stay T–apex.)
+
+**Every bar the placement fixes, as built** (`bar_surface`'s written pitches in the trace's internal sharp spelling,
+beats run together; the summit as WRITTEN, on the natural scale in minor). Every other bar varies with the walk:
+
+- **F minor 1006** (fixed: 1, 2, 3, 8, 11, 12, 13, 16, 19, 20, 22, 23, 24; varying: 4, 5, 6, 7, 9, 10, 14, 15, 17, 18,
+  21):
+
+  ```
+   1 F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
+   2 F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
+   3 F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
+   8 G2 A#3 G3 D#3 A#3 G3 D#3 G3 A#3 D#3 G3 D#3
+  11 D#3 G#3 C4 G#3 C4 G#3 D#3 G#3 D#3 G#3 C4 G#3
+  12 C#3 G#3 A#3 G#3 A#3 G#3 C#3 G#3 C#3 G#3 A#3 G#3
+  13 C3 G#3 D#4 G#3 D#4 G#3 C3 G#3 C3 G#3 D#4 G#3
+  16 C3 E4 C4 G3 E4 C4 G3 C4 E4 G3 C4 G3
+  19 C3 G#3 A#3 C4 C#4 D#4 F4 G4 G#4 G4 E4 C4
+  20 F2 G#3 F3 C3 G#3 F3 C3 F3 G#3 C3 F3 C3
+  22 F4 C#4 C4 F4 C4 A#3 G#3 C4 G#3 G3 F3 G#3
+  23 F3 C#3 C3 F3 C3 A#2 G#2 C3 G#2 C3 A#2 G2
+  24 F2 G#2 C3 F3 G#3 C4 F4
+  ```
+
+- **F♯ minor 1002** (fixed: 1, 2, 7, 10, 11, 12, 15, 18, 19, 21, 22; varying: 3, 4, 5, 6, 8, 9, 13, 14, 16, 17, 20):
+
+  ```
+   1 F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
+   2 F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
+   7 G#2 B3 G#3 E3 B3 G#3 E3 G#3 G#2 G#3 E3 G#3 B3 E3 G#3 E3
+  10 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3
+  11 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3
+  12 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3
+  15 C#3 F4 C#4 G#3 F4 C#4 G#3 C#4 C#3 C#4 G#3 C#4 F4 G#3 C#4 G#3
+  18 C#3 D3 E3 F#3 G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 G#4 F4 C#4
+  19 F#2 A3 F#3 C#3 A3 F#3 C#3 F#3 F#2 F#3 C#3 F#3 A3 C#3 F#3 C#3
+  21 F#4 D4 C#4 A3 C#4 B3 A3 G#3 F#3 D3 C#3 A2 C#3 B2 A2 G#2
+  22 F#2 A2 C#3 F#3 A3 C#4 F#4
+  ```
+
+- **E major 1002** (fixed: 1, 2, 7, 8, 9, 10, 11, 12, 15, 16, 17, 20, 23, 24, 26, 27; varying: 3, 4, 5, 6, 13, 14, 18,
+  19, 21, 22, 25):
+
+  ```
+   1 E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
+   2 E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
+   7 B2 E3 G#3 E3 G#3 E3 B2 E3 B2 E3 G#3 E3 G#3 E3 B2 E3
+   8 A2 E3 F#3 E3 F#3 E3 A2 E3 A2 E3 F#3 E3 F#3 E3 A2 E3
+   9 G#2 E3 B3 E3 B3 E3 G#2 E3 G#2 E3 B3 E3 B3 E3 G#2 E3
+  10 F#2 E3 B3 E3 B3 E3 F#2 E3 F#2 E3 B3 E3 B3 E3 F#2 E3
+  11 E2 E3 B3 E3 B3 E3 E2 E3 E2 E3 B3 E3 B3 E3 E2 E3
+  12 A#2 C#4 A#3 F#3 C#4 A#3 F#3 A#3 A#2 A#3 F#3 A#3 C#4 F#3 A#3 F#3
+  15 F#3 B3 D#4 B3 D#4 B3 F#3 B3 F#3 B3 D#4 B3 D#4 B3 F#3 B3
+  16 E3 B3 C#4 B3 C#4 B3 E3 B3 E3 B3 C#4 B3 C#4 B3 E3 B3
+  17 D#3 B3 F#4 B3 F#4 B3 D#3 B3 D#3 B3 F#4 B3 F#4 B3 D#3 B3
+  20 B2 D#4 B3 F#3 D#4 B3 F#3 B3 B2 B3 F#3 B3 D#4 F#3 B3 F#3
+  23 B2 C#3 D#3 E3 F#3 G#3 A3 B3 C#4 D#4 E4 F#4 G#4 F#4 D#4 B3
+  24 E2 G#3 E3 B2 G#3 E3 B2 E3 E2 E3 B2 E3 G#3 B2 E3 B2
+  26 E4 C#4 B3 G#3 B3 A3 G#3 F#3 E3 C#3 B2 G#2 B2 A2 G#2 F#2
+  27 E2 G#2 B2 E3 G#3 B3 E4
+  ```
+
+- **E♭ major 1012** (fixed: 1, 2, 7, 10, 11, 12, 15, 18, 19, 21, 22; varying: 3, 4, 5, 6, 8, 9, 13, 14, 16, 17, 20):
+
+  ```
+   1 D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
+   2 D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
+   7 A2 C4 A3 F3 C4 A3 F3 A3 C4 F3 A3 F3
+  10 F3 A#3 D4 A#3 D4 A#3 F3 A#3 F3 A#3 D4 A#3
+  11 D#3 A#3 C4 A#3 C4 A#3 D#3 A#3 D#3 A#3 C4 A#3
+  12 D3 A#3 F4 A#3 F4 A#3 D3 A#3 D3 A#3 F4 A#3
+  15 A#2 D4 A#3 F3 D4 A#3 F3 A#3 D4 F3 A#3 F3
+  18 A#2 G3 G#3 A#3 C4 D4 D#4 F4 G4 F4 D4 A#3
+  19 D#2 G3 D#3 A#2 G3 D#3 A#2 D#3 G3 A#2 D#3 A#2
+  21 D#4 C4 A#3 G#3 G3 F3 D#3 C3 A#2 G#2 G2 F2
+  22 D#2 G2 A#2 D#3 G3 A#3 D#4
+  ```
+
+**The pin passages on every root path they can take** (M2's two paths share their first three bars; E's home has one
+path):
+
+```
+F minor 1006
+  M2 [I II I II I]
+    11 D#3 G#3 C4 G#3 C4 G#3 D#3 G#3 D#3 G#3 C4 G#3
+    12 C#3 G#3 A#3 G#3 A#3 G#3 C#3 G#3 C#3 G#3 A#3 G#3
+    13 C3 G#3 D#4 G#3 D#4 G#3 C3 G#3 C3 G#3 D#4 G#3
+    14 A#2 G#3 C#4 G#3 C#4 G#3 A#2 G#3 A#2 G#3 C#4 G#3
+    15 G#2 G#3 C4 G#3 C4 G#3 G#2 G#3 G#2 G#3 C4 G#3
+  M2 [I II I V I]
+    11 D#3 G#3 C4 G#3 C4 G#3 D#3 G#3 D#3 G#3 C4 G#3
+    12 C#3 G#3 A#3 G#3 A#3 G#3 C#3 G#3 C#3 G#3 A#3 G#3
+    13 C3 G#3 D#4 G#3 D#4 G#3 C3 G#3 C3 G#3 D#4 G#3
+    14 A#2 G#3 D#4 G#3 D#4 G#3 A#2 G#3 A#2 G#3 D#4 G#3
+    15 G#2 G#3 D#4 G#3 D#4 G#3 G#2 G#3 G#2 G#3 D#4 G#3
+F# minor 1002
+  M2 [I II I II I]
+    10 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3
+    11 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3
+    12 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3
+    13 B2 A3 D4 A3 B2 A3 D4 A3 B2 A3 D4 A3 B2 A3 D4 A3
+    14 A2 A3 C#4 A3 A2 A3 C#4 A3 A2 A3 C#4 A3 A2 A3 C#4 A3
+  M2 [I II I V I]
+    10 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3 E3 A3 C#4 A3
+    11 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3 D3 A3 B3 A3
+    12 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3 C#3 A3 E4 A3
+    13 B2 A3 E4 A3 B2 A3 E4 A3 B2 A3 E4 A3 B2 A3 E4 A3
+    14 A2 A3 E4 A3 A2 A3 E4 A3 A2 A3 E4 A3 A2 A3 E4 A3
+E major 1002
+  home [I II I V I]
+     7 B2 E3 G#3 E3 G#3 E3 B2 E3 B2 E3 G#3 E3 G#3 E3 B2 E3
+     8 A2 E3 F#3 E3 F#3 E3 A2 E3 A2 E3 F#3 E3 F#3 E3 A2 E3
+     9 G#2 E3 B3 E3 B3 E3 G#2 E3 G#2 E3 B3 E3 B3 E3 G#2 E3
+    10 F#2 E3 B3 E3 B3 E3 F#2 E3 F#2 E3 B3 E3 B3 E3 F#2 E3
+    11 E2 E3 B3 E3 B3 E3 E2 E3 E2 E3 B3 E3 B3 E3 E2 E3
+  M2 [I II I II I]
+    15 F#3 B3 D#4 B3 D#4 B3 F#3 B3 F#3 B3 D#4 B3 D#4 B3 F#3 B3
+    16 E3 B3 C#4 B3 C#4 B3 E3 B3 E3 B3 C#4 B3 C#4 B3 E3 B3
+    17 D#3 B3 F#4 B3 F#4 B3 D#3 B3 D#3 B3 F#4 B3 F#4 B3 D#3 B3
+    18 C#3 B3 E4 B3 E4 B3 C#3 B3 C#3 B3 E4 B3 E4 B3 C#3 B3
+    19 B2 B3 D#4 B3 D#4 B3 B2 B3 B2 B3 D#4 B3 D#4 B3 B2 B3
+  M2 [I II I V I]
+    15 F#3 B3 D#4 B3 D#4 B3 F#3 B3 F#3 B3 D#4 B3 D#4 B3 F#3 B3
+    16 E3 B3 C#4 B3 C#4 B3 E3 B3 E3 B3 C#4 B3 C#4 B3 E3 B3
+    17 D#3 B3 F#4 B3 F#4 B3 D#3 B3 D#3 B3 F#4 B3 F#4 B3 D#3 B3
+    18 C#3 B3 F#4 B3 F#4 B3 C#3 B3 C#3 B3 F#4 B3 F#4 B3 C#3 B3
+    19 B2 B3 F#4 B3 F#4 B3 B2 B3 B2 B3 F#4 B3 F#4 B3 B2 B3
+Eb major 1012
+  M2 [I II I II I]
+    10 F3 A#3 D4 A#3 D4 A#3 F3 A#3 F3 A#3 D4 A#3
+    11 D#3 A#3 C4 A#3 C4 A#3 D#3 A#3 D#3 A#3 C4 A#3
+    12 D3 A#3 F4 A#3 F4 A#3 D3 A#3 D3 A#3 F4 A#3
+    13 C3 A#3 D#4 A#3 D#4 A#3 C3 A#3 C3 A#3 D#4 A#3
+    14 A#2 A#3 D4 A#3 D4 A#3 A#2 A#3 A#2 A#3 D4 A#3
+  M2 [I II I V I]
+    10 F3 A#3 D4 A#3 D4 A#3 F3 A#3 F3 A#3 D4 A#3
+    11 D#3 A#3 C4 A#3 C4 A#3 D#3 A#3 D#3 A#3 C4 A#3
+    12 D3 A#3 F4 A#3 F4 A#3 D3 A#3 D3 A#3 F4 A#3
+    13 C3 A#3 F4 A#3 F4 A#3 C3 A#3 C3 A#3 F4 A#3
+    14 A#2 A#3 F4 A#3 F4 A#3 A#2 A#3 A#2 A#3 F4 A#3
+```
+
+**The summits.** Written by `bar_surface`, then spelled by `spell_line` under the summit's slot (in minor the slot
+raises the 7th, and pass 2 the 6th that steps into it): each equals §7.5's emitted bar.
+
+```
+Fm   written C3 G#3 A#3 C4 C#4 D#4 F4 G4 G#4 G4 E4 C4; emitted C3 G#3 A#3 C4 D4 E4 F4 G4 G#4 G4 E4 C4
+F#m  written C#3 D3 E3 F#3 G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 G#4 F4 C#4; emitted C#3 D#3 F3 F#3 G#3 A3 B3 C#4 D#4 F4 F#4 G#4 A4 G#4 F4 C#4
+E    written B2 C#3 D#3 E3 F#3 G#3 A3 B3 C#4 D#4 E4 F#4 G#4 F#4 D#4 B3
+Eb   written A#2 G3 G#3 A#3 C4 D4 D#4 F4 G4 F4 D4 A#3
+```
+
+**The landmark lists** (the §10.1 unit: role, our bars, source, source bars; IN PITCH, the tool's hits, which the
+commit-8 CLI report must equal, hard stop 5). The M1 voicings the traces carry: F minor 1006 `L1 Surface: 8
+G2-D#3-G3-A#3`; F♯ minor 1002 `L1 Surface: 7 G#2-E3-G#3-B3`; E major 1002 `L1 Surface: 12 A#2-F#3-A#3-C#4`; E♭ major
+1012 `L1 Surface: 7 A2-F3-A3-C4`.
+
+- **F minor 1006:** none.
+- **F♯ minor 1002:** M1 7–7 against BWV 1012/1 7–7; M2 10–14 against BWV 1012/1 12–15.
+- **E major 1002:** home 7–11 against BWV 1012/1 22–29.
+- **E♭ major 1012:** statement 2–6 against BWV 1010/1 1–9 and 82–87; M1 7–7 against BWV 1010/1 13–13; approach 15–18
+  against BWV 1010/1 81–81; arrival 19–20 against BWV 1010/1 1–9 and 82–87.
+
+The transposed entries (§6.5 (ii): a COPIED naming of ANY entry, in pitch or transposed) are §7.13's "Landmarks per
+piece", quoted in the block below as `listed_in_7_13`.
+
+```yaml
+# cello_prelude_passage.md S7.15: the registration as run (commit 7), before any note of a pair exists.
+# `landmarks` are the IN-PITCH hits in the S10.1 unit; `cli` the exact LANDMARK lines
+# tools/analysis/anticopy_cli.py must print for the composed piece (hard stop 5 on any difference);
+# every report also prints `NO LANDMARK ROWS: BWV 1006/1` (the slice's one source without rows).
+schema_version: 1
+registered:
+  - key: Fm
+    seed: 1006
+    draw: minor 3/4 early h2
+    bars: 24
+    placement: {candidate: 6, skipped: 5, T: F2, D: C3, apex: G#4}
+    range: {floor: F2, top: G#4, below_t: {bar: 10, pitch: D#2, realisations: 11130, of: 32648}}
+    landmarks: []            # in pitch: none; the CLI prints no LANDMARK line
+    cli: []
+    alternate: none            # a COPIED naming on its list ends C1 (S6.5 (ii))
+    listed_in_7_13: |
+      **F minor 1006. In pitch: none.** Transposed: 1007/1 1–6's plan (a five-bar tonic-pedal statement, then the applied dominant on its third; here a tone lower on a stopped F2, not 1007's open G2); 1006/1 1–7's plan (a two-bar fall, then five bars on T); 1008/1 and 1011/1 (minor → III); 1010/1 13 (the applied dominant on its third, the class); 1009/1 24–26 (the stopped pin with a walker below); 1009/1 35–36 and 1008/1 44–47 (`pin.near: 19`).
+  - key: F#m
+    seed: 1002
+    draw: minor 4/4 early h1
+    bars: 22
+    placement: {candidate: 1, skipped: 0, T: F#2, D: C#3, apex: A4}
+    range: {floor: F#2, top: A4, below_t: {bar: 9, pitch: E2, realisations: 11130, of: 32648}}
+    landmarks:
+      - {role: M1, ours: [7, 7], source: BWV 1012/1, theirs: [[7, 7]]}
+      - {role: M2, ours: [10, 14], source: BWV 1012/1, theirs: [[12, 15]]}
+    cli:
+      - 'LANDMARK M1 ours 7-7 BWV 1012/1 7-7'
+      - 'LANDMARK M2 ours 10-14 BWV 1012/1 12-15'
+    alternate: {key: G#m, seed: 1002}
+    listed_in_7_13: |
+      **F♯ minor 1002. In pitch: 1012/1 bar 7 → bars 12–15** (E7/G♯2 → A, then open A3 in A; ours bar 7 E/G♯2 → A, then the open-A3 PEDAL in A, bars 10–14): the same pitches in the same local functions (V of A on its third; the region's tonic pedal on open A3). Same pitch, other function: 1008/1 44–47 (open A3 as the dominant of D minor; the witness of `pin.near: 19`) and 1007/1 31–36 (open A3 over V of G; the PO witness). Transposed: 1007/1 1–4's half-bar bass clock (the class, no contour shared); 1010/1's held fall over a stopped tonic pedal; 1009/1 bar 1's head class.
+  - key: E
+    seed: 1002
+    draw: major 4/4 late h1
+    bars: 27
+    placement: {candidate: 181, skipped: 147, T: E2, D: B2, apex: G#4}
+    range: {floor: E2, top: G#4, below_t: none}
+    landmarks:
+      - {role: home, ours: [7, 11], source: BWV 1012/1, theirs: [[22, 29]]}
+    cli:
+      - 'LANDMARK home ours 7-11 BWV 1012/1 22-29'
+    alternate: {key: F#, seed: 1002}
+    listed_in_7_13: |
+      **E major 1002. In pitch: 1012/1 22–29** (region pedal, stopped E3, degree 1 of the region in force: ours the home pin, bars 7–11, E major; theirs 1012/1's E-minor region, mode-free; §10.1 N1). No 1006/1 landmark in pitch (1006/1 is a violin piece two octaves higher). Transposed: 1006/1's late plan in 1006/1's own key (head → five-bar statement → home pin with the walker below → departure; its home pedal is open E5 with the walker below, ours a stopped E3 in 4/4, 27 bars against 138); 1006/1 3–7 (statement), 13–28 (home pedal); 1009/1 bar 1 (head class); 1009/1 35–36, 1008/1 44–47 (`pin.near: 19`).
+  - key: Eb
+    seed: 1012
+    draw: major 3/4 early h1
+    bars: 22
+    placement: {candidate: 1, skipped: 0, T: D#2, D: A#2, apex: G4}
+    range: {floor: D#2, top: G4, below_t: none}
+    landmarks:
+      - {role: statement, ours: [2, 6], source: BWV 1010/1, theirs: [[1, 9], [82, 87]]}
+      - {role: M1, ours: [7, 7], source: BWV 1010/1, theirs: [[13, 13]]}
+      - {role: approach, ours: [15, 18], source: BWV 1010/1, theirs: [[81, 81]]}
+      - {role: arrival, ours: [19, 20], source: BWV 1010/1, theirs: [[1, 9], [82, 87]]}
+    cli:
+      - 'LANDMARK statement ours 2-6 BWV 1010/1 1-9, 82-87'
+      - 'LANDMARK M1 ours 7-7 BWV 1010/1 13-13'
+      - 'LANDMARK approach ours 15-18 BWV 1010/1 81-81'
+      - 'LANDMARK arrival ours 19-20 BWV 1010/1 1-9, 82-87'
+    alternate: {key: Ab, seed: 1012}
+    listed_in_7_13: |
+      **E♭ major 1012. In pitch, three events with 1010/1:** the statement's held fall over stopped E♭2 (ours 2–6; 1010/1 1–9, and 82–87 on its return); the departure F/A2 → B♭ (ours bar 7; 1010/1 bar 13, F7/A2 → B♭); the V on B♭2 before the tonic returns over E♭2 (ours 15–19; 1010/1 81, a one-bar B♭2 trill, then 82–87). Transposed: 1009/1 bar 1 (head class); 1007/1 6, 1012/1 7 (the departure on the third); 1009/1 24–26.
+alternates:                # S7.13; each composed once and read once, only under S6.5 (ii)
+  - key: F#
+    seed: 1002
+    draw: major 4/4 late h1
+    bars: 27
+    placement: {candidate: 271, skipped: 216, T: F#2, D: C#3, apex: A#4}
+    range: {floor: F#2, top: A#4, below_t: none}
+    landmarks: []            # in pitch: none; the CLI prints no LANDMARK line
+    cli: []
+    replaces: E
+  - key: Ab
+    seed: 1012
+    draw: major 3/4 early h1
+    bars: 22
+    placement: {candidate: 1, skipped: 0, T: G#2, D: D#3, apex: C5}
+    range: {floor: G#2, top: C5, below_t: none}
+    landmarks: []            # in pitch: none; the CLI prints no LANDMARK line
+    cli: []
+    replaces: Eb
+  - key: G#m
+    seed: 1002
+    draw: minor 4/4 early h1
+    bars: 22
+    placement: {candidate: 6, skipped: 5, T: G#2, D: D#3, apex: B4}
+    range: {floor: G#2, top: B4, below_t: {bar: 9, pitch: F#2, realisations: 11130, of: 32648}}
+    landmarks: []            # in pitch: none; the CLI prints no LANDMARK line
+    cli: []
+    replaces: F#m
+```
+
+**The alternates** (§7.13; composed once and read once, only under §6.5 (ii)):
+
+```
+L1 Frame draw: cello_prelude seed 1002 major, 4/4, timing late, head 1; head 1 | statement 5 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 27 bars
+L1 Frame placed: cello_prelude seed 1002 in F#, T F#2 D C#3 apex A#4; candidate #271 (216 skipped on an empty bar)
+L1 Frame keys: I F# bars 1-6 | I F# bars 7-11 | V C# bars 12-19 | I F# bars 20-27
+L1 Frame pedals: I bars 2-6 | V bars 20-23 block apex | I bars 24-25
+L1 Frame passages: statement bars 2-6 fall over F#2 | home bars 7-11 pin stopped F#3, walker below C#3 B2 A#2 G#2 F#2 | M1 bars 12-14 fall over a free bass | M2 bars 15-19 pin stopped C#4, walker below G#3 F#3 F3 D#3 C#3 | approach bars 20-22 fall over C#3 | arrival bars 24-25 fall over F#2
+
+L1 Frame draw: cello_prelude seed 1012 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame placed: cello_prelude seed 1012 in Ab, T G#2 D D#3 apex C5; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I Ab bars 1-6 | V Eb bars 7-14 | I Ab bars 15-22
+L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+L1 Frame passages: statement bars 2-6 fall over G#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin stopped D#4, walker below A#3 G#3 G3 F3 D#3 | approach bars 15-17 fall over D#3 | arrival bars 19-20 fall over G#2
+
+L1 Frame draw: cello_prelude seed 1002 minor, 4/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame placed: cello_prelude seed 1002 in G#m, T G#2 D D#3 apex B4; candidate #6 (5 skipped on an empty bar)
+L1 Frame keys: i G#m bars 1-6 | III B bars 7-14 | i G#m bars 15-22
+L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+L1 Frame passages: statement bars 2-6 fall over G#2 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin stopped B3, walker below F#3 E3 D#3 C#3 B2 | approach bars 15-17 fall over D#3 | arrival bars 19-20 fall over G#2
+```
+
+| Alternate | Replaces | Placement | Realised range | In-pitch landmarks |
+|---|---|---|---|---|
+| F♯ major 1002 (major 4/4 late h1) | E major 1002 | #271 (216 skipped); T F#2, D C#3, apex A#4; 27 bars | F#2–A#4 | none |
+| A♭ major 1012 (major 3/4 early h1) | E♭ major 1012 | #1 (0 skipped); T G#2, D D#3, apex C5; 22 bars | G#2–C5 | none |
+| G♯ minor 1002 (minor 4/4 early h1) | F♯ minor 1002 | #6 (5 skipped); T G#2, D D#3, apex B4; 22 bars | G#2–B4, or F#2–B4 (F#2 at bar 9) | none |
+
+**The prediction, unchanged.** Quoted verbatim from §7.13 (the checker, the leaps, the credits (a)–(i) with their
+pieces, the predicted 26 to 29 of 31, the ranked faults); nothing in this section changes it:
+
+> **Checker:** 0 errors in all four; 0 warnings expected (possible: `unseated_repeat`, `bar_shape_repeat`);
+> `literal_repeat` without P1 fires on F♯ minor only.
+>
+> **Leaps:** summit → arrival −19 in all four (F minor C4 → F2, F♯ minor C♯4 → F♯2, E B3 → E2, E♭ B♭3 → E♭2); arrival
+> → return +16/+17 (M §8.3); into the summit +8 (F minor) and +9 (E♭), +2 (F♯ minor and E); bass → top in every fall
+> bar (15.0–20.5 leaps > 12 per piece); M1 → M2 +7..+12 in 86–89% of walks.
+>
+> **Credits Bob should give** (the release items, **31**):
+>
+> | Item | Clause | Pieces |
+> |---|---|---|
+> | (a) | the key stated at the start over a tonic pedal | all 4; **at risk in E♭** (the h1 head omits D, V1's B♭ configuration) |
+> | (b) | the opening comes back | all 4 |
+> | (c) | the bass on a fixed beat in a fixed register in the held falls (beat 1 in 3/4; beats 1 and 3 in 4/4) | all 4 |
+> | (d) | one shape held while the harmony changes under it, re-voiced bar by bar | all 4 |
+> | (e) | a pedal passage: a fixed voice against a voice walking by step | all 4 |
+> | (f) | the summit reached by a run, never a jump | all 4; **predicted MISSED in F minor and E♭** (+8/+9 into a 7-step run, V1's *"flick of the wrist"*) |
+> | (g) | a dominant pedal and a cadential 6/4 peak ending in a real cadence, on the final note | all 4 |
+> | (h) | an open string ringing again and again against the walking voice | F♯ minor |
+> | **(i)** | **the bass heard as its own voice, on beats 1 and 3 (L5's percept, tested, not asserted)** | **F♯ minor, E; at risk** (never re-heard on this engine; the pin bars break the clock) |
+>
+> Predicted: **26 to 29 of 31**. Predicted missed: (f) in F minor and E♭. At risk: (a) in E♭, (i) in both 4/4 pieces.
+> If Bob does not credit (i), the claim that C1 reproduces L5 is refuted and recorded so. **Predicted NOT credited:**
+> *"heard as 2 melodies, a soprano and a bass"* (no soprano line is built; Bob's likely words: the top goes nowhere).
+> **Predicted partial, not counted:** *"the soprano moves by step"* (the top rank steps in 0.63–0.71 of fall bar
+> changes and holds in the rest; the pins' top, O, holds).
+>
+> **Faults predicted, most likely first:**
+> 1. **Mechanical** (the violin's D1): identical adjacent bars (mean 1.06–2.23, up to 5); the arrival's first bar copies
+>    the statement's in all four; the return is the head. **Worse than the violin in the 4/4 pins:** F♯ minor's open
+>    PEDAL plays one beat four times for three fixed bars (10–12: E3 A3 C♯4 A3 ×4; the violin's is ×3), and E's home
+>    repeats 15 of 16 notes bar to bar (only the four W notes change).
+> 2. **Stasis in the 4/4 pin bars** (root D; Bob: *"a bar of three pitches is a bar of silence that keeps making
+>    noise"*): 16 notes on 3 pitches, 4.07 s per bar at 59, against 12 notes and 1.94 s in the violin bars Bob
+>    credited. E major 10 of 27 bars (home 5, M2 5), F♯ minor 5 of 22. Bach's cello pedals move their free notes every
+>    beat (1007/1 31–36; 1009/1 45–60 in 14 of 16 bars); the 4/4 stopped cycle and its walker rate have no 4/4 witness.
+> 3. **Too short; nothing pulls:** 22–27 bars against Bach's 42–104; applied dominants only in M1, triads, never the
+>    sevenths Bach's departures carry; one chord a bar.
+> 4. **The bass** (the likeliest route to stop 9, taken knowingly, §5.4):
+>    - the floor rises into M2 by +7..+12 in 173–177 of 200 walks in all four (G8 moved V1's D3 jump there, measured);
+>      E also rises +7 from the statement into its home pin (200/200);
+>    - in every pin passage the lowest voice leaves the clock (slots 1, 7, 9 / 1, 7, 9, 15 / 1, 5, 9, 13), against the
+>      texture sentence's *"on a fixed beat, every bar, without exception"*;
+>    - E's home walker B2 → E2 runs on the C and G strings (the late slot's T+12 home pin, §7.4).
+> 5. **The pin passages' harmony:** every pin passage opens on a second-inversion tonic, the walker on the region's
+>    fifth (5 of 5 passages, 200/200; Bob's *"the tonic sounds like a suspension, not a home"*), and closes on a bar of
+>    two pitch classes, the walker landing on the pin's (5 of 5, 200/200; a bare fifth in 118–200 of 200: F minor 135,
+>    F♯ minor 129, E home 200, E M2 118, E♭ 125). The violin's pins opened on the third in 5 of 6.
+> 6. **Leaps:** bass → top in every fall bar; −19 out of the summit; +16/+17 into the return; +7..+12 into M2.
+> 7. **The summit:** the 3/4 entry flicks +8 (F minor) and +9 (E♭) into the run; the 4/4 summit is a bare 13-note
+>    scale where its class (CL) alternates with the pedal note.
+> 8. **The key late in E♭:** every head omits degree 7 (no E♮, E♯, D♯, D), and E♭'s is V1's B♭ configuration.
+> 9. **Register high** at the apex: F minor A♭4 (+1 over the four-string ceiling), F♯ minor A4 (+2), E G♯4 (+1); F♯
+>    minor's notes ≥ A3 0.45.
+> 10. **A bare arpeggio ending** (5 of 6 cello preludes end on a chord; R3 deferred).
+> 11. **The departure's doubled leading tone** (G2 … G3 in F minor, G♯2 … G♯3 in F♯ minor), as in 1010/1 bar 13.
+
+**What commit 8 compares against this section.** Each composed trace's `L1 Frame draw`, `placed`, `keys`, `pedals` and
+`passages` lines equal the lines above verbatim; every fixed bar is the bar above, note for note; each pin passage is
+the one above on the root path the walk took; the summit is §7.5's emitted bar; the range is the registered one; the
+CLI's LANDMARK lines are the `cli` lines of the block above, exactly; and the checker, the leaps, the credits and the
+faults are read against the quoted prediction.
+
 ---
 
 ## 8. What the goal requires that this plan does not address
@@ -1632,6 +2091,10 @@ with no redesign. Both are applied, with its seven fixes:
 ---
 
 ## Evidence index
+
+**The registration** (commit 7, §7.15; `scratchpad\c1\`): `prediction.txt` (written first); `preregister.py` →
+`draw_lines.txt`, `registration.txt`; `placements.py` → `placements.txt`, `placements.yaml`; `compare.py` (against the
+expectation file and §7.13's lists).
 
 **This revision** (`scratchpad\design\reviser\`; prototype `reviser\tree` = `S\tree` plus three dormant switches
 (`WALKER_ENTRY`, `FREE_BASS`, and the variant slice `cello_r1`), run through `reviser\run.sh`, which asserts that
