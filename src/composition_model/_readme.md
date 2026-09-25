@@ -93,7 +93,9 @@ branch in the pipeline.
   the walk with. `solo_line_frame_trace.py` states the draw, the placement, the walk's
   spans and the surface's re-fits. Its SURFACE: `solo_line_passage.py` writes every bar by what covers it -- a passage's
   figure (`solo_line_passage_figure.py`, an explicit per-beat cycle of ranks laid by accumulation) over its
-  ranks re-fitted to the bar's chord (`solo_line_passage_ranks.py`), or a gesture, the opening, the summit or
+  ranks re-fitted to the bar's chord (`solo_line_passage_ranks.py`: a fall's re-fit is one of `FALL_REFITS`,
+  `least_motion` or `least_motion_fresh_entry`, whose passage's first bar enters on strands no earlier fall bar
+  sounded; the rank state carries the strands the piece sounded where the re-fit remembers them), or a gesture, the opening, the summit or
   the last bar (`solo_line_passage_gesture.py`) -- writes the line over the grid as natural pitches
   (`solo_line_pitch.py` reads each pitch's degree), and closes it with the Q4 opening class and the
   literal-repeat BACKSTOP; `solo_line_passage_rules.py` loads the surface's rules. The surface is planned,

@@ -5,7 +5,11 @@ Every bar of a placed frame is written by what covers it (`bar_parts`): its sect
 whose figure -- the one the slice states for the draw's metre (G1) -- is laid over its ranks once they are
 re-fitted to the bar's chord from the bar before by the slice's passage rules (`solo_line_passage_ranks`: the
 other rank's rule, a fall's spacing and its `fall` voicing, the departure bass's entry); a passage's first bar
-enters afresh.
+enters afresh. The RANK STATE a bar hands the next is its own ranks and the STRANDS the piece's fall bars have
+sounded (each voicing's three upper ranks), kept only under a fall re-fit that remembers (`FALL_REFITS`): under
+`least_motion_fresh_entry` a fall passage's FIRST bar may not sound strands an earlier fall bar sounded, over any
+bass (`_barred`), except over the HOME DOMINANT; under `least_motion` nothing is kept and every bar is V1's
+(`cello_prelude_passage.md` S12).
 `bar_surface` is that one step -- a pure function of the bar, its chord and the rank state it inherits -- so the
 compose (`surface`, over the grid's chords) and the surface census (over every walk's realised chords) run the
 same code (A007). Nothing is drawn: the walk and its applied dominants chose the chords, and the surface follows
@@ -36,7 +40,7 @@ from composition_model.solo_line_frame_view import section_spans
 from composition_model.solo_line_frame_walk import realised_triad
 from composition_model.solo_line_passage_figure import fall_ranks, laid, pin_ranks, timed
 from composition_model.solo_line_passage_gesture import gesture, head_faults
-from composition_model.solo_line_passage_ranks import fall_voicing, other_rank
+from composition_model.solo_line_passage_ranks import FALL_REFITS, Strands, fall_voicing, other_rank
 from composition_model.solo_line_pitch import degree, natural
 from composition_model.solo_line_walk_anchors import natural_scale
 from composition_model.solo_line_walk_grid import SOLO_VOICE
@@ -45,7 +49,9 @@ from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length
 
-RankState = tuple[int, ...] | int | None       # a fall's voicing, a pin passage's other rank, or nothing
+Local = tuple[int, ...] | int | None           # a fall's voicing, a pin passage's other rank, or nothing
+RankState = tuple[Local, frozenset[Strands]]   # a bar's own ranks, and the strands the piece's fall bars sounded
+START: RankState = (None, frozenset())         # the state the first bar inherits
 _FALL = FIGURES[0]
 _HEAD = GESTURES[0]
 
@@ -71,38 +77,53 @@ def bar_parts(*, plan: FramePlan, rules: FrameRules) -> tuple[BarPart, ...]:
 
 def bar_surface(*, plan: FramePlan, rules: FrameRules, part: BarPart, members: frozenset[int],
                 before: RankState) -> tuple[tuple[int, ...], RankState]:
-    """One bar's pitches under a chord of `members`, and the rank state it hands the next bar."""
+    """One bar's pitches under a chord of `members`, and the rank state it hands the next bar: its own ranks, and
+    the strands the piece's fall bars sounded -- a fall bar's added only under a re-fit that remembers."""
+    local, heard = before
     if part.gesture is not None:
-        return gesture(name=part.gesture, plan=plan, rules=rules, index=part.index, members=members), None
+        return gesture(name=part.gesture, plan=plan, rules=rules, index=part.index, members=members), (None, heard)
     passage = part.passage
-    held = None if part.bar == passage.first_bar else before
+    held = None if part.bar == passage.first_bar else local
     if passage.figure == _FALL:
         voicing = fall_voicing(members=members, passage=passage, floor=plan.compass[0], apex=plan.apex,
                                entry=plan.tonic + rules.passages.departure_near, spacing=rules.passages.spacing,
-                               member=rules.passages.departure_member, fall=rules.passages.fall, before=held)
-        return laid(cycle=rules.surface.fall[plan.draw.metre], ranks=fall_ranks(voicing=voicing)), voicing
+                               member=rules.passages.departure_member, fall=rules.passages.fall, before=held,
+                               heard=_barred(plan=plan, rules=rules, passage=passage, first=held is None, heard=heard))
+        kept = heard | {voicing[1:]} if FALL_REFITS[rules.surface.fall_refit] else heard
+        return laid(cycle=rules.surface.fall[plan.draw.metre], ranks=fall_ranks(voicing=voicing)), (voicing, kept)
     other = other_rank(members=members, passage=passage, bar=part.bar, floor=plan.compass[0], apex=plan.apex,
                        other=rules.passages.other, before=held)
     return laid(cycle=rules.surface.pins[passage.pin_kind][plan.draw.metre],
-                ranks=pin_ranks(passage=passage, bar=part.bar, other=other)), other
+                ranks=pin_ranks(passage=passage, bar=part.bar, other=other)), (other, heard)
+
+
+def _barred(*, plan: FramePlan, rules: FrameRules, passage: Passage, first: bool,
+            heard: frozenset[Strands]) -> frozenset[Strands]:
+    """The strands a fall bar may not sound: on a passage's FIRST bar under a re-fit that remembers, every one an
+    earlier fall bar of the piece sounded, over any bass -- none on a later bar, under `least_motion`, or over the
+    HOME DOMINANT (the approach's fresh entry leaps from the bar before, and Bach's one literal return inside a held
+    run is over it, 1009/1 57 = 55; `cello_prelude_passage.md` S12)."""
+    if not (FALL_REFITS[rules.surface.fall_refit] and first) or passage.bass == plan.dominant:
+        return frozenset()
+    return heard
 
 
 def surface(*, plan: FramePlan, rules: FrameRules,
-            chords: Sequence[frozenset[int]]) -> tuple[tuple[tuple[int, ...], ...], tuple[RankState, ...]]:
-    """Every bar's pitches, one chord per bar, and the rank state each bar ends in."""
+            chords: Sequence[frozenset[int]]) -> tuple[tuple[tuple[int, ...], ...], tuple[Local, ...]]:
+    """Every bar's pitches, one chord per bar, and the ranks each bar ends on (the trace's `L1 Surface`)."""
     bars: list[tuple[int, ...]] = []
-    states: list[RankState] = []
-    state: RankState = None
+    states: list[Local] = []
+    state: RankState = START
     for part, members in zip(bar_parts(plan=plan, rules=rules), chords, strict=True):
         pitches, state = bar_surface(plan=plan, rules=rules, part=part, members=members, before=state)
         bars.append(pitches)
-        states.append(state)
+        states.append(state[0])
     return tuple(bars), tuple(states)
 
 
 def passage_line(*, plan: FramePlan, rules: FrameRules, grid: HarmonicGrid,
-                 open_strings: frozenset[int]) -> tuple[tuple[LineNote, ...], tuple[RankState, ...]]:
-    """The whole line over `grid`, as natural pitches laid in time, and each bar's rank state."""
+                 open_strings: frozenset[int]) -> tuple[tuple[LineNote, ...], tuple[Local, ...]]:
+    """The whole line over `grid`, as natural pitches laid in time, and each bar's ranks."""
     bar = bar_length(metre=plan.draw.metre)
     starts = accumulate((bar for _bar in range(plan.walk.bars - 1)), initial=Fraction(0))
     bars, states = surface(plan=plan, rules=rules,

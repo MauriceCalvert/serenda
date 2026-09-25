@@ -10,8 +10,9 @@ whose walker is off slot 1, whose pin moves between beats, or whose one restated
 literal rut P1 refuses) -- under each genre declaring `cycles`, which also names the fall the clock ADMITS by
 decision, a bass on every beat of 3/4, and the loader loads it; a per-metre table naming a metre the frame's pool
 does not draw, or silent on one it does; a cycle or a head that does not fill its bars at the grain (`fill`); a
-re-fit, resolution or last bar the surface does not implement; a section sounding both or neither of a passage and
-a gesture; a span above the apex offset; and a head figure breaking the Q4 class, which refuses where it is laid
+re-fit, resolution or last bar the surface does not implement (`refit.fall: least_motion_fresh`, the name C3's study
+gave a re-fit it never built, among them; `least_motion_fresh_entry` is the one C3 built, S12); a section sounding
+both or neither of a passage and a gesture; a span above the apex offset; and a head figure breaking the Q4 class, which refuses where it is laid
 (`opening_head`).
 """
 from __future__ import annotations
@@ -39,7 +40,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 _CYCLE = frozenset({"cycle", "refuses"})
 # A re-fit, resolution or last bar the surface does not implement: the passages.yaml record, and the value it takes.
 _UNIMPLEMENTED = ((("refit", "other"), "nearest"), (("refit", "fall"), "closest"), (("summit", "resolution"), "tonic"),
-                  (("final",), "fall"))
+                  (("final",), "fall"), (("refit", "fall"), "least_motion_fresh"))   # the last: C3's R, never built
 # The surface's PER-METRE tables (G1), each of which must name exactly the metres the frame's pool draws.
 _PER_METRE = (("figures", "fall"), ("figures", "pin", "open"), ("figures", "pin", "stopped"), ("head",),
               ("summit", "run"))

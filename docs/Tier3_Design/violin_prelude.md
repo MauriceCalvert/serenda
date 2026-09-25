@@ -1799,4 +1799,12 @@ pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
   hold on an unheld root, 0 statements); under `once` nothing is unheld, so every violin walk is V1's. The loader
   refuses `pedal_holds` absent, a pedal left out, a key naming no pedal and a value the walk does not implement;
   `bar_rules` refuses an unheld bar the guard does not watch and one a static pedal's forced hold enters.
-- For V1.1's owner: the walk's hold rule is this record. V1.1's planned walk refusals must reuse it, or say why not.
+- **`refit.fall: least_motion_fresh_entry`** (C3's second commit), a value beside V1's `least_motion` that no violin
+  file states: every bar is `least_motion`'s, but a fall passage's FIRST bar takes, among the voicings whose three
+  upper ranks (strands) no earlier fall bar of the piece sounded over ANY bass, the one nearest the close voicing --
+  over the home dominant, the close voicing. `solo_line_passage_ranks.FALL_REFITS` maps each value to whether it
+  REMEMBERS the strands sounded, the one predicate the surface and the loader read; the rank state carries them only
+  where it does, so under the violin's `least_motion` every state is V1's and the trace's `L1 Surface` is unchanged.
+- For V1.1's owner: the walk's hold rule is `pedal_holds`, and `least_motion_fresh_entry` is the cello's build of V1.1b's
+  C1 law in its entry-only, strand form. V1.1's planned walk refusals and its planned `refit.fall: path` must reuse
+  these values, or state why not, so there is one definition of "the close copies nothing but the return".

@@ -5,9 +5,10 @@ Every value comes out of a record the file's record discipline has checked (`sol
 witnesses from two pieces or a door tagged with its ruling). This module types them and holds each to what the
 code implements and to the frame's own metres:
 
-  * the other rank's re-fit, a fall's re-fit, the summit's resolution and the last bar are ONE named rule each
-    (`solo_line_passage_ranks.HOLD`, `LEAST_MOTION`; `solo_line_passage_gesture.DOMINANT`, `RISE`), as the
-    plan's `fall` is -- a file naming another refuses;
+  * the other rank's re-fit, the summit's resolution and the last bar are ONE named rule each
+    (`solo_line_passage_ranks.HOLD`; `solo_line_passage_gesture.DOMINANT`, `RISE`), and a fall's re-fit one of
+    `solo_line_passage_ranks.FALL_REFITS` (`least_motion`, V1's; `least_motion_fresh_entry`, C3's) -- a file naming
+    another refuses;
   * the figures, the heads and the summit's run are PER-METRE tables (G1, `by_metre`): each states a record for
     exactly the metres the frame's pool draws, keyed by the metre's label (`'3/4'`) -- a key the pool does not
     draw, or a pool metre with no key, refuses. The frame's head POOL is such a table too (G3,
@@ -31,7 +32,7 @@ from common.domain_frame import PIN_KINDS
 from common.domain_passage_rules import Cycle, HeadFigure, Metre, SurfaceRules
 from composition_model.solo_line_frame_records import at, checked, value_of
 from composition_model.solo_line_passage_gesture import DOMINANT, RISE
-from composition_model.solo_line_passage_ranks import HOLD, LEAST_MOTION
+from composition_model.solo_line_passage_ranks import FALL_REFITS, HOLD
 from composition_model.solo_line_slice import read_grammar
 from theory.metre import bar_length, beat_length
 
@@ -61,8 +62,10 @@ def surface_rules(*, slice_name: str, metres: tuple[Metre, ...]) -> SurfaceRules
         summit_run=by_metre(doc=doc, path=("summit", "run"), metres=metres, where=where, read=value_of),
         resolution=value_of(doc=doc, path=("summit", "resolution"), where=where),
         final=value_of(doc=doc, path=("final",), where=where))
-    assert (rules.other_refit, rules.fall_refit, rules.resolution, rules.final) == (HOLD, LEAST_MOTION, DOMINANT, RISE), (
-        f"{where}: refit.other is `{HOLD}`, refit.fall `{LEAST_MOTION}`, summit.resolution `{DOMINANT}` and final "
+    assert (rules.other_refit, rules.resolution, rules.final) == (HOLD, DOMINANT, RISE) and (
+            rules.fall_refit in FALL_REFITS), (
+        f"{where}: refit.other is `{HOLD}`, refit.fall one of {sorted(FALL_REFITS)}, summit.resolution "
+        f"`{DOMINANT}` and final "
         f"`{RISE}`, the rules the surface implements; got {rules.other_refit!r}, {rules.fall_refit!r}, "
         f"{rules.resolution!r} and {rules.final!r}")
     assert all(type(run) is int for run in rules.summit_run.values()), (

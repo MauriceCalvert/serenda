@@ -49,7 +49,7 @@ def _entered(*, plan: FramePlan, passage: Passage, rules: FrameRules, members: f
     """A free-bass passage's bar under `members` by `fall` -- its entry where `before` is None."""
     return fall_voicing(members=members, passage=passage, floor=plan.compass[0], apex=plan.apex,
                         entry=plan.tonic + rules.passages.departure_near, spacing=rules.passages.spacing,
-                        member=rules.passages.departure_member, fall=fall, before=before)
+                        member=rules.passages.departure_member, fall=fall, before=before, heard=frozenset())
 
 
 def _free(plan: FramePlan) -> list[Passage]:
@@ -116,10 +116,12 @@ def check_a_pinned_bass_on_its_third_keeps_the_complete_voicing() -> None:
         assert statement.bass is not None and statement.bass % PITCH_CLASSES in members
         pinned = fall_voicing(members=members, passage=statement, floor=plan.compass[0], apex=plan.apex,
                               entry=plan.tonic, spacing=rules.passages.spacing,
-                              member=rules.passages.departure_member, fall=SIX_FIVE, before=None)
+                              member=rules.passages.departure_member, fall=SIX_FIVE, before=None,
+                              heard=frozenset())
         assert pinned == fall_voicing(members=members, passage=statement, floor=plan.compass[0], apex=plan.apex,
                                       entry=plan.tonic, spacing=rules.passages.spacing,
-                                      member=rules.passages.departure_member, fall=COMPLETE, before=None)
+                                      member=rules.passages.departure_member, fall=COMPLETE, before=None,
+                                      heard=frozenset())
         assert {p % PITCH_CLASSES for p in pinned[1:]} == members, (mode, pinned)
 
 

@@ -38,7 +38,7 @@ from composition_model.base import PlanSpans
 from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_walk import realised_triad
-from composition_model.solo_line_passage import BarPart, bar_parts, bar_surface, passage_line, surface
+from composition_model.solo_line_passage import START, BarPart, bar_parts, bar_surface, passage_line, surface
 from composition_model.solo_line_quality import applied_chord, load_applied
 from composition_model.solo_line_walk import State, start_state, step
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS, natural_scale
@@ -94,7 +94,7 @@ def surface_census(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | No
     start = start_state(rules=walk_rules)
     front: dict[tuple, int] = {}
     for colour in _colours(plan=plan, bar=1):
-        notes, rank = write(0, start[0], colour, None)
+        notes, rank = write(0, start[0], colour, START)
         front[(start, colour, rank, notes, 1)] = 1
     written = len(front)
     for k in range(len(walk_rules) - 1):
@@ -160,10 +160,16 @@ def _writer(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None, par
     return write
 
 
-def _moved(*, rank: object, shift: int) -> object:
-    if rank is None:
+def _moved(*, rank: tuple, shift: int) -> tuple:
+    """A rank state `shift` semitones away: its own ranks, and every strand it remembers."""
+    local, heard = rank
+    return _local(local=local, shift=shift), frozenset(tuple(p + shift for p in strands) for strands in heard)
+
+
+def _local(*, local: object, shift: int) -> object:
+    if local is None:
         return None
-    return rank + shift if isinstance(rank, int) else tuple(p + shift for p in rank)
+    return local + shift if isinstance(local, int) else tuple(p + shift for p in local)
 
 
 def _laws(*, plan: FramePlan, part: BarPart, notes: tuple[int, ...], cadence: int) -> None:

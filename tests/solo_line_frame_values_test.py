@@ -85,11 +85,11 @@ def check_a_third_entry_with_no_voiced_third_refuses(genre: PassageGenre) -> Non
     apex = next(a for a in range(plan.tonic + 1, plan.apex + 1)
                 if voicings(members=triad, bass=plan.tonic, apex=a, spacing=spacing))
     entered = fall_voicing(members=triad, passage=free, floor=plan.tonic, apex=apex, entry=plan.tonic,
-                           spacing=spacing, member=NEAREST, fall=COMPLETE, before=None)
+                           spacing=spacing, member=NEAREST, fall=COMPLETE, before=None, heard=frozenset())
     assert entered[0] == plan.tonic
     with pytest.raises(AssertionError, match="carries a voicing, so the free bass has nowhere to enter"):
         fall_voicing(members=triad, passage=free, floor=plan.tonic, apex=apex, entry=plan.tonic, spacing=spacing,
-                     member=THIRD, fall=COMPLETE, before=None)
+                     member=THIRD, fall=COMPLETE, before=None, heard=frozenset())
 
 
 @pytest.mark.parametrize("genre", each_genre())
