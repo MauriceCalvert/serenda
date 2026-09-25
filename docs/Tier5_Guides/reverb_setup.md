@@ -1,8 +1,9 @@
 # Reverb: the shared convolution room
 
 How Sérenda puts its synthetic consort into one real acoustic space, and how to
-set the room up from scratch. Reverb is **off by default** — [`reaper.yaml`](../../reaper.yaml)
-ships `reverb_bus: null`. This guide is the one place that documents the whole
+set the room up from scratch. Reverb is **on**: [`reaper.yaml`](../../reaper.yaml)
+names the chamber room as `reverb_bus` and the organ room under `reverb_rooms`, and
+`--no-reverb` renders dry. This guide is the one place that documents the whole
 chain: the concept, the impulse response, the one-time REAPER build, the wiring,
 and how the render assembles it.
 
@@ -47,7 +48,10 @@ networks; convolution *replays a real one*.
 
 - Each voice is a **dry** track (its `fx_sources` sampler — §5.5 of the spec).
 - **One** aux track holds the reverb (the IR). It is a pure **return**: 100% wet,
-  no dry of its own.
+  no dry of its own — and that includes the IR itself: the IR must carry **no
+  direct sound**. The dry track *is* the direct sound; an IR measured near its
+  source holds that source's direct pulse, and on the bus it plays every note a
+  second time, a pre-delay later (§3.5, the organ room).
 - Each voice **sends** a copy of itself to that aux. The send amount is the
   voice's apparent distance: a soloist up front sends little (mostly dry); an
   inner voice further back sends more (more room relative to its dry). The
@@ -162,30 +166,54 @@ inside a cathedral, so cathedral timbre at a fraction of the nave's volume.
 - Source: **OpenAIR**, source–receiver position A (the drier of two), W-channel
   mono — the same drop-in form as St Margaret's.
 - Measured decay: **T30 ≈ 1.98 s broadband** (the octave-band average is the
-  ~2.3 s often quoted; the low bands ring longest and inflate it). About 0.5 s
-  more bloom than the chamber room, still short enough to keep two-part
+  ~2.3 s often quoted; the low bands ring longest and inflate it). About
+  0.5 s more bloom than the chamber room, still short enough to keep two-part
   counterpoint legible.
-- Committed at `src/publisher/fx_sources/ir/lady_chapel_stalbans_a_w.wav`
-  (CC BY 4.0; see `ATTRIBUTION.txt`).
+- The source is committed at `src/publisher/fx_sources/ir/lady_chapel_stalbans_a_w.wav`
+  (CC BY 4.0; see `ATTRIBUTION.txt`). The bus convolves with its **wet-only copy**,
+  `lady_chapel_stalbans_a_w_wet.wav` — see below.
 
-**Keeping it subtle (no mush).** Two levers do the work, both in
-`reverb_bus_organ.rpp` (built once by hand, section 4):
+**The direct sound is removed (2026-09-25).** Position A sits close to the source:
+its IR holds **66% of its energy in a 4.5 ms direct pulse** (C50 +8.7 dB, against
+St Margaret's −0.7 dB at 7.7 m). Loaded as it was measured, the bus replayed every
+organ note **42 ms late and 1.6 dB louder than the note itself**, with the room's
+tail at −6.7 dB against the dry: at send 0.25 the bus returned **+2.4 dB more
+energy than the organ**, where the chamber bus returns −10 dB. That doubled attack
+under a loud tail is the mush the operator heard on the B-minor prelude's 16ths
+(measured on one organ note rendered with the room, without it, and through the
+chamber bus).
 
-- the reverb-return **high-pass at ~150 Hz** (a touch below the chamber bus's
-  180 Hz) — the organ's own dry pedal carries the low-frequency weight, so the
-  tail need not, and low energy sustained in a ~2 s tail is what turns to mush;
-- **pre-delay ~45 ms** (vs the chamber 30 ms) — a longer gap before the bloom
-  keeps the dry attack and the counterpoint entries crisp.
+`tools/derive_wet_ir.py` (`publisher.wet_ir`) writes the wet-only copy: it zeroes
+the IR up to the quiet gap **3.7 ms after the direct peak** (just before the first
+reflection, at +4 ms), keeps every reflection at its own sample, and applies the
+room's **calibration gain, −7.4 dB**. The recorded command is in `ir/_readme.md`.
 
-The organ **touch** is the third lever, and it lives in the performance, not the
+**Calibration: the same depth per unit send as the chamber room.** The gain puts the
+organ room's late reverberation, per unit `send`, at the chamber bus's level, so a
+`send` means the same depth whichever room a consort names; the organ room differs
+only in being larger (its tail lasts longer). Measured after the change, one organ
+16th at send 0.25: wet −10.0 dB against the dry (chamber −10.0), the late tail
+−14.5 dB (chamber −14.1), and the strongest remaining copy of the note is the floor
+reflection, 42.5 ms late at −13.6 dB (the chamber bus's own is −12.4 dB at 31 ms).
+
+**What the bus holds.** `reverb_bus_organ.rpp` is the chamber bus's chain with the IR
+swapped: the same **30 ms pre-delay** and the same ReaEQ (**high-pass 180 Hz**, high
+shelf 9 kHz −4 dB). The ReaVerb gains differ: the organ bus is **Wet 0 dB, Dry −inf**;
+the chamber bus is Wet −12 dB, Dry 0 dB. (Until 2026-09-25 this section said the
+organ bus had a 150 Hz high-pass and a 45 ms pre-delay. Its bytes never did; both are
+the chamber bus's values.)
+
+The organ **touch** is the other lever, and it lives in the performance, not the
 bus: in a live room the organ plays **detached** (non-legato), so
 `data/humanisation/mix/organ.yaml` shortens the played length (`default_fill`
 0.65, legato 0.8) to leave air between notes. A legato 1.0 fill smears into the
-tail — this is exactly the "more staccato" the room asks for.
+tail. That touch was ear-tuned on 2026-08-23 against the bus before its direct sound
+was removed.
 
-**Selecting it.** Room choice is a single global (`reaper.yaml` `reverb_bus`), so
-switch by hand for an organ render — point `reverb_bus` at `reverb_bus_organ.rpp`.
-Per-genre room selection is finding 0323.
+**Selecting it.** A consort names its room with `reverb_room:` (finding 0323);
+`data/consorts/organ.yaml` names `organ`, which `reaper.yaml` `reverb_rooms` maps to
+`reverb_bus_organ.rpp`. Every consort that names no room renders through the chamber
+bus.
 
 ---
 
@@ -222,7 +250,9 @@ generator writes the receives itself and strips items). FX chain, in order:
      not a mute of the bus.)
 2. **ReaVerb** — *Add → File* → the IR at its permanent path. Set **Wet = 0.0 dB,
    Dry = −inf**. The bus must be wet-only; if ReaVerb's own dry leaks, the bus
-   adds a 30 ms-delayed dry copy of every voice — an audible slap.
+   adds a 30 ms-delayed dry copy of every voice — an audible slap. The IR must be
+   wet-only too: if it holds its source's direct pulse, load the copy
+   `tools/derive_wet_ir.py` writes, never the measured file (§2.2, §3.5).
 3. **ReaEQ** — band 1 = **High Pass ~180 Hz**; last band = **High Shelf ~9 kHz,
    −4 dB**.
 
@@ -325,6 +355,12 @@ rendering.
   echo on transients; if present, reopen the bus and set ReaVerb Dry = −inf.
 - **Tail check.** The reverb tail should decay in about the IR's RT60 (~1.5 s for
   St Margaret's). A much longer tail means too-wet an IR or too much send.
+- **Level check (the measurement for a new room).** Render one short note through the
+  consort with the room and with `--no-reverb`, both `--no-normalize`, and subtract:
+  the difference is the bus's return. At the consort's send, its energy should sit
+  near the chamber bus's (−10 dB against the dry at send 0.25) and hold no copy of
+  the dry louder than about −12 dB (cross-correlate it with the dry). A new room
+  more than a few dB above that is uncalibrated, whatever its RT60.
 
 ### Troubleshooting
 
@@ -334,6 +370,7 @@ rendering.
 | Discrete 30 ms slap on attacks  | ReaVerb Dry not muted                   | ReaVerb Dry = −inf, re-save the bus            |
 | Muddy / boomy low end           | HPF too low, or too much send           | raise the return HPF; lower sends              |
 | Smeared, washed-out             | IR too reverberant (RT60 too long)      | pick a drier IR / config; lower sends          |
+| Every note doubled ~40 ms late, room louder than the instrument | the IR holds its source's direct pulse (a near position), and the bus is uncalibrated | derive a wet-only, calibrated copy (`tools/derive_wet_ir.py`, §3.5) |
 | Render aborts naming `reverb_bus` | path set but file missing at render   | the `.rpp` must exist at the configured path   |
 | Render aborts: "convolves with 'x.wav', which is not in ...ir" | the bus names an IR not committed in `ir/` beside it | commit the IR there under that name (with attribution, §3.3), or `--no-reverb` |
 | "one shared reverb bus" assert  | more than one aux with sends            | never build a per-track reverb (§5.4)          |

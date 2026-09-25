@@ -14,35 +14,35 @@ key:
     mix: organ
     compass: [36, 96]
     fx_source: src/publisher/fx_sources/organ.rpp
-    fx_source_sha256: ed59f642758b36c6c5d389b51376523d8036475bd540edb1269efa7f2294dd94
+    fx_source_sha256: 2770952733d1a11d1f123c4329e0b570edaca96de138f2da5d72cda3936deae5
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Pipe Organ - Quiet (werck3 on C).sfz',
-      sha256: 7af30c205bdfdc821d72f6d3fb54c3dbda9bf053f1118ff38b4e447f3ccef8f1}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (werck3 on C).sfz', sha256: f92b108c5902d2dafa42fdc52d00b004a4174857919f8aef044dbbfba87d8530}
   - index: 1
     mix: organ
     compass: [36, 96]
     fx_source: src/publisher/fx_sources/organ.rpp
-    fx_source_sha256: ed59f642758b36c6c5d389b51376523d8036475bd540edb1269efa7f2294dd94
+    fx_source_sha256: 2770952733d1a11d1f123c4329e0b570edaca96de138f2da5d72cda3936deae5
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Pipe Organ - Quiet (werck3 on C).sfz',
-      sha256: 7af30c205bdfdc821d72f6d3fb54c3dbda9bf053f1118ff38b4e447f3ccef8f1}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (werck3 on C).sfz', sha256: f92b108c5902d2dafa42fdc52d00b004a4174857919f8aef044dbbfba87d8530}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 414.947
+  a4_hz: 414.747
   bands:
-  - {low: 36, slope: 0.98112, slope_se: 0.00018, fit_rms_cents: 0.0766, pairs: 480}
-  - {low: 48, slope: 1.01213, slope_se: 0.00032, fit_rms_cents: 0.1458, pairs: 480}
-  - {low: 60, slope: 0.99799, slope_se: 0.0001, fit_rms_cents: 0.0698, pairs: 480}
-  - {low: 72, slope: 0.99613, slope_se: 7.0e-05, fit_rms_cents: 0.0298, pairs: 480}
-  - {low: 84, slope: 0.99915, slope_se: 8.0e-05, fit_rms_cents: 0.0126, pairs: 480}
-  - {low: 85, slope: 0.99991, slope_se: 6.0e-05, fit_rms_cents: 0.0129, pairs: 480}
+  - {low: 36, slope: 0.9982, slope_se: 1.0e-05, fit_rms_cents: 0.0142, pairs: 480}
+  - {low: 48, slope: 1.00062, slope_se: 0.0, fit_rms_cents: 0.0037, pairs: 480}
+  - {low: 60, slope: 1.00009, slope_se: 0.0, fit_rms_cents: 0.0023, pairs: 480}
+  - {low: 72, slope: 1.00106, slope_se: 0.0, fit_rms_cents: 0.0074, pairs: 480}
+  - {low: 84, slope: 1.00357, slope_se: 0.0, fit_rms_cents: 0.0128, pairs: 480}
+  - {low: 85, slope: 1.00328, slope_se: 0.0, fit_rms_cents: 0.0143, pairs: 480}
 - index: 1
-  a4_hz: 414.815
+  a4_hz: 415.035
   bands:
-  - {low: 36, slope: 0.98249, slope_se: 0.00016, fit_rms_cents: 0.0723, pairs: 480}
-  - {low: 48, slope: 1.01352, slope_se: 0.00033, fit_rms_cents: 0.149, pairs: 480}
-  - {low: 60, slope: 1.00117, slope_se: 8.0e-05, fit_rms_cents: 0.0728, pairs: 480}
-  - {low: 72, slope: 0.99585, slope_se: 8.0e-05, fit_rms_cents: 0.0292, pairs: 480}
-  - {low: 84, slope: 0.99957, slope_se: 7.0e-05, fit_rms_cents: 0.0124, pairs: 480}
-  - {low: 85, slope: 1.00001, slope_se: 5.0e-05, fit_rms_cents: 0.0125, pairs: 480}
+  - {low: 36, slope: 0.99852, slope_se: 1.0e-05, fit_rms_cents: 0.0158, pairs: 480}
+  - {low: 48, slope: 1.00058, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
+  - {low: 60, slope: 1.00012, slope_se: 0.0, fit_rms_cents: 0.0022, pairs: 480}
+  - {low: 72, slope: 1.00116, slope_se: 0.0, fit_rms_cents: 0.007, pairs: 480}
+  - {low: 84, slope: 1.00441, slope_se: 0.0, fit_rms_cents: 0.0117, pairs: 480}
+  - {low: 85, slope: 1.00288, slope_se: 0.0, fit_rms_cents: 0.0189, pairs: 480}

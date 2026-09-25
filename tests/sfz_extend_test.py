@@ -1,10 +1,11 @@
 """Tests for publisher.sfz_extend: an SFZ patch's key map extended downward by transposing its
-lowest sample (operator ruling 2026-09-16, the English harpsichord's F1-A1)."""
+lowest sample (operator ruling 2026-09-16, the English harpsichord's F1-A1), or upward by
+transposing its highest (operator ruling 2026-09-25, the Renaissance Organ's keys 90-96)."""
 from pathlib import Path
 
 import pytest
 
-from publisher.sfz_extend import extend_downward
+from publisher.sfz_extend import extend_downward, extend_upward
 from publisher.sfz_keys import sounding_keys
 
 # The VCSL English harpsichord's shape: a struck group and a release group, one opcode a line,
@@ -72,3 +73,30 @@ def check_a_patch_outside_the_one_opcode_form_is_refused(patch: str, match: str)
     """MUST-REJECT: every form the extender does not read, named, never guessed around."""
     with pytest.raises(AssertionError, match=match):
         extend_downward(patch, 29, "generated")
+
+
+def check_every_group_reaches_the_new_highest_key_from_its_own_highest_sample(tmp_path: Path) -> None:
+    """HOLD: both groups gain one region, keys 38-44, copying the highest region's sample and
+    keycenter (36, so the sampler transposes up), placed after it; the struck key map becomes
+    34-44 and every source line is kept."""
+    out = extend_upward(_PATCH, 44, "generated")
+    added = [r for r in out.split("<region>")[1:] if "lokey=38" in r]
+    assert len(added) == 2
+    assert all("hikey=44" in r and "pitch_keycenter=36" in r for r in added)
+    assert "sample=Harp, E/Sus/C1.wav" in added[0] and "sample=Harp, E/Rel/C1.wav" in added[1]
+    assert sounding_keys(_write(tmp_path, out, "out.sfz")) == frozenset(range(34, 45))
+    out_lines = out.split("\n")
+    assert all(line in out_lines for line in _PATCH.replace("\r\n", "\n").split("\n") if line)
+
+
+@pytest.mark.parametrize("key", [37, 30])
+def check_a_key_not_above_the_highest_mapped_key_is_refused(key: int) -> None:
+    """MUST-REJECT: nothing to extend upward."""
+    with pytest.raises(AssertionError, match="not above"):
+        extend_upward(_PATCH, key, "generated")
+
+
+def check_an_upward_extension_without_a_numeric_hikey_is_refused() -> None:
+    """MUST-REJECT: the highest region's range must be MIDI numbers."""
+    with pytest.raises(AssertionError, match="numeric hikey"):
+        extend_upward("<region>\nsample=a.wav\nlokey=34\nhikey=c2\npitch_keycenter=34\n", 44, "g")

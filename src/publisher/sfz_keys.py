@@ -2,8 +2,8 @@
 
 A temperament certificate must cover every key a consort voice can sound, and cannot cover a key
 its patch has no sample for: a note there is silent in every render, so it has no pitch to be in
-or out of temperament. An instrument file and its patch can disagree -- the Renaissance Organ maps
-keys 36-89 against a compass reaching 96 (#0420), as the VCSL Flemish harpsichord mapped 29-84
+or out of temperament. An instrument file and its patch can disagree -- the Renaissance Organ's own
+patch maps keys 36-89 against a compass reaching 96 (#0420), as the VCSL Flemish harpsichord mapped 29-84
 against 89 before the English replaced it -- so the probe reads the part of each compass the patch
 sounds, and the certificate records the rest as silent.
 

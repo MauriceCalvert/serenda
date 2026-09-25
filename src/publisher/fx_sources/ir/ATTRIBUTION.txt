@@ -44,6 +44,13 @@ Attribution (required by CC BY 4.0):
     file was committed; the source + institution + licence credit here satisfies
     CC BY 4.0.)
 
+Changes (CC BY 4.0 section 3(a)(1)(B)): Serenda's organ bus convolves with a
+derived copy, lady_chapel_stalbans_a_w_wet.wav, made by tools/derive_wet_ir.py:
+the direct sound (the first 3.7 ms after the direct peak, and everything before
+it) is set to silence, and the whole response is attenuated by 7.4 dB. Every
+reflection and the reverberant tail are otherwise unchanged. The file named
+above is the unmodified original.
+
 Used in Serenda as the ORGAN convolution room (ReaVerb aux bus
 reverb_bus_organ.rpp; see docs/Tier5_Guides/reverb_setup.md section 3.5,
 docs/Tier4_Specs/render_mix.md section 5.4, and reaper.yaml reverb_bus).

@@ -1,10 +1,11 @@
-# Organ (VCSL Renaissance Organ) articulation character (render_mix spec section
+# Organ (VCSL Renaissance Organ - Full) articulation character (render_mix spec section
 # 1). Wind-blown pipes SUSTAIN at full power with no decay and no dynamic (a pipe
 # speaks flat-out until the key lifts). In a resonant room the touch is DETACHED
 # (non-legato): the played length is shortened so the counterpoint keeps air
 # between notes and does not blur into the reverb tail. A detached note is only
 # shorter, never accented — the organ is velocity-flat, so no velocity_boost.
-# Soft targets, ear-tuned against the Lady Chapel room (2026-08-23).
+# Soft targets, ear-tuned against the Lady Chapel room (2026-08-23) -- before that room's
+# direct sound was removed and its level calibrated (2026-09-25, reverb_setup.md section 3.5).
 articulation:
   legato:   {fill: 0.8}
   tenuto:   {fill: 1.0}

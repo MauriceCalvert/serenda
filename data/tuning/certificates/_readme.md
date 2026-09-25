@@ -11,9 +11,9 @@ uncertified -- so it does not render -- until a genre binds it (#0421, wontfix).
 harpsichord certificates (`harpsichord`, `harpsichord3`, `harpsichord4`, `flute_harpsichord`)
 were re-measured on the VCSL English harpsichord (operator 2026-09-16, "english harpsichord
 everywhere", replacing the Flemish Full) and cover its whole compass, keys 29-89: F1-A1 sound
-from the generated `(down to key 29)` patches (`tools/extend_sfz_downward.py`). The organ
-certificate covers the keys its patch sounds, 36-89, under a compass reaching 96 (#0420's open
-organ half).
+from the generated `(down to key 29)` patches (`tools/extend_sfz_compass.py`). The organ
+certificate covers its whole compass, keys 36-96, on the Renaissance Organ (operator
+2026-09-25): 90-96 sound from the generated `(up to key 96)` patch.
 
 ## Why a certificate, not a reading of the piece
 
