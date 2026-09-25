@@ -10,8 +10,10 @@ genre names this slice as its `walk_grammar:` (`data/genres/violin_prelude.yaml`
 | `_population.yaml` | the population, declared once: `catalogue` for the piece-free valve, `harmony` for the record |
 
 **The byte rule.** A change to `free_grammar` or `applied` moves notes of BOTH preludes: every such change
-carries the violin byte-identity screen and a cello screen. A change to the headers, `corpus.stamp` or the
-`downbeats:` block moves none (nothing on the compose path reads them).
+carries the violin byte-identity screen and a cello screen. A change to the headers or `corpus.stamp` moves
+none (nothing on the compose path reads them). The file once carried Bach's per-model downbeat grid
+(`downbeats:`, the retired S3a gate's reference) and `models_built_first`; both left with the model plans, which
+moved no note (`cello_prelude_passage.md` S7.10), and the file came clean under the piece-free valve.
 
 **The owed re-mine.** `corpus.stamp` is the 2026-09-17 generation; the canonical DB is the 2026-09-23 build. Re-mining
 and re-promoting the harmony (with BWV 1006/1) is the violin's V4 work, never a cello stage.

@@ -244,7 +244,7 @@ def check_every_promoted_number_reproduces_its_mined_source(name: str) -> None:
     """R7 itself: open the mined file each entry names and assert the promoted value is its leaf.
 
     A file must promote something. How MUCH is not a count this test can know -- a companion split off
-    at M007 may be small (walk_free.yaml carries 11 entries) -- and the failure a count once stood in
+    at M007 may be small (walk_free.yaml carries 4 entries) -- and the failure a count once stood in
     for, an entry whose `value`/`source` keys were mistyped so it silently stopped being checked, is
     caught exactly by `check_no_number_escapes_a_sourced_entry`: its numbers are left bare."""
     checked = verify_document(_load_yaml(_GRAMMAR_PATHS[name]), name=name)

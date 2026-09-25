@@ -3,7 +3,7 @@
 `docs/Tier3_Design/cello_prelude.md` S8.11. The walk (`solo_line_walk`) is a Markov chain over chord roots,
 one per bar, CONDITIONED on the architecture; this module turns the plan (a `WalkPlan`) into that conditioning and
 nothing else, so the sampler stays a pure draw. Every rule is one S8.11 verified on both models' hand
-grids (`tests/analysis/cello_prelude_walk_rules_test.py` re-reads them off the mine):
+grids (a re-read retired with the model plans, `cello_prelude_passage.md` S7.10; `solo_line_walk_test`):
 
   * the roots each bar admits -- the anchors, `solo_line_walk_anchors`;
   * how a bar links to the next: a HOLD inside a static pedal and between a device's chords, the device's

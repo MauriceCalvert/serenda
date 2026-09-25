@@ -22,6 +22,10 @@ THE CENSUS is exact: the walk chain's own `step` run forward from `start_state` 
 `backward`, counting every walk (never a sample). A walk's free ranks are held to `ranks_hold`, the same function the
 walk's conditioning admits on (A007).
 
+THE WALK CHAIN'S OWN TESTS (`solo_line_walk_test`, `solo_line_quality_test`, `solo_line_walk_inputs_test`) walk the
+same gate plans (`gate_plans`, `DRAWS` draws each): the chain is shared by every solo line, so the frame's plans
+exercise it (`docs/Tier3_Design/cello_prelude_passage.md` S7.10; the model-file plans they walked go at the flip).
+
 NOT collected (no `_test` suffix).
 """
 from __future__ import annotations
@@ -56,6 +60,7 @@ _FORM = "solo_line"
 ENGINE = PassageEngine.name
 EXPECTATIONS = Path(__file__).resolve().parent / "fixtures" / "passage"
 SHIFT = -7                         # the swap test's twin: the instrument, and the key, a fifth lower (S11.9)
+DRAWS = 200                        # the walks the walk chain's own tests draw on each gate plan
 _PITCHES = {midi_name(p): p for p in range(FULL_MIDI_RANGE[0], FULL_MIDI_RANGE[1] + 1)}   # the one spelling, inverted
 # Every DECLARED must-reject kind, and the keys its spec states in an expectation file's `must_reject:`.
 MUST_REJECT: Mapping[str, frozenset[str]] = {
@@ -378,6 +383,13 @@ def gate_placements(genre: PassageGenre) -> list[tuple[str, FrameDraw, FramePlan
     """The gate placements: every combination of each gate key's mode, placed in that key, in that order."""
     return [(key, draw, place(genre, draw=draw, home_key=key)) for key in genre.expected.gate
             for draw in (combination_draw(genre, c) for c in combinations(genre) if c.mode == parse_key(key)[1])]
+
+
+@functools.lru_cache(maxsize=None)
+def gate_plans(genre: PassageGenre) -> tuple[FramePlan, ...]:
+    """The gate placements' plans, in the gate's order (index as `each_placement`), placed once per genre: the plans
+    the walk chain's own tests walk."""
+    return tuple(plan for _key, _draw, plan in gate_placements(genre))
 
 
 def place(genre: PassageGenre, *, draw: FrameDraw, home_key: str) -> FramePlan:

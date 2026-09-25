@@ -935,6 +935,10 @@ the beat-3 in-bar changes (the 1007 model's three); S3d the bass anchor per chor
 Bach's own downbeat grid must be a draw it can make (every root admitted, every link allowed, positive weight). Over
 200 draws per model, the pooled share of each link class and of each downbeat degree sits inside Bach's own share
 for that model widened to two standard errors at his own count (a Wilson interval, so a share of 0 keeps a band).
+**Retired 2026-09-25** (`cello_prelude_passage.md` S7.10, the rewrite's commit 3): the per-model bands and the
+Bach-grid checks went with the model plans, and the per-model downbeat grid left `walk_free.yaml` with them. The
+walk's tests now walk the passage engine's frame plans (`tests/solo_line_walk_test.py`, which also holds the
+degree-numbering check), and the S3b gate (S8.12) pools its draws over them.
 
 **Prediction for the measuring run** (1007 in C, 1009 in F; worked on paper from the free table's stationary
 distribution — I 0.35, V 0.37, II 0.17, III 0.06, IV 0.04, VI 0.02 — plus each model's forced bars):

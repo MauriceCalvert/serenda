@@ -154,9 +154,10 @@ Two genres stand on it, one per line engine: `cello_prelude` (`weave`) and `viol
 - `walk_grammar` — the directory under `data/grammars/` whose walk grammar (`walk_free.yaml`: the free
   moves and holds, and the applied-dominant shares) the harmonic walk follows. Its own key because a
   family may walk on another family's grammar while its plan stays its own
-  (`docs/Tier3_Design/violin_prelude.md` S11.7): the cello names its own slice, and the violin prelude
-  names the cello's, PROVISIONAL in V1 (it carries no violin-mined number). Required by both engines, each
-  refusing without it. One directory name, refused if it is a path (`brief/brief_slice.py`).
+  (`docs/Tier3_Design/violin_prelude.md` S11.7): both preludes name the shared `bowed_prelude` slice
+  (`docs/Tier3_Design/cello_prelude_passage.md` S5.3), PROVISIONAL for the violin (it carries no violin-mined
+  number). Required by both engines, each refusing without it. One directory name, refused if it is a path
+  (`brief/brief_slice.py`).
 - `figure_hold_windows` — how many consecutive FIGURE WINDOWS the line holds its principal figure
   (finding #0513; **the operator's dial**, ruling 2026-09-21: *"leave the hold length as a dial"*).
   Bach's commonest window shape runs in stretches of mean 5.33 / 5.78 / 6.29 windows and covers one

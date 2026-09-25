@@ -3,7 +3,8 @@
 The harmonic walk (`docs/Tier3_Design/cello_prelude.md` S8.11) takes a line engine's own conditioning beside
 the plan's anchors, and the cello's weave passes none of it:
 
-  * `WalkPlan`, exactly the plan fields the walk chain reads, which `ModelPlan` satisfies;
+  * `WalkPlan`, exactly the plan fields the walk chain reads, which `ModelPlan` (the weave's plan, until the
+    flip) and the frame's `FrameWalkView` satisfy (`solo_line_frame_test` holds the view's fields);
   * `admits` (1-based bar -> roots): the roots the engine's surface can stand on at a bar. The anchors are
     computed once, by `admitted_roots`, which hands a placement search an EMPTY bar without refusing, and
     refused by `admitted`, which is what `bar_rules` calls;
@@ -12,7 +13,9 @@ the plan's anchors, and the cello's weave passes none of it:
     held state weighs what its unheld twin does, which is why no cello note moves;
   * `plain` (1-based bars): never an applied dominant, and passed over before its coin is drawn.
 
-Every refusal ships the input it must reject (E007).
+The plan walked here is a FRAME's, with nothing conditioned: the first passage-engine genre's first gate plan (the
+harness, `tests/solo_line_frame_fixtures.py`; the chain is shared, so the frame's plans exercise it,
+`docs/Tier3_Design/cello_prelude_passage.md` S7.10). Every refusal ships the input it must reject (E007).
 """
 from __future__ import annotations
 
@@ -28,14 +31,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from common.domain import ModelPlan, WalkPlan
+from common.domain import FrameWalkView, ModelPlan, WalkPlan
 from composition_model.solo_line_plan import walk_grid
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_walk import backward, draw_walk, step, walk_roots
 from composition_model.solo_line_walk_anchors import admitted, admitted_roots, bar_keys, natural_scale
-from composition_model.solo_line_walk_grammar import WalkGrammar, load_walk_grammar
+from composition_model.solo_line_walk_grammar import WalkGrammar
 from composition_model.solo_line_walk_rules import BarRule, bar_rules
-from tests.solo_line_fixtures import WALK_GRAMMAR, plan_of
+from tests.solo_line_frame_fixtures import GENRES, gate_plans, grammar
 from theory.harmony_scale import parse_key
 from theory.root_motion import LINK_CLASSES, TRITONE
 
@@ -49,21 +52,21 @@ _RUNS = range(4)                                  # every run length the walk te
 _LASTS = (None,) + LINK_CLASSES + (TRITONE,)      # every last-link class a state carries
 _PASSAGE = range(2, 8)                            # a guarded passage of the hand-built walk: bars 2-7
 _DRAWS = 300
+_GENRE = GENRES[0]                                # the genre whose gate plan is walked: the chain is every genre's
 
 
 def _members() -> tuple[str, ...]:
     return tuple(name for name, value in vars(WalkPlan).items() if isinstance(value, property))
 
 
-@functools.lru_cache(maxsize=None)
 def _grammar() -> WalkGrammar:
-    return load_walk_grammar(slice_name=WALK_GRAMMAR)
+    return grammar(_GENRE)
 
 
 @functools.lru_cache(maxsize=None)
-def _cello() -> tuple[ModelPlan, tuple[BarRule, ...], list]:
-    """1007 in C with nothing conditioned: the plan, its bar rules and the backward weights."""
-    plan = plan_of("1007", "C")
+def _frame() -> tuple[FrameWalkView, tuple[BarRule, ...], list]:
+    """The genre's first gate plan with nothing conditioned: its walk view, its bar rules and the backward weights."""
+    plan = gate_plans(_GENRE)[0].walk
     rules = bar_rules(plan=plan, admits={}, guarded=frozenset())
     return plan, rules, backward(rules=rules, grammar=_grammar())
 
@@ -143,10 +146,10 @@ def check_the_reader_refuses_a_field_outside_and_a_plan_typed_otherwise() -> Non
 
 
 def check_the_chain_walks_a_plan_carrying_only_the_walk_plan_fields() -> None:
-    """A bare object with the eleven fields walks, colours and builds its grid exactly as the model plan does."""
-    plan, _rules, _beta = _cello()
+    """A bare object with the eleven fields walks, colours and builds its grid exactly as the frame's view does."""
+    plan, _rules, _beta = _frame()
     bare = SimpleNamespace(**{name: getattr(plan, name) for name in _members()})
-    shares = load_applied(slice_name=WALK_GRAMMAR)
+    shares = load_applied(slice_name=_GENRE.walk_grammar)
 
     def chain(walked: object) -> tuple:
         rng = random.Random(3)
@@ -159,13 +162,15 @@ def check_the_chain_walks_a_plan_carrying_only_the_walk_plan_fields() -> None:
 
 
 def check_bar_keys_reads_every_bar_in_the_region_holding_it() -> None:
-    plan = plan_of("1009", "F")
-    keys, regions = bar_keys(plan=plan)
-    assert len(keys) == len(regions) == plan.bars
-    for bar, (key, index) in enumerate(zip(keys, regions), start=1):
-        region = plan.regions[index]
-        assert region.first_bar <= bar <= region.last_bar and key == parse_key(region.key), bar
-    assert sorted(set(regions)) == list(range(len(plan.regions)))
+    """Over every gate plan of the genre, each a walk across several key regions."""
+    for plan in (placed.walk for placed in gate_plans(_GENRE)):
+        assert len(plan.regions) > 1, f"{plan.model}: one key region has no seam for bar_keys to read across"
+        keys, regions = bar_keys(plan=plan)
+        assert len(keys) == len(regions) == plan.bars
+        for bar, (key, index) in enumerate(zip(keys, regions), start=1):
+            region = plan.regions[index]
+            assert region.first_bar <= bar <= region.last_bar and key == parse_key(region.key), (plan.model, bar)
+        assert sorted(set(regions)) == list(range(len(plan.regions))), plan.model
 
 
 # --- admits: the anchors computed once, refused once ---------------------------------------------
@@ -174,7 +179,7 @@ def check_bar_keys_reads_every_bar_in_the_region_holding_it() -> None:
 def check_an_empty_bar_is_visible_to_the_search_without_refusing() -> None:
     """A bar `admits` empties comes back EMPTY from `admitted_roots`, every other bar untouched; only
     `admitted` -- and so `bar_rules` -- refuses it, naming the bar."""
-    plan, rules, _beta = _cello()
+    plan, rules, _beta = _frame()
     keys, regions = bar_keys(plan=plan)
     free = admitted_roots(plan=plan, keys=keys, regions=regions, admits={})
     assert [tuple(sorted(roots)) for roots in free] == [rule.roots for rule in rules], (
@@ -193,7 +198,7 @@ def check_an_empty_bar_is_visible_to_the_search_without_refusing() -> None:
 def check_admits_narrows_its_bar_and_every_draw_keeps_to_it() -> None:
     """Pin a free bar to the root an unconditioned draw took there: the anchors narrow to it and every
     conditioned draw sounds it."""
-    plan, rules, beta = _cello()
+    plan, rules, beta = _frame()
     keys, regions = bar_keys(plan=plan)
     bar = next(b for b, rule in enumerate(rules, start=1) if len(rule.roots) > 2)
     kept = frozenset({walk_roots(rules=rules, grammar=_grammar(), beta=beta, rng=random.Random(5))[bar - 1]})
@@ -213,14 +218,14 @@ def check_admits_narrows_its_bar_and_every_draw_keeps_to_it() -> None:
 
 def check_a_bar_outside_the_piece_refuses() -> None:
     """The line engine's bars are 1-based; bar 0 or one past the end is a caller keyed wrong."""
-    plan, _rules, _beta = _cello()
+    plan, _rules, _beta = _frame()
     keys, regions = bar_keys(plan=plan)
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
         admitted_roots(plan=plan, keys=keys, regions=regions, admits={0: frozenset({_TONIC})})
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
         bar_rules(plan=plan, admits={}, guarded=frozenset({plan.bars + 1}))
     with pytest.raises(AssertionError, match="key it by 1-based bar"):
-        applied_dominants(plan=plan, walk=(1,) * plan.bars, shares=load_applied(slice_name=WALK_GRAMMAR),
+        applied_dominants(plan=plan, walk=(1,) * plan.bars, shares=load_applied(slice_name=_GENRE.walk_grammar),
                           rng=_Coins(), plain=frozenset({0}))
 
 
@@ -280,7 +285,7 @@ def check_a_guarded_passage_never_sounds_one_root_three_bars_running() -> None:
 def check_held_states_mirror_the_unheld_ones_when_nothing_is_guarded() -> None:
     """With no guard a held state weighs exactly what its unheld twin does at every bar, so the draw -- which
     starts unheld and never sets it -- takes what it took before the flag existed. A guard breaks the mirror."""
-    _plan, _rules, beta = _cello()
+    _plan, _rules, beta = _frame()
     for bar, live in enumerate(beta, start=1):
         unheld = {state[:4]: weight for state, weight in live.items() if not state[4]}
         held = {state[:4]: weight for state, weight in live.items() if state[4]}
@@ -296,8 +301,8 @@ def check_held_states_mirror_the_unheld_ones_when_nothing_is_guarded() -> None:
 def check_a_plain_bar_is_never_applied_and_spends_no_coin() -> None:
     """Every coin lands, so every eligible bar with a share is applied: keeping one of them plain removes
     exactly it and exactly one coin; keeping every bar plain draws none."""
-    plan, rules, beta = _cello()
-    shares = load_applied(slice_name=WALK_GRAMMAR)
+    plan, rules, beta = _frame()
+    shares = load_applied(slice_name=_GENRE.walk_grammar)
     walk: tuple[int, ...] = ()
     applied: dict[int, tuple[str, str]] = {}
     coins = _Coins()

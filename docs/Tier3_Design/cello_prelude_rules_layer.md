@@ -376,9 +376,10 @@ band that was wrong, it was the draw.
   population in a `_population.yaml` and refuses that file's `catalogue` -- the cello's is BWV
   1006-1012, the numbers it always refused -- and the R7 promotion test skips that `_`-prefixed
   declaration, which promotes nothing; since step 6 every slice a `solo_line` genre reads, its
-  `plan_models:` and its `walk_grammar:`, must declare one; `violin_prelude.md` §11.7.) **Eight pre-R10 files are still keyed by named piece** (`line`, `line_habits`,
-  `line_seam`, `style`, `style_open_strings`, `walk`, `walk_degrees`, `walk_free`); they are carried
-  as a list that may only shrink — a file that comes clean fails until it is struck off — and S4/S5
+  `plan_models:` and its `walk_grammar:`, must declare one; `violin_prelude.md` §11.7.) **Eight pre-R10 files were keyed by named piece** (`line`, `line_habits`,
+  `line_seam`, `style`, `style_open_strings`, `walk`, `walk_degrees`, `walk_free`; `walk_free` came clean
+  2026-09-25, its per-model downbeat grid stripped with the model plans, `cello_prelude_passage.md` S7.10,
+  so seven remain); they are carried as a list that may only shrink — a file that comes clean fails until it is struck off — and S4/S5
   are what clear them.
 - **S2 — the synthesis. BUILT, and it does NOT return a `ModelPlan` — see §6.4.** `synthesized_plan(slice,
   seed, mode) -> SynthPlan` is pure and memoized on the triple (`solo_line_synth`); the length-bound half

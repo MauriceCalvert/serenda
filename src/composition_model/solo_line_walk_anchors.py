@@ -1,8 +1,8 @@
 """The roots each bar of the solo line's walk admits: the architecture's harmonic ANCHORS (S3a).
 
 `docs/Tier3_Design/cello_prelude.md` S8.11. Split from `solo_line_walk_rules` (M008), which adds the bar-line
-rules. Every anchor was read off both models' hand grids, and `tests/analysis/cello_prelude_walk_rules_test.py`
-re-reads Bach's own downbeat roots through them:
+rules. Every anchor was read off both models' hand grids (the test re-reading Bach's downbeat roots through them
+retired with the model plans, `docs/Tier3_Design/cello_prelude_passage.md` S7.10):
 
   * every bar: the natural-scale roots of its key -- the degrees the mined tables are counted in;
   * bar 1 and the final bar: the tonic;

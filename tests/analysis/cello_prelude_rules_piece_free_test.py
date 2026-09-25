@@ -20,11 +20,12 @@ What is forbidden is a piece as a mapping KEY or anywhere inside a `value`, beca
 the composer indexes: `line.yaml`'s `tiling: {BWV 1007: ...}` is exactly the shape R10 retires.
 
 THE LIST BELOW SHRINKS AND NEVER GROWS. Eight files were keyed by named piece when R10 was given,
-and S4 and S5 are what clear them. Until then the rule cannot be asserted over the whole directory
-without failing on work that has not happened yet, so those eight are named here -- and the test
-fails BOTH ways: a new file that names a piece fails because it is not on the list, and a listed
-file that has been cleaned fails until it is struck off. A baseline that can only get shorter is a
-gate; one that can be extended is a comment.
+and S4 and S5 are what clear them; `walk_free.yaml` came clean when its per-model downbeat grid left
+with the model plans (`docs/Tier3_Design/cello_prelude_passage.md` S7.10). Until the rest do, the rule
+cannot be asserted over the whole directory without failing on work that has not happened yet, so the
+seven are named here -- and the test fails BOTH ways: a new file that names a piece fails because it is
+not on the list, and a listed file that has been cleaned fails until it is struck off. A baseline that
+can only get shorter is a gate; one that can be extended is a comment.
 """
 from __future__ import annotations
 
@@ -51,7 +52,7 @@ _PROVENANCE_KEYS: frozenset[str] = frozenset(
 # clear these; strike a file off the day it comes clean.
 _PER_PIECE_STILL: frozenset[str] = frozenset({
     "line.yaml", "line_habits.yaml", "line_seam.yaml", "style.yaml", "style_open_strings.yaml",
-    "walk.yaml", "walk_degrees.yaml", "walk_free.yaml"})
+    "walk.yaml", "walk_degrees.yaml"})
 
 
 def _pattern(catalogue: list[str]) -> re.Pattern[str]:
