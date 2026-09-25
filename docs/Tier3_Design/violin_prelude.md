@@ -19,9 +19,9 @@ cello's 10 → 8, `dead_repeat` 0 → 0 and 12 → 10, as §11.8 predicts. The c
 NOT re-mined in V1: its miner refused on a stale input stamp, and decision (i), taken under the
 operator's delegation, carries it as documented drift for the cello campaign to re-mine after the
 Stage-0 swap (§11.8, §11.13). Step 4, the plan: the frame's rule files
-(`data/grammars/violin_prelude/`, every value a record with two witnesses or a door tagged with its
-ruling), the key-free `drawn_frame` and the `placed_frame` search (`solo_line_frame*.py`, the types in
-`domain_frame.py`), and the plan census -- every count §11.11 measured, reproduced exactly (§11.10 step 4).
+(`data/grammars/violin_prelude/`, every value a record with two witnesses -- from two pieces, since the
+cello rewrite's commit 5 (§11.16) -- or a door tagged with its ruling), the key-free `drawn_frame` and the
+`placed_frame` search (`solo_line_frame*.py`, the types in `domain_frame.py`), and the plan census -- every count §11.11 measured, reproduced exactly (§11.10 step 4).
 Step 5, the surface: the passage figures as explicit per-beat cycles, their re-fits, the opening, the summit and
 the last bar (`solo_line_passage*.py`, the surface's records in `passages.yaml`), and the `passage` line engine
 registered beside `weave` -- the surface census reproduces §11.11's 563,216 realisations exactly, and every
@@ -275,7 +275,8 @@ accept 1006/1 bars 17–28 as one pedal passage; must reject shuffled Bach and c
   by construction, a checker, and a fixture it must reject. The repeat law holds 6/6 on the cello
   and 28/28 on 1006/1 but is promoted for violin only when the other five F3 members pass (1006/1
   alone would repeat the 3/3 error); its RATE is not part of it.
-- **Pool option:** drawn whole; EACH option needs two witnesses.
+- **Pool option:** drawn whole; EACH option needs two witnesses. Two passages of one movement are ONE
+  witness: the loader counts witnesses by piece since the cello rewrite's commit 5 (§11.16).
 - **Listener sentence:** the only door for a one-witness gesture — the operator names it after
   hearing it (Q4), at most two, realised as classes, never in their source's order.
 - **Diagnostic:** bands and rates go into reports only; a rule that flips when one member is added is
@@ -593,7 +594,7 @@ Changes since revision 3:
 | **Q15** (2026-09-23) | *"yes, provisional"*: pin passage 5 bars, arrival 2 bars, summit run 7 steps, each `door: provisional, ruled: Q15`, retired at V2 by the passage tables | §11.2, §11.4, §11.5 |
 | **E-slot** (2026-09-23) | *"replace E"*: the sharp-key gate slot is a sharp key whose V1 piece touches no 1006/1 landmark | §11.11, §11.12 |
 | **Q16** (2026-09-23) | *"build, predict it"*: the close's leaps are built as designed and named as predicted fault 3; V3 owns the close's register and pre-empts V2 if Bob names them | §11.5, §11.12 |
-| **goal-2026-09-23** (the `/goal` delegation) | *"make sensible decisions yourself"*: the records the build extended past Q15's three quoted values -- `anchors.pin_opening`, `pin.degrees`, `pin.near` (with the departure's free-bass entry), `other`, `refit.other` -- each `door: provisional, ruled: goal-2026-09-23`, retired at V2 by the passage tables (decision (D-c), §11.15) | §11.4, §11.7 |
+| **goal-2026-09-23** (the `/goal` delegation) | *"make sensible decisions yourself"*: the records the build extended past Q15's three quoted values -- `anchors.pin_opening`, `pin.degrees`, `pin.near` (with the departure's free-bass entry), `other`, `refit.other` -- each `door: provisional, ruled: goal-2026-09-23`, retired at V2 by the passage tables (decision (D-c), §11.15). Since the cello rewrite's commit 5 it also tags the records restated there with V1's values -- `dominant`, `spacing`, `departure_bass` -- and `lengths.departure` (§11.16) | §11.4, §11.7, §11.16 |
 | **V1 release** (2026-09-24) | *"all 4 are astounding. commit,merge,ff.prune all"*: the operator's ear releases V1 over the unmet §11.13 rule; it ratifies the sound of the four pieces, not the rule files' records | §11.15 |
 
 Q6–Q9 are owed and are not assumed.
@@ -603,6 +604,10 @@ Q6–Q9 are owed and are not assumed.
 - an id missing from the file's `rulings:` header (id, date, quoted ruling);
 - any `min`, `max` or `band` key;
 - a frame section that does not state `timing` and `applied` (L031: a silence there would decide the form).
+
+Since the cello rewrite's commit 5 it also refuses a record whose witnesses name fewer than two PIECES without a
+door, a section that does not state `anchor`, and an absent or unimplemented `dominant`, `other`, `spacing` or
+`departure_bass`, and it holds every per-metre table to the metres the pool draws (§11.16).
 
 **Q15 provenance, written into the rule files.** V1's pin passage is a **joint** object: a pin at fixed beat positions, plus a voice walking one scale step per bar with W on slot 1. Bach holds this joint in **one passage only, 1006/1 bars 13–28** (restated at 63–78).
 - **The walker's steps:** once per bar for four bars (D♯5 D5 C♯5 B4, bars 18–21, partly chromatic).
@@ -747,7 +752,8 @@ condition 6 alone. All 8 gate heads meet the class with no x–step–x.
 W is the walker, P the pin and O the other rank. Figures are explicit per-beat tuples, with onsets by accumulation (L028).
 
 **Loader invariants** (each with a must-reject fixture):
-- the `fall` bass sounds once, on slot 1;
+- the `fall` bass sounds once, on slot 1 (since the cello rewrite's commit 5, the clock of §11.16: on slot 1 and
+  every P slots after, nowhere else, P dividing the bar -- V1's cycle is P = the bar);
 - W is on slot 1;
 - P sits at fixed positions;
 - open cycles only on open strings.
@@ -819,7 +825,8 @@ There is no try/except (L001) and one copy of the anchors (A007). Over all 24 to
 
 *(Built, step 5.)* The cycles are `passages.yaml`'s `figures` records -- one list of rank names per beat, a bar
 long (`fall`, and `pin` by kind, `open` and `stopped`) -- typed as `SurfaceRules` (`common/domain_passage_rules.py`),
-whose own invariants are the loader's: a fall sounds its bass once, on slot 1; a pin cycle's walker is on slot 1
+whose own invariants are the loader's: a fall sounds its bass once, on slot 1 (the §11.16 clock since the cello
+rewrite's commit 5); a pin cycle's walker is on slot 1
 and its pin at the same positions of every beat; a cycle restating one beat throughout is refused on a stopped pin
 ("open cycles only on open strings"); and `solo_line_passage_rules.py` holds every cycle and head to the frame's
 metres at the `grain` (`[1, 16]`, `door: sentence, ruled: Q2`, *"One unbroken running line of semiquavers"*),
@@ -830,6 +837,8 @@ grid slot's `chord_pcs` in a compose): O and a fall's voicing read the same defi
 `solo_line_frame_walk.other_pitches` (now over a chord's pitch classes) and `voicings`, the one definition of a
 complete voicing (`voiced` reads it, A007). The departure's free bass enters against `pin.near` (T+12), the one
 entry reference the design names for both (§11.2's entry-register column, §11.4's pin order); its note says so.
+Since the cello rewrite's commit 5 that entry is its own record, `departure_bass: {near: 12, member: nearest}`, at
+the same value (§11.16).
 `solo_line_passage.py` writes each bar by what covers it (`bar_parts`, `bar_surface`: one pure step the compose
 and the census share), lays the line in time by accumulation (`solo_line_passage_figure.timed`), writes every
 pitch as its NATURAL (the Form's `LineNote` contract; the grid raises what the slot declares) and closes with the
@@ -1579,7 +1588,8 @@ cause lives.
 - **D3. The floor jumps at the departure, and the peak comes early and high.**
   - Where Bob hears it: G 12-13, B minor 7-8, B♭ 11-12, B 6-7. The top notes are A5, C6 and C♯6, each struck nine
     times, one tone under the apex.
-  - Cause: M1's free bass enters at the V-of-X member nearest T+`pin.near` (T+12). The close voicing above it puts
+  - Cause: M1's free bass enters at the V-of-X member nearest T+`pin.near` (T+12; since the cello rewrite's commit
+    5 the record `departure_bass.near`, §11.16). The close voicing above it puts
     the top rank at bass+12, which is the apex minus 2 in G, B♭ and B. This one record causes both the "switched
     on" fault and the "summit spent early" fault. It is why G has no summit credit.
   - Where: `solo_line_passage.py:78` into `_free_bass`, `solo_line_passage_ranks.py:67`.
@@ -1625,7 +1635,8 @@ decisions yourself"*.
 - **(D-c) The Q15 extension is relabelled honestly.**
   - Q15's ruling quotes three values: the pin passage 5 bars, the arrival 2 bars and the summit run 7 steps. The
     build also cited it for five more records: `anchors.pin_opening`, `pin.degrees`, `pin.near` (which also sets
-    where the departure's free bass enters), `other` and `refit.other` (Chaz F6).
+    where the departure's free bass enters; since the cello rewrite's commit 5 that is `departure_bass`, §11.16),
+    `other` and `refit.other` (Chaz F6).
   - Each rule file's `rulings:` header now quotes the delegation as `goal-2026-09-23`, dated 2026-09-23. Those five
     records are tagged `door: provisional, ruled: goal-2026-09-23`.
   - They stay provisional until V2 measures them. The operator's release of the four pieces is his ear on their
@@ -1661,3 +1672,60 @@ decisions yourself"*.
     the four registered placements' fixed bars are exact and unchanged, and none of them needed a compose.
   - The cello identity screen (C, D, B♭, Dm, seed 1000, against `after_rebase`) is byte-identical, with each
     `.brief` at 74 fields.
+
+### 11.16 The engine's records, restated for the cello rewrite (2026-09-25; for V1.1's owner)
+
+**Verdict: nothing V1 sounds moved.** The cello rewrite's commit 5 (`docs/Tier3_Design/cello_prelude_passage.md`
+§5.4, §7.0) made the engine's eight generalisations (G1-G8), turning what V1's code decided into RECORDS each
+slice states, so the cello can state its own values; the violin's files state the value that reproduces V1 for every
+one. Measured at the commit: the six screened violin pieces (B 1004, G 1006, B♭ 1000, B minor 1003, D 1000, A 1006) byte-identical (`.note .mid .trace`; each
+`.brief` unchanged), the gate census exact (14/14 on candidate #1, 505,924 walks, 563,216 realisations) and the
+24-tonic census exact (72/72 placed, 64 on #1 -- C late #181, F #9, A minor #6 -- 402 skipped, 3,012,450 walks,
+3,380,520 realisations, 144 sampled lines 0 errors).
+
+**What the violin's files now state, and on what authority.** Every record below is `door: provisional, ruled:
+goal-2026-09-23` -- V1's own delegation, already in both files' `rulings:` headers -- with the note *"restated as a
+record under goal-2026-09-24, value unchanged"*. No violin record cites the cello rewrite's delegation
+(`goal-2026-09-24`), and neither header changed.
+
+| Record | File | Value (V1's) | Was |
+|---|---|---|---|
+| `dominant` (G4) | `frame.yaml` | `lowest`: D the lowest dominant at or above the lowest open string | the code's only rule |
+| `spacing` (G5) | `passages.yaml` | `1`: a fall's upper ranks anywhere above its bass | the code's `bass + 1` |
+| `departure_bass` (G8) | `passages.yaml` | `{near: 12, member: nearest}`: the departure's free bass enters on the chord member nearest T+12 that carries a voicing | read off `pin.near` |
+| 7 sections' `anchor: none` | `frame.yaml` | head, statement, approach, summit, arrival, return, final: no first-bar anchor | the key absent |
+
+Restated in place, their witnesses and tags unchanged (G1, G3): the fall and both pin cycles
+(`figures.fall`, `figures.pin.stopped`, `figures.pin.open`), both heads (`head.1`, `head.2`) and the summit's run
+(`summit.run`), each now under `'3/4'`; the head POOL, `pools.head`, likewise under `'3/4'` (the same list in the
+same order, so every seed draws the same frame). `other: far` (G7) was already a record (decision (D-c)); it is
+now MANDATORY, as are `dominant`, `spacing` and `departure_bass`: a slice that omits one refuses (P5 -- a global
+default would have moved all six violin pieces had the cello's value been made it).
+
+**The loader's new refusals** (each with a must-reject fixture, `tests/solo_line_frame_rules_test.py`,
+`tests/solo_line_passage_rules_test.py`):
+- **witnesses count by PIECE** (`BWV nnnn/m`): two passages of one movement are one witness, and a value whose
+  witnesses name fewer than two pieces is admitted only through a door. The one violin record this caught,
+  `lengths.departure` (1010/1 27–29 and 46–48, which V1's own note called "both witnesses are one piece"), is
+  re-tagged `door: provisional, ruled: goal-2026-09-23`, value unchanged;
+- **every section states `anchor`**, `none` explicit (L031: an anchor is a guard, and "nobody said" must not mean
+  "off");
+- **a per-metre table** (the head pool, the figures, the heads, the summit's run) naming a metre the metre pool
+  does not draw, or silent on one it draws;
+- **the fall's bass clock** (G2): the bass on slot 1 and every P slots after, nowhere else, P dividing the bar. V1's
+  cycle is P = the bar, and both of V1's fall must-rejects still refuse (the bass at slots 1 and 5 of 12; the bass
+  on slot 2). It deliberately ADMITS a 3/4 fall with the bass on every beat (slots 1, 5, 9), which V1 refused;
+- an absent `dominant`, `other`, `spacing`, `departure_bass.near` or `departure_bass.member`, or a value the engine
+  does not implement.
+
+**The values the engine now implements beside V1's** (none stated by a violin file): `dominant: above_tonic` (D the
+lowest dominant above T), any whole `spacing` of at least 1 (the cello's is 7), `departure_bass.member: third` (the free bass enters on the applied
+dominant's third, its root read from the chord's own pitch classes, asserted unique, so a minor third is read as
+surely as a major one), and **`other: distinct`**. The free bass also now holds, and moves, only among members
+that carry a voicing (G6); V1 would have asserted where that differs, and its whole 24-tonic census never reaches
+the case.
+
+**`other: distinct` is PITCH-CLASS EXCLUSION ONLY** -- O never takes the pin's or the walker's pitch class, the
+fix direction §11.15 D2 names. It is **not** V1.1b's `distinct` (whose hold-or-step and figured beat 2 are not part
+of it). V1.1 must therefore add a NEW value name for its rule rather than redefine `distinct`: a redefinition would
+move cello notes with no cello gate.

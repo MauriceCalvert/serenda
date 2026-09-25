@@ -84,11 +84,13 @@ branch in the pipeline.
   The PASSAGE engine (`solo_line_passage_engine.py`, `line_engine: passage`,
   `docs/Tier3_Design/violin_prelude.md` §11; its frame built at V1 step 4, its surface and its registration
   at step 5; named since step 6 by `data/genres/violin_prelude.yaml`, which plans from the
-  `violin_prelude` grammar slice and walks, PROVISIONALLY, on the cello slice's walk grammar) is the second
-  planner behind the walk. Its FRAME:
+  `violin_prelude` grammar slice and walks, PROVISIONALLY, on the shared `bowed_prelude` walk grammar) is the
+  second planner behind the walk. Its FRAME:
   `solo_line_frame.py` draws a key-free `FrameDraw` from its slice's AUTHORED rules (`solo_line_frame_rules.py`,
-  every record held to two witnesses or a door tagged with its ruling by `solo_line_frame_records.py`) and
-  places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, regions and pedals (and
+  every record held to witnesses from two pieces or a door tagged with its ruling by
+  `solo_line_frame_records.py`; the coordinate and voicing records -- `dominant`, `other`, `spacing`,
+  `departure_bass` -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
+  `docs/Tier3_Design/cello_prelude_passage.md` §5.4) and places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, regions and pedals (and
   the resolver labels of its key itinerary), `solo_line_frame_keys.py` the coordinates and the pin-passage
   search over `solo_line_frame_pins.py`'s candidates, and `solo_line_frame_walk.py` the `admits`, `guarded`
   and `plain` it conditions the walk with. `solo_line_frame_trace.py` states the draw, the placement and the

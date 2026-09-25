@@ -23,7 +23,7 @@ Three files sit at this root (two promoted grammars and one ruling); four subfol
   re-proved by `tests/analysis/cello_prelude_grammar_test.py`. See its `_readme.md`.
 - **`violin_prelude/`** — the solo violin prelude's FRAME and PASSAGE rules, read by the `solo_line` Form's
   passage engine (`docs/Tier3_Design/violin_prelude.md` §11). The one AUTHORED slice: V1 carries no
-  violin-mined number, so every value is a record holding two witnesses or a door tagged with the
+  violin-mined number, so every value is a record holding witnesses from two pieces or a door tagged with the
   operator's ruling that admitted it (`composition_model/solo_line_frame_records.py`), never a band.
   See its `_readme.md`.
 

@@ -12,15 +12,16 @@ instrument a compose scores the line on -- with that instrument's compass and op
 Every number, key, pitch, seed, combination and text a test asserts, or builds a fixture from, is the genre's
 expectation file's. The frame's VOCABULARY stays in the tests: the section roles of the Q11 order, the numerals, the
 figures, the timings, and the laws the frame design fixes (a pin passage opens on I, the approach on V). The
-COMBINATIONS are DERIVED from the slice's own pools -- mode x metre x timing[mode] x head, in the pools' order -- and
-must EQUAL the file's (`solo_line_frame_test`), so a pool change fails instead of silently changing what the census
-covers. A must-reject built from one genre's own values -- its keys, pitches, records, cycles -- is a DECLARED kind
-(`must_reject:`, `MUST_REJECT`): it runs under the genres whose file declares it, and every kind is declared by at
-least one genre (`declared`), so the engine never loses one.
+COMBINATIONS are DERIVED from the slice's own pools -- mode x metre x timing[mode] x the metre's own heads
+(`cello_prelude_passage.md` S5.4 G3), in the pools' order -- and must EQUAL the file's (`solo_line_frame_test`),
+so a pool change fails instead of silently changing what the census covers. A must-reject built from one genre's
+own values -- its keys, pitches, records, cycles -- is a DECLARED kind (`must_reject:`, `MUST_REJECT`): it runs under
+the genres whose file declares it, and every kind is declared by at least one genre (`declared`), so the engine never
+loses one.
 
 THE CENSUS is exact: the walk chain's own `step` run forward from `start_state` through the live states of
 `backward`, counting every walk (never a sample). A walk's free ranks are held to `ranks_hold`, the same function the
-walk's conditioning admits on (A007).
+walk's conditioning admits on (A007), under the genre's own passage rules.
 
 THE WALK CHAIN'S OWN TESTS (`solo_line_walk_test`, `solo_line_quality_test`, `solo_line_walk_inputs_test`) walk the
 same gate plans (`gate_plans`, `DRAWS` draws each): the chain is shared by every solo line, so the frame's plans
@@ -67,9 +68,9 @@ MUST_REJECT: Mapping[str, frozenset[str]] = {
     "fixture_a": frozenset({"key", "early", "late", "bars", "home", "roots"}),
     "fixture_b": frozenset({"placement", "walker", "walks", "chaz"}),
     "minor_late": frozenset({"key", "draw"}),
-    "records": frozenset({"band", "one_witness", "provisional", "door", "record", "cited", "undated", "unquoted",
-                          "sentence", "reworded", "stray_clause"}),
-    "cycles": frozenset({"falls", "stopped"}),
+    "records": frozenset({"band", "one_witness", "one_piece", "provisional", "door", "record", "cited", "undated",
+                          "unquoted", "sentence", "reworded", "stray_clause"}),
+    "cycles": frozenset({"falls", "admitted", "stopped"}),
     "fill": frozenset({"fall_beat", "short", "grain", "head", "metre"}),
     "opening_head": frozenset({"placement", "head", "figure"}),
     "pedal": frozenset({"pieces", "stopped"}),
@@ -120,11 +121,14 @@ class Registered:
     bars:        Mapping[int, tuple[str, ...]]
 
 
+Metre = tuple[int, int]
+
+
 @dataclass(frozen=True)
 class FrameExpected:
-    """The committed frame rules as the loader types them (`load_frame_rules`)."""
-    metres:          tuple[tuple[int, int], ...]
-    heads:           tuple[int, ...]
+    """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre."""
+    metres:          tuple[Metre, ...]
+    heads:           Mapping[Metre, tuple[int, ...]]
     timings:         Mapping[str, tuple[str, ...]]
     order:           tuple[str, ...]
     lengths:         Mapping[str, int]
@@ -139,14 +143,14 @@ class FrameExpected:
 
 @dataclass(frozen=True)
 class SurfaceExpected:
-    """The committed surface as `surface_rules` types it: the grain, the summit's run, each head's notes, the fall,
-    the open pin's cycle and the stopped pin's second beat."""
+    """The committed surface as `surface_rules` types it: the grain, and per metre the summit's run, each head's
+    notes, the fall, the open pin's cycle and the stopped pin's second beat."""
     grain:               Fraction
-    summit_run:          int
-    heads:               Mapping[int, int]
-    fall:                tuple[tuple[str, ...], ...]
-    open_pin:            tuple[tuple[str, ...], ...]
-    stopped_second_beat: tuple[str, ...]
+    summit_run:          Mapping[Metre, int]
+    heads:               Mapping[Metre, Mapping[int, int]]
+    fall:                Mapping[Metre, tuple[tuple[str, ...], ...]]
+    open_pin:            Mapping[Metre, tuple[tuple[str, ...], ...]]
+    stopped_second_beat: Mapping[Metre, tuple[str, ...]]
 
 
 @dataclass(frozen=True)
@@ -193,6 +197,12 @@ def metre_of(text: object) -> tuple[int, int]:
     return int(parts[0]), int(parts[1])
 
 
+def per_metre(table: object, read: Callable[[object], object]) -> dict[Metre, object]:
+    """A per-metre table as an expectation file writes one -- `<beats>/<unit>` to its entry -- each entry read."""
+    assert isinstance(table, dict) and table, f"a per-metre table maps `<beats>/<unit>` to its entry, got {table!r}"
+    return {metre_of(label): read(entry) for label, entry in table.items()}
+
+
 def combination_of(text: object) -> Combination:
     """`<mode> <metre> <timing> <head>`, as an expectation file writes a combination."""
     parts = str(text).split()
@@ -235,16 +245,17 @@ def expected_from(*, doc: object, where: str) -> Expected:
     return Expected(
         seeds=range(*doc["seeds"]), gate=tuple(doc["gate"]),
         rules=FrameExpected(
-            metres=tuple(metre_of(m) for m in rules["metres"]), heads=tuple(rules["heads"]),
+            metres=tuple(metre_of(m) for m in rules["metres"]), heads=per_metre(rules["heads"], tuple),
             timings={mode: tuple(options) for mode, options in rules["timings"].items()}, order=tuple(rules["order"]),
             lengths=dict(rules["lengths"]), late=tuple(rules["late"]),
             section_timings=frozenset(tuple(t) for t in rules["section_timings"]), applied=tuple(rules["applied"]),
             gestures=tuple(rules["gestures"]), span=rules["span"], pin_degrees=tuple(rules["pin_degrees"]),
             walker_step=rules["walker_step"]),
         surface=SurfaceExpected(
-            grain=Fraction(surface["grain"]), summit_run=surface["summit_run"], heads=dict(surface["heads"]),
-            fall=cycle_of(surface["fall"]), open_pin=cycle_of(surface["open_pin"]),
-            stopped_second_beat=tuple(surface["stopped_second_beat"])),
+            grain=Fraction(surface["grain"]), summit_run=per_metre(surface["summit_run"], int),
+            heads=per_metre(surface["heads"], dict), fall=per_metre(surface["fall"], cycle_of),
+            open_pin=per_metre(surface["open_pin"], cycle_of),
+            stopped_second_beat=per_metre(surface["stopped_second_beat"], tuple)),
         combinations={combination_of(text): bars for text, bars in doc["combinations"].items()},
         placements={placement_of(text): Counts(**_held(row, _COUNTS, f"{where}: placements.{text}"))
                     for text, row in doc["placements"].items()},
@@ -352,11 +363,13 @@ def declaring(kind: str) -> list[object]:
 
 
 # ------------------------------------------------------------------------------------------ draws and placements
-def derived_combinations(*, timings: Mapping[str, tuple[str, ...]], metres: tuple[tuple[int, int], ...],
-                         heads: tuple[int, ...]) -> tuple[Combination, ...]:
-    """Every combination these pools draw: each mode x each metre x the mode's timings x each head, in pool order."""
+def derived_combinations(*, timings: Mapping[str, tuple[str, ...]], metres: tuple[Metre, ...],
+                         heads: Mapping[Metre, tuple[int, ...]]) -> tuple[Combination, ...]:
+    """Every combination these pools draw: each mode x each metre x the mode's timings x the metre's heads, in
+    pool order."""
     return tuple(Combination(mode=mode, metre=tuple(metre), timing=timing, head=head)
-                 for mode, options in timings.items() for metre in metres for timing in options for head in heads)
+                 for mode, options in timings.items() for metre in metres for timing in options
+                 for head in heads[metre])
 
 
 def combinations(genre: PassageGenre) -> tuple[Combination, ...]:
@@ -442,11 +455,14 @@ def walks(counts: list[dict[State, int]]) -> int:
 
 
 def ranks_clean(plan: FramePlan) -> Callable[[int, int], bool]:
-    """Census assertion (b)'s test of one bar: every free rank of the passage covering it has a pitch."""
+    """Census assertion (b)'s test of one bar: every free rank of the passage covering it has a pitch, under the
+    plan's own slice's passage rules."""
+    rules = load_frame_rules(slice_name=plan.draw.slice_name).passages
+
     def clean(bar: int, root: int) -> bool:
         covering = [p for p in plan.passages if p.first_bar <= bar <= p.last_bar]
         return all(ranks_hold(key=key_at(plan, bar), root=root, passage=p, bar=bar, floor=plan.compass[0],
-                              apex=plan.apex) for p in covering)
+                              apex=plan.apex, rules=rules) for p in covering)
     return clean
 
 

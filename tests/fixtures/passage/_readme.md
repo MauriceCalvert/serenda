@@ -21,8 +21,8 @@ The EXPECTATIONS of the passage-engine test harness (`tests/solo_line_frame_fixt
 
 Spelling: a pitch is `midi_name`'s sharp spelling (C4 = 60); lists of pitches, numerals and a bar's notes are
 space-separated; a combination is `<mode> <metre> <timing> <head>`; a placement `<gate key> <combination>`; a bar is
-1-based.
+1-based; a per-metre table (the head pool, the surface's figures, heads and summit run) is keyed `<beats>/<unit>`.
 
 | File | Genre's slice | Provenance |
 |---|---|---|
-| `violin_prelude.yaml` | `violin_prelude` | V1's measured numbers (`violin_prelude.md` §11.4, §11.5, §11.11, §11.12), moved verbatim from the tests at the cello rewrite's commit 2 |
+| `violin_prelude.yaml` | `violin_prelude` | V1's measured numbers (`violin_prelude.md` §11.4, §11.5, §11.11, §11.12), moved verbatim from the tests at the cello rewrite's commit 2; at commit 5 its head pool and surface restated per metre (`3/4`), every number unchanged, and its must-rejects joined by the one-piece record, G2's two 16-slot bass-clock cycles and the fall the clock admits (`cello_prelude_passage.md` §5.4, §7.10) |

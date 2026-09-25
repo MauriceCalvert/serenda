@@ -23,7 +23,8 @@ direction the layering law enforces.
   `Passage`s, and `FrameWalkView`, the frame as a `WalkPlan` with its walk conditioning) with the typed
   frame rules it is drawn from in `domain_frame_rules.py` and the surface they sound in
   `domain_passage_rules.py` (`SurfaceRules`: the grain, each passage's figure as a per-beat cycle of ranks,
-  the re-fits, the openings, the summit and the last bar, holding the figure invariants), and
+  the re-fits, the openings, the summit and the last bar -- the figures, openings and summit run keyed by
+  metre -- holding the figure invariants, the fall's bass clock among them), and
   `domain_bass.py` (the model's own free
   bass, `PlanBass`, and the planned bass anchor of each bar, `BassAnchor` -- `FormalPlan.bass`).
   `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns

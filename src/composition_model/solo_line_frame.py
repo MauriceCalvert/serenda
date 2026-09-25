@@ -5,9 +5,10 @@
     placed_frame(draw=..., home_key=..., open_strings=..., compass=..., walk_grammar=...) -> FramePlan
 
 The DRAW is key-free and draws everything the piece's frame decides by chance: the metre, the departure's
-timing (from the mode's own pool) and the head's length. Each pool is drawn whole, by one `choice` over its
-options in the file's order, with no weights, from ONE salted stream consumed in the order metre -> timing
--> head -- append a draw after these, never insert one, or every seed's frame changes. The sections then
+timing (from the mode's own pool) and the head's length (from the drawn metre's own pool, `cello_prelude_passage.md`
+S5.4 G3). Each pool is drawn whole, by one `choice` over its options in the file's order, with no weights, from
+ONE salted stream consumed in the order metre -> timing -> head -- append a draw after these, never insert one,
+or every seed's frame changes. The sections then
 follow from the rules: those the drawn timing admits, each with its length (the head and the return take
 the drawn head length). `frame_draw` is that assembly without the chance, which a census reads for a
 chosen combination.
@@ -50,7 +51,7 @@ def drawn_frame(*, slice_name: str, seed: int, mode: str) -> FrameDraw:
     rng = random.Random(seed + _FRAME_RNG_SALT)
     metre = rng.choice(rules.metres)
     timing = rng.choice(rules.timings[mode])
-    head = rng.choice(rules.heads)
+    head = rng.choice(rules.heads[metre])
     return frame_draw(slice_name=slice_name, seed=seed, mode=mode, metre=metre, timing=timing, head=head)
 
 
@@ -79,7 +80,8 @@ def placed_frame(*, draw: FrameDraw, home_key: str, open_strings: frozenset[int]
     assert not minor, (
         f"{view.model}: no pin passage lies in a minor region (S11.4), but this {draw.mode} {draw.timing} draw "
         f"places {minor}. The frame's pools must never draw it: minor leaves early, to a major key")
-    coords = coordinates(home_key=home_key, apex_above=rules.apex_above, open_strings=open_strings, compass=compass)
+    coords = coordinates(home_key=home_key, apex_above=rules.apex_above, dominant_rule=rules.dominant,
+                         open_strings=open_strings, compass=compass)
     found = placement(view=view, spans=spans, rules=rules, keys=keys, coords=coords, compass=compass,
                       open_strings=open_strings, grammar=load_walk_grammar(slice_name=walk_grammar))
     walk = replace(view, admits=found.admits, guarded=guarded_bars(passages=found.passages),

@@ -339,6 +339,36 @@ reached only by a cello value (a helper for `member: third`, for `above_tonic`, 
 commit 5. Each cello-only value is therefore written as a branch inside the function that already implements its
 record's other values, or lands at commit 6 with its first user.
 
+**As built (commit 5, 2026-09-25).** G1-G8, the piece count, the required `anchor` and the mandatory records as
+specified, the violin stating V1's value for each (`violin_prelude.md` §11.16 lists every restated record and its
+provenance). Facts the design did not fix, none a redesign:
+- **One label writer, no parser.** Every per-metre table -- the head POOL in `frame.yaml` (G3) and the figures,
+  heads and summit run in `passages.yaml` (G1) -- is read by `solo_line_passage_rules.by_metre`, which writes each
+  pool metre's label (`'3/4'`) and holds the table to exactly those keys (a `note` beside them is prose). The
+  prototype's two `_metre` label parsers are gone rather than merged (A007).
+- **`departure_bass` is one record**, its value `{near, member}` like `walker`'s, both keys required (L031).
+- **The admits take the slice's `PassageRules`.** `frame_admits` and `ranks_hold` read `other`, `spacing` and the
+  departure bass from it, one argument where the prototype threaded two keywords (and G8 would have added a
+  third); the re-fits (`other_rank`, `fall_voicing`) take the scalars, as they are memoized. G8's root read is
+  `solo_line_frame_walk.bass_classes`, the one definition the admits and `_free_bass` share (reached by
+  `nearest`, so the reach test holds at commit 5).
+- **G2's refusal names V1's case** (*"its bass ONCE, on slot 1 when P is the bar"*), so V1's two fall
+  must-rejects keep their match text as well as their cycles: the harness's node ids embed the match text, and
+  every set-V id survives (§7.10's "only their match text changed" was not needed). G2's two new 16-slot cycles
+  sit beside them in the violin's expectation file with their own text; the admitted every-beat fall is its
+  `cycles.admitted`.
+- **A witness names its movement first** (`BWV nnnn/m`): the piece count needs the prefix, so a witness without it
+  now refuses, with its own must-reject.
+- **The cello-only branches are tested at commit 5**, on the violin's gate, by `tests/solo_line_frame_values_test.py`
+  (`above_tonic` puts D above T on its pitch class; `distinct` never admits W's or P's pitch class and narrows
+  `far` somewhere in the gate; `third` reads a major and a minor third from the chord and refuses a diminished
+  triad and an unvoiced third with no fallback). Set V gains this file from commit 5.
+- **Cost, measured** (the repo's M008 counter): +59 statements over the eleven edited modules (the estimate was
+  about +37), every module at most 62 and every function at most 18: `domain_frame_rules` 58 → 62,
+  `domain_passage_rules` 27 → 36, `solo_line_frame` 27, `solo_line_frame_keys` 40 → 46, `solo_line_frame_rules`
+  45 → 51, `solo_line_frame_walk` 42 → 61, `solo_line_passage` 51, `solo_line_passage_gesture` 47 → 49,
+  `solo_line_passage_ranks` 26 → 28, `solo_line_passage_rules` 29 → 38, `solo_line_frame_records` 49 → 51.
+
 **Not built in C1** (each measured, each a named C2 candidate):
 
 | Item | Designer | Why not now |

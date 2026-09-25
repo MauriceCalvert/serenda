@@ -1,14 +1,18 @@
-"""The frame's RULE FILES and their loader (`docs/Tier3_Design/violin_prelude.md` S11.0, S11.7), for every genre on the
-passage engine (the harness, `tests/solo_line_frame_fixtures.py`).
+"""The frame's RULE FILES and their loader (`docs/Tier3_Design/violin_prelude.md` S11.0, S11.7;
+`cello_prelude_passage.md` S5.4, S7.0), for every genre on the passage engine (the harness,
+`tests/solo_line_frame_fixtures.py`).
 
 The committed `frame.yaml` and `passages.yaml` load as the genre's expectation file states them, and every value in
 them came through a record held to its provenance (`solo_line_frame_records.checked`). Each refusal ships the input
-it must reject (E007): a band key anywhere, a one-witness value without a door, a door without its ruling, a ruling
-missing from the header or quoted without its date, a sentence door whose clause is not the ruling's own words, an
-unknown door kind, a stray record key -- built on the committed files of each genre declaring the `records` kind,
-at the records and rulings its file names -- and, past the records and under every genre, a frame naming two
-cadence spans, a section omitting its `timing` or `applied` or naming no timing (L031), a pin order the placement
-does not implement, and an other-rank rule the walk's conditioning does not implement.
+it must reject (E007): a band key anywhere, a one-witness value without a door, a two-witness value whose witnesses
+are ONE piece without a door (B2), a witness not naming its movement, a door without its ruling, a ruling missing
+from the header or quoted without its date, a sentence door whose clause is not the ruling's own words, an unknown
+door kind, a stray record key -- built on the committed files of each genre declaring the `records` kind, at the
+records and rulings its file names -- and, past the records and under every genre, a frame naming two cadence spans,
+a section omitting its `timing`, `applied` or `anchor` or naming no timing (L031), a head pool naming a metre the
+metre pool does not draw or silent on one it does (G3), a pin order the placement does not implement, and each
+MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_bass` and its `near` and `member` (G8)
+-- absent, or naming a value the engine does not implement. `anchor: none` loads as a section with no anchor.
 """
 from __future__ import annotations
 
@@ -28,6 +32,19 @@ from tests.solo_line_frame_fixtures import GENRES, PassageGenre, declarers, decl
 _ROOT = Path(__file__).resolve().parents[1]
 _FILES = ("frame.yaml", "passages.yaml")
 _BANDS = ("min", "max", "band")
+_NONE = "none"                    # a section's stated `anchor` when its first bar keeps to no degree
+_OMITTED = object()               # a section with no `anchor` key at all
+_UNDRAWN = "5/4"                  # a metre label no pool draws
+# The records every slice must state (P5), each by the file and top-level key that holds it.
+_MANDATORY = (("frame.yaml", ("dominant",)), ("passages.yaml", ("other",)), ("passages.yaml", ("spacing",)),
+              ("passages.yaml", ("departure_bass",)))
+# A value of each mandatory record the engine does not implement: the file, the record (and key in its value), the
+# value, and what the refusal names.
+_UNKNOWN = (("frame.yaml", ("dominant",), "highest", "dominant is one of"),
+            ("passages.yaml", ("spacing",), 0, "spacing is whole semitones, at least 1"),
+            ("passages.yaml", ("spacing",), "wide", "spacing is whole semitones, at least 1"),
+            ("passages.yaml", ("departure_bass", "near"), "high", "departure_bass.near is whole semitones"),
+            ("passages.yaml", ("departure_bass", "member"), "root", "departure_bass.member one of"))
 
 
 def _doc(genre: PassageGenre, name: str) -> dict:
@@ -95,6 +112,26 @@ def check_a_one_witness_value_without_a_door_refuses(genre: PassageGenre) -> Non
     for key in ("door", "ruled", "clause"):
         del option[key]
     _refused(doc, "admitted only through a door")
+
+
+@pytest.mark.parametrize("genre", declaring("records"))
+def check_two_witnesses_of_one_piece_without_a_door_refuse(genre: PassageGenre) -> None:
+    """B2 (`cello_prelude_passage.md` S7.0): witnesses count by PIECE, so two passages of one movement are one
+    witness -- the genre's own such record, its door removed, refuses."""
+    doc = _doc(genre, "frame.yaml")
+    record = _at(doc, _records(genre)["one_piece"])
+    assert len(record["witnesses"]) >= 2, "the fixture's record names two passages"
+    for key in ("door", "ruled"):
+        del record[key]
+    _refused(doc, "two passages of one piece are one witness")
+
+
+@pytest.mark.parametrize("genre", declaring("records"))
+def check_a_witness_not_naming_its_movement_refuses(genre: PassageGenre) -> None:
+    doc = _doc(genre, "frame.yaml")
+    record = _at(doc, _records(genre)["one_piece"])
+    record["witnesses"][0] = record["witnesses"][0].split(" ", 2)[-1]     # its bars alone, the movement dropped
+    _refused(doc, "each naming its movement first")
 
 
 @pytest.mark.parametrize("genre", declaring("records"))
@@ -184,7 +221,100 @@ def check_a_section_omitting_its_timing_or_applied_refuses(genre: PassageGenre, 
     doc = _doc(genre, "frame.yaml")
     del doc["sections"]["value"][1][stated]
     _loaded_with(monkeypatch, "frame.yaml", doc)
-    with pytest.raises(AssertionError, match="omitting either would decide the form by silence"):
+    with pytest.raises(AssertionError, match="would decide the form by silence"):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_section_omitting_its_anchor_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """D4, L031: an anchor is a guard, and "nobody said" must not mean "off" -- every committed section states
+    `anchor`, and a section omitting it, or stating no name, refuses."""
+    assert all("anchor" in s for s in _doc(genre, "frame.yaml")["sections"]["value"])
+    for anchor in (_OMITTED, None):
+        doc = _doc(genre, "frame.yaml")
+        section = doc["sections"]["value"][1]
+        del section["anchor"]
+        section.update({} if anchor is _OMITTED else {"anchor": anchor})
+        _loaded_with(monkeypatch, "frame.yaml", doc)
+        with pytest.raises(AssertionError, match="would decide the form by silence"):
+            load_frame_rules(slice_name=genre.slice)
+        load_frame_rules.cache_clear()
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_anchor_none_is_a_section_with_no_anchor(genre: PassageGenre) -> None:
+    """The explicit `none` loads as no anchor, and every other name as its record's numeral."""
+    stated = [s["anchor"] for s in _doc(genre, "frame.yaml")["sections"]["value"]]
+    loaded = [s.anchor for s in load_frame_rules(slice_name=genre.slice).sections]
+    assert _NONE in stated and all((anchor is None) == (name == _NONE) for name, anchor in zip(stated, loaded,
+                                                                                               strict=True))
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_head_pool_names_exactly_the_drawn_metres(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """G3: the head pool is per metre -- a key the metre pool does not draw refuses, and so does its silence on a
+    drawn metre."""
+    labels = [f"{beats}/{unit}" for beats, unit in load_frame_rules(slice_name=genre.slice).metres]
+    assert _UNDRAWN not in labels
+    for drop, add in ((None, _UNDRAWN), (labels[0], None)):
+        doc = _doc(genre, "frame.yaml")
+        pool = doc["pools"]["head"]
+        pool.update({} if add is None else {add: copy.deepcopy(pool[labels[0]])})
+        pool.pop(drop, None)
+        _loaded_with(monkeypatch, "frame.yaml", doc)
+        with pytest.raises(AssertionError, match="for exactly the metres the pool draws"):
+            load_frame_rules(slice_name=genre.slice)
+        load_frame_rules.cache_clear()
+
+
+def _each_mandatory() -> list[object]:
+    return [pytest.param(genre, name, path, id=f"{genre.stem}-{'.'.join(path)}") for genre in GENRES
+            for name, path in _MANDATORY]
+
+
+@pytest.mark.parametrize("genre, name, path", _each_mandatory())
+def check_an_absent_mandatory_record_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, name: str,
+                                             path: tuple[str, ...]) -> None:
+    """P5, L031: every slice states each coordinate and voicing record; a silence would pick one for it."""
+    doc = _doc(genre, name)
+    del doc[path[0]]
+    _loaded_with(monkeypatch, name, doc)
+    with pytest.raises(AssertionError, match="is missing; the rule file must state it"):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
+
+
+def _each_departure_key() -> list[object]:
+    return [pytest.param(genre, key, id=f"{genre.stem}-{key}") for genre in GENRES for key in ("near", "member")]
+
+
+@pytest.mark.parametrize("genre, key", _each_departure_key())
+def check_a_departure_bass_omitting_near_or_member_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch,
+                                                           key: str) -> None:
+    doc = _doc(genre, "passages.yaml")
+    del doc["departure_bass"]["value"][key]
+    _loaded_with(monkeypatch, "passages.yaml", doc)
+    with pytest.raises(AssertionError, match="departure_bass is"):
+        load_frame_rules(slice_name=genre.slice)
+    load_frame_rules.cache_clear()
+
+
+def _each_unknown() -> list[object]:
+    return [pytest.param(genre, name, path, value, match, id=f"{genre.stem}-{'.'.join(path)}-{value}")
+            for genre in GENRES for name, path, value, match in _UNKNOWN]
+
+
+@pytest.mark.parametrize("genre, name, path, value, match", _each_unknown())
+def check_an_unknown_mandatory_value_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, name: str,
+                                             path: tuple[str, ...], value: object, match: str) -> None:
+    """A value the engine does not implement refuses at load, naming the ones it does."""
+    doc = _doc(genre, name)
+    record = doc[path[0]]
+    target, key = (record, "value") if len(path) == 1 else (record["value"], path[1])
+    target[key] = value
+    _loaded_with(monkeypatch, name, doc)
+    with pytest.raises(AssertionError, match=match):
         load_frame_rules(slice_name=genre.slice)
     load_frame_rules.cache_clear()
 
@@ -216,6 +346,6 @@ def check_an_other_rank_rule_the_walk_does_not_implement_refuses(genre: PassageG
     doc = _doc(genre, "passages.yaml")
     doc["other"]["value"] = "near"
     _loaded_with(monkeypatch, "passages.yaml", doc)
-    with pytest.raises(AssertionError, match="other is `far`"):
+    with pytest.raises(AssertionError, match="other is one of"):
         load_frame_rules(slice_name=genre.slice)
     load_frame_rules.cache_clear()

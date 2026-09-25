@@ -72,7 +72,7 @@ def check_the_summit_is_a_run_to_the_apex_over_d_resolving_to_v(genre: PassageGe
     bars = _bars(plan, line.notes)
     summit, _last = _phase(plan, "summit")
     pitches = [n.pitch for n in bars[summit - 1]]
-    peak = 1 + genre.expected.surface.summit_run          # the apex's index: the run climbs from slot 2 (index 1)
+    peak = 1 + genre.expected.surface.summit_run[plan.draw.metre]   # the apex's index: the run climbs from slot 2
     assert pitches[0] == plan.dominant == min(pitches) and bars[summit][0].pitch == plan.tonic == min(
         n.pitch for n in bars[summit]), f"{key}: D is not lowest on the summit's slot 1, or T on the next downbeat"
     assert all(b - a in _STEP for a, b in zip(pitches[1:peak + 1], pitches[2:peak + 1])) and (
@@ -177,8 +177,9 @@ def _each_bach() -> list[object]:
 @pytest.mark.parametrize("genre, name", _each_bach())
 def check_the_opening_class_accepts_and_rejects_bach(genre: PassageGenre, name: str) -> None:
     notes, tonic, triad, metre, following = _BACH[name]
+    lengths = rules(genre).heads.get(metre, ())       # a metre the genre does not draw has no head length in the class
     faults = head_faults(notes=notes, tonic=tonic, triad=frozenset(triad), span=rules(genre).span, metre=metre,
-                         lengths=rules(genre).heads, following=following)
+                         lengths=lengths, following=following)
     if name in _ACCEPTED:
         assert not faults, f"{name} must be accepted, but fails conditions {faults}"
         return
@@ -187,21 +188,29 @@ def check_the_opening_class_accepts_and_rejects_bach(genre: PassageGenre, name: 
 
 
 def _each_gate_head() -> list[object]:
-    return [pytest.param(genre, head, key, id=f"{genre.stem}-{head}-{key}") for genre in GENRES
-            for key in genre.expected.gate for head in genre.expected.rules.heads]
+    """Each gate key x each (metre, head) of the genre's head pool; id `<stem>-<head>-<key>`, the metre added where
+    the genre draws more than one."""
+    params: list[object] = []
+    for genre in GENRES:
+        heads = genre.expected.rules.heads
+        params += [pytest.param(genre, metre, head, key, id=f"{genre.stem}-{head}-{key}" + (
+            "" if len(heads) == 1 else f"-{metre[0]}{metre[1]}")) for key in genre.expected.gate
+            for metre, lengths in heads.items() for head in lengths]
+    return params
 
 
-@pytest.mark.parametrize("genre, head, key", _each_gate_head())
-def check_every_gate_head_is_the_class_with_no_x_step_x(genre: PassageGenre, head: int, key: str) -> None:
+@pytest.mark.parametrize("genre, metre, head, key", _each_gate_head())
+def check_every_gate_head_is_the_class_with_no_x_step_x(genre: PassageGenre, metre: tuple[int, int], head: int,
+                                                        key: str) -> None:
     combination: Combination = next(c for c in genre.expected.combinations
-                                    if c.mode == parse_key(key)[1] and c.head == head)
+                                    if c.mode == parse_key(key)[1] and c.metre == metre and c.head == head)
     plan = place(genre, draw=combination_draw(genre, combination), home_key=key)
     bar, grain = bar_length(metre=plan.draw.metre), rules(genre).surface.grain
     pitches = [p for b in head_bars(key=key, tonic=plan.tonic, span=rules(genre).span,
-                                    figure=rules(genre).surface.heads[head], grain=grain, bar=bar) for p in b]
+                                    figure=rules(genre).surface.heads[metre][head], grain=grain, bar=bar) for p in b]
     triad = realised_triad(key=key, root=plan.tonic % 12)
     assert not head_faults(notes=_line(Fraction(0), [(p, grain) for p in pitches]), tonic=plan.tonic, triad=triad,
-                           span=rules(genre).span, metre=plan.draw.metre, lengths=rules(genre).heads,
+                           span=rules(genre).span, metre=plan.draw.metre, lengths=rules(genre).heads[metre],
                            following=plan.tonic)
     assert not [i for i in range(len(pitches) - 2) if pitches[i] == pitches[i + 2] and
                 0 < abs(pitches[i + 1] - pitches[i]) <= 2], f"{key} h{head}: an x-step-x in {pitches}"

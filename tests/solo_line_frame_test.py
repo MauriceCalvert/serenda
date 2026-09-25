@@ -163,7 +163,7 @@ def check_a_pool_the_expectation_file_does_not_state_refuses(genre: PassageGenre
     """A head length added to the pools, and a combination the file states dropped: each must refuse."""
     rules = load_frame_rules(slice_name=genre.slice)
     grown = derived_combinations(timings=rules.timings, metres=rules.metres,
-                                 heads=rules.heads + (max(rules.heads) + 1,))
+                                 heads={metre: heads + (max(heads) + 1,) for metre, heads in rules.heads.items()})
     with pytest.raises(AssertionError, match="a pool change"):
         _agree(genre, grown)
     with pytest.raises(AssertionError, match="a pool change"):

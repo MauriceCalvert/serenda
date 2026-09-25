@@ -1,11 +1,14 @@
-"""The RECORD discipline of an authored rule file (`docs/Tier3_Design/violin_prelude.md` S6.3, S11.0).
+"""The RECORD discipline of an authored rule file (`docs/Tier3_Design/violin_prelude.md` S6.3, S11.0;
+`cello_prelude_passage.md` S7.0).
 
 A slice whose rules are AUTHORED rather than mined -- the passage engine's `frame.yaml` and `passages.yaml`
 -- states every decision as a RECORD: a mapping holding a `value` and its provenance. Rule admission (S6.3)
 is enforced here, on the whole file, before anything reads a value:
 
-  * a record names two or more `witnesses` (a law n/n, or a pool option with two witnesses of its own), or
-    it opens a `door:` -- `sentence` (a listener sentence the operator adopted, its `clause:` quoted
+  * a record's `witnesses` each name their movement first (`BWV nnnn/m`, then the bars if the class is a
+    passage), and they are counted by PIECE -- two passages of one movement are one witness (B2);
+  * a record names witnesses from two or more pieces (a law n/n, or a pool option with two witnesses of its
+    own), or it opens a `door:` -- `sentence` (a listener sentence the operator adopted, its `clause:` quoted
     verbatim from the ruling) or `provisional` -- tagged with the ruling that admitted it (`ruled:`);
   * every ruling a record cites is quoted in the file's own `rulings:` header with its date;
   * no mapping anywhere carries a `min`, `max` or `band` key: a band at tiny n lands in the empty middle
@@ -26,7 +29,8 @@ _PROVENANCE = frozenset({"witnesses", "door", "ruled", "clause"})
 _RECORD = _PROVENANCE | {_VALUE, "weak", "note"}
 _SENTENCE = "sentence"
 _DOORS = (_SENTENCE, "provisional")
-_WITNESSES = 2                              # a law or a pool option needs two witnesses of its own (S6.3)
+_WITNESSES = 2                              # a law or a pool option needs witnesses from two pieces (S6.3)
+_PIECE = re.compile(r"BWV \d+/\d+")          # a witness's movement, `BWV nnnn/m`: the unit a witness counts in
 _RULINGS = "rulings"
 _RULING = frozenset({"date", "ruling"})
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -86,18 +90,21 @@ def _ruling(*, rid: object, entry: object, path: str) -> str:
 
 
 def _record(*, record: dict, trail: str, rulings: dict[str, str]) -> None:
-    """One record held to its provenance: two witnesses, or a door tagged with the ruling behind it."""
+    """One record held to its provenance: witnesses from two pieces, or a door tagged with the ruling behind it."""
     assert _VALUE in record and set(record) <= _RECORD, (
         f"{trail}: a record holds a `value` and only {sorted(_RECORD)}, got {sorted(record)}")
     witnesses, door, ruled = record.get("witnesses", []), record.get("door"), record.get("ruled")
-    assert isinstance(witnesses, list) and all(isinstance(w, str) and w.strip() for w in witnesses), (
-        f"{trail}: `witnesses` is a list of named movements, got {witnesses!r}")
+    assert isinstance(witnesses, list) and all(isinstance(w, str) and _PIECE.match(w) for w in witnesses), (
+        f"{trail}: `witnesses` is a list of named movements, each naming its movement first (`BWV nnnn/m`, then "
+        f"its bars), got {witnesses!r}")
+    pieces = sorted({_PIECE.match(w).group() for w in witnesses})
     assert ruled is None or ruled in rulings, (
         f"{trail}: `ruled: {ruled}` is not in the file's rulings header {sorted(rulings)} -- quote that "
         f"ruling there, with its date")
-    assert door is not None or len(witnesses) >= _WITNESSES, (
-        f"{trail}: a value with {len(witnesses)} witness(es) is admitted only through a door -- name a second "
-        f"witness, or open `door:` (one of {_DOORS}) tagged `ruled:` with the ruling that admitted it")
+    assert door is not None or len(pieces) >= _WITNESSES, (
+        f"{trail}: a value whose {len(witnesses)} witness(es) name {len(pieces)} piece(s) {pieces} is admitted "
+        f"only through a door -- two passages of one piece are one witness; name a witness from a second piece, "
+        f"or open `door:` (one of {_DOORS}) tagged `ruled:` with the ruling that admitted it")
     assert door is None or (door in _DOORS and ruled is not None), (
         f"{trail}: `door: {door}` must be one of {_DOORS} and tagged `ruled: <id>` with its ruling")
     clause = record.get("clause")

@@ -140,7 +140,7 @@ Two genres stand on it, one per line engine: `cello_prelude` (`weave`) and `viol
   `weave`, the final chord's intervals, `block_tile_end`) are still read from a model file: the ONE in
   the piece's own metre, chosen, not drawn (`solo_line_rules_draw._surface`, rules layer S6.4).
   On the `passage` engine the slice holds AUTHORED rule files, `frame.yaml` and `passages.yaml`, every value
-  a record with two witnesses or a door tagged with its ruling: a key-free FRAME is drawn from them per seed
+  a record with witnesses from two pieces or a door tagged with its ruling: a key-free FRAME is drawn from them per seed
   and placed on the instrument (`solo_line_frame.drawn_frame` / `placed_frame`), and no models directory is
   read (`docs/Tier3_Design/violin_prelude.md` S11). Required by both engines, each refusing without it. A
   directory name, never a genre name in code (M010).

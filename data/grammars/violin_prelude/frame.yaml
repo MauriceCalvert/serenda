@@ -2,9 +2,10 @@
 #
 # AUTHORED, not mined: V1 carries no violin-mined number (S11.1). Every decision below is a RECORD --
 # a `value` with its provenance -- and `composition_model/solo_line_frame_records.py` refuses the file
-# unless each record either names two or more `witnesses` (a law n/n or a pool option with two
-# witnesses of its own, S6.3) or opens a `door:` tagged with the ruling that admitted it (`ruled:`), and
-# every ruling cited is quoted, with its date, in this file's own `rulings:` header. A `door: sentence`
+# unless each record either names `witnesses` from two or more PIECES (a law n/n or a pool option with two
+# witnesses of its own, S6.3; two passages of one movement are one witness, cello_prelude_passage.md S7.0)
+# or opens a `door:` tagged with the ruling that admitted it (`ruled:`), and every ruling cited is quoted,
+# with its date, in this file's own `rulings:` header. A `door: sentence`
 # quotes the clause of the listener sentence it serves (`clause:`), verbatim from that ruling. No record
 # carries a band: a `min`, `max` or `band` key anywhere refuses the file.
 #
@@ -49,7 +50,8 @@ rulings:
 
 # ---------------------------------------------------------------------------------------------------
 # POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
-# weights, in the order metre -> timing -> head (`solo_line_frame.drawn_frame`: append, never insert).
+# weights, in the order metre -> timing -> head (`solo_line_frame.drawn_frame`: append, never insert). The
+# head pool is PER METRE (cello_prelude_passage.md S5.4 G3): the drawn metre's own list, under its label.
 pools:
   metre:
     note: the family's other metres (4/4, 12/8) are left out of V1 (S11.1)
@@ -71,8 +73,10 @@ pools:
         weak: true
         note: minor pieces leave early only; two witnesses, one of them the whole of 1011/1 read as one prelude
   head:
-    note: the opening's length in bars, the two-octave fall T+24 -> T through the tonic chord (S11.3)
-    options:
+    note: >-
+      the opening's length in bars, the two-octave fall T+24 -> T through the tonic chord (S11.3); keyed by
+      metre since the cello rewrite's commit 5, V1's two options unchanged under '3/4'
+    '3/4':
       - value: 1
         witnesses: [BWV 1009/1 bar 1]
         door: sentence
@@ -116,6 +120,19 @@ apex:
     dominant, 1011/1's (bar 220, T+27)
 
 # ---------------------------------------------------------------------------------------------------
+# THE DOMINANT COORDINATE D (cello_prelude_passage.md S5.4 G4): the dominant the approach's pedal and the
+# summit's slot 1 stand on. `lowest`: the lowest dominant at or above the lowest open string, as T is the
+# lowest tonic there. Every slice states it; a silence would pick a coordinate for it (L031).
+dominant:
+  value: lowest
+  door: provisional
+  ruled: goal-2026-09-23
+  note: >-
+    restated as a record under goal-2026-09-24, value unchanged. V1's coordinate (S11.2: T and D the lowest tonic and the lowest dominant at
+    or above the lowest open string); on the violin, whose lowest string is G3, D lies under T wherever T
+    is C4 or higher (C, C#, D, E-flat, E, F, F# and their minors) and above it everywhere else
+
+# ---------------------------------------------------------------------------------------------------
 # THE SPAN: the two octaves the opening falls through, T+span -> T, and the last bar rises through,
 # T -> T+span. The apex lies strictly above it (`apex` is at least this), so the head's first note is
 # never the piece's maximum.
@@ -139,7 +156,12 @@ lengths:
     value: 3
     witnesses: [BWV 1010/1 bars 27-29, BWV 1010/1 bars 46-48]
     weak: true
-    note: a held figure over three bars in the departure role; both witnesses are one piece
+    door: provisional
+    ruled: goal-2026-09-23
+    note: >-
+      a held figure over three bars in the departure role; both witnesses are one piece, so since the
+      loader counts witnesses by piece (cello_prelude_passage.md S7.0) it is a provisional door of the
+      delegation, value unchanged
   pin:
     value: 5
     door: provisional
@@ -170,8 +192,9 @@ lengths:
     note: the last bar is a two-octave arpeggio, T to T+24
 
 # ---------------------------------------------------------------------------------------------------
-# ANCHORS: a degree numeral in the section's own key. `anchor:` fixes a section's FIRST bar to it;
-# `keeps:` holds EVERY bar of the section to it.
+# ANCHORS: a degree numeral in the section's own key. `anchor:` fixes a section's FIRST bar to it --
+# every section states one, `none` where its first bar keeps to no degree (L031) -- and `keeps:` holds
+# EVERY bar of the section to it.
 anchors:
   tonic:
     value: I
@@ -213,10 +236,11 @@ pedals:
 # read from `keys`). Each section sounds EITHER a `passage` -- `fall` (a held broken chord, its bass
 # `tonic`, `dominant` or `free`) or `pin` (passages.yaml) -- OR a `gesture`: `head` (the opening, which
 # the return sounds again), `summit` (the run to the apex over the dominant pedal, resolving) or `final`
-# (the last bar's rise). Every section STATES `timing`, the timings it sounds in, and `applied`, whether
-# the walk's falling fifths there may become applied dominants (every bar of a section stating `false` is
-# kept plain). Neither may be left out: a silence there would decide the form (L031), so the loader
-# refuses a section that omits either.
+# (the last bar's rise). Every section STATES `timing`, the timings it sounds in, `applied`, whether the
+# walk's falling fifths there may become applied dominants (every bar of a section stating `false` is kept
+# plain), and `anchor`, its first bar's degree or `none`. None may be left out: a silence there would
+# decide the form (L031), so the loader refuses a section that omits any of them. The seven `anchor: none`
+# rows are V1's rows that had no anchor key, restated under goal-2026-09-24, value unchanged.
 sections:
   witnesses: [BWV 1006/1, BWV 1009/1, BWV 1010/1, BWV 1012/1]
   ruled: Q11
@@ -224,9 +248,9 @@ sections:
     the frame Bob held in the copied form (S2.3), with the return of the opening in the close, after the
     summit -- four witnesses against one for a return mid-piece (study_frame S3)
   value:
-    - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, keeps: tonic,
-       gesture: head}
-    - {role: statement, arch: statement, bars: statement, timing: [early, late], applied: false,
+    - {role: head, arch: head, bars: head, timing: [early, late], applied: false, opens: home, anchor: none,
+       keeps: tonic, gesture: head}
+    - {role: statement, arch: statement, bars: statement, timing: [early, late], applied: false, anchor: none,
        pedal: statement, passage: fall, bass: tonic}
     - {role: home, arch: home, bars: pin, timing: [late], applied: false, opens: home, anchor: pin_opening,
        passage: pin}
@@ -235,12 +259,12 @@ sections:
     - {role: M2, arch: M2, bars: pin, timing: [early, late], applied: false, anchor: pin_opening,
        passage: pin}
     - {role: approach, arch: approach, bars: approach, timing: [early, late], applied: false, opens: home,
-       pedal: dominant, passage: fall, bass: dominant}
-    - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, pedal: dominant,
-       gesture: summit}
-    - {role: arrival, arch: close, bars: arrival, timing: [early, late], applied: false, pedal: close,
-       passage: fall, bass: tonic}
-    - {role: return, arch: return, bars: head, timing: [early, late], applied: false, keeps: tonic,
-       gesture: head}
-    - {role: final, arch: final, bars: final, timing: [early, late], applied: false, keeps: tonic,
-       gesture: final}
+       anchor: none, pedal: dominant, passage: fall, bass: dominant}
+    - {role: summit, arch: summit, bars: summit, timing: [early, late], applied: false, anchor: none,
+       pedal: dominant, gesture: summit}
+    - {role: arrival, arch: close, bars: arrival, timing: [early, late], applied: false, anchor: none,
+       pedal: close, passage: fall, bass: tonic}
+    - {role: return, arch: return, bars: head, timing: [early, late], applied: false, anchor: none,
+       keeps: tonic, gesture: head}
+    - {role: final, arch: final, bars: final, timing: [early, late], applied: false, anchor: none,
+       keeps: tonic, gesture: final}

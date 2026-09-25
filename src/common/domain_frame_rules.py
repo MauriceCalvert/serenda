@@ -1,19 +1,21 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
 """The RULES a frame is drawn and placed from (see common.domain facade;
-`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4, S11.7).
+`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4, S11.7; `cello_prelude_passage.md` S5.4, S7.0).
 
 The typed reading of a slice's `frame.yaml` and `passages.yaml` (`solo_line_frame_rules.load_frame_rules`):
-every value here came out of a record the loader held to its provenance -- two witnesses or a door tagged
-with its ruling (`solo_line_frame_records`) -- so nothing below is a default. A degree is a numeral in the
-key its section sounds in; a mode keys the pools and the labels. A section sounds a passage or a gesture,
-never both; what the surface sounds is `SurfaceRules` (`common.domain_passage_rules`).
+every value here came out of a record the loader held to its provenance -- witnesses from two pieces or a door
+tagged with its ruling (`solo_line_frame_records`) -- so nothing below is a default. A degree is a numeral in
+the key its section sounds in; a mode keys the pools and the labels; a metre keys the head pool (G3). A
+section sounds a passage or a gesture, never both; what the surface sounds is `SurfaceRules`
+(`common.domain_passage_rules`). The coordinate and voicing records each slice states (G4, G5, G7, G8) are
+the loader's to hold to the values the engine implements; here they are carried as read.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from common.domain_frame import FIGURES, MODES, SIDES
-from common.domain_passage_rules import GESTURES, SurfaceRules
+from common.domain_passage_rules import GESTURES, Metre, SurfaceRules
 
 REGIONS = ("home", "departure")              # what a section's `opens` names: a key label of `keys`
 BASSES = ("tonic", "dominant", "free")       # a fall's bass: T, D, or the nearest chord member
@@ -33,8 +35,9 @@ class FramePedal:
 @dataclass(frozen=True)
 class FrameSection:
     """One section of the frame. `bars` is None where it is the drawn head length. `anchor` fixes its first
-    bar's degree, `keeps` every bar's; `opens` starts a key region; `bass` is a fall's. It sounds either a
-    `passage` or a `gesture`."""
+    bar's degree -- None where the file states `anchor: none` (every section states one, L031) -- and `keeps`
+    every bar's; `opens` starts a key region; `bass` is a fall's. It sounds either a `passage` or a
+    `gesture`."""
     role:     str
     arch:     str
     bars:     int | None
@@ -64,14 +67,19 @@ class FrameSection:
 
 @dataclass(frozen=True)
 class PassageRules:
-    """Where a pin passage's pin and walker go, and what a passage bar leaves its free ranks."""
-    pin_degrees:  tuple[int, ...]
-    pin_order:    tuple[str, ...]
-    pin_near:     int
-    walker_step:  int
-    walker_sides: tuple[str, ...]
-    other:        str
-    fall:         str
+    """Where a pin passage's pin and walker go, what a passage bar leaves its free ranks -- the other rank's
+    rule (G7) and a fall's complete voicing at least `spacing` semitones above its bass (G5) -- and where the
+    departure's free bass enters: the `departure_member` (the member rule, G8) nearest T + `departure_near`."""
+    pin_degrees:      tuple[int, ...]
+    pin_order:        tuple[str, ...]
+    pin_near:         int
+    walker_step:      int
+    walker_sides:     tuple[str, ...]
+    other:            str
+    fall:             str
+    spacing:          int
+    departure_near:   int
+    departure_member: str
 
     def __post_init__(self) -> None:
         assert self.walker_sides and set(self.walker_sides) <= set(SIDES) and self.walker_step != 0, (
@@ -81,16 +89,17 @@ class PassageRules:
 
 @dataclass(frozen=True)
 class FrameRules:
-    """A slice's frame: the pools (options in file order), the key labels and the apex by mode, the span the
-    opening falls and the last bar rises through, the sections in the order they sound, the passage rules and
-    the surface they sound."""
+    """A slice's frame: the pools (options in file order; the head lengths per metre, G3), the key labels by
+    mode, the apex offset and the dominant coordinate's rule (G4), the span the opening falls and the last bar
+    rises through, the sections in the order they sound, the passage rules and the surface they sound."""
     slice_name: str
-    metres:     tuple[tuple[int, int], ...]
+    metres:     tuple[Metre, ...]
     timings:    Mapping[str, tuple[str, ...]]
-    heads:      tuple[int, ...]
+    heads:      Mapping[Metre, tuple[int, ...]]
     home:       Mapping[str, str]
     departure:  Mapping[str, str]
     apex_above: int
+    dominant:   str
     span:       int
     sections:   tuple[FrameSection, ...]
     passages:   PassageRules
@@ -99,14 +108,19 @@ class FrameRules:
     def __post_init__(self) -> None:
         for what, pool in (("timing", self.timings), ("home key", self.home), ("departure key", self.departure)):
             assert set(pool) == set(MODES), f"{self.slice_name}: the {what} names modes {sorted(pool)}, not {MODES}"
-        assert self.metres and self.heads and all(self.timings.values()), (
-            f"{self.slice_name}: a pool is empty (metre {self.metres}, head {self.heads}, timing {self.timings})")
+        assert self.metres and set(self.heads) == set(self.metres) and all(self.heads.values()) and all(
+            self.timings.values()), (
+            f"{self.slice_name}: a pool is empty, or the head pool does not name each drawn metre (metre "
+            f"{self.metres}, head {dict(self.heads)}, timing {self.timings})")
         assert self.sections and self.sections[0].opens is not None, (
             f"{self.slice_name}: the first section must open a key region")
-        assert set(self.surface.heads) == set(self.heads) and self.span >= 1 and self.apex_above >= self.span, (
-            f"{self.slice_name}: a head figure for every drawn head length {sorted(self.heads)} (got "
-            f"{sorted(self.surface.heads)}), and the apex offset {self.apex_above} at least the span {self.span}: "
-            f"the apex lies strictly above the opening's first note, so it is the piece's unique maximum")
+        assert set(self.surface.heads) == set(self.metres) and all(
+            set(self.surface.heads[m]) == set(self.heads[m]) for m in self.metres) and self.span >= 1 and (
+            self.apex_above >= self.span), (
+            f"{self.slice_name}: a head figure for every drawn head length of every metre {dict(self.heads)} (got "
+            f"{[(m, sorted(h)) for m, h in self.surface.heads.items()]}), and the apex offset {self.apex_above} "
+            f"at least the span {self.span}: the apex lies strictly above the opening's first note, so it is the "
+            f"piece's unique maximum")
         drawn = {t for options in self.timings.values() for t in options}
         assert all(set(s.timings) <= drawn for s in self.sections), (
             f"{self.slice_name}: a section sounds only in timings the pools draw, {sorted(drawn)}")

@@ -1,12 +1,14 @@
 """The passage engine's SURFACE, bar by bar, and the line it writes (`docs/Tier3_Design/violin_prelude.md`
-S11.3-S11.5, S11.9).
+S11.3-S11.5, S11.9; `cello_prelude_passage.md` S5.4).
 
 Every bar of a placed frame is written by what covers it (`bar_parts`): its section's GESTURE, or its PASSAGE,
-whose figure is laid over its ranks once they are re-fitted to the bar's chord from the bar before
-(`solo_line_passage_ranks`); a passage's first bar enters afresh. `bar_surface` is that one step -- a pure
-function of the bar, its chord and the rank state it inherits -- so the compose (`surface`, over the grid's
-chords) and the surface census (over every walk's realised chords) run the same code (A007). Nothing is drawn:
-the walk and its applied dominants chose the chords, and the surface follows them.
+whose figure -- the one the slice states for the draw's metre (G1) -- is laid over its ranks once they are
+re-fitted to the bar's chord from the bar before by the slice's passage rules (`solo_line_passage_ranks`: the
+other rank's rule, a fall's spacing, the departure bass's entry); a passage's first bar enters afresh.
+`bar_surface` is that one step -- a pure function of the bar, its chord and the rank state it inherits -- so the
+compose (`surface`, over the grid's chords) and the surface census (over every walk's realised chords) run the
+same code (A007). Nothing is drawn: the walk and its applied dominants chose the chords, and the surface follows
+them.
 
 `passage_line` writes the line over the grid: each bar's chord is its slot's (`chord_pcs`, the raised leading
 tone and an applied dominant's third included), every note is laid in time by accumulation and written as its
@@ -75,11 +77,12 @@ def bar_surface(*, plan: FramePlan, rules: FrameRules, part: BarPart, members: f
     held = None if part.bar == passage.first_bar else before
     if passage.figure == _FALL:
         voicing = fall_voicing(members=members, passage=passage, floor=plan.compass[0], apex=plan.apex,
-                               entry=plan.tonic + rules.passages.pin_near, before=held)
-        return laid(cycle=rules.surface.fall, ranks=fall_ranks(voicing=voicing)), voicing
+                               entry=plan.tonic + rules.passages.departure_near, spacing=rules.passages.spacing,
+                               member=rules.passages.departure_member, before=held)
+        return laid(cycle=rules.surface.fall[plan.draw.metre], ranks=fall_ranks(voicing=voicing)), voicing
     other = other_rank(members=members, passage=passage, bar=part.bar, floor=plan.compass[0], apex=plan.apex,
-                       before=held)
-    return laid(cycle=rules.surface.pins[passage.pin_kind],
+                       other=rules.passages.other, before=held)
+    return laid(cycle=rules.surface.pins[passage.pin_kind][plan.draw.metre],
                 ranks=pin_ranks(passage=passage, bar=part.bar, other=other)), other
 
 
@@ -107,7 +110,8 @@ def passage_line(*, plan: FramePlan, rules: FrameRules, grid: HarmonicGrid,
     for s, first, last in section_spans(draw=plan.draw, rules=rules):
         faults = [] if s.gesture != _HEAD else head_faults(
             notes=timed(bars=bars[first - 1:last], grain=rules.surface.grain, bar=bar), tonic=plan.tonic,
-            triad=triad, span=rules.span, metre=plan.draw.metre, lengths=rules.heads, following=bars[last][0])
+            triad=triad, span=rules.span, metre=plan.draw.metre, lengths=rules.heads[plan.draw.metre],
+            following=bars[last][0])
         assert not faults, f"the {s.role} (bars {first}-{last}) breaks Q4 condition(s) {faults}: {bars[first - 1:last]}"
     line = tuple(_written(onset=onset, length=length, pitch=pitch, grid=grid)
                  for onset, length, pitch in timed(bars=bars, grain=rules.surface.grain, bar=bar))

@@ -200,8 +200,8 @@ def _fixture_a(genre: PassageGenre) -> tuple:
     view = frame_view(draw=draw, rules=rules, home_key=key, spans=spans)
     walk_keys, regions = bar_keys(plan=view)
     keys = tuple(view.regions[r].key for r in regions)
-    tonic, dominant, apex = coordinates(home_key=key, apex_above=rules.apex_above, open_strings=genre.open_strings,
-                                        compass=genre.compass)
+    tonic, dominant, apex = coordinates(home_key=key, apex_above=rules.apex_above, dominant_rule=rules.dominant,
+                                        open_strings=genre.open_strings, compass=genre.compass)
     pin, kind, side, walker = spec["home"]
     passages = [Passage(role=s.role, figure="fall", first_bar=a, last_bar=b, pin=None, pin_kind=None, side=None,
                         walker=(), bass={"tonic": tonic, "dominant": dominant}.get(s.bass))
@@ -213,7 +213,8 @@ def _fixture_a(genre: PassageGenre) -> tuple:
     passages.append(replace(m2, first_bar=next(a for s, a, _b in spans if s.role == "M2"),
                             last_bar=next(b for s, _a, b in spans if s.role == "M2")))
     anchors = {a: s.anchor for s, a, _b in spans if s.anchor is not None}
-    admits = frame_admits(keys=keys, passages=tuple(passages), anchors=anchors, floor=genre.compass[0], apex=apex)
+    admits = frame_admits(keys=keys, passages=tuple(passages), anchors=anchors, floor=genre.compass[0], apex=apex,
+                          rules=rules.passages)
     return view, admits, admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits), passages
 
 
@@ -244,7 +245,7 @@ def _fixture_b(genre: PassageGenre, walker: tuple[int, ...]) -> tuple[FramePlan,
     keys = tuple(key_at(plan, bar) for bar in range(1, plan.walk.bars + 1))
     anchors = {p.first_bar: "I" for p in doctored.passages if p.figure == "pin"} | {_span(plan, "M1")[0]: "V"}
     with_two = frame_admits(keys=keys, passages=doctored.passages, anchors=anchors, floor=genre.compass[0],
-                            apex=plan.apex)
+                            apex=plan.apex, rules=load_frame_rules(slice_name=genre.slice).passages)
     without = dict(with_two)
     scale = natural_scale(parse_key(key))
     for bar in range(first, last + 1):
@@ -266,8 +267,10 @@ def check_fixture_b_walks_without_condition_two_and_no_walk_is_rank_clean(genre:
     assert walks(counts) == spec["walks"]
     assert walks(forward(genre, rules, beta, clean=ranks_clean(plan))) == 0, "census (b) must reject fixture (b)"
     home = next(p for p in plan.passages if p.role == "home")
-    assert not any(ranks_hold(key=key, root=s[0], passage=home, bar=first, floor=genre.compass[0], apex=plan.apex)
-                   for s in counts[first - 1]), "every walk dies at the home bar 1: O's window is empty"
+    passage_rules = load_frame_rules(slice_name=genre.slice).passages
+    assert not any(ranks_hold(key=key, root=s[0], passage=home, bar=first, floor=genre.compass[0], apex=plan.apex,
+                              rules=passage_rules) for s in counts[first - 1]), (
+        "every walk dies at the home bar 1: O's window is empty")
 
 
 @pytest.mark.parametrize("genre", declaring("fixture_b"))

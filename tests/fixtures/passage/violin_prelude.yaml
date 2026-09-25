@@ -8,7 +8,8 @@
 #
 # Spelling: a pitch is the house's internal sharp spelling (`common.note_event.midi_name`); a pitch list, a
 # numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`; a
-# placement is `<gate key> <combination>`; a bar is 1-based.
+# placement is `<gate key> <combination>`; a bar is 1-based. A PER-METRE table (the head pool, the surface's
+# figures, heads and summit run; cello_prelude_passage.md S5.4 G1, G3) is keyed by the metre's label, `3/4`.
 
 seeds: [1000, 1040]            # the seed sweep, first and one past the last: combination draws and drawn walks
 
@@ -18,7 +19,7 @@ gate: [B, G, Bb, Bm]
 # The committed frame.yaml and passages.yaml as the loader types them (`load_frame_rules`).
 rules:
   metres: [3/4]
-  heads: [1, 2]
+  heads: {3/4: [1, 2]}         # the head pool, per metre
   timings: {major: [early, late], minor: [early]}
   order: [head, statement, home, M1, M2, approach, summit, arrival, return, final]
   lengths: {statement: 5, M1: 3, M2: 5, approach: 3, summit: 1, arrival: 2, final: 1}   # head, return: the drawn head
@@ -30,13 +31,13 @@ rules:
   pin_degrees: [1, 5]
   walker_step: -1
 
-surface:
+surface:                       # per metre, but the grain
   grain: 1/16
-  summit_run: 7
-  heads: {1: 12, 2: 24}        # each head length's figure, in notes
-  fall: [[bass, top, upper, inner], [top, upper, inner, upper], [top, inner, upper, inner]]
-  open_pin: &pedal [[walker, pin, other, pin], [walker, pin, other, pin], [walker, pin, other, pin]]
-  stopped_second_beat: [other, pin, walker, pin]
+  summit_run: {3/4: 7}
+  heads: {3/4: {1: 12, 2: 24}}          # each head length's figure, in notes
+  fall: {3/4: [[bass, top, upper, inner], [top, upper, inner, upper], [top, inner, upper, inner]]}
+  open_pin: {3/4: &pedal [[walker, pin, other, pin], [walker, pin, other, pin], [walker, pin, other, pin]]}
+  stopped_second_beat: {3/4: [other, pin, walker, pin]}
 
 # Every key-free combination a draw can take, and the bars it draws. The harness DERIVES the combinations from
 # the loaded pools (mode x metre x timing[mode] x head) and requires them to equal these keys, in this order.
@@ -170,7 +171,8 @@ must_reject:
   # records and rulings each fixture strips or corrupts, and the wrong clauses it writes.
   records:
     band: [lengths, statement]              # frame.yaml: a record given a band key
-    one_witness: [pools, head, options, 0]  # frame.yaml: a one-witness option, its door removed
+    one_witness: [pools, head, 3/4, 0]      # frame.yaml: a one-witness option, its door removed
+    one_piece: [lengths, departure]         # frame.yaml: two witnesses of ONE piece, its door removed (S7.0)
     provisional: [lengths, pin]             # frame.yaml: a provisional door, its ruling removed or a clause added
     door: [lengths, arrival]                # frame.yaml: a door given an unknown kind
     record: [apex]                          # frame.yaml: a record given a stray key
@@ -180,8 +182,14 @@ must_reject:
     sentence: [walker]                      # passages.yaml: a sentence door, its clause removed or reworded
     reworded: against a voice leaping by step
     stray_clause: one or two bars
-  # The surface's figure refusals (solo_line_passage_rules_test): cycles of this genre's metre, each with the
-  # invariant it breaks. The last stopped cycle is the open PEDAL's, which a stopped pin must not restate.
+  # The surface's figure refusals (solo_line_passage_rules_test), each with the invariant it breaks. The fall's
+  # bass clock (cello_prelude_passage.md S5.4 G2: slot 1 and every P slots after, nowhere else, P dividing the
+  # bar) is read over slots, so a cycle is refused by the type whatever metre it is filed under: V1's three,
+  # verbatim (bass at slots 1 and 5 of 12; at slot 2; a rank missing -- the clock's refusal still names V1's
+  # case, `its bass ONCE, on slot 1` when P is the bar), then G2's two of 16 slots (bass at slots 1 and 5;
+  # slots 1 and 7). `admitted` is the fall the clock ADMITS by decision, G2's widening: the bass on every beat
+  # of 3/4 (slots 1, 5, 9; 1009/1 45-60's pedal on every beat head). The last stopped cycle is the open
+  # PEDAL's, which a stopped pin must not restate.
   cycles:
     falls:
       - cycle: [[bass, top, upper, inner], [bass, upper, inner, upper], [top, inner, upper, inner]]
@@ -190,6 +198,15 @@ must_reject:
         refuses: its bass ONCE, on slot 1
       - cycle: [[bass, top, upper, upper], [bass, top, upper, upper], [bass, top, upper, upper]]
         refuses: every rank of
+      - cycle: [[bass, top, upper, inner], [bass, upper, inner, upper], [top, inner, upper, inner],
+                [top, upper, inner, upper]]
+        refuses: on slot 1 and every P slots after
+      - cycle: [[bass, top, upper, inner], [top, upper, bass, inner], [top, inner, upper, inner],
+                [top, upper, inner, upper]]
+        refuses: on slot 1 and every P slots after
+    admitted:
+      metre: 3/4
+      cycle: [[bass, top, upper, inner], [bass, upper, inner, top], [bass, inner, upper, top]]
     stopped:
       - cycle: [[pin, walker, other, pin], [other, pin, walker, pin], [walker, pin, other, pin]]
         refuses: its walker on slot 1

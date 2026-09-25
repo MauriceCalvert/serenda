@@ -6,8 +6,8 @@
 # pin passage, an approach, a summit reached by a run, a cadence, the opening's return and a rising last
 # bar, in the Q11 order), places it on the instrument, walks the harmony on what that frame can stand on,
 # and re-fits each passage's figure bar by bar (S11.2-S11.5). Every musical decision is a RECORD in
-# data/grammars/violin_prelude/ with two witnesses or a door tagged with its ruling; nothing musical is
-# decided here.
+# data/grammars/violin_prelude/ with witnesses from two pieces or a door tagged with its ruling; nothing
+# musical is decided here.
 #
 # Layered (ruling Q1): FORM and HARMONY from the seven bowed preludes, IDIOM from the six violin
 # running-line movements, INSTRUMENT facts from data/instruments/violin.yaml only (S1, S6.1).

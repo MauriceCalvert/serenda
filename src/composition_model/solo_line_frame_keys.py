@@ -1,10 +1,11 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
 """PLACE a frame in a key: its coordinates on the instrument, and the placement SEARCH for its pin passages
-(`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4).
+(`docs/Tier3_Design/violin_prelude.md` S11.2, S11.4; `cello_prelude_passage.md` S5.4 G4).
 
-COORDINATES come from the instrument alone (`Scoring`): T and D are the lowest tonic and the lowest dominant
-at or above the lowest open string, and the apex is the lowest member of the realised tonic triad strictly
+COORDINATES come from the instrument alone (`Scoring`) and the frame's records: T is the lowest tonic at or
+above the lowest open string; D is the lowest dominant at or above it (`dominant: lowest`, V1's) or the lowest
+dominant above T (`above_tonic`, G4); and the apex is the lowest member of the realised tonic triad strictly
 above T plus the frame's `apex` offset -- refused unless the compass reaches it (L021).
 
 THE SEARCH works through every combination of pin candidates, one per pin passage in the order the
@@ -40,6 +41,9 @@ from composition_model.solo_line_walk_rules import bar_rules
 from theory.harmony_scale import parse_key
 
 _FALL, _PIN = FIGURES
+LOWEST = "lowest"              # `frame.yaml` dominant: the lowest dominant at or above the lowest open string (V1's)
+ABOVE_TONIC = "above_tonic"    # `frame.yaml` dominant: the lowest dominant above T (G4)
+DOMINANTS = (LOWEST, ABOVE_TONIC)   # the rules `coordinates` implements
 
 
 @dataclass(frozen=True)
@@ -53,13 +57,19 @@ class Placement:
     walks:     bool
 
 
-def coordinates(*, home_key: str, apex_above: int, open_strings: frozenset[int],
+def coordinates(*, home_key: str, apex_above: int, dominant_rule: str, open_strings: frozenset[int],
                 compass: tuple[int, int]) -> tuple[int, int, int]:
-    """(T, D, apex): the lowest tonic and dominant at or above the lowest open string, and the apex."""
+    """(T, D, apex): the lowest tonic at or above the lowest open string, the dominant by `dominant_rule` (at or
+    above that string, or above T), and the apex."""
     assert open_strings, "a frame is placed in instrument coordinates: the instrument must name its open strings"
+    assert dominant_rule in DOMINANTS, (
+        f"`dominant` is one of {DOMINANTS}, the rules `coordinates` implements; got {dominant_rule!r}")
     scale, floor = natural_scale(parse_key(home_key)), min(open_strings)
-    tonic, dominant = (next(p for p in range(floor, floor + PITCH_CLASSES) if p % PITCH_CLASSES == pc)  # lawcheck: L028 pc fold
-                       for pc in (scale[0], scale[DOMINANT_INDEX]))
+    tonic = next(p for p in range(floor, floor + PITCH_CLASSES)
+                 if p % PITCH_CLASSES == scale[0])  # lawcheck: L028 pitch-class fold
+    base = floor if dominant_rule == LOWEST else tonic + 1
+    dominant = next(p for p in range(base, base + PITCH_CLASSES)
+                    if p % PITCH_CLASSES == scale[DOMINANT_INDEX])  # lawcheck: L028 pitch-class fold
     triad = realised_triad(key=home_key, root=scale[0])
     apex = next(p for p in range(tonic + apex_above + 1, tonic + apex_above + 1 + PITCH_CLASSES)
                 if p % PITCH_CLASSES in triad)  # lawcheck: L028 pitch-class fold
@@ -103,7 +113,8 @@ def _candidates(*, view: FrameWalkView, spans: tuple[Span, ...], rules: FrameRul
         placed = tuple(Passage(role=s.role, figure=_PIN, first_bar=a, last_bar=b, bass=None, pin=pin, pin_kind=kind,
                                side=side, walker=line) for (s, a, b), (pin, kind, side, line) in zip(pins, combo))
         passages = tuple(sorted(falls + placed, key=lambda p: p.first_bar))
-        admits = frame_admits(keys=keys, passages=passages, anchors=anchors, floor=compass[0], apex=apex)
+        admits = frame_admits(keys=keys, passages=passages, anchors=anchors, floor=compass[0], apex=apex,
+                              rules=rules.passages)
         empty = not all(admitted_roots(plan=view, keys=walk_keys, regions=regions, admits=admits))
         walks = not empty and _walks(view=view, admits=admits, passages=passages, grammar=grammar)
         skipped += empty
