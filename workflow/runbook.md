@@ -170,7 +170,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. Every tonic places but **B major, which refuses** at
     the coordinates (the apex D♯5 lies above the cello's compass top D5). C, C minor, G and G minor place, but
     sound their tonic or dominant pedal on a source's own open string (a landmark by construction, §7.13), so no
-    gate piece is in them. The faults Bob is predicted to name, most likely first (§7.13): the mechanical,
+    gate piece is in them. **C1 is released for its four gate keys only** (§7.2): every other key composes (102/102 placements, 0 errors), but C, C♯, D, C minor, C♯ minor, D minor and E♭ minor are **known-faulty, bottom-heavy** (the operator's *"tessitura leans heavily to the bottom"*), and G, G minor, A♭, A, B♭, A minor, G♯ minor, B minor and B♭ minor sit **high, out of family**, until the register stage. The faults Bob is predicted to name, most likely first (§7.13): the mechanical,
     bar-copying surface; stasis in the 4/4 pin bars; too short, nothing pulls; the floor rising into M2.
   - **The anti-copy gate** (`docs/Tier3_Design/cello_prelude_passage.md` §7.8), on every registered piece after
     the checker and before any read:

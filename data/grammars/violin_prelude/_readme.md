@@ -11,7 +11,7 @@ violin) and the unaccompanied violin
 **Authored, not mined.** V1 carries no violin-mined number (§11.1): V2's passage tables are what re-measure
 it. So unlike `data/grammars/bowed_prelude/`, whose every number is a verbatim copy of a mined leaf, every
 decision here is an authored RECORD -- as in `data/grammars/cello_prelude/`, the cello's slice on the same engine
-since the cello rewrite (`docs/Tier3_Design/cello_prelude_passage.md`) -- — a `value` with its provenance — and the loader
+since the cello rewrite (`docs/Tier3_Design/cello_prelude_passage.md`) — a `value` with its provenance — and the loader
 (`composition_model/solo_line_frame_records.py`) refuses the file unless each record either
 
 - names **`witnesses` from two or more pieces** (a law n/n over its layer's population, or a pool option with

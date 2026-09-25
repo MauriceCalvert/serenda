@@ -21,10 +21,16 @@ _GENRES: Path = Path("data/genres")
 
 class CheckRetiredKnobs:
     def check_each_retired_knob_is_refused_from_a_brief(self) -> None:
-        """REJECT x5: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
-        for knob in ("figure_trading", "harmonic_shape", "da_capo", "bass_idiom", "codetta"):
+        """REJECT x6: each retired key, overlaid by a brief onto a live genre, throws naming the key."""
+        for knob in ("figure_trading", "harmonic_shape", "da_capo", "bass_idiom", "codetta", "figure_hold_windows"):
             with pytest.raises(AssertionError, match=knob):
                 _load_and_overlay(genres_dir=_GENRES, brief={"genre": "invention", knob: True})
+
+    def check_figure_hold_windows_is_refused_with_its_reason(self) -> None:
+        """REJECT: the weave's hold dial (#0513), read by nothing since the cello moved onto the passage engine
+        (cello_prelude_passage.md S5.5). A brief still carrying it is refused with that reason."""
+        with pytest.raises(AssertionError, match="passage engine holds each passage's figure by its own records"):
+            _load_and_overlay(genres_dir=_GENRES, brief={"genre": "cello_prelude", "figure_hold_windows": 6})
 
     def check_a_retired_knob_in_a_genre_FILE_is_refused(self, tmp_path: Path) -> None:
         """REJECT: the same key written into a genre YAML, not a brief, is refused the same way."""

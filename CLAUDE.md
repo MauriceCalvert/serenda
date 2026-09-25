@@ -14,7 +14,7 @@ touches it**, not at startup.
 | BNF, YAML file grammars | `docs/Tier1_Normative/grammar.md` |
 | Diagnosing architecture | `workflow/chaz.md` |
 | Judging music | `workflow/bob.md` |
-| The solo cello prelude | `docs/Tier3_Design/cello_prelude_rules_layer.md` — **R10: study -> rules -> compose, and composing never reads a named Bach piece.** Its measurement halves are `cello_prelude.md` S22 and `cello_prelude_phrasing.md` |
+| The solo cello prelude | `docs/Tier3_Design/cello_prelude_passage.md` — the cello on the violin's `passage` engine (the weave, S4d and R10 rules island are deleted). **R10 still binds: study -> rules -> compose, and composing never reads a named Bach piece.** The superseded campaign (`cello_prelude.md`, `cello_prelude_rules_layer.md`, `cello_prelude_phrasing.md`) stays the measurement record; `cello_prelude.md` S8.11-S8.12 is the design of the walk both preludes run |
 | Parsing `.note` | `corpus/samples/README.md` |
 | Compose / render / engrave / publish | `workflow/runbook.md` — the command cheat-sheet |
 | Worktrees, integration, prune | `workflow/git_sop.md` |

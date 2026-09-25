@@ -48,21 +48,5 @@ def coarse_class(interval: int) -> str:
     return _coarse_of_size_name(size_name(abs(interval)))
 
 
-def is_motion_class(name: str) -> bool:
-    """Whether `name` is one the vocabulary writes -- what a promoted table is checked against at load."""
-    return name == SAME or (
-        name.startswith(("up_", "down_")) and name.split("_", 1)[1] in _SIZE_NAMES_SEEN)
-
-
-def coarse_of_class(name: str) -> str:
-    """The coarse class of a SIGNED class name, so a measured table can be summed out without a pitch."""
-    assert is_motion_class(name), f"{name!r} is not one of the melodic motion classes"
-    return _coarse_of_size_name(name if name == SAME else name.split("_", 1)[1])
-
-
 def _coarse_of_size_name(name: str) -> str:
     return name if name in (SAME, STEP) else LEAP
-
-
-_SIZE_NAMES_SEEN: frozenset[str] = frozenset(
-    [BEYOND_OCTAVE] + [name for _limit, name in SIZE_NAMES if name != SAME])
