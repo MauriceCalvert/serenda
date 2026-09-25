@@ -1766,7 +1766,11 @@ each stated by the violin with V1's value, so nothing V1 sounds moves:
   unchanged"* (V1 fixed no section's last bar). A section that can be one bar long may not fix that bar to two
   degrees; the loader refuses it.
 - The shared resolver table gains `bVI` (+8 major, `planner/key_journey_resolver.py`), which no violin label names.
+- **The appended middle draw** (C2's third commit): a frame draw now takes one more `choice` on its salted stream,
+  AFTER the head, over the mode's middle pool, whose options name the optional sections a draw keeps. The violin
+  states no `pools.middle`, so each mode draws its one empty option: every section sounds as before, and no seed's
+  metre, timing or head moves (the append law, held on 200 seeds per mode by `tests/solo_line_frame_test.py`).
 
-Measured at the commit: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical against master
-exported; every violin case of the targeted tests passing as before, the rules test gaining one case per genre for
-each new refusal.
+Measured at each of C2's commits: the six screened pieces 24 of 24 `.note/.mid/.trace/.brief` byte-identical
+against master exported; every violin case of the targeted tests passing as before, the rules and draw tests gaining
+one case per genre for each new refusal or law.

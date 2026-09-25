@@ -15,13 +15,15 @@ The EXPECTATIONS of the passage-engine test harness (`tests/solo_line_frame_fixt
 - **Held to its shape** (`expected_from`): every table and probe stated, nothing else; each placement row, probe and
   declared must-reject stating exactly its keys.
 - **`combinations`** must EQUAL, in order, the combinations the harness derives from the slice's loaded pools
-  (mode x metre x timing[mode] x head): a pool change fails until its combinations are measured and stated here.
+  (mode x metre x timing[mode] x head x the mode's middle options, G11): a pool change fails until its combinations
+  are measured and stated here.
 - **`must_reject`** declares the engine's must-rejects built from this genre's own values (`MUST_REJECT` names the
   kinds and their keys). Each runs under every genre declaring it; every kind must be declared by at least one genre,
   so adding a genre never costs the engine a fixture.
 
 Spelling: a pitch is `midi_name`'s sharp spelling (C4 = 60); lists of pitches, numerals and a bar's notes are
-space-separated; a combination is `<mode> <metre> <timing> <head>`; a placement `<gate key> <combination>`; a bar is
+space-separated; a combination is `<mode> <metre> <timing> <head>`, then the drawn middle's roles joined by `+`
+where it keeps any (`M3+M4`); a placement `<gate key> <combination>`; a bar is
 1-based; a per-metre table (the head pool, the surface's figures, heads and summit run, and each gate key's summit)
 is keyed `<beats>/<unit>`.
 

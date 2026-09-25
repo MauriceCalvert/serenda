@@ -7,7 +7,7 @@
 # S11.12) -- so an edit here changes what the engine is held to; it is never a tolerance.
 #
 # Spelling: a pitch is the house's internal sharp spelling (`common.note_event.midi_name`); a pitch list, a
-# numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`; a
+# numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`, then the drawn middle's roles joined by `+` where it keeps any (`M3+M4`); a
 # placement is `<gate key> <combination>`; a bar is 1-based. A PER-METRE table (the head pool, the surface's
 # figures, heads and summit run; cello_prelude_passage.md S5.4 G1, G3) is keyed by the metre's label, `3/4`.
 
@@ -21,6 +21,7 @@ rules:
   metres: [3/4]
   heads: {3/4: [1, 2]}         # the head pool, per metre
   timings: {major: [early, late], minor: [early]}
+  middle: {major: [[]], minor: [[]]}   # the middle pool per mode: V1 states none, so each mode draws one empty option
   order: [head, statement, home, M1, M2, approach, summit, arrival, return, final]
   lengths: {statement: 5, M1: 3, M2: 5, approach: 3, summit: 1, arrival: 2, final: 1}   # head, return: the drawn head
   late: [home]                 # the sections sounding only when the departure is late

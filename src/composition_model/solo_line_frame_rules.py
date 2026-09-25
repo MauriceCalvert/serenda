@@ -21,7 +21,9 @@ there would decide the form (L031), so omission refuses, and a section one bar l
 that bar to two different degrees. The keys a section may leave out (`opens`, `keeps`, `pedal`, `passage`,
 `bass`, `gesture`) are absent where it sounds no such thing, and `FrameSection` holds them consistent. The KEY
 REGIONS a section may open are the frame's `keys` records by name: `home` one record mapping each mode to its
-itinerary label, every other key one record per mode. The SURFACE half of `passages.yaml` -- the grain, the
+itinerary label, every other key one record per mode. The MIDDLE pool (`pools.middle`, per mode, drawn after the
+head) names in each option the optional sections a draw keeps; a slice stating none draws one empty option in
+each mode, so every section sounds (G11). The SURFACE half of `passages.yaml` -- the grain, the
 figures, the re-fits, the head, the summit and the last bar -- is `solo_line_passage_rules.surface_rules`,
 held to the frame's metres.
 """
@@ -47,6 +49,8 @@ _NO_ANCHOR = "none"                # a section's `anchor` (`lands`) when its fir
 _SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied", "anchor", "lands"})
 _SECTION_KEYS = _SECTION_STATES | {"opens", "keeps", "pedal", "passage", "bass", "gesture"}
 _PEDAL_KEYS = frozenset({"degree", "changes_harmony", "block", "holds_apex"})
+_MIDDLE = ("pools", "middle")      # the optional sections a draw keeps, per mode; a slice may state no such pool
+_PROSE = "note"                    # the one key a pool block may carry beside its per-mode lists
 _DEPARTURE_BASS = frozenset({"near", "member"})
 
 
@@ -60,6 +64,7 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
     rules = FrameRules(
         slice_name=slice_name, metres=metres, timings=timings,
         heads=by_metre(doc=frame, path=("pools", "head"), metres=metres, where=where, read=_options),
+        middles=_middles(frame=frame, where=where),
         keys=_keys(frame=frame, where=where),
         apex_above=value_of(doc=frame, path=("apex",), where=where),
         dominant=value_of(doc=frame, path=("dominant",), where=where),
@@ -121,6 +126,20 @@ def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
             pedal=None if pedal is None else _pedal(name=pedal, value=named("pedals", pedal), where=where),
             passage=s.get("passage"), bass=s.get("bass"), gesture=s.get("gesture"), applied=s["applied"]))
     return tuple(out)
+
+
+def _middles(*, frame: dict, where: str) -> dict[str, tuple[tuple[str, ...], ...]]:
+    """The middle pool per mode, each option's value the optional sections a draw keeps, in the file's order; a
+    slice stating no `pools.middle` draws one empty option in each mode."""
+    if _MIDDLE[1] not in at(doc=frame, path=_MIDDLE[:1], where=where):
+        return {mode: ((),) for mode in MODES}
+    block = at(doc=frame, path=_MIDDLE, where=where)
+    pools = {mode: _options(doc=frame, path=(*_MIDDLE, mode), where=where) for mode in MODES}
+    assert set(block) - {_PROSE} == set(MODES) and all(
+        isinstance(o, list) and all(isinstance(r, str) for r in o) for pool in pools.values() for o in pool), (
+        f"{where}: `pools.middle` lists each mode's options, exactly {list(MODES)}, each option's value a list of "
+        f"section roles; got {block!r}")
+    return {mode: tuple(tuple(o) for o in pool) for mode, pool in pools.items()}
 
 
 def _keys(*, frame: dict, where: str) -> dict[str, dict[str, str]]:

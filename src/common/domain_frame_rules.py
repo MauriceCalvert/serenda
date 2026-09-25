@@ -91,14 +91,17 @@ class PassageRules:
 
 @dataclass(frozen=True)
 class FrameRules:
-    """A slice's frame: the pools (options in file order; the head lengths per metre, G3), the KEYS -- each key
-    region a section may open, by name (`home` among them), its itinerary label per mode -- the apex offset and
-    the dominant coordinate's rule (G4), the span the opening falls and the last bar rises through, the sections
-    in the order they sound, the passage rules and the surface they sound."""
+    """A slice's frame: the pools (options in file order; the head lengths per metre, G3; the MIDDLE per mode, each
+    option the optional sections a draw keeps -- one empty option where the slice states no middle pool, so every
+    section sounds, G11), the KEYS -- each key region a section may open, by name (`home` among them), its
+    itinerary label per mode -- the apex offset and the dominant coordinate's rule (G4), the span the opening falls
+    and the last bar rises through, the sections in the order they sound, the passage rules and the surface they
+    sound."""
     slice_name: str
     metres:     tuple[Metre, ...]
     timings:    Mapping[str, tuple[str, ...]]
     heads:      Mapping[Metre, tuple[int, ...]]
+    middles:    Mapping[str, tuple[tuple[str, ...], ...]]
     keys:       Mapping[str, Mapping[str, str]]
     apex_above: int
     dominant:   str
@@ -108,7 +111,8 @@ class FrameRules:
     surface:    SurfaceRules
 
     def __post_init__(self) -> None:
-        for what, pool in (("timing", self.timings), *((f"key {name}", key) for name, key in self.keys.items())):
+        for what, pool in (("timing", self.timings), ("middle pool", self.middles),
+                           *((f"key {name}", key) for name, key in self.keys.items())):
             assert set(pool) == set(MODES), f"{self.slice_name}: the {what} names modes {sorted(pool)}, not {MODES}"
         opened = {s.opens for s in self.sections} - {None}
         assert HOME in self.keys and set(self.keys) == opened and all(
@@ -132,3 +136,14 @@ class FrameRules:
         drawn = {t for options in self.timings.values() for t in options}
         assert all(set(s.timings) <= drawn for s in self.sections), (
             f"{self.slice_name}: a section sounds only in timings the pools draw, {sorted(drawn)}")
+        assert all(pool and len({frozenset(o) for o in pool}) == len(pool) and all(
+            isinstance(o, tuple) and len(set(o)) == len(o) for o in pool) for pool in self.middles.values()), (
+            f"{self.slice_name}: each mode's middle pool lists at least one option and distinct options (as sets of "
+            f"roles), none naming a role twice; got {dict(self.middles)}")
+        by_role = {s.role: s for s in self.sections}
+        stray = sorted({r for pool in self.middles.values() for o in pool for r in o if r not in by_role or (
+            by_role[r].opens == HOME or set(by_role[r].timings) != drawn)})
+        assert not stray, (
+            f"{self.slice_name}: a middle option names only sections of the frame that open no `{HOME}` region and "
+            f"sound in every timing the pools draw ({sorted(drawn)}), so dropping one leaves the form whole; "
+            f"{stray} are not such sections")

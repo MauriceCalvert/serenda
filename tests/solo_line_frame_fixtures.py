@@ -13,7 +13,8 @@ Every number, key, pitch, seed, combination and text a test asserts, or builds a
 expectation file's. The frame's VOCABULARY stays in the tests: the section roles of the Q11 order, the numerals, the
 figures, the timings, and the laws the frame design fixes (a pin passage opens on I, the approach on V). The
 COMBINATIONS are DERIVED from the slice's own pools -- mode x metre x timing[mode] x the metre's own heads
-(`cello_prelude_passage.md` S5.4 G3), in the pools' order -- and must EQUAL the file's (`solo_line_frame_test`),
+(`cello_prelude_passage.md` S5.4 G3) x the mode's middle options (G11; one empty option where the slice states no
+middle pool), in the pools' order -- and must EQUAL the file's (`solo_line_frame_test`),
 so a pool change fails instead of silently changing what the census covers. A must-reject built from one genre's
 own values -- its keys, pitches, records, cycles -- is a DECLARED kind (`must_reject:`, `MUST_REJECT`): it runs under
 the genres whose file declares it, and every kind is declared by at least one genre (`declared`), so the engine never
@@ -85,8 +86,9 @@ _PROBES: Mapping[str, frozenset[str]] = {
 _TABLES = frozenset({"seeds", "gate", "rules", "surface", "combinations", "placements", "gate_totals", "coordinates",
                      "pins", "one_path", "m2_paths", "home_paths", "registered", "summits", "pedal_keys",
                      "must_reject"})
-_RULES = frozenset({"metres", "heads", "timings", "order", "lengths", "late", "section_timings", "applied", "gestures",
-                    "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass"})
+_RULES = frozenset({"metres", "heads", "timings", "middle", "order", "lengths", "late", "section_timings", "applied",
+                    "gestures", "span", "pin_degrees", "walker_step", "dominant", "other", "spacing", "departure_bass"})
+_JOIN = "+"                        # a combination's middle: its roles joined, written only where it keeps any
 _SURFACE = frozenset({"grain", "summit_run", "heads", "fall", "open_pin", "stopped_second_beat"})
 _COUNTS = frozenset({"candidate", "skipped", "walks", "realisations"})
 _GENRE_KEYS = ("plan_models", "walk_grammar", "base_subdivision", "consort")
@@ -95,12 +97,14 @@ _GENRE_KEYS = ("plan_models", "walk_grammar", "base_subdivision", "consort")
 # ------------------------------------------------------------------------------------------ the expectation file
 @dataclass(frozen=True)
 class Combination:
-    """A key-free combination a draw can take: its mode, metre, departure timing and head length. An expectation file
-    writes it `<mode> <metre> <timing> <head>`."""
+    """A key-free combination a draw can take: its mode, metre, departure timing, head length and middle (the optional
+    sections it keeps). An expectation file writes it `<mode> <metre> <timing> <head>`, then the middle's roles joined
+    by `+` where it keeps any."""
     mode:   str
     metre:  tuple[int, int]
     timing: str
     head:   int
+    middle: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -127,12 +131,14 @@ Metre = tuple[int, int]
 
 @dataclass(frozen=True)
 class FrameExpected:
-    """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre, and the
-    values of the records every slice must state (`cello_prelude_passage.md` S5.4 G4, G5, G7, G8) -- the dominant
+    """The committed frame rules as the loader types them (`load_frame_rules`): the head pool per metre, the middle
+    pool per mode (G11: one empty option where the slice states none), and the values of the records every slice must
+    state (`cello_prelude_passage.md` S5.4 G4, G5, G7, G8) -- the dominant
     coordinate, the other rank, the fall's spacing and the departure's bass as `{near, member}`."""
     metres:          tuple[Metre, ...]
     heads:           Mapping[Metre, tuple[int, ...]]
     timings:         Mapping[str, tuple[str, ...]]
+    middle:          Mapping[str, tuple[tuple[str, ...], ...]]
     order:           tuple[str, ...]
     lengths:         Mapping[str, int]
     late:            tuple[str, ...]
@@ -211,11 +217,14 @@ def per_metre(table: object, read: Callable[[object], object]) -> dict[Metre, ob
 
 
 def combination_of(text: object) -> Combination:
-    """`<mode> <metre> <timing> <head>`, as an expectation file writes a combination."""
+    """`<mode> <metre> <timing> <head>[ <middle>]`, as an expectation file writes a combination: the middle's roles
+    joined by `+`, written only where it keeps any."""
     parts = str(text).split()
-    assert len(parts) == 4 and parts[0] in MODES and parts[3].isdigit(), (
-        f"a combination is `<mode> <metre> <timing> <head>`, the mode among {MODES}, got {text!r}")
-    return Combination(mode=parts[0], metre=metre_of(parts[1]), timing=parts[2], head=int(parts[3]))
+    assert len(parts) in (4, 5) and parts[0] in MODES and parts[3].isdigit(), (
+        f"a combination is `<mode> <metre> <timing> <head>`, then the middle's roles joined by `{_JOIN}` where it "
+        f"keeps any, the mode among {MODES}, got {text!r}")
+    return Combination(mode=parts[0], metre=metre_of(parts[1]), timing=parts[2], head=int(parts[3]),
+                       middle=tuple(parts[4].split(_JOIN)) if len(parts) == 5 else ())
 
 
 def placement_of(text: object) -> tuple[str, Combination]:
@@ -253,7 +262,9 @@ def expected_from(*, doc: object, where: str) -> Expected:
         seeds=range(*doc["seeds"]), gate=tuple(doc["gate"]),
         rules=FrameExpected(
             metres=tuple(metre_of(m) for m in rules["metres"]), heads=per_metre(rules["heads"], tuple),
-            timings={mode: tuple(options) for mode, options in rules["timings"].items()}, order=tuple(rules["order"]),
+            timings={mode: tuple(options) for mode, options in rules["timings"].items()},
+            middle={mode: tuple(tuple(option) for option in options) for mode, options in rules["middle"].items()},
+            order=tuple(rules["order"]),
             lengths=dict(rules["lengths"]), late=tuple(rules["late"]),
             section_timings=frozenset(tuple(t) for t in rules["section_timings"]), applied=tuple(rules["applied"]),
             gestures=tuple(rules["gestures"]), span=rules["span"], pin_degrees=tuple(rules["pin_degrees"]),
@@ -373,22 +384,24 @@ def declaring(kind: str) -> list[object]:
 
 # ------------------------------------------------------------------------------------------ draws and placements
 def derived_combinations(*, timings: Mapping[str, tuple[str, ...]], metres: tuple[Metre, ...],
-                         heads: Mapping[Metre, tuple[int, ...]]) -> tuple[Combination, ...]:
-    """Every combination these pools draw: each mode x each metre x the mode's timings x the metre's heads, in
-    pool order."""
-    return tuple(Combination(mode=mode, metre=tuple(metre), timing=timing, head=head)
+                         heads: Mapping[Metre, tuple[int, ...]],
+                         middles: Mapping[str, tuple[tuple[str, ...], ...]]) -> tuple[Combination, ...]:
+    """Every combination these pools draw: each mode x each metre x the mode's timings x the metre's heads x the
+    mode's middle options, in pool order."""
+    return tuple(Combination(mode=mode, metre=tuple(metre), timing=timing, head=head, middle=tuple(middle))
                  for mode, options in timings.items() for metre in metres for timing in options
-                 for head in heads[metre])
+                 for head in heads[metre] for middle in middles[mode])
 
 
 def combinations(genre: PassageGenre) -> tuple[Combination, ...]:
     """Every key-free combination a draw of the genre's slice can take, DERIVED from its loaded pools."""
     rules = load_frame_rules(slice_name=genre.slice)
-    return derived_combinations(timings=rules.timings, metres=rules.metres, heads=rules.heads)
+    return derived_combinations(timings=rules.timings, metres=rules.metres, heads=rules.heads, middles=rules.middles)
 
 
 def drawn_combination(draw: FrameDraw) -> Combination:
-    return Combination(mode=draw.mode, metre=tuple(draw.metre), timing=draw.timing, head=draw.head)
+    return Combination(mode=draw.mode, metre=tuple(draw.metre), timing=draw.timing, head=draw.head,
+                       middle=draw.middle)
 
 
 def combination_draw(genre: PassageGenre, combination: Combination) -> FrameDraw:

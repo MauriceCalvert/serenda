@@ -8,7 +8,8 @@ Two objects, because two decisions: what the SEED decides before any key exists,
 instrument then fix.
 
 `FrameDraw` is key-free: the slice it was drawn from and the seed, the metre, the mode, the head's length,
-the departure's timing, and the frame's sections in the order they sound with their bars
+the departure's timing, the MIDDLE it drew (the optional sections it keeps, `cello_prelude_passage.md` S5.4 G11;
+empty where the slice states no middle pool), and the frame's sections in the order they sound with their bars
 (`solo_line_frame.drawn_frame`). A pre-registration reads it from its trace line before a walk or a note
 exists (S11.12).
 
@@ -33,13 +34,15 @@ SIDES = ("below", "above")         # where a pin passage's walker lies, against 
 
 @dataclass(frozen=True)
 class FrameDraw:
-    """The key-free frame: `roles` are the sections in the order they sound, each with its bars."""
+    """The key-free frame: `middle` the optional sections the draw keeps, `roles` the sections in the order they
+    sound, each with its bars."""
     slice_name: str
     seed:       int
     metre:      tuple[int, int]
     mode:       str
     head:       int
     timing:     str
+    middle:     tuple[str, ...]
     roles:      tuple[tuple[str, int], ...]
 
     def __post_init__(self) -> None:
@@ -49,6 +52,9 @@ class FrameDraw:
             f"a frame draw's roles are (section, bars >= 1) pairs, got {self.roles}")
         assert len({role for role, _bars in self.roles}) == len(self.roles), (
             f"a frame draw names each section once, got {[role for role, _bars in self.roles]}")
+        assert isinstance(self.middle, tuple) and set(self.middle) <= {role for role, _bars in self.roles} and all(
+            isinstance(role, str) for role in self.middle), (
+            f"a frame draw's middle is a tuple of the sections it keeps, each among its roles; got {self.middle!r}")
 
     @property
     def bars(self) -> int:

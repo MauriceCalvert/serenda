@@ -21,6 +21,11 @@ section opening a key no `keys` record states; a `keys` record no section opens;
 section not opening `home`; a non-home key missing a mode; a `lands` naming no `anchors` record; and, in the LOADER, a
 section that can be one bar long whose `anchor` and `lands` name different degrees (the head, drawn one bar long,
 among them). Must accept: two consecutive regions of one key (the late `home` pin re-opens `home`).
+
+The MIDDLE POOL (G11, `pools.middle`, per mode) refuses an option naming a role no section has, or a section that
+opens `home`; an empty pool; duplicate options, as lists or as sets; an option naming a role twice; and a stray key
+beside the modes. Must accept: a two-option pool loads per mode in the file's order, and a frame stating none loads
+one empty option per mode.
 """
 from __future__ import annotations
 
@@ -79,7 +84,7 @@ def _at(doc: dict, path: object) -> dict:
 def check_the_committed_rules_load(genre: PassageGenre) -> None:
     rules, expected = load_frame_rules(slice_name=genre.slice), genre.expected.rules
     assert rules.metres == expected.metres and rules.heads == expected.heads
-    assert rules.timings == expected.timings
+    assert rules.timings == expected.timings and rules.middles == expected.middle
     assert [s.role for s in rules.sections] == list(expected.order)
     assert [s.role for s in rules.sections if s.timings == ("late",)] == list(expected.late)
     assert all(s.timings in expected.section_timings for s in rules.sections)
@@ -512,3 +517,63 @@ def check_two_consecutive_regions_of_one_key_load(genre: PassageGenre) -> None:
     late = next(c for c in genre.expected.combinations if c.timing == "late")
     labels = region_labels(draw=combination_draw(genre, late), rules=rules)
     assert labels[0] == labels[1] == rules.keys[_HOME][late.mode], labels
+
+
+# ------------------------------------------------------------------------------------------ the middle pool (G11)
+def _with_middle(genre: PassageGenre, options: dict[str, list[list[str]]]) -> dict:
+    """The genre's frame stating `options` as its middle pool, each option a door of the file's first ruling."""
+    doc = _doc(genre, "frame.yaml")
+    door = {"door": "provisional", "ruled": next(iter(doc["rulings"]))}
+    doc["pools"]["middle"] = {mode: [{"value": list(value), **door} for value in values]
+                              for mode, values in options.items()}
+    return doc
+
+
+def _optional_role(genre: PassageGenre) -> str:
+    """A section a middle may drop: M2 opens no key region and sounds in every timing, in both genres."""
+    section = next(s for s in load_frame_rules(slice_name=genre.slice).sections if s.role == "M2")
+    assert section.opens is None and set(section.timings) == {"early", "late"}, section
+    return section.role
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_middle_pool_loads_per_mode_and_no_pool_is_one_empty_option(genre: PassageGenre,
+                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Must accept (G11): a two-option pool loads per mode, in the file's order; a frame stating no `pools.middle`
+    loads one empty option per mode, so every section sounds."""
+    role = _optional_role(genre)
+    _loaded_with(monkeypatch, "frame.yaml", _with_middle(genre, {"major": [[role], []], "minor": [[], [role]]}))
+    assert load_frame_rules(slice_name=genre.slice).middles == {"major": ((role,), ()), "minor": ((), (role,))}
+    bare = _doc(genre, "frame.yaml")
+    bare["pools"].pop("middle", None)
+    _loaded_with(monkeypatch, "frame.yaml", bare)
+    assert load_frame_rules(slice_name=genre.slice).middles == {"major": ((),), "minor": ((),)}
+    load_frame_rules.cache_clear()
+
+
+def _each_bad_middle() -> list[object]:
+    return [pytest.param(genre, kind, id=f"{genre.stem}-{kind}") for genre in GENRES
+            for kind in ("unknown", "home", "empty", "duplicate", "reordered", "twice", "stray")]
+
+
+@pytest.mark.parametrize("genre, kind", _each_bad_middle())
+def check_a_middle_pool_off_its_law_refuses(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch, kind: str) -> None:
+    """Must reject (G11), each naming the fix: an option naming a role no section has; an option naming a section
+    that opens `home` (the approach); an empty pool; duplicate options, as lists or as sets; an option naming a role
+    twice; a stray key beside the modes."""
+    role = _optional_role(genre)
+    sections = {s.role: s for s in load_frame_rules(slice_name=genre.slice).sections}
+    approach, second = "approach", "M1"
+    assert sections[approach].opens == _HOME and sections[second].opens not in (None, _HOME)
+    options, match = {
+        "unknown": ([["nowhere"], []], "not such sections"),
+        "home": ([[approach], []], "not such sections"),
+        "empty": ([], "lists a pool's options"),
+        "duplicate": ([[role], [role]], "distinct options"),
+        "reordered": ([[role, second], [second, role]], "distinct options"),
+        "twice": ([[role, role], []], "none naming a role twice"),
+        "stray": ([[role], []], "exactly"),
+    }[kind]
+    doc = _with_middle(genre, {"major": options, "minor": [[role], []]})
+    doc["pools"]["middle"].update({"dorian": copy.deepcopy(doc["pools"]["middle"]["minor"])} if kind == "stray" else {})
+    _refuses(genre, monkeypatch, doc, match)

@@ -5,12 +5,14 @@
     placed_frame(draw=..., home_key=..., open_strings=..., compass=..., walk_grammar=...) -> FramePlan
 
 The DRAW is key-free and draws everything the piece's frame decides by chance: the metre, the departure's
-timing (from the mode's own pool) and the head's length (from the drawn metre's own pool, `cello_prelude_passage.md`
-S5.4 G3). Each pool is drawn whole, by one `choice` over its options in the file's order, with no weights, from
-ONE salted stream consumed in the order metre -> timing -> head -- append a draw after these, never insert one,
-or every seed's frame changes. The sections then
-follow from the rules: those the drawn timing admits, each with its length (the head and the return take
-the drawn head length). `frame_draw` is that assembly without the chance, which a census reads for a
+timing (from the mode's own pool), the head's length (from the drawn metre's own pool, `cello_prelude_passage.md`
+S5.4 G3) and the MIDDLE (from the mode's middle pool, G11: which optional sections sound; a slice stating no
+middle pool draws its one empty option). Each pool is drawn whole, by one `choice` over its options in the file's
+order, with no weights, from ONE salted stream consumed in the order metre -> timing -> head -> middle -- append a
+draw after these, never insert one, or every seed's frame changes (the middle was APPENDED, so no seed's metre,
+timing or head moved). The sections then follow from the rules: those the drawn timing admits, less the optional
+sections the drawn middle does not keep, each with its length (the head and the return take the drawn head
+length). `frame_draw` is that assembly without the chance, which a census reads for a
 chosen combination.
 
 The PLACEMENT draws nothing: coordinates, the key regions and pedals (`solo_line_frame_view`), the pin
@@ -52,16 +54,23 @@ def drawn_frame(*, slice_name: str, seed: int, mode: str) -> FrameDraw:
     metre = rng.choice(rules.metres)
     timing = rng.choice(rules.timings[mode])
     head = rng.choice(rules.heads[metre])
-    return frame_draw(slice_name=slice_name, seed=seed, mode=mode, metre=metre, timing=timing, head=head)
+    middle = rng.choice(rules.middles[mode])        # APPENDED after the head: insert nothing before it
+    return frame_draw(slice_name=slice_name, seed=seed, mode=mode, metre=metre, timing=timing, head=head,
+                      middle=middle)
 
 
-def frame_draw(*, slice_name: str, seed: int, mode: str, metre: tuple[int, int], timing: str,
-               head: int) -> FrameDraw:
-    """The frame the rules give for these pool choices: the sections `timing` admits, with their bars."""
+def frame_draw(*, slice_name: str, seed: int, mode: str, metre: tuple[int, int], timing: str, head: int,
+               middle: tuple[str, ...]) -> FrameDraw:
+    """The frame the rules give for these pool choices: the sections `timing` admits, less the optional ones (a
+    role some option of the mode's middle pool names) the drawn `middle` does not keep, with their bars."""
     rules = load_frame_rules(slice_name=slice_name)
+    assert tuple(middle) in rules.middles[mode], (
+        f"{slice_name}: the middle {tuple(middle)} is not an option of the {mode} middle pool {rules.middles[mode]}")
+    optional = {role for option in rules.middles[mode] for role in option}
     return FrameDraw(slice_name=slice_name, seed=seed, metre=tuple(metre), mode=mode, head=head, timing=timing,
-                     roles=tuple((s.role, head if s.bars is None else s.bars)
-                                 for s in rules.sections if timing in s.timings))
+                     middle=tuple(middle), roles=tuple((s.role, head if s.bars is None else s.bars)
+                                                       for s in rules.sections if timing in s.timings
+                                                       and (s.role not in optional or s.role in middle)))
 
 
 @lru_cache(maxsize=None)

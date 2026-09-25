@@ -55,8 +55,10 @@ rulings:
 
 # ---------------------------------------------------------------------------------------------------
 # POOLS. Each is drawn whole, by ONE rng.choice over its options in the order written here, with no
-# weights, in the order metre -> timing -> head (`solo_line_frame.drawn_frame`: append, never insert). The
-# head pool is PER METRE (cello_prelude_passage.md S5.4 G3): the drawn metre's own list, under its label.
+# weights, in the order metre -> timing -> head -> middle (`solo_line_frame.drawn_frame`: append, never
+# insert). The head pool is PER METRE (cello_prelude_passage.md S5.4 G3): the drawn metre's own list, under its
+# label. The MIDDLE pool (G11), per mode, names the optional sections a draw keeps; this slice states none, so each
+# mode draws its one empty option and every section sounds.
 pools:
   metre:
     note: the family's quaver grain (1010/1, 1012/1) and 12/8 (1012/1) are left out of C1 (S7.1)

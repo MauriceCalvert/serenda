@@ -6,7 +6,10 @@ pools offer (the violin's minor never leaves early), its sections are the rules'
 its one trace line states everything a pre-registration reads -- the metre, the timing and the head's length -- so the
 genre's seed sweep is swept into the trace here. The placement's own plan states its walk conditioning: the guard
 covers every fall bar but each passage's first, and only the sections the rules mark `applied` may carry applied
-dominants.
+dominants. The MIDDLE (`cello_prelude_passage.md` S5.4 G11) is drawn AFTER the head: 200 seeds of each mode draw the
+same metre, timing and head with the slice's middle pool and without it (the append law), and a draw sounds every
+section but the optional ones its middle drops -- a genre stating no pool (the violin) every section its timing
+admits, as before; a middle no option names, or a draw's middle off its roles, refuses.
 
 The harness holds itself: the combinations DERIVED from each genre's pools equal its expectation file's (a pool the
 file does not state refuses); every passage genre pairs with exactly one expectation file (a missing or a stray file
@@ -18,13 +21,16 @@ from __future__ import annotations
 import copy
 import typing
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 import yaml
 
 from common.domain import FrameDraw, FrameWalkView, WalkPlan
+from composition_model import solo_line_frame_rules
 from composition_model.solo_line_frame import drawn_frame, frame_draw
 from composition_model.solo_line_frame_rules import load_frame_rules
+from composition_model.solo_line_slice import read_grammar
 from composition_model.solo_line_frame_trace import draw_line, placed_lines
 from tests.solo_line_frame_fixtures import (EXPECTATIONS, GENRES, Combination, PassageGenre, combination_draw,
                                             combinations, declared, derived_combinations, each_genre,
@@ -41,7 +47,7 @@ def check_a_draw_is_memoized_and_key_free(genre: PassageGenre) -> None:
     first = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
     assert drawn_frame(slice_name=genre.slice, seed=seed, mode=mode) is first
     assert frame_draw(slice_name=genre.slice, seed=seed, mode=mode, metre=first.metre, timing=first.timing,
-                      head=first.head) == first
+                      head=first.head, middle=first.middle) == first
 
 
 def _each_mode() -> list[object]:
@@ -51,12 +57,12 @@ def _each_mode() -> list[object]:
 
 @pytest.mark.parametrize("genre, mode", _each_mode())
 def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(genre: PassageGenre, mode: str) -> None:
-    offered = {(c.metre, c.timing, c.head) for c in genre.expected.combinations if c.mode == mode}
+    offered = {(c.metre, c.timing, c.head, c.middle) for c in genre.expected.combinations if c.mode == mode}
     lines = []
     for seed in genre.expected.seeds:
         draw = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
         line = draw_line(draw=draw)
-        assert (draw.metre, draw.timing, draw.head) in offered
+        assert (draw.metre, draw.timing, draw.head, draw.middle) in offered
         metre = f"{draw.metre[0]}/{draw.metre[1]}"
         assert f"seed {seed} {mode}, {metre}, timing {draw.timing}, head {draw.head};" in line and line.endswith(
             f"; {draw.bars} bars")
@@ -65,17 +71,20 @@ def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(genre: Pas
 
 
 def _each_length() -> list[object]:
-    """Each (metre, timing, head) once, drawn in the first combination that takes it; its id
+    """Each (metre, timing, head, middle) once, drawn in the first combination that takes it; its id
     `<stem>-<timing>-<head>-<bars>`, the metre added where the genre draws more than one (two metres can share a
-    timing, a head and a length)."""
+    timing, a head and a length), and the middle where a mode of the genre draws more than one."""
     params: list[object] = []
     for genre in GENRES:
         first: dict[tuple, tuple[Combination, int]] = {}
         for combination, bars in genre.expected.combinations.items():
-            first.setdefault((combination.metre, combination.timing, combination.head), (combination, bars))
+            first.setdefault((combination.metre, combination.timing, combination.head, combination.middle),
+                             (combination, bars))
         metres = len(genre.expected.rules.metres)
+        middles = max(len(pool) for pool in genre.expected.rules.middle.values())
         params += [pytest.param(genre, c, bars, id=f"{genre.stem}-{c.timing}-{c.head}-{bars}" + (
-            "" if metres == 1 else f"-{c.metre[0]}{c.metre[1]}")) for c, bars in first.values()]
+            "" if metres == 1 else f"-{c.metre[0]}{c.metre[1]}") + (
+            "" if middles == 1 else "-" + ("+".join(c.middle) or "none"))) for c, bars in first.values()]
     return params
 
 
@@ -84,11 +93,14 @@ def check_the_sections_are_the_q11_order_with_their_bars(genre: PassageGenre, co
                                                          bars: int) -> None:
     expected = genre.expected.rules
     draw = combination_draw(genre, combination)
-    assert [role for role, _b in draw.roles] == [r for r in expected.order
-                                                 if combination.timing == "late" or r not in expected.late]
+    optional = {role for option in expected.middle[combination.mode] for role in option}
+    assert [role for role, _b in draw.roles] == [
+        r for r in expected.order if (combination.timing == "late" or r not in expected.late)
+        and (r not in optional or r in combination.middle)]
     lengths = dict(draw.roles)
     assert (lengths["head"], lengths["return"]) == (combination.head, combination.head)
-    assert {role: lengths[role] for role in expected.lengths} == dict(expected.lengths)
+    assert {role: lengths[role] for role in expected.lengths if role in lengths} == {
+        role: bars for role, bars in expected.lengths.items() if role not in optional or role in combination.middle}
     assert draw.bars == bars
 
 
@@ -99,6 +111,13 @@ def check_a_malformed_draw_refuses(genre: PassageGenre) -> None:
         replace(draw, mode="dorian")
     with pytest.raises(AssertionError, match="names each section once"):
         replace(draw, roles=draw.roles + (draw.roles[0],))
+    with pytest.raises(AssertionError, match="middle is a tuple of the sections it keeps"):
+        replace(draw, middle=list(draw.middle))
+    with pytest.raises(AssertionError, match="middle is a tuple of the sections it keeps"):
+        replace(draw, middle=("nowhere",))
+    with pytest.raises(AssertionError, match="is not an option of the"):
+        frame_draw(slice_name=genre.slice, seed=draw.seed, mode=draw.mode, metre=draw.metre, timing=draw.timing,
+                   head=draw.head, middle=("nowhere",))
     with pytest.raises(AssertionError, match="a frame is drawn in a mode among"):
         drawn_frame(slice_name=genre.slice, seed=genre.expected.seeds[0], mode="dorian")
 
@@ -165,7 +184,8 @@ def check_a_pool_the_expectation_file_does_not_state_refuses(genre: PassageGenre
     """A head length added to the pools, and a combination the file states dropped: each must refuse."""
     rules = load_frame_rules(slice_name=genre.slice)
     grown = derived_combinations(timings=rules.timings, metres=rules.metres,
-                                 heads={metre: heads + (max(heads) + 1,) for metre, heads in rules.heads.items()})
+                                 heads={metre: heads + (max(heads) + 1,) for metre, heads in rules.heads.items()},
+                                 middles=rules.middles)
     with pytest.raises(AssertionError, match="a pool change"):
         _agree(genre, grown)
     with pytest.raises(AssertionError, match="a pool change"):
@@ -222,3 +242,63 @@ def check_a_kind_no_genre_declares_refuses() -> None:
     bare = tuple(replace(genre, expected=replace(genre.expected, must_reject={})) for genre in GENRES)
     with pytest.raises(AssertionError, match="the engine would lose them"):
         declared(genres=bare)
+
+
+# ------------------------------------------------------------------------------------------ the middle draw (G11)
+_APPEND_SEEDS = range(200)        # the append law's seeds, per mode
+
+
+def _toggled(genre: PassageGenre) -> dict:
+    """The genre's frame with its middle pool TOGGLED: removed where the file states one; where it states none, a
+    two-option pool added -- M2 (it opens no key region and sounds in every timing, so a middle may drop it) kept or
+    dropped, behind a door of the file's own first ruling."""
+    doc = yaml.safe_load((Path(__file__).resolve().parents[1] / "data" / "grammars" / genre.slice
+                          / "frame.yaml").read_text(encoding="utf-8"))
+    if doc["pools"].pop("middle", None) is not None:
+        return doc
+    door = {"door": "provisional", "ruled": next(iter(doc["rulings"]))}
+    doc["pools"]["middle"] = {mode: [{"value": ["M2"], **door}, {"value": [], **door}]
+                              for mode in genre.expected.rules.timings}
+    return doc
+
+
+def _first_three(genre: PassageGenre, mode: str) -> list[tuple]:
+    """(metre, timing, head) of each append-law seed's draw, the memos cleared first."""
+    drawn_frame.cache_clear()
+    load_frame_rules.cache_clear()
+    return [(d.metre, d.timing, d.head) for d in (drawn_frame(slice_name=genre.slice, seed=s, mode=mode)
+                                                  for s in _APPEND_SEEDS)]
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_the_middle_is_drawn_after_the_head(genre: PassageGenre, monkeypatch: pytest.MonkeyPatch) -> None:
+    """THE APPEND LAW (G11): the middle is drawn from the frame's salted stream AFTER the head, so no seed's metre,
+    timing or head moves whether the slice states a middle pool or not -- 200 seeds of each mode draw the same three
+    under the committed file and under the file with its middle pool toggled (removed, or added where none is)."""
+    modes = sorted(genre.expected.rules.timings)
+    committed = {mode: _first_three(genre, mode) for mode in modes}
+    doc = _toggled(genre)
+
+    def read(*, slice_name: str, name: str) -> dict:
+        return copy.deepcopy(doc) if name == "frame.yaml" else read_grammar(slice_name=slice_name, name=name)
+    monkeypatch.setattr(solo_line_frame_rules, "read_grammar", read)
+    toggled = {mode: _first_three(genre, mode) for mode in modes}
+    monkeypatch.undo()
+    drawn_frame.cache_clear()
+    load_frame_rules.cache_clear()
+    assert toggled == committed
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_draw_sounds_every_section_but_the_optional_ones_its_middle_drops(genre: PassageGenre) -> None:
+    """Every combination's roles are the sections its timing admits, less the optional ones -- the roles the mode's
+    middle pool names -- its middle does not keep; and a genre whose pool is one empty option (the violin: no middle
+    pool stated) sounds every section its timing admits in every combination, as before G11."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    for c in combinations(genre):
+        draw = frame_draw(slice_name=genre.slice, seed=genre.expected.seeds[0], mode=c.mode, metre=c.metre,
+                          timing=c.timing, head=c.head, middle=c.middle)
+        optional = {role for option in rules.middles[c.mode] for role in option}
+        admitted = [s.role for s in rules.sections if c.timing in s.timings]
+        assert [role for role, _bars in draw.roles] == [r for r in admitted if r not in optional or r in c.middle]
+        assert optional or [role for role, _bars in draw.roles] == admitted

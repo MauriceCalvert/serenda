@@ -76,7 +76,9 @@ branch in the pipeline.
   `docs/Tier3_Design/violin_prelude.md` §11; its frame built at V1 step 4, its surface and its registration
   at step 5; named by both prelude genres, each planning from its own grammar slice, `violin_prelude` and
   `cello_prelude`, and walking on the shared `bowed_prelude`) is the planner behind the walk. Its FRAME:
-  `solo_line_frame.py` draws a key-free `FrameDraw` from its slice's AUTHORED rules (`solo_line_frame_rules.py`,
+  `solo_line_frame.py` draws a key-free `FrameDraw` -- its metre, timing and head, then, APPENDED, the middle
+  (which optional sections sound; one empty option where the slice states no middle pool) -- from its slice's
+  AUTHORED rules (`solo_line_frame_rules.py`,
   every record held to witnesses from two pieces or a door tagged with its ruling by
   `solo_line_frame_records.py`; the coordinate and voicing records -- `dominant`, `other`, `spacing`,
   `departure_bass` -- mandatory per slice, and the figures, heads, summit run and head pool per metre,
