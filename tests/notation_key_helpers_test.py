@@ -42,3 +42,20 @@ class CheckKeyNotation:
     def check_theoretical_key_asserts(self) -> None:
         with pytest.raises(AssertionError, match="no key signature"):
             key_to_fifths("A#")
+
+    def check_the_sharp_minors_are_engravable(self) -> None:
+        # G#m, D#m and A#m take their relative majors' signatures (B, F#, C#), though their same-root majors are
+        # theoretical keys; G#m refused here once, and the G-sharp minor cello prelude could not engrave.
+        assert [key_to_fifths(k) for k in ("G#m", "D#m", "A#m")] == [5, 6, 7]
+        assert key_signature_alters("G#m") == {"F": 1, "C": 1, "G": 1, "D": 1, "A": 1}
+        assert [key_to_fifths(k) for k in ("Abm", "Ebm", "Bbm")] == [-7, -6, -5]
+
+    def check_a_minor_sits_three_fifths_flatward_of_its_same_root_major(self) -> None:
+        for root in ("Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#"):
+            assert key_to_fifths(f"{root}m") == key_to_fifths(root) - 3, root
+
+    @pytest.mark.parametrize("key, mode", [("Dbm", "minor"), ("Gbm", "minor"), ("Cbm", "minor"), ("E#m", "minor"),
+                                           ("B#m", "minor"), ("G#", "major"), ("D#", "major"), ("Fb", "major")])
+    def check_a_key_past_seven_accidentals_refuses(self, key: str, mode: str) -> None:
+        with pytest.raises(AssertionError, match=f"no key signature in {mode}"):
+            key_to_fifths(key)

@@ -8,13 +8,21 @@ same `fifths` count, so the mapping lives once (A007).
 
 from common.constants import NOTE_LETTERS
 
-# Circle-of-fifths position of each MAJOR key root the engraved frame
-# supports. A minor key sits three fifths flatward of its same-root major
-# (Am = 0, Em = 1, Cm = -3). Roots outside this table (theoretical keys
-# past seven sharps/flats) are a spelling-frame fault, not a display case.
+# Circle-of-fifths position of each key root the engraved frame supports, per
+# mode: the fifteen signatures from seven flats to seven sharps. A minor key
+# takes its RELATIVE major's signature, three fifths flatward of its same-root
+# major (Am = 0, Em = 1, Cm = -3), so the minor table runs A-flat minor to
+# A-sharp minor: G#m, D#m and A#m are engravable (5, 6, 7 sharps) although
+# their same-root majors are not. A root outside its mode's table (a
+# theoretical key past seven sharps or flats) is a spelling-frame fault, not a
+# display case.
 _MAJOR_FIFTHS: dict[str, int] = {
     "Cb": -7, "Gb": -6, "Db": -5, "Ab": -4, "Eb": -3, "Bb": -2, "F": -1,
     "C": 0, "G": 1, "D": 2, "A": 3, "E": 4, "B": 5, "F#": 6, "C#": 7,
+}
+_MINOR_FIFTHS: dict[str, int] = {
+    "Ab": -7, "Eb": -6, "Bb": -5, "F": -4, "C": -3, "G": -2, "D": -1,
+    "A": 0, "E": 1, "B": 2, "F#": 3, "C#": 4, "G#": 5, "D#": 6, "A#": 7,
 }
 
 # The order accidentals enter a signature: sharps F C G D A E B; flats reversed.
@@ -25,16 +33,12 @@ def key_to_fifths(key: str) -> int:
     """MusicXML `<fifths>` for a serenda key string ('C' -> 0, 'Am' -> 0)."""
     minor: bool = key.endswith("m") and len(key) > 1
     root: str = key[:-1] if minor else key
-    assert root in _MAJOR_FIFTHS, (
-        f"key {key!r}: root {root!r} has no key signature -- the engraved key "
-        f"frame supports {sorted(_MAJOR_FIFTHS)}; respell the key region"
+    table: dict[str, int] = _MINOR_FIFTHS if minor else _MAJOR_FIFTHS
+    assert root in table, (
+        f"key {key!r}: root {root!r} has no key signature in {mode_of(key)} -- "
+        f"the engraved key frame supports {sorted(table)}; respell the key region"
     )
-    fifths: int = _MAJOR_FIFTHS[root] - (3 if minor else 0)
-    assert -7 <= fifths <= 7, (
-        f"key {key!r} needs {fifths} fifths -- outside the engravable "
-        f"[-7, 7]; the key region frame is wrong"
-    )
-    return fifths
+    return table[root]
 
 
 def key_signature_alters(key: str) -> dict[str, int]:
