@@ -5,7 +5,7 @@
 > got there; nothing in it is live work. What was not finished was CLOSED INTO an owner, and each closing
 > Resolution names its home and re-entry condition: fingerprints W8 §5/§6/§1.2 and `weaver_algorithm.md`
 > §2.4/§2.5b (#0411), `register_authority.md` §6.x (#0414), W6 §3 and the W7 re-sweep (#0496), a jointly
-> seated prelude second voice (#0508, #0415). Held branch, never merge: `s/f0496-axis3` (`7dc14d7aa`).
+> seated prelude second voice (#0508, #0415). Held branch, never merge: `archive/f0496-axis3` (`7dc14d7aa`).
 > Section 6's carried items (the M008 notes, the ornament value, the cello stamp-split, the pool size) are
 > not findings and still stand.
 
@@ -54,7 +54,7 @@ only so a session knows what changed.
    with, because `chord` outranks `tier` and `in_window` in that key. REVERTED; nothing of it is
    on this branch.
 
-2. **#0508 -- THE SPLIT IS BLESSED.** Half two stays on master; `s/f0507-metre` stays held and DO
+2. **#0508 -- THE SPLIT IS BLESSED.** Half two stays on master; `archive/f0507-metre` stays held and DO
    NOT MERGE. The blessing is of how the work landed, NOT of its commit's claim: the finding stays
    OPEN, the CONTOUR axis is closed (three refutations of one kind, and by construction), and the
    live axis is the **rhythm**. First question, no ruling needed: does Bach's second figure in a
@@ -126,16 +126,16 @@ measured)`.
 
 ### THREE BRANCHES ARE HELD -- and two of the three findings are now CLOSED (2026-09-22)
 
-    s/f0417-close     470a50697   two-sided close seat: BUILT, gated, EAR-REFUSED on its bass
+    archive/f0417-close     470a50697   two-sided close seat: BUILT, gated, EAR-REFUSED on its bass
                                   #0417 is CLOSED superseded. Its instrument was rescued to master
                                   (tools/probe_close_band.py) BEFORE the closure, because it imports
                                   nothing from the build -- so the branch now holds only the refused
                                   build itself, and the sha is recorded in the Resolution.
-    s/f0435-residue   2c3f6b2d2   entry seat fitted to the sounding line: EAR-REFUSED on its own bar 29
+    archive/f0435-residue   2c3f6b2d2   entry seat fitted to the sounding line: EAR-REFUSED on its own bar 29
                                   #0435 is CLOSED wontfix. Same shape: the census instrument is on
                                   master as tools/probe_lower_led_seam.py, the branch holds the
                                   refused build.
-    s/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author.
+    archive/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author.
                                   #0508 is still OPEN; this one is genuinely live.
 
 None is stuck; each is a decision. `s/cello-wire`, `s/cello-walk-hold` and `s/recorder-trio-atb`
@@ -403,8 +403,8 @@ he named it while judging shelved music.
 #0507 was **Bob-refused on its own fault** (*"a piece in 6/8 wearing a 3/4 barline"*); #0508
 regresses `prelude --affect klage` from **18/20 to 16/20** error-clean. The operator ruled for its
 DESIGN (extracted `device_schedule_cell_metre.py`) over the competing inline one. `s/f0508-figure`
-was deleted; its commits are pinned at `rescue/f0508-figure` (`358b60dd`) and
-`rescue/f0508-figure-earlier` (`0d7034b6`), trees 72 files apart, read-only reference.
+was deleted; its commits are pinned at `archive/rescue-f0508-figure` (`358b60dd`) and
+`archive/rescue-f0508-figure-earlier` (`0d7034b6`), trees 72 files apart, read-only reference.
 
 ---
 

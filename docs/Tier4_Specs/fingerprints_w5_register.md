@@ -15,7 +15,7 @@ published duetto G/1, since repaired; item 11 is CLOSED — §2's note]; the cer
 #0414; the register fusion Bob named in S2 is homed to #0414 (§5.1 item 13); ruling 2 is answered
 (§5.1 item 8) but `duetto.yaml` declares no `register_slice` yet. No §8 ear read was recorded. The
 discarded entry-seat build (#0520; branch `s/w5-entryseat`, tip `0f499e8b1`, NOT on `master`) is kept
-on `rescue/0520-entryseat`: it and its sibling `rescue/0520-entryseat-earlier` (`a154d7300`) hold
+on `archive/rescue-0520-entryseat`: it and its sibling `archive/rescue-0520-entryseat-earlier` (`a154d7300`) hold
 the only copies of the #0520 finding file, and it holds the seat-ledger candidate room that took
 verbatim bars from 46 to 0 (its tip's message). The common contract is
 `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`, and `register_authority.md` +

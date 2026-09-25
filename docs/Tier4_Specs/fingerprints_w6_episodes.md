@@ -1,6 +1,6 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
-**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; parked on `s/link-texture` and `s/thematic-links`). The open question is the operator's.
+**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; parked on `archive/link-texture` and `archive/thematic-links`). The open question is the operator's.
 **Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under
 its settled §3.1; the rest as below. **Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
 skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
@@ -149,7 +149,7 @@ half-bar root (`render_rep_harmony`) and Bob refused both pieces: *"The cells ar
 fixed interval, so this is not a sequence ... It just shuffles four cells"*, and on the duetto *"a
 two-note shake ... in fourteen bars"*. So the inversion is not buildable before a `D.sequence` panel
 is a sequence whose roots follow ONE drawn interval -- this section. Both builds are on
-`s/f0496-axis3` (`7dc14d7aa`); W6 takes them with this section, and the inversion then serves it.
+`archive/f0496-axis3` (`7dc14d7aa`); W6 takes them with this section, and the inversion then serves it.
 
 **[2026-09-23: W1's layout settle makes this section owe error-cleanliness, not only the ear.]**
 Once panels are Bach's drawn 3-5 bars instead of the 2-bar floor, a same-key `D.sequence` panel
@@ -429,13 +429,13 @@ branch's copy of this file), never to be merged as is. `master`'s links are stil
   moved EXACTLY at a step or a third and continued on that interval, 2-3 units, then broken off; the
   surface decides, not a fixed root frame.
 
-**Attempt 1, Stage A (`s/link-texture`): the planned two-voice texture** -- planner-owned role spans
+**Attempt 1, Stage A (`archive/link-texture`): the planned two-voice texture** -- planner-owned role spans
 from Bach's entry-free spans, a carrier sweep / running line and a moving support that never taps.
 Every mechanical prediction held (taps 0.50 -> 0.03; role swap 0.92 -> 0.54). Blind Bob REFUSED both
 pieces: two moving lines built apart clash (parallel ninths, sevenths, fourths; octaves on eighths),
 and *"The episodes are made of scales and shakes, not the subject"*. He credited only sequences.
 
-**Attempt 2, thematic links (`s/thematic-links`; operator's pivot 2026-09-23): every half-bar of a
+**Attempt 2, thematic links (`archive/thematic-links`; operator's pivot 2026-09-23): every half-bar of a
 same-key link is ONE half-bar cell of the subject pair on the certified exchange** -- runs of three
 (the model and two EXACT copies at a second or a third, the harmony following the line), joints on the
 walk, an approach on V or the seam stamp's roots; groups alternate voices; no carrier, no free tail.

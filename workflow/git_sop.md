@@ -171,3 +171,20 @@ UNCOMMITTED while the later `push`/`merge` no-ops against the unchanged tip, and
 alone, confirm `git log -1` actually advanced, *then* ff and prune. Do not `--force` a worktree
 that may hold uncommitted work — plain `git worktree remove` refusing a dirty tree is the guard
 you want, not an obstacle to override.
+
+## Parked branches are archived as tags
+
+A branch that will NOT merge -- parked, ear-refused, marked "not for master", or a `rescue/`
+salvage -- does not stay a branch (operator 2026-09-25, after 28 branches and 17 worktrees had
+piled up: *"this is a mess, clean it all up"*). Archive it as an annotated tag and remove it:
+
+1. `git tag -a archive/<topic> s/<topic> -m "<why parked; restore: git branch s/<topic> archive/<topic>>"`
+   (a `rescue/<name>` branch becomes `archive/rescue-<name>`).
+2. If its worktree holds gitignored evidence a doc or memory cites (compose `output/`, an untracked
+   probe the hooks refuse to commit), copy it to `serenda-wt\_archive\<topic>\` first.
+3. Remove the worktree and delete the branch as in the prune recipe (the tag, not `master`, is what
+   keeps the commits reachable -- check `git rev-parse archive/<topic>` equals the old tip first).
+4. Docs that name the branch name the tag instead, in the same change.
+
+Restore any of them with `git branch s/<topic> archive/<topic>`. Only branches with a live owner
+stay branches.
