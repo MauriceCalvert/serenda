@@ -1,0 +1,219 @@
+# EXPECTATIONS of the passage-engine test harness for the genre whose slice is `violin_prelude`
+# (`tests/solo_line_frame_fixtures.py`; docs/Tier3_Design/cello_prelude_passage.md S7.10).
+#
+# Found through the roster, never by a name in code (M010): a genre on the passage line engine names its slice
+# in `plan_models:`, and its expectations are the file of that name here. Every value is EXACT -- measured on
+# V1 and asserted by the tests before the harness moved them here (violin_prelude.md S11.4, S11.5, S11.11,
+# S11.12) -- so an edit here changes what the engine is held to; it is never a tolerance.
+#
+# Spelling: a pitch is the house's internal sharp spelling (`common.note_event.midi_name`); a pitch list, a
+# numeral path and a bar's notes are space-separated; a combination is `<mode> <metre> <timing> <head>`; a
+# placement is `<gate key> <combination>`; a bar is 1-based.
+
+seeds: [1000, 1040]            # the seed sweep, first and one past the last: combination draws and drawn walks
+
+# The gate (S11.0, the E-slot ruling): a sharp key, the open-string tonic low, a flat key, and minor.
+gate: [B, G, Bb, Bm]
+
+# The committed frame.yaml and passages.yaml as the loader types them (`load_frame_rules`).
+rules:
+  metres: [3/4]
+  heads: [1, 2]
+  timings: {major: [early, late], minor: [early]}
+  order: [head, statement, home, M1, M2, approach, summit, arrival, return, final]
+  lengths: {statement: 5, M1: 3, M2: 5, approach: 3, summit: 1, arrival: 2, final: 1}   # head, return: the drawn head
+  late: [home]                 # the sections sounding only when the departure is late
+  section_timings: [[late], [early, late]]   # every section's `timing` is one of these
+  applied: [M1]                # the sections whose falling fifths may become applied dominants
+  gestures: [head, summit, head, final]
+  span: 24                    # the opening falls, and the last bar rises, through it
+  pin_degrees: [1, 5]
+  walker_step: -1
+
+surface:
+  grain: 1/16
+  summit_run: 7
+  heads: {1: 12, 2: 24}        # each head length's figure, in notes
+  fall: [[bass, top, upper, inner], [top, upper, inner, upper], [top, inner, upper, inner]]
+  open_pin: &pedal [[walker, pin, other, pin], [walker, pin, other, pin], [walker, pin, other, pin]]
+  stopped_second_beat: [other, pin, walker, pin]
+
+# Every key-free combination a draw can take, and the bars it draws. The harness DERIVES the combinations from
+# the loaded pools (mode x metre x timing[mode] x head) and requires them to equal these keys, in this order.
+combinations:
+  major 3/4 early 1: 22
+  major 3/4 early 2: 24
+  major 3/4 late 1: 27
+  major 3/4 late 2: 29
+  minor 3/4 early 1: 22
+  minor 3/4 early 2: 24
+
+# S11.4 and S11.11: every gate placement -- each gate key, each combination of its mode, in that order -- with
+# the candidate it takes and the candidates it skips, its walks, and its realisations (walk x M1 colour).
+# Either head length gives the same counts.
+placements:
+  B major 3/4 early 1: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  B major 3/4 early 2: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  B major 3/4 late 1: {candidate: 1, skipped: 0, walks: 38544, realisations: 43362}
+  B major 3/4 late 2: {candidate: 1, skipped: 0, walks: 38544, realisations: 43362}
+  G major 3/4 early 1: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  G major 3/4 early 2: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  G major 3/4 late 1: {candidate: 1, skipped: 0, walks: 24090, realisations: 24090}
+  G major 3/4 late 2: {candidate: 1, skipped: 0, walks: 24090, realisations: 24090}
+  Bb major 3/4 early 1: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  Bb major 3/4 early 2: {candidate: 1, skipped: 0, walks: 31020, realisations: 34848}
+  Bb major 3/4 late 1: {candidate: 1, skipped: 0, walks: 38544, realisations: 43362}
+  Bb major 3/4 late 2: {candidate: 1, skipped: 0, walks: 38544, realisations: 43362}
+  Bm minor 3/4 early 1: {candidate: 1, skipped: 0, walks: 58724, realisations: 66250}
+  Bm minor 3/4 early 2: {candidate: 1, skipped: 0, walks: 58724, realisations: 66250}
+gate_totals: {walks: 505924, realisations: 563216}
+
+# T, D and the apex per gate key (S11.5's table).
+coordinates: {B: B3 F#4 D#6, G: G3 D4 B5, Bb: A#3 F4 D6, Bm: B3 F#4 D6}
+
+# S11.4's PEDAL availability, the first candidate everywhere: per gate key and pin section, the pin, its kind,
+# the walker's side and the walker.
+pins:
+  B:
+    home: [B4, stopped, below, F#4 E4 D#4 C#4 B3]
+    M2: [C#5, stopped, below, A#4 G#4 F#4 F4 D#4]     # F4 is E#4, internally sharp-spelt
+  G:
+    home: [D4, open, above, B4 A4 G4 F#4 E4]
+    M2: [A4, open, below, F#4 E4 D4 C#4 B3]
+  Bb:
+    home: [A#4, stopped, below, F4 D#4 D4 C4 A#3]
+    M2: [C5, stopped, below, A4 G4 F4 E4 D4]
+  Bm:
+    M2: [A4, open, below, F#4 E4 D4 C#4 B3]
+
+# S11.11's root paths: a section named in a registered piece's `paths` has that many; every other has one. A
+# one-path section in `one_path` takes its numeral every bar; M2's paths, and the late pieces' home path, are these.
+one_path: {head: I, summit: V, return: I, final: I}
+m2_paths: [I V I V II, I II I V II]
+home_paths: {G: I V I V II, Bb: I II I V I}
+
+# S11.12's registered pieces: each section's root paths, and bars of the notes the engine emits.
+registered:
+  B major 3/4 early 1:
+    paths: {statement: 61, M1: 11, M2: 2, approach: 11, arrival: 3}
+    bars:
+      1: B5 G#5 F#5 E5 D#5 C#5 B4 G#4 F#4 E4 D#4 C#4
+      10: A#4 C#5 F#5 C#5 F#5 C#5 A#4 C#5 A#4 C#5 F#5 C#5
+  Bb major 3/4 late 1:
+    paths: {statement: 73, home: 1, M1: 11, M2: 2, approach: 11, arrival: 3}
+    bars:
+      7: F4 A#4 D5 A#4 D5 A#4 F4 A#4 F4 A#4 D5 A#4
+  Bm minor 3/4 early 2:
+    paths: {statement: 71, M1: 11, M2: 2, approach: 14, arrival: 4}
+    bars:
+      11: F#4 A4 D5 A4 F#4 A4 D5 A4 F#4 A4 D5 A4
+  G major 3/4 late 2:
+    paths: {statement: 73, home: 1, M1: 6, M2: 2, approach: 11, arrival: 3}
+    bars:
+      1: G5 E5 D5 G5 D5 C5 B4 D5 B4 A4 G4 B4
+      2: G4 E4 D4 G4 D4 C4 B3 D4 B3 D4 C4 A3
+      8: B4 D4 B3 D4 B4 D4 B3 D4 B4 D4 B3 D4
+      16: F#4 A4 D5 A4 F#4 A4 D5 A4 F#4 A4 D5 A4
+
+# The late seam (S11.2's joints): in this key and timing, home -> M1 walks these numeral pairs on every walk
+# (G: A minor -> A major, II -> V of X).
+late_seam: {key: G, timing: late, pairs: [II V]}
+
+# One placement's walk conditioning (S11.6): its falls, the dominant BLOCK (degree, first section, last
+# section), and its key regions (degree, key).
+conditioning:
+  placement: G major 3/4 late 2
+  falls: [statement, M1, approach, arrival]
+  block: [V, approach, summit]
+  regions: [I G, I G, V D, I G]
+
+# One placement's trace lines, as a pre-registration reads them (S11.12): the line at each index ends with,
+# equals, or contains the text.
+placement_lines:
+  placement: Bm minor 3/4 early 2
+  ends: {0: 'in Bm, T B3 D F#4 apex D6; candidate #1 (0 skipped on an empty bar)'}
+  equals: {1: 'L1 Frame keys: i Bm bars 1-7 | III D bars 8-15 | i Bm bars 16-24'}
+  contains: {3: 'M2 bars 11-15 pin open A4, walker below F#4 E4 D4 C#4 B3'}
+
+# The summit bar per gate key (S11.5's table): D on slot 1, the run to the apex, the fall back.
+summits:
+  B: F#4 D#5 E5 F#5 G#5 A#5 B5 C#6 D#6 C#6 A#5 F#5
+  G: D4 B4 C5 D5 E5 F#5 G5 A5 B5 A5 F#5 D5
+  Bb: F4 D5 D#5 F5 G5 A5 A#5 C6 D6 C6 A5 F5
+  Bm: F#4 D5 E5 F#5 G#5 A#5 B5 C#6 D6 C#6 A#5 F#5
+
+pedal_keys: [G, Bm]            # S11.12: the gate keys whose pieces sound an open-string PEDAL
+
+# The engine's must-rejects built from this genre's own values (DECLARED kinds). Each runs under every genre
+# whose file declares it, and every kind the harness knows is declared by at least one genre.
+must_reject:
+  # Plan census fixture (a) (S11.10 step 4): a minor-late draw, its home and M2 passages `bars` long, the home
+  # passage set by hand (pin, kind, walker side, walker) beside the M2 the early draw places -- every bar admits
+  # a root, and no walk exists.
+  fixture_a:
+    key: Bm
+    early: minor 3/4 early 1
+    late: major 3/4 late 1
+    bars: 8
+    home: [F#4, stopped, above, B5 A5 G5 F#5 E5 D5 C#5 B4]
+    roots: {8: III VII, 9: II IV VI}
+  # Fixture (b): the placement's home pin moved onto the compass floor (open), `walker` above it, fed to the walk
+  # without condition (2): it walks, and no walk is rank-clean. Chaz's walker cannot walk even so.
+  fixture_b:
+    placement: G major 3/4 late 1
+    walker: B4 A4 G4 F#4 E4
+    walks: 24090
+    chaz: G4 F#4 E4 D4 C4
+  # A major draw turned minor and placed in a minor gate key: a pin passage in a minor region, refused.
+  minor_late: {key: Bm, draw: major 3/4 late 1}
+  # The record discipline's refusals (solo_line_frame_rules_test), on this genre's committed files: the
+  # records and rulings each fixture strips or corrupts, and the wrong clauses it writes.
+  records:
+    band: [lengths, statement]              # frame.yaml: a record given a band key
+    one_witness: [pools, head, options, 0]  # frame.yaml: a one-witness option, its door removed
+    provisional: [lengths, pin]             # frame.yaml: a provisional door, its ruling removed or a clause added
+    door: [lengths, arrival]                # frame.yaml: a door given an unknown kind
+    record: [apex]                          # frame.yaml: a record given a stray key
+    cited: Q15                              # frame.yaml: a ruling its records cite, dropped from the header
+    undated: Q2                             # passages.yaml: a ruling, its date removed
+    unquoted: Q15                           # passages.yaml: a ruling, its quote blanked
+    sentence: [walker]                      # passages.yaml: a sentence door, its clause removed or reworded
+    reworded: against a voice leaping by step
+    stray_clause: one or two bars
+  # The surface's figure refusals (solo_line_passage_rules_test): cycles of this genre's metre, each with the
+  # invariant it breaks. The last stopped cycle is the open PEDAL's, which a stopped pin must not restate.
+  cycles:
+    falls:
+      - cycle: [[bass, top, upper, inner], [bass, upper, inner, upper], [top, inner, upper, inner]]
+        refuses: its bass ONCE, on slot 1
+      - cycle: [[top, bass, upper, inner], [top, upper, inner, upper], [top, inner, upper, inner]]
+        refuses: its bass ONCE, on slot 1
+      - cycle: [[bass, top, upper, upper], [bass, top, upper, upper], [bass, top, upper, upper]]
+        refuses: every rank of
+    stopped:
+      - cycle: [[pin, walker, other, pin], [other, pin, walker, pin], [walker, pin, other, pin]]
+        refuses: its walker on slot 1
+      - cycle: [[walker, pin, other, pin], [other, walker, pin, pin], [walker, pin, other, pin]]
+        refuses: SAME positions of every beat
+      - cycle: *pedal
+        refuses: restates one beat throughout
+  # A cycle or a head that does not fill its bars at the grain: the fall's beat `fall_beat` cut to `short`, the
+  # grain set to `grain`, the `head`-bar head one note short. `metre` is the bar the cycle fails to fill.
+  fill:
+    fall_beat: 3
+    short: [top, inner, upper]
+    grain: [1, 8]
+    head: 1
+    metre: 3/4
+  # A head figure breaking the Q4 class on condition 6 alone (T on a beat head), refused where it is laid: the
+  # `head`-bar figure, as the surface states one: (member, steps) per note.
+  opening_head:
+    placement: B major 3/4 early 1
+    head: 1
+    figure: [[0, 0], [1, 1], [1, 0], [2, 1], [2, 0], [3, 1], [3, 0], [4, 1], [6, 0], [5, 1], [5, 0], [6, 1]]
+  # The PEDAL unit fixture (S11.12): pieces with an open-string PEDAL on a fixed walk, through the checker with
+  # and without P1; and the piece whose M2 PEDAL, moved a semitone onto a stopped string, the checker and the
+  # backstop refuse.
+  pedal:
+    pieces: [G major 3/4 late 2, Bm minor 3/4 early 2]
+    stopped: G major 3/4 late 2

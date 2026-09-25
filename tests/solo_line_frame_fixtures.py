@@ -1,25 +1,46 @@
-"""What the passage engine's FRAME tests share (`docs/Tier3_Design/violin_prelude.md` S11.6, S11.10 step 4):
-the slice, its instrument, the walk grammar, the gate, the combination draws, and the exact walk census.
+"""What the passage engine's FRAME tests share, for EVERY genre on the engine
+(`docs/Tier3_Design/cello_prelude_passage.md` S7.10; `violin_prelude.md` S11.6, S11.10 step 4): the genres and their
+expectations, the combination draws, the gate, and the exact walk census.
 
-All three are read off the roster's genres on the PASSAGE line engine (`engine_field`, as the weave's own
-fixtures read the weave's), so no test names a genre or an instrument (M010): the SLICE is the genre's
-`plan_models:`, the WALK GRAMMAR its `walk_grammar:` (PROVISIONAL in V1, S11.7), and the INSTRUMENT the one
-voice its `consort:` binds -- the instrument a compose scores the line on. A brief built in a test states the
-genre's `base_subdivision:` too (SUBDIVISION), the grain the engine holds the surface's to.
+THE HARNESS. `GENRES` holds one `PassageGenre` per roster genre on the passage line engine
+(`genre_fixture.engine_genres`): its slice (`plan_models:`), its walk grammar (`walk_grammar:`), its grain
+(`base_subdivision:`, which a brief built in a test states), its INSTRUMENT -- the one voice its `consort:` binds, the
+instrument a compose scores the line on -- with that instrument's compass and open strings, and its EXPECTATIONS:
+`tests/fixtures/passage/<slice>.yaml`, found through the slice the genre names and never through a name written here
+(M010). Every test runs once per genre, its pytest id the genre's file stem; no code branches on the stem.
+
+Every number, key, pitch, seed, combination and text a test asserts, or builds a fixture from, is the genre's
+expectation file's. The frame's VOCABULARY stays in the tests: the section roles of the Q11 order, the numerals, the
+figures, the timings, and the laws the frame design fixes (a pin passage opens on I, the approach on V). The
+COMBINATIONS are DERIVED from the slice's own pools -- mode x metre x timing[mode] x head, in the pools' order -- and
+must EQUAL the file's (`solo_line_frame_test`), so a pool change fails instead of silently changing what the census
+covers. A must-reject built from one genre's own values -- its keys, pitches, records, cycles -- is a DECLARED kind
+(`must_reject:`, `MUST_REJECT`): it runs under the genres whose file declares it, and every kind is declared by at
+least one genre (`declared`), so the engine never loses one.
 
 THE CENSUS is exact: the walk chain's own `step` run forward from `start_state` through the live states of
-`backward`, counting every walk (never a sample). A walk's free ranks are held to `ranks_hold`, the same
-function the walk's conditioning admits on (A007).
+`backward`, counting every walk (never a sample). A walk's free ranks are held to `ranks_hold`, the same function the
+walk's conditioning admits on (A007).
 
 NOT collected (no `_test` suffix).
 """
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
 
+import pytest
+import yaml
+
+from common.constants import FULL_MIDI_RANGE
 from common.domain import FrameDraw, FramePlan
+from common.domain_frame import MODES
+from common.note_event import midi_name
 from composition_model.solo_line_frame import drawn_frame, placed_frame
+from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_walk import ranks_hold
 from composition_model.solo_line_passage_engine import PassageEngine
 from composition_model.solo_line_walk import State, backward, start_state, step
@@ -27,60 +48,366 @@ from composition_model.solo_line_walk_grammar import WalkGrammar, load_walk_gram
 from composition_model.solo_line_walk_rules import BarRule, bar_rules
 from driver_scoring import scoring_from_instrumentation
 from mix.consort_loader import load_consort_binding
-from tests.genre_fixture import engine_field
+from planner.key_planner import subdominant
+from tests.genre_fixture import engine_genres
 from theory.harmony_scale import parse_key
 
 _FORM = "solo_line"
 ENGINE = PassageEngine.name
-SLICE = str(engine_field(form=_FORM, engine=ENGINE, field="plan_models"))
-WALK_GRAMMAR = str(engine_field(form=_FORM, engine=ENGINE, field="walk_grammar"))
-SUBDIVISION = int(engine_field(form=_FORM, engine=ENGINE, field="base_subdivision"))
-INSTRUMENT = load_consort_binding(str(engine_field(form=_FORM, engine=ENGINE, field="consort")),
-                                  voice_count=1).instruments[0]
-_SCORING = scoring_from_instrumentation((INSTRUMENT,))
-COMPASS: tuple[int, int] = _SCORING.voice_compass()[0]
-OPEN_STRINGS: frozenset[int] = _SCORING.voice_open_strings()[0]
-SEEDS = range(1000, 1040)
-# The gate (S11.0, the E-slot ruling): a sharp key, the open-string tonic low, a flat key, and minor.
-GATE = ("B", "G", "Bb", "Bm")
-# Every key-free combination a draw can take: a mode, its timing, the head's length.
-COMBINATIONS = (("major", "early", 1), ("major", "early", 2), ("major", "late", 1), ("major", "late", 2),
-                ("minor", "early", 1), ("minor", "early", 2))
+EXPECTATIONS = Path(__file__).resolve().parent / "fixtures" / "passage"
+SHIFT = -7                         # the swap test's twin: the instrument, and the key, a fifth lower (S11.9)
+_PITCHES = {midi_name(p): p for p in range(FULL_MIDI_RANGE[0], FULL_MIDI_RANGE[1] + 1)}   # the one spelling, inverted
+# Every DECLARED must-reject kind, and the keys its spec states in an expectation file's `must_reject:`.
+MUST_REJECT: Mapping[str, frozenset[str]] = {
+    "fixture_a": frozenset({"key", "early", "late", "bars", "home", "roots"}),
+    "fixture_b": frozenset({"placement", "walker", "walks", "chaz"}),
+    "minor_late": frozenset({"key", "draw"}),
+    "records": frozenset({"band", "one_witness", "provisional", "door", "record", "cited", "undated", "unquoted",
+                          "sentence", "reworded", "stray_clause"}),
+    "cycles": frozenset({"falls", "stopped"}),
+    "fill": frozenset({"fall_beat", "short", "grain", "head", "metre"}),
+    "opening_head": frozenset({"placement", "head", "figure"}),
+    "pedal": frozenset({"pieces", "stopped"}),
+}
+# The one-placement probes every genre states, and the keys of each.
+_PROBES: Mapping[str, frozenset[str]] = {
+    "late_seam": frozenset({"key", "timing", "pairs"}),
+    "conditioning": frozenset({"placement", "falls", "block", "regions"}),
+    "placement_lines": frozenset({"placement", "ends", "equals", "contains"}),
+}
+_TABLES = frozenset({"seeds", "gate", "rules", "surface", "combinations", "placements", "gate_totals", "coordinates",
+                     "pins", "one_path", "m2_paths", "home_paths", "registered", "summits", "pedal_keys",
+                     "must_reject"})
+_RULES = frozenset({"metres", "heads", "timings", "order", "lengths", "late", "section_timings", "applied", "gestures",
+                    "span", "pin_degrees", "walker_step"})
+_SURFACE = frozenset({"grain", "summit_run", "heads", "fall", "open_pin", "stopped_second_beat"})
+_COUNTS = frozenset({"candidate", "skipped", "walks", "realisations"})
+_GENRE_KEYS = ("plan_models", "walk_grammar", "base_subdivision", "consort")
 
 
-def combination_draw(mode: str, timing: str, head: int) -> FrameDraw:
-    """The draw of the lowest seed in `SEEDS` that takes this combination -- read from the draw alone, as a
+# ------------------------------------------------------------------------------------------ the expectation file
+@dataclass(frozen=True)
+class Combination:
+    """A key-free combination a draw can take: its mode, metre, departure timing and head length. An expectation file
+    writes it `<mode> <metre> <timing> <head>`."""
+    mode:   str
+    metre:  tuple[int, int]
+    timing: str
+    head:   int
+
+
+@dataclass(frozen=True)
+class Counts:
+    """A gate placement's census: the candidate it takes, the candidates it skips, its walks and its realisations."""
+    candidate:    int
+    skipped:      int
+    walks:        int
+    realisations: int
+
+
+@dataclass(frozen=True)
+class Registered:
+    """A registered piece (S11.12): its gate key and combination, the root paths of each section with more than one,
+    and bars of the notes the engine emits (1-based bar -> pitch names)."""
+    key:         str
+    combination: Combination
+    paths:       Mapping[str, int]
+    bars:        Mapping[int, tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class FrameExpected:
+    """The committed frame rules as the loader types them (`load_frame_rules`)."""
+    metres:          tuple[tuple[int, int], ...]
+    heads:           tuple[int, ...]
+    timings:         Mapping[str, tuple[str, ...]]
+    order:           tuple[str, ...]
+    lengths:         Mapping[str, int]
+    late:            tuple[str, ...]
+    section_timings: frozenset[tuple[str, ...]]
+    applied:         tuple[str, ...]
+    gestures:        tuple[str, ...]
+    span:            int
+    pin_degrees:     tuple[int, ...]
+    walker_step:     int
+
+
+@dataclass(frozen=True)
+class SurfaceExpected:
+    """The committed surface as `surface_rules` types it: the grain, the summit's run, each head's notes, the fall,
+    the open pin's cycle and the stopped pin's second beat."""
+    grain:               Fraction
+    summit_run:          int
+    heads:               Mapping[int, int]
+    fall:                tuple[tuple[str, ...], ...]
+    open_pin:            tuple[tuple[str, ...], ...]
+    stopped_second_beat: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Expected:
+    """A passage genre's EXACT expectations, `tests/fixtures/passage/<slice>.yaml`, in the tests' own shapes: the
+    tables the censuses read, typed once; the probes and the declared must-reject specs as the file states them, each
+    held to its keys by the loader."""
+    seeds:             range
+    gate:              tuple[str, ...]
+    rules:             FrameExpected
+    surface:           SurfaceExpected
+    combinations:      Mapping[Combination, int]
+    placements:        Mapping[tuple[str, Combination], Counts]
+    gate_walks:        int
+    gate_realisations: int
+    coordinates:       Mapping[str, tuple[str, ...]]
+    pins:              Mapping[tuple[str, str], tuple[str, ...]]
+    one_path:          Mapping[str, tuple[str, ...]]
+    m2_paths:          frozenset[tuple[str, ...]]
+    home_paths:        Mapping[str, tuple[str, ...]]
+    registered:        tuple[Registered, ...]
+    summits:           Mapping[str, tuple[str, ...]]
+    pedal_keys:        tuple[str, ...]
+    probes:            Mapping[str, Mapping[str, object]]
+    must_reject:       Mapping[str, Mapping[str, object]]
+
+
+def names(text: object) -> tuple[str, ...]:
+    """A space-separated list, as an expectation file writes pitches, numerals, a path or a bar's notes."""
+    assert isinstance(text, str) and text.split(), f"expected a space-separated list, got {text!r}"
+    return tuple(text.split())
+
+
+def midi_of(name: str) -> int:
+    """The MIDI pitch a name spells, in the house's one spelling (`midi_name`: sharps, C4 = 60)."""
+    assert name in _PITCHES, f"{name!r} is no pitch in the house spelling (`midi_name`: sharps, C4 = 60)"
+    return _PITCHES[name]
+
+
+def metre_of(text: object) -> tuple[int, int]:
+    """`<beats>/<unit>`, as an expectation file writes a metre."""
+    parts = str(text).split("/")
+    assert len(parts) == 2 and all(part.isdigit() for part in parts), f"a metre is `<beats>/<unit>`, got {text!r}"
+    return int(parts[0]), int(parts[1])
+
+
+def combination_of(text: object) -> Combination:
+    """`<mode> <metre> <timing> <head>`, as an expectation file writes a combination."""
+    parts = str(text).split()
+    assert len(parts) == 4 and parts[0] in MODES and parts[3].isdigit(), (
+        f"a combination is `<mode> <metre> <timing> <head>`, the mode among {MODES}, got {text!r}")
+    return Combination(mode=parts[0], metre=metre_of(parts[1]), timing=parts[2], head=int(parts[3]))
+
+
+def placement_of(text: object) -> tuple[str, Combination]:
+    """`<gate key> <combination>`, as an expectation file writes a placement."""
+    key, _space, combination = str(text).partition(" ")
+    return key, combination_of(combination)
+
+
+def cycle_of(value: object) -> tuple[tuple[str, ...], ...]:
+    """A figure as the surface types one: one tuple of rank names per beat."""
+    assert isinstance(value, list) and value and all(isinstance(beat, list) for beat in value), (
+        f"a cycle is a list of beats, each a list of rank names, got {value!r}")
+    return tuple(tuple(beat) for beat in value)
+
+
+def _held(block: object, keys: frozenset[str], where: str) -> dict:
+    """`block`, a mapping stating exactly `keys` -- no silence, no stray key (L031)."""
+    stated = set(block) if isinstance(block, dict) else set()
+    assert isinstance(block, dict) and stated == keys, (
+        f"{where} states exactly {sorted(keys)}: missing {sorted(keys - stated)}, stray {sorted(stated - keys)}")
+    return block
+
+
+def expected_from(*, doc: object, where: str) -> Expected:
+    """An expectation file's document, held to its shape and read into the tests' shapes. Every table and probe is
+    stated, nothing else is; every declared must-reject is a kind the harness knows, stating exactly its keys."""
+    doc = _held(doc, _TABLES | frozenset(_PROBES), where)
+    rules = _held(doc["rules"], _RULES, f"{where}: rules")
+    surface = _held(doc["surface"], _SURFACE, f"{where}: surface")
+    kinds = doc["must_reject"]
+    assert isinstance(kinds, dict) and set(kinds) <= set(MUST_REJECT), (
+        f"{where}: must_reject declares kinds among {sorted(MUST_REJECT)}; "
+        f"{sorted(set(kinds) - set(MUST_REJECT)) if isinstance(kinds, dict) else kinds!r} is none of them")
+    return Expected(
+        seeds=range(*doc["seeds"]), gate=tuple(doc["gate"]),
+        rules=FrameExpected(
+            metres=tuple(metre_of(m) for m in rules["metres"]), heads=tuple(rules["heads"]),
+            timings={mode: tuple(options) for mode, options in rules["timings"].items()}, order=tuple(rules["order"]),
+            lengths=dict(rules["lengths"]), late=tuple(rules["late"]),
+            section_timings=frozenset(tuple(t) for t in rules["section_timings"]), applied=tuple(rules["applied"]),
+            gestures=tuple(rules["gestures"]), span=rules["span"], pin_degrees=tuple(rules["pin_degrees"]),
+            walker_step=rules["walker_step"]),
+        surface=SurfaceExpected(
+            grain=Fraction(surface["grain"]), summit_run=surface["summit_run"], heads=dict(surface["heads"]),
+            fall=cycle_of(surface["fall"]), open_pin=cycle_of(surface["open_pin"]),
+            stopped_second_beat=tuple(surface["stopped_second_beat"])),
+        combinations={combination_of(text): bars for text, bars in doc["combinations"].items()},
+        placements={placement_of(text): Counts(**_held(row, _COUNTS, f"{where}: placements.{text}"))
+                    for text, row in doc["placements"].items()},
+        gate_walks=doc["gate_totals"]["walks"], gate_realisations=doc["gate_totals"]["realisations"],
+        coordinates={key: names(text) for key, text in doc["coordinates"].items()},
+        pins={(key, role): tuple(row) for key, roles in doc["pins"].items() for role, row in roles.items()},
+        one_path={role: names(text) for role, text in doc["one_path"].items()},
+        m2_paths=frozenset(names(text) for text in doc["m2_paths"]),
+        home_paths={key: names(text) for key, text in doc["home_paths"].items()},
+        registered=tuple(_registered(text=text, entry=entry, where=where) for text, entry in doc["registered"].items()),
+        summits={key: names(text) for key, text in doc["summits"].items()}, pedal_keys=tuple(doc["pedal_keys"]),
+        probes={name: _held(doc[name], keys, f"{where}: {name}") for name, keys in _PROBES.items()},
+        must_reject={kind: _held(spec, MUST_REJECT[kind], f"{where}: must_reject.{kind}")
+                     for kind, spec in kinds.items()})
+
+
+def _registered(*, text: object, entry: object, where: str) -> Registered:
+    entry = _held(entry, frozenset({"paths", "bars"}), f"{where}: registered.{text}")
+    key, combination = placement_of(text)
+    return Registered(key=key, combination=combination, paths=dict(entry["paths"]),
+                      bars={int(bar): names(notes) for bar, notes in entry["bars"].items()})
+
+
+def expectation_path(slice_name: str) -> Path:
+    """Where the genre whose slice is `slice_name` keeps its expectations."""
+    return EXPECTATIONS / f"{slice_name}.yaml"
+
+
+# ------------------------------------------------------------------------------------------ the genres
+@dataclass(frozen=True)
+class PassageGenre:
+    """One roster genre on the passage engine, as its tests read it: its file STEM (a pytest id and nothing else), its
+    slice, walk grammar and grain, the instrument its consort binds, that instrument's compass and open strings, and
+    its expectations. Hashed on everything but the expectations, so a memoized census keys on the genre."""
+    stem:         str
+    slice:        str
+    walk_grammar: str
+    subdivision:  int
+    instrument:   str
+    compass:      tuple[int, int]
+    open_strings: frozenset[int]
+    expected:     Expected = field(compare=False, repr=False)
+
+
+def paired(*, slices: list[str], files: set[str]) -> None:
+    """Every passage genre's slice has its expectation file, once, and every file is some passage genre's slice's: a
+    missing file is refused, and so is a stray one, whose numbers nothing would assert."""
+    assert len(set(slices)) == len(slices) and set(slices) == files, (
+        f"tests/fixtures/passage/ holds one <slice>.yaml per passage-engine genre, each genre on its own slice: the "
+        f"genres' slices are {sorted(slices)}, the files {sorted(files)} -- write the missing, delete the stray")
+
+
+def passage_genres() -> tuple[PassageGenre, ...]:
+    """Every roster genre on the passage engine, each paired with its expectation file through the slice it names."""
+    found = engine_genres(form=_FORM, engine=ENGINE)
+    assert all(doc.get(key) for _stem, doc in found for key in _GENRE_KEYS), (
+        f"a passage-engine genre states {list(_GENRE_KEYS)}; the roster gives "
+        f"{[(stem, [k for k in _GENRE_KEYS if not doc.get(k)]) for stem, doc in found]}")
+    paired(slices=[str(doc["plan_models"]) for _stem, doc in found],
+           files={p.stem for p in EXPECTATIONS.glob("*.yaml")})
+    return tuple(_passage_genre(stem=stem, doc=doc) for stem, doc in found)
+
+
+def _passage_genre(*, stem: str, doc: dict) -> PassageGenre:
+    instrument = load_consort_binding(str(doc["consort"]), voice_count=1).instruments[0]
+    scoring = scoring_from_instrumentation((instrument,))
+    path = expectation_path(str(doc["plan_models"]))
+    return PassageGenre(stem=stem, slice=str(doc["plan_models"]), walk_grammar=str(doc["walk_grammar"]),
+                        subdivision=int(doc["base_subdivision"]), instrument=instrument,
+                        compass=scoring.voice_compass()[0], open_strings=scoring.voice_open_strings()[0],
+                        expected=expected_from(doc=yaml.safe_load(path.read_text(encoding="utf-8")), where=str(path)))
+
+
+GENRES = passage_genres()
+
+
+def declarers(kind: str) -> tuple[PassageGenre, ...]:
+    """Every passage genre whose expectation file declares the must-reject `kind`."""
+    assert kind in MUST_REJECT, f"{kind!r} is no must-reject kind the harness knows: {sorted(MUST_REJECT)}"
+    return tuple(genre for genre in GENRES if kind in genre.expected.must_reject)
+
+
+def declared(*, genres: tuple[PassageGenre, ...]) -> None:
+    """Every must-reject kind the harness knows is declared by at least one of `genres`, so the engine keeps it."""
+    missing = sorted(set(MUST_REJECT) - {kind for genre in genres for kind in genre.expected.must_reject})
+    assert not missing, (
+        f"no passage genre declares the must-reject kind(s) {missing}, so the engine would lose them -- declare each "
+        f"in some genre's expectation file, with that genre's own values")
+
+
+def each_genre() -> list[object]:
+    """Every passage genre, a pytest parameter whose id is its file stem."""
+    return [pytest.param(genre, id=genre.stem) for genre in GENRES]
+
+
+def each_placement() -> list[object]:
+    """Every (genre, gate placement index), id `<stem>-<index>`."""
+    return [pytest.param(genre, index, id=f"{genre.stem}-{index}") for genre in GENRES
+            for index in range(len(genre.expected.placements))]
+
+
+def declaring(kind: str) -> list[object]:
+    """Every genre declaring the must-reject `kind`, a pytest parameter whose id is its file stem."""
+    return [pytest.param(genre, id=genre.stem) for genre in declarers(kind)]
+
+
+# ------------------------------------------------------------------------------------------ draws and placements
+def derived_combinations(*, timings: Mapping[str, tuple[str, ...]], metres: tuple[tuple[int, int], ...],
+                         heads: tuple[int, ...]) -> tuple[Combination, ...]:
+    """Every combination these pools draw: each mode x each metre x the mode's timings x each head, in pool order."""
+    return tuple(Combination(mode=mode, metre=tuple(metre), timing=timing, head=head)
+                 for mode, options in timings.items() for metre in metres for timing in options for head in heads)
+
+
+def combinations(genre: PassageGenre) -> tuple[Combination, ...]:
+    """Every key-free combination a draw of the genre's slice can take, DERIVED from its loaded pools."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    return derived_combinations(timings=rules.timings, metres=rules.metres, heads=rules.heads)
+
+
+def drawn_combination(draw: FrameDraw) -> Combination:
+    return Combination(mode=draw.mode, metre=tuple(draw.metre), timing=draw.timing, head=draw.head)
+
+
+def combination_draw(genre: PassageGenre, combination: Combination) -> FrameDraw:
+    """The draw of the lowest seed in the genre's sweep that takes this combination -- read from the draw alone, as a
     pre-registration reads its seeds (S11.12)."""
-    found = [d for d in (drawn_frame(slice_name=SLICE, seed=s, mode=mode) for s in SEEDS)
-             if (d.timing, d.head) == (timing, head)]
-    assert found, f"no seed in {SEEDS} draws {mode} {timing} head {head}; widen the sweep"
+    seeds = genre.expected.seeds
+    found = [d for d in (drawn_frame(slice_name=genre.slice, seed=s, mode=combination.mode) for s in seeds)
+             if drawn_combination(d) == combination]
+    assert found, f"no seed in {seeds} draws {combination}; widen the sweep"
     return found[0]
 
 
-def gate_placements() -> list[tuple[str, FrameDraw, FramePlan]]:
-    """The fourteen gate placements: every combination of each gate key's mode, placed in that key."""
-    return [(key, draw, place(draw=draw, home_key=key)) for key in GATE
-            for draw in (combination_draw(*c) for c in COMBINATIONS if c[0] == parse_key(key)[1])]
+def gate_placements(genre: PassageGenre) -> list[tuple[str, FrameDraw, FramePlan]]:
+    """The gate placements: every combination of each gate key's mode, placed in that key, in that order."""
+    return [(key, draw, place(genre, draw=draw, home_key=key)) for key in genre.expected.gate
+            for draw in (combination_draw(genre, c) for c in combinations(genre) if c.mode == parse_key(key)[1])]
 
 
-def place(*, draw: FrameDraw, home_key: str) -> FramePlan:
-    """`draw` placed in `home_key` on the slice's own instrument."""
-    return placed_frame(draw=draw, home_key=home_key, open_strings=OPEN_STRINGS, compass=COMPASS,
-                        walk_grammar=WALK_GRAMMAR)
+def place(genre: PassageGenre, *, draw: FrameDraw, home_key: str) -> FramePlan:
+    """`draw` placed in `home_key` on the genre's own instrument."""
+    return placed_frame(draw=draw, home_key=home_key, open_strings=genre.open_strings, compass=genre.compass,
+                        walk_grammar=genre.walk_grammar)
 
 
+def fifth_lower(genre: PassageGenre, plan: FramePlan) -> FramePlan:
+    """The swap test's TWIN (S11.9): `plan`'s draw placed a fifth lower -- in the key a fifth below, on the genre's
+    instrument shifted a fifth down, its compass and open strings `SHIFT` semitones lower, built here and never read
+    from another instrument's file."""
+    return placed_frame(draw=plan.draw, home_key=subdominant(plan.home_key),
+                        open_strings=frozenset(p + SHIFT for p in genre.open_strings),
+                        compass=(genre.compass[0] + SHIFT, genre.compass[1] + SHIFT), walk_grammar=genre.walk_grammar)
+
+
+# ------------------------------------------------------------------------------------------ the walk census
 @functools.lru_cache(maxsize=None)
-def grammar() -> WalkGrammar:
-    return load_walk_grammar(slice_name=WALK_GRAMMAR)
+def grammar(genre: PassageGenre) -> WalkGrammar:
+    return load_walk_grammar(slice_name=genre.walk_grammar)
 
 
-def plan_rules(plan: FramePlan) -> tuple[tuple[BarRule, ...], list[dict[State, float]]]:
+def plan_rules(genre: PassageGenre, plan: FramePlan) -> tuple[tuple[BarRule, ...], list[dict[State, float]]]:
     """The placed plan's bar rules under its own conditioning, and the backward pass over them."""
     rules = bar_rules(plan=plan.walk, admits=plan.walk.admits, guarded=plan.walk.guarded)
-    return rules, backward(rules=rules, grammar=grammar())
+    return rules, backward(rules=rules, grammar=grammar(genre))
 
 
-def forward(rules: tuple[BarRule, ...], beta: list[dict[State, float]],
+def forward(genre: PassageGenre, rules: tuple[BarRule, ...], beta: list[dict[State, float]],
             clean: Callable[[int, int], bool] | None = None) -> list[dict[State, int]]:
     """Per bar (index 0 is bar 1), how many walks reach each live state -- only through bars whose root
     `clean(bar, root)` passes, when it is given."""
@@ -91,7 +418,7 @@ def forward(rules: tuple[BarRule, ...], beta: list[dict[State, float]],
         reached: dict[State, int] = {}
         for state, n in counts[k].items():
             for root in rules[k + 1].roots:
-                stepped = step(rule=rules[k], following=rules[k + 1], grammar=grammar(), state=state, root=root)
+                stepped = step(rule=rules[k], following=rules[k + 1], grammar=grammar(genre), state=state, root=root)
                 if stepped is not None and stepped[1] in beta[k + 1] and ok(k + 2, root):
                     reached[stepped[1]] = reached.get(stepped[1], 0) + n
         counts.append(reached)
@@ -115,8 +442,8 @@ def key_at(plan: FramePlan, bar: int) -> str:
     return next(r.key for r in plan.walk.regions if r.first_bar <= bar <= r.last_bar)
 
 
-def section_paths(rules: tuple[BarRule, ...], beta: list[dict[State, float]], counts: list[dict[State, int]],
-                  first: int, last: int) -> set[tuple[int, ...]]:
+def section_paths(genre: PassageGenre, rules: tuple[BarRule, ...], beta: list[dict[State, float]],
+                  counts: list[dict[State, int]], first: int, last: int) -> set[tuple[int, ...]]:
     """Every root path bars `first`..`last` take on some walk."""
     found: set[tuple[int, ...]] = set()
 
@@ -125,7 +452,7 @@ def section_paths(rules: tuple[BarRule, ...], beta: list[dict[State, float]], co
             found.add(path)
             return
         for root in rules[bar].roots:
-            stepped = step(rule=rules[bar - 1], following=rules[bar], grammar=grammar(), state=state, root=root)
+            stepped = step(rule=rules[bar - 1], following=rules[bar], grammar=grammar(genre), state=state, root=root)
             if stepped is not None and stepped[1] in beta[bar]:
                 extend(bar + 1, stepped[1], path + (root,))
 

@@ -885,15 +885,25 @@ commit-5 restatements for V1.1's owner: every restated record and its provenance
   after commits 2, 5 and 6 every violin id and every must-reject still exists, modulo the genre prefix; and a check
   asserts that the `COMBINATIONS` derived from the pools EQUAL the expectation file's keys, so a pool change fails
   instead of silently changing coverage.
-- **Commit 5's test edits, enumerated** (Chaz fix 1, preservation P4). G1, G4, G5 and G7 change keyword-only
-  signatures and the `SurfaceRules` shape; the call sites restated (the violin's values passed from its rules, never
-  as literals; every count stays exact, only the assertions' form changes):
-  - `solo_line_frame_census_test.py:196, 208, 234, 252` (`coordinates`, `frame_admits`, `ranks_hold`);
-  - `solo_line_frame_fixtures.py:109` (`ranks_hold`);
-  - `solo_line_frame_rules_test.py:34, 66` (`rules.heads`, `pools.head.options`);
-  - `solo_line_passage_rules_test.py:37-41, 45-52, 83-91, 125-128` (the tuple `fall`; the match strings
-    `"its bass ONCE, on slot 1"`; the paths `figures.fall.value` and `head.1`);
-  - `solo_line_passage_test.py:176, 189, 193`.
+- **Commit 5's test edits, enumerated** (Chaz fix 1, preservation P4; restated at commit 2 by function and
+  expectation key, the harness having moved the literals into `tests/fixtures/passage/violin_prelude.yaml`). G1, G4,
+  G5 and G7 change keyword-only signatures and the `SurfaceRules` shape, and G3 the heads' (per metre); the call
+  sites restated (the violin's values passed from its rules, never as literals; every count stays exact, only the
+  assertions' form changes):
+  - `solo_line_frame_census_test.py`: `_fixture_a` (`coordinates`, `frame_admits`), `_fixture_b` (`frame_admits`),
+    `check_fixture_b_walks_without_condition_two_and_no_walk_is_rank_clean` (`ranks_hold`);
+  - `solo_line_frame_fixtures.py`: `ranks_clean` (`ranks_hold`); `derived_combinations` and `combinations` (G3: a
+    draw's heads become its metre's own);
+  - `solo_line_frame_test.py`: `check_a_pool_the_expectation_file_does_not_state_refuses` (it grows `rules.heads`);
+  - `solo_line_frame_rules_test.py`: `check_the_committed_rules_load` (`rules.heads`), and the expectation file's
+    `rules.heads` and `must_reject.records.one_witness` (the path `pools.head.options`);
+  - `solo_line_passage_rules_test.py`: `check_the_committed_surface_loads` with the expectation file's `surface`
+    block (the tuple `fall`, `summit_run`, `heads`); the file's `must_reject.cycles.falls[].refuses` (the match
+    strings `"its bass ONCE, on slot 1"`), `must_reject.fill` (the paths `figures.fall.value` and `head.1`) and
+    `must_reject.opening_head.head`;
+  - `solo_line_passage_test.py`: `check_the_opening_class_accepts_and_rejects_bach` and `_each_gate_head` with
+    `check_every_gate_head_is_the_class_with_no_x_step_x` (`rules.heads`, `surface.heads[head]`);
+    `check_the_summit_is_a_run_to_the_apex_over_d_resolving_to_v` (`summit_run`).
 - **Reach:** the union over genres; `_GOVERNED` unchanged in scope; cello-only branches per §5.4.
 - **Swap:** −7 for both instruments; the cello's twin already matches every bar in the prototype census.
 - **New must-rejects:** G2's (4/4 bass at slots 1 and 5; slots 1 and 7), with V1's two fall must-reject cycles kept

@@ -1,0 +1,28 @@
+# tests/fixtures/passage/
+
+The EXPECTATIONS of the passage-engine test harness (`tests/solo_line_frame_fixtures.py`;
+`docs/Tier3_Design/cello_prelude_passage.md` §7.10): one `<slice>.yaml` per roster genre whose `line_engine:` is
+`passage`, named for the slice that genre names in `plan_models:`.
+
+- **Found through the roster, never by a name in code** (M010). `passage_genres()` reads every passage-engine genre
+  (`genre_fixture.engine_genres`) and pairs it with the file of its slice. A genre without a file, a file no genre's
+  slice names, and two genres on one slice each refuse at import.
+- **Exact.** Every number, key, pitch, seed, combination and text a harness test asserts or builds a fixture from
+  lives here: the census counts, the pins and coordinates, the registered pieces' paths and bars, the summits, the
+  committed rules as the loader types them. An edit here changes what the engine is held to; it is never a tolerance.
+  The frame's vocabulary (the Q11 section roles, numerals, figures, timings) and its laws stay in the tests.
+- **Held to its shape** (`expected_from`): every table and probe stated, nothing else; each placement row, probe and
+  declared must-reject stating exactly its keys.
+- **`combinations`** must EQUAL, in order, the combinations the harness derives from the slice's loaded pools
+  (mode x metre x timing[mode] x head): a pool change fails until its combinations are measured and stated here.
+- **`must_reject`** declares the engine's must-rejects built from this genre's own values (`MUST_REJECT` names the
+  kinds and their keys). Each runs under every genre declaring it; every kind must be declared by at least one genre,
+  so adding a genre never costs the engine a fixture.
+
+Spelling: a pitch is `midi_name`'s sharp spelling (C4 = 60); lists of pitches, numerals and a bar's notes are
+space-separated; a combination is `<mode> <metre> <timing> <head>`; a placement `<gate key> <combination>`; a bar is
+1-based.
+
+| File | Genre's slice | Provenance |
+|---|---|---|
+| `violin_prelude.yaml` | `violin_prelude` | V1's measured numbers (`violin_prelude.md` §11.4, §11.5, §11.11, §11.12), moved verbatim from the tests at the cello rewrite's commit 2 |

@@ -103,6 +103,21 @@ def form_field(*, form: str, field: str) -> str:
     return found[0]
 
 
+def engine_genres(*, form: str, engine: str) -> tuple[tuple[str, dict], ...]:
+    """Every roster genre on the `form` technique whose `line_engine:` is `engine`, as (file stem, its doc), in stem
+    order -- for a HARNESS that runs every genre an engine stands behind, where `engine_field` wants the one value
+    they share and so refuses the moment two differ (`tests/solo_line_frame_fixtures.passage_genres`). Compound
+    stems are included, as `engine_field` reads them. Read from the roster, never written in a test (M010); none
+    refuses, naming the engine."""
+    docs = [(p.stem, yaml.safe_load(p.read_text(encoding="utf-8"))) for p in sorted(_GENRES.glob("*.yaml"))]
+    found = tuple((stem, doc) for stem, doc in docs if isinstance(doc, dict) and doc.get("form") == form
+                  and doc.get("line_engine") == engine)
+    assert found, (
+        f"no roster genre on the {form!r} Form names the {engine!r} line engine, so a harness of that engine has "
+        f"nothing to run -- name an engine a genre declares")
+    return found
+
+
 def engine_field(*, form: str, engine: str, field: str) -> object:
     """The one value the roster's genres on the `form` technique give `field` when their `line_engine:` is
     `engine` -- `form_field` narrowed to one engine, for a Form that more than one line engine stands behind

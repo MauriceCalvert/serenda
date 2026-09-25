@@ -1015,7 +1015,10 @@ resolution (no compose) resolves it: 3/4, the `passage` engine, the cello walk g
 Now that a genre names the slice, the step-4 stand-ins go:
 - the frame and passage test fixtures read the slice, the walk grammar and the instrument off the roster's
   passage-engine genre (`engine_field`; the instrument is the one voice its consort binds), and the engine's
-  name off `PassageEngine.name`;
+  name off `PassageEngine.name`. *(Since the cello rewrite's test harness, `cello_prelude_passage.md` §7.10: off
+  EVERY passage-engine genre, `genre_fixture.engine_genres`, one `PassageGenre` each, every test run once per
+  genre; the exact numbers of steps 4–5 are the genre's `tests/fixtures/passage/<slice>.yaml`, this slice's
+  `violin_prelude.yaml`.)*
 - the two `_population.yaml` files no longer restate an instrument: the consort is its one definition (A007).
 The valve now requires EVERY slice a `solo_line` genre reads, its `plan_models:` and its `walk_grammar:`, to
 declare a population. Its must-reject fixture is a solo line planning from, walking on, or naming no slice that
@@ -1181,7 +1184,8 @@ Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
      - Chaz's walker G4→C4 cannot walk even without (2), because its region has no V→I (`fixb_search.py`).
    - **The minor-late `FrameDraw`** must be refused.
    - *(Built, step 4.)* Every count equals §11.11, exactly, from the built code (`tests/solo_line_frame_census_test.py`,
-     `_swap_test.py`, `_test.py`, `_rules_test.py`): the fourteen gate placements on candidate #1 with §11.4's
+     `_swap_test.py`, `_test.py`, `_rules_test.py`; the numbers held in `tests/fixtures/passage/violin_prelude.yaml`
+     since the harness, `cello_prelude_passage.md` §7.10): the fourteen gate placements on candidate #1 with §11.4's
      pins, T, D and apex; walks 31,020 / 38,544 (B), 31,020 / 24,090 (G), 31,020 / 38,544 (B♭), 58,724 (B minor),
      505,924 in all; the registered four's root paths per section; the anchors on every walk and on every walk
      `draw_walk` draws for seeds 1000-1039; (a) and (b) on every walk; fixture (a) with bar 8 {III, VII} and bar 9
@@ -1202,7 +1206,8 @@ Modules stay ≤ 80 SLOC and functions ≤ 30 statements, with unique names.
      `designer_r1/dline.one_line_segments` reads floats, and the built P1 needs Fractions (§11.8, the
      step-3 note; `scratchpad/build/bach_real.py` is the exact reading).
    - *(Built, step 5.)* Every count equals §11.11, exactly, from the built code
-     (`tests/solo_line_passage_census_test.py`, `_test.py`, `_rules_test.py`, `_reach_test.py`). The census is an
+     (`tests/solo_line_passage_census_test.py`, `_test.py`, `_rules_test.py`, `_reach_test.py`; the numbers held in
+     `tests/fixtures/passage/violin_prelude.yaml` since the harness, `cello_prelude_passage.md` §7.10). The census is an
      exact dynamic programme over walk state × colour × rank state (× the bar written and the identical-bar run),
      each bar written by the surface's own `bar_surface` under the chord it sounds -- the realised triad, or the
      applied dominant on its root where `solo_line_quality.applied_chord` licenses one and its share is above

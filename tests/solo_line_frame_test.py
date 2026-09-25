@@ -1,90 +1,138 @@
-"""The frame DRAW and its trace (`docs/Tier3_Design/violin_prelude.md` S11.6, S11.12).
+"""The frame DRAW and its trace (`docs/Tier3_Design/violin_prelude.md` S11.6, S11.12), for every genre on the passage
+engine -- and the HARNESS that runs them (`tests/solo_line_frame_fixtures.py`, `cello_prelude_passage.md` S7.10).
 
 A draw is key-free and memoized: one seed and mode give one frame, every time. It draws only what its mode's
-pools offer (minor never leaves late), its sections are the rules' in the Q11 order with their bars, and its
-one trace line states everything a pre-registration reads -- the timing and the head's length -- so the
-seeds 1000-1039 are swept into the trace here. The placement's own plan states its walk conditioning: the
-guard covers every fall bar but each passage's first, and only the departure may carry applied dominants.
+pools offer (the violin's minor never leaves early), its sections are the rules' in the Q11 order with their bars, and
+its one trace line states everything a pre-registration reads -- the metre, the timing and the head's length -- so the
+genre's seed sweep is swept into the trace here. The placement's own plan states its walk conditioning: the guard
+covers every fall bar but each passage's first, and only the sections the rules mark `applied` may carry applied
+dominants.
+
+The harness holds itself: the combinations DERIVED from each genre's pools equal its expectation file's (a pool the
+file does not state refuses); every passage genre pairs with exactly one expectation file (a missing or a stray file
+refuses); a file off its shape refuses; and every declared must-reject kind has a genre declaring it (a kind no genre
+declares refuses).
 """
 from __future__ import annotations
 
+import copy
 import typing
 from dataclasses import replace
 
 import pytest
+import yaml
 
 from common.domain import FrameDraw, FrameWalkView, WalkPlan
 from composition_model.solo_line_frame import drawn_frame, frame_draw
+from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_trace import draw_line, placed_lines
-from tests.solo_line_frame_fixtures import SEEDS, SLICE, combination_draw, place
+from tests.solo_line_frame_fixtures import (EXPECTATIONS, GENRES, Combination, PassageGenre, combination_draw,
+                                            combinations, declared, derived_combinations, each_genre,
+                                            expectation_path, expected_from, names, paired, place, placement_of)
 
-_ORDER = ("head", "statement", "home", "M1", "M2", "approach", "summit", "arrival", "return", "final")
+
+def _first(genre: PassageGenre) -> Combination:
+    return next(iter(genre.expected.combinations))
 
 
-def check_a_draw_is_memoized_and_key_free() -> None:
-    first = drawn_frame(slice_name=SLICE, seed=1000, mode="major")
-    assert drawn_frame(slice_name=SLICE, seed=1000, mode="major") is first
-    assert frame_draw(slice_name=SLICE, seed=1000, mode="major", metre=first.metre, timing=first.timing,
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_draw_is_memoized_and_key_free(genre: PassageGenre) -> None:
+    seed, mode = genre.expected.seeds[0], _first(genre).mode
+    first = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
+    assert drawn_frame(slice_name=genre.slice, seed=seed, mode=mode) is first
+    assert frame_draw(slice_name=genre.slice, seed=seed, mode=mode, metre=first.metre, timing=first.timing,
                       head=first.head) == first
 
 
-@pytest.mark.parametrize("mode", ["major", "minor"])
-def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(mode: str) -> None:
+def _each_mode() -> list[object]:
+    return [pytest.param(genre, mode, id=f"{genre.stem}-{mode}") for genre in GENRES
+            for mode in dict.fromkeys(c.mode for c in genre.expected.combinations)]
+
+
+@pytest.mark.parametrize("genre, mode", _each_mode())
+def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(genre: PassageGenre, mode: str) -> None:
+    offered = {(c.metre, c.timing, c.head) for c in genre.expected.combinations if c.mode == mode}
     lines = []
-    for seed in SEEDS:
-        draw = drawn_frame(slice_name=SLICE, seed=seed, mode=mode)
+    for seed in genre.expected.seeds:
+        draw = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
         line = draw_line(draw=draw)
-        assert (draw.metre, draw.head) in {((3, 4), 1), ((3, 4), 2)}
-        assert draw.timing in (("early", "late") if mode == "major" else ("early",))
-        assert f"seed {seed} {mode}, 3/4, timing {draw.timing}, head {draw.head};" in line and line.endswith(
+        assert (draw.metre, draw.timing, draw.head) in offered
+        metre = f"{draw.metre[0]}/{draw.metre[1]}"
+        assert f"seed {seed} {mode}, {metre}, timing {draw.timing}, head {draw.head};" in line and line.endswith(
             f"; {draw.bars} bars")
         lines.append(line)
     assert len(set(lines)) == len(lines)
 
 
-@pytest.mark.parametrize("timing, head, bars", [("early", 1, 22), ("early", 2, 24), ("late", 1, 27),
-                                                ("late", 2, 29)])
-def check_the_sections_are_the_q11_order_with_their_bars(timing: str, head: int, bars: int) -> None:
-    draw = combination_draw("major", timing, head)
-    assert [role for role, _b in draw.roles] == [r for r in _ORDER if timing == "late" or r != "home"]
+def _each_length() -> list[object]:
+    """Each (metre, timing, head) once, drawn in the first combination that takes it; its id
+    `<stem>-<timing>-<head>-<bars>`."""
+    params: list[object] = []
+    for genre in GENRES:
+        first: dict[tuple, tuple[Combination, int]] = {}
+        for combination, bars in genre.expected.combinations.items():
+            first.setdefault((combination.metre, combination.timing, combination.head), (combination, bars))
+        params += [pytest.param(genre, c, bars, id=f"{genre.stem}-{c.timing}-{c.head}-{bars}")
+                   for c, bars in first.values()]
+    return params
+
+
+@pytest.mark.parametrize("genre, combination, bars", _each_length())
+def check_the_sections_are_the_q11_order_with_their_bars(genre: PassageGenre, combination: Combination,
+                                                         bars: int) -> None:
+    expected = genre.expected.rules
+    draw = combination_draw(genre, combination)
+    assert [role for role, _b in draw.roles] == [r for r in expected.order
+                                                 if combination.timing == "late" or r not in expected.late]
     lengths = dict(draw.roles)
-    assert (lengths["head"], lengths["return"], lengths["statement"], lengths["M1"], lengths["M2"],
-            lengths["approach"], lengths["summit"], lengths["arrival"], lengths["final"]) == (
-        head, head, 5, 3, 5, 3, 1, 2, 1)
+    assert (lengths["head"], lengths["return"]) == (combination.head, combination.head)
+    assert {role: lengths[role] for role in expected.lengths} == dict(expected.lengths)
     assert draw.bars == bars
 
 
-def check_a_malformed_draw_refuses() -> None:
-    draw = combination_draw("major", "early", 1)
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_malformed_draw_refuses(genre: PassageGenre) -> None:
+    draw = combination_draw(genre, _first(genre))
     with pytest.raises(AssertionError, match="mode is one of"):
         replace(draw, mode="dorian")
     with pytest.raises(AssertionError, match="names each section once"):
         replace(draw, roles=draw.roles + (draw.roles[0],))
     with pytest.raises(AssertionError, match="a frame is drawn in a mode among"):
-        drawn_frame(slice_name=SLICE, seed=1000, mode="dorian")
+        drawn_frame(slice_name=genre.slice, seed=genre.expected.seeds[0], mode="dorian")
 
 
-def check_the_plan_states_its_walk_conditioning() -> None:
-    draw: FrameDraw = combination_draw("major", "late", 2)
-    plan = place(draw=draw, home_key="G")
+@pytest.mark.parametrize("genre", each_genre())
+def check_the_plan_states_its_walk_conditioning(genre: PassageGenre) -> None:
+    probe = genre.expected.probes["conditioning"]
+    key, combination = placement_of(probe["placement"])
+    draw: FrameDraw = combination_draw(genre, combination)
+    plan = place(genre, draw=draw, home_key=key)
     spans = {p.name: (p.first_bar, p.last_bar) for p in plan.walk.phases}
     falls = [p for p in plan.passages if p.figure == "fall"]
-    assert [p.role for p in falls] == ["statement", "M1", "approach", "arrival"]
+    assert [p.role for p in falls] == list(probe["falls"])
     assert plan.walk.guarded == frozenset(b for p in falls for b in range(p.first_bar + 1, p.last_bar + 1))
-    assert plan.walk.plain == frozenset(range(1, plan.walk.bars + 1)) - set(range(spans["M1"][0], spans["M1"][1] + 1))
+    applied = {b for role in genre.expected.rules.applied for b in range(spans[role][0], spans[role][1] + 1)}
+    assert plan.walk.plain == frozenset(range(1, plan.walk.bars + 1)) - applied
     assert set(plan.walk.admits) == {b for p in plan.passages for b in range(p.first_bar, p.last_bar + 1)}
+    degree, opens, closes = probe["block"]
     block = plan.walk.pedals[plan.walk.block]
-    assert (block.degree, block.first_bar, block.last_bar) == ("V", spans["approach"][0], spans["summit"][0])
-    assert [r.degree for r in plan.walk.regions] == ["I", "I", "V", "I"]
-    assert [r.key for r in plan.walk.regions] == ["G", "G", "D", "G"]
+    assert (block.degree, block.first_bar, block.last_bar) == (degree, spans[opens][0], spans[closes][0])
+    regions = [names(region) for region in probe["regions"]]
+    assert [r.degree for r in plan.walk.regions] == [d for d, _k in regions]
+    assert [r.key for r in plan.walk.regions] == [k for _d, k in regions]
 
 
-def check_the_placement_lines_state_the_plan() -> None:
-    plan = place(draw=combination_draw("minor", "early", 2), home_key="Bm")
-    lines = placed_lines(plan=plan)
-    assert lines[0].endswith("in Bm, T B3 D F#4 apex D6; candidate #1 (0 skipped on an empty bar)")
-    assert lines[1] == "L1 Frame keys: i Bm bars 1-7 | III D bars 8-15 | i Bm bars 16-24"
-    assert "M2 bars 11-15 pin open A4, walker below F#4 E4 D4 C#4 B3" in lines[3]
+@pytest.mark.parametrize("genre", each_genre())
+def check_the_placement_lines_state_the_plan(genre: PassageGenre) -> None:
+    probe = genre.expected.probes["placement_lines"]
+    key, combination = placement_of(probe["placement"])
+    lines = placed_lines(plan=place(genre, draw=combination_draw(genre, combination), home_key=key))
+    for index, text in probe["ends"].items():
+        assert lines[index].endswith(text), lines[index]
+    for index, text in probe["equals"].items():
+        assert lines[index] == text, lines[index]
+    for index, text in probe["contains"].items():
+        assert text in lines[index], lines[index]
 
 
 def check_the_frame_walk_view_carries_every_walk_plan_field_with_its_type() -> None:
@@ -95,3 +143,80 @@ def check_the_frame_walk_view_carries_every_walk_plan_field_with_its_type() -> N
     for name in members:
         assert name in fields, f"FrameWalkView has no {name}, so it does not satisfy WalkPlan"
         assert typing.get_type_hints(getattr(WalkPlan, name).fget)["return"] == fields[name], name
+
+
+# ------------------------------------------------------------------------------------------ the harness itself
+def _agree(genre: PassageGenre, derived: tuple[Combination, ...]) -> None:
+    stated = tuple(genre.expected.combinations)
+    assert derived == stated, (
+        f"{genre.stem}: the pools draw {derived}, the expectation file states {stated} -- a pool change changes what "
+        f"the census covers: measure every new combination, and state it")
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_the_combinations_derived_from_the_pools_equal_the_expectation_files(genre: PassageGenre) -> None:
+    _agree(genre, combinations(genre))
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_pool_the_expectation_file_does_not_state_refuses(genre: PassageGenre) -> None:
+    """A head length added to the pools, and a combination the file states dropped: each must refuse."""
+    rules = load_frame_rules(slice_name=genre.slice)
+    grown = derived_combinations(timings=rules.timings, metres=rules.metres,
+                                 heads=rules.heads + (max(rules.heads) + 1,))
+    with pytest.raises(AssertionError, match="a pool change"):
+        _agree(genre, grown)
+    with pytest.raises(AssertionError, match="a pool change"):
+        _agree(genre, combinations(genre)[:-1])
+
+
+def check_every_passage_genre_pairs_with_its_one_expectation_file() -> None:
+    assert GENRES and all(expectation_path(genre.slice).is_file() for genre in GENRES)
+    paired(slices=[genre.slice for genre in GENRES], files={p.stem for p in EXPECTATIONS.glob("*.yaml")})
+
+
+def check_a_missing_or_a_stray_expectation_file_refuses() -> None:
+    with pytest.raises(AssertionError, match="write the missing, delete the stray"):
+        paired(slices=["passage_slice"], files={"passage_slice", "stray_slice"})
+    with pytest.raises(AssertionError, match="write the missing, delete the stray"):
+        paired(slices=["passage_slice", "missing_slice"], files={"passage_slice"})
+    with pytest.raises(AssertionError, match="each genre on its own slice"):
+        paired(slices=["passage_slice", "passage_slice"], files={"passage_slice"})
+
+
+def _doc(genre: PassageGenre) -> dict:
+    return yaml.safe_load(expectation_path(genre.slice).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_an_expectation_file_off_its_shape_refuses(genre: PassageGenre) -> None:
+    """A table left out, a stray table, a probe or a row missing a key, a kind the harness does not know, and a
+    declared kind's spec with a stray key: each refuses, naming what to fix."""
+    assert expected_from(doc=_doc(genre), where="fixture") == genre.expected
+    silent = _doc(genre)
+    del silent["summits"]
+    stray = _doc(genre) | {"tolerance": 1}
+    probe = _doc(genre)
+    del probe["late_seam"]["pairs"]
+    row = _doc(genre)
+    del next(iter(row["placements"].values()))["walks"]
+    kind = _doc(genre)
+    kind["must_reject"]["hunch"] = {}
+    spec = _doc(genre)
+    first_kind = next(iter(spec["must_reject"]))
+    spec["must_reject"][first_kind] = copy.deepcopy(spec["must_reject"][first_kind]) | {"weight": 2}
+    for doc, match in ((silent, r"missing \['summits'\]"), (stray, r"stray \['tolerance'\]"),
+                       (probe, "late_seam states exactly"), (row, "placements.* states exactly"),
+                       (kind, "is none of them"), (spec, f"must_reject.{first_kind} states exactly")):
+        with pytest.raises(AssertionError, match=match):
+            expected_from(doc=doc, where="fixture")
+
+
+def check_every_must_reject_kind_is_declared_by_some_passage_genre() -> None:
+    declared(genres=GENRES)
+
+
+def check_a_kind_no_genre_declares_refuses() -> None:
+    bare = tuple(replace(genre, expected=replace(genre.expected, must_reject={})) for genre in GENRES)
+    with pytest.raises(AssertionError, match="the engine would lose them"):
+        declared(genres=bare)

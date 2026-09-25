@@ -1,25 +1,28 @@
 """The passage engine's SURFACE, read off the emitted notes (`docs/Tier3_Design/violin_prelude.md` S11.3, S11.5,
-S11.10 step 5, S11.12).
+S11.10 step 5, S11.12), for every genre on the engine (the harness, `tests/solo_line_frame_fixtures.py`: the summits,
+the registered bars and the PEDAL pieces are the genre's expectation file's).
 
 Every gate placement composed through the Form's own hooks and render on the compose's own content stream, and its
 notes read as a listener's score would be:
 
-  * the summit: D the lowest note on slot 1 and T on the next downbeat; slots 2-9 rising by step to the apex and
-    9 -> 10 falling by step; the apex the piece's unique maximum; the bar S11.5's table in every gate key;
+  * the summit: D the lowest note on slot 1 and T on the next downbeat; the summit's run rising by step to the apex
+    and falling by step from it; the apex the piece's unique maximum; the bar the genre's table in every gate key
+    (the violin's: S11.5's);
   * the opening comes back note for note; the last bar sounds one pitch at a time, its last note held;
   * the engine states the frame's draw in the trace, which a pre-registration reads (S11.12);
-  * S11.12's registered bars: each pin passage's first bar, and the openings, as the design wrote them;
+  * the registered bars: each pin passage's first bar, and the openings, as the design wrote them (S11.12);
   * the grain is stated twice (the genre's `base_subdivision:`, passages.yaml's `grain`): a brief counting another
     grain than the surface lays refuses.
 
-The Q4 opening CLASS (S11.3) is held on Bach: it accepts 1009/1 bar 1 and 1006/1 bars 1-2 and rejects 1007/1 bar 1,
-1010/1 bar 1, a one-octave fall, and a fall that puts T on a beat head (condition 6 alone). All eight gate heads
-meet it, with no x-step-x.
+The Q4 opening CLASS (S11.3) is held on Bach under each genre's span and head lengths: it accepts 1009/1 bar 1 and
+1006/1 bars 1-2 and rejects 1007/1 bar 1, 1010/1 bar 1, a one-octave fall, and a fall that puts T on a beat head
+(condition 6 alone). Every gate head meets it, with no x-step-x.
 
-THE PEDAL UNIT FIXTURE (no seed): the G and B-minor pieces on a fixed walk (`first_walk`), through the real grid,
-the surface and the checker: error-clean, their open-string PEDALs refused by `literal_repeat` without P1 and
-spared with it; the G departure's PEDAL a semitone down, on a stopped G#4, refused by the checker and by the
-surface's own backstop.
+THE PEDAL UNIT FIXTURE (no seed), under each genre declaring `pedal`: its PEDAL pieces on a fixed walk (`first_walk`),
+through the real grid, the surface and the checker: error-clean, their open-string PEDALs refused by
+`literal_repeat` without P1 and spared with it; the stopped piece's departure PEDAL a semitone down, on a stopped
+string, refused by the checker and by the surface's own backstop (the violin's: G and B minor; G's departure on a
+stopped G#4).
 """
 from __future__ import annotations
 
@@ -36,32 +39,22 @@ from common.note_event import midi_name
 from composition_model.solo_line_passage import backstop
 from composition_model.solo_line_passage_gesture import head_bars, head_faults
 from composition_model.solo_line_frame_walk import realised_triad
-from tests.solo_line_frame_fixtures import OPEN_STRINGS, combination_draw, gate_placements, place
-from tests.solo_line_passage_fixtures import (FORM, SCORING, EngineLine, compose_stream, engine_line, fixed_line,
-                                              rules)
+from tests.solo_line_frame_fixtures import (GENRES, Combination, PassageGenre, Registered, combination_draw,
+                                            declarers, declaring, each_genre, each_placement, gate_placements, place,
+                                            placement_of)
+from tests.solo_line_passage_fixtures import (FORM, EngineLine, compose_stream, engine_line, fixed_line, rules,
+                                              scoring_of)
+from theory.harmony_scale import parse_key
 from theory.metre import bar_length
 from tracer import NullTracer
 
-_SUMMITS = {"B": "F#4 D#5 E5 F#5 G#5 A#5 B5 C#6 D#6 C#6 A#5 F#5",
-            "G": "D4 B4 C5 D5 E5 F#5 G5 A5 B5 A5 F#5 D5",
-            "Bb": "F4 D5 D#5 F5 G5 A5 A#5 C6 D6 C6 A5 F5",
-            "Bm": "F#4 D5 E5 F#5 G#5 A#5 B5 C#6 D6 C#6 A#5 F#5"}
-# S11.12's registered pieces: (key, timing, head) -> {bar: its notes}.
-_REGISTERED = {
-    ("B", "early", 1): {1: "B5 G#5 F#5 E5 D#5 C#5 B4 G#4 F#4 E4 D#4 C#4",
-                        10: "A#4 C#5 F#5 C#5 F#5 C#5 A#4 C#5 A#4 C#5 F#5 C#5"},
-    ("G", "late", 2): {1: "G5 E5 D5 G5 D5 C5 B4 D5 B4 A4 G4 B4", 2: "G4 E4 D4 G4 D4 C4 B3 D4 B3 D4 C4 A3",
-                       8: "B4 D4 B3 D4 B4 D4 B3 D4 B4 D4 B3 D4", 16: "F#4 A4 D5 A4 F#4 A4 D5 A4 F#4 A4 D5 A4"},
-    ("Bb", "late", 1): {7: "F4 A#4 D5 A#4 D5 A#4 F4 A#4 F4 A#4 D5 A#4"},
-    ("Bm", "early", 2): {11: "F#4 A4 D5 A4 F#4 A4 D5 A4 F#4 A4 D5 A4"}}
-_GRAIN = Fraction(1, 16)
 _STEP = (1, 2)                     # semitones: a scale step
 
 
 @functools.lru_cache(maxsize=None)
-def _composed(index: int) -> tuple[str, FramePlan, EngineLine]:
-    key, draw, plan = gate_placements()[index]
-    return key, plan, engine_line(draw=draw, home_key=key, content=compose_stream(draw))
+def _composed(genre: PassageGenre, index: int) -> tuple[str, FramePlan, EngineLine]:
+    key, draw, plan = gate_placements(genre)[index]
+    return key, plan, engine_line(genre, draw=draw, home_key=key, content=compose_stream(draw))
 
 
 def _bars(plan: FramePlan, notes: list[Note]) -> list[list[Note]]:
@@ -73,68 +66,73 @@ def _phase(plan: FramePlan, name: str) -> tuple[int, int]:
     return next((p.first_bar, p.last_bar) for p in plan.walk.phases if p.name == name)
 
 
-def _names(text: str) -> tuple[str, ...]:
-    return tuple(text.split())
-
-
-@pytest.mark.parametrize("index", range(14))
-def check_the_summit_is_a_run_to_the_apex_over_d_resolving_to_v(index: int) -> None:
-    key, plan, line = _composed(index)
+@pytest.mark.parametrize("genre, index", each_placement())
+def check_the_summit_is_a_run_to_the_apex_over_d_resolving_to_v(genre: PassageGenre, index: int) -> None:
+    key, plan, line = _composed(genre, index)
     bars = _bars(plan, line.notes)
     summit, _last = _phase(plan, "summit")
     pitches = [n.pitch for n in bars[summit - 1]]
+    peak = 1 + genre.expected.surface.summit_run          # the apex's index: the run climbs from slot 2 (index 1)
     assert pitches[0] == plan.dominant == min(pitches) and bars[summit][0].pitch == plan.tonic == min(
         n.pitch for n in bars[summit]), f"{key}: D is not lowest on the summit's slot 1, or T on the next downbeat"
-    assert all(b - a in _STEP for a, b in zip(pitches[1:9], pitches[2:9])) and pitches[8] - pitches[9] in _STEP
-    assert pitches[8] == plan.apex and [n.pitch for n in line.notes].count(plan.apex) == 1 and max(
+    assert all(b - a in _STEP for a, b in zip(pitches[1:peak + 1], pitches[2:peak + 1])) and (
+        pitches[peak] - pitches[peak + 1] in _STEP)
+    assert pitches[peak] == plan.apex and [n.pitch for n in line.notes].count(plan.apex) == 1 and max(
         n.pitch for n in line.notes) == plan.apex, f"{key}: the apex {midi_name(plan.apex)} is not the unique maximum"
-    assert tuple(midi_name(p) for p in pitches) == _names(_SUMMITS[key])
+    assert tuple(midi_name(p) for p in pitches) == genre.expected.summits[key]
 
 
-@pytest.mark.parametrize("index", range(14))
-def check_the_opening_returns_and_the_last_bar_rises_one_pitch_at_a_time(index: int) -> None:
-    key, plan, line = _composed(index)
+@pytest.mark.parametrize("genre, index", each_placement())
+def check_the_opening_returns_and_the_last_bar_rises_one_pitch_at_a_time(genre: PassageGenre, index: int) -> None:
+    key, plan, line = _composed(genre, index)
     bars = _bars(plan, line.notes)
     head, ret = _phase(plan, "head"), _phase(plan, "return")
     assert [[n.pitch for n in b] for b in bars[head[0] - 1:head[1]]] == [
         [n.pitch for n in b] for b in bars[ret[0] - 1:ret[1]]], f"{key}: the return is not the opening"
     last = bars[-1]
-    assert len({n.onset for n in last}) == len(last) and all(n.duration == _GRAIN for n in last[:-1]) and (
+    assert len({n.onset for n in last}) == len(last) and all(
+        n.duration == genre.expected.surface.grain for n in last[:-1]) and (
         last[-1].onset + last[-1].duration == bar_length(metre=plan.draw.metre) * plan.walk.bars)
-    assert last[0].pitch == plan.tonic and last[-1].pitch == plan.tonic + rules().span
+    assert last[0].pitch == plan.tonic and last[-1].pitch == plan.tonic + rules(genre).span
 
 
-@pytest.mark.parametrize("index", range(14))
-def check_the_engine_states_its_frame_in_the_trace(index: int) -> None:
-    _key, plan, line = _composed(index)
+@pytest.mark.parametrize("genre, index", each_placement())
+def check_the_engine_states_its_frame_in_the_trace(genre: PassageGenre, index: int) -> None:
+    _key, plan, line = _composed(genre, index)
     draws = [t for t in line.trace if t.startswith("L1 Frame draw:")]
     assert len(draws) == 1 and f"seed {plan.draw.seed} {plan.draw.mode}," in draws[0]
     assert any(t.startswith("L1 Frame placed:") for t in line.trace) and any(
         t.startswith("L1 Surface:") for t in line.trace)
 
 
-def check_a_brief_at_a_grain_the_surface_does_not_lay_refuses() -> None:
+@pytest.mark.parametrize("genre", each_genre())
+def check_a_brief_at_a_grain_the_surface_does_not_lay_refuses(genre: PassageGenre) -> None:
     """The grain is stated twice, the genre's `base_subdivision:` and passages.yaml's `grain`: a brief counting any
     other grain than the one the surface lays refuses before a walk is drawn (A007 held by assert)."""
-    _key, plan, line = _composed(0)
-    assert rules().surface.grain * line.brief.base_subdivision == 1, "the committed genre and surface state one grain"
+    _key, plan, line = _composed(genre, 0)
+    assert rules(genre).surface.grain * line.brief.base_subdivision == 1, (
+        "the committed genre and surface state one grain")
     brief = replace(line.brief, base_subdivision=line.brief.base_subdivision * 2)
     bars = plan.walk.bars
     with pytest.raises(AssertionError, match="one grain is stated twice"):
-        FORM.build_spans(brief=brief, pair=None, scoring=SCORING,
+        FORM.build_spans(brief=brief, pair=None, scoring=scoring_of(genre),
                          arc=DramaturgicArc(climax_bar=1, tension_curve=[0.0] * bars, register_apex={}),
                          cadences=[], key_journey=[], total_bars=bars, content_rng=random.Random(0),
                          tracer=NullTracer())
 
 
-@pytest.mark.parametrize("combination", sorted(_REGISTERED))
-def check_the_registered_bars_are_s11_12s(combination: tuple[str, str, int]) -> None:
-    key, timing, head = combination
-    draw = combination_draw("minor" if key.endswith("m") else "major", timing, head)
-    plan = place(draw=draw, home_key=key)
-    bars = _bars(plan, engine_line(draw=draw, home_key=key, content=compose_stream(draw)).notes)
-    for number, text in _REGISTERED[combination].items():
-        assert tuple(midi_name(n.pitch) for n in bars[number - 1]) == _names(text), f"{key} bar {number}"
+def _each_registered() -> list[object]:
+    return [pytest.param(genre, registered, id=f"{genre.stem}-combination{i}") for genre in GENRES
+            for i, registered in enumerate(genre.expected.registered)]
+
+
+@pytest.mark.parametrize("genre, registered", _each_registered())
+def check_the_registered_bars_are_s11_12s(genre: PassageGenre, registered: Registered) -> None:
+    draw = combination_draw(genre, registered.combination)
+    plan = place(genre, draw=draw, home_key=registered.key)
+    bars = _bars(plan, engine_line(genre, draw=draw, home_key=registered.key, content=compose_stream(draw)).notes)
+    for number, notes in registered.bars.items():
+        assert tuple(midi_name(n.pitch) for n in bars[number - 1]) == notes, f"{registered.key} bar {number}"
 
 
 # ------------------------------------------------------------------------------------------ the Q4 opening class
@@ -146,20 +144,23 @@ def _line(first: Fraction, spans: list[tuple[int, Fraction]]) -> list[tuple[Frac
     return out
 
 
+_SIXTEENTH, _EIGHTH = Fraction(1, 16), Fraction(1, 8)
+
+
 def _sixteenths(pitches: list[int], first: Fraction = Fraction(0)) -> list[tuple[Fraction, Fraction, int]]:
-    return _line(first, [(p, _GRAIN) for p in pitches])
+    return _line(first, [(p, _SIXTEENTH) for p in pitches])
 
 
-_EIGHTH = Fraction(1, 8)
 _C, _E, _G, _EB, _B = (0, 4, 7), (4, 8, 11), (7, 11, 2), (3, 7, 10), (11, 3, 6)
 # Bach's own openings (canonical.db, one line; `scratchpad/build/step5/extract_heads.py`): (notes, T, triad, metre,
 # the next bar's first pitch).
 _BACH = {
     "1009/1 bar 1": (_line(Fraction(0), [(60, _EIGHTH)]) + _sixteenths([59, 57, 55, 53, 52, 50, 48, 43, 40, 43],
                                                                       _EIGHTH), 36, _C, (3, 4), 36),
-    "1006/1 bars 1-2": (_line(_EIGHTH, [(88, _GRAIN), (87, _GRAIN), (88, _EIGHTH), (83, _EIGHTH), (80, _EIGHTH),
-                                        (83, _EIGHTH), (76, _GRAIN), (78, _GRAIN), (76, _GRAIN), (75, _GRAIN),
-                                        (76, _EIGHTH), (71, _EIGHTH), (68, _EIGHTH), (71, _EIGHTH)]), 64, _E, (3, 4), 64),
+    "1006/1 bars 1-2": (_line(_EIGHTH, [(88, _SIXTEENTH), (87, _SIXTEENTH), (88, _EIGHTH), (83, _EIGHTH),
+                                        (80, _EIGHTH), (83, _EIGHTH), (76, _SIXTEENTH), (78, _SIXTEENTH),
+                                        (76, _SIXTEENTH), (75, _SIXTEENTH), (76, _EIGHTH), (71, _EIGHTH),
+                                        (68, _EIGHTH), (71, _EIGHTH)]), 64, _E, (3, 4), 64),
     "1007/1 bar 1": (_sixteenths([43, 50, 59, 57, 59, 50, 59, 50] * 2), 43, _G, (4, 4), 43),
     "1010/1 bar 1": (_line(Fraction(0), [(p, _EIGHTH) for p in (39, 63, 58, 55, 58, 51, 55, 46)]), 39, _EB, (4, 4), 39),
     "a one-octave fall": (_sixteenths([71, 68, 66, 64, 63, 61, 59, 61, 63, 64, 66, 68]), 59, _B, (3, 4), 59),
@@ -169,11 +170,15 @@ _ACCEPTED = ("1009/1 bar 1", "1006/1 bars 1-2")
 _CONDITION_SIX = "T on a beat head"          # S11.3: it fails condition 6 and nothing else
 
 
-@pytest.mark.parametrize("name", sorted(_BACH))
-def check_the_opening_class_accepts_and_rejects_bach(name: str) -> None:
+def _each_bach() -> list[object]:
+    return [pytest.param(genre, name, id=f"{genre.stem}-{name}") for genre in GENRES for name in sorted(_BACH)]
+
+
+@pytest.mark.parametrize("genre, name", _each_bach())
+def check_the_opening_class_accepts_and_rejects_bach(genre: PassageGenre, name: str) -> None:
     notes, tonic, triad, metre, following = _BACH[name]
-    faults = head_faults(notes=notes, tonic=tonic, triad=frozenset(triad), span=rules().span, metre=metre,
-                         lengths=rules().heads, following=following)
+    faults = head_faults(notes=notes, tonic=tonic, triad=frozenset(triad), span=rules(genre).span, metre=metre,
+                         lengths=rules(genre).heads, following=following)
     if name in _ACCEPTED:
         assert not faults, f"{name} must be accepted, but fails conditions {faults}"
         return
@@ -181,49 +186,65 @@ def check_the_opening_class_accepts_and_rejects_bach(name: str) -> None:
     assert name != _CONDITION_SIX or faults == [6], f"{name} must fail condition 6 alone, fails {faults}"
 
 
-@pytest.mark.parametrize("key", ["B", "G", "Bb", "Bm"])
-@pytest.mark.parametrize("head", [1, 2])
-def check_every_gate_head_is_the_class_with_no_x_step_x(key: str, head: int) -> None:
-    plan = place(draw=combination_draw("minor" if key.endswith("m") else "major", "early", head), home_key=key)
-    bar = bar_length(metre=plan.draw.metre)
-    pitches = [p for b in head_bars(key=key, tonic=plan.tonic, span=rules().span, figure=rules().surface.heads[head],
-                                    grain=rules().surface.grain, bar=bar) for p in b]
+def _each_gate_head() -> list[object]:
+    return [pytest.param(genre, head, key, id=f"{genre.stem}-{head}-{key}") for genre in GENRES
+            for key in genre.expected.gate for head in genre.expected.rules.heads]
+
+
+@pytest.mark.parametrize("genre, head, key", _each_gate_head())
+def check_every_gate_head_is_the_class_with_no_x_step_x(genre: PassageGenre, head: int, key: str) -> None:
+    combination: Combination = next(c for c in genre.expected.combinations
+                                    if c.mode == parse_key(key)[1] and c.head == head)
+    plan = place(genre, draw=combination_draw(genre, combination), home_key=key)
+    bar, grain = bar_length(metre=plan.draw.metre), rules(genre).surface.grain
+    pitches = [p for b in head_bars(key=key, tonic=plan.tonic, span=rules(genre).span,
+                                    figure=rules(genre).surface.heads[head], grain=grain, bar=bar) for p in b]
     triad = realised_triad(key=key, root=plan.tonic % 12)
-    assert not head_faults(notes=_sixteenths(pitches), tonic=plan.tonic, triad=triad, span=rules().span,
-                           metre=plan.draw.metre, lengths=rules().heads, following=plan.tonic)
+    assert not head_faults(notes=_line(Fraction(0), [(p, grain) for p in pitches]), tonic=plan.tonic, triad=triad,
+                           span=rules(genre).span, metre=plan.draw.metre, lengths=rules(genre).heads,
+                           following=plan.tonic)
     assert not [i for i in range(len(pitches) - 2) if pitches[i] == pitches[i + 2] and
                 0 < abs(pitches[i + 1] - pitches[i]) <= 2], f"{key} h{head}: an x-step-x in {pitches}"
 
 
 # ------------------------------------------------------------------------------------------ the PEDAL unit fixture
-def _plan(key: str, timing: str, head: int) -> FramePlan:
-    return place(draw=combination_draw("minor" if key.endswith("m") else "major", timing, head), home_key=key)
+def _plan(genre: PassageGenre, placement: object) -> FramePlan:
+    key, combination = placement_of(placement)
+    return place(genre, draw=combination_draw(genre, combination), home_key=key)
 
 
-@pytest.mark.parametrize("key, timing, head", [("G", "late", 2), ("Bm", "early", 2)])
-def check_the_pedal_pieces_on_a_fixed_walk_pass_the_checker_with_p1(key: str, timing: str, head: int) -> None:
-    plan = _plan(key, timing, head)
-    notes, grid = fixed_line(plan)
-    kwargs = dict(notes=notes, metre=plan.draw.metre, voice_ranges=SCORING.voice_compass(), harmonic_grid=grid,
-                  voice_bodies=SCORING.voice_bodies(), cadence_onsets=())
-    assert not [f for f in _check_piece(open_strings=SCORING.voice_open_strings(), **kwargs) if f.severity == "error"]
+def _each_pedal_piece() -> list[object]:
+    return [pytest.param(genre, piece, id=f"{genre.stem}-{key}-{combination.timing}-{combination.head}")
+            for genre in declarers("pedal") for piece in genre.expected.must_reject["pedal"]["pieces"]
+            for key, combination in (placement_of(piece),)]
+
+
+@pytest.mark.parametrize("genre, piece", _each_pedal_piece())
+def check_the_pedal_pieces_on_a_fixed_walk_pass_the_checker_with_p1(genre: PassageGenre, piece: str) -> None:
+    plan, scoring = _plan(genre, piece), scoring_of(genre)
+    key = plan.home_key
+    notes, grid = fixed_line(genre, plan)
+    kwargs = dict(notes=notes, metre=plan.draw.metre, voice_ranges=scoring.voice_compass(), harmonic_grid=grid,
+                  voice_bodies=scoring.voice_bodies(), cadence_onsets=())
+    assert not [f for f in _check_piece(open_strings=scoring.voice_open_strings(), **kwargs) if f.severity == "error"]
     assert any(f.kind == "literal_repeat" for f in _check_piece(open_strings=None, **kwargs)), (
         f"{key}: without P1 the open-string PEDAL is a literal repeat -- if it is not, the fixture tests nothing")
 
 
-def check_the_stopped_pedal_is_refused_by_the_checker_and_the_backstop() -> None:
-    plan = _plan("G", "late", 2)
-    notes, _grid = fixed_line(plan)
+@pytest.mark.parametrize("genre", declaring("pedal"))
+def check_the_stopped_pedal_is_refused_by_the_checker_and_the_backstop(genre: PassageGenre) -> None:
+    plan, scoring = _plan(genre, genre.expected.must_reject["pedal"]["stopped"]), scoring_of(genre)
+    notes, _grid = fixed_line(genre, plan)
     first, last = _phase(plan, "M2")
     bar = bar_length(metre=plan.draw.metre)
     pedal = [n for n in notes if first - 1 <= n.onset // bar < last]
-    assert {n.pitch for n in pedal} & OPEN_STRINGS, "the departure's PEDAL is on an open string"
-    backstop(notes=pedal, metre=plan.draw.metre, open_strings=OPEN_STRINGS)
+    assert {n.pitch for n in pedal} & genre.open_strings, "the departure's PEDAL is on an open string"
+    backstop(notes=pedal, metre=plan.draw.metre, open_strings=genre.open_strings)
     stopped = [replace(n, pitch=n.pitch - 1) for n in pedal]
-    assert not {n.pitch for n in stopped} & OPEN_STRINGS
-    faults = _check_piece(notes=stopped, metre=plan.draw.metre, voice_ranges=SCORING.voice_compass(),
-                         voice_bodies=SCORING.voice_bodies(), open_strings=SCORING.voice_open_strings(),
+    assert not {n.pitch for n in stopped} & genre.open_strings
+    faults = _check_piece(notes=stopped, metre=plan.draw.metre, voice_ranges=scoring.voice_compass(),
+                         voice_bodies=scoring.voice_bodies(), open_strings=scoring.voice_open_strings(),
                          cadence_onsets=())
     assert any(f.kind == "literal_repeat" and f.severity == "error" for f in faults)
     with pytest.raises(AssertionError, match="closed a loop the literal-repeat gate refuses"):
-        backstop(notes=stopped, metre=plan.draw.metre, open_strings=OPEN_STRINGS)
+        backstop(notes=stopped, metre=plan.draw.metre, open_strings=genre.open_strings)

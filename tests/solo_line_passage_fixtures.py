@@ -1,6 +1,7 @@
-"""What the passage engine's SURFACE tests share (`docs/Tier3_Design/violin_prelude.md` S11.10 step 5): the rules,
-the exact SURFACE CENSUS, a line on a fixed walk, and a line through the engine's own hooks, the Form's render and
-the real checker.
+"""What the passage engine's SURFACE tests share, for every genre on the engine (`docs/Tier3_Design/violin_prelude.md`
+S11.10 step 5; the harness, `tests/solo_line_frame_fixtures.py` and `cello_prelude_passage.md` S7.10): the rules, the
+exact SURFACE CENSUS, a line on a fixed walk, and a line through the engine's own hooks, the Form's render and the
+real checker. Each takes the `PassageGenre` it runs for: its slice, walk grammar, grain and instrument.
 
 THE SURFACE CENSUS is an exact dynamic programme over walk state x rank state x M1 colour: every walk the placed
 plan admits (the walk chain's own `step` from `start_state` through the live states of `backward`), and at every
@@ -23,6 +24,7 @@ NOT collected (no `_test` suffix).
 """
 from __future__ import annotations
 
+import functools
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,6 +33,7 @@ from pathlib import Path
 
 from common.constants import PITCH_CLASS_NAMES, SEED_CONTENT_VARIANT_SALT
 from common.domain import (DramaturgicArc, FormalPlan, FrameDraw, FramePlan, Note, ResolvedBrief)
+from common.domain_frame_rules import FrameRules
 from composition_model.base import PlanSpans
 from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_frame_rules import load_frame_rules
@@ -41,15 +44,13 @@ from composition_model.solo_line_quality import applied_chord, load_applied
 from composition_model.solo_line_walk import State, start_state, step
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS, natural_scale
 from composition_model.solo_line_walk_rules import BarRule
-from driver_scoring import scoring_from_instrumentation
+from driver_scoring import Scoring, scoring_from_instrumentation
 from planner.key_journey_resolver import resolve_journey
-from tests.solo_line_frame_fixtures import (ENGINE, INSTRUMENT, SLICE, SUBDIVISION, WALK_GRAMMAR, forward, grammar,
-                                            key_at, plan_rules, walks)
+from tests.solo_line_frame_fixtures import ENGINE, PassageGenre, forward, grammar, key_at, plan_rules, walks
 from theory.grid_harmony import dominant_triad_pcs, slot_at
 from theory.metre import bar_length
 from tracer import NullTracer
 
-SCORING = scoring_from_instrumentation((INSTRUMENT,))
 FORM = SoloLineModel()
 _FALLING_FIFTH = 5            # semitones up to the root a bar's root falls a fifth onto
 _PITCH_CLASSES = 12
@@ -57,8 +58,14 @@ _RUN = 3                      # a pitch this many times running, or this many id
 _SUMMIT = "summit"
 
 
-def rules():
-    return load_frame_rules(slice_name=SLICE)
+def rules(genre: PassageGenre) -> FrameRules:
+    return load_frame_rules(slice_name=genre.slice)
+
+
+@functools.lru_cache(maxsize=None)
+def scoring_of(genre: PassageGenre) -> Scoring:
+    """The genre's one voice scored on its instrument, as a compose scores it."""
+    return scoring_from_instrumentation((genre.instrument,))
 
 
 def sounded(*, key: str, root: int, applied: bool) -> frozenset[int]:
@@ -75,15 +82,15 @@ class SurfaceCensus:
     bars_written: int
 
 
-def surface_census(*, plan: FramePlan, twin: FramePlan | None) -> SurfaceCensus:
+def surface_census(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None) -> SurfaceCensus:
     """The exact surface census of `plan`, asserting S11.10 item 5's laws on every realisation, and `twin`'s
     surface a fifth lower on every one (when given)."""
-    frame, (walk_rules, beta) = rules(), plan_rules(plan)
+    frame, (walk_rules, beta) = rules(genre), plan_rules(genre, plan)
     parts = bar_parts(plan=plan, rules=frame)
     keys = [key_at(plan, bar) for bar in range(1, plan.walk.bars + 1)]
-    shares = load_applied(slice_name=WALK_GRAMMAR)
+    shares = load_applied(slice_name=genre.walk_grammar)
     cadence = next(a.first_bar for a in plan.walk.arch if a.name == CLOSE_ARCH)
-    write = _writer(plan=plan, twin=twin, parts=parts, keys=keys, cadence=cadence)
+    write = _writer(genre, plan=plan, twin=twin, parts=parts, keys=keys, cadence=cadence)
     start = start_state(rules=walk_rules)
     front: dict[tuple, int] = {}
     for colour in _colours(plan=plan, bar=1):
@@ -94,7 +101,7 @@ def surface_census(*, plan: FramePlan, twin: FramePlan | None) -> SurfaceCensus:
         reached: dict[tuple, int] = {}
         for (state, colour, rank, notes, same), count in front.items():
             for root in walk_rules[k + 1].roots:
-                stepped = step(rule=walk_rules[k], following=walk_rules[k + 1], grammar=grammar(), state=state,
+                stepped = step(rule=walk_rules[k], following=walk_rules[k + 1], grammar=grammar(genre), state=state,
                                root=root)
                 if stepped is None or stepped[1] not in beta[k + 1]:
                     continue
@@ -111,7 +118,7 @@ def surface_census(*, plan: FramePlan, twin: FramePlan | None) -> SurfaceCensus:
                     reached[key] = reached.get(key, 0) + count
         front = reached
         written += len(front)
-    return SurfaceCensus(walks=walks(forward(walk_rules, beta)), realisations=sum(front.values()),
+    return SurfaceCensus(walks=walks(forward(genre, walk_rules, beta)), realisations=sum(front.values()),
                          bars_written=written)
 
 
@@ -129,10 +136,10 @@ def _licensed(*, plan: FramePlan, rules: tuple[BarRule, ...], shares: dict, k: i
     return chord is not None and shares[leaving[1]].get(NUMERALS[degree - 1], 0.0) > 0
 
 
-def _writer(*, plan: FramePlan, twin: FramePlan | None, parts: tuple[BarPart, ...], keys: list[str],
-            cadence: int) -> Callable:
+def _writer(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None, parts: tuple[BarPart, ...],
+            keys: list[str], cadence: int) -> Callable:
     """Write bar k (0-based) under `root` and its colour after `rank`, holding it to the laws (and the twin)."""
-    frame = rules()
+    frame = rules(genre)
     twin_parts = None if twin is None else bar_parts(plan=twin, rules=frame)
     twin_keys = None if twin is None else [key_at(twin, bar) for bar in range(1, twin.walk.bars + 1)]
 
@@ -171,13 +178,13 @@ def _laws(*, plan: FramePlan, part: BarPart, notes: tuple[int, ...], cadence: in
 
 
 # ------------------------------------------------------------------------------------------ a line on a fixed walk
-def first_walk(plan: FramePlan) -> tuple[int, ...]:
+def first_walk(genre: PassageGenre, plan: FramePlan) -> tuple[int, ...]:
     """The walk that takes, bar by bar, the lowest live root: deterministic, no seed. Degrees of each bar's key."""
-    walk_rules, beta = plan_rules(plan)
+    walk_rules, beta = plan_rules(genre, plan)
     state: State = start_state(rules=walk_rules)
     roots = [state[0]]
     for k in range(len(walk_rules) - 1):
-        stepped = min((s for s in (step(rule=walk_rules[k], following=walk_rules[k + 1], grammar=grammar(),
+        stepped = min((s for s in (step(rule=walk_rules[k], following=walk_rules[k + 1], grammar=grammar(genre),
                                         state=state, root=root) for root in walk_rules[k + 1].roots)
                        if s is not None and s[1] in beta[k + 1]), key=lambda s: s[1][0])
         state = stepped[1]
@@ -185,12 +192,13 @@ def first_walk(plan: FramePlan) -> tuple[int, ...]:
     return tuple(natural_scale(rule.key).index(root) + 1 for rule, root in zip(walk_rules, roots))
 
 
-def fixed_line(plan: FramePlan) -> tuple[list[Note], object]:
+def fixed_line(genre: PassageGenre, plan: FramePlan) -> tuple[list[Note], object]:
     """`plan` on `first_walk`, plain, through the real grid, the passage line and the Form's render."""
-    grid = walk_grid(plan=plan.walk, walk=first_walk(plan), secondaries={},
+    grid = walk_grid(plan=plan.walk, walk=first_walk(genre, plan), secondaries={},
                      key_journey=[(r.first_bar, r.key) for r in plan.walk.regions], cadences=[])[1]
-    line, _states = passage_line(plan=plan, rules=rules(), grid=grid, open_strings=SCORING.voice_open_strings()[SOLO_VOICE])
-    return _render(brief=None, bars=plan.walk.bars, metre=plan.draw.metre, line=line, grid=grid), grid
+    line, _states = passage_line(plan=plan, rules=rules(genre), grid=grid,
+                                 open_strings=scoring_of(genre).voice_open_strings()[SOLO_VOICE])
+    return _render(genre, brief=None, bars=plan.walk.bars, metre=plan.draw.metre, line=line, grid=grid), grid
 
 
 # ------------------------------------------------------------------------------------------ the engine's own path
@@ -210,22 +218,24 @@ class EngineLine:
     trace: tuple[str, ...]
 
 
-def engine_line(*, draw: FrameDraw, home_key: str, content: int) -> EngineLine:
+def engine_line(genre: PassageGenre, *, draw: FrameDraw, home_key: str, content: int) -> EngineLine:
     """The piece `draw` gives in `home_key` through the Form's five hooks (dispatched to the passage engine), its
     content stream seeded `content`, and the Form's render."""
-    merged = {"plan_models": SLICE, "line_engine": ENGINE, "walk_grammar": WALK_GRAMMAR}
+    merged = {"plan_models": genre.slice, "line_engine": ENGINE, "walk_grammar": genre.walk_grammar}
     metre = FORM.pinned_metre(merged=merged, seed=draw.seed, mode=draw.mode)
     labels = FORM.journey_labels(merged=merged, mode_key=draw.mode, tonic="", dominant_label="", answer_interval=0,
                                  seed=draw.seed, scope="")
-    brief = _brief(draw=draw, home_key=home_key, metre=metre, path=resolve_journey(home_key=home_key, journey=labels))
+    brief = _brief(genre, draw=draw, home_key=home_key, metre=metre,
+                   path=resolve_journey(home_key=home_key, journey=labels))
     body, tracer = FORM.body_bars(brief=brief), Recorder()
     arc = DramaturgicArc(climax_bar=1, tension_curve=[0.0] * body, register_apex={})
     journey, cadences = FORM.plan_spine(brief=brief, pair=None, body_bars=body, jitter_rng=None, arc=arc,
-                                        scoring=SCORING, metre=metre, templates_path=Path(), inversion_interval=0,
+                                        scoring=scoring_of(genre), metre=metre, templates_path=Path(),
+                                        inversion_interval=0,
                                         cadence_rng=random.Random(content), tracer=tracer)
-    spans = FORM.build_spans(brief=brief, pair=None, scoring=SCORING, arc=arc, cadences=cadences,
+    spans = FORM.build_spans(brief=brief, pair=None, scoring=scoring_of(genre), arc=arc, cadences=cadences,
                              key_journey=journey, total_bars=body, content_rng=random.Random(content), tracer=tracer)
-    notes = _render(brief=brief, bars=body, metre=metre, line=spans.line, grid=spans.harmonic_grid)
+    notes = _render(genre, brief=brief, bars=body, metre=metre, line=spans.line, grid=spans.harmonic_grid)
     return EngineLine(brief=brief, spans=spans, notes=notes, trace=tuple(tracer.lines))
 
 
@@ -234,22 +244,26 @@ def compose_stream(draw: FrameDraw) -> int:
     return draw.seed + SEED_CONTENT_VARIANT_SALT
 
 
-def _brief(*, draw: FrameDraw, home_key: str, metre: tuple[int, int], path: list[str]) -> ResolvedBrief:
+def _brief(genre: PassageGenre, *, draw: FrameDraw, home_key: str, metre: tuple[int, int],
+           path: list[str]) -> ResolvedBrief:
     return ResolvedBrief(
-        genre=SLICE, affect="", mode=draw.mode, home_key=home_key, subject_key_path=path, answer_key_path=None,
+        genre=genre.slice, affect="", mode=draw.mode, home_key=home_key, subject_key_path=path, answer_key_path=None,
         archetype="", metre=metre, voice_count=1, subject_length_bars=1, inversion_distances=[0], stretto="none",
         opening_degree=1, harmonic_rhythm="bar", scope="", opening_octave=0, subject_modulates=False,
         answer_interval=0, exordium="", seed=draw.seed, rhythmic_archetype="", composition_model=FORM.name,
-        plan_models=SLICE, line_engine=ENGINE, walk_grammar=WALK_GRAMMAR, base_subdivision=SUBDIVISION)
+        plan_models=genre.slice, line_engine=ENGINE, walk_grammar=genre.walk_grammar,
+        base_subdivision=genre.subdivision)
 
 
-def _render(*, brief: ResolvedBrief | None, bars: int, metre: tuple[int, int], line: tuple, grid: object) -> list[Note]:
+def _render(genre: PassageGenre, *, brief: ResolvedBrief | None, bars: int, metre: tuple[int, int], line: tuple,
+            grid: object) -> list[Note]:
     """The Form's own render of a planned line (it reads the plan's line and grid alone)."""
-    plan = FormalPlan(genre=SLICE, voice_count=1, total_bars=bars, body_bars=bars, bar_length=bar_length(metre=metre),
+    plan = FormalPlan(genre=genre.slice, voice_count=1, total_bars=bars, body_bars=bars,
+                      bar_length=bar_length(metre=metre),
                       entries=[], episodes=[], cadences=[], arc=DramaturgicArc(climax_bar=1, tension_curve=[0.0] * bars,
                                                                               register_apex={}),
                       harmonic_grid=grid, coverage_validated=True, line=line)
-    return FORM.render_model_body(brief=brief, plan=plan, pair=None, scoring=SCORING,
+    return FORM.render_model_body(brief=brief, plan=plan, pair=None, scoring=scoring_of(genre),
                                   bar_length=bar_length(metre=metre), tracer=NullTracer())
 
 
@@ -262,7 +276,7 @@ def chords_of(*, grid: object, bars: int, metre: tuple[int, int]) -> list[frozen
     return out
 
 
-def written(*, plan: FramePlan, grid: object) -> tuple[tuple[int, ...], ...]:
+def written(genre: PassageGenre, *, plan: FramePlan, grid: object) -> tuple[tuple[int, ...], ...]:
     """The surface's written pitches, bar by bar, over the grid's chords."""
-    return surface(plan=plan, rules=rules(), chords=chords_of(grid=grid, bars=plan.walk.bars,
-                                                               metre=plan.draw.metre))[0]
+    return surface(plan=plan, rules=rules(genre), chords=chords_of(grid=grid, bars=plan.walk.bars,
+                                                                    metre=plan.draw.metre))[0]

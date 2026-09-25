@@ -3,10 +3,12 @@
 The cello's record was 17 of 50 `solo_line_*` modules unreachable from the Form: built, tested, composing nothing.
 So this test fails on any FUNCTION of the passage engine's own modules -- its frame (`solo_line_frame*`), its
 surface (`solo_line_passage*`) and their types (`common/domain_frame*`, `common/domain_passage_rules`) -- that the
-surface census plus the PEDAL unit fixture never execute: the exact census over the fourteen gate placements, a
-line of each through the engine's own hooks and the Form's render, and the fixed-walk PEDAL pieces with the stopped
-twin the backstop refuses (`tests/solo_line_passage_fixtures.py`). A lambda or a comprehension is not a function
-here; a nested `def` is.
+surface census plus the PEDAL unit fixture never execute: the exact census over every gate placement, a line of each
+through the engine's own hooks and the Form's render, and the fixed-walk PEDAL pieces with the stopped twin the
+backstop refuses (`tests/solo_line_passage_fixtures.py`). The run is the UNION over every genre on the engine (the
+harness, `tests/solo_line_frame_fixtures.py`): each genre's census and lines, and the PEDAL fixture of each genre
+declaring `pedal` -- a function no genre runs is dead. A lambda or a comprehension is not a function here; a nested
+`def` is.
 
 Every memoized function of those modules is cleared first, so what an earlier test computed in this process cannot
 hide a function from the run. Execution is observed with `sys.monitoring` (PY_START, disabled at each function's
@@ -26,7 +28,7 @@ from types import CodeType, ModuleType
 import pytest
 
 from composition_model.solo_line_passage import backstop
-from tests.solo_line_frame_fixtures import OPEN_STRINGS, combination_draw, gate_placements, place
+from tests.solo_line_frame_fixtures import GENRES, combination_draw, declarers, gate_placements, place, placement_of
 from tests.solo_line_passage_fixtures import compose_stream, engine_line, fixed_line, surface_census
 from theory.metre import bar_length
 
@@ -87,17 +89,22 @@ def _executed(targets: dict[CodeType, str], action: Callable[[], None]) -> set[C
 
 
 def _census_and_fixture() -> None:
-    for key, draw, plan in gate_placements():
-        surface_census(plan=plan, twin=None)
-        engine_line(draw=draw, home_key=key, content=compose_stream(draw))
-    for key, timing, head in (("Bm", "early", 2), ("G", "late", 2)):
-        plan = place(draw=combination_draw("minor" if key.endswith("m") else "major", timing, head), home_key=key)
-        notes, _grid = fixed_line(plan)
-    first, last = next((p.first_bar, p.last_bar) for p in plan.walk.phases if p.name == "M2")
-    bar = bar_length(metre=plan.draw.metre)
-    stopped = [replace(n, pitch=n.pitch - 1) for n in notes if first - 1 <= n.onset // bar < last]
-    with pytest.raises(AssertionError, match="closed a loop"):
-        backstop(notes=stopped, metre=plan.draw.metre, open_strings=OPEN_STRINGS)
+    for genre in GENRES:
+        for key, draw, plan in gate_placements(genre):
+            surface_census(genre, plan=plan, twin=None)
+            engine_line(genre, draw=draw, home_key=key, content=compose_stream(draw))
+    for genre in declarers("pedal"):
+        spec = genre.expected.must_reject["pedal"]
+        for key, combination in (placement_of(piece) for piece in spec["pieces"]):
+            fixed_line(genre, place(genre, draw=combination_draw(genre, combination), home_key=key))
+        key, combination = placement_of(spec["stopped"])
+        plan = place(genre, draw=combination_draw(genre, combination), home_key=key)
+        notes, _grid = fixed_line(genre, plan)
+        first, last = next((p.first_bar, p.last_bar) for p in plan.walk.phases if p.name == "M2")
+        bar = bar_length(metre=plan.draw.metre)
+        stopped = [replace(n, pitch=n.pitch - 1) for n in notes if first - 1 <= n.onset // bar < last]
+        with pytest.raises(AssertionError, match="closed a loop"):
+            backstop(notes=stopped, metre=plan.draw.metre, open_strings=genre.open_strings)
 
 
 def check_every_passage_engine_function_runs_under_the_census_and_the_fixture() -> None:
