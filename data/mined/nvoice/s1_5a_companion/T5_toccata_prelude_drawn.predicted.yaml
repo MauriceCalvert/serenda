@@ -1,0 +1,45 @@
+toccata_prelude_G_4:
+  cells:
+  - - 10
+    - 1
+    - 1
+  - - 17
+    - 1
+    - 1
+  trace:
+    R3:
+      removed: 2
+      added: 2
+    SCORES:
+      removed: 1
+      added: 1
+    realise:
+      removed: 7
+      added: 7
+toccata_prelude_F_5:
+  cells:
+  - - 5
+    - 1
+    - 1
+  - - 10
+    - 1
+    - 1
+  - - 12
+    - 1
+    - 1
+  - - 22
+    - 1
+    - 2
+  - - 23
+    - 1
+    - 2
+  trace:
+    R3:
+      removed: 4
+      added: 4
+    SCORES:
+      removed: 1
+      added: 1
+    realise:
+      removed: 10
+      added: 10

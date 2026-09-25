@@ -1,0 +1,51 @@
+prelude_Bb_3:
+  cells:
+  - - 9
+    - 0
+    - 3
+  - - 19
+    - 1
+    - 2
+  trace:
+    R3:
+      removed: 2
+      added: 2
+    SCORES:
+      removed: 1
+      added: 1
+    realise:
+      removed: 6
+      added: 6
+prelude_Bb_4:
+  cells:
+  - - 6
+    - 1
+    - 2
+  - - 7
+    - 1
+    - 2
+  trace:
+    R3:
+      removed: 2
+      added: 2
+    SCORES:
+      removed: 1
+      added: 1
+    realise:
+      removed: 4
+      added: 4
+prelude_Bb_8:
+  cells:
+  - - 26
+    - 1
+    - 2
+  trace:
+    R3:
+      removed: 1
+      added: 1
+    SCORES:
+      removed: 1
+      added: 1
+    realise:
+      removed: 10
+      added: 10

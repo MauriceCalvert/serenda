@@ -1,0 +1,23 @@
+schema: note_delta_listed
+version: 1
+pieces:
+  toccata_prelude_G_1:
+  - - 8
+    - 1
+  - - 11
+    - 1
+  - - 12
+    - 1
+  - - 16
+    - 1
+  - - 20
+    - 1
+  toccata_prelude_C_2:
+  - - 5
+    - 1
+  - - 9
+    - 1
+  - - 13
+    - 1
+  - - 14
+    - 1
