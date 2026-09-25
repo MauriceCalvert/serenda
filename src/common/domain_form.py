@@ -6,7 +6,7 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from common.domain_figure import LineNote
+from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame

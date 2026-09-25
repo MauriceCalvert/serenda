@@ -39,10 +39,10 @@ from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_walk import realised_triad
 from composition_model.solo_line_passage import BarPart, bar_parts, bar_surface, passage_line, surface
-from composition_model.solo_line_plan import SOLO_VOICE, walk_grid
 from composition_model.solo_line_quality import applied_chord, load_applied
 from composition_model.solo_line_walk import State, start_state, step
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS, natural_scale
+from composition_model.solo_line_walk_grid import SOLO_VOICE, walk_grid
 from composition_model.solo_line_walk_rules import BarRule
 from driver_scoring import Scoring, scoring_from_instrumentation
 from planner.key_journey_resolver import resolve_journey

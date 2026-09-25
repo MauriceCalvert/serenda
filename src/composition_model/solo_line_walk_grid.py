@@ -2,8 +2,9 @@
 
 `plan_spans` and `walk_grid` belong to the walk chain (`docs/Tier3_Design/cello_prelude.md` S8.11-S8.12, the
 walk both preludes run) and read their plan as a `WalkPlan`, so any plan type the walk reads builds a grid: the
-passage engine's frame is the one that does (`solo_line_passage_engine`). The model files this module once
-listed, and R4's one-model draw, left with the weave (`docs/Tier3_Design/cello_prelude_passage.md` S5.5).
+passage engine's frame is the one that does (`solo_line_passage_engine`). The module was `solo_line_plan`: the
+model files it once listed, and R4's one-model draw, left with the weave, and the module took the name of what
+it builds (`docs/Tier3_Design/cello_prelude_passage.md` S5.5, S7.11 commit 9).
 """
 from __future__ import annotations
 

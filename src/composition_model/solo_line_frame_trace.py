@@ -4,8 +4,9 @@
 decides -- the slice and seed, the mode, the metre, the timing, the head's length and the sections with
 their bars -- so a pre-registration can choose its seeds from this line alone, before a walk or a note
 exists (S11.12). `placed_lines` state the placement: the coordinates, the candidate taken, the key regions,
-the pedals and every passage; `surface_line` states what the surface re-fitted, bar by bar. A pitch is
-named in the internal sharp spelling (`midi_name`); a bar is 1-based.
+the pedals and every passage; `spans_line` states the figuration spans the walk's grid was built from
+(`solo_line_walk_grid.plan_spans`: bars, key and phase); `surface_line` states what the surface re-fitted,
+bar by bar. A pitch is named in the internal sharp spelling (`midi_name`); a bar is 1-based.
 """
 from __future__ import annotations
 
@@ -54,3 +55,13 @@ def surface_line(*, states: Sequence[tuple[int, ...] | int | None]) -> str:
     return "L1 Surface: " + " | ".join(
         f"{bar} {midi_name(state) if isinstance(state, int) else '-'.join(midi_name(p) for p in state)}"
         for bar, state in enumerate(states, start=1) if state is not None)
+
+
+def spans_line(*, spans: tuple[tuple[int, int, str, str], ...]) -> str:
+    """The `L1 Spans` line: each figuration span's bars, key and phase."""
+    return "L1 Spans: " + " | ".join(
+        f"{_span_bars(first, last)} {key} {phase}" for first, last, key, phase in spans)
+
+
+def _span_bars(first: int, last: int) -> str:
+    return str(first) if first == last else f"{first}-{last}"

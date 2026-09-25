@@ -32,11 +32,11 @@ from types import SimpleNamespace
 import pytest
 
 from common.domain import FrameWalkView, WalkPlan
-from composition_model.solo_line_plan import walk_grid
 from composition_model.solo_line_quality import applied_dominants, load_applied
 from composition_model.solo_line_walk import backward, draw_walk, step, walk_roots
 from composition_model.solo_line_walk_anchors import admitted, admitted_roots, bar_keys, natural_scale
 from composition_model.solo_line_walk_grammar import WalkGrammar
+from composition_model.solo_line_walk_grid import walk_grid
 from composition_model.solo_line_walk_rules import BarRule, bar_rules
 from tests.solo_line_frame_fixtures import GENRES, gate_plans, grammar
 from theory.harmony_scale import parse_key
@@ -44,7 +44,7 @@ from theory.root_motion import LINK_CLASSES, TRITONE
 
 # The modules of the walk chain, whose every `plan` parameter is a `WalkPlan`.
 _CHAIN = ("solo_line_walk_anchors", "solo_line_walk_rules", "solo_line_walk", "solo_line_quality",
-          "solo_line_plan")
+          "solo_line_walk_grid")
 _C_MAJOR = (0, "major")
 _SCALE = tuple(natural_scale(_C_MAJOR))
 _TONIC, _DOMINANT = _SCALE[0], _SCALE[4]

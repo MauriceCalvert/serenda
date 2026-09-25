@@ -28,14 +28,13 @@ from common.domain import (CadenceSpec, DramaturgicArc, FramePlan, GeneratedSubj
 from composition_model.base import PlanSpans
 from composition_model.solo_line_frame import drawn_frame, placed_frame
 from composition_model.solo_line_frame_rules import load_frame_rules
-from composition_model.solo_line_frame_trace import draw_line, placed_lines, surface_line
+from composition_model.solo_line_frame_trace import draw_line, placed_lines, spans_line, surface_line
 from composition_model.solo_line_frame_view import region_labels
 from composition_model.solo_line_passage import passage_line
-from composition_model.solo_line_plan import SOLO_VOICE, plan_spans, walk_grid
 from composition_model.solo_line_quality import applied_dominants, load_applied
-from composition_model.solo_line_trace import spans_line
 from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
+from composition_model.solo_line_walk_grid import SOLO_VOICE, plan_spans, walk_grid
 from planner.key_journey_resolver import resolve_journey
 from rng import RngSource
 from tracer import Tracer

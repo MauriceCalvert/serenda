@@ -1,6 +1,6 @@
 """The exact MIDI-to-position inverse (`theory.harmony_scale.diatonic_pos_of_midi`; prelude_voices.md S10 S1.5a R0).
 
-It is `diatonic_pos_to_midi` run backwards on the same origin, stated once: the solo line's `solo_line_tiles.to_pos`
+It is `diatonic_pos_to_midi` run backwards on the same origin, stated once: the solo line's `solo_line_pitch.to_pos`
 is its asserting reader, and the N-voice companion thread reads it across a key seam. Must-reject (E007): a
 chromatic pitch has no position -- None, never the nearest degree (L025) -- and `to_pos`, which seats natural pitches
 only, still refuses one by name.
@@ -8,7 +8,7 @@ only, still refuses one by name.
 import pytest
 
 from common.constants import KEY_PC
-from composition_model.solo_line_tiles import to_pos
+from composition_model.solo_line_pitch import to_pos
 from theory.harmony_scale import (MAJOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_MELODIC_ST, MINOR_SCALE_ST,
                                   diatonic_pos_of_midi, diatonic_pos_to_midi)
 

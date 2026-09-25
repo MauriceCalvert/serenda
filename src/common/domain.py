@@ -86,5 +86,5 @@ from common.domain_walk_plan import WalkPlan
 from common.domain_frame import FrameDraw, FramePlan, FrameWalkView, Passage
 from common.domain_frame_rules import FramePedal, FrameRules, FrameSection, PassageRules
 from common.domain_passage_rules import SurfaceRules
-from common.domain_figure import LineNote
+from common.domain_line_note import LineNote
 from common.domain_form import FormalPlan

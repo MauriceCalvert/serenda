@@ -4,8 +4,9 @@
 
 `LineNote` is one note of the planned line: natural pitch and degree, spelled against the grid only when the line
 is emitted. The passage engine writes it (`solo_line_passage`); the plan carries it (`PlanSpans.line`,
-`FormalPlan.line`) and the Form's render emits it. The model figure this module was named for, its templates and
-their move counts, left with the weave (`docs/Tier3_Design/cello_prelude_passage.md` S5.5).
+`FormalPlan.line`) and the Form's render emits it. The module was `domain_figure`, named for the model figure; that
+figure, its templates and their move counts left with the weave, and the module took the name of what it holds
+(`docs/Tier3_Design/cello_prelude_passage.md` S5.5, S7.11 commit 9).
 """
 from dataclasses import dataclass
 from fractions import Fraction

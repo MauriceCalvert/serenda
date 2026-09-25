@@ -36,9 +36,9 @@ from composition_model.solo_line_frame_walk import realised_triad
 from composition_model.solo_line_passage_figure import fall_ranks, laid, pin_ranks, timed
 from composition_model.solo_line_passage_gesture import gesture, head_faults
 from composition_model.solo_line_passage_ranks import fall_voicing, other_rank
-from composition_model.solo_line_plan import SOLO_VOICE
-from composition_model.solo_line_tiles import degree, natural
+from composition_model.solo_line_pitch import degree, natural
 from composition_model.solo_line_walk_anchors import natural_scale
+from composition_model.solo_line_walk_grid import SOLO_VOICE
 from emission.emit import spell_and_emit
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key

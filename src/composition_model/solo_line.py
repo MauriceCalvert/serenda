@@ -32,7 +32,7 @@ from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSub
                            ResolvedBrief, Scoring)
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.solo_line_engines import line_engine
-from composition_model.solo_line_plan import SOLO_VOICE
+from composition_model.solo_line_walk_grid import SOLO_VOICE
 from emission.emit import RawVoices, spell_and_emit
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource

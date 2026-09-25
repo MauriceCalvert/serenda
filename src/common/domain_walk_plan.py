@@ -3,8 +3,8 @@ reads, as a structural type, so more than one plan type can carry a walk.
 
 The walk chain is `solo_line_walk_anchors` (the roots each bar admits), `solo_line_walk_rules` (the
 bar-line rules), `solo_line_walk` (the draw), `solo_line_quality` (the applied dominants) and
-`solo_line_plan.plan_spans` / `walk_grid` (the grid the walk builds). Between them they read these ten
-fields and no other (`tests/solo_line_walk_inputs_test.py` holds the chain to that). The passage engine's
+`solo_line_walk_grid.plan_spans` / `walk_grid` (the grid the walk builds). Between them they read these
+ten fields and no other (`tests/solo_line_walk_inputs_test.py` holds the chain to that). The passage engine's
 frame satisfies it, `FrameWalkView` (`common.domain_frame`, `docs/Tier3_Design/violin_prelude.md` S11.6); the
 weave's model plans did, and their harmonic DEVICES, an eleventh field, left with them
 (`docs/Tier3_Design/cello_prelude_passage.md` S5.5). Every member is read-only, so a frozen plan satisfies it;

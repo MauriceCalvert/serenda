@@ -18,7 +18,7 @@ direction the layering law enforces.
   recipe), `domain_arioso.py`, `domain_walk_plan.py` (`WalkPlan`, the Protocol of exactly the ten plan
   fields the solo line's harmonic walk reads) with the plan parts it reads in `domain_model_parts.py` (arch,
   phase, region and pedal; the name is the model plans', kept because other code imports its
-  `PITCH_CLASSES`), `domain_figure.py` (`LineNote`, one note of the planned line -- `FormalPlan.line`),
+  `PITCH_CLASSES`), `domain_line_note.py` (`LineNote`, one note of the planned line -- `FormalPlan.line`),
   `domain_frame.py` (the passage engine's key-free `FrameDraw`, its placed `FramePlan` with its
   `Passage`s, and `FrameWalkView`, the frame as a `WalkPlan` with its walk conditioning) with the typed
   frame rules it is drawn from in `domain_frame_rules.py` and the surface they sound in

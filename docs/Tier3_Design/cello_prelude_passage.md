@@ -1,12 +1,14 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
-**Status (2026-09-25): BUILT THROUGH COMMIT 8. C1 IS READ AND DOES NOT LAND: 1 of 4 FIT, 30 of 31 credited
-(§7.16).** C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
+**Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
+renders; §7.18), THEN COMMIT 9 (the survivor renames).** The rule's own verdict stands as recorded: 1 of 4 FIT, 30 of
+31 credited (§7.16), and the violin V1 precedent is the same (released by his ear, violin §11.15). The record of the
+build, before the ruling: C0's five commits; C1's flip, in which the cello composes on the passage engine and the weave is deleted
 (§5.5 and §7.10-§7.12, *As built*); the registration (commit 7, §7.15); and the read (commit 8, §7.16). Bob rated F
 minor FIT and E major, E♭ major and F♯ minor NOT FIT. No hard stop fired and no passage was named COPIED; the renders
 are in `d:\downloads\serenda\OURS_cello_v1\`. §6.5's one redesign round was measured and NOT spent: none of its three
 admissible changes reaches a top fault of A, C or D without putting a credited sentence at risk (§7.17). So commits
-5-8 stay on `s/cello-v`, master keeps the rules-drawn cello, and C1 waits for the operator's ear on the renders. **Designed and revised after three critics (lessons and rulings, Chaz, violin
+5-8 were held on `s/cello-v` for the operator's ear on the renders; he ruled "land it" (§7.18). **Designed and revised after three critics (lessons and rulings, Chaz, violin
 preservation), every item applied or refused with a measured reason (§10, the fix ledger), then a verification
 pass whose two residues and seven fixes are applied (§10.1). No ruling is owed
 before the build; every decision that is not the operator's is tagged `ruled: goal-2026-09-24` (his /goal:
@@ -1161,7 +1163,7 @@ for the violin alone).
 | 6 | **Flip + delete, one commit, built in two locally screened halves then squashed** (preservation P8): **6a** the cello-only values (`above_tonic`, `distinct`, `third`, the `'4/4'` records), the cello rule files and expectation file, the genre file, the weave's tests; **6b** §5.5 whole (src, data, tools, the device path, the two re-grounded tests), docs | violin screen after 6a and after 6b; set V + the cello through the harness; `pytest --collect-only`; the 15 sweeps; round trip; valve; promotion; Bach test | violin 0 bytes at both halves; each violin `.brief` loses exactly `figure_hold_windows: 0` (present today, `M\out\violin_before\*.brief:60-61`); the cello's census equals §7.12's |
 | 7 | Registration and prediction (§7.13): the four pairs, the fixed bars, the landmark lists, the pre-registered alternates, the credits and faults, committed; **as run: §7.15** | — | — |
 | 8 | The read, recorded: compose once, checker, anti-copy (landmark report = list), blind Bob, Chaz (adjudication), renders | — | as §7.13 |
-| 9 | Survivor renames: `solo_line_plan` → `solo_line_walk_grid`, `domain_figure` → `domain_line_note`, `solo_line_tiles` → `solo_line_pitch`, `spans_line` into `solo_line_frame_trace`. **`domain_model_parts` keeps its name** (§10.1 fix 3: master's `theory/harmony_scale.py` and the live N-voice session's `tools/nvoice_s1_5a_*.py` now import its `PITCH_CLASSES`) | violin screen + the four registered cello pairs recomposed as a SCREEN and `cmp`'d against commit 8's files | 0 bytes both |
+| 9 | Survivor renames: `solo_line_plan` → `solo_line_walk_grid`, `domain_figure` → `domain_line_note`, `solo_line_tiles` → `solo_line_pitch`, `spans_line` into `solo_line_frame_trace`. **`domain_model_parts` keeps its name** (§10.1 fix 3: master's `theory/harmony_scale.py` and the live N-voice session's `tools/nvoice_s1_5a_*.py` now import its `PITCH_CLASSES`) | violin screen + the four registered cello pairs recomposed as a SCREEN and `cmp`'d against commit 8's files (as built, §7.18: against the pre-rebase tip and the delivered `.human.mid`, commit 8's files having gone) | 0 bytes both |
 | — | Land (§7.14), then prune | | |
 
 **Commit 8 commands** (Bash tool; `C = <scratch>\c1_compose`, `O = d:/downloads/serenda/OURS_cello_v1`):
@@ -2323,6 +2325,45 @@ a must-accept (V/V in G, V/iii in A minor) and three must-rejects (`V7/V`, `V/bV
 `d:\downloads\serenda\OURS_cello_v1\` (the four pieces, new, not an A/B) and rule whether C1 lands. If it does, the
 branch is ready: rebase, the violin screen, ff master, prune.
 
+### 7.18 The landing, by his ruling (2026-09-25)
+
+**He ruled "land it".** C1 lands over its unmet rule, on the violin V1 precedent; §7.16's verdict is not relabelled. C2
+opens on "nothing pulls" from §7.17's diagnosis when he asks for it.
+
+- **Rebase.** `s/cello-v` rebased clean onto master `dd44bf99f` (N-voice S2.2 and S2.2b: tools, data and N-voice
+  src in `planner/`, `register/`, `playability/` and `common/constants_texture.py`; the three files both sides
+  touched are readmes and `prelude_voices.md`). No surviving module imports any of the 80 `.py`
+  files the branch deletes.
+- **Violin screen** (master `dd44bf99f` exported by `git archive`, `common.constants.__file__` asserted under the export,
+  against the rebased tip; the six pieces with `--no-pdf --no-annotate --mechanical`): 18 of 18 `.note/.mid/.trace` 0
+  bytes. Each `.brief` differs by exactly the line commit 6 registered, `figure_hold_windows: 0` removed.
+- **Cello screen.** Commit 8's composed files had gone with the build session's scratchpad, so the screen is anchored
+  on what survived: the pre-rebase tip `ae517065a`, exported and asserted as above, against the rebased tip. 20 of 20
+  `.note/.mid/.trace/.brief` 0 bytes. Humanisation is deterministic (`src/humanisation/`), so the rebased tip's four
+  `.mid`, re-humanised with §7.11's command, were compared with the delivered `OURS_cello_v1_*.human.mid`: 4 of 4
+  byte-identical. The pieces that land are the pieces Bob read and the renders he heard.
+- **Gate at the rebased tip**, one file at a time: set V at the counts of §5.5's gate (frame census 210, frame 33,
+  frame rules 61, frame swap 34, passage 144, passage rules 36, reach 2, passage census 66, engines 21, walk 68, walk
+  inputs 12, quality 41, frame values 10, repetition pedal 28, brief keys 12, `solo_line_test` 11, valve 12, promotion
+  17); anti-copy 31 (the `V/X` fix's fixtures) and Bach through the checker 16, RAN on `canonical.db`; and the eight
+  N-voice test files master's two new commits touched, all passed.
+- **ff:** `git merge-base --is-ancestor` held, then `git update-ref` moved master `dd44bf99f` → `458e237b8`;
+  `maurice` rebased on it with `--autostash`.
+- **Commit 9** (§7.11), as built: `solo_line_plan` → `solo_line_walk_grid`, `domain_figure` → `domain_line_note`,
+  `solo_line_tiles` → `solo_line_pitch` (`git mv`, R100 before the docstrings); `spans_line` moved into
+  `solo_line_frame_trace` with its own bar formatter (`_span_bars`: that module's `_bars` writes "bar N"), and
+  `solo_line_trace.py` deleted. `domain_model_parts` keeps its name. Every live reference follows: the imports, the
+  walk-inputs test's `_CHAIN`, `domain_walk_plan`'s, `harmony_scale`'s and the inverse test's docstrings, both
+  `_readme.md` files and two `prelude_voices.md` rows, one of which still said the solo line renders through
+  `draw_weave`. Dated records (§5.5's ledgers, the superseded campaign docs, the log, archived findings) keep the old
+  names. `harmony_scale.scale_pcs`'s bare `% 12` became `% PITCH_CLASSES` with its L028 justification, the one
+  lawcheck hit in the files commit 9 touches (byte-inert). **Screened** against master `458e237b8` exported and
+  asserted as above: violin 24 of 24 `.note/.mid/.trace/.brief` 0 bytes, cello 20 of 20 0 bytes, the four re-humanised
+  `.mid` identical to the delivered `.human.mid`; the gate's 29 files at the same counts; `pytest --collect-only`
+  collects 8,773 with no error. Two independent reviews of the diff (reference completeness, including dynamic
+  imports and data; accuracy of every changed sentence) found no missed reference and three false doc sentences,
+  corrected before the commit.
+
 ---
 
 ## 8. What the goal requires that this plan does not address
@@ -2418,7 +2459,8 @@ superseded; Q14 not binding; the reference piece not recomposed; the violin's Q9
    G, G minor, A♭, A, B♭, A minor, G♯ minor, B minor and B♭ minor sit high, until the register stage; B major refuses.
 5. **The C1 renders**, delivered to `d:\downloads\serenda\OURS_cello_v1\` after the read (done 2026-09-25, §7.16):
    his asynchronous veto on timbre and on 4/4 at 59 bpm (Bob cannot take either).
-   - **Tell him the read:** 1 of 4 FIT (F minor), 30 of 31 credited, not landed, and Chaz's next-stage call (§7.16).
+   - **Tell him the read:** 1 of 4 FIT (F minor), 30 of 31 credited, and Chaz's next-stage call (§7.16). Told; he
+     ruled "land it" (2026-09-25, §7.18).
    - **Tell him the watch item:** F♯ minor bars 2–5 share 1007/1 1–4's harmonic frame, in minor, over a tonic pedal.
      Bob named it and called the schema *"common property"*; Chaz adjudicated it RESEMBLANCE, not COPIED. It sits
      on the operator's own *"very close to plagiarism of bwv1007"* line (L1).

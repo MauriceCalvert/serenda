@@ -65,9 +65,9 @@ branch in the pipeline.
   (`solo_line_walk_grammar.py`) conditioned on the plan's anchors (`solo_line_walk_anchors.py`) and
   bar-line rules (`solo_line_walk_rules.py`: a static pedal's holds, the run cap, the guard), by exact
   conditioned sampling — and `solo_line_quality.py` makes some of its falling-fifth chords applied
-  dominants; `solo_line_plan.py` builds the grid the walk carries (`walk_grid`), `solo_line_trace.py` states
-  its spans and `solo_line_draw.py` is the weighted draw. The chain reads its plan as a `WalkPlan`
-  (`common/domain_walk_plan.py`, exactly the ten fields it reads; the frame's `FrameWalkView` satisfies it)
+  dominants; `solo_line_walk_grid.py` builds the grid the walk carries (`walk_grid`) from its spans
+  (`plan_spans`, stated by `solo_line_frame_trace.spans_line`) and `solo_line_draw.py` is the weighted
+  draw. The chain reads its plan as a `WalkPlan` (`common/domain_walk_plan.py`, exactly the ten fields it reads; the frame's `FrameWalkView` satisfies it)
   and takes a line engine's own conditioning beside the anchors: `admits` (the roots a bar's surface can
   stand on; `admitted_roots` hands a placement search an empty bar without refusing, `admitted` refuses
   it), `guarded` (no second consecutive hold into a guarded bar) and `plain` (never an applied
@@ -83,12 +83,12 @@ branch in the pipeline.
   `docs/Tier3_Design/cello_prelude_passage.md` §5.4) and places it in a key on an instrument -- `solo_line_frame_view.py` lays out the arch, regions and pedals (and
   the resolver labels of its key itinerary), `solo_line_frame_keys.py` the coordinates and the pin-passage
   search over `solo_line_frame_pins.py`'s candidates, and `solo_line_frame_walk.py` the `admits`, `guarded`
-  and `plain` it conditions the walk with. `solo_line_frame_trace.py` states the draw, the placement and the
-  surface's re-fits. Its SURFACE: `solo_line_passage.py` writes every bar by what covers it -- a passage's
+  and `plain` it conditions the walk with. `solo_line_frame_trace.py` states the draw, the placement, the walk's
+  spans and the surface's re-fits. Its SURFACE: `solo_line_passage.py` writes every bar by what covers it -- a passage's
   figure (`solo_line_passage_figure.py`, an explicit per-beat cycle of ranks laid by accumulation) over its
   ranks re-fitted to the bar's chord (`solo_line_passage_ranks.py`), or a gesture, the opening, the summit or
   the last bar (`solo_line_passage_gesture.py`) -- writes the line over the grid as natural pitches
-  (`solo_line_tiles.py` reads each pitch's degree), and closes it with the Q4 opening class and the
+  (`solo_line_pitch.py` reads each pitch's degree), and closes it with the Q4 opening class and the
   literal-repeat BACKSTOP; `solo_line_passage_rules.py` loads the surface's rules. The surface is planned,
   carried on `FormalPlan.line`, and the render only emits it.
 

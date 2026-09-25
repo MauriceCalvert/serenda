@@ -29,8 +29,8 @@ from composition_model import solo_line_passage_rules
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_passage import passage_line
 from composition_model.solo_line_passage_rules import surface_rules
-from composition_model.solo_line_plan import walk_grid
 from composition_model.solo_line_slice import read_grammar
+from composition_model.solo_line_walk_grid import walk_grid
 from tests.solo_line_frame_fixtures import (GENRES, PassageGenre, combination_draw, cycle_of, declarers, declaring,
                                             each_genre, metre_of, place, placement_of)
 from tests.solo_line_passage_fixtures import first_walk, rules

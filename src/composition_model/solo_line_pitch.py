@@ -4,8 +4,9 @@ pitch sounds.
 Everything here is NATURAL pitch in a key -- the grid raises what its chord declares when the line is spelled. A
 pitch's diatonic POSITION counts scale steps from the key's tonic at MIDI octave 1
 (`theory.harmony_scale.diatonic_pos_to_midi`'s origin), so the octave of every pitch is explicit (L025). The
-passage engine reads each written pitch's degree through it (`solo_line_passage`). The weave's tile seating and
-its re-fit left with the weave (`docs/Tier3_Design/cello_prelude_passage.md` S5.5).
+passage engine reads each written pitch's degree through it (`solo_line_passage`). The module was
+`solo_line_tiles`: the weave's tile seating and its re-fit left with the weave, and the module took the name of
+what it holds (`docs/Tier3_Design/cello_prelude_passage.md` S5.5, S7.11 commit 9).
 """
 from __future__ import annotations
 
