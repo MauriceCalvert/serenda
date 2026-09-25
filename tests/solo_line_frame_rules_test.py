@@ -14,8 +14,9 @@ a section omitting its `timing`, `applied`, `anchor` or `lands` or naming no tim
 the metre pool does not draw or silent on one it does (G3), a pin order the placement does not implement, and each
 MANDATORY record -- `dominant` (G4), `other` (G7), `spacing` (G5), `departure_bass` and its `near` and `member` (G8),
 `pedal_holds` (C3, `cello_prelude_passage.md` S12) -- absent, or naming a value the engine does not implement; and
-`pedal_holds` missing a `pedals` record or naming a key no `pedals` record is. `anchor: none` loads as a section with no anchor, and
-`lands: none` as one fixing no last bar.
+`pedal_holds` missing a `pedals` record or naming a key no `pedals` record is -- and, past the loader, TYPED rules
+(`FrameRules`, as a doctored `replace` builds them) whose `pedal_holds` is silent on a pedal a section names.
+`anchor: none` loads as a section with no anchor, and `lands: none` as one fixing no last bar.
 
 The NAMED KEY REGIONS and `lands` (C2, `cello_prelude_passage.md` S5.4 G9, G10) refuse, each naming the fix: a
 section opening a key no `keys` record states; a `keys` record no section opens; `keys` without `home`, or not a
@@ -35,6 +36,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -357,6 +359,21 @@ def check_pedal_holds_naming_other_than_the_pedals_refuses(genre: PassageGenre, 
     with pytest.raises(AssertionError, match="pedal_holds states exactly one walk-hold rule per `pedals` record"):
         load_frame_rules(slice_name=genre.slice)
     load_frame_rules.cache_clear()
+
+
+@pytest.mark.parametrize("genre", each_genre())
+def check_typed_rules_silent_on_a_sounding_pedal_refuse(genre: PassageGenre) -> None:
+    """L031 (C3, S12) on the TYPED rules: `FrameRules` refuses a `pedal_holds` silent on a pedal one of its sections
+    names. Rules no file stated -- the census builds its doctored ones by `replace` -- never pass the loader's check,
+    so this invariant is what stands between them and `walk_guards`. Load-bearing: the dropped pedal is one a section
+    sounds, and every other pedal keeps its committed rule."""
+    committed = load_frame_rules(slice_name=genre.slice)
+    named = next(s.pedal.name for s in committed.sections if s.pedal is not None)
+    silent = {name: rule for name, rule in committed.pedal_holds.items() if name != named}
+    assert named in committed.pedal_holds and len(silent) == len(committed.pedal_holds) - 1
+    with pytest.raises(AssertionError, match="but the sections name the pedals"):
+        replace(committed, pedal_holds=silent)
+
 
 def _each_departure_key() -> list[object]:
     return [pytest.param(genre, key, id=f"{genre.stem}-{key}") for genre in GENRES for key in ("near", "member")]

@@ -854,7 +854,8 @@ The halves differ, so one held chord gives two copies of a 16-note cell, never t
 open A3). Its entry is V1's (nearest the pin); the measured alternative `third` is refused in §5.4. **Other:**
 `distinct` (G7). **Re-fits:** `refit.other: hold`, `refit.fall: least_motion` (V1's). C2's fifth commit replaces the
 cello's `fall: complete` by `six_five`, the V⁶₅ where the free bass enters (§5.4 G12, §11.2); the violin keeps V1's
-`complete`, and both keep `refit.fall: least_motion` (S5b's seam re-fit refused, §11.2).
+`complete`. S5b's seam re-fit was refused (§11.2); the violin keeps V1's `refit.fall: least_motion`, and since C3 the
+cello states `refit.fall: least_motion_fresh_entry`, the fresh entry (§5.4 G14, §12.2).
 
 **Every late major's home pin falls to T+12** (lessons critic A9, measured): under `distinct` the home pin at T+19
 leaves O no pitch under the apex, so the placement search takes the tonic an octave above T with the walker from
@@ -919,9 +920,12 @@ preludes) is C2's (R3, §4.4).
 V1's, unchanged in form (violin §11.4, §11.6): `admits` (pin bars admit only roots whose realised triad holds W's note
 and leaves O a pitch; fall bars only roots with a complete voicing between the bass and apex−1 at `spacing`; the free
 bass's bar 1 only roots whose third carries one, §5.4 G8), `guarded` (a second consecutive hold inside a fall passage
-refused), `plain` (every bar but M1's). `placed_frame` skips candidates with an empty bar, runs `bar_rules` and
-`backward` on the rest and takes the first live start state; if none, it asserts naming every candidate (L021). No
-redraw, ever.
+refused), `plain` (every bar but M1's). Since C3 a fourth, `unheld` (§5.4 G13, §12.2): at the guarded bars of a fall
+over a pedal, the roots that pedal's `pedal_holds` rule refuses a hold on (`solo_line_frame_keys.walk_guards`) -- the
+cello's `never` over the dominant and in the close (every root), `never_on_root` over the statement's tonic pedal (the
+pedal's own root); the violin's `once` on every pedal refuses none, V1's guard alone. `placed_frame` skips candidates
+with an empty bar, runs `bar_rules` and `backward` on the rest and takes the first live start state; if none, it
+asserts naming every candidate (L021). No redraw, ever.
 
 Deep placements are measured and deterministic: E major late takes candidate #181 (147 skipped on an empty bar, 33
 with no live walk); the home pin falls to T+12 as §7.4 explains. Across all tonics the deepest is B♭ late, #482.
@@ -2719,7 +2723,7 @@ non-chord tone in all; over his 16 dominants with the leading tone in the bass i
 in 16, the leading tone's pitch class above the bass in 5 (1010/1 38 a chord tone of the B♭7/D arpeggio, 1010/1 69
 inside a dim7 arpeggio, 1008/1 14 and 54 and 1012/1 102 in lines), and an upper leading tone resolves in octaves with
 the bass in 0. Every other fall bar stays `complete`; the violin states `complete`; `refit.fall` stays
-`least_motion` in both slices. One definition, `solo_line_frame_walk.fall_voicings(fall, entering)`, serves the
+`least_motion` in both slices (the cello's until C3's fresh entry, §12.2). One definition, `solo_line_frame_walk.fall_voicings(fall, entering)`, serves the
 admits (`voiced`), the re-fit and the free bass; `voicings` gains the pitch classes its ranks sound; `_rooted` is the
 root reading `bass_classes` already made. A V⁶₅ is a dominant's, so an entering chord that is not a major triad over
 its third REFUSES, naming the fix (must-rejects: every gate key's minor and diminished triads, through
@@ -3711,7 +3715,9 @@ the L1 plan in A, .037, below the tip's .043 where §7 put it between the tip's 
 2. `walk_guards(spans, passages, pedal_holds)`, not `(spans, pedal_holds)`: the pedal's own pitch is the passage's
    pinned bass, which the spans do not carry; a pedal fall over a free bass refuses.
 3. `FrameWalkView.unheld` names only bars that refuse some root (each value non-empty), so a bar has one
-   representation; `FrameRules.__post_init__` also holds every pedal a section names to a rule.
+   representation; `FrameRules.__post_init__` also holds every pedal a section names to a rule, the check that
+   typed rules built past the loader (the census's doctored `replace`) meet, with its own must-reject
+   (`tests/solo_line_frame_rules_test.py::check_typed_rules_silent_on_a_sounding_pedal_refuse`, each genre).
 4. **The violin's `pedal_holds` door cites `goal-2026-09-25`** (the build's rule: a new door cites this stage's
    delegation), not SYNTHESIS §3.1's `goal-2026-09-23`; its note says it restates V1's guard. The cello's interim
    record at commit 1 was the same. The cello's record at commit 3 keeps the synthesis's `door: sentence, ruled:
