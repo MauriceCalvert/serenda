@@ -2,8 +2,8 @@
 
 The extended copy is written BESIDE the source patch (so its relative sample paths resolve) as
 ``<source stem> (down to key N).sfz`` or ``<source stem> (up to key N).sfz``; the source and its
-samples are untouched. An fx_source .rpp is then pointed at the copy with
-tools/fix_rpp_sample_paths.py, and every consort using that fx_source re-certified
+samples are untouched. (The organ's copy is then regulated, tools/regulate_sfz.py.) An
+fx_source .rpp is then pointed at the copy with tools/fix_rpp_sample_paths.py, and every consort using that fx_source re-certified
 (tools/certify_temperament.py). Operator rulings: 2026-09-16, the English harpsichord's missing
 F1-A1 (keys 29-33) are played from its lowest sample, pitched down; 2026-09-25, the Renaissance
 Organ's missing keys 90-96 are played from its highest sample, pitched up.

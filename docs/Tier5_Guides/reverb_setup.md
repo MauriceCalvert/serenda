@@ -178,7 +178,7 @@ its IR holds **66% of its energy in a 4.5 ms direct pulse** (C50 +8.7 dB, agains
 St Margaret's −0.7 dB at 7.7 m). Loaded as it was measured, the bus replayed every
 organ note **42 ms late and 1.6 dB louder than the note itself**, with the room's
 tail at −6.7 dB against the dry: at send 0.25 the bus returned **+2.4 dB more
-energy than the organ**, where the chamber bus returns −10 dB. That doubled attack
+energy than the organ**, where the chamber bus returned −10 dB. That doubled attack
 under a loud tail is the mush the operator heard on the B-minor prelude's 16ths
 (measured on one organ note rendered with the room, without it, and through the
 chamber bus).
@@ -188,20 +188,37 @@ the IR up to the quiet gap **3.7 ms after the direct peak** (just before the fir
 reflection, at +4 ms), keeps every reflection at its own sample, and applies the
 room's **calibration gain, −7.4 dB**. The recorded command is in `ir/_readme.md`.
 
-**Calibration: the same depth per unit send as the chamber room.** The gain puts the
+**Calibration: the depth per unit send of the chamber room.** The gain puts the
 organ room's late reverberation, per unit `send`, at the chamber bus's level, so a
-`send` means the same depth whichever room a consort names; the organ room differs
-only in being larger (its tail lasts longer). Measured after the change, one organ
-16th at send 0.25: wet −10.0 dB against the dry (chamber −10.0), the late tail
-−14.5 dB (chamber −14.1), and the strongest remaining copy of the note is the floor
-reflection, 42.5 ms late at −13.6 dB (the chamber bus's own is −12.4 dB at 31 ms).
+`send` means about the same depth whichever room a consort names; the organ room
+differs in being larger (its tail lasts longer). Measured after the change, one organ
+16th at send 0.25 (Pipe Organ patch): wet −10.0 dB against the dry (chamber −10.0),
+the late tail −14.5 dB (chamber −14.1), and the strongest remaining copy of the note
+the floor reflection, 42.5 ms late at −13.6 dB.
+
+That chamber reference still held the chamber bus's own dry leak (below), whose copy
+of each note's release reaches into the late window. With the leak removed the same
+day, re-measured on the Renaissance Organ: chamber wet −13.9 dB, tail −15.3 dB, its
+strongest copy of the note the IR's own faint direct sound, 58 ms late at −22.6 dB;
+organ room wet −10.5 dB, tail −14.1 dB, strongest copy −16.4 dB. The organ room
+therefore sits **1.2 dB wetter in the tail** than the chamber per unit send. It was
+kept there: the operator approved the organ room at that level by ear ("the
+renaissance organ is much better now").
 
 **What the bus holds.** `reverb_bus_organ.rpp` is the chamber bus's chain with the IR
 swapped: the same **30 ms pre-delay** and the same ReaEQ (**high-pass 180 Hz**, high
 shelf 9 kHz −4 dB). The ReaVerb gains differ: the organ bus is **Wet 0 dB, Dry −inf**;
-the chamber bus is Wet −12 dB, Dry 0 dB. (Until 2026-09-25 this section said the
+the chamber bus is **Wet −12 dB, Dry −inf**. (Until 2026-09-25 this section said the
 organ bus had a 150 Hz high-pass and a 45 ms pre-delay. Its bytes never did; both are
 the chamber bus's values.)
+
+**The chamber bus leaked its dry signal until 2026-09-25.** It was saved on 2026-07-09
+with ReaVerb **Dry at 0 dB**, so every chamber render carried a copy of each voice one
+pre-delay (31 ms) late at the send's own level (−12.4 dB at send 0.25) — the slap §7
+describes, in every non-organ render since reverb was switched on. Operator,
+2026-09-25: *"fix"*. Its Dry is now −inf (`publisher.reverb_ir.with_reaverb_gains`,
+Wet kept at −12 dB), and `render_bus_text` refuses any bus whose Dry is not −inf, so
+it cannot come back.
 
 The organ **touch** is the other lever, and it lives in the performance, not the
 bus: in a live room the organ plays **detached** (non-legato), so
@@ -248,9 +265,12 @@ generator writes the receives itself and strips items). FX chain, in order:
    - `Dry Mix (dB) = -120`  ← this mutes the undelayed copy, so the plugin passes
      **only** the 30 ms-delayed signal. (A serialized `30 0 -120 0` is correct,
      not a mute of the bus.)
-2. **ReaVerb** — *Add → File* → the IR at its permanent path. Set **Wet = 0.0 dB,
-   Dry = −inf**. The bus must be wet-only; if ReaVerb's own dry leaks, the bus
-   adds a 30 ms-delayed dry copy of every voice — an audible slap. The IR must be
+2. **ReaVerb** — *Add → File* → the IR at its permanent path. Set **Dry = −inf**;
+   Wet sets the room's level (the chamber bus −12 dB; the organ bus 0 dB, its IR
+   calibrated instead, §3.5). The bus must be wet-only; if ReaVerb's own dry leaks,
+   the bus adds a 30 ms-delayed dry copy of every voice — an audible slap — and the
+   render refuses it (`publisher.reverb_ir`; the chamber bus leaked until
+   2026-09-25, §3.5). The IR must be
    wet-only too: if it holds its source's direct pulse, load the copy
    `tools/derive_wet_ir.py` writes, never the measured file (§2.2, §3.5).
 3. **ReaEQ** — band 1 = **High Pass ~180 Hz**; last band = **High Shelf ~9 kHz,
@@ -351,23 +371,26 @@ rendering.
   nudge the per-voice `send` values, re-render. Start subtle.
 - **Slap test (the one thing the `.rpp` can hide).** If ReaVerb's dry was not
   muted, the wet bus carries a pre-delay-length (30 ms) delayed dry copy of each
-  voice. Cross-correlate a wet render against a dry one, or listen for a discrete
-  echo on transients; if present, reopen the bus and set ReaVerb Dry = −inf.
+  voice. The render now refuses such a bus (it reads ReaVerb's Dry out of the chunk);
+  the IR's own direct sound is the other source of a copy, and only a render shows
+  it: cross-correlate a wet render against a dry one (the level check below).
 - **Tail check.** The reverb tail should decay in about the IR's RT60 (~1.5 s for
   St Margaret's). A much longer tail means too-wet an IR or too much send.
 - **Level check (the measurement for a new room).** Render one short note through the
   consort with the room and with `--no-reverb`, both `--no-normalize`, and subtract:
-  the difference is the bus's return. At the consort's send, its energy should sit
-  near the chamber bus's (−10 dB against the dry at send 0.25) and hold no copy of
-  the dry louder than about −12 dB (cross-correlate it with the dry). A new room
-  more than a few dB above that is uncalibrated, whatever its RT60.
+  the difference is the bus's return. At the consort's send, its late tail should sit
+  near the chamber bus's (−15 dB against the dry at send 0.25, one organ 16th; the
+  organ room −14 dB) and it should hold no copy of the dry louder than about −15 dB
+  (cross-correlate it with the dry: the chamber's strongest is −23 dB, the organ
+  room's floor reflection −14 to −16 dB). A new room more than a few dB above that
+  is uncalibrated, whatever its RT60.
 
 ### Troubleshooting
 
 | Symptom                         | Cause                                   | Fix                                            |
 |---------------------------------|-----------------------------------------|------------------------------------------------|
 | No reverb at all                | `reverb_bus: null`, or all `send` = 0   | set the path; add sends to the consort        |
-| Discrete 30 ms slap on attacks  | ReaVerb Dry not muted                   | ReaVerb Dry = −inf, re-save the bus            |
+| Render refuses: "passes ReaVerb's DRY signal" (a discrete 30 ms slap on attacks) | ReaVerb Dry not muted | `publisher.reverb_ir.with_reaverb_gains(..., dry=0.0)`, or ReaVerb Dry = −inf and re-save the bus |
 | Muddy / boomy low end           | HPF too low, or too much send           | raise the return HPF; lower sends              |
 | Smeared, washed-out             | IR too reverberant (RT60 too long)      | pick a drier IR / config; lower sends          |
 | Every note doubled ~40 ms late, room louder than the instrument | the IR holds its source's direct pulse (a near position), and the bus is uncalibrated | derive a wet-only, calibrated copy (`tools/derive_wet_ir.py`, §3.5) |

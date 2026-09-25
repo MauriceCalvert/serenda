@@ -15,42 +15,15 @@ above the group's highest mapped key up to ``highest_key``, from that highest re
 and ``pitch_keycenter``; the sampler transposes it up.
 
 The patches this is for write one opcode per line under bare headers, so that is the only form
-read. Anything else -- two opcodes on one line, an opcode on a header line, ``#include``,
+read (``publisher.sfz_blocks``). Anything else -- two opcodes on one line, an opcode on a header line, ``#include``,
 ``#define``, a ``key=`` opcode, a note-name ``lokey`` -- is refused rather than guessed around,
 naming the line.
 """
-import re
-
-_HEADER: re.Pattern[str] = re.compile(r"<(\w+)>")
-_OPCODE: re.Pattern[str] = re.compile(r"([a-z_0-9]+)=(.*)")
-_SECOND_OPCODE: re.Pattern[str] = re.compile(r"\s[a-z_0-9]+=")
-
-
-def _blocks(text: str) -> list[list[str]]:
-    """The patch as blocks: a leading block of comments, then one block per header line, each
-    holding its header and the opcode / comment / blank lines under it."""
-    blocks: list[list[str]] = [[]]
-    for number, line in enumerate(text.replace("\r\n", "\n").split("\n"), start=1):
-        stripped: str = line.strip()
-        if _HEADER.fullmatch(stripped):
-            blocks.append([stripped])
-            continue
-        opcode: re.Match[str] | None = _OPCODE.fullmatch(stripped)
-        assert not stripped or stripped.startswith("//") or (len(blocks) > 1 and opcode), (
-            f"SFZ line {number} {stripped!r} is not a bare header, a one-opcode line under a header, "
-            f"or a comment; extend_downward reads only that one-opcode-per-line form")
-        assert opcode is None or (opcode[1] != "key" and not _SECOND_OPCODE.search(opcode[2])), (
-            f"SFZ line {number} {stripped!r}: key= and two opcodes on one line are not read here")
-        blocks[-1].append(stripped)
-    return blocks
-
-
-def _opcodes(block: list[str]) -> dict[str, str]:
-    return {m[1]: m[2] for line in block[1:] if (m := _OPCODE.fullmatch(line))}
+from publisher.sfz_blocks import sfz_blocks, sfz_opcodes, sfz_text
 
 
 def _key(region: list[str], name: str) -> int:
-    value: str = _opcodes(region).get(name, "")
+    value: str = sfz_opcodes(region).get(name, "")
     assert value.isdigit(), (
         f"region {region} has no numeric {name}; the extender needs every region's key range "
         f"written as MIDI numbers")
@@ -68,7 +41,7 @@ def _hikey(region: list[str]) -> int:
 def _extension(region: list[str], key: int, upward: bool) -> list[str]:
     """A copy of *region* answering the keys between its own range and *key*, from its own
     sample and pitch_keycenter (so every note of it is transposed toward *key*)."""
-    ops: dict[str, str] = _opcodes(region)
+    ops: dict[str, str] = sfz_opcodes(region)
     assert "pitch_keycenter" in ops and ops.get("hikey", "").isdigit(), (
         f"the outermost region {region} needs a numeric hikey and a pitch_keycenter to be "
         f"transposed")
@@ -101,10 +74,10 @@ def _extended_group(group: list[list[str]], key: int, upward: bool) -> list[list
 
 
 def _extend(text: str, key: int, generated_note: str, upward: bool) -> str:
-    blocks: list[list[str]] = _blocks(text)
+    blocks: list[list[str]] = sfz_blocks(text)
     assert any(b[0] == "<region>" for b in blocks[1:]), (
         "the SFZ text has no <region>, so there is no sample to transpose")
-    out: list[list[str]] = [[f"// {line}" for line in generated_note.split("\n")], blocks[0]]
+    out: list[list[str]] = [blocks[0]]
     group: list[list[str]] = []
     for block in blocks[1:]:
         if block[0] == "<group>" and group:
@@ -112,7 +85,7 @@ def _extend(text: str, key: int, generated_note: str, upward: bool) -> str:
             group = []
         group.append(block)
     out.extend(_extended_group(group, key, upward))
-    return "\n".join(line for block in out for line in block).rstrip("\n") + "\n"
+    return sfz_text(generated_note, out)
 
 
 def extend_downward(text: str, lowest_key: int, generated_note: str) -> str:

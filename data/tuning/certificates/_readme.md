@@ -13,7 +13,8 @@ were re-measured on the VCSL English harpsichord (operator 2026-09-16, "english 
 everywhere", replacing the Flemish Full) and cover its whole compass, keys 29-89: F1-A1 sound
 from the generated `(down to key 29)` patches (`tools/extend_sfz_compass.py`). The organ
 certificate covers its whole compass, keys 36-96, on the Renaissance Organ (operator
-2026-09-25): 90-96 sound from the generated `(up to key 96)` patch.
+2026-09-25): 90-96 sound from the generated `(up to key 96) (regulated)` patch, whose
+every sample is also set to one loudness (`tools/regulate_sfz.py`).
 
 ## Why a certificate, not a reading of the piece
 

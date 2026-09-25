@@ -5,7 +5,8 @@ render, and refusing a render whose IR is not on disk (#0240, #0470).
 Every negative here is a reject fixture (E007): the read must refuse a bus with no FILELDR block,
 two FILELDR blocks, a length prefix that disagrees with its path, bytes after the path, a
 non-ASCII path, two ReaVerb instances and an unterminated VST block; the render must refuse a bus
-whose IR is not in `ir/` beside it, and a project whose IR is not on disk.
+whose IR is not in `ir/` beside it, a project whose IR is not on disk, a bus whose ReaVerb passes
+its dry signal (the chamber bus's slap until 2026-09-25) and a bus whose Wet is -inf.
 
 The committed buses are checked through the render's own route: whatever absolute path their
 chunks carry, the render must find the named IR in the repo and point ReaVerb at it. That is
@@ -18,26 +19,34 @@ from pathlib import Path
 import pytest
 
 from publisher.reverb_ir import (
-    assert_impulse_response_present, impulse_response_path, render_bus_text,
-    with_impulse_response,
+    assert_impulse_response_present, impulse_response_path, reaverb_gains, render_bus_text,
+    with_impulse_response, with_reaverb_gains,
 )
 from publisher.rpp_sforzando_cegp import decode_block, vst_blocks
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 _FX: Path = _ROOT / "src" / "publisher" / "fx_sources"
 _KIND: int = 60                                   # ReaVerb's file-kind field, ahead of the path
-_PARAMS: bytes = b"\x00\x00\x10\xc1" + b"\x00\x00\x80\x3f" * 9   # 40 bytes, as REAPER writes
+_ONE: bytes = b"\x00\x00\x80\x3f"                  # 1.0, a little-endian f32
+_ZERO: bytes = b"\x00\x00\x00\x00"
+# 40 bytes, as REAPER writes them for a wet-only bus: -9.0, Wet 1.0, Dry 0.0, then seven 1.0s.
+_PARAMS: bytes = b"\x00\x00\x10\xc1" + _ONE + _ZERO + _ONE * 7
 _TRAILER: bytes = b"\x00\x00\x10\x00\x00\x00"
 
 
 def _state(path: str, *, block_len: int | None = None, tail: bytes = b"",
-           tags: int = 1) -> bytes:
+           tags: int = 1, params: bytes = _PARAMS) -> bytes:
     """A ReaVerb state naming *path*. *block_len* overrides the length prefix (a hand-patched
-    chunk), *tail* appends bytes after the path, *tags* repeats the FILELDR block."""
+    chunk), *tail* appends bytes after the path, *tags* repeats the FILELDR block, *params* replaces
+    the 40 parameter bytes."""
     encoded: bytes = path.encode("utf-8") + b"\x00"
     declared: int = len(encoded) + 4 if block_len is None else block_len
     block: bytes = b"FILELDR\x00" + struct.pack("<II", declared, _KIND) + encoded
-    return _PARAMS + block * tags + tail
+    return params + block * tags + tail
+
+
+def _params(wet: float, dry: float) -> bytes:
+    return _PARAMS[:4] + struct.pack("<ff", wet, dry) + _PARAMS[12:]
 
 
 def _header(state_len: int) -> bytes:
@@ -143,6 +152,45 @@ def check_rewriting_to_the_same_path_is_the_identity() -> None:
 def check_a_rewrite_refuses_a_path_it_cannot_encode() -> None:
     with pytest.raises(AssertionError, match="must be ASCII"):
         with_impulse_response(rpp_text=_rpp(_state(r"D:\a.wav")), ir=Path("D:\\salle\u00e9.wav"))
+
+
+# --- the wet and dry gains ------------------------------------------------------------------------
+
+def check_the_gains_are_read_out_of_the_vst_state() -> None:
+    text: str = _rpp(_state(r"D:\a.wav", params=_params(0.25, 1.0)))
+    assert reaverb_gains(rpp_text=text) == (0.25, 1.0)
+
+
+def check_setting_the_gains_changes_only_their_eight_bytes() -> None:
+    """HOLD: the chamber bus's own repair, Dry 1.0 -> 0.0 at Wet 0.2512. Every other parameter
+    byte, the path, the kind and the trailer are kept."""
+    old_text: str = _rpp(_state(r"D:\rooms\a.wav", params=_params(0.25, 1.0)))
+    new_text: str = with_reaverb_gains(rpp_text=old_text, wet=0.25, dry=0.0)
+    assert reaverb_gains(rpp_text=new_text) == (0.25, 0.0)
+    _, state, trailer = _reaverb_frame(new_text)
+    assert state == _state(r"D:\rooms\a.wav", params=_params(0.25, 0.0)) and trailer == _TRAILER
+    assert _outside_the_chunk(new_text) == _outside_the_chunk(old_text)
+
+
+def _bus(tmp_path: Path, params: bytes) -> Path:
+    (tmp_path / "ir").mkdir()
+    (tmp_path / "ir" / "room.wav").write_bytes(b"RIFF")
+    bus: Path = tmp_path / "bus.rpp"
+    bus.write_text(_rpp(_state(r"D:\old\ir\room.wav", params=params)), encoding="utf-8")
+    return bus
+
+
+def check_the_render_refuses_a_bus_that_passes_its_dry_signal(tmp_path: Path) -> None:
+    """MUST-REJECT: the chamber bus as committed until 2026-09-25 (Wet 0.2512, Dry 1.0), which
+    replayed every voice one pre-delay late at the send's own level."""
+    with pytest.raises(AssertionError, match="passes ReaVerb's DRY signal"):
+        render_bus_text(rpp_path=_bus(tmp_path, _params(0.25118864, 1.0)))
+
+
+def check_the_render_refuses_a_bus_with_no_wet_signal(tmp_path: Path) -> None:
+    """MUST-REJECT: Wet -inf renders dry while reporting a room."""
+    with pytest.raises(AssertionError, match="Wet at -inf"):
+        render_bus_text(rpp_path=_bus(tmp_path, _params(0.0, 0.0)))
 
 
 # --- the render's route -------------------------------------------------------------------------

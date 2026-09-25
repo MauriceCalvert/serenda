@@ -24,7 +24,16 @@ changes only the path, block_len and the header's state length. It refuses any o
 rather than guess: two ReaVerbs, no or two FILELDR, a block_len that disagrees with the path,
 bytes after the path's NUL, or a non-ASCII path (the chunk's encoding is not documented). Every
 other byte is kept, and the rewritten block is decoded again and compared before it is returned.
+
+ReaVerb's WET and DRY gains are the 2nd and 3rd little-endian f32 of the 40 parameter bytes, linear
+(measured 2026-09-25 by rendering one organ note through each committed bus, with the room and
+without: the chamber bus, 0.2512 / 1.0, returned a copy of the dry at the send's own level one
+pre-delay late; the organ bus, 1.0 / 0.0, returned none). A bus is a pure return
+(reverb_setup.md section 2.2), so ``render_bus_text`` refuses one whose Dry is not zero -- it
+replays every voice one pre-delay late -- or whose Wet is, which renders dry.
+``with_reaverb_gains`` sets them, as the IR path is set: every other byte kept.
 """
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +41,9 @@ from publisher.rpp_sforzando_cegp import decode_block, encode_block, vst_blocks
 
 _REAVERB_HEADER: str = '<VST "VST: ReaVerb'
 _IR_TAG: bytes = b"FILELDR\x00"
+_WET_AT: int = 4           # ReaVerb's wet gain: the 2nd little-endian f32 of its parameters
+_DRY_AT: int = 8           # its dry gain: the 3rd
+_F32: str = "<f"
 _U32: int = 4
 _TERMINATOR: bytes = b"\x00"
 _LITTLE: str = "little"
@@ -91,6 +103,20 @@ def impulse_response_path(*, rpp_text: str) -> Path:
     return Path(_read(rpp_text.split("\n")).path)
 
 
+def _rewritten(lines: list[str], old: _ReaverbState, prefix: bytes, path: str) -> str:
+    """*lines* with the ReaVerb block holding *prefix* and *path*, every other byte of *old* kept,
+    decoded again and compared before it is returned."""
+    encoded: bytes = path.encode("ascii") + _TERMINATOR
+    state: bytes = (prefix + _IR_TAG + (_U32 + len(encoded)).to_bytes(_U32, _LITTLE)
+                    + old.kind + encoded)
+    rewritten: list[str] = encode_block(lines, old.header_index, old.close_index,
+                                        (old.header, state, old.trailer))
+    new: _ReaverbState = _read(rewritten)
+    assert (new.path, new.prefix, new.kind, new.trailer) == (path, prefix, old.kind, old.trailer), (
+        "the rewritten ReaVerb block does not read back as the state it was given; rewrite aborted")
+    return "\n".join(rewritten)
+
+
 def with_impulse_response(*, rpp_text: str, ir: Path) -> str:
     """*rpp_text* with its ReaVerb pointed at *ir*, every other byte kept."""
     path: str = str(ir)
@@ -99,23 +125,42 @@ def with_impulse_response(*, rpp_text: str, ir: Path) -> str:
         f"checkout to an ASCII path")
     lines: list[str] = rpp_text.split("\n")
     old: _ReaverbState = _read(lines)
-    encoded: bytes = path.encode("ascii") + _TERMINATOR
-    state: bytes = (old.prefix + _IR_TAG + (_U32 + len(encoded)).to_bytes(_U32, _LITTLE)
-                    + old.kind + encoded)
-    rewritten: list[str] = encode_block(lines, old.header_index, old.close_index,
-                                        (old.header, state, old.trailer))
-    new: _ReaverbState = _read(rewritten)
-    assert (new.path, new.prefix, new.kind, new.trailer) == (
-        path, old.prefix, old.kind, old.trailer), (
-        "the rewritten ReaVerb block does not read back as the same state with the new IR path; "
-        "rewrite aborted")
-    return "\n".join(rewritten)
+    return _rewritten(lines, old, old.prefix, path)
+
+
+def reaverb_gains(*, rpp_text: str) -> tuple[float, float]:
+    """ReaVerb's (wet, dry) linear gains, decoded out of its VST state."""
+    prefix: bytes = _read(rpp_text.split("\n")).prefix
+    assert len(prefix) >= _DRY_AT + _U32, (
+        f"ReaVerb's parameters are {len(prefix)} bytes, too few to hold its wet and dry gains")
+    return (struct.unpack_from(_F32, prefix, _WET_AT)[0], struct.unpack_from(_F32, prefix, _DRY_AT)[0])
+
+
+def with_reaverb_gains(*, rpp_text: str, wet: float, dry: float) -> str:
+    """*rpp_text* with ReaVerb's wet and dry linear gains set, every other byte kept."""
+    lines: list[str] = rpp_text.split("\n")
+    old: _ReaverbState = _read(lines)
+    prefix: bytearray = bytearray(old.prefix)
+    struct.pack_into(_F32, prefix, _WET_AT, wet)
+    struct.pack_into(_F32, prefix, _DRY_AT, dry)
+    return _rewritten(lines, old, bytes(prefix), old.path)
+
+
+def _assert_wet_only(rpp_path: Path, text: str) -> None:
+    wet, dry = reaverb_gains(rpp_text=text)
+    assert dry == 0.0, (
+        f"the reverb bus {rpp_path} passes ReaVerb's DRY signal at {dry:g} (linear): every voice "
+        f"would sound again one pre-delay late, the slap of reverb_setup.md section 7. The bus is a "
+        f"pure return: set ReaVerb Dry = -inf (publisher.reverb_ir.with_reaverb_gains)")
+    assert wet > 0.0, f"the reverb bus {rpp_path} has ReaVerb Wet at -inf: it would render dry"
 
 
 def render_bus_text(*, rpp_path: Path) -> tuple[str, Path]:
     """The bus at *rpp_path* as a render uses it: its ReaVerb pointed at the IR of the same file
-    name in ``ir/`` beside the bus, which must exist. Returns (text, that IR). Render-edge IO."""
+    name in ``ir/`` beside the bus, which must exist, and wet-only. Returns (text, that IR).
+    Render-edge IO."""
     text: str = rpp_path.read_text(encoding="utf-8")
+    _assert_wet_only(rpp_path, text)
     name: str = impulse_response_path(rpp_text=text).as_posix().replace("\\", "/").rsplit("/", 1)[-1]
     ir: Path = (rpp_path.parent / IR_DIR_NAME / name).resolve()
     assert ir.is_file(), (

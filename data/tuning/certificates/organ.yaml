@@ -14,18 +14,18 @@ key:
     mix: organ
     compass: [36, 96]
     fx_source: src/publisher/fx_sources/organ.rpp
-    fx_source_sha256: 2770952733d1a11d1f123c4329e0b570edaca96de138f2da5d72cda3936deae5
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
     patches:
     - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
-        (werck3 on C).sfz', sha256: f92b108c5902d2dafa42fdc52d00b004a4174857919f8aef044dbbfba87d8530}
+        (regulated) (werck3 on C).sfz', sha256: 6c640ab53bad14b62dec24165639f4bab7bc5c37be445bade33f03ffabed4eda}
   - index: 1
     mix: organ
     compass: [36, 96]
     fx_source: src/publisher/fx_sources/organ.rpp
-    fx_source_sha256: 2770952733d1a11d1f123c4329e0b570edaca96de138f2da5d72cda3936deae5
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
     patches:
     - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
-        (werck3 on C).sfz', sha256: f92b108c5902d2dafa42fdc52d00b004a4174857919f8aef044dbbfba87d8530}
+        (regulated) (werck3 on C).sfz', sha256: 6c640ab53bad14b62dec24165639f4bab7bc5c37be445bade33f03ffabed4eda}
 probe: {passes: 40}
 voices:
 - index: 0
