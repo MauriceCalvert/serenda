@@ -97,7 +97,7 @@ def start_rows(*, a: Piece, b: Piece, moved: Moved,
                b_only: Mapping[LeanKey, Mapping[str, object]]) -> list[dict[str, object]]:
     """One row per span start B took a decision other than NONE at (module docstring); *b_only* holds the
     preparation of every lean B alone strikes."""
-    assert a.plan is not None, "a refused piece has no starts"
+    assert a.plan is not None and a.metre is not None, "a refused piece has no starts"
     by_end = {fg.start_bar + fg.bars - 1: fg for fg in a.plan.figurations}
     out: list[dict[str, object]] = []
     for fg in sorted(a.plan.figurations, key=lambda f: f.start_bar):
@@ -108,7 +108,7 @@ def start_rows(*, a: Piece, b: Piece, moved: Moved,
         prev, voice, onset = by_end[fg.start_bar - 1], fg.texture.principal, (fg.start_bar - 1) * a.plan.bar_length
         first = [min((n for n in p.spans[fg.start_bar] if n.voice == voice), key=lambda n: n.onset) for p in (a, b)]
         pin = window_root_pin(rule=fg.root_pin, slot=slot_at(grid=a.plan.harmonic_grid, onset=onset),
-                              second_voice=voice, win_start=onset, bar_start=onset)
+                              second_voice=voice, win_start=onset, bar_start=onset, metre=a.metre)
         octave = [None if pin is None or n.pitch % PITCH_CLASSES != pin.root_pc  # lawcheck: L028 midi -> pitch class
                   else n.pitch // PITCH_CLASSES for n in first]  # lawcheck: L028 midi -> octave, one unit
         lean = b_only.get((onset, voice))
