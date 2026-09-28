@@ -1,0 +1,3 @@
+## 2026-09-28 (15:47) — Cello C3 read 3 of 4 FIT; landed with C2 by the operator's ruling
+
+The C3 read (S12.4): 3 of 4 FIT (Eb, F minor, F#m; E NOT FIT), 31 of 31 items credited, 0 COPIED, no hard stop; the C2+ clause fails on bars C3 did not change. Registration held (316 checks, 0 mismatches). Renders d:/downloads/serenda/OURS_cello_v3/. The operator then ruled "stop. land current state." (2026-09-28, S12.5): C2 and C3 land together over the unmet clause, as C1 did. Owed: the next stage (the statement returns; only R3s dropped class reaches them) and the gate (one blind read per piece). Carried: three doc nits (S12.5).
