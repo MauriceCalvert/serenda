@@ -1,5 +1,11 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
+**Status (2026-09-28): C4 IS OPENED BY THE OPERATOR'S RULINGS (§13.0): the statement's returns over the tonic pedal,
+by R3's register-plan class reopened for the cello, under the RISE rule; the gate from C4 on is three blind reads per
+piece, majority FIT, with the C2+ clause read at the stage's changed bars only (§6.3). Worktree `s/cello-c4`. The study
+is done (§13.1): a RISE-compliant plan exists on every admitted statement path, at a cost of 1-2 rough barlines per
+statement. The design is next. C1-C3 are on master, and §12.5's doc nits are cleared (`6c5aea948`).**
+
 **Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
 renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FIFTH COMMIT on
 `s/cello-c2` -- named key regions, `lands`, the landmark reader by class, the appended middle draw, the cello's
@@ -559,6 +565,21 @@ before/after reads of the same registered pairs show the target fault gone, no c
 fault ranked above it; (d) the record is honest: credits quoted piece by piece against the prediction, "k of 4 FIT",
 every missing predicted credit recorded as missing. If the stage's own sentence is refused: stop and re-analyse,
 never tune a knob. Bob is refuted only by measuring the same thing at the bars he named.
+
+**From C4 on, the gate is re-read by the operator's ruling of 2026-09-28** (answering §12.4's gate question with
+*"Both changes"*: Chaz's two changes together). In (c):
+- **Reads.** Each registered piece is read by THREE independent blind Bob readers (the ruling says two or more; three
+  gives a strict majority). Each reader gets `bob.md` and one `piece_X.note`, is asked the COPIED question, and sees no
+  other read. Letters are shuffled per reader.
+- **The count.** A piece is FIT when at least 2 of its 3 reads rate it FIT. The stage needs at least 3 of 4 pieces FIT.
+- **The TOP fault.** A stop-9 category fails (c) when it is the top fault in a majority of a piece's reads.
+- **COPIED stays strict.** Any single read that names a COPIED passage (adjudicated per §7.14) triggers §6.5 (ii) as
+  before.
+- **The C2+ clause is read at the stage's CHANGED BARS only.** They are registered before the compose: every bar whose
+  notes the stage can move, per pair. There, for each piece, in a majority of its reads: the target fault is not named;
+  each credited item located in those bars (the last landed read's ledger) is credited again; and no new fault ranks
+  above the target. Bars the stage did not change are not re-litigated.
+- (a), (b) and (d) are unchanged. (d) records every read, with "k of 4 FIT (majority of 3)" and each read's verdict.
 
 ### 6.4 Ledgers (in the committed design doc)
 
@@ -4796,6 +4817,84 @@ documentation nits, none moving a note.
 
 The violin screen at the tip (`output\c4\screens\nits\`): 24 of 24 files, 0 bytes, against master `36ff486d5`,
 exported with `common.constants` asserted under the export.
+
+## 13. C4 -- the statement's returns: a register plan for the cello, under RISE (2026-09-28)
+
+### 13.0 The rulings (2026-09-28, verbatim answers to the questions put to him)
+
+- **The stage.** Asked *"C4, the next cello stage: what should it target?"*, with §12.4's three options, he answered
+  **"Reopen R3, fix returns"**. So R3's dropped class, a directed register plan (the `line.*` records, violin §11.16),
+  is reopened FOR THE CELLO ONLY, and the target is the statement's returns over the tonic pedal (§12.4, Chaz's
+  next-stage call). The violin stays under R3.
+- **The gate.** Asked how a stage should be read, he answered **"Both changes"**: the count from two or more
+  independent blind reads per piece, majority FIT, and the C2+ clause read only at the bars the stage changed. §6.3
+  states it, from C4 on.
+- **RISE.** R3 had two halves: it dropped the `line.*` records, and it put in the RISE rule. C3's one measured register
+  plan (E2's `lines.rise`) breaks RISE in 78 of 90 statement paths (SYNTHESIS §2). Asked *"Does RISE bind the cello's
+  new register plan?"*, he answered **"RISE binds the cello"**: over a tonic pedal no rank may rise one scale step
+  twice running. If no RISE-compliant plan removes the returns, the session stops and reports before building.
+- **RISE, as held (the session's reading, so that either reading of the ruling is met).** The record's prose,
+  *"holds in between are allowed"*, reads two ways (Chaz's `rise_check.py`: STRICT, where a hold breaks the run, and
+  HOLDS-SKIPPED, V1.1b's measured `rise3`, where it does not). C4 holds the stricter: over the tonic pedal, no upper
+  rank makes two step rises (+1 or +2 semitones, and the harmonic minor's augmented second, one scale step) with
+  nothing but holds between them. V1.1b's broader DIRECTED reading (no rank's whole run only rising) is not the wording
+  he answered, and it is measured and reported, not held.
+
+So the door of any C4 record may cite the ruling `op-2026-09-28`, quoted in the rule file's `rulings:` header, beside
+or instead of two-piece witnesses (§5.4, S7.0).
+
+### 13.1 The study
+
+`output\c4\study\`: `S1_code\S1_code.md` (the code and the harness), `S2_bach\S2_bach.md` (Bach's returns over a held
+pedal), `S3_target\S3_target.md` (the target and the ledger at the statement bars) and `critic\critic.md` (the
+completeness critic, who re-measured every disputed fact and filled the feasibility gap). Every number below is in
+those files, measured on exports of master `6c5aea948`; nothing was composed.
+
+**Why the statement repeats.** A statement bar after the first is plain least motion from the bar before
+(`solo_line_passage_ranks.fall_voicing`); `heard` guards only a passage's first bar. So 26 of 26 holds and 116 of 143
+returns re-sound (the 27 exceptions all pass through ii). Over the admitted paths, 23/25, 19/22, 18/21 and 19/22 statements
+re-sound a bar. If the walk's conditioning is left alone, the registered recompose draws the C3 read paths with
+certainty: A `I V I V I`, B `i V ii° V i`, C `I V V I vi`, D `i iv V i VI`.
+
+**The target in the notes.** A 4 = 2, 5 = 3, 6 = 2; C 5 = 2 and the held V 4 = 3 (inside Bob's rank-1 *"ABBA"*); D
+5 = 2; B none. **RISE, as held (§13.0), already fails in B**: its lowest rank runs C3 C3 D♭3 E3 F3 over bars 3-7, and D♭3
+→ E3 is the harmonic minor's augmented second (Bob's C3 B3). So B's statement is in C4's scope too. A, C and D pass
+every reading.
+
+**Bach** (S2, `canonical.db` read-only). In the family's 9 held tonic pedals a chord returns twice at distance (1007/1
+bar 4, 1010/1 bar 9), and both returns are re-voiced; no tonic pedal re-sounds a bar at distance 2 or more (0 of 9).
+1007/1 1-3's inner strand D3 E3 F♯3 is the only family RISE break. No Bach tonic pedal's top rises by step twice
+running (7 of 7). Bach never lifts every rank by a fourth or more into a fresh voicing (0), and never returns a chord as
+a uniform transposition of its earlier voicing (0).
+
+**Feasibility (the critic, independently of S1).** A plan exists on all 90 admitted statement paths, under every RISE
+reading. It re-sounds no statement bar (holds included), keeps the close voicing as the first bar, keeps the arrival
+note-identical, and holds L030 and the census law `close` in all 3,488 walks. It is causal: a bar needs only its own
+chord and the past. So §13.0's stop does not fire. **Its costs:**
+- **The (d) guard.** It fails at 1 or 2 statement barlines of 4 on every path, never 0: two voicings of one triad
+  differ by a chord-tone interval somewhere.
+- **The tonic budget.** I has exactly 4 voicings over T under the apex, and the approach's cadential I⁶₄ sounds the
+  fourth in about 90% of walks. So a copy-free statement with three tonic bars must sound the approach's upper strands
+  over T 18-20 bars before it: a RE-BASSED coincidence, forced on A's certain path.
+- **The cheapest plans use two moves Bach never makes at a return:** a block lift of every rank by a fourth or more
+  (whose parallel fifths Bob named in C3, C2's *"the parallels are audible"*), and a transposed return.
+- **On the certain read paths**, with block lifts and transposed returns refused and the re-bassed coincidence allowed,
+  the (d) failures go A 0 → 3, B 2 → 3, C 0 → 1, D 1 → 2. With re-bassing refused as well, A has no plan.
+- No simple record-shaped rule is enough. The natural greedy rules either break the arrival's L030 or `close`, or
+  dead-end on 1-2 three-tonic-bar paths per placement.
+
+**The session's decisions for the design (under his rulings; told to him):**
+1. **The target is every statement re-sound, holds included.** C's 4 = 3 is inside Bob's rank-1 *"ABBA"*.
+2. **Refused as moves:** a block move of every upper rank one way by a fourth or more, and a transposed return. Bach
+   has 0 of each, and the first writes parallel fifths.
+3. **Allowed, and registered as a risk:** a statement voicing sounding again over ANOTHER bass outside the statement
+   (the approach's I⁶₄). It is forced for E major. It is a different chord function 18-20 bars later, and no census
+   law, backstop or Bob read has named the class.
+4. **Kept by construction:** the statement's first bar (the close voicing) and the arrival, note for note. So C4's
+   changed bars are the statement's later bars.
+5. **Not in scope:** the harmony device Bach uses at the tonic's first return (its seventh added, 1007/1 4, 1009/1 83,
+   1010/1 3). It changes the walk, not the register, which is not what he reopened, and 1007/1 1-4 is the L1 watch
+   passage.
 
 ## Evidence index
 
