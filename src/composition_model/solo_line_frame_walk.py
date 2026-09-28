@@ -1,8 +1,10 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
 """How the passage engine CONDITIONS the harmonic walk on its frame (`docs/Tier3_Design/violin_prelude.md`
-S11.4, S11.6; `cello_prelude_passage.md` S5.4 G5, G7, G8, G12): `admits`, `guarded` and `plain`, the three things
-`solo_line_walk_rules.bar_rules` and `solo_line_quality.applied_dominants` take from a line engine.
+S11.4, S11.6; `cello_prelude_passage.md` S5.4 G5, G7, G8, G12, G13): `admits`, `guarded`, `unheld` and `plain`,
+the four things `solo_line_walk_rules.bar_rules` and `solo_line_quality.applied_dominants` take from a line
+engine. This module defines `admits`, `guarded` and `plain`; `unheld` reads the frame's pedals and their
+`pedal_holds` rules, so `solo_line_frame_keys.walk_guards` defines it, over `guarded_bars` here.
 
 `admits` narrows a bar to the roots the passage's SURFACE can stand on there, read as the grid will realise
 each chord (`realised_triad`: the natural triad, but a minor key's V is the true dominant --
@@ -24,8 +26,9 @@ each chord (`realised_triad`: the natural triad, but a minor key's V is the true
 (2) and the voicing are the free ranks having a pitch (`ranks_hold`): the plan census holds every
 walk to them bar by bar, and admitting on them is what makes that true by construction. `guarded` is every
 fall bar but each passage's first (two identical fall bars can only come from a hold, and the guard refuses
-a second consecutive one); `plain` is every bar outside the sections the frame lets carry an applied
-dominant.
+a second consecutive one); `unheld` maps each guarded bar of a fall over a pedal whose `pedal_holds` rule
+refuses some hold to the roots no hold may enter it on at all (a bar refusing none is not named); `plain` is
+every bar outside the sections the frame lets carry an applied dominant.
 """
 from __future__ import annotations
 

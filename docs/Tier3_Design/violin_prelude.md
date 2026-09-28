@@ -1815,6 +1815,8 @@ pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
 - **R3, recorded here** (the paused V1.1b session's §12.0, "the operator's rulings of 2026-09-24, applied", as the
   C3 study found it in that session's journal, `output\c3\study\journal\v11b_results.txt` line 23; the operator's
   own words are not in the repo): `line.statement` is dropped, and so is every other `line.*` record; the RISE rule
-  is built into the generator -- over a tonic pedal no rank may rise one scale step twice running, holds in between
-  allowed -- a ruling, not a Bach law (1007/1 1-3 breaks it). C3 refused E2's `lines.rise`/`lines.fall` on it
-  (`cello_prelude_passage.md` §12.1): whether R3 binds the cello too is the operator's question.
+  goes into the generator -- over a tonic pedal no rank may rise one scale step twice running, holds in between
+  allowed -- a ruling, not a Bach law (1007/1 1-3 breaks it). **No committed generator implements RISE**: the journal
+  records it built and measured in the V1.1b session's own tree (`src/checker/frame_laws_bars.py`, in no ref), and
+  V1.1 is paused. C3 refused E2's `lines.rise`/`lines.fall` on the ruling (`cello_prelude_passage.md` §12.1): whether
+  R3 binds the cello too is the operator's question.

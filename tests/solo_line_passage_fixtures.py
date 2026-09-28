@@ -71,7 +71,8 @@ _PITCH_CLASSES = 12
 _RUN = 3                      # a pitch this many times running, or this many identical bars, is refused
 _SUMMIT = "summit"
 _FALL = "fall"
-FRESH, CLOSE, PEDAL_HOLDS = CENSUS_LAWS          # the copy laws a genre may declare (`census_laws`, C3)
+FRESH, CLOSE, HOLDS = CENSUS_LAWS          # the copy laws a genre may declare (`census_laws`, C3); HOLDS is the
+                                           # law `pedal_holds`, never `solo_line_frame_keys.PEDAL_HOLDS`, its rules
 
 
 def rules(genre: PassageGenre) -> FrameRules:
@@ -114,7 +115,7 @@ def census_under(genre: PassageGenre, *, plan: FramePlan, twin: FramePlan | None
     cadence = next(a.first_bar for a in plan.walk.arch if a.name == CLOSE_ARCH)
     write = _writer(genre, plan=plan, twin=twin, parts=parts, keys=keys, cadence=cadence, frame=frame)
     strands = bool({FRESH, CLOSE} & set(laws))
-    refused = committed_refusals(genre, plan=plan) if PEDAL_HOLDS in laws else {}
+    refused = committed_refusals(genre, plan=plan) if HOLDS in laws else {}
     start = start_state(rules=walk_rules)
     front: dict[tuple, int] = {}
     for colour in _colours(plan=plan, bar=1):

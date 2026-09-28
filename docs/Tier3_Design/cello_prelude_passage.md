@@ -4722,11 +4722,19 @@ landed (§7.18); §11.4's and §12.4's verdicts are not relabelled. His ruling a
 call: land). The next stage and the gate stay owed: the statement's returns over the tonic pedal (reachable only by R3's
 dropped class, his to reopen), and whether a piece is read once or more.
 
-Carried, not done (stated for the next session): three documentation nits from the C3 build review — the docstrings of
-`solo_line_passage_engine.py` (:14) and `solo_line_frame_walk.py` (:3-5) list the walk's conditioning without `unheld`;
-`PEDAL_HOLDS` names both the hold rules (`solo_line_frame_keys.py`) and a census-law tuple in
-`tests/solo_line_passage_fixtures.py`; `violin_prelude.md`'s R3 record states in the present tense a RISE rule no
-committed generator implements.
+Carried from the C3 build review, and CLEARED as the next session's first commit (`s/cello-c4`, 2026-09-28): three
+documentation nits, none moving a note.
+- The docstrings of `solo_line_passage_engine.py` (`build_spans`) and `solo_line_frame_walk.py` (the module's head)
+  listed the walk's conditioning without `unheld`. Both now name all four, and `solo_line_frame_walk.py` says that
+  `solo_line_frame_keys.walk_guards` defines `unheld`, over its `guarded_bars`.
+- `PEDAL_HOLDS` named both the hold rules (`solo_line_frame_keys.py`) and the census law `pedal_holds` in
+  `tests/solo_line_passage_fixtures.py`. The test-side name is now `HOLDS`, beside `FRESH` and `CLOSE`; the rules keep
+  `PEDAL_HOLDS`, the name §12.2 cites.
+- `violin_prelude.md`'s R3 record stated in the present tense a RISE rule no committed generator implements. It now
+  says so: the V1.1b journal records RISE built in that session's own tree, in no ref.
+
+The violin screen at the tip (`output\c4\screens\nits\`): 24 of 24 files, 0 bytes, against master `36ff486d5`,
+exported with `common.constants` asserted under the export.
 
 ## Evidence index
 

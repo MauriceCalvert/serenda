@@ -11,9 +11,9 @@ Form's own, unchanged:
     the instrument's open strings and compass, the pin passages' search) and states both in the trace -- the
     draw's own line first, which a pre-registration reads (S11.12) -- and returns each key region at its first
     bar; no cadence is planned, the walk states its own arrivals;
-  * `build_spans` walks the harmony on the frame's conditioning (`admits`, `guarded`, `plain`) with the walk
-    grammar the genre names (`walk_grammar:`), draws the departure's applied dominants, builds the grid, and
-    writes the whole line over it (`solo_line_passage.passage_line`) for the render to emit.
+  * `build_spans` walks the harmony on the frame's conditioning (`admits`, `guarded`, `unheld`, `plain`) with
+    the walk grammar the genre names (`walk_grammar:`), draws the departure's applied dominants, builds the grid,
+    and writes the whole line over it (`solo_line_passage.passage_line`) for the render to emit.
 
 Every musical decision is in the slice's rule files (`data/grammars/<slice>/frame.yaml`, `passages.yaml`); the
 code names no genre, instrument or pitch (M010, L029). A brief whose metre or key path is not the frame's own is

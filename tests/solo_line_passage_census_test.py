@@ -42,7 +42,7 @@ from composition_model.solo_line_passage_ranks import LEAST_MOTION
 from tests.solo_line_frame_fixtures import (CENSUS_LAWS, PassageGenre, combination_draw, declaring, drawn_combination,
                                             each_genre, each_placement, fifth_lower, gate_placements, key_at, place,
                                             placement_of)
-from tests.solo_line_passage_fixtures import (CLOSE, FRESH, PEDAL_HOLDS, SurfaceCensus, census_under, compose_stream,
+from tests.solo_line_passage_fixtures import (CLOSE, FRESH, HOLDS, SurfaceCensus, census_under, compose_stream,
                                               copy_laws, engine_line, first_walk, rules, scoring_of, sounded,
                                               surface_census, written)
 from composition_model.solo_line_frame_walk import realised_triad
@@ -180,4 +180,4 @@ def check_the_pedal_holds_law_refuses_the_walk_on_once(genre: PassageGenre) -> N
     and the law, reading the committed rule, refuses it."""
     plan, _tip = _tips(genre)
     with pytest.raises(AssertionError, match="census law pedal_holds: bar .* is entered by a hold"):
-        census_under(genre, plan=plan, twin=None, frame=rules(genre), laws=(PEDAL_HOLDS,))
+        census_under(genre, plan=plan, twin=None, frame=rules(genre), laws=(HOLDS,))
