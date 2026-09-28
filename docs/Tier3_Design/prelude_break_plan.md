@@ -642,7 +642,10 @@ measure of what the swell still lacks (A3b), not a fault the change made. Seed 1
 24-29), the cell by rote, parallels on the quaver pulse; bars 19-23 a "treadmill" whose escape-tone
 ninths he calls legitimate one by one -- against the lifted-peer version's *"grinding churn"*, his
 worst stretch there. Released under the operator's delegation on that reading: the named fault is
-gone and no blind read attributes a fault to the change. **Chaz:** the stall is the phrase walk's
+gone and no blind read attributes a fault to the change. **OPERATOR, 2026-09-28, on the renders of
+seeds 2366 and 1: "approved both"** -- decision 6 as revised stands with his ear, and
+`publish\006_Prelude_B_Minor_Organ` was republished from seed 2366 (its `.note` identical to the
+approved piece; the pre-swell bundle kept in `serenda-wt\_archive\publish_006_pre_swell`). **Chaz:** the stall is the phrase walk's
 (`phrase_plan` / `harmonic_grammar`: a root that moves every bar, by step and third, re-seated by
 `spun_cell` at the same pitch -- the #0404 harmonic-walk carrier); the bar-4 peak is the register
 trajectory's (no planned apex; `figure_register_trajectory` optimises continuity against a fixed
@@ -1280,7 +1283,7 @@ step 2 on is then heard against two textures rather than one.
    §5.5 step 6); next is B3.
 6. **The climax default.** RULED: retire the universal far-point diminution; `swell` is a drawn
    event (A3). The "32nds sparingly" complaint is the ground. **REVISED 2026-09-25 (swell-idiom,
-   decided under the operator's delegation of that session -- "make sensible decisions yourself", Bob
+   decided under the operator's delegation of that session, and APPROVED by his ear 2026-09-28 -- "make sensible decisions yourself", Bob
    the musical gate -- after his question whether the 32nd run of `006_Prelude_B_Minor_Organ` b20 was
    idiomatic):** the swell stays a drawn event, but it is no longer the diminution: its panel spins the running note value (A3 REVISED: five of six corpus swells hold
    the note value; no prelude diminishes its running figure mid-piece; no compound-metre prelude has a
