@@ -801,7 +801,7 @@ reads as a C -> C# cross-relation to him. The coupled space answered a one-line 
 so the fix is NOT a close tuple: the walk has to plan the APPROACH to the final V/V -- which degree may
 precede a dominant-of-the-dominant (not V, not its own root), and what the bloom and the span texture
 do with it -- as the harmonic-walk campaign's work (#0404 class), together with (b). Until then G/1's and
-G/20's `literal_repeat` errors stand, recorded here.
+G/20's `literal_repeat` errors stand -- tracked as finding #0527 (filed with the operator's approval, 2026-09-28).
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
