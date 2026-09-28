@@ -1,13 +1,13 @@
 """The SECOND-VOICE CONTRACT shared by every spun figuration family: one frozen request
 object carrying everything ``render_spun_span`` hands a family's second voice for one bar.
 
-Why an object rather than a keyword list. The span orchestrator (A007) drives four second
+Why an object rather than a keyword list. The span orchestrator (A007) drives five second
 voices -- the held strong-beat support (spun_gesture), the suspension support
-(spun_suspension), the parallel-6ths shadow (spun_parallel) and the moving peer
-(spun_dialogue) -- and each consumes a DIFFERENT subset of what the orchestrator knows. The
-contract used to be a bare ``Callable[..., ...]`` with the arguments spelled out four times,
-once per implementation, and an ellipsis erases the parameter list, so nothing could compare
-the four spellings against the one call site: a widened call site could reach an
+(spun_suspension), the parallel-6ths shadow (spun_parallel), the moving peer (spun_dialogue)
+and the leaping bass (spun_leapbass) -- and each consumes a DIFFERENT subset of what the
+orchestrator knows. The contract used to be a bare ``Callable[..., ...]`` with the arguments
+spelled out once per implementation, and an ellipsis erases the parameter list, so nothing
+could compare the spellings against the one call site: a widened call site could reach an
 implementation that was not widened, and no checker in the tree could see it.
 
 One request object removes the failure mode rather than detecting it. The orchestrator

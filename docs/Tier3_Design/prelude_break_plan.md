@@ -908,6 +908,138 @@ roots alternating are two bars alternating (Bb/1 b9-12, Eb/23 b15-27); literal b
 before and after, moved); the interior applied dominants' unplanned approach (not addressed (i) above: a pivot
 carries no approach law, toccata F/6 b7-8); the per-bar seat that loses the high register after new roots (F/6).
 
+**The leaping bass never alternates two pitch classes (operator 2026-09-28: "1a", then "option 2") -- REFUSED BY
+BOB TWICE, the code deleted; the record.** *Corpus fact* (BWV 850, canonical.db movement 1569, the lower voice's 153 strikes): ten two-pitch-class
+alternations of three strikes (A-B-A), none of four -- read by pitch or by pitch class; every alternation of five
+or more (5, 5, 10, 9, 5 strikes) is an OCTAVE bounce on one pitch class, on a held root. A critic's survey of other
+Bach lower lines found four or more alternating strikes only over one held chord, a pedal, or by step (BWV 999,
+926, 848, 941, 930) -- never across a chord change in a leaping bass. *Ours* (`spun_leapbass._strike_order` ranks
+a strike by its move from the previous strike alone, then the seat, then the support's order): over two chords that
+share two tones it ping-pongs between them -- two-pitch-class runs of {3: 155, 4: 38, 5: 10, 6: 2, 7: 1} strikes in
+`toccata_prelude` seeds 1-30, and at six the checker's `literal_repeat` fires (F/10 b10 after #0527; master's G/20
+b2). *The law* (`_completes_alternation`): a strike whose PITCH CLASS completes a four-strike two-pitch-class
+alternation A-B-A-B is barred; the octave bounce (A and B one pitch class) and A-B-A stay free. At a PINNED strike
+(a soprano-led window's first beat, which owes the chord's root, #0381) whose owed root is the completing pitch
+class, only the root's literal repeat is barred and the root's other octaves rank first -- the root is kept, in
+another register (850's own root-then-octave move), never traded for the fifth, which would put a 6/4 on the
+downbeat (the critic's count: 9 of the 13 pinned sites under a plain pitch-class bar). The bar EXCLUDES candidates
+before the parallel veto -- never a demotion that veto could override -- from a set that veto "cannot exhaust in any
+real bar" (`_first_parallel_free`), and asserts, naming this law, if the two ever leave nothing. *The history it
+reads*: the leaping voice's own last strikes, which no request carried (`prev_pos` is one strike, `prev_sup` the
+previous WINDOW's tail -- two strikes in a two-beat metre), so `render_spun_span` threads the walk voice's sounded
+line through the span (`SecondVoiceRequest.sup_line`), seeded from the seam carry only where the previous spun span
+had the SAME lead role (`seam_carry.walk_line`, `SeamCarry.lead_role`): after a migration run (the break plan sinks
+the figure into the bass for a few bars in 11 of these 30 pieces) the carry's tail at the walk voice's index is the
+previous FIGURE, not strikes. Every other family and `prev_sup` read nothing new.
+*Predictions, before the one confirming compose* (`prelude` and `toccata_prelude` seeds 1-30, organ, against the
+#0527 compose; derived by `predict_leap2.py`, which reads each bar's roles from its trace leaf): L1. `prelude`
+byte-identical, 30 of 30, and 006 (Bm, 2366) too. L2. In `toccata_prelude` exactly 13 pieces move, each first at
+the bar of its first barred strike: A/25 b15, A/9 b8, C/2 b17, D/13 b2, D/23 b2, D/7 b7, F/10 b7, G/1 b3, G/15 b1,
+G/18 b2, G/21 b10, G/26 b3, G/4 b5 (80 barred strikes before any cascade); the other 17 byte-identical, F/6 and G/20
+among them. L3. The running figure keeps every MIDI pitch and onset in all 30 (read by role: track 0 soprano-led,
+track 1 in a migration run). L4. No leaping-bass strike completes a two-pitch-class A-B-A-B by pitch class inside
+continuous leaping-bass bars of one lead role, except at a pinned root in another octave; the octave bounce survives.
+L5. No pinned downbeat loses its root to the law: soprano-led leaping-bass downbeats sounding their root, summed over
+the 13 movers, do not fall. L6. 0 checker errors in all 60 pieces (F/10's `literal_repeat` gone), no parallel perfect
+added, no refusal. [refuted by: a `prelude` note moving; a different set of moved toccatas or a different first bar;
+a figure pitch moving; any two-pitch-class A-B-A-B left outside a pinned root's octave; fewer rooted downbeats; any
+error or refusal]
+*The law alone, read (2026-09-28).* All six predictions held exactly (13 pieces moved at the predicted bars, the
+figure untouched, 0 errors, F/10's `literal_repeat` gone), and Bob, blind, read G/15, F/10, D/23 and G/1 NOT FIT --
+as before -- with Chaz tying parts of several named faults to the law's replacement strikes: bare octaves with the
+figure on beat 4 and an exact two-bar bass loop (G/15 b12-15, Bob's one high-confidence fault), a barline tritone
+A3-Eb3 (F/10 b7-8; 850's bass has none in 31 barline moves), octave moves 11 -> 16 and a new `beat_octaves` warning
+(G/1), leaps of a sixth or more 13 -> 17 (D/23). The law barred the chord's third, the only imperfect consonance with
+the figure on that beat, and the strike ORDER then fell onto a perfect interval or a tritone: the refusal is the
+order's, and the operator chose to redesign it (option 2). The law stays, as the backstop.
+*What the order gets wrong, measured* (`bass_vs_upper.py`: every leaping-bass strike against the figure note
+sounding at its onset; BWV 850, movement 1569, 153 strikes, against `toccata_prelude` seeds 1-30, 1,836): the bass
+MOVES by a 3rd-6th 72% (850: 38%), an octave 15% (26%), a 7th 5% (14%), a step 4% (14%); a perfect interval with the
+figure is reached by similar motion 64 of 188 times (850: 3 of 22). Its verticals are MORE consonant than Bach's
+(imperfect 81% against 69%), so consonance is not what is missing; the gesture is. Read bar by bar, 850's bass is a
+LINE of downbeats -- D3 E3 D3 D3 B2 A2 A2 F#2 F#2 F#2 E2 E2 D2 D2 D2 B2 B2 B2 A2 G2 A2 G2 G2 E2 D2 G2 A2, every move
+within five semitones -- each BOUNCED an octave up on beat 2 (16 of 28 bars; the other 12 leap to a 7th or 3rd over
+an inversion our one-chord bars do not plan), the chord filled on beats 3-4. Ours ranks every strike by its move from
+the previous strike (`_move_class` first, the planned root pin only a tiebreak inside the support's order), so it
+has no line, no bounce and a ping-pong: Bob's own sentences -- "the bass beats time rather than sings", "not a line".
+*The redesign, as it was built* (a `spun_leapbass_order` module, since deleted; the candidates stay the support's -- root, third, fifth on
+the voice's own side, the leading-tone exclusion -- and the parallel veto still decides last): (1) the owed ROOT first on
+a downbeat (the #0381 pin, which the move order used to override; the pin's stand-down, the figure already on the root,
+is one helper the held support and the bass both read, `spun_support.figure_states_root`, so the support is unchanged);
+(2) among the root's octaves on a downbeat under the figure: clear of it and in the register band, then reached from the
+previous strike within the octave (`_NEAR_MOVES`: the root's octaves are twelve apart, so one always is), then nearest the
+previous bar's downbeat -- the LINE, read off the voice's (onset, pitch) history, `sup_line`; (3) an octave or fifth
+reached with the figure by similar motion demoted; (4) the previous strike's pitch demoted (850 never repeats one); (5) a
+strike more than an octave above the bar's downbeat demoted (`_above_the_bar`: 850's bars keep within it 24 of 27
+times, so after the bounce the bass comes back down, D3 D4 F#3 D4); (6) the BOUNCE -- the strike after the downbeat an
+octave up -- only in a bar of three strikes or more, under the figure, landing on a third, sixth or fifth with it
+(`_bounce`; 850's sixteen bounces land on fifteen fifths); then the old order (leap, step, beyond; the floor; the support).
+The alternation law stays as the filter. A migration run (the leaping voice above the figure) takes none of (2), (5), (6).
+*How it got there, before any compose.* Two blind reviewers attacked the first build (the line as a continuous key above
+the floor, the bounce unconditioned) and one simulated it -- the real `_leaping_bass`, chained over the 530 soprano-led,
+one-chord, diatonic leaping-bass bars of the 30 toccatas, figure and seats as composed: the line drifted up under the
+figure (89 -> 137 downbeats an octave over the lane), the bounce landed on a dissonance or a fourth 31% and on a bare
+octave 14% of the time, every two-strike bar became root-then-octave, and the next downbeat fell beyond an octave at 49
+of 360 barlines (14 before). Their fixes are (2), (6) and the migration gate. A compound-line variant (each strike
+nearest the previous bar's strike on the same beat, no bounce) was simulated and REFUSED on the numbers: beyond-octave
+barlines 63, moves beyond the octave 9%, new beat octaves. (5) and the near-move tier of (2) brought the barlines to 7.
+The simulation of the build, against the law alone as composed (and BWV 850): downbeats within six semitones of the
+previous 79% (56%; 850 all within five); owed downbeats on the root 530 of 530; perfect intervals by similar motion 0 of
+129 (41 of 125; 850 3 of 22); barline leaps beyond the octave 7 (14); repeated pitches 0 (7); moves -- octave 19% (13%;
+850 26%), 3rd-6th 67% (76%; 38%), step 7% (2%; 14%), 7th 3% (5%; 14%), beyond the octave 0.5% (1%; 3%); beat 2 against
+the figure imperfect 77%, fifth 12%, dissonant 8%, octave 2% (81, 9, 7, 1). Not reached, and not claimed: 850's
+barline SEVENTH -- its last strike falls a seventh or an octave onto the next root from that root's step or unison, in
+25 of 27 barlines, which needs the next bar's root in the request -- and bar-shape variety (67 shapes over 530 bars
+against 105): two-bar bass loops 4 (2), where the walk's legal A-B-A-B roots now give identical bars.
+*Predictions, before the one confirming compose* (`prelude` and `toccata_prelude` seeds 1-30, organ, and 006, against
+the #0527 compose; read by `verify_redesign.py` over every leaping-bass bar by role, and `bass_vs_upper.py`): N1.
+`prelude` 30 of 30 and 006 byte-identical. N2. The figure keeps every MIDI pitch and onset in all 30 toccatas; all 30
+compose. N3. Every owed soprano-led downbeat strikes its root (the #0527 compose: 74 of 627 did not). N4. Downbeats
+within six semitones of the previous one in at least 75% of in-role barlines (59%). N5. The second strike is the
+downbeat's octave in at least 20% of bars of three strikes or more (13%). N6. Perfect intervals with the figure reached
+by similar motion at most 20 (64). N7. The bass's octave share above 15%, its 3rd-6th share below 72%. N8. Barline
+leaps beyond the octave and repeated pitches no more than the #0527 compose's. N9. Beat 2 against the figure no more
+than two points above the #0527 compose's 8% dissonant and 5% bare octave (the simulation: +1 each; the review's
+first build: 31% and 14%). N10. 0 checker errors, 0 two-pitch-class A-B-A-B, no parallel perfect, no refusal.
+[refuted by: any of N1-N10 not met]
+*The first compose, read.* N1, N2, N4-N7 and N10 held (downbeats within six 81%, the bounce 36%, perfect intervals by
+similar motion 2 against 64, octave moves 23%, 3rd-6th 59%, 0 errors). N3 and N9 were refuted by their MEASURE: the nine
+owed downbeats without their root were all RAISED roots (A# in C#m, E# in F#m, F#/G# in Am, B in Dm, C# in Em), which
+the leading-tone exclusion leaves no candidate for -- counted over reachable roots, 0 of 618 (the #0527 compose 65 of
+618); and beat 2's 11% dissonance is BWV 850's own rate (13% of its strikes, 19% of its downbeats), where the +2-point
+bound was arbitrary. N8 was refuted by the build: barline leaps beyond the octave 38 against 19, repeated pitches 14
+against 9. Traced case by case, two defects -- (a) at an UNSEEDED span start (every trade sub-span) the threaded
+position is None, so the downbeat's within-an-octave tier never fired, though the previous strike stood in the line
+(`_slot` now reads it there); (b) a repeat is oblique motion, so in a dominant bar whose raised third is excluded it
+escaped the similar-motion demotion that its two alternatives both took (the repeat demotion now ranks above it) -- and
+one trade-off kept on purpose: where the figure drops so low that the root's octave within reach sits under it by less
+than a sixth or crosses it (8 in-span barlines), clearance wins and the bass falls further.
+*Predictions for the re-verification compose* (the same, restated where the measure was wrong): P1 = N1; P2 = N2; P3
+every owed soprano-led downbeat on a REACHABLE root (a natural degree of its key) strikes it; P4 = N4; P5 = N5; P6 = N6;
+P7 = N7; P8 barline leaps beyond the octave and repeated pitches no more than the #0527 compose's (19, 9); P9 beat 2 at
+most 13% dissonant (850's rate) and no more than two points over the #0527 compose's bare octaves; P10 = N10.
+[refuted by: any of P1-P10 not met]
+*The re-verification compose, read -- and the refusal.* P1-P10 all held: `prelude` and 006 byte-identical; the figure
+untouched in all 30; owed reachable roots struck 618 of 618 (the #0527 compose: 65 missed); downbeats within six 75%
+(59%); the bounce 33% (13%); perfect intervals by similar motion 9 (64); octave moves 23%, 3rd-6th 61%; barline leaps
+beyond the octave 13 (19), repeats 1 (9); beat 2 dissonant 11%, octave 5%; 0 errors, 0 alternations, 0 refusals.
+Bob, blind: A/12 (2/4) FIT; G/15, F/10, D/23, G/1 NOT FIT. Chaz tied PARTS of named faults to the order in all five --
+G/1 the worst: the downbeat tiers (band, near-move, line) put 10 downbeats an octave BELOW the planned seat, which made
+a root-octave-root stereotype in 9 bars and raised "both hands leaping an octave together" from 1 to 14; A/12 and D/23:
+identical bass bars doubled (5 -> 10), because the order is now a function of the root alone, so equal roots give equal
+bars; G/15: a refused bounce is not DEMOTED, so the seat floor still takes that pitch (a beat-2 major seventh); F/10:
+barline tritones stay, since no strike knows the next bar's root. On what the earlier rounds named, the bass improved
+(ping-pong 7 -> 0 in G/1, similar-motion perfects to 0, a line of downbeats Bob praised in D/23), but the gate is the
+ear's and it refused. Two designs refused, each fix surfacing the next fault: the coupled-space stop
+(way_of_working.md). The code is DELETED (parked work is addressed or deleted, never archived); this note is the record.
+*What the next attempt must answer* (its own design, not more ranking tiers): (1) LOOKAHEAD -- 850's last strike falls a
+seventh or an octave onto the next root from that root's step or unison (25 of 27 barlines), so the request needs the
+next bar's root; (2) a BAR GESTURE mined from 850 (root, bounce, fill; the compound low/high strands) chosen per bar with
+its own variety, not a ranking that makes a bar a function of its root; (3) the seat as the register authority's
+floor AND ceiling for the downbeat, not a band either side; (4) motion against the figure measured as a pair (both
+hands leaping together), not only similar motion into a perfect interval. Until then the leaping bass is master's, and
+toccata F/10's `literal_repeat` stands (the #0527 change removed G/1's and G/20's).
+
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
 tonic-pedal openings are 846 (tonic held 2 bars), 861 (2.2), 860 (2.5, re-struck in octave eighths),

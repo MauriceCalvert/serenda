@@ -37,8 +37,8 @@ from tracer import NULL_TRACER, Tracer
 _STRIKE_SHARE: Fraction = Fraction(1, 2)
 # A move of at least this many semitones is a LEAP -- the corpus reading's own boundary
 # (analysis.features.feature_calc.bass_step_profile: step <= 2, leap >= 3) -- and a leap wider than
-# an octave is not the idiom. Measured on BWV 850's bass (canonical.db movement 1533, 152 moves,
-# 2026-09-16): a leap of a third to an octave 82%, the octave itself the single commonest move (26%),
+# an octave is not the idiom. Measured on BWV 850's bass (canonical.db movement 1569 since the rebuild
+# renumbered it -- 1533 is now BWV 831's Sarabande -- 152 moves, 2026-09-16): a leap of a third to an octave 82%, the octave itself the single commonest move (26%),
 # a step 14.5%, beyond an octave 3.3% (five seam bars), a repeated pitch never. So a strike prefers
 # a leap within the octave, then a step, then a leap beyond it, and never repeats the pitch. The
 # first draft ranked every leap alike and let candidate order pick the lowest octave: the bass fell

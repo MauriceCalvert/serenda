@@ -791,12 +791,12 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - **Strike sets, by family.**
   - Held support and suspension: every strong beat of the window plus the window's start, whether or not the figure attacks there (spun_request.py:73-79; spun_support.py:188-204; spun_suspension.py:145-180, :185-195).
   - Moving peer: every strong-beat FIGURE onset is mandatory (spun_peer.py:92-93). Drawn slots are added highest-rate first, capped at the figure's onset count (:94-99). A bar with no figure onset returns its downbeat (:86-87). A window starting inside the bar is always attacked (spun_dialogue.py:103-114).
-  - Leaping bass: every beat, a short strike (spun_leapbass.py:79-104).
+  - Leaping bass: every beat, a short strike (`spun_leapbass._leaping_bass`).
   - Parallel shadow: locked to the figure (spun_parallel.py:1-24).
 - **Root obligation, by family.** The planner stamps each spun span's window rule (`_FAMILY_WINDOW_RULE`, root_pin.py:60-66); `window_root_pin` resolves it per chord window (spun_request.py:82-108, called at spun_gesture.py:203-205), and each family states the root at its own first onset in a pinned window (`owes_root`, spun_request.py:111-119).
   - Held support and suspension owe the root at the first strike of EVERY chord window (`ROOT_PIN_WINDOW_EVERY`; spun_support.py:199; spun_suspension.py:174).
   - The peer owes it only on a window that starts the bar (`ROOT_PIN_WINDOW_BAR_START`, spun_request.py:106-107; spun_peer.py:346). This is the B3 refit (f).
-  - The leaping bass owes it on the first beat of EVERY chord window, not only the bar's (`ROOT_PIN_WINDOW_EVERY`; spun_leapbass.py:96).
+  - The leaping bass owes it on the first beat of EVERY chord window, not only the bar's (`ROOT_PIN_WINDOW_EVERY`; `spun_leapbass._leaping_bass`'s `owes_root`).
   - The parallel shadow owes none (`ROOT_PIN_WINDOW_NONE`).
 - **The suspension is decided at render.** At each window's first strike with a carried previous pitch, the family leans on that pitch if it clears the figure, is dissonant against the sounding figure note, and resolves down a diatonic step to a chord tone at the beat's midpoint without planing a parallel (spun_suspension.py:70-109, :145-164). A span's first window has no carried pitch: `prev_sup_pos` resets per span (spun_gesture.py:134).
 - **The peer rhythm is one seeded stream** (`peer_rhythm_source.stamp_peer_grammar`, :193-217 at 2026-09-23):
