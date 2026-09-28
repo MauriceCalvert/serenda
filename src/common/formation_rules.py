@@ -1,0 +1,88 @@
+"""The structural rules every FORMATION obeys (docs/Tier3_Design/nvoice_parts.md S2.2), refused by name.
+
+Called by `common.formation_load` on every loaded formation, and by tests on a hand-built one, so a formation
+reaches the engine only valid. Each refusal names the formation, the offending field and the fix (E007: each
+has a must-reject fixture in `tests/formation_load_test.py`).
+"""
+from common.constants_formation import (
+    GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
+    HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_KINDS,
+    TACET_CAUSES,
+)
+from common.domain_formation import BodySpec, Formation, GapSource, HomeSource
+
+
+def validate(*, f: Formation, where: str) -> None:
+    """Refuse a formation that breaks any rule of nvoice_parts.md S2.2."""
+    names = [p.name for p in f.parts]
+    assert names and len(set(names)) == len(names), f"{where}: part names must be unique and present, got {names}"
+    for p in f.parts:
+        assert p.body in f.bodies, f"{where}: part {p.name!r} names body {p.body!r}, not in {sorted(f.bodies)}"
+        assert p.function in PART_FUNCTIONS and p.band in PART_BANDS and p.label, (
+            f"{where}: part {p.name!r}: function in {sorted(PART_FUNCTIONS)}, band in {sorted(PART_BANDS)}, "
+            f"a non-empty label")
+        _home(src=p.home, where=f"{where}: part {p.name!r} home")
+    foundations = [p.name for p in f.parts if p.function == PART_FUNCTION_FOUNDATION]
+    assert len(foundations) == 1, (
+        f"{where}: exactly one part must be the foundation (the root pin and the floors read it), got {foundations}")
+    for body in f.bodies.values():
+        _body(body=body, names=names, members=[p.name for p in f.parts if p.body == body.name], where=where)
+    _groups(f=f, where=where)
+    _policy(f=f, names=names, where=where)
+
+
+def _home(*, src: HomeSource, where: str) -> None:
+    assert src.kind in HOME_KINDS, f"{where}: kind {src.kind!r} not in {sorted(HOME_KINDS)}"
+    assert (src.half_width is not None) == (src.kind in HOME_KINDS_CENTRE_ONLY), (
+        f"{where}: a {src.kind} home {'needs' if src.kind in HOME_KINDS_CENTRE_ONLY else 'takes no'} "
+        f"`half_width` (the window of a centre-only home, nvoice_parts.md S3.1)")
+    assert src.half_width is None or src.half_width >= 1, f"{where}: half_width must be >= 1"
+    assert (src.kind == HOME_ARTEFACT_ROW) == bool(src.row), f"{where}: `row` exactly for an artefact_row home"
+    assert (src.kind == HOME_MINED) == bool(src.artefact), f"{where}: `artefact` exactly for a mined home"
+    assert (src.kind == HOME_BOUND) == (src.position is not None), f"{where}: `position` exactly for a bound home"
+    lo, hi = src.position or (0.0, 1.0)
+    assert 0.0 <= lo <= hi <= 1.0, f"{where}: position [{lo}, {hi}] must lie in [0, 1], low first"
+
+
+def _body(*, body: BodySpec, names: list[str], members: list[str], where: str) -> None:
+    here = f"{where}: body {body.name!r}"
+    assert sorted(body.order) == sorted(members) and len(set(body.order)) == len(body.order), (
+        f"{here}: `order` must list exactly its parts {members}, got {list(body.order)}")
+    at = sorted(names.index(m) for m in members)
+    assert at == list(range(at[0], at[0] + len(at))), (
+        f"{here}: its parts must be contiguous in part order (a brace spans a run of staves), got indices {at}")
+    assert body.staves in STAVES_KINDS, f"{here}: staves {body.staves!r} not in {sorted(STAVES_KINDS)}"
+    assert set(body.staff_of) <= set(members) and all(s >= 1 for s in body.staff_of.values()), (
+        f"{here}: staff_of keys must be its parts and staves >= 1, got {dict(body.staff_of)}")
+    assert body.hand_span is None or (body.hand_span >= 1 and len(members) >= HAND_SPAN_MIN_PARTS), (
+        f"{here}: a ruled hand_span belongs only to a body of {HAND_SPAN_MIN_PARTS}+ parts (R8), got "
+        f"{body.hand_span} on {len(members)}")
+
+
+def _groups(*, f: Formation, where: str) -> None:
+    seen: set[str] = set()
+    for g in f.home_groups:
+        here = f"{where}: home group {list(g.members)}"
+        assert len(g.members) >= 2 and not seen & set(g.members), (
+            f"{here}: needs 2+ members, none already in another group")
+        seen |= set(g.members)
+        bodies = [f.parts[f.index(m)].body for m in g.members]
+        assert len(set(bodies)) == len(bodies), f"{here}: members must be on distinct bodies (a body keeps order)"
+        _gap(src=g.max_gap, where=here)
+
+
+def _gap(*, src: GapSource, where: str) -> None:
+    assert src.kind in GAP_KINDS, f"{where}: max_gap kind {src.kind!r} not in {sorted(GAP_KINDS)}"
+    assert (src.kind == GAP_MINED) == bool(src.artefact), f"{where}: `artefact` exactly for a mined max_gap"
+    assert (src.kind == GAP_BOUND) == (src.semitones is not None and src.semitones >= 0), (
+        f"{where}: a bound max_gap needs `semitones` >= 0, and only it")
+
+
+def _policy(*, f: Formation, names: list[str], where: str) -> None:
+    assert set(f.eligible) <= set(names), f"{where}: eligible {list(f.eligible)} names a part not in {names}"
+    assert set(f.presence.tacet_causes) <= TACET_CAUSES, (
+        f"{where}: tacet causes {list(f.presence.tacet_causes)} not in {sorted(TACET_CAUSES)}")
+    lo, hi = f.presence.silent_bar_share or (0.0, 1.0)
+    assert 0.0 <= lo <= hi <= 1.0, f"{where}: silent_bar_share [{lo}, {hi}] must lie in [0, 1], low first"
+    assert f.fusion_max_bars >= 1 and f.collision_max_beats >= 1, (
+        f"{where}: fusion_max_bars and collision_max_beats are veto bounds >= 1")

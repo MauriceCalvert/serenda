@@ -9,8 +9,9 @@
 # the voice under the lead at 0 dB, exactly as violin_solo neutralises its own (operator ear
 # 2026-07-12, "volume varies wildly"), and
 # the pan is the global stereo rule's answer for a single body: centre.
+formation: solo_1     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: cello, profile: cello, mix: cello, send: 0.15}
+  - {index: 0, part: solo, instrument: cello, profile: cello, mix: cello, send: 0.15}
 
 balance:
   ramp_ms: 120.0

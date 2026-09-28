@@ -122,9 +122,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 ### K0 Formation data, dark
 - **Tests:** `tests/formation_load_test.py` (every refusal of design §2.2, each with its must-reject fixture);
   `tests/formation_consorts_test.py` (every consort names a formation whose part count equals its row count, and
-  no consort row carries `actuator:` on a `band: body` part yet); the M011 lint's fixtures in `lawcheck_test.py`;
-  the instrument loader's refusal of a file without `label:`.
-- **Docs:** `data/formations/_readme.md`; `data/consorts/_readme.md`; `data/instruments/_readme.md` (`label:`);
+  no consort row carries `actuator:` on a `band: body` part yet); the M011 lint's fixtures in `lawcheck_test.py`.
+- **Moved to K1 (as built, 2026-09-28):** every instrument file's required `label:` and the loader's refusal of a
+  file without one. The instrument schema refuses a key nothing reads (#0380); its one reader is K1's
+  `tools/formation_line.py`.
+- **Docs:** `data/formations/_readme.md`; `data/consorts/_readme.md`; `data/lawcheck/_readme.md`;
   `grammar.md` (the formation and consort productions); `laws.md` M011 "Enforcement, owed" -> the lint (K0) and the
   swap test (K12).
 - **Coordination:** the cello-bow lane edits `flute_cello.yaml`, `violin_cello.yaml` and `data/consorts/_readme.md`:
@@ -136,11 +138,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   double binding still refused, a `band: body` shared seating admitted); `tools/formation_line_test.py` (the design
   §8.3 literal lines read from a DATA fixture, character for character, and the tool run on every shipped
   consort); the engraved-label and brace-group tests (`output` tests reading `instrument_label`); every instrument
-  file carries `gm_program`; the kept tools' tests (`census_nvoice_seats_test`, `nvoice_finals_census_test`); the
+  file carries `gm_program` and `label:`, and the loader refuses a file without `label:` (moved from K0); the kept tools' tests (`census_nvoice_seats_test`, `nvoice_finals_census_test`); the
   five periodic machinery tests; the lint (allow-list shrunk).
 - **Witness:** over EVERY consort file (design §10.0).
 - **Docs:** `prelude_voices.md` §4.10 (its §0.1 row); `consort_hand_binding.md` (the scoring path);
-  `src/common/_readme.md`; `workflow/runbook.md` gains the MULTI-PART blind-read protocol (design §8.3; the solo
+  `src/common/_readme.md`; `data/instruments/_readme.md` (`label:`); `workflow/runbook.md` gains the MULTI-PART blind-read protocol (design §8.3; the solo
   protocols untouched); each instrument file given `gm_program: 6` flags it as data debt.
 - **Split first:** `driver_pipeline.py` (76 statements) before the default-binding branch.
 

@@ -40,10 +40,11 @@
 # to a leader-relative duck does to THIS mix: a following hand ducks to `min(seat, lead - 3.0)`, and
 # both hands are already seated far below the flute (-6.0 / -9.0), so they now sit at their seat and
 # the extra -3.0 they used to take on top is gone. Their ride is flat while the flute leads.
+formation: obbligato_1     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, send: 0.15}
-  - {index: 1, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord, send: 0.25}
-  - {index: 2, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord, send: 0.25}
+  - {index: 0, part: solo, instrument: flute_concert,                     profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: rh, instrument: harpsichord, actuator: right_hand, profile: harpsichord,   mix: harpsichord, send: 0.25}
+  - {index: 2, part: lh, instrument: harpsichord, actuator: left_hand,  profile: harpsichord,   mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

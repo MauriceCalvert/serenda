@@ -1,0 +1,43 @@
+# data/formations/ -- the ensemble classes, read as players
+
+A **formation** names who plays what, as data (docs/Tier3_Design/nvoice_parts.md §2): its PARTS (the engine's
+voices; part index = track, never a register rank), the BODY of each part (the performer, L004: equal ids are
+one player, identical instruments and an organ's manuals are separate players), each body's own constraints
+(its parts' order top to bottom, a ruled hand span, its staves), which players share a home (a home group: the
+planned crossing), and presence and veto bounds. It names **no instrument** (M011): a consort
+(`data/consorts/*.yaml`) names its `formation:` and binds each row -- row i = part i -- to an instrument and,
+from K1, an actuator.
+
+Loaded by `src/common/formation_load.py` (exact keys, typed values, the rules of
+`src/common/formation_rules.py`, each refusal with a must-reject fixture in `tests/formation_load_test.py`); a
+consort's binding by `src/common/formation_binding.py`.
+
+**Status (K0, nvoice_parts_build.md): dark.** Nothing in the engine reads a formation yet; the scoring reads it
+from K1.
+
+| File | Bodies | Bound by |
+|---|---|---|
+| `keyboard_2` | one player, two hands | harpsichord, organ, clavichord, piano; the default binding |
+| `keyboard_3_rh` | one player, three parts (middle on the right hand) | harpsichord3 (the closed canons) |
+| `keyboard_4_rh` | one player, four parts | harpsichord4 |
+| `one_player_2` | one player, two parts, no hand named | violin_duo, harp |
+| `obbligato_1` | a solo player; one keyboard's two held hands | flute_harpsichord |
+| `duo_2` | two single-line players | florence, flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
+| `trio_3` | three single-line players | recorder_trio, wind_trio |
+| `solo_1` | one single-line player | cello_solo, violin_unaccompanied |
+
+Every file here RESTATES today's scoring: no home group, and centre homes (`band_centre`, today's weave rule) or
+the keyboard's artefact rows. New formations (the trio sonata, keyboard N=3/N=4 with hand-free parts, the organ
+trio, the four-recorder consort) arrive with their stages. The labels are today's voice names for the part
+count, so no emitted text changes when they are read (K9).
+
+`_defaults.yaml` is the default binding of a genre that names no consort (§2.1).
+
+**Keys** (every one required unless marked): `schema: formation`, `name` (= the file stem), `why`, `parts`
+(each `{name, body, function: line | foundation, band: body | own, label, home}`), `bodies` (each `{order,
+hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_gap: {kind: mined | bound, ...}}`),
+`eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling), `presence:
+{tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`. A home is `{kind: artefact_row,
+row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
+band_centre, half_width}`. The authored `half_width` and veto bounds go on D018's audit list
+(`planner_authority_specs.md` §16.2) when a stage first reads them.

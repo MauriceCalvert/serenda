@@ -11,9 +11,10 @@
 # when humanisation was single-profile per piece. Per-voice humanisation is now built
 # (2026-09-15); voice 1 -> `cello` is possible but NOT done here -- it would change this
 # duo's render, an ear decision. Render with --humanise violin/cantabile.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
-  - {index: 1, instrument: cello,  profile: violin, mix: cello,  send: 0.22}
+  - {index: 0, part: line_1, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, part: line_2, instrument: cello,  profile: violin, mix: cello,  send: 0.22}
 
 balance:
   ramp_ms: 120.0

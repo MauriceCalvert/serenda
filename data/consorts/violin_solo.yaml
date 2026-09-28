@@ -23,9 +23,10 @@
 # centre", 2026-09-16; it sat at -0.5 for a day as one of two bodies). The declaration changes
 # nothing composed or rendered: `--voice 1` is still what leaves the cello out, and a render without
 # it still sounds the cello, at centre.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
-  - {index: 1, instrument: cello,  profile: violin, mix: cello,  send: 0.15, placeholder: true}
+  - {index: 0, part: line_1, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, part: line_2, instrument: cello,  profile: violin, mix: cello,  send: 0.15, placeholder: true}
 
 balance:
   ramp_ms: 120.0

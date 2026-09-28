@@ -40,10 +40,11 @@
 # docs/Tier3_Design/consort_hand_binding.md); giving the recorder and bassoon their own profiles
 # would change this trio's render and is left to the ear. The flute + harpsichord alternative for
 # the sinfonia is data/consorts/flute_harpsichord.yaml.
+formation: trio_3     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
-  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, send: 0.18, level_db: 3.0}
-  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       send: 0.22, level_db: -3.0}
+  - {index: 0, part: line_1, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: line_2, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, send: 0.18, level_db: 3.0}
+  - {index: 2, part: line_3, instrument: bassoon,       profile: flute_concert, mix: bassoon,       send: 0.22, level_db: -3.0}
 
 balance:
   ramp_ms: 120.0

@@ -11,9 +11,10 @@
 # A clavichord wanting another balance needs a ruling on that rule, or its own per-voice
 # `duck_depth_db` -- not a `level_db` here, which the rule refuses. pan is derived by register (the global stereo
 # rule, render_mix.md section 5.3): right hand +0.35, left -0.35.
+formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
-  - {index: 1, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
+  - {index: 0, part: upper, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
+  - {index: 1, part: lower, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

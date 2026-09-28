@@ -21,9 +21,10 @@
 # normalise (LUFS-I), NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
 # to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
 # end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
+formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 0, part: upper, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: lower, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

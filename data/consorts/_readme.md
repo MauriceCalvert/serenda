@@ -88,8 +88,11 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 
 ## Top-level keys
 
-- `voices` -- **required.** A non-empty list, one entry per sounding voice. Index-ordered top to
-  bottom.
+- `formation` -- the ensemble class this consort plays (`data/formations/<stem>`, nvoice_parts.md §2):
+  its parts, the body (player) of each, and each body's constraints. Every shipped consort names one
+  (2026-09-28, the parts core's K0); read by `common.formation_binding`, and by the scoring from K1.
+- `voices` -- **required.** A non-empty list, one entry per voice, in the formation's PART order (row i
+  plays part i).
 - `balance` -- optional mapping (defaults applied when absent): the dynamic lead/duck treatment
   shared by all voices.
 
@@ -98,8 +101,10 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 Each entry is a mapping (`ConsortVoice`). The first four keys are **required**; the seats are
 optional with unity defaults.
 
-- `index` -- **required.** 0-based voice slot, top to bottom (`>= 0`). Entries are sorted by
-  index; the set must be exactly `0..N-1`.
+- `index` -- **required.** 0-based voice slot = the TRACK = the formation's part index (`>= 0`), never a
+  register rank: a part keeps its index when it crosses another. Entries are sorted by index; the set
+  must be exactly `0..N-1`.
+- `part` -- the formation part this row plays (row i = part i, checked by `common.formation_binding`).
 - `instrument` -- **required.** A `data/instruments/` stem: the COMPOSE instrument whose compass
   clamps this voice. With `actuator`, the only fields the planner sees.
 - `actuator` -- optional. ONE hand of a multi-actuator instrument (`right_hand` / `left_hand` of

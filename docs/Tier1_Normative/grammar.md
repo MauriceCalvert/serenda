@@ -554,6 +554,57 @@ reach_block     ::= method: "span"  span: POS_INT
 (The `Instrument` dataclass built from this file -- `sounding_*`, `written_*`, `transposition`,
 `monophonic` -- is a DOMAIN object, not file keys; see the Instrument production above.)
 
+### data/formations/*.yaml
+
+The ensemble class, read as players; names NO instrument (M011). Loaded by
+`src/common/formation_load.py`, its rules in `src/common/formation_rules.py`
+(docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Dark until K1 (nothing in the engine reads it).
+
+```
+                    # CLOSED key set at every level: a missing key and an undeclared one are both
+                    # refused at load, naming the file.
+formation       ::= schema: "formation"
+                    name: STEM                            # = the file stem
+                    why: STRING                           # non-empty
+                    parts: [part+]                        # part index = track, never a register rank
+                    bodies: {BODY_ID: body}               # every body a part names
+                    home_groups: [home_group*]
+                    eligible: [PART_NAME+]                # every part, unless eligible_ruling
+                    eligible_ruling: STRING               # optional; the operator ruling that shortens it
+                    presence: {tacet_causes: [TACET_CAUSE*], silent_bar_share: [FLOAT, FLOAT] | null}
+                    fusion_max_bars: POS_INT
+                    collision_max_beats: POS_INT
+part            ::= name: PART_NAME  body: BODY_ID  function: "line" | "foundation"   # one foundation
+                    band: "body" | "own"  label: STRING  home: home
+home            ::= kind: "artefact_row"  row: STRING
+                  | kind: "mined"  artefact: STRING  half_width: POS_INT
+                  | kind: "bound"  position: [FLOAT, FLOAT]  half_width: POS_INT     # compass fractions
+                  | kind: "band_centre"  half_width: POS_INT
+body            ::= order: [PART_NAME+]                   # exactly its parts, top to bottom (L004);
+                                                          # contiguous in part order
+                    hand_span: POS_INT | null             # a ruled span; only on a body of 3+ parts
+                    staves: "grand" | "one"
+                    staff_of: {PART_NAME: POS_INT}        # its own parts only; may be empty
+home_group      ::= members: [PART_NAME, PART_NAME+]      # distinct bodies; a part in one group at most
+                    max_gap: {kind: "mined", artefact: STRING} | {kind: "bound", semitones: INT >= 0}
+TACET_CAUSE     ::= "solo" | "entry" | "breath"           # grows with its stage (nvoice_parts.md §4.5)
+```
+
+`data/formations/_defaults.yaml` (`schema: formation_defaults`) is the default binding of a genre
+that names no consort: `no_consort: {instrument: STEM, formation: STEM, rows: [{part, actuator}+]}`,
+rows in part order (`src/common/formation_binding.py`).
+
+### data/consorts/*.yaml -- the formation binding
+
+The rest of a consort file is `data/consorts/_readme.md`'s; the binding keys, read by
+`src/common/formation_binding.py`:
+
+```
+consort         ::= formation: STEM                       # a data/formations/<stem>
+                    voices: [voice+]                      # one row per part
+voice           ::= index: INT  part: PART_NAME  ...      # row index i binds part i, by name
+```
+
 ### output/exordium/*.subject.yaml
 
 ```

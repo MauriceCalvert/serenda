@@ -1,0 +1,19 @@
+# One player, two parts, no hand named: `violin_duo` (one violin, two voices, on purpose) and `harp` (its
+# instrument declares one actuator). docs/Tier3_Design/nvoice_parts.md S2.4 ex. 1. No genre binds either.
+schema: formation
+name: one_player_2
+why: >-
+  Restates violin_duo and harp as scored today: two parts on one body, each row naming no actuator. Their homes
+  are read by no stage before T1; the window half-width is authored (D018 audit list when first read).
+parts:
+  - {name: upper, body: player_1, function: line, band: body, label: soprano,
+     home: {kind: band_centre, half_width: 5}}
+  - {name: lower, body: player_1, function: foundation, band: body, label: bass,
+     home: {kind: band_centre, half_width: 5}}
+bodies:
+  player_1: {order: [upper, lower], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [upper, lower]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

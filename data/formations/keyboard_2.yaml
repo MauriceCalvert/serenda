@@ -1,0 +1,20 @@
+# One player, two hands: the two-voice keyboard (harpsichord, organ, clavichord, piano).
+# docs/Tier3_Design/nvoice_parts.md S2.4 ex. 1. Restates today's `keyboard_scoring` exactly: the foundation
+# on the left hand, the upper part on the right (the actuators are bound by the consort rows from K1).
+schema: formation
+name: keyboard_2
+why: >-
+  One player, two hands; the hands keep their order (L004; Bach right hand against left hand inverted 0.0%,
+  census obbligato). The labels are today's names for two voices, so no emitted text changes.
+parts:
+  - {name: upper, body: keyboard, function: line, band: body, label: soprano,
+     home: {kind: artefact_row, row: upper}}
+  - {name: lower, body: keyboard, function: foundation, band: body, label: bass,
+     home: {kind: artefact_row, row: lower}}
+bodies:
+  keyboard: {order: [upper, lower], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [upper, lower]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1        # authored veto bound (D018 audit list); read only by A3b's co-run pair
+collision_max_beats: 1

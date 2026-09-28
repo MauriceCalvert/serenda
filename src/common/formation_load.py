@@ -1,0 +1,97 @@
+"""Load a FORMATION file, `data/formations/<name>.yaml` (docs/Tier3_Design/nvoice_parts.md S2.2).
+
+Exact keys at every level (the `common.artefact_gates` pattern: a missing key and an extra one are both refused,
+naming the file), typed values, then `common.formation_rules.validate`. In `common/`, beside `artefact_gates`,
+so the planner, the checker and the mix may all read it (A009). The file names no instrument (M011).
+"""
+from pathlib import Path
+
+from common.artefact_gates import exact_keys, unique_yaml
+from common.constants_formation import FORMATION_SCHEMA, FORMATIONS_DIR
+from common.domain_formation import BodySpec, Formation, GapSource, HomeGroup, HomeSource, PartSpec, PresenceSpec
+from common.formation_rules import validate
+
+_TOP: frozenset[str] = frozenset({"schema", "name", "why", "parts", "bodies", "home_groups", "eligible",
+                                  "presence", "fusion_max_bars", "collision_max_beats"})
+_PART: frozenset[str] = frozenset({"name", "body", "function", "band", "label", "home"})
+_BODY: frozenset[str] = frozenset({"order", "hand_span", "staves", "staff_of"})
+
+
+def assert_stem(*, name: str, what: str) -> None:
+    """A data-file stem is one path component: `/`, `\\`, `.` and `..` are refused (CLAUDE.md, Coding)."""
+    assert isinstance(name, str) and name and not any(c in name for c in "/\\") and name not in (".", ".."), (
+        f"{what} {name!r} must be a bare file stem (no '/', '\\', '.' or '..')")
+    assert not name.startswith("."), f"{what} {name!r} must not start with '.'"
+
+
+def _int(raw: object, where: str) -> int:
+    assert isinstance(raw, int) and not isinstance(raw, bool), f"{where}: expected an int, got {raw!r}"
+    return raw
+
+
+def _pair(raw: object, where: str) -> tuple[float, float]:
+    assert isinstance(raw, list) and len(raw) == 2 and all(
+        isinstance(x, (int, float)) and not isinstance(x, bool) for x in raw), f"{where}: expected [low, high], got {raw!r}"
+    return float(raw[0]), float(raw[1])
+
+
+def _home(raw: object, where: str) -> HomeSource:
+    d = exact_keys(raw=raw, keys=frozenset({"kind"}), source=where,
+                   optional=frozenset({"row", "artefact", "position", "half_width"}))
+    return HomeSource(kind=str(d["kind"]), row=str(d.get("row", "")), artefact=str(d.get("artefact", "")),
+                      position=None if "position" not in d else _pair(d["position"], where),
+                      half_width=None if "half_width" not in d else _int(d["half_width"], where))
+
+
+def _part(raw: object, where: str) -> PartSpec:
+    d = exact_keys(raw=raw, keys=_PART, source=where)
+    return PartSpec(name=str(d["name"]), body=str(d["body"]), function=str(d["function"]), band=str(d["band"]),
+                    home=_home(d["home"], f"{where} home"), label=str(d["label"]))
+
+
+def _body(name: str, raw: object, where: str) -> BodySpec:
+    d = exact_keys(raw=raw, keys=_BODY, source=f"{where} body {name!r}")
+    assert isinstance(d["order"], list), f"{where} body {name!r}: `order` is a list of its parts, top to bottom"
+    staff_of = exact_keys(raw=d["staff_of"], keys=frozenset(), source=f"{where} staff_of",
+                          optional=frozenset(str(p) for p in d["order"]))
+    return BodySpec(name=name, order=tuple(str(p) for p in d["order"]),
+                    hand_span=None if d["hand_span"] is None else _int(d["hand_span"], f"{where} hand_span"),
+                    staves=str(d["staves"]), staff_of={str(k): _int(v, where) for k, v in staff_of.items()})
+
+
+def _group(raw: object, where: str) -> HomeGroup:
+    d = exact_keys(raw=raw, keys=frozenset({"members", "max_gap"}), source=where)
+    g = exact_keys(raw=d["max_gap"], keys=frozenset({"kind"}), source=f"{where} max_gap",
+                   optional=frozenset({"artefact", "semitones"}))
+    return HomeGroup(members=tuple(str(m) for m in d["members"]),
+                     max_gap=GapSource(kind=str(g["kind"]), artefact=str(g.get("artefact", "")),
+                                       semitones=None if "semitones" not in g else _int(g["semitones"], where)))
+
+
+def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
+    """The formation `<directory>/<name>.yaml`, parsed and validated, or a refusal naming the fix."""
+    assert_stem(name=name, what="formation")
+    path = directory / f"{name}.yaml"
+    assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
+    d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
+                   source=str(path), optional=frozenset({"eligible_ruling"}))
+    assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
+        f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
+    assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
+        f"{path}: `parts`, `home_groups` and `eligible` are lists, `bodies` a mapping")
+    presence = exact_keys(raw=d["presence"], keys=frozenset({"tacet_causes", "silent_bar_share"}), source=str(path))
+    f = Formation(
+        name=name, parts=tuple(_part(p, f"{path} part {i}") for i, p in enumerate(d["parts"])),
+        bodies={str(k): _body(str(k), v, str(path)) for k, v in d["bodies"].items()},
+        home_groups=tuple(_group(g, f"{path} group {i}") for i, g in enumerate(d["home_groups"])),
+        eligible=tuple(str(e) for e in d["eligible"]),
+        presence=PresenceSpec(tacet_causes=tuple(str(c) for c in presence["tacet_causes"]),
+                              silent_bar_share=None if presence["silent_bar_share"] is None
+                              else _pair(presence["silent_bar_share"], str(path))),
+        fusion_max_bars=_int(d["fusion_max_bars"], str(path)),
+        collision_max_beats=_int(d["collision_max_beats"], str(path)))
+    assert set(f.eligible) == {p.name for p in f.parts} or str(d.get("eligible_ruling", "")).strip(), (
+        f"{path}: every part is eligible to lead (the parts ruling); a shorter `eligible` needs an "
+        f"`eligible_ruling` naming the operator's ruling")
+    validate(f=f, where=str(path))
+    return f

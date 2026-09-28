@@ -13,9 +13,10 @@
 # humanisation is now built (2026-09-15), so giving the cello its own `cello` profile is
 # possible but NOT done here -- it would change this duo's render, an ear decision.
 # Render with --humanise flute_concert/cantabile.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
-  - {index: 1, instrument: cello,         profile: flute_concert, mix: cello,         send: 0.22}
+  - {index: 0, part: line_1, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: line_2, instrument: cello,         profile: flute_concert, mix: cello,         send: 0.22}
 
 balance:
   ramp_ms: 120.0

@@ -1,0 +1,23 @@
+# One player, three parts, the middle seated on the right hand for the whole piece: `harpsichord3`, the consort
+# of the closed canons. docs/Tier3_Design/nvoice_parts.md S2.4 ex. 2. Restates today's `keyboard_scoring`
+# exactly; never edited by KB3, whose hand-free keyboard N=3 is a NEW formation (`keyboard_3`).
+schema: formation
+name: keyboard_3_rh
+why: >-
+  Restates harpsichord3 as scored today: one keyboard body, the foundation on the left hand and both upper parts
+  on the right. The canons that bind it plan no rotation and read no home; the labels are today's names for three
+  voices.
+parts:
+  - {name: upper, body: keyboard, function: line, band: body, label: soprano,
+     home: {kind: artefact_row, row: upper}}
+  - {name: middle, body: keyboard, function: line, band: body, label: alto,
+     home: {kind: artefact_row, row: middle}}
+  - {name: lower, body: keyboard, function: foundation, band: body, label: bass,
+     home: {kind: artefact_row, row: lower}}
+bodies:
+  keyboard: {order: [upper, middle, lower], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [upper, middle, lower]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

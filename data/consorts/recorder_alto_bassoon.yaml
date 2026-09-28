@@ -4,9 +4,10 @@
 # recorder + VPO bassoon, Werckmeister III / A4=415. pan (derived, render_mix.md
 # section 5.3): the recorder left -0.5, the bassoon right +0.5; send: the recorder forward (drier), the bassoon
 # a touch back. level_db unity -- ear-tune at audition.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
-  - {index: 1, instrument: bassoon,       profile: recorder_alto, mix: bassoon,       send: 0.22}
+  - {index: 0, part: line_1, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
+  - {index: 1, part: line_2, instrument: bassoon,       profile: recorder_alto, mix: bassoon,       send: 0.22}
 
 balance:
   ramp_ms: 120.0

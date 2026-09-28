@@ -1324,7 +1324,7 @@ The same functions, different data. No function branches on N, except the justif
   "Organ", "Cello"; engraved at `output/ly_score_frame.py:90` and `output/mx_front_matter.py:57`), and the brace
   group is named by the body (`output/musicxml_parts.py:23-32`). K1 makes the body a formation id ("keyboard",
   "player_1"), so the same commit re-points both to the body's instrument STEM, title-cased as today: bytes
-  identical. Moving them to the K0 `label:` ("Flute" for `flute_concert`) is a declared change, not taken here.
+  identical. Moving them to the K1 `label:` ("Flute" for `flute_concert`) is a declared change, not taken here.
   `score_source._register_stable_inner` (relabels inner voices by pitch; latent at 4 voices) [A27] is deleted: a
   part keeps its staff by `staff_of`.
 
@@ -1370,7 +1370,8 @@ The same functions, different data. No function branches on N, except the justif
   - **A single-part body on an instrument with two or more actuators** adds its actuator's label after the
     instrument's: `track 2 organ pedal (player 3)`, so a pedal lead is read as a pedal lead.
   - **The instrument label** is a REQUIRED `label:` in every `data/instruments/*.yaml` ("flute" for
-    `flute_concert`, "bass recorder" for `recorder_bass`), added at K0; the loader refuses a file without one (a
+    `flute_concert`, "bass recorder" for `recorder_bass`), added at K1 with its one reader, the FORMATION line tool
+    (the instrument schema refuses a key nothing reads, #0380, so it cannot land dark at K0); the loader refuses a file without one (a
     silent fallback to the stem is forbidden, L021).
 - **Literal lines** (the §7 table gives the keyboard, trio and consort ones): obbligato `formation: track 0 flute
   (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)`; organ trio `formation: track 0 organ
@@ -1643,8 +1644,8 @@ Read at P1 (§10.1); the rescan may find more.
 
 | Stage | What it changes | Keeps note-identical | Declared diffs; how its effect is heard or measured |
 |---|---|---|---|
-| **K0** Formation data, dark | `data/formations/` (every formation of §2.4 (8)) + `_readme.md` + `_defaults.yaml`; `common/domain_formation.py`; `common/formation_load.py`; consort rows gain `formation:` and `part:` ONLY (no `actuator:`, §2.3); every instrument file gains its required `label:`; the M011 lint (scope `src/`) with its allow-list; doc fix A29 | all sets | none; loader reject fixtures |
-| **K1** Bodies and scoring from the formation | `scoring_from_formation`; `voice_bodies` from `PartSpec.body`; the body-scoped planning key; the keyboard rows' `actuator:` keys; the one-line-per-hand refusal scoped to `band: own`; the default binding for the four consort-less genres; `gm_program: 6` written where absent; the engraved instrument label and brace group by the body's instrument; `tools/formation_line.py` and the multi-part Bob read protocol (§8.3); the scoring builders' other callers; M011 literals (§9.3); body-by-name sites; a non-null `instrumentation:` refused (§9.5); the kept tools re-pointed | all sets | none; witness over every consort file on bodies, compasses, bands and the engraved label |
+| **K0** Formation data, dark | `data/formations/` (every formation of §2.4 (8)) + `_readme.md` + `_defaults.yaml`; `common/domain_formation.py`; `common/formation_rules.py`, `common/formation_load.py`, `common/formation_binding.py`; each consort gains `formation:` and each row `part:` ONLY (no `actuator:`, §2.3); the M011 lint (scope `src/`) with its known-sites list `data/lawcheck/m011_known_sites.yaml`; doc fix A29. The instrument `label:` moved to K1 with its reader (§8.3; #0380) | all sets | none; loader reject fixtures |
+| **K1** Bodies and scoring from the formation | `scoring_from_formation`; `voice_bodies` from `PartSpec.body`; the body-scoped planning key; the keyboard rows' `actuator:` keys; the one-line-per-hand refusal scoped to `band: own`; the default binding for the four consort-less genres; `gm_program: 6` written where absent; every instrument file's required `label:`; the engraved instrument label and brace group by the body's instrument; `tools/formation_line.py` and the multi-part Bob read protocol (§8.3); the scoring builders' other callers; M011 literals (§9.3); body-by-name sites; a non-null `instrumentation:` refused (§9.5); the kept tools re-pointed | all sets | none; witness over every consort file on bodies, compasses, bands and the engraved label |
 | **K2** Owners are parts | the S2.4 M008 splits first; owner = part; `mark`, `co_owner`, `lead_by_bar()`; laws over the rotation list; selectors; `lead_part`; the kept tools' owner labels mapped | all sets, performed pass | none. The every-part and mark REPORT over N2 comes from `tools/nvoice_parts_ours.py` (the plan mirror), to Chaz and the operator; nothing enters the `.trace` |
 | **K3** Roles from the texture plan | `SpanTexture` over parts; `partner_side`; render, mix, events and lanes read `SpanTexture` and `lead_by_bar()` (the mix only where an owner schedule exists); dead code (A32, A33, S77) | all sets, performed pass | none |
 | **K4** Seat targets by part | `seat_target(part, role, frame)`; `seat_targets` in Form data; constants and rank map deleted | all sets | none |

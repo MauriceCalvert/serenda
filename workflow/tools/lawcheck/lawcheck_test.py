@@ -27,6 +27,7 @@ import check_l030
 import check_m006
 import check_m008
 import check_m009
+import check_m011
 import check_no_print
 import check_no_try
 import gitdate
@@ -568,6 +569,27 @@ def check_m009_exempts_tests_and_non_src(monkeypatch) -> None:
     monkeypatch.setenv("SERENDA_LAWCHECK_NEW", ".py")
     assert check_m009.check(path="tests/minuet_test.py", source="") == []
     assert check_m009.check(path="tools/minuet_report.py", source="") == []
+
+
+def check_m011_rejects_an_instrument_name_in_engine_code() -> None:
+    """A src module spelling an instrument stem, or a keyboard hand, that the known sites do not admit is
+    refused: the tell that the lint fires at all (laws.md M011)."""
+    vs = check_m011.check(path="src/planner/new_voicing.py", source='HAND = "right_hand"\nINST = "violin"\n')
+    assert sorted(v.scope for v in vs) == ["right_hand", "violin"] and {v.law for v in vs} == {"M011"}, vs
+
+
+def check_m011_admits_a_known_site_and_exempts_tests_and_tools() -> None:
+    """The known sites pass until their stage converts them; a test's fixture and a tool may name one."""
+    assert check_m011.check(path="src/driver_capability.py", source='A = "right_hand"\nB = "left_hand"\n') == []
+    assert check_m011.check(path="src/driver_capability.py", source='C = "violin"\n') != []
+    assert check_m011.check(path="tests/scoring_test.py", source='X = "harpsichord"\n') == []
+    assert check_m011.check(path="tools/report.py", source='X = "harpsichord"\n') == []
+
+
+def check_m011_does_not_flag_a_word_that_is_no_instrument() -> None:
+    """Only exact instrument stems and keyboard hands: `breath` (a wind's actuator, and a rest cause) and a
+    consort name are not instruments of the keyboard kind or stems."""
+    assert check_m011.check(path="src/planner/x.py", source='A = "breath"\nB = "harpsichord3"\n') == []
 
 
 def check_m009_grandfathers_an_existing_genre_named_module() -> None:

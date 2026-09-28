@@ -1,7 +1,9 @@
 """Q1's readers: `diff` two composes of one set byte for byte, and read a set-B compose against `publish/`.
 
 `diff` compares every file byte for byte, except what a re-compose legitimately changes: an `.mxl` is
-compared member by member (a zip stamps its members with the write time), and the compose logs are
+compared member by member (a zip stamps its members with the write time), an engraving (`.ly`, the
+`.mxl`'s members) with its compose date masked (`output.engrave` prints today's yy/mm/dd, so a before
+and an after composed on different days differ there and nowhere else), and the compose logs are
 compared with the output root replaced and their lines sorted (they carry the folder and the worker
 order). `published` reads each recomposed bundle's `.note` against the bundle's own -- the check
 `publish_folder` makes at publish time and nothing makes after it.
@@ -9,6 +11,7 @@ order). `published` reads each recomposed bundle's `.note` against the bundle's 
 from __future__ import annotations
 
 import difflib
+import re
 import zipfile
 from pathlib import Path
 
@@ -18,16 +21,24 @@ from publisher._paths import PUBLISH_DIR
 LOG_PREFIX = "_compose_"
 SHOWN_DIFF_LINES = 40
 TEXT_SUFFIXES = (".note", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
+COMPOSE_DATE = re.compile(rb"\b\d{2}/\d{2}/\d{2}\b")
+
+
+def _undated(data: bytes) -> bytes:
+    """An engraving with its compose date masked: the only yy/mm/dd token an engraving carries."""
+    return COMPOSE_DATE.sub(b"<DATE>", data)
 
 
 def _members(path: Path) -> dict[str, bytes]:
     with zipfile.ZipFile(path) as z:
-        return {n: z.read(n) for n in z.namelist()}
+        return {n: _undated(z.read(n)) for n in z.namelist()}
 
 
 def _same(rel: Path, before: Path, after: Path) -> bool:
     if rel.suffix == ".mxl":              # a zip's timestamps move on every write: compare its members
         return _members(before) == _members(after)
+    if rel.suffix == ".ly":
+        return _undated(before.read_bytes()) == _undated(after.read_bytes())
     if rel.name.startswith(LOG_PREFIX):   # logs carry the output root and worker order: compare rooted and sorted
         return _log_lines(before) == _log_lines(after)
     return before.read_bytes() == after.read_bytes()

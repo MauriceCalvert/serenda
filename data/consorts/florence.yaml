@@ -13,9 +13,10 @@
 # validates all three libraries, so both must resolve).
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # §5.2): the alto sits forward (drier), the bass viol a touch further back. Ear-tuned.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
-  - {index: 1, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          send: 0.22}
+  - {index: 0, part: line_1, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
+  - {index: 1, part: line_2, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          send: 0.22}
 
 balance:
   ramp_ms: 120.0

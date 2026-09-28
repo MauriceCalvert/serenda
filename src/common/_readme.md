@@ -39,6 +39,10 @@ direction the layering law enforces.
   where each value's home is), loaded by `planner/texture_preset_load.py`; `constants_rank.py` holds the rank vocabulary (top, mid,
   bass and the orders by voice count, S1.0 C9); `artefact_gates.py` holds the
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).
+  `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,
+  presence; docs/Tier3_Design/nvoice_parts.md S2), loaded from `data/formations/` by `formation_load.py`,
+  its structural rules in `formation_rules.py`; `formation_binding.py` reads a consort's `formation:` and
+  rows (row i = part i) and the default binding. Dark until the parts core's K1: nothing composes from it.
 
 **Constants**
 
@@ -48,7 +52,8 @@ direction the layering law enforces.
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
-  vocabularies: why a bar has its owner; and R8's ruled inner-seat hand span, `R8_HAND_SPAN`). A constant used
+  vocabularies: why a bar has its owner; and R8's ruled inner-seat hand span, `R8_HAND_SPAN`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
+  home and gap kinds, staves, tacet causes). A constant used
   by one module lives in that
   module, not here.
 

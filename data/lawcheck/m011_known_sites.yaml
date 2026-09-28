@@ -1,0 +1,14 @@
+# M011's KNOWN SITES (laws.md M011; docs/Tier3_Design/nvoice_parts.md S9.3): every src module that names an
+# instrument or a keyboard hand as a string literal on the day the lint landed (the parts core's K0), with the
+# literals it names. The lint (workflow/tools/lawcheck/check_m011.py) admits exactly these and refuses any
+# other. The list SHRINKS as each build stage converts its sites and is EMPTY at K12 (nvoice_parts_build.md);
+# a stage that converts a site deletes its line here in the same commit. Never add to it: a new instrument
+# name in engine code is the violation, read the instrument from data instead.
+schema_version: 1
+sites:
+  src/annotation/build_header.py: [harpsichord]
+  src/common/constants_cadence.py: [harpsichord]
+  src/common/testing/dto_builders.py: [harpsichord]
+  src/common/testing/service_builders.py: [harpsichord]
+  src/driver_capability.py: [left_hand, right_hand]
+  src/exordium/exordium_octave.py: [right_hand]

@@ -1,8 +1,8 @@
 # lawcheck
 
-**Config data for the L-law source checkers.** Two files, one per checker in
+**Config data for the law source checkers.** One file per checker in
 `workflow/tools/lawcheck/`. These are consumed by the lawcheck tooling (run over `src/` at the
-commit gate), NOT by the compose pipeline. Both live at `data/lawcheck/` and are found via
+commit gate), NOT by the compose pipeline. All live at `data/lawcheck/` and are found via
 `Path(__file__).resolve().parents[3]` from the checker module (`workflow/tools/lawcheck/*.py`
 -> repo root -> `data/lawcheck/`).
 
@@ -50,3 +50,23 @@ value comes from a draw or the line carries a `# lawcheck: L029 <reason>` justif
   per-piece axes `density`, `contour`, `surface_rhythm`, `register`. `gait` is deliberately
   absent (excised, axes.md S3a); `surface_rhythm`/`register` are listed though no genre sets
   them yet, so the first site to set one is forced to draw it.
+
+## technique_names.yaml -- the M009 technique allowlist
+
+Loaded by **`workflow/tools/lawcheck/check_m009.py`**. M009 forbids a module named for a genre;
+the checker finds candidates mechanically (a module filename segment equal to a single-word
+`data/genres/` stem), and this file answers the one question it cannot: whether that word names
+a TECHNIQUE (legal) or a GENRE. A listed segment passes. Whether an entry is classified
+correctly is a named review-gate (E007); the file's own header states the criterion.
+
+## m011_known_sites.yaml -- the M011 known sites
+
+Loaded by **`workflow/tools/lawcheck/check_m011.py`**. M011 forbids engine code (`src/`) naming
+an instrument: a string literal equal to a `data/instruments/` stem or a keyboard's actuator name
+(`right_hand`, `left_hand`) is the violation. The law is not retroactive, so this file lists, per
+module, the literals it named on the day the lint landed (the parts core's K0); the lint admits
+exactly those. It only SHRINKS: a build stage that converts a site deletes its line in the same
+commit, and it is empty at K12 (`docs/Tier3_Design/nvoice_parts_build.md`). Never add to it.
+
+- `schema_version` -- an int (currently `1`).
+- `sites` -- a mapping of repo-relative module path to the list of literals it may still name.

@@ -8,9 +8,10 @@
 # so the low strings do not boom (operator seat 2026-07-12); a track gain, ear-tunable at audition.
 # It stays AUTHORED: the global left-hand rule (render_mix.md section 5.3) seats keyboards -- bodies
 # declaring two or more actuators, the class the register spread uses -- and the harp declares one.
+formation: one_player_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: harp, profile: harp, mix: harp, send: 0.25}
-  - {index: 1, instrument: harp, profile: harp, mix: harp, send: 0.25, level_db: -3.0}
+  - {index: 0, part: upper, instrument: harp, profile: harp, mix: harp, send: 0.25}
+  - {index: 1, part: lower, instrument: harp, profile: harp, mix: harp, send: 0.25, level_db: -3.0}
 
 balance:
   ramp_ms: 120.0

@@ -1,0 +1,11 @@
+# The DEFAULT BINDING a genre that names no consort composes on (hornpipe, invention, prelude_arch, sarabande:
+# all fix their count at 2). docs/Tier3_Design/nvoice_parts.md S2.1. A complete binding, actuator rows included,
+# so the FORMATION line and every body query read it exactly as they read a consort. Read by the scoring from K1
+# (driver_pipeline's no-consort branch); it carries no mix, so no render changes.
+schema: formation_defaults
+no_consort:
+  instrument: harpsichord
+  formation: keyboard_2
+  rows:
+    - {part: upper, actuator: right_hand}
+    - {part: lower, actuator: left_hand}

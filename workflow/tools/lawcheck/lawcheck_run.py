@@ -48,6 +48,7 @@ import check_l030
 import check_m006
 import check_m008
 import check_m009
+import check_m011
 import check_no_print
 import check_no_try
 from violation import Violation
@@ -69,6 +70,7 @@ _CHECKERS = (
     check_a010.check,
     check_m008.check,
     check_m009.check,
+    check_m011.check,
     check_l018.check,
     check_l025.check,
     check_a001.check,

@@ -15,11 +15,12 @@
 # Sforzando harpsichord ignores note velocity -- and it only bites under reaper_render's UNIFORM
 # loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
 # Until 2026-09-16 the seat was authored on voice 1, an inner right-hand voice (operator "fix bug").
+formation: keyboard_4_rh     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 2, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 3, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 0, part: upper, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: inner_high, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: inner_low, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 3, part: lower, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

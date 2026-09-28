@@ -1,0 +1,24 @@
+# One player, four parts, the inner parts seated on the right hand: `harpsichord4` as scored today (no genre
+# binds it). docs/Tier3_Design/nvoice_parts.md S2.4 ex. 3; the hand-free keyboard N=4 is a NEW formation
+# (`keyboard_4`, KB4).
+schema: formation
+name: keyboard_4_rh
+why: >-
+  Restates harpsichord4 as scored today: one keyboard body, the foundation on the left hand and every other part
+  on the right. The labels are today's names for four voices.
+parts:
+  - {name: upper, body: keyboard, function: line, band: body, label: soprano,
+     home: {kind: artefact_row, row: upper}}
+  - {name: inner_high, body: keyboard, function: line, band: body, label: alto,
+     home: {kind: artefact_row, row: inner_high}}
+  - {name: inner_low, body: keyboard, function: line, band: body, label: tenor,
+     home: {kind: artefact_row, row: inner_low}}
+  - {name: lower, body: keyboard, function: foundation, band: body, label: bass,
+     home: {kind: artefact_row, row: lower}}
+bodies:
+  keyboard: {order: [upper, inner_high, inner_low, lower], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [upper, inner_high, inner_low, lower]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

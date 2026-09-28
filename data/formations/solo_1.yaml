@@ -1,0 +1,17 @@
+# One single-line player: cello_solo and violin_unaccompanied (the solo_line preludes; Q1 sets C and V).
+# docs/Tier3_Design/nvoice_parts.md S2.4 (8). One part is its own foundation, as voice 0 is both top and bass today.
+schema: formation
+name: solo_1
+why: >-
+  Restates the unaccompanied solo as scored today: one player, one part. No rotation, no pair; the every-part
+  guarantee is vacuous.
+parts:
+  - {name: solo, body: player_1, function: foundation, band: own, label: soprano,
+     home: {kind: band_centre, half_width: 5}}
+bodies:
+  player_1: {order: [solo], hand_span: null, staves: one, staff_of: {}}
+home_groups: []
+eligible: [solo]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

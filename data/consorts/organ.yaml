@@ -13,9 +13,10 @@
 # reaper.yaml reverb_rooms[organ] bus. The chamber room stays the default everywhere
 # a consort names no room.
 reverb_room: organ
+formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: organ, profile: organ, mix: organ, send: 0.25}
-  - {index: 1, instrument: organ, profile: organ, mix: organ, send: 0.25}
+  - {index: 0, part: upper, instrument: organ, profile: organ, mix: organ, send: 0.25}
+  - {index: 1, part: lower, instrument: organ, profile: organ, mix: organ, send: 0.25}
 
 balance:
   ramp_ms: 120.0

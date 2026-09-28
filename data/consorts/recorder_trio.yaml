@@ -71,10 +71,11 @@
 # level_db is UNITY on every voice -- ear-tune at audition, as `wind_trio` does. The duo seats
 # its bass at -7.0 dB, and that number is NOT carried over: it balances one line against one
 # other, and a third body between them changes what it was tuned against.
+formation: trio_3     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: recorder_alto,  profile: recorder_alto,  mix: recorder_alto,  send: 0.15}
-  - {index: 1, instrument: recorder_tenor, profile: recorder_tenor, mix: recorder_tenor, send: 0.18}
-  - {index: 2, instrument: recorder_bass,  profile: recorder_bass,  mix: recorder_bass,  send: 0.22}
+  - {index: 0, part: line_1, instrument: recorder_alto,  profile: recorder_alto,  mix: recorder_alto,  send: 0.15}
+  - {index: 1, part: line_2, instrument: recorder_tenor, profile: recorder_tenor, mix: recorder_tenor, send: 0.18}
+  - {index: 2, part: line_3, instrument: recorder_bass,  profile: recorder_bass,  mix: recorder_bass,  send: 0.22}
 
 balance:
   ramp_ms: 120.0

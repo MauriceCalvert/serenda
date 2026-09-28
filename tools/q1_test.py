@@ -83,9 +83,9 @@ def _tree(root: Path, files: dict[str, bytes]) -> Path:
     return root
 
 
-def _mxl(path: Path, when: tuple[int, ...]) -> bytes:
+def _mxl(path: Path, when: tuple[int, ...], score: str = "<score/>") -> bytes:
     with zipfile.ZipFile(path, "w") as z:
-        z.writestr(zipfile.ZipInfo("score.xml", date_time=when), "<score/>")
+        z.writestr(zipfile.ZipInfo("score.xml", date_time=when), score)
     return path.read_bytes()
 
 
@@ -109,6 +109,26 @@ def check_a_zip_whose_members_are_equal_is_the_same_file(tmp_path: Path) -> None
     _mxl(tmp_path / "a" / "S" / "x.mxl", (2026, 9, 28, 11, 0, 0))
     assert (tmp_path / "b" / "S" / "x.mxl").read_bytes() != (tmp_path / "a" / "S" / "x.mxl").read_bytes()
     assert q1_diff.diff(tmp_path / "b", tmp_path / "a") == 0
+
+
+def check_engravings_differing_only_in_their_compose_date_are_the_same(tmp_path: Path) -> None:
+    b, a = tmp_path / "b", tmp_path / "a"
+    _tree(b, {"S/x.ly": b'composer = "S 26/09/28"\nc4 d4\n'})
+    _tree(a, {"S/x.ly": b'composer = "S 26/09/29"\nc4 d4\n'})
+    (b / "S" / "x.mxl").write_bytes(_mxl(tmp_path / "b.mxl", (2026, 9, 28, 10, 0, 0), "<c>S 26/09/28</c><n>C</n>"))
+    (a / "S" / "x.mxl").write_bytes(_mxl(tmp_path / "a.mxl", (2026, 9, 29, 10, 0, 0), "<c>S 26/09/29</c><n>C</n>"))
+    assert q1_diff.diff(b, a) == 0
+
+
+def check_an_engraving_that_differs_beyond_its_date_is_reported(tmp_path: Path) -> None:
+    b = _tree(tmp_path / "b", {"S/x.ly": b'composer = "S 26/09/28"\nc4 d4\n'})
+    a = _tree(tmp_path / "a", {"S/x.ly": b'composer = "S 26/09/29"\nc4 e4\n'})
+    assert q1_diff.diff(b, a) == 1
+    (b / "S" / "x.ly").unlink()
+    (a / "S" / "x.ly").unlink()
+    (b / "S" / "x.mxl").write_bytes(_mxl(tmp_path / "b.mxl", (2026, 9, 28, 10, 0, 0), "<c>S 26/09/28</c><n>C</n>"))
+    (a / "S" / "x.mxl").write_bytes(_mxl(tmp_path / "a.mxl", (2026, 9, 29, 10, 0, 0), "<c>S 26/09/29</c><n>D</n>"))
+    assert q1_diff.diff(b, a) == 1
 
 
 def check_logs_differing_only_in_root_and_worker_order_are_the_same(tmp_path: Path) -> None:

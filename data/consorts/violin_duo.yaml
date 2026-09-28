@@ -11,9 +11,10 @@
 # (>= 55) instead of the cello's D3. No duck ride (it is one instrument, not a lead/accompaniment
 # balance): lead at 0 dB and duck `depth_db: 0.0`, velocity_trim 0. The duck's per-label fills detach the bass
 # (staccato) so the kick reads short under the legato arpeggio.
+formation: one_player_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: violin, profile: violin, mix: violin, send: 0.15}
-  - {index: 1, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 0, part: upper, instrument: violin, profile: violin, mix: violin, send: 0.15}
+  - {index: 1, part: lower, instrument: violin, profile: violin, mix: violin, send: 0.15}
 
 balance:
   ramp_ms: 120.0

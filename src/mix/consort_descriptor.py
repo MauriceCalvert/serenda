@@ -27,8 +27,9 @@ _DERIVED_VOICE_KEYS: dict[str, str] = {
 class ConsortVoice:
     """One voice's binding: the COMPOSE instrument (compass), the RENDER profile /
     mix, and its authored static seat (``send`` reverb depth, ``level_db`` loudness
-    trim). ``index`` is the 0-based voice slot, top to bottom (= the old
-    ``instrumentation[index]``). Its pan and duck are not authored: global rules derive
+    trim). ``index`` is the 0-based voice slot = the track = the formation's part index (the
+    consort's ``formation:`` and the row's ``part:``, ``common.formation_binding``), never a register
+    rank (= the old ``instrumentation[index]``). Its pan and duck are not authored: global rules derive
     them for every consort at load (``mix.consort_stereo``, ``mix.consort_accompaniment``),
     which also derive the render mix and level the voice finally takes.
 

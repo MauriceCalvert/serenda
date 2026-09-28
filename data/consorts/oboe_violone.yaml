@@ -4,9 +4,10 @@
 # Werckmeister III / A4=415. pan (derived, render_mix.md section 5.3): the oboe left -0.5, the violone right +0.5;
 # send: the oboe forward (drier), the bass a touch back. level_db unity -- ear-tune
 # at audition.
+formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, instrument: oboe,    profile: oboe, mix: oboe,    send: 0.15}
-  - {index: 1, instrument: violone, profile: oboe, mix: violone, send: 0.22}
+  - {index: 0, part: line_1, instrument: oboe,    profile: oboe, mix: oboe,    send: 0.15}
+  - {index: 1, part: line_2, instrument: violone, profile: oboe, mix: violone, send: 0.22}
 
 balance:
   ramp_ms: 120.0
