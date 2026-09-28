@@ -131,6 +131,16 @@ def check_an_engraving_that_differs_beyond_its_date_is_reported(tmp_path: Path) 
     assert q1_diff.diff(b, a) == 1
 
 
+def check_a_refusal_is_compared_by_its_message_not_its_traceback_frames(tmp_path: Path) -> None:
+    b, a = tmp_path / "b", tmp_path / "a"
+    frame = '  File "x.py", line {n}, in compose\n    run()\nAssertionError: {msg}\n'
+    _tree(b, {"S/_compose_stderr.txt": ("Traceback (most recent call last):\n" + frame.format(n=299, msg="no subject")).encode()})
+    _tree(a, {"S/_compose_stderr.txt": ("Traceback (most recent call last):\n" + frame.format(n=295, msg="no subject")).encode()})
+    assert q1_diff.diff(b, a) == 0
+    _tree(a, {"S/_compose_stderr.txt": ("Traceback (most recent call last):\n" + frame.format(n=295, msg="other")).encode()})
+    assert q1_diff.diff(b, a) == 1
+
+
 def check_logs_differing_only_in_root_and_worker_order_are_the_same(tmp_path: Path) -> None:
     b, a = tmp_path / "b", tmp_path / "a"
     _tree(b, {"S/_compose_stdout.txt": f"x {b.resolve()}\ny 3 bars, 0 error(s)\n".encode()})

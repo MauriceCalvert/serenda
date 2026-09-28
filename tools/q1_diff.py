@@ -4,8 +4,8 @@
 compared member by member (a zip stamps its members with the write time), an engraving (`.ly`, the
 `.mxl`'s members) with its compose date masked (`output.engrave` prints today's yy/mm/dd, so a before
 and an after composed on different days differ there and nowhere else), and the compose logs are
-compared with the output root replaced and their lines sorted (they carry the folder and the worker
-order). `published` reads each recomposed bundle's `.note` against the bundle's own -- the check
+compared with the output root replaced, their lines sorted (they carry the folder and the worker
+order) and a traceback's frames dropped (a refusal is its message, not its line numbers). `published` reads each recomposed bundle's `.note` against the bundle's own -- the check
 `publish_folder` makes at publish time and nothing makes after it.
 """
 from __future__ import annotations
@@ -45,8 +45,12 @@ def _same(rel: Path, before: Path, after: Path) -> bool:
 
 
 def _log_lines(path: Path) -> list[str]:
+    """A log's lines, rooted and sorted, with a traceback's frames dropped: a refusal is compared by its log
+    lines and its exception MESSAGE (unindented), never by the source lines and line numbers its frames quote,
+    which move whenever a stage edits code (every frame line is indented)."""
     root = str(path.parent.parent.resolve())
-    return sorted(path.read_text(encoding="utf-8").replace(root, "<ROOT>").splitlines())
+    lines = path.read_text(encoding="utf-8").replace(root, "<ROOT>").splitlines()
+    return sorted(line for line in lines if not line.startswith(" "))
 
 
 def diff(before: Path, after: Path) -> int:
