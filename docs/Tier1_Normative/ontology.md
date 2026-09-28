@@ -98,9 +98,12 @@ schema's harmonic implications.
 | Why | Rhetoric: imitation = learned/serious; homophony = direct/emphatic |
 | Sources | Fux (counterpoint), common practice |
 
-Key distinctions: **voice** = horizontal melodic strand (see
-vocabulary.md §4); **part** = music assigned to a performer (may
-contain multiple voices). A **treatment** does not rename to `transform`
+Key distinctions: **voice** = horizontal melodic strand, and in the
+engine a voice IS a **part** = one line bound to one actuator, an
+instrument or one hand (vocabulary.md §4-§5, the parts ruling of
+2026-09-28); a **body** = one performer, who may play several parts (a
+keyboard's two hands). The orchestral sense of "part" (everything one
+performer plays) is a body's parts. A **treatment** does not rename to `transform`
 — it **decomposes** (axes.md §5, finding 0188): a treatment is a
 **preset** over the five counterpoint axes (material-source ·
 time-offset · pitch-offset · follower-transform · lead), and the

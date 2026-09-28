@@ -1,0 +1,378 @@
+# FORMATIONS: which corpus movements the PARTS census reads, in which ensemble class, with which instruments.
+#
+# The parts census (tools/nvoice_parts_census.py) measures crossing, fusion, lead rotation, homes and
+# rests by BODY TOPOLOGY, for the parts-based N-voice core the operator ruled on 2026-09-28: a voice is a
+# PART bound to an actuator, never its register rank; distinct bodies cross freely, one body keeps its
+# order. The definitions are docs/Tier4_Specs/nvoice_parts_census.md (fixed before the first run).
+#
+# Membership is DATA, never code (M011: no code names an instrument; M010: no code names a genre).
+# Canonical movements are selected BY CATALOGUE -- work number and ordinal -- never by instrument rows,
+# which are the source file's MIDI programs and are wrong (BWV 1014-1019's violin is stored as
+# "clarinet"). A legacy DB has no catalogue: its pieces are named by tPiece.file.
+#
+# A member's `instruments:` names the instrument each part is played on (`stem` or `stem:actuator` in
+# data/instruments/); a member whose scoring is not known names none, and gets no compass figure.
+# `scored_parts:` is the part count of the SCORE where the class template does not say it; fewer
+# surviving lines than that refuses the movement as `reduced`.
+#
+# Loaded by tools/nvoice_formation_load.py (exact keys; a typo is refused, never read as absent).
+schema: nvoice_formations/1
+
+# --- the census thresholds (docs/Tier4_Specs/nvoice_parts_census.md) --------------------------------------
+census:
+  coincidence_tolerance: 0.03125   # whole notes: two onsets within a 32nd are one attack
+  doubling_onset_share: 0.95       # A doubles B when B attacks with >= this share of A's onsets ...
+  doubling_pc_share: 0.9           # ... at the same pitch class this often (an exact or octave duplicate).
+                                   # REVISED from 0.95 after the first proposal run (docs/Tier4_Specs/nvoice_parts_census.md S9): 40
+                                   # colla-parte copies coincided on >= 95% of onsets at 0.90-0.94
+  near_miss_margin: 0.1            # a doubling or realisation this far under its threshold is flagged
+  stray_notes_below: 16            # an actuator with fewer notes is no line
+  sparse_part_share: 0.25          # a bound part this sparse against the fullest part is flagged (it may be an aux line)
+  realisation_chord_size: 3        # a continuo realisation attacks chords of this many notes ...
+  realisation_chord_share: 0.3     # ... at this share of its onsets (keyboard formations only)
+  proximity_semitones: 12          # within an octave: the measure recorder_trio's refusal used
+  fused_coverage_min: 0.75         # a fused bar: both sound this much of it ...
+  fused_sync_min: 0.8              # ... this share of their onsets is common ...
+  fused_semblant_min: 0.8          # ... and their common moves go the same way this often
+  sustained_fusion_bars: 2         # "bars on end": a fused span of at least this many bars
+  tenure_bars: 2                   # a turn this long is a tenure: the part "gets a crack of the whip"
+  cue_window_beats: 1              # identity cues read one beat either side of a crossing
+  cue_asynchrony_min: 0.5          # a crossing counts as asynchronous when at least half its nearby onsets differ
+  echo_intervals: 4                # an echo hand-off repeats this many exact melodic intervals
+  floor_movements: 16              # a class clears the mining floor with this many measured movements
+
+# Source program names that HINT a keyboard. A hint only FLAGS a proposal for review (two keyboard-named
+# actuators on different bodies may be one player's hands); it never selects or assigns anything.
+keyboard_program_hints: [harpsichord, organ, clavichord, piano, clavinet]
+
+classes:
+
+  trio_sonata:
+    why: >-
+      Two equal trebles and a bass, three players, the continuo keyboard's realisation not a part. The
+      formation the operator's "each part gets a crack of the whip" is most directly about at N=3.
+    topology: bodies
+    continuo_keyboard: true
+    parts:
+      - {name: treble_1, bind: order, body: own}
+      - {name: treble_2, bind: order, body: own}
+      - {name: bass, bind: lowest, body: own}
+    members:
+      - canonical: [BWV, '1039']
+        ordinals: [1, 2, 3, 4]
+        instruments: {treble_1: flute_concert, treble_2: flute_concert, bass: cello}
+      - canonical: [BWV, '1079']
+        ordinals: [1, 2, 3, 4]
+        instruments: {treble_1: flute_concert, treble_2: violin, bass: cello}
+        note: the Musical Offering's trio sonata (flute, violin, continuo); its canons are open_score
+      - legacy: corelli
+        files:
+          - 12 Trio Sonatas_for 2 violins and continuo, Op.1 - Trio Sonata in C, Op.1, No.7.mid
+          - 12 Trio Sonatas_for 2 violins and continuo, Op.2 - No.1.mid
+          - 12 Trio Sonatas_for 2 violins and continuo, Op.2 - No.2.mid
+          - 12 Trio Sonatas_for 2 violins and continuo, Op.2 - No.3.mid
+          - 12 Trio Sonatas_for two violins and continuo, Op.3 - Trio Sonata in D, Op.3, No.2.mid
+        instruments: {treble_1: violin, treble_2: violin, bass: cello}
+      - legacy: purcell
+        files:
+          - Trio Sonata No.9 in F ('The Golden Sonata')_Z.810 - 1.Allegro Moderato.mid
+          - Trio Sonata No.9 in F ('The Golden Sonata')_Z.810 - 2.Canzona.mid
+          - Trio Sonata No.9 in F ('The Golden Sonata')_Z.810 - 3.Grave.mid
+          - Trio Sonata No.9 in F ('The Golden Sonata')_Z.810 - 4.Allegro.mid
+        instruments: {treble_1: violin, treble_2: violin, bass: viol_bass}
+        note: >-
+          the whole-sonata files (Z.810 in one file; Sonata No.1; the D-major recorder trio) are left out:
+          one file per several movements changes metre under a single tMeta signature. Z.810 is one of the
+          Sonatas of IV Parts: the bass viol and the thorough-bass are separate lines, so the reviewed map
+          adds the keyboard's bass as an auxiliary part
+      - legacy: handel
+        files: ['Trio Sonata in E_HWV395 (doubtful).mid']
+        note: scoring not verified; no instruments named, so no compass figure
+      - legacy: telemann
+        files:
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 1.Grave. Vivace.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 2.Andante.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 3.Xantippe.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 4.Lucretia.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 5.Corinna.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 6.Clelia.mid
+          - Trio Sonata in C for 2 Recorders and Continuo_TWV42 - 7.Dido.mid
+          - Trio Sonata in F for 2 Recorders and Continuo_TWV42 - 1.Vivace.mid
+          - Trio Sonata in F for 2 Recorders and Continuo_TWV42 - 2.Largo.mid
+          - Trio Sonata in F for 2 Recorders and Continuo_TWV42 - 3.Allegro.mid
+        instruments: {treble_1: recorder_alto, treble_2: recorder_alto, bass: cello}
+        note: two identical instruments -- the case the ruling names
+      - legacy: telemann
+        files: ['Trio Sonata in E_for Flute, Violin, and Continuo, TWV42.mid']
+        instruments: {treble_1: flute_concert, treble_2: violin, bass: cello}
+      - legacy: vivaldi
+        files: [Trio Sonata in G_RV73 - 1.Preludio Grave.mid, Trio Sonata in G_RV73 - 2.Allemande Allegro.mid]
+        note: scoring not verified; no instruments named, so no compass figure
+
+  obbligato:
+    why: >-
+      One solo instrument against a harpsichord's two written hands: the one formation with a shared-body
+      pair (the hands) beside distinct-body pairs (solo against each hand), so L004 is read inside one
+      piece. BWV 1030/1032 is also the model of the built consort flute_harpsichord.
+    topology: bodies
+    continuo_keyboard: false
+    parts:
+      - {name: solo, bind: order, body: own}
+      - {name: rh, bind: order, body: keyboard}
+      - {name: lh, bind: lowest, body: keyboard}
+    members:
+      - canonical: [BWV, '1014']
+        ordinals: [1, 2, 3, 4]
+        instruments: &violin_obbligato {solo: violin, rh: 'harpsichord:right_hand', lh: 'harpsichord:left_hand'}
+      - {canonical: [BWV, '1015'], ordinals: [1, 2, 3, 4], instruments: *violin_obbligato}
+      - {canonical: [BWV, '1016'], ordinals: [1, 2, 3, 4], instruments: *violin_obbligato}
+      - {canonical: [BWV, '1017'], ordinals: [1, 3, 4], instruments: *violin_obbligato}
+      - canonical: [BWV, '1018']
+        ordinals: [1, 2, 3, 4]
+        instruments: *violin_obbligato
+      - canonical: [BWV, '1019']
+        ordinals: [1, 2, 4, 5]
+        instruments: *violin_obbligato
+        note: 1019.3 is the harpsichord alone (Solo cembalo), so it is no obbligato texture and is left out
+      - canonical: [BWV, '1025']
+        ordinals: [1, 2, 3, 4, 5, 6, 7]
+        instruments: *violin_obbligato
+      - canonical: [BWV, '1027']
+        ordinals: [1, 2, 3, 4]
+        instruments: &gamba_obbligato {solo: viol_bass, rh: 'harpsichord:right_hand', lh: 'harpsichord:left_hand'}
+      - {canonical: [BWV, '1028'], ordinals: [1, 2, 3, 4, 5], instruments: *gamba_obbligato}
+      - {canonical: [BWV, '1029'], ordinals: [1, 2, 3], instruments: *gamba_obbligato}
+      - canonical: [BWV, '1030']
+        ordinals: [1, 2, 3]
+        instruments: &flute_obbligato {solo: flute_concert, rh: 'harpsichord:right_hand', lh: 'harpsichord:left_hand'}
+      - {canonical: [BWV, '1032'], ordinals: [1, 2, 3], instruments: *flute_obbligato}
+      - canonical: [BWV, '1020']
+        ordinals: [1, 2, 3]
+        instruments: *violin_obbligato
+        note: attribution doubtful (catalogue section `fragment`); measured, and reported with the rest
+      - canonical: [BWV, '1031']
+        ordinals: [2, 3]
+        instruments: *flute_obbligato
+        note: attribution doubtful (catalogue section `fragment`); the file's first movement is not the preferred one
+
+  two_manual:
+    why: >-
+      The organ trio sonatas: three lines on ONE player's two manuals and pedal. Every pair shares a body;
+      the manuals are separate DIVISIONS, so "is a manual a body?" is read off shared_split against shared.
+    topology: bodies
+    continuo_keyboard: false
+    parts:
+      - {name: manual_1, bind: order, body: organ, division: manual_1}
+      - {name: manual_2, bind: order, body: organ, division: manual_2}
+      - {name: pedal, bind: lowest, body: organ, division: pedal}
+    members:
+      - canonical: [BWV, '525']
+        ordinals: [1, 2, 3]
+        instruments: &organ_trio {manual_1: 'organ:right_hand', manual_2: 'organ:left_hand'}
+        note: the pedal has no compass in data/instruments/organ.yaml, so it gets no compass figure
+      - {canonical: [BWV, '526'], ordinals: [1, 2, 3], instruments: *organ_trio}
+      - {canonical: [BWV, '527'], ordinals: [1, 2, 3], instruments: *organ_trio}
+      - {canonical: [BWV, '528'], ordinals: [1, 2, 3], instruments: *organ_trio}
+      - {canonical: [BWV, '529'], ordinals: [1, 2, 3], instruments: *organ_trio}
+      - {canonical: [BWV, '530'], ordinals: [1, 2, 3], instruments: *organ_trio}
+      - {canonical: [BWV, '583'], ordinals: [1], instruments: *organ_trio}
+      - {canonical: [BWV, '584'], ordinals: [1], instruments: *organ_trio, note: 'catalogued "Trio [scores]", section fragment'}
+      - {canonical: [BWV, '585'], ordinals: [1, 2, 3], instruments: *organ_trio, note: an arrangement (after Fasch)}
+      - {canonical: [BWV, '586'], ordinals: [1], instruments: *organ_trio, note: an arrangement}
+      - canonical: [BWV, '655']
+        ordinals: [1]
+        instruments: *organ_trio
+        note: the Leipzig chorale trios (655, 660, 664) set a chorale as a trio on two manuals and pedal
+      - {canonical: [BWV, '660'], ordinals: [1], instruments: *organ_trio, note: a due bassi e canto fermo}
+      - {canonical: [BWV, '664'], ordinals: [1], instruments: *organ_trio}
+
+  strings_4:
+    why: >-
+      Four string parts on four players (two violins, viola, bass, or four equal violins): the nearest
+      corpus to a four-part consort. No recorder quartet, viol consort or fantazia exists in any DB.
+    topology: bodies
+    continuo_keyboard: true
+    parts:
+      - {name: violin_1, bind: order, body: own}
+      - {name: violin_2, bind: order, body: own}
+      - {name: viola, bind: order, body: own}
+      - {name: bass, bind: lowest, body: own}
+    members:
+      - canonical: [BWV, '1070']
+        ordinals: [1, 2, 3, 4, 5]
+        instruments: &strings {violin_1: violin, violin_2: violin, viola: viola, bass: cello}
+      - legacy: purcell
+        files:
+          - The Fairy Queen_Z.629 (semi-opera) - Act 1 - 6.First Act Tune Jig.mid
+          - The Fairy Queen_Z.629 (semi-opera) - Act 4 - 36.Prelude and Aria Now Winter comes Slowly.mid
+          - The Fairy Queen_Z.629 (semi-opera) - Prelude - 1.First Musick Prelude and Hornpipe - 1a.First Musick Prelude.mid
+          - The Fairy Queen_Z.629 (semi-opera) - Prelude - 1.First Musick Prelude and Hornpipe - 1b.First Musick Hornpipe.mid
+          - The Fairy Queen_Z.629 (semi-opera) - Prelude - 2.Second Musick Air and Rondeau - 2a.Second Musick Air.mid
+          - The Fairy Queen_Z.629 (semi-opera) - Prelude - 2.Second Musick Air and Rondeau - 2b.Second Musick Rondeau.mid
+        instruments: *strings
+      - legacy: vivaldi
+        files:
+          - Concerto for Strings in A_RV158.mid
+          - Concerto for Strings in C_RV120 - 1.Allegro non molto.mid
+          - Concerto for Strings in C_RV120 - 2.Largo.mid
+          - Concerto for Strings in C_RV120 - 3.Allegro.mid
+        instruments: *strings
+      - legacy: rameau
+        files: ['Dardanus (tragedie en musique)_Act 4 - 5.Sommeil (Rondeau tendre.mid']
+        note: scoring not verified (six tracks); no instruments named
+      - legacy: telemann
+        files: ['Concerto in A for 4 Violins_TWV54 A1 - 1.Adagio. Allegro.mid']
+        parts:
+          - {name: violin_1, bind: order, body: own}
+          - {name: violin_2, bind: order, body: own}
+          - {name: violin_3, bind: order, body: own}
+          - {name: violin_4, bind: order, body: own}
+        instruments: {violin_1: violin, violin_2: violin, violin_3: violin, violin_4: violin}
+        note: four IDENTICAL instruments, no bass -- four separate players
+      - legacy: pachelbel
+        files: ["Canon and Gigue in D_for 3 violins and continuo ('Pachelbel's Canon'), T.337 - 2.Gigue.mid",
+                "Canon and Gigue in D_for 3 violins and continuo ('Pachelbel's Canon'), T.337.mid"]
+        parts:
+          - {name: violin_1, bind: order, body: own}
+          - {name: violin_2, bind: order, body: own}
+          - {name: violin_3, bind: order, body: own}
+          - {name: bass, bind: lowest, body: own}
+        instruments: {violin_1: violin, violin_2: violin, violin_3: violin, bass: cello}
+        note: three identical violins over a bass
+
+  concerto:
+    why: >-
+      Concertos: soloists (concertino) against strings (ripieno). Every surviving line is a part on its own
+      body; a ripieno that doubles a soloist merges into it. Where the source reduced the parts (BWV 1048.1:
+      four actuators for ten parts), concertino and ripieno cannot be recovered and the movement is refused.
+    topology: bodies
+    continuo_keyboard: true
+    bind_all: own
+    members:
+      - {canonical: [BWV, '1046'], ordinals: [1, 2, 3, 4]}
+      - {canonical: [BWV, '1047'], ordinals: [1, 2, 3]}
+      - canonical: [BWV, '1048']
+        ordinals: [1]
+        scored_parts: 10
+        note: 3Vl 3Vla 3Vc Vne (Hc continuo) in the catalogue; the file has four actuators
+      - {canonical: [BWV, '1049'], ordinals: [1, 2, 3]}
+      - {canonical: [BWV, '1050'], ordinals: [1, 2, 3], note: harpsichord concertino -- its hands share one body if the source splits them}
+      - {canonical: [BWV, '1051'], ordinals: [1, 2, 3]}
+      - {canonical: [BWV, '1041'], ordinals: [1]}
+      - {canonical: [BWV, '1042'], ordinals: [1, 2]}
+      - {canonical: [BWV, '1043'], ordinals: [1]}
+      # NOT here, on purpose: the keyboard concertos BWV 1044 and 1052-1065 (1057 and 1059 are not in the corpus).
+      # Their one to four harpsichords each play two written hands, which the files split into actuators with
+      # no instrument the proposer could trust; every such movement needs each keyboard's hands reviewed onto one
+      # body before it measures anything but the orchestra. Left for a review pass, not guessed.
+      - legacy: vivaldi
+        files:
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.1 in D for 4 Violins and Cello (in 1st movement only), RV549 - 2.Largo e spiccato.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.1 in D for 4 Violins and Cello (in 1st movement only), RV549 - 3.Allegro.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.10 in B- for 4 Violins and Cello, RV580 - 1.Allegro.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.10 in B- for 4 Violins and Cello, RV580 - 2.Largo.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.10 in B- for 4 Violins and Cello, RV580 - 3.Allegro.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.4 in E- for 4 Violins, RV550 - 1.Andante.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.4 in E- for 4 Violins, RV550 - 2.Allegro assai.mid"
+          - "L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo, Op.3 - No.7 in F for 4 Violins and Cello, RV567 - 1.Andante.mid"
+        note: four solo violins; the files naming two movements ("3.Adagio; 4.Allegro") are left out
+      - legacy: handel
+        files:
+          - Concerto Grosso in Bb_Op.3, No.2, HWV313 - 1.Vivace.mid
+          - Concerto Grosso in Bb_Op.3, No.2, HWV313 - 2.Largo.mid
+          - Concerto Grosso in Bb_Op.3, No.2, HWV313 - 3.Allegro.mid
+          - Concerto Grosso in Bb_Op.3, No.2, HWV313 - 4.Minuet.mid
+          - Concerto Grosso in Bb_Op.3, No.2, HWV313 - 5.Gavotte.mid
+
+  orchestral_suite:
+    why: >-
+      The four orchestral suites: strings and winds on separate players, the winds often doubling the
+      strings (merged as doublings).
+    topology: bodies
+    continuo_keyboard: true
+    bind_all: own
+    members:
+      - {canonical: [BWV, '1066'], ordinals: [1, 2, 3, 4, 5, 6, 7]}
+      - {canonical: [BWV, '1067'], ordinals: [1, 2, 3, 4, 5, 6, 7]}
+      - {canonical: [BWV, '1068'], ordinals: [1, 2, 3, 4, 5]}
+      - {canonical: [BWV, '1069'], ordinals: [1, 2, 3, 4, 5]}
+
+  satb_chorale:
+    why: >-
+      Four-part chorale settings: four singers (four bodies), instruments colla parte merged as doublings.
+      The homophonic limit of a distinct-body texture.
+    topology: bodies
+    continuo_keyboard: true
+    bind_all: own
+    members:
+      - {canonical: [BWV, '11'], ordinals: [6]}
+      - {canonical: [BWV, '32'], ordinals: [6]}
+      - {canonical: [BWV, '56'], ordinals: [5]}
+      - {canonical: [BWV, '137'], ordinals: [5]}
+      - {canonical: [BWV, '227'], ordinals: [1]}
+      - {canonical: [BWV, '244'], ordinals: [3, 10, 25, 54]}
+      - {canonical: [BWV, '245'], ordinals: [3, 5, 11, 14, 15, 17, 22, 26, 28, 37, 40]}
+      - {canonical: [BWV, '248'], ordinals: [9, 12]}
+      - {canonical: [BWV, '361'], ordinals: [1]}
+
+  chorale_obbligato:
+    why: >-
+      Chorale settings WITH independent instrumental lines -- trumpets and timpani, horns, a violin descant,
+      three free strings -- beside the four singers. Split from the four-singer chorales (the 2026-09-28 method
+      verification): their instruments supplied 222 of that class's 324 pairs, so its figures described brass
+      and obbligato writing, not four voices.
+    topology: bodies
+    continuo_keyboard: true
+    bind_all: own
+    members:
+      - {canonical: [BWV, '129'], ordinals: [5]}
+      - {canonical: [BWV, '172'], ordinals: [6]}
+      - {canonical: [BWV, '248'], ordinals: [5]}
+      - {canonical: [BWV, '311'], ordinals: [1]}
+      - {canonical: [BWV, '352'], ordinals: [1]}
+      - {canonical: [BWV, '362'], ordinals: [1]}
+      - {canonical: [BWV, '386'], ordinals: [1]}
+
+  satb_motet:
+    why: >-
+      The motets: polyphonic choral writing for four to eight singers, each a body.
+    topology: bodies
+    continuo_keyboard: true
+    bind_all: own
+    members:
+      - {canonical: [BWV, '118'], ordinals: [1]}
+      - {canonical: [BWV, '225'], ordinals: [1, 2, 4]}
+      - {canonical: [BWV, '227'], ordinals: [6]}
+      - {canonical: [BWV, '228'], ordinals: [1]}
+      - {canonical: [BWV, '229'], ordinals: [1]}
+      - {canonical: [BWV, '230'], ordinals: [1], note: its file also holds the Alleluia (230.3) in its last 49.5 whole notes; 230.3 is therefore not listed again}
+
+  open_score:
+    why: >-
+      Open-score counterpoint whose performing forces are not stated (the Art of Fugue, scored "Hc (?)";
+      the canons): every pair is reported apart as `ambiguous`, never folded into either topology.
+    topology: ambiguous
+    continuo_keyboard: false
+    bind_all: own
+    members:
+      - {canonical: [BWV, '1080'], ordinals: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+      - {canonical: [BWV, '1072'], ordinals: [1]}
+      - {canonical: [BWV, '1074'], ordinals: [1]}
+      - {canonical: [BWV, '1076'], ordinals: [1]}
+      - {canonical: [BWV, '1077'], ordinals: [1]}
+      - {canonical: [BWV, '1078'], ordinals: [1]}
+      - {canonical: [BWV, '1079'], ordinals: [5]}
+      - {canonical: [BWV, '1087'], ordinals: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]}
+
+  keyboard_baseline:
+    why: >-
+      Keyboard and organ polyphony: every line on one player. The S0 populations fig3 (three voices) and
+      trusted4 (four lines after the registration merge), read here as parts of one body. The populations
+      carry no division, so an organ piece's pedal-against-manual pairs read as `shared` here where the
+      organ trios (two_manual) read the same relation as `shared_split`: this class is the one-body baseline.
+    topology: bodies
+    continuo_keyboard: false
+    bind_all: keyboard
+    members:
+      - population: fig3
+      - population: trusted4

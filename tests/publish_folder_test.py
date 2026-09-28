@@ -61,6 +61,16 @@ def check_the_brief_passes_back_the_inputs_it_resolved(tmp_path: Path) -> None:
     assert (seed, bars) == (1, None)
 
 
+def check_the_brief_passes_back_the_subject_library_its_pin_came_from(tmp_path: Path) -> None:
+    """HOLD: a stem pinned from the imported library re-composes against that library, not the committed
+    default, which would refuse the pin (published 003, `subject_library: imported`)."""
+    path = tmp_path / "x.brief"
+    path.write_text(_BRIEF.replace("subject_stem: null\n", "subject_stem: import_x_00\nsubject_library: imported\n"),
+                    encoding="utf-8")
+    brief, _, _ = pf._brief_dict(path)
+    assert (brief["subject_stem"], brief["subject_library"]) == ("import_x_00", "imported")
+
+
 @pytest.mark.parametrize("text, match", [
     ("- genre\n", "not a YAML mapping"),
     ("genre: duetto\nhome_key: G\n", r"names no \['seed'\]"),

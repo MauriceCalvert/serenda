@@ -1,7 +1,26 @@
-# Prelude voices: runner and companions on one N-voice path (2, 3 and 4 voices)
+# Prelude voices: the keyboard-prelude formation on the parts core (runner and companions, 2, 3 and 4 voices)
 
 ## 0. Status
 
+- **Revision 12 (2026-09-28). This document is now the KEYBOARD-PRELUDE FORMATION on the parts core**
+  (`nvoice_parts.md`, "the design"; its staged build is `nvoice_parts_build.md`). The design moves this document's
+  one formation -- one player, two hands, the parts kept in order -- out of the code and into data
+  (`data/formations/keyboard_{2,3,4}.yaml`), and replaces every rank-keyed piece of the N=3 and N=4 design below
+  with part-keyed machinery that serves every formation. **What stands:** the S0-S1.6 record (§10 S0-S1.6, as
+  built and measured), the corpus facts (§3) as keyboard evidence, the rulings (§9, all sets), the N=2 behaviour
+  exactly (every restatement stage of the core is proved note-identical on Q1's sets), and §7's distinction from
+  the rejected routes. **What is superseded, section by section, is §0.1 below**; each superseded section carries
+  a one-line marker pointing there. Nothing here is deleted: a superseded passage is the record of what was
+  designed and why it was replaced. The line of work formerly called S2-S5 continues as the core's stages KB3
+  (keyboard N=3) and KB4 (keyboard N=4), after the trio sonata (ruled the first formation).
+- **Revision 11 (2026-09-28). S2 is PAUSED and the N-voice core is rebuilt PARTS-BASED** (operator: *"n-voice
+  is not just keyboards. in a 4-recorder consort, each recorder gets a crack of the whip as the piece evolves and
+  voice-crossing is not only permitted but often desirable"*). A voice is a part bound to an actuator, never its
+  register rank; roles rotate over every part; order is kept only within one body. The core is designed in
+  `nvoice_parts.md`, and **this document becomes the KEYBOARD-PRELUDE FORMATION on that core** -- its rank-keyed
+  pieces (the three-rank frame, phi, the inner seat as a hand, the six binary top/bass spots of §6) are converted
+  inside that build, never left for a later S5. The 2026-09-28 rulings are in §9 (*Ruled 2026-09-28*). S0 and S1
+  stand as built; S2.0-S2.2b's fates are ruled there.
 - **Revision 10 (2026-09-23). S1.0 is BUILDING, one note-identical commit at a time.** P4 is complete: the
   operator approved prelude 15 on re-hear, so every referent seed is approved (§10 P4). The S1.0 build plan (20
   commits, each confirmed by its own Q1(c) read) was taken whole: the operator ruled its 18 questions at the
@@ -109,6 +128,41 @@ voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the fo
     Each tool has a `*_test.py`. The repo miners (`mine_register_*`, `extract_peer_rhythm`, `feature_calc_inner`) were read and not reused: they are 2-role readers whose definitions differ from §3's.
 - **A shelved route kept out.** `DPSpan.event_target` stays inert at every N. docs/Tier4_Specs/register_authority_specs.md §13.11 shelved the gather pull on 2026-08-28.
 
+### 0.1 Revision 12: what the parts core changes here, section by section
+
+Each change becomes TRUE in the build stage named (`nvoice_parts_build.md`); until that stage lands, the text it
+supersedes still describes the code on master (doc drift is a defect, so each stage's commit rewrites the passage
+it makes stale). "K", "W", "M", "T", "KB" are the core's stages.
+
+| Here | Becomes | Stage |
+|---|---|---|
+| Title, §0 | the keyboard-prelude formation on the parts core | now (Revision 12) |
+| §2 "the texture is a plan object over SEATS"; principal "the register bass unless it runs, otherwise the top" | over the PARTS of the keyboard body; `principal_of` (design §4.5): the foundation part unless it runs, otherwise the other end of the body's order -- the same parts at N=2 | K3 |
+| §4.1 `prelude3` / `prelude4` as genre files and rank slices on `harpsichord3` / `harpsichord4` | no such genre files: the prelude genre declares `voice_counts` (the 2026-09-28 voice-count ruling; N from the chosen consort), and its N=3 / N=4 pieces bind new consorts `harpsichord3_free` / `harpsichord4_free` on the formations `keyboard_3` / `keyboard_4`; `harpsichord3` itself stays the canons' consort, restated as `keyboard_3_rh` | KB3, KB4 |
+| §4.2 rank-keyed runner binding; RootPin on "the register bass" | part-keyed; the root pin on `formation.foundation()` | K3, K6 |
+| §4.2 `draw_frame` (rank rows) | `draw_part_homes` over the formation's home sources (the keyboard's `artefact_row` = today's `_home_centre`, salted by part index) | K7 |
+| §4.2 "home(rank, runner state)"; "+ inner companion by phi(runner state)" | each part draws its OWN home; **phi retires** (design §3.2) | K7, K8 |
+| §4.2 "inner seat Instrument: keyboard union seat (R14)" | `keyboard_3`'s hand-free middle part (`band: body`, the union of its hands' ranges) and `hand_of` per chord window | KB3 |
+| §4.2 admissible rows "companion_runner at R7(b)'s all-sounding floors" | order rows from the body's `order_pairs()`; the floors re-derived per within-body adjacent part pair | K5, KB3 |
+| §4.2 staff home "planned rank home" | `BodySpec.staff_of` | K9 |
+| §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors | K2, K4, K8 |
+| §4.3 OwnerSchedule "the runner seat rank, spelled soprano/bass until S5" | the owner PART, with `mark`, `co_owner` and `lead_by_bar()` | K2 |
+| §4.3 RegisterFrame `inner` / `InnerRank(phi, ...)` | DELETED | K8 |
+| §4.3 FigurationSpec `lead_role` (rank-keyed) | `lead_part`, the span's owner part | K2 |
+| §4.4 `period_pair` / `even_split` over soprano/bass | the same arithmetic over the preset's rotation list `[upper, lower]` (byte-identical); the N=3 clock is the `rotation` law with turn lengths from Bach's tenure, not a measured `period_pair` | K2, T1 |
+| §7 distinction from the rejected routes (its item 3 docks the middle "inside phi") | restated without phi: each part by its own home and the body's order rows (`nvoice_parts.md` §6.4) | K8 |
+| §4.4 `_migrate` | migration is FORBIDDEN under `fixed_leaping_bass` (ruled 2026-09-28, §9 item 4) | M2 |
+| §4.5 R6's inner-runner homes; R7(b)'s floors; A1 and the `principal_runner` rows | each part's own home; the floors per within-body pair; the rows carry the body test | K5, K7, KB3 |
+| §4.10 `keyboard_scoring` | `scoring_from_formation` plus the keyboard formations (design §6.1); names from `PartSpec.label` | K1, K9 |
+| §6 four voices | the `keyboard_4` formation; the six binary top/bass spots are closed by the core: owner schedule (K2), runner binding (K3), figure opening (K3: `partner_side`, the foundation), `SecondVoiceRequest.fig_is_upper` (K3), runner and principal homes (K4, K7) | K2-K7, KB4 |
+| §9 R8 | the value moves to `BodySpec.hand_span` of `keyboard_3` / `keyboard_4`, R8 as its provenance | K8 |
+| §9 R14, R18 | formation data (`band: body`; `staff_of`) | KB3, K9 |
+| §9 R5 (the middle-voice reach) | answered by the home model: every part draws its own home (ruled item 5) | — |
+| §9 "Ruled 2026-09-28" item 8 (the S2 fates) | EXECUTED by the S2 removal commit | K8 |
+| §10 S2-S5 | superseded by the core's stages; the reusable S2 plan items are harvested there (fates: `nvoice_parts_build.md` §5) | KB3, KB4 |
+| §11-§13 | risks, blast radius and drift for N >= 3 live in the design §11 and the build plan; the N=2 record here stands | — |
+| Vocabulary | "rank" stays only where it means ORDER INSIDE THE KEYBOARD BODY (L004); "seat" in the sense of a register rank reads "part" | as each stage lands |
+
 ## 1. Operator asks and rulings this design answers to
 
 **2026-09-17, verbatim:** "it seems like 2 problems: 1. register planner is not 3 & 4 voice ready 2. bolting on a 3rd voice afterwards is a hack and it'll be worse with 4 voices. you haven't thought through the design first, try again".
@@ -193,6 +247,8 @@ voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the fo
   - the principal is rendered by its ear-approved family;
   - at N>=3, secondaries are placed by one prioritised, conflict-directed search (R9(a));
   - all voices are spelled once.
+
+*(Revision 12: over the PARTS of the keyboard body; the principal is `principal_of`, `nvoice_parts.md` §4.5 -- the same parts at N=2; K3, §0.1.)*
 
 **The one idea: the texture is a plan object over seats, at every N.** For each figuration span, every seat is one of:
 - R: runner;
@@ -822,6 +878,8 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 
 ### 4.1 Pipeline
 
+*(Revision 12: `prelude3` / `prelude4` become consorts on the `keyboard_3` / `keyboard_4` formations, stages KB3 / KB4 -- §0.1.)*
+
 **Presets** (a separate file per voice count and genre)
 
 | preset | form | contract | texture | voice_count | register_slice |
@@ -850,6 +908,8 @@ prelude3 uses the harpsichord3 consort and metres **{4/4}** (R10(a), ruled 2026-
 | 10 | outputs (driver.py:372) | planned rank staff homes for texture presets; names from the layout; static mix (R12) | split per N |
 
 ### 4.2 One path: the functions and their data by N
+
+*(Revision 12: the N=3 and N=4 columns and every rank-keyed row of this table are superseded by the core's one path over parts, `nvoice_parts.md` §7; the N=2 column is the behaviour the core restates byte-identically -- §0.1.)*
 
 Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approved behaviour exactly. "C#" points to the §5.3 contradiction with Bach's N=2 data.
 
@@ -943,6 +1003,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
   - no Bach 3-voice sequence idiom distinguishable from ordinary texture at this n (R15, S0; the Agresti-Coull 2 SE is .108 at n=44, `sequence_trio.yaml` `verdict_rule`). **R15 ruled (a)** on it, so the grammar carries the negative and no sequence row.
 
 **OwnerSchedule** (the type in `common/domain_span_texture.py`; `plan_owner_schedule` and `even_split` in `planner/device_schedule_owner.py`; RQ4, ruled 2026-09-23)
+- *(Revision 12: the owner becomes a PART index, with `mark`, `co_owner` and `lead_by_bar()`, at K2 -- §0.1.)*
 - Per body bar: the runner seat rank, spelled `soprano`/`bass` until S5 adds inner ranks.
 - Per turn `(start, bars, owner, cause)`: its cause, from the closed set AS BUILT (C3, `common/constants_texture.py`): swap_turn, migration, solo, develop, spin, pedal, phase. `spin` names a plain spin's turn and a trade whose swap the contract zeroes (toccata_prelude, §4.4). The first list's `gather` and `opening` have no producer at any N planned so far -- prelude_arch's GATHER and its opening `HEAD` are phases, cause `phase` (ruled 2026-09-23) -- so they are not in the set; a planner that needs one adds it with its producer.
 - Built before the device loop at every N.
@@ -992,6 +1053,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - `elaborate` keeps ONLY runner elaboration (relief bars, snap, weave) from S1.1b.
 
 **RegisterFrame** (common/domain_register.py; the EXISTING type)
+- *(Revision 12: `inner` / `InnerRank` and phi are deleted at K8 -- §0.1.)*
 - It gains `inner: Mapping[int, InnerRank]`, empty by default. `InnerRank` holds phi per runner state, reach and adjacent gap quantiles.
 - **S0:** the 3-rank artefact was staged (`data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, `schema`-checked by its S0 reader `tools/register_frame_ranks_load.py`, `floor_exception` Q4 stamped, population as triples, **floors keyed by bar set**). Its loader defects were fixed, so it was promoted to `preludes_3v` at S2.2 as it stood (below).
 - The canon's degenerate constructor call is unchanged (default empty).
@@ -1026,6 +1088,8 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - None touches `content_rng`, `SEED_AXIS_PEER_SALT` or `SEED_AXIS_PEER_SHAPE_SALT`. The frame draw keeps today's `SEED_REG_*` + stride x rank.
 
 ### 4.4 Owner schedule and texture state
+
+*(Revision 12: the N=3 clock below -- a measured `period_pair` through map (b) -- is superseded by the `rotation` law over parts, `nvoice_parts.md` §4.2; the N=2 laws are restated over the preset's rotation list at K2, byte-identical -- §0.1.)*
 
 **WHO runs: `plan_owner_schedule`**, called in `device_schedule_model.build_spans` between `plan_break` (device_schedule_model.py:259-262) and the device loop (:263-303), on plan_break's OUTPUT blocks (it returns them re-tiled, `widen_climax_panel`, device_schedule_climax.py:139-140), at every N.
 1. Read the preset's `clock.law`: the tenure law's home is the preset (ruled 2026-09-23), and the model asserts it is a law its Form runs.
@@ -1423,6 +1487,8 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 
 ### 4.10 Keyboard scoring, outputs, trace
 
+*(Revision 12: `scoring_from_formation` and the keyboard formations replace `keyboard_scoring` at K1; names come from `PartSpec.label` at K9 -- §0.1, `nvoice_parts.md` §6.1.)*
+
 **Inner seat Instrument (R14; built at S3).**
 - `driver_capability.keyboard_union_seat(instrument)` builds from the UNCHANGED instrument file:
   - range = the union of the hands [29,89];
@@ -1606,6 +1672,8 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 
 ## 6. Four voices
 
+*(Revision 12: SUPERSEDED as design by the `keyboard_4` formation, stage KB4 (§0.1). The Bach evidence below -- the tenor 53/59/64, the 4-line finals and their holdability, the arioso hazard, R18 -- stands as keyboard evidence.)*
+
 **Built only after the 3-voice set passes the operator's ear (ruling 3); prelude4 metres {4/4} only.**
 
 **What they are.** The same functions on 4-voice data:
@@ -1715,6 +1783,8 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 
 ## 9. Rulings: settled, taken on the S0 report, and what is still open
 
+*(Revision 12: every ruling below stands. R5 is answered by the home model; R8's value moves to `BodySpec.hand_span`; R14 and R18 become formation data; the S2 fates of "Ruled 2026-09-28" item 8 are executed at K8 -- §0.1.)*
+
 | # | question | disposition | what one path changes |
 |---|---|---|---|
 | R1 | runner definition | (a) 16th coverage, adopted | used at N=2 too (§3.5). S0: population SELECTION stays revision 2's figural test (R1-figural keeps 11 of 14, §3.1) |
@@ -1792,6 +1862,33 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
   develop, spin, pedal, phase}. A plain state spin (and a trade whose contract zeroes the swap) needed its own cause,
   `spin`; `gather` and `opening`, in §4.3's first list, have no producer at any N planned so far (the arch's GATHER
   and HEAD are phases), so they are not in the set.
+
+**Ruled 2026-09-28** (operator: the owed-questions sweep, then the parts ruling and the answers to its Phase A
+report):
+1. **May a played note choose a seat (S1.5a/S1.5b)? NO** -- the plan decides; nothing is built.
+2. **At a planned pedal's parallels, NOTHING gives way** (two seams, no listener named one).
+3. **S1.6's first-ranked root is FIGURE MEMORY** (the figure tiled bar by bar with no carry, `spun_cell.spin_bar_figure`),
+   cured with span-level planning of the second voice, which is also the metric-parallels cure
+   (`metric_parallels.md`, "C2 status"). **It is built INSIDE the parts core**, as its own note-moving stage after
+   the note-identical N=2 restatement (it moves approved notes in about 15 of 16 pieces; Bob gates it, the operator
+   re-auditions; E011 does not bind, a listener named it).
+4. **Toccata migration against the toccata's contract: THE CONTRACT WINS** -- migration is forbidden in toccatas.
+   The pieces it moves are measured and Bob gates them (a stage of the parts build).
+5. **The S2 middle-voice reach question (hard vs ranked)** was left "discuss first", then **reframed** by the
+   operator (*"adding voice 3 as filler between soprano and bass feels wrong -- what will happen when we try
+   4-voice?"*) and **overtaken by the parts ruling**: a part's home comes from its instrument and formation, not
+   from filling a rank between outers. It is re-asked only if the new home model still needs it.
+6. **THE PARTS RULING** (above, Revision 11), with the perceptual target §1.1 amended to match.
+7. **On the Phase A report:** A3b (the swell's second running voice) stays paused until the core exists; other
+   composers' ensemble data is evidence only, never pooled; an organ's manuals are separate players; the first
+   formation built on the core is the TRIO SONATA; the recorder soprano ban is lifted permanently; R1.4's entry
+   texture is superseded; figure memory is built inside the core (item 3).
+8. **The S2 fates (agreed):** S2.0 and S2.1 keep their tools, and their rank-keyed data stays staged as
+   keyboard-formation evidence (nothing reads it); S2.1b stays; S2.2's three-rank frame data (phi, the rank floors)
+   and the "inner seat" framing of `playability_inner_seat` are REMOVED in a commit of the parts build, keeping the
+   tool ports, the renames, the slice check, the imputed flag and `R8_HAND_SPAN` as the keyboard formation's hand
+   span; S2.2b stays as keyboard evidence; the uncommitted S2.3 is NOT committed -- its generic backed-off table
+   type is harvested into the core, re-keyed by part and role, and its rank-keyed tables are dropped.
 
 **Still open after these rulings** (none blocks S1.0; each is named where it bites):
 - **The RESET question on the `after_last_live_window_start_state` carry** in the staged articulation tables (§10 S0). The rename has LANDED (the field was staged as `window_start_persistence`, a name that claimed a previous window START it never read); what is left is the reset alone. The carry is one state per VOICE and survives an owner change, so its `after_<state>` condition is that voice's state at the last chord-WINDOW-START position at which it was live (a non-runner that is not tacet, so a held voice counts), many bars back on a return to an earlier owner. Resetting it at owner changes — as the hold exchange's `last_holders` does, that one naming a CLASS — would drop 335 of 1715 rows at N=2 (34 cells) and 412 of 3218 at N=3 (148 cells), summed over the four staged articulation runs per topic. A ruling before S2 reads the grammar; no plan object reads the field.
@@ -2274,6 +2371,8 @@ One row per audition (§5.3): C1 clock, C2 strike rules, C3 density, C4 clearanc
 
 ### S2: N=3 plan, dark (planner-level test, seeds 1-24, no render)
 
+*(Revision 12: SUPERSEDED by the parts core. S2.0-S2.2b stand as built, their fates ruled (§9 "Ruled 2026-09-28" item 8, executed at K8); S2.3-S2.17 are harvested into the core or dropped, item by item, in `nvoice_parts_build.md` §5; keyboard N=3 is stage KB3.)*
+
 **Starts after S1 merges.** If the operator wants S2 earlier, it may start after S1.3 lands. S2 is then rebased onto every later S1 commit with its full prediction set re-run; no S2 result carries across an S1 commit.
 
 **Build** (data and draws on the existing one-path functions)
@@ -2311,6 +2410,8 @@ One row per audition (§5.3): C1 clock, C2 strike rules, C3 density, C4 clearanc
 
 ### S3: N=3 audible
 
+*(Revision 12: superseded; keyboard N=3's audible gate is KB3's.)*
+
 **Dark rendered sub-steps.** Diagnostic composes of seeds 1-5 are never delivered. Each has its prediction written first, and a hard stop on any exhaustion assert.
 - **S3a:** C-line secondaries in D.trade spans; the search with re-requests and `excluded` (applied after family fallbacks, with reject fixtures). Predict: zero exhaustion asserts; re-requests <= 5% of windows, all traced.
 - **S3b:** held secondaries and the hold exchange. Predict: realised ties within 15 points of planned.
@@ -2337,9 +2438,13 @@ One row per audition (§5.3): C1 clock, C2 strike rules, C3 density, C4 clearanc
 
 ### S4: N=3 A/Bs, only by ruling
 
+*(Revision 12: superseded; any keyboard N=3 A/B is asked at KB3, by ruling.)*
+
 One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alternative; R4(d) middle excursions; R9(b) co-equal search; R12(b) no duck; the principal's 3-voice strike table (§8 item 17); quotes (Q3(b), only if a quote class is ever defined).
 
 ### S5: N=4, {4/4} only, after the S3 ear pass (ruling 3)
+
+*(Revision 12: superseded; stage KB4.)*
 
 - **S5-0 measurement:** FIG_SOLO cleaned (drop 606, 607, 852): owners, tenure, transitions, rests and placement; the inner runner's opening degree; the `keyboard_4v` rank artefact — which also gives four ranks their own gather, retiring the 2-rank INFERENCE the finals census had to use (§3.4). The 4-line final holdability at span 12 in 4/4 is ANSWERED by S0 (major .192, minor .50 on the 2026-09-23 re-stage; §6), and **the close is ruled (i)**, so prelude4 draws 821 and 862 in major and 945 and 639 in minor; S5-0 states whether two major finals are enough before the build.
 - **Build:**
@@ -2360,6 +2465,8 @@ One mechanism per audition, on its own salt: R6(b) docked top home; the R7 alter
 - **Gate:** Bob -> Chaz -> ear.
 
 ## 11. Risks and hard-stop signals
+
+*(Revision 12: the N >= 3 risks are carried by `nvoice_parts.md` §11; the N=2 rows below stand.)*
 
 1. **Restatement drift** (S1.0). A restated N=2 rule that is not exactly HEAD's.
    - Signal: any note difference under Q1's instrument.

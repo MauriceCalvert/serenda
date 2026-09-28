@@ -261,6 +261,24 @@ A005 bounds the engraved music, not the performance pass, so live RNG is
 legal here -- no planner-seeded replay required. Gated on C2 (add only if
 the deterministic layer reads as mechanically regular). Omitted in the port.
 
+**Phrase rubato drifts later voices behind earlier ones (found 2026-09-28, operator: "a todo for
+later").** `humanisation/timing_offsets._rubato_offsets` accumulates each phrase's rubato over the
+notes in LIST order, and a multi-voice file lists them voice by voice. So the second voice starts
+from the first voice's accumulated offset, not from its own position in the phrase: two voices
+striking together at one position get different offsets. Measured by the N-voice parts session
+while rendering reference excerpts: up to 83 ms on BWV 1039/2 (three voices); its renders worked
+around it by humanising each voice first in its own file order. The fix is to compute the rubato
+from the note's POSITION, once per position, shared by every voice; it changes every multi-voice
+`.human.mid` and FLAC, never a `.note`.
+
+## The worktree edit guard refuses writes outside any checkout (found 2026-09-28, a todo for later)
+
+`workflow/tools/guard_worktree_edit.py` (the PreToolUse hook) refused a Write to
+`d:\downloads\serenda\BACH_reference_nvoice_parts\README.md` as "the SHARED main checkout
+(serenda/)". The path lies in no checkout, so the refusal is a false positive; delivering a render's
+README to `d:\downloads\serenda\` needs a copy through a shell instead. Whatever decides "the main
+checkout" is matching too widely (probably the path component `serenda`).
+
 ## Performer hints are COMPOSED, not engraved (operator ruling 2026-07-03)
 
 The engraved pages read sterile next to a real Bach urtext because the

@@ -1,0 +1,2083 @@
+# The parts-based N-voice core
+
+**Status: DESIGN, Phase B, 2026-09-28; nothing built.** Critiqued twice by five independent critics (Chaz,
+lessons, preservation, Bach, Bob's rubric). Every fatal and major finding of both rounds is fixed in this text;
+the fixes are listed in the "Critique record" sections at the end (the older "Panel record" is history, and
+where it disagrees with the body, the body wins). The staged build plan is `nvoice_parts_build.md`.
+
+**Authority.** This document supersedes, for direction:
+- `nvoice_readiness.md` R1.4 (the single entry texture). Formations as data, on one path, replace it.
+- `prelude_voices.md` as the model of N-voice writing. That document becomes the KEYBOARD-PRELUDE FORMATION on
+  this core. §6.2 says what changes in it. Its S0-S1.6 record and its 2026-09-28 rulings (its §9) stand.
+
+It answers to:
+- `nvoice_perceptual_target.md` (PT) §1 and §2, as amended 2026-09-28;
+- `workflow/bob.md` (the FORMATION line);
+- `vocabulary.md` §4-§5; `laws.md` L004 and M011;
+- `register_authority.md` (RA) §4.2, as amended.
+
+---
+
+## Rulings (binding; operator; quoted from the design brief)
+
+**The parts ruling, 2026-09-28:** *"n-voice is not just keyboards. in a 4-recorder consort, each recorder gets a
+crack of the whip as the piece evolves and voice-crossing is not only permitted but often desirable."*
+1. The N-voice core is PARTS-BASED. A voice is a PART bound to an actuator (one instrument, or one hand of a
+   keyboard), with its own compass and home from its instrument and formation. A voice is never its register rank.
+2. Roles rotate over EVERY part: lead/runner, companion, hold, tacet.
+3. Register relations are per pair, by body topology (L004). A shared-body pair keeps its order. A distinct-body
+   pair crosses freely as texture, often on purpose. This includes IDENTICAL instruments, which are separate
+   players.
+4. The keyboard is ONE formation with extra constraints: two hands, span, staves.
+5. PT §1.1 is amended (done).
+
+**Answers to the Phase A report, 2026-09-28:**
+- A3b (the swell's second running voice, `prelude_break_plan.md` §5.3 "A3 REVISED") stays paused until the core
+  exists. It is a named stage of the core build: the first time two parts run at once.
+- Other composers' ensemble data is EVIDENCE ONLY, never pooled into a mined value.
+- *"organ manual = separate player"*: two manuals are two bodies.
+- The first formation built on the core is the TRIO SONATA: two identical trebles and a bass, three players.
+- The recorder "no soprano" ban is lifted permanently.
+- R1.4's single entry texture is superseded by formations as data.
+- FIGURE MEMORY is built INSIDE the new core. It is its own note-moving stage after the note-identical N=2
+  restatement. Its cure is span-level planning of the second voice, which is also the metric-parallels cure
+  (`metric_parallels.md`, "C2 status").
+- The S2 fates are agreed (`prelude_voices.md` §9, "Ruled 2026-09-28", item 8).
+
+**His ear on corpus renders:** BWV 1039/2, two identical flutes crossing: *"2 flutes, clearly"*. BWV 525/1, two
+lines on one organ sound: *"2 lines, clearly"*. Telemann, four identical violins: *"clearly 4 violins"*.
+
+**The same day's rulings that bind this lane** (`prelude_voices.md` §9, "Ruled 2026-09-28"):
+- A played note never chooses a seat: the plan decides.
+- At a planned pedal's parallels, nothing gives way.
+- Toccata migration is FORBIDDEN (the toccata contract wins). The moved pieces are measured and Bob gates them.
+- The invention, subject and episode seats also price the metric-parallels class. This design names the owner.
+  E011 does not bind it (his ruling, `metric_parallels.md:547-551`, §5 item 5).
+- M011, "no code names an instrument", is law text in `laws.md`.
+
+**Standing rulings this design leans on:** D018 (draw, never fix); M010, M011; D011; L004; E008 (no comparison
+with past output); E011 (the 2% screen, which does not bind a listener-named fault); the 2026-07-03 commit ruling;
+BOB IS THE GATE (2026-09-21).
+
+---
+
+## How to read the citations
+
+- `file:line` with no marker: code read in worktree `serenda-wt\nvoice-parts`, at master `eb1b9396a`. Paths are
+  under `src/` unless given. Master has moved since (§10.1 P1): line numbers are re-read at the rebase.
+- `[Snn]`: site nn (1-based, file order) of `output/nvoice_parts/scout_sites.json`, key `sites`. Its file:line
+  is the scout's, spot-checked by `output/nvoice_parts/scout_critic.md`.
+- `[Ann]`: item nn of `scout_critic.md` §A (the 37 sites the first pass missed).
+- **Census**: `data/mined/nvoice/parts_census/census.yaml`, printed by `output/nvoice_parts/summarise_census.py`.
+  Definitions: `docs/Tier4_Specs/nvoice_parts_census.md` (NPC). "Bach" means Bach-only rows.
+- **The MINED Bach scope is stricter than the census's.** The census class keeps, as a diagnostic, Bach's
+  arrangements of other composers' music and works of doubtful attribution (their reasons are `canonical.db`'s
+  `tWork` titles and catalogue sections). Every value this design MINES excludes them, under the 2026-09-28 ruling
+  that other composers' data is evidence only: obbligato drops BWV 1025 (after Weiss), 1020 and 1031 (doubtful)
+  -- 49 to **39** movements; two_manual drops BWV 585 (after Fasch), 586 (an arrangement) and 584 (dubious) --
+  27 to **22**. Both still clear the floor of 16. Figures quoted below are the strict scope unless marked
+  "census" (re-aggregated with the census tool's own measure, 2026-09-28). The exclusion list becomes data in the
+  promote tool built at the first mining stage.
+- **The keyboard populations follow the same rule where this design mines them.** trusted4 drops the 15
+  movements of doubtful or arranged works it holds (BWV 553, 555, 557, 567, 571.2-3, 577, 580, 591, 945, 990 --
+  catalogue section "fragment" -- and 965.4-.7, "after Reinken"): 94 to **79**, still over the floor. fig13 is
+  the population the operator RULED at Q4 (2026-09-17, "the 13 without 846"); it holds 821.1 (a fragment) and
+  966.1 (after Reinken) and is kept under that ruling, the conflict stated (§10.6 item 16). The census class
+  `keyboard_baseline` (fig3 + trusted4, 108 movements) is quoted only as "census".
+- **Inferred** marks a claim not measured or read.
+
+---
+
+## 1. Verdict
+
+1. **The keyboard path on master is already a parts core with one formation written into the code.** This
+   design moves that formation into data, one small stage at a time. Each restatement stage is proved
+   note-identical before it lands.
+2. **A FORMATION file is the one statement of who plays what.** It names the parts, the body (player) of each
+   part, each part's function and home source, which players share a home, and each body's own constraints
+   (order, hand span, staves). It names no instrument, no render setting and no Form fact.
+3. **Every other decision is read off it.** Register, roles, crossing, the checker, the render, the engraving and
+   Bob's FORMATION line are functions of the formation and of one pair relation: same body or not. Nothing reads
+   a voice index as a register rank.
+4. **The owner schedule is the one lead schedule over parts,** where a Form plans one (the spun Forms today; the
+   imitative and woven Forms emit it from their existing lead choices). A change of lead happens only at an event
+   the Form already makes, and a lead turn lasts a span (two bars or more, drawn from Bach's TENURE spread), never
+   a bar. The part that takes it is the eligible part that has waited longest. On every new formation, every
+   hand-off carries a mark the plan guarantees, and every part holds a real turn.
+5. **A planned crossing is a home decision.** Two players who should cross share a home, and their lines pass
+   through each other as continuation. Nothing new is placed; the only new rules are two vetoes, no sustained
+   fusion and no collision, enforced where one line is placed against the other's notes. A material EXCHANGE
+   stays the existing event, only where the Form's own material permutes.
+6. **A runner's principal never shares the runner's window.** Secondaries may. So the ear-tuned, side-keyed
+   companion families run unchanged, and the texture stays layered: a lead, a receding support, and a peer that
+   may cross it.
+7. **Order of work:** the whole approved N=2 set is restated note-identical first, the imitative and woven paths
+   included (the shelved dances by their machinery tests). Every rank-bound site is converted inside that
+   restatement. Each ruled note-move is then its own stage. The trio sonata comes after.
+
+---
+
+## 2. The data model
+
+### 2.1 The nouns, as data
+
+| Noun | What it is | Where it lives | Code type |
+|---|---|---|---|
+| Actuator | one producer of sound: a hand, a manual, a pedalboard, a breath, a bow | `data/instruments/<stem>.yaml` `actuators:` (exists) | `Instrument` (exists) |
+| Part | one line bound to one actuator; the engine's voice. Its index is its TRACK, never its rank | `data/formations/<name>.yaml` `parts:` (new) | `PartSpec` (new) |
+| Body | the performer. Parts on one body are played by one player | the same formation file, `bodies:` | `BodySpec` (new) |
+| Formation | the parts read as players: keyboard, trio sonata, consort | `data/formations/<name>.yaml` (new) | `Formation` (new) |
+| Consort (exists) | binds each part to an instrument stem, an actuator and a sound | `data/consorts/<name>.yaml` gains `formation:`, and `part:` and `actuator(s):` per row | `FormationBinding` + `ConsortMix` |
+
+Why two files:
+- The formation is the ENSEMBLE CLASS: "two equal trebles sharing a home, and a bass". It does not say "flute".
+- The consort says which instruments play it, on which actuators, and how they sound.
+- "Two violins and a cello" is then one new consort file on the existing `trio_sonata` formation. A string
+  quartet is one formation file plus one consort file. No code in either case.
+- **The body is stated ONCE, in the formation** (A007). A consort row names its `part:`; it never restates the
+  body. `Scoring.voice_bodies()` stops reading `inst.body or inst.name` (`common/domain_scoring.py:24-26`) and
+  reads `PartSpec.body`.
+- **Actuator names live only in the consort rows** (data). The formation class stays free of any instrument's
+  vocabulary.
+- **No render field lives in the formation.** Pans are the mix's (§8.1).
+- **No Form fact lives in the formation.** Seat targets, tenure laws, owner selectors, mark palettes and the
+  role-to-producer table are the Form's data: the texture preset or the gait data (§3.3, §4).
+- M011 holds: the formation names no instrument; the consort names instruments as data only. M010 holds: a genre
+  names its consort (the existing `consort:` key); code names neither.
+
+The A005 split is kept. The loader returns the planner-facing `FormationBinding` (the formation plus each part's
+instrument and actuator) and, separately, the render-facing `ConsortMix`. No render field reaches the planner.
+
+**The four genres with no consort** (hornpipe, invention, prelude_arch, sarabande) fall today to
+`keyboard_scoring(KEYBOARD_DEFAULT_INSTRUMENT, ...)` in the `else` branch of `_resolve_scoring`
+(`driver_pipeline.py:86-87`), an M011 site. That branch carries no mix and keeps the caller's humanise profile
+verbatim (`driver_pipeline.py:77-87`). Giving these genres `consort: harpsichord` would change their `.brief`
+and header, and turn on the render mix (`driver_outputs.py:226-227` runs `resolve_mix_plan` only when
+`consort_mix is not None`). So they gain nothing. Instead the `else` branch reads a DEFAULT BINDING from data:
+- `data/formations/_defaults.yaml`: `no_consort: {instrument: harpsichord, formation: keyboard_2, rows: [{part:
+  upper, actuator: right_hand}, {part: lower, actuator: left_hand}]}` -- a complete binding, actuator rows
+  included, so the FORMATION line (§8.3) and every body query read it exactly as they read a consort. All four
+  consort-less genres FIX their count at 2, which is what makes this default lawful under the 2026-09-28
+  voice-count ruling (§2.5): the count is present, not absent-and-defaulted. The loader asserts the genre's
+  fixed count equals the binding's part count, and refuses a consort-less genre that declares a LIST of counts
+  (a list takes N from the chosen consort, so it needs one).
+- It builds the planner binding only. `ConsortMix` stays `None`. The humanise profile stays the caller's.
+- No `.brief`, header or render changes. The canon's compass read of the same default
+  (`canon/canon_compass.py:82`) reads this datum too; canons stay closed.
+
+### 2.2 The types (new module `common/domain_formation.py`, frozen, A009)
+
+```python
+@dataclass(frozen=True)
+class HomeSource:
+    kind: str                       # "artefact_row" | "mined" | "bound" | "band_centre"
+    row: str = ""                   # artefact_row: the PART-named row in the genre's register_slice artefact
+                                    # (the FULL frame: home, half-width, shape, apex, opening, gather)
+    artefact: str = ""              # mined: the promoted per-part home artefact (§3.1), "<class>/<part>"
+    position: tuple[float, float] | None = None   # bound: authored compass-position range in [0, 1]
+    # band_centre: the midpoint of the part's planning band -- today's weave rule, restated
+    half_width: int | None = None   # mined / bound / band_centre: the home WINDOW's half-width, semitones
+                                    # (authored, D018 audit list); artefact_row reads the artefact's own
+
+@dataclass(frozen=True)
+class PartSpec:
+    name: str        # formation-local id: "upper", "treble_1", "manual_2"
+    body: str        # the performer id; equal ids = one player (L004)
+    function: str    # "line" | "foundation" (the part that carries the harmonic bass when it sounds)
+    band: str        # "body" (plans in the body's union band: a wandering keyboard hand) |
+                     # "own"  (plans in its own actuator band: a fixed hand, #0400; every single-line player)
+    home: HomeSource # every part has its OWN home source; a home group only couples the draws (§3.1)
+    label: str       # display text for trace, fault text and engraving; never read as a rank
+
+@dataclass(frozen=True)
+class BodySpec:
+    name: str
+    order: tuple[str, ...]          # its parts TOP TO BOTTOM. Declared, not measured. Order rows exist only here
+    hand_span: int | None           # the ruled simultaneous reach per hand (R8), keyboards with >= 3 parts only
+    staves: str                     # "grand" | "one"
+    staff_of: Mapping[str, int]     # part -> staff within the body (R18's {S, A} / {T, B}); empty = by order
+
+@dataclass(frozen=True)
+class GapSource:
+    kind: str                       # "mined" | "bound"
+    artefact: str = ""              # mined: the class's per-movement adjacent home gaps, "<class>/<pair>";
+                                    # G = their p90
+    semitones: int | None = None    # bound: G, the authored largest |gap|, semitones
+
+@dataclass(frozen=True)
+class HomeGroup:
+    members: tuple[str, ...]        # >= 2 parts, each on a DISTINCT body. Consecutive members share a band
+    max_gap: GapSource              # couples the draws: each next member's home is drawn from its OWN source
+                                    # truncated to within G of the previous member's (§3.1). Which member sits
+                                    # higher is never declared: it falls out of the draws
+
+@dataclass(frozen=True)
+class PresenceSpec:
+    tacet_causes: tuple[str, ...]              # owner causes that may seat T
+    silent_bar_share: tuple[float, float] | None   # authored bound on a part's silent-bar share
+
+@dataclass(frozen=True)
+class Formation:
+    name: str
+    parts: tuple[PartSpec, ...]     # index i = track i = engine voice i
+    bodies: Mapping[str, BodySpec]
+    home_groups: tuple[HomeGroup, ...]
+    eligible: tuple[str, ...]       # parts that may lead. The ruling: every part. The loader refuses fewer
+                                    # unless a ruling is named beside the list (§4.2)
+    presence: PresenceSpec
+    fusion_max_bars: int            # veto bound: the longest fused run the plan admits (§5.3); 1 on every
+                                    # formation, so a SUSTAINED fusion (>= 2 bars) is always vetoed
+    collision_max_beats: int        # veto bound: the longest unison the plan admits (§5.3)
+```
+
+Queries on `Formation` (each a few statements, M008):
+- `pair_class(a, b) -> "shared" | "distinct"`: same body or not. **The one body test in the tree.**
+- `order_pairs()`: adjacent (upper, lower) pairs inside each body, from `BodySpec.order`. The only source of any
+  order row, clearance or within-body crossing check.
+- `shared_home_pairs()`: consecutive members of each home group. With the co-run pairs, the only source of the
+  fusion and collision vetoes between players (§5.3).
+- `foundation()`: the one part with `function: foundation`.
+- `principal_of(homes, runner)`, `partner_side(runner, partner)` (§4.5, §5.2): here, in `common/`, so the executor
+  layer can call them (A009).
+- `body_of(v)`, `label(v)`, `staff(v)`, `home_group_of(v)`.
+
+The loader `common/formation_load.py` sits in `common/`, next to `common/artefact_gates.py`, so the planner, the
+checker and the mix can all read it (A009 forbids the checker and the renderers importing `planner/`). It is
+exact-key (the `artefact_gates` pattern). It refuses, naming the fix:
+- a body whose `order` does not list exactly its parts;
+- a body whose parts are not contiguous in part order. A brace spans a run of staves. Today this is asserted
+  twice, in `mix/consort_stereo.py:48-53` and `output/staff_layout.py:52-59`. It moves to load time, once;
+- a home group with two members on one body (a body keeps order; sharing is for players);
+- a consort row that binds an actuator its instrument does not declare (exists today in `mix.consort_actuators`);
+- an `eligible` list that omits a part without a named ruling; a `hand_span` on a body with fewer than three parts;
+- a formation whose part count is not the genre's fixed count, nor in its declared list of counts (§2.5);
+- a part in two home groups; a formation with no `function: foundation` part or with more than one (the root pin,
+  the close floor and the final floor read exactly one; a single-part formation's part is its foundation, as
+  `voice_layout` makes voice 0 both top and bass today);
+- a `staff_of` key that is not a part of its body;
+- a `mined`, `bound` or `band_centre` home with no `half_width`;
+- a genre lead policy of `report` bound to a formation OUTSIDE its provenance's formation list (§4.2): a new
+  formation reached by `--consort` on a pre-core genre is refused, naming the fix (compose it on its own genre).
+
+Each refusal ships a must-reject fixture (E007).
+
+### 2.3 How the planner sees a formation
+
+- Genre -> `consort:` -> binding -> `formation:`. Or, with no consort, the default binding (§2.1).
+- `scoring_from_formation(binding) -> Scoring` (in `driver_scoring.py`) replaces `keyboard_scoring`
+  (`driver_scoring.py:53-87`), `scoring_from_instrumentation`, `_hand_bound_scoring` (`:188-203`) and the
+  dispatcher `scoring_from_consort` (`:157-185`).
+- **`band` is load-bearing.** Today a keyboard consort names no actuator and scores through `keyboard_scoring`,
+  whose hands plan in the union band. Naming an actuator routes through `_hand_bound_scoring` (`:178-179`), which
+  sets `plans_alone=True` (`:212`) and would move notes. So a keyboard row names its actuator AND its part says
+  `band: body`. The keyboard formations reproduce `keyboard_scoring`'s seating exactly: the foundation part on the
+  left hand, every other part on the right (`driver_scoring.py:85`). **The keyboard rows' `actuator:` keys land at
+  K1, in the same commit that replaces `scoring_from_consort`**: the live parser reads `actuator` from every row
+  (`mix/consort_descriptor.build_consort`), so an actuator key written while `scoring_from_consort` still routes
+  any actuator to `_hand_bound_scoring` would move every harpsichord and organ piece. K0 writes only the keys the
+  live code ignores (`formation:`, `part:`).
+- `Scoring` gains `formation: Formation`. `Instrument.body` and `planning_body` (`common/domain_instrument.py:58-66`)
+  are SET from the formation: `body` from `PartSpec.body`; `planning_body` is body-scoped, `<body>/<actuator>`
+  for a `band: own` part on a body of two or more parts (a hand bound for the piece, #0400), and EMPTY otherwise,
+  so the key falls back to the body (a single-part body, or a `band: body` hand). The compass union
+  (`domain_scoring.py:49-72`) groups by `Instrument.body` and follows the formation with no edit. The planning band
+  groups by `inst.planning_body or inst.body or inst.name` (`:44-46`), which is NOT body-scoped: every wind
+  actuator is named `breath` and every string one `bow`, so an actuator-name key would union a wind trio's bands.
+  The body-scoped key keeps every partition today's: `harpsichord_rh` becomes `keyboard/right_hand`, and a
+  single-line player's group is its own body.
+- **A hand-free keyboard part** (KB3 on) binds an actuator LIST: the binding types it `actuators: tuple[str,
+  ...]`. Its `Instrument` is the union of those actuators' ranges, with per-window capability read through
+  `hand_of` (§6.1). Until KB3 every keyboard part binds exactly one actuator.
+- **The one-line-per-hand refusal** (`mix/consort_actuators.py:72-76`) is scoped to `band: own` parts (a hand held
+  for the whole piece). `band: body` parts may share a seating actuator, as `keyboard_scoring` seats every
+  non-foundation part on the right hand today; otherwise K1 could not load `harpsichord3`, which the canons bind.
+- The planner never builds a `VoiceLayout`. It asks the formation. `common/voice_layout.py` loses readers stage by
+  stage and is deleted when its last reader converts (K12, §10).
+
+### 2.4 Worked examples, as data
+
+**(1) Keyboard two-voice prelude, N=2**, `data/formations/keyboard_2.yaml`
+
+```yaml
+schema: formation
+name: keyboard_2
+why: one player, two hands; the hands keep their order (L004; Bach rh~lh inverted 0.0%, census obbligato)
+parts:
+  - {name: upper, body: keyboard, function: line,       band: body, label: soprano,
+     home: {kind: artefact_row, row: upper}}
+  - {name: lower, body: keyboard, function: foundation, band: body, label: bass,
+     home: {kind: artefact_row, row: lower}}
+bodies:
+  keyboard: {order: [upper, lower], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [upper, lower]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1          # authored veto bound (D018 audit list): a sustained fused run is vetoed. Read only by
+                            # A3b's co-run pair; one-body evidence: keyboard_baseline longest fused span 6 (census)
+collision_max_beats: 1
+```
+- `harpsichord.yaml` gains `formation: keyboard_2` and `part: upper` / `part: lower` on its two rows at K0, and
+  `actuator: right_hand` / `actuator: left_hand` at K1 (§2.3). `organ`, `clavichord` and `piano` the same.
+- `hand_span: null`. R8 is read today only where a preset declares `inner_seat`
+  (`common/constants_texture.py:115-121`). Putting 12 on N=2 would switch on a hand-span check for approved pieces.
+- The labels `soprano` / `bass` are display text, chosen so no emitted text changes.
+- `row: upper` / `row: lower`: the `preludes` and `inventions` artefacts' rows are re-keyed by hand from rank
+  names to part names at K7, values unchanged (the C9 precedent).
+- `violin_duo` (one violin, two voices, on purpose) and `harp` (its instrument declares ONE actuator, `data/consorts/harp.yaml:5-13`) become formation `one_player_2`: two parts on one body, each row naming no actuator, as scored today. `violin_duo` is bound by no
+  genre. No shipped consort has two identical single-line instruments on separate players, so making
+  identical instruments separate bodies moves nothing on master (consort list read).
+
+**(2) Keyboard three-voice prelude, N=3**, `keyboard_3.yaml` (new at KB3): parts `upper` (line), `middle`
+(line), `lower` (foundation) on body `keyboard`, `order: [upper, middle, lower]`, `hand_span: 12` (R8, ruled),
+`staves: grand`.
+- The middle part draws its OWN home, never phi times the outer gap: an `artefact_row` source, the promoted
+  `preludes_3v` frame's middle row re-keyed to part names (fig13, 13 movements, under the RULED Q4
+  `floor_exception`), so it has a whole frame (home, shape, apex, opening, gather). Its place below `upper` and
+  above `lower` is an order row of the body (§5.2), not a property of the draw.
+- The middle part is HAND-FREE: its consort row names `actuators: [right_hand, left_hand]`, and the hand is chosen
+  per chord window under the span (`hand_of`, §6.1). keyboard_3 binds a NEW consort (`harpsichord3_free`), never
+  `harpsichord3`, which the closed canons bind.
+- `eligible` lists all three. The middle part leads (PT §1.2: "the middle of three is no filler"). keyboard_3 is a
+  NEW formation, so its every-part guarantee is hard (§4.2).
+- **`harpsichord3` itself restates today at K1** as formation `keyboard_3_rh`: the same three parts, the middle
+  seated on the right hand for the whole piece exactly as `keyboard_scoring` does (`driver_scoring.py:85`), no
+  `hand_span`, `eligible` all three. The canons that bind it plan no rotation and read no `every_part` policy
+  (§4.2, "Not applicable"). `harpsichord4` likewise restates as `keyboard_4_rh` (no genre binds it today).
+
+**(3) Keyboard four-voice prelude, N=4**, `keyboard_4.yaml` (new at KB4, on a new consort `harpsichord4_free`):
+parts `upper, inner_high, inner_low, lower` on body `keyboard`, `hand_span: 12`, `staff_of: {upper: 1,
+inner_high: 1, inner_low: 2, lower: 2}` (R18). Both inner parts are hand-free. **Their homes are mined, as `artefact_row` sources:** four-part keyboard evidence CLEARS the floor (trusted4,
+94 movements, PV §3.3), and on a keyboard the parts are identified by order (inverted 0.5%, census
+keyboard_baseline), so the per-movement frame of the k-th line by order IS the k-th part's. KB4 promotes a
+part-named `keyboard_4v` frame artefact from trusted4's strict 79 (§ How to read). The S0 rank tools mine N in
+{2, 3} only (`tools/mine_register_frame_ranks.py`: `--voices` over `constants_rank.RANK_NAMES`, which has 2 and 3;
+`DESIGN_POPULATION` and `TOPIC_BY_VOICES` likewise; `census_nvoice_seats.py` fixes `VOICES = 3`), so KB4 first
+extends them: a 4-voice rank vocabulary, the trusted4 population pin, its preregistration and topic.
+PV §6's "tenor 53/59/64" is a BAR-median quantile pooled over 2702 bars, wider than a per-movement spread: it is
+evidence, not the source.
+
+**(4) Trio sonata: two identical flutes and a bass**, `trio_sonata.yaml`
+
+```yaml
+name: trio_sonata
+why: >-
+  Two equal trebles and a bass, three players (the continuo realisation is harmony, not a part: NPC). Bach has
+  8 movements (BWV 1039, 1079): below the n=16 floor, so every value is an AUTHORED bound from Bach's own spread,
+  ear-judged. The five other composers are evidence only (ruled 2026-09-28).
+parts:
+  - {name: treble_1, body: player_1, function: line,       band: own, label: "treble I",
+     home: {kind: bound, position: [0.355, 0.516]}}   # Bach FLUTE treble positions, per movement, .355-.516
+  - {name: treble_2, body: player_2, function: line,       band: own, label: "treble II",
+     home: {kind: bound, position: [0.355, 0.516]}}   # the same bound: the trebles are equals
+  - {name: bass,     body: player_3, function: foundation, band: own, label: bass,
+     home: {kind: bound, position: [0.29, 0.37]}}     # Bach bass pos p10-p90 .289-.368 (n=8: min and max); home p50 50
+# every home above also carries `half_width: 5` (authored: a fourth each side), the window principal_of reads
+bodies:
+  player_1: {order: [treble_1], hand_span: null, staves: one, staff_of: {}}
+  player_2: {order: [treble_2], hand_span: null, staves: one, staff_of: {}}
+  player_3: {order: [bass],     hand_span: null, staves: one, staff_of: {}}
+home_groups:
+  - members: [treble_1, treble_2]
+    max_gap: {kind: bound, semitones: 5}              # Bach per-movement treble home |gap| 0-5 (2, 0, 4, 2, 3, 4, 5, 2)
+eligible: [treble_1, treble_2, bass]
+presence: {tacet_causes: [solo, entry, breath], silent_bar_share: [0.0, 0.09]}   # Bach silent p90 .048-.083 (n=8:
+                                                      # the maxima; the .083 is 1079.1's violin)
+fusion_max_bars: 1                                    # sustained fusion (>= 2 bars) vetoed; Bach's longest fused
+                                                      # treble run, 3 bars, is evidence, never an allowance
+collision_max_beats: 1
+```
+- The treble bound is the FLUTE movements' own spread (1039, and 1079's flute part). 1079's violin treble
+  (position .341 on the violin) is evidence only: compass positions are instrument-specific (a gamba plays a
+  treble line high on its compass; a flute does not).
+- The trebles' draw: `treble_1` from its bound; `treble_2` from the same bound truncated to within 5 semitones of
+  `treble_1`'s home (§3.1). On `flute_concert` [60, 91] both land in about 71-76, inside Bach's observed treble
+  homes 69-76, and which sits higher is the draw's.
+Consort `flute_pair_cello.yaml`: `formation: trio_sonata`; rows `{part: treble_1, instrument: flute_concert}`,
+`{part: treble_2, instrument: flute_concert}`, `{part: bass, instrument: cello}`, plus mix keys. It needs a
+temperament certificate and his approval to write. Two violins and a cello is one more consort file on the same
+formation, no code.
+
+**(5) Four-recorder consort (soprano ban lifted)**, `consort_4.yaml`
+- Parts `line_1` .. `line_4` on bodies `player_1` .. `player_4`; `line_4` is the foundation. Labels are neutral
+  ("voice 1" .. "voice 4"): a recorder part is not "the soprano" once it crosses.
+- Each part's home is `{kind: bound, position: [0.30, 0.50]}` on its OWN recorder's compass. One home group,
+  `members: [line_1, line_2, line_3, line_4]`, `max_gap: {kind: bound, semitones: G}` with G authored at R4 (the
+  arithmetic below): every CONSECUTIVE pair's homes lie within G, so every recorder can cross its neighbour, as his
+  example asks; non-consecutive members are not coupled.
+- **Arithmetic** (on the stepped compasses soprano [72,95], alto [65,91], tenor [60,83], bass [53,76]): the
+  untruncated positions put the homes in 79-84, 73-78, 67-72 and 60-65. The one-pass truncation to within G of
+  the previous member's home is NOT a tail cut: simulated over 200,000 draws at G = 7 (round-2 critique), it cuts
+  on average 29% of the alto's own bound, 50% of the tenor's and 75% of the bass's, and pins the bass home near
+  the top of its bound (p10/p50/p90 63.0/64.2/64.5). So G is NOT fixed here: R4 authors it by simulating this
+  draw, with the criterion that no member loses more than a third of its own bound; a G wider than the compass
+  step (a sixth, 9) is the first candidate. G goes on D018's audit list with its provenance.
+- `presence: {tacet_causes: [solo, entry, breath], silent_bar_share: [0.0, 0.20]}`. `breath` reads the
+  instruments' `requires_rest` / `breath_unit` facts.
+- Bach's only four-part ensemble evidence, `strings_4`, is four movements of BWV 1070, a suite of doubtful
+  attribution: evidence only, and weak (homes violin_1 72, violin_2 69, viola 62, bass 50: its bottom step is an
+  octave). Every value here is authored and ear-judged. Telemann's four violins are evidence only.
+- Consort `recorder_quartet.yaml` binds soprano, alto, tenor and bass recorder. Owed before it composes (§10.6):
+  the four-body pan, the bass floor, and a genre that carries four parts off the keyboard.
+
+**(6) Organ trio: two manuals and pedal, three players**, `organ_trio.yaml`
+- Parts `manual_1`, `manual_2` (lines), `pedal` (foundation). Each is its own body. The manuals are ruled. The
+  pedal as its own body was **decided under his delegation** (§10.6): the ruling that made the manuals separate
+  players rests on the ear hearing separate LINES, which the pedal is too, and Bach's manual~pedal pairs are
+  inverted 0.0% and 1.5%, so nothing audible depends on it.
+- One home group `[manual_1, manual_2]`, `max_gap` `mined` from the per-movement manual home gap (strict scope:
+  3-14, median 5, nearest-rank p90 10, 22 movements: clears the floor). Each manual's home is `mined` from its own per-movement position
+  spread. Bach home medians (strict scope, 22 movements): manual_1 73, manual_2 67, pedal 50.
+- **The pedal's home is `bound` until a pedal actuator exists.** The census holds no pedal position (`organ.yaml`
+  declares no pedal actuator, so no compass to read against); O authors a pedal actuator's compass and bounds the
+  home from Bach's pedal MIDI homes (p10/p50/p90 49/50/51) as evidence.
+- **The pedal is eligible to lead.** Bach's pedal leads 4.5% of bars (strict scope; census .041). Rare is
+  not never, and the ruling is "every part". Its eligibility at an event is the usual test (§4.2): can it carry
+  the event's material in its own compass.
+- It needs an instrument file with actuators `manual_1`, `manual_2`, `pedal`. Today `organ.yaml` declares only
+  `right_hand` and `left_hand`. The census read manual_2's compass position against `organ:left_hand` (census
+  two_manual: pos p50 1.032, "outside" p50 .517), so every position spread is re-read against the new actuators
+  before it is promoted.
+
+**(7) Obbligato.** `flute_harpsichord` RESTATES as formation `obbligato_1`: part `solo` on `player_1`; `rh`, `lh`
+on body `keyboard`, `band: own` (#0400), `order: [rh, lh]`; every home `band_centre` with an authored `half_width`,
+and NO home group -- so no stage before a ruled one changes what it composes (the woven path would otherwise read
+its drawn homes and shared-home vetoes from T1). The designed FLUTE OBBLIGATO is a separate NEW formation,
+`obbligato_flute` (a new consort beside `flute_harpsichord`, as `trio_sonata` stands beside `trio_3`), built when
+a genre needs it (no stage of this build): one home group `[solo, rh]`, homes as follows. The obbligato class clears
+the floor (39 movements, strict scope; solo~rh inverted 21.6%; rh~lh inverted 0.0%), but its homes are NOT
+instrument-neutral: the gamba solos of 1027-1029 sit at .59-.77 of their compass and 11-18 semitones under the
+right hand; the flute solos at .45-.58 and above it; and the right hand's register follows the solo instrument
+(in the flute sonatas it sits at MIDI 66-74, median 69, 4-11 under the flute; pooled, its p50 is 73). So for a
+FLUTE obbligato every home is `bound`, authored from the flute movements (1030, 1032; 5 movements, below the
+floor) as evidence -- the solo, `rh` and `lh` alike -- and `max_gap` is `bound` at 11 (the flute movements'
+|solo - rh| gaps: 4, 7, 8, 9, 11). The pooled class is evidence for a violin or gamba formation only.
+`consort_hand_binding.md`'s rule (flute against the right hand crosses freely; the two hands strict) is exactly
+the body data of both formations.
+
+**(8) The shipped consorts and their formations**, restating today's bodies exactly (checked against
+`data/consorts/`; `wind_trio` is master's name for `sinfonia_trio`). K0 writes one formation file per class:
+
+| Formation | Bodies | Consorts |
+|---|---|---|
+| `keyboard_2` | 1 (two hands, `band: body`) | harpsichord, organ, clavichord, piano |
+| `keyboard_3_rh` | 1 (three parts; the middle on the right hand) | harpsichord3 (the canons) |
+| `keyboard_4_rh` | 1 (four parts; the inner parts on the right hand) | harpsichord4 |
+| `one_player_2` | 1 (two parts, no actuator named) | violin_duo, harp |
+| `obbligato_1` | 2 (a solo; two hands of one keyboard) | flute_harpsichord |
+| `duo_2` | 2 (two single-line players, no home group) | florence, flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
+| `trio_3` | 3 (three single-line players, no home group) | recorder_trio, wind_trio |
+| `solo_1` | 1 (one single-line part) | cello_solo, violin_unaccompanied |
+
+- `trio_3` is not `trio_sonata`: it has no home group, so it restates today's three separate instruments with no
+  planned crossing; its parts' homes are `band_centre` (§3.1), today's weave rule. So are `duo_2`'s.
+- **A placeholder row** (`violin_solo`'s cello, `placeholder: true`) stays a CONSORT-row fact: the part exists in
+  the formation (`duo_2`), and the render skips it as `consort_bodies` does today (`consort_stereo.py:41-43`).
+- The keyboard formations of (2) and (3), hand-free, are NEW at KB3 / KB4 on new consorts; the `_rh` formations
+  restate `harpsichord3` / `harpsichord4` exactly and are never edited by KB3 or KB4.
+
+### 2.5 The voice count: fixed or declared, N from the consort (ruled 2026-09-28)
+
+The operator's voice-count ruling (session b960cfd2; not yet in any doc before this design): a genre either
+FIXES one count where the count is its identity (duetto 2, invention 2, sinfonia 3) or DECLARES the counts it
+admits as an explicit list, `voice_counts: [2, 3, 4]`, never absent (absent is a fallback default or a draw, both
+refused). N comes from the chosen CONSORT's part count, validated against the genre's count or list; there is NO
+`--voices N` flag (a second source that could contradict the consort). N is never drawn, so this is not the
+refused "voice_count as an axis".
+- **The loader** (§2.2) refuses a formation whose part count is not the genre's fixed count, nor in its list.
+- **The keyboard prelude** declares a list at KB3 (`voice_counts: [2, 3]`, then `[2, 3, 4]` at KB4), and its
+  N=3 and N=4 pieces bind `harpsichord3_free` / `harpsichord4_free`: there are no `prelude3` / `prelude4` genre
+  files. Its texture preset is chosen per formation (`texture: {keyboard_2: runner_companions_2v, keyboard_3:
+  runner_companions_3v}`), the preset naming the formation it is written for (§3.3).
+- **Every other genre keeps its fixed count** until a stage says otherwise; toccata_prelude and prelude_arch stay
+  fixed at 2 (no ruling widens them).
+- **Tier-1 text:** `axes.md` §6/§8 ("each genre fixes its own count") and `vocabulary.md` §4 are amended at KB3,
+  the first stage where one genre admits two counts. Owed by the ruling itself (§12 item 17): subject library
+  frames per N, and a possible merge of invention and sinfonia into one imitative genre admitting [2, 3].
+
+---
+
+## 3. Homes
+
+### 3.1 Where a part's home comes from
+
+One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[int, HomeBand]`, in
+`planner/register_frame_draw.py`, replaces the rank loop `_draw` -> `_rank_voices` -> `_home_centre`
+(`register_frame_draw.py:51-78, 81-92, 102-111`).
+
+| kind | when | how the value is drawn | today |
+|---|---|---|---|
+| `artefact_row` | the genre's `register_slice` artefact has a row for the part (keyboard: `preludes`, `inventions`) | band-conditioned quantile of the row's home marginal: exactly `_home_centre` (`:102-111`) | identical; the row is named by DATA, not by "rank i on seat i" (`:81-92`) |
+| `mined` | the formation class clears n=16 on Bach's strict scope (two_manual 22) and the part's instrument family matches the class's movements | D018 inverse-CDF over the class's per-movement compass-POSITION values, converted to MIDI on the part's own compass | new |
+| `bound` | below the floor (trio sonata 8, strings_4 4, a flute obbligato solo, any consort with no corpus) | uniform draw inside the authored position bound, converted to MIDI on the part's own compass | new; the bound is the decision, and the ear judges it |
+| `band_centre` | a formation that restates today's weave (`trio_3`, the duos) | the midpoint of the part's planning band (`weave/weave_register.py:28-30`) | identical |
+
+- **Only `artefact_row` carries a whole frame** (home, half-width, shape, apex, opening, gather:
+  `register_frame_draw.py:51-78`). So a part on a Form that reads a RegisterFrame (the spun and imitative paths)
+  takes an `artefact_row` source. Keyboard N=3's middle reads the promoted `preludes_3v` rows (fig13, 13
+  movements, under the RULED Q4 `floor_exception`, PV §9 "Ruled on revision 4"), and keyboard N=4's inner parts a
+  `keyboard_4v` artefact promoted from trusted4's strict 79 movements at KB4. `mined`, `bound` and
+  `band_centre` give a home CENTRE only, which is all the woven path reads (§3.4). A spun-path formation with no
+  register_slice artefact (the organ trio, if carried by a spun Form) first gets one promoted at its stage.
+- **The home WINDOW** (centre plus half-width) is what `principal_of`'s disjointness test, `partner_side`'s
+  geometry case and the shadow's disjoint-window rule read (§4.5). For `artefact_row` it is today's `HomeBand`
+  (half-width from the artefact's `home_sd` column); for `mined`, `bound` and `band_centre` it is the drawn centre
+  plus the source's authored `half_width` (on D018's audit list).
+- **Which compass a position converts on:** the part's own actuator's compass for a `band: own` part; the body's
+  UNION compass for a `band: body` part (a hand-free keyboard part).
+
+- **The composer never reads the census file**, and the promote tool does not either. `census.yaml` stores only
+  p10/p50/p90 per class, which cannot drive an inverse-CDF. A promote tool re-runs the census MEASURE per
+  movement on the corpus (`nvoice_parts_census._measure`, the census's own function, over the strict scope) and
+  writes a schema-gated artefact, `data/mined/nvoice/part_homes/<class>.yaml`, holding per-movement values: each
+  part's home and compass position, each adjacent pair's home gap, each turn's length, and each movement's mark
+  COUNTS (§4.3). The census stays a diagnostic.
+- **Positions move with the instrument.** `mined` and `bound` homes are compass positions. So the M011 swap test
+  (compose on an instrument a fifth lower) moves them.
+- **Keyboard `artefact_row` homes stay MIDI marginals** (ear-approved). The keyboard formations are therefore on
+  the swap test's allow-list, with that reason (§3.3).
+- **Truncation.** Every draw is truncated inside the part's planning band (`Instrument.planning_low/high`, as
+  today, `:106-111`), so a band-edge home is refused at the draw (RA §4.1 "rung 0").
+- **Home groups are drawn in one pass, with no retry loop.** Every member draws from its OWN source, on its own
+  part-index salt. The first member's draw is untruncated (beyond its planning band). Each next member's draw is
+  truncated to [home(previous) - G, home(previous) + G], G from the group's `max_gap`, intersected with its own
+  planning band. So each home stays inside its own measured spread, adjacent members stay within G of each other,
+  and which of two members sits higher is whatever the draws give: no sign is drawn and no order declared. An
+  empty interval throws, naming the group, the pair and the bands.
+- **`draw_frame`'s rung-0 redraw loop is kept unchanged** (`register_frame_draw.py:31-48`: up to
+  `_FRAME_REDRAW_LIMIT` = 8 redraws on `seed + attempt * _REDRAW_STRIDE`, then the assert), because a keyboard
+  piece whose first draw fails feasibility composes from a sub-seed today; K7's byte identity depends on it. The
+  home-group draw above is a NEW draw for new formations and adds no retry.
+- **Salts.** Today a home's salt is `SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * index` (`:110`), where `index`
+  enumerates `_rank_voices` (`:58`), which returns (top, bass) (`:81-92`). It becomes the PART index. At keyboard
+  N=2 the upper part is index 0 and the lower index 1, the same as rank order, so the draw is byte-identical. New
+  salts (the mark mix, the mark draw, the rotation tie permutation, the turn-length draw) are new primes
+  registered in `AXIS_SALTS`. None is drawn for keyboard_2, so no existing stream moves.
+- **Apex, opening, gather** stay per part, drawn from the same source. Today only `RANK_TOP` gets the quantile
+  draw (`:66`, `:70`). That rule becomes a property of the artefact row (`quantile_fields: [apex_h_res,
+  opening]` on the `upper` row), so N=2 is unchanged and no code names a rank.
+- **Feasibility.** Today it demands `home[voices[0]] - home[voices[-1]] >= FIGURATION_SUPPORT_CLEARANCE`
+  (`:144-147`; the clearance is 8, `common/constants_figuration.py:302`). It becomes: for every `order_pairs()`
+  pair, the upper home clears the lower by the clearance. Distinct-body pairs get no clearance: they may share a
+  band.
+
+### 3.2 What replaces phi
+
+Nothing: **phi retires.** Phi placed the middle line as a fraction of the gap between the outer pair, the "filler
+between soprano and bass" he ruled wrong (`prelude_voices.md` §9, ruled item 5). Here:
+- a keyboard middle part draws its own home (§2.4 ex. 2);
+- its place below `upper` and above `lower` is an order row of the body (§5.2);
+- an ensemble middle part has its own `bound` or `mined` home.
+
+### 3.3 What replaces the fixed 64/52 (and 67, and the lift)
+
+These are root-anchor SEAT targets, a different space from the sounding-centre homes (RA §4.1 "Home space").
+Today:
+- `FIGURATION_UPPER/LOWER_TARGET_MIDI = 64/52` (`common/constants_figuration.py:265-266`), read by RANK through
+  `FIGURATION_RANK_TARGET_MIDI` (`:353-356`) into `SpanRoles.fig_target/walk_target` (`register/span_frame.py:57-75`);
+- `BASS_LED_SUPPORT_LIFT = 12` (`constants_figuration.py:275`), added when the walk is the upper voice;
+- `GAIT_MELODY_TARGET_MIDI = 67` for the dance melody, and 52 for the dance bass (`gait/gait_span.py:80-89`).
+
+**They move to the FORM's data, keyed by the formation's part names.** They never go into the formation: a seat
+target is a Form fact (the prelude's 64/52 and the dance's 67 are different Forms on one formation).
+- The spun path's texture preset gains `seat_targets: {upper: 64, lower: 52}` and `principal_lift: 12`, and names
+  the formation it is written for (`formation: keyboard_2`). The loader refuses a part name the formation lacks.
+- The periodic Form's gait data gains `seat_targets: {melody: {upper: 67}, bass: {lower: 52}}`.
+
+`seat_target(part, role, frame)` in `register/span_frame.py` returns the Form's value when one is given (plus
+`principal_lift` when the part is principal ABOVE a runner in its body). Otherwise it derives the target from the
+drawn home through the existing home-to-seat conversion (RA §4.1: the seat-window and cell-reach machinery).
+
+So the keyboard carries 64/52/67/12 as DATA, with provenance "ear-approved; D018 debt at N=2" (the same status as
+the N=2 owner clock, `planner/device_schedule_owner.py:16-19`). The constants and the rank map are deleted. New
+formations derive their seats from drawn homes. The branch is keyed on data.
+
+**The keyboard and the M011 swap test.** A MIDI seat target does not move on an instrument a fifth lower, so the
+swap test cannot pass on the keyboard formations as they stand. They sit on the swap test's allow-list, with the
+reason "ear-approved MIDI homes and seat targets". Converting them to compass positions would reproduce 64/52 on
+the harpsichord but not on the organ, piano or clavichord (**inferred**: the organ right hand is [53, 96], so the
+same position lands higher). That would move approved and published pieces (006 is an organ prelude). It is **not
+a stage of this build** (decided under the delegation, §10.6 item 3).
+
+### 3.4 The shared home is the planned crossing
+
+- RA §4.2 as amended: between players a planned crossing is a HOME decision, not an event.
+- The census says why. Obbligato distinct pairs with homes within a fifth are inverted 31% of the time; a sixth
+  to a tenth apart, 4.7%; further, 0.2% (census obbligato "gap" rows). Bach's trio trebles: homes 2 semitones apart
+  (medians 74, 72), inverted 31.9%, 4.4 crossings per 10 bars.
+- So a formation that wants two players to cross puts them in one home group. Each part stays "stationary at its
+  home" (RA §4.2). Their lines pass through each other as **continuation**. No row, price or placement plans a
+  particular continuation crossing.
+- **Who consumes the home, per path** (the critique's finding: `draw_part_homes` had no consumer off the keyboard):
+  - **spun path** (device_schedule, prelude_arch): the register frame, as today; a part's frame fields (home,
+    shape, apex, opening, gather, half-width) come from a `register_slice` artefact row (§3.1 `artefact_row`);
+  - **woven path** (the sinfonia, the trio sonata): the weave has NO register plan (`run_register_plan` returns
+    None for a genre with no `register_slice`, `register_driver_step.py:143-148`); its register is
+    `weave_register.window`, centred today on the midpoint of each voice's planning band
+    (`weave/weave_register.py:19-31`). The core adds ONE data flow: the window's centre becomes the part's drawn
+    home (§3.1 `bound`/`mined`), where the formation gives one; the `band_centre` source (§3.1) restates today's
+    midpoint exactly for the formations that restate today's consorts (`trio_3`). This is a new consumer of the
+    home, not the register DP. **Where and when the woven homes are drawn:** once per piece, in the plan prefix
+    BEFORE the subject draw, on the piece seed with the home salt (`draw_part_homes`), because the subject draw
+    reads the register too;
+  - **the woven path's SECOND register reader, the subject arch gate** (`subject_source_register_admits._register_frame`,
+    `:56-71`): it rebuilds (compass, bands, centres) itself with midpoint centres, memoised per binding, and filters
+    the DCP subject pool before the seed index; its docstring promises it and the deployed warning "can never
+    disagree". At K1 it is routed through `weave_register.window` (one definition, identical today). From T1, for
+    a formation with drawn homes, it evaluates the arch at BOTH ends of each part's bound: conservative (sufficient
+    for every draw, not necessary: it may refuse a subject some draws would admit), still memoised per binding,
+    and the deployed warning reads the drawn home. Today the arch check reads no centre
+    (`weave/weave_register_check.py:35-53`), so the two-end rule binds only once it does;
+  - **imitative path** (invention, duetto): the frame and the imitative DP, as today (keyboard formations only).
+- **Where MATERIAL changes hands at a crossing, it is an exchange** (RA §4.2 table): a permutation of material
+  carriage over the pair, with a formal joint and thematic identity. The existing `RegisterEvent` kind `exchange`
+  carries it (`common/domain_register.py:21`, the carriage mapping at `:100-112`), and today only the imitative
+  path emits one, at a certified DCP voice exchange (`register_events.py:115-126`). The core does NOT make a lead
+  hand-off an exchange: RA §4.2's formal-joint set is deliberately undefined, and declaring every Form event a
+  joint would make "at a joint" vacuous. No new event type.
+- **A `cross` MARK at a hand-off** (the incoming lead entering on the far side of the outgoing one, census NPC §5)
+  has NO mechanism on either trio carrier today: the weave places an entry by its seatability test, and the spun
+  DP seats only the walk (`register_script_costs.py:176`). It is therefore out of every palette until its
+  mechanism is designed (§4.3, §12 item 16). Crossing still HAPPENS, as continuation in a shared home: Bach's
+  trio trebles cross 4.4 times per 10 bars, and only 16% of those crossings are exchanges (census trio
+  "homes within a fifth" `exchange_share` .161).
+- A distinct-body pair NOT in a group may still cross when its homes happen to lie within a tenth. No row forbids
+  it: it has no order row.
+
+---
+
+## 4. Roles over parts
+
+### 4.1 One lead schedule: the owner schedule over N parts
+
+`OwnerSchedule` (`common/domain_span_texture.py:172-194`) stays the ONE statement of who leads each body bar, and
+why. Changes to `OwnerTurn` (`:163-169`):
+- `owner` becomes a PART INDEX. Today it is asserted to be a member of `FIGURATION_LEAD_ROLES` = {soprano, bass}
+  (`:185-186`; `common/constants_figuration.py:357`).
+- `co_owner: int | None`: the second running part of a co-run turn (§4.6).
+- `mark: frozenset[str]`: the marks of the hand-off INTO this turn. It is non-empty only where the owner differs
+  from the previous turn's owner. A turn that changes only its CAUSE is no hand-off. Turns are maximal by (owner,
+  cause) (`:193-194`), so a cause change under one owner carries no mark and is never refused for lacking one.
+- `lead_by_bar() -> tuple[int, ...]`: the one accessor read by the checker, the mix carrier, the no-entry mix
+  default and the trace (§8).
+
+**Tenure laws** (a data string selecting one of a closed set; which law a genre runs is GENRE DATA, never a
+test on N or on the consort):
+
+| law | where | what it does |
+|---|---|---|
+| `period_pair` | keyboard N=2 device_schedule (exists, `device_schedule_owner.py:118-136`) | unchanged arithmetic; the alternation reads the preset's rotation list `[upper, lower]` instead of the soprano/bass literals. Byte-identical |
+| `even_split` | keyboard N=2 prelude_arch (exists, `:190-209`) | the same, over `[upper, lower]`. Byte-identical |
+| `entry_rotation` | the imitative and woven Forms as they are (invention, duetto, the sinfonia) | the existing `LeadSchedule` (`plan_lead_schedule`, `planner/entry_planner_sequence.py:36-62`, `round_robin` / `woven`) and the weave's station leads stay the choosers and become the INPUT from which owner turns over parts are EMITTED (K10, W). Their choices are unchanged, so the inventions and the sinfonia stay byte-identical |
+| `rotation` | the NEW formations' genres (keyboard N=3/N=4 preludes, the trio sonata, the organ trio, the consort), each naming it in its data | new, §4.2. One law, so keyboard_3, keyboard_4, the trio and the consort need no other |
+
+**Where the lead policy lives, per Form** (the law, `turns.every_part`, `handoffs.marks`, the mark palette,
+`co_run_causes`, the role-to-producer table, the owner selectors):
+
+| Form | data home | lead source; what `lead_by_bar()` returns |
+|---|---|---|
+| device_schedule, prelude_arch (spun) | the texture preset (exists) | the `OwnerSchedule` (exists) |
+| imitative, woven | a `lead:` block in the genre file, exact-key, read by the brief resolver (new at K10). It ABSORBS the existing `lead_strategy` key (`brief_resolver_genre.py:195-199`; one statement, A007); a `.brief` carrying `lead_strategy` keeps loading, mapped into the block (every published `.brief` has `lead_strategy: round_robin`) | owner turns emitted from the `LeadSchedule` / station leads: a bar's owner is the part stating the subject or answer at the latest entry at or before it (overlapping exposition entries hand the lead to the newest); an episode bar's owner is the episode's sequence leader. Their causes (new at K10 in `OWNER_CAUSES`): `entry`, `episode`. These turns feed the checker (the `.trace` does not print them, so K10 declares no trace change); the MIX keeps today's `lead_timeline` (below) |
+| periodic (the dances, shelved) | the gait data | no owner schedule; `lead_by_bar()` is the figurations' lead part (today's `carrier_timeline`, `mix/resolve.py:118-122`). No rotation is designed (the dances are shelved) |
+| canon, canon_engine (closed) | none | the dux; no rotation (canons are closed, 2026-09-14) |
+| solo_line (cello, violin) | none | the one part; the guarantee is vacuous at N=1 |
+
+**The mix's lead source is unchanged per Form** (§8.1): the spun Forms read `lead_by_bar()` (their owner
+schedule IS today's `fig_voice`); the imitative and woven Forms keep `lead_timeline` (`mix/mix_resolve_timeline.py:14-39`,
+phrase-granular: the leader is fixed per PHRASE from the latest entry at or before its start, with no episode
+rule), whose entries K10 and W do not change; the periodic Form keeps `carrier_timeline`. So the performed
+pass cannot move at K10 or W. The imitative path's existing every-voice invariant, `assert_voice_coverage` ("voice v never leads an
+entry", `planner/plan_invariants_checks.py:75-90`), is the imitative Form's statement of the guarantee today: at
+K10 it is folded into `every_part_turn` (§4.2) as that Form's input, so the rule is stated once (A007).
+
+The owner literals move to the texture preset as SELECTORS over formation data, never part names: `pedal_owner:
+first_in_order`, `develop_owner: first_in_order`, `spin_owner: first_in_order`, `migration_owner: foundation`.
+Today they are literals (`device_schedule_owner.py:173-187` [S06]; the device ISA [S09, S10]; `prelude_arch.py`
+[S11]; the solo literal [S25]). `first_in_order` is the first part of the FORMATION's part order (`upper` at a
+keyboard) -- defined on the formation, never on the runner it selects, so it is well-defined on a multi-body
+formation. The solo owner keeps its per-piece choice (`solo_lead_role`,
+`composition_model/device_schedule_model.py:278`), mapped to a part through the formation.
+
+### 4.2 WHEN, WHO, HOW LONG: the `rotation` law and the every-part guarantee
+
+**When: only at an event the Form already makes.** `planner/lead_events.py: lead_events(plan)` lists the bars at
+which the Form already changes something a listener hears, with the material each offers:
+
+| Form | events it already has |
+|---|---|
+| device_schedule | device block boundaries, the migration run, D.solo, develop, pedal, the swell (`device_schedule_owner.py:147-187`) |
+| prelude_arch | phase boundaries (`even_split`) |
+| imitative (invention, duetto) | exposition and development entries (`plan_entries`); episode starts [S59]; a certified DCP voice exchange (RA §4.2) |
+| woven (sinfonia, trio sonata) | stations: entries, episode marches, strettos (`weave/`, [A16]-[A20]) |
+
+A hand-off never lands on a randomly drawn bar (the brief's must-not list). **Swap turns are not a `rotation`
+event:** they are arithmetic on a per-piece drawn period (`device_schedule_owner.py:118-136`), the pattern
+`planner_authority_rejected.md` §3 refuses ("a modulus on the bar index"), lawful at N=2 only on PV's ruled
+clock precedent (PV §7(D)). So they feed `period_pair` at keyboard N=2 and nothing else.
+
+**Who: the longest-waiting eligible part.** `next_lead(event, turns_so_far, formation, homes)`:
+1. Candidates: the formation's `eligible` parts.
+2. Eligible HERE: the part can carry the event's material in its own compass and idiom at the event's key. For
+   an entry, the weave's seatability test. For a figure, the part's home band.
+3. Choose the candidate whose last turn ended longest ago. A part that never led has waited longest.
+4. Ties: one per-piece permutation draw on its own salted stream (D018), never a per-bar coin.
+
+This is turn-taking (PT §1.4), not a lottery.
+
+**How long: drawn from TENURE, never from the one-bar proxy turns.** The census "turn" is every maximal run with
+one onset-density lead; "tenure" is the subset of turns of 2 bars or more (NPC §5). The full turn population has
+a MEDIAN of 1 bar (trio, obbligato and two_manual p10/p50 = 1/1), and the ratified target forbids exactly that: a
+lead tenure lasts "a span ... not a bar or a single phrase", and the lead must not flicker (PT §1.2). Most of
+those one-bar proxy turns are answers inside a call-and-response, which the onset proxy reads as a lead change.
+So:
+- the law draws each turn's wanted length from the TENURE spread, per formation: `mined` where its class clears
+  the floor (the organ trio from two_manual, strict 2/3/7 bars, p10/p50/p90; keyboard N=3 and N=4 from the
+  keyboard class, strict fig3 + trusted4, census 2/3/6), an authored bound from Bach's own tenure spread where it
+  does not (the trio [2, 6], Bach tenure p10/p90 2/6, his longest trio turns reaching 10-16 bars; the recorder
+  consort authored with the trio and strings_4, 2/3/10, as evidence);
+- the law SKIPS a Form event (the lead stays) while the current turn is shorter than its drawn length;
+- **a planned owner turn is never one bar long**, except the last turn before the close where the Form's events
+  leave no room, which the plan traces by name. A one-bar exchange of material is an ANSWER inside a turn
+  (call-and-response: the `echo` material, PT §1.4), never an owner change;
+- the one-bar proxy turns stay a diagnostic of the census ruler, never a target.
+
+**The guarantee, `every_part_turn`** (`planner/lead_guarantee.py`, a plan invariant with must-reject fixtures).
+Every eligible part holds at least one turn that:
+- has a single owner (a co-run turn does not count: PT §1.2 wants "the line");
+- lasts at least 2 bars (tenure, NPC §5);
+- is entered by a marked hand-off (§4.3).
+
+When the law's own choices leave a part out, the plan changes by a ladder of musical moves. Each rung changes the
+law's INPUT and re-plans the chain whole (RA §4.2 ladder semantics):
+1. **Make it eligible by octave:** at the latest event before the last quarter of the body where the part was
+   ineligible, re-place the event's octave inside the part's compass. **Never its key level:** a texture wish may
+   not rewrite the tonal plan (the ontology is top-down, and the key plan is Bob's "binding fault" on the
+   sinfonia).
+2. **Accept a shorter rival:** skip the tenure wait of the turn before, so the event reaches the part -- but
+   never below 2 bars: if the turn before would fall under 2 bars, go to rung 3.
+3. **Refuse** (L030), naming the part and every event it was ineligible for, and why.
+
+**Bach, for scale** (census `movements_where_every_part_holds_a_tenure`, onset proxy): trio 5 of 8, obbligato
+24 of 39 (strict scope), two_manual 8 of 22, keyboard_baseline 54 of 108, strings_4 2 of 4. The guarantee is the
+RULING ("every part gets a crack of the whip"), not Bach's rate: the proxy is blind to a long-note subject, so
+Bach's shortfall is partly the ruler's. It bears on the refusal-rate stops (§11): the organ trio's and the
+keyboard's guarantee will bind harder than the proxy says Bach does.
+
+**Its strength is data, `turns.every_part: hard | report`** (in the Form's lead-policy home, §4.1). `hard` is the
+default. The loader refuses a `report` with no provenance. The provenances:
+- **The pre-core genres** (prelude, toccata_prelude, prelude_arch, invention, duetto, the sinfonia): `report`,
+  provenance "N2 approved set and published pieces byte-identical; decided under the operator's delegation
+  2026-09-28 (§10.6 item 1)". Why it cannot be hard there: the N=2 swap period is one point, 2 bars
+  (`data/grammars/device_schedule/base_recipes.yaml:93`), and `bass_led_bars(period=2, ...)` returns 1
+  (`device_schedule_owner.py:99-115`; its docstring says "a swap of 2 gives a bass turn of 1"). So a prelude with
+  no migration run gives the lower part only 1-bar turns. A hard guarantee would refuse or move approved pieces
+  in a stage no ruling ordered.
+- **The toccata** is one of those pre-core genres. After the migration ban (M2) its lower part never runs a
+  figure: its contract, a fixed leaping bass, is its identity, and the migration ruling's own principle is that
+  the contract wins. So it stays `report` (decided under the delegation, §10.6 item 2).
+- **Not applicable:** the closed canons (no rotation) and the solo_line genres (one part).
+- **A `report` names the formations it covers** (`turns.every_part: {mode: report, formations: [...],
+  provenance: ...}`): the pre-core genres' own formations (`keyboard_2`, `keyboard_3_rh`, `keyboard_4_rh`,
+  `trio_3`, `duo_2`, `one_player_2`, `obbligato_1`, `solo_1`), so every consort a genre composes on today stays
+  composable (e.g. `sinfonia --consort harpsichord3`, which `sinfonia.yaml` keeps available). The loader refuses a `report` policy bound to any other formation (§2.2), so `sinfonia
+  --consort flute_pair_cello` (the trio sonata's formation) or `--consort harpsichord3_free` (keyboard_3) is
+  refused by name rather than composing a new formation under the old law.
+
+`report` means the invariant is RUN BY A TOOL over the plans (`tools/nvoice_parts_ours.py` through the plan mirror,
+K2), and its result goes to Chaz and the operator; nothing is written into the `.trace` (so no trace byte moves)
+and Bob never sees it (he judges only the notes, `bob.md` Isolation). It changes nothing. **Every new formation is
+`hard`**, keyboard_3 and keyboard_4 included.
+
+### 4.3 Marked hand-offs
+
+A hand-off is an owner change. Its marks are the census's (NPC §5), made plan facts that the plan can GUARANTEE:
+
+| mark | what the plan does | who realises it | pairs |
+|---|---|---|---|
+| `entry` | the incoming part rests for >= 1 beat before its first onset | a planned `PresenceRest(part, start, end, cause=entry)` window, BELOW span level (§4.7): the incoming part's span seat stays what it is; the producer leaves the window silent; the register plan's `entry` event is the re-entry (RA §4.2: a breath) | every pair |
+| `yield` | the outgoing part is H or T in the incoming's first bar (<= 1 onset) | the texture plan: the outgoing seat's role in the incoming turn's first span | every pair |
+| `echo` | the incoming turn's first cell restates the outgoing's last cell's interval run | spun Forms: the carried statement of figure memory (M1), a PLAN object. Imitative and woven: the entry plan states in the incoming part the material the outgoing just stated | spun from M1; imitative and woven from T1 |
+
+- **`cross` is in NO palette.** A hand-off whose incoming lead enters on the far side of the outgoing one (the
+  census `cross` mark) has no mechanism on either trio carrier (§3.4): the weave places an entry by its
+  seatability test, and the spun DP seats only the walk. Designing one (the weave's station search placing the
+  incoming statement across the outgoing line) is §12 item 16, owned by T1's design. Crossings still happen, as
+  continuation in a shared home.
+- **On every new formation, every planned hand-off carries at least one mark** (`handoffs.marks: hard`). `none`
+  is never drawn. Bach's onset proxy leaves many hand-offs unmarked -- trio 39%, obbligato 48% (strict scope),
+  organ trio 30%, keyboard 65%, strings 53% -- but the proxy cannot see a change of material (NPC §5). The target
+  is a hand-off the listener hears (PT §1.2), and published 007 has 10 of 11 unmarked (brief §3). A planned
+  unmarked hand-off is the fault, not a style. The keyboard formations depart furthest from the proxy, with the
+  palette {entry, yield, echo}.
+- **Which mark** is drawn (D018), per formation from ITS OWN class where that class clears the floor, from
+  per-movement evidence the promote tool writes (§3.1), never from the census's pooled shares. The census's marks
+  are MULTI-LABEL incidence (a hand-off counts toward every mark it carries: about a third of Bach's marked trio
+  hand-offs carry two or more), so a piece's mix is built as follows: per movement, the share of each PALETTE mark
+  among that movement's palette-mark incidences (movements with no palette-marked hand-off are excluded, so a
+  movement marked only by `cross` contributes nothing); per piece, one quantile draw per palette mark from those
+  per-movement shares, renormalised over the palette (per-axis draws, never one movement's whole vector,
+  `planner_authority_rejected.md` §3). If every draw is 0 the mix cannot be renormalised and the plan REFUSES by
+  name (L030), never a default mix. Each hand-off then draws ONE mark kind from that mix, on its own stream,
+  restricted to the pair's palette; other marks the producers realise too are incidental and reported. Only the
+  KIND is drawn; the bar is the Form's event.
+- **The classes, per formation:** the organ trio mines two_manual (strict, 22 movements; pooled palette shares
+  renormalised entry .13, yield .33, echo .55); keyboard N=3 and N=4 mine the keyboard class (strict fig3 +
+  trusted4; census pooled .23 / .41 / .36). The trio sonata and the four-recorder consort are below the floor: their
+  mix is AUTHORED (on D018's audit list), with the trio (pooled .15 / .42 / .43) and obbligato (strict pooled .16 /
+  .40 / .43) as evidence.
+- **The palette is data** (the Form's lead-policy home, §4.1). The loader refuses a mark the Form's producers
+  cannot realise (a spun preset listing `echo` before M1).
+- **When a drawn mark cannot be realised**, a ladder rung (RA §4.2 semantics: a change of the plan's input,
+  trace-logged with its rung id): the hand-off takes the next mark in the palette's DATA order that its producers
+  can realise; if none can, the plan refuses (L030), naming the hand-off. Never a silent substitute.
+- **At the pre-core genres, marks are `report`**, with the same provenance as §4.2: measured by the K2 tool on
+  the surface and reported to Chaz and the operator, never required. Note that `span_frame.handover_bars`
+  (`register/span_frame.py:79-93`) is a register lean of the peer's last bar into the next entry, NOT an echo.
+  The N=2 marks are not assumed; they are measured.
+
+### 4.4 Each role is a distinct material producer (#0113)
+
+The role-to-producer table is data in each Form's lead-policy home (§4.1). On the spun path it extends
+`PRINCIPAL_BY_FAMILY` (`common/constants_texture.py:106-113`), which maps a family to (role, material, strike
+rule). The PRODUCERS, by path:
+
+| role | spun Form | imitative Form | woven Form |
+|---|---|---|---|
+| R runner / lead | the figure (`realizer/spun_cell.py`), in the part's own compass and idiom | the subject or answer at an entry (`entry/entry_renderer.py`); the episode's sequence leader (`episode/render_repetition.py`, the certified sequence) | the complex's SUBJECT line at a station's entry (`weave/weave_entry.py`); the leader of an episode march (`weave/weave_march.py`) |
+| co-runner (§4.6) | A3b's derived cell (`planner/cell_derivations.py` feeding a new family module at A3b) | -- | the stretto follower (`weave/weave_stretto.py`) |
+| C companion | peer (`realizer/spun_dialogue.py`), shadow (`spun_parallel.py`), leap (`spun_leapbass.py`) | the counter voice (`entry/entry_renderer_treatments.py`); the episode follower (`episode/render_follower.py`) | the complex's COUNTERSUBJECT lines, placed with the entry (`weave/weave_entry.py`) |
+| H hold | held (`spun_gesture.py`), suspension (`spun_suspension.py`), pedal holder | -- | the dwell (`weave/weave_dwell.py`) |
+| T tacet | a span T seat (solo) or a `PresenceRest` (§4.7) | a `PresenceRest` | a `PresenceRest` |
+
+- **A producer is a (module, material) pair.** The weave's entry block places every line of the DCP complex in one
+  call; its subject line and its countersubject lines are distinct materials (composed, certified two-line
+  counterpoint, R10), so R and C there are distinct producers though one module places them.
+- **The stretto follower is the one named exemption:** it states the subject, the R material, BY DESIGN (that is
+  what a stretto is), and only under its listed co-run cause. The load check names it and exempts nothing else.
+- **The weave's rest pass is NOT the T role.** `weave/weave_rest_pass.py` clips breaths off continuous cells toward
+  register-position targets (`_TARGET_BEATS = {0: 6.75, 1: 5.75, 2: 2.75}`, `:77-78`): a post-surface grading
+  keyed by position, a rank-bound site (converted at W by part, identical for `trio_3`), never a planned rest.
+
+Two checks make #0113 structural: the load check on EVERY Form, the plan check on the spun and woven Forms:
+- at load: every role maps to at least one producer, and no producer serves two roles (the stretto exemption
+  named);
+- at plan: on the spun path in `SpanTexture.__post_init__` (`domain_span_texture.py:79-111`); on the woven path in
+  the per-station role plan that T1 adds for the genres that run the `rotation` law (a seat of every part, by
+  role, at each station): within one span or station, no two sounding roles select the same producer with the
+  same strike rule. The non-woven imitative Form (invention, duetto) is a pre-core two-part Form whose two lines
+  are the certified DCP complex's subject and counter lines, distinct producers by construction (R10); its
+  per-entry role plan and check are built when a new formation first rides it, not before (nothing rides it
+  under the `rotation` law in this build).
+
+### 4.5 Principal and secondaries
+
+Today the principal is "the register bass unless it runs, otherwise the top" (`prelude_voices.md` §2). Here,
+`principal_of(formation, homes, runner)` chooses among the parts whose home WINDOW is disjoint from the runner's
+(so the pair's side is proven by geometry, RA §4.2's first proof mode), or which share the runner's body:
+1. the `foundation` part, if it is not the runner and is a candidate;
+2. otherwise the part at the OTHER end of the runner's body order, if the runner's body has two or more parts (at
+   a keyboard, the top when the bass runs: today's rule);
+3. otherwise the FIRST candidate in the formation's part order (data order, never a pitch read);
+4. otherwise the plan refuses (L030), naming the formation, the homes and the windows.
+
+No solver order is imposed between two players. In the four-recorder consort, when the foundation runs, the
+first line whose window is disjoint from it is the principal; non-adjacent members of one home group are not
+coupled, so such a line exists unless the homes crowd. §11 carries the refusal-rate stop.
+
+**Why: the principal never shares the runner's window; secondaries may.**
+- Every principal family (peer, held, suspension, shadow, leap, pedal holder; `constants_texture.py:106-113`) is
+  SIDE-keyed. It seats "below a soprano-led figure or above a bass-led one" [S28-S33].
+- By construction the principal's side is always known: body order within a body, disjoint windows between
+  bodies. So the families run UNCHANGED at every formation.
+- A SECONDARY's side, `partner_side(runner, partner)`: same body -> from the body order; distinct bodies with
+  disjoint windows -> from the geometry; distinct bodies with overlapping windows -> `free`. `free` is the only
+  new path in the families, and it is never taken at a keyboard.
+- **The runner-locked shadow never serves a `free` secondary.** The shadow (`spun_parallel`, strike
+  `locked_to_runner`, `constants_texture.py:104`) shares every onset with the figure; in the runner's own band it
+  is a copied-rhythm line glued to the lead -- the refused reactive middle (TV-2) and the copied middle Bob
+  refused on the woven sinfonia. It serves only across disjoint windows, as at the keyboard today.
+- It keeps the texture layered (PT §1.3): a lead, a receding support at a distance, and a peer that may cross
+  the lead. That answers the "all three busy at once" fault by structure, not by thinning (#0107).
+
+At keyboard_2 `principal_of` returns exactly today's walk voice: the other hand. Secondaries are every other
+sounding part, in PART order. The root pin, the close floor and the final floor read `formation.foundation()`
+[S38, S39, S50]. Nothing reads "the lowest home" or "the farthest home": that would bring rank back under
+another name. `principal_of`, `partner_side` and `pair_class` live on `Formation` in `common/domain_formation.py`,
+so the executor layer (the episode solver, the knot renderer) can call them (A009).
+
+### 4.6 Two parts running at once
+
+- Bach: bars with no single onset-density lead are 12.6% of trio bars, 14.7% obbligato, 12.7% two_manual (strict
+  scope). That is neither a count nor a bound of co-running: a tie in onset count (homophony, two held parts) is
+  not two runners, and two runners at different note values have a single lead (NPC §5). A diagnostic only.
+- Model: an owner turn with `co_owner` set, under a cause the Form lists in `co_run_causes`.
+- `SpanTexture`'s "exactly one runner and one principal" (`domain_span_texture.py:88-89`) becomes: exactly one
+  runner; at most one co-runner, only under a listed cause; exactly one principal unless the span is a solo.
+- **The co-run's ear contract** (the Bob question at A3b and T3, in `bob.md`'s words, §8): the runner stays
+  recognizably foremost through it, and the co-run is ENTERED AND LEFT as an event -- it starts with its cause
+  (the swell, the stretto) and ends with it. Two parts running together with no start or end, or with no line
+  leading through it, is the refused noodling.
+- **A3b is the first build of this case** (ruled). It is the keyboard swell's second running voice. Its spec
+  (`prelude_break_plan.md` §5.3, "The swell's density event, next -- A3b"): a derived cell of its own at the
+  figure's note value, tiled per chord, its bar centre travelling 3-8 semitones, 3rds and 6ths with the figure on
+  the beat at 0.59-0.79 of co-onsets, mixed contrary and parallel motion, a perfect parallel vetoed at the seat.
+- The second co-run cause, `stretto` on the woven Form, is admitted only after A3b lands (T1).
+- **The fusion veto applies to EVERY co-run pair**, within one body or between players (§5.3). Within one body the
+  co-run also keeps its order row and the existing unison check (`voice_unison`, #0325). A3b's own co-onset band
+  (0.59-0.79) sits below the fused-bar threshold of 0.80 (NPC §4). The veto enforces that; it does not assume it.
+
+### 4.7 Where TACET fits
+
+- Tacet is planned before the register solve, at two grains:
+  - a **span T seat**: today's `solo` rule (a D.solo span seats its non-runners T, `prelude_voices.md` §4.4). The
+    T-principal invariant (`domain_span_texture.py:97-107`: a T principal only under `solo`, every non-runner
+    tacet) is unchanged;
+  - a **`PresenceRest(part, start, end, cause)`**, a planned rest window BELOW span level, read by the producer,
+    which leaves the window silent. Its causes: `entry` (the mark's beat of silence before an incoming lead) and
+    `breath` (a wind or voice part's planned breath, from the `requires_rest` / `breath_unit` actuator facts:
+    RA §6.9's missing "presence scheduler"). It never changes the span's seat, so it never meets the
+    T-principal invariant.
+- Rests are placed at hand-offs and at breaths, never as density thinning (#0107).
+- **The weave's own entry breaths** (`weave/weaver_key.py:40-45`, `entry_breaths`: a head-rest or tail-rest on the
+  accompaniment voices, tried by the gate's first-fit repair) stay the gate's LOCAL repair, never a T role:
+  `PresenceRest` is the plan's input, and the breaths remain a feasibility move inside the station search.
+- `PresenceSpec` bounds it per formation:
+  - keyboard N=2: span T only under `solo` (today's rule); no `PresenceRest` is planned (the pre-core genres
+    report marks, §4.3);
+  - trio sonata: silent bars [0, 0.09] (Bach p90 .048-.083, n=8, the maxima);
+  - consorts add `breath`.
+- **The closed owner-cause set grows** (`constants_texture.OWNER_CAUSES`, today {swap_turn, migration, solo,
+  develop, spin, pedal, phase}, asserted in `SeatRole` and `OwnerTurn`): `entry` and `episode` at K10 (the
+  imitative and woven turns, §4.1); `swell` at A3b; `stretto` at T1. The
+  PresenceRest causes `entry` and `breath` are a separate closed set, added at T1.
+- The withdrawn S4.4 rule "a T seat is never the next runner" (`prelude_voices.md` §4.4, Presence) is NOT
+  restated: the `entry` rest silences the next runner on purpose, just before its turn.
+- A tacet part keeps its home and re-enters at it (the RA §4.2 entry event).
+
+---
+
+## 5. Crossing, fusion, collision
+
+### 5.1 The pair relation is data
+
+For every pair (a, b) the formation answers one question, `pair_class(a, b)`:
+- **shared** (same body): an order row applies between adjacent parts of `BodySpec.order`. A crossing is a fault
+  unless a `crossing_exempt` span names the pair (L004, #0356).
+- **distinct** (different bodies): no order row, ever. Crossing is texture. A pair in `shared_home_pairs()`, and
+  every co-run pair, carries the fusion and collision vetoes (§5.3).
+
+This replaces three rank readings of "order":
+- `_pair_rows` takes `upper` as the lower index inside a body (`planner/register_ledger_build.py:97-99`). It reads
+  `order_pairs()`.
+- `_principal_runner_rows` emits an order row for every spun walk bar with NO body test
+  (`register_ledger_build.py:109-131`, the pair ordered by `fig_is_upper` at `:128`) [S35]. Between players that
+  contradicts L004. It gains the body test: only `shared` pairs get the solver row. A distinct-body principal's
+  side is the geometry proof of §4.5. Every spun genre on master is one body, so no note moves.
+- `_check_voice_crossing` reads "the lower-index voice sounding below" (`checker/piece_checker_crossing.py:120-143`),
+  scoped by `_shared_body_pair_selector` (`:179-203`). It reads the order from `BodySpec.order`.
+
+### 5.2 Order within one body
+
+- Only `order_pairs()` produce order rows, clearance rows (`FIGURATION_SUPPORT_CLEARANCE`, #0264) and the side
+  contract of every spun family [S16, S28-S33, A14].
+- The side is DERIVED: `partner_side(runner, partner) -> "above" | "below" | "free"` (on `Formation`, §4.5):
+  - same body: from `BodySpec.order`;
+  - distinct bodies with disjoint home windows (the principal, or any secondary so placed): from the geometry;
+  - distinct bodies with overlapping windows (a secondary only): `free`.
+- It replaces `SecondVoiceRequest.fig_is_upper` [S17] and `figure_is_bass` [S13, S18].
+- `figure_is_bass` has a second meaning: "the figure opens on the root if it is the bass figure" [S13]. That is a
+  FUNCTION question: `runner in formation.foundation()`. At the keyboard it equals today's value.
+
+### 5.3 Fusion and collision: vetoes where both lines' notes are seen
+
+The definitions are NPC §4's, so the plan, the checker and the census ruler speak one language.
+
+**Fusion** (a pair, a bar): both parts sound >= 75% of the bar; >= 80% of their onsets are common; |d| <= 12
+throughout; common moves go the same way >= 80%. **Sustained fusion:** >= 2 fused bars running -- what the ear
+refuses ("two lines collapsing into one sound for bars on end", PT §1.1) and what `bob.md` and `part_fusion`
+flag. Bach's trio trebles: fused 4.5% of bars, 1.25 sustained spans per 100 bars, longest 3 bars (census):
+evidence, never an allowance.
+
+**Collision** (operational, this design's): a unison of more than `collision_max_beats`, or >= 2 consecutive
+common onsets in unison, outside a cadence arrival. A single passing unison inside a crossing is not a collision.
+Bach's trio trebles sound the same note 6% of both-sounding time (PT §1.1). Ours on `recorder_trio`: 19.5% (brief
+§3).
+
+**Where the vetoes live.** Fusion and collision are ONSET and contour properties: the register ledger, which is
+built from seat windows and has no notes, cannot host them (its `SeamRow` kinds are reach, order, compass and
+apex, and a pair row there is an oriented shared-body `order` row, `common/domain_register_ledger.py:20-40`). So
+the veto sits, per path, in the component that places one line against the other's notes:
+
+| path | host of the veto | pairs |
+|---|---|---|
+| spun | the co-runner's family (A3b), which renders against the frozen runner (OD-1: a frozen voice is legitimate context); a `free` secondary's family (T1) likewise | co-run pairs; a `free` secondary against the runner |
+| imitative | the episode pair solve and the entry's counter voice (M4 replaces the soft crossing cost there, §9.2 A2) | distinct-body pairs |
+| woven | the weave's seat search at each station and dwell | shared-home pairs and the stretto pair |
+
+- **Fusion:** a run of fused bars longer than `fusion_max_bars` = 1 is vetoed: a single fused bar passes, a
+  SUSTAINED fusion never does. Geometry discharges it only by COMPUTATION: where both lines' onset grids are fully
+  planned and independent and their computed common-onset share is below 0.80 in every bar, never by rule
+  identity (two strike-rule ids do not prove different onsets; the shadow shares every onset with the figure).
+- **Collision:** at a common onset, equal pitch is vetoed unless it is a cadence arrival or a single passing
+  slice; a held unison is vetoed past `collision_max_beats` = 1 beat.
+- **Where they are recorded:** the host writes each veto to the `.trace` (a render-side report), never into the
+  register ledger, which is a pre-render plan object built from seat windows (and absent on the woven path).
+- **The cadence-arrival exemption, operationally** (it must hold on scoring-free and corpus input too): a common
+  onset at which the bass moves 5 -> 1 of the local key into a downbeat, or a slice inside a span the plan marks
+  as a cadence.
+- **They are hard vetoes, never weighted costs** (`planner_authority_rejected.md` §8 refuses tuned cost ratios
+  without a ruling). Where a path ranks candidates, a vetoed candidate is removed, not penalised.
+
+**Crossing is told apart from fusion by the notes, not by register.** A crossing is inverted slices between two
+parts running DIFFERENT rhythms (Bach: at 69% of the trio trebles' crossings, at least half the nearby onsets are
+not common). Fusion is the same rhythm, the same direction, in one octave, for bars. A planned crossing is
+continuation in a shared home WITH the fusion veto holding. That is the whole distinction.
+
+**The two limits are veto bounds, not decisions.** `fusion_max_bars` (1) and `collision_max_beats` (1) cap a
+fault; they choose nothing musical. D018 names such a feasibility bound as outside its reach. They are authored,
+so they are recorded on D018's audit list (`planner_authority_specs.md` §16.2), and the review-gate sees them.
+**`max_gap` and `half_width` are NOT mere fault caps:** a home group's `max_gap` sets how close two players'
+homes lie, and so how often they cross (§3.4), and `half_width` decides the principal. Every authored or
+single-point value of either is recorded on the same audit list with its provenance.
+
+### 5.4 Checker kinds
+
+New module `checker/piece_checker_parts.py`. Pairs are selected by `pair_class == "distinct"` (the mirror of
+`_shared_body_pair_selector`):
+- `part_fusion`: a sustained fused span between a distinct-body pair;
+- `part_collision`: the collision definition above.
+
+Two plan-versus-surface kinds read `lead_by_bar()` against the notes. A planned mark or turn must be REALISED, not
+only labelled (the #0113 loop closed on the surface):
+- `unmarked_handoff`: a planned hand-off whose planned mark is not found on the surface by the NPC §5 mark tests;
+- `part_never_leads`: an eligible part with no tenure on the surface by the onset proxy.
+
+Tiers and fixtures:
+- All four are WARNINGS at first (the W4 `beat_octaves` precedent, `metric_parallels.md`). `unmarked_handoff` and
+  `part_never_leads` stay warnings for good: the proxy is blind to long-note subjects (NPC §5).
+- **Calibration on Bach, before any tier is set** (`checker_bach_calibration.md` method), with its own input: a
+  Bach movement has no plan and the corpus path (`analysis/proof/corpus_check.py`) assigns voices BY REGISTER with
+  no scoring, so `pair_class` is undefined there. The calibration therefore builds a formation from the census
+  part map (`data/selection/part_map.yaml`: voices by PART, bodies by the class's topology), reads compasses from
+  the corpus (a corpus compass path, not the scoring), and stands the onset proxy (NPC §5) in for `lead_by_bar()`.
+  `corpus_check.py`'s register assignment is a site (§9.5).
+- Promoting `part_fusion` or `part_collision` to an error is decided by Bob's read of the trio (T3): if he names
+  fusion or collision where the warning fired, it is promoted (§10.6 item 11).
+- Must-reject fixtures: two lines in lockstep 3rds for 4 bars; two lines parked on one repeated note; a planned
+  `echo` with no restatement. Must-pass fixtures: a crossing in contrary motion; BWV 1039/2 bars 6-15, 1-based
+  from the census bar clock (which starts at whole-note 0.75: the movement's anacrusis), the reference render he
+  heard as "2 flutes, clearly"; its one two-slice unison (both trebles on D5 at whole-note 10.4375 and 10.5) lands
+  on a V-I arrival and is passed by the cadence-arrival exemption.
+- `voice_crossing` and `voice_unison` (#0325) stay shared-body only, as now.
+
+### 5.5 The identity cues
+
+What keeps a part identifiable when timbre cannot (PT §1.1 amended):
+- **Material:** role -> producer (§4.4). At a crossing the two parts are never the same producer.
+- **Rhythm:** the fusion veto caps any lockstep run. At a hand-off the two parts hold different roles, so their
+  onsets differ (Bach: at 69% of the trio trebles' crossings, at least half the nearby onsets are not common).
+- **Motion:** where a path first plans distinct-body lines against each other (T1's woven trio, M4's imitative
+  pair), contrary motion into a crossing is a co-equal unit cost, never a tuned weight. Bach: of the trio
+  crossings whose approach is determinable, about half are entered contrary (.505). It is not priced at M1: the
+  spun keyboard path is one body, where a crossing is a fault.
+- **Home:** crossings happen only where homes lie close (a home group, or homes within a tenth).
+- **Layer:** the principal never shares the runner's window (§4.5).
+- **Articulation:** named by the ruling; partly readable in the notes' durations (detached against legato), so Bob
+  can read it; NOT planned by this design (§12 item 6).
+- **Pan** (render only): distinct bodies get distinct positions, identical instruments included (§8.1).
+
+---
+
+## 6. The keyboard formation
+
+### 6.1 Its constraints, as data
+
+| Constraint | Today (code) | Data | Read by |
+|---|---|---|---|
+| two hands | `keyboard_scoring` puts `layout.bass` on the left hand, all else on the right (`driver_scoring.py:82-87`) | each consort row's actuator(s) (from K1); each part's `band` | `scoring_from_formation`; the union compass for `band: body` (`Scoring.voice_compass`); the own band for `band: own` (#0400) |
+| one player | `hand_instrument(... body=instrument)` (`driver_capability.py`) | `BodySpec` | `pair_class` |
+| order | "index 0 = highest" (`common/voice_layout.py:56-61`) | `BodySpec.order` | every order row, side contract and crossing check (§5.1-§5.2) |
+| span | `R8_HAND_SPAN = 12` (`constants_texture.py:121`) | `BodySpec.hand_span` (R8, ruled) | `body_reach(formation, body)` in `playability/playability_body_reach.py`, which keeps the reach machinery of `playability_inner_seat` and drops its "inner seat" framing (S2 fates) [S46]; and `hand_of(window, seats, body)`, which assigns a hand-free part to a hand per chord window and refuses an unplayable vertical |
+| staves | grand staff, <= 2 natives per staff (`output/staff_home_planned.py`, R18) | `BodySpec.staves: grand`, `staff_of` | `output/staff_layout.config_for` (`output/staff_layout.py:27-35`) reads bodies from the formation; staff homes read `staff_of` [S90] |
+| clearance 8 | `FIGURATION_SUPPORT_CLEARANCE` (`constants_figuration.py:302`) | unchanged constant, read only for `order_pairs()` | the order rows |
+| root pin on the left hand | `root_pin.py:84` reads `layout.bass` | `function: foundation` | `formation.foundation()` |
+
+The instrument's general hand span (`span: 10` per hand in the instrument file) stays the instrument's. `hand_span`
+on a body is the formation's RULED span for three or more parts, read only where declared.
+
+Every part leads on a keyboard too (PT §1.2 binds every formation): at keyboard N=3 and N=4 the guarantee is hard;
+at the pre-core N=2 genres it is reported (§4.2). The keyboard's hand-offs use `entry`, `yield` and `echo`; one
+body keeps order, and no palette carries `cross` (§4.3).
+
+**The render's keyboard test stays on the INSTRUMENT.** `is_keyboard` (`mix/consort_stereo.py:57-59`, "two or more
+actuators") keeps reading the body's instrument: a body whose instrument declares two or more actuators and which
+carries two or more parts. Keying it on "a body with two or more parts" alone would turn `violin_duo` and `harp`
+(`one_player_2`) into keyboards: `_spread_one_body` would pan them ±0.35 instead of centring them, and the
+left-hand seat rule would refuse `harp`'s authored `level_db: -3.0` (`consort_keyboard_seat.py:23-41`).
+
+### 6.2 `prelude_voices.md` becomes the keyboard-prelude formation: the concrete changes
+
+**Written now (Revision 12, 2026-09-28):** `prelude_voices.md` §0 carries the Revision 12 entry, §0.1 maps every
+superseded passage to the stage that makes it true, and each superseded section carries a one-line marker. The
+passages themselves are rewritten by the stage that makes them true ("doc drift is a defect"):
+
+1. **§0 and title.** Done (Revision 12). S2-S5 of §10 are superseded by this core's stages (KB3 keyboard N=3, KB4
+   keyboard N=4). S1's record stays as it is.
+2. **§2.** "The texture is a plan object over SEATS" becomes "over the PARTS of the keyboard body". R/C/H/T roles
+   and classes are kept. "Principal: the register bass unless it runs, otherwise the top" becomes "`principal_of`
+   (`nvoice_parts.md` §4.5): the foundation part unless it runs, otherwise the other end of the body order". Same
+   parts at N=2.
+3. **§4.1.** `prelude3` / `prelude4` are no longer genre files or rank slices: the prelude genre declares
+   `voice_counts` (§2.5), and its N=3 / N=4 pieces bind consorts `harpsichord3_free` / `harpsichord4_free` on
+   formations `keyboard_3` / `keyboard_4`. `register_slice: preludes_3v` names a PART-row artefact.
+4. **§4.2 table rows.**
+   - "rank-keyed runner binding; RootPin keyed on the register bass" -> part-keyed; RootPin on `foundation`.
+   - "`draw_frame` (rank rows)" -> `draw_part_homes` over the formation's home sources.
+   - "home(rank, runner state)" and "+ inner companion by phi(runner state)" -> DELETED (§3.2).
+   - "inner seat Instrument: keyboard union seat (R14)" -> `keyboard_3`'s hand-free middle part and `hand_of`.
+   - "admissible rows ... companion_runner at R7(b)'s all-sounding floors" -> order rows from `order_pairs()`; the
+     floors re-derived per within-body adjacent part pair (§6.3).
+   - "staff home: planned rank home" -> `BodySpec.staff_of`.
+5. **§4.3 plan objects.**
+   - TexturePreset: `inner_seat` DELETED (the formation carries it). It gains `formation:`, `seat_targets`,
+     `principal_lift`, `turns.every_part`, `handoffs.marks`, `co_run_causes`, the mark palette, the producer
+     table and the owner selectors.
+   - OwnerSchedule: "the runner seat rank, spelled soprano/bass until S5 adds inner ranks" -> "the owner part";
+     `mark`, `co_owner`, `lead_by_bar()`.
+   - RegisterFrame: `inner: Mapping[int, InnerRank]` and `InnerRank(phi, ...)` DELETED.
+   - FigurationSpec: "`lead_role` is rank-keyed" -> `lead_part`, the span's owner part.
+6. **§4.4.** `period_pair` and `even_split` restated over the rotation list. The N=3 clock becomes the `rotation`
+   law over `[upper, middle, lower]`, its turn lengths from tenure (§4.2). fig13's `trading_rates_outer` stays
+   keyboard evidence (it presumed the middle never runs, which the parts ruling reverses). The `_migrate` bullet:
+   migration is **forbidden under `fixed_leaping_bass`** (ruled item 4). "Principal and secondaries" per item 2.
+7. **§4.5.** R6's inner-runner homes -> each part's own home. R7(b)'s floors -> per within-body pair. A1 and the
+   `principal_runner` rows carry the body test.
+8. **§4.10.** `keyboard_scoring` -> `scoring_from_formation` plus the keyboard formations: the table of §6.1 here.
+   Names come from `PartSpec.label`, not the rank-count table in `vocab.voice_full`.
+9. **§6 (four voices).** Rewritten as the keyboard_4 formation. The six binary top/bass spots are closed by the
+   core, each named: owner schedule (K2), runner binding (K3), figure opening (K3, `partner_side` and
+   foundation), `SecondVoiceRequest.fig_is_upper` (K3), runner home and principal home (K4, K7).
+10. **§7 (distinction from rejected routes).** Restated WITHOUT phi: its item 3 ("Register. Docked by runner state
+    inside phi") becomes "each part's own home and the body's order rows"; its item 7 (the middle does not rest)
+    meets the `entry` rest of §4.7. The whole restatement is §6.4 here.
+11. **§9.** R8's home moves to `BodySpec.hand_span`. R14 and R18 restated as formation data. R5 (the middle-voice
+    reach) marked answered by the home model. R1.4 recorded superseded. The S2 fates (item 8) marked EXECUTED in
+    K8.
+12. **§11-§13.** Risks, blast radius and the doc-drift list re-pointed at this document.
+13. **Vocabulary.** "rank" stays only where it means ORDER INSIDE THE KEYBOARD BODY (legitimate, L004). "Seat" in
+    the sense of a register rank becomes "part".
+
+### 6.3 What the keyboard formation still needs measured
+
+R7(b)'s floors were read off the 3-rank frame (`prelude_voices.md` §9). They are re-derived per within-body
+adjacent part pair at KB3 by the S0 rank tools (`tools/mine_register_frame_ranks.py`, `census_nvoice_seats.py`):
+over fig13 at N=3 (the population the Q4 `floor_exception` rules; fig3 is the 14-piece sensitivity population),
+and at KB4 over trusted4's strict 79 at N=4, once the tools are extended to N=4 (§2.4 ex. 3). The census's `keyboard_baseline` class cannot supply them: it stores no per-pair or per-part block
+(a `bind_all` class keeps no by-name data) and pools three- and four-line pieces. **Inferred** that the numbers
+survive: keyboard parts are identified by order (0.5% inversion, census), so part pairs and rank pairs coincide.
+
+### 6.4 Distinction from the rejected routes (the excision record's first act)
+
+`planner_authority_rejected.md` §4 makes it every campaign's FIRST act to read the TV-2/T1b excision record
+(`register_authority.md` §6.8(iii); `nvoice_readiness.md` R1.1/R1.3; c45aacb3 `three_voice_texture.md`) and state
+what distinguishes its inner-part material from the stacked fill the ear refused. The refused middle attacked on
+the union of both outer grids, always sounded, was solved against a frozen outer pair planned as a duet, and
+priced strong-beat dissonance instead of vetoing it. A part of this core -- keyboard_3/4's middle, a home-group
+secondary, a trio treble -- differs on each axis:
+
+| Axis | The refused TV-2/T1b middle | A part of the parts core |
+|---|---|---|
+| Role | a permanent filler, never the lead | a PART with its own turns as runner (every part leads, §4.2); between turns a C, H or T role with its own producer (§4.4) |
+| Onsets | the union of both outer grids | its producer's strike rule, planned before any note (the texture plan; §4.4) |
+| Register | a band between the outers | its own home (§3.1); inside one body, the body's order rows; between players, a shared home only by declaration |
+| Presence | always sounding | span T under `solo`; planned `PresenceRest`s at hand-offs and breaths (§4.7), never thinning (#0107) |
+| Solve | seats and notes against a frozen duet | SEATS solved jointly (the principal and secondaries in one DP state at the keyboard, the harvested S2.12 joint node, KB3; the weave's station search off the keyboard); NOTES layered against the frozen runner, as TV-2's were, which `planner_authority_rejected.md` §4 permits ("layering itself is not banned"): the distinction rests on the other rows |
+| Dissonance | priced | vetoed at the seat, as the prelude path does today |
+| Material | reactive connective tissue | the Form's own producers: the prelude's families, the imitative complex's lines (R10), the weave's dwell |
+| Direction | none ("no direction", PT §3) | NOT yet distinguished: no plan object gives a part an arc (§12 item 1) |
+
+Gate R1b's ruled material (a subject-bearing imitative line) covers the sinfonia. For a keyboard prelude's middle
+part, its material is the prelude's own families plus its own runner turns, not re-measured (§12 item 12): KB3's
+Bob read is the check ("does every part take a real turn?").
+
+---
+
+## 7. One path for N=2, N=3, N=4 and a consort
+
+The same functions, different data. No function branches on N, except the justified list below.
+
+| function (file) | keyboard_2 | keyboard_3 | keyboard_4 | trio_sonata | consort_4 |
+|---|---|---|---|---|---|
+| `load_formation` (`common/formation_load.py`) | 2 parts, 1 body | 3 parts, 1 body, span 12 | 4 parts, 1 body, span 12, staff_of | 3 parts, 3 bodies | 4 parts, 4 bodies |
+| `scoring_from_formation` (`driver_scoring.py`) | hands `band: body` | + hand-free middle | + two hand-free inner | each part its own instrument, `band: own` | same |
+| home source (§3.1) | `artefact_row` `upper`, `lower` | + middle `artefact_row` (`preludes_3v`) | + inner `artefact_row` (`keyboard_4v`) | `bound`, one home group (the woven window reads the centre) | `bound`, one home group of four |
+| tenure law (lead-policy data, §4.1) | `period_pair` / `even_split` | `rotation` | `rotation` | `rotation` | `rotation` |
+| `lead_events` (`planner/lead_events.py`) | not needed by the N=2 laws | device events | device events | weave stations | the carrying Form's events |
+| `every_part_turn`, marks | `report` (pre-core genres) | hard | hard | hard | hard |
+| `principal_of` (`Formation`) | the other hand | foundation, or the top | foundation, or the top | the bass, or the first treble in part order whose window is disjoint | the foundation, or the first disjoint line in part order |
+| `order_pairs` | (upper, lower) | 2 pairs | 3 pairs | none | none |
+| fusion / collision vetoes (§5.3) | none (no home group, no co-run until A3b) | co-run pairs only | co-run pairs only | the treble pair, in the weave search | 3 adjacent pairs, in the carrying Form's host |
+| `body_reach` / `hand_of` | inert (no `hand_span`) | live | live | inert | inert |
+| checker crossing / parts kinds | crossing on 1 pair | crossing on 2 | crossing on 3 | fusion + collision on distinct pairs | same |
+| `derive_pans` (`mix/consort_stereo.py`) | 1 body: spread | spread | spread | 3 bodies: rule S3 | 4 bodies: -0.6, +0.6, -0.2, +0.2 (§8.1) |
+| `formation_line` (§8.3; from K1) | `formation: tracks 0-1 harpsichord (one player: right hand, left hand)` | `formation: tracks 0-2 harpsichord (one player: right hand, either hand, left hand)` | `formation: tracks 0-3 harpsichord (one player: right hand, either hand, either hand, left hand)` | `formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)` | `formation: track 0 soprano recorder (player 1) · track 1 alto recorder (player 2) · track 2 tenor recorder (player 3) · track 3 bass recorder (player 4)` |
+
+**Branches keyed on something other than formation data, each justified or converted:**
+1. **The Form** (spun / imitative / woven / periodic). It picks the material and the events. It is genre data
+   (`form:`); no code names a genre. Stays.
+2. **The tenure law name.** A data string selecting one of a closed set. A new KIND of law is code; a new
+   formation is not. The N=2 laws keep their own arithmetic so the approved set stays byte-identical.
+3. **`is_woven`** tests `brief.voice_count == WOVEN_VOICE_COUNT` (`composition_model/woven.py:22-30`, the test at
+   `:29`): a branch on N. Converted at K10 to the subject complex's own line count (the DCP library's frame is
+   data). Its sibling, `subject_source_dcp_select.py:202` (`brief.voice_count >= _WEAVE_VOICE_FLOOR`), converts
+   with it.
+4. **`plan_entries` asserts `voice_count in (2, 3)`** (`planner/entry_planner_sequence.py:115-117`) [A13].
+   Converted at K10 to "the complex has a line for every rotating part"; N=4 imitative waits for a 4-line library.
+5. **The woven sinfonia's 3-part assert** (`weave/weaver_episode.py:67-70`) [A21]: the woven Form is a 3-part Form
+   by design. Kept; its message names the formation's part count.
+6. **The canon's degenerate frame:** canons are closed (operator, 2026-09-14). Untouched.
+7. **The two-line cadence template** [S52, A12]: a template is a two-line formula (data). The assert stays; the
+   mapping of its two lines to parts is formation-driven [S51].
+8. **`side` in the families:** `above` / `below` / `free`, keyed on `pair_class` and the home windows, both
+   formation data. At a keyboard it is never `free`, so the ear-tuned paths are not touched.
+9. **The episode progression's two-voice harmony** (`planner/progression_planner.py:240`, extended by master
+   `46703295d`: at `voice_count == 2`, `plan_episode_progression` withholds the diminished degrees and, in minor,
+   the natural VII). A harmonic decision that depends on how many lines SOUND: T1 re-keys it on the episode's
+   planned sounding-part count, which equals `voice_count` on every pre-core imitative genre (their episodes
+   plan no rest), so the restatement is identical.
+10. **The DCP objective's two-line case** (`counterpoint/objective_realised.py:62`, `len(voices) != 2`): the DCP
+    library's subjects and exchanges are composed two-line counterpoint and FROZEN (R10, A31). Stays.
+
+### 7.1 The trio sonata: carrier, consort, Bach data
+
+- **Formation:** `trio_sonata` (§2.4 ex. 4). **Consort:** `flute_pair_cello` (two `flute_concert`, one `cello`).
+- **Carrier: the imitative Form on the woven path**, the three-part imitative genre on master (the sinfonia,
+  `data/genres/sinfonia.yaml`, `form: imitative`, `voice_count: 3`). Half of Bach's trio-sonata movements -- the
+  four fast ones, 619 of 793 bars (78%) -- are fugal (**inferred** from the movement list: 1039 and 1079); the four
+  slow movements are imitative trio textures the imitative Form may not carry (§12 item 4). It is composed as a new
+  genre data file `trio_sonata.yaml` (form: imitative, fixed count 3, consort `flute_pair_cello`), so the sinfonia
+  genre and its published pieces stay on `wind_trio` (decided under the operator's delegation, §10.6 item 9). The
+  reason is the lead policy: the trio needs the `rotation` law and a hard guarantee, which are genre data, while
+  the sinfonia's policy is `report` on its own formation (§4.2); a sinfonia with a per-formation `lead:` block
+  could carry it instead, which the voice-count ruling's owed invention + sinfonia merge (§12 item 17) will weigh.
+- **What the core adds to that path:** the `rotation` law over the weave's stations (T1); homes from the
+  formation, the trebles in one home group, read by the weave window (§3.4); a mark on every hand-off from
+  {entry, yield, echo} (§4.3); the fusion and collision vetoes in the weave's seat search (§5.3); `stretto` as a
+  co-run cause.
+- **The named ear risk.** Bob refused the woven sinfonia on `flute_harpsichord` for material and tonal plan, not
+  bodies: *"nobody listens: all three voices run semiquavers together"*, a middle line that copies the top's
+  rhythm, and the tonal treadmill as "the binding fault" (`consort_hand_binding.md:149-160`). That is PT §1.4's
+  noodling fault. The core helps only in part:
+  - one lead per station except a listed co-run cause, and C/H/T producers for the others;
+  - the fusion veto, which bites on a copied rhythm within an octave and in the same direction.
+  It does not touch the tonal plan. So T3 has a HARD STOP on that refusal (§10.2). The answer then is a fix at
+  source -- an owner and a design for the woven MATERIAL (§12 item 4) -- never a different carrier held in
+  reserve. If the operator's taste then wants a figural trio as well, it is composed as a NEW candidate beside
+  a new woven one, each judged alone, never as a fallback or an A/B.
+- **Bach data** (census trio_sonata, Bach only, 8 movements, below the floor, so every value is an authored bound):
+  trebles inverted 31.9%, within an octave 90.8%, fused 4.5% (longest 3 bars), 4.4 crossings per 10 bars, at 69%
+  of crossings at least half the nearby onsets not common, about half of the determinable crossings entered
+  contrary (.505); treble~bass inverted 0.0%; lead changes 4.0 per 10 bars; every part holds a 2+ bar turn in 5 of
+  8 movements; bars with no single onset-density lead 12.6%; homes treble_1 72/74/76, treble_2 69/72/74, bass
+  47/50/50 (p10/p50/p90); tenure 2/3/6. His ear on BWV 1039/2: *"2 flutes, clearly"*.
+
+---
+
+## 8. Render, checker and Bob
+
+### 8.1 The render
+
+- **Bodies from the formation, never the name.** `consort_bodies` groups by `consort.voices[seat].instrument`
+  (`mix/consort_stereo.py:44`). It groups by `PartSpec.body`. Two flutes are two bodies and two pans. `violin_duo`
+  stays one body, centred (the keyboard test stays on the instrument, §6.1).
+- **Adjacency.** The "a body's voices must be adjacent in register" assert (`:48-53`) becomes the formation
+  loader's contiguity check (§2.2). Contiguity is in PART order, so two crossing flutes never trip it.
+- **Positions, by body count, in FORMATION order** (never from drawn homes, so the render never depends on a
+  per-piece plan draw):
+  - 1 body: the keyboard spread by `BodySpec.order` (today by register seat, `:81-88`): the same values; a
+    non-keyboard single body (`one_player_2`, `solo_1`) centred, as today.
+  - 2 bodies: the first left, the second right (today's S2, `_BODY_POSITIONS`, `:31-34`).
+  - 3 bodies: the two non-foundation bodies left and right in formation order, the foundation's body centre.
+    Identical for every shipped three-body consort, whose last voice is the foundation (today's S3).
+  - **4 or more bodies:** alternate sides in formation order, outside in: -0.6, +0.6, -0.2, +0.2, so in the
+    recorder quartet every adjacent (crossing) pair sits on opposite sides. Pan is a render measurement Bob cannot
+    take, so it is decided under the operator's delegation (§10.6 item 5) and delivered at R4 for his asynchronous
+    veto. `derive_pans`' refusal ("Ask the operator", `:70-75`) is replaced at R4.
+- **Placeholder parts** (`violin_solo`'s cello) are skipped by the render, as `consort_bodies` skips them today
+  (`:41-43`).
+- **The keyboard's left-hand seat** (`mix/consort_keyboard_seat.py:21-33`) is "the body's last seat". It becomes
+  the last part of `BodySpec.order`: the same voice at every keyboard.
+- **The mix's lead/duck timeline keeps each Form's source** (`mix/resolve.py:118-122`): the spun Forms read
+  `lead_by_bar()` (their owner IS the old `fig_voice`, so the render is unchanged) [S80], not a rank layout
+  (`mix/mix_resolve_carrier.py:36-45`); the imitative and woven Forms keep `lead_timeline`
+  (`mix/mix_resolve_timeline.py:14-39`, phrase-granular), whose entries K10 and W do not change; the periodic
+  dances keep `carrier_timeline` (they publish figurations and no entries, `composition_model/periodic.py:298-314`,
+  and plan no owner schedule). With no entries and an owner schedule, the default is the first owner turn's part,
+  not "voice 0" (`mix/mix_resolve_timeline.py:27-28`) [A26].
+- **The humaniser's melody** is voice 0 today (`humanisation/analysis_melodic_voice.py:68`, `is_melody = n.voice
+  == 0`) [S81]. It becomes a selector in data, `melody: first_in_order`: the same voice, so `.human.mid` is
+  unchanged. Making it follow the lead would move `.human.mid` on approved pieces with no ruling. It is not built
+  here; the humaniser's work is on his todo list.
+- **Engraving.** `staff_layout.config_for` (`output/staff_layout.py:27-35`) and `body_runs` (`:37-59`) read the
+  formation's bodies. Two flutes engrave on two staves with their own labels [S89]. **The engraved instrument
+  line and the brace-group name read the INSTRUMENT, never the body id**, from K1: today `instrument_label()`
+  (`output/score_types.py:119-128`) title-cases the single body's id, which is the instrument stem ("Harpsichord",
+  "Organ", "Cello"; engraved at `output/ly_score_frame.py:90` and `output/mx_front_matter.py:57`), and the brace
+  group is named by the body (`output/musicxml_parts.py:23-32`). K1 makes the body a formation id ("keyboard",
+  "player_1"), so the same commit re-points both to the body's instrument STEM, title-cased as today: bytes
+  identical. Moving them to the K0 `label:` ("Flute" for `flute_concert`) is a declared change, not taken here.
+  `score_source._register_stable_inner` (relabels inner voices by pitch; latent at 4 voices) [A27] is deleted: a
+  part keeps its staff by `staff_of`.
+
+### 8.2 The checker
+
+- Every pair-scoped kind takes `pair_class` from the formation. `voice_crossing` and `voice_unison` on shared pairs
+  (order from `BodySpec.order`). The four new kinds of §5.4 on distinct pairs and on the schedule.
+- Fault text names parts by `PartSpec.label` [S82-S84]. At the keyboard the labels reproduce today's words, so
+  `.trace` and fault text stay byte-identical; the device trace's legend line ("led = which voice carries the
+  running figure (soprano = high, bass = low; a swap hands it over)") is generated from the labels and so keeps
+  its bytes at keyboard_2.
+- **The scoring-free callers keep an explicit pair mode.** `check_piece` is called with no `voice_bodies` by the
+  DCP pair certification (`counterpoint/certify.py:131,181,281`), the episode seat gate
+  (`counterpoint/certify_slice.py:59,100`), the exchange lift (`counterpoint/episode_exchange.py:212`), the corpus
+  path (`analysis/proof/corpus_check.py:218`), and five in-compose gates: the entry planner
+  (`planner/entry_planner_build.py:196,308`), the weave gate (`weave/weave_gate.py:29`, whose docstring relies on
+  the default range for voices without a compass entry) and the subject statement gate
+  (`subject_generator/subject_dcp_statement_gate.py:128,150`). Their verdicts decide which episodes and exchanges seat, so
+  changing their scope would move I, R, X and the imitative published pieces. They take a named data default,
+  `pair_default` (one body, every pair checked, the range (29, 89)), stated once in data and read only by them:
+  semantically what `voice_bodies=None` and `PIECE_DEFAULT_RANGE` give them today (§9.5). Every COMPOSED piece
+  reads its formation from K1; the fallback retires for them only.
+
+### 8.3 The generator of Bob's FORMATION line
+
+- `formation_line(binding: FormationBinding) -> str` in `annotation/formation_line.py` (new, M008-small). The
+  input is the piece's FORMATION BINDING: its consort's, or the default binding of a genre with none (§2.1).
+- **The string, exactly:** the prefix `formation: `, then one group per body in formation order, joined by
+  ` · ` (space, U+00B7 middle dot, space; built from its code point in code, never the literal glyph: CLAUDE.md,
+  L026).
+  - **A formation with ONE body** prints one group: `tracks i-j <instrument label> (one player: <actuator
+    labels in body order>)`, or for a single part `track i <instrument label>`.
+  - **A formation with two or more bodies** numbers every body, k = its 1-based ordinal in formation order: a
+    single-part body prints `track i <label> (player k)`; a multi-part body prints `tracks i-j <label> (player k:
+    <actuator labels in body order>)`.
+  - **The actuator label of a part:** its actuator's name with the underscore spaced (`right hand`); a part
+    binding an actuator LIST (hand-free, KB3 on) prints `either hand`; a repeated seating actuator prints each
+    part in body order (`keyboard_3_rh`: `right hand, right hand, left hand`); a body whose parts bind no actuator
+    (`one_player_2`) prints the part count in words instead: `(one player: two parts)` in a one-body formation,
+    `(player k: two parts)` otherwise.
+  - **A placeholder part** (`violin_solo`'s cello) is printed like any part, marked `(placeholder)` after its
+    group, so Bob knows the track may be silent.
+  - **A single-part body on an instrument with two or more actuators** adds its actuator's label after the
+    instrument's: `track 2 organ pedal (player 3)`, so a pedal lead is read as a pedal lead.
+  - **The instrument label** is a REQUIRED `label:` in every `data/instruments/*.yaml` ("flute" for
+    `flute_concert`, "bass recorder" for `recorder_bass`), added at K0; the loader refuses a file without one (a
+    silent fallback to the stem is forbidden, L021).
+- **Literal lines** (the §7 table gives the keyboard, trio and consort ones): obbligato `formation: track 0 flute
+  (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)`; organ trio `formation: track 0 organ
+  manual 1 (player 1) · track 1 organ manual 2 (player 2) · track 2 organ pedal (player 3)`; `violin_duo`
+  `formation: tracks 0-1 violin (one player: two parts)`; a cello prelude `formation: track 0 cello`. These match
+  `bob.md`'s examples character for character.
+- **When it exists:** a TOOL, `tools/formation_line.py <piece.brief>`, lands at **K1**, with the keyboard rows'
+  actuator keys (before K1 a keyboard consort's rows name no actuator, so the tool could not print bob.md's
+  keyboard line). It resolves the brief's consort, or the default binding, and prints the line; its test reads the
+  literal lines of this section from a DATA fixture (never by scraping this document) and runs the tool on every
+  shipped consort. The DRIVER writes the line as a sidecar `<stem>.formation` beside the `.note` from K9. Not
+  inside the `.note` (a header line would change every `.note`); not inside the `.brief` (a republishing input).
+- **The interim, P0 to K1:** `bob.md` makes a read of a piece in which more than one player sounds "not a read"
+  without the line, and the line may not be hand-written. Checked at P0 (2026-09-28): no active lane reads such a
+  piece before K1 (the sinfonia on `wind_trio`, the canons on `violin_cello` and the wind trio: the canons are
+  closed and no sinfonia work is in flight). A lane that must read one before K1 waits for K1.
+- **How it reaches Bob: a NEW multi-part read protocol, at K1.** Today the only written blind-read protocol is
+  the SOLO one (`workflow/runbook.md`, fenced off as "NOT bob.md, so no other genre's reads change", with a verbatim
+  "unaccompanied <instrument>" prompt; `cello_prelude_passage.md` the same), and for multi-part pieces the runbook
+  says only "then run Bob (on the .note)". K1 writes the multi-part protocol into the runbook: the `.note` copied
+  to a neutral name (never the `<genre>_<key>_<seed>` stem), the formation line copied beside it, and the verbatim
+  prompt sentence that carries the line (the one exception to "open no other file"). **The solo protocols are
+  NOT touched**: they are the cello and violin lanes' pre-registered gate instruments, and for one part the line
+  adds nothing to "unaccompanied cello". A committed `tools/bob_sheet.py` (K9) assembles the neutral copy and the
+  line. The probe-grade `output/nvoice_parts/review_sheet.py` is a CENSUS part-map review aid, not a Bob feed.
+- **Stage questions are the rubric's standing questions.** At a gate, Bob is asked `bob.md`'s questions in the
+  same words of EVERY piece read, moved or not, never naming bars, a cause (a swell, a stretto) or the change
+  (Isolation). The "Bob question" of a stage (A3b's co-run contract, T3's, KB3's) is which of the rubric's
+  standing questions its prediction turns on, not a special prompt.
+- **The same-prompt control** (the S1 method, `prelude_voices.md` §5.5): at a note-moving stage Bob reads each
+  moved piece and its pre-stage piece under the same prompt; a fault present in both is INHERITED -- reported,
+  and it does not end the stage. Only a fault the stage introduced refuses it.
+- The census ruler on our output (`output/nvoice_parts/measure_ours.py`, probe-grade) becomes the committed
+  `tools/nvoice_parts_ours.py` (K2). It reads the formation for parts and bodies instead of guessing.
+- The literal lines above hold one per source line here for readability; the test's data fixture holds each as
+  one string.
+
+---
+
+## 9. The rank-bound site conversion
+
+Stages are §10's. "Keyboard identical" means the conversion reproduces today's value at every keyboard formation,
+so N=2 is byte-identical. Every site of `scout_sites.json` (95) and `scout_critic.md` §A (37) appears below, plus
+the M011 list and the site master added after `eb1b9396a`.
+
+### 9.1 The 95 sites of `scout_sites.json`
+
+| Sites | Stage | Converts to |
+|---|---|---|
+| S01 `voice_layout` (index = seat; top, bass, inner, `other_outer`, preferences) | K1 starts, K12 deletes | `Formation` queries; preferences kept computed, identical (engraving tie-break only). Deleted when its last reader converts |
+| S02 `body_compasses` top to bottom; A37 `composition_model/base.py:257` | K6 | compasses in the close's order: body order within a body, foundation last (keyboard identical) |
+| S03 `SpanRoles` rank binding; S78 register events and lanes; S79 realizer consumers | K3 (readers), K5 (retired) | the planner and render read `SpanTexture.runner / principal` and `lead_by_bar()` (the harvested S2.14); `SpanRoles` retires at K5, after its last readers (S19-S21 at K4, S35 at K5) |
+| S04 `swap_roles`; S05 `even_split`; S07 ratio 2.27; S08 docstring; S12 `OwnerTurn.owner` | K2 | alternation over the rotation list; owner = part index; the ratio stays the keyboard_2 clock value, referenced from its home (RQ2). The kept S0/S2 tools that read owner STRINGS (`tools/nvoice_plan_blocks.py`, `texture_grammar_clock.py`, `texture_grammar_line.py`, `nvoice_s2_clock_test.py`) map the part index back to its label in the same commit, and their tests run at K2's gate |
+| S06, S09, S10, S11, S25 owner literals (pedal, develop, spin, migration, solo) | K2 | preset selectors over formation data (§4.1) |
+| S13, S14, S15, S17, S18 figure side, `figure_is_bass`, `fig_is_upper` | K3 | `partner_side()`; "bass figure" = the runner is the foundation |
+| S16, S28-S33 side clearance in the spun families | K5 (restated), T1 (`free` for secondaries in a home group) | side contract from `partner_side` |
+| S19 figure trajectory `fig_target`; S20 64/52, lift, rank map; S21 walk home keyed on `fig_is_upper` | K4 | `seat_target(part, role, frame)` from the Form's `seat_targets` (§3.3); constants and rank map deleted |
+| S22 the scoring builders; S23 `body or name`; S24 monophonic `body=name` (`driver_scoring.py:128`); S93 `RIGHT_HAND`/`LEFT_HAND` gate | K1 | `scoring_from_formation`; body from `PartSpec.body`; hand names only in data |
+| S26 texture plan two seats; S27 `SpanTexture` one runner + one principal | K3 (keyed by part), A3b (co-runner live), T1 (secondaries live) | seats over all parts |
+| S34 A1 principal clearance; S36 `_pair_rows` index order; S37 order row a<b | K5 | `order_pairs()` only |
+| S35 `principal_runner` rows with no body test | K5 | gated on `pair_class == shared`; a distinct principal is proven by geometry (§4.5) |
+| S38 root pin = register bass; S39 close floor; S50 final floor on the last compass | K6 | `formation.foundation()` |
+| S40, S41 frame draw rank i on seat i, top-rank quantiles, clearance on voices[0]/[-1]; S45 axes top/bass | K7 | `draw_part_homes`; row names from the formation; clearance over `order_pairs()` |
+| S42 `constants_rank` | K7 (the engine stops reading it) | **the module STAYS**: the S2.0/S2.1 tools import it (`tools/mine_register_frame_ranks.py`, `mine_register_frame.py`, `nvoice_rank.py`, `census_nvoice_seats.py`, `nvoice_finals_census.py`), and ruled item 8 keeps those tools. Re-documented as the corpus-rank vocabulary of those tools. K7 re-keys the WRITER of the `preludes` / `inventions` artefacts (`tools/mine_register_frame.py`) to emit part-named rows from a formation, so the hand-re-keyed artefact stays reproducible |
+| S43 `register_rank_rows`; S44 rank floors | K7 (re-keyed to part rows), K8 (inner fields and floors deleted) | part-named artefact rows. The kept `tools/census_nvoice_seats.py` imports `register_frame_load` (`FLOOR_BAR_SETS`, `RankFloors`), `register_rank_rows.RegisterMovement` (its `phi`) and `inner_seat_reach` (`:96-100`): at K8 those reads move to a tools-side reader of the STAGED S2.0 phi and floor fields (as the retired `tools/register_frame_ranks_load.py` did), and the tool's tests run at K8's gate |
+| S46 `playability_inner_seat`; S47 `R8_HAND_SPAN` | K8 | `body_reach` over `BodySpec.hand_span` (the reach machinery kept, the "inner seat" framing removed); `inner_seat_reach` re-pointed to `body_reach`; the value STAYS in `constants_texture` until KB3 moves it to `keyboard_3.yaml` (and KB4 to `keyboard_4.yaml`) with the R8 ruling as provenance, when the S0 census tools start reading it from the formation |
+| S48 retrieved final line k -> seat k | K6 (keyboard identical), W (distinct bodies) | lines to parts by the planned gather seats |
+| S49 Bach's 4-5 part closes reduced by register | stays | a corpus read of a source close: its lines ARE pitch-ordered sources. The mapping to parts is S48 |
+| S51 template soprano = top octave; S53 close soprano/bass = layout top/bass | K6 | the template's two lines map to the first part of the runner body's order and to the foundation |
+| S52 template holds two named lines | stays | template data (§7 branch 7) |
+| S54 periodic drone on `layout.bass` at 52; S55-S57 gait melody at 67, bass 52 | K11 | foundation part; `seat_targets` in the gait data (keyboard identical). The dances are SHELVED: no compose; the gate is the five periodic machinery tests with the witness inside them |
+| S58 `FigurationSpec.lead_voice` pinned 0 | K2 | `lead_part`, the span's owner part |
+| S59-S63 episode lead/follower on the outer pair (S60's pseudo-third burst included), index-0 pull | K10 | the entry/episode plan names its parts from the owner schedule; pulls and proximity only on `order_pairs()` |
+| S64 `is_consort` / `enforce_no_cross` (body by name; scoring-wide, not per pair) | K1 (body), M4 (enforcement per PAIR) | `pair_class` |
+| S65-S68 entry planner by index | K10 | the planned parts; order only within a body |
+| S69 exordium order from `seats.index` within a body | K10 | `BodySpec.order` (identical) |
+| S70 exordium re-derives `body or name`; S71 `SUBJECT_MIDI_FLOOR/CEILING` from the harpsichord file | K1 (body), K10 (frame) | body from the formation; the subject frame = the part's own actuator band (identical at the keyboard) |
+| S72 seam vertical on voices[0]/voices[-1] | K10 | the seam's planned lead and companion parts |
+| S73 default keyboard scoring; compass overlap on index-adjacent voices | K1 (default from data), K10 (overlap) | the default binding (§2.1); overlap checked on home-group and order pairs |
+| S74 weave keyed by position (treble, inner, bass); S75 `stack_seat` | W | the weave's roles by part and home group; stretto lead, follow and dwell read the owner schedule |
+| S76 pedal-span render `is_upper = holder < fig_voice`; dead `lead_is_upper` | K3 | order from the body; the dead field deleted |
+| S77 `realize_roles` / `realize_dialogue` (test-only) | K3 | deleted with their test-only callers (address or delete, 2026-09-28) |
+| S80 mix carrier timeline | K3 | `lead_by_bar()` for the spun Forms (their owner schedule); `lead_timeline` kept for the imitative and woven Forms, `carrier_timeline` for the periodic Form (§8.1) (render identical) |
+| S81 humanised melody = voice 0 | K9 | `melody: first_in_order` selector (identical) |
+| S82-S86 crossing order and names by rank; vocab; fault/header/trace names; thematic lead 0 and inner fill; false-relation "upper" = lower index | K9 | order from the body; text from labels; the thematic lead = the first span's owner part; the false relation names the sounding upper part at the event |
+| S87 `consort_stereo`; S88 keyboard last seat, accompaniment classes | K9 | §8.1 |
+| S89 staff layout by body-by-name; S90 staff home from rank preferences | K9 | formation bodies; `staff_of` |
+| S91 `playability_vertical_veto` (no production caller except `voice_compasses`) | K1 | the veto deleted; `voice_compasses` kept (the canon imports it) and `body_can_hold` kept (the kept census tools import it: `census_nvoice_seats.py:102`, `nvoice_finals_census.py:156`), both moved beside `inner_seat_reach` until K8's `body_reach` absorbs them |
+| S92 `brief_resolver_canon` keyboard body id | stays | canons are closed. `_canon_voice_bodies` does NOT read `voice_bodies()`: it returns `{v: 'keyboard'}` with no instrumentation, else the body by instrument NAME (`brief/brief_resolver_canon.py:22-33`). That is a second body convention (an L004/A007 residual) kept under the canon closure, correct today only because no canon consort repeats an instrument. Recorded; not converted while canons are closed |
+| S94 `surface_frame` fixed indices (dormant) | K12 | DELETED with the dormant surface package (A30) and the brief's `surface` field, decided under the operator's 2026-09-28 "address or delete" ruling (§10.6 item 10): no genre declares `surface:`. K12 DECLARES the `.brief` diff: every `.brief` loses its `surface: null` line (`brief/brief_dump.py:47-72` dumps every field) |
+| S95 `_GATHER_SLICES` slice names in code (M010) | K2 | preset field `pre_cadence_gather: held_foundation` |
+
+### 9.2 The 37 extra sites of `scout_critic.md` §A
+
+| Sites | Stage | Converts to |
+|---|---|---|
+| A1 `solver_pair` vertical oriented by `is_above` even where crossing is allowed | K10 (shared pairs, identical), M4 (distinct pairs: by sounding pitch) | `partner_side` |
+| A2 soft crossing cost on the consort path | M4 | removed for distinct pairs (L004: not a fault); fusion and collision costs in its place |
+| A3 `solver_path` frozen neighbour `is_above` | K11 (gait: body order), K10 (episode), stays (canon, closed) | as A1 |
+| A4 `render_knots_decouple` follower side; A5 `render_knots_build` uncrossed knots | M4 | gated on `pair_class == shared` |
+| A6 `_couple_adjacent_registers`, `_separate_overlapping_registers` by index | K10 | over `order_pairs()` |
+| A7 `voice_exchange_viable` register[0] upper | K10 | the exchange's two parts, from the plan |
+| A8 plan follower (`planner/register_events.py:113`, the lowest non-lead index) vs render follower (`other_outer`): a latent disagreement at N=3 | K10 | one statement: the entry plan's named follower, read by both |
+| A9 spun render emits exactly two voice keys | K3 (type), A3b / T1 (live) | a key per seated part |
+| A10 `entry_renderer` one counter voice | K10 | the entry's planned companion parts; the one-counter assert becomes "the parts the entry plan seats" |
+| A11 attest and recover follower = lowest non-lead | K10 | the planned follower |
+| A12 template cadences assert two lines | stays | §7 branch 7 |
+| A13 `plan_entries` voice-order default `range(N)` and its N in {2, 3} assert; `imitative.py:253` behind `SEED_FORM_VARIES_VOICE_ORDER=False` | K10 | entry order = the rotation's first pass; the assert on the complex's lines (§7 branch 4); the dormant switch and its constant deleted (address or delete) |
+| A14 `realize_parallel_filter` own side | K5 | `partner_side` |
+| A15 `realize_carrier` seam lead = max pitch | K3 | the owner part, never `max` |
+| A16-A20 weave station, stretto probe, march, dwell, episode: fixed indices | W | by part and role; stretto lead, follow and dwell from the owner schedule |
+| A21 `weaver_episode` asserts n == 3 | stays | §7 branch 5 |
+| A22 `RegisterFrame` outer pair by min/max index | K7 | the frame keyed by part; "outer" is not a frame concept |
+| A23 `register_ladder` breath on `voices[0]` | K7 | the breath on the entering part (identical: a figuration walk span has one voice) |
+| A24 the "two-voice hands contract" in every preset | K3 | the contract binds (runner, principal) at any N; `TWO_VOICE_CONTRACTS_BUILT` renamed `CONTRACTS_BUILT` |
+| A25 `gait_bass` refuses a bass at or above the melody (body-blind) | K11 | only for a shared pair (dances are one keyboard body: identical) |
+| A26 mix timeline "voice 0 leads" | K3 | the first owner turn's part (identical at N=2) |
+| A27 `score_source._register_stable_inner` | K9 | deleted |
+| A28 `mx_measure` upper = voice_number in (1, 3) | K9 | by `staff_of` position (identical at the keyboard) |
+| A29 `consort_descriptor` doc "index top to bottom" | K0 | "index = track = part order" |
+| A30 `surface/arioso_accompaniment` | K12 | deleted with the surface package (S94) |
+| A31 counterpoint objective/exchange/law/frame: line 0 over line 1 | stays; K10 converts the mapping | the DCP library's subjects and exchanges are composed two-line counterpoint and FROZEN (R10). Line 0/1 is the pair's own identity; the mapping to parts is at `render_certified_exchange.py:145` [S61] |
+| A32 `SpinFrame` (no caller) | K3 | deleted |
+| A33 `derivation_pool`, `material_ledger` (test-only) | K3 | deleted with their tests |
+| A34 `gait_walk_line` walk window flip (only `_walk_parallel` live) | K11 | dead branches deleted; the live one by body order |
+| A35 `lead_voice=0` literals (`prelude_arch`, `material_ledger`, `chromatic/panel_render`, `canon_engine_model`) | K2 (canon stays, closed) | the owner part |
+| A36 `entry_planner_crossing.py:82-101` lower index = upper | K10 | as S68 |
+| A37 `base.py:257` | K6 | with S02 |
+
+### 9.3 The M011 sites (`instrument_names_in_src`, 15)
+
+- `KEYBOARD_DEFAULT_INSTRUMENT` (`common/constants_cadence.py:29`; read at `driver_pipeline.py:87` and by
+  `canon/canon_compass.py:82`): K1. The default binding in data (§2.1); the canon reads the same datum.
+- `HUMANISATION_DEFAULT_PROFILE`, `PANEL_HUMANISE_PROFILE`: K1. The profile comes from the instrument or consort
+  row; the no-consort path keeps the caller's profile verbatim, as today.
+- `MIDI_PROGRAM_HARPSICHORD` as the default GM program: K1. `gm_program` becomes REQUIRED in every instrument file
+  and its four default sites are deleted (`driver_capability.py:66`, `driver_scoring.py:124`,
+  `domain_instrument.py:51`, `exordium_buildmid.py:49`). The twelve files that declare none (clavichord, harp,
+  harpsichord, horn_natural, oboe, organ, piano, trumpet_natural, viol_tenor, viol_treble, viola, violone) are
+  given `gm_program: 6` VERBATIM (K1's gate asserts every instrument file carries it), the value they render with today, so every `.mid` stays byte-identical (published 006,
+  an organ piece, carries the harpsichord program today). The value is flagged as data debt in each file; a true GM
+  program is a separate, declared render change.
+- `PIECE_DEFAULT_RANGE` (29, 89): K9. Every composed piece's checker reads the scoring's compasses; the value
+  itself moves to the `pair_default` data read only by the scoring-free callers (§8.2).
+- `exordium_octave` floor/ceiling and its `actuators["right_hand"]`: K10. The part's actuator band.
+- `HARPSICHORD_RH_LOW/HIGH` (`sg_constants_tables.py:22-23`, no consumer): K1, deleted.
+- `build_header` "keyboard"/"harpsichord", `musicxml_writer` "keyboard": K9. From the binding's instrument (its stem,
+  keeping the bytes), never from the formation, which names no instrument.
+- `driver_capability` `RIGHT_HAND`/`LEFT_HAND`: K1. Only in data.
+- `surface_frame` "harpsichord4": K12 with S94 (dormant until then; no genre declares `surface:`).
+- `_CANON_KEYBOARD_BODY`: stays (canons closed); the canon's second body convention (S92).
+- Test builders under `src/common/testing`: K9. Built from a test formation file.
+- `_GATHER_SLICES` (M010): K2 (S95).
+
+**Enforcement** (`laws.md` M011, "Enforcement, owed"):
+- **The lint's scope is `src/`** (engine code). 57 files under `tests/` and 16 under `tools/` name an instrument
+  stem or actuator, and legitimately: a test builds a concrete instrument fixture, and a tool reads corpus
+  instruments (a different namespace). The proposed M011 text is amended to say so (it read "governs test code as
+  M010 does"; M010's reason, a CURATED genre roster that churns, does not hold for the instrument library, which
+  is stable data). This is part of M011's wording, put to the operator for ratification (§10.6 item 13).
+- The lint lands at K0 with must-reject fixtures and an ALLOW-LIST of exactly the known `src/` sites. The list
+  shrinks at each stage and is EMPTY at K12.
+- The swap test lands at K12, with its must-reject fixture (a literal apex). Its SCOPE is the formations whose
+  homes are compass positions (the trio onward). The keyboard formations are exempt BY NAME, with the reason
+  (ear-approved MIDI homes and seat targets, D018 debt; converting them would move approved organ, piano and
+  clavichord pieces, published 006 among them: §3.3, §10.6 item 3). M011's proposed text states this scope and the
+  exemption, so the law and the build agree; the narrowing is put to him with the wording (§10.6 item 13).
+
+### 9.4 Sites master added after `eb1b9396a`
+
+Read at P1 (§10.1); the rescan may find more.
+- `planner/root_pin.stamp_episode_root_pins` (master `46703295d`) reads `voice_layout.from_scoring(...).bass`:
+  K6, `formation.foundation()`.
+- Master `46703295d` edits `realizer/spun_request.py` (S17's `fig_is_upper` site) and `realizer/spun_gesture.py`;
+  `8bbf3dcc1` edits `composition_model/imitative.py` (A13's `:253`) and `checker/device_attest.py` (A11's
+  neighbour). Their stages are unchanged; their line numbers are re-read.
+- `937cd3646` renames the consort `sinfonia_trio` to `wind_trio`, and seats its levels (bass recorder +3 dB,
+  bassoon -3 dB): the `.human.mid` mix of every `wind_trio` piece moves on master (X's sinfonia, CN's
+  `canon_contrary_accompanied`, 010). P1's performed baseline absorbs it; P1's report names it as a MIX move
+  (`published` compares only `.note`). Every mention of `sinfonia_trio` in this design means `wind_trio` after P1. Published 007's `.brief` still names `sinfonia_trio`, which master no longer has: 007
+  REFUSES on master (it is un-recomposable until the operator republishes it on `wind_trio`); 010 is the
+  `wind_trio` control at W and M4.
+- `46703295d` also extends `planner/progression_planner.py:240`'s two-voice branch (§7 branch 9), stamps
+  `RootPinRule(bass, ROOT_PIN_WINDOW_TONIC)` on every imitative episode, and drops `duetto.yaml`'s `tempo: 100`:
+  it plausibly moves published 004 and 005 and the approved invention C/1000 ON MASTER. That is master's move,
+  not this lane's: P1 measures it and reports it to the operator (republishing is his call).
+- `a1b663ff1` (an inverted episode gap refused where it is born: `episode/episode_planner_build.py`,
+  `counterpoint/stretto_tail.py`, `common/domain_plan.py`) touches no site; its commit states no note moves.
+
+### 9.5 Sites the critique found (round 1)
+
+| Site | Stage | Converts to |
+|---|---|---|
+| The scoring-free `check_piece` callers: `counterpoint/certify.py:131,181,281`, `certify_slice.py:59,100`, `episode_exchange.py:212`, `analysis/proof/corpus_check.py:218` | K9 | the `pair_default` data (§8.2), semantically unchanged; named in K9's witness |
+| `analysis/proof/corpus_check.py`'s voice assignment BY REGISTER (the checker's Bach calibration path) | K9 | the calibration input of §5.4: a formation from the census part map |
+| `weave/weave_rest_pass.py` `_TARGET_BEATS` keyed by register position (`:77-78`) | W | by part, identical for `trio_3`; not the T role (§4.4) |
+| `planner/progression_planner.py:240` (`voice_count == 2`) | T1 | the episode's planned sounding-part count (§7 branch 9) |
+| `subject_source_dcp_select.py:202` (`voice_count >= _WEAVE_VOICE_FLOOR`) | K10 | with `is_woven` (§7 branch 3) |
+| `counterpoint/objective_realised.py:62` (`len(voices) != 2`) | stays | §7 branch 10 |
+| `planner/plan_invariants_checks.py:75-90` `assert_voice_coverage` | K10 | folded into `every_part_turn` as the imitative Form's statement (§4.1) |
+| `planner/entry_planner_sequence.py` `LeadSchedule` | K10 | the input from which owner turns are emitted (§4.1) |
+| `output/score_types.py:119-128` `instrument_label()` (the single body's id, title-cased, engraved at `ly_score_frame.py:90`, `mx_front_matter.py:57`) and the brace-group name (`musicxml_parts.py:23-32`) | K1 | the body's instrument STEM, title-cased as today (identical); in K1's witness (§8.1) |
+| The in-compose `check_piece` callers with no `voice_bodies`: `planner/entry_planner_build.py:196,308`, `weave/weave_gate.py:29`, `subject_generator/subject_dcp_statement_gate.py:128,150` | K9 | `pair_default` (§8.2), semantically unchanged; in K9's witness |
+| The other callers of the scoring builders K1 replaces: `canon/canon_compass.py:83`, `subject_source_dcp_select._draw_binding` (`:92-102`), `subject_source_register_admits._register_frame` (`:56-71`) | K1 (the builder), T1 (the arch gate's centre, §3.4) | `scoring_from_formation`; the arch gate through `weave_register.window` |
+| The `instrumentation:` genre / brief / suite key path (`driver_pipeline.py:84-85`, `assembly/suite_composer.py:198-199`, `brief/brief_keys.py:40`; no file in `data/` uses it) | K1 (refused), K12 (deleted) | K1's `scoring_from_formation` REFUSES a non-null `instrumentation` by name (no data uses it; no byte moves: the field stays and is dumped `null`); K12 DELETES the key path and the field under the 2026-09-28 "address or delete" ruling (§10.6 item 10), declaring the `.brief` diff (the consort-less genres' `.brief`s lose `instrumentation: null`). An old `.brief` carrying `instrumentation:` stays recomposable through `publish_folder`'s key projection (`tools/publish_folder.py:41-44`), which never passes it |
+| The kept S0/S2 tools' imports of what the core deletes: `keyboard_scoring` and `body_can_hold` (`tools/census_nvoice_seats.py:94,102`, `nvoice_finals_census.py:145,156`), `BASS_LED_SUPPORT_LIFT` (`census_nvoice_seats.py:87`, `plan_census_arch.py:45`), `voice_layout`'s rank API (`census_nvoice_seats.py:91`, `nvoice_finals_census.py:144`, the `nvoice_s1_*` plan tools) | K1, K4, K12 | re-pointed in the deleting stage's commit (the scoring from the formation, the lift from the preset, a tools-side rank vocabulary on `constants_rank`); their tests at those gates |
+
+---
+
+## 10. The staged build order (design level; the stage cards are `nvoice_parts_build.md`)
+
+### 10.0 Rules for every stage
+
+(`way_of_working.md`, CLAUDE.md.)
+- A written prediction first, then ONE confirming compose. A failed prediction or a surprise is a hard stop.
+- **The gate composes Q1's sets** (`tools/q1.py`, the sets as data in `data/selection/q1_sets.yaml`) in a checkout
+  of the tree before the stage and in the tree after it (two `--tree`s, one set of inputs), and compares every
+  file. The prediction names every file expected to differ, and why (a new `.formation` sidecar). Any undeclared
+  difference is a stop; so is a declared one that does not appear.
+- **What Q1 is.** It verifies a restatement's FACTUAL claim, "no note moved", which the lane's preservation ruling
+  demands (`continue_nvoice_parts.md` §4: "byte-identical, except the ruled note-moves"; "every stage's gate
+  re-composes Q1's reference"). It is not musical acceptance: E008 forbids accepting or rejecting a change by
+  comparing its output with a previous version's, and nothing here does -- a moved note in a restatement stage
+  means the conversion was unfaithful (the design was wrong), and a ruled note-move is accepted by Bob, never by a
+  diff. Nothing in `tests/` asserts new equals old, and no golden file is added.
+- **"Note-identical"** means `.note`, `.mid` and `.human.mid` byte-identical; the `.human.mid` embeds the mix plan
+  (pans, rides, the lead/duck timeline, `driver_outputs.py:226-247`), so the mix is compared too. Audio (a REAPER
+  `--render`) is NOT compared: the render's inputs are, and REAPER's output is not a byte product.
+- **The performed pass is the gate's one pass:** every set is composed WITHOUT `--mechanical` (`tools/q1.py
+  --performed`; the compose's default humanise), which writes `.note`, `.mid` and `.human.mid` -- a strict
+  superset of the mechanical outputs (`driver_outputs._write_outputs`). Published pieces compose from their own
+  `.brief` (set B). A sustained consort's `--target` is not recorded in a `.brief` (#0488) and no set names one, so
+  the cc-target path is NOT exercised by Q1; a stage that touches it says so in its prediction.
+- **Set B is a CHECK, not a freeze.** The eb1b9396a reading: 004, 005, 006, 008 and 009 identical; 007 moved; 003
+  refused. On master since: 007 REFUSES (its brief names the renamed `sinfonia_trio`), 010 (a `wind_trio`
+  sinfonia) is new, and `46703295d` plausibly moved 004 and 005 (§9.4). P1 re-takes it. A stage that moves a
+  published piece reports it in its prediction and its log; republishing is his call.
+- **"All sets"** = N2, B, P, A, AA, I, X, CN (new: one seed of every canon genre, the distinct-body canons
+  included, since a canon has no owner to re-audition a moved one: a CN move is a hard stop at EVERY stage), CS
+  (new: one compose per shipped consort no genre binds, through an existing genre with `consort:` set, so K1's
+  restatement of those consorts is measured), C, V, S, P13, R, L, T, T5 and K. **C and V are
+  composed at EVERY stage** (cello C4 keeps them byte-identical; this lane never moves either). **The dances are
+  never composed**: they are SHELVED (operator 2026-09-21: not a sweep, a census, "nor a single confirming
+  compose", `constants_taxonomy.SHELVED_PRESETS`); the periodic Form's five machinery tests are their gate.
+
+**Witnesses, for the restatement stages (K1-K12, W).**
+- Before a stage switches a call site, the new part-based function runs BESIDE the old rank-based one, on every
+  call, and asserts they agree. It runs over the plan-only mirror of `driver.compose`'s prefix that S0 built (82
+  plans: prelude 1-24, toccata 1-8, prelude_arch and invention 1000-1024; PV revision 9), over the stage's Q1
+  composes, and (K11) inside the periodic machinery tests.
+- **The witness is transient scaffolding.** It is written, run, and removed before the stage's commit. It never
+  reaches a commit, `tests/` or master. So no new-versus-old assertion survives (E008), and M008 applies only to
+  the single implementation that is committed.
+- At K1 the witness compares, over EVERY file in `data/consorts/` (plan-level: a scoring needs no genre): the body
+  partition, AND each voice's compass union (`domain_scoring.py:49-72`) and planning band (`:74-102`), with the
+  body-scoped planning key (§2.3), and the engraved instrument label (§8.1). `harpsichord4`, which no compose
+  covers (no genre has four voices), is witness-only, named in K1's prediction; set CS composes the rest. The
+  distinct-body consorts with same-named actuators (`wind_trio`, `recorder_trio`, `recorder_duo`,
+  `recorder_alto_bassoon`: `breath`; `violin_cello`: `bow`) are named in its prediction.
+- A witness firing on any keyboard formation is a hard stop (§11).
+
+### 10.1 Preconditions
+
+| | What | Why |
+|---|---|---|
+| **P0** | Stage 0 committed (the census tools, `q1.py` and its sets, the spec, the normative text, this design, the build plan, the harvested S2 plan as a record, the `publish_folder` fix, `workflow/todo.md`). Q1's sets gain CN and CS; `tools/q1.py` gains the performed pass (`--performed`) and a compose item's optional `consort` | without a performed pass, no claim that the mix or `.human.mid` is unchanged has an instrument; without CS, 13 consorts have none |
+| **P1** | Rebase onto master. Re-run the site scan (§9.4). Re-take every set's baseline there; re-read set B against the bundles and N2 against the approved referent, and REPORT to the operator which master commit moved what (not this lane's moves). #0527 must have landed or be dropped before K2 (§10.5) | master moved past `eb1b9396a` and keeps moving |
+
+### 10.2 The stages
+
+| Stage | What it changes | Keeps note-identical | Declared diffs; how its effect is heard or measured |
+|---|---|---|---|
+| **K0** Formation data, dark | `data/formations/` (every formation of §2.4 (8)) + `_readme.md` + `_defaults.yaml`; `common/domain_formation.py`; `common/formation_load.py`; consort rows gain `formation:` and `part:` ONLY (no `actuator:`, §2.3); every instrument file gains its required `label:`; the M011 lint (scope `src/`) with its allow-list; doc fix A29 | all sets | none; loader reject fixtures |
+| **K1** Bodies and scoring from the formation | `scoring_from_formation`; `voice_bodies` from `PartSpec.body`; the body-scoped planning key; the keyboard rows' `actuator:` keys; the one-line-per-hand refusal scoped to `band: own`; the default binding for the four consort-less genres; `gm_program: 6` written where absent; the engraved instrument label and brace group by the body's instrument; `tools/formation_line.py` and the multi-part Bob read protocol (§8.3); the scoring builders' other callers; M011 literals (§9.3); body-by-name sites; a non-null `instrumentation:` refused (§9.5); the kept tools re-pointed | all sets | none; witness over every consort file on bodies, compasses, bands and the engraved label |
+| **K2** Owners are parts | the S2.4 M008 splits first; owner = part; `mark`, `co_owner`, `lead_by_bar()`; laws over the rotation list; selectors; `lead_part`; the kept tools' owner labels mapped | all sets, performed pass | none. The every-part and mark REPORT over N2 comes from `tools/nvoice_parts_ours.py` (the plan mirror), to Chaz and the operator; nothing enters the `.trace` |
+| **K3** Roles from the texture plan | `SpanTexture` over parts; `partner_side`; render, mix, events and lanes read `SpanTexture` and `lead_by_bar()` (the mix only where an owner schedule exists); dead code (A32, A33, S77) | all sets, performed pass | none |
+| **K4** Seat targets by part | `seat_target(part, role, frame)`; `seat_targets` in Form data; constants and rank map deleted | all sets | none |
+| **K5** Pair policy by class | order rows from `order_pairs()`; the `principal_runner` body test; the side contract from `partner_side`; `SpanRoles` retired | all sets | none |
+| **K6** Foundation and closes by part | root pin (both sites, §9.4 included), close floor, finals, template closes | all sets | none |
+| **K7** Frame homes by part | `draw_part_homes` (= `_home_centre` on the part index, `draw_frame`'s redraw loop kept); `preludes` and `inventions` artefacts and their writer re-keyed, values unchanged; the engine stops reading `constants_rank` | all sets | artefact values proved equal |
+| **K8** THE S2 REMOVAL COMMIT (ruled item 8) | deletes phi and the rank floors of the 3-rank frame data, `InnerRank` / `RegisterFrame.inner`, and the "inner seat" framing of `playability_inner_seat`; `R8_HAND_SPAN` STAYS in `constants_texture` (its one home) until KB3 writes `keyboard_3.yaml`, whose `hand_span` then becomes its home (no formation carries it before KB3). KEEPS what item 8 keeps, and keeps the kept tools running (§9.1 S43) | all sets | none; nothing in production reads what goes (`register_frame_draw.py:85-87` refuses 3 ranks); the kept tools' tests green |
+| **K9** Output by part | names, header, checker names from labels (the trace legend keeps its bytes at keyboard_2); crossing order by body; the four §5.4 kinds (warnings, calibrated first); `pair_default` for the scoring-free callers; stereo, keyboard seat and staff layout by body; humaniser `melody: first_in_order`; the `.formation` sidecar; `tools/bob_sheet.py`; M011 output literals | all sets, performed pass | a `.formation` sidecar per piece; the new warnings over all sets (keyboards: none expected; X's sinfonia and 010 may warn: reported) |
+| **K10** Imitative path by part, restated | `entry_rotation` emits owner turns from the `LeadSchedule`; the `lead:` genre block; entry, episode, exordium, seam and solver ORDER by part; follower one statement (A8); `is_woven`, its sibling and `plan_entries` off `voice_count`; `assert_voice_coverage` folded | all sets (I, X, R, CN, N2's invention) | none. A move on any set is a stop: the conversion was not faithful |
+| **K11** The periodic Form by part, restated | gait, periodic, melody skeleton; gait `seat_targets` | no compose (shelved) | the five machinery tests, the witness inside them |
+| **W** Weave by part, restated | weave positions -> parts; the rest pass's position targets by part; station leads emit owner turns; stretto lead, follow and dwell read the schedule | all sets; X's sinfonia and 010 against the P1 baseline | none |
+| **K12** Close-out | `VoiceLayout`'s rank API deleted; M011 allow-list empty; the swap test lands (keyboards exempt by name); the surface package and the `instrumentation:` key path deleted with their brief fields (S94, A30, §9.5); a grep finds no rank reader left | all sets | every `.brief` loses `surface: null`, the consort-less genres' `.brief`s lose `instrumentation: null` (declared); lint clean; swap test green |
+| **M1** FIGURE MEMORY (ruled note-move) | span-level planning of the second voice; the runner's statement carried bar to bar as a PLAN object (no renderer reads a realised predecessor note; no render-twice judge); the metric-parallels C2 cure, which never moves a planned pedal, its holder or its approach (ruled 2026-09-28); `echo` enters the spun palettes. Its dark reporter is the beat-parallels simulator harvested from `serenda-wt\_archive\beat-parallels\c2r\`, deleted when M1 lands. Designed at M1's start (E001) | I, R, X, CN, C, V, and every non-spun set | N2 moves (about 15 of 16 pieces, ruled item 3); B: 006 moves (his call: republish after Bob, or keep the old bundle). Bob with the FORMATION line on each moved piece, beside its pre-stage piece under the same prompt (inherited faults reported, never ending the stage; §8.3); `metric_parallels` at Bob's named sites (prelude 1 bars 6 and 12-13, prelude 3 bar 14, arch 1007 bars 8 and 21); `tools/probe_bar_repeats.py` for #0415. E011 does not bind (listener-named). `every_part_turn` stays `report` |
+| **M2** TOCCATA MIGRATION BAN (ruled note-move) | a contract that forbids migration drops `migration` from the break plan's realisable events at the draw (`planner/break_plan.py:82-85`). Chosen BY ANALYSIS: the member choice (`:81`) is unchanged, so no other stream moves | every set but the migrating toccatas (T5 is the instrument) | the prediction names the toccatas that migrate, re-read from the plan census at M2's start; the break-plan trace line on EVERY toccata whose member draws a migration, realised or not; Bob on each moved toccata. E011 does not bind (his ruling: moved pieces measured, Bob gates). #0527's toccata errors named as they stand after #0527 lands (G/1, G/20 before it; F/10 after) |
+| **M3** Imitative seats price metric parallels (ruled; the owner the ruling asked for) | the invention, subject and episode seats price the class THROUGH SPAN-LEVEL PLANNING, as M1 does -- never the seat-local safety-prefix trade Bob refused (`metric_parallels.md` C2 attempt 1); never moving a planned pedal. Designed at M3's start | N2's preludes, toccatas and arches; C, V; CN (a canon move is a hard stop: canons are closed, and their only link to the episode solver, `canon/canon_bass.py` against a `FrozenNeighbour`, is the kept `solver_path`) | I, R, X, CS and the duetto may move (the stage's prediction names which); B: 003, 004, 005, 010 (007 if republished) may move (his call); N2's approved invention C/1000 moves: Bob (same-prompt control), then the render to him (asynchronous). E011 does not bind (his ruling, `metric_parallels.md:547-551`) |
+| **A3b** Two parts running at once (ruled note-move) | `co_owner` live, cause `swell`; the derived-cell co-runner family; its `PRINCIPAL_BY_FAMILY` row, root-pin and dispatch entries; the fusion veto in the co-runner's family; the `archive/swell-lift` carry-over harvested, then the tag, `serenda-wt\_archive\swell-lift` and the empty `serenda-wt\swell-a3b` worktree and branch deleted | every piece without a swell | swell pieces move (published 006 among them, his call). Bob on each, asked the co-run's ear contract (§4.6); census "shared bars" on our output as a diagnostic, never a target |
+| **M4** Distinct-body policy on the imitative and woven paths (the parts ruling item 3: distinct bodies cross freely; L004) | the soft crossing cost removed and the knots ungated for distinct pairs (A1, A2, A4, A5, S64); the fusion and collision VETOES in their place (hard, never weighted) | N2, P, A, AA, S, C, V, CN (canon callers keep today's behaviour, as S92 and A3 do; a CN move is a hard stop), every keyboard set | X's sinfonia, 010, and the CS pieces on `flute_harpsichord`, `recorder_trio` or a duo consort may move (the prediction names which): reported with Bob's read of each. E011 does not bind (§10.6 item 17). Before 010 is moved in `publish/`, he is told (his call) |
+| **T1** New-formation capabilities, dark | the `rotation` law over `lead_events`; `next_lead`; tenure-drawn turns; `every_part_turn` and marks hard for new formations; `principal_of` / `partner_side` over windows; secondaries by part; the per-station role plan and its #0113 check; the weave window reading drawn homes; the fusion and collision vetoes in the weave search; `PresenceRest`; the new owner causes; `stretto` as a co-run cause; S2.3's backed-off table type re-keyed; the progression planner's sounding-part key | all sets (no existing plan has a home group or a PresenceRest) | plan-only census over trio seeds 1-24: every part seated, the guarantee holds or refuses by name. Revert if any existing piece moves |
+| **T2** Trio sonata, dark | `trio_sonata.yaml` (formation and genre); `flute_pair_cello.yaml` + its temperament certificate; the woven trio composed | all sets | the census ruler on 6 seeds beside Bach 1039/1079 (inversion, unison, fused bars, turns per part, marks, rests): a diagnostic, never a target. Nothing is auditioned |
+| **T3** Trio sonata, audible | the woven trio's pieces, error-clean, rendered to `d:\downloads\serenda\` | — | Bob with `formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)`, asked the rubric's questions (every part a real turn; each line out of each crossing still itself; nothing noodling). Then the render to him for timbre (two same-family flutes), an asynchronous veto. **HARD STOP** if Bob refuses on noodling or material (§7.1) |
+| **KB3** Keyboard N=3 | `keyboard_3.yaml` + consort `harpsichord3_free`; the prelude genre's `voice_counts: [2, 3]` and per-formation texture; `axes.md` §6/§8 and `vocabulary.md` §4 amended (§2.5); hand-free middle; `hand_of` and `body_reach` live; R7(b) floors re-derived (§6.3); the S2.10 / S2.12-node harvest and the S2.8/S2.9/S2.11/S2.13 re-keyings | all sets (the canons on `harpsichord3` untouched) | dark plan check on seeds 1-24 (turns per part, marks), then Bob ("does every part take a real turn?") |
+| **O** Organ trio | `organ_trio.yaml`; an instrument with `manual_1`, `manual_2`, `pedal` (a pedal compass authored); two_manual frames promoted after the position re-read | all sets | the ruler beside two_manual; Bob; the render to him (three pans on one organ), an asynchronous veto |
+| **R4** Four-recorder consort | `consort_4.yaml`, `recorder_quartet.yaml` + certificate; the four-body pan; a genre that carries four parts off the keyboard | all sets | BLOCKED on a genre that carries four parts off the keyboard (§12 item 10) and the bass floor (§10.6 item 6). Then Bob, and the render to him |
+| **KB4** Keyboard N=4 | `keyboard_4.yaml` + `harpsichord4_free`; the `keyboard_4v` frame promoted from trusted4; PV §6's N=4 code | all sets | as KB3 |
+
+### 10.3 Why this order
+
+- K0-K12 and W are note-identical, so the WHOLE approved N=2 set is restated before anything moves: the spun
+  preludes, the arches, the invention and the weave (the dances by their machinery tests). That is the ruling's
+  letter: figure memory comes "after the note-identical N=2 restatement".
+- Every rank-bound site is converted inside K0-W (§9), and the rank API is deleted at K12, before the first new
+  formation. There is no later "S5".
+- The restatement is cut into small stages so a byte break is localised to a handful of sites, and each stage's
+  witness proves it before its one compose.
+- Each ruled note-move (M1, M2, M3, A3b, M4) is its own stage. A moved note is always attributed to one cause.
+- A3b precedes T1, so A3b is the first time two parts run at once (ruled). `stretto` co-runs come after it.
+- M4 precedes T1: the trio needs distinct-body crossing free on the imitative and woven paths.
+- The trio (T1-T3) comes before keyboard N=3: the first new formation is the trio sonata (ruled).
+- **Justified size.** About 25 stages is heavy. The weight is the preservation rule: an approved piece may move
+  only in a ruled stage, and a large restatement stage cannot localise a break.
+
+### 10.4 Owners of the loose ends
+
+| Loose end | Owner |
+|---|---|
+| #0415 (a returning root replays its bar; closed `wontfix`, kept as his call) | M1. Figure memory is the carry #0415 lacked. M1 reports the replay count with `tools/probe_bar_repeats.py` before and after. Reopening is his call |
+| The invention, subject and episode seats pricing metric parallels (ruled, no owner) | M3 |
+| The beat-parallels simulator (`serenda-wt\_archive\beat-parallels\`) | M1 (its dark reporter); deleted when M1 lands |
+| `archive/swell-lift` tag, `serenda-wt\_archive\swell-lift`, and the empty `serenda-wt\swell-a3b` worktree / `s/swell-a3b` | A3b; deleted when A3b lands (the worktree holds no commit past `6c5aea948`) |
+| S2.3's uncommitted work in `serenda-wt\nvoice-s1` | its generic type (`domain_texture_grammar.py`, its two loaders and their tests, and its `artefact_gates` / `constants_texture` edits as a diff) was COPIED on 2026-09-28 into this lane's worktree, `output/nvoice_parts/harvest/s2_3/` (gitignored: this worktree is kept until T1 harvests it); its rank-keyed tables and other edits are dropped. The `nvoice-s1` worktree and its branch are pruned when the operator closes the paused "Continue S2" session |
+| The fates of every S2 item | `nvoice_parts_build.md` §5 |
+| `s2_plan.md` (the paused session's S2 build plan, the only specification of the harvested S2.4 and S2.8-S2.14 items) | HARVESTED: committed at P0 as the record `docs/Tier3_Design/prelude_voices_s2_plan.md`, so no stage depends on a gitignored copy |
+| `_archive\cello-c2` | the cello C4 session's, not this lane's |
+| The humaniser rubato fault and the worktree edit guard | `workflow/todo.md`, as ruled ("todos for later"). Not taken here |
+| The every-part REPORT on the pre-core genres | K2 reports (a tool) |
+| The organ pedal actuator | O |
+| Keyboard N=3 homes under the floor | KB3 (the Q4 floor exception, ruled) |
+| The voice-count ruling's owed items (subject library frames per N; an invention + sinfonia merge admitting [2, 3]) | KB3 writes the ruling into Tier-1; the two items are design work named in §12 item 17, owner: the first stage that needs a second count on an imitative genre |
+| The `cross` mark's mechanism | T1's design (§12 item 16) |
+| Published 007's `.brief` naming the renamed `sinfonia_trio` | the operator's `publish/`; reported at P1 |
+
+### 10.5 Coordination with other active work
+
+- **#0527** (tail roots): committed on its branch as `0a03bbd4e` (47 files) plus uncommitted edits; awaiting his
+  commit approval. Its files overlap this core's stages: K2 (`composition_model/device_schedule_model.py`, its owner
+  call moved under `plan_body_roots`; `device_schedule_break.py`; `device_schedule_device_isa.py`), K3
+  (`realizer/spun_request.py`, `spun_gesture.py`, `spun_support.py`, `seam_carry.py`), K5
+  (`realizer/spun_leapbass.py`), T1 (`planner/progression_planner.py`, §7 branch 9), the witnesses and kept tools
+  (`tools/nvoice_plan_blocks.py`), and this lane's docs (`prelude_voices.md`). It moves approved N=2 preludes and
+  toccatas and published 006. **#0527 lands (or is dropped) before K2**; P1's baselines and set B are then re-taken.
+- **Cello C4** keeps sets C and V byte-identical; C4 itself moves the cello at statements, so set C's baseline is
+  re-taken when C4 lands. This lane never moves C or V.
+- **The cello-bow lane** (Philharmonia, worktree `cello-philharmonia`) edits `data/consorts/flute_cello.yaml`,
+  `violin_cello.yaml` and `data/consorts/_readme.md` (K0's consort edits overlap them), `docs/Tier4_Specs/render_mix.md`
+  (K3 edits its §4.1) and `docs/Tier3_Design/cello_prelude_passage.md` (this core leaves its read protocol alone,
+  §8.3), plus `data/genres/cello_prelude.yaml`, `exordium/exordium_perf.py`,
+  `playability/playability_string_geometry.py` and `mix/instrument_mix.py` (not edited here). Before K0 and K9: land after it where the files overlap; re-run C and V
+  after the rebase.
+- A content conflict in the same function with any of these is a stop: coordinate, never force.
+
+### 10.6 Decisions and owed rulings
+
+The operator delegated this lane's decisions on 2026-09-28 ("make sensible decisions yourself; if you need musical
+opinion, ask Bob"). Each item below is either DECIDED under that delegation, with its reason (he may overrule any),
+or left for him because only his ear or his ruling can settle it.
+
+| # | Question | Disposition |
+|---|---|---|
+| 1 | Harden `every_part_turn` and the marks on the pre-core N=2 genres? | **Decided: no, report.** Hardening moves approved pieces he passed by ear with the lower hand's short turns. One rule, stated in `bob.md` too: on a two-part piece on ONE player, Bob's "a part never leads" IS a listener naming it; it releases the piece (no refusal), and Chaz carries it to the operator as an owed ear question in the stage log (harden the guarantee there?), not a fix item. A pre-core genre composed on a two-PLAYER consort (e.g. `--consort recorder_duo`) is outside that exemption: there the check refuses |
+| 2 | Does the guarantee bind the toccata after M2? | **Decided: no, report.** Its contract (a fixed leaping bass) is its identity; the migration ruling's own principle is that the contract wins |
+| 3 | Convert the keyboard homes and seat targets to compass positions (the M011 swap test on keyboards)? | **Decided: no.** It moves organ, piano and clavichord pieces, published 006 among them, with no ruling and no fault named; the keyboards stay on the swap test's allow-list, with the reason (§3.3) |
+| 4 | The dances: rotate their lead? | **Moot:** the dances are shelved |
+| 5 | The four-body pan | **Decided:** -0.6, +0.6, -0.2, +0.2 in formation order (§8.1), delivered at R4 for his asynchronous veto (pan is outside Bob) |
+| 6 | The recorder bass floor (Bob wants about MIDI 43-50; `recorder_bass` bottoms at 53) | **Open, R4:** an instrument choice (a great bass recorder, or accept 53); taken at R4 with Bob's read of the first quartet |
+| 7 | The organ pedal as its own body | **Decided: yes** (§2.4 ex. 6): the manuals were ruled separate players because the ear hears separate lines, which the pedal is too; nothing audible depends on it (manual~pedal inverted 0.0% / 1.5%) |
+| 8 | If Bob refuses the woven trio on noodling or material | **Stop at T3** and design the woven material (§12 item 4); no carrier held in reserve |
+| 9 | A new genre file `trio_sonata.yaml` in the curated roster | **Decided: yes** (T2): the trio needs the `rotation` law and a hard guarantee, which are genre data, and the sinfonia's policy is `report` on its own formation (the loader refuses `sinfonia --consort flute_pair_cello`, §4.2). A per-formation `lead:` block on the sinfonia could replace it; the owed invention + sinfonia merge (§12 item 17) weighs that |
+| 10 | Delete the dormant surface package (S94, A30) and the unused `instrumentation:` key path | **Decided: yes**, at K12 (with the declared `.brief` diffs), under his "address or delete" ruling of 2026-09-28 |
+| 11 | Promote `part_fusion` / `part_collision` to errors | **Decided by Bob's read at T3:** promoted if he names the fault where the warning fired |
+| 12 | Commit stage 0 | **Granted** by his 2026-09-28 words: *"continue unattended as far as possible. you have unlimited permissions, including to commit, merge, ff, prune"* -- an explicit commit permission, which the 2026-07-03 rule requires and the ear delegation of 2026-09-21 did not give |
+| 13 | M011's wording (the violin lane's ruling, this lane's text), including the lint's `src/` scope and the swap test's scope with the keyboards exempted by name (§9.3) | **Adopted under the delegation, for his ratification**: he ruled M011 "yes" (with the lint and the swap test); the words, and those two narrowings, are this lane's |
+| 14 | The perceptual target's 2026-09-28 readings ([proposed 2026-09-28]) and `bob.md`'s multi-voice rewrite (the gate's text) | **In effect under the delegation, for his ratification**, as the 2026-08-28 readings were ratified at a gate |
+| 15 | The mined Bach scope excludes arrangements of other composers and doubtful works (§ How to read) | **Decided**, under his "other composers are evidence only" ruling; he may rule that an arrangement counts as Bach |
+| 16 | fig13, the ruled Q4 population of keyboard N=3, holds 821.1 (a fragment) and 966.1 (after Reinken) | **Kept under the Q4 ruling**, the conflict with item 15 stated; he may re-rule the population at KB3 |
+| 17 | Does E011's 2% screen bind M4? | **Decided: no.** M4 removes an L004 violation (a penalty on a lawful distinct-body crossing, which the parts ruling item 3 says crosses freely) and is T1's prerequisite: a conformance, not an improvement to be screened |
+
+---
+
+## 11. Risks, with the hard-stop signal for each
+
+| Risk | Hard-stop signal |
+|---|---|
+| A rank read carried a meaning nobody wrote down, so the part answer differs from the rank answer | a witness fires on any keyboard formation. Stop; do not switch; diagnose the site |
+| A hidden reader still treats an index as a rank, and a restatement stage moves a note | any undeclared Q1 difference in K0-W. Stop, find the reader. Never adjust formation data to match |
+| The formation vocabulary turns into code in disguise | the trio (T2) or the consort (R4) needs a new selector, source kind or code branch. Stop and redesign the vocabulary |
+| Rotation flickers (PT §1.2's main risk at N >= 3) | Bob names flicker on 2 of 6 seeds: the ONLY hard stop. Diagnostic beside it: the planned owner turns (`lead_by_bar()`) against the drawn lengths; the onset ruler is never compared to a turn floor (it reads one-bar turns on Bach himself) |
+| Token turns: the guarantee gives a part a turn nobody hears as a lead | Bob names a part (by track) that "only fills", "never really leads", "leads in name only" |
+| Marks turn mechanical | Bob: "the same trick at every change". The mark draw or its producers are the diagnosis |
+| The trio is heard as noodling: all three busy at once, a copied middle rhythm (the refused weave) | Bob names simultaneous equal activity or a copied rhythm on the woven trio. Stop T3; §10.6 item 8. Never add a thinning rule (#0107) |
+| Shared homes make collisions instead of crossings (`recorder_trio`: 19.5% unison) | `part_collision` fires, or Bob names two tracks "parked on the same notes". Fix the collision veto's host; never widen `max_gap` to hide it |
+| The fusion veto makes the trebles stiff: two lines that never meet | Bob: "the two never converse". Read the crossing count against Bach's (a diagnostic) |
+| `principal_of` finds no separated principal (a formation too narrow) | it refuses on more than 1 seed in 24 of a formation. Stop and redesign the formation's homes |
+| The every-part guarantee cannot be met on real walks | trio plan refusals on more than 2 of seeds 1-24; organ trio or keyboard N=3 refusals on more than 4 of 24 (Bach himself meets the guarantee's proxy in only 8 of 22 organ trios and 54 of 108 keyboard movements, §4.2). The Form offers too few events for the parts: a Form design question |
+| The weave cannot seat shared bands | weave search refusals on more than 1 of 6 T2 seeds: the band model is wrong for the weave |
+| The `free`-side family path breaks an ear-tuned keyboard path | any keyboard piece moves at T1. Revert T1 |
+| M1's span-level planner blows the module or runtime budgets | M008 over cap, or a compose time far above today's. Restructure before continuing |
+| A module the core grows is at its M008 cap (measured at eb1b9396a: `domain_span_texture.py` 80, `register_script_costs.py` 80, `driver_pipeline.py` 76, `register_ledger_build.py` 69) | the lawcheck statement count over 80. Split first: `domain_span_texture` by the harvested S2.4 splits at K2; `register_script_costs` (S2.4's `DPSpan` and imitative-span moves) before K5; `driver_pipeline` before K1's default-binding branch; `register_ledger_build` before K5; `weave/weave_place.py` (80) and `weave/weaver_search.py` (79) before T1 grows the weave's seat search |
+| The onset proxy misleads (blind to long-note subjects) | `part_never_leads` contradicts Bob on a piece: it stays a warning, never a gate |
+| Trio values, authored below the floor, are wrong for the ear | his ear at T3: "that's not a trio". Revise the bounds with him; never pool other composers (ruled) |
+| Same-family timbre: two flutes cannot be followed through a crossing | his ear only. Pan and rhythm were not enough; a timbral-contrast consort is his call |
+| A `report`, a pin or a shrunk `eligible` list spreads to dodge the guarantee | any of them without provenance is refused at load |
+| A merge race with #0527, cello C4 or the cello-bow lane | a content conflict in the same function. Stop and coordinate |
+
+---
+
+## 12. What the goal requires that this design does not address
+
+1. **Direction (PT §2, make-or-break).** Rotation gives each part a turn, not a line that goes somewhere. The design
+   keeps each part's apex, opening and gather from its home source, and M1's figure memory is the nearest work.
+   But no plan object here gives a line an arc. New formations have no mined per-part apex or shape (below the
+   floor), so theirs are authored.
+2. **Call-and-response among three or more (PT §1.4).** Turn-taking at events, plus marks (echo above all), orders
+   the leads. WHO answers whom among the non-leads, and when, is left to the producers.
+3. **Prominence (PT §1.3).** `principal_of` keeps a layered texture (a lead, a receding support at a distance, a
+   peer). There is no prominence plan beyond that; supports recede by behaving as support.
+4. **The trio sonata's material.** The core fixes who plays and when they lead. Bob refused the woven sinfonia for
+   material and tonal plan, not bodies (`consort_hand_binding.md:149-160`). The core does not cure that, and the
+   four slow movements of Bach's trio sonatas are imitative trio textures the imitative Form may not carry at all.
+   T3's hard stop is the answer here; a cure of the woven material is a design with its own owner, started at
+   that stop.
+5. **Same-family followability is timbre.** Only his ear can pass two flutes or four recorders through a crossing;
+   the timbral-contrast lesson (his ear on our `violin_cello` and three-wind renders, "inherent to the pairing")
+   still bears on `flute_pair_cello` and the recorder quartet.
+6. **Articulation as an identity cue.** Named by the ruling and partly readable in the notes (Bob); nothing here
+   plans per-part articulation.
+7. **The continuo realisation.** A trio sonata has a keyboard realising the bass. The census excludes it as
+   harmony; this design composes three parts and no realisation.
+8. **The keyboard's homes and seat targets stay authored MIDI** (64/52/67/12; D018 debt; on the swap test's
+   allow-list). Drawing them would move approved notes, and no ruling orders it (§10.6 item 3).
+9. **The home CENTRE on the woven path** replaces a planning-band midpoint (§3.4); nothing here measures what else
+   the weave's window needs (half-width, apex) off the keyboard. T2 is its first use.
+10. **A genre that carries four parts off the keyboard.** The imitative path waits for a four-line DCP library;
+    the spun path's figure is keyboard idiom. His own example, four recorders, is therefore late (R4), and its
+    genre is an open design.
+11. **Tenure, mark and limit values below the floor** (trio, strings_4) are authored bounds. Whether they sound
+    right is the ear's.
+12. **The inner part's material at keyboard N=3** (R1.3) rests on the R3.5 keyboard-sinfonia measurement; it is not
+    re-measured for a prelude's middle part.
+13. **The onset-density lead proxy** cannot see a long-note subject. Our runner always has the most onsets, so the
+    ruler reads our owner schedule as the lead by construction. "Every part leads" is measured on our output only
+    as a warning; Bob judges it from the notes.
+14. **The humaniser** keeps its melody on the first part. Following the lead, and the rubato fault, are on his
+    todo list.
+15. **Orchestral formations** (concerto, suite: tutti, doubling, ripieno) are out of scope.
+16. **The `cross` mark's mechanism.** A hand-off whose incoming lead enters on the far side of the outgoing one
+    (about half of ALL of Bach's trio hand-offs, 164 of 321, and 84% of the marked ones, carry it, by the proxy) has
+    no mechanism on either carrier (§3.4, §4.3): the weave places an entry by its seatability, and the spun DP seats
+    only the walk. Owner: T1's design, under three constraints: the placement derives from PLANNED homes and seats,
+    never from placed notes (`planner_authority_rejected.md` §8 refuses realised-feedback seating); it brings new
+    evidence against §8's registral-dialogue event type; and it reconciles with RA §4.2 as amended (a planned
+    crossing is a home decision, not an event) and §3.4 here (no placement plans a particular continuation
+    crossing). Failing any, it stays out of every palette. Until then crossings happen as continuation only.
+17. **The voice-count ruling's owed items** (§2.5): the DCP subject library's frames per N, and whether invention
+    and sinfonia merge into one imitative genre admitting [2, 3]. Design work; owner: the first stage that needs a
+    second count on an imitative genre.
+18. **The performed pass does not render audio.** A REAPER render is not a byte product; the `.human.mid` and its
+    embedded mix plan are compared instead (§10.0). A render-only regression (a patch, a reverb) is caught only by
+    the operator's asynchronous listen.
+
+---
+
+## Panel record
+
+**HISTORY.** This is the record of the panel that produced the first synthesis. Several of its resolutions were
+reversed by the critique (the Critique record sections below): the figural trio as a "fallback carrier" (now none:
+§7.1); turn lengths "from the full turn population" (now tenure: §4.2); "`cross` IS the exchange through
+`edge_admissible`" (now in no palette: §4.3); "`is_keyboard` as a body with two or more parts" (now the instrument:
+§6.1); a home group as "one centre plus bounded steps" (now per-member sources and `max_gap`: §3.1); marks "from
+obbligato's 49" (now per formation's class: §4.3); owed rulings 2 and 3 (now decided: §10.6). Where this record
+and the body disagree, the body wins.
+
+The panel had three designers and three judges. Each judge scored all three designs under one lens.
+
+**Design A, data-model-first** (`output/nvoice_parts/panel/design_A_data-model-first.md`). It starts from the
+data: one formation file states the parts, bodies, homes and body constraints, and every decision is a pure
+function of it. Its test: a new formation is a data file and no code. Its strongest idea: three formation queries
+(`pair_class`, `order_pairs`, the shared-home pairs) are the only pair topology in the tree.
+
+**Design B, role-rotation-first** (`output/nvoice_parts/panel/design_B_role-rotation-first.md`). It starts from
+"each part gets a crack of the whip" and derives what the rotation needs. Its strongest idea: a hand-off happens
+only at an event the Form already makes, the longest-waiting eligible part takes it, every planned hand-off
+carries a mark, and two checker kinds verify on the SURFACE that the marks and turns were realised.
+
+**Design C, keyboard-as-the-degenerate-case-first**
+(`output/nvoice_parts/panel/design_C_keyboard-as-degenerate-case-first.md`). It starts from the keyboard path on
+master and moves its one formation into data, one witnessed site at a time. Its strongest idea: a runner's
+principal never shares its band while secondaries may, so the ear-tuned side-keyed families run unchanged at every
+formation.
+
+**The judges' scores (out of 10):**
+
+| Lens | A | B | C | Winner |
+|---|---|---|---|---|
+| Ear-target fidelity | 6 | 7.5 | 6 | B |
+| Preservation and build risk | 6 | 4 | 8 | C |
+| Architecture | 8 | 6 | 7 | A |
+| **Total** | **20** | **17.5** | **21** | |
+
+**Base: Design C** (highest total, 21 of 30; the winner on preservation, the lens that guards the approved music;
+second on architecture). Its spine is kept: the keyboard restated as one formation in small witnessed stages; the
+whole N=2 restatement (imitative, dances and weave included) before the first ruled note-move; set D; the
+coordination section; the S2 fates in full; principal separation; `cross` as an exchange through
+`edge_admissible`. **Its data model is replaced by A's**, as the architecture judge prescribed, and **its rotation
+by B's**, as the ear judge prescribed.
+
+**Grafts from A:** the two-file split (formation class vs consort) with the body stated once; `PartSpec` /
+`BodySpec` / `function: foundation`; the single-source queries; the home draw that keeps `_home_centre` and its
+salt by part index; a home group drawn as one centre plus bounded steps (no retry loop); phi retired; the hard
+collision veto; the #0113 assert on producer and strike rule in `SpanTexture`; owner literals as preset selectors;
+the FORMATION line in a sidecar, as `bob.md` prints it; the loader's contiguity check replacing two duplicated
+asserts; the "code in disguise" hard stop.
+
+**Grafts from B:** `lead_events` per Form (which gives the woven and imitative paths an owner schedule); the
+`rotation` law with the longest-waiting eligible part and a per-piece tie permutation; every planned hand-off
+marked on new formations; the guarantee's single-owner, tenure and marked-entry conditions; the ladder (octave
+only); `band` as a part field; `unmarked_handoff` and `part_never_leads` as warning kinds, calibrated on Bach, with
+BWV 1039/2 as a must-pass fixture; the M011 lint in the first stage with a shrinking allow-list; `is_woven` and
+`plan_entries` taken off `voice_count`; homes as compass positions for non-keyboard formations; co-runs only at
+events that are two running parts.
+
+**Grafts from C (beyond the base):** the no-consort default binding read from data in the `else` branch (no
+`.brief`, header or render change); the humaniser's melody kept on the first part; `is_keyboard` as a body with
+two or more parts; the figural trio as the dark fallback carrier; the principal-separation risk row; the M008 split
+of `domain_span_texture.py` first.
+
+**New in this synthesis:** seat targets in the Form's data; the mark tied to an owner change, not a turn; turn
+lengths from the full turn population; the fusion row's geometry proof by computation only; the witnesses made
+transient (never committed); the rendered Q1 pass; the P1 rebase and rescan; the trio as a new genre file so the
+sinfonia's published pieces stay on `wind_trio`; the owed-rulings list.
+
+**Every judge-named FATAL and MAJOR flaw, and its resolution:**
+
+| Judge | Design | Flaw | Resolution |
+|---|---|---|---|
+| Pres. | A | FATAL: F8b says E011 binds the invention-seat pricing, against `metric_parallels.md:547-551` | M3: E011 does not bind (§10.2) |
+| Pres. | B | FATAL: F7b says E011 binds the same pricing | as above |
+| Ear | A | marks drawn with `none` at .436: ~40% of lead changes planned unmarked | every hand-off on a new formation takes >= 1 mark; `none` never drawn (§4.3) |
+| Ear | A | the trio rides the weave Bob refused for noodling | named in §7.1; T3 hard stop; figural fallback composed dark (T2) |
+| Ear | A | call-and-response, prominence and direction have no plan object; direction not named | §12 items 1-3 |
+| Ear | A | the toccata exemption presented as ruled | toccata `report` on the pre-core provenance; whether the guarantee binds it is owed ruling 2 (§4.2) |
+| Ear | B | the trio rides the refused weave, unnamed | as A above |
+| Ear | B | N=2 hand-offs refused for an empty mark; Q1 claimed identical | marks `report` on the pre-core genres, measured on the surface (§4.3) |
+| Ear | B | the fusion row is a proxy (family, rhythm source, contour) | NPC §4 definition; solver veto; geometry by computed onsets only (§5.3) |
+| Ear, Arch. | B | eligibility rung 1 may move the key level | octave only; never the key level (§4.2) |
+| Ear | B | formation line "(one player: upper, lower)" | actuator labels: "right hand, left hand" (§8.3) |
+| Ear | C | keyboard_3's guarantee is `report` on a new formation; its middle can be filler | every new formation is `hard`; the middle is eligible (§2.4 ex. 2, §4.2) |
+| Ear, Arch. | C | the organ pedal is not runner-eligible | eligible (census .041 of bars); only pedal-as-body is owed (§2.4 ex. 6) |
+| Ear, Arch. | C | the first trio on the figural path may be heard as another genre | the woven imitative trio is primary; figural is the fallback (§7.1) |
+| Ear | C | collision against the runner is only a ranking | a hard collision row on every home-group pair, the runner's included (§5.3) |
+| Ear | C | shared leads not planned beyond A3b; even pan spacing puts crossing pairs on one side | `stretto` co-runs after A3b (§4.6); the 4-body proposal alternates sides (§8.1) |
+| Ear | C | direction and prominence not named | §12 items 1 and 3 |
+| Pres. | C | witness commits near E008's byte-unchanged guards; M008 budget | witnesses are transient, never committed; nothing new-vs-old in `tests/` (§10.0) |
+| Pres. | C | K1's witness covers only the body partition | it also covers each voice's compass union and planning band (§10.0) |
+| Pres. | C | K4b is an unruled note-move | dropped; owed ruling 3 (§3.3) |
+| Pres. | C | the weave converted after the trio; C10, C13, C28 left unconverted | W before K12 and T1; A10 and A13 converted, A28 converted by `staff_of` (§9.2) |
+| Pres. | C | M2 "measured both ways" is two composes | decided by analysis: the cut at the break-plan draw (§10.2 M2) |
+| Pres. | A | an unruled hard guarantee inside the figure-memory stage | stays `report` through M1; owed ruling 1 |
+| Pres. | A, B | figure memory before the imitative restatement | all restatement (K10, K11, W) before M1 (§10.3) |
+| Pres. | A, B | `consort: harpsichord` on the four genres changes `.brief` and header | the default binding from data, in the `else` branch (§2.1) |
+| Pres. | A, B | the humaniser follows the lead: `.human.mid` moves, unruled and unmeasured | melody stays on the first part (§8.1); rendered Q1 pass added (P0) |
+| Pres. | A, B | keep-lists drop C and V; no #0527 or cello-bow coordination; S2.3 fate unstated | C and V at every stage; §10.5; S2.3 at T1 |
+| Pres., Arch. | A | the toccata `every_part: false` cites the wrong ruling | as the ear row above |
+| Pres., Arch. | B | seat targets conflated with frame homes; new draw and salt | `_home_centre` on the part index; seat targets in Form data (§3.1, §3.3) |
+| Pres. | B | `every_part_leads` "holds today" is false (`bass_led_bars(2)` = 1) | `report` on the pre-core genres, with the code reason (§4.2) |
+| Pres. | B | the FORMATION line written into every `.brief` | a sidecar (§8.3) |
+| Pres., Arch. | B | pans ordered by drawn homes | pans in formation order (§8.1) |
+| Pres. | B | the weave requires X identical while 007 already moves; a woven co-lead before A3b | W compares against the P1 baseline in the same checkout; `stretto` co-runs only after A3b |
+| Arch. | A | the swap test cannot pass on keyboard_2's MIDI seat targets | keyboards on the swap test's allow-list with the reason; conversion is owed ruling 3 (§3.3) |
+| Arch. | A | no owner schedule on the woven path | `entry_rotation` (K10, W) and `lead_events` (T1) (§4.1-§4.2) |
+| Arch. | A | the `census` home kind reads the census file | a promoted, schema-gated artefact (§3.1) |
+| Arch. | A, C | fusion 3 and collision 1 are single authored values | veto bounds, D018's feasibility case; recorded on the §16.2 audit list (§5.3) |
+| Arch. | A | ~40 sites in one stage | small witnessed stages (§10.2) |
+| Arch. | A | `is_keyboard` keyed on actuator count | a body with two or more parts (§6.1) |
+| Arch. | B | body declared in two files | the formation only (§2.1) |
+| Arch. | B | a new `cross` register row duplicates the exchange | `cross` IS the exchange, through `edge_admissible` (§4.3) |
+| Arch. | B | `band` on the consort row | a formation field (§2.2) |
+| Arch. | B | keyboard_2 homes named by rank | artefact rows re-keyed to part names at K7 (§2.4 ex. 1) |
+| Arch. | B | shared homes redrawn by rejection sampling | one centre plus bounded steps, one pass (§3.1) |
+| Arch. | B | many new modules duplicating existing machinery | the exchange and `edge_admissible` reused; no `register_cross_rows` |
+| Arch. | C | the formation class carries render fields and actuator names | actuators in consort rows; pans in the mix (§2.1) |
+| Arch. | C | Form-specific fields in the formation (`trade_pairs`, `migration_part`, `lead_default`, `melody_part`) | preset selectors (§4.1, §8.1) |
+| Arch. | C | the loader in `planner/` breaks A009 for the mix and checker | `common/formation_load.py` (§2.2) |
+| Arch. | C | single-point "bounds" (`principal_separation_st [12,12]`); marks from 8 movements | separation made structural (disjoint home windows, §4.5); marks from obbligato's 49 (§4.3) |
+| Arch. | C | the M011 lint lands last | K0, with a shrinking allow-list (§9.3) |
+| Arch. | C | ~23 stages, doubled by witness commits | kept small for localisation; witnesses no longer committed (§10.3) |
+| All | all | master moved past `eb1b9396a` (the `wind_trio` rename, a new rank-bound site, one more published piece) | P1 rebase and rescan; §9.4 |
+| All | all | Q1 composes `--mechanical`, so render identity had no instrument | the rendered Q1 pass (P0) |
+
+One judge note is corrected, not adopted: the preservation judge read published 008 as gone. The main checkout's
+`publish/` still holds `008_Pour Albane_D_Major` beside the new `010_Sinfonia_D_Minor_Wind_trio` (listed
+2026-09-28).
+
+
+## Critique record, round 1 (2026-09-28)
+
+Five independent critics (workflow `wf_f7d3e758-d1f`), each on its own brief, each finding with a severity, a
+location and verified evidence. Totals: Chaz (architecture) 1 fatal / 15 major / 11 minor; lessons 1 / 8 / 6;
+preservation 1 / 10 / 8; Bach 0 / 8 / 10; Bob's rubric 0 / 12 / 3. Every fatal and major was checked against the
+code or data by the author before it was fixed (Bach's re-aggregation re-run and reproduced exactly). Findings
+and fixes (minors folded where they touched the same text):
+
+| Finding | Severity | Fix (section) |
+|---|---|---|
+| Turn lengths drawn from the one-bar proxy turns (median 1 bar) break PT §1.2 (LE-1; BR-10) | FATAL | turns from TENURE; a planned owner turn is never 1 bar; one-bar exchanges are answers inside a turn (§4.2); §11 flicker row aligned |
+| K0 writes `actuator:` into keyboard consort rows, which the live parser routes to hand-bound scoring (PR-1) | FATAL | K0 writes only `formation:` / `part:`; the actuators land at K1 with `scoring_from_formation` (§2.3, §10.2) |
+| The `cross` mark and the planned crossing have no mechanism on either trio carrier (CH-1) | FATAL | per-path consumers of the home (the weave window reads the drawn centre); `cross` out of every palette until T1 designs it; crossing as continuation; exchange only where material permutes (§3.4, §4.3, §12 item 16) |
+| Planning band keyed on actuator names unions a wind trio (CH-2) | major | body-scoped `planning_body` (§2.3); K1 witness names the consorts |
+| Formations missing for the duos, trios, solos, placeholder; KB3 would move the canons on `harpsichord3` (CH-3) | major | §2.4 (8): every shipped consort's formation; `keyboard_3_rh` restates `harpsichord3`; KB3/KB4 on new consorts |
+| One-line-per-hand refusal would refuse `harpsichord3` at K1 (CH-4) | major | the refusal scoped to `band: own` (§2.3) |
+| `is_keyboard` by part count would pan and refuse `violin_duo` / `harp` (CH-5) | major | the keyboard test stays on the instrument (§6.1, §8.1) |
+| The home types cannot express their examples (frames, per-member homes, hand-free actuators) (CH-6, CH-16) | major | `artefact_row` carries the whole frame; every part its own source; a home group couples draws by `max_gap`; `actuators` tuple and the union Instrument (§2.2, §2.3, §3.1) |
+| `principal_of` refuses on the four-recorder consort; `partner_side` misses a case (CH-7) | major | principal by disjoint windows and formation order; the missing side case (§4.5, §5.2) |
+| The lead-policy fields have no data home off the spun path; law scope keyed on N (CH-8) | major | a per-Form table of data homes; law by genre data only (§4.1) |
+| `lead_by_bar()` undefined off the owner-schedule Forms; `LeadSchedule` unnamed (CH-9; PR-3) | major | lead source per Form; the mix keeps `carrier_timeline` where no owner schedule exists (§4.1, §8.1) |
+| The #0113 check and the T role exist only on the spun path; the weave's rest pass is rank-keyed grading (CH-10; LE-4) | major | producers named per path with files; a per-station role plan and check at T1; the rest pass named a rank site (§4.4, §9.5) |
+| The `entry` mark's rest is sub-span; the owner-cause set is closed (CH-11) | major | `PresenceRest` below span level; the cause additions and their stages (§4.7) |
+| Fusion and collision rows in a ledger that cannot see onsets (CH-12) | major | vetoes hosted per path where the notes are seen; the ledger records them (§5.3) |
+| Unlisted N-branches (`progression_planner`, `subject_source_dcp_select`, `objective_realised`) (CH-13) | major | §7 branches 9-10; §9.5 |
+| The M011 lint's test and tool scope unaccounted for (CH-14) | major | lint scope `src/`; M011's text amended, for ratification (§9.3, §10.6 item 13) |
+| The checker's Bach calibration cannot read a plan or a formation (CH-15) | major | a formation from the census part map and the onset proxy (§5.4, §9.5) |
+| M3 names the seat-local price Bob refused (LE-2) | major | M3 prices through span-level planning (§10.2) |
+| `cross` as an exchange at a drawn "formal joint" (LE-3) | major | as CH-1 |
+| A 3-bar fusion allowance and the runner-locked shadow as a free secondary (LE-5) | major | `fusion_max_bars` = 1 (sustained fusion vetoed); the shadow never serves a `free` secondary (§4.5, §5.3) |
+| No distinction from the TV-2/T1b excision record; PV §7 not restated (LE-6) | major | §6.4; §6.2 item 10 |
+| The voice-count ruling not honoured (LE-7) | major | §2.5; KB3 amends Tier-1; no `prelude3`/`prelude4` genres |
+| The pedal-parallels and "the plan decides" rulings not bound to M1/M3 (LE-8) | major | M1/M3 rows: plan objects, no realised reads, pedals frozen (§10.2) |
+| The TV-3 lesson misattributed to collisions (LE-9) | major | `nvoice_readiness.md` amendment corrected; §12 item 5 |
+| Rendered pass renders nothing, covers two sets (PR-2) | major | the performed pass on every set at every stage; audio not compared, stated (§10.0; `tools/q1.py --performed`) |
+| Scoring-free `check_piece` callers lose their default (PR-4) | major | `pair_default` data (§8.2, §9.5) |
+| Set B and master's moves stale (PR-5) | major | §9.4, §10.0, P1: 007 refuses; 004/005/C1000 plausibly moved on master; reported |
+| M1 and M3 miss published moves (PR-6) | major | declared per stage (§10.2) |
+| #0527 overlap named wrongly (PR-7) | major | files by stage; #0527 before K2 (§10.5) |
+| K2/K8 break the kept S0/S2 tools (PR-8) | major | the tools' label map and tools-side reader; their tests at the gate (§9.1) |
+| S2 fates incomplete (PR-9) | major | every item in `nvoice_parts_build.md` §5 |
+| S2.3's harvest source unprotected (PR-10) | major | copied into this worktree's harvest folder (§10.4) |
+| The canons not in any Q1 set (PR-11) | major | set CN (§10.0; `q1_sets.yaml`) |
+| Every Bach scope pools arrangements and doubtful works (BA-1) | major | the strict mined scope (39 / 22 movements) (§ How to read) |
+| `mined` cannot be drawn from what the census stores (BA-2) | major | the promote tool re-runs the census measure per movement (§3.1) |
+| The obbligato solo home pooled over three instruments (BA-3) | major | the flute solo `bound`; which parts are mined stated (§2.4 ex. 7) |
+| The organ pedal has no position; grouped manuals' mined homes unread (BA-4) | major | pedal `bound` until an actuator exists; per-member mined homes; `max_gap` mined (§2.4 ex. 6) |
+| The trio bounds exceed Bach's spread (BA-5) | major | flute-only bound; `max_gap` 5 from per-movement gaps (§2.4 ex. 4) |
+| The recorder arithmetic contradicts the draw (BA-6) | major | recomputed under the per-member draw (§2.4 ex. 5) |
+| Keyboard N=4 inner homes called below the floor (BA-7) | major | mined from trusted4 (94) (§2.4 ex. 3, §3.1) |
+| R7(b) floors from a class that stores none (BA-8) | major | the S0 rank tools (§6.3) |
+| The rubric's scope exempts two parts on one player (BR-1) | major | `bob.md` scope and the N=2 observation rule (decided, §10.6 item 1) |
+| Plan reports sent to Bob (BR-2) | major | reports go to Chaz and the operator (§4.2) |
+| The Bob sheet named is a census tool (BR-3) | major | the read protocol (§8.3) |
+| No interim between the rubric and the generator (BR-4) | major | `bob.md` scoped to pieces with more than one player; the line tool at K0 (§8.3) |
+| The generator under-specified (BR-5, BR-6, BR-7) | major | the full string, every case, literal lines (§8.3) |
+| A note budget left in the rubric (BR-8) | major | `bob.md`: a symptom, never a count |
+| Co-runs with no ear contract (BR-9) | major | §4.6; `bob.md`; PT §1.4 |
+| "Register-subordinate" contradicts the rotation (BR-11) | major | `bob.md` and PT §1.3: order within one player, may lie above a lower lead |
+| The gate's text in effect but unratified (BR-12) | major | PT's markers; §10.6 item 14 |
+
+
+## Critique record, round 2 (2026-09-28)
+
+The same five lenses re-read the revised design and build plan (workflow `wf_46729b82-643`), each checking its own
+round-1 findings and hunting for new ones. Round 1: 42 of the 56 fatal/major findings resolved outright, 14
+partial, none unresolved; no fatal. New: 17 major, 34 minor. Every partial and every new major was checked against
+the code or data and fixed (the Bach figures reproduced exactly), with the minors folded in where they touched the
+same text. Under the operator's delegation of 2026-09-28 the lane continues on this fix rather than stopping; the
+fixes of this round are verified by a focused read, not a third full critique.
+
+| Finding | Kind | Fix (section) |
+|---|---|---|
+| The home WINDOW that `principal_of` and `partner_side` read has no half-width off the keyboard (CH-7) | partial | `HomeSource.half_width` for `mined` / `bound` / `band_centre`, authored, on D018's audit list; the loader refuses one missing (§2.2, §3.1, §2.4 ex. 4) |
+| The #0113 check claimed on every Form, staged only for the woven one (CH-10) | partial | scoped: spun and woven; the non-woven imitative Form's per-entry plan is built when a new formation first rides it (§4.4) |
+| Five in-compose `check_piece` callers with no `voice_bodies` (PR-4) | partial | on the `pair_default` list and in K9's witness (§8.2, §9.5) |
+| Published 003 missing from M3 (PR-6) | partial | declared (§10.2 M3) |
+| The kept tools break at K1, K4, K12; `R8_HAND_SPAN` has no home from K8 to KB3 (PR-8) | partial | each re-pointed in the deleting stage, tests at those gates; R8 stays in `constants_texture` until KB3 (§9.5, §10.2 K8) |
+| Guarantee ladder rung 2 could plan a one-bar turn (LE-1) | partial | rung 2 never below 2 bars (§4.2) |
+| The flute obbligato's `max_gap` and right-hand home pooled over gamba and violin (BA-3) | partial | every flute-obbligato home and `max_gap` bound from the flute movements (§2.4 ex. 7) |
+| The recorder truncation "cuts only the tails" (BA-6) | partial | the simulated cut stated; G authored at R4 by simulation under a stated criterion (§2.4 ex. 5) |
+| The S0 rank tools cannot mine N=4; Q4 rules fig13, not fig3 (BA-7, BA-8) | partial | KB4 extends them first; §6.3 corrected |
+| The multi-part pieces have no blind-read protocol (BR-3) | partial | a NEW multi-part protocol at K1; the solo protocols untouched (§8.3) |
+| The flicker stop compares the onset ruler to a turn floor (BR-10) | partial | Bob's naming is the only hard stop (§11) |
+| PT §1.1 still puts the lead on top within one body (BR-11) | partial | by body order, whichever leads (PT §1.1) |
+| PT's markers and footer stale (BR-12) | partial | the marker list, the footer and the new lines named (PT) |
+| K1 changes the engraved instrument line and brace group (CH2-1, PR2-1) | major | both read the body's instrument stem from K1 (identical) (§8.1, §9.5) |
+| The imitative/woven mix is `lead_timeline`, not the emitted owner turns (CH2-2) | major | the mix keeps each Form's source; emitted turns feed the checker and trace only (§4.1, §8.1) |
+| The subject arch gate is a second consumer of the woven centre (CH2-3) | major | routed through `weave_register.window` at K1; the woven homes drawn before the subject draw; the gate evaluates both ends of the bound from T1 (§3.4, §9.5) |
+| The K1 witness scoped to consorts a genre binds (CH2-4) | major | over every consort file (§10.0) |
+| M011's swap test contradicts the keyboards' exemption (CH2-5, LE2-7) | major | the law text states the scope and exempts the keyboards by name, for ratification (`laws.md`, §9.3, §10.6 item 13) |
+| The Panel record still states reversed resolutions (LE2-1, CH2-12) | major | marked HISTORY, the reversals named (Panel record) |
+| A new formation reachable under a pre-core genre's `report` (LE2-2) | major | a `report` names its formations; the loader refuses any other (§2.2, §4.2); §10.6 item 9's reason restated |
+| The keyboard populations not held to the strict scope (BA2-1) | major | trusted4 strict 79; fig13 kept under Q4 with the conflict stated (§ How to read, §10.6 item 16) |
+| One class's marks for every formation (BA2-2) | major | per formation from its own class; authored where below the floor (§4.3) |
+| The Bob observation rule on N=2 undefined at the gate (BR2-1) | major | one rule in `bob.md` and §10.6 item 1: the observation releases the piece and goes to the operator |
+| The line tool at K0 cannot print the keyboard line (BR2-2) | major | the tool lands at K1 with the actuators; the P0-K1 interim stated and checked (§8.3) |
+| K0 rewrote the solo lanes' pre-registered prompt (BR2-3) | major | the solo protocols are not touched (§8.3) |
+| M3 and M4 declared the closed canons may move (PR2-2) | major | CN in their keep columns; a CN move is a hard stop (§10.0, §10.2) |
+| `s2_plan.md`, the only spec of the harvested S2 items, lived in a gitignored copy (PR2-3) | major | committed as the record `prelude_voices_s2_plan.md` (§10.4) |
+| The ruled moves dropped the same-prompt Bob control (PR2-4) | major | restored: inherited faults reported, never ending a stage (§8.3; build §1.4) |
+| No Q1 set composes the 13 consorts no genre binds (PR2-5) | major | set CS, through a compose item's `consort` (`q1_sets.yaml`, `tools/q1.py`) |
+
+**The focused verification of round 2's fixes** (one reader over the ~31 items) found 28 fixed and 6 problems:
+three partial fixes (the recorder `max_gap` bullet still fixed at 7; "#0113 on EVERY Form"; the R8 hand-span rows
+and `body_can_hold`'s destination) and three new majors: T1 would move set CS's sinfonia on `flute_harpsichord`
+(its formation carried a home group) -- `obbligato_1` is now a pure restatement and the flute obbligato a separate
+new formation (§2.4 ex. 7); K1 deleted the surface package and the `instrumentation:` key, changing `.brief` bytes
+it did not declare -- both deletions moved to K12 with the `.brief` diffs declared, K1 only refusing a non-null
+`instrumentation` (§9.5, §10.2); M3 and M4 did not declare the CS pieces they may move -- declared. All six are
+fixed, with the minors it named (the arch gate is sufficient, not necessary; the K10 turns are not printed in the
+trace; `entry` / `episode` join the owner causes at K10; the `report` list covers every formation a genre composes
+on today).

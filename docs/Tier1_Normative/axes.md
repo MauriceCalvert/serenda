@@ -100,7 +100,7 @@ excised — §3a records why, and what carries the dance accent tell instead.
 | time-offset | distribution | 0 · 1/4 · 1/2 · idea-length · free  (`stretto` = short) | `{voice}_delay` |
 | pitch-offset | distribution | harmony-set · fixed interval · the 5th / 8ve (was `answer_interval`) | (implicit) |
 | follower-transform | distribution | none · invert · retrograde · augment · diminish · head · tail | `{voice}_transform` |
-| lead | scalar | upper · lower · equal | Lead Voice |
+| lead | scalar | a part (its formation index) · equal — never "upper"/"lower": a part is not a pitch rank (the parts ruling, 2026-09-28) | Lead Voice |
 
 ### surface  — per voice, all distributions (§6)
 | Axis | Class | Values | Defined today |

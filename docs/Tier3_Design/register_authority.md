@@ -405,6 +405,20 @@ standard `root_pin.md` set, applied to geometry. `plan_invariants` gains
 `validate_register_plan`; it ships with reject fixtures (E007): a plan whose seam breaches
 reach, or whose exchange has no joint, must be refused at plan time.
 
+**Amended 2026-09-28 (the parts ruling, `nvoice_parts.md`): between separate players a planned
+crossing is a HOME decision, not an event.** The parts census shows crossing happens only between
+parts whose homes share a register. Among Bach's obbligato sonatas, pairs whose homes sit more than
+a tenth apart are upside down 0.2% of the time, and pairs within a fifth 31%. And between players the
+"stationary at the frame home" principle holds PER PART, with homes free to overlap. So when the
+texture wants two distinct-body parts to cross, the frame places them in one band, and the crossings
+that follow are **continuation**. They carry no order row (the distinct-body rule above) and no new
+event type: `planner_authority_rejected.md` §8 rejects a registral-dialogue event, and this needs
+none. Where MATERIAL changes hands at a crossing it is an **exchange**, this table's formal joint,
+unchanged. What a distinct-body pair does carry is the perceptual target's two refusals — no
+sustained **fusion** and no **collision** (`nvoice_perceptual_target.md` §1.1 as amended) — whose
+rows `nvoice_parts.md` specifies. Organ manuals and identical instruments are separate players
+(`vocabulary.md` §5).
+
 Where the ledger cannot be satisfied, the **plan changes** — the co-selection ladder
 (vocabulary.md §7: fix upstream, never bend notes; the root_pin feasibility pattern):
 

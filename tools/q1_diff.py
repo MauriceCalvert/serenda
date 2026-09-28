@@ -1,0 +1,76 @@
+"""Q1's readers: `diff` two composes of one set byte for byte, and read a set-B compose against `publish/`.
+
+`diff` compares every file byte for byte, except what a re-compose legitimately changes: an `.mxl` is
+compared member by member (a zip stamps its members with the write time), and the compose logs are
+compared with the output root replaced and their lines sorted (they carry the folder and the worker
+order). `published` reads each recomposed bundle's `.note` against the bundle's own -- the check
+`publish_folder` makes at publish time and nothing makes after it.
+"""
+from __future__ import annotations
+
+import difflib
+import zipfile
+from pathlib import Path
+
+import publish_folder
+from publisher._paths import PUBLISH_DIR
+
+LOG_PREFIX = "_compose_"
+SHOWN_DIFF_LINES = 40
+TEXT_SUFFIXES = (".note", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
+
+
+def _members(path: Path) -> dict[str, bytes]:
+    with zipfile.ZipFile(path) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+def _same(rel: Path, before: Path, after: Path) -> bool:
+    if rel.suffix == ".mxl":              # a zip's timestamps move on every write: compare its members
+        return _members(before) == _members(after)
+    if rel.name.startswith(LOG_PREFIX):   # logs carry the output root and worker order: compare rooted and sorted
+        return _log_lines(before) == _log_lines(after)
+    return before.read_bytes() == after.read_bytes()
+
+
+def _log_lines(path: Path) -> list[str]:
+    root = str(path.parent.parent.resolve())
+    return sorted(path.read_text(encoding="utf-8").replace(root, "<ROOT>").splitlines())
+
+
+def diff(before: Path, after: Path) -> int:
+    rel_b = {p.relative_to(before) for p in before.rglob("*") if p.is_file()}
+    rel_a = {p.relative_to(after) for p in after.rglob("*") if p.is_file()}
+    for rel in sorted(rel_b ^ rel_a):
+        print(f"{'BEFORE' if rel in rel_b else 'AFTER'} only: {rel}")
+    moved: dict[str, int] = {}
+    for rel in sorted(rel_b & rel_a):
+        if _same(rel, before / rel, after / rel):
+            continue
+        moved[rel.suffix] = moved.get(rel.suffix, 0) + 1
+        print(f"DIFF: {rel}")
+        if rel.suffix in TEXT_SUFFIXES and not rel.name.startswith(LOG_PREFIX):
+            lines = [(r / rel).read_text(encoding="utf-8", errors="replace").splitlines() for r in (before, after)]
+            for line in list(difflib.unified_diff(*lines, lineterm="", n=0))[:SHOWN_DIFF_LINES]:
+                print(f"    {line}")
+    print(f"identical files: {len(rel_b & rel_a) - sum(moved.values())}; differing by extension: {moved or 'none'}")
+    return 1 if moved or rel_b ^ rel_a else 0
+
+
+def _verdict(dest: Path, bundle: Path) -> str:
+    """IDENTICAL, MOVES, or REFUSED (the tree could not compose the bundle's brief: its log says why)."""
+    composed = sorted(dest.glob("*.note"))
+    assert len(composed) <= 1, f"{dest} holds {len(composed)} .note files; a bundle composes one piece"
+    if not composed:
+        return f"REFUSED (see {dest / (LOG_PREFIX + 'stderr.txt')})"
+    return "IDENTICAL" if composed[0].read_bytes() == publish_folder._piece(bundle)[1].read_bytes() else "MOVES"
+
+
+def published(out_dir: Path) -> int:
+    verdicts = []
+    for bundle in sorted(p for p in PUBLISH_DIR.iterdir() if p.is_dir()):
+        dests = sorted(d for d in out_dir.glob(f"*_{bundle.name}") if d.is_dir())
+        assert len(dests) == 1, f"{out_dir}: {len(dests)} composes of {bundle.name}; compose set B there first"
+        verdicts.append(_verdict(dests[0], bundle))
+        print(f"{verdicts[-1].split(' ')[0]:9}  {bundle.name}  {verdicts[-1].partition(' ')[2]}".rstrip())
+    return 0 if all(v == "IDENTICAL" for v in verdicts) else 1

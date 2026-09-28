@@ -1,0 +1,274 @@
+# The parts-based N-voice core: the staged build plan
+
+**Status: PLAN, Phase C, 2026-09-28. Stage 0 only is built.** The companion of `nvoice_parts.md` ("the design",
+cited §n). The design says WHAT the core is and in which ORDER it lands (its §10: the rules, the stage table, the
+coordination, the decisions); this document says, stage by stage, what each commit touches, how its gate is run,
+which tests and documents it carries, and who owns every loose end. Where the two disagree, the design wins and
+this file is fixed.
+
+**Binding on every stage:** `workflow/way_of_working.md` (a written prediction, then ONE confirming compose; a
+surprise, a follow-on fault or a second recompose on one change is a hard stop), CLAUDE.md § Testing (targeted
+tests at the gate only, never the full suite; E008: no golden files and no new-versus-old assertion in `tests/`),
+§ Git (worktree, ff into master, approval before a commit), and the design's §10.0.
+
+---
+
+## 1. How every stage runs
+
+### 1.1 Before the stage
+
+1. **Rebase** the stage's branch onto master (`git rebase master`, the tree clean). Master moves daily.
+2. **Re-read the stage's sites** at the new tip. A site's line number is a lead, never a fact (design §9).
+3. **Read the coordination state** (design §10.5): #0527, cello C4, the cello-bow lane, A3b.
+4. **Write the prediction** into the stage's working notes (`output/nvoice_parts/<stage>/prediction.md`,
+   gitignored): every file expected to differ in the Q1 compose, and why; every refusal expected; every published
+   piece the stage moves; for a note-moving stage, which pieces move and what the listener will hear.
+
+### 1.2 The Q1 read (the gate's one compose)
+
+The same sets are composed in the tree BEFORE the stage and the tree AFTER it, in the PERFORMED mode (it writes
+`.note`, `.mid` and `.human.mid`, a superset of a mechanical compose's outputs), then diffed byte for byte:
+
+```
+.venv\Scripts\python.exe tools\q1.py compose <scratch>\before <SETS> --tree <before-checkout> --performed
+.venv\Scripts\python.exe tools\q1.py compose <scratch>\after  <SETS> --tree <after-checkout> --performed
+.venv\Scripts\python.exe tools\q1.py diff <scratch>\before <scratch>\after
+.venv\Scripts\python.exe tools\q1.py published <scratch>\after
+```
+
+- **The before tree** is a second checkout of the branch's parent commit (a detached worktree made for the read,
+  pruned after it). Never `git stash` in a worktree.
+- **`<SETS>`** is "all sets" (design §10.0): N2, B, P, A, AA, I, X, CN, CS, C, V, S, P13, R, L, T, T5, K. The
+  dances are never composed (shelved); the five periodic machinery tests are their gate at every stage that
+  touches code the periodic Form runs (K1, K3, K6, K9, K11). A CN (canon) move is a hard stop at every stage.
+- **An undeclared difference is a stop** (design §11). A declared difference that does not appear is a stop too.
+- **Q1's folders** live in the scratchpad and are deleted after the read; nothing in `tests/` compares new with
+  old (E008).
+
+### 1.3 The witness (restatement stages K1-K12 and W only)
+
+Before a stage switches a call site from a rank read to a part read, the part function runs BESIDE the rank one on
+every call, asserting they agree, over the plan-only mirror (`tools/nvoice_plan_read.py`, 82 plans), over the
+stage's Q1 composes, and (K11) inside the periodic machinery tests. **It is transient scaffolding:** written, run,
+and removed before the stage's commit. A witness firing on any keyboard formation is a hard stop.
+
+### 1.4 The gate, in order
+
+1. The witness (restatement stages), then removed.
+2. The Q1 read (§1.2).
+3. The stage's targeted tests (its card names them), each new checker with its must-reject fixtures (E007).
+4. Lawcheck on every new or edited `.py` (`workflow/tools/lawcheck/lawcheck_run.py <files>`), and **M008 measured
+   directly** on each (`check_m008._statement_lines`; the hook's `gitdate` gate can fail open).
+5. `workflow/tools/validate.py`.
+6. **A note-moving stage only:** the checker's `error_count` at zero on every moved piece (E010), then Bob (blind,
+   with the FORMATION line from `tools/formation_line.py`, K1 on, through the multi-part read protocol), reading
+   each moved piece BESIDE its pre-stage piece under the same prompt (the S1 method, `prelude_voices.md` §5.5): a
+   fault present in both is inherited -- reported, never ending the stage; only a fault the stage introduced
+   refuses it. Bob is asked the rubric's standing questions, in the same words, of every piece read (design §8.3).
+   Then Chaz. The operator hears renders only for what Bob cannot read (timbre, pan, same-family following), as
+   an asynchronous veto. E011's 2% screen binds no ruled or listener-named move (design §10.2, §10.6).
+7. **Log** (`.venv\Scripts\python.exe workflow\tools\log.py "title"`, body on stdin).
+8. **Commit on the operator's approval**, then ff master per `git_sop.md`.
+
+### 1.5 Doc drift
+
+Each stage rewrites, in its own commit, every passage its change makes false: the design's text of that stage,
+`prelude_voices.md` §0.1's row and the passage it points at, the Tier-1 terms it touches, the data readmes, the
+module docstrings. The grep for the old name is part of the gate.
+
+---
+
+## 2. Stage 0 (P0): the census, Q1, and the normative text
+
+**What it commits** (nothing under `src/`):
+- **The parts census.** `tools/nvoice_parts_census.py` (M008 opt-out: a reporting tool) and its siblings
+  `nvoice_parts_{address,fusion,homes,lead,pairs,piece,source}.py`, `nvoice_part_{facts,map,map_load,propose}.py`,
+  `nvoice_formation.py`, `nvoice_formation_load.py`, `nvoice_legacy_read.py`; `tools/nvoice_parts_census_test.py`;
+  data `data/selection/formations.yaml`, `data/selection/part_map.yaml` (the reviewed map),
+  `data/mined/nvoice/parts_census/{census.yaml,part_map_proposed.yaml}`; the spec
+  `docs/Tier4_Specs/nvoice_parts_census.md`.
+- **Q1.** `tools/q1.py` (with the performed pass, `--performed`, and a compose item's optional `consort`),
+  `q1_sets.py`, `q1_diff.py`, `tools/q1_test.py`; the sets `data/selection/q1_sets.yaml` (sets CN and CS added). Harvested from the paused `nvoice-s1` worktree's
+  untracked `output/q1.py`, per `git_sop.md`'s harvest clause.
+- **`tools/publish_folder.py`** `_PASSED_KEYS` gains `subject_library`, with its test in
+  `tests/publish_folder_test.py` (published 003 re-composes against its own imported library).
+- **The normative text** (Phase B step 1 and the critique's fixes): `nvoice_perceptual_target.md` §1.1-§1.4, §2,
+  §5 amended; `workflow/bob.md` (the FORMATION line, part-based multi-voice checks); `vocabulary.md` §4-§5;
+  `definitions.md` §10 and Lead Voice; `axes.md`'s lead row; `ontology.md`; `laws.md` L004 and M011 (proposed
+  text); `register_authority.md` §4.2; `nvoice_readiness.md`'s amendments; `prelude_voices.md` Revisions 11-12 (§0.1
+  and the markers) and §9 "Ruled 2026-09-28"; `metric_parallels.md` §5 and its C2 status;
+  `data/consorts/recorder_trio.yaml`'s comment.
+- **The design and this plan:** `docs/Tier3_Design/nvoice_parts.md`, `docs/Tier3_Design/nvoice_parts_build.md`;
+  and the harvested S2 plan as a record, `docs/Tier3_Design/prelude_voices_s2_plan.md` (the only specification of
+  the S2 items the core harvests).
+- **`workflow/todo.md`:** the humaniser rubato drift and the edit-guard false positive ("todos for later").
+
+**Gate:** lawcheck and M008 on every new or edited `.py`; `validate.py`; the targeted tests
+`tools/nvoice_parts_census_test.py`, `tools/q1_test.py`, `tests/publish_folder_test.py`. No compose: nothing under
+`src/` changes, so no note can move.
+
+**P1, then:** rebase onto master; re-run the site scan (design §9.4); re-take every set's baseline; re-read set B
+against the bundles and N2 against the approved referent; report to the operator which master commit moved what.
+Known at writing (design §9.4): 007 refuses on master (its brief names the renamed `sinfonia_trio`); 010 is new;
+`46703295d` plausibly moved 004, 005 and the approved invention C/1000.
+
+---
+
+## 3. The stage cards
+
+Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **Docs** (rewritten in the commit),
+**Coordination**, and anything the row leaves implicit. "All sets" and the performed pass are §1.2's.
+
+### K0 Formation data, dark
+- **Tests:** `tests/formation_load_test.py` (every refusal of design §2.2, each with its must-reject fixture);
+  `tests/formation_consorts_test.py` (every consort names a formation whose part count equals its row count, and
+  no consort row carries `actuator:` on a `band: body` part yet); the M011 lint's fixtures in `lawcheck_test.py`;
+  the instrument loader's refusal of a file without `label:`.
+- **Docs:** `data/formations/_readme.md`; `data/consorts/_readme.md`; `data/instruments/_readme.md` (`label:`);
+  `grammar.md` (the formation and consort productions); `laws.md` M011 "Enforcement, owed" -> the lint (K0) and the
+  swap test (K12).
+- **Coordination:** the cello-bow lane edits `flute_cello.yaml`, `violin_cello.yaml` and `data/consorts/_readme.md`:
+  land after it where they overlap.
+
+### K1 Bodies and scoring from the formation
+- **Tests:** the scoring tests that construct scorings (`tests/*scoring*_test.py`, `consort_hand_binding_test`,
+  `consort_mix_test`, `instrumentation_playability_test`); the `consort_actuators` refusal re-scoped (a `band: own`
+  double binding still refused, a `band: body` shared seating admitted); `tools/formation_line_test.py` (the design
+  §8.3 literal lines read from a DATA fixture, character for character, and the tool run on every shipped
+  consort); the engraved-label and brace-group tests (`output` tests reading `instrument_label`); every instrument
+  file carries `gm_program`; the kept tools' tests (`census_nvoice_seats_test`, `nvoice_finals_census_test`); the
+  five periodic machinery tests; the lint (allow-list shrunk).
+- **Witness:** over EVERY consort file (design §10.0).
+- **Docs:** `prelude_voices.md` §4.10 (its §0.1 row); `consort_hand_binding.md` (the scoring path);
+  `src/common/_readme.md`; `workflow/runbook.md` gains the MULTI-PART blind-read protocol (design §8.3; the solo
+  protocols untouched); each instrument file given `gm_program: 6` flags it as data debt.
+- **Split first:** `driver_pipeline.py` (76 statements) before the default-binding branch.
+
+### K2 Owners are parts
+- **First:** the S2.4 byte-inert splits (`common/domain_owner_schedule.py`, `planner/owner_clock.py`), their own
+  Q1 read.
+- **Tests:** `device_schedule_owner_test`, `owner_schedule_same_tree_test`, `texture_plan_test`,
+  `texture_trace_test`, the preset loader tests; the kept tools' tests (`tools/nvoice_plan_blocks_test.py`,
+  `texture_grammar_test.py`, `nvoice_s2_clock_test.py`).
+- **Deliverable:** `tools/nvoice_parts_ours.py` (the census ruler on our plans, through the plan mirror) and its
+  every-part and mark REPORT over N2, to the stage log (Chaz and the operator; never Bob).
+- **Coordination:** #0527 must have landed (or been dropped) first (design §10.5).
+
+### K3 Roles from the texture plan
+- **Tests:** `texture_plan_test`, `solo_tacet_test`, `span_render_loop` tests, the mix resolve tests; the harvested
+  S2.14 fixture (a texture whose runner differs from what `span_roles` would derive renders on the texture's); the
+  five periodic machinery tests (the mix module they run).
+- **Docs:** `prelude_voices.md` §2 (its §0.1 row); `render_mix.md` §4.1 (the lead source).
+
+### K4 Seat targets by part · K5 Pair policy by class · K6 Foundation and closes by part
+- **K4 tests:** `figure_register_trajectory` tests, the preset loader (the `seat_targets` key refused for a part
+  the formation lacks); the kept tools that imported `BASS_LED_SUPPORT_LIFT` (`census_nvoice_seats`,
+  `plan_census_arch`), re-pointed to the preset's `principal_lift`.
+- **K5 split first:** `register_script_costs.py` (80) by S2.4's `DPSpan` and imitative-span moves, and
+  `register_ledger_build.py` (69). **Tests:** `register_ledger_test`, `plan_invariants_register` tests,
+  `spun_peer_test`, the families' side tests. `SpanRoles` retired, its tests removed with it.
+- **K6 tests:** `root_pin` tests (master's `episode_root_pin_test` included), `final_seat_test`,
+  `close_coverage_guarantee_test`, `cadence_retrieval_test`; the five periodic machinery tests.
+
+### K7 Frame homes by part
+- **Tests:** `register_frame_test` (the re-keyed artefacts, every value equal field by field), the rung-0 redraw
+  kept (a fixture whose first draw fails feasibility composes from its sub-seed).
+- **Docs:** `data/mined/_readme.md`; `register_authority_specs.md`'s rank-row schema; the re-keyed writer's header.
+
+### K8 The S2 removal commit
+- **Tests:** `register_frame_test`, the S0 census tools' tests that read the 3-rank artefact
+  (`census_nvoice_seats_test`, `nvoice_finals_census_test`), each through the tools-side reader (design §9.1 S43).
+  `R8_HAND_SPAN` stays in `constants_texture` until KB3 (no formation carries a hand span before it).
+- **Docs:** `prelude_voices.md` §9 item 8 marked EXECUTED; §4.3 RegisterFrame; `harpsichord.yaml`'s reach header.
+
+### K9 Output by part
+- **Tests:** the checker kinds' must-reject and must-pass fixtures (BWV 1039/2 bars 6-15 must pass); the
+  `pair_default` callers' verdicts unchanged on their existing tests (`certify`, `certify_slice`,
+  `episode_exchange`, `entry_planner`, `weave_gate`, the subject statement gate); `tools/bob_sheet_test.py`; the
+  staff layout and stereo tests; the five periodic machinery tests.
+- **Calibration first:** the four new kinds on Bach through the census part map (design §5.4), before their tier.
+
+### K10 Imitative path by part, restated · W Weave by part, restated
+- **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the
+  `lead:` block's loader refusals, `brief_resolver` tests for the block.
+- **W tests:** the weave's tests (`weave_*_test.py`); the rest pass's targets by part.
+
+### K11 The periodic Form by part, restated (the dances, shelved)
+- **Gate:** no compose. The five machinery tests (`tests/{gait,periodic,render_outputs,tempo_term,assembly}_test.py`),
+  the witness inside them.
+
+### K12 Close-out
+- **Tests:** the lint over `src/` with an empty allow-list; the swap test and its must-reject fixture (a literal
+  apex), the keyboards exempt by name; the kept tools re-pointed off `voice_layout`'s rank API (a tools-side rank
+  vocabulary on `constants_rank`), and their tests. The dormant surface package and the unused `instrumentation:`
+  key path go with their brief fields; the prediction DECLARES the `.brief` diffs (every `.brief` loses
+  `surface: null`; the consort-less genres' lose `instrumentation: null`).
+
+### M1 · M2 · M3 · A3b · M4 (the ruled note-moves)
+- Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter
+  first. The design's rows carry the declared moves, published pieces included; each moved piece goes through §1.4
+  step 6. **M2's instrument** is set T5 plus the plan census re-read at M2's start.
+
+### T1 · T2 · T3 · KB3 · O · R4 · KB4
+- As the design's rows. **T1 is designed at its start** (the `cross` mechanism under design §12 item 16's three
+  constraints, the per-station role plan, the woven homes' draw before the subject draw and the arch gate's
+  two-end rule, the `PresenceRest`); its dark census over trio seeds 1-24 comes before any trio compose. **KB3**
+  writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
+  `keyboard_3.yaml`. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
+  at its strict 79, preregistration and topic) before promoting `keyboard_4v`.
+
+---
+
+## 4. Coordination
+
+The design's §10.5 is the authority (the #0527 overlap by file and stage; cello C4's sets C and V; the cello-bow
+lane's files). A content conflict in the same function is a stop: coordinate, never force.
+
+---
+
+## 5. The fates of S2 (ruled 2026-09-28, item 8, and the unbuilt plan)
+
+The unbuilt items' specifications are the committed record `docs/Tier3_Design/prelude_voices_s2_plan.md`.
+
+| Item | State | Fate |
+|---|---|---|
+| S2.0 `ca1b80b1b` | on master | KEEP: tools reusable; its rank-keyed data stays staged as keyboard-formation evidence (nothing reads it) |
+| S2.1 `c53037a29` | on master | KEEP: the N=3 clock measurement is keyboard evidence; the `rotation` law does not read it |
+| S2.1b `8a287f6c1` | on master | KEEP |
+| S2.2 `1e40445de` | on master | K8 REMOVES the three-rank frame's phi and rank floors and the "inner seat" framing of `playability_inner_seat`; KEEPS the tool ports, the renames, the slice check, the imputed flag; `R8_HAND_SPAN` stays in `constants_texture` until KB3 moves it into `keyboard_3.yaml`'s `hand_span` |
+| S2.2b `dd44bf99f` | on master | KEEP as keyboard evidence |
+| S2.3 | uncommitted (`nvoice-s1`) | NOT committed. Its generic `BackedOffTable` / `GrammarLevel` type and loaders are copied into this worktree's `output/nvoice_parts/harvest/s2_3/` (with `s2_3_reports.md` beside it) and harvested at T1, re-keyed by part and role; its rank-keyed tables are dropped |
+| S2.4 (M008 splits) | unbuilt | HARVESTED at K2 (and its register splits before K5): byte-inert moves |
+| S2.5 (preset schema, measured clock) | unbuilt | DROPPED: the N=3 clock is the `rotation` law with tenure-drawn turns; the preset's new fields are the design's (§4.1, §6.2) |
+| S2.6 (R14 union inner seat) | unbuilt | DROPPED: replaced by `band: body`, the union Instrument of a hand-free part and `hand_of` (KB3) |
+| S2.7 (3-rank frame draw, phi) | unbuilt | DROPPED: phi retires; the middle's frame is an `artefact_row` |
+| S2.8 (secondary types, role draw) | unbuilt | RE-KEYED at T1/KB3: the types reusable; the draw's key (runner rank) becomes (runner part, principal role, device) |
+| S2.9 (hold patterns, rhythms, entry offsets, quality owners) | unbuilt | RE-KEYED at KB3: role-based, keyed by part |
+| S2.10 (pedal runner seat, runner lanes) | unbuilt | HARVESTED at KB3 (byte-inert extraction) |
+| S2.11 (phi home, companion arcs) | unbuilt | phi DROPPED; the arcs RE-KEYED at KB3 from each part's own home |
+| S2.12 (joint secondary DP nodes) | unbuilt | the node shape HARVESTED at KB3; its `companion_runner` (rank floors) and `a4` rows replaced by `order_pairs()` rows and `body_reach` |
+| S2.13 (ledger, per-rank bounds, lanes, trace) | unbuilt | RE-KEYED at KB3 by part; `WindowLane.members` / `quality_owner` harvested |
+| S2.14 (render reads SpanTexture) | unbuilt | HARVESTED at K3 |
+| S2.15-S2.17 (dark reporter, `prelude3.yaml`) | unbuilt | REPLACED by KB3's dark plan check with `tools/nvoice_parts_ours.py`, and the prelude genre's `voice_counts` (design §2.5): no `prelude3.yaml` |
+
+---
+
+## 6. Loose ends and their owners
+
+The design's §10.4 is the authority. In short: #0415 -> M1; the imitative seats' metric-parallels pricing -> M3;
+the beat-parallels simulator -> M1; `archive/swell-lift`, `_archive\swell-lift` and the empty `swell-a3b` worktree
+-> A3b; S2.3 -> T1 (harvest copied); `nvoice-s1` pruned when the operator closes the paused "Continue S2" session;
+`_archive\cello-c2` -> the cello C4 session; the humaniser rubato drift and the edit guard -> `workflow/todo.md`;
+the organ pedal actuator -> O; the voice-count ruling's Tier-1 text -> KB3, its owed items -> the first imitative
+stage needing a second count; the `cross` mechanism -> T1's design; published 007's brief -> the operator.
+
+---
+
+## 7. Decisions, and what is left for the operator
+
+The design's §10.6 lists every owed question with its disposition under the operator's 2026-09-28 delegation.
+Left for him: the recorder bass floor (R4, with Bob's read), and his ratification of three texts now in effect under
+the delegation -- M011's wording (with its `src/` lint scope and the swap test's scope, the keyboards exempted by
+name), the perceptual target's [proposed 2026-09-28] readings, and `bob.md`'s multi-voice rewrite. Kept under his
+own ruling, with the conflict stated: fig13 (Q4) holds two doubtful or arranged movements. Everything he may overrule is marked "decided" there, with its
+reason.

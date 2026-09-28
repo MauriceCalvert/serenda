@@ -28,7 +28,9 @@ from publisher.publish import Published, publish_piece
 
 _HUMAN_MID: str = ".human.mid"
 # The brief keys a compose's inline flags set (compose_brief_args.brief_dict_from_args), passed
-# back as they were resolved. None or empty means the flag was not given.
+# back as they were resolved. None or empty means the flag was not given. `subject_library` is one of
+# them (`--subject-library`): without it a stem pinned from the imported library re-composes against the
+# committed one, which refuses the pin (published 003 is such a piece).
 #
 # Plus `metre`, which no flag sets and the SEED draws (#0478). A drawing genre re-draws it from the
 # palette, so a published piece reproduced only while that palette was unchanged -- and it changed
@@ -37,8 +39,8 @@ _HUMAN_MID: str = ".human.mid"
 # rather than relying on a draw, and a metre the genre can no longer render refuses by name instead
 # of failing the byte-identity check below with a different piece in hand.
 _PASSED_KEYS: tuple[str, ...] = (
-    "genre", "home_key", "affect", "consort", "title", "subject_stem", "realizer", "intricacy",
-    "borrow_mine", "metre",
+    "genre", "home_key", "affect", "consort", "title", "subject_stem", "subject_library", "realizer",
+    "intricacy", "borrow_mine", "metre",
 )
 logger: logging.Logger = logging.getLogger("publish_folder")
 

@@ -219,22 +219,31 @@ Three tiers, kept distinct to avoid confusion:
 Voices are **0-based** — the sole exception to the 1-based convention
 (see §17). This is retained to avoid confusion with DAW track
 numbering, where a 1-based voice index would collide with the
-tempo track displayed as track 1. Voice 0 = highest (soprano);
-voice N-1 = lowest. Voice 0 does not mean "the subject voice";
-the lead voice is identified by `EntrySpec.lead_voice`.
+tempo track displayed as track 1. **Voice `v` is the formation's part
+`v`** (its index in the consort / instrumentation, `vocabulary.md` §5) —
+a PART, never a pitch rank (operator ruling 2026-09-28, the parts ruling).
+Within one body the parts are listed upper hand first, so a keyboard's
+voice 0 is its right hand; between separate players the index names the
+part and says nothing about which sounds higher at any moment (two flutes
+cross). Voice 0 does not mean "the subject voice"; the lead voice is
+identified by `EntrySpec.lead_voice`.
+
+**Until the parts core lands the engine still reads index as rank** — voice 0
+the highest, N-1 the lowest — at the sites `nvoice_parts.md` lists; each is
+converted inside that build, never left for later. At N = 2 on a keyboard the
+two readings coincide.
 
 ### Track numbering
 
 | Voice | `.note` track | MIDI track | DAW display (1-based) |
 |---|---|---|---|
-| `v` (0 = top … N-1 = bottom) | `v` | `v + 1` | `v + 2` |
+| `v` (the formation's part `v`) | `v` | `v + 1` | `v + 2` |
 | — (tempo) | — | 0 | 1 |
 
 The mapping is arithmetic and arity-general: voice `v` occupies `.note` track `v`,
-MIDI track `v + 1` (the tempo track is MIDI track 0), and DAW display `v + 2`. At
-the current 2-voice scope voice 0 is the soprano and voice 1 the bass, so the bass
-appears as DAW track 3 — not a bug. At N voices voice 0 is the top line, voice N-1
-the bass, and voices 1…N-2 the inner voices.
+MIDI track `v + 1` (the tempo track is MIDI track 0), and DAW display `v + 2`. On a
+two-hand keyboard voice 0 is the right hand and voice 1 the left, so the left hand
+appears as DAW track 3 — not a bug.
 
 ---
 
@@ -981,20 +990,19 @@ genre YAML → `function_map:`.
 
 ### Lead Voice
 
-Which voice carries the lead. Voice indices follow §10 (0 = top … N-1 = bottom).
+Which PART carries the lead. Voice indices follow §10: an index names a part of the
+formation, never a pitch position (the parts ruling, 2026-09-28).
 
 | Value | Meaning |
 |---|---|
-| `0` | Voice 0 (the top voice) leads |
-| `i` (`0 < i < N-1`) | Voice `i` (an inner voice) leads |
-| `N-1` | Voice N-1 (the bass) leads |
-| `null` | No single lead — all voices equal |
+| `v` (`0 <= v < N`) | Part `v` leads — whichever part it is, wherever it sounds |
+| `null` | No single lead — all parts equal |
 
 The concrete field `EntrySpec.lead_voice` is a voice index in `0..N-1` (never
 `null`, validated by `plan_invariants_checks`: `0 <= lead_voice < voice_count`);
 `null` is the abstract `lead`-axis "equal" value (`axes.md` §6), used at the
-axis / treatment level, not a field value. At the current 2-voice scope this
-reduces to {`0` = upper leads, `1` = lower leads, `null` = both equal}.
+axis / treatment level, not a field value. On a two-hand keyboard this reads
+{`0` = the right hand leads, `1` = the left hand leads, `null` = both equal}.
 
 ---
 

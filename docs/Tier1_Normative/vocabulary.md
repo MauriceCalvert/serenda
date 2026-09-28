@@ -80,10 +80,12 @@ of the BWV slice give it (operator ruling, 2026-08-03).
 ## 4 · Voice, Beat — not containers
 
 - **Voice** — a tracked line, and the one **orthogonal** axis: the lines run in
-  parallel through the whole spine. *Definition:* a voice is its **role** and its
-  **pair(s)**, not its register name — at N voices a voice pairs with every other voice,
-  and each pair's relation policy (crossing, spacing) is keyed by **body topology**
-  (shared body strict, distinct bodies idiomatic — L004, #0103). *Voice count:* the
+  parallel through the whole spine. *Definition:* a voice is a **part** (§5: one line bound to
+  one actuator, an instrument or one hand) with its **role** and its **pair(s)**, never its
+  register name or rank — at N voices a voice pairs with every other voice, and each pair's
+  relation policy (crossing, spacing) is keyed by **body topology** (shared body strict,
+  distinct bodies idiomatic — L004, #0103). Roles (lead/runner, companion, hold, tacet) rotate
+  over EVERY part (operator 2026-09-28: *"each recorder gets a crack of the whip"*). *Voice count:* the
   number of voices is a genre-level structural scalar — `voice_count`, set in the genre
   YAML and validated to {2, 3, 4} by `brief_resolver_genre` — not a drawable axis and
   never varied within a piece (`axes.md` §6/§8). The historical duet is 2, the keyboard
@@ -122,6 +124,27 @@ of the BWV slice give it (operator ruling, 2026-08-03).
 - **Instrumentation** — the **mix-free** voice→instrument assignment the planner sees
   (voice *i* → instrument). May be given inline or projected from a consort; it carries
   no render field, so no mix value can perturb the engraved octaves. *(Was `forces:`.)*
+- **Part** (2026-09-28, the parts ruling) — one line bound to one **actuator**: an instrument, or
+  one hand of a keyboard -- or, for a HAND-FREE keyboard part (`nvoice_parts.md` §2.3, keyboard N=3
+  on), its body's hands, one chosen per chord window. The engine's *voice* IS a part (§4). A part keeps its identity when it
+  crosses another and is **never** its register rank: "the top voice" names a pitch position at a
+  moment, not a part. *(Not the orchestral "part" = everything one performer plays: that is a
+  **body**'s parts.)*
+- **Actuator** — one producer of sound. In the engine: an instrument, or one hand of a keyboard
+  (`data/instruments/*.yaml` → `actuators:`). In the corpus: a `tActuator` row (a MIDI track or
+  channel), which is NOT a part until the reviewed part map says so — a file carries doublings,
+  realisations and registration copies (`nvoice_parts.md`, the parts census).
+- **Body** — the **performer** (L004). Two parts share a body iff ONE player plays both: a keyboard's
+  two hands. Separate instruments are separate bodies, **identical instruments included** (two flutes
+  are two players), and the two **manuals of one organ count as separate players** (operator
+  2026-09-28: *"organ manual = separate player"*). Order between parts is kept within a body;
+  between bodies crossing is texture.
+- **Formation** — the ENSEMBLE CLASS read as PLAYERS: which parts, on which bodies, each part's
+  function and home source, which players share a home, and each body's own constraints — a keyboard,
+  an obbligato, a trio sonata, a consort (`data/formations/`). It names NO instrument: a **consort**
+  binds each part to an instrument and actuator (hand) and carries the mix (`nvoice_parts.md` §2.1).
+  Data, never code (M010, M011). The planner composes for a formation; the keyboard is ONE formation,
+  with extra constraints (two hands, span, staves), not the model of all N-voice writing.
 
 ## 6 · Pitch-span: Compass · Ambitus · Tessitura · Register  [canonical]
 

@@ -26,9 +26,16 @@
 # the piece."* He also found the BASS the busiest voice of the three -- 138 notes against the
 # lead's 130 -- because recorder_bass could not get out of the way under a floor of 53.
 #
-# DO NOT RE-PROPOSE the soprano. It is measured, not a matter of taste: three sizes of recorder
-# are only three bands if the sizes STEP, and soprano-over-alto is a fourth, not a step. The
-# tenor is what makes A/T/B a consort rather than a doubled treble.
+# THE SOPRANO BAN IS LIFTED, PERMANENTLY (operator ruling 2026-09-28, the N-voice parts ruling).
+# This file used to say "do not re-propose the soprano": soprano-over-alto is a fourth, not a step,
+# so under the old rank rule the two could not be two bands. That reading was rank-shaped. Between
+# separate players crossing is texture (nvoice_perceptual_target.md sec 1.1 as amended), and the
+# parts census shows closeness is Bach's normal state: his trio trebles sit within an octave 91% of
+# the time. What refused S/A/B was collision -- 15 outright unisons; the A/T/B that replaced it still
+# sits its top pair on one note 19.5% of the time against Bach's 6% (the census ruler, same seed) --
+# and parts never given a turn, which the parts core plans against. A soprano
+# recorder may be scored again. This A/T/B file stands as it is, and the tenor still makes it a
+# stepped consort.
 #
 # Adjacent compasses still OVERLAP, so the imitative grammar can interweave them
 # (`driver_pipeline._assert_compass_overlap`, 7-semitone floor): alto/tenor share [65,83] = 18

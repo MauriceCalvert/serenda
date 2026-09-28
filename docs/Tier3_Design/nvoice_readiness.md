@@ -23,6 +23,28 @@ memo (`tenth-doubling-3voice-onramp.md`), the acceptance-instrument turning poin
 (`serenda-acceptance-instrument-turning-point.md`), and `task_803900f8`. Grep that
 directory before declaring a reference dead.
 
+> **AMENDED 2026-09-28 — the PARTS ruling (operator).** *"n-voice is not just keyboards. in a
+> 4-recorder consort, each recorder gets a crack of the whip as the piece evolves and voice-crossing is
+> not only permitted but often desirable."* The N-voice core is rebuilt around PARTS
+> (`docs/Tier3_Design/nvoice_parts.md`, which now carries this campaign's direction): a voice is a part
+> bound to an actuator (an instrument, or one hand), never its register rank; roles rotate over every
+> part; crossing is kept strict only within one body, and between separate players it is texture. The
+> perceptual target §1.1 is amended to match. The same day's rulings, recorded where they bind:
+> - **R1.4 is SUPERSEDED** by formations as data on one path; the first formation built on the core is
+>   the **trio sonata** (two identical trebles and a bass, three players).
+> - **R3.6 is ANSWERED:** other composers' ensemble data is **evidence only**, never pooled into a
+>   mined value.
+> - **An organ's manuals are separate players**, and identical instruments are separate bodies
+>   (R4.1's `body:` override is therefore required, not optional).
+> - The recorder-consort **soprano ban is lifted, permanently** (`data/consorts/recorder_trio.yaml`).
+> - **Figure memory** (Bob's first-ranked S1.6 fault) is **built inside the new core**, as its own
+>   note-moving stage.
+> - **A3b** (the swell's second running voice) stays paused until the core exists.
+> - The S2 fates are agreed (`nvoice_parts.md`).
+>
+> Lines below that the ruling overtakes carry an `[amended 2026-09-28]` note; the rest of this record
+> stands as history and as the authority for what it does not touch.
+
 ---
 
 ## 0 · What READY means
@@ -42,7 +64,9 @@ From #0151 §Acceptance, extended by §6.8. READY = all of:
    requires both.
 
 **4 voices** is a second pass of R5/R6 after 3 passes: per §6.9, quatuor = trio + one more
-pair class; the register shapes don't move; the solver rebuild and data dominate.
+pair class; the register shapes don't move; the solver rebuild and data dominate. *[amended
+2026-09-28: under the parts core N = 2, 3 and 4 are one path, each formation data — not passes
+stacked on a three-voice build; `nvoice_parts.md`.]*
 
 ## The two laws over everything
 
@@ -146,7 +170,8 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   where each voice sits, what shapes each phrase, what a hand-off sounds like. The
   already-ratified requirements seed it (operator, June 2026): **register separation**
   (lead on top, bass under, inner between, stable spacing — never pull a follower into
-  the lead's register); **role stability** (one voice leads a recognizable line over a
+  the lead's register; *[amended 2026-09-28: within one body only — between separate players
+  crossing is texture]*); **role stability** (one voice leads a recognizable line over a
   span; a hand-off is a deliberate audible event, not a per-phrase hop); **prominence
   hierarchy** (the lead genuinely stands out, supports recede); **call-and-response in
   time and register**, not interleaved in the same bars. Density is a refuted proxy;
@@ -172,8 +197,10 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
   it from the ear-refused fill (TV-2/T1b) is exactly this: it is the SUBJECT, not a reactive middle.
   The finer split (subject vs countersubject vs free; prime/inverted/stretto) is still owed to R3.3's
   subject data, but the material's SHAPE is ruled.
-- **R1.4 — Choose the entry texture** (operator decision) — **RESOLVED 2026-08-28: (b) KEYBOARD
-  SINFONIA.** The operator chose the keyboard sinfonia at Gate R1a. So the campaign builds the
+- **R1.4 — Choose the entry texture** (operator decision) — **SUPERSEDED 2026-09-28** by the parts
+  ruling: formations are data on one path, and the first formation built on the core is the trio
+  sonata (`nvoice_parts.md`); the keyboard sinfonia and prelude continue as the keyboard formation.
+  The record below is kept. **Was RESOLVED 2026-08-28: (b) KEYBOARD SINFONIA.** The operator chose the keyboard sinfonia at Gate R1a. So the campaign builds the
   three-voice keyboard sinfonia (15 sinfonias genre-addressable since #0252; 109 three- / 50
   four-actuator strictly-mono keyboard movements minable, R3.2). This commits the campaign to the
   two new planning dimensions the sinfonia needs — **voice→hand assignment (R4.2)** and **presence /
@@ -196,7 +223,16 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
     authored, ear-gated decision.
   - **(c) Stepped consort trio** (three equal melody voices) — TV-3's preserved lessons:
     same-register forces cannot separate (the flute/oboe-d'amore/bassoon stepping record);
-    same-family timbres blend even at zero errors (timbral-contrast memory).
+    same-family timbres blend even at zero errors (timbral-contrast memory). *[amended
+    2026-09-28: the FIRST lesson was read off our engine's output, whose parts COLLIDED -- the record's
+    own words: "flute and oboe collide in one register" (the flute + plain oboe + bassoon set, TV-3,
+    2026-06-25); a second, separate instance is the current `recorder_trio` (the parts census: 19.5%
+    unison against Bach's 6%). In Bach, same-register parts separate by material and rhythm. The SECOND lesson STANDS: it is the operator's ear on our own 0-error
+    renders (`violin_cello` and the three-wind trio heard "mushy", confirmed "inherent to the
+    pairing, not a composition fault"). Beside it, as NEW evidence and not a refutation, his ear on
+    Bach renders heard same-family crossing clearly — two flutes, four violins (2026-09-28). So
+    same-family followability stays his ear's, and the timbral-contrast lesson still bears on a
+    same-family consort (two flutes, four recorders).]*
     Corpus-starved (telemann: 6 clean duo movements vs HULL_MIN_POPULATION=16; legacy DBs
     channel-lossy, unsegmented, harmony-free) — external data debt, needs R3.6.
   - **(d) Trio: 2 upper voices + continuo** (the trio-sonata shape) — §6.9's analysis:
@@ -205,7 +241,8 @@ The FIRST act of any N-voice campaign, mandated by `planner_authority_rejected.m
     §4.3's bass-function line in degenerate all-root form); the equal upper pair is an
     imitative pair reclassed **order-row-free** in the ledger (R5.4) plus the layered-bass
     variant of the solver rebuild. Two same instruments (2 violins) conflate to one body
-    today — needs R4.1's per-voice `body:` override (data, not design).
+    today — needs R4.1's per-voice `body:` override (data, not design). *[amended 2026-09-28:
+    this is the formation built first.]*
   - Also rule the role of the **DCP-tenth doubling** (operator memo 2026-07-20: a
     certified, checker-clean mechanical third line, "make THIS the first move" when
     3-voice is wanted). It is a *display line*, not counterpoint; §6.9 (newer, in-repo)
@@ -316,7 +353,9 @@ unrelated changes, so it is its own housekeeping); `laws.md` E010 + `piece_check
   - **Spacing**: vertical spacing checking was *removed* by operator ruling on
     2-voice-ear grounds (`piece_checker_geometry.py`). Adjacent-pair spacing is a real
     3-voice fault class (the T1b record shows middle-voice spacing faults) — this needs an
-    operator **re-ruling**, not a silent reinstatement.
+    operator **re-ruling**, not a silent reinstatement. *[amended 2026-09-28: "adjacent" exists only
+    WITHIN a body (`register_authority.md` §4.2); between separate players the refusals are fusion and
+    collision, not spacing.]*
   - **Hidden octaves/fifths in the outer pair** (under-flagged today, no chord model).
 - **R2.7** Bob's rubric (`workflow/bob.md`): the Voice Density Check is calibrated to the
   2-voice subject/CS texture — extend it for inner voices in the same change.
@@ -405,8 +444,9 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   **REPORT LANDED 2026-08-29 (first pass, over the 15 keyboard Sinfonias) =
   `nvoice_r3_5_inner_voice_measurement.md`.** Findings (each traced to a number from R3.1's
   `feature_calc_inner.py`): (1) **register separation is TESSITURA, not ambitus** — the
-  treble>inner>bass central-band order holds 15/15, yet the inner's 2-octave range overlaps each
-  outer by ~15 st, so an N-voice model must separate by central band, never disjoint ambitus;
+  treble>inner>bass central-band order holds 15/15 *[amended 2026-09-28: a ONE-BODY fact — the
+  keyboard's voices invert 0.5% of the time, separate players 18-32% (the parts census)]*, yet the
+  inner's 2-octave range overlaps each outer by ~15 st, so an N-voice model must separate by central band, never disjoint ambitus;
   (2) **the sinfonia inner voice does NOT statically recede** — ~28% of onsets at the same finest
   currency as the outers (a near-co-equal imitative line, not a thin fill), so §1.3's prominence
   hierarchy is **dynamic** (rotating with the imitative entries), not a fixed lead+supports;
@@ -426,7 +466,10 @@ voice each (clarified 2026-08-27), which is exactly what R3.2 does.
   no-metre, BWV 826 excluded as a Partita-sinfonia outlier.)
 - **R3.6 — Ensemble corpus** (only if a consort entry is chosen): external data debt —
   new part-per-track imports; cross-composer pooling to reach n=16 collides with the
-  slice-is-the-category discipline and **needs an operator ruling** (§6.9).
+  slice-is-the-category discipline and **needs an operator ruling** (§6.9). **RULED 2026-09-28:
+  other composers' data is EVIDENCE ONLY, never pooled into a mined value.** The parts census
+  (`nvoice_parts.md`) reports each composer apart; below the floor a value is authored as a bound
+  and judged by ear.
 
 **EXIT:** the ratified entry texture's substrate set is mined, and the R3.5 report is
 accepted at Gate R1b.
@@ -442,7 +485,8 @@ accepted at Gate R1b.
   voice-clarity lever composition cannot supply: same-family consorts blend, the operator's
   standing observation); `flute_harpsichord` ships. **Still open:** the per-voice **`body:`
   override** in the consort row (two same instruments conflate to one body — data shape, not
-  design).
+  design). *[amended 2026-09-28: required by the parts ruling — a body is the performer,
+  identical instruments are separate players, and an organ's manuals are separate players.]*
 - **R4.2 — Per-bar voice→hand assignment** (keyboard N-voice only; **vanishes under an
   obbligato entry**): a register-coupled decision the RegisterScript is exactly the input
   for; hooks exist (`body_can_hold`, `vertical_veto`, the OD-2 schedule binding);
@@ -538,6 +582,8 @@ then the ear.
   `walk_targets`) become per-voice plans; the ROLE→VOICE trajectory re-keying (already in
   todo.md as its own ear-gated session) lands here at the latest. Under a trio entry
   (R1.4d), the equal upper pair's ledger reclass to **order-row-free** lands here too.
+  *[amended 2026-09-28: order-row-free is now the rule for EVERY distinct-body pair
+  (`register_authority.md` §4.2 as amended); the pair's rows are fusion and collision.]*
 - **R5.5 — Realizer**: a third line producer where exactly two exist today
   (`runner_bar`/`holder_bar`; the singular `SecondVoice` callback; the binary `SpanRoles`
   binding; `span_frame.py`'s own comment — "what leaves the inner seat free" — becomes
@@ -583,8 +629,8 @@ then the ear.
   including corridor clamps, whole-surface CP/SAT, tuned DP weights, hand-travel
   biomechanics, and the registral-dialogue event type — apply unchanged at N voices.
 - **Labels, grids, density as voice-differentiation mechanisms** — refuted perceptually;
-  differentiation comes from register separation, role stability, prominence, and
-  call-and-response.
+  differentiation comes from register separation (within one body), part identity (between
+  players), role stability, prominence, and call-and-response.
 
 ## Operator decision points (in order of arrival)
 
@@ -593,14 +639,17 @@ then the ear.
 2. **R0.3/R0.4** — is the 2-voice base solid; fates of the parked residuals.
 3. **Gate R1a** — perceptual target + entry texture (obbligato / keyboard sinfonia /
    stepped consort / trio-with-continuo), and the role (if any) of the DCP-tenth doubling.
+   **Entry texture SUPERSEDED 2026-09-28** (formations as data; the trio sonata first).
 4. **The fugue horizon** — "strictly 2-voice until fugues" is the recorded horizon and no
    fugue design exists; commission one or restate the horizon. **ANSWERED 2026-08-29 (with R1.5):
    the sinfonia IS the imitative destination; the imitative model carries it, designed in R5 — no
    separate fugue doc.**
 5. **Gate R1b** — the distinguishing statement + carrying model, after R3.5 reports. **PASSED
    2026-08-29: R1.3 = subject-bearing imitative line, R1.5 = imitative model, §1.3 = dynamic.**
-6. **R2.6** — the spacing re-ruling (spacing checking was removed by your own ruling).
+6. **R2.6** — the spacing re-ruling (spacing checking was removed by your own ruling). *[2026-09-28:
+   scoped to pairs within one body by the parts ruling; still owed there.]*
 7. **R3.6** — cross-composer pooling vs slice-is-the-category (only if a consort entry).
+   **RULED 2026-09-28: evidence only, never pooled.**
 8. **R6** — adopt (or not) the ranking/A-B acceptance instrument.
 
 ## Sequencing

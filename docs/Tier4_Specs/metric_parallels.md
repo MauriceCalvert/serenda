@@ -539,12 +539,16 @@ and no finding is filed without asking the operator.
    and 19 (A2/E4 to C3/G4, G3/D5 to Bb3/F5, both voices rising a minor third through one passing
    sixteenth, medium-high), which the class leaves out by this decision. Whether a named Bach-shaped
    instance outranks the Bach grounding is the operator's question, asked, not taken.]
+   [2026-09-28, RULED: the BACH PRECEDENT STANDS -- off-phase one-beat perfects stay outside the class.]
 3. **Pedal, gather, close and `spun_parallel` instances.** The seat cannot reach them. The checker
    reports them, and C0 lists them as unreachable.
 4. **Direct octaves** (prelude F_2 bar 7). They belong to the N-voice rule (d),
    `nvoice_checker_rules.md` §4, which is spec-only.
 5. **Whether the imitative seats, or the subject and episode solvers, should price the class.** The
-   inventions write it in 11 of 15 works (§1.2). This is the operator's question.
+   inventions write it in 11 of 15 works (§1.2). This is the operator's question. [2026-09-28, RULED
+   **YES**, against the recommendation: the invention, subject and episode seats price the class too. E011
+   does not bind (his ruling). **It has no design yet and no owner**; the N-voice parts build
+   (`nvoice_parts.md`) names its owner in its staged plan, since those seats are converted there.]
 6. **T3's census is not extended.** No ceiling is read for this kind.
 
 ---
@@ -687,5 +691,10 @@ render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_
   starting point (`serenda-wt\_archive\beat-parallels\c2r\variants.txt` / `.json`, V12's plan
   `c2b_plan.md` beside it -- held ONLY until the N-voice lane that owns the cure lands or drops it,
   then deleted); attempt 1's code and its registered predictions were deleted 2026-09-28.
+- **[2026-09-28, RULED] the cure rides the N-voice PARTS core.** Figure memory -- span-level planning of
+  the second voice -- is built INSIDE the new core (`nvoice_parts.md`), as its own note-moving stage after
+  the note-identical N=2 restatement; that stage is where this simulator is harvested, and the archive is
+  deleted when it lands. The 14 delegated decisions of §4 were RATIFIED the same day and are now the
+  operator's rulings.
 - **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
   instances Bob hears; the named sites stay residual, as they were before this lane.
