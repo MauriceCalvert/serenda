@@ -10,6 +10,7 @@
 # the violin's curved bridge holds it to double stops.
 
 name: viol_bass
+label: bass viol          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
 # General MIDI has no viola da gamba, so the bass viol renders through the
 # COMPATIBLE GM proxy Cello (program 42, 0-based) for a truthful-enough audition

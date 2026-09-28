@@ -7,8 +7,6 @@
 schema_version: 1
 sites:
   src/annotation/build_header.py: [harpsichord]
-  src/common/constants_cadence.py: [harpsichord]
   src/common/testing/dto_builders.py: [harpsichord]
   src/common/testing/service_builders.py: [harpsichord]
-  src/driver_capability.py: [left_hand, right_hand]
   src/exordium/exordium_octave.py: [right_hand]

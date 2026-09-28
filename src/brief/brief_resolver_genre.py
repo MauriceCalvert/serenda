@@ -162,7 +162,8 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
     # line that carries its own harmony -- the texture of Bach's cello preludes, which is neither
     # merged voices nor a voice-dropped duet. Every pair-scoped rule downstream no-ops at one voice
     # rather than refusing it (piece_checker's `_all_voice_pairs([0])` is empty), and the Forms that
-    # genuinely need a partner keep their own floor (keyboard_scoring, plan_episodes, the DCP solver).
+    # genuinely need a partner keep their own floor (the keyboard formations, plan_episodes, the DCP
+    # solver).
     if voice_count not in {1, 2, 3, 4}:
         raise ValueError(f"voice_count must be 1, 2, 3, or 4, got {voice_count!r}")
 

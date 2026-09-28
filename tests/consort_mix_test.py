@@ -1,6 +1,6 @@
 """Checks for the consort loader + the A005-boundary loader split (render_mix
 spec section 2 / test matrix rows 2-3). Every rejection ships a fixture it must
-throw on; row 3 pins that the planner-facing ConsortBinding carries no render
+throw on; row 3 pins that the planner-facing FormationBinding carries no render
 field, so a render value can never reach the engraving and perturb the .note."""
 import dataclasses
 from fractions import Fraction
@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from common.domain_formation import FormationBinding, PartBinding
 from mix.consort import (
-    ConsortBinding,
     ConsortMix,
     ConsortVoice,
     DuckTreatment,
@@ -26,13 +26,14 @@ _CONSORTS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "consort
 
 
 def _voice(index: int, **over) -> dict:
-    base: dict = {"index": index, "instrument": "recorder_alto",
+    base: dict = {"index": index, "part": f"line_{index + 1}", "instrument": "recorder_alto",
                   "profile": "harpsichord", "mix": "flute_concert"}
     base.update(over)
     return base
 
 
 _GOOD: dict = {
+    "formation": "trio_3",
     "voices": [_voice(0), _voice(1, instrument="recorder_tenor"),
                _voice(2, instrument="recorder_bass")],
     "balance": {
@@ -92,7 +93,7 @@ def check_rejects_bool_level_db() -> None:
     # YAML parse floats every field, as send does, so a `level_db: true` there
     # coerces to 1.0 -- the guard protects the programmatic construction path).
     with pytest.raises(AssertionError):
-        ConsortVoice(index=0, instrument="x", profile="y", mix="z", level_db=True)
+        ConsortVoice(index=0, part="p", instrument="x", profile="y", mix="z", level_db=True)
 
 
 def check_level_db_defaults_to_unity() -> None:
@@ -190,22 +191,23 @@ def check_rejects_missing_library_file() -> None:
 
 
 def check_binding_exposes_no_render_attribute() -> None:
-    names: set[str] = {f.name for f in dataclasses.fields(ConsortBinding)}
-    assert names == {"instruments", "actuators"}, (
-        "ConsortBinding must carry the compose-side instrument map ONLY (instrument stems and "
-        "the hand each keyboard voice binds); a render field here would break the A005 boundary"
+    assert {f.name for f in dataclasses.fields(FormationBinding)} == {"formation", "rows"}
+    assert {f.name for f in dataclasses.fields(PartBinding)} == {"part", "instrument", "actuators"}, (
+        "FormationBinding must carry the compose-side map ONLY (the formation, and each part's instrument "
+        "stem and actuator); a render field here would break the A005 boundary"
     )
+    binding = load_consort("recorder_duo", voice_count=2)[0]
     for forbidden in ("pan", "pans", "send", "sends", "level_db", "levels",
                       "balance", "mix", "mixes", "profile", "profiles",
                       "reverb_room", "reverb_rooms"):
-        assert not hasattr(ConsortBinding(instruments=("x",), actuators=(None,)), forbidden)
+        assert not hasattr(binding, forbidden) and not hasattr(binding.rows[0], forbidden)
 
 
 def check_load_splits_into_two_surfaces() -> None:
     binding, mix = load_consort("recorder_duo", voice_count=2)
-    assert isinstance(binding, ConsortBinding) and isinstance(mix, ConsortMix)
+    assert isinstance(binding, FormationBinding) and isinstance(mix, ConsortMix)
     assert binding.instruments == ("recorder_alto", "recorder_bass")
-    assert binding.actuators == (None, None)
+    assert [r.actuators for r in binding.rows] == [(), ()]
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.5, 0.5)   # two bodies: the stereo rule (consort_stereo_rules_test)
     # voice 0 omits level_db (seats at unity); voice 1 carries level_db: -7.0 -- the
@@ -242,7 +244,7 @@ def check_reverb_room_defaults_to_none() -> None:
 
 def check_reverb_room_is_carried_onto_the_render_surface() -> None:
     # The organ consort names `reverb_room: organ`; it must reach the render-facing
-    # ConsortMix (never the planner-facing ConsortBinding, checked above). Falsifiable:
+    # ConsortMix (never the planner-facing FormationBinding, checked above). Falsifiable:
     # drop `reverb_room: organ` from data/consorts/organ.yaml and this returns None.
     _binding, mix = load_consort("organ", voice_count=2)
     assert mix.reverb_room == "organ"
@@ -274,7 +276,7 @@ def check_scoring_function_rejects_an_consort_mix() -> None:
     # row 3: the Scoring-building function takes the planner-facing binding ONLY;
     # handing it the render-facing ConsortMix is the A005-boundary breach the
     # isinstance gate prevents. Falsifiable: drop the gate and this stops raising.
-    from driver import scoring_from_consort
+    from driver import scoring_from_formation
     _binding, mix = load_consort("recorder_duo", voice_count=2)
     with pytest.raises(AssertionError):
-        scoring_from_consort(mix)
+        scoring_from_formation(mix)

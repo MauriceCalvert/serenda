@@ -3,9 +3,10 @@
 these as global rules, applied everywhere"). docs/Tier4_Specs/render_mix.md section 5.3.
 
 A BODY is one physical instrument: every voice naming the same ``instrument`` stem -- a keyboard's hands, or
-the one violin of a consort that gives it two voices -- exactly as ``driver_scoring`` gives each such voice
-one body. Register order is the canonical SEAT (``common.voice_layout``: the first seat is the highest, the
-last the bass, which is how ``driver_scoring.keyboard_scoring`` puts the bass on the left hand), so a body
+the one violin of a consort that gives it two voices -- for every shipped consort the grouping its formation's
+bodies give the scoring (``Instrument.body``). Register order is the canonical SEAT (``common.voice_layout``:
+the first seat is the highest, the last the bass, the foundation part a keyboard consort's row puts on the
+left hand), so a body
 ranks by its highest voice, and one body's voices must be adjacent seats. A KEYBOARD is a body whose
 instrument declares two or more actuators (``is_keyboard``, the one test every consort rule reads). Only a
 SOUNDING voice belongs to a body: a ``placeholder`` voice (a compose-time partner the consort is not

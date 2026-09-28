@@ -6,14 +6,16 @@ one player, identical instruments and an organ's manuals are separate players), 
 (its parts' order top to bottom, a ruled hand span, its staves), which players share a home (a home group: the
 planned crossing), and presence and veto bounds. It names **no instrument** (M011): a consort
 (`data/consorts/*.yaml`) names its `formation:` and binds each row -- row i = part i -- to an instrument and,
-from K1, an actuator.
+on a keyboard, the actuator (hand) the part sits on.
 
 Loaded by `src/common/formation_load.py` (exact keys, typed values, the rules of
 `src/common/formation_rules.py`, each refusal with a must-reject fixture in `tests/formation_load_test.py`); a
-consort's binding by `src/common/formation_binding.py`.
+consort's binding (`FormationBinding`) by `src/mix/consort_loader.py`, the default binding by
+`src/common/formation_binding.py`.
 
-**Status (K0, nvoice_parts_build.md): dark.** Nothing in the engine reads a formation yet; the scoring reads it
-from K1.
+**Status (K1, nvoice_parts_build.md):** the scoring reads each part's BODY (the performer: `Instrument.body`, the
+one body test in the tree) and BAND (`band: own` on a multi-part body plans in its held hand's own band) through
+`driver_scoring.scoring_from_formation`; the rest (homes, groups, presence, vetoes) is read from later stages.
 
 | File | Bodies | Bound by |
 |---|---|---|

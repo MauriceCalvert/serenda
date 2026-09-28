@@ -13,7 +13,6 @@ from pathlib import Path
 
 import mido
 
-from common.constants import MIDI_PROGRAM_HARPSICHORD
 from common.note_event import NoteEvent as _Event, midi_name as _midi_name, note_decimal
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
@@ -30,7 +29,7 @@ from exordium.exordium_ccrender import (
 def _build_channel_track(
     ch: int,
     events: list[_Event],
-    programs: dict[int, int] | None,
+    programs: dict[int, int],
     target: RenderTarget | None,
     curves: dict[int, VoiceCurves] | None,
     mix: MixPlan | None,
@@ -42,15 +41,11 @@ def _build_channel_track(
     sorted by (tick, kind) then delta-encoded. The kind order (program=-1,
     cc/ks/note_off=0, note_on=1) reproduces today's ordering exactly, so the
     keyboard corpus path (no target) is byte-identical."""
-    raw: list[tuple[int, int, mido.Message]] = []
-    raw.append((0, -1, mido.Message(
-        "program_change", channel=ch,
-        program=(
-            programs.get(ch, MIDI_PROGRAM_HARPSICHORD)
-            if programs is not None else MIDI_PROGRAM_HARPSICHORD
-        ),
-        time=0,
-    )))
+    assert ch in programs, (
+        f"channel {ch} has no General MIDI program (programs names {sorted(programs)}); every voice's "
+        f"program is its instrument's `gm_program` -- pass it, never a default (nvoice_parts.md S9.3)")
+    raw: list[tuple[int, int, mido.Message]] = [
+        (0, -1, mido.Message("program_change", channel=ch, program=programs[ch], time=0))]
     chan_events: list[_Event] = [e for e in events if e.channel == ch]
     voice_curves: VoiceCurves | None = (
         curves.get(ch) if curves is not None else None
@@ -128,7 +123,7 @@ def _build_mid(
     metre: tuple[int, int],
     home_key: str,
     tempo_bpm: int,
-    programs: dict[int, int] | None = None,
+    programs: dict[int, int],
     target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
@@ -137,10 +132,10 @@ def _build_mid(
     minus the disk write, split out (byte-neutral) so a test can capture the
     object in memory without disk I/O.
 
-    `programs` maps a channel (= voice) to its General MIDI program, so a
-    consort renders with each voice's own timbre (TV-3). A channel absent from
-    the map -- and the whole map when None (the keyboard genres and the exordium
-    demos) -- keeps the harpsichord, so those renders are unchanged.
+    `programs` maps EVERY channel (= voice) to its General MIDI program -- its
+    instrument file's `gm_program` -- so each voice renders with its own timbre
+    (TV-3). A channel absent from the map is refused: there is no default program
+    (nvoice_parts.md S9.3).
 
     `target` + `curves` add the target-agnostic performance channel
     (perf-render spec 3). When a `cc`-mode target is supplied with a per-voice
@@ -197,7 +192,7 @@ def _write_mid(
     home_key: str,
     path: Path,
     tempo_bpm: int,
-    programs: dict[int, int] | None = None,
+    programs: dict[int, int],
     target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
@@ -221,8 +216,8 @@ class MidiWriter(typing.Protocol):
     byte-guard -- the engraved `.note` is the separate `NoteWriter` sink and is
     not touched here -- so humanisation's sanctioned render-time non-determinism
     (the A005 exception) lives downstream of this boundary. The signature
-    mirrors `_write_mid` exactly (the optional performance-channel args are
-    plain keyword defaults, no `*` separator)."""
+    mirrors `_write_mid` exactly (the programs are required; the optional
+    performance-channel args are plain keyword defaults, no `*` separator)."""
 
     def write_mid(
         self,
@@ -231,7 +226,7 @@ class MidiWriter(typing.Protocol):
         home_key: str,
         path: Path,
         tempo_bpm: int,
-        programs: dict[int, int] | None = None,
+        programs: dict[int, int],
         target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
@@ -250,7 +245,7 @@ class _RealMidiWriter:
         home_key: str,
         path: Path,
         tempo_bpm: int,
-        programs: dict[int, int] | None = None,
+        programs: dict[int, int],
         target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,

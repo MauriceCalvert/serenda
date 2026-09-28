@@ -26,7 +26,7 @@ from common.domain import DramaturgicArc, ResolvedBrief
 from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_engines import ENGINES, line_engine
 from composition_model.solo_line_slice import slice_dir
-from driver_scoring import AFFECTS_DIR, GENRES_DIR, scoring_from_consort
+from driver_scoring import AFFECTS_DIR, GENRES_DIR, scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from tests.genre_fixture import engine_genres
 from tracer import NullTracer
@@ -167,7 +167,7 @@ def check_the_engine_refuses_a_brief_with_no_walk_grammar(genre: str) -> None:
     """REJECT, at the engine the genre names, a brief whose walk grammar is gone (L021: no default slice); the
     brief as resolved carries the genre's own (`check_a_resolved_brief_carries_its_genres_engine_and_walk_grammar`)."""
     brief: ResolvedBrief = _resolved(genre)
-    scoring = scoring_from_consort(load_consort_binding(brief.consort, voice_count=brief.voice_count))
+    scoring = scoring_from_formation(load_consort_binding(brief.consort, voice_count=brief.voice_count))
     bars: int = SoloLineModel().body_bars(brief=brief)
     with pytest.raises(AssertionError, match="walk_grammar:"):
         SoloLineModel().plan_spine(

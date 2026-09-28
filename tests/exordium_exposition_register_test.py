@@ -17,7 +17,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import ExordiumEvent, Scoring
-from driver_scoring import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from exordium.exordium_octave import (
     SUBJECT_MIDI_CEILING,
     SUBJECT_MIDI_FLOOR,
@@ -49,7 +49,7 @@ _EXPOSITION: list[ExordiumEvent] = [_SUBJECT, _ANSWER, _COUNTER]
 
 
 def _scoring() -> Scoring:
-    return keyboard_scoring("harpsichord", voice_count=2)
+    return a_keyboard_scoring(voice_count=2)
 
 
 def _band_octave() -> int:

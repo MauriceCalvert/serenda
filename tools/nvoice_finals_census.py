@@ -29,7 +29,7 @@ WHAT IT CALLS (production, never restated):
     False, variant 0) filtered by `cadence.cadence_retrieval.seatable_in` under the draw's own `shared`
     convention -- the walk composed as `final_drawable` composes it -- to find a KEY REFUSAL before drawing: a
     drawable cell with no seatable final at (model, tonic), where production's draw would assert;
-  * `playability.playability_vertical_veto.body_can_hold` -- holdability, on the harpsichord's own reach model
+  * `playability.playability_body_reach.body_can_hold` -- holdability, on the harpsichord's own reach model
     (`data/instruments/harpsichord.yaml`: RH [53,89] / LH [29,65], <= 3 notes a hand), its span replaced by
     R8's 12 (`common.constants_texture.R8_HAND_SPAN`, read through production's
     `playability.playability_inner_seat.inner_seat_reach`; the file's own 10 is reported beside it, and a
@@ -142,7 +142,8 @@ from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUME
 from corpus.tools.canonical.canonical_inputs import text_digest_of
 from common.domain import RetrievedFinal
 from common.voice_layout import body_compasses
-from driver_scoring import keyboard_scoring
+from driver_scoring import scoring_from_formation
+from mix.consort_loader import load_consort_binding
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from axis_draw.axis_artefact import CorpusStampFields
 from common.constants_rank import RANK_BASS, RANK_TOP
@@ -153,7 +154,7 @@ from planner.register_rank_rows import VoiceParams
 from playability.playability_inner_seat import inner_seat_reach
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
-from playability.playability_vertical_veto import body_can_hold
+from playability.playability_body_reach import body_can_hold
 
 SCHEMA = "nvoice_finals_census/3"
 TOPIC = "finals_census"
@@ -182,6 +183,8 @@ _QUANTILE_WEIGHT_SLACK = 1e-12   # float slack on "the cumulative weight has rea
 
 HARPSICHORD_FILE = "harpsichord.yaml"
 DRAW_KEYBOARD = HARPSICHORD_FILE.removesuffix(".yaml")   # the keyboard the prelude's consort scores through
+# The keyboard consort of each voice count, whose formation binding production scores (nvoice_parts.md S2.3).
+DRAW_CONSORTS = {2: "harpsichord", 3: "harpsichord3", 4: "harpsichord4"}
 STATED_HANDS: Mapping[str, tuple[int, int]] = {"right_hand": (53, 89), "left_hand": (29, 65)}
 BASS_HAND = "left_hand"
 UPPER_HAND = "right_hand"
@@ -481,10 +484,11 @@ def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
 def draw_compasses(voices: int) -> Compasses:
     """The compasses production's draw is asked with (#0481), top to bottom: `composition_model.base` builds
     `FinalCadenceRequest.compasses` as `voice_layout.body_compasses(scoring)`, the per-BODY range the CHECKER
-    gates on, and the prelude's harpsichord consort scores through `driver_scoring.keyboard_scoring` -- so every
+    gates on, and the prelude's harpsichord consort scores through its formation binding
+    (`driver_scoring.scoring_from_formation`, every part on the one keyboard body) -- so every
     voice is asked with the keyboard's whole union. CALLED, never restated: the per-hand `rank_compasses` are
     the renderer's musical seats, which the SEATING reads and the draw does not."""
-    return body_compasses(scoring=keyboard_scoring(DRAW_KEYBOARD, voice_count=voices))
+    return body_compasses(scoring=scoring_from_formation(load_consort_binding(DRAW_CONSORTS[voices], voice_count=voices)))
 
 
 def key_closable(cell: Cell, tonic: int, compasses: Compasses) -> bool:
@@ -632,7 +636,7 @@ def hold_models(reach: InstrumentReach) -> dict[str, InstrumentReach]:
 def rank_compasses(voices: int, reach: InstrumentReach, model: str) -> tuple[tuple[int, int], ...]:
     """Each rank's seat Instrument range, top -> bottom. COMPASS_R14: the texture preset's seats (sec 4.10 R14) --
     top on the right hand, bass on the left, every inner rank on the keyboard-union seat (the hands' union).
-    COMPASS_HEAD: `keyboard_scoring` at HEAD -- every non-bass rank on the right hand (sec 3.6)."""
+    COMPASS_HEAD: the keyboard consorts' seating at HEAD -- every non-bass rank on the right hand (sec 3.6)."""
     assert model in COMPASS_MODELS, f"rank_compasses: model {model!r} not in {COMPASS_MODELS}"
     assert voices >= 2, f"rank_compasses: a keyboard seats at least two ranks, got {voices}"
     hands = {a.name: (a.lo, a.hi) for a in reach.actuators}

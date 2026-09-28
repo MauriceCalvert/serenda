@@ -57,12 +57,8 @@ from driver_scoring import (
     AFFECTS_DIR,
     GENRES_DIR,
     _effective_humanise_profile,
-    _capability_fields,
-    _monophonic_instrument,
-    keyboard_scoring,
     resolve_tension_curve,
-    scoring_from_consort,
-    scoring_from_instrumentation,
+    scoring_from_formation,
 )
 from driver_spans import (
     _first_vertical_within,
@@ -85,9 +81,9 @@ from driver_pipeline import (
     _gate_and_score,
     _render_cadences,
     _render_episodes,
-    _resolve_scoring,
     _start_tracer,
 )
+from driver_resolve import _resolve_scoring
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven

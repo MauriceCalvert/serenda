@@ -4,11 +4,17 @@
 # The intimate struck-tangent keyboard, modelled as two hands exactly like
 # the harpsichord (one actuator per hand, `span` reach). The Baroque
 # clavichord compass is about four octaves, C2-C6; both hands command
-# their half effortlessly, so there is no separate tessitura band. Like
-# the other keyboards it carries no `gm_program`, so it auditions on the
-# harpsichord default until a genre scores it (GM has no clavichord voice).
+# their half effortlessly, so there is no separate tessitura band. GM has
+# no clavichord voice, so it auditions on the harpsichord's program (below)
+# until a genre scores it.
 
 name: clavichord
+label: clavichord          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
+
+# General MIDI program 6 (harpsichord): the program this instrument has always rendered with, written
+# verbatim when the harpsichord fallback was deleted (docs/Tier3_Design/nvoice_parts.md S9.3). DATA DEBT: its
+# true General MIDI program is a separate, declared render change.
+gm_program: 6
 
 actuators:
   - name: right_hand

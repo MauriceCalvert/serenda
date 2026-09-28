@@ -14,9 +14,10 @@ ROLE layer is built FROM a layout by the subsystem that owns it
 ``other_outer``, never "the bass".
 
 A layout is a SEAT, not the sounding truth: index 0 is the highest-seated voice and
-index n-1 the lowest, which is exactly what ``driver_scoring.keyboard_scoring``
-assigns. The OUTPUT register authorities (score_source, staff_assign, stem_assign)
-decide by actual median pitch and must never be routed through this module. The one
+index n-1 the lowest, which is exactly what ``driver_scoring.scoring_from_formation``
+assigns (a keyboard formation's foundation part is the last, on the left hand). The
+OUTPUT register authorities (score_source, staff_assign, stem_assign) decide by actual
+median pitch and must never be routed through this module. The one
 planned exception is a texture preset's HOME staff (``output.staff_home_planned``,
 prelude_voices.md S4.10): a PLAN fact -- the register frame's home centre (never this
 layout's rank, which seated a frameless texture genre until S1.1a) -- handed to
@@ -120,7 +121,7 @@ class VoiceLayout:
 
 def _preference_of(*, voice: int, layout: VoiceLayout) -> str:
     """One voice's register preference. Top wins over bass, so a single-voice
-    layout prefers "high" (matching scoring_from_instrumentation)."""
+    layout prefers "high" (the one part of a solo formation)."""
     if voice == layout.top:
         return _PREFERENCE_TOP
     if voice == layout.bass:

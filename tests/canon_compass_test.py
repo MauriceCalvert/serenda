@@ -16,7 +16,10 @@ _HARPSICHORD_ANCHOR = 75            # tessitura_high 84, less the anchor drop
 
 
 def _keyboard_brief(voice_count: int = 3):
-    return SimpleNamespace(instrumentation=None, consort=None, voice_count=voice_count)
+    """A keyboard canon's brief: the engine canons name `consort: harpsichord3` (formation keyboard_3_rh); a
+    two-voice canon may name none and compose on the default binding."""
+    return SimpleNamespace(instrumentation=None, consort="harpsichord3" if voice_count == 3 else None,
+                           voice_count=voice_count)
 
 
 def _map(*, level: int, inversion: bool = False, axis: int = 1, delay: int = 0):
@@ -53,20 +56,28 @@ def check_keyboard_gates_in_the_whole_instrument():
 def check_keyboard_compass_matches_the_render_gate():
     # the draw's compass IS the render gate's per-voice compass (Scoring.voice_compass), so a
     # solution clean at the draw is clean at the render -- the two must be the same numbers.
-    from driver_scoring import keyboard_scoring
+    from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
     assert notional_compass(brief=_keyboard_brief()) == \
-        keyboard_scoring("harpsichord", voice_count=3).voice_compass()
+        a_keyboard_scoring(voice_count=3).voice_compass()
 
 
 def check_keyboard_consort_reads_the_same_keyboard_as_the_default():
-    # the seven engine canons name `consort: harpsichord3`, which is a RENDER-only binding: the brief
-    # carries no instrumentation, so the compass resolves through `scoring_from_consort`. That is the
-    # branch every live genre takes, and it must land on the same harpsichord as the no-consort
-    # default -- otherwise the draw would gate in one keyboard and the render in another.
-    brief = SimpleNamespace(instrumentation=None, consort="harpsichord3", voice_count=3)
-    assert notional_compass(brief=brief) == notional_compass(brief=_keyboard_brief())
+    # the engine canons name `consort: harpsichord3`: the brief carries no instrumentation, so the
+    # compass resolves through the consort's formation binding. It must land on the same harpsichord as
+    # the no-consort default binding -- otherwise the draw would gate in one keyboard and the render in
+    # another.
+    consort = SimpleNamespace(instrumentation=None, consort="harpsichord", voice_count=2)
+    assert notional_compass(brief=consort) == notional_compass(brief=_keyboard_brief(voice_count=2))
+    assert set(notional_compass(brief=_keyboard_brief()).values()) == {_HARPSICHORD_COMPASS}
     spec = _spec(_map(level=2, delay=2), _map(level=0))
-    assert seat_centres(brief=brief, spec=spec) == seat_centres(brief=_keyboard_brief(), spec=spec)
+    assert seat_centres(brief=consort, spec=spec) == seat_centres(brief=_keyboard_brief(voice_count=2), spec=spec)
+
+
+def check_a_consort_less_canon_of_three_voices_is_refused():
+    # REJECT: the default binding is two parts; a three-voice canon names its keyboard consort.
+    import pytest
+    with pytest.raises(AssertionError, match="name a consort with 3 parts"):
+        notional_compass(brief=SimpleNamespace(instrumentation=None, consort=None, voice_count=3))
 
 
 def check_consort_seats_each_voice_in_its_own_instrument():
@@ -79,10 +90,10 @@ def check_consort_seats_each_voice_in_its_own_instrument():
 
 
 def check_consort_compass_matches_the_render_gate():
-    from driver_scoring import scoring_from_instrumentation
+    from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
     instr = ("violin", "cello")
     c = notional_compass(brief=SimpleNamespace(instrumentation=instr))
-    assert c == scoring_from_instrumentation(instr).voice_compass()
+    assert c == a_lines_scoring(stems=instr).voice_compass()
 
 
 # --- the seat centres ----------------------------------------------------------------------

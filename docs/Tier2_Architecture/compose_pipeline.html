@@ -231,7 +231,7 @@ const STAGES=[
   gotchas:['Domain-decoupled via a SourceNote protocol (A006) — portable, takes phrase / thematic structure as parameters.','The .note is written from the mechanical events BEFORE humanisation reshapes the MIDI events.'],
   laws:['A005','A006']},
 
- {n:8,ph:'p',title:'Render MIDI + mix',mod:[['mix','src/mix'],['exordium','src/exordium']],sub:'instrumentation: harpsichord / consort',det:'post',
+ {n:8,ph:'p',title:'Render MIDI + mix',mod:[['mix','src/mix'],['exordium','src/exordium']],sub:'consort / default binding (harpsichord)',det:'post',
   summary:'Turns the (optionally humanised) events into a .mid — program changes, notes, optional CC curves, chord roll, keyswitch — and applies the consort ducking / lead mix plan. Writes both the mechanical .note and the performed .mid.',
   io:['mechanical all_notes, humanise profile, RenderTarget | None, ConsortMix | None, FunctionSchedule, intensity','.mid + .note + humanise sidecar JSON'],
   funcs:[['humanise_events_and_labels_from_sidecar','driver.py:461','applies the humanisation pass (the RNG-exception locus)'],['_write_mid','exordium/exordium_writer.py:902','emits MIDI: programs, notes, optional CC + ducking, chord-roll / keyswitch (called from driver ≈1021)'],['resolve_mix_plan','mix/resolve.py:317','per-voice lead spans + level rides from consort + function schedule'],['_apply_played_length','exordium/exordium_writer.py','reshapes note lengths + lead/duck velocity from articulation labels for any consort render (the mix fill; not keyswitch-only, operator 2026-07-09)']],

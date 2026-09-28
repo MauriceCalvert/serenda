@@ -38,7 +38,7 @@
 # stepped consort.
 #
 # Adjacent compasses still OVERLAP, so the imitative grammar can interweave them
-# (`driver_pipeline._assert_compass_overlap`, 7-semitone floor): alto/tenor share [65,83] = 18
+# (`driver_resolve._assert_compass_overlap`, 7-semitone floor): alto/tenor share [65,83] = 18
 # semitones, tenor/bass share [60,76] = 16. Both are well over the floor and neither is as wide
 # as the 19 that fused the first version.
 #

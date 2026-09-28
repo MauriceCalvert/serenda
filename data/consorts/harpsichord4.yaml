@@ -9,7 +9,7 @@
 # (docs/Tier5_Guides/reverb_setup.md §5.2); ear-tuned.
 #
 # The LEFT-hand seat (render_mix section 5.3) is derived, never authored: the bass -- voice 3, the
-# last register seat, where driver_scoring.keyboard_scoring puts the left hand (surface_frame's
+# last register seat, the foundation part its row below puts on the left hand (surface_frame's
 # keyboard_4voice agrees) -- sits at unity like the other three:
 # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier. A track gain, not a velocity trim -- the
 # Sforzando harpsichord ignores note velocity -- and it only bites under reaper_render's UNIFORM
@@ -17,10 +17,10 @@
 # Until 2026-09-16 the seat was authored on voice 1, an inner right-hand voice (operator "fix bug").
 formation: keyboard_4_rh     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, part: inner_high, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 2, part: inner_low, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 3, part: lower, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: inner_high, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: inner_low, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 3, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

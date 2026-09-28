@@ -89,7 +89,7 @@ def check_a_major_key_lists_seven_triads_and_its_seventh_chord() -> None:
 
 
 def check_the_principal_candidates_start_at_head_s_pick() -> None:
-    ctx_scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    ctx_scoring = cs.census_scoring()
     roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
     tonic = cs.chords("C")[0]
     principal = cs.principal_candidates(tonic, roles, ctx_scoring, runner=72, home=52)
@@ -97,7 +97,7 @@ def check_the_principal_candidates_start_at_head_s_pick() -> None:
 
 
 def check_a_relaxed_pick_is_not_a_candidate() -> None:
-    ctx_scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    ctx_scoring = cs.census_scoring()
     roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
     principal = cs.principal_candidates(cs.chords("C")[0], roles, ctx_scoring, runner=36, home=52)
     assert principal.relaxed and principal.head not in principal.candidates
@@ -220,7 +220,7 @@ def check_a_stale_interpret_layer_is_refused() -> None:
 
 
 def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
-    scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    scoring = cs.census_scoring()
     roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
     tonic = cs.chords("C")[0]
     leashed = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64)
@@ -231,7 +231,7 @@ def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
 
 
 def check_the_middle_window_needs_a_measured_phi() -> None:
-    scoring = cs.keyboard_scoring(cs.INSTRUMENT, cs.VOICES)
+    scoring = cs.census_scoring()
     roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
 
     class _Movement:

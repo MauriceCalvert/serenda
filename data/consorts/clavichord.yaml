@@ -13,8 +13,8 @@
 # rule, render_mix.md section 5.3): right hand +0.35, left -0.35.
 formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
-  - {index: 1, part: lower, instrument: clavichord, profile: clavichord, mix: clavichord, send: 0.25}
+  - {index: 0, part: upper, instrument: clavichord, actuator: right_hand, profile: clavichord, mix: clavichord, send: 0.25}
+  - {index: 1, part: lower, instrument: clavichord, actuator: left_hand, profile: clavichord, mix: clavichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

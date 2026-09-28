@@ -24,7 +24,7 @@ from cadence.final_seat import (
 from common import voice_layout
 from common.domain import CadenceSpec
 from brief.brief_resolver import resolve
-from driver_pipeline import _resolve_scoring
+from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from theory.harmony import parse_key
 

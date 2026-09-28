@@ -532,8 +532,9 @@ likewise pair/triple-shaped; their N-voice cs2 contract is **R5.3**, per R2.8(a)
 ```
                     # CLOSED key set at every level (#0380): an undeclared key is refused at
                     # load (src/playability/playability_schema_fields.py).
-instrument      ::= name: STRING
-                    gm_program: INT                       # optional; 0..127, 0-based GM program
+instrument      ::= name: STRING                          # == the file stem
+                    label: STRING                         # the instrument in words (Bob's FORMATION line)
+                    gm_program: INT                       # 0..127, 0-based GM program; no default
                     actuators: [actuator+]
 actuator        ::= name: STRING                          # unique within the file
                     range: [INT, INT]                     # concert MIDI, low < high
@@ -558,7 +559,7 @@ reach_block     ::= method: "span"  span: POS_INT
 
 The ensemble class, read as players; names NO instrument (M011). Loaded by
 `src/common/formation_load.py`, its rules in `src/common/formation_rules.py`
-(docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Dark until K1 (nothing in the engine reads it).
+(docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Read by the scoring from K1 (each part's body and band).
 
 ```
                     # CLOSED key set at every level: a missing key and an undeclared one are both
@@ -597,12 +598,15 @@ rows in part order (`src/common/formation_binding.py`).
 ### data/consorts/*.yaml -- the formation binding
 
 The rest of a consort file is `data/consorts/_readme.md`'s; the binding keys, read by
-`src/common/formation_binding.py`:
+`src/mix/consort_loader.py` into the planner's `FormationBinding`:
 
 ```
 consort         ::= formation: STEM                       # a data/formations/<stem>
                     voices: [voice+]                      # one row per part
-voice           ::= index: INT  part: PART_NAME  ...      # row index i binds part i, by name
+voice           ::= index: INT  part: PART_NAME  instrument: STEM  ...   # row index i binds part i, by name
+                    actuator: STRING                      # the hand the part sits on: required iff the
+                                                          # instrument declares 2+ actuators; one held hand
+                                                          # per `band: own` part
 ```
 
 ### output/exordium/*.subject.yaml

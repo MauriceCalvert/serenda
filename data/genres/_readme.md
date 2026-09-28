@@ -71,9 +71,10 @@ block, the key and the legal set:
   default.
 - `humanisation_intensity` — expressive intensity in `[0, 1]` (0 = mechanical, ~1 = blatant).
   Optional; the one performance knob.
-- `consort` — a `data/consorts/<name>` stem that binds the voices to instruments (supersedes
-  `instrumentation`). Optional; absent leaves the keyboard default. A keyboard consort (one
-  polyphonic instrument, both hands) is not a single-line voice.
+- `consort` — a `data/consorts/<name>` stem that binds the voices (the parts of its formation) to
+  instruments; the retired `instrumentation` key is refused. Optional; absent composes on the
+  default binding (`data/formations/_defaults.yaml`: the harpsichord, formation `keyboard_2`, two
+  voices only). A keyboard consort seats every part on one body's hands, not as single-line voices.
 
 ### Device-schedule Form (`form: device_schedule` / `prelude_arch`)
 
@@ -194,7 +195,9 @@ genre may omit them.
 
 ## Also recognised
 
-Legal and read, but set by no shipped preset: `lead_strategy`, `instrumentation`, `bass_drone`,
+Refused (retired at the parts core's K1): `instrumentation` -- name a `consort` instead.
+
+Legal and read, but set by no shipped preset: `lead_strategy`, `bass_drone`,
 `final_family`, `tempo_term`, `title`, `figure_family` (an inert label since T10),
 `engrave_metre`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
 fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its chord qualities from the

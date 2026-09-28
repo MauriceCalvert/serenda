@@ -7,10 +7,12 @@
 # and lower thumb positions; the high virtuoso register is trimmed off.
 
 name: cello
+label: cello          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
-# General MIDI program 42 (Cello). Without it the working `.mid` sounds the keyboard default
-# (program 6) whatever the consort says -- harmless in a render, which plays the sampled patch, but
-# wrong the moment anyone listens to the `.mid` itself. Added 2026-09-18 with the solo-cello line.
+# General MIDI program 42 (Cello). Without it the working `.mid` sounded the keyboard default
+# (program 6) whatever the consort said -- harmless in a render, which plays the sampled patch, but
+# wrong the moment anyone listens to the `.mid` itself. Added 2026-09-18 with the solo-cello line;
+# since K1 every instrument file must name its program (no fallback).
 gm_program: 42
 
 actuators:

@@ -25,7 +25,7 @@ it, and every object built before it is kept. Any OTHER exception propagates -- 
 at source, never a count. That is the one `try` in the census, and it says so on its line.
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
-`driver_pipeline._resolve_scoring` and `driver_pipeline._draw_pair` -- compose's own stages, called here so the
+`driver_resolve._resolve_scoring` and `driver_pipeline._draw_pair` -- compose's own stages, called here so the
 mirror restates nothing.
 """
 from __future__ import annotations
@@ -40,7 +40,8 @@ from brief.brief_resolver import resolve
 from common.domain import FormalPlan, GeneratedSubjectPair, ResolvedBrief, Scoring
 from composition_model import get_model
 from composition_model.base import CompositionModel
-from driver_pipeline import _draw_pair, _resolve_scoring
+from driver_pipeline import _draw_pair
+from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
 from nvoice_code_state import REPO
 from planner import formal_planner

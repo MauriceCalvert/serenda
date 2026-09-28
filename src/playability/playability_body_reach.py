@@ -1,8 +1,11 @@
-"""The vertical veto and the consort-compass consumers. Given a vertical --
-the pitches sounding at one offset, grouped by physical body -- decide whether
-each body's actuators can hold it (the Instrumentation-conditioned hook a chordal solve
-calls before committing a vertical, Phase 3c). Plus the consort voice-compass
-readers the seat test (#0098) consumes.
+"""A body's REACH: whether one player's actuators can hold a vertical (`body_can_hold`), and the
+consort voices' sounding compasses the canon's seat test reads (`voice_compasses`).
+
+What is left of the former vertical veto after the parts core's K1 (nvoice_parts.md S9.1 S91): the veto
+itself, its body-name reach loader (a body is a formation id now, not an instrument-file stem) and the
+narrowest-compass reader had no production caller and were deleted. These two stay beside
+`playability_inner_seat.inner_seat_reach` until K8's `body_reach` absorbs them (the kept census tools and
+the canon import them).
 """
 from __future__ import annotations
 
@@ -36,37 +39,6 @@ def body_can_hold(pitches: tuple[int, ...], reach: InstrumentReach) -> bool:
     return False
 
 
-def vertical_veto(
-    pitches_by_body: dict[str, tuple[int, ...]],
-    reach_by_body: dict[str, InstrumentReach],
-) -> str | None:
-    """Return None if every body can hold its simultaneous pitches; else a
-    reason string naming the first body that cannot (the veto). This is the
-    Instrumentation-conditioned hook a chordal solve calls before committing a
-    vertical (Phase 3c)."""
-    for body, pitches in pitches_by_body.items():
-        assert body in reach_by_body, (
-            f"vertical_veto: no reach model for body {body!r}; "
-            f"build reach_by_body from the scoring's bodies"
-        )
-        if not body_can_hold(pitches=pitches, reach=reach_by_body[body]):
-            return (
-                f"{body} cannot hold the simultaneity {sorted(pitches)} "
-                f"on its {len(reach_by_body[body].actuators)} actuator(s)"
-            )
-    return None
-
-
-def reach_for_bodies(bodies: frozenset[str]) -> dict[str, InstrumentReach]:
-    """Load the reach model for each physical instrument (body). A body's
-    name is its instrument-file stem (voice_instrument_model.md section 3), so the
-    harpsichord's two hands resolve to one harpsichord.yaml."""
-    return {
-        body: load_instrument_reach(INSTRUMENTS_DIR / f"{body}.yaml")
-        for body in bodies
-    }
-
-
 def voice_compasses(instrumentation: tuple[str, ...]) -> list[tuple[int, int]]:
     """The absolute (lo, hi) sounding compass of each consort voice, in instrumentation
     order (A006: reach the instrument through its data file).
@@ -89,17 +61,3 @@ def voice_compasses(instrumentation: tuple[str, ...]) -> list[tuple[int, int]]:
         actuator: ActuatorReach = reach.actuators[0]
         compasses.append((actuator.lo, actuator.hi))
     return compasses
-
-
-def tightest_voice_compass(instrumentation: tuple[str, ...]) -> int:
-    """The semitone span of the NARROWEST voice in a consort's instrumentation (A006:
-    reach the instrument through its data file).
-
-    Each instrumentation voice rides one monophonic body whose single actuator's
-    sounding range is its hard playable compass (#0074). The narrowest of
-    those compasses is the binding one for a subject every voice must state:
-    a subject wider than it cannot be seated in that voice at any octave
-    (#0098). Each voice's compass is `hi - lo` in semitones; the subject's
-    diatonic-span budget is derived from this by
-    `harmony.max_diatonic_span_for_semitones`."""
-    return min(hi - lo for lo, hi in voice_compasses(instrumentation=instrumentation))

@@ -16,6 +16,9 @@ from exordium.exordium_writer import _Event, _write_mid
 from humanisation.curve import build_dynamic_curves
 from humanisation.target import VoiceCurves, load_target
 
+# Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
+_PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
+
 
 def _ev(onset: Fraction, duration: Fraction, velocity: int,
         channel: int = 0, pitch: int = 72) -> _Event:
@@ -100,7 +103,7 @@ def check_built_curve_emits_nonflat_cc_through_writer(tmp_path: Path) -> None:
     }
     path: Path = tmp_path / "built.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("sine_baroque"), curves=curves)
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("sine_baroque"), curves=curves)
     mid = mido.MidiFile(str(path))
     cc1: list[int] = [m.value for t in mid.tracks for m in t
                       if m.type == "control_change" and m.control == 1]

@@ -7,7 +7,8 @@ octave -- which is what caged the keyboard canons.
 - **The gate's range.** On a keyboard the compass is the INSTRUMENT's: both hands ride one body,
   a hand straying into the other's register is performance practice (S001), and
   `Scoring.voice_compass` unions the body for exactly that reason. This module builds the SAME
-  Scoring the render scores through (`driver_pipeline._resolve_scoring`'s keyboard branch), so
+  Scoring the render scores through (`driver_resolve._resolve_scoring`: the consort's formation
+  binding, or the default binding), so
   draw and render agree by construction rather than by a re-derivation that can drift (L017). A
   distinct-body consort keeps its per-voice instrument compass, which is that same union's
   non-degenerate case.
@@ -47,11 +48,11 @@ detected from the notes, the titles the independent check):
 Pure and deterministic.
 """
 
-from driver_scoring import keyboard_scoring, scoring_from_consort
+from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
-from playability.playability_vertical_veto import voice_compasses
+from playability.playability_body_reach import voice_compasses
 
-from common.constants import KEYBOARD_DEFAULT_INSTRUMENT
+from common.formation_binding import load_default_binding
 
 from canon.canon_image import real_semitones
 from canon.canon_map import image_position
@@ -75,12 +76,12 @@ _REFERENCE_POS: int = 0
 
 def _keyboard_scoring(*, brief: ResolvedBrief) -> Scoring:
     """The Scoring the RENDER scores this keyboard piece through -- `_resolve_scoring`'s own
-    keyboard branch, called rather than re-derived so the draw's compass and the render gate's
-    cannot drift apart (L017). A keyboard consort is a render-only binding, so the brief carries
-    no instrumentation and the piece keeps the default keyboard scoring."""
+    builder on the same binding (the consort's, or the default), called rather than re-derived so
+    the draw's compass and the render gate's cannot drift apart (L017). A keyboard consort's
+    brief carries no instrumentation."""
     if brief.consort is None:
-        return keyboard_scoring(KEYBOARD_DEFAULT_INSTRUMENT, voice_count=brief.voice_count)
-    return scoring_from_consort(
+        return scoring_from_formation(load_default_binding(voice_count=brief.voice_count))
+    return scoring_from_formation(
         load_consort_binding(brief.consort, voice_count=brief.voice_count))
 
 

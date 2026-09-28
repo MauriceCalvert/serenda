@@ -51,10 +51,10 @@ def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
 
 
 def check_refuses_an_authored_duck() -> None:
-    voice: dict = {"index": 0, "instrument": "flute_concert", "profile": "flute_concert",
+    voice: dict = {"index": 0, "part": "solo", "instrument": "flute_concert", "profile": "flute_concert",
                    "mix": "flute_concert", "duck": False}
     with pytest.raises(AssertionError, match="derived by a global rule"):
-        build_consort(data={"voices": [voice]}, name="probe")
+        build_consort(data={"formation": "solo_1", "voices": [voice]}, name="probe")
 
 
 def check_the_voice_carries_no_duck_field() -> None:

@@ -118,11 +118,14 @@ class ScoreHeader:
 
     def instrument_label(self) -> str:
         """The instrument line under the composer credit (operator ruling
-        2026-07-03): the single keyboard body's name, or the distinct
+        2026-07-03): the instrument of a piece ONE player plays (its file stem, title-cased:
+        the body is a formation id, never printed, nvoice_parts.md S8.1), or the distinct
         instrument names of a consort."""
         bodies: dict[int, str] = self.scoring.voice_bodies()
         if len(set(bodies.values())) == 1:
-            return next(iter(bodies.values())).title()
+            stems: set[str] = {inst.stem for inst in self.scoring.assignments.values()}
+            assert len(stems) == 1, f"one player plays one instrument, but its parts name {sorted(stems)}"
+            return stems.pop().title()
         names: list[str] = sorted({
             inst.name for inst in self.scoring.assignments.values()
         })

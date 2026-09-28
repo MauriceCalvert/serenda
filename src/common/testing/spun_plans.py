@@ -8,7 +8,7 @@ The spun-path Forms are the ones whose model requires a texture preset (`Composi
 read off `composition_model.MODELS`), and the genres on a Form are read from `data/genres/*.yaml` -- no genre is
 ever named here (M010), so a roster change moves the test population without touching a test.
 
-PRIVATE CROSS-MODULE READ: `driver_pipeline._resolve_scoring`, compose's own scoring stage, called so the prefix
+PRIVATE CROSS-MODULE READ: `driver_resolve._resolve_scoring`, compose's own scoring stage, called so the prefix
 restates nothing (the census's `tools/nvoice_plan_read.py` makes the same read).
 """
 import dataclasses
@@ -22,7 +22,8 @@ from common.constants_taxonomy import SHELVED_PRESETS
 from common.domain import FormalPlan, GeneratedSubjectPair, ResolvedBrief, Scoring
 from composition_model import MODELS, get_model
 from composition_model.base import CompositionModel
-from driver_pipeline import _draw_pair, _resolve_scoring
+from driver_pipeline import _draw_pair
+from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
 from planner import formal_planner
 from tracer import NULL_TRACER, Tracer

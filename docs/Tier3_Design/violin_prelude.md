@@ -1014,6 +1014,9 @@ rewrite (its per-piece list emptied, every rule file held), and the promotion te
   the violin voices move from 6 to 40: `violin_cello` voice 0 (the genres `canon_contrary`, `canon_fifth`
   and `canon_third`), `violin_duo` voices 0 and 1, `violin_solo` voice 0 (neither bound by any genre), and
   `violin_unaccompanied` voice 0 (this genre). The cello's 42 is untouched.
+- *(K1 of the parts core: `gm_program` is REQUIRED in every instrument file; its one reader is
+  `driver_capability.part_instrument`, the builder `scoring_from_formation` calls per part, and the
+  harpsichord fallback is deleted.)*
 
 **L029:** every musical decision lives in `frame.yaml` or `passages.yaml`, with its witnesses or its door. That includes the pools and their draw rule. No code carries a pitch literal.
 

@@ -23,8 +23,8 @@
 # end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
 formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, part: lower, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

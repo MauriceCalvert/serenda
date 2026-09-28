@@ -75,6 +75,9 @@ This is the surface algebra delivering its "sub-genre in minutes" promise (A007/
 in `scoring.assignments` (`:22`); the crossing selector asserts `voice_bodies` covers every voice
 (`piece_checker_crossing.py:100`). → All three voices are registered via `keyboard_scoring(...,
 voice_count=3)` (`driver_scoring.py:49`; `voice_count` 2/3/4 is allowed, `brief_resolver_genre.py:146`).
+*(K1: `keyboard_scoring` is gone; the three voices are the three parts of a 3-part keyboard formation
+binding -- the `harpsichord3` consort, formation `keyboard_3_rh` -- scored by
+`driver_scoring.scoring_from_formation`. The consort-less default binding is two parts only.)*
 
 **2.2 A voice must be MONOPHONIC.** `_split_by_voice` asserts non-overlap within a voice
 (`theory/voice_line.py`, which it delegates to; the one tolerated simultaneity is an equal-duration
@@ -158,8 +161,8 @@ field.
    `deployment: voice_led_cantabile` (the singing soprano), plus `rhythm`/`voicing`. Selecting the
    texture is a data edit (A003); no new brief field, no `bass_idiom` edit, no `periodic.py` branch.
 
-`keyboard_scoring(voice_count=3)` registers voices 0/1/2 with `preferences {0:"high",1:"mid",
-2:"low"}`. `render_surface` does the rest: deploy lead → producer makes companion+bass →
+`keyboard_scoring(voice_count=3)` (K1: `scoring_from_formation` over a 3-part keyboard binding, §2.1)
+registers voices 0/1/2 with `preferences {0:"high",1:"mid", 2:"low"}`. `render_surface` does the rest: deploy lead → producer makes companion+bass →
 `assert_lead_in_band` + `assert_accompaniment_chord_tones` → one `spell_and_emit` →
 `assert_in_range`.
 

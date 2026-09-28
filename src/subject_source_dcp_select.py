@@ -30,7 +30,8 @@ from common.constants import (
     INTRICACY_TOUR_DE_FORCE,
 )
 from common.domain import ResolvedBrief
-from mix.consort import ConsortBinding, load_consort_binding
+from common.domain_formation import FormationBinding
+from mix.consort import load_consort_binding
 from subject_source_admits import consort_admits
 from subject_source_register_admits import register_admits
 
@@ -89,17 +90,14 @@ def _row_answer_clean(row: dict, frame: dict) -> bool:
     return pair_from_survivor(row, frame)[0].answer_clean
 
 
-def _draw_binding(brief: ResolvedBrief) -> ConsortBinding:
-    """The instrument map the register gate scores: the consort's own binding -- a voice bound to
-    one keyboard hand needs its actuator, which the `brief.instrumentation` stems cannot carry --
-    else the instrumentation stems with no hand bound. The same map the driver scores
-    (driver_pipeline._resolve_scoring: the consort first, then instrumentation)."""
-    assert brief.instrumentation is not None, (
-        "the consort gates run only for a brief that binds per-voice instruments")
-    if brief.consort is not None:
-        return load_consort_binding(brief.consort, voice_count=brief.voice_count)
-    return ConsortBinding(
-        instruments=brief.instrumentation, actuators=(None,) * len(brief.instrumentation))
+def _draw_binding(brief: ResolvedBrief) -> FormationBinding:
+    """The binding the register gate scores: the consort's own -- the same binding the driver
+    scores (driver_resolve._resolve_scoring), a part's actuator included. A brief that binds
+    per-voice instruments names a consort: the `instrumentation:` key is refused where the brief
+    resolves (nvoice_parts.md S9.5)."""
+    assert brief.instrumentation is not None and brief.consort is not None, (
+        "the consort gates run only for a brief whose consort binds per-voice instruments")
+    return load_consort_binding(brief.consort, voice_count=brief.voice_count)
 
 
 def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
@@ -200,7 +198,7 @@ def _select_row(
         # (this filter narrows only the random draw). The 2-voice block path neither seats to
         # apex nor perforates, so it keeps the byte-identical draw.
         if brief.composition_model == "imitative" and brief.voice_count >= _WEAVE_VOICE_FLOOR:
-            binding: ConsortBinding = _draw_binding(brief)
+            binding: FormationBinding = _draw_binding(brief)
             under_arch: list[dict] = [
                 row for row in pool
                 if not register_admits(

@@ -53,7 +53,7 @@ from composition_model.solo_line_passage_engine import PassageEngine
 from composition_model.solo_line_walk import State, backward, start_state, step
 from composition_model.solo_line_walk_grammar import WalkGrammar, load_walk_grammar
 from composition_model.solo_line_walk_rules import BarRule, bar_rules
-from driver_scoring import scoring_from_instrumentation
+from common.testing.scoring_builders import a_lines_scoring
 from mix.consort_loader import load_consort_binding
 from planner.key_planner import subdominant
 from tests.genre_fixture import engine_genres
@@ -356,7 +356,7 @@ def passage_genres() -> tuple[PassageGenre, ...]:
 
 def _passage_genre(*, stem: str, doc: dict) -> PassageGenre:
     instrument = load_consort_binding(str(doc["consort"]), voice_count=1).instruments[0]
-    scoring = scoring_from_instrumentation((instrument,))
+    scoring = a_lines_scoring(stems=(instrument,))
     path = expectation_path(str(doc["plan_models"]))
     return PassageGenre(stem=stem, slice=str(doc["plan_models"]), walk_grammar=str(doc["walk_grammar"]),
                         subdivision=int(doc["base_subdivision"]), instrument=instrument,

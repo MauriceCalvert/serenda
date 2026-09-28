@@ -7,6 +7,7 @@
 # producing spurious range faults when the sinfonia moved off the recorders.)
 
 name: flute_concert
+label: flute          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
 # General MIDI program 73 (Flute) for a truthful rendered audition — the
 # wind trio plays its scored timbre, not the harpsichord default (#0104).

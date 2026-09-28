@@ -580,8 +580,11 @@ def check_m011_rejects_an_instrument_name_in_engine_code() -> None:
 
 def check_m011_admits_a_known_site_and_exempts_tests_and_tools() -> None:
     """The known sites pass until their stage converts them; a test's fixture and a tool may name one."""
-    assert check_m011.check(path="src/driver_capability.py", source='A = "right_hand"\nB = "left_hand"\n') == []
-    assert check_m011.check(path="src/driver_capability.py", source='C = "violin"\n') != []
+    assert check_m011.check(path="src/exordium/exordium_octave.py", source='A = "right_hand"\n') == []
+    assert check_m011.check(path="src/exordium/exordium_octave.py", source='B = "left_hand"\n') != []
+    assert check_m011.check(path="src/exordium/exordium_octave.py", source='C = "violin"\n') != []
+    # A converted site leaves the list (K1 converted driver_capability's hands): it is refused from then on.
+    assert check_m011.check(path="src/driver_capability.py", source='A = "right_hand"\n') != []
     assert check_m011.check(path="tests/scoring_test.py", source='X = "harpsichord"\n') == []
     assert check_m011.check(path="tools/report.py", source='X = "harpsichord"\n') == []
 

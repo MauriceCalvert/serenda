@@ -10,9 +10,10 @@ inline ``instrumentation:`` (operator ruling 2026-06-26): a genre names ``consor
 The pivotal contract is the **loader split** (section 2.1): ``load_consort``
 returns TWO distinct surfaces, never one blended object --
 
-- ``ConsortBinding`` (instrument stems only) is the ONLY thing the planner
-  receives, so no render field (level_db, pan, send, profile, mix) can perturb
-  the engraved octave/compass decisions and break byte-reproducibility;
+- ``FormationBinding`` (``common.domain_formation``: the formation and each part's
+  instrument stem and actuator) is the ONLY thing the planner receives, so no render
+  field (level_db, pan, send, profile, mix) can perturb the engraved octave/compass
+  decisions and break byte-reproducibility;
 - ``ConsortMix`` (profiles, mixes, pans, sends, levels, ducks, balance) is the ONLY thing the
   render layer receives -- post-engraving, byte-identical to the engraved .note.
 
@@ -43,12 +44,12 @@ from mix.consort_balance import (
 )
 from mix.consort_descriptor import (
     Consort,
-    ConsortBinding,
     ConsortMix,
     ConsortVoice,
     build_consort,
 )
 from mix.consort_loader import (
+    consort_placeholders,
     consort_voice_count,
     load_consort,
     load_consort_binding,

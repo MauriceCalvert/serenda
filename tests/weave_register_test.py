@@ -13,7 +13,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GeneratedSubjectPair, SubjectZones
-from driver_scoring import scoring_from_instrumentation
+from common.testing.scoring_builders import a_lines_scoring
 from weave.weave_complex import WeaveComplex
 from weave.weave_register import complex_from_scoring, register_dicts, window
 
@@ -44,7 +44,7 @@ def check_dicts_mirror_the_resolved_scoring() -> None:
     the seat on the planning-band midpoint. This is the W0 exit gate: the trio dicts equal the
     instrument compasses (through the canonical ``Scoring`` accessors, so a shared-body consort
     would union correctly too)."""
-    scoring = scoring_from_instrumentation(_TRIO)
+    scoring = a_lines_scoring(stems=_TRIO)
     compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
     assert compass == scoring.voice_compass(), (compass, scoring.voice_compass())
     assert bands == scoring.voice_planning_band(), (bands, scoring.voice_planning_band())
@@ -57,7 +57,7 @@ def check_trio_is_a_descending_stepped_register() -> None:
     """The three winds seat as a stepped register: flute above recorder-bass above bassoon, with
     every band and centre strictly descending (voice 0 = top). This is the register separation the
     perceptual target S1.1 demands, delivered by construction from the instrument compasses."""
-    scoring = scoring_from_instrumentation(_TRIO)
+    scoring = a_lines_scoring(stems=_TRIO)
     _compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
     assert centres[0] > centres[1] > centres[2], centres
     assert bands[0][1] > bands[1][1] > bands[2][1], bands   # ceilings descend
@@ -68,7 +68,7 @@ def check_window_is_constant_per_bar() -> None:
     """The forward-compat invariant: today ``window`` is constant across bars (a fixed instrument
     compass), so a per-bar RegisterFrame can later vary it through this one accessor without a
     signature change."""
-    scoring = scoring_from_instrumentation(_TRIO)
+    scoring = a_lines_scoring(stems=_TRIO)
     for v in _VOICES:
         assert window(scoring=scoring, voice=v, bar=0) == window(scoring=scoring, voice=v, bar=7)
 
@@ -76,7 +76,7 @@ def check_window_is_constant_per_bar() -> None:
 def check_window_rejects_negative_bar() -> None:
     """REJECT half: a bar index is 0-based non-negative; a negative bar is a caller bug, not a
     silent clamp."""
-    scoring = scoring_from_instrumentation(_TRIO)
+    scoring = a_lines_scoring(stems=_TRIO)
     with pytest.raises(AssertionError):
         window(scoring=scoring, voice=0, bar=-1)
 
@@ -84,7 +84,7 @@ def check_window_rejects_negative_bar() -> None:
 def check_complex_builds_from_scoring() -> None:
     """The from_pair wiring (S4.2): a cs2-bearing triple plus the trio scoring assembles a
     ``WeaveComplex`` with the three named lines and the trio register plan."""
-    scoring = scoring_from_instrumentation(_TRIO)
+    scoring = a_lines_scoring(stems=_TRIO)
     cx = complex_from_scoring(pair=_triple(), scoring=scoring)
     assert isinstance(cx, WeaveComplex)
     assert cx.roles == ("S", "CS1", "CS2"), cx.roles

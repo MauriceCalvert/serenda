@@ -19,7 +19,7 @@ import pytest
 
 from common.domain import ExordiumEvent, Instrument, Scoring
 from common.note_event import NoteEvent
-from driver_scoring import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from exordium.exordium_octave import (
     SUBJECT_MIDI_CEILING,
     SUBJECT_MIDI_FLOOR,
@@ -86,7 +86,8 @@ def _consort(low: int, high: int) -> Scoring:
     """Two single-line instruments, each its own body, sharing one wide compass."""
     def inst(name: str) -> Instrument:
         return Instrument(name=name, sounding_low=low, sounding_high=high, written_low=low,
-                          written_high=high, transposition=0, monophonic=True, body=name)
+                          written_high=high, transposition=0, monophonic=True, body=name, stem=name,
+                          gm_program=6)
     return Scoring(assignments={0: inst("upper"), 1: inst("lower")},
                    preferences={0: "high", 1: "low"})
 
@@ -124,7 +125,7 @@ def check_shared_body_counter_subject_is_seated_above_the_answer() -> None:
     chosen: int | str = dodge_octave(
         rev=_CS_1005, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1005},
         floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
-        scoring=keyboard_scoring("harpsichord", voice_count=2))
+        scoring=a_keyboard_scoring(voice_count=2))
     assert chosen == 3, f"the counter-subject was seated at octave {chosen}, not above the answer"
 
 
@@ -151,7 +152,7 @@ def check_no_seat_refuses_by_name() -> None:
     refusal: int | str = dodge_octave(
         rev=_CS_1004, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1004},
         floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
-        scoring=keyboard_scoring("harpsichord", voice_count=2))
+        scoring=a_keyboard_scoring(voice_count=2))
     assert isinstance(refusal, str) and "no opening octave seats this line" in refusal, refusal
 
 

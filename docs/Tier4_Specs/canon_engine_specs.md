@@ -631,9 +631,10 @@ draw's solution fails to re-solve at render.
 
 **`notional_compass` — the hard GATE compass.** A keyboard (`brief.instrumentation is None`, one
 shared body) gates in the INSTRUMENT's own compass, and takes it from the very `Scoring` the render
-gates through: `driver_scoring.keyboard_scoring` for the harpsichord default, `scoring_from_consort`
-for a keyboard consort — `_resolve_scoring`'s own keyboard branch, called rather than re-derived, so
-the two cannot drift (L017). Harpsichord: `(29, 89)` for every scored voice, since both hands ride one
+gates through: `driver_scoring.scoring_from_formation` over the default binding
+(`data/formations/_defaults.yaml`, two parts) or over a keyboard consort's formation binding —
+`driver_resolve._resolve_scoring`'s own builder, called rather than re-derived, so the two cannot
+drift (L017). A consort-less canon of three voices is refused: it names its keyboard consort. Harpsichord: `(29, 89)` for every scored voice, since both hands ride one
 body and `Scoring.voice_compass` unions it (S001: a hand in the other's register is performance
 practice, not a fault). A distinct-body consort returns `{v: voice_compasses(brief.instrumentation)[v]}`
 — each voice its own instrument's real sounding compass, which likewise **is**
@@ -658,8 +659,10 @@ one manual keep the pair in ONE register and let it cross — which the presets 
 
 Pure. `draw_engine_pair` and `solve_pair` call both and pass them into `build_ctx`, which receives
 them. Fixtures (`tests/canon_compass_test.py`): the keyboard gate is `(29, 89)` on every voice and
-equals `keyboard_scoring(...).voice_compass()`; a consort's equals `Scoring.voice_compass`; the
-`harpsichord3` consort branch resolves to the same keyboard as the no-consort default; the octave
+equals the production-built keyboard scoring's `voice_compass()` (`a_keyboard_scoring`,
+`common.testing.scoring_builders`); a consort's equals `Scoring.voice_compass`; a keyboard consort
+resolves to the same keyboard as the no-consort default, and a consort-less three-voice brief is
+refused; the octave
 canon's centres are `{0: 75, 1: 63}` (unmoved); a third seats its pair 3–5 semitones apart; an
 inverted `level: 4, axis: 1` map seats +7 and `axis: 3` seats +13, so the mirror is read, not ignored.
 

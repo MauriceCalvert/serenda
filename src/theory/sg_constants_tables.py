@@ -16,13 +16,6 @@ MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 SOLVER_MAX_SPAN_DIATONIC: int = 7
 
 # ---------------------------------------------------------------------------
-# Instrument range (MIDI pitch bounds, harpsichord right hand)
-# ---------------------------------------------------------------------------
-
-HARPSICHORD_RH_LOW:  int = 53   # F3
-HARPSICHORD_RH_HIGH: int = 89   # F6
-
-# ---------------------------------------------------------------------------
 # Chord tones per Roman numeral (T5, section 20)
 # ---------------------------------------------------------------------------
 

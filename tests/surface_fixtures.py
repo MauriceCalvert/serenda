@@ -37,6 +37,7 @@ def harpsichord4_scoring() -> Scoring:
         return Instrument(
             name=name, sounding_low=_HARP_LOW, sounding_high=_HARP_HIGH, written_low=_HARP_LOW,
             written_high=_HARP_HIGH, transposition=0, monophonic=False, body="harpsichord",
+            stem="harpsichord", gm_program=6,
         )
     return Scoring(
         assignments={v: inst(f"hpsd{v}") for v in range(4)},

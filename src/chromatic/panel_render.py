@@ -260,7 +260,8 @@ def write_panel(
     mid_path: Path = output_dir / f"{name}.mid"
     note_path: Path = output_dir / f"{name}.note"
     _write_mid(events=mid_events, metre=metre, home_key=home_key,
-               path=mid_path, tempo_bpm=tempo_bpm)
+               path=mid_path, tempo_bpm=tempo_bpm,
+               programs={v: inst.gm_program for v, inst in scoring.assignments.items()})
     _write_note(events=mechanical, metre=metre, path=note_path)
     (output_dir / f"{name}.json").write_text(
         json.dumps(_provenance(result=result, home_key=home_key,

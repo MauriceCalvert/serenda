@@ -23,7 +23,7 @@ from common.domain import (
 )
 from common.testing.service_fakes import RaisingCounterpointSolver
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER
-from driver import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from episode.render_solve import _SOFT_KNOT_WINDOWS
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath
 from episode.solver_types import SolverConfig, SolverResult
@@ -104,7 +104,7 @@ def check_infeasible_joint_solve_rejects_not_organum() -> None:
     with pytest.raises(AssertionError, match="REJECTED"):
         er.render_episode(
             spec=_spec(),
-            scoring=keyboard_scoring("harpsichord"),
+            scoring=a_keyboard_scoring(),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),
@@ -161,7 +161,7 @@ def _declined_lines(*, solver: object, grid: HarmonicGrid) -> list[str]:
     """The refusal's per-path lines for the fixture episode rendered through *solver* on *grid*."""
     with pytest.raises(AssertionError, match="REJECTED") as refused:
         er.render_episode(
-            spec=_spec(), scoring=keyboard_scoring("harpsichord"), bar_length=BL,
+            spec=_spec(), scoring=a_keyboard_scoring(), bar_length=BL,
             metre=METRE, harmonic_grid=grid, solver=solver,
         )
     text: str = str(refused.value)
@@ -255,7 +255,7 @@ def check_every_realised_rep_names_the_path_that_realised_it() -> None:
     `_realised` wrapper and no line carries 'realised by', so this fails."""
     tracer: _CapturingTracer = _CapturingTracer()
     notes = er.render_episode(
-        spec=_spec(), scoring=keyboard_scoring("harpsichord"), bar_length=BL, metre=METRE,
+        spec=_spec(), scoring=a_keyboard_scoring(), bar_length=BL, metre=METRE,
         harmonic_grid=_grid(end=Fraction(4)), tracer=tracer,
     )
     assert notes, "the fixture episode must render, else there is no realised rep to name"
@@ -295,7 +295,7 @@ def check_render_episode_routes_solves_through_the_injected_solver() -> None:
     with pytest.raises(AssertionError, match="wrong solver"):
         er.render_episode(
             spec=_spec(),
-            scoring=keyboard_scoring("harpsichord"),
+            scoring=a_keyboard_scoring(),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),

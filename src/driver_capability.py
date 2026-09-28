@@ -1,27 +1,22 @@
-"""Read an instrument's actuator block into the physical `Instrument` a voice rides.
+"""Read an instrument's actuator block into the physical `Instrument` a PART rides.
 
-Split out of driver_scoring (M008 size): the one place an actuator dict is read
-into the physical `Instrument` fields -- the natural-brass fundamental, the
-simultaneity, and the breath constraint -- and the one builder of a keyboard HAND
-as a voice's Instrument (`hand_instrument`), shared by the keyboard pair
-(`keyboard_scoring`) and a consort voice bound to one hand (A007,
-docs/Tier3_Design/consort_hand_binding.md). driver_scoring re-imports these names so
-its callers resolve them unchanged. The instrument file itself is read through
+The one builder of a part's Instrument (`part_instrument`, A007): the scoring
+(`driver_scoring.scoring_from_formation`) calls it once per part of a formation binding,
+with the part's instrument stem, the actuator its consort row seats it on, and the body and
+planning key the formation gives it (docs/Tier3_Design/nvoice_parts.md S2.3). No actuator is
+named in code (M011): a hand, a breath, a bow are the instrument file's, reached through the
+row. It is also the one place an actuator dict is read into the physical `Instrument`
+fields -- the natural-brass fundamental, the simultaneity, the breath constraint and the
+open strings. The instrument file itself is read through
 ``playability_schema_loader.load_instrument_data`` -- the one validated reader (#0380) --
-so a hand can never be built off a misspelt or out-of-range field.
+so a part can never be built off a misspelt or out-of-range field.
 """
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants import INSTRUMENTS_DIR, MIDI_PROGRAM_HARPSICHORD
+from common.constants import INSTRUMENTS_DIR
 from common.domain import Instrument
 from playability.playability_schema_loader import load_instrument_data
-
-# The two hands a keyboard instrument file declares, and each one's short label in its
-# voice's Instrument name (`harpsichord_rh`).
-RIGHT_HAND: str = "right_hand"
-LEFT_HAND: str = "left_hand"
-HAND_LABELS: dict[str, str] = {RIGHT_HAND: "rh", LEFT_HAND: "lh"}
 
 
 def _opt_int(value: object) -> int | None:
@@ -30,31 +25,39 @@ def _opt_int(value: object) -> int | None:
     return int(value) if value is not None else None
 
 
-def hand_instrument(
-    *, instrument: str, actuator: str, plans_alone: bool = False,
-) -> Instrument:
-    """One HAND of the keyboard *instrument* as the Instrument a voice rides: that hand's
-    range and tessitura, the keyboard's GM program, and the keyboard as its `body` -- both
-    hands ride ONE physical keyboard, so the compass clamp (#0074) unions them and a line
-    crossing into the other hand's register is keyboard writing (S001), not a fault.
+def _actuator_tag(actuator: str) -> str:
+    """The actuator's short tag in its part's Instrument name: the initial of each word
+    (`right_hand` -> `rh`, `manual_1` -> `m1`), so `harpsichord_rh` names the hand."""
+    return "".join(word[:1] for word in actuator.split("_"))
 
-    `plans_alone` (#0400) marks a hand a voice is bound to for the WHOLE piece -- a mixed
-    consort's keyboard voice: it then PLANS in this hand's own band (`planning_body`)
-    instead of the keyboard's union, its compass unchanged. The keyboard pair
-    (`keyboard_scoring`), whose hands are not fixed to voices, leaves it False and keeps
-    the union band byte-identically."""
-    path: Path = INSTRUMENTS_DIR / f"{instrument}.yaml"
-    data: dict = load_instrument_data(path)
-    hands: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
-    assert actuator in hands and actuator in HAND_LABELS, (
-        f"{instrument!r} hand {actuator!r}: a keyboard hand is one of {sorted(HAND_LABELS)} "
-        f"and the instrument declares {sorted(hands)}; bind a declared hand")
-    block: dict = hands[actuator]
+
+def part_instrument(
+    *, stem: str, actuators: tuple[str, ...], body: str, planning_body: str,
+) -> Instrument:
+    """The Instrument a part rides: the actuator of `data/instruments/<stem>.yaml` its row
+    seats it on (its range, tessitura and capability), the instrument's GM program, the
+    formation's `body` (the performer: parts on one body share its compass union, #0074,
+    and a line crossing into another hand's register is keyboard writing, S001) and the
+    `planning_body` key (#0400: `<body>/<actuator>` for a `band: own` part held on a
+    multi-part body, else empty, so the band is the body's union).
+
+    A row naming no actuator rides the instrument's ONE actuator (a recorder, a violin):
+    its name is the stem. A row naming one rides that actuator: its name is the stem and
+    the actuator's tag (`harpsichord_rh`). A multi-actuator instrument's part must name its
+    actuator; two or more (a hand-free part) arrive with KB3."""
+    data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{stem}.yaml")
+    blocks: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    assert len(actuators) <= 1, (
+        f"{stem!r}: a part rides one actuator until the hand-free keyboard (KB3), got {list(actuators)}")
+    assert actuators or len(blocks) == 1, (
+        f"{stem!r} declares {len(blocks)} actuators {sorted(blocks)}; a part on it names the one it "
+        f"rides in its consort row (`actuator: <one of {sorted(blocks)}>`)")
+    assert all(a in blocks for a in actuators), (
+        f"{stem!r} actuator {list(actuators)}: the instrument declares {sorted(blocks)}; bind a declared one")
+    block: dict = blocks[actuators[0]] if actuators else next(iter(blocks.values()))
     rng: list[int] = block["range"]
-    gm: object = data.get("gm_program")
-    name: str = f"{instrument}_{HAND_LABELS[actuator]}"
     return Instrument(
-        name=name,
+        name=f"{stem}_{_actuator_tag(actuators[0])}" if actuators else stem,
         sounding_low=int(rng[0]),
         sounding_high=int(rng[1]),
         written_low=int(rng[0]),
@@ -63,9 +66,10 @@ def hand_instrument(
         monophonic=True,
         tessitura_high=_opt_int(block.get("tessitura_high")),
         tessitura_low=_opt_int(block.get("tessitura_low")),
-        gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
-        body=instrument,
-        planning_body=name if plans_alone else "",
+        gm_program=int(data["gm_program"]),
+        stem=stem,
+        body=body,
+        planning_body=planning_body,
         **_capability_fields(block),
     )
 

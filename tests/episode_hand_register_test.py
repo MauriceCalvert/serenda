@@ -14,7 +14,7 @@ from __future__ import annotations
 from fractions import Fraction  # noqa: F401  (kept for parity with sibling tests)
 
 from common.domain import Instrument, Scoring
-from driver_scoring import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from episode.episode_planner_register import _compute_register, _voice_register
 from planner.arc_planner import plan_arc
 
@@ -25,12 +25,12 @@ def _consort_scoring() -> Scoring:
     flute = Instrument(
         name="flute", sounding_low=60, sounding_high=96,
         written_low=60, written_high=96, transposition=0, monophonic=True,
-        body="flute",
+        body="flute", stem="flute_concert", gm_program=6,
     )
     cello = Instrument(
         name="cello", sounding_low=36, sounding_high=72,
         written_low=36, written_high=72, transposition=0, monophonic=True,
-        body="cello",
+        body="cello", stem="cello", gm_program=6,
     )
     return Scoring(
         assignments={0: flute, 1: cello}, preferences={0: "high", 1: "low"},
@@ -42,7 +42,7 @@ class CheckVoiceRegisterPull:
         """The harpsichord hands (RH plan 53-84, LH plan 41-65) sit cleanly
         stacked when the pull is disabled: the RH floor is at or above the LH
         ceiling. This is the shared-body keyboard path."""
-        ks: Scoring = keyboard_scoring("harpsichord", 2)
+        ks: Scoring = a_keyboard_scoring(voice_count=2)
         rh: Instrument = ks.assignments[0]
         lh: Instrument = ks.assignments[1]
         tension: float = 0.3
@@ -61,7 +61,7 @@ class CheckVoiceRegisterPull:
     def check_pull_collapses_the_hands_into_overlap(self) -> None:
         """The 0169 fault, reproduced: with the pull ON the two hands overlap
         (RH floor drops below the LH ceiling) -- the F3-F4 smear zone."""
-        ks: Scoring = keyboard_scoring("harpsichord", 2)
+        ks: Scoring = a_keyboard_scoring(voice_count=2)
         rh: Instrument = ks.assignments[0]
         lh: Instrument = ks.assignments[1]
         tension: float = 0.3
@@ -83,7 +83,7 @@ class CheckComputeRegisterBodyAware:
     def check_keyboard_disables_the_pull(self) -> None:
         """A shared-body keyboard scoring seats its hands with no overlap at a
         low-tension bar -- the pull is off."""
-        ks: Scoring = keyboard_scoring("harpsichord", 2)
+        ks: Scoring = a_keyboard_scoring(voice_count=2)
         arc = plan_arc(total_bars=32, curve_name="arch", scoring=ks)
         reg = _compute_register(
             arc=arc, scoring=ks, total_bars=32, voice_count=2, bar=1,

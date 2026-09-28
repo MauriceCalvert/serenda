@@ -10,9 +10,9 @@
 # UNIFORM loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
 formation: keyboard_3_rh     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, part: middle, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 2, part: lower, instrument: harpsichord, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: middle, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
 
 balance:
   ramp_ms: 120.0

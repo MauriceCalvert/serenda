@@ -14,8 +14,8 @@ from fractions import Fraction
 from pathlib import Path
 
 import mido
+import pytest
 
-from common.constants import MIDI_PROGRAM_HARPSICHORD
 from driver import programs_from_sidecar
 from exordium.exordium_writer import _Event, _write_mid
 
@@ -61,20 +61,8 @@ def check_consort_sidecar_re_render_carries_recorder_program(
     assert _programs_in(path) == {0: 74, 1: 74, 2: 74}, _programs_in(path)
 
 
-def check_sidecar_without_programs_falls_back_to_harpsichord(
-    tmp_path: Path,
-) -> None:
-    """A sidecar predating the field (no `programs` key) yields None, so the
-    re-render keeps the harpsichord default — no regression for old runs, and
-    a keyboard sidecar (whose program IS 6) is byte-identical either way."""
-    assert programs_from_sidecar({"metre": [4, 4]}) is None
-    path: Path = tmp_path / "rehum_old.mid"
-    _write_mid(
-        events=_events(), metre=(4, 4), home_key="C", path=path,
-        tempo_bpm=96, programs=programs_from_sidecar({"metre": [4, 4]}),
-    )
-    assert _programs_in(path) == {
-        0: MIDI_PROGRAM_HARPSICHORD,
-        1: MIDI_PROGRAM_HARPSICHORD,
-        2: MIDI_PROGRAM_HARPSICHORD,
-    }, _programs_in(path)
+def check_a_sidecar_without_programs_is_refused() -> None:
+    """REJECT: a sidecar predating the field (no `programs` key) is refused -- a re-render takes no
+    default program (nvoice_parts.md S9.3), never silently the harpsichord's."""
+    with pytest.raises(AssertionError, match="no default program"):
+        programs_from_sidecar({"metre": [4, 4]})

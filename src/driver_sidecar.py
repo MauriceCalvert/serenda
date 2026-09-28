@@ -154,16 +154,15 @@ def build_humanise_sidecar(
     }
 
 
-def programs_from_sidecar(sidecar: dict) -> dict[int, int] | None:
+def programs_from_sidecar(sidecar: dict) -> dict[int, int]:
     """The per-voice GM program map persisted by `build_humanise_sidecar`,
-    with its JSON-string keys coerced back to int voice indices (#0104).
-    Returns None when the sidecar predates the field (a run rendered before
-    programs were persisted) so the re-render falls back to the harpsichord
-    default exactly as it did then -- no regression for old runs, and keyboard
-    sidecars (whose program *is* the harpsichord) are unaffected either way."""
+    with its JSON-string keys coerced back to int voice indices (#0104). A
+    sidecar that predates the field is refused: a re-render takes no default
+    program (nvoice_parts.md S9.3) -- re-compose the piece to re-render it."""
     raw = sidecar.get("programs")
-    if raw is None:
-        return None
+    assert isinstance(raw, dict), (
+        "this humanise sidecar carries no `programs` map (it predates the field); a re-render takes "
+        "no default program -- re-compose the piece")
     return {int(v): int(p) for v, p in raw.items()}
 
 

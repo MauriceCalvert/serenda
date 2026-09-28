@@ -348,7 +348,7 @@ performance `.human.mid` and an consort:
 The data path: `ConsortVoice.send` →
 [`ConsortMix.sends`](../../src/mix/consort_descriptor.py) → `VoiceTrackSpec.send`
 → `AUXRECV`. The planner never sees `send` (it is a render field, kept off
-`ConsortBinding`), so reverb cannot perturb the engraved music.
+the planner's `FormationBinding`), so reverb cannot perturb the engraved music.
 
 **Determinism.** Convolution is deterministic — no RNG — so the reverb stage is
 consistent with A005/A008. It sits past the engraving boundary (like the

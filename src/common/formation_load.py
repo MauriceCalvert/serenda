@@ -56,7 +56,7 @@ def _body(name: str, raw: object, where: str) -> BodySpec:
                           optional=frozenset(str(p) for p in d["order"]))
     return BodySpec(name=name, order=tuple(str(p) for p in d["order"]),
                     hand_span=None if d["hand_span"] is None else _int(d["hand_span"], f"{where} hand_span"),
-                    staves=str(d["staves"]), staff_of={str(k): _int(v, where) for k, v in staff_of.items()})
+                    staves=str(d["staves"]), staff_of=tuple((str(k), _int(v, where)) for k, v in staff_of.items()))
 
 
 def _group(raw: object, where: str) -> HomeGroup:
@@ -82,7 +82,7 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     presence = exact_keys(raw=d["presence"], keys=frozenset({"tacet_causes", "silent_bar_share"}), source=str(path))
     f = Formation(
         name=name, parts=tuple(_part(p, f"{path} part {i}") for i, p in enumerate(d["parts"])),
-        bodies={str(k): _body(str(k), v, str(path)) for k, v in d["bodies"].items()},
+        bodies=tuple(_body(str(k), v, str(path)) for k, v in d["bodies"].items()),
         home_groups=tuple(_group(g, f"{path} group {i}") for i, g in enumerate(d["home_groups"])),
         eligible=tuple(str(e) for e in d["eligible"]),
         presence=PresenceSpec(tacet_causes=tuple(str(c) for c in presence["tacet_causes"]),

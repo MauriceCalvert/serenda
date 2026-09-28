@@ -13,7 +13,7 @@ from common.domain import (
     Note,
     PairedSkeleton,
 )
-from driver import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from episode.episode_renderer import render_episode
 
 METRE: tuple[int, int] = (4, 4)
@@ -68,7 +68,7 @@ def check_free_tail_keeps_both_voices_to_the_boundary() -> None:
     )
     notes: list[Note] = render_episode(
         spec=spec,
-        scoring=keyboard_scoring("harpsichord"),
+        scoring=a_keyboard_scoring(),
         bar_length=BL,
         metre=METRE,
         harmonic_grid=_grid(end=Fraction(4)),
@@ -113,7 +113,7 @@ def check_underfilled_episode_is_rejected_loudly() -> None:
     with pytest.raises(AssertionError, match="UNDERFILL"):
         render_episode(
             spec=spec,
-            scoring=keyboard_scoring("harpsichord"),
+            scoring=a_keyboard_scoring(),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),

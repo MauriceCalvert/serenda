@@ -36,7 +36,7 @@ from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_metre import metre_palette
 from common import voice_layout
 from common.constants import CADENCE_TEMPLATES_PATH
-from driver_pipeline import _resolve_scoring
+from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from cadence.cadence_retrieval import seatable_in
 from planner.cadence_final_draw import (

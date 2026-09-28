@@ -181,9 +181,13 @@ class Instrument:
     monophonic:    bool
 ```
 
-The listing shows the core fields; a physical-capability tail defaults after them
-and is read from the instrument YAML actuator (`driver_capability._capability_fields`):
-`tessitura_high/low`, `gm_program`, `body`, `harmonics_fundamental`, and
+The listing shows the core fields. Three keyword-only fields are REQUIRED: `gm_program`
+(from the instrument file; no harpsichord fallback), `stem` (the instrument file stem) and
+`body` (the formation's body id, `keyboard` / `player_1`: the performer, never the stem);
+`planning_body` (`<body>/<actuator>` for a `band: own` part on a multi-part body, else
+empty) is set by `driver_capability.part_instrument`. A physical-capability tail defaults
+after them and is read from the instrument YAML actuator (`driver_capability._capability_fields`):
+`tessitura_high/low`, `harmonics_fundamental`, and
 the breath constraint `requires_rest: bool = False` / `breath_unit: Fraction | None
 = None` (True + a whole-note span for a wind body; enforced by `forces.breath`).
 `VoiceCapability` mirrors the breath fields per voice. (The physical

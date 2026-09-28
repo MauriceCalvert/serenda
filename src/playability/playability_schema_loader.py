@@ -41,6 +41,10 @@ def validate_instrument_data(data: object, source: str) -> None:
     assert isinstance(data.get("name"), str) and data["name"], (
         f"{source}: missing top-level string `name`"
     )
+    assert isinstance(data.get("label"), str) and data["label"].strip(), (
+        f"{source}: missing top-level string `label` -- the instrument's words in Bob's FORMATION line "
+        f"(\"alto recorder\"); a fallback to the stem is forbidden (L021)"
+    )
     validate_gm_program(data=data, source=source)
     actuators = data.get("actuators")
     assert isinstance(actuators, list) and len(actuators) >= 1, (
@@ -179,6 +183,9 @@ def load_instrument_data(path: Path) -> dict:
         data: object = yaml.safe_load(fh)
     validate_instrument_data(data=data, source=str(path))
     assert isinstance(data, dict)  # validated above; for the type checker
+    assert data["name"] == path.stem, (
+        f"{path}: `name: {data['name']}` must be the file stem {path.stem!r}; fix the instrument YAML"
+    )
     return data
 
 

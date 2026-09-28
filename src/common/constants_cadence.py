@@ -15,18 +15,13 @@ from common.constants_root import _ROOT
 # ---------------------------------------------------------------------------
 
 # The instrument registry (the Instrumentation axis, A003). One YAML per instrument;
-# the `instrumentation:` genre surface validates its names against this directory and
-# the driver loads each named file when scoring (voice_instrument_model.md S3).
+# a consort validates its rows' names against this directory and the driver loads each
+# named file when scoring (driver_capability.part_instrument; voice_instrument_model.md S3).
 INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
 # The named-consort bundles (render_mix spec section 2): who-plays-what + the
 # render mix. A top-level data dir (not under humanisation/) because an consort
 # crosses the A005 line -- its instrument binding composes, its mix renders.
 CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
-# The keyboard a piece is scored through when its genre names no consort and no instrumentation
-# (`driver_pipeline._resolve_scoring`). Shared because the canon's draw-time compass must resolve the
-# SAME keyboard the render gates through (`canon.canon_compass`), and a second copy of the stem is
-# exactly how the two derivations would drift apart.
-KEYBOARD_DEFAULT_INSTRUMENT: str = "harpsichord"
 
 # The cadence stamp formula table (moved here from formal_planner for
 # the N6 seam contract: the entry gate renders adjacent cadences ahead).

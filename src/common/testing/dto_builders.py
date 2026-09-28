@@ -13,6 +13,7 @@ docs/Tier2_Architecture/component_interfaces.md Part 4.1.
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import MIDI_PROGRAM_HARPSICHORD
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
@@ -61,7 +62,7 @@ def a_instrument(
     written_low: int | None = None, written_high: int | None = None,
     transposition: int = 0, monophonic: bool = True,
     tessitura_high: int | None = None, tessitura_low: int | None = None,
-    body: str = "harpsichord",
+    body: str = "harpsichord", stem: str = "harpsichord", gm_program: int = MIDI_PROGRAM_HARPSICHORD,
 ) -> Instrument:
     """One keyboard hand (harpsichord RH compass), body-grouped by default."""
     return Instrument(
@@ -70,6 +71,7 @@ def a_instrument(
         written_high=sounding_high if written_high is None else written_high,
         transposition=transposition, monophonic=monophonic,
         tessitura_high=tessitura_high, tessitura_low=tessitura_low, body=body,
+        stem=stem, gm_program=gm_program,
     )
 
 

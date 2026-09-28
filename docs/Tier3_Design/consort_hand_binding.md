@@ -13,34 +13,36 @@ a second upper or inner line, its left hand the bass. `register_authority.md` §
 already found the body-topology model fits this "exactly": flute-vs-right-hand crossing is free (distinct
 bodies), right-hand-vs-left-hand is strict (one body), and the voice:actuator binding is static. It was
 unconstructible at the scoring layer only: the builders were all-keyboard or all-monophonic, the consort row
-had no actuator field, and humanisation asserted one profile.
+had no actuator field, and humanisation asserted one profile. *(K1 of the parts core, `nvoice_parts.md`: the
+consort names the formation `obbligato_1` -- the flute its own body `player_1`, both hands `band: own` parts
+on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it like every other consort.)*
 
 ## 2. Hand binding (compose side)
 
-- **Data.** A consort voice may name `actuator:` -- one hand of a multi-actuator instrument
-  (`{index: 1, instrument: harpsichord, actuator: right_hand, ...}`). `ConsortVoice.actuator` carries it and
-  `ConsortBinding.actuators` hands it to the planner. It is compose data (which hand = which compass), so the
+- **Data.** Every consort names its `formation:` and every row its `part:`; a row on a multi-actuator
+  instrument names its `actuator:` -- one hand (`{index: 1, part: rh, instrument: harpsichord, actuator:
+  right_hand, ...}`). `ConsortVoice.actuator` carries it and the `FormationBinding` (`PartBinding.actuators`,
+  `common.domain_formation`) hands it to the planner. It is compose data (which hand = which compass), so the
   A005 split still holds: the binding carries no render field.
 - **Refused at load** (`mix.consort_actuators.validate_consort_actuators`), each naming the fix: an actuator
-  the instrument does not declare; one hand bound twice; a single-actuator instrument given an `actuator`; a
-  multi-actuator instrument given none outside the one-keyboard form (every voice the same keyboard, no
-  `actuator` anywhere -- the historic `harpsichord`/`harpsichord3`/... shape, unchanged). An explicit
-  `actuator: null` is refused too: omit the key.
-- **Scoring** (`driver_scoring.scoring_from_consort`). A binding that binds no hand keeps the two historic
-  branches untouched: the one-keyboard form scores through `keyboard_scoring`, everything else through
-  `scoring_from_instrumentation`. A binding that binds a hand scores voice by voice: a voice with no actuator
-  is `_monophonic_instrument`; a hand-bound voice is `driver_capability.hand_instrument` -- the SAME builder
-  `keyboard_scoring` now calls for each of its hands, so a bound hand is the Instrument the keyboard pair gives
-  that hand (name `<keyboard>_rh`/`_lh`, `body` = the keyboard). Preferences come from the same
-  `voice_layout.dense` both builders read.
+  the instrument does not declare; a single-actuator instrument given an `actuator`; a multi-actuator
+  instrument given none (the old one-keyboard form, a keyboard consort naming no hand, is RETIRED: the
+  keyboard consorts seat the foundation part on `left_hand` and every other part on `right_hand`); one hand
+  held by two `band: own` parts (a hand held for the whole piece plays one line). `band: body` parts -- a
+  keyboard's wandering hands -- share their seating hand. An explicit `actuator: null` is refused too: omit
+  the key.
+- **Scoring** (`driver_scoring.scoring_from_formation`, the one builder since K1). Each part is
+  `driver_capability.part_instrument(stem, actuators, body, planning_body)`: the actuator its row names (name
+  `<stem>_rh`/`_lh`, or the stem for a single-actuator instrument), `body` = the formation's body id
+  (`keyboard`, `player_1`), and `planning_body` = `<body>/<actuator>` for a `band: own` part on a multi-part
+  body (§9), else empty. Preferences come from `voice_layout.dense` by part count.
 - **One keyboard keeps its checks.** Every one-keyboard check keys on `Instrument.body`, and the two hands
   share it: the compass union (#0074), the planning-band union (#0079), the shared-body crossing and unison
-  scope (#0103), the vertical veto's reach model (`reach_for_bodies` loads the keyboard file once for both
-  hands), and the engraving policy decided by the body set. None of those mechanisms changes.
-- **The subject draw's register gate** (`subject_source_register_admits`) scores the consort's own binding
-  through `scoring_from_consort`. It used to re-derive the scoring from `brief.instrumentation` stems through
-  `scoring_from_instrumentation`, which cannot score a hand; for every stem-only consort the two agree, so
-  the draw is unchanged.
+  scope (#0103), `body_can_hold`'s reach model, and the engraving policy decided by the body set. None of
+  those mechanisms changes.
+- **The subject draw's register gate** (`subject_source_register_admits`) scores the consort's own formation
+  binding through `scoring_from_formation`. It once re-derived the scoring from `brief.instrumentation` stems,
+  which cannot score a hand; for every stem-only consort the two agree, so the draw is unchanged.
 
 ## 3. Per-voice humanisation
 
@@ -86,6 +88,8 @@ its left hand; each voice's profile and mix its own instrument's; `balance.duck.
 3. **Canon.** `canon_compass` reads `brief.instrumentation` stems through `voice_compasses`, which refuses a
    keyboard stem, so a canon through a hand-bound consort refuses loudly. Canon code was out of scope.
 4. **A `body:` override** for two copies of one instrument (register_authority.md §6.8) is not built.
+   *(K1: the formation states every part's body, so two copies of one instrument are two bodies, `player_1`
+   and `player_2`; `Instrument.body` is the formation's body id, never the instrument stem.)*
 
 ## 6. Predictions (written before the one confirming compose)
 
@@ -260,10 +264,13 @@ plans in its own actuator's band. `driver_capability.hand_instrument(plans_alone
 `driver_scoring._bound_voice_instrument` asks for it. The COMPASS still groups by physical body: the reach is
 unchanged, only the register frame narrows. From the harpsichord file's own actuators: right hand [53, 84]
 (range [53, 89], tessitura_high 84), left hand [41, 65] (range [29, 65], tessitura_low 41), against the union
-[41, 84] both had before.
+[41, 84] both had before. *(K1: `hand_instrument(plans_alone=...)` and `_bound_voice_instrument` are gone.
+`driver_scoring.scoring_from_formation` sets `planning_body` = `<body>/<actuator>` for every `band: own` part
+on a body of two or more parts -- the formation, not the builder, says which hand is held -- and passes it to
+`driver_capability.part_instrument`. `band: body` parts, a keyboard's wandering hands, keep the union.)*
 
 **Byte identity.** `invention` C/1000 through `harpsichord`: `.note`, `.mid` and `.human.mid` identical to the
-main checkout. `keyboard_scoring` keeps the union band at 2, 3 and 4 voices, and every shipped consort's
+main checkout. `keyboard_scoring` (K1: the keyboard formations, `band: body`) keeps the union band at 2, 3 and 4 voices, and every shipped consort's
 scoring still equals the pre-change oracle (`tests/hand_planning_band_test.py`,
 `tests/consort_hand_binding_test.py`). A 3-voice keyboard COMPOSE could not be compared: `sinfonia` through
 `harpsichord3` refuses identically on branch and master ("S10: registers overlap at bar 2") at seeds

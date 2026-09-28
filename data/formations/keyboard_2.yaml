@@ -1,6 +1,6 @@
 # One player, two hands: the two-voice keyboard (harpsichord, organ, clavichord, piano).
-# docs/Tier3_Design/nvoice_parts.md S2.4 ex. 1. Restates today's `keyboard_scoring` exactly: the foundation
-# on the left hand, the upper part on the right (the actuators are bound by the consort rows from K1).
+# docs/Tier3_Design/nvoice_parts.md S2.4 ex. 1. Restates the retired `keyboard_scoring` exactly: the foundation
+# on the left hand, the upper part on the right (the consort rows and _defaults.yaml bind the actuators, K1).
 schema: formation
 name: keyboard_2
 why: >-

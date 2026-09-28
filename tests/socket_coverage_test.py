@@ -44,7 +44,8 @@ def _ctx(*, roles: LineRoles, placed: dict, carry: CarrierToken, intensity: str,
 def _hpsd2() -> Scoring:
     def inst(name):
         return Instrument(name=name, sounding_low=29, sounding_high=89, written_low=29, written_high=89,
-                          transposition=0, monophonic=False, body="harpsichord")
+                          transposition=0, monophonic=False, body="harpsichord", stem="harpsichord",
+                          gm_program=6)
     return Scoring(assignments={0: inst("rh"), 1: inst("lh")}, preferences={0: "high", 1: "low"})
 
 

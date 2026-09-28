@@ -538,6 +538,25 @@ through `reaper_render.py --consort <name>` (§3).
 Then run Bob (on the `.note`) and Chaz (on the `.trace`), and only present once both
 are clean.
 
+**The multi-part blind read** (docs/Tier3_Design/nvoice_parts.md §8.3; `workflow/bob.md`'s FORMATION line). A
+piece in which more than one player sounds is not a read without its FORMATION line, so Bob reads it this way:
+one isolated reader per piece, given `workflow/bob.md` and ONE `piece_X.note` -- the composed `.note` copied to a
+neutral name, never the `<genre>_<key>_<seed>` stem -- and the piece's line, printed by
+
+```
+.venv\Scripts\python.exe tools\print_formation_line.py <dir>\<stem>.brief
+```
+
+and copied into the prompt verbatim (never written by hand). The prompt, verbatim: *"You are BOB. Read
+`<repo>/workflow/bob.md` first. Then read ONE piece, `<path>/piece_X.note` (CSV
+offset,midi,duration,track,bar,beat,pitch). Its score information: `<the formation line>`. Read EVERY note, bar by
+bar. Open no other file and do not search the disk. Answer bob.md's questions, faults most serious first, each
+with its 1-based bars."* The line in the prompt is the one piece of information beyond the notes. At a stage's
+gate a moved piece and its pre-stage piece are read under the SAME prompt (a fault in both is inherited). The
+SOLO protocols of the violin and cello preludes (§1) are NOT this one and are unchanged: for one part the line adds
+nothing to "unaccompanied <instrument>". (A committed `tools/bob_sheet.py` assembling the neutral copy and the
+line arrives at the parts core's K9.)
+
 ---
 
 ## 6. Producing the `.brief` outside `--publish`

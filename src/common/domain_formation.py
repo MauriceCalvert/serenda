@@ -3,13 +3,13 @@
 A formation names its PARTS (the engine's voices: part index = track), the BODY of each (the performer, L004:
 equal ids are one player), each body's own constraints (its parts' order top to bottom, a ruled hand span, its
 staves), which players share a home, and presence and veto bounds. It names no instrument (M011): a consort
-binds each part to an instrument and actuator. Frozen plain data (A009), loaded and checked by
-`common.formation_load`; the queries below are the one statement of pair topology in the tree.
+binds each part to an instrument and actuator (`FormationBinding`, below). Frozen, hashable plain data (A009:
+tuples, never dicts, so a binding can key a cache), loaded and checked by `common.formation_load`; the queries
+below are the one statement of pair topology in the tree.
 
-Dark at K0 (nvoice_parts_build.md): nothing in the engine reads a formation yet.
+Read from K1 by the scoring (`driver_scoring.scoring_from_formation`): each part's body and band.
 """
 from dataclasses import dataclass
-from typing import Mapping
 
 from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION
 
@@ -49,7 +49,7 @@ class BodySpec:
     order: tuple[str, ...]
     hand_span: int | None
     staves: str
-    staff_of: Mapping[str, int]
+    staff_of: tuple[tuple[str, int], ...]   # (part, staff) pairs; empty = by order
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ class PresenceSpec:
 class Formation:
     name: str
     parts: tuple[PartSpec, ...]
-    bodies: Mapping[str, BodySpec]
+    bodies: tuple[BodySpec, ...]
     home_groups: tuple[HomeGroup, ...]
     eligible: tuple[str, ...]
     presence: PresenceSpec
@@ -81,6 +81,12 @@ class Formation:
         assert part in names, f"formation {self.name!r} has no part {part!r}; its parts are {names}"
         return names.index(part)
 
+    def body(self, name: str) -> BodySpec:
+        """The body *name* (a part's `body` id)."""
+        found = [b for b in self.bodies if b.name == name]
+        assert len(found) == 1, f"formation {self.name!r} has no body {name!r}; its bodies are {[b.name for b in self.bodies]}"
+        return found[0]
+
     def pair_class(self, a: int, b: int) -> str:
         """`shared` when one player plays both parts (L004: their order holds), else `distinct`."""
         return PAIR_SHARED if self.parts[a].body == self.parts[b].body else PAIR_DISTINCT
@@ -88,7 +94,7 @@ class Formation:
     def order_pairs(self) -> tuple[tuple[int, int], ...]:
         """(upper, lower) index pairs of adjacent parts inside each body, from the body's declared order: the
         only source of an order row, a clearance row or a within-body crossing check."""
-        return tuple((self.index(hi), self.index(lo)) for body in self.bodies.values()
+        return tuple((self.index(hi), self.index(lo)) for body in self.bodies
                      for hi, lo in zip(body.order, body.order[1:]))
 
     def shared_home_pairs(self) -> tuple[tuple[int, int], ...]:
@@ -100,3 +106,33 @@ class Formation:
     def foundation(self) -> int:
         """The one part whose function is the foundation (the loader guarantees exactly one)."""
         return next(i for i, p in enumerate(self.parts) if p.function == PART_FUNCTION_FOUNDATION)
+
+
+@dataclass(frozen=True)
+class PartBinding:
+    """One consort row, planner-facing: the part it binds, the instrument stem (`data/instruments/<stem>.yaml`)
+    and the actuators the part is seated on -- empty when the instrument has one actuator, one name for a held or
+    seated hand (nvoice_parts.md S2.3). A list of two or more is a hand-free keyboard part (KB3); refused before."""
+    part: str
+    instrument: str
+    actuators: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class FormationBinding:
+    """The ONLY thing the planner receives from a consort (A005, render_mix spec S2.1): the formation and each
+    part's row, row i = part i. The render-facing half is `mix.consort.ConsortMix`; no render field is here."""
+    formation: Formation
+    rows: tuple[PartBinding, ...]
+
+    def __post_init__(self) -> None:
+        parts = tuple(p.name for p in self.formation.parts)
+        bound = tuple(r.part for r in self.rows)
+        assert bound == parts, (
+            f"formation {self.formation.name!r}: the rows bind {list(bound)}, but row i must bind part i of "
+            f"{list(parts)}; reorder the rows or fix their `part:`")
+
+    @property
+    def instruments(self) -> tuple[str, ...]:
+        """Each part's instrument stem, in part order (the compose-side instrument map)."""
+        return tuple(r.instrument for r in self.rows)

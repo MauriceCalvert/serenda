@@ -15,6 +15,9 @@ from exordium.exordium_writer import _Event, _write_mid
 from humanisation.curve import Breakpoint, ControlCurve, constant_curve
 from humanisation.target import VoiceCurves, build_target, load_target
 
+# Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
+_PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
+
 
 def _keyboard_events() -> list[_Event]:
     """A small two-voice keyboard fragment (a chord and a melody step)."""
@@ -71,11 +74,11 @@ def check_no_target_and_velocity_target_are_byte_identical(tmp_path: Path) -> No
     none_path: Path = tmp_path / "none.mid"
     velocity_path: Path = tmp_path / "velocity.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C",
-               path=none_path, tempo_bpm=96)
+               path=none_path, tempo_bpm=96, programs=_PROGRAMS)
     # A velocity-mode target WITH a supplied curve must still emit no CC, so the
     # bytes do not move (the keyboard loses nothing).
     _write_mid(events=events, metre=(4, 4), home_key="C",
-               path=velocity_path, tempo_bpm=96,
+               path=velocity_path, tempo_bpm=96, programs=_PROGRAMS,
                target=load_target("pianoteq_harpsichord"),
                curves={0: VoiceCurves(dynamic=_bloom_curve()),
                        1: VoiceCurves(dynamic=_bloom_curve())})
@@ -93,7 +96,7 @@ def check_no_target_and_velocity_target_are_byte_identical(tmp_path: Path) -> No
 def check_cc_mode_emits_a_nonflat_dynamic_stream(tmp_path: Path) -> None:
     path: Path = tmp_path / "wind.mid"
     _write_mid(events=_held_wind_event(), metre=(4, 4), home_key="C",
-               path=path, tempo_bpm=96,
+               path=path, tempo_bpm=96, programs=_PROGRAMS,
                target=load_target("sine_baroque"),
                curves={0: VoiceCurves(dynamic=_bloom_curve())})
     cc1: list[int] = _cc_values(path, control=1)
@@ -111,7 +114,7 @@ def check_cc_mode_emits_a_nonflat_dynamic_stream(tmp_path: Path) -> None:
 def check_velocity_mode_emits_no_cc(tmp_path: Path) -> None:
     path: Path = tmp_path / "kbd.mid"
     _write_mid(events=_held_wind_event(), metre=(4, 4), home_key="C",
-               path=path, tempo_bpm=96,
+               path=path, tempo_bpm=96, programs=_PROGRAMS,
                target=load_target("pianoteq_harpsichord"),
                curves={0: VoiceCurves(dynamic=_bloom_curve())})
     mid = mido.MidiFile(str(path))
@@ -132,7 +135,7 @@ def check_keyswitch_fires_immediately_before_onset_on_sine(tmp_path: Path) -> No
     onset_tick: int = int(onset * 1920)
     path: Path = tmp_path / "ks.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("sine_baroque"),
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("sine_baroque"),
                curves={0: VoiceCurves(dynamic=constant_curve(0.5),
                                       articulation={onset_tick: "staccato"})})
     ks_ons: list[tuple[int, mido.Message]] = [
@@ -158,7 +161,7 @@ def check_keyswitch_silent_on_velocity_duration_target(tmp_path: Path) -> None:
     onset_tick: int = int(onset * 1920)
     path: Path = tmp_path / "noks.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("pianoteq_harpsichord"),
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("pianoteq_harpsichord"),
                curves={0: VoiceCurves(articulation={onset_tick: "staccato"})})
     assert not any(
         m.note == 26 for _t, m in _abs_messages(path, channel=0)
@@ -174,7 +177,7 @@ def check_keyswitch_silent_on_velocity_duration_target(tmp_path: Path) -> None:
 def check_gm_emits_cc11_not_cc1_and_keyswitch_noops(tmp_path: Path) -> None:
     path: Path = tmp_path / "gm.mid"
     _write_mid(events=_held_wind_event(), metre=(4, 4), home_key="C",
-               path=path, tempo_bpm=96,
+               path=path, tempo_bpm=96, programs=_PROGRAMS,
                target=load_target("gm_soundfont"),
                curves={0: VoiceCurves(dynamic=_bloom_curve(),
                                       articulation={0: "staccato"})})
@@ -209,7 +212,7 @@ def check_cc_attack_velocity_pins_note_on(tmp_path: Path) -> None:
     ]
     path: Path = tmp_path / "pinned.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=100, target=target,
+               tempo_bpm=100, programs=_PROGRAMS, target=target,
                curves={0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
                                       articulation={0: "staccato"})})
     mid = mido.MidiFile(str(path))
@@ -239,7 +242,7 @@ def check_cc_without_attack_velocity_keeps_composed_velocity(tmp_path: Path) -> 
     ]
     path: Path = tmp_path / "unpinned.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=100, target=target,
+               tempo_bpm=100, programs=_PROGRAMS, target=target,
                curves={0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)))})
     mid = mido.MidiFile(str(path))
     played = sorted(m.velocity for t in mid.tracks for m in t
@@ -277,7 +280,7 @@ def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
     }
     path: Path = tmp_path / "perkey.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=100, target=load_target("vpo_ks"), curves=curves, mix=mix)
+               tempo_bpm=100, programs=_PROGRAMS, target=load_target("vpo_ks"), curves=curves, mix=mix)
     v0_ks = {m.note for _t, m in _abs_messages(path, channel=0)
              if m.type == "note_on" and m.note in (40, 88)}
     v1_ks = {m.note for _t, m in _abs_messages(path, channel=1)
@@ -302,7 +305,7 @@ def check_non_ks_voice_in_ks_consort_arms_nothing(tmp_path: Path) -> None:
                              articulation={0: "staccato"})}
     path: Path = tmp_path / "noks.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=100, target=load_target("vpo_ks"), curves=curves, mix=mix)
+               tempo_bpm=100, programs=_PROGRAMS, target=load_target("vpo_ks"), curves=curves, mix=mix)
     switch_notes = [m.note for _t, m in _abs_messages(path, channel=0)
                     if m.type in ("note_on", "note_off") and m.note < 55]
     assert not switch_notes, (

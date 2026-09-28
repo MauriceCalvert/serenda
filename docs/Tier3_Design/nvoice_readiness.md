@@ -487,9 +487,13 @@ accepted at Gate R1b.
   override** in the consort row (two same instruments conflate to one body — data shape, not
   design). *[amended 2026-09-28: required by the parts ruling — a body is the performer,
   identical instruments are separate players, and an organ's manuals are separate players.]*
+  *[K1 of the parts core: one builder, `scoring_from_formation`, scores every consort's formation
+  binding, replacing `scoring_from_consort`; the formation states each part's body
+  (`Instrument.body` = `keyboard`, `player_1`, ...), so identical instruments are separate bodies.]*
 - **R4.2 — Per-bar voice→hand assignment** (keyboard N-voice only; **vanishes under an
   obbligato entry**): a register-coupled decision the RegisterScript is exactly the input
-  for; hooks exist (`body_can_hold`, `vertical_veto`, the OD-2 schedule binding);
+  for; hooks exist (`body_can_hold`, the OD-2 schedule binding; the `vertical_veto` wrapper had no
+  production caller and was deleted at K1, `body_reach` absorbing the rest at K8);
   simultaneous hand-span exists nowhere in the tree and must (§6.8(iv)).
 - **R4.3 — The presence/TACET scheduler**: the plan-side owner that writes TACET into the
   script. The DP never invents rests; `apply_breaths` only shaves catch-breaths; the

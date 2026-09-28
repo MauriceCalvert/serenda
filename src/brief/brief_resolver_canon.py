@@ -12,10 +12,10 @@ from canon.canon_spec import spec_from_block
 from common.domain import CanonSpec
 from brief.brief_resolver_instrument import InstrumentResolution
 
-# The shared physical body every voice of a keyboard genre rides (driver_scoring.
-# keyboard_scoring: "all voices ride ONE keyboard body"). The exact id is irrelevant to the
+# The shared physical body every voice of a keyboard genre rides (the keyboard formations,
+# data/formations/keyboard_*.yaml: every part on ONE body). The exact id is irrelevant to the
 # canon crossing refusal, which only reads body EQUALITY; a single constant expresses "all one
-# body" without re-deriving the `body or name` identity domain_scoring owns.
+# body" without re-reading the formation that owns `Instrument.body`.
 _CANON_KEYBOARD_BODY = "keyboard"
 
 

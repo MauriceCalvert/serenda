@@ -24,14 +24,15 @@ def _consort(*rows: tuple) -> Consort:
     """Rows of (instrument, mix, actuator or None, level_db or None[, extra voice keys])."""
     voices: list[dict] = []
     for index, (instrument, mix, actuator, level_db, *extra) in enumerate(rows):
-        voice: dict = {"index": index, "instrument": instrument, "profile": "harpsichord", "mix": mix}
+        voice: dict = {"index": index, "part": f"p{index}", "instrument": instrument, "profile": "harpsichord",
+                       "mix": mix}
         if level_db is not None:
             voice["level_db"] = level_db
         if actuator is not None:
             voice["actuator"] = actuator
         voice.update(*extra)
         voices.append(voice)
-    return build_consort(data={"voices": voices}, name="probe")
+    return build_consort(data={"formation": "probe", "voices": voices}, name="probe")
 
 
 def _keyboard(count: int, instrument: str = "harpsichord") -> Consort:

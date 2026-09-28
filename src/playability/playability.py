@@ -53,10 +53,7 @@ from playability.playability_string_geometry import (
     StringGeometry,
     multistop_reachable,
 )
-from playability.playability_vertical_veto import (
+from playability.playability_body_reach import (
     body_can_hold,
-    reach_for_bodies,
-    tightest_voice_compass,
-    vertical_veto,
     voice_compasses,
 )

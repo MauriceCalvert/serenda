@@ -13,6 +13,10 @@
 > layout.top` in `episode_planner_build.py` was a gap-index clock (L028); fingerprints W1
 > (`d757106fb`) replaced it with the hand-off `episode_planner_material.lead_for_gap` — the episode
 > is led by the outer voice that did NOT lead the entry before it. The layout seats are unchanged.
+> **`driver_scoring.keyboard_scoring` is GONE (K1 of the parts core).** The keyboard SEAT is now data:
+> the keyboard formation's parts (`data/formations/keyboard_*.yaml`, the foundation last, on the left
+> hand), scored by `driver_scoring.scoring_from_formation` with the preferences of `voice_layout.dense`.
+> Idx 0 = highest, idx n-1 = lowest is unchanged; the table below keeps the old name as its evidence.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
@@ -80,7 +84,7 @@ families (chromatic/scalar/bariolage/chordal/walk) need no change. `for_figurati
 register *between* top and bass — emit-index ≠ register, and the piece renders only because
 the output re-registers by pitch. `spin_frame()` names this (top=0, bass=1, fill_slots=…)
 so fortspinnung is expressible without pretending emit-1 is register-bass. `keyboard_scoring`
-stays a SEAT (idx n-1 seated 'low'); the layout must NOT globally assert "idx n-1 = musical
+(since K1 the keyboard formation, `scoring_from_formation`) stays a SEAT (idx n-1 seated 'low'); the layout must NOT globally assert "idx n-1 = musical
 bass" (at fortspinnung vc4 the sounding bass is emit-1 while idx 3 is a tenor fill).
 
 ## One inner-fill core — `src/figuration/inner_fill_core.py`

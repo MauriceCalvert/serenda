@@ -201,7 +201,7 @@ def _plan(
     convention)."""
     from brief.brief_resolver import resolve
     from composition_model import get_model
-    from driver_pipeline import _resolve_scoring
+    from driver_resolve import _resolve_scoring
     from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
     from planner import formal_planner
     from tracer import NULL_TRACER

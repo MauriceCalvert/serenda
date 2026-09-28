@@ -23,7 +23,7 @@ from checker.repetition import _MIN_LOOP_BARS, find_loops
 from checker.repetition_pedal import pedal_exempt
 from checker.repetition_scan import literal_runs
 from common.domain import Note
-from driver_scoring import scoring_from_instrumentation
+from common.testing.scoring_builders import a_lines_scoring
 from tests import repetition_pedal_fixtures as fx
 from theory.metre import bar_length
 
@@ -32,7 +32,7 @@ _WALK: list[int] = [71, 69, 68, 66, 64, 63, 61, 59]   # a walker stepping down u
 
 def _opens(instrument: str) -> frozenset[int]:
     """The instrument's own open strings, as the driver hands them to `check_piece`."""
-    return scoring_from_instrumentation((instrument,)).voice_open_strings()[0]
+    return a_lines_scoring(stems=(instrument,)).voice_open_strings()[0]
 
 
 def _loops(*, notes: list[Note], metre: tuple[int, int], opens: frozenset[int] | None) -> list[tuple[int, int]]:

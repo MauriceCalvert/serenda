@@ -116,7 +116,7 @@ class CompositionModel(ABC):
     #: accompaniment or keyboard grammar does not interweave, so its voices may
     #: sit in wholly separate registers. A POSITIVE value means the voices must
     #: SHARE register to fulfil the grammar (interweaving counterpoint) -- checked
-    #: before generation (`driver_pipeline._assert_compass_overlap`) so an consort
+    #: before generation (`driver_resolve._assert_compass_overlap`) so a consort
     #: that cannot possibly interweave fails fast with a clear message instead of
     #: the generator being forced into parallel perfects (D013).
     min_voice_overlap_semitones: int = 0

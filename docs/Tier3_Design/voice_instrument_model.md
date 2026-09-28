@@ -76,8 +76,9 @@ variation/ground fixes the bass as the given substrate.
 
 ### Instrumentation — the timbre carriage
 
-Instrumentation owns *what timbre carries each line*: the declarative `instrumentation:`
-list, and the **binding** voice → instrument (§3). On a consort each
+Instrumentation owns *what timbre carries each line*: the declarative consort
+(`data/consorts/`, bound to a formation; the former `instrumentation:` list is refused
+since K1 of the parts core), and the **binding** voice → instrument (§3). On a consort each
 voice rides one monophonic instrument; on a keyboard two voices (hands)
 ride one polyphonic instrument. Instrumentation reaches every instrument through
 the model (A006), in concert pitch, from `data/instruments/*.yaml`
@@ -106,13 +107,16 @@ concertante case) is gated behind **OD-2** and out of scope until the
 operator rules whether re-orchestration is composition or performance.
 Until then the binding is `static`.
 
-`instrumentation:` in the genre YAML is the authoring surface for the static
-binding: a top-to-bottom list of instrument file stems, voice `i` rides
-`instrumentation[i]`. It is validated against the instrument registry — a name
-with no `data/instruments/<name>.yaml` is an authoring error, caught at
-load with a message that names the missing file. When `instrumentation:` is
-absent the binding defaults to the harpsichord pair (the duet), so every
-pre-Instrumentation genre is unchanged.
+The consort (`consort: <name>` in the genre YAML) is the authoring surface for
+the static binding: it names a formation (`data/formations/<name>.yaml`) and one
+row per part, voice `i` riding row `i`'s instrument stem (and, on a keyboard, its
+`actuator:`). The loader hands the planner a `FormationBinding`, which
+`driver_scoring.scoring_from_formation` turns into `Scoring.assignments`. An
+instrument with no `data/instruments/<name>.yaml` is an authoring error, caught at
+load with a message that names the missing file. A genre naming no consort
+composes on the default binding (`data/formations/_defaults.yaml`: the
+harpsichord pair, formation `keyboard_2`, the duet). The former `instrumentation:`
+list is refused at brief resolution (K1).
 
 > **Superseded at M2 by `consort:`** (render-mix model, RATIFIED 2026-06-26,
 > `render_mix_model.md` §4 / `Tier4_Specs/render_mix.md` §2). A genre will name
@@ -121,7 +125,8 @@ pre-Instrumentation genre is unchanged.
 > map, plus the render-time mix (profile / pan / send / duck). The loader splits
 > it across the A005 line, handing the planner the `instrument` stems *only*.
 > `instrumentation:` remains the description here until M2 lands; the binding map is
-> identical, so the migration is byte-identical.
+> identical, so the migration is byte-identical. *(M2 landed; K1 of the parts core
+> refused the key, and the paragraph above now describes the consort.)*
 
 ### Physical instrument identity (`Instrument.body`)
 
@@ -131,6 +136,10 @@ carries that identity: bindings sharing a `body` are the same physical
 instrument. It is the key the playability clamp (§5) groups on, and the
 only thing that distinguishes a keyboard's two hands (one body, shared
 compass) from a two-instrument consort (two bodies, separate compasses).
+The body is the FORMATION's body id (`PartSpec.body`: `keyboard`,
+`player_1`), the performer (L004) — never the instrument stem, which
+`Instrument.stem` carries — so two copies of one instrument are two bodies
+unless the formation seats both parts on one.
 
 ## 4. The joint solve and the continuo-bass exception (OD-1)
 
@@ -239,11 +248,13 @@ still poke one semitone past an edge at every integer octave — a generator-sid
 span conflict, not a register-selection defect. That residue is now prevented
 at the source (#0098): the subject generator binds its span budget to the
 tightest SCORED voice's compass, **minus an octave of grid slack**, so it never
-emits a subject the narrowest voice cannot octave-seat. The budget reaches the
+emits a subject the narrowest voice cannot octave-seat. The budget reached the
 instrument through the data (A006: `playability.tightest_voice_compass`
--> `subject_generator.harmony.max_diatonic_span_for_semitones`), and clamps the
+-> `subject_generator.harmony.max_diatonic_span_for_semitones`), and clamped the
 generator's three span controls for a consort while leaving the keyboard (one
-wide body) byte-identical.
+wide body) byte-identical. *(K1: `tightest_voice_compass` had no production
+caller left and was deleted; the subject generator is superseded by the
+counterpoint solver, `counterpoint_solver_legal_set.md`.)*
 
 ### The full reach model (#0075, low priority)
 
@@ -251,7 +262,7 @@ Past the bare `range`, the instrument schema declares `reach` (string/
 fret/span geometry, `combinable` double-stops, `max_position`,
 `max_gap`) and `max_simultaneous` (polyphony per actuator). Every one of these now has a **consumer** in
 `playability` (the field-by-field map is `playability.md` §7): the
-keyboard two-hands / span veto (Phase 2b) and the string-reach geometry
+keyboard two-hands / span check `body_can_hold` (Phase 2b) and the string-reach geometry
 (`multistop_reachable` — `combinable` / `max_position` / `finger_reach` /
 `max_gap` decide double-stop reachability). (The per-actuator physical
 leap ceiling was excised — operator ruling 2026-08-31; leaps are bounded
@@ -275,10 +286,14 @@ model** — they are Texture/Instrumentation points over the existing spines:
 
 ## 7. Where it lives (code map)
 
-- `common/domain.py` — `Instrument` (with `body`), `Scoring`
+- `common/domain.py` — `Instrument` (with `body`, `stem`, `planning_body`), `Scoring`
   (`assignments`, `preferences`, `voice_compass()`).
-- `driver.py` — `keyboard_scoring()` (the duet default),
-  `scoring_from_instrumentation()` (the consort, A003), `_monophonic_instrument()`.
+- `common/domain_formation.py` — `FormationBinding` (the formation plus one
+  `PartBinding(part, instrument, actuators)` per part); `common/formation_binding.py` —
+  `load_default_binding` (the no-consort duet); `mix/consort.py` — `load_consort_binding`.
+- `driver_scoring.py` — `scoring_from_formation()`, the one scoring builder (A003);
+  `driver_capability.py` — `part_instrument()`, one part's Instrument;
+  `driver_resolve.py` — `_resolve_scoring()` (consort or default binding).
 - `data/instruments/*.yaml` — the instrument library (A003); see
   `playability.md` for the schema.
 - `checker/piece_checker.py` — `_check_ranges` consumes the per-voice
@@ -286,7 +301,7 @@ model** — they are Texture/Instrumentation points over the existing spines:
 
 ## 8. Laws touched
 
-- **A003** — instruments and the `instrumentation:` binding are data (YAML).
+- **A003** — instruments and the consort / formation binding are data (YAML).
 - **A005** — the lead schedule is drawn in the planner, replayed in the
   executor; the binding is `static` (constant) for the engraved layer.
 - **A006** — every axis reaches the instrument through the model, in

@@ -65,12 +65,15 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 ## 2. Consort (`data/consorts/<name>.yaml`)
 
 The single named selection for *who plays what* + how the voices sit together.
-**Supersedes** the genre's inline `instrumentation:` (operator ruling 2026-06-26): a genre
-names `consort: <name>` and this file is the source of truth for the binding.
+**Supersedes** the genre's inline `instrumentation:` (operator ruling 2026-06-26; the key is
+refused at brief resolution since K1 of the parts core): a genre names `consort: <name>` and this
+file is the source of truth for the binding. A genre naming no consort composes on the default
+binding (`data/formations/_defaults.yaml`: harpsichord, formation `keyboard_2`).
 
 ```
 ConsortVoice = frozen dataclass:
-    index:      int          # 0-based voice slot; top-to-bottom (= old instrumentation[i])
+    index:      int          # 0-based voice slot = the formation's part index (= old instrumentation[i])
+    part:       str          # the formation part this row binds, row i = part i (COMPOSE — A005)
     instrument: str          # stem in data/instruments/*.yaml      (COMPOSE — A005)
     profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER; humanises THIS voice)
     mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1); the AUTHORED registration
@@ -79,7 +82,8 @@ ConsortVoice = frozen dataclass:
                              # Refused on a keyboard's hand: the left-hand rule derives those seats (§5.3)
     duck_depth_db: float|None# in [0, -DUCK_DB_MIN]; THIS VOICE's duck depth under the leader (§4.3);
                              # None = none authored, the consort's / instrument's / house depth applies
-    actuator:   str | None   # one hand of a multi-actuator instrument (COMPOSE — A005); None = none named
+    actuator:   str | None   # the actuator of a multi-actuator instrument the part rides (COMPOSE — A005);
+                             # required on a keyboard; None = a single-actuator instrument
     placeholder: bool        # default false; a compose-time partner the consort is not auditioned with:
                              # the §5.3 rules count sounding bodies only. Render-side; silences nothing
     # NOT authored (operator rulings 2026-09-16): pan and duck. A voice row naming either is refused at
@@ -98,19 +102,23 @@ Balance = frozen dataclass:
 
 Consort = frozen dataclass:
     name:    str
+    formation: str                       # stem in data/formations/*.yaml (COMPOSE — A005)
     voices:  tuple[ConsortVoice, ...]    # len == voice_count; index == position
     balance: Balance
     reverb_room: str | None = None       # logical room NAME (§5.4); None = the host default room
 ```
 
-`actuator` binds ONE hand of a keyboard to a voice in a consort that mixes the keyboard with
-other instruments (the obbligato texture, `flute_harpsichord`): the voice's compass is that
-hand, and the two hands of one keyboard still share its body, so every one-keyboard check holds
-(`docs/Tier3_Design/consort_hand_binding.md` §2). Such a voice also PLANS in that hand's own band
-rather than the keyboard's union (#0400, `consort_hand_binding.md` §9) -- the hands keep their
-registers while either may still reach into the other's keys. A consort that names no hand scores exactly as
-before: every voice the same keyboard -> the keyboard pair; otherwise one single-line instrument
-per voice.
+A consort names its `formation:` (`data/formations/<name>.yaml`) and each row its `part:` (row i =
+part i). `actuator` names the actuator a row seats its part on, and every row on a multi-actuator
+instrument names one: the keyboard consorts (`harpsichord`, `organ`, `clavichord`, `piano`,
+`harpsichord3`, `harpsichord4`) seat the foundation part on `left_hand` and every other part on
+`right_hand`; the obbligato texture (`flute_harpsichord`) binds one hand per part. The two hands of
+one keyboard share its body, so every one-keyboard check holds
+(`docs/Tier3_Design/consort_hand_binding.md` §2). A `band: own` part (a hand held for the whole
+piece, `flute_harpsichord`'s `rh` / `lh`) PLANS in that hand's own band rather than the keyboard's
+union (#0400, `consort_hand_binding.md` §9) -- the hands keep their registers while either may still
+reach into the other's keys; a `band: body` part (a keyboard's wandering hands) plans in the union.
+The former one-keyboard form (a keyboard consort naming no hand) is refused.
 
 `profile` humanises its own voice (per-voice humanisation, 2026-09-15): the effective spec is
 `<profile>/<style>` per voice under the caller's one style, a single string when every voice
@@ -123,7 +131,7 @@ convolution room this consort renders through, resolved at render time through
 `reaper.yaml`'s `reverb_rooms` (§3, §5.4). `None` (the field absent) renders through
 the host's default `reverb_bus`. The organ consort names `reverb_room: organ` (the
 Lady Chapel room); every other consort omits it and gets St Margaret's. Being a
-render field it rides `ConsortMix`, never `ConsortBinding` — the room can never
+render field it rides `ConsortMix`, never the `FormationBinding` — the room can never
 perturb the engraved octave/compass (the A005 boundary, §2.1).
 
 Constants (`common/constants.py` if they carry normative force across the loader
@@ -145,9 +153,10 @@ and stay unauthorable per consort.
 object:
 
 ```
-ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
-    instruments: tuple[str, ...]           # voice index -> instrument stem
-    actuators:   tuple[str | None, ...]    # voice index -> the hand it binds (None = none named)
+FormationBinding = frozen dataclass:      # the ONLY thing the planner receives (common.domain_formation)
+    formation: Formation                   # the formation the consort names
+    rows:      tuple[PartBinding, ...]     # row i = part i: PartBinding(part, instrument, actuators)
+    # .instruments: each part's instrument stem, in part order
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
     profiles, mixes, pans, sends, levels, ducks, balance, reverb_room  # no instrument-compass data
@@ -156,18 +165,19 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
     # load_consort, so the humanisation (.human.mid) and the REAPER project read the same values
 ```
 
-- The planner-facing `ConsortBinding` carries **the compose-side instrument map only**
-  (instrument stems and the hand each keyboard voice binds) — no
+- The planner-facing `FormationBinding` carries **the compose-side instrument map only**
+  (the formation, each part's instrument stem and the actuator its row seats it on) — no
   `level_db`, `pan`, `send`, `profile`, or `mix`. A render field reaching the
   planner is the failure this split prevents (it would break byte-reproducibility
   by perturbing the engraved octave/compass decisions). Falsifiable: a test
-  asserts `ConsortBinding` exposes no render attribute, and that the function
-  building `Scoring` accepts only `ConsortBinding`.
-- `ConsortBinding` feeds `driver.scoring_from_instrumentation`'s successor
-  (`scoring_from_consort`) → `Scoring.assignments` → the #0074 compass clamp,
-  exactly as `instrumentation:` does when it binds no hand. The subject draw's register gate
-  (`subject_source_register_admits`) scores the same binding, so a hand-bound voice is its hand
-  there too.
+  asserts `FormationBinding` exposes no render attribute, and that the function
+  building `Scoring` accepts only `FormationBinding`.
+- `FormationBinding` feeds `driver_scoring.scoring_from_formation`, the one scoring builder
+  (one `driver_capability.part_instrument` per part) → `Scoring.assignments` → the #0074
+  compass clamp. A genre naming no consort composes on the default binding
+  (`data/formations/_defaults.yaml`, `common.formation_binding.load_default_binding`). The subject
+  draw's register gate (`subject_source_register_admits`) scores the same binding, so a hand-bound
+  part is its hand there too.
 
 ### 2.2 Validation (falsifiable)
 
@@ -178,11 +188,12 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
 - every `instrument` resolves to `data/instruments/<stem>.yaml`; every `profile`
   to `data/humanisation/instruments/<stem>.yaml`; every `mix` to
   `data/humanisation/mix/<stem>.yaml`. A missing file throws naming the path
-  (the existing `instrumentation:` registry-validation rule, extended to three libraries).
-- every `actuator` is a hand its instrument can bind (`mix.consort_actuators`): an actuator
-  the instrument does not declare, one hand bound twice, an `actuator` on a single-actuator
-  instrument, `actuator: null`, and a multi-actuator instrument with no `actuator` outside the
-  one-keyboard form (every voice the same keyboard, no hand named) each throw naming the fix.
+  (the former `instrumentation:` registry-validation rule, extended to three libraries).
+- the named `formation:` loads and row i binds its part i (`part:`).
+- every `actuator` is one its instrument declares (`mix.consort_actuators`): an actuator
+  the instrument does not declare, an `actuator` on a single-actuator instrument,
+  `actuator: null`, a multi-actuator instrument with no `actuator`, and one hand held by two
+  `band: own` parts each throw naming the fix (`band: body` parts share their seating hand).
 - `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
 - an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3), as does a `level_db`
@@ -540,10 +551,12 @@ global rules, applied everywhere", scope "Stereo and balance"; the keyboard's le
 are applied once, in `load_consort`, from instrument data; no consort authors a pan, a duck, or a
 keyboard hand's level.
 
-A **body** is one physical instrument: every voice naming the same `instrument` stem (a keyboard's
-hands; the one violin of `violin_duo`). A **keyboard** is a body whose instrument file declares two or
-more actuators. Register order is the canonical seat (`common.voice_layout`: voice 0 highest, the last
-voice the bass, the seat `driver_scoring.keyboard_scoring` gives the left hand); a body ranks by its
+A **body** here is one physical instrument: every voice naming the same `instrument` stem (a keyboard's
+hands; the one violin of `violin_duo`) -- for every shipped consort the same grouping its formation's
+bodies give the scoring (`Instrument.body`, the formation's body id). A **keyboard** is a body whose
+instrument file declares two or more actuators. Register order is the canonical seat
+(`common.voice_layout`: voice 0 highest, the last voice the bass, the foundation part every keyboard
+consort's row seats on `left_hand`); a body ranks by its
 highest voice and its voices must be adjacent seats. Only SOUNDING voices form bodies: a voice declaring
 `placeholder: true` (a compose-time partner the consort is not auditioned with, `violin_solo`'s cello)
 belongs to none and sits `0.0`, so `violin_solo` is one violin body, centred. The declaration silences
@@ -563,8 +576,8 @@ In a consort of several bodies every voice of a body takes the body's position (
 `flute_harpsichord` both sit at `+0.5`).
 
 **Left-hand seat** (`src/mix/consort_keyboard_seat.py`), rule **K**: a keyboard body of two or more voices
-(the class S1's register spread applies to) seats its bass -- the body's lowest register seat, where
-`keyboard_scoring` puts the left hand -- `keyboard_bass_seat_db` under its other voices. That value is
+(the class S1's register spread applies to) seats its bass -- the body's lowest register seat, the
+foundation part its consort row puts on the left hand -- `keyboard_bass_seat_db` under its other voices. That value is
 **`0.0` since 2026-09-18** (operator's ear), so the rule seats every hand of a keyboard body at
 `0 dB` and the DUCK carries the whole hand balance: whichever hand leads sits at unity, the other
 `depth_db` under (§4.3). It held `-3 dB` until then, which double-counted the duck once the duck
@@ -657,12 +670,12 @@ past the engraving boundary like the rest of the performance layer (design §7).
    a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
    1.02` and a duck `articulation` fill of 1.02 (#0382). Accepts a duck
    `default_fill: 1.0`, a `depth_db: 0.0` (never duck), and every shipped `data/consorts/*.yaml`.
-3. **Loader split**: `ConsortBinding` exposes no render attribute; the
-   `Scoring`-building function type-rejects an `ConsortMix`. (The A005-boundary
-   guard, §2.1.)
+3. **Loader split**: `FormationBinding` exposes no render attribute; the
+   `Scoring`-building function (`scoring_from_formation`) type-rejects a `ConsortMix`.
+   (The A005-boundary guard, §2.1.)
 4. **Migration byte-identity**: a `instrumentation:` genre and the equivalent `consort:`
    render byte-identical `.note` and `.rpp`; the engraved-note guard + CP-SAT
-   snapshot stay green.
+   snapshot stay green. (M2's record: since K1 the `instrumentation:` key is refused.)
 5. **M1 byte-identity**: the BFO render with the `_KS_*` constants vs with
    `mix/bfo_solo_flute.yaml` emits identical MIDI (the constant→data move is
    faithful).

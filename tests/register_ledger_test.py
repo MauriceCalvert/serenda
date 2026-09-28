@@ -236,7 +236,7 @@ def check_reentry_after_tacet_is_reported() -> None:
 
 def _inst(name, low, high):
     return Instrument(name=name, sounding_low=low, sounding_high=high, written_low=low,
-                      written_high=high, transposition=0, monophonic=True, body=name)
+                      written_high=high, transposition=0, monophonic=True, body=name, stem=name, gm_program=6)
 
 
 # ---- principal_runner rows (S1.3 B1b) ----------------------------------------

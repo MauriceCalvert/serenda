@@ -14,7 +14,7 @@ from common.domain import Note
 # Aliased so pytest (python_functions = check_*) does not collect the
 # imported function as a test.
 from checker.piece_checker import check_piece as run_check
-from driver import keyboard_scoring, scoring_from_instrumentation
+from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
 
 
 def _note(pitch: int, voice: int, onset_eighths: int = 0) -> Note:
@@ -31,7 +31,7 @@ def check_consort_voice_compass_is_per_instrument_not_union() -> None:
     # Soprano recorder [72, 95], bass recorder [53, 76]. The old driver
     # gave EVERY voice the union [53, 95]; the per-voice clamp gives each
     # voice its own instrument's range.
-    scoring = scoring_from_instrumentation(("recorder_soprano", "recorder_bass"))
+    scoring = a_lines_scoring(stems=("recorder_soprano", "recorder_bass"))
     compass = scoring.voice_compass()
     assert compass[0] == (72, 95), compass
     assert compass[1] == (53, 76), compass
@@ -41,7 +41,7 @@ def check_consort_soprano_handed_a_bass_pitch_faults() -> None:
     # The hole: pitch 55 is legal in the bass compass (53-76) but a fifth
     # below the soprano's floor (72). Assigned to the soprano voice it must
     # fault under the per-voice clamp...
-    scoring = scoring_from_instrumentation(("recorder_soprano", "recorder_bass"))
+    scoring = a_lines_scoring(stems=("recorder_soprano", "recorder_bass"))
     compass = scoring.voice_compass()
     notes = [
         _note(pitch=55, voice=0, onset_eighths=0),  # soprano, bass-register
@@ -73,7 +73,7 @@ def check_keyboard_hands_share_one_body_so_union_survives() -> None:
     # The two hands of one harpsichord share a body, so both voices clamp
     # to the same union compass -- a right-hand line dipping into left-hand
     # register is keyboard writing (S001), not a fault.
-    scoring = keyboard_scoring("harpsichord")
+    scoring = a_keyboard_scoring()
     compass = scoring.voice_compass()
     assert compass[0] == compass[1], compass
     low, high = compass[0]

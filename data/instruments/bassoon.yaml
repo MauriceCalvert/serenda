@@ -5,6 +5,7 @@
 # register. The unreliable extreme top is trimmed off. Non-transposing.
 
 name: bassoon
+label: bassoon          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
 # General MIDI program 70 (Bassoon) for a truthful rendered audition — the
 # wind trio plays its scored timbre, not the harpsichord default (#0104).

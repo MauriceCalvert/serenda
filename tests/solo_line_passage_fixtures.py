@@ -57,7 +57,8 @@ from composition_model.solo_line_walk import State, start_state, step
 from composition_model.solo_line_walk_anchors import CLOSE_ARCH, NUMERALS, natural_scale
 from composition_model.solo_line_walk_grid import SOLO_VOICE, walk_grid
 from composition_model.solo_line_walk_rules import BarRule
-from driver_scoring import Scoring, scoring_from_instrumentation
+from driver_scoring import Scoring
+from common.testing.scoring_builders import a_lines_scoring
 from planner.key_journey_resolver import resolve_journey
 from tests.solo_line_frame_fixtures import (CENSUS_LAWS, ENGINE, PassageGenre, forward, grammar, key_at, plan_rules,
                                             walks)
@@ -82,7 +83,7 @@ def rules(genre: PassageGenre) -> FrameRules:
 @functools.lru_cache(maxsize=None)
 def scoring_of(genre: PassageGenre) -> Scoring:
     """The genre's one voice scored on its instrument, as a compose scores it."""
-    return scoring_from_instrumentation((genre.instrument,))
+    return a_lines_scoring(stems=(genre.instrument,))
 
 
 def sounded(*, key: str, root: int, applied: bool) -> frozenset[int]:

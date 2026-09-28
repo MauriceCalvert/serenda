@@ -4,6 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import mido
+import pytest
 
 from common.constants import MIDI_PROGRAM_HARPSICHORD
 from exordium.exordium_writer import _Event, _write_mid
@@ -20,7 +21,7 @@ def _two_voice_events() -> list[_Event]:
     ]
 
 
-def check_every_channel_track_opens_with_harpsichord_program(
+def check_every_channel_track_opens_with_its_program(
     tmp_path: Path,
 ) -> None:
     path: Path = tmp_path / "stamp.mid"
@@ -30,6 +31,7 @@ def check_every_channel_track_opens_with_harpsichord_program(
         home_key="C",
         path=path,
         tempo_bpm=96,
+        programs={0: MIDI_PROGRAM_HARPSICHORD, 1: MIDI_PROGRAM_HARPSICHORD},
     )
     mid = mido.MidiFile(str(path))
     note_tracks: list = [
@@ -60,6 +62,7 @@ def check_program_change_precedes_tick_zero_notes(tmp_path: Path) -> None:
         home_key="C",
         path=path,
         tempo_bpm=96,
+        programs={0: MIDI_PROGRAM_HARPSICHORD, 1: MIDI_PROGRAM_HARPSICHORD},
     )
     mid = mido.MidiFile(str(path))
     for track in mid.tracks:
@@ -92,12 +95,12 @@ def check_per_channel_programs_are_stamped(tmp_path: Path) -> None:
     assert _programs_in(path) == {0: 74, 1: 74}
 
 
-def check_missing_channel_falls_back_to_harpsichord(tmp_path: Path) -> None:
-    # A channel absent from the map keeps the harpsichord default, so a partial
-    # map never silently drops a voice to program 0.
+def check_a_channel_without_a_program_is_refused(tmp_path: Path) -> None:
+    # REJECT: a channel absent from the map has no program; there is no default (nvoice_parts.md S9.3),
+    # so a partial map is refused rather than silently dropping a voice to the harpsichord.
     path: Path = tmp_path / "partial.mid"
-    _write_mid(
-        events=_two_voice_events(), metre=(4, 4), home_key="C",
-        path=path, tempo_bpm=96, programs={0: 74},
-    )
-    assert _programs_in(path) == {0: 74, 1: MIDI_PROGRAM_HARPSICHORD}
+    with pytest.raises(AssertionError, match="no General MIDI program"):
+        _write_mid(
+            events=_two_voice_events(), metre=(4, 4), home_key="C",
+            path=path, tempo_bpm=96, programs={0: 74},
+        )

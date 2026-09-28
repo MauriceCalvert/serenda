@@ -20,7 +20,8 @@ from pathlib import Path
 
 import chromatic
 from common.domain import Scoring
-from driver import keyboard_scoring
+from common.formation_binding import load_default_binding
+from driver import scoring_from_formation
 
 from chromatic.compose import plan_chromatic_panel
 from chromatic.constants import (
@@ -67,7 +68,7 @@ _BATCH: tuple[_PanelJob, ...] = (
 
 def produce_panels(out_dir: Path, draws: int = CHROMATIC_CANDIDATE_DRAWS) -> list[Path]:
     """Plan and render the batch; return the written .mid paths."""
-    scoring: Scoring = keyboard_scoring("harpsichord")
+    scoring: Scoring = scoring_from_formation(load_default_binding(voice_count=2))
     written: list[Path] = []
     for job in _BATCH:
         spec: PanelSpec = PanelSpec(home_key=job.home_key, budget=job.budget)

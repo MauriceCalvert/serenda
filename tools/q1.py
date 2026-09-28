@@ -107,6 +107,9 @@ def main(argv: Sequence[str]) -> int:
     p.add_argument("out_dir", type=Path)
     p.set_defaults(run=lambda ns: published(ns.out_dir))
     ns = ap.parse_args(argv)
+    # A diff prints output lines (a trace's sharp and flat glyphs); a Windows console's code page cannot encode
+    # them, so escape what it cannot print rather than crash mid-report.
+    sys.stdout.reconfigure(errors="backslashreplace")
     return ns.run(ns)
 
 

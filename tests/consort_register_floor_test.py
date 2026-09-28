@@ -42,7 +42,7 @@ def _consort_scoring() -> Scoring:
         return Instrument(
             name=name, sounding_low=lo, sounding_high=hi,
             written_low=lo, written_high=hi, transposition=0,
-            monophonic=True, body=name,
+            monophonic=True, body=name, stem=name, gm_program=6,
         )
 
     return Scoring(

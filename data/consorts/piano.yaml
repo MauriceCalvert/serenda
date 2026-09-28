@@ -10,8 +10,8 @@
 # room send; ear-tunable at audition.
 formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: piano, profile: piano, mix: piano, send: 0.25}
-  - {index: 1, part: lower, instrument: piano, profile: piano, mix: piano, send: 0.25}
+  - {index: 0, part: upper, instrument: piano, actuator: right_hand, profile: piano, mix: piano, send: 0.25}
+  - {index: 1, part: lower, instrument: piano, actuator: left_hand, profile: piano, mix: piano, send: 0.25}
 
 balance:
   ramp_ms: 120.0

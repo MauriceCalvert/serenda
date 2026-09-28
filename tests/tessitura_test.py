@@ -29,6 +29,7 @@ def _inst(
         name=name, sounding_low=lo, sounding_high=hi,
         written_low=lo, written_high=hi, transposition=0,
         monophonic=True, tessitura_high=tessitura, tessitura_low=floor,
+        body=name, stem=name, gm_program=6,
     )
 
 

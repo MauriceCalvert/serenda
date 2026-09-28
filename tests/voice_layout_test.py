@@ -12,7 +12,7 @@ import pytest
 
 from common import voice_layout
 from common.voice_layout import VoiceLayout
-from driver_scoring import keyboard_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 
 
 def check_dense_names_top_bass_and_inner() -> None:
@@ -42,7 +42,7 @@ def check_from_scoring_agrees_with_the_keyboard_seat() -> None:
     """The layout IS the scorer's seat: the bass is the highest index (the left
     hand), not "the voice that is not the lead"."""
     layout: VoiceLayout = voice_layout.from_scoring(
-        scoring=keyboard_scoring("harpsichord", voice_count=3))
+        scoring=a_keyboard_scoring(voice_count=3))
     assert layout.bass == 2
     assert layout.top == 0
 

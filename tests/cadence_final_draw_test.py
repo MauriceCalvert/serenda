@@ -46,9 +46,11 @@ _TEMPLATES = CADENCE_TEMPLATES_PATH
 
 def _scoring() -> Scoring:
     upper = Instrument(name="harpsichord_rh", sounding_low=53, sounding_high=89,
-                       written_low=53, written_high=89, transposition=0, monophonic=False)
+                       written_low=53, written_high=89, transposition=0, monophonic=False,
+                       body="harpsichord_rh", stem="harpsichord", gm_program=6)
     lower = Instrument(name="harpsichord_lh", sounding_low=29, sounding_high=65,
-                       written_low=29, written_high=65, transposition=0, monophonic=False)
+                       written_low=29, written_high=65, transposition=0, monophonic=False,
+                       body="harpsichord_lh", stem="harpsichord", gm_program=6)
     return Scoring(assignments={0: upper, 1: lower}, preferences={0: "high", 1: "low"})
 
 

@@ -13,6 +13,9 @@ import mido
 from exordium.exordium_writer import _Event, _write_mid
 from humanisation.target import build_target, load_target
 
+# Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
+_PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
+
 
 def _abs_messages(path: Path, channel: int) -> list[tuple[int, mido.Message]]:
     mid = mido.MidiFile(str(path))
@@ -58,8 +61,8 @@ def check_two_note_vertical_is_byte_identical(tmp_path: Path) -> None:
     events: list[_Event] = _two_note_vertical()
     none_path: Path = tmp_path / "none.mid"
     kbd_path: Path = tmp_path / "kbd.mid"
-    _write_mid(events=events, metre=(4, 4), home_key="C", path=none_path, tempo_bpm=96)
-    _write_mid(events=events, metre=(4, 4), home_key="C", path=kbd_path, tempo_bpm=96,
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=none_path, tempo_bpm=96, programs=_PROGRAMS)
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=kbd_path, tempo_bpm=96, programs=_PROGRAMS,
                target=load_target("pianoteq_harpsichord"))
     assert none_path.read_bytes() == kbd_path.read_bytes(), (
         "a 2-note contrapuntal vertical must NOT be rolled (keyboard byte-identity)"
@@ -69,7 +72,7 @@ def check_two_note_vertical_is_byte_identical(tmp_path: Path) -> None:
 def check_block_chord_is_staggered_ascending(tmp_path: Path) -> None:
     path: Path = tmp_path / "chord.mid"
     _write_mid(events=_block_chord(), metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("pianoteq_harpsichord"))
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("pianoteq_harpsichord"))
     by_note: dict[int, int] = {note: tick for tick, note, _v in _note_ons(path, channel=0)}
     assert by_note[60] == 0, f"lowest note should be on the beat, got {by_note[60]}"
     assert by_note[64] == _ROLL_TICKS, f"middle note delayed by {_ROLL_TICKS}, got {by_note[64]}"
@@ -79,7 +82,7 @@ def check_block_chord_is_staggered_ascending(tmp_path: Path) -> None:
 def check_top_of_chord_velocity_is_lifted(tmp_path: Path) -> None:
     path: Path = tmp_path / "chord.mid"
     _write_mid(events=_block_chord(), metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("pianoteq_harpsichord"))
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("pianoteq_harpsichord"))
     vel: dict[int, int] = {note: v for _t, note, v in _note_ons(path, channel=0)}
     assert vel[67] == 80 + _LIFT, f"top note lifted to {80 + _LIFT}, got {vel[67]}"
     assert vel[60] == 80 and vel[64] == 80, "inner/low notes keep their velocity"
@@ -89,7 +92,7 @@ def check_consort_target_does_not_roll(tmp_path: Path) -> None:
     # sine_baroque has no chord_roll, so a block chord is left untouched.
     path: Path = tmp_path / "consort.mid"
     _write_mid(events=_block_chord(), metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=load_target("sine_baroque"),
+               tempo_bpm=96, programs=_PROGRAMS, target=load_target("sine_baroque"),
                curves=None)
     ticks: set[int] = {t for t, _n, _v in _note_ons(path, channel=0)}
     assert ticks == {0}, f"a target with no chord_roll must not stagger; got {ticks}"
@@ -102,7 +105,7 @@ def check_roll_direction_down_starts_from_top(tmp_path: Path) -> None:
         name="kbd_down")
     path: Path = tmp_path / "down.mid"
     _write_mid(events=_block_chord(), metre=(4, 4), home_key="C", path=path,
-               tempo_bpm=96, target=down)
+               tempo_bpm=96, programs=_PROGRAMS, target=down)
     by_note: dict[int, int] = {note: tick for tick, note, _v in _note_ons(path, channel=0)}
     assert by_note[67] == 0, "direction down rolls from the top note"
     assert by_note[64] == _ROLL_TICKS

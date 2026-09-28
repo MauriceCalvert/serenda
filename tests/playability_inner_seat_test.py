@@ -55,6 +55,7 @@ def check_a_one_hand_keyboard_is_refused(tmp_path: Path, monkeypatch: pytest.Mon
     own file with its left hand dropped, so the refusal is the actuator count and nothing else."""
     raw = yaml.safe_load((INSTRUMENTS_DIR / "harpsichord.yaml").read_text(encoding="utf-8"))
     raw["actuators"] = raw["actuators"][:1]
+    raw["name"] = "one_hand"   # an instrument file's name is its stem
     (tmp_path / "one_hand.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
     monkeypatch.setattr(playability_inner_seat, "INSTRUMENTS_DIR", tmp_path)
     assert [a.method for a in load_instrument_reach(tmp_path / "one_hand.yaml").actuators] == [_HAND]

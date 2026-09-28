@@ -36,7 +36,7 @@ an instrument assumption (design.md §9).
 ```
 data/instruments/<name>.yaml      one file per instrument (range, leap, breath)
 src/common/domain.py              the Instrument / VoiceCapability model
-src/driver.py                     loads the scoring (currently harpsichord-only)
+src/driver_scoring.py             scores a formation binding (scoring_from_formation)
 src/exordium/exordium_writer.py   reads the tessitura ceiling
 src/checker/piece_checker.py      enforces the range fault
 ```
@@ -46,7 +46,7 @@ Current inventory — the Baroque collection, grouped by family:
 | File | `name` | actuators | reach method | range (effortless compass) | poly |
 |---|---|---|---|---|---|
 | `harpsichord.yaml` | `harpsichord` | `right_hand`, `left_hand` | `span` | 53–89 / 29–65 | 3 |
-| `piano.yaml` | `keyboard` ⚠ | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
+| `piano.yaml` | `piano` | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
 | `organ.yaml` | `organ` | `right_hand`, `left_hand` | `span` | 53–84 / 36–67 | 3 |
 | `clavichord.yaml` | `clavichord` | `right_hand`, `left_hand` | `span` | 48–84 / 36–64 | 3 |
 | `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–95 | 1 |
@@ -67,8 +67,7 @@ Current inventory — the Baroque collection, grouped by family:
 | `violone.yaml` | `violone` | `bow` | `strings` | 26–60 | 2 |
 | `harp.yaml` | `harp` | `hands` | `span` | 31–91 | 8 |
 
-⚠ `piano.yaml` declares `name: keyboard`, not `piano` — a known
-inconsistency (§9). † the natural (valveless) trumpet and horn sound only the
+† the natural (valveless) trumpet and horn sound only the
 harmonic series of their fundamental, not a chromatic compass; this is now
 modelled and enforced by `harmonics_fundamental` + `harmonic_veto` (§4.4,
 finding #0106), so the `range` bounds which partials are reachable rather than
@@ -108,14 +107,19 @@ whose reach is mediated by the string set.
 ### 4.1 Top level
 
 ```yaml
-name: <string>            # the instrument identifier; should equal the filename stem
+name: <string>            # the instrument identifier; must equal the filename stem
+label: <string>           # the instrument's words in Bob's FORMATION line ("alto recorder")
+gm_program: <int>         # the General MIDI program (0-based program_change) the .mid carries
 actuators:                # one or more actuators (list)
   - <actuator>
 ```
 
 `name` is the identity used by a scoring to request the instrument.
-It **should** match the filename stem (`violin.yaml` → `violin`); §9
-notes the one file that currently breaks this.
+It **must** match the filename stem (`violin.yaml` → `violin`):
+`load_instrument_data` refuses a mismatch. All four keys are required: an
+absent `label` or `gm_program` is refused at load — there is no harpsichord
+program fallback (nvoice_parts.md §9.3), and the MIDI writer requires a
+program for every channel.
 
 ### 4.2 Actuator
 
@@ -232,7 +236,7 @@ chromatic in its top octave where the trumpet is still gapped.
 
 Consumers: `harmonic_veto(pitch, actuator)` is the per-note guard (the
 analogue of the range fault), and `can_hold` rejects an off-series pitch so
-the vertical veto enforces it too. Like the reach / leap vetoes, the guard is
+`body_can_hold` enforces it too. Like the reach / leap vetoes, the guard is
 built but **inert** in the live engine — no genre scores brass yet — and a
 brass-scoring generator must PREVENT off-series pitches at source (D008). The
 field is absent on every chromatic instrument (the common case), where the
@@ -286,13 +290,21 @@ class Instrument:
     monophonic:    bool
     tessitura_high: int | None = None
     tessitura_low:  int | None = None
+    gm_program:    int   # required, from the instrument file
+    stem:          str   # the instrument FILE stem (data/instruments/<stem>.yaml)
+    body:          str   # the formation's BODY id ("keyboard", "player_1"): the performer (L004)
+    planning_body: str = ""  # "<body>/<actuator>" for a `band: own` part on a multi-part body
+    # ... plus the capability port (max_simultaneous, breath, open strings)
 ```
 
 `planning_high()` / `planning_low()` return the tessitura when present,
-else the sounding bound — these are what register planning reads.
+else the sounding bound — these are what register planning reads. The
+`body` is the performer, never the instrument stem: two voices with the
+same body share one compass (a keyboard's hands); `planning_body` empty
+means the voice plans in its body's union band.
 
 The **transposition** machinery exists in the model but no instrument
-file exercises it yet: the loader (`driver.keyboard_scoring`) sets
+file exercises it yet: the loader (`driver_capability.part_instrument`) sets
 `written = sounding` and `transposition = 0`. A transposing instrument
 (e.g. an A or D baroque trumpet, a transposing recorder convention)
 will need the loader extended to carry written ranges and the
@@ -301,9 +313,14 @@ entirely in concert pitch; transposition is applied only at MIDI output
 time (design.md §9).
 
 A `Scoring` (`domain.py`) maps voice index → `Instrument` plus a
-register preference (`high` / `mid` / `low`). `driver.keyboard_scoring`
-builds the only one wired today: voice 0 → right hand (high), voice 1 →
-left hand (low).
+register preference (`high` / `mid` / `low`). One builder makes it:
+`driver_scoring.scoring_from_formation` scores a FORMATION BINDING (the
+formation plus one `PartBinding(part, instrument, actuators)` per part):
+part i rides the instrument and actuator its row names, on the formation's
+body. A genre with no consort composes on the default binding
+(`data/formations/_defaults.yaml`: harpsichord, `keyboard_2`), which seats
+voice 0 on the right hand (high) and voice 1, the foundation, on the left
+hand (low).
 
 ---
 
@@ -322,18 +339,19 @@ behaviour.
 | `actuators[].tessitura_high` | `driver`, `exordium_writer` | register ceiling, exordium budget (per-voice band, #0079) |
 | `actuators[].tessitura_low` | `driver` | register floor |
 
-The driver loads **two scoring paths** (v1.7 Forces, A003): the default
-`keyboard_scoring()` (the duet — one body, both hands) when a genre
-names no `instrumentation:`, and `scoring_from_instrumentation()` (one monophonic
-instrument per voice) when it does. So a monophonic consort's per-voice ranges
-become live data the moment a genre names `instrumentation:`, and the range of each
-scored instrument is then enforced per voice (§8, #0074). The rest of the
+The driver scores through **one builder** (the parts core's K1, replacing
+the v1.7 two-path split): `scoring_from_formation()` over the consort's
+formation binding, or over the default binding (the harpsichord duet — one
+body, both hands) when a genre names no consort. The `instrumentation:` key
+is refused at brief resolution. So a consort's per-voice ranges are live data
+the moment a genre names the consort, and the range of each scored instrument
+is then enforced per voice (§8, #0074). The rest of the
 collection — the violin family (`viola`, `cello`), the viol consort
 (`viol_treble` / `viol_tenor` / `viol_bass` / `violone`), the plucked `harp`,
 the unscored winds (the recorder family, `oboe`), the natural brass (`trumpet_natural`,
 `horn_natural`), and the other keyboards (`piano`, `clavichord`) — is a
 documented library no genre scores yet: each one's `range` would be live the
-moment a `instrumentation:` or consort named it; everything past `range` (reach,
+moment a consort named it; everything past `range` (reach,
 polyphony, the harmonic lock) is still inert (below). The natural trumpet and horn now carry their
 harmonic-series pitch lock as data (`harmonics_fundamental`, §4.4, #0106),
 enforced by `harmonic_veto` — so the model expresses *which* pitches they can
@@ -343,9 +361,9 @@ source (D008) before one is wired.
 ### Consumed by the playability seam (v1.7 Phase 2b, #0075)
 
 `src/playability/` is the consumer for the reach/polyphony
-fields that the vertical veto needs. `playability.playability` is its facade: it
+fields a body's reach check needs. `playability.playability` is its facade: it
 re-exports every name below from the sibling modules that implement them
-(`playability_reach_model`, `playability_vertical_veto`,
+(`playability_reach_model`, `playability_body_reach`,
 `playability_string_geometry`, `playability_natural_brass`,
 `playability_schema_loader`, with the field checks in `playability_schema_fields`):
 
@@ -362,8 +380,10 @@ re-exports every name below from the sibling modules that implement them
 | `actuators[].harmonics_fundamental` | `playability.natural_harmonics` / `harmonic_veto` / `can_hold` | natural-brass harmonic-series lock (§4.4, #0106) |
 | the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator; the key set is closed at every level (#0380) |
 
-The veto and the geometry consumers are inert in the live engine
-(one monophonic line per voice, no chords today); they are the seam
+`body_can_hold` and the geometry consumers are inert in the live engine
+(one monophonic line per voice, no chords today; the vertical veto that
+wrapped `body_can_hold` had no production caller and was deleted at K1,
+`body_reach` absorbing what is left at K8); they are the seam
 Phase 3c wires through the chordal solve. The string-reach geometry
 (`multistop_reachable`) decides whether a double / multi-stop is
 physically reachable — every sounding pitch stoppable on a distinct
@@ -404,10 +424,10 @@ Adding an instrument file is purely additive and breaks nothing, but it
 is no longer unchecked: `validate_instrument_data` enumerates and
 schema-validates the whole directory (`tests/instrumentation_playability_test.py`), so a
 malformed file is rejected. Every field now has a **consumer** — range
-(driver), span / polyphony (the vertical veto), and the string-reach geometry
+(driver), span / polyphony (`body_can_hold`), and the string-reach geometry
 (`multistop_reachable`). What is
 still true is that the **live pipeline exercises only `range`**: it writes
-one monophonic line per voice, so the veto / geometry consumers
+one monophonic line per voice, so the reach / geometry consumers
 have nothing to fire on until a chordal texture emits a chord (Phase 3c).
 So a viol *would* play differently from a violin the moment a chordal
 string texture exists — the model now expresses the difference and the
@@ -479,7 +499,7 @@ file through `load_instrument_data`, so the compose path validates it too.
 
 - **Reach and polyphony — now consumed (#0075 closed).** Every field of
   the `reach` block and `max_simultaneous` has a
-  consumer in `src/playability/` (§7): the vertical veto (span /
+  consumer in `src/playability/` (§7): `body_can_hold` (span /
   monophonic polyphony, Phase 2b) and the string-reach geometry
   (`multistop_reachable`: `strings` / `max_position` / `finger_reach` /
   `combinable` / `max_gap` decide double-stop reachability). All are inert in the live engine
@@ -502,12 +522,15 @@ file through `load_instrument_data`, so the compose path validates it too.
   `data/instruments/` in `tests/instrumentation_playability_test.py`, rejecting
   a missing `range`, a `span` method with no span, a monophonic actuator
   claiming polyphony, a duplicate actuator name, a `combinable` pair naming an
-  unknown string, an undeclared key at any level, a `gm_program` outside the
-  7-bit MIDI range, and a tessitura bound outside the range. The library is now
-  answerable for its own shape.
-- **`piano.yaml` declares `name: keyboard`.** The stem and the declared
-  name disagree. Resolve by renaming the file to `keyboard.yaml` or the
-  field to `piano` once a consumer cares which is correct.
+  unknown string, an undeclared key at any level, a missing `label`, a missing
+  `gm_program` or one outside the 7-bit MIDI range, a `name` that is not the
+  file stem, and a tessitura bound outside the range. The library is now
+  answerable for its own shape. (`piano.yaml`'s former `name: keyboard` was
+  fixed to `piano` at K1.)
+- **Twelve `gm_program`s are data debt.** The files that named no program
+  were given `gm_program: 6` (the harpsichord) verbatim when the fallback was
+  deleted, so no render changed; each file flags it. Their true General MIDI
+  programs are a separate, declared render change.
 - **Transposition is modelled but unused.** `Instrument` carries
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in

@@ -13,18 +13,16 @@ class Scoring:
     preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
 
     def voice_bodies(self) -> dict[int, str]:
-        """Per-voice physical-body id (voice_instrument_model.md S3): the key
-        that decides whether two voices ride the SAME physical instrument.
-        Two voices share a body iff this returns the same id -- a keyboard's
-        two hands (one body) versus a consort's distinct instruments (one body
-        each). The `body or name` fallback is the single convention for body
-        identity (A007); `voice_compass()`, `voice_planning_band()`, and the
-        crossing check (#0103) all derive their topology from it here and
+        """Per-voice PERFORMER id (L004; voice_instrument_model.md S3): the key
+        that decides whether one player plays two voices. Two voices share a body
+        iff this returns the same id -- a keyboard's two hands (one body) versus a
+        consort's players (one body each, identical instruments included). The id
+        is the formation's `PartSpec.body`, set on each Instrument by
+        `driver_scoring.scoring_from_formation` (nvoice_parts.md S2.1), the one
+        statement of body identity (A007); `voice_compass()`, `voice_planning_band()`,
+        and the crossing check (#0103) all derive their topology from it here and
         nowhere else."""
-        return {
-            voice: (inst.body or inst.name)
-            for voice, inst in self.assignments.items()
-        }
+        return {voice: inst.body for voice, inst in self.assignments.items()}
 
     def _voices_by_body(self) -> dict[str, list[int]]:
         """Voices grouped by physical body, in assignment order -- the grouping
@@ -36,13 +34,13 @@ class Scoring:
 
     def _voices_by_planning_group(self) -> dict[str, list[int]]:
         """Voices grouped for the PLANNING band (#0400): by `Instrument.planning_body`
-        when the instrument names one, else by the physical body. The two differ in
-        exactly one case -- a voice bound to ONE keyboard hand for the whole piece plans
-        in that hand's own band while sharing the keyboard's compass; a keyboard's
-        wandering hands (`keyboard_scoring`) name no planning_body and stay unioned."""
+        when the instrument names one, else by the body. The two differ in exactly one
+        case -- a `band: own` part on a body of two or more parts (a hand held for the
+        whole piece) plans in that hand's own band while sharing the body's compass; a
+        keyboard's `band: body` hands name no planning_body and stay unioned."""
         by_group: dict[str, list[int]] = {}
         for voice, inst in self.assignments.items():
-            key: str = inst.planning_body or inst.body or inst.name
+            key: str = inst.planning_body or inst.body
             by_group.setdefault(key, []).append(voice)
         return by_group
 

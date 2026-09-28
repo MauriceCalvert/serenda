@@ -838,7 +838,7 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    in `planner_authority_rejected.md` §4);
    (iv) two genuinely **new planning dimensions**: per-bar voice→hand assignment (a
    register-coupled decision the RegisterScript is exactly the input for — hooks exist:
-   `body_can_hold`, `vertical_veto`, the OD-2 `schedule` binding; simultaneous hand-span
+   `body_can_hold`, `vertical_veto` (K1: deleted, no production caller), the OD-2 `schedule` binding; simultaneous hand-span
    exists nowhere in the tree and must) and voice **presence** (structural rests — the
    script's tacet value is the door). Escalation (D014): this item is the standing readiness
    record; a 3-4-voice campaign starts from it, normative changes first. The campaign
@@ -859,7 +859,10 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    its remaining blockers ARE the register seams S3 fixes, hence the distinct-body
    acceptance seed added to S3. Two SAME instruments (2 violins) conflate to one body
    (`body = name` — violin_duo.yaml is deliberately this, a solo violin on two staves); the
-   fix is a per-voice `body:` override in the consort row — data, not design. **TRIO
+   fix is a per-voice `body:` override in the consort row — data, not design. *(K1 of the
+   parts core: the formation states each part's body and `Instrument.body` is that id, never
+   the instrument name — two violins are two bodies unless the formation, like violin_duo's
+   `one_player_2`, seats both parts on one.)* **TRIO
    (2 upper + continuo):** the sanctioned continuo texture is NOT the trio-sonata skeleton
    (its companion is subordinate by design); the reusable half is the bass layer
    (`root_bass_pulses` = §4.3's bass-function line in degenerate all-root form); the equal
@@ -878,7 +881,9 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    of the obbligato hands followed on 2026-09-16 (#0400): a statically bound hand PLANS in its own
    hand's band (right [53,84], left [41,65] on the harpsichord) instead of the keyboard's union
    [41,84], which is what the weave's episode seat and dwell read; its compass stays the keyboard's.
-   The keyboard pair, whose hands are not bound to voices, keeps the union band. **The build/mine
+   The keyboard pair, whose hands are not bound to voices, keeps the union band. *(K1: one
+   builder, `scoring_from_formation`, replaced the all-keyboard / all-monophonic / hand-bound
+   builders; a `band: own` part plans in its hand's band, a `band: body` part in the union.)* **The build/mine
    inversion is the decision-shaping fact:** the formations buildable today (pure duos) are
    corpus-starved — telemann holds 6 clean duo movements against `HULL_MIN_POPULATION=16`,
    the legacy DBs are channel-lossy (type-0 collapse, `tTrack.name` NULL everywhere,

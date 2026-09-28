@@ -17,8 +17,8 @@ anchors carry deliberate wide countersubjects, and pinning one is the operator's
 narrows the RANDOM draw.
 
 Shares ONE definition with the deployed warning so the two can never disagree: it builds the
-SAME ``Scoring`` the driver resolves for the consort (``scoring_from_consort`` over the consort's
-own binding, so a voice bound to one keyboard hand scores as that hand), the SAME
+SAME ``Scoring`` the driver resolves for the consort (``scoring_from_formation`` over the consort's
+formation binding, so a part on one keyboard hand scores as that hand), the SAME
 per-voice apex (``arc_planner.voice_register_apex`` clamped by ``weave_register.planned_apex``) and
 the SAME perforation reader (``apex_perforations``). Key-exact: the excursion is absolute-MIDI and
 octave-grid dependent (a key shift is not a whole number of octaves), so the row is realised in the
@@ -32,8 +32,8 @@ line is arch-unplaceable everywhere.
 from fractions import Fraction
 from functools import lru_cache
 
-from driver_scoring import scoring_from_consort
-from mix.consort import ConsortBinding
+from common.domain_formation import FormationBinding
+from driver_scoring import scoring_from_formation
 from planner.arc_planner import voice_register_apex
 from weave.weave_complex import Band, WeaveComplex
 from weave.weave_line import WeaveLine
@@ -53,14 +53,14 @@ _LINES: tuple[tuple[str, str, str, str], ...] = (
 
 @lru_cache(maxsize=None)
 def _register_frame(
-    binding: ConsortBinding,
+    binding: FormationBinding,
 ) -> tuple[dict[int, Band], dict[int, Band], dict[int, int], dict[int, int]]:
     """The consort's per-voice ``(compass, bands, centres, register_apex)`` -- the register
     plan the arch gate reads. Built from the SAME ``Scoring`` the driver resolves for this
     binding and the SAME ``voice_register_apex`` the arc planner uses, so the gate's
-    apex equals the deployed apex. Memoised: the pool filter reads the same consort for every
-    row of a draw."""
-    scoring = scoring_from_consort(binding)
+    apex equals the deployed apex. Memoised (the binding is frozen, hashable data): the pool
+    filter reads the same consort for every row of a draw."""
+    scoring = scoring_from_formation(binding)
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass: dict[int, Band] = scoring.voice_compass()
     bands: dict[int, Band] = scoring.voice_planning_band()
@@ -88,7 +88,7 @@ def _lines_of(row: dict) -> tuple[WeaveLine, ...]:
 
 
 def register_admits(
-    *, row: dict, binding: ConsortBinding, key: str, metre: tuple[int, int],
+    *, row: dict, binding: FormationBinding, key: str, metre: tuple[int, int],
 ) -> list[str]:
     """Reasons *row* perforates the register arch of the consort *binding* scores (empty =
     admitted). Realise the row's lines in the brief's home *key*, seat them under the consort's

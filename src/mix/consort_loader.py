@@ -1,6 +1,8 @@
 """Consort loader: load ``data/consorts/<name>.yaml`` and SPLIT it into the
-planner-facing ``ConsortBinding`` and the render-facing ``ConsortMix`` (spec
-section 2.1), plus the per-library file-existence validation (section 2.2).
+planner-facing ``FormationBinding`` (``common.domain_formation``: the formation the
+consort names and each part's instrument and actuator) and the render-facing
+``ConsortMix`` (spec section 2.1), plus the per-library file-existence validation
+(section 2.2).
 
 Split out of ``mix.consort`` (M008); ``mix.consort`` re-exports the loader
 entry points so the public API is unchanged. The split is the machine-enforced
@@ -13,11 +15,12 @@ from typing import Any
 import yaml
 
 from common.constants import INSTRUMENTS_DIR, _ROOT
+from common.domain_formation import Formation, FormationBinding, PartBinding
+from common.formation_load import load_formation
 from mix.consort_accompaniment import DerivedBalance, derive_balance
 from mix.consort_actuators import validate_consort_actuators
 from mix.consort_descriptor import (
     Consort,
-    ConsortBinding,
     ConsortMix,
     build_consort,
 )
@@ -48,13 +51,14 @@ def validate_consort_libraries(consort: Consort) -> None:
         _assert_file(v.mix, _MIX_DIR, "mix", consort.name)
 
 
-def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, ConsortMix]:
+def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, ConsortMix]:
     """Load ``data/consorts/<name>.yaml`` and SPLIT it into the planner-facing
-    ``ConsortBinding`` and the render-facing ``ConsortMix`` (section 2.1).
+    ``FormationBinding`` and the render-facing ``ConsortMix`` (section 2.1).
 
     Validates (section 2.2): ``len(voices) == voice_count`` of the selected genre
-    (names both counts); every ``instrument`` / ``profile`` / ``mix`` resolves to
-    its library file; every ``actuator`` is a hand its instrument can bind
+    (names both counts); the formation it names loads and row i binds its part i;
+    every ``instrument`` / ``profile`` / ``mix`` resolves to its library file; every
+    ``actuator`` is one its instrument declares, held once when ``band: own``
     (``mix.consort_actuators``); the structural range invariants (on the dataclasses). The
     split is the machine-enforced A005-boundary contract: the two return values
     share no object, so a render field can never reach the planner.
@@ -63,7 +67,7 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
     the same values: every pan by the stereo rule (``mix.consort_stereo``), a keyboard's level seats by
     the left-hand rule (``mix.consort_keyboard_seat``), and every mix, level and duck by the
     accompaniment rule (``mix.consort_accompaniment``), which stacks on those seats."""
-    consort: Consort = _load_consort_object(name, voice_count=voice_count)
+    consort, formation = _load_consort_object(name, voice_count=voice_count)
     balance: DerivedBalance = derive_balance(consort, consort_bodies(consort))
     mix: ConsortMix = ConsortMix(
         profiles=tuple(v.profile for v in consort.voices),
@@ -76,21 +80,28 @@ def load_consort(name: str, *, voice_count: int) -> tuple[ConsortBinding, Consor
         balance=consort.balance,
         reverb_room=consort.reverb_room,
     )
-    return _binding_of(consort), mix
+    return _binding_of(consort, formation), mix
 
 
-def _load_consort_object(name: str, *, voice_count: int) -> Consort:
-    """Load + validate ``data/consorts/<name>.yaml`` into an ``Consort`` (the
-    voice-count match and the per-library file-existence checks). Shared by
-    ``load_consort`` and ``load_consort_binding`` (A007)."""
+def _load_consort_object(name: str, *, voice_count: int) -> tuple[Consort, Formation]:
+    """Load + validate ``data/consorts/<name>.yaml`` into a ``Consort`` and the
+    ``Formation`` it names (the voice-count match, the row-to-part binding, and the
+    per-library file-existence checks). Shared by ``load_consort`` and
+    ``load_consort_binding`` (A007)."""
     consort: Consort = _parse_consort(name)
     assert len(consort.voices) == voice_count, (
         f"consort {name!r} has {len(consort.voices)} voices but the genre needs "
         f"{voice_count}; a binding must cover exactly the genre's voices"
     )
+    formation: Formation = load_formation(consort.formation)
+    bound: list[str] = [v.part for v in consort.voices]
+    assert bound == [p.name for p in formation.parts], (
+        f"consort {name!r}: its rows must bind the parts of formation {formation.name!r} in part order, "
+        f"row i = part i: expected {[p.name for p in formation.parts]}, got {bound}"
+    )
     validate_consort_libraries(consort)
-    validate_consort_actuators(consort)
-    return consort
+    validate_consort_actuators(consort, formation)
+    return consort, formation
 
 
 def _parse_consort(name: str) -> Consort:
@@ -115,17 +126,24 @@ def consort_voice_count(name: str) -> int:
     return len(_parse_consort(name).voices)
 
 
-def _binding_of(consort: Consort) -> ConsortBinding:
-    return ConsortBinding(
-        instruments=tuple(v.instrument for v in consort.voices),
-        actuators=tuple(v.actuator for v in consort.voices))
+def consort_placeholders(name: str) -> frozenset[int]:
+    """The row indices ``data/consorts/<name>.yaml`` marks ``placeholder: true`` -- a compose-time partner
+    the consort is not auditioned with -- for Bob's FORMATION line (``annotation.formation_line``)."""
+    return frozenset(v.index for v in _parse_consort(name).voices if v.placeholder)
 
 
-def load_consort_binding(name: str, *, voice_count: int) -> ConsortBinding:
+def _binding_of(consort: Consort, formation: Formation) -> FormationBinding:
+    """The planner-facing half: the formation and each row's part, instrument and actuator
+    (``FormationBinding`` refuses rows that do not bind the parts in order)."""
+    return FormationBinding(formation=formation, rows=tuple(
+        PartBinding(part=v.part, instrument=v.instrument,
+                    actuators=() if v.actuator is None else (v.actuator,))
+        for v in consort.voices))
+
+
+def load_consort_binding(name: str, *, voice_count: int) -> FormationBinding:
     """The PLANNER-facing binding only (section 2.1), without loading the render
-    mixes. The brief resolver uses it to populate ``ResolvedBrief.instrumentation`` from an
-    consort: the binding IS the compose-side instrument map, so the subject
-    generator's compass clamp and the scoring pass see the consort exactly as a
-    ``instrumentation:`` genre does (the spec section 2.1 'feeds the compass clamp exactly
-    as instrumentation does' contract -- byte-identical engraving)."""
-    return _binding_of(_load_consort_object(name, voice_count=voice_count))
+    mixes. The brief resolver uses it to populate ``ResolvedBrief.instrumentation`` from a
+    consort's instrument stems, and the scoring pass (``scoring_from_formation``) and the
+    subject generator's compass clamp read it."""
+    return _binding_of(*_load_consort_object(name, voice_count=voice_count))

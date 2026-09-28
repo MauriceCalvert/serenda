@@ -1,7 +1,7 @@
-"""Resolve the instrumentation / consort bindings.
+"""Resolve the consort binding (and refuse the retired `instrumentation:` key).
 
-Extracted from brief_resolver.resolve (M008 size split): the instrumentation validation
-and the consort binding that supersedes instrumentation. brief_resolver re-imports
+Extracted from brief_resolver.resolve (M008 size split): the consort validation, whose
+stems fill `ResolvedBrief.instrumentation` for a consort of single-line players. brief_resolver re-imports
 resolve_instrument. The former scalar `instrument_profile` parse was retired
 (2026-07-10): the per-voice physical facts (leap, breath) now live in the
 instrument YAML and flow through Scoring/VoiceCapability, not a genre-authored
@@ -16,10 +16,9 @@ from playability.playability_schema_loader import load_instrument_data
 
 def _instrument_is_keyboard(instrument: str) -> bool:
     """True if *instrument* is a polyphonic KEYBOARD -- more than one actuator (the
-    harpsichord's two hands) -- not a single-line consort voice. A keyboard consort
-    is a render-only binding: it must NOT populate instrumentation, because the scoring and
-    playability passes reject a multi-actuator instrument as a (single-line) instrumentation
-    voice (cd28e08 handles it in scoring; this keeps it out of instrumentation entirely).
+    harpsichord's two hands) -- not a single-line consort voice. An all-keyboard consort does
+    not populate instrumentation: its compass readers score its formation binding, and the
+    playability veto's instrumentation path is for single-line players.
     Read through the validated loader (#0380): `actuators` is a non-empty list by then."""
     data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{instrument}.yaml")
     return len(data["actuators"]) > 1
@@ -33,49 +32,24 @@ class InstrumentResolution:
     consort: str | None
 
 
-def _resolve_instrumentation(*, merged: dict, voice_count: int) -> tuple[str, ...] | None:
-    """Validate the optional per-voice consort against the instrument registry."""
-    # Instrumentation axis (three_voice_texture.md TV-3): an optional per-voice
-    # consort. Absent -> the keyboard default (None). When present it is one
-    # monophonic instrument name per voice, so its length pins to
-    # voice_count; the driver loads each named instrument file when scoring.
-    instrumentation_raw = merged.get("instrumentation")
-    instrumentation: tuple[str, ...] | None = None
-    if instrumentation_raw is not None:
-        if not isinstance(instrumentation_raw, list) or not all(
-            isinstance(f, str) for f in instrumentation_raw
-        ):
-            raise ValueError(
-                f"instrumentation must be a list of instrument-file names (strings), "
-                f"got {instrumentation_raw!r}; fix the genre file or brief"
-            )
-        if len(instrumentation_raw) != voice_count:
-            raise ValueError(
-                f"instrumentation lists one instrument per voice, so its length must "
-                f"equal voice_count ({voice_count}), got {len(instrumentation_raw)}: "
-                f"{instrumentation_raw!r}; fix the genre file or brief"
-            )
-        # Validate the declarative binding against the instrument registry
-        # (A003, voice_instrument_model.md section 3): a `instrumentation:` name with no
-        # data/instruments/<name>.yaml is an authoring error, caught here at
-        # the declarative surface rather than deep in the scoring pass.
-        for f in instrumentation_raw:
-            if not (INSTRUMENTS_DIR / f"{f}.yaml").exists():
-                raise ValueError(
-                    f"instrumentation names instrument {f!r} but "
-                    f"{INSTRUMENTS_DIR / f'{f}.yaml'} does not exist; "
-                    f"fix the genre's instrumentation list or add the instrument file"
-                )
-        instrumentation = tuple(instrumentation_raw)
-    return instrumentation
+def _refuse_instrumentation(*, merged: dict) -> None:
+    """The authored `instrumentation:` key is RETIRED (nvoice_parts.md S9.5, K1): who plays is a consort,
+    `data/consorts/<name>.yaml`, bound to a formation. No genre, brief or suite in data/ sets it; one that
+    does is refused here, naming the fix. (`ResolvedBrief.instrumentation` stays: it is filled from the
+    consort's stems below, and K12 deletes it with the key path.)"""
+    assert merged.get("instrumentation") is None, (
+        f"`instrumentation: {merged.get('instrumentation')!r}` is retired: name the players with "
+        f"`consort: <data/consorts/ stem>` instead (docs/Tier3_Design/nvoice_parts.md S9.5)"
+    )
 
 
 def _resolve_consort(
-    *, merged: dict, voice_count: int, instrumentation: tuple[str, ...] | None,
+    *, merged: dict, voice_count: int,
 ) -> tuple[str | None, tuple[str, ...] | None]:
-    """Resolve the consort binding, which supersedes instrumentation when present."""
-    # Consort (render_mix spec section 2): a named bundle that SUPERSEDES instrumentation
-    # (operator ruling 2026-06-26). Validated thinly here (the file exists); the
+    """Resolve the consort binding and the instrument stems it fills `instrumentation` with."""
+    instrumentation: tuple[str, ...] | None = None
+    # Consort (render_mix spec section 2): the named binding of who plays. Validated thinly
+    # here (the file exists); the
     # driver's `load_consort` does the deep validation (voice-count match, per-
     # library files) because it owns the voice count and the scoring pass.
     consort_raw = merged.get("consort")
@@ -86,12 +60,6 @@ def _resolve_consort(
                 f"consort must be a non-empty data/consorts/<name> stem, got "
                 f"{consort_raw!r}; fix the genre file or brief"
             )
-        if instrumentation is not None:
-            raise ValueError(
-                f"a genre/brief names BOTH consort {consort_raw!r} and instrumentation "
-                f"{list(instrumentation)}; the consort supersedes instrumentation -- drop one "
-                f"(operator ruling 2026-06-26)"
-            )
         if not (CONSORTS_DIR / f"{consort_raw}.yaml").exists():
             raise ValueError(
                 f"consort names {consort_raw!r} but "
@@ -100,34 +68,26 @@ def _resolve_consort(
             )
         consort = consort_raw
         # The consort's binding IS the compose-side instrument map: populate
-        # instrumentation from it so the subject generator's compass clamp and the scoring
-        # pass see the consort EXACTLY as a instrumentation: genre does (render_mix spec
-        # section 2.1, 'feeds the compass clamp exactly as instrumentation does'). Without
-        # this the consort would engrave as a keyboard (no compass clamp) and the
-        # .note would change for any seed whose subject needs the consort re-span.
-        # The render-mix half is loaded separately by the driver (the loader split).
+        # instrumentation from its stems so the subject generator's compass clamp reads the
+        # consort's players (render_mix spec section 2.1). The render-mix half is loaded
+        # separately by the driver (the loader split).
         from mix.consort import load_consort_binding
         instruments = load_consort_binding(
             consort_raw, voice_count=voice_count).instruments
-        # ...EXCEPT a KEYBOARD consort (one polyphonic instrument, both hands): it is
-        # a render-only binding, so the piece keeps the DEFAULT keyboard scoring and
-        # instrumentation stays unpopulated -- the scoring pass (scoring_from_consort, cd28e08)
-        # and the playability veto both reject a multi-actuator instrument as a
-        # single-line instrumentation voice. A multi-INSTRUMENT consort populates instrumentation
-        # with its stems; one that binds keyboard HANDS (flute + harpsichord right/left hand)
-        # contributes the keyboard's stem per hand, and every compass reader scores the consort's
-        # binding instead (docs/Tier3_Design/consort_hand_binding.md).
+        # ...EXCEPT an all-KEYBOARD consort (one polyphonic instrument, both hands): its
+        # compass readers score its formation binding (the keyboard's hands, one body), so
+        # instrumentation stays unpopulated. A consort with a single-line player populates it
+        # with its stems; one that binds keyboard HANDS beside a flute contributes the
+        # keyboard's stem per hand (docs/Tier3_Design/consort_hand_binding.md).
         if not all(_instrument_is_keyboard(i) for i in instruments):
             instrumentation = instruments
     return consort, instrumentation
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
-    """Resolve the instrumentation list and the consort that supersedes it."""
-    instrumentation = _resolve_instrumentation(merged=merged, voice_count=voice_count)
-    consort, instrumentation = _resolve_consort(
-        merged=merged, voice_count=voice_count, instrumentation=instrumentation,
-    )
+    """Resolve the consort and the instrument stems it binds (the `instrumentation:` key is refused)."""
+    _refuse_instrumentation(merged=merged)
+    consort, instrumentation = _resolve_consort(merged=merged, voice_count=voice_count)
     return InstrumentResolution(
         instrumentation=instrumentation,
         consort=consort,

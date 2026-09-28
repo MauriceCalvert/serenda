@@ -14,9 +14,11 @@ from common.constants import MIDI_DATA_MAX
 from common.domain_instrument import assert_tessitura_in_compass
 from playability.playability_reach_model import VALID_REACH_METHODS
 
-# Top level: `name` and `actuators` (this validator and load_instrument_reach), `gm_program`
-# (driver_scoring, the rendered audition's General MIDI program).
-TOP_LEVEL_KEYS: frozenset[str] = frozenset({"name", "gm_program", "actuators"})
+# Top level, every key REQUIRED: `name` (= the file stem) and `actuators` (this validator and
+# load_instrument_reach), `gm_program` (driver_capability.part_instrument, the rendered audition's
+# General MIDI program) and `label` (annotation.formation_line: the instrument's words in Bob's
+# FORMATION line, nvoice_parts.md S8.3).
+TOP_LEVEL_KEYS: frozenset[str] = frozenset({"name", "label", "gm_program", "actuators"})
 # One actuator: identity and limits (this validator and the reach loader), the planning band
 # (driver_scoring -> Instrument), and the capability port (driver_capability: simultaneity, breath,
 # the natural-brass lock).
@@ -51,15 +53,14 @@ def assert_declared_keys(*, mapping: dict, legal: frozenset[str], where: str) ->
 
 
 def validate_gm_program(*, data: dict, source: str) -> None:
-    """The optional General MIDI program: an int in [0, MIDI_DATA_MAX], the 0-based program_change
-    value driver_scoring stamps on the voice. A YAML `true` is an int to Python, so a bool is refused
+    """The REQUIRED General MIDI program: an int in [0, MIDI_DATA_MAX], the 0-based program_change
+    value the part's Instrument carries into the .mid. Absent is refused, never silently the
+    harpsichord's (L021; nvoice_parts.md S9.3). A YAML `true` is an int to Python, so a bool is refused
     explicitly."""
     gm: object = data.get("gm_program")
-    assert gm is None or (
-        isinstance(gm, int) and not isinstance(gm, bool) and 0 <= gm <= MIDI_DATA_MAX
-    ), (
+    assert isinstance(gm, int) and not isinstance(gm, bool) and 0 <= gm <= MIDI_DATA_MAX, (
         f"{source}: `gm_program` must be an int General MIDI program in [0, {MIDI_DATA_MAX}] "
-        f"(0-based program_change), got {gm!r}; fix the instrument YAML"
+        f"(0-based program_change), got {gm!r}; add or fix it in the instrument YAML"
     )
 
 

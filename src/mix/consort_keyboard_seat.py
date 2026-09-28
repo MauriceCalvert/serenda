@@ -4,8 +4,8 @@ plucked or piped low strings do not dominate. docs/Tier4_Specs/render_mix.md sec
 (``data/humanisation/balance.yaml``, operator ruling 2026-09-18), not a constant here.
 
 The class is the register spread's (``mix.consort_stereo``): a KEYBOARD body (``is_keyboard``) of two or more
-voices. Its bass is the body's lowest register seat, the seat ``driver_scoring.keyboard_scoring`` gives the
-left hand -- never a position in the file. The rule OWNS every seat of such a body, so an authored
+voices. Its bass is the body's lowest register seat, the foundation part its consort row puts on the left
+hand -- never a position in the file. The rule OWNS every seat of such a body, so an authored
 ``level_db`` on any of its voices is refused (it would count the seat twice, or break "under its other
 voices"). Every other voice keeps its authored ``level_db``, unity when none: a single-actuator body (the
 harp) is not a keyboard, and its seat stays a per-instrument choice. The accompaniment rule

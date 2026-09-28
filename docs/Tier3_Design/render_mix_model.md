@@ -61,7 +61,7 @@ trio would change only the consort.
 
 The **Consort** is the one descriptor that crosses the A005 engraving line. It
 carries the **instrument binding** (which voice rides which instrument — the role
-the genre's inline `instrumentation:` list plays today, which the consort **supersedes**:
+the genre's inline `instrumentation:` list once played, which the consort **supersedes** — the key is refused since K1:
 a genre names `consort: <name>` and the consort is the single source of truth
 for who plays what) *and* the render-time mix (duck/pan). The loader **splits** it
 (§4): the binding facet feeds the planner's `Scoring` / compass clamp
@@ -145,10 +145,12 @@ those files own (A007).
 
 ```yaml
 # data/consorts/sine_recorder_trio.yaml
+formation: trio_3             # the ensemble class (data/formations/): parts, bodies, bands
 voices:                       # send = depth into the shared room (§6.3); pan is DERIVED (below)
-  - {index: 0, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, send: 0.18}
-  - {index: 1, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, send: 0.22}
-  - {index: 2, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, send: 0.28}
+  - {index: 0, part: line_1, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, send: 0.18}
+  - {index: 1, part: line_2, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, send: 0.22}
+  - {index: 2, part: line_3, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, send: 0.28}
+# a row on a multi-actuator instrument (a keyboard) also names its `actuator:` (right_hand / left_hand)
 # "who leads when" is NOT configured here — it is read from the composition's
 # FunctionSchedule (§5); the consort only defines the lead/duck treatment.
 balance:
@@ -176,11 +178,15 @@ balance:
 ```
 
 - The three per-voice references resolve into the three existing libraries. Only
-  **`instrument`** crosses the engraving line — the loader hands the planner that
-  stem alone (→ `Scoring`, the #0074 compass clamp); `profile` / `mix` / `pan` /
+  **`instrument`** (with the row's `part` and `actuator`) crosses the engraving line —
+  the loader hands the planner the `FormationBinding` alone (the formation and each
+  part's instrument stem and actuator → `scoring_from_formation` → `Scoring`, the
+  #0074 compass clamp); `profile` / `mix` / `pan` /
   `balance` reach only the render layer, so they can never perturb the engraved
   notes. The split is enforced at the loader, not by convention.
-- **The binding supersedes `instrumentation:`** (operator ruling 2026-06-26). The genre
+- **The binding supersedes `instrumentation:`** (operator ruling 2026-06-26; since K1 of
+  the parts core the key is refused at brief resolution, and a genre naming no consort
+  composes on the default binding, `data/formations/_defaults.yaml`). The genre
   selects `consort: <name>`; the consort's voice order is top-to-bottom, the
   same ordering `instrumentation[i]` meant. The genre still owns **Texture** (`voice_count`,
   simultaneity); the consort owns the **Instrumentation binding** + the mix. They join at
@@ -315,7 +321,7 @@ names `reverb_room: <name>` and the host resolves it through `reaper.yaml`'s
 chamber consort omits the field and gets St Margaret's. Only the SELECTION moves to
 the consort — the single-instance invariant above is untouched, and each room's IR
 path stays baked in its own saved bus (the configure-once boundary, §8.2). `reverb_room`
-is a whole-consort render field, so it rides `ConsortMix`, never `ConsortBinding`.
+is a whole-consort render field, so it rides `ConsortMix`, never the planner's `FormationBinding`.
 
 ## 7. Determinism
 

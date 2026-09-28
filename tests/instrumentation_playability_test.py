@@ -21,9 +21,7 @@ from playability.playability import (
     load_instrument_reach,
     multistop_reachable,
     natural_harmonics,
-    reach_for_bodies,
     validate_instrument_data,
-    vertical_veto,
 )
 
 
@@ -124,7 +122,7 @@ def check_keyboards_are_two_span_hands() -> None:
 
 def _good_keyboard() -> dict:
     return {
-        "name": "toy_keyboard",
+        "name": "toy_keyboard", "label": "toy keyboard", "gm_program": 6,
         "actuators": [
             {"name": "right_hand", "range": [53, 89], "max_simultaneous": 3,
              "reach": {"method": "span", "span": 10}},
@@ -136,6 +134,30 @@ def _good_keyboard() -> dict:
 
 def check_validator_accepts_a_well_formed_file() -> None:
     validate_instrument_data(data=_good_keyboard(), source="toy")
+
+
+@pytest.mark.parametrize("key", ["label", "gm_program"])
+def check_validator_refuses_a_file_without_a_required_key(key: str) -> None:
+    """REJECT (K1, nvoice_parts.md S8.3, S9.3): `label` (the FORMATION line's words) and `gm_program` are
+    required; a fallback to the stem or to the harpsichord's program is forbidden (L021)."""
+    bad = _good_keyboard()
+    del bad[key]
+    with pytest.raises(AssertionError, match=key):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_the_loader_refuses_a_name_that_is_not_the_file_stem(tmp_path: Path) -> None:
+    """REJECT: an instrument file's `name` is its stem (piano.yaml once said `keyboard`)."""
+    path = tmp_path / "toy_piano.yaml"
+    path.write_text(yaml.safe_dump(_good_keyboard()), encoding="utf-8")
+    with pytest.raises(AssertionError, match="must be the file stem"):
+        load_instrument_data(path)
+
+
+def check_every_shipped_instrument_names_its_label_and_program() -> None:
+    for path in sorted(INSTRUMENTS_DIR.glob("*.yaml")):
+        data = load_instrument_data(path)
+        assert data["label"].strip() and isinstance(data["gm_program"], int), path.stem
 
 
 def check_validator_rejects_missing_range() -> None:
@@ -154,7 +176,7 @@ def check_validator_rejects_span_method_without_span() -> None:
 
 def check_validator_rejects_monophonic_claiming_polyphony() -> None:
     bad = {
-        "name": "toy_recorder",
+        "name": "toy_recorder", "label": "toy recorder", "gm_program": 6,
         "actuators": [
             {"name": "breath", "range": [65, 88], "max_simultaneous": 2,
              "reach": {"method": "monophonic"}},
@@ -166,7 +188,7 @@ def check_validator_rejects_monophonic_claiming_polyphony() -> None:
 
 def check_validator_rejects_combinable_naming_unknown_string() -> None:
     bad = {
-        "name": "toy_viol",
+        "name": "toy_viol", "label": "toy viol", "gm_program": 6,
         "actuators": [
             {"name": "bow", "range": [38, 72], "max_simultaneous": 3,
              "reach": {
@@ -194,7 +216,7 @@ def _good_wind() -> dict:
     """A well-formed breathing (wind) instrument -- one monophonic actuator
     declaring requires_rest + a fraction-string breath_unit."""
     return {
-        "name": "toy_wind",
+        "name": "toy_wind", "label": "toy wind", "gm_program": 6,
         "actuators": [
             {"name": "breath", "range": [65, 88], "max_simultaneous": 1,
              "requires_rest": True, "breath_unit": "2",
@@ -248,7 +270,6 @@ def check_keyboard_two_note_vertical_splits_across_hands() -> None:
     # 60 and 80: left hand takes 60, right hand 80 -- playable.
     kb = _harpsichord()
     assert body_can_hold(pitches=(60, 80), reach=kb)
-    assert vertical_veto({"harpsichord": (60, 80)}, {"harpsichord": kb}) is None
 
 
 def check_keyboard_wide_chord_no_two_hands_can_hold_is_vetoed() -> None:
@@ -257,36 +278,17 @@ def check_keyboard_wide_chord_no_two_hands_can_hold_is_vetoed() -> None:
     # cannot reach them at all. The simultaneity no two hands can hold.
     kb = _harpsichord()
     assert not body_can_hold(pitches=(68, 74, 80, 86), reach=kb)
-    veto = vertical_veto({"harpsichord": (68, 74, 80, 86)}, {"harpsichord": kb})
-    assert veto is not None and "harpsichord" in veto, veto
 
 
 def check_chord_on_a_monophonic_recorder_is_vetoed() -> None:
     rec = load_instrument_reach(INSTRUMENTS_DIR / "recorder_alto.yaml")
     assert not body_can_hold(pitches=(70, 74), reach=rec)
-    veto = vertical_veto({"recorder_alto": (70, 74)}, {"recorder_alto": rec})
-    assert veto is not None, veto
 
 
-def check_consort_one_note_per_body_is_vacuously_playable() -> None:
-    # Each consort voice rides its own monophonic body and sounds one note --
-    # the veto is vacuous, exactly as the plan says for a consort.
-    bodies = frozenset({"recorder_alto", "recorder_tenor", "recorder_bass"})
-    reach = reach_for_bodies(bodies)
-    vertical = {
-        "recorder_alto": (84,),
-        "recorder_tenor": (72,),
-        "recorder_bass": (60,),
-    }
-    assert vertical_veto(vertical, reach) is None
-
-
-def check_reach_for_bodies_resolves_keyboard_body_to_its_file() -> None:
-    # The body name is the file stem: "harpsichord" -> harpsichord.yaml,
-    # with both hands.
-    reach = reach_for_bodies(frozenset({"harpsichord"}))
-    assert set(reach) == {"harpsichord"}
-    assert len(reach["harpsichord"].actuators) == 2
+def check_one_note_on_a_monophonic_body_is_holdable() -> None:
+    # A single note is trivially holdable: the range gate owns whether it is in compass.
+    rec = load_instrument_reach(INSTRUMENTS_DIR / "recorder_alto.yaml")
+    assert body_can_hold(pitches=(84,), reach=rec)
 
 
 # ---------------------------------------------------------------------------
@@ -336,12 +338,10 @@ def check_viol_wide_non_combinable_double_stop_is_rejected() -> None:
 
 
 def check_viol_body_vetoes_the_unreachable_double_stop() -> None:
-    # The geometry feeds through can_hold -> body_can_hold -> vertical_veto:
-    # the same unreachable double-stop is vetoed at the body level.
+    # The geometry feeds through can_hold -> body_can_hold:
+    # the same unreachable double-stop is refused at the body level.
     viol, _geom = _viol_geometry()
     assert not body_can_hold(pitches=(39, 41), reach=viol)
-    veto = vertical_veto({"viol_bass": (39, 41)}, {"viol_bass": viol})
-    assert veto is not None and "viol_bass" in veto, veto
 
 
 def check_violin_double_stop_uses_diatonic_finger_frame() -> None:
@@ -360,7 +360,7 @@ def check_violin_double_stop_uses_diatonic_finger_frame() -> None:
 
 def _good_viol() -> dict:
     return {
-        "name": "toy_viol",
+        "name": "toy_viol", "label": "toy viol", "gm_program": 6,
         "actuators": [
             {"name": "bow", "range": [38, 72], "max_simultaneous": 3,
              "reach": {
@@ -459,7 +459,7 @@ def check_natural_brass_actuator_cannot_hold_an_off_series_pitch() -> None:
 
 def _good_natural_brass() -> dict:
     return {
-        "name": "toy_trumpet",
+        "name": "toy_trumpet", "label": "toy trumpet", "gm_program": 6,
         "actuators": [
             {"name": "breath", "range": [62, 86], "max_simultaneous": 1,
              "harmonics_fundamental": 38,
@@ -567,7 +567,8 @@ def check_the_instrument_object_keeps_the_same_planning_band_rule() -> None:
     """REJECT: the shared rule still refuses when a piece builds the Instrument (not only at load)."""
     with pytest.raises(AssertionError, match="tessitura_high 90"):
         Instrument(name="toy_rh", sounding_low=53, sounding_high=89, written_low=53,
-                   written_high=89, transposition=0, monophonic=True, tessitura_high=90)
+                   written_high=89, transposition=0, monophonic=True, tessitura_high=90,
+                   gm_program=6, stem="toy", body="keyboard")
 
 
 def check_the_raw_loader_validates_what_it_reads(tmp_path: Path) -> None:

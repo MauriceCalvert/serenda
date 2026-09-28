@@ -15,9 +15,11 @@ from common.domain_formation import BodySpec, Formation, GapSource, HomeSource
 def validate(*, f: Formation, where: str) -> None:
     """Refuse a formation that breaks any rule of nvoice_parts.md S2.2."""
     names = [p.name for p in f.parts]
+    body_names = [b.name for b in f.bodies]
+    assert len(set(body_names)) == len(body_names), f"{where}: body names must be unique, got {body_names}"
     assert names and len(set(names)) == len(names), f"{where}: part names must be unique and present, got {names}"
     for p in f.parts:
-        assert p.body in f.bodies, f"{where}: part {p.name!r} names body {p.body!r}, not in {sorted(f.bodies)}"
+        assert p.body in body_names, f"{where}: part {p.name!r} names body {p.body!r}, not in {sorted(body_names)}"
         assert p.function in PART_FUNCTIONS and p.band in PART_BANDS and p.label, (
             f"{where}: part {p.name!r}: function in {sorted(PART_FUNCTIONS)}, band in {sorted(PART_BANDS)}, "
             f"a non-empty label")
@@ -25,7 +27,7 @@ def validate(*, f: Formation, where: str) -> None:
     foundations = [p.name for p in f.parts if p.function == PART_FUNCTION_FOUNDATION]
     assert len(foundations) == 1, (
         f"{where}: exactly one part must be the foundation (the root pin and the floors read it), got {foundations}")
-    for body in f.bodies.values():
+    for body in f.bodies:
         _body(body=body, names=names, members=[p.name for p in f.parts if p.body == body.name], where=where)
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
@@ -52,8 +54,9 @@ def _body(*, body: BodySpec, names: list[str], members: list[str], where: str) -
     assert at == list(range(at[0], at[0] + len(at))), (
         f"{here}: its parts must be contiguous in part order (a brace spans a run of staves), got indices {at}")
     assert body.staves in STAVES_KINDS, f"{here}: staves {body.staves!r} not in {sorted(STAVES_KINDS)}"
-    assert set(body.staff_of) <= set(members) and all(s >= 1 for s in body.staff_of.values()), (
-        f"{here}: staff_of keys must be its parts and staves >= 1, got {dict(body.staff_of)}")
+    keyed = [part for part, _ in body.staff_of]
+    assert set(keyed) <= set(members) and len(set(keyed)) == len(keyed) and all(s >= 1 for _, s in body.staff_of), (
+        f"{here}: staff_of keys must be its parts, once each, and staves >= 1, got {dict(body.staff_of)}")
     assert body.hand_span is None or (body.hand_span >= 1 and len(members) >= HAND_SPAN_MIN_PARTS), (
         f"{here}: a ruled hand_span belongs only to a body of {HAND_SPAN_MIN_PARTS}+ parts (R8), got "
         f"{body.hand_span} on {len(members)}")

@@ -2,6 +2,7 @@
 # See: docs/Tier2_Architecture/playability.md
 
 name: recorder_soprano
+label: soprano recorder          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
 # General MIDI program 74 (Recorder) for a truthful rendered
 # audition — the consort no longer plays back as a harpsichord (TV-3).

@@ -1,0 +1,99 @@
+# The FORMATION line's literal cases: every line docs/Tier3_Design/nvoice_parts.md S7 and S8.3 state and
+# workflow/bob.md quotes, one string each (the design wraps them for reading), so the test reads them as DATA and
+# never scrapes a document. The middle dot is written · (this file stays ASCII).
+#
+# `cases`: a formation built in the test from `parts` ([name, body] in part order; the last part is the
+# foundation), `rows` ([instrument stem, [actuators]] per part), each instrument's `labels` and actuator count
+# (`actuators`), the `placeholders` part indices, and the `line` it must print.
+# `shipped`: the line `tools/print_formation_line.py` prints for a shipped consort (the default binding is `<default>`).
+schema: formation_line_cases
+cases:
+  - name: keyboard_2
+    parts: [[upper, keyboard], [lower, keyboard]]
+    rows: [[harpsichord, [right_hand]], [harpsichord, [left_hand]]]
+    labels: {harpsichord: harpsichord}
+    actuators: {harpsichord: 2}
+    placeholders: []
+    line: "formation: tracks 0-1 harpsichord (one player: right hand, left hand)"
+  - name: keyboard_3
+    parts: [[upper, keyboard], [middle, keyboard], [lower, keyboard]]
+    rows: [[harpsichord, [right_hand]], [harpsichord, [right_hand, left_hand]], [harpsichord, [left_hand]]]
+    labels: {harpsichord: harpsichord}
+    actuators: {harpsichord: 2}
+    placeholders: []
+    line: "formation: tracks 0-2 harpsichord (one player: right hand, either hand, left hand)"
+  - name: keyboard_4
+    parts: [[upper, keyboard], [inner_high, keyboard], [inner_low, keyboard], [lower, keyboard]]
+    rows: [[harpsichord, [right_hand]], [harpsichord, [right_hand, left_hand]], [harpsichord, [right_hand, left_hand]],
+           [harpsichord, [left_hand]]]
+    labels: {harpsichord: harpsichord}
+    actuators: {harpsichord: 2}
+    placeholders: []
+    line: "formation: tracks 0-3 harpsichord (one player: right hand, either hand, either hand, left hand)"
+  - name: keyboard_3_rh
+    parts: [[upper, keyboard], [middle, keyboard], [lower, keyboard]]
+    rows: [[harpsichord, [right_hand]], [harpsichord, [right_hand]], [harpsichord, [left_hand]]]
+    labels: {harpsichord: harpsichord}
+    actuators: {harpsichord: 2}
+    placeholders: []
+    line: "formation: tracks 0-2 harpsichord (one player: right hand, right hand, left hand)"
+  - name: trio_sonata
+    parts: [[treble_1, player_1], [treble_2, player_2], [bass, player_3]]
+    rows: [[flute_concert, []], [flute_concert, []], [cello, []]]
+    labels: {flute_concert: flute, cello: cello}
+    actuators: {flute_concert: 1, cello: 1}
+    placeholders: []
+    line: "formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)"
+  - name: consort_4
+    parts: [[line_1, player_1], [line_2, player_2], [line_3, player_3], [line_4, player_4]]
+    rows: [[recorder_soprano, []], [recorder_alto, []], [recorder_tenor, []], [recorder_bass, []]]
+    labels: {recorder_soprano: soprano recorder, recorder_alto: alto recorder, recorder_tenor: tenor recorder,
+             recorder_bass: bass recorder}
+    actuators: {recorder_soprano: 1, recorder_alto: 1, recorder_tenor: 1, recorder_bass: 1}
+    placeholders: []
+    line: "formation: track 0 soprano recorder (player 1) · track 1 alto recorder (player 2) · track 2 tenor recorder (player 3) · track 3 bass recorder (player 4)"
+  - name: obbligato
+    parts: [[solo, player_1], [rh, keyboard], [lh, keyboard]]
+    rows: [[flute_concert, []], [harpsichord, [right_hand]], [harpsichord, [left_hand]]]
+    labels: {flute_concert: flute, harpsichord: harpsichord}
+    actuators: {flute_concert: 1, harpsichord: 2}
+    placeholders: []
+    line: "formation: track 0 flute (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)"
+  - name: organ_trio
+    parts: [[manual_1, player_1], [manual_2, player_2], [pedal, player_3]]
+    rows: [[organ, [manual_1]], [organ, [manual_2]], [organ, [pedal]]]
+    labels: {organ: organ}
+    actuators: {organ: 3}
+    placeholders: []
+    line: "formation: track 0 organ manual 1 (player 1) · track 1 organ manual 2 (player 2) · track 2 organ pedal (player 3)"
+  - name: violin_duo
+    parts: [[upper, player_1], [lower, player_1]]
+    rows: [[violin, []], [violin, []]]
+    labels: {violin: violin}
+    actuators: {violin: 1}
+    placeholders: []
+    line: "formation: tracks 0-1 violin (one player: two parts)"
+  - name: cello_prelude
+    parts: [[solo, player_1]]
+    rows: [[cello, []]]
+    labels: {cello: cello}
+    actuators: {cello: 1}
+    placeholders: []
+    line: "formation: track 0 cello"
+  - name: placeholder
+    parts: [[line_1, player_1], [line_2, player_2]]
+    rows: [[violin, []], [cello, []]]
+    labels: {violin: violin, cello: cello}
+    actuators: {violin: 1, cello: 1}
+    placeholders: [1]
+    line: "formation: track 0 violin (player 1) · track 1 cello (player 2) (placeholder)"
+shipped:
+  <default>: "formation: tracks 0-1 harpsichord (one player: right hand, left hand)"
+  harpsichord: "formation: tracks 0-1 harpsichord (one player: right hand, left hand)"
+  organ: "formation: tracks 0-1 organ (one player: right hand, left hand)"
+  harpsichord3: "formation: tracks 0-2 harpsichord (one player: right hand, right hand, left hand)"
+  flute_harpsichord: "formation: track 0 flute (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)"
+  violin_duo: "formation: tracks 0-1 violin (one player: two parts)"
+  cello_solo: "formation: track 0 cello"
+  violin_solo: "formation: track 0 violin (player 1) · track 1 cello (player 2) (placeholder)"
+  wind_trio: "formation: track 0 flute (player 1) · track 1 bass recorder (player 2) · track 2 bassoon (player 3)"

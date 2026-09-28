@@ -5,6 +5,12 @@
 # the strained top above d''' is trimmed off. Non-transposing.
 
 name: oboe
+label: oboe          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
+
+# General MIDI program 6 (harpsichord): the program this instrument has always rendered with, written
+# verbatim when the harpsichord fallback was deleted (docs/Tier3_Design/nvoice_parts.md S9.3). DATA DEBT: its
+# true General MIDI program is a separate, declared render change.
+gm_program: 6
 
 actuators:
   - name: breath

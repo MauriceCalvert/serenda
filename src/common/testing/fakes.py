@@ -125,7 +125,7 @@ class BufferMidiWriter:
         home_key: str,
         path: Path,
         tempo_bpm: int,
-        programs: dict[int, int] | None = None,
+        programs: dict[int, int],
         target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,

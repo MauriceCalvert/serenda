@@ -11,23 +11,23 @@ Two consumers read this folder, and each reads a different subset:
 
 - `src/playability/playability_schema_loader.py` (`load_instrument_reach` +
   `validate_instrument_data`, playability.md S9) builds the falsifiable `InstrumentReach`
-  the vertical / harmonic vetoes enforce. It reads and VALIDATES `name`, `gm_program`,
-  `actuators`, and every actuator field below.
-- `src/driver_scoring.py` (`keyboard_scoring`, `_monophonic_instrument`) and
-  `src/driver_capability.py` (`hand_instrument`, one keyboard hand) read `gm_program` and each
-  actuator's `range` / `tessitura_high` / `tessitura_low` to build the `Instrument` compass that
-  the subject generator's clamp and the scoring pass see. The breath fields flow through
-  `src/driver_capability.py` (`_capability_fields`). `src/mix/consort_actuators.py` reads the
-  actuator names to refuse a consort voice binding a hand the file does not declare.
+  the harmonic veto and the body reach (`playability_body_reach.body_can_hold`) read. It reads and
+  VALIDATES `name`, `label`, `gm_program`, `actuators`, and every actuator field below.
+- `src/driver_capability.py` (`part_instrument`, the one builder of a part's `Instrument`, called by
+  `driver_scoring.scoring_from_formation` once per part of a formation binding) reads `gm_program`
+  and the actuator a consort row seats the part on -- its `range` / `tessitura_high` /
+  `tessitura_low` -- to build the `Instrument` compass the subject generator's clamp and the scoring
+  pass see. The breath fields flow through `_capability_fields` there. `src/mix/consort_actuators.py`
+  reads the actuator names to refuse a consort row binding an actuator the file does not declare.
+- `tools/print_formation_line.py` (`annotation.formation_line`) reads `label` for Bob's FORMATION line.
 
-Every reader -- the reach loader, `driver_scoring`, `driver_capability`'s hand builder,
-`brief_resolver_instrument`'s keyboard test and `exordium_octave`'s register ceiling -- reads the file through
-`playability_schema_loader.load_instrument_data`, which validates it first.
+Every reader -- the reach loader, `driver_capability`, the consort actuator check,
+`brief_resolver_instrument`'s keyboard test and `exordium_octave`'s register ceiling -- reads the file
+through `playability_schema_loader.load_instrument_data`, which validates it first.
 
-A keyboard names two actuators (`right_hand` + `left_hand`) and is scored as two hands of ONE
-body; a single-line instrument (recorder, flute, string) names exactly one actuator and is one
-consort voice. A consort that mixes a keyboard with other instruments binds one hand per keyboard
-voice (`actuator:` in the consort row, `data/consorts/_readme.md`); both hands still ride one body. The library was authored unchecked (playability.md S10); the schema validator is
+A keyboard names two actuators (`right_hand` + `left_hand`) and its parts are ONE body, each
+seated on a hand by its consort row (`actuator:`, `data/consorts/_readme.md`); a single-line
+instrument (recorder, flute, string) names exactly one actuator and is one part's player. The library was authored unchecked (playability.md S10); the schema validator is
 what makes each file answer for itself, so an unknown value fails at load with a message naming
 the fix, not eleven phases later.
 
@@ -38,13 +38,17 @@ top level, each actuator, and each `reach` block, whose legal keys depend on its
 
 ## Top-level keys
 
-- `name` -- **required.** The instrument's own name; a non-empty string. Must be present or the
-  validator throws. (`InstrumentReach.name`.)
-- `gm_program` -- optional General MIDI program number for a truthful rendered audition (the
-  `.note` score is timbre-agnostic). Read by `driver_scoring`. Validated at load: an int (never a
-  bool, string or float) in `[0, 127]`, the 0-based program_change value. Absent -> defaults to the
-  harpsichord program (`MIDI_PROGRAM_HARPSICHORD`), so a keyboard genre is unchanged and a consort
-  instrument (e.g. recorder = 74, flute = 73) names its own.
+- `name` -- **required.** The file stem (`load_instrument_data` refuses any other); a non-empty
+  string. (`InstrumentReach.name`.)
+- `label` -- **required.** The instrument in words, as Bob's FORMATION line prints it (`flute` for
+  `flute_concert`, `bass recorder` for `recorder_bass`; docs/Tier3_Design/nvoice_parts.md S8.3). A
+  fallback to the stem is forbidden (L021).
+- `gm_program` -- **required.** The General MIDI program number of a truthful rendered audition (the
+  `.note` score is timbre-agnostic): recorder = 74, flute = 73. Read by `driver_capability`.
+  Validated at load: an int (never a bool, string or float) in `[0, 127]`, the 0-based
+  program_change value. There is no default: twelve files that had none were given `gm_program: 6`
+  (the harpsichord's, the program they had always rendered with) verbatim when the fallback was
+  deleted, each flagged there as DATA DEBT -- a true program is a separate, declared render change.
 - `actuators` -- **required.** A non-empty list; one entry per producer of sound (a keyboard
   hand, a wind player's breath, a bow). Duplicate actuator names throw.
 
@@ -54,9 +58,9 @@ Each entry in `actuators` is a mapping. Required unless marked optional.
 
 ### Identity and limits
 
-- `name` -- **required.** Non-empty string, unique within the file. A keyboard MUST name
-  `right_hand` and `left_hand` (driver_scoring asserts both); a single-line instrument names one
-  (e.g. `bow`, `breath`).
+- `name` -- **required.** Non-empty string, unique within the file. A keyboard names
+  `right_hand` and `left_hand` (the names its consort rows seat parts on); a single-line instrument
+  names one (e.g. `bow`, `breath`).
 - `range` -- **required.** `[low, high]`, two ints, `low < high`: the sounding compass in
   concert MIDI. This is the HARD playability limit (`ActuatorReach.lo/.hi`) and the voice's
   compass frame in scoring.

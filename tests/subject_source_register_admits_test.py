@@ -10,12 +10,12 @@ shift is not a whole number of octaves, so the same row can perforate in one key
 """
 from __future__ import annotations
 
-from mix.consort import ConsortBinding, load_consort_binding
+from common.domain_formation import FormationBinding
+from mix.consort import load_consort_binding
 from subject_source_register_admits import register_admits
 
 # The stepped wind trio the sinfonia scores (flute / bass-recorder-as-middle / bassoon).
-_TRIO: ConsortBinding = ConsortBinding(
-    instruments=("flute_concert", "recorder_bass", "bassoon"), actuators=(None, None, None))
+_TRIO: FormationBinding = load_consort_binding("wind_trio", voice_count=3)
 _METRE: tuple[int, int] = (4, 4)
 
 # A compact subject + CS1: stepwise thirds that fit under any reasonable apex.
@@ -75,5 +75,5 @@ class CheckRegisterAdmits:
         # scores the consort's own binding, so it neither refuses the harpsichord as a single-line
         # instrument nor flags a compact row. Falsifiable: scoring the stems through the
         # instrumentation path threw on the two-actuator harpsichord.
-        binding: ConsortBinding = load_consort_binding("flute_harpsichord", voice_count=3)
+        binding: FormationBinding = load_consort_binding("flute_harpsichord", voice_count=3)
         assert register_admits(row=_compact_row(), binding=binding, key="C", metre=_METRE) == []

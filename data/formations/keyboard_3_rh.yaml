@@ -1,6 +1,6 @@
 # One player, three parts, the middle seated on the right hand for the whole piece: `harpsichord3`, the consort
-# of the closed canons. docs/Tier3_Design/nvoice_parts.md S2.4 ex. 2. Restates today's `keyboard_scoring`
-# exactly; never edited by KB3, whose hand-free keyboard N=3 is a NEW formation (`keyboard_3`).
+# of the closed canons. docs/Tier3_Design/nvoice_parts.md S2.4 ex. 2. Restates the retired `keyboard_scoring`
+# exactly (K1); never edited by KB3, whose hand-free keyboard N=3 is a NEW formation (`keyboard_3`).
 schema: formation
 name: keyboard_3_rh
 why: >-

@@ -23,12 +23,16 @@ voice's `instrument` / `profile` / `mix` stem MUST resolve to a file in `data/in
 naming the path (`validate_consort_libraries`). The voice COUNT must equal the selected genre's
 `voice_count`, and the indices must be exactly `0..N-1` in order (a gap or duplicate throws).
 
-A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every voice --
-one polyphonic player, both hands. A duo/consort (`violin_cello`, `florence`)
-binds one instrument per voice, each in its own compass. A MIXED consort
-(`flute_harpsichord`) binds a keyboard HAND per keyboard voice beside single-line instruments: the
-flute on voice 0, the harpsichord's `right_hand` and `left_hand` on voices 1 and 2, the two hands
-still one physical keyboard (docs/Tier3_Design/consort_hand_binding.md).
+A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every part --
+one polyphonic player -- and seats each part on a hand: the foundation on `left_hand`, every other
+part on `right_hand` (its formation's parts are `band: body`, so the hands wander and plan in the
+keyboard's union band). A duo/consort (`violin_cello`, `florence`) binds one instrument per part,
+each its own player in its own compass. A MIXED consort (`flute_harpsichord`) binds a keyboard HAND
+per keyboard part beside single-line instruments: the flute on part 0, the harpsichord's `right_hand`
+and `left_hand` held for the whole piece by parts 1 and 2 (`band: own`), the two hands still one
+player (docs/Tier3_Design/consort_hand_binding.md). The planner receives the consort as a FORMATION
+BINDING (`common.domain_formation.FormationBinding`, scored by `driver_scoring.scoring_from_formation`,
+docs/Tier3_Design/nvoice_parts.md S2.3).
 
 ## Every consort renders under a temperament certificate
 
@@ -67,8 +71,8 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
   every keyboard voice sits 6 dB under its seat, and the solo voices never duck. A hand seated that far
   back takes no further duck (below): 6 dB is already past the house depth.
 - **Left-hand seat** (`src/mix/consort_keyboard_seat.py`). A keyboard body of two or more voices (the class
-  the register spread applies to) seats its bass -- its lowest register seat, where `keyboard_scoring`
-  puts the left hand -- `keyboard_bass_seat_db` under its other voices. That value is UNITY since
+  the register spread applies to) seats its bass -- its lowest register seat, the part the consort
+  seats on the left hand -- `keyboard_bass_seat_db` under its other voices. That value is UNITY since
   2026-09-18 (operator's ear), so every hand of a keyboard body seats at 0 dB and the DUCK carries
   the hand balance: whichever hand leads sits at unity, the other `depth_db` under. The
   rule owns those seats, so a
@@ -88,9 +92,9 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 
 ## Top-level keys
 
-- `formation` -- the ensemble class this consort plays (`data/formations/<stem>`, nvoice_parts.md §2):
-  its parts, the body (player) of each, and each body's constraints. Every shipped consort names one
-  (2026-09-28, the parts core's K0); read by `common.formation_binding`, and by the scoring from K1.
+- `formation` -- **required.** The ensemble class this consort plays (`data/formations/<stem>`,
+  nvoice_parts.md §2): its parts, the body (player) of each, and each body's constraints. Read by the
+  consort loader (`mix.consort_loader`), which builds the planner's `FormationBinding` from it.
 - `voices` -- **required.** A non-empty list, one entry per voice, in the formation's PART order (row i
   plays part i).
 - `balance` -- optional mapping (defaults applied when absent): the dynamic lead/duck treatment
@@ -104,18 +108,19 @@ optional with unity defaults.
 - `index` -- **required.** 0-based voice slot = the TRACK = the formation's part index (`>= 0`), never a
   register rank: a part keeps its index when it crosses another. Entries are sorted by index; the set
   must be exactly `0..N-1`.
-- `part` -- the formation part this row plays (row i = part i, checked by `common.formation_binding`).
+- `part` -- **required.** The formation part this row plays (row i = part i, checked by the loader).
 - `instrument` -- **required.** A `data/instruments/` stem: the COMPOSE instrument whose compass
-  clamps this voice. With `actuator`, the only fields the planner sees.
-- `actuator` -- optional. ONE hand of a multi-actuator instrument (`right_hand` / `left_hand` of
-  the harpsichord) that this voice plays, for a consort mixing a keyboard with other instruments.
-  Refused at load, naming the fix: an actuator the instrument does not declare; one hand bound by
-  two voices; an `actuator` on a single-actuator instrument; `actuator: null`; and a multi-actuator
-  instrument with no `actuator` unless every voice names that same keyboard with no hand anywhere
-  (the keyboard consort above, which keeps scoring as the keyboard pair). A bound hand PLANS in that
-  hand's own band (right hand [53, 84], left [41, 65] on the harpsichord) while its COMPASS stays the
-  whole keyboard's, so the hands keep their registers but may still reach into each other's keys
-  (#0400). The keyboard consort's hands, which no voice holds for the whole piece, keep the union band.
+  clamps this part. With `part` and `actuator`, the only fields the planner sees.
+- `actuator` -- the actuator of a multi-actuator instrument (`right_hand` / `left_hand` of the
+  harpsichord) this part sits on: **required** on every row whose instrument declares two or more
+  actuators, refused on a single-actuator one. Refused at load, naming the fix: an actuator the
+  instrument does not declare; a keyboard row naming no actuator; an `actuator` on a single-actuator
+  instrument; `actuator: null`; and one hand HELD by two `band: own` parts (a held hand plays one
+  line). `band: body` parts share their seating hand (harpsichord3's two upper parts both sit on
+  `right_hand`) and plan in the keyboard's union band; a `band: own` part holds its hand for the whole
+  piece and PLANS in that hand's own band (right hand [53, 84], left [41, 65] on the harpsichord) while
+  its COMPASS stays the whole keyboard's, so the hands keep their registers but may still reach into
+  each other's keys (#0400).
 - `profile` -- **required.** A `data/humanisation/instruments/` stem: the timing/velocity
   humanisation physical profile for THIS voice -- each voice is humanised by its own (2026-09-15).
   The profiles of one consort must agree on the tempo terms (every `rubato_*` field and whether

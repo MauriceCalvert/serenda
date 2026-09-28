@@ -9,9 +9,9 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from driver import (
-    keyboard_scoring,
     resolve_tension_curve,
 )
+from common.testing.scoring_builders import a_keyboard_scoring
 # The pair-gate statement helpers relocated to the keep side in the SG retirement (Phase 2).
 from subject_generator.subject_dcp_statement_gate import (
     _pair_gate_keys,
@@ -100,7 +100,7 @@ def check_resolve_tension_curve_affect_default() -> None:
 
 
 def check_harpsichord_scoring_shape() -> None:
-    scoring = keyboard_scoring("harpsichord")
+    scoring = a_keyboard_scoring()
     assert sorted(scoring.assignments) == [0, 1]
     assert scoring.assignments[0].sounding_high == 89
     assert scoring.assignments[1].sounding_low == 29

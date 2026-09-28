@@ -1,8 +1,8 @@
 """Compose-body render stages for the driver.
 
 Split out of ``driver`` (M008 size): the ordered stages ``compose`` runs between
-resolving the brief and writing outputs -- scoring resolution, tracer start, the
-subject draw (named in the trace), the cadence + episode stamp renders, and the
+resolving the brief and writing outputs -- tracer start (scoring resolution is
+``driver_resolve``'s), the subject draw (named in the trace), the cadence + episode stamp renders, and the
 fault/score gate. Each stage is a verbatim
 lift of the corresponding ``compose`` block; the caller keeps the exact stage order
 and evaluation. ``driver`` imports these; they are internal (not re-exported).
@@ -19,18 +19,15 @@ from checker.piece_checker import (
     report_faults,
 )
 from common import voice_layout
-from common.constants import CADENCE_TEMPLATES_PATH, KEYBOARD_DEFAULT_INSTRUMENT
+from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
     GeneratedSubjectPair,
-    Instrument,
     Note,
     ResolvedBrief,
     Scoring,
     FormalPlan,
 )
-from composition_model import get_model
 from composition_model.base import CompositionModel
-from mix.consort import ConsortMix, load_consort
 from episode.episode_renderer import render_episode
 from planner.register_trace import trace_realized_register
 from scorer.evaluation_scorer import PieceScores, score_piece
@@ -38,13 +35,6 @@ from subject_provenance import describe_subject
 from tracer import Tracer, reset_tracer, set_trace_enabled
 from pathlib import Path
 
-from driver_scoring import (
-    HumaniseSpec,
-    keyboard_scoring,
-    scoring_from_consort,
-    scoring_from_instrumentation,
-    _effective_humanise_profile,
-)
 from driver_spans import (
     _first_vertical_within,
     _last_vertical_before,
@@ -55,69 +45,6 @@ from driver_spans import (
 from driver_reprise import _faults_to_trace
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-
-def _resolve_scoring(
-    *,
-    brief: ResolvedBrief,
-    humanise_profile: str | None,
-) -> tuple[Scoring, ConsortMix | None, HumaniseSpec | None]:
-    """Resolve the piece's Scoring, the optional render mix, and the EFFECTIVE humanise
-    profile. The consort SUPERSEDES instrumentation (operator ruling 2026-06-26): its
-    planner-facing binding drives the Scoring exactly as instrumentation does (byte-identical
-    .note), while its render-facing ConsortMix is carried to the writer. A `instrumentation:`
-    genre or the keyboard default carries no mix (None) -- the corpus render path is unchanged.
-
-    The consort also DERIVES the humanise instrument (operator ruling 2026-08-24): its
-    per-voice `profile` is who plays, so the effective humanise profile is
-    `<consort profile>/<style>` -- the caller's `humanise_profile` supplies only the style --
-    and, for a consort of different instruments, one such spec per voice (ruling 2026-09-15).
-    A non-consort piece keeps the caller's `humanise_profile` verbatim."""
-    consort_mix: ConsortMix | None = None
-    effective_profile: HumaniseSpec | None = humanise_profile
-    if brief.consort is not None:
-        binding, consort_mix = load_consort(
-            brief.consort, voice_count=brief.voice_count)
-        scoring: Scoring = scoring_from_consort(binding)
-        effective_profile = _effective_humanise_profile(
-            consort_mix=consort_mix, profile=humanise_profile)
-    elif brief.instrumentation is not None:
-        scoring = scoring_from_instrumentation(brief.instrumentation)
-    else:
-        scoring = keyboard_scoring(KEYBOARD_DEFAULT_INSTRUMENT, voice_count=brief.voice_count)
-    _assert_compass_overlap(brief=brief, scoring=scoring)
-    return scoring, consort_mix, effective_profile
-
-
-def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
-    """An interweaving grammar (imitative counterpoint -- invention / ricercar;
-    the three-voice sinfonia was excised 2026-06-28) needs its ADJACENT voices'
-    instrument compass to overlap: the voices
-    state the subject, trade it and cross, which is impossible if their registers do
-    not share a band. Without overlap the voices are pinned into separate octaves
-    and the generator is forced into parallel perfects (D013). Fail fast HERE,
-    before generation, naming the offending pair -- rather than emit a piece the
-    checker then rejects (and which no seed can rescue, because the compass, not the
-    seed, is the constraint). A grammar that does not interweave declares
-    `min_voice_overlap_semitones = 0` (the default) and is skipped."""
-    need: int = get_model(brief.composition_model).min_voice_overlap_semitones
-    if need <= 0:
-        return
-    voices: list[Instrument] = [
-        scoring.assignments[v] for v in sorted(scoring.assignments)
-    ]
-    for hi_voice, lo_voice in zip(voices, voices[1:]):
-        overlap: int = (
-            min(hi_voice.sounding_high, lo_voice.sounding_high)
-            - max(hi_voice.sounding_low, lo_voice.sounding_low)
-        )
-        assert overlap >= need, (
-            f"In genre {brief.genre}, the voices' compass must overlap to fulfil "
-            f"the grammar (interweaving counterpoint). "
-            f"{hi_voice.name} ({hi_voice.sounding_low}-{hi_voice.sounding_high}) and "
-            f"{lo_voice.name} ({lo_voice.sounding_low}-{lo_voice.sounding_high}) "
-            f"only overlap by {overlap} semitones (need >= {need})."
-        )
 
 
 def output_stem(*, brief: ResolvedBrief) -> str:

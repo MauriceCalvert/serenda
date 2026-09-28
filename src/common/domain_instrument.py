@@ -4,9 +4,11 @@
 
 """Instrument and voice-capability dataclasses (see common.domain facade)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
-from common.constants import MIDI_PROGRAM_HARPSICHORD
+
+# The General MIDI program range (0-based).
+_GM_PROGRAMS: range = range(128)
 
 def assert_tessitura_in_compass(
     *, name: str, sounding_low: int, sounding_high: int,
@@ -45,24 +47,27 @@ class Instrument:
     tessitura_high: int | None = None
     tessitura_low: int | None = None
     # General MIDI program for a truthful rendered audition (the .note score is
-    # timbre-agnostic). Defaults to the harpsichord so the keyboard genres are
-    # unchanged; a consort instrument (recorder = 74) overrides it from its
-    # YAML, so the SAT consort no longer plays back as a harpsichord (TV-3).
-    gm_program: int = MIDI_PROGRAM_HARPSICHORD
-    # Physical-instrument identity (#0074, voice_instrument_model.md S3):
-    # two bindings with the same body are the SAME physical instrument -- a
-    # keyboard's two hands ride one harpsichord, so they share one body and
-    # one playable compass; a consort's voices each have their own body.
-    # Empty falls back to `name` in voice_compass(), so a bare Instrument
-    # still groups sanely by its own name (one voice, one body).
-    body: str = ""
-    # The key `voice_planning_band()` groups by (#0400). Empty = the physical `body`,
-    # so a keyboard's two hands share the body's UNION planning band -- the historic
-    # keyboard frame, where voice:hand is not a fixed binding and a hand wanders. A
-    # voice bound to ONE hand for the whole piece (a mixed consort: flute + harpsichord
-    # right hand + left hand) sets its own name here instead, so it PLANS in that hand's
-    # own tessitura while its COMPASS stays the body union -- the hand can still reach
-    # into the other's keys, it just does not plan there.
+    # timbre-agnostic), REQUIRED in every instrument file and read from it (a recorder
+    # is 74, so the SAT consort does not play back as a harpsichord, TV-3). No default:
+    # a missing program is refused, never silently the harpsichord's (nvoice_parts.md S9.3).
+    gm_program: int = field(kw_only=True)
+    # The instrument FILE this voice's actuator was read from, `data/instruments/<stem>.yaml`:
+    # the instrument, where `name` is the voice's actuator ("harpsichord_rh") and `body`
+    # the performer. Engraved as the instrument line of a one-player score.
+    stem: str = field(kw_only=True)
+    # The PERFORMER (L004; #0074, voice_instrument_model.md S3): the formation's body id
+    # (`PartSpec.body`, "keyboard", "player_1"). Two voices with the same body are ONE
+    # player -- a keyboard's two hands -- so they share one playable compass and keep
+    # their order; distinct bodies are separate players, even on identical instruments.
+    # Required: the body is stated once, in the formation (nvoice_parts.md S2.1).
+    body: str = field(kw_only=True)
+    # The key `voice_planning_band()` groups by (#0400). Empty = the `body`, so a
+    # keyboard's `band: body` hands share the body's UNION planning band -- the historic
+    # keyboard frame, where a hand wanders. A `band: own` part on a body of two or more
+    # parts (a hand held for the whole piece: flute + harpsichord right hand + left hand)
+    # sets `<body>/<actuator>` here instead, so it PLANS in that hand's own tessitura
+    # while its COMPASS stays the body union (nvoice_parts.md S2.3). Body-scoped, never
+    # the bare actuator: every wind actuator is `breath`, every string one `bow`.
     planning_body: str = ""
     # The capability port's pitch-set lock (#0111, Phase-2 seam): the concert
     # MIDI of a valveless natural brass's 1st partial. None for every chromatic
@@ -75,7 +80,7 @@ class Instrument:
     harmonics_fundamental: int | None = None
     # Notes the carrying actuator can sound at once (1 for a monophonic line,
     # the keyboard hand's polyphony otherwise). The capability port's
-    # hand-reach seam (playability vertical veto); 1 by default.
+    # hand-reach seam (playability_body_reach.body_can_hold); 1 by default.
     max_simultaneous: int = 1
     # The PHYSICAL breath constraint of the carrying actuator: a wind player's
     # lungs cap how long a line can sound without a rest. `requires_rest` is
@@ -83,7 +88,7 @@ class Instrument:
     # False for the keyboards, the bowed strings, and the bellows-fed organ.
     # `breath_unit` is the longest continuous (gapless) span the body may sound
     # before a breath, in whole-note units; None when `requires_rest` is False.
-    # Sourced from the instrument YAML actuator (driver_scoring._capability_fields),
+    # Sourced from the instrument YAML actuator (driver_capability._capability_fields),
     # so the physical fact lives with the instrument, never the genre.
     requires_rest: bool = False
     breath_unit: Fraction | None = None
@@ -95,6 +100,11 @@ class Instrument:
     open_strings: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
+        assert self.body and self.stem, (
+            f"{self.name}: an Instrument needs its body (the formation's performer) and the stem of the "
+            f"instrument file it was read from, got body={self.body!r} stem={self.stem!r}")
+        assert self.gm_program in _GM_PROGRAMS, (
+            f"{self.name}: gm_program {self.gm_program} is not a General MIDI program (0-127)")
         assert_tessitura_in_compass(
             name=self.name, sounding_low=self.sounding_low, sounding_high=self.sounding_high,
             tessitura_low=self.tessitura_low, tessitura_high=self.tessitura_high,

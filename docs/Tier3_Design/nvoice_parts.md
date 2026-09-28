@@ -276,7 +276,8 @@ Each refusal ships a must-reject fixture (E007).
   (`mix/consort_descriptor.build_consort`), so an actuator key written while `scoring_from_consort` still routes
   any actuator to `_hand_bound_scoring` would move every harpsichord and organ piece. K0 writes only the keys the
   live code ignores (`formation:`, `part:`).
-- `Scoring` gains `formation: Formation`. `Instrument.body` and `planning_body` (`common/domain_instrument.py:58-66`)
+- `Scoring` gains `formation: Formation` at the first stage that reads it (K1 as built: deferred, §10.6 item 18).
+  `Instrument.body` and `planning_body` (`common/domain_instrument.py:58-66`)
   are SET from the formation: `body` from `PartSpec.body`; `planning_body` is body-scoped, `<body>/<actuator>`
   for a `band: own` part on a body of two or more parts (a hand bound for the piece, #0400), and EMPTY otherwise,
   so the key falls back to the body (a single-part body, or a `band: body` hand). The compass union
@@ -1323,7 +1324,8 @@ The same functions, different data. No function branches on N, except the justif
   (`output/score_types.py:119-128`) title-cases the single body's id, which is the instrument stem ("Harpsichord",
   "Organ", "Cello"; engraved at `output/ly_score_frame.py:90` and `output/mx_front_matter.py:57`), and the brace
   group is named by the body (`output/musicxml_parts.py:23-32`). K1 makes the body a formation id ("keyboard",
-  "player_1"), so the same commit re-points both to the body's instrument STEM, title-cased as today: bytes
+  "player_1"), so the same commit re-points both to the body's instrument STEM (`Instrument.stem`, §10.6 item 19), the
+  instrument line title-cased and the group-name raw, each as today: bytes
   identical. Moving them to the K1 `label:` ("Flute" for `flute_concert`) is a declared change, not taken here.
   `score_source._register_stable_inner` (relabels inner voices by pitch; latent at 4 voices) [A27] is deleted: a
   part keeps its staff by `staff_of`.
@@ -1378,7 +1380,7 @@ The same functions, different data. No function branches on N, except the justif
   manual 1 (player 1) · track 1 organ manual 2 (player 2) · track 2 organ pedal (player 3)`; `violin_duo`
   `formation: tracks 0-1 violin (one player: two parts)`; a cello prelude `formation: track 0 cello`. These match
   `bob.md`'s examples character for character.
-- **When it exists:** a TOOL, `tools/formation_line.py <piece.brief>`, lands at **K1**, with the keyboard rows'
+- **When it exists:** a TOOL, `tools/print_formation_line.py <piece.brief>`, lands at **K1**, with the keyboard rows'
   actuator keys (before K1 a keyboard consort's rows name no actuator, so the tool could not print bob.md's
   keyboard line). It resolves the brief's consort, or the default binding, and prints the line; its test reads the
   literal lines of this section from a DATA fixture (never by scraping this document) and runs the tool on every
@@ -1505,7 +1507,7 @@ the M011 list and the site master added after `eb1b9396a`.
 
 - `KEYBOARD_DEFAULT_INSTRUMENT` (`common/constants_cadence.py:29`; read at `driver_pipeline.py:87` and by
   `canon/canon_compass.py:82`): K1. The default binding in data (§2.1); the canon reads the same datum.
-- `HUMANISATION_DEFAULT_PROFILE`, `PANEL_HUMANISE_PROFILE`: K1. The profile comes from the instrument or consort
+- `HUMANISATION_DEFAULT_PROFILE`, `PANEL_HUMANISE_PROFILE`: K9 (moved from K1, §10.6 item 22). The profile comes from the instrument or consort
   row; the no-consort path keeps the caller's profile verbatim, as today.
 - `MIDI_PROGRAM_HARPSICHORD` as the default GM program: K1. `gm_program` becomes REQUIRED in every instrument file
   and its four default sites are deleted (`driver_capability.py:66`, `driver_scoring.py:124`,
@@ -1645,7 +1647,7 @@ Read at P1 (§10.1); the rescan may find more.
 | Stage | What it changes | Keeps note-identical | Declared diffs; how its effect is heard or measured |
 |---|---|---|---|
 | **K0** Formation data, dark | `data/formations/` (every formation of §2.4 (8)) + `_readme.md` + `_defaults.yaml`; `common/domain_formation.py`; `common/formation_rules.py`, `common/formation_load.py`, `common/formation_binding.py`; each consort gains `formation:` and each row `part:` ONLY (no `actuator:`, §2.3); the M011 lint (scope `src/`) with its known-sites list `data/lawcheck/m011_known_sites.yaml`; doc fix A29. The instrument `label:` moved to K1 with its reader (§8.3; #0380) | all sets | none; loader reject fixtures |
-| **K1** Bodies and scoring from the formation | `scoring_from_formation`; `voice_bodies` from `PartSpec.body`; the body-scoped planning key; the keyboard rows' `actuator:` keys; the one-line-per-hand refusal scoped to `band: own`; the default binding for the four consort-less genres; `gm_program: 6` written where absent; every instrument file's required `label:`; the engraved instrument label and brace group by the body's instrument; `tools/formation_line.py` and the multi-part Bob read protocol (§8.3); the scoring builders' other callers; M011 literals (§9.3); body-by-name sites; a non-null `instrumentation:` refused (§9.5); the kept tools re-pointed | all sets | none; witness over every consort file on bodies, compasses, bands and the engraved label |
+| **K1** Bodies and scoring from the formation | `scoring_from_formation`; `voice_bodies` from `PartSpec.body`; the body-scoped planning key; the keyboard rows' `actuator:` keys; the one-line-per-hand refusal scoped to `band: own`; the default binding for the four consort-less genres; `gm_program: 6` written where absent; every instrument file's required `label:`; the engraved instrument label and brace group by the body's instrument; `tools/print_formation_line.py` and the multi-part Bob read protocol (§8.3); the scoring builders' other callers; M011 literals (§9.3); body-by-name sites; a non-null `instrumentation:` refused (§9.5); the kept tools re-pointed | all sets | none; witness over every consort file on bodies, compasses, bands and the engraved label |
 | **K2** Owners are parts | the S2.4 M008 splits first; owner = part; `mark`, `co_owner`, `lead_by_bar()`; laws over the rotation list; selectors; `lead_part`; the kept tools' owner labels mapped | all sets, performed pass | none. The every-part and mark REPORT over N2 comes from `tools/nvoice_parts_ours.py` (the plan mirror), to Chaz and the operator; nothing enters the `.trace` |
 | **K3** Roles from the texture plan | `SpanTexture` over parts; `partner_side`; render, mix, events and lanes read `SpanTexture` and `lead_by_bar()` (the mix only where an owner schedule exists); dead code (A32, A33, S77) | all sets, performed pass | none |
 | **K4** Seat targets by part | `seat_target(part, role, frame)`; `seat_targets` in Form data; constants and rank map deleted | all sets | none |
@@ -1751,6 +1753,16 @@ or left for him because only his ear or his ruling can settle it.
 | 15 | The mined Bach scope excludes arrangements of other composers and doubtful works (§ How to read) | **Decided**, under his "other composers are evidence only" ruling; he may rule that an arrangement counts as Bach |
 | 16 | fig13, the ruled Q4 population of keyboard N=3, holds 821.1 (a fragment) and 966.1 (after Reinken) | **Kept under the Q4 ruling**, the conflict with item 15 stated; he may re-rule the population at KB3 |
 | 17 | Does E011's 2% screen bind M4? | **Decided: no.** M4 removes an L004 violation (a penalty on a lawful distinct-body crossing, which the parts ruling item 3 says crosses freely) and is T1's prerequisite: a conformance, not an improvement to be screened |
+| 18 | `Scoring.formation` at K1 (§2.3) | **Deferred** to the first stage that reads it (K2 on). K1 sets each part's body and planning key ON its `Instrument` from the formation (`Instrument.body` = `PartSpec.body`, the `body or name` fallback deleted), so `voice_bodies()` reads the formation's performer with no new field; a `Scoring.formation` nothing reads is #0380's refused dead key. Decided at K1 under the delegation |
+| 19 | Where the engraved instrument line and brace group-name get the instrument (§8.1) | **`Instrument.stem`** (new, required): the file stem a part's actuator was read from. `instrument_label` decides one player on body ids and prints the stem title-cased; the MusicXML group-name prints the stem RAW (`harpsichord`), as today -- §8.1's "title-cased" was wrong for the group-name. Bytes unchanged (witness + Q1 CS) |
+| 20 | The hand suffix of an Instrument name (`harpsichord_rh`) once `HAND_LABELS` leaves code (M011) | **Derived**: the initial of each word of the actuator name (`right_hand` -> `rh`), identical today and general for `manual_1`/`pedal`. `RIGHT_HAND`/`LEFT_HAND`/`HAND_LABELS` deleted; the hands are named only in data (consort rows, `_defaults.yaml`) |
+| 21 | Where a non-null `instrumentation:` is refused (§9.5) | **At brief resolution** (`brief_resolver_instrument._refuse_instrumentation`), on the authored KEY: `scoring_from_formation` never sees the brief, and `ResolvedBrief.instrumentation` is filled from every non-keyboard consort's stems (a refusal of the field would refuse 008, 009, 010 and the canons). The field and its consort-filled readers stay until K12 |
+| 22 | `HUMANISATION_DEFAULT_PROFILE` / `PANEL_HUMANISE_PROFILE` (§9.3 said K1) | **Moved to K9.** The `instrument/style` shape is parsed in about nine places (`_effective_humanise_profile`, `driver_sidecar._spec_names`, `--humanise`, `driver.compose`, `publish.py`, `suite_composer`, `publish_folder`, ...); a style-only constant breaks every performed compose unless all are re-parsed together, which is K9's output-by-part work. The M011 lint cannot see a compound literal, so nothing forces it at K1 |
+| 23 | The fourth `MIDI_PROGRAM_HARPSICHORD` default site (`exordium_buildmid`) | **Deleted at K1**: the MIDI writer requires a program for every channel. Its callers pass real programs: the chromatic panel its scoring's; `tools/humanise_midi.py` the input's program_change, and for a channel the input does not program, the `gm_program` of the instrument its `--profile` names; `driver_sidecar.programs_from_sidecar` refuses a sidecar that predates the field (the lab's only use). The constant stays for `weave_render_midi` (a tool path) |
+| 24 | S91's `playability_vertical_veto` | **Done at K1**: the module is `playability_body_reach.py`; `vertical_veto`, `reach_for_bodies` (its "body = file stem" contract broke at K1) and `tightest_voice_compass` (no caller) deleted; `body_can_hold` and `voice_compasses` kept there until K8's `body_reach` |
+| 25 | A keyboard consort that names no hand (the "one-keyboard form") | **Retired**: every row on a multi-actuator instrument names its actuator (refused otherwise); the one-line-per-hand refusal applies to `band: own` parts only, keyed on (body, actuator) |
+| 26 | A consort-less canon of three voices (`canon_compass`'s default branch) | **Refused**, naming the fix: the default binding is two parts (`load_default_binding(voice_count=...)` asserts the count, the voice-count ruling). Every shipped three-voice canon names `harpsichord3`; the compass tests that drove the dead branch at three voices read `harpsichord3` |
+| 27 | K1's witness scope (the round-2 critique's gap: unions cannot see which hand a part rides) | **Widened**: per voice, the whole `Instrument` with `body`/`planning_body`/`stem` masked (name, program, range, tessitura, capability, open strings), the preferences, the body and planning partitions, compass, band, capabilities and the engraved label, over all 20 consorts and the default binding. Result: 0 of 21 differ (harpsichord4 witness-only) |
 
 ---
 

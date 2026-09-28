@@ -1,7 +1,7 @@
 """Consort descriptor: the parsed descriptor dataclasses (``ConsortVoice`` /
-``Consort``), the two A005-boundary split surfaces (``ConsortBinding`` /
-``ConsortMix``, spec section 2.1), and ``build_consort`` -- the parse of the
-descriptor form into a validated ``Consort``.
+``Consort``), the render-facing A005-boundary split surface (``ConsortMix``, spec
+section 2.1; its planner-facing twin is ``common.domain_formation.FormationBinding``),
+and ``build_consort`` -- the parse of the descriptor form into a validated ``Consort``.
 
 Split out of ``mix.consort`` (M008); ``mix.consort`` re-exports these so the
 public API is unchanged. The voice-count match and per-library file-existence
@@ -54,14 +54,16 @@ class ConsortVoice:
     line that must recede less (or more) than the rest of its body: the operator's
     2026-09-18 ruling that ducking be "adjustable for each instrument and voice".
 
-    ``actuator`` names ONE hand of a multi-actuator instrument (``right_hand`` of the
-    harpsichord) when a consort mixes a keyboard with other instruments: that hand is
-    the voice's compass (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a
-    single-line instrument, or a voice of the one-keyboard form (every voice the same
-    keyboard, no hand named). Which names the instrument declares is checked against its
-    file at load (``mix.consort_actuators``); here only the shape."""
+    ``actuator`` names the actuator of a multi-actuator instrument the row seats its part on
+    (``right_hand`` of the harpsichord), and every row on a keyboard names one: the keyboard
+    consorts seat the foundation part on ``left_hand`` and every other part on ``right_hand``
+    (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a single-actuator instrument; the
+    retired one-keyboard form (a keyboard consort naming no hand) is refused. Which names the
+    instrument declares is checked against its file at load (``mix.consort_actuators``); here
+    only the shape."""
 
     index: int
+    part: str
     instrument: str
     profile: str
     mix: str
@@ -77,6 +79,7 @@ class ConsortVoice:
         )
         assert self.index >= 0, f"consort voice index {self.index} must be >= 0"
         for label, name in (
+            ("part", self.part),
             ("instrument", self.instrument),
             ("profile", self.profile),
             ("mix", self.mix),
@@ -130,12 +133,15 @@ class Consort:
     construction path shares (L017)."""
 
     name: str
+    formation: str
     voices: tuple[ConsortVoice, ...]
     balance: Balance
     reverb_room: str | None = None
 
     def __post_init__(self) -> None:
         assert self.voices, f"consort {self.name!r}: must name at least one voice"
+        assert isinstance(self.formation, str) and self.formation, (
+            f"consort {self.name!r}: `formation:` must name a data/formations/ file, got {self.formation!r}")
         assert self.reverb_room is None or (
             isinstance(self.reverb_room, str) and self.reverb_room
         ), (
@@ -155,39 +161,18 @@ class Consort:
 
 
 @dataclass(frozen=True)
-class ConsortBinding:
-    """The ONLY thing the planner receives (spec section 2.1): the compose-side
-    instrument map per voice index, and nothing else. A render field reaching the
-    planner is the failure this split prevents -- it would perturb the engraved
-    octave/compass decisions and break byte-reproducibility. ``instruments[i]`` is
-    voice ``i``'s compass instrument and ``actuators[i]`` the hand of it that voice
-    binds (``None`` = no hand named), feeding ``scoring_from_consort`` -> ``Scoring``;
-    a binding that names no hand scores exactly as ``instrumentation:`` does."""
-
-    instruments: tuple[str, ...]
-    actuators: tuple[str | None, ...]
-
-    def __post_init__(self) -> None:
-        assert len(self.actuators) == len(self.instruments), (
-            f"ConsortBinding: {len(self.instruments)} instruments but "
-            f"{len(self.actuators)} actuators; name one actuator slot per voice "
-            f"(None where the voice binds no hand)"
-        )
-
-
-@dataclass(frozen=True)
 class ConsortMix:
     """The ONLY thing the render layer receives (spec section 2.1): the per-voice
     profiles / instrument mixes / pans / sends / static level seats / ducks / duck DEPTHS,
     the balance, and the convolution ROOM selection. ``pans`` are derived by the stereo rule and
     ``mixes`` / ``levels`` / ``ducks`` / ``duck_depths`` by the accompaniment rule (``mix.consort_stereo``,
     ``mix.consort_accompaniment``); ``profiles`` and ``sends`` are as authored. No
-    instrument-compass data -- those are the planner's, on ``ConsortBinding``. All tuples
+    instrument-compass data -- those are the planner's, on ``FormationBinding``. All tuples
     are voice-index-ordered.
 
     ``reverb_room`` is the logical room NAME this consort renders through (finding
     0323), or ``None`` for the host's default room (``reverb_bus``, St Margaret's).
-    A render field, so it sits here and never on ``ConsortBinding`` -- the room can
+    A render field, so it sits here and never on ``FormationBinding`` -- the room can
     never perturb the engraved octave/compass (the A005 boundary)."""
 
     profiles: tuple[str, ...]
@@ -220,7 +205,7 @@ def build_consort(data: dict, name: str) -> Consort:
             f"consort {name!r}: voice entry {i} must be a mapping, got "
             f"{type(rv).__name__}"
         )
-        for key in ("index", "instrument", "profile", "mix"):
+        for key in ("index", "part", "instrument", "profile", "mix"):
             assert key in rv, (
                 f"consort {name!r}: voice entry {i} is missing required key "
                 f"{key!r}"
@@ -236,6 +221,7 @@ def build_consort(data: dict, name: str) -> Consort:
         )
         voices.append(ConsortVoice(
             index=rv["index"],
+            part=str(rv["part"]),
             instrument=str(rv["instrument"]),
             profile=str(rv["profile"]),
             mix=str(rv["mix"]),
@@ -247,8 +233,12 @@ def build_consort(data: dict, name: str) -> Consort:
         ))
     voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")
+    assert "formation" in data, (
+        f"consort {name!r}: names no `formation:`; add the data/formations/ class its rows play "
+        f"(docs/Tier3_Design/nvoice_parts.md S2.4 (8))")
     return Consort(
         name=name,
+        formation=str(data["formation"]),
         voices=tuple(voices),
         balance=_build_balance(data.get("balance", {}), name),
         reverb_room=None if raw_room is None else str(raw_room),

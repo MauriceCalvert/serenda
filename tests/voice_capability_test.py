@@ -14,7 +14,7 @@ proven even though no genre scores brass yet.
 """
 
 from common.domain import Instrument, Scoring, VoiceCapability
-from driver import keyboard_scoring, scoring_from_instrumentation, _monophonic_instrument
+from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
 
 
 def _cap(playable: frozenset[int] | None) -> VoiceCapability:
@@ -43,7 +43,7 @@ def check_natural_brass_capability_rejects_in_compass_off_series() -> None:
 
 
 def check_recorder_consort_capabilities_are_per_voice() -> None:
-    sc = scoring_from_instrumentation(("recorder_alto", "recorder_tenor", "recorder_bass"))
+    sc = a_lines_scoring(stems=("recorder_alto", "recorder_tenor", "recorder_bass"))
     caps = sc.voice_capabilities()
     assert caps[0].compass == (65, 91) and caps[0].playable_pitches is None  # F4-G6 (2026-07-07)
     assert caps[1].compass == (60, 83) and caps[1].playable_pitches is None
@@ -55,7 +55,7 @@ def check_recorder_consort_capabilities_are_per_voice() -> None:
 
 
 def check_keyboard_capability_is_union_and_chromatic() -> None:
-    sc = keyboard_scoring("harpsichord", 2)
+    sc = a_keyboard_scoring(voice_count=2)
     caps = sc.voice_capabilities()
     # Both hands share the harpsichord body -> the same union compass, all
     # chromatic (playable_pitches None), so the keyboard corpus is unchanged.
@@ -68,7 +68,7 @@ def check_harmonics_fundamental_flows_into_playable_pitches() -> None:
     # `Instrument` and yields a sparse pitch SET, and an in-compass off-series
     # pitch is rejected by the built capability -- a trumpet is a set-constructor
     # drop-in, no generator-interface change.
-    trumpet: Instrument = _monophonic_instrument("trumpet_natural")
+    trumpet: Instrument = a_lines_scoring(stems=("trumpet_natural",)).assignments[0]
     assert trumpet.harmonics_fundamental == 38
     series: frozenset[int] | None = trumpet.playable_pitches()
     assert series is not None and len(series) >= 8
@@ -86,7 +86,7 @@ def check_harmonics_fundamental_flows_into_playable_pitches() -> None:
 def check_chromatic_instrument_has_no_pitch_set() -> None:
     # Every chromatic consort body returns None (= the whole compass), so the
     # port reduces to the #0074 range gate for them.
-    alto: Instrument = _monophonic_instrument("recorder_alto")
+    alto: Instrument = a_lines_scoring(stems=("recorder_alto",)).assignments[0]
     assert alto.harmonics_fundamental is None
     assert alto.playable_pitches() is None
 
@@ -97,7 +97,7 @@ def check_a_bowed_bodys_open_strings_reach_the_scoring() -> None:
     The checker's repeat-run law reads them to tell a bariolage from a dead repeat, and they are the
     same `reach.strings` map the playability veto stops against -- one declaration, two readers. The
     cello's four are C2/G2/D3/A3 as concert MIDI."""
-    scoring = scoring_from_instrumentation(("cello",))
+    scoring = a_lines_scoring(stems=("cello",))
     assert scoring.voice_open_strings() == {0: frozenset({36, 43, 50, 57})}, (
         f"the cello's open strings did not reach the scoring: {scoring.voice_open_strings()}")
 
@@ -105,4 +105,4 @@ def check_a_bowed_bodys_open_strings_reach_the_scoring() -> None:
 def check_a_keyboard_declares_no_open_string() -> None:
     """MUST be EMPTY: a keyboard hand has no `reach.strings`, so the repeat-run law never reaches a
     keyboard piece. Falsifiable: a body-blind default would hand it the cello's four."""
-    assert all(not found for found in keyboard_scoring("harpsichord").voice_open_strings().values())
+    assert all(not found for found in a_keyboard_scoring().voice_open_strings().values())

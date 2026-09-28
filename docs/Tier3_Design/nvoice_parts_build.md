@@ -61,7 +61,7 @@ and removed before the stage's commit. A witness firing on any keyboard formatio
    directly** on each (`check_m008._statement_lines`; the hook's `gitdate` gate can fail open).
 5. `workflow/tools/validate.py`.
 6. **A note-moving stage only:** the checker's `error_count` at zero on every moved piece (E010), then Bob (blind,
-   with the FORMATION line from `tools/formation_line.py`, K1 on, through the multi-part read protocol), reading
+   with the FORMATION line from `tools/print_formation_line.py`, K1 on, through the multi-part read protocol), reading
    each moved piece BESIDE its pre-stage piece under the same prompt (the S1 method, `prelude_voices.md` §5.5): a
    fault present in both is inherited -- reported, never ending the stage; only a fault the stage introduced
    refuses it. Bob is asked the rubric's standing questions, in the same words, of every piece read (design §8.3).
@@ -125,7 +125,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   no consort row carries `actuator:` on a `band: body` part yet); the M011 lint's fixtures in `lawcheck_test.py`.
 - **Moved to K1 (as built, 2026-09-28):** every instrument file's required `label:` and the loader's refusal of a
   file without one. The instrument schema refuses a key nothing reads (#0380); its one reader is K1's
-  `tools/formation_line.py`.
+  `tools/print_formation_line.py`.
 - **Docs:** `data/formations/_readme.md`; `data/consorts/_readme.md`; `data/lawcheck/_readme.md`;
   `grammar.md` (the formation and consort productions); `laws.md` M011 "Enforcement, owed" -> the lint (K0) and the
   swap test (K12).
@@ -145,6 +145,17 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   `src/common/_readme.md`; `data/instruments/_readme.md` (`label:`); `workflow/runbook.md` gains the MULTI-PART blind-read protocol (design §8.3; the solo
   protocols untouched); each instrument file given `gm_program: 6` flags it as data debt.
 - **Split first:** `driver_pipeline.py` (76 statements) before the default-binding branch.
+
+- **As built (2026-09-29):** in a second worktree (`serenda-wt\nvoice-parts-k1`) while the lane's tree composed
+  the baseline on master `2a76d8471` (#0527 had landed: its 50 moved preludes/toccatas are master's, not K1's).
+  `scoring_from_formation` replaces the four builders; `driver_capability.part_instrument` is the one Instrument
+  builder; `mix.consort_loader` returns the `FormationBinding` (the one consort parse); `driver_resolve` holds the
+  scoring resolution (the M008 split); the formation types are tuples (hashable, for `register_admits`' cache);
+  `Instrument` gains required `stem`, `body` and `gm_program`; S91 done. The decisions the build made are design
+  §10.6 items 18-27; the witness (item 27) found 0 of 21 scorings different.
+- **Test builders:** `src/common/testing/scoring_builders.py` (`a_keyboard_scoring`, `a_consort_scoring`,
+  `a_lines_scoring`) replace the retired builders in about forty test files; the pre-change oracle in
+  `consort_hand_binding_test` is deleted (E008: the transient witness took its role).
 
 ### K2 Owners are parts
 - **First:** the S2.4 byte-inert splits (`common/domain_owner_schedule.py`, `planner/owner_clock.py`), their own

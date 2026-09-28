@@ -13,7 +13,7 @@ non-interweaving grammar accepts even the 0-st pairing.
 import pytest
 
 from common.testing.dto_builders import a_brief, a_instrument, a_scoring
-from driver_pipeline import _assert_compass_overlap
+from driver_resolve import _assert_compass_overlap
 from tests.genre_fixture import a_composable_genre
 
 

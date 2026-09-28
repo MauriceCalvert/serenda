@@ -20,6 +20,9 @@ from common.testing.fakes import BufferMidiWriter
 from exordium.exordium_writer import REAL_MID_WRITER, _build_mid
 from midi.subject_writer import _Event
 
+# Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
+_PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
+
 _METRE: tuple[int, int] = (4, 4)
 _HOME_KEY: str = "C"
 _TEMPO: int = 100
@@ -60,7 +63,7 @@ def check_real_writer_emits_wellformed_mid() -> None:
     buf: BufferMidiWriter = BufferMidiWriter()
     buf.write_mid(
         events=_EVENTS, metre=_METRE, home_key=_HOME_KEY, path=Path("x.mid"),
-        tempo_bpm=_TEMPO,
+        tempo_bpm=_TEMPO, programs=_PROGRAMS,
     )
     _assert_wellformed(buf.last, _N_CHANNELS)
 
@@ -72,13 +75,13 @@ def check_buffer_captures_the_saved_structure(tmp_path: Path) -> None:
     disk: Path = tmp_path / "real.mid"
     REAL_MID_WRITER.write_mid(
         events=_EVENTS, metre=_METRE, home_key=_HOME_KEY, path=disk,
-        tempo_bpm=_TEMPO,
+        tempo_bpm=_TEMPO, programs=_PROGRAMS,
     )
     reloaded: mido.MidiFile = mido.MidiFile(str(disk))
     buf: BufferMidiWriter = BufferMidiWriter()
     buf.write_mid(
         events=_EVENTS, metre=_METRE, home_key=_HOME_KEY, path=Path("mem.mid"),
-        tempo_bpm=_TEMPO,
+        tempo_bpm=_TEMPO, programs=_PROGRAMS,
     )
     assert _msg_types(reloaded) == _msg_types(buf.last)
 
@@ -118,11 +121,11 @@ class _BadMidiWriter:
 
     def write_mid(
         self, events: list[_Event], metre: tuple[int, int], home_key: str,
-        path: Path, tempo_bpm: int, programs: object = None, target: object = None,
+        path: Path, tempo_bpm: int, programs: dict[int, int], target: object = None,
         curves: object = None, mix: object = None,
     ) -> None:
         mid: mido.MidiFile = _build_mid(
-            events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
+            events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm, programs=programs,
         )
         mid.tracks = mid.tracks[1:]  # drop the meta track -- now malformed
         self.last: mido.MidiFile = mid
@@ -132,7 +135,7 @@ def check_wellformed_guard_rejects_a_bad_writer() -> None:
     bad: _BadMidiWriter = _BadMidiWriter()
     bad.write_mid(
         events=_EVENTS, metre=_METRE, home_key=_HOME_KEY, path=Path("x.mid"),
-        tempo_bpm=_TEMPO,
+        tempo_bpm=_TEMPO, programs=_PROGRAMS,
     )
     with pytest.raises(AssertionError):
         _assert_wellformed(bad.last, _N_CHANNELS)

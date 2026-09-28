@@ -91,7 +91,8 @@ from common.domain import FigurationSpec, HarmonicSlot, Instrument, Scoring
 from common import voice_layout
 from composition_model.device_schedule_cells import _load_vocab
 from composition_model.device_schedule_geometry import GRAMMARS_DIR, recipes
-from driver_scoring import GENRES_DIR, keyboard_scoring
+from driver_scoring import GENRES_DIR, scoring_from_formation
+from mix.consort_loader import load_consort_binding
 from planner.figure_register_trajectory import DEVELOP_HOME_LIFT, REGISTER_LEASH
 from planner.register_frame_load import (FLOOR_BAR_SETS, REGISTER_FRAME_FILE, RankFloors, RegisterArtefact,
                                          load_register_frame)
@@ -99,7 +100,7 @@ from planner.register_rank_rows import RegisterMovement
 from planner.register_script_costs import voice_candidates
 from playability.playability_inner_seat import inner_seat_reach
 from playability.playability_reach_model import InstrumentReach
-from playability.playability_vertical_veto import body_can_hold
+from playability.playability_body_reach import body_can_hold
 from realizer.realize_broken_chord import arpeggio_summit_offset
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
@@ -116,6 +117,7 @@ TOPIC = "seat_census_3v"
 CENSUS_FILE = "census.yaml"
 INSTRUMENT = "harpsichord"
 VOICES = 3
+CONSORT = "harpsichord3"   # the 3-part keyboard consort (formation keyboard_3_rh: the middle on the right hand)
 PRELUDE_GENRE_FILE = "prelude.yaml"     # the cell pool HEAD's prelude draws from (its schedule_type)
 PEDAL_DEVICE = "D.pedal"
 DEGREES = range(1, 8)
@@ -246,7 +248,7 @@ def require_one_a2_floor(floors: Mapping[str, RankFloors], *, source: str) -> No
 class Context:
     scoring: Scoring
     middle_compass: tuple[int, int]      # R14(b): the keyboard union
-    middle_rh_compass: tuple[int, int]   # HEAD's keyboard_scoring seat for an inner voice (sensitivity)
+    middle_rh_compass: tuple[int, int]   # HEAD's right-hand seat for an inner voice (sensitivity)
     reach: InstrumentReach
     pool: Mapping[tuple[int, int], int]  # (up, down) -> cells in HEAD's prelude pool
     pedal_degree: int
@@ -261,8 +263,13 @@ def cell_pool() -> dict[tuple[int, int], int]:
     return dict(Counter(cell_reach(c.intervals) for _source_metre, c in cells))
 
 
+def census_scoring() -> Scoring:
+    """The scoring production gives the 3-part keyboard: the CONSORT's formation binding (nvoice_parts.md S2.3)."""
+    return scoring_from_formation(load_consort_binding(CONSORT, voice_count=VOICES))
+
+
 def build_context(frame: RegisterArtefact) -> Context:
-    scoring = keyboard_scoring(INSTRUMENT, VOICES)
+    scoring = census_scoring()
     inner = scoring.assignments[1]
     degree = recipes().device(PEDAL_DEVICE).harmony.degree
     assert isinstance(degree, int), f"{PEDAL_DEVICE}: the recipe states no pedal degree"

@@ -38,7 +38,7 @@ from analysis.io.canonical_grid import movement_grid
 from analysis.io.canonical_stream import signed_streams
 from checker.piece_checker import check_piece as _check_piece  # aliased: pytest collects check_* names
 from common.domain import Note
-from driver_scoring import scoring_from_instrumentation
+from common.testing.scoring_builders import a_lines_scoring
 from theory.metre import bar_length
 
 _F3 = ("1006/1", "1001/4", "1002/2", "1002/4", "1003/4", "1005/4")
@@ -107,7 +107,7 @@ def _segments(conn: sqlite3.Connection, movement: int) -> list[tuple[list[Note],
 
 def _faults(conn: sqlite3.Connection, triple: str, *, open_strings: bool) -> dict[tuple[str, str], list[int]]:
     """Every fault the real check_piece reports on the movement, as (severity, kind) -> the bars they start in."""
-    scoring = scoring_from_instrumentation((_INSTRUMENT[triple],))
+    scoring = a_lines_scoring(stems=(_INSTRUMENT[triple],))
     found: dict[tuple[str, str], list[int]] = {}
     for notes, metre, before in _segments(conn, _movement(conn, triple)):
         faults = _check_piece(notes=notes, metre=metre, voice_ranges=scoring.voice_compass(),

@@ -102,22 +102,22 @@ class ResolvedBrief:
     # (canon_model, canon_engine_model, canon_draw); every other Form ignores it.
     ground_degrees:         tuple[int, ...] = GROUND_DEGREES
     # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
-    # monophonic instrument file name per voice, e.g.
-    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
-    # driver scores each voice on its own instrument (a consort) instead of
-    # the default harpsichord RH/LH pair. None = the keyboard default; len
-    # equals voice_count when present. Populated from a consort, it is the binding's
-    # instrument STEMS: a voice bound to one keyboard hand names the keyboard, and its
-    # hand lives only on the consort binding -- so a reader that needs compasses scores
-    # the binding (scoring_from_consort), never these stems
+    # instrument file name per voice, e.g.
+    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). Filled ONLY from a consort
+    # with a single-line player (the authored `instrumentation:` key is refused, K1,
+    # nvoice_parts.md S9.5; K12 deletes this field). None = an all-keyboard consort or no
+    # consort (the default binding); len equals voice_count when present. It is the
+    # binding's instrument STEMS: a voice bound to one keyboard hand names the keyboard, and
+    # its hand lives only on the formation binding -- so a reader that needs compasses
+    # scores the binding (scoring_from_formation), never these stems
     # (docs/Tier3_Design/consort_hand_binding.md).
     instrumentation:                 tuple[str, ...] | None = None
     # The consort (render_mix spec section 2): a named data/consorts/<name>.yaml
-    # that binds an instrument to each voice AND carries the render mix (profile /
-    # mix / pan / send / balance). It SUPERSEDES instrumentation (operator ruling
-    # 2026-06-26): the binding drives the same Scoring instrumentation does, while the mix
-    # half drives the post-engraving render. None = no consort (instrumentation or the
-    # keyboard default). Mutually exclusive with instrumentation.
+    # that names a formation, binds an instrument to each part AND carries the render mix
+    # (profile / mix / pan / send / balance). The loader splits it: the FormationBinding
+    # drives the Scoring (scoring_from_formation), while the mix half drives the
+    # post-engraving render. None = no consort: the genre composes on the default binding
+    # (data/formations/_defaults.yaml).
     consort:               str | None = None
     # Optional human TITLE (NAME) for the piece -- the clean name it carries in place of the
     # genre id in the engraved "<name> in <Key>"; e.g. "Goldberg_Aria" for a genre whose
