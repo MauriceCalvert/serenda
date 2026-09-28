@@ -15,6 +15,7 @@ import pytest
 from common.domain import GeneratedSubjectPair
 from planner import entry_planner
 from planner.exhibition_ledger import build_ledger
+from tests.genre_fixture import pile_entries_max
 from tests.entry_plan_fixture import entry_args, planned
 from tests.formal_planner_fixtures import make_pair
 
@@ -27,7 +28,8 @@ def check_treatment_table() -> None:
     entry above STRETTO_DEV_TENSION and another to the peroration -- so one combination could
     sound three times. Here each is placed once and a station with nothing owed is a statement."""
     pair = make_pair()
-    ledger = build_ledger(pair=pair, schedule=None, stretto="required")
+    ledger = build_ledger(pair=pair, schedule=None, stretto="required",
+        pile_entries_max=pile_entries_max())
     # The exposition is always a plain statement, and exhibits nothing.
     assert entry_planner.treatment_for(
         span="exposition", cause="exposition", ledger=ledger, station=None,
@@ -65,7 +67,7 @@ def check_treatment_table() -> None:
     # A pair that certifies nothing yields an empty ledger: every entry is a statement.
     no_devices = build_ledger(
         pair=dataclasses.replace(pair, stretto_offset=None, stretto_offsets=()),
-        schedule=None, stretto="none")
+        schedule=None, stretto="none", pile_entries_max=pile_entries_max())
     assert no_devices.combinations == () or all(
         c.kind != "stretto" for c in no_devices.combinations)
     assert entry_planner.treatment_for(
@@ -77,7 +79,8 @@ def check_treatment_table() -> None:
 def check_the_peroration_refuses_a_structural_arrival() -> None:
     """W1's journey reservation puts the recap at least one subject after the tonic return, so
     the peroration can never land on an arrival. The assertion says so; nothing branches on it."""
-    ledger = build_ledger(pair=make_pair(), schedule=None, stretto="required")
+    ledger = build_ledger(pair=make_pair(), schedule=None, stretto="required",
+        pile_entries_max=pile_entries_max())
     with pytest.raises(AssertionError, match="structural arrival"):
         entry_planner.treatment_for(
             span="peroration", cause="peroration", ledger=ledger, station="peroration",

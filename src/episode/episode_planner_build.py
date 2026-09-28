@@ -235,7 +235,10 @@ def _fill_schedule(
     run-on be a SLIVER: it is a directed path of at least two of the generator's finest notes
     (`RUN_ON_MIN`), so a remainder shorter than that hands one statement back to it (invention
     C/1019: a #0500 overhang of 7/16 left five half-bar statements a sixteenth-long run-on, which
-    the tiler diminished into 5/128s). Returns (n_reps, frag_schedule, transform_schedule)."""
+    the tiler diminished into 5/128s) -- while more than one statement remains: a gap holding a
+    single statement keeps it, and a sliver there goes unguarded (none in 41 duetti measured
+    2026-09-28, which held one single-statement episode). Returns (n_reps, frag_schedule,
+    transform_schedule)."""
     n_reps: int = max(1, int(available / statement_span))
     if device == PREP_DEVICE:
         n_reps = min(n_reps, _PREP_STATEMENTS)
@@ -365,18 +368,20 @@ def _plan_one_episode(
     # The gap is born HERE, so its emptiness is refused here -- not two modules downstream, where
     # the renderer's OVERRUN assert used to be the first to notice and blamed #0499's count/path
     # disagreement for an episode that never had a span at all. Only a slid entry can overhang a
-    # whole gap: a #0526 slide chain grows by every delay it carries, and a long pile hands its
-    # terminal episode more residue than the episode is long (duetto D/37 --subject prize_C_42_09:
-    # a seven-bar pile's delays sum to 5/2 against a 2-bar gap).
+    # whole gap: a #0526 slide chain grows by every delay it carries, and a contiguous pile once
+    # handed its terminal episode more residue than the episode was long (duetto D/37 --subject
+    # prize_C_42_09: a seven-bar pile's delays summed to 5/2 against a 2-bar gap). The pile now
+    # breaks into waves (`planner.pile_waves`), so this is the backstop, not the mechanism.
     assert available > 0, (
         f"episode at bar {gap_start} has NO ROOM: its {gap_bars}-bar gap spans {gap_bars * bl}, but "
         f"the {previous_entry.treatment} entry at bar {previous_entry.bar} (entered "
         f"{previous_entry.start_offset} late, delay {previous_entry.delay}) still sounds {start_offset} "
         f"into it, so its material also runs {-available} into the stamp at bar {gap_start + gap_bars}."
-        f" The residue is a #0526 slide chain's: `stretto_tail.slide_chain_admissible` admits a chain "
-        f"by BAR arithmetic, ending it at the first free bar, and nothing bounds the TIME the chain "
-        f"accumulates against the episode that must absorb it. Fix the chain at its source; do not "
-        f"clip the overhang here, which cuts the stretto follower (#0526's own defect).")
+        f" The residue is a #0526 slide chain's, which `stretto_tail.slide_chain_admissible` admits "
+        f"by BAR arithmetic; its TIME is bounded where the chain is laid out -- the far-point pile's "
+        f"waves (`planner.pile_waves`) keep every overhang inside one claim -- so a chain reaching "
+        f"here was not laid out by them. Fix the layout; do not clip the overhang here, which cuts "
+        f"the stretto follower (#0526's own defect).")
 
     # 1. Determine keys
     from_key: str = _key_at_bar(key_journey=key_journey, bar=gap_start)

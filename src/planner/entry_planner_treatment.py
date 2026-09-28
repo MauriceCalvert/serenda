@@ -16,7 +16,13 @@ where they land.
 
 from fractions import Fraction
 
-from common.domain import Combination, ExhibitionLedger, GeneratedSubjectPair
+from common.domain import (
+    TRAVEL_HOST_CAUSES,
+    TRAVEL_STATION,
+    Combination,
+    ExhibitionLedger,
+    GeneratedSubjectPair,
+)
 
 
 def certified_stretto_delays(pair: GeneratedSubjectPair) -> list[Fraction]:
@@ -60,7 +66,9 @@ def treatment_for(
       * `far_point_pile` -- the next pile combination (a mirror stretto, then any further self
         stretto). REFUSED on a structural arrival: a stretto states the subject in both voices, so
         it has no independent bass to plant the arrival's root;
-      * `peroration` -- the best certified self offset, the piece's last word.
+      * `peroration` -- the best certified self offset, the piece's last word;
+      * `travel` -- the next stretto the capped pile could not hold (operator ruling 2026-09-28),
+        on a host the development chose off every arrival (`DevelopmentPlan.travel_bars`).
 
     Every other caused entry is a statement. There is no fallback: `device_proposals` returns
     exactly the planned treatment (ruling 2026-08-24), and an entry that renders no fault-free
@@ -78,6 +86,12 @@ def treatment_for(
         return _placed(ledger.next_for(station="first_arrival"))
     if station == "far_point_pile" and not on_structural_arrival:
         return _placed(ledger.next_for(station="far_point_pile"))
+    if station == TRAVEL_STATION:
+        assert not on_structural_arrival, (
+            f"a travelling stretto ({cause!r}) was hosted on a structural arrival, where a stretto "
+            f"has no independent bass to plant the root: `development_travel` hosts only "
+            f"{sorted(TRAVEL_HOST_CAUSES)} entries, which never cover a key start or a cadence bar")
+        return _placed(ledger.next_for(station=TRAVEL_STATION))
     return "statement", None
 
 

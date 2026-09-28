@@ -43,6 +43,8 @@ from planner.entry_planner_seam import _adjacent_context_notes
 from planner.entry_planner_answer import exposition_key
 from planner.key_planner import key_at_bar
 from planner.peroration_seat import peroration_seat
+from planner.pile_waves import within_claim
+from theory.metre import beat_length
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -279,11 +281,29 @@ def _append_development_entries(
             delay_candidates=_owed_delays(combination),
             seats=seats_taken(entries=entries),
         )
+        # ONE CLAIM (operator ruling 2026-09-28): no entry hands the span after it a whole claim or
+        # more, or the next entry opens past its own bars and the episode after a chain loses its
+        # room. The far-point pile is laid out in WAVES so this holds by construction.
+        assert within_claim(
+                overhang=spec.overhang, entry_bars=entry_bars,
+                bar_length=Fraction(pair.metre[0], pair.metre[1])), (
+            f"the {spec.treatment} entry at bar {cause_entry.bar} (entered {start_offset} late, "
+            f"delay {spec.delay}) hands on {spec.overhang}, a whole {entry_bars}-bar claim or more, "
+            f"so the span after it would open past its own bars. `planner.pile_waves` lays the "
+            f"pile out so no overhang reaches a claim; reaching here means its waves and these "
+            f"entries disagree -- the fold did not walk the combinations `next_for` handed these "
+            f"causes, in this order")
         # Hand the overhang on: the bar it sounds into is entered that much late (#0526). Only a
         # MOVABLE bar is recorded -- where the next bar is free the following episode already
         # takes it through `episode_planner_build._entry_overhang_into`, and an immovable bar
         # cannot be here at all, because `may_overhang` would have refused the chain.
         next_bar: int = cause_entry.bar + entry_bars
+        assert spec.overhang % beat_length(metre=pair.metre) == 0, (
+            f"the {spec.treatment} entry at bar {cause_entry.bar} hands the span at bar "
+            f"{next_bar} {spec.overhang}, off the beat: the span after a delayed entry waits for "
+            f"the beat (rulings 2026-09-28), and only a DELAYED entry has a countersubject tail to "
+            f"carry over the wait (`pile_waves.handed_overhang`) -- an undelayed one slid on the "
+            f"beat hands on an off-beat overhang only when its subject does not fill whole beats")
         if spec.overhang > 0 and next_bar in movable:
             slides[next_bar] = spec.overhang
         entries.append(_stamped(spec=spec, cause=cause_entry.cause, combination=combination))

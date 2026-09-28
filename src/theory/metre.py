@@ -44,6 +44,14 @@ def beat_length(metre: tuple[int, int]) -> Fraction:
     return Fraction(3 if is_compound_metre(metre=metre) else 1, metre[1])
 
 
+def beat_ceiling(*, offset: Fraction, metre: tuple[int, int]) -> Fraction:
+    """The first BEAT (`beat_length`) at or after *offset*, a whole-note distance from a barline:
+    where an entry that waits for the beat opens (operator ruling 2026-09-28, round up to the
+    beat). An offset already on a beat is returned unchanged."""
+    beat: Fraction = beat_length(metre=metre)
+    return -((-offset) // beat) * beat
+
+
 def bar_and_beat(onset: Fraction, metre: tuple[int, int]) -> tuple[int, Fraction]:
     """The 1-BASED (bar, beat) of an absolute whole-note onset: onset 0 is bar 1
     beat 1 (CLAUDE.md numbers bars from 1, and so does every report an operator

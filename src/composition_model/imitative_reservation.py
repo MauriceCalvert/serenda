@@ -10,7 +10,9 @@ The rule: the journey reserves, for EACH key area, exactly what the development 
     those cadence bars, so an area that did not pay for them is an area no block fits in.
   * The FAR POINT's area opens on the pile the exhibition ledger owes there
     (`development_draw.pile_opener`), which is longer than `minimum` by one entry per piled
-    combination. The cadence bar is still the cadence's, so the pile's excess is ON TOP of the
+    combination, and by an episode for every extra WAVE the pile breaks into when its strettos
+    cannot run back to back (`planner.pile_waves`, operator ruling 2026-09-28). The cadence bar is
+    still the cadence's, so the pile's excess is ON TOP of the
     uniform area, never in competition with it (the O3 fix, 2026-09-23: sinfonia C/1's 21-bar body
     sat on the uniform floor, its Em far point got 3 bars against a 4-bar pile opener, and all 64
     walks were refused).
@@ -35,6 +37,7 @@ from planner.development_stations import far_point_index
 from planner.exhibition_ledger import ledger_for
 from planner.key_planner import merged_keys
 from planner.key_planner_arrival_jitter import JourneyBounds
+from planner.pile_waves import pile_waves
 
 
 def imitative_journey_bounds(
@@ -64,10 +67,11 @@ def imitative_journey_bounds(
 
 def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entry_bars: int) -> int:
     """What the far point's opening ground needs past `minimum`: one entry per combination the
-    ledger piles there, and 0 when it piles none."""
+    ledger piles there and an episode per extra wave (`pile_waves`), and 0 when it piles none."""
     assert pair is not None, (
         f"the {'-'.join(brief.subject_key_path)} journey has a far point, and the imitative "
         f"reservation sizes its area by the pile the pair's certified strettos owe there, so it "
         f"needs the subject pair: formal_planner must pass the pair it plans the spans with")
-    return pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=entry_bars) - (
-        entry_bars + MIN_EPISODE_BARS)
+    waves: tuple[int, ...] = pile_waves(
+        ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=entry_bars)
+    return pile_opener(waves=waves, entry_bars=entry_bars) - (entry_bars + MIN_EPISODE_BARS)

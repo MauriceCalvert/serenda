@@ -172,7 +172,7 @@ def check_the_home_areas_panel_is_its_last_block() -> None:
     assert [list(r) for r in slices(devices=walk, quotas=[1, 1])] == [[0, 1, 2], [3, 4]]
     blocks, _cells = realise(
         layouts=_g1_layouts(), entry_bars=1, links=_draw([3]), rng=random.Random(0),
-        far_point=_G1_FAR_POINT, pile_size=_G1_PILE, floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
+        far_point=_G1_FAR_POINT, pile=(_G1_PILE,), floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
     home = [block for block in blocks if block[0] in _G1_AREAS[0]]
     assert home[-1] == (14, 4, "D.sequence.down"), home
 
@@ -249,7 +249,7 @@ def check_a_far_point_that_opens_no_key_area_is_refused() -> None:
 def check_the_areas_are_tiled_exactly_and_every_panel_keeps_its_drawn_bars() -> None:
     blocks, cells = realise(
         layouts=_g1_layouts(), entry_bars=1, links=_draw([3]), rng=random.Random(0),
-        far_point=_G1_FAR_POINT, pile_size=_G1_PILE, floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
+        far_point=_G1_FAR_POINT, pile=(_G1_PILE,), floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
     assert blocks[0][0] == 3 and blocks[-1][0] + blocks[-1][1] == 43, blocks
     for (start, bars, _d), (next_start, _b, _e) in zip(blocks, blocks[1:]):
         assert start + bars == next_start, blocks
@@ -269,7 +269,7 @@ def check_a_ground_that_is_not_its_areas_last_is_one_cell() -> None:
         ("D.trade", 0), ("D.sequence.down", 4), ("D.trade", 0)))
     blocks, cells = realise(
         layouts=(layout,), entry_bars=1, links=_draw([2]), rng=random.Random(0), far_point=None,
-        pile_size=0, floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
+        pile=(), floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
     assert blocks == ((3, 3, "D.trade"), (6, 4, "D.sequence.down"), (10, 13, "D.trade"))
     assert cells[0] == (TradeCell(entry_bar=3, link_bars=2),)
     assert [cell.entry_bar for cell in cells[2]] == [10, 13, 16, 19]
@@ -282,7 +282,7 @@ def check_a_long_lead_draw_fills_its_room_and_leaves_the_later_ground_its_minimu
         ("D.trade", 0), ("D.sequence.down", 4), ("D.trade", 0)))
     blocks, cells = realise(
         layouts=(layout,), entry_bars=1, links=_draw([14]), rng=random.Random(0),
-        far_point=None, pile_size=0, floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
+        far_point=None, pile=(), floor=MIN_EPISODE_BARS, minimum=_MINIMUM)
     assert blocks == ((3, 13, "D.trade"), (16, 4, "D.sequence.down"), (20, 3, "D.trade"))
     assert cells[0] == (TradeCell(entry_bar=3, link_bars=12),)
     assert cells[2] == (TradeCell(entry_bar=20, link_bars=MIN_EPISODE_BARS),)
@@ -307,9 +307,9 @@ def check_a_pile_of_three_is_three_entries_and_then_its_episode() -> None:
     (`trade_cells`) and in a lead ground (`lead_cell`) alike. MUST REJECT the retired shape:
     duetto G/1's traced `pile=3` sounded FOUR abutting entries at bars 28-31."""
     built = trade_cells(start_bar=28, bars=10, entry_bars=1, links=_draw([3]),
-                        rng=random.Random(0), pile_entries=3, floor=MIN_EPISODE_BARS)
+                        rng=random.Random(0), pile=(3,), floor=MIN_EPISODE_BARS)
     assert _is_a_pile_of(n=3, cells=built, entry_bars=1), built
-    lead = lead_cell(start_bar=28, room_max=4, entries=3, entry_bars=1, links=_draw([9]),
+    lead = lead_cell(start_bar=28, room_max=4, waves=(3,), entry_bars=1, links=_draw([9]),
                      rng=random.Random(0), floor=MIN_EPISODE_BARS)
     assert lead == (TradeCell(28, 0), TradeCell(29, 0), TradeCell(30, 4))
     assert _is_a_pile_of(n=3, cells=lead, entry_bars=1)
@@ -320,7 +320,7 @@ def check_a_pile_of_three_is_three_entries_and_then_its_episode() -> None:
 def check_a_ground_block_always_ends_on_an_episode() -> None:
     """The last cell absorbs the remainder, so the bar before the next arrival is a joint."""
     cells = trade_cells(start_bar=5, bars=12, entry_bars=1, links=_draw([2]),
-                        rng=random.Random(0), pile_entries=0, floor=MIN_EPISODE_BARS)
+                        rng=random.Random(0), pile=(), floor=MIN_EPISODE_BARS)
     last = cells[-1]
     assert last.entry_bar + 1 + last.link_bars == 17
     assert last.link_bars >= MIN_EPISODE_BARS
@@ -330,7 +330,7 @@ def check_a_draw_that_leaves_no_room_ends_the_block_with_the_remainder() -> None
     """A 9-bar draw in a 12-bar block would leave 2 bars, under a cell: the draw ENDS the block and
     the cell's link is the remainder -- never a drawn link overwritten and never a redraw."""
     cells = trade_cells(start_bar=5, bars=12, entry_bars=1, links=_draw([9]),
-                        rng=random.Random(0), pile_entries=0, floor=MIN_EPISODE_BARS)
+                        rng=random.Random(0), pile=(), floor=MIN_EPISODE_BARS)
     assert cells == (TradeCell(entry_bar=5, link_bars=11),)
 
 
@@ -341,24 +341,24 @@ def check_a_three_bar_block_at_a_one_bar_subject_draws_no_link() -> None:
     rng = random.Random(0)
     before = rng.getstate()
     cells = trade_cells(start_bar=25, bars=3, entry_bars=1, links=_draw([5]), rng=rng,
-                        pile_entries=0, floor=MIN_EPISODE_BARS)
+                        pile=(), floor=MIN_EPISODE_BARS)
     assert cells == (TradeCell(entry_bar=25, link_bars=MIN_EPISODE_BARS),)
     assert rng.getstate() == before
     control = random.Random(0)
     trade_cells(start_bar=25, bars=6, entry_bars=1, links=_draw([5]), rng=control,
-                pile_entries=0, floor=MIN_EPISODE_BARS)
+                pile=(), floor=MIN_EPISODE_BARS)
     assert control.getstate() != before
 
 
 def check_a_lead_cell_whose_room_is_the_floor_draws_no_link() -> None:
     rng = random.Random(0)
     before = rng.getstate()
-    cells = lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS, entries=1, entry_bars=1,
+    cells = lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS, waves=(1,), entry_bars=1,
                       links=_draw([7]), rng=rng, floor=MIN_EPISODE_BARS)
     assert cells == (TradeCell(entry_bar=3, link_bars=MIN_EPISODE_BARS),)
     assert rng.getstate() == before
     control = random.Random(0)
-    lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS + 1, entries=1, entry_bars=1,
+    lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS + 1, waves=(1,), entry_bars=1,
               links=_draw([7]), rng=control, floor=MIN_EPISODE_BARS)
     assert control.getstate() != before
 
@@ -366,7 +366,7 @@ def check_a_lead_cell_whose_room_is_the_floor_draws_no_link() -> None:
 def check_a_lead_cell_without_room_for_its_floor_is_refused() -> None:
     """MUST REJECT: the fit check seats every lead cell's floor, so reaching here is a defect."""
     with pytest.raises(AssertionError, match="tiler defect"):
-        lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS - 1, entries=1, entry_bars=1,
+        lead_cell(start_bar=3, room_max=MIN_EPISODE_BARS - 1, waves=(1,), entry_bars=1,
                   links=_draw([7]), rng=random.Random(0), floor=MIN_EPISODE_BARS)
 
 
@@ -374,7 +374,7 @@ def check_a_block_that_cannot_hold_a_cell_is_refused() -> None:
     """MUST REJECT: never a shortened link."""
     with pytest.raises(AssertionError, match="a trade cell needs"):
         trade_cells(start_bar=5, bars=2, entry_bars=1, links=_draw([2]), rng=random.Random(0),
-                    pile_entries=0, floor=MIN_EPISODE_BARS)
+                    pile=(), floor=MIN_EPISODE_BARS)
 
 
 def check_a_pile_that_exactly_fills_its_block_is_refused() -> None:
@@ -382,7 +382,7 @@ def check_a_pile_that_exactly_fills_its_block_is_refused() -> None:
     trailing episode -- never a trimmed pile, which would drop a certified combination."""
     with pytest.raises(AssertionError, match="far-point pile owes"):
         trade_cells(start_bar=5, bars=4, entry_bars=1, links=_draw([2]), rng=random.Random(0),
-                    pile_entries=4, floor=MIN_EPISODE_BARS)
+                    pile=(4,), floor=MIN_EPISODE_BARS)
 
 
 def _block(
@@ -416,7 +416,7 @@ def _ledger_owing(*, piled: int) -> ExhibitionLedger:
 def _pile_size(*, seat: SegmentLayout, piled: int) -> int:
     brief = dataclasses.replace(a_brief(), seed=1004, device_grammar=_SLICE)
     return pile_size_for(brief=brief, layouts=(seat,), far_point=seat.segment.start,
-                         ledger=_ledger_owing(piled=piled), entry_bars=1, minimum=_MINIMUM)
+                         ledger=_ledger_owing(piled=piled), waves=(piled + 1,), entry_bars=1, minimum=_MINIMUM)
 
 
 def check_the_pile_capacity_is_what_the_far_points_area_leaves() -> None:

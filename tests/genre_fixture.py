@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from common.constants_taxonomy import SHELVED_PRESETS
+from planner.development_links import pile_sizes_interior
 
 _GENRES = Path(__file__).resolve().parent.parent / "data" / "genres"
 
@@ -115,3 +116,10 @@ def engine_genres(*, form: str, engine: str) -> tuple[tuple[str, dict], ...]:
         f"no roster genre on the {form!r} Form names the {engine!r} line engine, so a harness of that engine has "
         f"nothing to run -- name an engine a genre declares")
     return found
+
+
+def pile_entries_max() -> int:
+    """The far-point pile's cap for the imitative form: the largest INTERIOR pile of its device
+    slice, read exactly as `exhibition_ledger.ledger_for` reads it (operator ruling 2026-09-28,
+    cap and spread) -- so a test building a ledger by hand caps it where a composed piece does."""
+    return max(pile_sizes_interior(slice_name=form_field(form="imitative", field="device_grammar")))

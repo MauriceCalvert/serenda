@@ -35,6 +35,7 @@ from planner.entry_planner_spans import _recap_bar
 from planner.exhibition_ledger import ledger_for
 from planner.key_planner import allocate_key_bars, merged_keys
 from planner.key_planner_arrival_jitter import minimum_total_bars
+from planner.pile_waves import pile_waves
 from tests.formal_planner_fixtures import make_brief
 
 # The imported 4-bar subject's own brief: three arrivals over a 4-bar statement in two voices.
@@ -207,7 +208,9 @@ def check_the_far_point_area_holds_the_pile_the_ledger_owes() -> None:
     pair: GeneratedSubjectPair = _piling_pair()
     model = ImitativeModel()
     assert ledger_for(brief=brief, pair=pair).pile_floor() == 2
-    opener: int = pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=1)
+    opener: int = pile_opener(
+        waves=pile_waves(ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=1),
+        entry_bars=1)
     assert opener == 2 * 1 + MIN_EPISODE_BARS
     floor: int = model.minimum_body_bars(brief=brief, pair=pair)
     assert floor == (
@@ -242,7 +245,9 @@ def check_a_uniform_reservation_is_refused() -> None:
     assert lay_out(
         segments=areas, devices=(GROUND_DEVICE,), panel_bars=(0,), quotas=[0] * len(areas),
         minimum=1 + MIN_EPISODE_BARS, far_point=far,
-        pile_opener=pile_opener(ledger=ledger_for(brief=brief, pair=pair), entry_bars=1)) is None
+        pile_opener=pile_opener(waves=pile_waves(
+            ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=1),
+            entry_bars=1)) is None
     with pytest.raises(AssertionError, match="no legal arrival bar"):
         _allocate(brief=brief, body=_UNIFORM_BODY, bounds=bounds, seed=1)
 
@@ -291,6 +296,7 @@ def check_the_floored_journey_is_drawable() -> None:
     ledger = ledger_for(brief=brief, pair=pair)
     draw: DevelopmentDraw = draw_development(
         brief=brief, entry_bars=1, key_journey=journey, dev_start=4, recap_bar=recap,
-        ledger=ledger, cadence_bars=frozenset())
+        ledger=ledger, waves=pile_waves(ledger=ledger, pair=pair, entry_bars=1),
+        cadence_bars=frozenset())
     assert draw.pile_size >= ledger.pile_floor()
     assert any(start == far for start, _bars, _device in draw.blocks)

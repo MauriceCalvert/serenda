@@ -19,8 +19,11 @@ COMBINATION_KINDS: frozenset[str] = frozenset({
 })
 
 # Where a kind is exhibited. `panel` is episode-side (a voice exchange rides a sequence or a
-# modulation); the other three are entry stations the development's causes create.
-STATIONS: tuple[str, ...] = ("panel", "first_arrival", "far_point_pile", "peroration")
+# modulation); the others are entry stations the development's causes create. `travel` holds the
+# far-point strettos past Bach's pile size (operator ruling 2026-09-28, cap and spread): each is
+# still exhibited once, on a development entry in another key (`DevelopmentPlan.travel_bars`).
+STATIONS: tuple[str, ...] = ("panel", "first_arrival", "far_point_pile", "peroration", "travel")
+TRAVEL_STATION: str = "travel"
 
 # The EntrySpec.treatment each kind renders as. An exchange is an EPISODE device, so its entry-side
 # treatment is a plain statement.
@@ -73,6 +76,10 @@ class ExhibitionLedger:
 
     def exchanges(self) -> tuple[Combination, ...]:
         return tuple(c for c in self.combinations if c.station == "panel")
+
+    def travelling(self) -> tuple[Combination, ...]:
+        """The strettos the pile could not hold, exhibited on development entries in other keys."""
+        return tuple(c for c in self.combinations if c.station == TRAVEL_STATION)
 
     def next_for(self, *, station: str) -> Combination | None:
         """The first unplaced combination of *station*, or None."""

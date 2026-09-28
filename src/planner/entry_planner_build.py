@@ -44,7 +44,7 @@ from planner.entry_planner_mirror import (
 from planner.entry_planner_registers import _registers_for_entry
 from planner.peroration_seat import PinnedSeat
 from planner.entry_planner_seam import _new_faults
-from counterpoint.stretto_tail import entry_overhang
+from planner.pile_waves import entry_handoff
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -265,6 +265,9 @@ def _search_anchor_grid(
                     delay=delay,
                     lead_target=None if pinned is None else pinned.lead_first,
                 )
+                overhang, carry = entry_handoff(
+                    pair=pair, delay=delay, entry_bars=entry_bars, start_offset=start_offset,
+                    may_overhang=may_overhang)
                 candidate: EntrySpec = EntrySpec(
                     bar=bar,
                     local_key=local_key,
@@ -294,12 +297,11 @@ def _search_anchor_grid(
                     # is a property of the SCHEDULE, not of the candidate, so it is the same for
                     # every candidate in the grid and the judgement stays consistent.
                     #
-                    # Zero off the delayed path, so every other treatment is unchanged.
-                    overhang=(
-                        entry_overhang(
-                            pair=pair, delay=delay, entry_bars=entry_bars, bar_length=bl,
-                            start_offset=start_offset)
-                        if may_overhang else Fraction(0)),
+                    # Zero off the delayed path, so every other treatment is unchanged. Rounded
+                    # up to the beat, the leader carrying the difference, so the span after it
+                    # opens on one (rulings 2026-09-28, `entry_handoff`).
+                    overhang=overhang,
+                    carry=carry,
                 )
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,

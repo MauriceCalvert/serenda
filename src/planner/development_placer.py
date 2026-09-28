@@ -41,6 +41,7 @@ def plan_development(
     dev_start: int,
     recap_bar: int,
     ledger: ExhibitionLedger,
+    waves: tuple[int, ...],
     cadence_bars: frozenset[int] = frozenset(),
     tracer: Tracer = NULL_TRACER,
 ) -> DevelopmentPlan:
@@ -48,7 +49,7 @@ def plan_development(
 
     The conditioned draw (`development_draw`) lays the walk over the key areas and realises every
     block's cells; here each block is stamped with its journey STATION and each cell given its
-    CAUSE."""
+    CAUSE. *waves* is the ledger's pile laid out in time (`pile_waves.pile_waves`)."""
     last_bar: int = recap_bar - 1
     assert last_bar - dev_start + 1 >= entry_bars + MIN_EPISODE_BARS, (
         f"the development span {dev_start}-{last_bar} is "
@@ -57,7 +58,7 @@ def plan_development(
         f"imitative development -- lengthen it (GENRE_BARS_RANGE) or shorten the subject")
     drawn: DevelopmentDraw = draw_development(
         brief=brief, entry_bars=entry_bars, key_journey=key_journey, dev_start=dev_start,
-        recap_bar=recap_bar, ledger=ledger, cadence_bars=cadence_bars)
+        recap_bar=recap_bar, ledger=ledger, waves=waves, cadence_bars=cadence_bars)
     span: range = range(dev_start, recap_bar)
     far_point: int | None = far_point_bar(key_journey=key_journey, span=span)
     arrivals: frozenset[int] = frozenset(b for b, _k in key_journey if b in span)
@@ -72,7 +73,8 @@ def plan_development(
     _trace(tracer=tracer, drawn=drawn, blocks=blocks, causes=causes, entry_bars=entry_bars)
     return DevelopmentPlan(
         blocks=blocks, causes=causes, link_members=drawn.links.members,
-        link_weights=drawn.links.weights, walk_attempts=drawn.attempts)
+        link_weights=drawn.links.weights, walk_attempts=drawn.attempts,
+        travel_bars=drawn.travel_bars)
 
 
 def _causes(
@@ -142,6 +144,7 @@ def _trace(
         f"L1 Development: walk=[{', '.join(drawn.devices)}] attempts={drawn.attempts} "
         f"rejected={dict(drawn.rejected)} spans=[{spans}] quota={list(drawn.quotas)} "
         f"links=[{members}] pile={drawn.pile_size}@bar {pile_bar or '-'} "
+        f"waves={list(drawn.pile_waves)} travel={list(drawn.travel_bars)} "
         f"ruler=W1 {w1}/{bound} journey {journey}")
     laid: str = ", ".join(f"{b.device}:{b.bars}@{b.start_bar}" for b in blocks)
     tracer.trace_decision(f"L1 Development blocks=[{laid}]")

@@ -1,0 +1,13 @@
+## 2026-09-28 (23:27) — Far-point pile: bursts, capped at Bach's size with the surplus travelling, every span after a stretto on the beat
+
+Three operator rulings (2026-09-28) on the far-point pile, built after blind Bob refused duetto D/37 --subject prize_C_42_09 (seven same-key statements, 'twelve bars go nowhere', entries a sixteenth off the beat) and the operator agreed.
+
+1. BURSTS: the pile is laid out in TIME (src/planner/pile_waves.py): a wave closes before any cell whose hand-off would reach a whole claim, and each wave ends on a MIN_EPISODE_BARS link. pile_opener = sum(waves)*entry_bars + len(waves)*MIN_EPISODE_BARS feeds the reservation, caps, fit, capacity and _assert_fits. ONE CLAIM asserted on every built development entry.
+2. CAP AND SPREAD: build_ledger caps the far-point pile at the device slice's largest interior pile (4 for inventions; REQUIRED arg, L031); the surplus moves to a new ledger station 'travel', hosted on trade/panel_start/panel_end entries outside the far point's key (development_travel.travel_hosts; middle keys, then the return, then home). A sixth draw condition refuses a walk that cannot seat them; StationHonoured and treatment_for honour the station; arrivals never host (W2 S4.3 stands).
+3. THE BEAT: a delayed entry hands on its overhang rounded up to the beat (theory.metre.beat_ceiling), its leader holding cs1's last note over the difference (EntrySpec.carry). Ruled for entries; extended by session decision to the episodes after them when Bob heard an exchange panel entered at beat 2 3/4 'lose the pulse'.
+
+D/37 now composes: pile [3,1] in bars 17-22, travelling strettos at 13, 33, 40, every span after a stretto on a beat, 47 bars 0 errors. Bob's third read: NOT FIT on faults this work does not touch (the close at 46-47, the countersubject's C natural in bar 2, tapping episodes, register leaps); the pile fell from his first fault to a medium one; the lost pulse is gone.
+
+Screens (same checkout): 40 duetto seeds 1000-1039 all compose, errors unchanged (1006: 1, 1013: 2, pre-existing); 34 moved (every off-beat stretto -> episode seam rounds, the peroration's dominant preparation included); invention/sinfonia 1000-1004: 9 identical, 1 moved. Blind Bob before/after on duetto 1005 and 1024 (changed bars = the dominant preparation only): the same pre-existing complaints either side, no new fault at the rounded seam. Cost: the 8 surplus-owing prizes (8 of 306) lose some seeds to the draw's optimistic panel-seat cap (1003-1007: 23 -> 21 produced; seed 1002: 5 new refusals), recorded in fingerprints_w1_form.md 4.7c, not changed.
+
+Tests: tests/pile_waves_test.py, tests/pile_travel_test.py (new, with must-reject fixtures); 82 targeted modules, 924 passed.

@@ -19,6 +19,11 @@ ledger owes the pile nothing places none.
 n-th draws its link. Before the settle the n-th abutted too, so the next cell's entry landed on
 the pile -- duetto G/1's traced `pile=3` sounded four entries at bars 28-31.
 
+**A pile breaks into WAVES where time demands it** (operator ruling 2026-09-28, `pile_waves`):
+each wave abuts as above, and every wave but the last closes on a floor-length episode, so no
+stretto hands the next entry a whole claim or more of its follower. A one-wave pile is laid out
+exactly as before.
+
 **The cells SIZE the ground** (LS2.3). Inside a key area the panels keep their drawn bars and the
 ground blocks share the rest by their cells: every ground block but the area's last is ONE cell
 (`lead_cell` -- the arrival or trade statement, or the far point's pile, and one drawn link capped
@@ -80,11 +85,16 @@ def draw_pile_size(*, slice_name: str, seed: int, floor: int, ceiling: int) -> i
     seats it (`development_tiler.lay_out`), while the size ABOVE the floor is corpus flavour and
     takes the room it is given. Clamping it drops no certified combination, which is the only
     thing `_assert_fits` forbids trimming -- before #0505 the drawn surplus was refused outright
-    and two fifths of the duetto's seeds did not compose."""
+    and two fifths of the duetto's seeds did not compose. The floor never exceeds the slice's
+    largest pile: the ledger caps it there and lets the rest travel (ruling 2026-09-28)."""
     assert ceiling >= floor, (
         f"a pile ceiling of {ceiling} under its floor of {floor}: the caller must refuse a block "
         f"that cannot seat what the exhibition owes, never hand this draw an empty range")
     sizes: dict[int, int] = pile_sizes_interior(slice_name=slice_name)
+    assert floor <= max(sizes), (
+        f"a pile floor of {floor} above the {slice_name} slice's largest interior pile, "
+        f"{max(sizes)}: `exhibition_ledger.ledger_for` caps the pile at exactly that and sends the "
+        f"rest travelling, so this ledger was built against another cap")
     order: list[int] = sorted(sizes)
     drawn: int = random.Random(seed + SEED_FORM_PILE_SALT).choices(
         order, weights=[sizes[n] for n in order])[0]
@@ -93,7 +103,7 @@ def draw_pile_size(*, slice_name: str, seed: int, floor: int, ceiling: int) -> i
 
 def pile_size_for(
     *, brief: ResolvedBrief, layouts: tuple[SegmentLayout, ...], far_point: int | None,
-    ledger: ExhibitionLedger, entry_bars: int, minimum: int,
+    ledger: ExhibitionLedger, waves: tuple[int, ...], entry_bars: int, minimum: int,
 ) -> int:
     """The far-point pile's entry count, or 0 when this plan places no pile.
 
@@ -103,8 +113,12 @@ def pile_size_for(
     journey: a duetto without a tonal excursion cannot exhibit a climax.
 
     The CAPACITY is what the far point's key area leaves the pile: its bars, less its panels, less
-    a `minimum` for every later ground, less the episode the pile's own cell must still run."""
+    a `minimum` for every later ground, less the episode each of the pile's waves must still run
+    (`pile_waves`; one wave, one episode, for a pile that runs back to back)."""
     floor: int = ledger.pile_floor()
+    assert sum(waves) == floor, (
+        f"pile waves {list(waves)} seat {sum(waves)} entries against this ledger's floor of "
+        f"{floor}: they must be `pile_waves.pile_waves` of the same ledger")
     if floor == 1:
         return 0
     seat: SegmentLayout | None = next(
@@ -117,32 +131,34 @@ def pile_size_for(
     panels: int = sum(bars for device, bars in seat.items if device not in GROUND_DEVICES)
     grounds: int = sum(1 for device, _bars in seat.items if device in GROUND_DEVICES)
     capacity: int = (
-        len(seat.segment) - panels - minimum * (grounds - 1) - MIN_EPISODE_BARS) // entry_bars
+        len(seat.segment) - panels - minimum * (grounds - 1)
+        - MIN_EPISODE_BARS * len(waves)) // entry_bars
     assert capacity >= floor, (
         f"the far point's key area at bar {far_point} ({len(seat.segment)} bars, {panels} of them "
-        f"panels) seats {capacity} entries of {entry_bars}, under the {floor} the exhibition owes: "
-        f"the layout's fit check seats exactly this, so reaching here is a tiler defect")
+        f"panels) seats {capacity} entries of {entry_bars} in {len(waves)} wave(s), under the "
+        f"{floor} the exhibition owes: the layout's fit check seats exactly this, so reaching here "
+        f"is a tiler defect")
     return draw_pile_size(
         slice_name=brief.device_grammar, seed=brief.seed, floor=floor, ceiling=capacity)
 
 
 def lead_cell(
-    *, start_bar: int, room_max: int, entries: int, entry_bars: int, links: LinkDraw,
+    *, start_bar: int, room_max: int, waves: tuple[int, ...], entry_bars: int, links: LinkDraw,
     rng: random.Random, floor: int,
 ) -> tuple[TradeCell, ...]:
-    """A ground block that is not its area's last: ONE cell -- or the far point's pile of
-    *entries*, abutting -- and one link. The link is drawn and capped by *room_max*, the room that
-    leaves every later ground its minimum: a long draw fills the room and is not redrawn. When the
-    room admits only the floor, nothing is drawn."""
-    assert entries >= 1, f"a lead cell at bar {start_bar} with {entries} entries"
+    """A ground block that is not its area's last: ONE cell -- or the far point's pile, in its
+    *waves* -- and one link. The link is drawn and capped by *room_max*, the room that leaves every
+    later ground its minimum: a long draw fills the room and is not redrawn. When the room admits
+    only the floor, nothing is drawn."""
+    assert waves and all(entries >= 1 for entries in waves), (
+        f"a lead cell at bar {start_bar} with waves {list(waves)}: one cell is the wave (1,)")
     assert room_max >= floor, (
         f"the ground block at bar {start_bar} has {room_max} bar(s) of room for its link, under "
         f"the {floor}-bar floor: the layout's fit check seats this, so it is a tiler defect")
     link: int = floor if room_max == floor else min(
         next_link(draw=links, rng=rng, floor=floor), room_max)
-    piled: list[TradeCell] = [
-        TradeCell(entry_bar=start_bar + k * entry_bars, link_bars=0) for k in range(entries - 1)]
-    return (*piled, TradeCell(entry_bar=start_bar + (entries - 1) * entry_bars, link_bars=link))
+    piled, bar = _piled(start_bar=start_bar, waves=waves, entry_bars=entry_bars, floor=floor)
+    return (*piled, TradeCell(entry_bar=bar, link_bars=link))
 
 
 def trade_cells(
@@ -152,23 +168,18 @@ def trade_cells(
     entry_bars: int,
     links: LinkDraw,
     rng: random.Random,
-    pile_entries: int,
+    pile: tuple[int, ...],
     floor: int,
 ) -> tuple[TradeCell, ...]:
-    """An area's LAST ground block: cells while another one fits. A pile of n abuts its first
-    n - 1; every later cell draws its link, and a draw that leaves no room for another cell ENDS
-    the block with the remainder as its link -- so a ground block always ENDS on an episode of at
-    least *floor* bars, the bar before the next boundary is episode-owned (W3's seam pivot), and
-    two entries never abut across a key change. Where the room admits only one value, nothing is
-    drawn."""
-    _assert_fits(start_bar=start_bar, bars=bars, entry_bars=entry_bars,
-                 pile_entries=pile_entries, floor=floor)
+    """An area's LAST ground block: cells while another one fits. A pile abuts every entry of each
+    wave but the pile's last, which starts the loop; every later cell draws its link, and a draw
+    that leaves no room for another cell ENDS the block with the remainder as its link -- so a
+    ground block always ENDS on an episode of at least *floor* bars, the bar before the next
+    boundary is episode-owned (W3's seam pivot), and two entries never abut across a key change.
+    Where the room admits only one value, nothing is drawn."""
+    _assert_fits(start_bar=start_bar, bars=bars, entry_bars=entry_bars, pile=pile, floor=floor)
     end: int = start_bar + bars
-    # A pile of n abuts n - 1 cells; no pile (0) abuts none.
-    cells: list[TradeCell] = [
-        TradeCell(entry_bar=start_bar + k * entry_bars, link_bars=0)
-        for k in range(pile_entries - 1)]
-    bar: int = start_bar + len(cells) * entry_bars
+    cells, bar = _piled(start_bar=start_bar, waves=pile, entry_bars=entry_bars, floor=floor)
     while True:
         room: int = end - bar - entry_bars
         if room < entry_bars + 2 * floor:
@@ -182,8 +193,25 @@ def trade_cells(
         bar += entry_bars + drawn
 
 
+def _piled(
+    *, start_bar: int, waves: tuple[int, ...], entry_bars: int, floor: int,
+) -> tuple[list[TradeCell], int]:
+    """Every cell of a pile but its LAST, and the bar that last one enters on. A wave's entries
+    abut; every wave but the last closes on a *floor*-bar episode (`pile_waves`, operator ruling
+    2026-09-28); the pile's last entry is the caller's, which draws its link. A pile of one wave
+    abuts n - 1 cells exactly as it always did, and no pile (`()`) is no cell."""
+    closing: list[int] = [
+        floor if k == entries - 1 else 0 for entries in waves for k in range(entries)]
+    cells: list[TradeCell] = []
+    bar: int = start_bar
+    for link in closing[:-1]:
+        cells.append(TradeCell(entry_bar=bar, link_bars=link))
+        bar += entry_bars + link
+    return cells, bar
+
+
 def _assert_fits(
-    *, start_bar: int, bars: int, entry_bars: int, pile_entries: int, floor: int,
+    *, start_bar: int, bars: int, entry_bars: int, pile: tuple[int, ...], floor: int,
 ) -> None:
     """A block too short for what it must hold is a refusal naming the fix, never a trimmed pile
     or a shortened link (L021)."""
@@ -191,10 +219,10 @@ def _assert_fits(
         f"the ground block at bar {start_bar} is {bars} bars and a trade cell needs {entry_bars} "
         f"(the subject) + {floor} (the shortest renderable episode): the development span cannot "
         f"carry this walk -- lengthen the body or widen the journey's key-area spacing")
-    assert bars >= pile_entries * entry_bars + floor, (
-        f"the far-point pile owes {pile_entries} entries of {entry_bars} bars and the block at "
-        f"bar {start_bar} is {bars} bars: a pile fills {pile_entries * entry_bars} bars exactly "
-        f"and must still leave a {floor}-bar episode after it. Every entry here is one the "
-        f"exhibition owes -- `draw_pile_size` has already given up its corpus surplus to this "
-        f"area's capacity -- so lengthen the body or widen the far-point key area, never a "
-        f"trimmed pile, which would now drop a certified combination")
+    assert bars >= sum(pile) * entry_bars + floor * len(pile), (
+        f"the far-point pile owes {sum(pile)} entries of {entry_bars} bars in waves {list(pile)} "
+        f"and the block at bar {start_bar} is {bars} bars: a pile fills {sum(pile) * entry_bars} "
+        f"bars exactly and must still leave a {floor}-bar episode after each wave. Every entry "
+        f"here is one the exhibition owes -- `draw_pile_size` has already given up its corpus "
+        f"surplus to this area's capacity -- so lengthen the body or widen the far-point key area, "
+        f"never a trimmed pile, which would now drop a certified combination")

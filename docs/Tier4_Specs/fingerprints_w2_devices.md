@@ -70,7 +70,7 @@ tonic-return arrival; the plan invariants; the trace; tests and docs.
 
 ```python
 COMBINATION_KINDS: frozenset[str] = frozenset({"exchange", "inversion", "mirror_stretto", "stretto"})
-STATIONS: tuple[str, ...] = ("panel", "first_arrival", "far_point_pile", "peroration")   # where a kind is exhibited
+STATIONS: tuple[str, ...] = ("panel", "first_arrival", "far_point_pile", "peroration", "travel")   # where a kind is exhibited
 
 @dataclass(frozen=True)
 class Combination:
@@ -130,7 +130,12 @@ The build, in this order (bicinium §2.2 rows 2–8 compressed to the ruled comp
    reserved for the peroration (`Combination("stretto", best, None, "peroration", k)`); every
    further offset goes to the pile (`"far_point_pile"`), stacked after the mirror strettos (row 7,
    the super-climax: a pair whose self- and mirror-offsets coincide has them abutting).
-5. Ordinals are the build positions; `placed = ()`.
+5. **The cap** (operator ruling 2026-09-28, cap and spread) -- the pile keeps its first
+   `pile_entries_max - 1` far-point combinations in build order, `pile_entries_max` being the
+   largest interior pile of the genre's device slice (`pile_sizes_interior`, 4 for `inventions`;
+   `build_ledger` takes it as a REQUIRED argument, L031). Every further one is relabelled
+   `"travel"`: still exhibited once, on a development entry in another key (W1 §4.7c).
+6. Ordinals are the build positions; `placed = ()`.
 
 A pair with a legacy scalar `stretto_offset` and no list yields one self stretto whose
 `Combination.offset` IS that scalar, and the grid tries only it (§5) — one rule; this branch is
@@ -148,8 +153,10 @@ Stations come from W1's `DevelopmentPlan` and causes; the ledger never reads a b
 non-home arrival → `first_arrival` — even when that block is also the far-point pile (a journey
 without V/v, e.g. I–vi–ii–IV–I or i–III–iv–i, makes the first arrival the far point; the inversion
 carries an independent counter-line, #0368, so it may open the pile and the pile's combinations fill
-entries 2..n); the `pile` cause → `far_point_pile`; `peroration` → `peroration`; everything else →
-`None`. Exchanges are episode-side (`panel`), never an entry station.
+entries 2..n); the `pile` cause → `far_point_pile`; `peroration` → `peroration`; a TRAVEL host
+(`DevelopmentPlan.travel_bars`, chosen by `development_travel.travel_hosts` among the `trade`,
+`panel_start` and `panel_end` entries outside the far point's key area -- never an arrival) →
+`travel`; everything else → `None`. Exchanges are episode-side (`panel`), never an entry station.
 
 ### 4.1 Panels → exchanges
 
@@ -344,7 +351,8 @@ def treatment_for(
 Table: `exposition` → `("statement", None)`. `development`: `station == "first_arrival"` →
 the inversion if unplaced else statement; `station == "far_point_pile"` and not
 `on_structural_arrival` → `ledger.next_for(station="far_point_pile")` (its `treatment()`) else
-statement; `station is None` → statement. `peroration` → asserts `not on_structural_arrival`
+statement; `station == "travel"` → asserts `not on_structural_arrival` (a host is never an
+arrival) then `ledger.next_for(station="travel")`; `station is None` → statement. `peroration` → asserts `not on_structural_arrival`
 (W1 §4.7's precondition) then `ledger.next_for(station="peroration")`, a statement when the
 ledger has none. Deleted: `tension`, `dev_index`, `voice_count`, `pair`, `schedule`,
 `INVERSION_DEV_PERIOD`, `STRETTO_DEV_TENSION`, the L028 marker at line 107. The docstring's "the

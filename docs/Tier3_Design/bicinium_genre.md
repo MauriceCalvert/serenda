@@ -297,7 +297,8 @@ a journey STATION rather than at a fraction of the tension curve:
 |---|---|---|
 | `panel` | the exchange-capable panels the walk cut, in bar order | 2, 3, 4 |
 | `first_arrival` | the first non-home key arrival | 5 |
-| `far_point_pile` | the far point's ground block, entries one subject apart | 6, 7 |
+| `far_point_pile` | the far point's ground block, entries one subject apart, at most Bach's interior pile size -- in WAVES with an episode between them where the strettos cannot run back to back without an entry opening a claim late (operator rulings 2026-09-28, `fingerprints_w1_form.md` §4.7c) | 6, 7 |
+| `travel` | the far-point strettos past Bach's pile size: a trade, panel-start or panel-end entry in another key, the middle keys first (ruling 2026-09-28, cap and spread) | 7 |
 | `peroration` | the recap, at the tonic return | 8 |
 
 The tension-band plateau this replaces (`STRETTO_DEV_TENSION`) gave the tightest device to EVERY

@@ -10,13 +10,19 @@ Build order (bicinium S2.2 rows 2-8, compressed to the ruled compact scope):
     strettos (the far-point pile) -> the best self stretto (the peroration).
 The BEST self offset is reserved for the peroration because that entry is the piece's last word;
 every further certified offset stacks in the pile behind the mirror strettos (row 7's super-climax:
-a pair whose self- and mirror-offsets coincide has them abutting).
+a pair whose self- and mirror-offsets coincide has them abutting) -- up to Bach's own pile size.
+Past it they TRAVEL (operator ruling 2026-09-28, cap and spread): a pile of seven same-key
+statements was heard circling in one key (blind Bob, duetto D/37), so the pile keeps its first
+`pile_entries_max - 1` combinations in build order and the rest are exhibited once each on
+development entries in other keys (`DevelopmentPlan.travel_bars`).
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
+    TRAVEL_STATION,
     Combination,
     DeviceSchedule,
     EntrySpec,
@@ -26,6 +32,7 @@ from common.domain import (
     ResolvedBrief,
 )
 from counterpoint.inversion_counter import inversion_counter
+from planner.development_links import pile_sizes_interior
 from planner.entry_planner_mirror import certified_inversion_stretto_delays
 from planner.entry_planner_treatment import certified_stretto_delays, stretto_viable
 
@@ -34,6 +41,7 @@ _NO_STRETTO: str = "none"
 
 def build_ledger(
     *, pair: GeneratedSubjectPair, schedule: DeviceSchedule | None, stretto: str,
+    pile_entries_max: int,
 ) -> ExhibitionLedger:
     """This pair's certified combinations in build order, none placed yet.
 
@@ -42,14 +50,18 @@ def build_ledger(
     an EMPTY ledger: every entry is then a statement, which stays lawful for any genre whose rung
     guarantees nothing, while the duetto's `grail` rung guarantees a non-empty one. The invention's
     line frame certifies every row at the octave, so since the 2026-09-22 ruling gave it
-    `deploy_exchange: [8]` (#0496 axis 1) its ledger holds an exchange on every seed."""
+    `deploy_exchange: [8]` (#0496 axis 1) its ledger holds an exchange on every seed.
+
+    *pile_entries_max* caps the far-point pile at Bach's size, its arrival included; it has no
+    default, since a silent "uncapped" would disable the cap (L031)."""
     plan: DeviceSchedule = schedule if schedule is not None else DeviceSchedule()
     combinations: list[Combination] = []
     _add_exchanges(out=combinations, pair=pair, plan=plan)
     _add_inversion(out=combinations, pair=pair)
     _add_mirror_strettos(out=combinations, pair=pair, plan=plan)
     _add_self_strettos(out=combinations, pair=pair, stretto=stretto)
-    return ExhibitionLedger(combinations=tuple(combinations))
+    return ExhibitionLedger(combinations=_capped(
+        combinations=combinations, pile_entries_max=pile_entries_max))
 
 
 def ledger_for(*, brief: ResolvedBrief, pair: GeneratedSubjectPair) -> ExhibitionLedger:
@@ -57,9 +69,30 @@ def ledger_for(*, brief: ResolvedBrief, pair: GeneratedSubjectPair) -> Exhibitio
     brief's device schedule and stretto knob. ONE statement of it, read by the journey's
     reservation (`composition_model.imitative_reservation`, which sizes the far point's area for
     the pile the ledger owes) and by `ImitativeModel.build_spans` (which places it), so the length
-    the body is floored at and the plan it then carries read the same ledger."""
+    the body is floored at and the plan it then carries read the same ledger. The pile's cap is the
+    largest INTERIOR pile of the genre's device slice (`pile_sizes_interior`)."""
+    assert brief.device_grammar, (
+        f"{brief.genre} builds an exhibition ledger but names no device_grammar slice, so the "
+        f"far-point pile has no corpus size to be capped at: set device_grammar in its genre file")
     return build_ledger(
-        pair=pair, schedule=DeviceSchedule.from_brief(brief), stretto=brief.stretto)
+        pair=pair, schedule=DeviceSchedule.from_brief(brief), stretto=brief.stretto,
+        pile_entries_max=max(pile_sizes_interior(slice_name=brief.device_grammar)))
+
+
+def _capped(
+    *, combinations: list[Combination], pile_entries_max: int,
+) -> tuple[Combination, ...]:
+    """The combinations with every far-point one past the pile's first `pile_entries_max - 1` --
+    `pile_floor` counts the arrival that opens the pile -- moved to the TRAVEL station, in build
+    order. Ordinals are untouched, so `next_for` still hands each station out in build order."""
+    assert pile_entries_max >= 2, (
+        f"a pile cap of {pile_entries_max} entries: a pile is its arrival and at least one "
+        f"stretto, so the corpus maximum it is read from cannot be under 2")
+    piled: list[Combination] = [c for c in combinations if c.station == "far_point_pile"]
+    travelling: frozenset[int] = frozenset(c.ordinal for c in piled[pile_entries_max - 1:])
+    return tuple(
+        replace(c, station=TRAVEL_STATION) if c.ordinal in travelling else c
+        for c in combinations)
 
 
 def _append(out: list[Combination], *, kind: str, station: str,
@@ -153,7 +186,8 @@ def exhibition_line(
     the `L2 Cause` lines (every device on its station)."""
     placed: list[tuple[int, str]] = [
         (e.bar, f"{ledger.combinations[e.combination].kind}"
-                f"@{ledger.combinations[e.combination].offset} bar {e.bar}")
+                f"@{ledger.combinations[e.combination].offset} bar {e.bar}"
+                f"{' travel' if ledger.combinations[e.combination].station == TRAVEL_STATION else ''}")
         for e in entries if e.combination is not None
     ] + [
         (ep.start_bar, f"exchange@{ep.exchange_interval} "

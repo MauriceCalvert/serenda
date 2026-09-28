@@ -1,6 +1,6 @@
-"""THE CONDITIONED DRAW of the development: five conditions, three streams (W1 layout settle, LS2).
+"""THE CONDITIONED DRAW of the development: six conditions, three streams (W1 layout settle, LS2).
 
-A draw is accepted only when all five hold, each a property of the DRAW rather than a repair of it:
+A draw is accepted only when all six hold, each a property of the DRAW rather than a repair of it:
 
   1. the walk carries a GROUND block -- the imitative fabric, which the grammar does not guarantee;
   2. it carries at least as many EXCHANGE-capable panels as the exhibition ledger owes (W2 S4.1);
@@ -11,7 +11,10 @@ A draw is accepted only when all five hold, each a property of the DRAW rather t
      RULER, `development_ruler`). The paper model showed the settle's own draws, left
      unconditioned, still coincide into a run of 3 or more in 4 of 21 inventions -- lumpy per-work
      link populations against panels that are 4 bars long at a 1-bar subject 81 % of the time --
-     so a test alone would fail on real seeds and ship a clock Bob would hear.
+     so a test alone would fail on real seeds and ship a clock Bob would hear;
+  6. it seats every TRAVELLING stretto -- the ones past Bach's pile size, exhibited on entries in
+     other keys (operator ruling 2026-09-28; `development_travel.travel_hosts`). Vacuous for a
+     ledger whose pile holds everything it owes, which is nearly every subject.
 
 Each attempt draws, in order: the WALK (stream `SEED_FORM_WALK_SALT`, 457), the two walk
 conditions, the PANEL SPANS (`SEED_FORM_SPAN_SALT`, 479, only for a walk that passed them), the
@@ -45,6 +48,7 @@ from planner.development_ruler import bach_bound, equal_gap_run, forced_gaps
 from planner.development_spread import apportion, panel_caps
 from planner.development_stations import far_point_bar
 from planner.development_tiler import lay_out, segments_of
+from planner.development_travel import travel_hosts
 from planner.development_walk import (
     WALK_ATTEMPTS_MAX,
     affordable_devices,
@@ -52,6 +56,7 @@ from planner.development_walk import (
     exchange_panels,
     has_ground,
 )
+from planner.pile_waves import sized_waves
 
 
 @dataclass(frozen=True)
@@ -64,29 +69,37 @@ class DevelopmentDraw:
     cells: tuple[tuple[TradeCell, ...], ...]     # per block; a panel's one cell is its departure
     links: LinkDraw
     pile_size: int
+    pile_waves: tuple[int, ...]                  # the pile's entries per wave; () for no pile
+    travel_bars: tuple[int, ...]                 # the travelling strettos' hosts, bar order
     ruler: tuple[int, int, int]                  # (W1 run, Bach's bound, journey run)
     attempts: int = 0
     rejected: tuple[tuple[str, int], ...] = ()
 
 
-def pile_opener(*, ledger: ExhibitionLedger, entry_bars: int) -> int:
-    """The bars the far point's OPENING GROUND needs: the pile the ledger owes, one entry per
-    `entry_bars`, abutting, then the shortest renderable episode.
+def pile_opener(*, waves: tuple[int, ...], entry_bars: int) -> int:
+    """The bars the far point's OPENING GROUND needs: the pile the ledger owes, in its WAVES
+    (`planner.pile_waves`) -- each wave's entries, one per `entry_bars`, abutting, then the
+    shortest renderable episode -- so a pile that breaks into bursts pays for the episode between
+    them (operator ruling 2026-09-28). One wave is the pile as it always was.
 
-    When the ledger owes no pile (`pile_floor() == 1`) this is exactly `minimum`, a statement and
-    an episode, which every other key area opens with. ONE statement of what the fit check
+    When the ledger owes no pile (`waves == (1,)`) this is exactly `minimum`, a statement and an
+    episode, which every other key area opens with. ONE statement of what the fit check
     (`development_tiler.lay_out`) and the spread (`development_spread.panel_caps`) demand of the far
     point's area, read by this draw, its refusal and the journey's reservation
     (`composition_model.imitative_reservation`), so the length the body is floored at and the
     length the draw then demands cannot disagree."""
-    return ledger.pile_floor() * entry_bars + MIN_EPISODE_BARS
+    assert waves and all(entries >= 1 for entries in waves), (
+        f"pile waves {waves}: every wave holds at least one entry, and no pile is the arrival "
+        f"alone, (1,) -- `pile_waves.pile_waves` builds them")
+    return sum(waves) * entry_bars + len(waves) * MIN_EPISODE_BARS
 
 
 def draw_development(
     *, brief: ResolvedBrief, entry_bars: int, key_journey: list[tuple[int, str]], dev_start: int,
-    recap_bar: int, ledger: ExhibitionLedger, cadence_bars: frozenset[int],
+    recap_bar: int, ledger: ExhibitionLedger, waves: tuple[int, ...], cadence_bars: frozenset[int],
 ) -> DevelopmentDraw:
-    """The first draw of the seed's streams that meets all five conditions, or a refusal."""
+    """The first draw of the seed's streams that meets all six conditions, or a refusal. *waves*
+    is the ledger's pile laid out in time (`pile_waves.pile_waves`), read wherever the pile is."""
     assert dev_start == 1 + brief.voice_count * entry_bars, (
         f"the development starts at bar {dev_start}, not after the {brief.voice_count}-voice "
         f"exposition of {entry_bars}-bar statements from bar 1 -- the ruler reads the exposition "
@@ -116,21 +129,21 @@ def draw_development(
             brief=brief, grammar=grammar, corpus=corpus, streams=streams, links=links,
             segments=segments, far_point=far_point, arrivals=(*sorted(boundaries), recap_bar),
             exposition=tuple(range(1, dev_start, entry_bars)), entry_bars=entry_bars,
-            ledger=ledger, max_devices=max_devices)
+            ledger=ledger, waves=waves, max_devices=max_devices)
         if isinstance(got, str):
             rejected[got] += 1
             continue
         return replace(got, attempts=attempt, rejected=tuple(sorted(rejected.items())))
     assert False, _refusal(
-        brief=brief, segments=segments, ledger=ledger, entry_bars=entry_bars, corpus=corpus,
-        rejected=rejected)
+        brief=brief, segments=segments, ledger=ledger, waves=waves, entry_bars=entry_bars,
+        corpus=corpus, rejected=rejected)
 
 
 def _attempt(
     *, brief: ResolvedBrief, grammar: ScheduleGrammar, corpus: PanelCorpus,
     streams: tuple[random.Random, ...], links: LinkDraw, segments: list[range],
     far_point: int | None, arrivals: tuple[int, ...], exposition: tuple[int, ...],
-    entry_bars: int, ledger: ExhibitionLedger, max_devices: int,
+    entry_bars: int, ledger: ExhibitionLedger, waves: tuple[int, ...], max_devices: int,
 ) -> DevelopmentDraw | str:
     """One draw: the accepted development, or the name of the condition it failed."""
     walk_rng, span_rng, link_rng = streams
@@ -145,7 +158,7 @@ def _attempt(
     panel_bars: tuple[int, ...] = draw_panel_bars(
         devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars,
         floor=MIN_EPISODE_BARS)
-    opener: int = pile_opener(ledger=ledger, entry_bars=entry_bars)
+    opener: int = pile_opener(waves=waves, entry_bars=entry_bars)
     quotas: list[int] | None = apportion(
         segments=segments, panels=sum(1 for d in devices if d not in GROUND_DEVICES),
         caps=panel_caps(segments=segments, devices=devices, far_point=far_point,
@@ -157,18 +170,25 @@ def _attempt(
     if layouts is None:
         return "a key area cannot hold its slice"
     pile_size: int = pile_size_for(brief=brief, layouts=layouts, far_point=far_point,
-                                   ledger=ledger, entry_bars=entry_bars, minimum=minimum)
+                                   ledger=ledger, waves=waves, entry_bars=entry_bars,
+                                   minimum=minimum)
+    piled: tuple[int, ...] = sized_waves(waves=waves, pile_size=pile_size)
     blocks, cells = realise(layouts=layouts, entry_bars=entry_bars, links=links, rng=link_rng,
-                            far_point=far_point, pile_size=pile_size, floor=MIN_EPISODE_BARS,
+                            far_point=far_point, pile=piled, floor=MIN_EPISODE_BARS,
                             minimum=minimum)
     ruler: tuple[int, int, int] = _ruler(
         cells=cells, segments=segments, arrivals=arrivals, entry_bars=entry_bars,
         exposition=exposition, slice_name=brief.device_grammar)
     if ruler[0] > ruler[1]:
         return "a W1 run above the bound"
+    travel: tuple[int, ...] = travel_hosts(
+        blocks=blocks, cells=cells, arrivals=arrivals[:-1], far_point=far_point,
+        pile_size=pile_size, wanted=len(ledger.travelling()))
+    if len(travel) < len(ledger.travelling()):
+        return "too few hosts for the travelling strettos"
     return DevelopmentDraw(
         devices=devices, panel_bars=panel_bars, quotas=tuple(quotas), blocks=blocks, cells=cells,
-        links=links, pile_size=pile_size, ruler=ruler)
+        links=links, pile_size=pile_size, pile_waves=piled, travel_bars=travel, ruler=ruler)
 
 
 def _ruler(
@@ -189,8 +209,8 @@ def _ruler(
 
 
 def _refusal(
-    *, brief: ResolvedBrief, segments: list[range], ledger: ExhibitionLedger, entry_bars: int,
-    corpus: PanelCorpus, rejected: Counter,
+    *, brief: ResolvedBrief, segments: list[range], ledger: ExhibitionLedger,
+    waves: tuple[int, ...], entry_bars: int, corpus: PanelCorpus, rejected: Counter,
 ) -> str:
     """The refusal: the five conditions, the areas, what an exchange panel needs, the tally."""
     shortest: int = min((n for d in sorted(EXCHANGE_DEVICES & set(corpus.span_runs))
@@ -198,20 +218,23 @@ def _refusal(
     minimum: int = entry_bars + MIN_EPISODE_BARS
     pile_floor: int = ledger.pile_floor()
     pile: str = (
-        f"the far point's opening ground needs {pile_opener(ledger=ledger, entry_bars=entry_bars)} "
-        f"bars (the {pile_floor}-entry pile the ledger owes and an episode)" if pile_floor > 1 else
+        f"the far point's opening ground needs {pile_opener(waves=waves, entry_bars=entry_bars)} "
+        f"bars (the {pile_floor}-entry pile the ledger owes, in waves {list(waves)}, and an "
+        f"episode after each wave)" if pile_floor > 1 else
         "the ledger owes no pile at the far point")
     return (
         f"{WALK_ATTEMPTS_MAX} draws of the {brief.device_grammar} walk over the development's key "
-        f"areas of {[len(s) for s in segments]} bars met none of the five conditions: the walk "
+        f"areas of {[len(s) for s in segments]} bars met none of the six conditions: the walk "
         f"carries a ground block; it carries the {len(ledger.exchanges())} exchange-capable "
         f"panel(s) the exhibition owes; the key areas seat its panels (at most {corpus.area_max} "
         f"per key area, and the home area at most {corpus.home_max}, a sequence into the first "
         f"arrival); every key area holds its slice -- an exchange panel needs "
         f"{entry_bars + shortest + minimum} bars in one key area ({entry_bars} of subject, the "
         f"shortest mined exchange span of {shortest} and the area's {minimum}-bar opening "
-        f"ground), and {pile}; and no W1 run of equal entry gaps exceeds Bach's bound of "
-        f"{bach_bound(slice_name=brief.device_grammar)}. Draws rejected: {dict(rejected)}. "
+        f"ground), and {pile}; no W1 run of equal entry gaps exceeds Bach's bound of "
+        f"{bach_bound(slice_name=brief.device_grammar)}; and {len(ledger.travelling())} "
+        f"travelling stretto(s) find hosts off the far point's key. Draws rejected: "
+        f"{dict(rejected)}. "
         f"Lengthen the body (the genre's length draw: GENRE_BARS_RANGE, or its mined length "
         f"distribution), shorten the key path or narrow the genre's deploy_exchange -- never a "
         f"shortened block or a relaxed bound (L021)")

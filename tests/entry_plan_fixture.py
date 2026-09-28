@@ -14,6 +14,8 @@ from planner import arc_planner, cadence_planner, entry_planner
 from planner.development_placer import plan_development
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import build_ledger
+from tests.genre_fixture import pile_entries_max
+from planner.pile_waves import pile_waves
 from tests.formal_planner_fixtures import TEMPLATES, make_brief, make_pair, make_scoring
 
 
@@ -80,7 +82,8 @@ def planned(args: dict, **over) -> list:
         voice_count=merged["voice_count"],
         subject_length_bars=_entry_bars(pair),
     )
-    ledger = build_ledger(pair=pair, schedule=None, stretto=brief.stretto)
+    ledger = build_ledger(pair=pair, schedule=None, stretto=brief.stretto,
+        pile_entries_max=pile_entries_max())
     development = plan_development(
         brief=brief,
         entry_bars=_entry_bars(pair),
@@ -90,6 +93,7 @@ def planned(args: dict, **over) -> list:
             cadences=merged["cadences"], key_journey=merged["key_journey"],
             entry_bars=_entry_bars(pair)),
         ledger=ledger,
+        waves=pile_waves(ledger=ledger, pair=pair, entry_bars=_entry_bars(pair)),
     )
     entries, _ledger = entry_planner.plan_entries(
         development=development, ledger=ledger, **merged)

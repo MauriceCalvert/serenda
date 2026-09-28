@@ -273,8 +273,9 @@ asserts that invariant instead. The layout is three pieces, each a draw or a rul
   length (`walk_schedule`), which the prelude shares.
 - **The walk is SPREAD over the key areas** (`development_spread`).
   - CAPS: an area SEATS `(len - opener) // minimum` of the smallest panels beside its opening
-    ground (`opener` is `pile_floor * entry_bars + MIN_EPISODE_BARS` at the far point when the
-    ledger owes a pile, else `minimum`). Its cap is that, held to `area_max` (fact 2: 0 of 174 held
+    ground (`opener` is `pile_opener` at the far point when the ledger owes a pile --
+    `sum(waves) * entry_bars + len(waves) * MIN_EPISODE_BARS` over the pile's waves, §4.7c --
+    else `minimum`). Its cap is that, held to `area_max` (fact 2: 0 of 174 held
     areas hold three sequences). The HOME area, the development's first, is held to `home_max`
     when the walk's first panel is a `D.sequence.*` and to 0 otherwise (fact 3: 8 of 8 runs in the
     opening home area after the exposition are transitions into the first arrival). Both are read
@@ -443,9 +444,10 @@ def trade_cells(*, block: DevelopmentBlock, entry_bars: int, links: LinkDraw, rn
     the block ENDS ON AN EPISODE BAR of at least `floor` bars (the next boundary is preceded by an
     episode: the seam pivot's precondition). Refusals, each naming the block and the fix (the journey's
     spacing, the body length; L021, never a shorter link, never a trimmed pile): a block with
-    bars < entry_bars + floor; a pile block with bars < pile_entries * entry_bars + floor (a pile of n
-    entries fills n * entry_bars exactly, so the bound must leave the trailing link; W2 needs every
-    pile combination placed). Fixture: a pile that exactly fills its block is refused."""
+    bars < entry_bars + floor; a pile block with bars < sum(pile) * entry_bars + floor * len(pile) (a
+    wave of n entries fills n * entry_bars exactly, so the bound must leave each wave its link,
+    §4.7c; W2 needs every pile combination placed). Fixture: a pile that exactly fills its block is
+    refused."""
 def pile_entries_for(*, block: DevelopmentBlock, pile_size: int) -> int
     """pile_size when block.station == 'far_point' and block.device in GROUND_DEVICES and
     block.starts_on_arrival, else 0. The far-point block's pile includes its arrival entry."""
@@ -725,12 +727,14 @@ journey 1/16/23/30, development 9–35.
 
 **The far point's area also pays for the PILE** (the O3 fix, 2026-09-23). The fit check opens the
 far point's area on the pile the ledger owes, `development_draw.pile_opener` = `pile_floor *
-entry_bars + MIN_EPISODE_BARS`, where every other area opens on `minimum`; the uniform reservation
+entry_bars + MIN_EPISODE_BARS` for a pile that runs back to back (plus an episode per extra wave
+where it cannot, §4.7c), where every other area opens on `minimum`; the uniform reservation
 never paid the difference. Sinfonia C/1 (3 voices, 1-bar subject, `C-G-Am-Em-C`, a pair
 certifying two self strettos, so `pile_floor` 2) drew a 21-bar body — exactly the uniform floor —
 so every arrival was clamped one area apart, the Em far point got 3 bars against a 4-bar opener,
 and `lay_out` refused all 64 walks. The reservation is now **exactly what the fit check demands of
-each area**: `area_extra_bars = {far: pile_opener - minimum}`, one entry per piled combination, on
+each area**: `area_extra_bars = {far: pile_opener - minimum}`, one entry per piled combination
+and an episode per extra wave, on
 top of the area's cadence bar (the opener tiles what the cadence leaves, so the two never compete).
 The far point is `development_stations.far_point_index` on the merged key path, the rule
 `far_point_bar` reads over the arrivals; the ledger is `exhibition_ledger.ledger_for`, the builder
@@ -760,6 +764,112 @@ result is an all-ground development (four trade blocks for the 4-bar subject); w
 what a long subject should sound like was #0495's ruling, RULED 2026-09-20 by ear ("excellent,
 approved", `e57160f9c`): the all-ground development is the built behaviour and #0495 is
 `implemented`.
+
+### 4.7c The pile is laid out in TIME: waves (operator ruling 2026-09-28)
+
+A pile cell's follower opens its certified delay in and still owes the whole subject, so where the
+subject fills its claim the next cell is entered that whole delay late (#0526's slide) and a
+contiguous pile drifts by the running SUM of its delays. Every sizing statement above counted the
+pile in ENTRIES (`pile_floor * entry_bars + MIN_EPISODE_BARS`), and `slide_chain_admissible` is
+bar arithmetic, so nothing bounded that sum. Duetto D/37 `--subject prize_C_42_09` owes six
+(7/16, 1/4, 1/2, 3/8, 7/16, 1/2): its bar-23 stretto sounded two bars late, ran half a bar into
+bar 26's arrival, and left the 2-bar link after the pile -1/2 of room -- a refusal, first raised by
+the renderer with a message blaming #0499, now by `episode_planner_build._plan_one_episode`.
+
+A pile above 4 is the ledger's floor alone -- the corpus draw reads the `inventions` slice's
+interior piles, `{2: 7, 3: 1, 4: 2}`, for every imitative genre -- so a pile of 7 is a subject
+certifying many strettos, not a draw. Asked whether such a pile should drift unbroken
+(later strettos up to two bars late, the link after it lengthened) or split, **the operator ruled:
+break into bursts.**
+
+- **ONE CLAIM** (`pile_waves.within_claim`): no entry hands the span after it a whole claim or
+  more. `entry_planner_spans._append_development_entries` asserts it on every entry it builds.
+- **The waves** (`pile_waves.pile_waves`): the ledger's `far_point_pile` combinations, in the order
+  `next_for` hands them out, folded with the builder's own `entry_overhang`. A wave CLOSES before
+  the cell whose overhang would reach a claim; that cell opens the next wave, unslid. The first
+  wave opens on the arrival statement (undelayed), so the waves sum to `pile_floor()`; a ledger
+  owing no pile is `(1,)`. D/37: `[3, 2, 2]`, handing on 11/16, 7/8 and 15/16.
+- **The layout**: every wave abuts; every wave but the last closes on a `MIN_EPISODE_BARS` link
+  (undrawn -- the reservation pays exactly that); the last wave's last cell draws its link as
+  before. `pile_opener = sum(waves) * entry_bars + len(waves) * MIN_EPISODE_BARS`, read by the
+  reservation, the caps, the fit, the capacity (`pile_size_for`) and `_assert_fits`. The corpus
+  surplus above the floor owes no combination and joins the LAST wave (`sized_waves`). Causes are
+  untouched: the first `pile_size` cells are still the pile.
+- **Inert** wherever the running overhang never reaches a claim: the pile is one wave and lays
+  out byte-identically. D/37's far point grows from bars 17-25 to 17-29: 17 18 19 | link | 22 23 |
+  link | 26 27 | link. The trace carries `waves=[...]` on the `L1 Development` line.
+
+Not addressed by the waves alone, and recorded so it is not re-derived: inside a wave the slide is
+still the running sum (Bach's own far-point pile in BWV 781 overlaps its pairs instead -- the next
+leader over the previous follower -- which is the "pull the next section forward" the #0500 ruling
+refused), and a pile of 7 is larger than any interior pile Bach wrote, because the ledger routes
+every surplus certified offset to it.
+
+**Blind Bob refused D/37 built with the waves alone (NOT FIT), and the operator agreed ("bob is
+right").** Bob's worst fault was the pile itself: bars 17-29 circling in B minor, the top voice of
+bars 18, 22 and 26 note-for-note identical, and the slid entries of bars 19-20 and 27-29 sounding a
+sixteenth off the beat ("the ear loses the barline"). Two further rulings followed, 2026-09-28:
+
+- **CAP AND SPREAD.** The pile holds at most Bach's interior size -- 4 entries, the arrival plus 3
+  strettos (the `inventions` slice's interior maximum). The surplus strettos are still exhibited
+  once each, at other development entries in other keys, so the devices travel instead of circling
+  in one key.
+- **ROUND UP TO THE BEAT.** When a stretto's follower runs past the barline, the next ENTRY waits
+  until the next beat; the earlier leader carries its countersubject tail over the extra, so
+  nothing goes silent and every entry starts on a beat.
+
+**Built** (session decisions under the operator's unattended /goal, each recorded here):
+
+- **The cap** is `max(pile_sizes_interior(brief.device_grammar))` -- 4 for `inventions`, the slice
+  every imitative genre reads -- applied in `exhibition_ledger.build_ledger` (a REQUIRED argument,
+  L031): the first `cap - 1` far-point combinations in build order stay (the mirrors first), the
+  rest move to a new ledger station `travel`, ordinals untouched. `pile_floor`, the waves, the
+  reservation and the capacity all read the capped pile unchanged.
+- **The hosts** (`development_travel.travel_hosts`): a `trade`, `panel_end` or `panel_start` entry
+  outside the far point's key area. The ruling's example "arrivals" is NOT taken: the documented
+  structural-arrival rule (W2 §4.3 -- a stretto has no independent bass to plant an arrival's
+  root) stands, and `treatment_for` asserts it. Key areas are offered middle-first in journey
+  order, then the return, then home, one host per area per pass; inside an area a ground cell
+  before a panel's departure. A SIXTH draw condition refuses a walk that cannot seat every
+  travelling stretto; the chosen bars ride `DevelopmentPlan.travel_bars`, `station_for` maps them
+  to `travel`, and StationHonoured refuses a travelling combination anywhere else.
+- **The beat** is `theory.metre.beat_length`; `beat_ceiling` rounds. A DELAYED entry hands on its
+  overhang rounded up to the beat and records the difference as `EntrySpec.carry`;
+  `lead_line_with_continuation` holds cs1's last note that much longer (no note added, the follower
+  silent, so nothing the certifier judged changes). An undelayed entry hands its exact overhang,
+  and `entry_planner_spans` asserts every hand-off lands on a beat. `pile_waves` folds on the same
+  rounded hand-off (`entry_handoff`, A007), closing a wave before any cell whose rounded hand-off
+  would reach a claim, so the corpus surplus always joins the last wave on a beat.
+- **Every span, not only entries** (session decision, 2026-09-28). As first built, an EPISODE after
+  a delayed entry kept its exact `start_offset` (#0500), which the ruling did not name. Blind Bob
+  then refused D/37 with the travelling stretto at bar 33 handing the bar-34 exchange panel 7/16:
+  *"both voices slip a sixteenth ahead of the beat together; the pulse evaporates"* (bars 34-36,
+  and more mildly after bar 13 and after the peroration at bar 44, the latter older than this
+  work). A listener named it, so the rounding was extended to every span after a delayed entry:
+  the episode opens on the beat and the leader carries the difference, exactly as for an entry.
+  This moves every piece whose stretto hands an episode an off-beat overhang -- the peroration's
+  dominant preparation included.
+- **D/37 under all three**: pile `[arrival, 7/16, 1/4] | [1/2]` in bars 17-22 (the far point 8
+  bars, where the waves alone gave 13); bar 19's entry opens on beat 3, bar 18's leader holding G5
+  a sixteenth; the self strettos 3/8, 7/16 and 1/2 travel to bars 13 (A), 33 (E minor) and 40 (the
+  D return); the peroration keeps 5/16 at bar 43; the exchange panels at 14 and 34 and the dominant
+  preparation at 44 open on beat 3. 47 bars, 0 errors. Blind Bob, third read: still NOT FIT, but
+  on faults this work does not touch -- the close (bars 46-47, no root-position V-I, the tonic on a
+  weak beat), the countersubject's sour C natural in bar 2, the episodes' one-voice tapping, the
+  leaps at bars 4, 8 and 43. The pile fell from his first fault ("twelve bars go nowhere") to a
+  medium one (the second wave restates the first's shape in B minor), the lost pulse at 34-36 is
+  gone, and he named the travelling and piled strettos among what the notes earn.
+- **The cost, measured**: the eight 1-bar duetto prizes that owe a surplus (`prize_C_42_09`,
+  `_C_10_20`, `_C_21_16`, `_Am_2_31`, `_Am_2_53`, `_Am_42_57`, `_Am_70_82`, `_Am_82_02`; 8 of 306)
+  already refuse many seeds -- seeds 1005 and 1007 refuse on the old tree and the new alike. Over
+  seeds 1003-1007 they went from 23 produced / 17 refused to 21 / 19, and at seed 1002 five of
+  them now refuse where the old tree composed. Every such refusal is the conditioned draw's, and
+  the tally names the cause: `development_spread.panel_caps` counts a key area's panel SEATS in
+  `minimum`-bar panels while the drawn exchange panels run longer, so the smaller far-point opener
+  (8 bars, not 9) raised the far point's cap to one panel, the divisor rule put one there, and no
+  drawn panel fits beside the pile. The optimistic seat is the draw's standing behaviour, older
+  than this work; making it read the drawn spans would move the quotas of most pieces, so it is
+  recorded here and not changed.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

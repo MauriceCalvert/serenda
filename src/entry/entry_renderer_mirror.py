@@ -33,7 +33,7 @@ def _emit_mirror_stretto(
     # the pair's -- cs1 was certified against the subject, and this follower sounds its
     # inversion -- so the mirror stretto certifier judges that whole window on this line.
     lead_degrees, lead_durations = lead_line_with_continuation(
-        pair=pair, delay=spec.delay)
+        pair=pair, delay=spec.delay, carry=spec.carry)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=lead_degrees,
         durations=lead_durations,

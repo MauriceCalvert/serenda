@@ -6,9 +6,9 @@ order, so each block's size is what its cells hold and not an equal share of a r
 
   * a PANEL keeps its drawn bars. Its one cell is the statement it departs from, and that cell's
     link is the panel's own span -- the episode the device plays;
-  * a GROUND that is not the area's last is ONE cell (or the far point's pile of n, abutting) and
-    one drawn link, capped by the room that leaves every later ground its `minimum`
-    (`development_cells.lead_cell`);
+  * a GROUND that is not the area's last is ONE cell (or the far point's pile, each of its waves
+    abutting and closing on a floor-length episode, `pile_waves`) and one drawn link, capped by
+    the room that leaves every later ground its `minimum` (`development_cells.lead_cell`);
   * the area's LAST ground takes what remains, cells while another one fits
     (`development_cells.trade_cells`), so the area ends on an episode.
 
@@ -31,11 +31,12 @@ def realise(
     links: LinkDraw,
     rng: random.Random,
     far_point: int | None,
-    pile_size: int,
+    pile: tuple[int, ...],
     floor: int,
     minimum: int,
 ) -> tuple[tuple[tuple[int, int, str], ...], tuple[tuple[TradeCell, ...], ...]]:
-    """Every block as (start_bar, bars, device), and each block's cells, area by area."""
+    """Every block as (start_bar, bars, device), and each block's cells, area by area. *pile* is
+    the far point's pile as its waves' entries (`pile_waves.sized_waves`), `()` for none."""
     blocks: list[tuple[int, int, str]] = []
     cells: list[tuple[TradeCell, ...]] = []
     for layout in layouts:
@@ -51,7 +52,7 @@ def realise(
                 continue
             got: tuple[TradeCell, ...] = _ground(
                 start_bar=bar, room=room, later=len(grounds) - 1 - grounds.index(index),
-                piled=pile_size if bar == far_point else 0, entry_bars=entry_bars, links=links,
+                piled=pile if bar == far_point else (), entry_bars=entry_bars, links=links,
                 rng=rng, floor=floor, minimum=minimum)
             size: int = sum(entry_bars + cell.link_bars for cell in got)
             blocks.append((bar, size, device))
@@ -65,16 +66,17 @@ def realise(
 
 
 def _ground(
-    *, start_bar: int, room: int, later: int, piled: int, entry_bars: int, links: LinkDraw,
-    rng: random.Random, floor: int, minimum: int,
+    *, start_bar: int, room: int, later: int, piled: tuple[int, ...], entry_bars: int,
+    links: LinkDraw, rng: random.Random, floor: int, minimum: int,
 ) -> tuple[TradeCell, ...]:
     """One ground block's cells: *later* grounds still to come in the area, *room* the bars the
-    area's grounds have left, *piled* the pile it opens (0 for none)."""
+    area's grounds have left, *piled* the waves of the pile it opens (`()` for none)."""
     if later:
-        entries: int = piled if piled else 1
+        waves: tuple[int, ...] = piled or (1,)
         return lead_cell(
-            start_bar=start_bar, room_max=room - entries * entry_bars - minimum * later,
-            entries=entries, entry_bars=entry_bars, links=links, rng=rng, floor=floor)
+            start_bar=start_bar,
+            room_max=room - sum(waves) * entry_bars - floor * (len(waves) - 1) - minimum * later,
+            waves=waves, entry_bars=entry_bars, links=links, rng=rng, floor=floor)
     return trade_cells(
         start_bar=start_bar, bars=room, entry_bars=entry_bars, links=links, rng=rng,
-        pile_entries=piled, floor=floor)
+        pile=piled, floor=floor)

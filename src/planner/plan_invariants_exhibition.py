@@ -9,6 +9,8 @@ fixture.
 from __future__ import annotations
 
 from common.domain import (
+    TRAVEL_HOST_CAUSES,
+    TRAVEL_STATION,
     Combination,
     EntrySpec,
     EpisodeSpec,
@@ -20,6 +22,7 @@ _ENTRY_STATIONS: dict[str, str] = {
     "first_arrival": "inversion",
     "far_point_pile": "pile",
     "peroration": "peroration",
+    TRAVEL_STATION: "a travel host",
 }
 
 
@@ -75,8 +78,9 @@ def _ledger_placed(
     raise ValueError(
         f"the exhibition still owes {[(c.kind, c.station) for c in owed]} after planning: the "
         f"far-point pile holds {pile} entries and the walk gave {panels} episode(s). A certified "
-        f"combination is never dropped -- lengthen the body, widen the far-point key area, or "
-        f"narrow the genre's deploy_exchange (L021)")
+        f"combination is never dropped -- lengthen the body, widen the far-point key area, narrow "
+        f"the genre's deploy_exchange, or (a travelling stretto) give the development the hosts "
+        f"`development_travel.travel_hosts` seats it on (L021)")
 
 
 def _station_honoured(*, ledger: ExhibitionLedger, entries: list[EntrySpec]) -> None:
@@ -100,6 +104,11 @@ def _station_honoured(*, ledger: ExhibitionLedger, entries: list[EntrySpec]) -> 
             raise ValueError(
                 f"the entry at bar {entry.bar} exhibits the peroration's {combo.kind} but is "
                 f"caused {entry.cause!r}: the best certified offset is the recap's")
+        if combo.station == TRAVEL_STATION and entry.cause not in TRAVEL_HOST_CAUSES:
+            raise ValueError(
+                f"the entry at bar {entry.bar} exhibits a travelling {combo.kind} but is caused "
+                f"{entry.cause!r}: a stretto the pile could not hold travels to a "
+                f"{sorted(TRAVEL_HOST_CAUSES)} entry in another key, never an arrival or the pile")
         if combo.station == "first_arrival" and entry.cause != "arrival":
             raise ValueError(
                 f"the entry at bar {entry.bar} exhibits the inversion but is caused "

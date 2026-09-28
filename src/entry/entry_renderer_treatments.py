@@ -151,7 +151,7 @@ def _emit_stretto(
     assert spec.delay is not None, "stretto entry without delay"
     raw_by_voice: RawByVoice = {}
     lead_degrees, lead_durations = lead_line_with_continuation(
-        pair=pair, delay=spec.delay)
+        pair=pair, delay=spec.delay, carry=spec.carry)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=lead_degrees,
         durations=lead_durations,

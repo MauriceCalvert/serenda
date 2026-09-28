@@ -61,6 +61,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import arrival_count
 from planner.key_planner_arrival_jitter import JourneyBounds, minimum_total_bars
 from planner.journey_station_shape import journey_shape_for
+from planner.pile_waves import pile_waves
 from planner.plan_invariants import validate_plan_invariants
 from planner.progression_planner import assign_episode_progressions
 from planner.quality_source import quality_context
@@ -272,6 +273,9 @@ class ImitativeModel(CompositionModel):
             recap_bar=_recap_bar(
                 cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
             ledger=ledger,
+            # The pile in TIME (operator ruling 2026-09-28): the same fold the reservation sized
+            # the far point's area by, so the draw demands exactly what the journey reserved.
+            waves=pile_waves(ledger=ledger, pair=pair, entry_bars=entry_bars),
             cadence_bars=frozenset(
                 bar for c in cadences for bar in range(c.bar - c.bars + 1, c.bar + 1)),
             tracer=tracer,

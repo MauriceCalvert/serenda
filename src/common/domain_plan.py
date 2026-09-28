@@ -113,6 +113,7 @@ class EntrySpec:
     # which it carries as its own `start_offset`. Widening `entry_bars` instead is the reverted
     # 2026-09-20 attempt: an entry that claims a bar it does not fill leaves the remainder silent.
     # 0 for every undelayed entry, which is every entry of every genre off the stretto path.
+    # A delayed entry's is rounded up to the beat and includes `carry` (rulings 2026-09-28).
     overhang:    Fraction = Fraction(0)
     # How far INTO `bar` this entry actually begins, in whole-note units (#0526) -- the exact
     # symmetric partner of `EpisodeSpec.start_offset` below, which #0500 built for the episode
@@ -121,12 +122,18 @@ class EntrySpec:
     # may not open until it stops. The material SLIDES entire -- it is never compressed -- so a
     # slid entry's own `overhang` grows by the same amount and the chain is walked to a free bar
     # before any of it is granted (`stretto_tail.slide_chain_admissible`). The walk is bar
-    # arithmetic: whether that bar's episode is LONG ENOUGH to absorb the accumulated residue is
-    # asserted where the episode's room is computed (`episode_planner_build._plan_one_episode`).
+    # arithmetic, so the TIME is bounded where the chain is laid out: the far-point pile breaks
+    # into waves that keep this under one claim (`planner.pile_waves`, operator ruling 2026-09-28),
+    # asserted on every built entry, and an episode left no room is refused where its room is
+    # computed (`episode_planner_build._plan_one_episode`).
     # OWNERSHIP is untouched, exactly as with the episode: the entry still claims whole bars and
     # the plan's integer partition still tiles exactly. Only the moment of ENTRY moves, which is
     # why it is a Fraction and not another bar. 0 everywhere off the delayed path.
     start_offset: Fraction = Fraction(0)
+    # How much of `overhang` the LEADER alone sounds, holding cs1's last note after its follower
+    # has finished, so that the span after it -- an entry or an episode -- opens on a beat
+    # (rulings 2026-09-28; `pile_waves.entry_handoff`). Under one beat; 0 on every undelayed entry.
+    carry:       Fraction = Fraction(0)
 
 @dataclass(frozen=True)
 class LeadSchedule:

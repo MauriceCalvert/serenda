@@ -1073,7 +1073,7 @@ How the facts were read:
 2. **The walk is SPREAD across the key areas by the mined measure.** Exact rule, in order:
    - **Caps.**
      - An area's SEAT is `(len(area) - opener) // minimum`, with `minimum = entry_bars + MIN_EPISODE_BARS`. It is how many of the smallest panels the area can hold beside its opening ground.
-     - `opener = minimum`, except at the far point when the ledger owes a pile, where it is `pile_floor * entry_bars + MIN_EPISODE_BARS`.
+     - `opener = minimum`, except at the far point when the ledger owes a pile, where it is `pile_floor * entry_bars + MIN_EPISODE_BARS` -- plus `MIN_EPISODE_BARS` per extra WAVE where the pile's strettos cannot run back to back without an entry opening a claim late (`planner.pile_waves`, operator ruling 2026-09-28; `fingerprints_w1_form.md` §4.7c).
      - An area's cap is `min(seat, area_max)`.
      - The HOME area is the development's first, always in the home key. Its cap is `min(seat, home_max)` when the walk's first panel is a `D.sequence.*`, and 0 otherwise.
      - `area_max` (2, fact 2) and `home_max` (1, fact 3) are read from `panel_layout.yaml`.

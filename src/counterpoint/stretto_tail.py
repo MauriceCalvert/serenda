@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
+from theory.metre import beat_length
 
 # The widest join the leader makes into its companion line: a fourth, in diatonic steps. Seven
 # diatonic residues fold onto -3..+3 exactly once, so the join between two degrees is unique.
@@ -215,10 +216,13 @@ def slide_chain_admissible(
 
     - **nothing** -- the following EPISODE carries it as its own `start_offset` and the question
       ends (#0500, `episode_planner_build._entry_overhang_into`) -- PROVIDED the chain's
-      accumulated residue is shorter than that episode. This walk does not check that: being bar
-      arithmetic, it cannot see the time every delay in the chain adds, and a long pile can hand its
-      terminal episode more than the episode is long (duetto D/37 --subject prize_C_42_09: 5/2
-      against a 2-bar gap). `episode_planner_build._plan_one_episode` refuses that plan;
+      accumulated residue is shorter than that episode. This walk, being bar arithmetic, cannot see
+      the time every delay in the chain adds: a contiguous pile once handed its terminal episode
+      more than the episode was long (duetto D/37 --subject prize_C_42_09: 5/2 against a 2-bar
+      gap). The pile is now laid out in WAVES that keep every overhang inside one claim
+      (`planner.pile_waves`, operator ruling 2026-09-28), `entry_planner_spans` asserts that bound
+      on every entry it builds, and `episode_planner_build._plan_one_episode` refuses an episode
+      left no room;
     - **another development CAUSE** -- that entry is entered late instead, taking the overhang as
       its own `EntrySpec.start_offset`. It slides entire, so it overhangs in its turn and the
       question repeats one bar further on. This walk follows that chain to its end;
@@ -250,14 +254,21 @@ def slide_chain_admissible(
 def lead_line_with_continuation(
     pair: GeneratedSubjectPair,
     delay: Fraction,
+    carry: Fraction = Fraction(0),
 ) -> tuple[list[int], list[Fraction]]:
     """The LEAD's (degrees, durations) under a delayed treatment: its own subject, then cs1's
-    tail carried on over the follower's overhang (#0500).
+    tail carried on over the follower's overhang (#0500) -- its LAST note held *carry* longer where
+    the next entry waits for the beat (`EntrySpec.carry`, operator ruling 2026-09-28).
 
     Read off `lead_line`, the one line `planner.entry_planner_lines._line_for_voice` seats and
     the stretto certifier judges, so `_emit_line`'s own length assertion is what proves the
-    renderer and the planner agree (A007). It lives here rather than in the renderer because
-    the renderer module is at the M008 cap."""
+    renderer and the planner agree (A007). The carry adds no note and sounds against the
+    follower's silence, so it is outside the two-voice window the certifier judges. It lives here
+    rather than in the renderer because the renderer module is at the M008 cap."""
+    assert Fraction(0) <= carry < beat_length(metre=pair.metre), (
+        f"a carry of {carry}: the leader holds its last note only up to the next beat")
     line: StatedLine = lead_line(
         subject=subject_line(pair), companion=companion_line(pair), delay=delay)
-    return list(line.degrees), list(line.durations)
+    durations: list[Fraction] = list(line.durations)
+    durations[-1] += carry
+    return list(line.degrees), durations

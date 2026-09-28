@@ -84,6 +84,12 @@ class EntryCause:
             f"({sorted(ENTRY_CAUSES - {'exposition'})})")
 
 
+# The causes a TRAVELLING stretto may stand on (operator ruling 2026-09-28, cap and spread): a
+# development entry that is neither an arrival -- a stretto has no independent bass to plant an
+# arrival's root (fingerprints W2 S4.3) -- nor the pile's nor the peroration's.
+TRAVEL_HOST_CAUSES: frozenset[str] = frozenset({"trade", "panel_start", "panel_end"})
+
+
 @dataclass(frozen=True)
 class DevelopmentPlan:
     """The development's walked blocks and the caused entries inside them."""
@@ -92,6 +98,9 @@ class DevelopmentPlan:
     link_members: tuple[str, ...]       # the S0 works whose link populations were blended
     link_weights: tuple[float, ...]
     walk_attempts: int = 1              # conditioned-walk draws taken (W2's exchange requirement)
+    # The entries hosting the ledger's TRAVELLING strettos (`development_travel.travel_hosts`),
+    # one per combination; empty when the pile holds everything the ledger owes.
+    travel_bars: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         assert self.blocks, "a development plan with no blocks"
@@ -114,6 +123,11 @@ class DevelopmentPlan:
                 f"{block.start_bar + block.bars - 1})")
         assert len(self.link_members) == len(self.link_weights), (
             f"{len(self.link_members)} link members against {len(self.link_weights)} weights")
+        hosts: frozenset[int] = frozenset(
+            c.bar for c in self.causes if c.cause in TRAVEL_HOST_CAUSES)
+        assert set(self.travel_bars) <= hosts, (
+            f"travel bars {list(self.travel_bars)} include an entry that cannot host a stretto: "
+            f"only a {sorted(TRAVEL_HOST_CAUSES)} cause may, and those stand at {sorted(hosts)}")
 
     def block_at(self, bar: int) -> DevelopmentBlock:
         """The block covering *bar*, or the one before it when an interior cadence owns the bar.
@@ -144,11 +158,14 @@ class DevelopmentPlan:
         `first_arrival` -- even when its block is also the far-point pile (a journey without V/v
         makes the two coincide; the inversion carries an independent counter-line, #0368, so it may
         open the pile and the pile's combinations fill entries 2..n). A `pile` cause takes
-        `far_point_pile`, a `peroration` cause `peroration`, and every other cause none."""
+        `far_point_pile`, a `peroration` cause `peroration`, a TRAVEL host (`travel_bars`) the
+        `travel` station, and every other cause none."""
         if cause.cause == "peroration":
             return "peroration"
         if cause.cause == "pile":
             return "far_point_pile"
+        if cause.bar in self.travel_bars:
+            return "travel"
         if cause.cause != "arrival":
             return None
         first: EntryCause | None = next(
