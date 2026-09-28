@@ -8,8 +8,10 @@ one importing the other, so neither module carries the whole.
 The draw is an EXPLICIT authored sampler -- a class-transition table, a direction rule -- whose
 numbers were measured, not fitted (`common.constants_harmonic_grammar`; the corpus-learning
 postmortem forbids learning the structure statistically). The run guards express the literal-repeat
-law once (A007) so the per-bar filter (`_forbidden_next`) and the close lookahead
-(`_close_is_reachable`) cannot drift apart.
+law once (`_violates_tail`, A007) so the walk's per-bar filter
+(`planner.harmonic_grammar._blocked`) and the fixed-run lookahead (`planner.fixed_roots.legal_after`)
+cannot drift apart. They read each bar as its ROOT SET in pitch classes (#0527), so they judge what
+sounds across a key seam.
 
 Determinism (A005): every draw comes from the injected `RngSource`; only the four methods it
 declares are used -- `random()` is deliberately absent, so probabilities are integer tickets.
@@ -65,10 +67,14 @@ def _weighted_pick(*, options: list[tuple[str, float]], rng: RngSource) -> str:
 
 
 def _by_class(
-    *, degree: int, key: str, avoid: frozenset[int] = frozenset(),
+    *, from_pc: int, key: str, avoid: frozenset[int] = frozenset(),
 ) -> dict[str, list[tuple[int, int]]]:
-    """Every diatonic degree reachable from *degree*, as (next degree, signed motion), grouped by
-    motion class. Deterministic order (degrees ascending) so the draw is reproducible.
+    """Every diatonic degree reachable from the root pitch class *from_pc*, as (next degree, signed
+    motion), grouped by motion class. Deterministic order (degrees ascending) so the draw is reproducible.
+
+    The move is scored from the pitch class that SOUNDED, not from a degree: across a key seam the
+    previous root is a degree of the OUTGOING key, and re-reading that number in the incoming scale
+    scored a step as a fifth (#0527). Inside one key the two readings are the same number.
 
     *avoid* removes degrees the phase forbids -- the WTC arch's SPIN withholds the TONIC for its
     whole length so the piece has somewhere to arrive (`constants_phase_bank_arch.STATIONS_SPIN`, "the
@@ -79,7 +85,7 @@ def _by_class(
     for nxt in range(1, 8):
         if nxt in avoid:
             continue
-        signed: int = _fold(pcs[nxt - 1] - pcs[degree - 1])
+        signed: int = _fold(pcs[nxt - 1] - from_pc)
         out.setdefault(motion_class(semitones=signed), []).append((nxt, signed))
     return out
 
@@ -102,13 +108,13 @@ def _pick_direction(
 
 
 def _next_degree(
-    *, degree: int, key: str, prev_class: str, prev_signed: int | None, rng: RngSource,
+    *, from_pc: int, key: str, prev_class: str, prev_signed: int | None, rng: RngSource,
     avoid: frozenset[int] = frozenset(),
 ) -> tuple[int, str, int]:
-    """The next root degree, its motion class and its signed motion: draw the class from the
-    previous class's row, then the direction within it."""
+    """The next root degree of *key*, its motion class and its signed motion from the root pitch class
+    *from_pc*: draw the class from the previous class's row, then the direction within it."""
     by_class: dict[str, list[tuple[int, int]]] = _by_class(
-        degree=degree, key=key, avoid=avoid)
+        from_pc=from_pc, key=key, avoid=avoid)
     weights: dict[str, float] = ROOT_MOTION_TRANSITION[prev_class]
     cls: str = _weighted_pick(
         options=[(c, weights[c]) for c in MOTION_CLASSES if c in by_class], rng=rng)
@@ -117,66 +123,35 @@ def _next_degree(
     return nxt, cls, signed
 
 
-def _trailing_run(degrees: list[int]) -> int:
-    """The length of the trailing run of one repeated root at the end of *degrees* (0 when empty,
-    1 when the last root differs from the one before it)."""
+def _trailing_run(roots: list[frozenset[int]]) -> int:
+    """The length of the trailing run of one root at the end of *roots* (0 when empty, 1 when the last
+    bar shares no root with the bar before it). Each bar is its ROOT SET (`planner.fixed_roots.root_set`):
+    two bars are one root when their sets meet. Inside one key two sets are equal or disjoint, so this
+    is exactly the old comparison of degrees."""
     run: int = 0
-    for d in reversed(degrees):
-        if d != degrees[-1]:
+    for r in reversed(roots):
+        if not r & roots[-1]:
             break
         run += 1
     return run
 
 
-def _violates_tail(degrees: list[int], *, max_root_run: int) -> bool:
-    """True when the LAST bars of *degrees* run one root past *max_root_run* bars, or turn a
-    two-root alternation for the third time. The literal-repeat law expressed once, so the per-bar
-    filter and the close lookahead below cannot drift apart (A007).
-
-    *max_root_run* is the longest run of ONE root the body admits. ``2`` is the shared default and
-    Bach's own tail (`_forbidden_next`); ``1`` forbids any two identical adjacent roots and is the
-    device-schedule body's contract (operator 2026-08-16): a static root there renders as a
-    literally identical BAR, because the spun figure re-seats to the same chord root and its
-    rotation resets each bar -- so a repeated chord is a repeated bar, which no develop mode can
-    vary (the figure has no cross-bar reach; only the moving harmony does)."""
-    if _trailing_run(degrees) > max_root_run:
-        return True
-    return (
-        len(degrees) >= 5
-        and degrees[-1] == degrees[-3] == degrees[-5]
-        and degrees[-2] == degrees[-4]
-        and degrees[-1] != degrees[-2]
-    )
+def _alternates_thrice(roots: list[frozenset[int]]) -> bool:
+    """Whether the last five bars of *roots* turn a two-root alternation for the third time
+    (A-B-A-B-A): bars two apart share a root and the last two share none."""
+    tail: list[frozenset[int]] = roots[-5:]
+    return (len(tail) == 5 and all(tail[i] & tail[i + 2] for i in range(3))
+            and not tail[-1] & tail[-2])
 
 
-def _close_is_reachable(
-    *, degrees: list[int], candidate: int, close: tuple[int, ...], max_root_run: int,
-) -> bool:
-    """True when taking *candidate* as the phrase's last free bar still lets its authored *close*
-    be stated without breaking the literal-repeat law.
-
-    A close is appended VERBATIM -- it is the phrase's identity and the generator does not get to
-    edit it -- so the only place the collision can be avoided is the bar before it. Without this
-    lookahead a phrase closing on the dominant, followed by a free bar that legally restates the
-    dominant, followed by a `5 -> 1` close, states the dominant three times running: measured on
-    seed 1007, bars 16-18. The spun families tile one invariant cell per chord, so that is three
-    identical bars and a hard fault (D010: refuse to CONSTRUCT what the checker hard-rejects,
-    upstream where the constraint belongs, D002/D008)."""
-    trial: list[int] = degrees + [candidate]
-    if _violates_tail(trial, max_root_run=max_root_run):
-        return False
-    for degree in close:
-        trial = trial + [degree]
-        if _violates_tail(trial, max_root_run=max_root_run):
-            return False
-    return True
-
-
-def _forbidden_next(degrees: list[int], *, max_root_run: int) -> frozenset[int]:
-    """The degrees the next bar may not take: the current root once its run reaches *max_root_run*
-    (so the run cannot exceed the cap), and the degree that would turn a two-root alternation a
-    third time. Two shapes the engine cannot render as music, refused upstream where the constraint
-    belongs (D010/D002/D008) rather than repaired afterwards.
+def _violates_tail(roots: list[frozenset[int]], *, max_root_run: int) -> bool:
+    """True when the LAST bars of *roots* run one root past *max_root_run* bars, or turn a
+    two-root alternation for the third time (A-B-A-B-A). The literal-repeat law expressed once, so
+    the walk's per-bar filter (`planner.harmonic_grammar._blocked`) and the fixed-run lookahead
+    (`planner.fixed_roots.legal_after`) cannot drift apart (A007). Two shapes the engine cannot
+    render as music, refused upstream where the constraint belongs (D010/D002/D008) rather than
+    repaired afterwards. The law reads what SOUNDS (#0527): roots in pitch classes, across every key
+    seam.
 
     **Why a run cap at all.** The spun families tile ONE invariant cell per chord and the figure
     re-seats to the chord root each bar, so a repeated root renders as a literally identical BAR
@@ -196,9 +171,4 @@ def _forbidden_next(degrees: list[int], *, max_root_run: int) -> frozenset[int]:
     harmony must move every bar, so the surface moves with it. The cost is the loss of mined
     prolongation on that one genre-path -- a deliberate operator override of the corpus, made
     because the alternative (re-voicing a held chord in the figure) was set aside."""
-    blocked: set[int] = set()
-    if degrees and _trailing_run(degrees) >= max_root_run:
-        blocked.add(degrees[-1])                 # no run past the cap
-    if len(degrees) >= 4 and degrees[-1] == degrees[-3] and degrees[-2] == degrees[-4]:
-        blocked.add(degrees[-2])                 # no third turn of an alternation
-    return frozenset(blocked)
+    return _trailing_run(roots) > max_root_run or _alternates_thrice(roots)

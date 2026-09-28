@@ -25,6 +25,18 @@ from planner.seam_grade_draw import SeamGrade, SeamGrades
 from tracer import NULL_TRACER, Tracer
 
 
+def voices_seam(*, from_key: str, incoming: str, outgoing_family: "str | None", arrival_owned: bool) -> bool:
+    """Whether a figuration->figuration key seam is voiced as the elided pivot: a fifth-up modulation
+    (a V/incoming names the right applied root only there), whose outgoing family can spin the raised
+    leading tone (not the pedal drone or the dialogue peer, which would false-relate on it), and whose
+    ARRIVAL bar no authored approach owns -- the final prep's V/V or the gather's arc is itself the
+    joint, as a carried cadence is on the imitative seams (`_cadence_joint`); a pivot there sounded V
+    before the V/V, or V then the gather's V7 on one root (#0527). The one predicate the pass reads and
+    the device schedule's body planner reads to know which bars the pivot will sound."""
+    return (dominant(key=from_key) == incoming and outgoing_family not in _APPLIED_DOMINANT_SKIP_FAMILIES
+            and not arrival_owned)
+
+
 def _apply_seam_applied_dominant(
     protos: list[Proto],
     key_journey: list[tuple[int, str]],
@@ -32,6 +44,7 @@ def _apply_seam_applied_dominant(
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
+    authored: frozenset[int] = frozenset(),
 ) -> list[Proto]:
     """Voice each interior key SEAM as an ELIDED harmonic pivot, carried by the running figure with
     no cadence and no change of rhythm (operator 2026-07-08: "a subtle cadence when switching keys,
@@ -49,7 +62,9 @@ def _apply_seam_applied_dominant(
 
     Dialogue peer / held pedal seams are left un-voiced (they would false-relate on the leading tone
     -- the same skip the sequence bloom takes); a seam abutting a cadence is left alone; a non-fifth
-    arrival is traced and skipped (secondary_target=incoming only names the right V/x for a fifth-up)."""
+    arrival is traced and skipped (secondary_target=incoming only names the right V/x for a fifth-up);
+    and a seam whose arrival bar is a dominant-prep bar or an *authored* bar is left un-voiced, that
+    approach being the joint (`voices_seam`, #0527)."""
     by_window: dict[tuple[Fraction, Fraction], int] = {
         (p.start, p.end): i for i, p in enumerate(protos)
     }
@@ -61,13 +76,13 @@ def _apply_seam_applied_dominant(
             continue
         if owner[b][0] != "figuration" or owner[b - 1][0] != "figuration":
             continue                                    # a cadence owns its own approach
-        if getattr(owner[b - 1][1], "figure_family", None) in _APPLIED_DOMINANT_SKIP_FAMILIES:
-            continue                                    # dialogue/pedal would false-relate on the leading tone
-        if dominant(key=from_key) != incoming:
+        arrival: Proto = out[by_window[_bar_window(bar=b, bl=bl)]]
+        if not voices_seam(from_key=from_key, incoming=incoming,
+                           outgoing_family=getattr(owner[b - 1][1], "figure_family", None),
+                           arrival_owned=arrival.is_dominant_prep or b in authored):
             tracer.trace_decision(
-                f"L2h Harmony: seam bar {b - 1} {from_key} -> {incoming} is not a fifth-up "
-                f"modulation -- elided pivot needs the applied-dominant root recomputed, left un-voiced"
-            )
+                f"L2h Harmony: seam bar {b - 1} {from_key} -> {incoming} left un-voiced (not a fifth-up "
+                f"modulation, a family that cannot spin the leading tone, or an authored arrival)")
             continue
         window: tuple[Fraction, Fraction] = _bar_window(bar=b - 1, bl=bl)
         assert window in by_window, (

@@ -163,8 +163,12 @@ def apply_gather(
     grid). One entry point the composition model calls after its stamp passes, so the model carries a
     single gather statement, not the block-range/harmony/headroom trio; a no-op off the gather.
 
-    Run LAST is safe: no post-grid pass reads the gather bars' slots -- they are a PEDAL span, and
-    auto-texture / seat / register / relief / peer all act on the spun spans only."""
+    Run LAST is safe because the grid is told the gather's bars are AUTHORED (`plan_harmonic_grid(
+    authored=...)`, #0527): the dominant prep does not stamp them and no seam pivot arrives on them, so
+    no pass inside the grid reads a chord the arc then overwrites (before #0527 the half-bar clock read
+    the prep's never-heard V/V there as the next downbeat, prelude C/12 b15); the walk plans them as
+    the arc's own fixed roots. After the grid, auto-texture / seat / register / relief / peer act on
+    the spun spans only, and the gather is a PEDAL span."""
     gather: "tuple[int, int] | None" = gather_block_range(blocks=blocks, brief=brief)
     harmonic_grid = apply_gather_arc_harmony(
         grid=harmonic_grid, gather=gather, home_key=brief.home_key,

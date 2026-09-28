@@ -58,6 +58,8 @@ from composition_model.device_schedule_spine import (
 )
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_gather import apply_gather
+from composition_model.device_schedule_sounding_guard import assert_body_sounds_as_planned
+from composition_model.device_schedule_sounding_roots import plan_body_roots
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_solo import solo_lead_role
 from composition_model.device_schedule_texture import auto_texture_sequences
@@ -68,14 +70,12 @@ from planner.texture_preset_load import assert_tenure_law
 from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
-from composition_model.device_schedule_break import plan_break
 from planner.break_plan import NO_BREAK_PLAN
 from composition_model.device_schedule_climax import transform_block_cell
 from planner.develop_schedule import plan_develop_runs
-from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.half_bar_clock import half_bar_clock
-from planner.phrase_plan import Phrase, plan_phrased_body
+from planner.phrase_plan import Phrase
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
@@ -235,38 +235,22 @@ class DeviceScheduleModel(CompositionModel):
         # comes first and the devices spend it -- the inverse of the cycle being the generator.
         # Planned here in the planner off the seeded content stream (A005).
         #
-        # The walk is now PHRASED (campaign step 3b): it is cut into phrases that each close in a
-        # named key, because the fabric alone gave a piece that moves correctly bar to bar and
-        # never departs or returns -- one walk from the tonic with one close at the very end. The
-        # closes are root degrees only; nothing is stamped on the surface (D017), and the walk
-        # runs straight through every phrase seam. The terminal contract is unchanged: the last
-        # phrase still resolves home so the handoff to the cadence stamp cannot retrogress
-        # (#0053). The body is contiguous by construction -- `tiled_blocks` reserves the cadence
-        # at the back -- so its first block's bar is its start.
-        body_bars: int = sum(bars for _s, bars, _d in blocks)
-        body_roots: tuple[int, ...] = ()
-        phrases: tuple[Phrase, ...] = ()
-        if body_bars:
-            body_roots, phrases = plan_phrased_body(
-                start_bar=blocks[0][0], bars=body_bars, key_journey=key_journey,
-                rng=content_rng, terminal_close=TONIC_CLOSE,
-                max_root_run=brief.body_max_root_run,
-            )
-            _trace_phrases(phrases=phrases, tracer=tracer)
+        # The walk is PHRASED (campaign step 3b): cut into phrases that each close in a named key,
+        # the closes root degrees only, nothing stamped on the surface (D017), the walk running
+        # straight through every phrase seam. It plans the roots AS THEY SOUND (#0527,
+        # device_schedule_sounding_roots): the tiling is settled first -- under the drawn BREAK PLAN
+        # (device_schedule_break, prelude_break_plan.md: the swell's climax panel, which never
+        # diminishes, A3 REVISED; the migration; the seam) and the terminal liquidation, reading no
+        # root -- then every bar a later pass fixes (the final prep's V/V and V, each voiced seam's
+        # pivot, the gather's arc) is stated to the walk through the predicate that pass fires on,
+        # and the walk plans every other bar against them, in pitch classes across key seams.
+        body = plan_body_roots(
+            blocks=blocks, probe=probe, key_journey=key_journey, cadences=cadences, brief=brief,
+            total_bars=total_bars, content_rng=content_rng, tracer=tracer)
+        blocks, body_roots, climax, liquidation = body.blocks, body.roots, body.climax, body.liquidation
+        _trace_phrases(phrases=body.phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []
         spent: int = 0
-        # Place, sustain and harmonise the far-point climax + the terminal liquidation in one pass
-        # (device_schedule_climax): the mined diminution wave and density-ritard laws, the #0207
-        # phase-2 sustain that gives a lone far-point arrival room to crest, and the descending-fifths
-        # motion that keeps the widened panel's harmony moving so it does not pad into a literal repeat.
-        # ... UNDER the drawn BREAK PLAN (device_schedule_break, prelude_break_plan.md): the climax
-        # panel is the drawn swell's and never diminishes (A3 REVISED), the migration hands the
-        # ground's figure to the bass over its run, the seam lifts the peer before the close. Empty
-        # off a break grammar, where the far-point climax and its diminution stay the default.
-        blocks, body_roots, climax, liquidation, break_plan = plan_break(
-            blocks=blocks, probe=probe, key_journey=key_journey, home=brief.home_key,
-            total_bars=total_bars, body_roots=body_roots, brief=brief, tracer=tracer,
-        )
         # WHO carries the figure in every body bar, planned before any span exists
         # (planner.device_schedule_owner, the period_pair law) over plan_break's OUTPUT blocks: the
         # carrier swap, its halving at the piece's press bar, the break plan's migration and the
@@ -275,7 +259,7 @@ class DeviceScheduleModel(CompositionModel):
         assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         owners = plan_owner_schedule(
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
-            migration=break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)
+            migration=body.break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)
@@ -291,7 +275,7 @@ class DeviceScheduleModel(CompositionModel):
             block_cell: GestureCell = transform_block_cell(
                 index=i, climax=climax, liquidation=liquidation, probe=probe,
                 peer_carries_lift=(recipe.figure_family or _MOVING_PEER_FAMILY)
-                == _MOVING_PEER_FAMILY, far_point=break_plan is NO_BREAK_PLAN,
+                == _MOVING_PEER_FAMILY, far_point=body.break_plan is NO_BREAK_PLAN,
                 block_rests_a_voice=owners.turn_at(bar=start).cause == OWNER_CAUSE_SOLO)
             # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
             # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar
@@ -342,6 +326,9 @@ class DeviceScheduleModel(CompositionModel):
             # figuration bar splits at its half onto a drawn second chord, after every functional
             # pass; a bar falling a fifth into the next holds. None on a bar-clock piece.
             clock=half_bar_clock(harmonic_rhythm=brief.harmonic_rhythm, seed=brief.seed),
+            # The gather writes its own arc over these bars (apply_gather, below): no prep stamps them
+            # and no pivot arrives on them, so no pass reads a chord that is never heard (#0527).
+            authored=body.authored,
         )
         # Auto-texture: a parallel-sixth sequence span that carries a V/V upgrades to a held support
         # (the locked shadow cannot spin the raised leading tone); a V/V-free span keeps parallel 6ths.
@@ -363,7 +350,7 @@ class DeviceScheduleModel(CompositionModel):
         # phrased body above.
         figurations = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
-            total_bars=total_bars, content_rng=content_rng, break_plan=break_plan, blocks=blocks,
+            total_bars=total_bars, content_rng=content_rng, break_plan=body.break_plan, blocks=blocks,
             owners=owners,
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
@@ -373,6 +360,9 @@ class DeviceScheduleModel(CompositionModel):
             figurations=figurations, harmonic_grid=harmonic_grid, blocks=blocks,
             brief=brief, metre=brief.metre,
         )
+        assert_body_sounds_as_planned(
+            grid=harmonic_grid, body=body, key_journey=key_journey,
+            metre=brief.metre, max_root_run=brief.body_max_root_run)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
                          owner_schedule=owners)
 

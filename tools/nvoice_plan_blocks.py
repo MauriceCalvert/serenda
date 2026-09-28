@@ -4,11 +4,11 @@ was BUILT with, re-derived by HEAD's own functions and PROVED against the plan, 
 `FormalPlan` carries none of the first five, and census items (iii)-(v) need them (prelude_voices.md sec 10 S0,
 N=2 census). `device_blocks` re-runs the prefix of `DeviceScheduleModel.build_spans` that makes them, from the
 same inputs the planner handed it: the tiling with the spine's required seams, the probe cell off its own salted
-stream, the phrased body roots off a FRESH content stream (formal_planner makes the stream fresh and
-`plan_phrased_body` is its first consumer), and `plan_break` over the plan's own key journey (`plan.key_areas`,
-the post-align journey build_spans received). It does NOT read `emit_plan_tree`'s tiling, which omits the
-climax widen. The owner schedule is then re-derived by production's own `plan_owner_schedule`
-(planner.device_schedule_owner) over those post-plan_break blocks, with the arguments build_spans hands it.
+stream, and `plan_body_roots` -- build_spans' own prefix (#0527): `plan_break` over the plan's own key journey
+(`plan.key_areas`, the post-align journey build_spans received), then the phrased body roots off a FRESH content
+stream (formal_planner makes the stream fresh and the phrased body is its first consumer). It does NOT read
+`emit_plan_tree`'s tiling, which omits the climax widen. The owner schedule is then re-derived by production's own
+`plan_owner_schedule` (planner.device_schedule_owner) over those post-plan_break blocks, with the arguments build_spans hands it.
 
 A RE-DERIVATION MUST PROVE ITSELF, so three self-checks are ASSERTED on every plan: (a) the blocks tile exactly
 the bars the plan's figuration spans cover; (b) every figuration span lies inside exactly one block; (c) the
@@ -47,19 +47,17 @@ from typing import Mapping, Sequence
 from common.constants import FIGURATION_LEAD_BASS, FIGURATION_LEAD_SOPRANO, SEED_CONTENT_VARIANT_SALT
 from common.domain import FigurationSpec
 from common.domain_span_texture import OwnerSchedule
-from composition_model.device_schedule_break import plan_break
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_geometry import recipes, tiled_blocks
 from composition_model.device_schedule_model import _CELL_RNG_SALT, DeviceScheduleModel
 from composition_model.device_schedule_solo import solo_lead_role
+from composition_model.device_schedule_sounding_roots import plan_body_roots
 from composition_model.device_schedule_spine import has_journey_spine, spine_required_boundaries
 from device_schedule.device_schedule_contract import swap_period
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from nvoice_plan_read import DONE, PlanRead
 from planner.break_plan import BreakPlan
 from planner.device_schedule_owner import migrated, plan_owner_schedule, press_bar, swap_roles, two_voice_clock
-from planner.harmonic_grammar import TONIC_CLOSE
-from planner.phrase_plan import plan_phrased_body
 
 Block = tuple[int, int, str]   # (start_bar, bars, device), as tiled_blocks and plan_break state it
 
@@ -131,13 +129,12 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
     body_bars = sum(bars for _s, bars, _d in tiled)
     assert body_bars, f"device_blocks: {read.genre} seed {read.seed} tiles no body bar"
     journey = list(plan.key_areas)
-    roots, _phrases = plan_phrased_body(
-        start_bar=tiled[0][0], bars=body_bars, key_journey=journey,
-        rng=random.Random(brief.seed + SEED_CONTENT_VARIANT_SALT), terminal_close=TONIC_CLOSE,
-        max_root_run=brief.body_max_root_run)
-    blocks, body_roots, climax, liquidation, break_plan = plan_break(
+    body = plan_body_roots(
         blocks=tiled, probe=draw_cell(brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT)),
-        key_journey=journey, home=brief.home_key, total_bars=plan.total_bars, body_roots=roots, brief=brief)
+        key_journey=journey, cadences=list(plan.cadences), brief=brief, total_bars=plan.total_bars,
+        content_rng=random.Random(brief.seed + SEED_CONTENT_VARIANT_SALT))
+    blocks, body_roots, climax, liquidation, break_plan = (
+        body.blocks, body.roots, body.climax, body.liquidation, body.break_plan)
     schedule = plan_owner_schedule(
         blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=plan.total_bars,
         migration=break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)

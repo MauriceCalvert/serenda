@@ -184,15 +184,24 @@ motion is the moving harmony's alone). The offending bars were `state`-develop *
 repeats — the develop schedule's premise "a marching bar never repeats" (`develop_schedule.py`) is
 false when the harmony does not move.
 
-**Ruling (operator 2026-08-16): the body progression takes no identical adjacent chord.** The fix
-is in the harmony, not the figure — the alternative (re-voicing a held chord in the figure, the WTC
-C-major technique) was set aside. Mechanism: `harmonic_grammar._forbidden_next` / `_violates_tail`
-take a `max_root_run` cap on the longest run of one root; the shared default is **2** (Bach's own
-tail — `same→same` 0.184, prolongation first-class at 0.147 — so every other genre is
+**Ruling (operator 2026-08-16): the body progression takes no identical adjacent chord.** The fix is
+in the harmony, not the figure — the alternative (re-voicing a held chord in the figure, the WTC
+C-major technique) was set aside. Mechanism: `harmonic_grammar_sampler._violates_tail` (the walk's
+per-bar filter `harmonic_grammar._blocked` and the lookahead `fixed_roots.legal_after` both read it,
+#0527) takes a `max_root_run` cap on the longest run of one root; the shared default is **2**
+(Bach's own tail — `same→same` 0.184, prolongation first-class at 0.147 — so every other genre is
 byte-identical), and the device-schedule **body** passes **1** (`brief.body_max_root_run`, set in
 `prelude.yaml`, threaded through `plan_phrased_body`). The invention keeps the default 2 and is
 byte-identical. This **deliberately overrides** Bach's prolongation on the prelude path, accepted
 because the engine cannot render a held chord without a literal repeat.
+
+*(#0527, 2026-09-28: the law now binds the roots that SOUND, not the degrees the walk planned. It
+reads each bar as its root SET in pitch classes — so a key seam compares what sounds, and a minor 6
+or 7 carries the semitone the #0360 quality draw may raise it by (`planner.fixed_roots.root_set`) —
+and the bars later passes fix (the final prep's V/V and V, each voiced seam's pivot, the gather's
+arc) are stated to the walk as fixed roots before it draws
+(`composition_model.device_schedule_sounding_roots`). Only the gather's authored held V7 is exempt.
+Single-key walks read exactly as they did in degrees.)*
 
 **Required a companion fix (#0179 seam drift).** Forcing harmonic motion moves more spans across
 key-area seams, which exposed a latent bug: the VM holder voice mints its degree in the grid
@@ -306,7 +315,10 @@ below still records the intended full wiring; not all of it is landed — see §
    no-repeat rule; the prelude passes 1) and the terminal-home contract (#0053), neither of which the
    `journey_progression.py` v1 fill had. That module was a standalone adapter, never called, and was
    DELETED 2026-09-14 rather than wired — wiring it would have regressed both invariants. The
-   quality-to-goal shaping of §1.3 still replaces the current fill later.)*
+   quality-to-goal shaping of §1.3 still replaces the current fill later. Since #0527 the device
+   schedule's body no longer plans a terminal-home (5, 1) that the final prep then overwrote: it
+   passes an OPEN terminal close and states the tail that sounds — the prep's V/V and V, or the
+   gather's V7 … I arc — as fixed roots, (5, 1) only where neither sounds.)*
 
 **The real remaining piece — device-tiling / phase ALIGNMENT (the substantive subordination).**
 Building the adapters surfaced the constraint: the figuration seats per device BLOCK, and a key may

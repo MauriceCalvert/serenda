@@ -228,7 +228,7 @@ def plan_episode_progression(
     the episode is a MID-piece span whose figure tiles one cell per chord:
 
       * ``max_root_run=1`` -- the harmony must move every half-bar, exactly the
-        device-schedule body's contract (`harmonic_grammar_sampler._forbidden_next`): the
+        device-schedule body's contract (`harmonic_grammar_sampler._violates_tail`): the
         spun/tiling figure has no cross-bar variation, so a held root renders as a repeated
         cell. This also switches the grammar's `same` (prolongation) OFF, which is right
         here: a held chord is the very tile we are removing.

@@ -2058,9 +2058,10 @@ step 5's four checks, that gate and `validate_cadence_invariants` run; the cover
 no `close_bars` (the appended final's own `CadenceSpec` owns its bars); `assert_body_lands_on_tonic`
 stays DORMANT — the tree's dominant preparation (`_apply_dominant_prep`, V/V → V on the two body
 bars before a final that is not self-prepared, which a retrieved Bach final is not) means the body
-ends on the DOMINANT PREP and the appended final resolves it; the tonic handover §4.5 describes
-belongs to the unbuilt lead-in engine (§5.4–§5.9), not to the 2-bar retrieved close. `ClosePlan`
-was still drawn and still narrowed `--bars`, but the appended range is the final's own span, so the
+ends on the DOMINANT PREP and the appended final resolves it (a device-schedule gather ending takes
+no prep: its V7 … I arc is the approach, and the body walk plans either tail as fixed roots, #0527);
+the tonic handover §4.5 describes belongs to the unbuilt lead-in engine (§5.4–§5.9), not to the
+2-bar retrieved close. `ClosePlan` was still drawn and still narrowed `--bars`, but the appended range is the final's own span, so the
 request was not exact (finding #0346). *(Since #0346, 2026-09-15: `ClosePlan` is not drawn at plan
 time; `--bars` and the mined route narrow by the final's own span, drawn off its own seeded stream —
 §4.4 AS BUILT.)*

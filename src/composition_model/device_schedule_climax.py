@@ -4,8 +4,12 @@ and what its harmony does.
 Split out of ``device_schedule_model`` (M008): the model orchestrates the whole body, and the
 climax panel is one cohesive concern -- the mined diminution-wave law (`planner.climax_placement`
 answers WHERE), the sustain that gives a lone far-point arrival room to crest (#0207 phase 2), and
-the descending-fifths motion that keeps the widened panel from padding into a literal repeat. All of
-it is a pure function of the tiling, the drawn cell and the planned roots (A005): no RNG.
+the descending-fifths motion that keeps the widened panel from padding into a literal repeat. The
+placement and the sustain are a pure function of the tiling and the drawn cell and run BEFORE the
+body walk, reading no root; the panel's root rewrite (`sequence_climax_panel`) is a pure function of
+the walked roots and that settled tiling and runs AFTER it (#0527:
+`device_schedule_sounding_roots.plan_body_roots`, so the walk plans against the final tiling). No
+RNG (A005).
 """
 from __future__ import annotations
 
@@ -102,12 +106,25 @@ def _sequence_climax_panel(
     return tuple(roots)
 
 
+def sequence_climax_panel(
+    *, body_roots: tuple[int, ...], blocks: list[tuple[int, int, str]], climax: "int | None",
+) -> tuple[int, ...]:
+    """The body's roots with the climax panel's repeats broken (`_sequence_climax_panel`), or unchanged
+    with no panel. Runs AFTER the walk, over the tiling the walk planned against (#0527: the tiling is
+    settled before the walk so the walk can read the families the grid passes fire on); under the
+    one-root-per-bar body it has nothing to break, because the walk never plans one root twice."""
+    if climax is None:
+        return body_roots
+    return _sequence_climax_panel(body_roots=body_roots, panel=blocks[climax], body_start=blocks[0][0])
+
+
 def plan_and_sustain_climax(
     *, blocks: list[tuple[int, int, str]], probe, key_journey: list[tuple[int, str]],
-    home: str, total_bars: int, body_roots: tuple[int, ...],
-) -> tuple[list[tuple[int, int, str]], tuple[int, ...], "int | None", "int | None"]:
-    """Place, sustain and harmonise the far-point climax and the terminal liquidation, returning the
-    (re-tiled blocks, panel-sequenced roots, climax index, liquidation index).
+    home: str, total_bars: int,
+) -> tuple[list[tuple[int, int, str]], "int | None", "int | None"]:
+    """Place and sustain the far-point climax and the terminal liquidation, returning the (re-tiled
+    blocks, climax index, liquidation index); the panel's harmony is `sequence_climax_panel`'s, after
+    the walk.
 
     THE DIMINUTION WAVE at the tonal far point (the slice's mined climax law -- NOT the motion
     preludes': their swells hold the running note value, so a drawn swell never diminishes;
@@ -125,31 +142,28 @@ def plan_and_sustain_climax(
 
     SUSTAIN + MOVE (#0207 phase 2): the shipped preludes walk tiles the far point as a lone 1-2 bar
     `D.modulate` arrival, too short for any tension carrier to crest. Widen it to a held panel, then
-    step any repeated panel root a fifth down so the harmony moves every bar -- the root-cause fix for
-    the literal repeat a widened static-root panel produces (see `_sequence_climax_panel`)."""
+    (after the body walk, `sequence_climax_panel`) step any repeated panel root a fifth down so the
+    harmony moves every bar -- the root-cause fix for the literal repeat a widened static-root panel
+    produces (see `_sequence_climax_panel`)."""
     climax: "int | None" = (
         climax_block(blocks=blocks, key_journey=key_journey, home=home, total_bars=total_bars)
         if can_diminish(cell=probe) else None
     )
-    return sustain_climax(
-        blocks=blocks, probe=probe, key_journey=key_journey, body_roots=body_roots, climax=climax)
+    return sustain_climax(blocks=blocks, probe=probe, key_journey=key_journey, climax=climax)
 
 
 def sustain_climax(
     *, blocks: list[tuple[int, int, str]], probe, key_journey: list[tuple[int, str]],
-    body_roots: tuple[int, ...], climax: "int | None",
-) -> tuple[list[tuple[int, int, str]], tuple[int, ...], "int | None", "int | None"]:
-    """The sustain half for a GIVEN climax block (None: no panel): the terminal liquidation, the
-    widened panel and its descending-fifths motion. Shared with the break plan
-    (device_schedule_break), which chooses the climax as a drawn SWELL at the block nearest the
-    swell's mined crest (operator decision 6) rather than at the far point -- a panel that never
-    diminishes (A3 REVISED)."""
+    climax: "int | None",
+) -> tuple[list[tuple[int, int, str]], "int | None", "int | None"]:
+    """The sustain half for a GIVEN climax block (None: no panel): the terminal liquidation and the
+    widened panel (its descending-fifths motion is `sequence_climax_panel`'s, after the walk). Shared
+    with the break plan (device_schedule_break), which chooses the climax as a drawn SWELL at the block
+    nearest the swell's mined crest (operator decision 6) rather than at the far point -- a panel that
+    never diminishes (A3 REVISED)."""
     liquidation: "int | None" = (
         liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
     )
     blocks = widen_climax_panel(
         blocks=blocks, climax=climax, liquidation=liquidation, key_journey=key_journey)
-    if climax is not None:
-        body_roots = _sequence_climax_panel(
-            body_roots=body_roots, panel=blocks[climax], body_start=blocks[0][0])
-    return blocks, body_roots, climax, liquidation
+    return blocks, climax, liquidation

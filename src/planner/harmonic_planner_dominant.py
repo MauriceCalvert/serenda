@@ -2,9 +2,10 @@
 
 Episode/figuration bars immediately before a full cadence are overridden to a
 V prolongation: the final close gets V/V then V, intermediate PACs one bar of
-V. Hoisted out of harmonic_planner (M008); the per-cadence zone selection and
-the stamping are split into keyword-only helpers so each stays under the M008
-function cap.
+V -- never a bar the caller marks `authored` (the device schedule's gather, whose
+arc is its own approach, #0527). Hoisted out of harmonic_planner (M008); the
+per-cadence zone selection and the stamping are split into keyword-only helpers
+so each stays under the M008 function cap.
 """
 
 from dataclasses import replace
@@ -34,20 +35,31 @@ _FIFTH_ABOVE = 7
 _PITCH_CLASSES = 12
 
 
+def takes_dominant_prep(*, cadence: CadenceSpec) -> bool:
+    """Whether *cadence* takes the dominant prep: a two-bar cadence that does not prepare itself (a
+    self-prepared template -- composta, doppia -- opens on its own pre-dominant, #0053). The one
+    predicate the prep pass reads and the device schedule's body planner reads to know which bars the
+    prep will sound (#0527)."""
+    return cadence.bars == 2 and cadence.template not in CADENCE_TEMPLATES_SELF_PREPARED
+
+
 def _prep_zone(
     *,
     cadence: CadenceSpec,
     is_final: bool,
     owner: dict[int, tuple[str, object]],
+    authored: frozenset[int],
     tracer: Tracer,
 ) -> list[int]:
     """The earliest-first bars this cadence's dominant prep should stamp.
 
-    Empty when the cadence is self-prepared or no episode/figuration bar
-    precedes it (both traced). The truncation of a final two-bar prep to a
-    single bar (an entry owns the earlier bar) is also traced here."""
+    Empty when the cadence is self-prepared, when the bar before it is AUTHORED (its harmony is an arc
+    the composition model writes itself -- the device schedule's pre-cadence gather, whose V7 ... I over
+    the pedal IS the approach; a prep there was never heard and only misled the passes that read it,
+    #0527), or when no episode/figuration bar precedes it (all traced). The truncation of a final
+    two-bar prep to a single bar (an entry owns the earlier bar) is also traced here."""
     c: CadenceSpec = cadence
-    if c.template in CADENCE_TEMPLATES_SELF_PREPARED:
+    if not takes_dominant_prep(cadence=c):
         # #0053: this cadence's own first bar opens on its pre-dominant
         # (composta, doppia), so a stamped dominant prep would feed
         # V -> IV (V/V -> IV for the final), the very retrogression
@@ -66,13 +78,14 @@ def _prep_zone(
     )
     zone: list[int] = []
     b: int = c.bar - c.bars
-    while len(zone) < prep_n and b >= 1 and owner[b][0] in ("episode", "figuration"):
+    while (len(zone) < prep_n and b >= 1 and owner[b][0] in ("episode", "figuration")
+           and b not in authored):
         zone.append(b)
         b -= 1
     if not zone:
         tracer.trace_decision(
             f"L2h Harmony: no episode bar before {c.cadence_type} at "
-            f"bar {c.bar} -- dominant prep skipped"
+            f"bar {c.bar} (or an authored arc owns it, #0527) -- dominant prep skipped"
         )
         return []
     if is_final and len(zone) < prep_n:
@@ -135,20 +148,22 @@ def _apply_dominant_prep(
     total_bars: int,
     bl: Fraction,
     tracer: Tracer = NULL_TRACER,
+    authored: frozenset[int] = frozenset(),
 ) -> list[Proto]:
     """Override episode bars before full cadences with a V prolongation.
 
     Final close: V/V then V (2 bars). Intermediate full cadences: one
     bar of V. Bars owned by entries are never overridden (the subject
     statement takes precedence); a cadence with no episode bar before
-    it gets no prep, and the skip is traced."""
+    it gets no prep, and the skip is traced. A cadence whose preceding bar is
+    *authored* (the device schedule's gather) takes none either (`_prep_zone`)."""
     out: list[Proto] = list(protos)
     for c in sorted(cadences, key=lambda c: c.bar):
         if c.bars != 2:
             continue  # HC arrives on V already
         is_final: bool = c.bar == total_bars
         zone: list[int] = _prep_zone(
-            cadence=c, is_final=is_final, owner=owner, tracer=tracer,
+            cadence=c, is_final=is_final, owner=owner, authored=authored, tracer=tracer,
         )
         stamps: list[tuple[int, Proto]] = _prep_stamps(
             zone=zone, protos=protos,

@@ -239,7 +239,9 @@ name because it receives what it always did — the piece, close included.
   not in `CADENCE_TEMPLATES_SELF_PREPARED`), which is the tree's operator-approved approach to the
   close since the retrieval landed. The body therefore ENDS ON THE DOMINANT PREPARATION and the
   close resolves it — the handover S4.5 was written for (a tonic body → a 3-bar tonic lead-in →
-  the departure) belongs to the unbuilt lead-in engine, not to the 2-bar Bach final.
+  the departure) belongs to the unbuilt lead-in engine, not to the 2-bar Bach final. *(#0527: on a
+  device-schedule gather ending the gather's V7 … I arc is the approach and no prep is stamped on
+  its bars; either tail is planned by the body walk as fixed roots, `device_schedule_sounding_roots`.)*
 * **`--bars N`** — unchanged and still not exact: the driver narrows the request by
   `ClosePlan.span_bars` (the S5.3 budget, 5+) while the built close appends `final.bars` (2–3),
   so `--bars 32` yields 29 (was 27 under the carve). Filed as finding #0346. **Corrected

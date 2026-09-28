@@ -803,6 +803,111 @@ precede a dominant-of-the-dominant (not V, not its own root), and what the bloom
 do with it -- as the harmonic-walk campaign's work (#0404 class), together with (b). Until then G/1's and
 G/20's `literal_repeat` errors stand -- tracked as finding #0527 (filed with the operator's approval, 2026-09-28).
 
+**#0527 -- the walk plans the roots that SOUND (designed and built 2026-09-28, branch `s/f0527-tail-roots`).**
+*The defect, re-measured* (master `6c5aea948`, `prelude` + `toccata_prelude` seeds 1-30, organ, 59 pieces, a
+fresh baseline and a planning dump; the finding's evidence folder was deleted the same day). Judged on what
+sounds -- a bar's LAST slot against the next bar's first, in pitch classes -- 40 barlines in 31 pieces repeat a
+root; outside the gather's authored hold (V7 x2 over the pedal, by design) **32 in 25 pieces**, only 8 of them
+the finding's (a): (a) the walked ii bloomed to V/V before the prep's V/V, 8 (the bloom fires because the prep
+stamps BOTH its bars `root_degree=5`, so any ii before its V/V blooms); a key seam compared in raw degrees, 10
+interior + 1 tail (toccata C/28); the SEAM PIVOT, 9, all toccata (a voiced seam re-roots its last outgoing bar
+to V/incoming: 5 times the walk then drew V of the new key, 3 times the walk had drawn ii before it, once a
+bloom then a pivot); a close appended verbatim onto a neighbouring fixed root, 2 (F/6, F/17: the region
+before the prep closed on the V/V's root); the gather's entry, 2 (G/20 b15, a one-bar region's close on the
+V7's root; C/12 b15, the half-bar clock reading the prep's V/V -- never heard, the gather overwrites it -- as
+the next downbeat). Both ERRORs are among them: G/1 b25 is (a); **G/20's is the interior bloom-then-pivot at
+b3-5, not a tail key seam** as the finding said. Structure (60 plans): every final is two bars, so the prep
+always fires; the last two body bars are home 60/60; gather bars are home 14/14; 27 of 198 seams are voiced;
+32 phrases have no free bar.
+*Corpus fact* (`data/mined/motion_preludes/decorated`, 20 pieces, 476 barlines): an IDENTICAL chord on adjacent
+bars outside a pedal is not idiomatic -- 0 repeated V/V, 0 repeated pre-dominant, the root carries across 0 of
+31 confident seams outside a pedal. The final V/V (major II or vii/V) is in the approach of 11 of 20, immediately
+before the final V in 8; it is preceded by IV/iv with 4 -> #4 IN THE BASS 7, i 2, VI 1, vi 1, and ii on the same
+root WITHIN one bar once (BWV 937 b15) -- never V, never vii, never the V/V's root across a barline.
+*The design, as built* (three blind critics attacked the first draft before code: the #0360 re-root, an OPEN
+fallback, the approach law, stamp-on-stamp collisions and M008 were theirs):
+1. **The walk's state is the sounding pitch class** (`harmonic_grammar`, `harmonic_grammar_sampler`): the move is
+   scored from the root that sounded and the run and alternation laws compare ROOT SETS -- a bar's natural pc,
+   plus the semitone above on a minor 6 or 7, which the quality draw may raise after the walk (#0360,
+   `fixed_roots.root_set`). Inside one key the sets are equal or disjoint, so every single-key walk is
+   unchanged (screened: 14,400 of 14,400 walks identical to the degree walk).
+2. **Fixed roots** (`planner.fixed_roots`, `device_schedule_sounding_roots`): every body bar a later pass fixes
+   reaches the walk as a `FixedRoot`, through the predicate the pass itself fires on -- the final prep
+   (`takes_dominant_prep`: V/V then V), each voiced seam's pivot (`voices_seam`, with `device_family` for the
+   outgoing texture: the outgoing supertonic), the gather (`gather_block_range`: V7, later V7s an authored
+   HOLD the run law does not count, then the tonic); with neither prep nor gather, the terminal contract (5, 1).
+   The walk states them verbatim and plans every other bar against them; a free bar before a run of stated
+   roots draws only what that run can legally follow (`fixed_roots.legal_after`, shared with the close draw).
+3. **The final approach is a law, not a list** (finding Q1): the bar before the final V/V sounds neither home V
+   nor vii, nor the V/V's root, nor a chord holding the natural of a pitch the V/V raises -- the root-position
+   V/V the prep stamps cross-relates with it, which is what blind Bob named on the refused attempt (C -> C#).
+   It leaves I, iii, vi in major and i, III in minor; the half-bar clock's second chord on that bar obeys it too.
+   IV is out though the corpus's commonest predecessor, because Bach's IV moves 4 -> #4 in ONE voice and the
+   prep's V/V is root position. ii -> V/V on one root is not admitted: the one-root-per-bar ruling binds the body.
+4. **Closes are drawn conditioned on the roots stated around them** (`phrase_close_fit`, the L021 support
+   precedent): a row whose sounding close breaks the run it abuts is not drawn. One run closes a phrase by
+   itself: the final prep's V/V -> V is V -> I of the home dominant, so a phrase in that key ending on it draws
+   no close (`closed_by_final_prep`; F/6, a one-bar C region before F's prep, whose only closing roots were home
+   V and the V/V's root). Any other empty support still refuses loudly (`_weighted`).
+5. **One owner per bar**: the gather writes its own arc, so the grid is told its bars are `authored` -- no prep
+   stamps them (its V/V there was never heard, only read by the clock) and no pivot arrives on them; nor does a
+   pivot arrive on the prep's V/V (the imitative `_cadence_joint` precedent: the approach is the joint). This
+   changes none of the 27 measured pivots.
+6. **Order**: `plan_break` reads no root and now runs before the walk, so the walk reads the final tiling;
+   `_sequence_climax_panel` runs after it and has nothing to break under the one-root body.
+7. **The guard** (`device_schedule_sounding_guard`, D010): after the gather every body downbeat must root on
+   what was planned (a fixed root's pc, or a walked degree's root set) and no barline may repeat a root beyond
+   `body_max_root_run`, except inside the gather's hold. A pass that re-roots a bar behind the walk's back now
+   refuses the piece instead of sounding a duplicate.
+*Not addressed* (CLAUDE.md "Designing"; each needs its own design and the operator's word): (i) interior applied
+dominants -- the seam pivot and the sequence bloom keep today's approach (baseline: 16 of 27 pivots preceded by
+the natural of the pitch they raise, 10 of 28 blooms by vii or IV) and the pivot's resolution (2 of 27 reach the
+new tonic; replayed Eb/23 b24 -> b25 resolves to IV); the lasting cure is the walk PLANNING every applied dominant
+(the cello's `secondaries` route); (ii) the body -> retrieved-final junction: the prep's V meets a Bach final that
+the grid labels IV|V whatever its gesture opens on (V -> IV, #0048's accepted retrogression, or V -> V); (iii)
+the prep's V/V is root position where Bach's sits over #4 -- the voicing is the lasting cure for (3)'s narrowed
+approach.
+*Predictions, written before the one confirming compose* (the same 59 pieces; the walk replayed offline on the
+60 dumped plans, exactly as composed, since the phrased body is the content stream's first consumer):
+P1. Every other genre byte-identical in `.note` (screen: invention, prelude_arch and a solo-line prelude, before
+and after in this checkout). P2. Every device-schedule piece moves (the replay: 638 of 1,412 planned roots
+change, 0 of 60 plans identical); 0 checker errors -- G/1's and G/20's `literal_repeat` gone -- and no new one;
+the guard holds in all 59. P3. 0 barlines repeat a root outside a gather's hold, last-slot and downbeat readings
+alike. P4. The bar before the final V/V (46 prep endings): home I 15, iii 13, vi 17, and F/6's C-region B-dim
+(both genres); no prelude second chord there is home V, vii, or holds home 4. P5. The 14 gathers keep their arc;
+the bar before never sounds home V. P6. `closed_by_final_prep` fires in F/6 only (both genres). P7. The voiced
+seams are the same 27. [refuted by: another genre moving; a checker error; a guard refusal; a repeated root outside
+a hold; a V, ii, IV or vii before a final V/V; a different voiced-seam set]
+*The one confirming compose, read (2026-09-28; same seeds, organ; the predictions re-derived on the final code
+first -- the replay gave the same numbers).* **P1 held**: 15 of 15 pieces byte-identical (invention, prelude_arch,
+sinfonia, duetto seeds 1-3, violin and cello preludes seeds 1-2; minuet is shelved; invention seed 3's designed
+development-draw refusal identical before and after). **P3 held**: 0 barlines repeat a root outside a gather's hold,
+last-slot and downbeat alike (baseline 32 in 25 pieces; the gather's 8 authored holds unchanged). **P4 held**
+exactly as the replay counted -- home I 15, iii 13, vi 17, and F/6's C-region B-dim in the `prelude` only (the
+prediction's "(both genres)" was a slip; the replay itself counted one). **P5, P6, P7 held**: the 14 gathers keep
+their arc and never follow home V; `closed_by_final_prep` fires in F/6 of both genres only; 27 pivots, and every
+composed downbeat is the replayed plan's root (0 of 1,412 differ). **P2 held in part**: every piece moves (13.4% to
+88.9% of its notes, median 40.3%); G/1's and G/20's errors are gone; the guard held in all 60 -- toccata G/26, which
+refused on master (a companion draw, content-dependent), now composes clean. **P2 is REFUTED by one new ERROR**:
+toccata F/10 b10 `literal_repeat`, the leaping bass D3-F3 x3 over b10-12 (B dim -> Dm -> F in C, roots rising by
+thirds, each pair sharing two tones). Diagnosis: not the walk's -- master's F/10 has a rising-third chain on the same
+bars (C -> E -> G), and same-direction third chains are as common before as after (57 in 59 pieces, 52 in 60). The
+mechanism is `spun_leapbass._strike_order`, which ranks each strike by its move from the previous one only, so over
+two chords sharing two tones it ping-pongs between them. Master does it everywhere: two-pitch-class bass
+alternations of 5+ strikes, 17 in toccata seeds 1-30 and 32 in seeds 31-90 (22 after the change); master's own G/20
+error at b2 was one. Bach's leaping bass never does (BWV 850, canonical.db movement 1569: every bass alternation of
+5+ strikes -- 5, 5, 10, 9, 5 -- is an OCTAVE bounce on one pitch class; no two-pitch-class alternation reaches even
+4 strikes). A leapbass rule at 850's bound would move 92 strikes (3.8% of the toccata bass) in 17 of 30 pieces --
+its own change, predicted and Bob-gated, not a repair inside this one.
+*Bob, blind* (one isolated reader per piece, `.note` only): Bb/1 and 006 (Bm, seed 2366) -- the two the operator
+approved by ear today -- **FIT**; toccata G/20, G/1, F/6 and prelude F/6, Eb/23 NOT FIT. *Chaz* traced all 54 named
+faults: none has its mechanism in the #0527 code; 31 are pre-existing (the same bars byte-identical, or the same
+fault on master), 23 mixed -- a standing mechanism fired where the change re-drew roots: the A-B-A-B root
+alternation the law admits (only the fifth bar is refused) under a figure that is a function of its root, so two
+roots alternating are two bars alternating (Bb/1 b9-12, Eb/23 b15-27); literal bar returns (#0415 class; G/1 has 7
+before and after, moved); the interior applied dominants' unplanned approach (not addressed (i) above: a pivot
+carries no approach law, toccata F/6 b7-8); the per-bar seat that loses the high register after new roots (F/6).
+
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
 tonic-pedal openings are 846 (tonic held 2 bars), 861 (2.2), 860 (2.5, re-struck in octave eighths),

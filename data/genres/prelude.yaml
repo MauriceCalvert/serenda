@@ -29,6 +29,9 @@ register_slice:      preludes
 # the repeat makes the harmony move and the surface move with it. This overrides Bach's first-class
 # prolongation (same->same 0.184) on this genre deliberately -- the alternative, re-voicing a held
 # chord in the figure, was set aside. Every genre that omits this keeps the mined default of 2.
+# Since #0527 the law binds what SOUNDS: the walk reads roots as pitch classes across key seams and
+# plans against the bars later passes fix (the final prep's V/V and V, each voiced seam's pivot, the
+# gather's arc), so none of them repeats a root either; only the gather's authored held V7 is exempt.
 body_max_root_run:   1
 # The invariant cell is a tiled FIGURE, drawn from this slice's own MINED cell vocabulary
 # (`motion_preludes_cells.yaml`) -- the same source `prelude_arch` uses. The retired subject

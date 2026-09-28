@@ -3,7 +3,8 @@ UNDER them (prelude_break_plan.md S5.3 A2/A3/A4/A5).
 
 Held apart from `device_schedule_model` (at the M008 cap) as `device_schedule_spine` and
 `device_schedule_climax` are: the model's `build_spans` calls ONE function here in place of the
-old climax call, and reads the plan's migration and seam off the returned object. A schedule_type
+old climax call (through `device_schedule_sounding_roots.plan_body_roots`, BEFORE the body walk since
+#0527), and reads the plan's migration and seam off the returned object. A schedule_type
 that ships no break grammar (data/mined/<schedule_type>/break_grammar.yaml) keeps the far-point
 climax default and an empty plan -- byte-identical, the `has_journey_spine` pattern.
 
@@ -86,16 +87,16 @@ def planned_break(
 
 def plan_break(
     *, blocks: list[tuple[int, int, str]], probe: GestureCell, key_journey: list[tuple[int, str]],
-    home: str, total_bars: int, body_roots: tuple[int, ...], brief: ResolvedBrief,
-    tracer: Tracer = NULL_TRACER,
-) -> tuple[list[tuple[int, int, str]], tuple[int, ...], "int | None", "int | None", BreakPlan]:
+    home: str, total_bars: int, brief: ResolvedBrief, tracer: Tracer = NULL_TRACER,
+) -> tuple[list[tuple[int, int, str]], "int | None", "int | None", BreakPlan]:
     """Draw the break plan, then place the climax under it. Returns what plan_and_sustain_climax
-    returns plus the plan."""
+    returns plus the plan. It reads no root: it runs BEFORE the body walk, so the walk plans against the
+    final tiling (#0527), and the panel's harmony is `sequence_climax_panel`'s, after the walk."""
     plan: BreakPlan = planned_break(brief=brief, total_bars=total_bars, blocks=blocks)
     if plan is NO_BREAK_PLAN:
         return (*plan_and_sustain_climax(
             blocks=blocks, probe=probe, key_journey=key_journey, home=home,
-            total_bars=total_bars, body_roots=body_roots), NO_BREAK_PLAN)
+            total_bars=total_bars), NO_BREAK_PLAN)
     swell = plan.event("swell")
     climax: "int | None" = (
         swell_block(blocks=blocks, crest_bar=swell.bar, total_bars=total_bars)
@@ -108,9 +109,9 @@ def plan_break(
         + (" (swell: no eligible block, not realised)" if swell is not None and climax is None else "")
         + ("" if migration is None or _in_swap_ground(blocks=blocks, bar=migration.bar)
            else " (migration: no swap ground at its bar, not realised)"))
-    blocks, body_roots, climax, liquidation = sustain_climax(
-        blocks=blocks, probe=probe, key_journey=key_journey, body_roots=body_roots, climax=climax)
-    return blocks, body_roots, climax, liquidation, plan
+    blocks, climax, liquidation = sustain_climax(
+        blocks=blocks, probe=probe, key_journey=key_journey, climax=climax)
+    return blocks, climax, liquidation, plan
 
 
 def seam_bars(*, plan: BreakPlan, blocks: list[tuple[int, int, str]]) -> frozenset[int]:

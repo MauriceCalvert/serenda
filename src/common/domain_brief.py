@@ -245,12 +245,15 @@ class ResolvedBrief:
     # shared `bowed_prelude`, cello_prelude_passage.md S5.3). "" = none, which the passage engine REFUSES
     # (L021: no default slice).
     walk_grammar:           str = ""
-    # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
-    # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
-    # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to
-    # the chord root and resets its rotation each bar, so a repeated root renders as a literally
-    # identical bar that no develop mode can vary; forbidding two identical adjacent roots makes the
-    # harmony move every bar and the surface move with it. Read from the genre YAML `body_max_root_run:`.
+    # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar_sampler.
+    # _violates_tail). Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre
+    # that does not set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure
+    # re-seats to the chord root and resets its rotation each bar, so a repeated root renders as a
+    # literally identical bar that no develop mode can vary; forbidding two identical adjacent roots
+    # makes the harmony move every bar and the surface move with it. Since #0527 the law binds the roots
+    # that SOUND: pitch-class root sets across key seams, and the bars later passes fix (the final prep,
+    # the seam pivots, the gather's arc) stated to the walk as fixed roots -- only the gather's authored
+    # held V7 is exempt. Read from the genre YAML `body_max_root_run:`.
     body_max_root_run:      int = 2
     # WHERE the piece's invariant cell comes from -- `subject_generator` (the 2026-07-13 law's
     # kopfmotiv search) or `mined` (the slice's own cell vocabulary,

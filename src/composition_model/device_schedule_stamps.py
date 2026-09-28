@@ -11,8 +11,9 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    reach and the chord roots are the grid's. It also carries the develop opening lift;
 3. WHICH bars the figure BREATHES on (P1a), drawn off the measured slice population, replacing
    `spun_elaboration`'s authored `bar % 3`. The ONE pass here that consumes ``content_rng``, and
-   the second consumer of that stream after the phrased body (`plan_phrased_body`), so moving it
-   re-rolls every relief draw;
+   the second consumer of that stream after the phrased body (`plan_phrased_body`, inside
+   `device_schedule_sounding_roots.plan_body_roots` since #0527), so moving it re-rolls every relief
+   draw;
 4. the moving peer's per-bar RHYTHM (peer_rhythm_grammar.md): a per-piece density off the mined
    population tilts the metre's slot rates, then each bar's peer slots are drawn on the peer's
    own stream and carried on every dialogue span; the seam lift is the break plan's;

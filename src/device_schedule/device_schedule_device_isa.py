@@ -62,8 +62,9 @@ _SPUN: str = FIGURE_FAMILY_DIALOGUE
 # the deleted mechanism is unaffected -- 1.000 is outside every reading of the corpus -- and the
 # numbers are left as the record of what was measured when the cycle was cut.
 #
-# The body's roots are now planned ONCE for the whole piece by
-# `planner.harmonic_grammar.plan_grammar_progression` and SLICED per device -- the same
+# The body's roots are now planned ONCE for the whole piece by the phrased grammar walk
+# (`composition_model.device_schedule_sounding_roots.plan_body_roots` -> `planner.phrase_plan.
+# plan_phrased_body`, against the roots later passes fix, #0527) and SLICED per device -- the same
 # plan-once-slice-per-span shape `fortspinnung_layout._wheel_spans` already uses, which is what
 # lets the shared mutable cursor go entirely. A device is handed the slice it owns; it never
 # derives harmony for itself.
@@ -129,6 +130,15 @@ def realise_device(
                   contract=contract)
 
 
+def device_family(*, recipe: DeviceRecipe, contract: str) -> str:
+    """The figure family every span of a *recipe* device wears under *contract*: the held pedal for a
+    pedal device, else its spin texture (`spin_family`). A pure function of the recipe, so the body
+    planner reads it before any span exists -- the seam pivot fires by the outgoing bar's family, and the
+    walk must know where it will (#0527)."""
+    return FIGURE_FAMILY_PEDAL if recipe.policy == POLICY_PEDAL else spin_family(
+        contract=contract, recipe_family=recipe.figure_family, default=_SPUN)
+
+
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], owners: tuple[str, ...],
@@ -143,7 +153,7 @@ def _spin(
     # (default dialogue) on the swap dialogue, the leaping bass on a fixed-division piece
     # (device_schedule_contract, prelude_break_plan.md B1a). Whether the swap runs is the owner
     # schedule's (the contract zeroes it there).
-    family: str = spin_family(contract=contract, recipe_family=recipe.figure_family, default=_SPUN)
+    family: str = device_family(recipe=recipe, contract=contract)
     if recipe.swap_period_bars is not None:
         modes: tuple[str, ...] = develop_plan if develop_plan is not None else (recipe.develop,) * bars
         assert len(modes) == bars, (

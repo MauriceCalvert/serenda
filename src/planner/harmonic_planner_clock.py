@@ -12,11 +12,12 @@ first half and a second chord Y, drawn here, takes the second. Four corpus facts
     bar that already carries an AUTHORED whole-bar function keeps it: the cadence's dominant prep,
     an applied V/V, a seam pivot, a Picardy tonic -- those passes run first and this one only reads
     their marks. A pedal bar holds too (the VM's pedal render is bar-based).
-  * WHAT Y is: drawn among the local key's diatonic degrees, never X (no change) and never the next
-    downbeat's root Z (a chord held over the barline re-seats the figure onto the chord it just
-    left), each weighted by the mined within-bar move X->Y times the mined landing Y->Z. The landing
-    is what makes the second chord usually the next downbeat's dominant (0.38 of the corpus's moves)
-    without a rule that it must be.
+  * WHAT Y is: drawn among the local key's diatonic degrees, never one whose ROOT SET meets X's (no
+    change) or the next downbeat's Z's (a chord held over the barline re-seats the figure onto the
+    chord it just left) -- the set, not the natural pc, because the quality draw may raise a minor 6
+    or 7 a semitone (#0360, `fixed_roots.root_set`, #0527) -- each weighted by the mined within-bar
+    move X->Y times the mined landing Y->Z. The landing is what makes the second chord usually the
+    next downbeat's dominant (0.38 of the corpus's moves) without a rule that it must be.
   * WHICH Y the context ADMITS (the B3 refit, design (g)). At a KEY SEAM -- the next downbeat in
     another local key -- Y is a PIVOT, its triad inside the incoming key too: Bach's bar before a key
     change splits as often as any bar, and its second chord is diatonic to both keys in 0.59 of them
@@ -25,6 +26,9 @@ first half and a second chord Y, drawn here, takes the second. Four corpus facts
     split: 0.13 of Bach's consecutive split bars (0.06), 0.17 of preludes3's. The ticket is thrown over
     every option as before; an admitted draw stands where it fell, an excluded one is re-mapped onto
     the admitted mass (`half_bar_clock.drawn_admitted`), and a bar with no admitted second chord holds.
+    Before the final prep's V/V (#0527) Y is only a chord the final approach admits
+    (`fixed_roots.final_approach`: never home V or vii, the V/V's root, or a chord holding the natural
+    of a pitch the V/V raises) -- the walk plans that bar's downbeat under the same law.
 
 It runs AFTER every functional pass and BEFORE resolve, so the bar-level walk, the phrase closes and
 the authored dominants are exactly what they were; only a plain bar's second half is new.
@@ -35,6 +39,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_PEDAL
+from planner.fixed_roots import approach_admits, final_approach, root_set
 from planner.half_bar_clock import ClockContext, drawn_admitted, move_class
 from planner.harmonic_grammar_sampler import _fold
 from planner.harmonic_planner_proto import Proto
@@ -77,17 +82,19 @@ def second_degree(
     *, proto: Proto, landing: Proto, clock: ClockContext, before: "int | None" = None,
 ) -> "int | None":
     """The second half's root degree in the bar's local key, or None where the context admits none (the
-    bar then holds). The options are every diatonic degree but the bar's own root and the next
-    downbeat's (*landing*'s), weighted by the mined within-bar move times the mined landing; ONE ticket
-    off the clock's stream is thrown over all of them, and `_admits` decides which the context admits
-    (*before*: the root pc of the previous bar's second chord, None where that bar did not split)."""
+    bar then holds). The options are every diatonic degree whose root set meets neither the bar's own
+    roots nor the next downbeat's (*landing*'s, `_proto_roots`), weighted by the mined within-bar move
+    times the mined landing; ONE ticket off the clock's stream is thrown over all of them, and `_admits`
+    decides which the context admits (*before*: the root pc of the previous bar's second chord, None
+    where that bar did not split)."""
     x_pc: int = proto_root_pc(proto=proto)
     z_pc: int = proto_root_pc(proto=landing)
     pcs: tuple[int, ...] = natural_scale_pcs(key=proto.local_key)
+    taken: frozenset[int] = _proto_roots(proto=proto) | _proto_roots(proto=landing)
     options: list[tuple[int, int]] = [
         (d, clock.table.within.get(move_class(fold=_fold(pcs[d - 1] - x_pc)), 0)
          * clock.table.landing.get(move_class(fold=_fold(z_pc - pcs[d - 1])), 0))
-        for d in range(1, _DEGREES + 1) if pcs[d - 1] not in (x_pc, z_pc)]
+        for d in range(1, _DEGREES + 1) if not root_set(key=proto.local_key, degree=d) & taken]
     total: int = sum(w for _d, w in options)
     assert total > 0, (
         f"no second chord is reachable in {proto.local_key} from root pc {x_pc} into pc "
@@ -99,10 +106,25 @@ def second_degree(
     return drawn_admitted(options=options, admitted=admitted, ticket=ticket)
 
 
+def _proto_roots(*, proto: Proto) -> frozenset[int]:
+    """Every pitch class *proto* may be rooted on once resolved: an applied dominant's own root, else its
+    degree's root set -- the quality draw may raise a minor 6 or 7 a semitone (#0360), so a second chord
+    that avoids only the natural pc can still meet the next downbeat on one root (#0527)."""
+    if proto.secondary_target is not None:
+        return frozenset({proto_root_pc(proto=proto)})
+    return root_set(key=proto.local_key, degree=proto.root_degree)
+
+
 def _admits(*, degree: int, proto: Proto, landing: Proto, before: "int | None") -> bool:
     """Whether the context admits *degree* as the second chord: never the previous split bar's second
-    chord again, and at a key seam only a PIVOT, its natural triad inside the incoming key's collection."""
+    chord again; before the final prep's V/V only a chord its approach law admits (the bar before the
+    V/V sounds neither home V nor vii, nor the natural of a pitch the V/V raises -- `fixed_roots.
+    final_approach`, #0527: the walk plans the downbeat, this is the half after it); and at a key seam
+    only a PIVOT, its natural triad inside the incoming key's collection."""
     if natural_scale_pcs(key=proto.local_key)[degree - 1] == before:
+        return False
+    if landing.is_dominant_prep and landing.secondary_target is not None and not approach_admits(
+            approach=final_approach(home=landing.local_key), key=proto.local_key, degree=degree):
         return False
     if landing.local_key == proto.local_key:
         return True

@@ -8,7 +8,10 @@ interior cadence, and neither do we).
 
 Falsifiable, device schedule: the pass MUST voice a fifth-up figuration->figuration seam, and
 MUST NOT voice a dialogue/pedal seam (false relation), a non-fifth seam (wrong applied root), a
-seam abutting a cadence (the cadence owns its approach), or a non-seam bar.
+seam abutting a cadence (the cadence owns its approach), or a non-seam bar. `voices_seam` -- the one
+predicate the pass and the device schedule's body planner share (#0527) -- answers True on exactly
+the fifth-up spinning seam with an un-owned arrival; the pass leaves a seam whose ARRIVAL is the
+final prep's bar or an authored (gather) bar un-voiced, and the same seam with neither IS voiced.
 
 Falsifiable, imitative: each drawn grade MUST stamp its exact halves (light the last, approach
 V/(V of incoming) then V/incoming, dwell both), deceptive MUST stamp light, a seam a cadence joins
@@ -22,10 +25,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_PEDAL
 from common.testing.dto_builders import a_cadence_spec
 from planner.harmonic_planner_seam import (
     _apply_seam_applied_dominant,
     _apply_seam_applied_dominant_imitative,
+    voices_seam,
 )
 from planner.harmonic_planner_seam_grade import stamp_episode_seam
 from planner.harmonic_planner_proto import Proto
@@ -51,10 +56,13 @@ def _figuration_owner(total_bars: int, family: str = "spun_gesture") -> dict:
     return {b: ("figuration", spec) for b in range(1, total_bars + 1)}
 
 
-def _run(*, protos, journey, owner):
+def _run(
+    *, protos: list[Proto], journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
+    authored: frozenset[int] = frozenset(),
+) -> list[Proto]:
     return _apply_seam_applied_dominant(
         protos=protos, key_journey=journey, owner=owner,
-        total_bars=len(protos), bl=_BL,
+        total_bars=len(protos), bl=_BL, authored=authored,
     )
 
 
@@ -123,6 +131,77 @@ def check_leaves_already_dominant_seam_untouched() -> None:
     out = _run(protos=protos, journey=[(1, _HOME), (3, _DOM)],
                owner=_figuration_owner(3))
     assert out[1].secondary_target is None, "an existing dominant must be left alone"
+
+
+# ---------------------------------------------------------------------------
+# voices_seam, and the arrival an authored approach owns (#0527)
+# ---------------------------------------------------------------------------
+
+_NOT_A_FIFTH: str = "D"                  # D is not the dominant of C
+_ARRIVAL_BAR: int = 3                    # the fixture's seam: bar 2 (C) into bar 3 (G)
+_ELSEWHERE_BAR: int = 4                  # an authored bar that is NOT the arrival
+
+
+def check_voices_seam_answers_true_on_the_one_voiced_shape() -> None:
+    assert voices_seam(from_key=_HOME, incoming=_DOM, outgoing_family=FIGURE_FAMILY_GESTURE,
+                       arrival_owned=False)
+
+
+def check_voices_seam_refuses_each_disqualifier_alone() -> None:
+    """Each fixture changes ONE term of the voiced shape above, and each alone refuses the pivot."""
+    assert _NOT_A_FIFTH != _DOM
+    assert not voices_seam(from_key=_HOME, incoming=_NOT_A_FIFTH, outgoing_family=FIGURE_FAMILY_GESTURE,
+                           arrival_owned=False), "not a fifth-up modulation"
+    assert not voices_seam(from_key=_HOME, incoming=_DOM, outgoing_family=FIGURE_FAMILY_DIALOGUE,
+                           arrival_owned=False), "the dialogue peer would false-relate"
+    assert not voices_seam(from_key=_HOME, incoming=_DOM, outgoing_family=FIGURE_FAMILY_PEDAL,
+                           arrival_owned=False), "the pedal drone would false-relate"
+    assert not voices_seam(from_key=_HOME, incoming=_DOM, outgoing_family=FIGURE_FAMILY_GESTURE,
+                           arrival_owned=True), "an authored approach owns the arrival"
+
+
+def _seam_protos(*, arrival_is_prep: bool) -> list[Proto]:
+    """C I, C V | G I, G V: a fifth-up seam into bar 3. With *arrival_is_prep* bar 3 is the final
+    prep's V/V (the prep pass's stamp, `_prep_stamps`)."""
+    arrival: Proto = _proto(_ARRIVAL_BAR, _DOM, 1)
+    if arrival_is_prep:
+        arrival = replace(_proto(_ARRIVAL_BAR, _DOM, 5), secondary_target=dominant(key=_DOM),
+                          numeral_override="V/V", is_dominant_prep=True)
+    return [_proto(1, _HOME, 1), _proto(2, _HOME, 5), arrival, _proto(4, _DOM, 5)]
+
+
+_SEAM_JOURNEY: list[tuple[int, str]] = [(1, _HOME), (_ARRIVAL_BAR, _DOM)]
+
+
+def check_a_seam_into_the_final_prep_is_left_unvoiced() -> None:
+    """The prep's V/V is itself the joint: a pivot there would sound V before the V/V."""
+    protos = _seam_protos(arrival_is_prep=True)
+    out = _run(protos=protos, journey=_SEAM_JOURNEY, owner=_figuration_owner(len(protos)))
+    assert out == protos, "the seam bar before the final prep must stay exactly as planned"
+
+
+def check_a_seam_into_an_authored_bar_is_left_unvoiced() -> None:
+    """The gather's arc owns its own approach: a pivot there would sound V then V7 on one root."""
+    protos = _seam_protos(arrival_is_prep=False)
+    out = _run(protos=protos, journey=_SEAM_JOURNEY, owner=_figuration_owner(len(protos)),
+               authored=frozenset({_ARRIVAL_BAR}))
+    assert out == protos, "the seam bar before an authored arrival must stay exactly as planned"
+
+
+def check_the_same_seam_with_neither_is_voiced() -> None:
+    """Must reject: the seam the two fixtures above leave IS voiced when its arrival is neither the
+    prep nor authored -- even with another bar authored, since only the ARRIVAL's ownership counts,
+    and even over the prep's own V/V with only its `is_dominant_prep` mark taken off."""
+    prep_shaped: list[Proto] = _seam_protos(arrival_is_prep=True)
+    prep_shaped[_ARRIVAL_BAR - 1] = replace(prep_shaped[_ARRIVAL_BAR - 1], is_dominant_prep=False)
+    seam_index: int = _ARRIVAL_BAR - 2
+    for protos in (_seam_protos(arrival_is_prep=False), prep_shaped):
+        for authored in (frozenset(), frozenset({_ELSEWHERE_BAR})):
+            out = _run(protos=protos, journey=_SEAM_JOURNEY, owner=_figuration_owner(len(protos)),
+                       authored=authored)
+            seam: Proto = out[seam_index]
+            assert (seam.secondary_target, seam.numeral_override) == (_DOM, "V/V"), (authored, seam)
+            assert out[:seam_index] + out[seam_index + 1:] == protos[:seam_index] + protos[seam_index + 1:]
 
 
 # ---------------------------------------------------------------------------

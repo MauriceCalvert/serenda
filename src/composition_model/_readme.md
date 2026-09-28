@@ -41,9 +41,11 @@ branch in the pipeline.
   `device_schedule_vm_route.py` the routing seam into the recipe-driven realizer (the VM plan
   both spun-path Forms render through), `device_schedule_tree.py` the run's single indented
   `.trace` explanation, and the `cells / climax / currency / gather / gather_harmony / spine`
-  seams. The span-render loop is shared with `prelude_arch` and lives in
-  `realizer/span_render_loop.py`. The VM engine itself
-  lives in `src/device_schedule/`.
+  seams. `device_schedule_sounding_roots.py` is build_spans' prefix -- the break-plan tiling, the
+  roots later passes fix, then the body walk against them -- and `device_schedule_sounding_guard.py`
+  asserts after the gather that the grid sounds what the walk planned (#0527). The span-render
+  loop is shared with `prelude_arch` and lives in `realizer/span_render_loop.py`. The VM engine
+  itself lives in `src/device_schedule/`.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM (the shared span-render loop); draws

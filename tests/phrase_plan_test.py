@@ -22,6 +22,7 @@ from planner.harmonic_grammar import (
 )
 from planner.key_planner import key_at_bar
 from planner.phrase_plan import plan_phrased_body, plan_phrases
+from theory.grid_harmony import natural_scale_pcs
 
 _HOME: list[tuple[int, str]] = [(1, "C")]
 _MODULATING: list[tuple[int, str]] = [(1, "C"), (13, "G"), (21, "C")]
@@ -85,9 +86,11 @@ def check_a_body_of_one_length_would_be_rejected():
 
 
 def check_the_terminal_contract_is_stated_verbatim():
-    """Rule 3. Each caller's endpoint contract survives phrasing untouched -- the device schedule
-    resolves home (#0053), the fortspinnung wheel delivers V and never stands on the tonic, the
-    arch's spin closes nothing. REJECTS a plan that draws the LAST phrase's close from the menu."""
+    """Rule 3. Each terminal contract survives phrasing untouched -- a body handed straight to the
+    cadence stamp resolves home (`TONIC_CLOSE`, #0053), the fortspinnung wheel delivers V and never
+    stands on the tonic, and an open body closes nothing (`OPEN_CLOSE`). The device schedule's body
+    is an open one: its tail is stated by the fixed roots of its final prep or gather (#0527), not
+    by a terminal close. REJECTS a plan that draws the LAST phrase's close from the menu."""
     for seed in _SEEDS:
         for terminal in (TONIC_CLOSE, DOMINANT_CLOSE, OPEN_CLOSE):
             ph = _phrases(seed=seed, terminal=terminal,
@@ -139,21 +142,30 @@ def check_the_walk_runs_through_the_phrase_seams():
     three times running, or a two-root alternation turned three times) must hold ACROSS phrase
     boundaries and not just inside one phrase.
 
+    The roots are compared as they SOUND -- each degree read as a pitch class of its own bar's key
+    (#0527) -- because a degree is a number in one key only: at the C -> G seam, C's V and G's I
+    are one root under two degrees, and a degree comparison would pass the repeat.
+
     REJECTS a walk that restarts its loop-guard history at each phrase, which is what a naive
     concatenation of independent per-phrase walks does -- and which the spun families render as
     literally repeated bars."""
+    start_bar: int = 2
     for seed in _SEEDS:
         degrees, _ph = plan_phrased_body(
-            start_bar=2, bars=41, key_journey=_MODULATING, rng=random.Random(seed),
+            start_bar=start_bar, bars=41, key_journey=_MODULATING, rng=random.Random(seed),
             terminal_close=TONIC_CLOSE)
-        for i in range(len(degrees) - 2):
-            assert not (degrees[i] == degrees[i + 1] == degrees[i + 2]), (
-                f"seed {seed}: root {degrees[i]} stated 3x at bar index {i}: {degrees}")
-        for i in range(len(degrees) - 4):
-            window = degrees[i:i + 5]
+        pcs: tuple[int, ...] = tuple(
+            natural_scale_pcs(key=key_at_bar(key_journey=_MODULATING, bar=start_bar + i))[d - 1]
+            for i, d in enumerate(degrees))
+        for i in range(len(pcs) - 2):
+            assert not (pcs[i] == pcs[i + 1] == pcs[i + 2]), (
+                f"seed {seed}: root pc {pcs[i]} sounded 3x at bar index {i}: degrees {degrees}")
+        for i in range(len(pcs) - 4):
+            window = pcs[i:i + 5]
             assert not (window[0] == window[2] == window[4] and window[1] == window[3]
                         and window[0] != window[1]), (
-                f"seed {seed}: alternation {window} turned three times at index {i}")
+                f"seed {seed}: alternation of pcs {window} turned three times at index {i}: "
+                f"degrees {degrees}")
 
 
 def check_the_close_menu_states_no_prolongation_close():

@@ -2,7 +2,7 @@
 id: 527
 slug: the-body-walk-cannot-see-the-root-that-sounds-at-its-tail
 severity: medium
-disposition: open
+disposition: implemented
 scope: planner.harmonic_grammar (plan_phrased_progression, the run guard), planner.harmonic_grammar_sampler (_forbidden_next, _close_is_reachable), planner.harmonic_planner_dominant (the final prep, the sequence bloom), composition_model.device_schedule_model (the terminal close)
 rules: [D010, D002, D008]
 blocked_by: []
@@ -64,3 +64,32 @@ Plan the tail in the walk: the terminal close as it sounds (the attempt's `termi
 `takes_dominant_prep`), PLUS the approach to the V/V as a planned function (pre-dominant or tonic
 before it, never V or vii; ii only where the realisation can state the raised third), PLUS the guard
 in pitch classes -- measured on the preludes slice's decorated finals before code, predicted, Bob-gated.
+
+## Resolution
+
+Implemented 2026-09-28 on `s/f0527-tail-roots` (design, measurements, predictions and the read:
+`docs/Tier3_Design/prelude_break_plan.md` S5.3, "#0527 -- the walk plans the roots that SOUND").
+
+- **The walk plans what sounds.** Its state is the sounding pitch class, and the run and alternation laws
+  compare ROOT SETS (`planner.fixed_roots.root_set`: a minor 6 or 7 carries the semitone the #0360 quality
+  draw may raise it by), so a key seam compares what is heard -- (b). Single-key walks are unchanged
+  (14,400 of 14,400 identical).
+- **Every bar a later pass fixes reaches the walk first** as a `FixedRoot`, through the predicate its pass
+  fires on (`composition_model.device_schedule_sounding_roots`): the final prep's V/V then V
+  (`takes_dominant_prep`), each voiced seam's pivot (`voices_seam`), the gather's arc (its later V7s an
+  authored hold). The walk plans every other bar against them with a lookahead that never leaves a later
+  bar without a legal root -- (a).
+- **Design question 1, answered as a law** (`fixed_roots.final_approach`): the bar before the final V/V
+  sounds neither home V nor vii, nor the V/V's root, nor a chord holding the natural of a pitch the V/V
+  raises -- I, iii, vi in major; i, III in minor. The half-bar clock's second chord there obeys it too.
+- **Closes are drawn to fit** the fixed roots around them (`planner.phrase_close_fit`); **one owner per bar**
+  -- the gather's bars are `authored`, so no prep stamps them and no pivot arrives on them; and **a guard**
+  (`device_schedule_sounding_guard`, D010) refuses a grid whose body does not sound its plan.
+
+Measured, `prelude` + `toccata_prelude` seeds 1-30, organ: barlines repeating a root outside the gather's
+authored hold 32 in 25 pieces -> **0**; G/1's and G/20's `literal_repeat` errors gone; every other genre
+byte-identical. Every device-schedule piece moves (median 40% of notes) -- including Bb/1 and 006, which
+Bob reads FIT. One new ERROR (toccata F/10 b10) is the leaping bass's standing two-pitch ping-pong
+(`spun_leapbass`), present on master throughout and never in BWV 850 -- recorded in the design note, not
+this finding's mechanism.
+

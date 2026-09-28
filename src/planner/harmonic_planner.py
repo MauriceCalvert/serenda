@@ -32,7 +32,8 @@ Slot assignment by bar owner:
 - dominant preparation (item 4): episode bars immediately before a
   full cadence are overridden to a V prolongation; the final close
   gets V/V then V (secondary dominant), intermediate PACs one bar
-  of V.
+  of V. A bar the caller marks `authored` (the device schedule's
+  gather, #0527) is never stamped and no seam pivot arrives on it.
 
 A D-function slot carries the true dominant chord (major third =
 leading tone) where the dominant FUNCTIONS: cadences, preps, secondary
@@ -186,13 +187,15 @@ def _apply_harmony_passes(
     key_journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
     total_bars: int, bl: Fraction, applied_dominants: bool,
     pivot_seams: bool, tracer: Tracer, seam_grades: SeamGrades | None,
+    authored: frozenset[int] = frozenset(),
 ) -> list[Proto]:
     """The chromatic/dominant proto overrides in order: the cadence dominant-prep, then the opt-in
     sequence applied-dominant and elided-pivot passes. Split from plan_harmonic_grid (M008); each
-    pass is a no-op unless its flag/cadence calls for it."""
+    pass is a no-op unless its flag/cadence calls for it. *authored* bars keep the harmony their
+    model writes itself: no prep stamps them and no pivot arrives on them."""
     protos = _apply_dominant_prep(
         protos=protos, cadences=cadences, owner=owner,
-        total_bars=total_bars, bl=bl, tracer=tracer,
+        total_bars=total_bars, bl=bl, tracer=tracer, authored=authored,
     )
     if applied_dominants:
         protos = _apply_sequence_applied_dominants(
@@ -205,7 +208,7 @@ def _apply_harmony_passes(
         # imitative pass reads the grades: the device schedule's pass is not graded yet.
         protos = _apply_seam_applied_dominant(
             protos=protos, key_journey=key_journey, owner=owner,
-            total_bars=total_bars, bl=bl, tracer=tracer,
+            total_bars=total_bars, bl=bl, tracer=tracer, authored=authored,
         )
         protos = _apply_seam_applied_dominant_imitative(
             protos=protos, key_journey=key_journey, owner=owner,
@@ -261,6 +264,7 @@ def plan_harmonic_grid(
     clock: ClockContext | None = None,
     secondaries: dict[int, tuple[str, str]] | None = None,
     seam_grades: SeamGrades | None = None,
+    authored: frozenset[int] = frozenset(),
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -309,7 +313,13 @@ def plan_harmonic_grid(
 
     `secondaries` (opt-in, default None; the solo line passes it, cello_prelude.md S8.12): the applied
     dominants a Form PLACED up front, bar -> (the key whose dominant the bar is, its numeral), stamped on
-    the bar's own proto before any pass runs (`apply_planned_secondaries`). Without it no bar is touched."""
+    the bar's own proto before any pass runs (`apply_planned_secondaries`). Without it no bar is touched.
+
+    `authored` (opt-in, default empty; the device schedule passes its pre-cadence gather's bars, #0527):
+    bars whose harmony the composition model writes itself after the grid. The dominant prep does not
+    stamp them and no seam pivot arrives on them, so no pass reads a chord that is never heard (the
+    half-bar clock read the prep's dead V/V as the next downbeat, prelude C/12 b15). Without it every
+    bar takes the passes as before."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -337,7 +347,7 @@ def plan_harmonic_grid(
         protos=protos, cadences=cadences, key_journey=key_journey, owner=owner,
         total_bars=total_bars, bl=bl,
         applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
-        seam_grades=seam_grades,
+        seam_grades=seam_grades, authored=authored,
     )
 
     if clock is not None:

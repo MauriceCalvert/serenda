@@ -84,6 +84,12 @@ chord statement. Landing rather than merely stopping costs the planner nothing, 
 seam outright — the handover is then always tonic → something, so a retrogression across it is
 impossible by construction and only voice-leading remains to check.
 
+> **AS BUILT (#0527, 2026-09-28).** The contract belongs to the unbuilt lead-in engine and is DORMANT
+> (`planner/body_length.py`). On the device-schedule path the body ends on the final prep's V/V then
+> V, which the appended retrieved final resolves — or, on a gather ending, on the gather's V7 … I arc
+> — and since #0527 the body walk PLANS those bars as fixed roots
+> (`device_schedule_sounding_roots`) rather than planning a tonic close a later pass overwrote.
+
 **The close engine** reads the body's tail — the closing notes of each voice, their registers, the
 key — and APPENDS. It never rewrites a bar the body committed. (§5.)
 

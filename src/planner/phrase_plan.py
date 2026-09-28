@@ -41,13 +41,22 @@ running surface spins on", reached by not writing the halt in the first place.
    side of a key change would be spelled in two different keys and would not be a close at all.
    It is also what lets the phrase honestly be said to close "in a named key".
 2. **The walk runs THROUGH the boundaries.** `harmonic_grammar.plan_phrased_progression` carries
-   the degree, the motion class, the direction and the whole loop-guard history across every
-   phrase seam. A phrase injects a goal; it never restarts the fabric.
-3. **The body's LAST phrase keeps its caller's existing terminal contract** -- `(5, 1)` for the
-   device schedule, `(5,)` for the fortspinnung wheel, `()` for the arch's spin. Those contracts
-   are load-bearing (no V -> IV retrogression into a self-prepared cadence, #0053; no premature
-   tonic before the close; hand to a pedal rather than to a cadence) and this module changes none
-   of them. It only adds arrivals BEFORE the last one.
+   the root that sounded (a pitch class, #0527), the motion class, the direction and the whole
+   loop-guard history across every phrase seam. A phrase injects a goal; it never restarts the
+   fabric.
+3. **The body's LAST phrase keeps its caller's terminal contract** -- `(5,)` for the fortspinnung
+   wheel, `()` for the arch's spin, and `()` for the device schedule, whose tail is stated as FIXED
+   roots instead (#0527, `composition_model.device_schedule_sounding_roots`): the final prep's V/V
+   then V, or the gather's V7 ... I arc, and `(5, 1)` only where neither sounds. Those contracts are
+   load-bearing (no V -> IV retrogression into a self-prepared cadence, #0053; no premature tonic
+   before the close; hand to a pedal rather than to a cadence) and this module changes none of
+   them. It only adds arrivals BEFORE the last one.
+
+Every earlier close is drawn CONDITIONED on the roots stated around it (#0527,
+`planner.phrase_close_fit`): the closes already drawn and the fixed roots later passes sound, so a
+close breaks no law of the run of stated bars it joins. A phrase that abuts the final prep in the
+key whose V -> I that prep's V/V -> V already states (the home dominant) is closed BY it and draws
+no close of its own (`closed_by_final_prep`).
 
 The numbers -- which closes, how often, how long a phrase runs, and which of those are measured
 and which are authored -- are all in `common.constants_phrase_grammar`, with the measurement that
@@ -58,6 +67,7 @@ four methods that Protocol declares.
 """
 
 from dataclasses import dataclass
+from typing import Mapping
 
 from common.constants_phrase_grammar import (
     PHRASE_CLOSES,
@@ -65,7 +75,9 @@ from common.constants_phrase_grammar import (
     PHRASE_LENGTH_WEIGHTS,
     PHRASE_MIN_BARS,
 )
-from planner.harmonic_grammar import PhraseSpan, plan_phrased_progression
+from planner.fixed_roots import FixedRoot
+from planner.harmonic_grammar import OPEN_CLOSE, PhraseSpan, plan_phrased_progression
+from planner.phrase_close_fit import close_bars, closed_by_fixed, fitting_closes
 from planner.key_planner import key_at_bar
 from rng import RngSource
 
@@ -73,6 +85,8 @@ from rng import RngSource
 # does not expose `random()`. Mirrors `harmonic_grammar._weighted_pick`; the weights here are raw
 # event counts rather than probabilities, so the total is their sum and needs no resolution knob.
 _TERMINAL_CLOSE_NAME: str = "terminal"
+# A phrase the fixed roots after it close (`phrase_close_fit.closed_by_fixed`): it draws no close.
+_CLOSED_BY_FIXED_NAME: str = "closed_by_final_prep"
 
 
 @dataclass(frozen=True)
@@ -81,8 +95,9 @@ class Phrase:
 
     `close` is the root-degree pair appended at the phrase's end; `close_name` is the menu row it
     was drawn from (or `terminal` for the body's last phrase, which states its caller's contract
-    rather than drawing). Carried so the trace can say what the plan decided -- an arrival the
-    listener is meant to hear should be visible in the run's own explanation (D003)."""
+    rather than drawing, or `closed_by_final_prep` for a phrase the final prep closes, #0527).
+    Carried so the trace can say what the plan decided -- an arrival the listener is meant to hear
+    should be visible in the run's own explanation (D003)."""
 
     start_bar: int
     bars: int
@@ -184,29 +199,35 @@ def _key_regions(
 def plan_phrases(
     *, start_bar: int, bars: int, key_journey: list[tuple[int, str]], rng: RngSource,
     terminal_close: tuple[int, ...], avoid: frozenset[int] = frozenset(),
+    fixed: Mapping[int, FixedRoot] | None = None, max_root_run: int = 2,
 ) -> tuple[Phrase, ...]:
     """The body's phrases: key regions cut first, lengths fitted inside them, closes drawn.
 
     The LAST phrase of the whole body takes *terminal_close* verbatim -- its caller's existing
     endpoint contract -- so the handoff to the cadence stamp, the pedal or the wheel's terminal V
-    is byte-unchanged by phrasing. Every earlier phrase draws from the measured menu."""
+    is byte-unchanged by phrasing. Every earlier phrase draws from the measured menu, conditioned on
+    the roots stated around it (#0527, `phrase_close_fit`): the closes already drawn and the *fixed*
+    roots (absolute bar -> root) later passes will sound. A phrase the fixed roots after it close
+    draws none of its own."""
     closes: tuple[tuple[tuple[str, tuple[int, ...]], int], ...] = _legal_closes(avoid=avoid)
     assert closes, (
         f"withholding degrees {sorted(avoid)} leaves the close menu empty, so this phase can be "
         f"phrased but never arrive. Widen the phase's contract or leave it unphrased -- a phrase "
         f"without a close is not a phrase."
     )
+    fixed = fixed or {}
+    stated: dict[int, FixedRoot] = dict(fixed)
     out: list[Phrase] = []
     for region_start, region_bars, key in _key_regions(
         start_bar=start_bar, bars=bars, key_journey=key_journey,
     ):
         bar: int = region_start
         for length in _fit_lengths(bars=region_bars, rng=rng):
-            drawn = _weighted(options=closes, rng=rng)
-            assert isinstance(drawn, tuple)
-            name, degrees = drawn
-            out.append(Phrase(
-                start_bar=bar, bars=length, key=key, close_name=name, close=degrees))
+            name, degrees = _drawn_close(
+                closes=closes, start=bar, bars=length, key=key, stated=stated, fixed=fixed,
+                max_root_run=max_root_run, rng=rng, conditioned=bar + length < start_bar + bars)
+            out.append(Phrase(start_bar=bar, bars=length, key=key, close_name=name, close=degrees))
+            stated.update(close_bars(degrees=degrees, start=bar, bars=length, key=key, fixed=fixed))
             bar += length
     last: Phrase = out[-1]
     out[-1] = Phrase(
@@ -215,10 +236,29 @@ def plan_phrases(
     return tuple(out)
 
 
+def _drawn_close(
+    *, closes: tuple[tuple[tuple[str, tuple[int, ...]], int], ...], start: int, bars: int, key: str,
+    stated: Mapping[int, FixedRoot], fixed: Mapping[int, FixedRoot], max_root_run: int,
+    rng: RngSource, conditioned: bool,
+) -> tuple[str, tuple[int, ...]]:
+    """One phrase's (close name, close degrees): none where the fixed roots after it close it, else a
+    draw from the rows that fit the roots stated around it (every row for the terminal phrase, whose
+    drawn close its caller's contract replaces)."""
+    if conditioned and closed_by_fixed(start=start, bars=bars, key=key, fixed=fixed):
+        return _CLOSED_BY_FIXED_NAME, OPEN_CLOSE
+    menu = closes if not conditioned else fitting_closes(
+        closes=closes, start=start, bars=bars, key=key, stated=stated, fixed=fixed,
+        max_root_run=max_root_run)
+    drawn = _weighted(options=menu, rng=rng)
+    assert isinstance(drawn, tuple)
+    return drawn
+
+
 def plan_phrased_body(
     *, start_bar: int, bars: int, key_journey: list[tuple[int, str]], rng: RngSource,
     terminal_close: tuple[int, ...], opening_degree: int = 1,
     avoid: frozenset[int] = frozenset(), max_root_run: int = 2,
+    fixed: Mapping[int, FixedRoot] | None = None,
 ) -> tuple[tuple[int, ...], tuple[Phrase, ...]]:
     """The whole job in one call: plan the phrases, then walk them.
 
@@ -226,18 +266,24 @@ def plan_phrased_body(
     call site -- the degrees go to the spans, the phrases to the trace -- and returning them
     together is what stops a caller from walking a different plan than it reports.
 
-    *max_root_run* is the longest run of one root the walk admits (`harmonic_grammar._forbidden_next`):
+    *max_root_run* is the longest run of one root the walk admits (`harmonic_grammar_sampler._violates_tail`):
     the shared default 2 keeps Bach's first-class prolongation; the device-schedule body passes 1 so
     the harmony moves every bar and the spun surface cannot restate an identical bar (operator
-    2026-08-16)."""
+    2026-08-16).
+
+    *fixed* (absolute bar -> root) states the roots later passes will sound on body bars whatever the
+    walk draws there -- the device schedule's final prep, seam pivots and gather (#0527) -- so the
+    closes are drawn and the bars walked against what is heard."""
+    fixed = fixed or {}
     phrases: tuple[Phrase, ...] = plan_phrases(
         start_bar=start_bar, bars=bars, key_journey=key_journey, rng=rng,
-        terminal_close=terminal_close, avoid=avoid,
+        terminal_close=terminal_close, avoid=avoid, fixed=fixed, max_root_run=max_root_run,
     )
     degrees: tuple[int, ...] = plan_phrased_progression(
         phrases=tuple(
             PhraseSpan(bars=p.bars, key=p.key, close=p.close) for p in phrases),
         rng=rng, opening_degree=opening_degree, avoid=avoid, max_root_run=max_root_run,
+        fixed={bar - start_bar: root for bar, root in fixed.items()},
     )
     assert len(degrees) == bars, (
         f"the phrase plan produced {len(degrees)} root degrees for {bars} bars. The phrases must "
