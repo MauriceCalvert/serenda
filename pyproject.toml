@@ -37,7 +37,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "radon",   # raw LOC/SLOC counts for tools/LinesOfCode.py
+]
 
 # src-layout. Every package and loose module under src/ maps to a TOP-LEVEL import name,
 # so `import analysis.run` resolves and `import src.analysis.run` does not -- the latter
