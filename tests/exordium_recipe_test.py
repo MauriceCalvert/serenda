@@ -69,7 +69,7 @@ def _make_brief(
         voice_count=voice_count,
         subject_length_bars=2,
         inversion_distances=[7],
-        stretto="expected",
+        stretto="required",
         opening_degree=1,
         harmonic_rhythm="bar",
         scope="medium",

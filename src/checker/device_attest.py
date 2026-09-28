@@ -19,7 +19,7 @@ It attests the SCHEDULE INTERSECTED WITH THE SUBJECT'S CERTIFICATION, not what t
 place (#0370): a device the brief schedules AND the drawn pair certifies is OWED, and an owed device the
 planner never placed refuses exactly like one it placed that did not sound.
   - mirror stretto: owed when `deploy_mirror_stretto` and the pair certifies `inversion_stretto_offsets`;
-  - self-stretto: owed when the brief EXHIBITS stretto (`expected`/`required`) and the pair certifies
+  - self-stretto: owed when the brief EXHIBITS stretto (`required`) and the pair certifies
     `stretto_offsets`;
   - voice exchange: every interval of `deploy_exchange` the pair certifies (`invertible_at`) is owed an
     episode, and at least one of its episodes must sound the interval's vertical class.
@@ -42,9 +42,10 @@ from checker.device_attest_recover import (
     recover_exchange,
 )
 
-# The brief `stretto` levels (grammar.md ResolvedBrief) under which the piece EXHIBITS the self-stretto,
-# so a certified one is owed. `optional` may omit it and `none` never shows it.
-_EXHIBITED_STRETTO: frozenset[str] = frozenset({"expected", "required"})
+# The brief `stretto` level (grammar.md ResolvedBrief) under which the piece EXHIBITS the self-stretto,
+# so a certified one is owed. `optional` may omit it and `none` never shows it. (`expected` was this
+# same level and was merged into it, 2026-09-28.)
+_EXHIBITED_STRETTO: str = "required"
 
 
 @dataclass(frozen=True)
@@ -122,7 +123,7 @@ def attest_devices(
         f"brief.stretto {brief.stretto!r} is not one of {sorted(VALID_STRETTO)} (grammar.md ResolvedBrief)"
     )
     owed_mirror: bool = brief.deploy_mirror_stretto and bool(pair.inversion_stretto_offsets)
-    owed_self: bool = brief.stretto in _EXHIBITED_STRETTO and bool(pair.stretto_offsets)
+    owed_self: bool = brief.stretto == _EXHIBITED_STRETTO and bool(pair.stretto_offsets)
     owed_intervals: list[int] = [i for i in brief.deploy_exchange if i in pair.invertible_at]
     return AttestationVerdict((
         *_attest_delayed_imitation(treatment="mirror_stretto", owed=owed_mirror, plan=plan, notes=notes),

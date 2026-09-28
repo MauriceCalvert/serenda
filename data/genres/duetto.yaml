@@ -20,9 +20,9 @@ subject_length_bars: 1
 harmonic_rhythm:     bar
 inversion_distances: [7]
 # Stretto is EXHIBITED (the self-stretto peroration, bicinium_genre.md S2.2); the grail intricacy
-# rung below already guarantees a stretto-viable subject. `expected` makes the self-stretto OWED at
+# rung below already guarantees a stretto-viable subject. `required` makes the self-stretto OWED at
 # the publish attestation: a certified offset requires one stretto entry that sounds (S4.2, #0370).
-stretto:             expected
+stretto:             required
 opening_degree:      1
 opening_octave:      4
 # Tonal answer at the 5th (operator-ruled 2026-08-23): a fugal/learned exposition, not the octave.
@@ -87,4 +87,4 @@ duetto:
   # The publish attestation does NOT attest the two knobs above, and neither triggers it (operator
   # ruling 2026-09-15, #0370: no falsifiable surface criterion). It owes the exchanges and both strettos.
   # self-stretto needs no knob: the imitative treatment scheduler already deploys it (S0.1), and
-  # `stretto: expected` above makes the publish attestation require it
+  # `stretto: required` above makes the publish attestation require it

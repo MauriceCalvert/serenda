@@ -22,7 +22,6 @@ from common.constants import (
     SEED_FORM_LEAD_SALT,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_VOICE_ORDER,
-    STRETTO_SEQUENCE_WARNING,
     TRIPLE_INVERSION_WARNING,
     VALID_ARCHETYPES,
     VALID_INVERSION_STEPS,
@@ -184,8 +183,6 @@ class ImitativeModel(CompositionModel):
     def emit_warnings(
         self, *, merged: dict, stretto: str, archetype: str,
     ) -> None:
-        if stretto == "required" and archetype == "sequence":
-            _logger.warning(STRETTO_SEQUENCE_WARNING)
         if list(merged["inversion_distances"]) == [9, 11] and stretto == "required":
             _logger.warning(TRIPLE_INVERSION_WARNING)
 

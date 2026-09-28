@@ -27,7 +27,7 @@ def check_treatment_table() -> None:
     entry above STRETTO_DEV_TENSION and another to the peroration -- so one combination could
     sound three times. Here each is placed once and a station with nothing owed is a statement."""
     pair = make_pair()
-    ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+    ledger = build_ledger(pair=pair, schedule=None, stretto="required")
     # The exposition is always a plain statement, and exhibits nothing.
     assert entry_planner.treatment_for(
         span="exposition", cause="exposition", ledger=ledger, station=None,
@@ -77,7 +77,7 @@ def check_treatment_table() -> None:
 def check_the_peroration_refuses_a_structural_arrival() -> None:
     """W1's journey reservation puts the recap at least one subject after the tonic return, so
     the peroration can never land on an arrival. The assertion says so; nothing branches on it."""
-    ledger = build_ledger(pair=make_pair(), schedule=None, stretto="expected")
+    ledger = build_ledger(pair=make_pair(), schedule=None, stretto="required")
     with pytest.raises(AssertionError, match="structural arrival"):
         entry_planner.treatment_for(
             span="peroration", cause="peroration", ledger=ledger, station="peroration",

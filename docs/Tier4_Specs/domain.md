@@ -378,7 +378,7 @@ class ResolvedBrief:
     voice_count:            int
     subject_length_bars:    tuple[int, int]  # (min, max)
     inversion_distances:    list[int]
-    stretto:                str              # "none" | "optional" | "expected" | "required"
+    stretto:                str              # "none" | "optional" | "required"
     opening_degree:         int              # 1 or 5
     harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
     scope:                  str              # "short" | "medium" | "extended"

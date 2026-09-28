@@ -166,8 +166,10 @@ LEAD_STRATEGY_DEFAULT: str = "round_robin"
 # imitative composition_model validates from the genre YAML). Kept here per
 # the constants law so the imitative strategy and the shared brief_resolver
 # read one definition without an import cycle.
-VALID_STRETTO: frozenset[str] = frozenset(
-    {"none", "optional", "expected", "required"})
+# `expected` was MERGED into `required` (operator ruling 2026-09-28): the two had one behaviour in
+# every live reader -- the self-stretto owed at the publish attestation -- and their old difference
+# (stretto-first subject generation under `required`) died with the subject generator (128812bf).
+VALID_STRETTO: frozenset[str] = frozenset({"none", "optional", "required"})
 # VALID_CODETTA went with the `codetta` knob, retired 2026-09-15 (#0375): read by nothing since
 # 128812bf, it is refused by name now (brief_resolver_genre._RETIRED_KNOBS).
 VALID_ARCHETYPES: frozenset[str] = frozenset(
@@ -175,12 +177,11 @@ VALID_ARCHETYPES: frozenset[str] = frozenset(
 VALID_INVERSION_STEPS: frozenset[int] = frozenset({7, 9, 11})
 VALID_ANSWER_INTERVALS: frozenset[int] = frozenset({5, 8})
 
-# L021 advisory warnings the imitative model emits at brief-resolution time
-# when the requested subject/stretto geometry is known to over-constrain.
-STRETTO_SEQUENCE_WARNING: str = (
-    "stretto=required with archetype=sequence: span limit 5st will reject all "
-    "sequence heads; consider archetype=scalar or stretto=expected"
-)
+# L021 advisory warning the imitative model emits at brief-resolution time
+# when the requested subject/stretto geometry is known to over-constrain. The
+# stretto x sequence-archetype warning went with the `expected` merge (2026-09-28):
+# its 5-semitone fugue span limit belonged to the subject generator deleted at
+# 128812bf, so it named a limit no live code applies.
 TRIPLE_INVERSION_WARNING: str = (
     "inversion_distances=[9,11] with stretto=required: combined consonance "
     "check is highly restrictive; expect frequent relaxation"

@@ -354,12 +354,12 @@ def check_attestation_does_not_owe_an_uncertified_exchange_interval() -> None:
 
 
 def check_attestation_refuses_an_exhibited_self_stretto_that_was_never_placed() -> None:
-    """REFUSE (#0370 hole 2): the brief exhibits stretto (`stretto: expected`, duetto.yaml) and the
+    """REFUSE (#0370 hole 2): the brief exhibits stretto (`stretto: required`, duetto.yaml) and the
     subject certifies an offset, but no stretto entry reached the plan (e.g. the peroration landed on a
     structural arrival). The old gate attested only the stretto entries that existed, so it passed."""
     from checker.device_attest import attest_devices
     verdict = attest_devices(
-        brief=_exchange_brief(stretto="expected"), plan=_exchange_plan(interval=10),
+        brief=_exchange_brief(stretto="required"), plan=_exchange_plan(interval=10),
         notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10,), stretto=True))
     assert [v.device for v in verdict.failures] == ["self_stretto"], verdict.failures
 
@@ -376,19 +376,39 @@ def check_attestation_holds_on_a_placed_self_stretto_that_sounds() -> None:
         a_note(pitch=62, onset=_BAR + 2 * _Q, duration=_Q, voice=1),
     ]
     verdict = attest_devices(
-        brief=_exchange_brief(stretto="expected"), plan=_exchange_plan(interval=10, entries=[entry]),
+        brief=_exchange_brief(stretto="required"), plan=_exchange_plan(interval=10, entries=[entry]),
         notes=notes, pair=_certified_pair(invertible_at=(10,), stretto=True))
     assert verdict.holds, [v.reason for v in verdict.failures]
 
 
 def check_attestation_does_not_owe_a_self_stretto_the_brief_leaves_optional() -> None:
     """HOLD: `stretto: optional` does not exhibit stretto, so a certified offset with no stretto entry
-    is not owed -- only `expected`/`required` owe it."""
+    is not owed -- only `required` owes it."""
     from checker.device_attest import attest_devices
     verdict = attest_devices(
         brief=_exchange_brief(stretto="optional"), plan=_exchange_plan(interval=10),
         notes=_bar_one_vertical(upper=76), pair=_certified_pair(invertible_at=(10,), stretto=True))
     assert verdict.holds, [v.reason for v in verdict.failures]
+
+
+def _duetto_genre() -> dict:
+    """The shipped duetto genre file, as the resolver's merged dict starts from it."""
+    return yaml.safe_load((_ROOT / "data" / "genres" / "duetto.yaml").read_text(encoding="utf-8"))
+
+
+def check_stretto_expected_is_refused_after_its_merge_into_required() -> None:
+    """REFUSE: `expected` was merged into `required` (operator ruling 2026-09-28) and is no longer a
+    stretto level, so a genre or recorded brief still naming it fails loudly at resolve instead of
+    silently dropping the self-stretto the publish attestation owes."""
+    from composition_model.imitative import ImitativeModel
+    with pytest.raises(ValueError, match="stretto must be in"):
+        ImitativeModel().resolve_knobs(merged={**_duetto_genre(), "stretto": "expected"}, voice_count=2)
+
+
+def check_duetto_resolves_at_the_required_stretto_level() -> None:
+    """HOLD: the shipped duetto resolves, at `required` -- the level that owes the self-stretto."""
+    from composition_model.imitative import ImitativeModel
+    assert ImitativeModel().resolve_knobs(merged=_duetto_genre(), voice_count=2).stretto == "required"
 
 
 # --- Device D: the pseudo-third voice (S3.3a) -------------------------------------------------

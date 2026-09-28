@@ -36,7 +36,7 @@ def _duetto_schedule() -> DeviceSchedule:
 
 def check_build_order_is_exchanges_then_inversion_then_pile_then_peroration() -> None:
     """bicinium S2.2 rows 2-8 compressed: the display rises to the pile and closes at the recap."""
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     assert [(c.kind, c.station) for c in ledger.combinations] == [
         ("exchange", "panel"),
         ("exchange", "panel"),
@@ -52,7 +52,7 @@ def check_build_order_is_exchanges_then_inversion_then_pile_then_peroration() ->
 def check_the_best_self_offset_is_reserved_for_the_peroration() -> None:
     """Ranked by (quality, overlap): 3/16 has the higher quality, so it closes the piece and the
     other offset stacks in the pile."""
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     peroration = ledger.next_for(station="peroration")
     assert peroration is not None and peroration.offset == Fraction(3, 16)
     pile = [c for c in ledger.combinations
@@ -64,7 +64,7 @@ def check_an_uncertified_scheduled_interval_is_excluded() -> None:
     """The schedule DEPLOYS; the pair CERTIFIES. An interval the pair does not invert at is not
     exhibited, however loudly the genre asks for it."""
     pair = dataclasses.replace(_grail(), invertible_at=(8, 12))
-    ledger = build_ledger(pair=pair, schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=pair, schedule=_duetto_schedule(), stretto="required")
     assert [c.interval for c in ledger.exchanges()] == [8, 12]
 
 
@@ -79,20 +79,20 @@ def check_a_pair_certifying_nothing_yields_an_empty_ledger() -> None:
 
 
 def check_pile_floor_counts_the_arrival_statement() -> None:
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     assert ledger.pile_floor() == 3, "one mirror stretto + one self stretto + the arrival"
 
 
 def check_no_schedule_deploys_no_exchange_or_mirror() -> None:
     """Off the device schedule, only what the PAIR carries reaches the ledger."""
-    ledger = build_ledger(pair=_grail(), schedule=None, stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=None, stretto="required")
     assert ledger.exchanges() == ()
     assert all(c.kind != "mirror_stretto" for c in ledger.combinations)
 
 
 def check_marking_twice_is_refused() -> None:
     """MUST REJECT: the exhibition shows each combination ONCE."""
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     once = ledger.mark(ordinal=0)
     with pytest.raises(AssertionError, match="placed twice"):
         once.mark(ordinal=0)
@@ -120,7 +120,7 @@ def check_a_stretto_without_an_offset_is_refused() -> None:
 def check_exchange_for_panel_never_cycles() -> None:
     """Past the certified list a panel is a plain sequence -- it does not wrap round to the
     first interval, which is how a combination used to sound twice."""
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     assert ledger.exchange_for_panel(panel_ordinal=2) == 12
     assert ledger.exchange_for_panel(panel_ordinal=3) is None
 
@@ -128,7 +128,7 @@ def check_exchange_for_panel_never_cycles() -> None:
 def check_mark_exchanges_refuses_an_uncertified_interval() -> None:
     """MUST REJECT: an episode exhibiting an interval the exhibition never held."""
     from common.testing.dto_builders import a_episode_spec
-    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="expected")
+    ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required")
     episode = dataclasses.replace(a_episode_spec(), exchange_interval=9, device="D.sequence.up")
     with pytest.raises(AssertionError, match="never certified"):
         mark_exchanges(ledger=ledger, episodes=[episode])

@@ -17,7 +17,7 @@ This is the entry point for every subject generation run.
 ```python
 DEFAULT_SEED: int = 42
 
-VALID_STRETTO:         frozenset[str] = frozenset({"none","optional","expected","required"})
+VALID_STRETTO:         frozenset[str] = frozenset({"none","optional","required"})
 VALID_HARMONIC_RHYTHM: frozenset[str] = frozenset({"bar","half_bar","beat"})
 VALID_SCOPE:           frozenset[str] = frozenset({"short","medium","extended"})
 # VALID_CODETTA retired 2026-09-15 with the `codetta` knob (#0375); the key is refused at load.
@@ -204,10 +204,10 @@ fields populated. No field may be None except `answer_key_path`
 **L021 warning.** If any brief field, when combined with genre defaults,
 makes generation impossible, log an L021 warning before returning.
 Impossible combinations caught here (not at generation time):
-- `stretto == "required"` and `archetype == "sequence"`:
-  sequence archetypes have spans up to 9 semitones, exceeding the
-  fugue Kopfmotiv span limit of 5 semitones.
-  Warning message: `"stretto=required with archetype=sequence: span limit 5st will reject all sequence heads; consider archetype=scalar or stretto=expected"`.
+- (RETIRED 2026-09-28, with the merge of `stretto: expected` into `required`: the
+  `stretto == "required"` x `archetype == "sequence"` warning. Its 5-semitone fugue
+  Kopfmotiv span limit belonged to the subject generator deleted at 128812bf; no live
+  code applies it.)
 - `inversion_distances` has two entries and `stretto == "required"`:
   triple-inversion constraint simultaneously with required stretto
   is very restrictive. Not forbidden, but warn:

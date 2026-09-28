@@ -154,7 +154,7 @@ ResolvedBrief   ::= genre: STRING
                     voice_count: POS_INT
                     subject_length_bars: POS_INT
                     inversion_distances: [INT+]
-                    stretto: "none" | "optional" | "expected" | "required"
+                    stretto: "none" | "optional" | "required"
                     opening_degree: DEGREE
                     harmonic_rhythm: "bar" | "half_bar" | "beat"
                     scope: "short" | "medium" | "extended"
@@ -231,7 +231,7 @@ genre           ::= form: STRING                          # the retired `composi
                     voice_count: POS_INT
                     subject_length_bars: POS_INT
                     inversion_distances: [INT+]
-                    stretto: "none" | "optional" | "expected" | "required"
+                    stretto: "none" | "optional" | "required"
                     opening_degree: DEGREE
                     harmonic_rhythm: "bar" | "half_bar" | "beat"
                     scope: "short" | "medium" | "extended"

@@ -665,7 +665,7 @@ was placed and did not sound:
 | Device | Owed when | Refuses when |
 |---|---|---|
 | Mirror stretto | `deploy_mirror_stretto` and the pair certifies `inversion_stretto_offsets` | no `mirror_stretto` entry, or a placed one does not recover |
-| Self-stretto | brief `stretto` is `expected` or `required`, and the pair certifies `stretto_offsets` | no `stretto` entry, or a placed one does not recover |
+| Self-stretto | brief `stretto` is `required` (`expected` merged into it, 2026-09-28), and the pair certifies `stretto_offsets` | no `stretto` entry, or a placed one does not recover |
 | Voice exchange, per interval | the interval is in `deploy_exchange` ∩ `pair.invertible_at` | no episode carries it, or none of its episodes sounds the interval's signature: the 10th's and 12th's vertical CLASS (the lift), and for the OCTAVE the TRADE -- at some repetition from `exchange_at` the other voice attacks the leader's opening degree at the repetition's onset and leaves it in the skeleton's direction (#0496, 2026-09-22) |
 
 **The octave has no class, and it has no top-voice swap either.** Inverting at the octave lifts

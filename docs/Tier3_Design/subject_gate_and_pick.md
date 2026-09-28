@@ -67,7 +67,7 @@ derivation.
   minim/quarter-DOMINATED (plodding) subjects; admits one sustained opening before a run (a
   single minim head keeps the fraction ≤ 0.6). **Binds gesture seeds too** — they currently carry
   their own rhythm and ignore the running archetype, which is the minim leak.
-- STRETTO — only when `brief.stretto ∈ {required, expected}`: `count_clean_stretto_offsets ≥ 1`.
+- STRETTO — only when `brief.stretto == required` (`expected` merged into it, 2026-09-28): `count_clean_stretto_offsets ≥ 1`.
 - SEQUENCEABLE — `n_transposable_levels ≥ 1` (already computed).
 - Harmonic clarity of the leap: expected to be already enforced by the e/f/g strong-beat
   chord-membership gate. VERIFY before adding anything; add a gate only if it does not bite.
@@ -117,7 +117,7 @@ key left; the corpus subject extractor reads it.)*
 - `check_rhythm_gate_rejects_minim_dominated` — >60% quarter+ rejected; sustained-opening-then-run
   (one minim head, running tail, ≤60%) admitted.
 - `check_stretto_gate_only_when_wanted` — a stretto-incapable subject is rejected under
-  `stretto=expected`, admitted under `stretto=optional`.
+  `stretto=required`, admitted under `stretto=optional`.
 - `check_sequenceable_gate_rejects_untransposable` — `n_transposable_levels == 0` rejected.
 - `check_pick_varies_by_seed` — the anti-clustering falsifier: two seeds over one brief return
   DIFFERENT admissible subjects.

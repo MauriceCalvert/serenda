@@ -118,7 +118,7 @@ class CheckCertifiedStretto:
             a_pair(), stretto_offset=None,
             stretto_offsets=((Fraction(3, 16), 0.81, 0.91), (Fraction(1, 4), 0.60, 0.70)),
         )
-        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+        ledger = build_ledger(pair=pair, schedule=None, stretto="required")
         treatment, combination = treatment_for(
             span="development", cause="pile", ledger=ledger, station="far_point_pile",
             on_structural_arrival=False,
@@ -134,7 +134,7 @@ class CheckCertifiedStretto:
             a_pair(), stretto_offset=None,
             stretto_offsets=((Fraction(3, 16), 0.81, 0.91), (Fraction(1, 4), 0.60, 0.70)),
         )
-        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+        ledger = build_ledger(pair=pair, schedule=None, stretto="required")
         assert treatment_for(
             span="development", cause="pile", ledger=ledger, station="far_point_pile",
             on_structural_arrival=True,
@@ -147,7 +147,7 @@ class CheckCertifiedStretto:
             a_pair(), stretto_offset=None,
             stretto_offsets=((Fraction(1, 4), 0.60, 0.70), (Fraction(3, 16), 0.81, 0.91)),
         )
-        ledger = build_ledger(pair=pair, schedule=None, stretto="expected")
+        ledger = build_ledger(pair=pair, schedule=None, stretto="required")
         treatment, combination = treatment_for(
             span="peroration", cause="peroration", ledger=ledger, station="peroration",
             on_structural_arrival=False,
@@ -158,7 +158,7 @@ class CheckCertifiedStretto:
     def check_a_pair_without_a_stretto_exhibits_none(self) -> None:
         """`stretto_viable` is False: the ledger holds no self stretto and every station that
         would take one states plainly. The inversion is a separate capability."""
-        ledger = build_ledger(pair=a_pair(), schedule=None, stretto="expected")
+        ledger = build_ledger(pair=a_pair(), schedule=None, stretto="required")
         assert all(c.kind != "stretto" for c in ledger.combinations)
         assert treatment_for(
             span="peroration", cause="peroration", ledger=ledger, station="peroration",
