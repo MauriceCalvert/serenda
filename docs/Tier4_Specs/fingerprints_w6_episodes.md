@@ -1,6 +1,7 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
-**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; parked on `archive/link-texture` and `archive/thematic-links`). The open question is the operator's.
+**Status (2026-09-28):** §3.6, the SEQUENCE UNIT, was built to B6 on its own branch and DROPPED by the operator; the branch and every parked W6 attempt were deleted (§3.6 below is the record).
+**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; both branches deleted 2026-09-28). The open question is the operator's.
 **Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under
 its settled §3.1; the rest as below. **Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
 skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
@@ -148,8 +149,9 @@ the carrier out of the way, every same-key rep sounds the root this section name
 half-bar root (`render_rep_harmony`) and Bob refused both pieces: *"The cells are never moved by a
 fixed interval, so this is not a sequence ... It just shuffles four cells"*, and on the duetto *"a
 two-note shake ... in fourteen bars"*. So the inversion is not buildable before a `D.sequence` panel
-is a sequence whose roots follow ONE drawn interval -- this section. Both builds are on
-`archive/f0496-axis3` (`7dc14d7aa`); W6 takes them with this section, and the inversion then serves it.
+is a sequence whose roots follow ONE drawn interval -- this section. Both builds were
+parked for W6 and DELETED 2026-09-28 with the sequence unit (§3.6); the inversion waits on a sequence
+that exists.
 
 **[2026-09-23: W1's layout settle makes this section owe error-cleanliness, not only the ear.]**
 Once panels are Bach's drawn 3-5 bars instead of the 2-bar floor, a same-key `D.sequence` panel
@@ -414,11 +416,11 @@ nothing named is lost.
 
 #### 3.5.R · Two attempts, both refused by blind Bob -- the record (2026-09-23/24)
 
-Neither attempt is on `master`; each is parked on its branch with its full spec (3.5.1-3.5.4b in that
-branch's copy of this file), never to be merged as is. `master`'s links are still the carrier path.
+Neither attempt is on `master`; both branches, their full specs (3.5.1-3.5.4b) and their probes were
+DELETED 2026-09-28 -- this section is the record. `master`'s links are still the carrier path.
 
-**The measurements that stand** (probes committed on the branches: `probe_link_texture`,
-`probe_our_link_texture`, `probe_gap_sequencing`, `probe_link_material`, `probe_link_geometry`):
+**The measurements that stand** (their probes, `probe_link_texture`, `probe_our_link_texture`,
+`probe_gap_sequencing`, `probe_link_material`, `probe_link_geometry`, went with the branches):
 - Bach's entry-free bars (13 inventions + 4 duetti, 295 bars): SEQUENCE 0.56 (a model of 3/8 to 9/8 of a
   whole note -- our half-bar or bar -- moved once or twice, 43/65 runs at most 2 units; longer gaps take
   MORE run groups, not longer models, the step changing between groups 7/10), FREE counterpoint 0.37,
@@ -429,13 +431,13 @@ branch's copy of this file), never to be merged as is. `master`'s links are stil
   moved EXACTLY at a step or a third and continued on that interval, 2-3 units, then broken off; the
   surface decides, not a fixed root frame.
 
-**Attempt 1, Stage A (`archive/link-texture`): the planned two-voice texture** -- planner-owned role spans
+**Attempt 1, Stage A: the planned two-voice texture** -- planner-owned role spans
 from Bach's entry-free spans, a carrier sweep / running line and a moving support that never taps.
 Every mechanical prediction held (taps 0.50 -> 0.03; role swap 0.92 -> 0.54). Blind Bob REFUSED both
 pieces: two moving lines built apart clash (parallel ninths, sevenths, fourths; octaves on eighths),
 and *"The episodes are made of scales and shakes, not the subject"*. He credited only sequences.
 
-**Attempt 2, thematic links (`archive/thematic-links`; operator's pivot 2026-09-23): every half-bar of a
+**Attempt 2, thematic links (operator's pivot 2026-09-23): every half-bar of a
 same-key link is ONE half-bar cell of the subject pair on the certified exchange** -- runs of three
 (the model and two EXACT copies at a second or a third, the harmony following the line), joints on the
 walk, an approach on V or the seam stamp's roots; groups alternate voices; no carrier, no free tail.
@@ -457,7 +459,44 @@ statements and exact copies hold. What no attempt has solved is **what realises 
 of a link** (Bach's free counterpoint): master's tapping carrier, Stage A's lines built apart, the cell
 at one pitch, the cell re-rooted on the walk, and the cell as joints have each been refused. Two causes
 sit outside W6: our links are long and same-key where Bach's long gaps modulate (W1's layout, 3.5.3 on
-the branches), and entries repeat at pitch.
+the deleted branches), and entries repeat at pitch.
+
+### 3.6 · The sequence unit -- built to B6, DROPPED 2026-09-28 (the record)
+
+Settled 2026-09-25 under delegation (rulings 33-35, recorded only in the branch's copy of
+`algorithmic_fingerprints.md` §5.1), built on `s/seq-unit`, stopped at B6, and dropped by the operator on 2026-09-28 with the branch deleted
+(*"archiving is just creating debt. either we address or delete"*). Its 1,000-line spec went with the
+branch; this is what stands.
+
+**The root it answered.** §3.1 gave the unit a STEP per bar and never any CONTENT: the renderer loops
+over the STATEMENT (one zone of the subject pair, rounded to the beat), 39 of 41 census subjects are one
+bar, so a sub-bar statement is restated bar/span times and realised afresh each time -- 507 statements in
+263 bars of master's same-key panels, the crossing's 8-16 in 4 bars (LS12). That is the saturation Bob
+keeps naming.
+
+**The corpus facts** (`canonical.db`, preferred movements, the 59 `runs_3` extents read by hand, 20
+inventions and 18 duets; bars are the movement's own):
+1. The unit is ONE BAR: inventions 16/20, duets 17/18 (partners: two short bars; half a 4/4 bar).
+2. 2-4 statements: inventions 19/20 (mode 3, 10/20), duets 16/18.
+3. No sub-bar cell three times inside one unit: inventions 18/20 (779's same-pitch bariolage), duets 18/18.
+4. The head appears once per voice per bar, paired with a DIFFERENT half (countersubject, long note,
+   scale tail, inversion), 7 of 8 head-based units; never restated inside its unit.
+5. Material -- duets: subject's later bars 8/18, countersubject cell 6/18, free 3/18, upright head at
+   the start 0/18; inventions: subject 13/20 (head at the start 8/20), countersubject 2/20, free 5/20.
+6. Later statements are exact in the leading voice (17/20, 14/18); a change falls at the last statement
+   or a voice exchange.
+7. The run breaks off into something different: a cadence, an entry, another sequence, new figuration.
+8. The voices do different jobs -- one runs, the other moves slower or holds: 13/20, 15/18; parallels
+   only in 6ths/10ths; successive octaves on shared attacks at most 1, 33/33 extents.
+
+**What was built, and why it stopped.** B0-B4 (the unit type, planner, certification gates, unit
+harmony), A6 (the holder attacks only on beats), A7 (roots read from the lines as played; probe 52/76
+admitted, all four stops clear) and B6 (the unit renderer). B6's confirming compose tripped the named
+stop "both voices sustaining together" in 3 of 6 panels (invention C/1000 bars 25-27, duetto G/1001
+13-15, G/1013 36-37): the runner could still draw crotchets once A6 had slowed the holder. The drafted
+cure (A8, reading (c): the runner draws only values below the beat; an over-full segment never lands on
+the next structural pitch; P8 and a fill-made re-strike gate in certification) measured 54/76 admitted,
+no stop, on paper. It was never built and never heard.
 
 ---
 

@@ -12,7 +12,7 @@ blocked_by: []
 
 Filed with the operator's approval (2026-09-28, "all 4" on the swell session's list). Full analysis:
 `docs/Tier3_Design/prelude_break_plan.md` §5.3 B1, the notes *"Surfaced 2026-09-25"* and *"The
-final-prep close, measured, and a fix attempted and PARKED"*.
+final-prep close, measured, and a fix attempted and REFUSED"*.
 
 ## Problem
 
@@ -36,11 +36,11 @@ one root on two adjacent bars at the tail -- (a) 8 pieces (`prelude` Bb/1, Bb/8,
 `toccata_prelude` C/19, F/30, G/1, G/8), (b) 4 (`toccata_prelude` F/6, C/28, F/17, G/20), and 9 gather
 pedals, which hold V by design. Two carry a checker ERROR, both `literal_repeat` in the leaping bass,
 which strikes root and fifth and so cannot show a quality change: `toccata_prelude` G/1 (a) and G/20
-(b). Evidence and scripts: `serenda-wt\_archive\final-prep-close`.
+(b). The evidence folder was deleted 2026-09-28; a fix re-measures in its own checkout.
 
 ## What was tried
 
-Planning the prep's roots (2, 5) as the terminal close (`archive/final-prep-close`) removed all eight
+Planning the prep's roots (2, 5) as the terminal close (built and refused; branch deleted 2026-09-28) removed all eight
 (a) duplicates and G/1's error, byte-identical elsewhere. But it newly ADMITS V on the last free bar
 (the old (5, 1) forbade it only by the run rule): V -> V/V is a retrogression, the bar before then
 blooms to V/V, the sequence span "carries a V/V" and flips texture span-wide

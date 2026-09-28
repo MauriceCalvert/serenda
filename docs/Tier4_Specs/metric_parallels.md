@@ -647,7 +647,7 @@ states it.
      Bb_1021 bar 16, C5/C4 to Eb5/Eb3) -- shapes the class leaves out (§1.2) because Bach writes them,
      so the seat's `<= priced` test and the checker are both blind to what the trade made.
 - **Consequence (hard stop, "the first follow-on fault"):** C2 attempt 1 is not landed. C1 stands on
-  master. The attempt is preserved as tag `archive/beat-parallels-c2a`. The re-design must make the
+  master. The attempt's branch was deleted 2026-09-28; this section is its record. The re-design must make the
   TRADE at least as clean as the top on consonance at the attack and on every perfect succession near
   it, measured on the simulation before any new compose.
 
@@ -684,7 +684,8 @@ render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_
   there, §5 item 1). That is span-level planning of the second voice -- Chaz's S1.6 roots 1 and 2 (the
   figure tiled bar by bar with no carry; no harmonic resolution contract) and the peer's seam seed, all in
   the N-voice lane's modules. The simulator, its validation and every variant's per-piece rows are the
-  starting point (scratch `c2r\variants.txt` / `.json`, V12's plan `c2b_plan.md`); attempt 1's code and
-  its registered predictions are tag `archive/beat-parallels-c2a`.
+  starting point (`serenda-wt\_archive\beat-parallels\c2r\variants.txt` / `.json`, V12's plan
+  `c2b_plan.md` beside it -- held ONLY until the N-voice lane that owns the cure lands or drops it,
+  then deleted); attempt 1's code and its registered predictions were deleted 2026-09-28.
 - **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
   instances Bob hears; the named sites stay residual, as they were before this lane.

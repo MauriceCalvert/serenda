@@ -2307,8 +2307,8 @@ holds four `.flac` files, their `.human.mid` files and a README.
   - *Mechanical, bars copied*, with §6.1's candidate, the violin V1.1 laws (RET, C1, G1, S2). These are checker laws,
     not witnessed classes, and none of the copies' causes is a `door: provisional` record: `refit.fall: least_motion`
     is `door: sentence`, the statement and M1 root paths belong to the walk grammar, and the arrival = statement and
-    return = head copies are by design (L7, Q4). So it is not an admissible kind. V1.1b is also unbuilt, on the paused
-    `s/violin-v11`. Its C1 law would delete the arrival's return that A credits (*"Bar 26 is bar 1 and bar 24 is bar
+    return = head copies are by design (L7, Q4). So it is not an admissible kind. V1.1b is also unbuilt (V1.1 paused;
+    its empty branch pruned 2026-09-28). Its C1 law would delete the arrival's return that A credits (*"Bar 26 is bar 1 and bar 24 is bar
     2, so the listener hears the piece come home."*, the L7 guard).
   - *Stasis in the pin bars*: replace the `door: provisional` `figures.pin.stopped['4/4']` and
     `figures.pin.open['4/4']` with a free note that moves every beat (1007/1 31–36; 1009/1 45–60 in 14 of 16 bars).
@@ -3575,7 +3575,7 @@ should read each piece more than once is a change to register before a read, and
 - **Its candidates are §6.1's row:** the violin V1.1 laws C1 (*"the close copies nothing but the return"*) and RET
   (held-run returns), stated as cello records, and §7.17's measured R (`least_motion_fresh`).
 - **Before any C3 build:**
-  1. Audit V1.1b's laws, read-only on the paused `s/violin-v11`, and §7.17's R measurement.
+  1. Audit V1.1b's laws (paused V1.1; never on a branch), and §7.17's R measurement.
   2. Resolve one named conflict. R keeps Bach's adjacent repeats legal (13 of 20, 3 pieces), and Bob names three
      adjacent repeats (C 3 = 4, 19 = 20; B 17 = 18). His sentence is the spec.
   3. Guard C, the FIT piece: its 9–13, its 14–17 and its frame.

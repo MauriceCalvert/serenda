@@ -172,19 +172,23 @@ alone, confirm `git log -1` actually advanced, *then* ff and prune. Do not `--fo
 that may hold uncommitted work — plain `git worktree remove` refusing a dirty tree is the guard
 you want, not an obstacle to override.
 
-## Parked branches are archived as tags
+## Parked work is addressed or deleted, never archived
 
 A branch that will NOT merge -- parked, ear-refused, marked "not for master", or a `rescue/`
-salvage -- does not stay a branch (operator 2026-09-25, after 28 branches and 17 worktrees had
-piled up: *"this is a mess, clean it all up"*). Archive it as an annotated tag and remove it:
+salvage -- is either ADDRESSED (a live owner takes it now) or DELETED. It is never kept "for later"
+as a branch, a tag or an evidence folder (operator 2026-09-28: *"archiving is just creating debt.
+either we address or delete"*, retiring the 2026-09-25 `archive/*` tags and `serenda-wt\_archive\`).
+To delete one:
 
-1. `git tag -a archive/<topic> s/<topic> -m "<why parked; restore: git branch s/<topic> archive/<topic>>"`
-   (a `rescue/<name>` branch becomes `archive/rescue-<name>`).
-2. If its worktree holds gitignored evidence a doc or memory cites (compose `output/`, an untracked
-   probe the hooks refuse to commit), copy it to `serenda-wt\_archive\<topic>\` first.
-3. Remove the worktree and delete the branch as in the prune recipe (the tag, not `master`, is what
-   keeps the commits reachable -- check `git rev-parse archive/<topic>` equals the old tip first).
-4. Docs that name the branch name the tag instead, in the same change.
+1. The design doc records what was built, what was measured and why it will not land, in the same
+   change -- that record, not the code, is what stops the idea being re-proposed blind. A finding
+   file that exists only on the branch is brought to `master` (closed, with its `## Resolution`)
+   first.
+2. Docs that name the branch, its tip or its evidence paths are reworded to the record, in the same
+   change.
+3. Remove the worktree and delete the branch as in the prune recipe, with `--force` / `-D` only
+   because the operator ruled the work deleted -- the ancestry check does not apply to work that is
+   meant to die.
 
-Restore any of them with `git branch s/<topic> archive/<topic>`. Only branches with a live owner
-stay branches.
+The one exception is a piece a live owner has been handed and will harvest (named in its plan); it
+goes the moment that owner lands or drops it.

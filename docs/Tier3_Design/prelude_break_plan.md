@@ -517,8 +517,8 @@ here. Decision 6 is revised accordingly (§5.6).
 that was a V/V-bearing sequence loses its V/V -- the chord keeps its root and becomes the diatonic
 ii. Local to the panel.
 
-*Predictions for the first design, written before code* (baseline: this worktree at master `97fe7d523`, organ consort,
-`serenda-wt\_archive\swell-idiom\baseline`; `prelude` seeds 1-12 and 2366, `toccata_prelude` seeds 1-16):
+*Predictions for the first design, written before code* (baseline: this worktree at master `97fe7d523`, organ consort
+(the compose folder deleted 2026-09-28); `prelude` seeds 1-12 and 2366, `toccata_prelude` seeds 1-16):
 
 - **Seed 2366 (Bm 6/8).** The panel stays b20-22 (`D.sequence.down`; the 1-bar follower cannot
   donate). Right hand b20-22: 12 sixteenths a bar, the head cell stated twice a bar down the rosalia
@@ -628,8 +628,8 @@ piece is byte-identical in `.note` and `.mid`.
 
 [any other piece or bar moves; a 32nd left in a body bar; a checker error]
 
-*Outcome (one confirming compose, `serenda-wt\_archive\swell-idiom\after`; the measurement scripts
-beside it):* **every prediction HELD.** Seed 2366
+*Outcome (one confirming compose; it and its measurement scripts deleted 2026-09-28, the numbers
+below are the record):* **every prediction HELD.** Seed 2366
 484 notes, right hand b20-22 exactly as written (b20 F#5 E5 F#5 C#5 F#5 A5 | G5 F#5 G5 D5 G5 B5, b22's
 G# kept), the support's rhythm unchanged and one pitch moved (b22's second held note E3 -> B3), so
 b23's shadow re-octaves by continuity (C#3 -> C#4, a step from B3 where it leapt); seed 1 236 notes,
@@ -645,7 +645,7 @@ worst stretch there. Released under the operator's delegation on that reading: t
 gone and no blind read attributes a fault to the change. **OPERATOR, 2026-09-28, on the renders of
 seeds 2366 and 1: "approved both"** -- decision 6 as revised stands with his ear, and
 `publish\006_Prelude_B_Minor_Organ` was republished from seed 2366 (its `.note` identical to the
-approved piece; the pre-swell bundle kept in `serenda-wt\_archive\publish_006_pre_swell`). **Chaz:** the stall is the phrase walk's
+approved piece; the pre-swell bundle deleted 2026-09-28). **Chaz:** the stall is the phrase walk's
 (`phrase_plan` / `harmonic_grammar`: a root that moves every bar, by step and third, re-seated by
 `spun_cell` at the same pitch -- the #0404 harmonic-walk carrier); the bar-4 peak is the register
 trajectory's (no planned apex; `figure_register_trajectory` optimises continuity against a fixed
@@ -741,8 +741,8 @@ The canonical fix is to give the walk the ending that sounds -- the prep's roots
 terminal close wherever the final cadence takes the two-bar prep -- which re-plans the last phrase of
 every device-schedule prelude and is its own predicted, Bob-gated change, not part of the swell's.
 
-**The final-prep close, measured, and a fix attempted and PARKED (2026-09-25, tag
-`archive/final-prep-close`).** Over `prelude`
+**The final-prep close, measured, and a fix attempted and REFUSED (2026-09-25; its
+branch deleted 2026-09-28, this section is the record).** Over `prelude`
 and `toccata_prelude` seeds 1-30 on master `9e97ebfcf` (59 pieces; toccata G/26 has no `D.close`),
 the last body bars sound ONE root on two adjacent bars in 21 pieces -- in three different ways, only
 one of them this defect:
@@ -763,7 +763,7 @@ a self-prepared final, byte-identical. (b) is a walk in PITCH CLASSES across eve
 re-plans every piece's harmony after its first seam, which is the harmonic-walk campaign's work
 (#0404 class), not a drain -- G/20's error stays until then.
 
-*Predictions, written before code* (baseline `serenda-wt\_archive\final-prep-close\baseline`, prelude and toccata seeds 1-30,
+*Predictions, written before code* (baseline on master `9e97ebfcf`, prelude and toccata seeds 1-30,
 organ): the fourteen gather endings (`prelude` Bb/15, Bb/20, Bb/21, C/12, Eb/7, Eb/16, F/10;
 `toccata_prelude` A/12, D/7, D/16, F/10, G/15, G/20, G/21) byte-identical
 in `.note` and `.mid`; in every prep ending the ROOTS of every bar up to the last free bar are
@@ -774,7 +774,7 @@ anywhere in the piece -- `content_rng`'s next consumer; G/1's `literal_repeat` g
 no new checker error. [a gather ending moves; a root before the last free bar changes; an (a) piece
 keeps its duplicate; a new error]
 
-*Outcome (one confirming compose, `serenda-wt\_archive\final-prep-close\after`):*
+*Outcome (one confirming compose; its folders deleted 2026-09-28):*
 **HELD** -- all fourteen gather endings and 30 more pieces byte-identical (44 of 59); in the 15 that
 moved, the downbeat root changed ONLY on the last free bar (G/3 moved by relief alone), and all eight (a) pieces lost their
 duplicate (G/1 b25 A -> F#, prelude Bb/1 b25 C -> A, Bb/8 b33 C -> F|G, F/19 b27 G -> Bb|D, Eb/30
@@ -788,8 +788,8 @@ free bar is V, so the bar before blooms to V/V, the sequence span now carries a 
 `auto_texture_sequences` upgrades the WHOLE span (Eb/23 now closes V/V V V/V V). Also surfaced:
 `toccata_prelude` seed 26 refuses to compose on master (*"no derivation of the head is admissible as
 its companion"*) -- the companion draw's designed loud refusal (A1), not this change's.
-**Bob, blind, 0 of 2 FIT -- and the change made a fault he names: PARKED, tag
-`archive/final-prep-close`.** Eb/23: *"the climax is jumped into and dropped out of"* -- a seventh
+**Bob, blind, 0 of 2 FIT -- and the change made a fault he names: PARKED, then
+DELETED 2026-09-28.** Eb/23: *"the climax is jumped into and dropped out of"* -- a seventh
 up into bar 25, G6 at its peak, then *"a fall of an octave and a fifth into bar 28"*. The chain, traced:
 planning (2, 5) as the close newly ADMITS V on the last free bar (the old (5, 1) forbade it by the run
 rule, by accident), so Eb/23 drew B-flat there; the sequence pass then blooms the bar before (F, the

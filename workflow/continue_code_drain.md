@@ -5,7 +5,8 @@
 > got there; nothing in it is live work. What was not finished was CLOSED INTO an owner, and each closing
 > Resolution names its home and re-entry condition: fingerprints W8 §5/§6/§1.2 and `weaver_algorithm.md`
 > §2.4/§2.5b (#0411), `register_authority.md` §6.x (#0414), W6 §3 and the W7 re-sweep (#0496), a jointly
-> seated prelude second voice (#0508, #0415). Held branch, never merge: `archive/f0496-axis3` (`7dc14d7aa`).
+> seated prelude second voice (#0508, #0415). **2026-09-28: every `archive/*` tag named in this file was
+> DELETED** (operator: parked work is addressed or deleted, never archived); the shas below are history.
 > Section 6's carried items (the M008 notes, the ornament value, the cello stamp-split, the pool size) are
 > not findings and still stand.
 

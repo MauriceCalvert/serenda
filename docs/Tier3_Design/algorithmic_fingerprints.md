@@ -1399,7 +1399,7 @@ musical opinion, ask Bob; make sensible decisions yourself"), on Bob's refusal a
   were 8 bars each, one short of a sequence panel (2 + 3) beside its 4-bar opening ground. What the
   fixture needs, as it states, is a journey whose areas can seat a walk.
 
-**LS12 · The crossing panel: §5.1 items 25 and 26. Built and REFUSED (2026-09-25), PARKED on `archive/panel-cross` (`c0c12ba9e`), not for master.** Designed as `fingerprints_w1_form.md` §4.9 on that branch (an owed exchange panel seated across a joint arrival, departing on the head, planned as one sequence and cut into two single-frame halves). Every plan-level prediction held in the census -- the live draw reproduced the paper model on 43/43 cells, sinfonia 21/21 and invention 18 + G/1000 byte-identical, the 8 predicted duetti moved, all 10 moved pieces error-clean -- and blind Bob refused all three he read (C/1018, duetto G/1, C/1013), each naming the crossing. The root, measured: the crossing spins the head's STATEMENT (a quarter or half bar) as its cell, 8-16 statements in 4 bars, where Bach's crossing sequences repeat a unit of about a bar 2-4 times (20/20) -- item 4's cell saturation again, and master's same-key 4-bar episodes carry it too (8 statements in 24 of 38). Also the crossing's own: W3 stamps the new key's dominant before the arrival and the continuing sequence denies it (*"a lurch"*, *"E minor never arrives"*). The next design is the SEQUENCE UNIT -- item 20's shorter links and item 31's 3-bar crossing rest on it. The branch's charter holds the full record.
+**LS12 · The crossing panel: §5.1 items 25 and 26. Built and REFUSED (2026-09-25); the branch was parked, then DELETED 2026-09-28 (ruling: parked work is addressed or deleted, never archived).** Designed as `fingerprints_w1_form.md` §4.9 on that branch (an owed exchange panel seated across a joint arrival, departing on the head, planned as one sequence and cut into two single-frame halves). Every plan-level prediction held in the census -- the live draw reproduced the paper model on 43/43 cells, sinfonia 21/21 and invention 18 + G/1000 byte-identical, the 8 predicted duetti moved, all 10 moved pieces error-clean -- and blind Bob refused all three he read (C/1018, duetto G/1, C/1013), each naming the crossing. The root, measured: the crossing spins the head's STATEMENT (a quarter or half bar) as its cell, 8-16 statements in 4 bars, where Bach's crossing sequences repeat a unit of about a bar 2-4 times (20/20) -- item 4's cell saturation again, and master's same-key 4-bar episodes carry it too (8 statements in 24 of 38). Also the crossing's own: W3 stamps the new key's dominant before the arrival and the continuing sequence denies it (*"a lurch"*, *"E minor never arrives"*). The next design was the SEQUENCE UNIT -- item 20's shorter links and item 31's 3-bar crossing rest on it; it was built to B6 and DROPPED 2026-09-28 (`fingerprints_w6_episodes.md` §3.6). This paragraph is the record; the branch is gone.
 
 ### W2 — The peak is a build: the full certified set, each combination once, in order  *(F2)*
 
@@ -2041,8 +2041,8 @@ recorded in #0466.
 **Status (2026-09-22): CLOSED by the direction ruling, with residue.** The plan side landed (#0514,
 #0517, #0518 — all `implemented` — and #0515's first half, above). The entry seat reading the plan
 was built, moved every hand-gap quantile 2-3 semitones WIDER where master already matches Bach's
-`gap_q`, and was discarded with the direction (#0521 `wontfix`; the branch survives as
-`archive/rescue-0520-entryseat`, §8). Residue: Step 0 item 11 (the duetto's F♯1) is ruled MEASURED (§5.1
+`gap_q`, and was discarded with the direction (#0521 `wontfix`; the branch was deleted 2026-09-28 and #0520 closed
+`superseded` into `register_authority.md` rejected approach 9, §8). Residue: Step 0 item 11 (the duetto's F♯1) is ruled MEASURED (§5.1
 item 11); spec ruling 2 (a duetto register slice) is answered by §5.1 item 8; the register fusion
 Bob named in S2 is homed on #0414 (§5.1 item 13); W1's Defect 3 (the pastes) has no owner (§4 W1);
 the two `register_frame.yaml` hard stops of #0523 are ruled regenerated (§5.1 item 9).
@@ -2366,8 +2366,8 @@ each as recommended:
    release carrier tried FIRST) is reconciled to it when W6 is built. [2026-09-23: BUILT and REFUSED by
    blind Bob -- without the carrier every same-key rep repeats in place (*"the subject's opening
    repeated in place as an ostinato"*), and re-rooting on the walk's half-bar root only "shuffles four
-   cells". PARKED on `archive/f0496-axis3` (`7dc14d7aa`) for W6: its cure is W6 §3, a sequence whose roots
-   follow one drawn interval (`fingerprints_w6_episodes.md` §3 note).]
+   cells". Parked for W6, then DELETED 2026-09-28 with W6's sequence unit: its cure was W6 §3, a
+   sequence whose roots follow one drawn interval (`fingerprints_w6_episodes.md` §3 note, §3.6).]
 7. **Whether the invention's CLOSE owes a stretto is decided AFTER the re-sweep**, on how many rows
    of the invention frame then certify one (52 of 512 today). Nothing waits on it meanwhile.
    [2026-09-23, DECIDED after the re-sweep: **NO** -- the close does not owe a stretto; the subject
@@ -2447,8 +2447,8 @@ AskUserQuestion; the evidence is `fingerprints_w6_episodes.md` §3.5.R and the l
     1-3 bars and his long gaps change key; ours run to 10 bars in one key. So the layout changes: a
     same-key link is about 2-3 bars, one short sequence of the subject's cell plus the approach into
     the next entry, with no filler; the longer stretches go to entries and key-changing episodes. W1
-    owns the layout; W6's thematic-link machinery (`archive/thematic-links`, runs of the cell, exact copies,
-    the approach) is the realiser, without joints. Designed before code; Bob judges the form.
+    owns the layout; W6's thematic-link machinery (the refused attempt 2, deleted 2026-09-28: runs of the cell,
+    exact copies, the approach) is the realiser, without joints. Designed before code; Bob judges the form.
 21. **O2 (the per-episode stream overlap) is LEFT AS IS and documented.** In 5 of 21 census duetti the
     11th episode's harmony stream (433 + 10) is the subject-length stream (443): a correlation, not a
     fault, and fixing it would re-roll every approved episode. Recorded in `common/constants_form.py`
@@ -2456,14 +2456,14 @@ AskUserQuestion; the evidence is `fingerprints_w6_episodes.md` §3.5.R and the l
 22. **Invention C/1017: RESERVE THE ROOM.** The key plan reserves one area long enough for the voice-
     exchange panel the ledger owes, as it now reserves the far point's pile (O3, `4acf5b527`); about
     four other inventions move a key arrival by 1-2 bars. [BUILT 2026-09-24 as predicted and REFUSED by blind
-    Bob 3/3 (the reserved area is a 10-12 bar stall in one key); PARKED on `archive/c1017-room`
-    (`ec734092a`). Items 24-27 below.]
+    Bob 3/3 (the reserved area is a 10-12 bar stall in one key); parked, then DELETED
+    2026-09-28. Items 24-27 below.]
 23. **O4 is KEPT** (`3ccb8bd8e`): the episode countersubject keeps its certified contour, landed as a
     correctness repair under E011's "an error is an error" though it moves 0.2% of census notes.
 
 **RULED 2026-09-24, afternoon -- after item 22 was built and refused** (operator, answering four
 questions; the evidence is the root-cause + Bach workflow `wf_37ca415e-67e`). Item 22 was built on
-`archive/c1017-room` exactly as predicted, and blind Bob refused all three pieces he read (C/1017, C/1018,
+its own branch (deleted 2026-09-28) exactly as predicted, and blind Bob refused all three pieces he read (C/1017, C/1018,
 C/1012), each for a 10-12 bar stretch in ONE key: the reserved area itself. The root cause is W1's
 rule that a panel never straddles an arrival (`fingerprints_w1_form.md` §4.x, *"A panel still never
 straddles an arrival"*): an exchange panel seats inside one key area, so the owed exchange can only
@@ -2472,10 +2472,10 @@ their model land in a NEW key, 16/17 in the inventions and 16/19 in the duets. A
 swaps voices carries the key change itself, 4/4 in the duets (ours 0/3). Mid-piece he stays in one
 key at most 6 bars, 41/41.
 
-24. **Item 22 is PARKED** on `archive/c1017-room` (`ec734092a`), not for master.
+24. **Item 22 is PARKED**, not for master (the branch DELETED 2026-09-28; this section is the record).
 25. **W1 drops its never-straddle rule:** a panel may cross a key arrival (fact 7).
-26. **The crossing panel departs on the HEAD, built together with the crossing** (LS11, parked on
-    `archive/w1-panel-head`, folds in; Bach starts 3/30 sequences on an exact entry).
+26. **The crossing panel departs on the HEAD, built together with the crossing** (LS11, its parked branch
+    deleted 2026-09-28, folds in; Bach starts 3/30 sequences on an exact entry).
 27. **The duetto KEEPS its exchanges at the 10th and 12th**, although every Bach duet exchange
     re-measured swaps at the octave.
 
@@ -2589,16 +2589,12 @@ Reference compose (from a checkout root):
   fusion homed there by §5.1 item 13). **Closed** since this list was first written: #0466
   `superseded` (into #0521, `wontfix`); #0467, #0381, #0481 and #0346 `implemented`; #0407 and
   #0417 `superseded`. New findings only for work that deserves its own session.
-- **Rescue branches — unmerged, NOT on `master`; the finding files named here exist on no other
-  ref.**
-  `archive/rescue-0520-entryseat` (`0f499e8b1`) is W5's built-and-discarded entry seat plus the #0520
-  finding file master cites (`register_authority.md`, the 2026-09-21 logs); its sibling
-  `archive/rescue-0520-entryseat-earlier` (`a154d7300`) is an earlier tip carrying the same finding file.
-  `archive/rescue-w7-alignment-gate-stash` (`91cec0409`, a stash of `s/w7-subject-frame`) holds the unfiled
-  alignment-gate analysis behind W7 option 1 — drafted as
-  `0522-the-alignment-gate-refuses-97-percent-of-two-bar-stretto-delays.md` in its untracked-files
-  parent `4fe568e8f` — which code cited as `#0522` until 2026-09-22; master's own #0522 is an
-  unrelated archived finding.
+- **Rescue branches — DELETED 2026-09-28** (ruling: parked work is addressed or deleted, never
+  archived). The #0520 finding file, which existed only on the W5 entry-seat rescue, was brought to
+  `master` first and closed `superseded` into `register_authority.md` rejected approach 9. The W7
+  alignment-gate stash held an unfiled draft behind W7 option 1 (cited by code as `#0522` until
+  2026-09-22; master's own #0522 is an unrelated archived finding); W7 landed, and the draft went
+  with the stash.
 
 ---
 

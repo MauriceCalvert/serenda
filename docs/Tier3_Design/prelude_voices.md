@@ -891,7 +891,7 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 
 ### 4.3 Plan objects
 
-All objects are frozen plain data (A009), drawn in the planner (A005), and live in `common/domain_span_texture.py` unless marked. The name is not `domain_texture.py`: that file is the W6 fingerprints campaign's, on its parked branch `archive/link-texture`, and M006 requires unique filenames (ruled 2026-09-23).
+All objects are frozen plain data (A009), drawn in the planner (A005), and live in `common/domain_span_texture.py` unless marked. The name is not `domain_texture.py`: that name was the W6 fingerprints campaign's (its parked branch deleted 2026-09-28), and M006 requires unique filenames (ruled 2026-09-23).
 
 **TexturePreset** (`data/grammars/device_schedule/textures/{runner_companions_2v, leaping_bass_2v, arch_2v, runner_companions_3v, runner_companions_4v}.yaml`; exact-key loader with reject fixtures at S1.0)
 - **As built at S1.0 (C4):** the type is `common/domain_texture_preset.TexturePreset` / `TextureClock` (split from `domain_span_texture`, M008), the loader `planner/texture_preset_load.py` (on the shared `common/artefact_gates` exact-key and floor gates, promoted from `register_frame_load`), the resolver `brief/brief_resolver_texture.py`. Every N=2 field is a REFERENCE token (`common/constants_texture.py`): `clock.population` `{reference: device_vocabulary}` (period_pair) or `{reference: phase_bank}` (even_split), `devices` `base_recipes` / `phase_bank`, `holders` `realize_companion_draw`; the loader also accepts `{rows: [...], floor_exception?}` for S2's measured populations, held to `HULL_MIN_POPULATION`. The ratio, coprime key and halving stay in the homes the `device_vocabulary` reference names (RQ2), so the N=2 files restate no measured value.
@@ -1761,7 +1761,7 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 
 **Ruled for S1.0** (operator, 2026-09-23, one question; every answer at the build plan's recommendation):
 - **The M006 clash.** S1.0's texture types live in `common/domain_span_texture.py`. The W6 fingerprints campaign's
-  parked branch (`archive/link-texture`) holds `common/domain_texture.py` for its episode texture. The two campaigns name
+  parked branch (deleted 2026-09-28) held `common/domain_texture.py` for its episode texture. The two campaigns name
   one idea twice, W6's `carrier` and S1.0's `owner` (which voice carries in a bar); the term is settled when S1.0
   writes `vocabulary.md` (§13).
 - **RQ1, commit approval: a STANDING approval for the S1.0 stack, fast-forwarded to master per commit**,
@@ -2549,7 +2549,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - ~~data/genres/_readme.md (`texture:` key).~~ DONE at C4.
 - **From the S1.0 build plan (2026-09-23; every cite read at `00dd0d069`):**
   - Tier 1 (all three DONE at C4, 2026-09-23 -- save grammar.md's `FormalPlan.register_frame`, which arrived at C8 and was added at C24; the term is **owner**, `carrier` kept in its established names):
-    - `vocabulary.md` §4 (:80-93), which defines none of them at HEAD, gains owner, turn, tenure law, runner and texture preset. It reconciles **owner** with the fingerprints W6 **carrier**, which is the same idea: which voice carries per bar (`fingerprints_w6_episodes.md` §3.5, :397-402, "the carrier's per-bar role exchange"; `EpisodeTexture.carriers` on the parked `archive/link-texture`). That idea is already spelled carrier in `mix/mix_resolve_carrier.py:1`, `render_mix.md` §4.1 (:340-350) and the carrier swap (`CARRIER_SWAP_COPRIME_BARS`). W6 §5's release and arpeggio carriers are realisation paths (`render_carrier_ladder`), a second sense the entry keeps apart. One spelling wins and the other docs follow it.
+    - `vocabulary.md` §4 (:80-93), which defines none of them at HEAD, gains owner, turn, tenure law, runner and texture preset. It reconciles **owner** with the fingerprints W6 **carrier**, which is the same idea: which voice carries per bar (`fingerprints_w6_episodes.md` §3.5, :397-402, "the carrier's per-bar role exchange"; `EpisodeTexture.carriers` on the parked W6 branch, deleted 2026-09-28). That idea is already spelled carrier in `mix/mix_resolve_carrier.py:1`, `render_mix.md` §4.1 (:340-350) and the carrier swap (`CARRIER_SWAP_COPRIME_BARS`). W6 §5's release and arpeggio carriers are realisation paths (`render_carrier_ladder`), a second sense the entry keeps apart. One spelling wins and the other docs follow it.
     - `grammar.md`: the genre production (:195-298) gains `texture:` (one preset name; `/`, `\`, `.`, `..` refused). A TexturePreset production is added for `data/grammars/device_schedule/textures/*.yaml`. `ResolvedBrief` (:127-150) gains `texture`; `FormalPlan` (:117-125) gains `owner_schedule` and `register_frame`.
     - `definitions.md`: the preset names, kept apart from §Textures (:779-784, `polyphonic` / `homophonic`), which uses the same word.
   - Data readmes:

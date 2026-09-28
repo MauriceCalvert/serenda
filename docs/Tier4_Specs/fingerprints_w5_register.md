@@ -14,10 +14,10 @@ is ruled MEASURED (§5.1 item 11), not yet done [2026-09-22, measured (§5.1 ite
 published duetto G/1, since repaired; item 11 is CLOSED — §2's note]; the certified carriers still seat from `spec.opening_octave`, carried by open
 #0414; the register fusion Bob named in S2 is homed to #0414 (§5.1 item 13); ruling 2 is answered
 (§5.1 item 8) but `duetto.yaml` declares no `register_slice` yet. No §8 ear read was recorded. The
-discarded entry-seat build (#0520; branch `s/w5-entryseat`, tip `0f499e8b1`, NOT on `master`) is kept
-on `archive/rescue-0520-entryseat`: it and its sibling `archive/rescue-0520-entryseat-earlier` (`a154d7300`) hold
-the only copies of the #0520 finding file, and it holds the seat-ledger candidate room that took
-verbatim bars from 46 to 0 (its tip's message). The common contract is
+discarded entry-seat build (#0520; branch `s/w5-entryseat`, never on `master`) was DELETED 2026-09-28
+with its rescue copies; #0520 was brought to `master` first and closed `superseded` into
+`register_authority.md` rejected approach 9. Its seat-ledger candidate room took verbatim bars from 46
+to 0 (its tip's message) -- recorded here, the code gone. The common contract is
 `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`, and `register_authority.md` +
 `register_authority_specs.md` GOVERN the register layer (their §9.1 campaign rules and §13.14
 re-scope bind this file).
