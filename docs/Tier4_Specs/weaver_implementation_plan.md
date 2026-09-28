@@ -171,7 +171,7 @@ Per-seed example (seed 1000, `body_bars=26`, journey C→G→Dm→C):
 
 ## The consort (register)
 
-`data/consorts/sinfonia_trio.yaml`: v0 flute `[60,91]` c≈75, v1 recorder_bass `[53,76]` c≈64 (narrow),
+`data/consorts/wind_trio.yaml`: v0 flute `[60,91]` c≈75, v1 recorder_bass `[53,76]` c≈64 (narrow),
 v2 bassoon `[34,69]` c≈51. The narrow separated compasses are the hard part: a wide subject (≈19+
 semitones) does not seat in the recorder at any octave (`seat_octave_for` asserts). `consort_admits`
 is necessary-not-sufficient. Handle via first-fit / substitution; a genuinely unseatable draw refuses

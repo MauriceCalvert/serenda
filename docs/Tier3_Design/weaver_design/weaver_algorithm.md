@@ -16,7 +16,7 @@ The reference material for regression sits beside this file:
   `prize_C_1022_24`) as `.mid` / `.note` / `.yaml`. These are the weaver's **anchors**: if the weaver
   changes behaviour later, re-run against these three and compare by ear.
 - `composes/` — a full pipeline compose of each of the three: `.note` / `.mid` / `.human.mid` / `.mxl` /
-  `.ly` / `.pdf` / `.trace` / `.brief`, and a `.flac` rendered through `sinfonia_trio`, certified in
+  `.ly` / `.pdf` / `.trace` / `.brief`, and a `.flac` rendered through `wind_trio`, certified in
   Werckmeister III (§12, 2026-09-16).
 
 ---
@@ -994,7 +994,7 @@ worktree, with the BLAS caps set (runbook §0). A full compose of one reference 
 python tools/compose.py --genre sinfonia --home-key Am --seed 1000 \
     --subject prize_Am_1013_08 --target vpo --out <dir>
 python tools/reaper_render.py --mid <dir>/sinfonia_Am_1000.human.mid \
-    --consort sinfonia_trio --out <dir>/sinfonia_Am_1000.flac
+    --consort wind_trio --out <dir>/sinfonia_Am_1000.flac
 ```
 
 `--subject STEM` pins the exact certified row (overriding the seed draw). The three reference subjects
@@ -1036,7 +1036,7 @@ seed 1000), so every anchor came out 26 body + 2 close = 28 bars, three short of
 the total less the final cadence's own span, so the piece length equals the mined total: **31 bars = 29
 body + 2 close** on all three. The final also draws its variant off its own seeded stream, so the closes
 are redrawn (`prize_Am_1013_08` BWV 578; both C anchors BWV 787). Re-composed on branch
-`s/f0346-exact-bars` with the recipe above (no consort override; the genre's `sinfonia_trio`), each **0
+`s/f0346-exact-bars` with the recipe above (no consort override; the genre's `wind_trio`), each **0
 errors, 0 warnings** (the two C anchors previously carried 1 warning); 12 entries, 8 episodes (was 11/7).
 Every committed file was replaced file for file (`.note`, `.mid`, `.human.mid`, `.mxl`, `.ly`, `.pdf`,
 `.trace`, `.brief`, `batch_summary.txt`), **except the `.flac`, which was REMOVED**: it rendered the
@@ -1070,7 +1070,7 @@ a render defect: the tempering bends reach every voice (proved by the project's 
 harpsichords on three channels, and by rendering one stem with and without the temperament). The fault
 was the gate, which read the mix and called a coin flip a verdict; it now certifies every voice, or
 refuses. **The anchors may now be re-rendered — but read this before running the recipe:** they play
-through `sinfonia_trio`, whose flute and bassoon (VPO, `pitch_random=12`) and bass recorder carry tuning
+through `wind_trio`, whose flute and bassoon (VPO, `pitch_random=12`) and bass recorder carry tuning
 of their own that the measurement cannot see past, so a render currently writes the FLAC and then
 **refuses to certify it** (#0412, awaiting the operator's ruling). Until that ruling the anchors carry
 `.note`/`.mid` only, and the `reaper_render.py` line is not to be run for them as a reference.
@@ -1088,10 +1088,10 @@ anchor stems (`prize_Am_1013_08`, `prize_C_1010_13`, `prize_C_1022_24`) exists i
 pin them. The files under `composes/` and `subjects/` stay as the record of what was approved; a new regression
 needs anchors drawn from the re-layered frame and the operator's approval of them.
 
-**[2026-09-16, #0412] That ruling has been built, and `sinfonia_trio` renders again.** The operator ruled
+**[2026-09-16, #0412] That ruling has been built, and `wind_trio` renders again.** The operator ruled
 for certification by probe: each consort is certified once, on a probe rendered with and without the
 bends so the samples' own tuning cancels, and a render needs its consort's current certificate before
-REAPER runs. `sinfonia_trio` certifies (flute bands 1.02 / 1.04 / 0.97 +/- 0.035, bass recorder and
+REAPER runs. `wind_trio` certifies (flute bands 1.02 / 1.04 / 0.97 +/- 0.035, bass recorder and
 bassoon 0.99-1.00), so the recipe above may now be run for the anchors' FLACs. (The bassoon, above,
 does not randomise its pitch: its default layer has `pitch_random` removed.)
 
@@ -1110,8 +1110,8 @@ The recipe therefore gains `--target vpo`:
 the layer the temperament probe certified. `vpo_ks` would switch the bassoon's staccato notes onto a
 layer that still sets `pitch_random` and that no probe measured.
 
-All three rendered through `sinfonia_trio`:
-- "temperament certified: consort sinfonia_trio, 3 voice(s) sent their bends";
+All three rendered through `wind_trio`:
+- "temperament certified: consort wind_trio, 3 voice(s) sent their bends";
 - LUFS-normalised to -23 from -35.1 / -34.6 / -34.1;
 - peaks -7.9 / -8.3 / -9.3 dBFS.
 
@@ -1145,7 +1145,7 @@ three anchors were re-composed with the recipe above (`--target vpo`):
   `.mxl`, `.ly`, `.pdf`, `.trace`, `batch_summary.txt`); `.brief` byte-identical. They differ from the
   pre-#0410 bundles by 422 and 238 `.note` lines, the same counts as the note events that differ in the
   accepted A/B's two anchor pairs.
-- All three: 31 bars, 0 errors, 0 warnings. The two C FLACs were re-rendered through `sinfonia_trio`
+- All three: 31 bars, 0 errors, 0 warnings. The two C FLACs were re-rendered through `wind_trio`
   (certified; LUFS -34.0 and -33.9, normalised to -23).
 
 **[2026-09-21] That sentence is STALE and the line below replaces it.** It read *"the regression is now:

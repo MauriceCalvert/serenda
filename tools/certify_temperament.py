@@ -1,6 +1,6 @@
 r"""Certify a consort in temperament by probe (finding #0412).
 
-    .venv\Scripts\python.exe tools\certify_temperament.py --consort sinfonia_trio
+    .venv\Scripts\python.exe tools\certify_temperament.py --consort wind_trio
 
 Renders the consort's temperament probe (``publisher.temperament_probe``) twice through the
 consort's own tracks -- once loading each voice's patch tuned to reaper.yaml's temperament, once

@@ -13,9 +13,27 @@
 # Three distinct timbres give maximum voice clarity (timbral contrast). The
 # instrument choice is ear-tunable inside this file; the genre names the consort,
 # not the instruments. pan is derived (the global stereo rule, render_mix.md section 5.3): the flute
-# left -0.5, the bass recorder right +0.5, the bassoon (the bass) centre; send seats the
-# treble drier/forward and the bass a touch back. level_db unity -- ear-tune at
-# audition.
+# left -0.5, the bass recorder right +0.5, the bassoon (the bass) centre. level_db unity --
+# ear-tune at audition -- except two seats set by the operator's ear (2026-09-28): the bass
+# recorder +3 dB ("make the bass recorder a bit louder") and then, asked again, the bassoon -3 dB
+# ("make the bassoon a bit quieter instead") -- the inner line sat under the flute and bassoon,
+# and the second lift came from the bass down rather than the recorder further up.
+#
+# `send` -- how far back in the ROOM each voice sits (render_mix.md S5.4). Every voice feeds ONE
+# shared convolution-reverb bus; `send` is the linear level, in [0, 1], at which its track feeds
+# that bus (the aux receive volume). The dry sound stays on the voice's own track and the wet sound
+# lives only on the bus, so a higher send is a wetter, more distant voice and 0 is a fully dry one
+# with no room at all. This consort names no `reverb_room:`, so the bus is reaper.yaml's default
+# room (St Margaret's Church IR, a chamber room). The receive is POST-fader, so `level_db` moves a
+# voice's reverb with its dry sound: the recorder's +3 dB above made it louder, not nearer.
+#   voice 0 flute          0.15 (about -16.5 dB)  the driest -- the treble subject stands forward,
+#                                                 its articulation clear
+#   voice 1 bass recorder  0.18 (about -14.9 dB)  a touch back -- the inner line behind the treble
+#   voice 2 bassoon        0.22 (about -13.2 dB)  the wettest -- the bass sits back and blends under
+# The spread is deliberately small: all three stand in one room, so depth differs by a couple of
+# dB of send, not by a different acoustic. `recorder_trio.yaml` takes the same 0.15 / 0.18 / 0.22.
+# Ear-tuned, like level_db; neither can move a pitch, so neither is keyed by the temperament
+# certificate and either may change without re-certifying.
 # `instrument` = compass (register separation); `mix` = the render fx_source (distinct timbre per
 # voice); `profile` = the humanise instrument, SHARED here (the treble's) because the pass was
 # single-profile when this trio was written. Per-voice humanisation is now built (2026-09-15,
@@ -24,8 +42,8 @@
 # the sinfonia is data/consorts/flute_harpsichord.yaml.
 voices:
   - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
-  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, send: 0.18}
-  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       send: 0.22}
+  - {index: 1, instrument: recorder_bass, profile: flute_concert, mix: recorder_bass, send: 0.18, level_db: 3.0}
+  - {index: 2, instrument: bassoon,       profile: flute_concert, mix: bassoon,       send: 0.22, level_db: -3.0}
 
 balance:
   ramp_ms: 120.0

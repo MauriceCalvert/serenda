@@ -1,7 +1,7 @@
 # Consort hand binding and per-voice humanisation (flute + harpsichord)
 
 **Status:** built 2026-09-15 on the operator's ruling of that day (branch `s/consort-flute-harpsichord`).
-**Ruling:** the three-voice sinfonia through `sinfonia_trio` (flute, bass recorder, bassoon) is mushy -- three
+**Ruling:** the three-voice sinfonia through `wind_trio` (flute, bass recorder, bassoon) is mushy -- three
 winds blend. Build "a consort with varied tonality": harpsichord and flute, with per-voice humanisation (the
 flute phrased as a flute, the harpsichord as a harpsichord). The sinfonia genre's default consort is NOT
 changed; the ear decides that.

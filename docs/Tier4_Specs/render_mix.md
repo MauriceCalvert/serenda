@@ -684,7 +684,7 @@ past the engraving boundary like the rest of the performance layer (design §7).
 11. **Per-voice base**: a mixed consort (flute + oboe + bassoon) instantiates a
     distinct base track per voice; a missing `fx_sources` entry throws naming the
     instrument.
-12. **No overlap** (§5.1): under the shipped `sinfonia_trio` duck (`default_fill`
+12. **No overlap** (§5.1): under the shipped `wind_trio` duck (`default_fill`
     1.0) a ducked pair on the SAME pitch releases by the re-attack, and on DIFFERENT
     pitches releases exactly at the next onset (it glided past it at 1.02 until
     #0382). The writer's guard (`assert_no_stolen_note`) rejects a same-voice

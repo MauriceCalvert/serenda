@@ -183,7 +183,7 @@ def check_the_shipped_consorts_include_the_keyboards_and_the_duos() -> None:
     # Guards the parametrised identity check below against an empty or keyboard-less sweep.
     stems: set[str] = {stem for stem, _count in _hand_free_consorts()}
     assert {"harpsichord", "harpsichord3", "harpsichord4", "clavichord", "organ", "piano",
-            "florence", "sinfonia_trio"} <= stems, stems
+            "florence", "wind_trio"} <= stems, stems
 
 
 @pytest.mark.parametrize(("stem", "voice_count"), _hand_free_consorts())

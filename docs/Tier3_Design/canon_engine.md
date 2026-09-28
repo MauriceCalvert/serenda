@@ -947,7 +947,7 @@ and G are the same notes when F is never touched) and just `literal_repeat`s. Th
 STRICT pair is either static or clashing, whatever the subject. So the strict pair's variety comes from
 an ACCOMPANYING FREE BASS (R-5, §11.1), exactly as the octave pair's does — the new
 `contrary_accompanied` preset / `canon_contrary_accompanied` genre (the `contrary` pair plus a
-`kind: free` walking bass on the distinct-body `sinfonia_trio`), operator-approved by ear 2026-09-04,
+`kind: free` walking bass on the distinct-body `wind_trio`), operator-approved by ear 2026-09-04,
 error-clean and free of `literal_repeat`. `key_plan: journey` stays parked as built: it is the variety
 mechanism for a FREELY-composed line (the free bass reads it as functional stations, §11.1), never for
 the strict pair.

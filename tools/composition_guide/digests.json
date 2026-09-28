@@ -1665,7 +1665,7 @@
    {
     "name": "canon_contrary_accompanied",
     "gloss": "The contrary-motion canon with a composed FREE BASS beneath it (R-5), on a distinct-body wind trio.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort sinfonia_trio (flute follower, bass-recorder leader, bassoon bass); canon preset contrary_accompanied (the contrary pair plus a walking free bass as voice 2); intricacy solo; inversion_distances [7, 9] certify the drawn subject — the pair itself is built by maps; one key; grid inferred.",
+    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort wind_trio (flute follower, bass-recorder leader, bassoon bass); canon preset contrary_accompanied (the contrary pair plus a walking free bass as voice 2); intricacy solo; inversion_distances [7, 9] certify the drawn subject — the pair itself is built by maps; one key; grid inferred.",
     "m4d_term": "canon"
    },
    {
@@ -1749,7 +1749,7 @@
    {
     "name": "sinfonia",
     "gloss": "The three-part invention (Bach's Sinfonias, BWV 787-801): the invention OCCASION taken to three voices, its subject and two countersubjects drawn from the three-voice DCP frame and realised by the weave.",
-    "detail": "occasion invention / form imitative / idiom dialogue (the occasion's default); metre [4, 4]; voice_count 3; subject_length_bars 1 (frame 4-4_1bar_bar_3v); invertible true; inversion_distances [7, 7]; stretto optional; answer_interval 8; exordium three_part_exposition; continuous_flow and confirm_key_seams true; consort sinfonia_trio (flute / bass recorder / bassoon); no register_slice; affect Freude. The driver's woven N-voice realizer lays the body, not the block realizer.",
+    "detail": "occasion invention / form imitative / idiom dialogue (the occasion's default); metre [4, 4]; voice_count 3; subject_length_bars 1 (frame 4-4_1bar_bar_3v); invertible true; inversion_distances [7, 7]; stretto optional; answer_interval 8; exordium three_part_exposition; continuous_flow and confirm_key_seams true; consort wind_trio (flute / bass recorder / bassoon); no register_slice; affect Freude. The driver's woven N-voice realizer lays the body, not the block realizer.",
     "m4d_term": "sinfonia"
    }
   ],

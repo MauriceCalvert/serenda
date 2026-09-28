@@ -56,7 +56,7 @@ instrumentation:
 - flute_concert
 - recorder_bass
 - bassoon
-consort: sinfonia_trio
+consort: wind_trio
 title: null
 lead_strategy: round_robin
 continuous_flow: true

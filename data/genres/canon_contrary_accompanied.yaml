@@ -34,7 +34,7 @@ voice_count:         3
 tempo:               92
 default_affect:      Freude
 humanisation_intensity: 0.4
-consort:             sinfonia_trio
+consort:             wind_trio
 
 continuous_flow:     true
 harmonic_rhythm:     bar

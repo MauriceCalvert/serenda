@@ -612,7 +612,7 @@ def no_consort_refusal(what: str) -> str:
     return (f"{what} names no consort, and every render plays through one: its voices' "
             f"fx_sources (reaper.yaml), under the consort's temperament certificate (#0412). "
             f"Pass --consort <name>, a data/consorts/ stem (harpsichord, organ, violin_cello, "
-            f"sinfonia_trio, ...) -- or bind `consort:` in the genre YAML.")
+            f"wind_trio, ...) -- or bind `consort:` in the genre YAML.")
 
 
 def _compose(args: argparse.Namespace) -> tuple[Path, object]:

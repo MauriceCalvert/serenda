@@ -65,9 +65,9 @@ exordium:            three_part_exposition
 # Stepped wind trio (three_voice_texture.md TV-3): three DISTINCT monophonic instruments, one
 # voice each (flute / bass-recorder-as-middle / bassoon), so the three co-equal imitative lines
 # separate by their own compasses instead of colliding on one keyboard body. Ear-tune the
-# instruments inside data/consorts/sinfonia_trio.yaml; harpsichord3 stays available for the
+# instruments inside data/consorts/wind_trio.yaml; harpsichord3 stays available for the
 # keyboard voicing once the N-voice register authority is built (register_authority.md 6.8).
-consort:             sinfonia_trio
+consort:             wind_trio
 
 # The development key journey is a dwell-weighted draw from the corpus-mined per-mode key-area
 # alphabet (data/mined/inventions/invention_journey.yaml), composed in

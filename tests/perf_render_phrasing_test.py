@@ -98,10 +98,10 @@ def check_no_mix_leaves_lengths_untouched() -> None:
 # repeated pitch cannot be connected into -- one key, one string -- and the
 # overlap makes the writer emit that key's note_on BEFORE the previous note_off,
 # so the sampler's release silences the note that just started. These use the
-# shipped sinfonia_trio duck with its default fill set to a 1.02 connection,
+# shipped wind_trio duck with its default fill set to a 1.02 connection,
 # voice 1 ducking.
 
-_, _TRIO = load_consort("sinfonia_trio", voice_count=3)
+_, _TRIO = load_consort("wind_trio", voice_count=3)
 _CONNECTED = dataclasses.replace(_TRIO, balance=dataclasses.replace(
     _TRIO.balance, duck=dataclasses.replace(
         _TRIO.balance.duck, default_fill_override=Fraction(51, 50))))

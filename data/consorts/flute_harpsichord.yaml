@@ -1,7 +1,7 @@
 # Flute + obbligato harpsichord (render_mix spec section 2) for the three-voice sinfonia -- the
 # texture of Bach's flute sonatas with obbligato harpsichord (BWV 1030, 1032): the flute on top, the
 # harpsichord's RIGHT hand a second upper / inner line, its LEFT hand the bass. Operator ruling
-# 2026-09-15: through the stepped wind trio (sinfonia_trio) the three lines blend into mush -- three
+# 2026-09-15: through the stepped wind trio (wind_trio) the three lines blend into mush -- three
 # winds, one family -- so here they separate by TIMBRAL CONTRAST: a blown, sustaining flute against a
 # plucked, decaying harpsichord.
 #

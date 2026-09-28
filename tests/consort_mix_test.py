@@ -161,7 +161,7 @@ def check_accepts_a_duck_connection_fill_above_one() -> None:
 
 def check_every_shipped_consort_loads() -> None:
     # Every data/consorts descriptor passes the loader, the fill ceiling included.
-    # Falsifiable: set data/consorts/sinfonia_trio.yaml duck default_fill back to 1.02.
+    # Falsifiable: set data/consorts/wind_trio.yaml duck default_fill back to 1.02.
     paths: list[Path] = sorted(_CONSORTS_DIR.glob("*.yaml"))
     assert paths, f"no consorts found under {_CONSORTS_DIR}"
     for path in paths:

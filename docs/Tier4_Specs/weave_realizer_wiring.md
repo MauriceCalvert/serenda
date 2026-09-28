@@ -26,7 +26,7 @@ carries a `file:line`.
   landed (`068f3e2d`). The material, the register-by-instrument, and the weave engine all
   exist. What is missing is the glue that drives the weave from the sinfonia's real formal plan.
 - **NOT register authority.** Register separation for the sinfonia comes from the stepped-wind-
-  trio instrument compasses (`data/consorts/sinfonia_trio.yaml`), NOT from `register_authority`.
+  trio instrument compasses (`data/consorts/wind_trio.yaml`), NOT from `register_authority`.
   The register seam here is built forward-compatible (§4.1) so a future `RegisterFrame` plugs in
   by editing one accessor, but that campaign is out of scope.
 - **NOT a leap CLAMP.** Playability is enforced by the weave's own `weave_gate`
@@ -82,7 +82,7 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
 
 ### 3.1 In scope
 The four seams (§4.1–§4.4) and the four stages (§5). The sinfonia genre only; the wind-trio
-consort (`sinfonia_trio`) as the register source.
+consort (`wind_trio`) as the register source.
 
 ### 3.2 Out of scope, deliberately (each named per D014)
 1. `register_authority` / the `RegisterFrame` for imitative genres (§6.8) — the register seam is

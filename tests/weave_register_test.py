@@ -17,7 +17,7 @@ from driver_scoring import scoring_from_instrumentation
 from weave.weave_complex import WeaveComplex
 from weave.weave_register import complex_from_scoring, register_dicts, window
 
-# The sinfonia stepped wind trio (data/consorts/sinfonia_trio.yaml), voice 0 = top.
+# The sinfonia stepped wind trio (data/consorts/wind_trio.yaml), voice 0 = top.
 _TRIO: tuple[str, ...] = ("flute_concert", "recorder_bass", "bassoon")
 _VOICES: tuple[int, ...] = (0, 1, 2)
 
