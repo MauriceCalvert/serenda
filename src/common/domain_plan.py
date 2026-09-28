@@ -119,8 +119,10 @@ class EntrySpec:
     # and not for the entry. Non-zero only where the PRECEDING entry is delayed and overhangs
     # the bar this one owns: its follower is still finishing its subject there, so this entry
     # may not open until it stops. The material SLIDES entire -- it is never compressed -- so a
-    # slid entry's own `overhang` grows by the same amount and the chain is walked to a bar that
-    # can absorb it before any of it is granted (`stretto_tail.slide_chain_admissible`).
+    # slid entry's own `overhang` grows by the same amount and the chain is walked to a free bar
+    # before any of it is granted (`stretto_tail.slide_chain_admissible`). The walk is bar
+    # arithmetic: whether that bar's episode is LONG ENOUGH to absorb the accumulated residue is
+    # asserted where the episode's room is computed (`episode_planner_build._plan_one_episode`).
     # OWNERSHIP is untouched, exactly as with the episode: the entry still claims whole bars and
     # the plan's integer partition still tiles exactly. Only the moment of ENTRY moves, which is
     # why it is a Fraction and not another bar. 0 everywhere off the delayed path.

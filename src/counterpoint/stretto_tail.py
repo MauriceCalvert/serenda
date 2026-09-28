@@ -214,7 +214,11 @@ def slide_chain_admissible(
     The overhang sounds into `bar + entry_bars`. Three things can be there:
 
     - **nothing** -- the following EPISODE carries it as its own `start_offset` and the question
-      ends (#0500, `episode_planner_build._entry_overhang_into`);
+      ends (#0500, `episode_planner_build._entry_overhang_into`) -- PROVIDED the chain's
+      accumulated residue is shorter than that episode. This walk does not check that: being bar
+      arithmetic, it cannot see the time every delay in the chain adds, and a long pile can hand its
+      terminal episode more than the episode is long (duetto D/37 --subject prize_C_42_09: 5/2
+      against a 2-bar gap). `episode_planner_build._plan_one_episode` refuses that plan;
     - **another development CAUSE** -- that entry is entered late instead, taking the overhang as
       its own `EntrySpec.start_offset`. It slides entire, so it overhangs in its turn and the
       question repeats one bar further on. This walk follows that chain to its end;

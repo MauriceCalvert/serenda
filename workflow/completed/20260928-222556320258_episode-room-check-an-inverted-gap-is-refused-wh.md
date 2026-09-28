@@ -1,0 +1,7 @@
+## 2026-09-28 (22:25) — Episode room check: an inverted gap is refused where it is born, naming the slide chain
+
+Duetto D/37 --subject prize_C_42_09 --affect stolz refused with the renderer's OVERRUN assert, whose message blamed #0499's count/path disagreement. The real cause: the episode's gap was INVERTED -- rep 0 opened at the episode's own onset 51/2, past its end 25. The #0526 slide chain through the seven-bar far-point pile (delays 7/16, 1/4, 1/2, 3/8, 7/16, 1/2, a subject filling its bar) accumulated a 5/2 overhang into a 2-bar link; stretto_tail.slide_chain_admissible admits a chain by bar arithmetic and nothing bounded its time. episode_planner_build._fill_schedule's max(1, ...) silently rounded the -1 statements up to one.
+
+The gap is now refused where it is born: episode_planner_build._plan_one_episode asserts available > 0, naming the entry, its slide, its delay, the overhang and the stamp the material runs into. Moved to the top of the function so an impossible gap is refused before any planning. Two must-reject fixtures in tests/stretto_continuation_test.py (residue past the gap, residue exactly the gap). Docstrings of slide_chain_admissible and EntrySpec.start_offset corrected: they claimed the episode absorbs any residue.
+
+No note moves: every piece that reaches the assert crashed one step later before. 40 duetto seeds 1000-1039 composed, 0 refusals. The ROOT (unbounded pile time) is ruled and in design: pile in waves, capped at Bach's size with the surplus spread, slides rounded to the beat -- rulings 2026-09-28, next commit.

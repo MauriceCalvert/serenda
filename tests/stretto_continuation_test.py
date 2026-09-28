@@ -6,12 +6,15 @@ implies and that nothing else in the suite states -- WHICH slice of cs1 the lead
 the slice covers the overhang exactly, and that a delayed entry's follower now sounds its whole
 subject instead of being cut at the claimed bar.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
-from common.testing.dto_builders import a_pair
+from common.domain import LINK_DEVICE
+from common.testing.dto_builders import a_arc, a_entry_spec, a_pair, a_scoring
 from counterpoint.stretto_tail import cs1_tail, entry_overhang, slide_chain_admissible
+from episode.episode_planner_build import _plan_one_episode
 
 _Q = Fraction(1, 4)
 
@@ -177,3 +180,35 @@ def check_the_walk_steps_by_the_entrys_own_width() -> None:
         bar=10, entry_bars=2,
         movable_bars=frozenset({10, 11}), immovable_bars=frozenset({13}),
     )
+
+
+def _episode_after_slid_entry(*, overhang: Fraction, gap_bars: int) -> None:
+    """Plan the episode that follows the LAST entry of a slid pile at bar 23. The entry was
+    entered two whole bars late and carries a half-bar delay, so it sounds `overhang` past its
+    claimed bar -- the shape of duetto D/37 --subject prize_C_42_09. Nothing past the room
+    check is read, so the remaining arguments are inert."""
+    slid = replace(
+        a_entry_spec(bar=23, treatment="stretto", delay=Fraction(1, 2), entry_bars=1),
+        start_offset=Fraction(2), overhang=overhang)
+    _plan_one_episode(
+        gap_idx=0, gap_start=24, gap_bars=gap_bars, key_journey=[(1, "D")], skeletons={},
+        pair=_pair(), voice_count=2, total_bars=47, arc=a_arc(), scoring=a_scoring(),
+        scope="extended", bl=Fraction(1), transforms=[], device=LINK_DEVICE,
+        previous_entry=slid, next_entry=None)
+
+
+def check_an_episode_the_chain_overhangs_ENTIRELY_is_refused() -> None:
+    """The fixture the room check must reject. A seven-bar pile's delays summed to 5/2 and the
+    chain walk, being bar arithmetic, handed all of it to a 2-bar episode: its first repetition
+    would open half a bar AFTER the episode ends, and the entry's own material would run into
+    the next stamp. Refused where the gap is planned, naming the chain -- not two modules later
+    by the renderer's OVERRUN assert, which blamed #0499."""
+    with pytest.raises(AssertionError, match="has NO ROOM"):
+        _episode_after_slid_entry(overhang=Fraction(5, 2), gap_bars=2)
+
+
+def check_an_episode_the_chain_fills_EXACTLY_is_refused() -> None:
+    """The boundary, and the second fixture the check must reject: a residue exactly as long as
+    the gap leaves an episode of zero length, which has no span to open in either."""
+    with pytest.raises(AssertionError, match="has NO ROOM"):
+        _episode_after_slid_entry(overhang=Fraction(2), gap_bars=2)

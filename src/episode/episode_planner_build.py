@@ -357,6 +357,27 @@ def _plan_one_episode(
     if gap_bars <= 0:
         return None
 
+    # The gap's own bars, LESS whatever a preceding DELAYED entry still sounds into the first
+    # of them (#0500): the episode owns the bars but may not open until the overhanging
+    # follower and its leader's continuation have stopped. Zero off the delayed path.
+    start_offset: Fraction = _entry_overhang_into(previous_entry=previous_entry, gap_start=gap_start)
+    available: Fraction = gap_bars * bl - start_offset
+    # The gap is born HERE, so its emptiness is refused here -- not two modules downstream, where
+    # the renderer's OVERRUN assert used to be the first to notice and blamed #0499's count/path
+    # disagreement for an episode that never had a span at all. Only a slid entry can overhang a
+    # whole gap: a #0526 slide chain grows by every delay it carries, and a long pile hands its
+    # terminal episode more residue than the episode is long (duetto D/37 --subject prize_C_42_09:
+    # a seven-bar pile's delays sum to 5/2 against a 2-bar gap).
+    assert available > 0, (
+        f"episode at bar {gap_start} has NO ROOM: its {gap_bars}-bar gap spans {gap_bars * bl}, but "
+        f"the {previous_entry.treatment} entry at bar {previous_entry.bar} (entered "
+        f"{previous_entry.start_offset} late, delay {previous_entry.delay}) still sounds {start_offset} "
+        f"into it, so its material also runs {-available} into the stamp at bar {gap_start + gap_bars}."
+        f" The residue is a #0526 slide chain's: `stretto_tail.slide_chain_admissible` admits a chain "
+        f"by BAR arithmetic, ending it at the first free bar, and nothing bounds the TIME the chain "
+        f"accumulates against the episode that must absorb it. Fix the chain at its source; do not "
+        f"clip the overhang here, which cuts the stretto follower (#0526's own defect).")
+
     # 1. Determine keys
     from_key: str = _key_at_bar(key_journey=key_journey, bar=gap_start)
     to_key: str = _key_at_bar(
@@ -378,11 +399,6 @@ def _plan_one_episode(
 
     # 4. Repetition count -- GROW real statements to cover the whole gap; never
     # floor-and-stretch (the former contract that produced the noodling).
-    # The gap's own bars, LESS whatever a preceding DELAYED entry still sounds into the first
-    # of them (#0500): the episode owns the bars but may not open until the overhanging
-    # follower and its leader's continuation have stopped. Zero off the delayed path.
-    start_offset: Fraction = _entry_overhang_into(previous_entry=previous_entry, gap_start=gap_start)
-    available: Fraction = gap_bars * bl - start_offset
     statement_span: Fraction = _statement_span(skeleton=skeleton, metre=pair.metre)
 
     # Episode tension (v1.1 item 3): the arc value at the gap's first bar drives
