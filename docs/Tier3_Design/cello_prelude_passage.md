@@ -3,8 +3,10 @@
 **Status (2026-09-28): C4 IS OPENED BY THE OPERATOR'S RULINGS (§13.0): the statement's returns over the tonic pedal,
 by R3's register-plan class reopened for the cello, under the RISE rule; the gate from C4 on is three blind reads per
 piece, majority FIT, with the C2+ clause read at the stage's changed bars only (§6.3). Worktree `s/cello-c4`. The study
-is done (§13.1): a RISE-compliant plan exists on every admitted statement path, at a cost of 1-2 rough barlines per
-statement. The design is next. C1-C3 are on master, and §12.5's doc nits are cleared (`6c5aea948`).**
+(§13.1) and the design round (§13.2) are done. The build is specified (`output\c4\design\SYNTHESIS.md`: the statement
+planned whole, record `pedal_plans`), and it WAITS on his answer to Q1: on 276 of 4,620 census paths, none of them a
+read path, the fixed policy has no lawful statement. PAUSED by his instruction; nothing is built. C1-C3 are on master,
+and §12.5's doc nits are cleared (`6c5aea948`).**
 
 **Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
 renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FIFTH COMMIT on
@@ -4870,7 +4872,9 @@ a uniform transposition of its earlier voicing (0).
 **Feasibility (the critic, independently of S1).** A plan exists on all 90 admitted statement paths, under every RISE
 reading. It re-sounds no statement bar (holds included), keeps the close voicing as the first bar, keeps the arrival
 note-identical, and holds L030 and the census law `close` in all 3,488 walks. It is causal: a bar needs only its own
-chord and the past. So §13.0's stop does not fire. **Its costs:**
+chord and the past. So §13.0's stop does not fire. **CORRECTED by the design round (§13.2): this holds only with block
+lifts allowed. Under decision 2 below, which refuses them, no lawful statement exists on 6 of the 90 registered paths
+(and 276 of 4,620 census paths, in every placement), though on none of the four read paths.** **Its costs:**
 - **The (d) guard.** It fails at 1 or 2 statement barlines of 4 on every path, never 0: two voicings of one triad
   differ by a chord-tone interval somewhere.
 - **The tonic budget.** I has exactly 4 voicings over T under the apex, and the approach's cadential I⁶₄ sounds the
@@ -4895,6 +4899,51 @@ chord and the past. So §13.0's stop does not fire. **Its costs:**
 5. **Not in scope:** the harmony device Bach uses at the tonic's first return (its seventh added, 1007/1 4, 1009/1 83,
    1010/1 3). It changes the walk, not the register, which is not what he reopened, and 1007/1 1-4 is the L1 watch
    passage.
+
+### 13.2 The design round (2026-09-28): the statement planned whole, and a question owed to him
+
+`output\c4\design\`: the brief (`BRIEF.md`) and the criterion (`criterion.md`), both written before any design; two
+designs, E1 (a causal record, bar by bar) and E2 (the statement planned whole), each prototyped and measured; three
+critics (Chaz, lessons and rulings, preservation); and the judge's `SYNTHESIS.md`, the build specification.
+
+**The fixed policy is infeasible on some paths.** No statement is at once copy-free, RISE-clean and free of block
+lifts, with the first bar and the arrival kept, on 276 of the 4,620 census statement paths (every placement has some).
+On the registered placements that is 6 of 90 paths: `I ii I V I`, `i ii° i V i` and `i iv i V i`. None of the four read
+paths is among them. Four independent derivations agree path for path. The certificate is two bars: the pre-dominant is
+left with only its close voicing, and the returning tonic then has none. §13.1's feasibility sentence is corrected
+above.
+
+**The judge's decision:** build E2's mechanism. At the statement's first bar the surface chooses one lawful sequence for
+the whole statement over the grid's chords: the fewest tops at apex − 1 (E1's key, which keeps B's credited long
+line), then the fewest (d) failures, then least motion. The census enumerates it exactly with section state. It gets
+a new mandatory per-pedal record, `pedal_plans`: the cello states `{statement: whole, dominant: bar_by_bar, close:
+bar_by_bar}`, and the violin states `bar_by_bar` on every pedal (byte-identical, census line for line). The census adds
+the laws `returns`, `rise` and `planned_exception`. It was measured on the judge's prototype: 0 re-sounds and RISE 0 on
+every registered walk and every census realisation; every bar outside the statement note-identical; the violin 24 of
+24 files at 0 bytes; M008 +95 statements over 4 modules, none above 76. E1's causal record is refused: its close entry
+is unsafe everywhere, and on C it re-voices the credited bar 3 and adds re-bassed pairs.
+
+**The certain read paths, as predicted** (changed bars; (d) failures, with C3 in brackets):
+- A `I V I V I`: bars 3-6; 3 of 4 (0). A +10 soprano leap. The approach's I⁶₄ re-sounds bar 4's strands over B2 (4~24).
+- B `i V ii° V i`: bars 4 and 6 only (the two V voicings swap); 4 of 4 (2). The RISE break is cured and the long line
+  kept, but a falling augmented second (4→5) and a new parallel fifth (6→7) stay.
+- C `I V V I vi`: bars 4-6; 1 of 4 (0). Bar 3 (*"confirmed at bar 3"*) is untouched. No re-bassed pair.
+- D `i iv V i VI`: bars 5-6; 2 of 4 (1). The return rises in block with a parallel fifth (4→5), forced under every
+  design; this is the class Bob named twice in D. The exit seam into bar 7 now holds.
+
+**The judge's prediction** (a judgement, majority of three reads): P(FIT) A .06, B .35, C .72, D .43; expected 1.56 of
+4; P(3 or more) ≈ .13; P(land) ≈ .02-.04. The target goes with certainty in A, C and D. A cannot be the fourth FIT piece:
+its *"Ten bars on the tonic"* is the pedal plus the frame's home pin, and its *"rocking"* is the walk.
+
+**STOP 0: the build waits for his answer to Q1** (`SYNTHESIS.md`, top). On the 276 paths one thing must give:
+- **(a)**, the judge's recommendation: the statement enters high and falls (1010/1 1-9's device), with no voice moving
+  more than 4 semitones;
+- **(b)**: one block shift of every voice by a fourth or fifth, the first bar kept;
+- **(c)**: the walk stops drawing those progressions. That is a harmony change, which he did not reopen, and it is not
+  measured.
+
+Neither (a) nor (b) changes a note of the four read paths. **Paused here by his instruction (2026-09-28); nothing is
+built.**
 
 ## Evidence index
 
