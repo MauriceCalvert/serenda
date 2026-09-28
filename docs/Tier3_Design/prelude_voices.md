@@ -789,7 +789,7 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - R015 skips a pair only below 1/16 (constants_piece.py:83).
 
 **Imitative voice-count branches, in functions no in-ruling genre calls**
-- progression_planner.py:240 withholds diminished degrees at 2 voices.
+- progression_planner.py `plan_episode_progression` withholds diminished degrees, and in a minor key the natural VII (2026-09-28), at 2 voices.
 - episode_planner_register.py:64 applies pull_to_middle at 2 voices.
 - episode/render_repetition.py:156 takes the certified-arpeggio path at 2 assignments (`carrier_texture`, episode_planner_schedule.py:118-136).
 

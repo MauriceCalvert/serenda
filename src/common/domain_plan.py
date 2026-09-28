@@ -12,6 +12,7 @@ from common.domain_lane import LaneDoor
 
 if TYPE_CHECKING:
     from common.domain_brief import ResolvedBrief
+    from common.domain_harmony import RootPinRule
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
@@ -215,6 +216,13 @@ class EpisodeSpec:
     # (common.episode_transposition). 0 off a sequence panel, where only `transposition_interval`
     # moves the line.
     sequence_step:          int = 0
+    # The episode's PLANNED ROOT-STATEMENT rule (operator ruling 2026-09-28; the #0381 contract the
+    # spun spans already carry): the register bass stands on the ROOT of every home chord that
+    # starts on a strong beat (`ROOT_PIN_WINDOW_TONIC`). Stamped on every episode by
+    # `planner.root_pin.stamp_episode_root_pins`; the chord-outlining carrier honours it when the
+    # bass is the voice arpeggiating (a supporting bass already opens each chord on its root). None
+    # only on a bare test DTO, which owes no root and renders as before.
+    root_pin:               "RootPinRule | None" = None
 
 @dataclass(frozen=True)
 class GaitVariant:

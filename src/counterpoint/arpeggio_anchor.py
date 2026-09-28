@@ -10,6 +10,13 @@ to twelve semitones (Bob on `duetto G/1005` bars 4, 17 and 43). A figure may ope
 its chord: re-voicing the anchor to the root, third or fifth nearest the voice's previous close
 turns that twelve into a step or a third.
 
+**One thing outranks the anchor: a PLANNED root (operator ruling 2026-09-28).** Where the plan pins
+a slot's root on this voice -- the episode bass under a home chord on a strong beat -- the slot
+opens on its ROOT, at whichever octave the member voicing finds nearest the voice's line; the
+continuity the anchor buys is then bought by the octave choice, not by the inversion. The operator
+chose it with that cost named: the arpeggiating bass had opened every tonic chord of an E-minor
+area on its 3rd or 5th, and the ear heard the relative major.
+
 The re-voicing ROTATES the figure through its chord's members (root -> third -> fifth -> root), so
 the shape is kept and only its inversion changes -- 1-3-1-5-1 anchored on the third is 3-5-3-1-3 --
 and it applies to the rep's FIRST slot only, the joint. A slot window too short for the whole figure
@@ -29,6 +36,29 @@ def rotated(offset: int, shift: int) -> int:
     if offset not in _MEMBERS:
         return offset
     return _MEMBERS[(_MEMBERS.index(offset) + shift) % len(_MEMBERS)]  # lawcheck: L028 a rotation index, not a musical quantity
+
+
+def slot_shift(
+    *, first_offset: int, root_deg: int, near: int | None,
+    reachable_pls: Callable[[int], list[int]], root_owed: bool,
+) -> int:
+    """How far to rotate a carrier figure for one slot: onto its ROOT where the plan pins it
+    (*root_owed*), else the #0414 anchor where the slot is the rep joint (*near* given), else the
+    figure as drawn (0)."""
+    if root_owed:
+        return _root_first(first_offset)
+    if near is None:
+        return 0
+    return anchor_shift(
+        first_offset=first_offset, root_deg=root_deg, near=near, reachable_pls=reachable_pls)
+
+
+def _root_first(first_offset: int) -> int:
+    """The rotation that turns a figure opening on *first_offset* into one opening on the root."""
+    assert first_offset in _MEMBERS, (
+        f"a carrier figure opens on chord member {first_offset}, which is not a triad member "
+        f"{_MEMBERS}; every carrier shape opens on the root, third or fifth -- fix the shape table")
+    return next(shift for shift in range(len(_MEMBERS)) if rotated(first_offset, shift) == 0)
 
 
 def anchor_shift(

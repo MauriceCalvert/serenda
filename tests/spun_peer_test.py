@@ -289,11 +289,11 @@ def check_the_peer_is_not_pinned_when_it_is_the_upper_voice():
     `is_downbeat and fig_is_upper` coupling this wire replaced."""
     rule = RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY)   # the register bass is voice 1
     upper_peer = window_root_pin(
-        rule=rule, slot=_SLOT, second_voice=0, win_start=Fraction(0), bar_start=Fraction(0))
+        rule=rule, slot=_SLOT, second_voice=0, win_start=Fraction(0), bar_start=Fraction(0), metre=(4, 4))
     assert upper_peer is None, (
         f"an upper peer is not the plan's root voice and must get no pin; got {upper_peer}")
     lower_peer = window_root_pin(
-        rule=rule, slot=_SLOT, second_voice=1, win_start=Fraction(0), bar_start=Fraction(0))
+        rule=rule, slot=_SLOT, second_voice=1, win_start=Fraction(0), bar_start=Fraction(0), metre=(4, 4))
     assert lower_peer is not None and lower_peer.root_pc == _SLOT.root_pc, (
         f"the register bass IS the plan's root voice and must get the slot's root; got {lower_peer}")
 
@@ -303,7 +303,7 @@ def check_a_mid_bar_window_pins_the_peer_nothing():
     carries the pin, because a mid-bar window's first onset is a LINE onset onto the new chord
     (prelude_break_plan.md S5.3, the B3 refit (f)). Falsifiable: the held families' `every` rule
     DOES pin the same mid-bar window, so this is the rule and not the geometry."""
-    at_half = dict(slot=_SLOT, second_voice=1, win_start=Fraction(1, 2), bar_start=Fraction(0))
+    at_half = dict(slot=_SLOT, second_voice=1, win_start=Fraction(1, 2), bar_start=Fraction(0), metre=(4, 4))
     assert window_root_pin(rule=RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_BAR_START), **at_half) is None, (
         "the peer's mid-bar window must carry no root pin")
     assert window_root_pin(rule=RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY), **at_half) is not None, (

@@ -47,7 +47,7 @@ from fractions import Fraction
 
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.arpeggio_alteration import AlterationAt, altered_slice
-from counterpoint.arpeggio_anchor import anchor_shift, rotated
+from counterpoint.arpeggio_anchor import rotated, slot_shift
 from counterpoint.diminish import _draw_fill
 from counterpoint.duration_window import DurationWindow
 
@@ -202,6 +202,7 @@ def _arpeggio_line(
     token: str, *, chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
     pattern: tuple[int, ...], cell: bool = False, near: int | None = None,
     alteration_at: "AlterationAt | None" = None,
+    root_owed: Callable[[Fraction], bool] | None = None,
 ) -> SliceVoice:
     """A grid-driven line filling *span*: rhythm drawn from the corpus mix (deterministic), pitch
     driven by the moving grid rather than the subject. At each onset the slot's root degree comes
@@ -216,7 +217,9 @@ def _arpeggio_line(
         the cell is re-rooted in the band (`_cell_root_pl`), continuous with *near* -- the voice's
         previous close in this frame's pitch levels, None when it has none -- at the rep's first slot
         and with its own previous note after, so the subject fragment is sequenced across the chain
-        in register without an octave hop at a rep seam."""
+        in register without an octave hop at a rep seam.
+    *root_owed* (carrier only; slot start -> bool) names the slots whose ROOT the plan pins on this
+    voice: such a slot opens on its root, outranking the #0414 joint anchor (`arpeggio_anchor`)."""
     frame_deg: int = frame[1]
     durs: list[Fraction] = _draw_fill(span, window, mix, token)
     pls: list[int] = []
@@ -235,9 +238,11 @@ def _arpeggio_line(
             root_pl = _cell_root_pl(slot_root, frame_deg, pattern, prev) if cell else 0
             # #0414: the carrier's FIRST slot is the rep joint -- anchor it on the chord member
             # nearest the voice's previous close (`counterpoint.arpeggio_anchor`); later slots as drawn.
-            shift = 0 if cell or pls or near is None else anchor_shift(
-                first_offset=pattern[0], root_deg=slot_root, near=near,
-                reachable_pls=lambda deg: _reachable_pls(deg, frame_deg))
+            # A slot whose root the plan pins on this voice opens on the root instead (2026-09-28).
+            shift = 0 if cell else slot_shift(
+                first_offset=pattern[0], root_deg=slot_root, near=None if pls else near,
+                reachable_pls=lambda deg: _reachable_pls(deg, frame_deg),
+                root_owed=root_owed is not None and root_owed(slot_start))
             cur_slot, root_deg, pat_i = slot_start, slot_root, 0
         offset: int = rotated(pattern[pat_i % len(pattern)], shift)
         pls.append(root_pl + offset)
@@ -262,6 +267,7 @@ def arpeggio_dovetail_candidates(
     rep_index: int, carrier_patterns: tuple[tuple[int, ...], ...] = _ARPEGGIO_PATTERNS,
     carrier_near: int | None = None, support_near: int | None = None,
     alteration_at: "AlterationAt | None" = None,
+    carrier_root_owed: Callable[[Fraction], bool] | None = None,
 ) -> tuple[list[tuple[SliceVoice, SliceVoice]], list[tuple[SliceVoice, SliceVoice]]]:
     """Division-of-labour (carrier, support) pairs for a static two-voice episode (finding 0314,
     BWV 779 model): the CARRIER voice arpeggiates the moving grid chord (states each half-bar's
@@ -273,8 +279,9 @@ def arpeggio_dovetail_candidates(
     arpeggio shape per repetition, so consecutive reps over the SAME chord differ (no carrier
     `literal_repeat`); *carrier_near* / *support_near* are each voice's previous close in its own
     frame's pitch levels (None when it has none), the continuity the carrier's member voicing and
-    the support cell's octave choice read. The
-    seated pair is (leader_line, follower_line).
+    the support cell's octave choice read; *carrier_root_owed* names the slots whose root the plan
+    pins on the CARRIER (None when the carrier owes none -- a support already opens each slot on its
+    root). The seated pair is (leader_line, follower_line).
 
     Returns TWO TIERS the caller seats in order (`(primary, fallback)`), because the shared seat
     objective is not development-aware -- offering both supports in one pool lets it pick the wrong one:
@@ -307,7 +314,7 @@ def arpeggio_dovetail_candidates(
         arp: SliceVoice = _arpeggio_line(
             arp_frame, span, window, sub_mix, f"{token}|arp{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=pattern, near=carrier_near,
-            alteration_at=alteration_at)
+            alteration_at=alteration_at, root_owed=carrier_root_owed)
         seq: SliceVoice = _arpeggio_line(
             supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=head_contour, cell=True,

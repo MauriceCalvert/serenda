@@ -47,6 +47,7 @@ from episode.render_grids_pitch import octave_carry
 from episode.render_refusal import CarrierDecline
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
+from episode.render_root_pin import carrier_root_owed
 from episode.render_types import _EpisodeContext, _RepetitionOutput
 from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.harmony import nearest_diatonic_pos
@@ -224,6 +225,9 @@ def _arpeggio_candidate_pairs(
         # dominant) would be seated as a MINOR chord and certified on notes the renderer never
         # writes. This gives the gate the same delta `counterpoint_spelling.realised_midi` applies.
         alteration_at=slot_alteration_at(grid=grid, scale=scale),
+        # The plan's home-chord root rule (2026-09-28): the carrier opens a pinned slot on its root.
+        carrier_root_owed=carrier_root_owed(
+            rule=ctx.spec.root_pin, grid=grid, voice=arp_voice, metre=ctx.metre),
         arpeggiate_leader=arpeggiate_leader, rep_index=r,
         carrier_near=_voice_near(
             ctx=ctx, voice=arp_voice, voice_frame=arp_frame, r=r, prev_close=prev_close),

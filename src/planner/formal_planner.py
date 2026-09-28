@@ -42,7 +42,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_plan_invariants,
 )
 from planner import arc_planner
-from planner.root_pin import stamp_root_pins
+from planner.root_pin import stamp_episode_root_pins, stamp_root_pins
 from planner.cadence_final_draw import appended_close_bars, assert_final_span_agrees
 from planner.genre_length import draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
@@ -263,7 +263,9 @@ def _finalize_plan(
         body_bars=bars,
         bar_length=bl,
         entries=spans.entries,
-        episodes=spans.episodes,
+        # The episodes carry their PLANNED home-chord root rule from here on (operator ruling
+        # 2026-09-28): the register bass stands on the root of every strong-beat tonic chord.
+        episodes=stamp_episode_root_pins(episodes=spans.episodes, scoring=scoring),
         cadences=cadences,
         arc=arc,
         harmonic_grid=spans.harmonic_grid,

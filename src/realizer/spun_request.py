@@ -29,11 +29,16 @@ from common.constants import (
     ROOT_PIN_WINDOW_BAR_START,
     ROOT_PIN_WINDOW_EVERY,
     ROOT_PIN_WINDOW_NONE,
+    ROOT_PIN_WINDOW_TONIC,
 )
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from register.skeleton import PosMidi
 from realizer.spun_cell import RawNote
-from theory.metre import strong_beat_onsets_in_range
+from theory.harmony import parse_key
+from theory.metre import is_strong_beat_onset, strong_beat_onsets_in_range
+
+# The function label a key's own tonic chord carries on the grid (data/harmony/functions.yaml).
+_TONIC_FUNCTION: str = "T"
 
 
 @dataclass(frozen=True)
@@ -99,7 +104,7 @@ def window_strikes(req: SecondVoiceRequest) -> list[Fraction]:
 
 def window_root_pin(
     *, rule: "RootPinRule | None", slot: HarmonicSlot, second_voice: int,
-    win_start: Fraction, bar_start: Fraction,
+    win_start: Fraction, bar_start: Fraction, metre: tuple[int, int],
 ) -> "RootPin | None":
     """The plan's ROOT PIN for one chord window's second voice, or None where it owes no root.
 
@@ -114,16 +119,30 @@ def window_root_pin(
     window's first onset is a LINE onset onto the new chord and carries no root obligation
     (prelude_break_plan.md S5.3, the B3 refit (f)); the held families pin every window; the locked
     parallel shadow pins none. The pin's ANCHOR is the window's own start -- the family then states
-    it at its own first onset in the window (``owes_root``)."""
+    it at its own first onset in the window (``owes_root``).
+
+    The imitative episode's bass pins only a HOME chord on a strong beat (``ROOT_PIN_WINDOW_TONIC``,
+    operator ruling 2026-09-28): function T on its local key's own root -- so the relative major III
+    and an applied V/iv on the tonic root are not pinned -- starting where *metre* accents."""
     if rule is None or rule.voice != second_voice or rule.windows == ROOT_PIN_WINDOW_NONE:
         return None
-    assert rule.windows in (ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START), (
+    assert rule.windows in (ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START, ROOT_PIN_WINDOW_TONIC), (
         f"root-pin window rule {rule.windows!r} has no resolve here: a rule admitted by "
         f"ROOT_PIN_WINDOW_RULES must be answered in window_root_pin, or a span silently takes the "
         f"pin on every window. Teach this function the new rule, never widen the constant alone")
     if rule.windows == ROOT_PIN_WINDOW_BAR_START and win_start != bar_start:
         return None
+    if rule.windows == ROOT_PIN_WINDOW_TONIC and not _is_strong_home_chord(
+            slot=slot, win_start=win_start, metre=metre):
+        return None
     return RootPin(voice=rule.voice, onset=win_start, root_pc=slot.root_pc)
+
+
+def _is_strong_home_chord(*, slot: HarmonicSlot, win_start: Fraction, metre: tuple[int, int]) -> bool:
+    """True when *slot* is its local key's own tonic chord and *win_start* is a metrical accent."""
+    return (
+        slot.function == _TONIC_FUNCTION and slot.root_pc == parse_key(slot.local_key)[0]
+        and is_strong_beat_onset(onset=win_start, metre=metre))
 
 
 def owes_root(*, pin: "RootPin | None", onset_index: int) -> bool:

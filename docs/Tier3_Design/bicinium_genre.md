@@ -800,6 +800,9 @@ existing display movements plus theory, and the dramaturgy is honestly labelled 
 **Still open (small, ear-gated, can wait for the compose):**
 1. Exact **bar-proportions** of the eight sections (§2.2/§5) — the operator's ear on the first render.
 2. **Default affect / tempo** per mode (the YAML defaults in §1.2 are a starting guess).
+   **Tempo RESOLVED 2026-09-28 (operator ruling):** `duetto.yaml` pins no `tempo:`; the speed
+   descends from the affect's tempo word as the invention's does (Freude/Allegro 93, Klage/Grave
+   38). The pinned 100 was sovereign over the affect, so a Klage duetto played at an Allegro's 100.
 
 **Next:** build the four devices (§3) + the two gates (§4) + `duetto.yaml` (§1) + the `grail`
 intricacy rung, run the pipeline, gate on the checker (E010) and the attestation, then put the one

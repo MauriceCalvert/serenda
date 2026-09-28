@@ -26,6 +26,7 @@ from common.constants import DESCENDING_FIFTHS_DEGREE_CYCLE
 from planner.harmonic_grammar import plan_grammar_progression
 from rng import RngSource
 from theory.grid_harmony import natural_scale_pcs
+from theory.harmony import parse_key
 
 if TYPE_CHECKING:
     from common.domain import EpisodeSpec
@@ -37,6 +38,8 @@ if TYPE_CHECKING:
 _GRAMMAR_FRAME_KEY: str = "C"
 # The delivering close: a walk that ends on the dominant, handing the resolution to what follows.
 _DOMINANT_CLOSE: tuple[int, ...] = (5,)
+# The scale degree of the subtonic -- in a minor key the natural VII (`_minor_subtonic`).
+_SUBTONIC_DEGREE: int = 7
 
 
 def plan_figuration_progression(
@@ -118,6 +121,13 @@ def _diminished_degrees(key: str) -> frozenset[int]:
         d for d in range(1, 8)
         if _semitones_above_root(d, 2) == 3 and _semitones_above_root(d, 4) == 6
     )
+
+
+def _minor_subtonic(key: str) -> frozenset[int]:
+    """The natural SUBTONIC (degree 7) of a MINOR key -- VII, the major triad a whole tone below
+    the tonic -- or nothing in a major key, whose degree 7 is the diminished vii (already
+    `_diminished_degrees`'). See `plan_episode_progression` for why a two-voice episode withholds it."""
+    return frozenset({_SUBTONIC_DEGREE}) if parse_key(key)[1] == "minor" else frozenset()
 
 
 def assign_episode_progressions(
@@ -234,10 +244,25 @@ def plan_episode_progression(
     chord_not_stated). This is what Bach's two-part inventions do -- the diminished/dominant
     colour is an IMPLIED tritone between two melodic lines or a passing chord, never a
     spelled root-position triad in the harmonic skeleton (operator ruling 2026-08-21). Three
-    or more voices can spell it, so the withholding is gated on *voice_count*."""
+    or more voices can spell it, so the withholding is gated on *voice_count*.
+
+    A two-voice MINOR episode also withholds its natural VII (`_minor_subtonic`, operator ruling
+    2026-09-28). The walk reads intervals, not functions, and with ii-dim withheld VII was the
+    tonic's ONLY step neighbour: drawn off i 41% of the time, it sounded as a dominant that resolves
+    nowhere (i-VII-i, V-VII-V), the natural 7th cancelling the leading tone a beat after it sounded
+    (duetto Am/2468 bar 12, D#5 -> D5: *"it moves into a major key, too happy"*). Bach's seven minor
+    two-part inventions use VII 13 times in 153 bars of minor key area and resolve it to i 0 times;
+    every one sits in a SEQUENCE (8 in descending-fifths chains, 2 over a bass falling through the
+    natural 7th) or a MODULATION into the relative major (3). Those are other engines' shapes -- the
+    `D.sequence` panels (which do not come through here) and the seam pivot into III (V/bIII) -- so
+    the free walk gives VII nothing to do. Tried first and refused on the measurement: admitting VII
+    only as the step into III made the walk take VII -> III, a V-I into the relative major, three
+    times in five bars (the key-finder read bars 12-14 as G then D major) and raised the walk's
+    major-triad share from 47% to 52%; withholding VII brings it to 38%. The dominant of i is
+    degree 5, which the resolve pass gives its leading tone (L010)."""
     assert bars >= 1, f"an episode span must have >= 1 bar, got {bars}"
     avoid: frozenset[int] = (
-        _diminished_degrees(key) if voice_count == 2 else frozenset()
+        _diminished_degrees(key) | _minor_subtonic(key) if voice_count == 2 else frozenset()
     )
     return plan_grammar_progression(
         bars=2 * bars, key=key, rng=rng, close=close, max_root_run=1, avoid=avoid,

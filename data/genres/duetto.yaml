@@ -61,7 +61,11 @@ archetype_bias:      [scalar, sequence, triadic, compound]
 # S2.3). No hardcoded development_journey_* list -- the mined draw applies, as for the invention.
 
 # --- Performance defaults ---------------------------------------------------------
-tempo:               100
+# No `tempo:` pin (operator ruling 2026-09-28). The duetto's speed DESCENDS from its affect's tempo
+# word, like the invention's (planner.tempo.derive_tempo_bpm over the running-sixteenth grain):
+# Freude's Allegro plays at 93, Klage's Grave at 38. The pinned 100 was the design's starting guess
+# (bicinium_genre.md S7 "still open") and is sovereign over the affect, so a Klage duetto was
+# marked Grave and played at an Allegro's 100.
 default_affect:      Freude    # major grails; the 2-bar frame carries only major grails today
 humanisation_intensity: 0.4
 consort:             harpsichord

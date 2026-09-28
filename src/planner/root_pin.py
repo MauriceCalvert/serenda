@@ -42,6 +42,7 @@ from common.constants import (
     ROOT_PIN_WINDOW_BAR_START,
     ROOT_PIN_WINDOW_EVERY,
     ROOT_PIN_WINDOW_NONE,
+    ROOT_PIN_WINDOW_TONIC,
 )
 from common.constants import (
     FIGURE_FAMILY_DIALOGUE,
@@ -50,7 +51,7 @@ from common.constants import (
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
 )
-from common.domain import FigurationSpec, HarmonicGrid, RootPin, RootPinRule, Scoring
+from common.domain import EpisodeSpec, FigurationSpec, HarmonicGrid, RootPin, RootPinRule, Scoring
 
 # The PER-FAMILY onset rule, as data (#0381). Each spun family's second voice owes the slot root
 # at its OWN first onset inside a pinned window; what differs family to family is which windows are
@@ -89,6 +90,25 @@ def stamp_root_pins(
                 voice=bass, windows=_FAMILY_WINDOW_RULE[spec.figure_family]))
         for spec in figurations
     ]
+
+
+def stamp_episode_root_pins(
+    *, episodes: list[EpisodeSpec], scoring: Scoring,
+) -> list[EpisodeSpec]:
+    """Stamp every imitative EPISODE with the home-chord root rule (operator ruling 2026-09-28).
+
+    The register bass owes the ROOT of every chord that is its local key's tonic and starts on a
+    strong beat (`ROOT_PIN_WINDOW_TONIC`). Measured, the rule answers a named fault: across an
+    E-minor area of the duetto Am/2468 (bars 10-16) the bass stood on the local tonic on no strong
+    beat and put degree 3 under every tonic chord, so i was heard as the relative major; over
+    Bach's two-part inventions the lower voice reaches the tonic on a strong beat within 4 bars of
+    a minor arrival in 11 of 11 areas, and the carrier that arpeggiated the bass opened its tonic
+    chords on the 3rd and 5th because nothing planned otherwise (planner_authority S6: which chord
+    tone is taken is the planner's). Deterministic and pure (A005): the bass is the seated layout's,
+    fixed once for the piece, like `stamp_root_pins`."""
+    bass: int = voice_layout.from_scoring(scoring=scoring).bass
+    rule: RootPinRule = RootPinRule(voice=bass, windows=ROOT_PIN_WINDOW_TONIC)
+    return [replace(ep, root_pin=rule) for ep in episodes]
 
 
 def plan_root_pins(*, grid: HarmonicGrid, scoring: Scoring) -> tuple[RootPin, ...]:

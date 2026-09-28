@@ -6,7 +6,12 @@
 # OD-1/B2 -- in MINOR unconditionally (L010 as amended 2026-09-22, #0411:
 # a minor key area's dominant carries its leading tone whether or not it
 # resolves down a fifth), in MAJOR when it RESOLVES or is a cadence/prep
-# dominant. The minor degree-7 VII is the subtonic and is NOT upgraded.
+# dominant. The minor degree-7 VII is the subtonic and is NOT upgraded:
+# it is V of the relative major, never a dominant of i (Bach's minor
+# inventions resolve VII to i 0 of 13; every one sits in a sequence or a
+# modulation into III). A two-voice minor episode's free walk therefore
+# withholds it (progression_planner.plan_episode_progression, operator
+# ruling 2026-09-28); its `D` below is that dominant OF III.
 major:
   1: {numeral: I,    function: T}
   2: {numeral: ii,   function: PD}

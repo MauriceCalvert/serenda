@@ -391,3 +391,35 @@ The pin guarantees the root **sounds**; it does not guarantee the root is *metri
 A slot whose only root onset is a weak passing note satisfies the invariant but may read thin — a
 separate, perceptual (Bob/ear) question, not a correctness one. Do not oversell the pin as
 controlling salience.
+
+## The episode bass's home chord — `ROOT_PIN_WINDOW_TONIC` (operator ruling 2026-09-28)
+
+The salience question above came back as a named fault. Duetto Am/2468 moved into E minor at bar
+10 and the operator heard *"a major key ... too happy"* from bar 12: across bars 10–16 the bass
+stood on the local tonic on no strong beat and put degree 3 (the relative major's root) under every
+tonic chord, so i sounded as III. Measured against Bach's two-part inventions (read from
+`canonical.db`): in 11 of 11 minor areas of four or more bars the lower voice reaches the tonic on
+a strong beat within 4 bars of the arrival (median 1.5), and degree 3 takes at most 2 of the first
+8 strong beats; on strong-beat tonic triads the lower voice holds the root 47% of the time.
+
+**Not the arrival downbeat.** The literal rule — the new key's root in the bass on the arrival's
+first downbeat — was put and refused on the corpus: Bach does it on 12% of minor arrivals, and the
+2026-08-22 revision (`piece_checker_harmony.py`, 2/26) already reversed exactly that. At an arrival
+that is an ENTRY the bass is frozen counterpoint anyway.
+
+**The rule, as ruled.** In an imitative EPISODE, every chord that is its local key's tonic
+(function T on the key's own root — not III, not an applied V/iv on the tonic root) and starts on
+a metrical strong beat (`theory.metre.is_strong_beat_onset`: 4/4 beats 1 and 3) stands on its
+ROOT in the register bass, at the octave nearest the bass's line.
+
+**Where it lives.** The planner stamps `RootPinRule(voice=bass, windows=ROOT_PIN_WINDOW_TONIC)` on
+every episode (`planner.root_pin.stamp_episode_root_pins`, from `formal_planner`); the executor's
+one resolve (`realizer.spun_request.window_root_pin`, L017) answers it per slot; the
+chord-outlining carrier (`counterpoint.arpeggiate`, via `episode.render_root_pin`) opens a pinned
+slot on its root (`arpeggio_anchor.slot_shift`), which OUTRANKS the #0414 joint anchor — the
+continuity the anchor bought by inversion is bought by the member voicing's octave instead. A
+SUPPORTING bass already opens every slot on its root, so it needs nothing.
+
+**What it cannot reach.** Entry bars (the bass is the pair's frozen line), certified-exchange reps
+(frozen subject/countersubject), the transform and knot re-derivation paths, and whether the
+episode's harmony walk puts a tonic chord on a strong beat at all.

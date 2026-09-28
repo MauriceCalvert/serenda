@@ -373,8 +373,13 @@ ROOT_PIN_WINDOW_BAR_START: str = "bar_start"  # only a window that STARTS its ba
                                               # (prelude_break_plan.md S5.3, the B3 refit (f))
 ROOT_PIN_WINDOW_NONE: str = "none"            # no planned root at all -- the locked parallel-6th
                                               # shadow, which has no root term to key
+ROOT_PIN_WINDOW_TONIC: str = "tonic"          # only a window whose chord is its local key's TONIC
+                                              # (function T on the key's own root) and that starts
+                                              # on a metrical strong beat -- the imitative
+                                              # episode's bass (operator ruling 2026-09-28: a home
+                                              # chord on a downbeat or half-bar stands on its root)
 ROOT_PIN_WINDOW_RULES: frozenset[str] = frozenset(
-    {ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START, ROOT_PIN_WINDOW_NONE})
+    {ROOT_PIN_WINDOW_EVERY, ROOT_PIN_WINDOW_BAR_START, ROOT_PIN_WINDOW_NONE, ROOT_PIN_WINDOW_TONIC})
 
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)

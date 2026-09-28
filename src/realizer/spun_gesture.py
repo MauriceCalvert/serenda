@@ -239,7 +239,7 @@ def _spin_window(
         # read it; none of them re-derives which voice owes the root or on which onset.
         root_pin=window_root_pin(
             rule=spec.root_pin, slot=slot, second_voice=roles.walk_voice,
-            win_start=window.win_start, bar_start=bar_start),
+            win_start=window.win_start, bar_start=bar_start, metre=frame.metre),
         prev_fig=seam.tail(voice=roles.fig_voice),
         prev_sup=seam.tail(voice=roles.walk_voice),
     ))
