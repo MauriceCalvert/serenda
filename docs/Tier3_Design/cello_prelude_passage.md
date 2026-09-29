@@ -956,7 +956,8 @@ both instruments −7 (A's D-A5): F minor on the cello ↔ B♭ minor on a compa
 
 **Sound** (F6): master's certified `cello_solo` (VPO `cello-SOLO-PERF-KS-C6 (werck3 on C).sfz`, a4 416.322, compass
 [36, 74]). Humanise the MECHANICAL `.mid` with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks
---intensity 0.4`, then `tools/reaper_render.py --consort cello_solo`; the dynamics guard stays on. **Style
+--intensity 0.4`, then `tools/reaper_render.py --consort cello_solo`; the dynamics guard stays on (a record:
+`--target` was retired 2026-09-29, see the note below). **Style
 `cantabile`, not A's `baroque`:** the runbook names `cello/cantabile` as the cello's sustained publish condition
 (`workflow/runbook.md:426-433`), and it is the style for *"the bowed & blown singing line"*; timbre is outside Bob and
 the operator vetoes asynchronously. `s/cello-bow` is not landed.
@@ -968,11 +969,30 @@ convincing, land it"*), for every cello-bearing consort. `cello_solo` loads the 
 `tools/build_philharmonia_cello_patch.py`: 328 regions; two bows on switch keys, 25 the short bow
 and 24 the sustained, chosen per note by the articulation label; four dynamic layers crossfaded on
 CC1; `amp_veltrack=0`; no `pitch_random`; every value from its committed calibration record, `data/tuning/calibration/cello_philharmonia.yaml`), certified at a4 414.88, compass [36, 74] (415.424 until 2026-09-29, when every region was re-tuned to the pitch the render plays and each dynamic slot levelled to its own median). The
-`humanise_midi.py` recipe above no longer serves the cello: it builds no consort mix, so it arms
-`vpo_ks`'s fallback 36/40 -- full-level C2/E2 notes on this patch -- and never the short bow. Render
-through the compose instead: `tools/compose.py --genre cello_prelude --home-key <K> --seed <N>
---target vpo_ks --humanise cello/cantabile` (0.4 from the genre), then `tools/reaper_render.py --mid
-<stem>.human.mid --consort cello_solo --out <stem>.flac` (or `--render` on the compose); the runbook carries it.
+`humanise_midi.py` recipe above no longer serves the cello: it armed `vpo_ks`'s target-wide 36/40 --
+full-level C2/E2 notes on this patch -- and never the short bow. Render through the compose:
+`tools/compose.py --genre cello_prelude --home-key <K> --seed <N> --humanise cello/cantabile` (0.4 from
+the genre; the dialect is the consort mix's, `target: philharmonia`), then `tools/reaper_render.py --mid
+<stem>.human.mid --consort cello_solo --out <stem>.flac` (or `--render` on the compose); the runbook
+carries it. External MIDI goes through `tools/humanise_midi.py <mid> <out> --consort cello_solo --profile
+cello/cantabile --intensity 0.4`, which arms 24/25 but does not phrase.
+
+**Note to the C4 owner (2026-09-29; phase B of the Philharmonia landing, on `s/cello-philharmonia`,
+which lands on master with the operator's approval): `--target` IS GONE.** Every CLI that took it
+(compose, `--publish`, `publish.cmd`, `tools/humanise_midi.py`, `tools/reaper_render.py --genre`) now
+refuses it, naming the fix: a voice's MIDI dialect is its patch's, declared by its instrument mix
+(`data/humanisation/mix/cello.yaml` names `target: philharmonia`), and every edge takes it from the
+consort. After C4 rebases onto that master:
+- the compose recipe is the one above minus `--target vpo_ks`, and writes byte-identical files
+  (screened on F minor seed 1006: all ten artefacts, `.human.mid` sha256 `324da0a8...`);
+- `tools/humanise_midi.py` REQUIRES `--consort cello_solo` and then arms the cello's own 24/25 (the
+  same notes, velocities and CC1 as the old `--target vpo_ks` output, with every arm 36 -> 24 and
+  40 -> 25), but it still does not phrase (no fills, string ring or CC7 ride), so compose stays THE
+  cello recipe and humanise_midi the one for external MIDI;
+- `tools/reaper_render.py` runs a render gate (`publisher.render_dialect`) before building the
+  project: a `.human.mid` armed at 36/40 -- every `OURS_cello_v1`/`v3` file and anything made with
+  the old humanise_midi recipe -- is REFUSED on `cello_solo` (*"the MIDI arms switch keys [36, 40],
+  which this patch's map [24, 25] does not hold"*). Recompose, or re-humanise with `--consort`.
 
 **Engraving:** one bass clef for the part (`staff_clef.solo_assignment`). The gate's highest note is A4 (F♯ minor),
 above the third ledger line over the bass staff, inside `_LEDGER_ASSERT_MAX = 5` (Chaz engraved a 4/4 cello piece:
@@ -1238,6 +1258,9 @@ for each piece: $PY tools/humanise_midi.py $C/cello_prelude_${k}_$n.mid $O/OURS_
   $PY tools/reaper_render.py --mid $O/OURS_cello_v1_${k}_$n.human.mid --consort cello_solo --out $O/OURS_cello_v1_${k}_$n.flac
 # delete the .rpp files (Remove-Item for the operator); write $O/README.md: pairs, bars, notes, tempo 59, "not an A/B"
 ```
+(A record. `--target` was retired 2026-09-29: the humanise line now replays as `--consort cello_solo` and
+arms the Philharmonia cello's 24/25; its old output is refused at the render gate. See the note to the C4 owner in
+§7.7's Sound paragraph.)
 Check `set_tempo` 59 in each `.mid` and `tempo_bpm: 59` in each `.brief`.
 
 **Bob's read protocol** (A §6.3; in this doc and the runbook, NOT in `bob.md`): one isolated reader per piece;

@@ -162,21 +162,25 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   - **Violin.** V1's gate is four pre-registered pieces, each composed ONCE and read blind (§11.12):
     `--home-key B --seed 1004`, `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's
     ear on 2026-09-24 (§11.15). They are the taste baseline V2 and the cello are read against. They were rendered
-    by re-humanising each `.mid` with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
-    --intensity 0.4`, then `tools/reaper_render.py --consort violin_unaccompanied` (§3).
+    by re-humanising each `.mid` with `tools/humanise_midi.py <stem>.mid <stem>.human.mid --consort
+    violin_unaccompanied --profile violin/baroque --intensity 0.4`, then `tools/reaper_render.py --mid
+    <stem>.human.mid --consort violin_unaccompanied --out <stem>.flac` (§3). (Recorded with `--target vpo_ks`, retired
+    2026-09-29; the `--consort` form writes the same bytes -- screened on B 1004.)
   - **Cello.** C1's gate is four pre-registered pieces (§7.13), each composed ONCE and read blind, landing on
     Bob's verdict (§7.14): `--home-key Fm --seed 1006` (3/4, 24 bars), `F#m --seed 1002` (4/4, 22),
     `E --seed 1002` (4/4, 27), `Eb --seed 1012` (3/4, 22). **Read 2026-09-25 (§7.16): 1 of 4 FIT (F minor), 30
     of 31 credits, so C1 has not landed**; the next stage is §6.5's one redesign round. They were rendered, on the
     VPO cello, with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks --intensity 0.4`, then
-    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. **Since the
-    Philharmonia cello landed (2026-09-28) that route must NOT render a cello** until `humanise_midi.py` takes a
-    consort: it builds no consort mix, so it arms the `vpo_ks` target's fallback switch keys 36/40 -- full-level
-    C2/E2 notes on the Philharmonia patch -- and never presses the short bow (25). Render a cello through the
-    compose, which carries the consort mix (keys 24/25, the fills, the string ring):
-    `.venv\Scripts\python.exe tools\compose.py --genre cello_prelude --home-key <K> --seed <N> --target vpo_ks
-    --humanise cello/cantabile` (the genre sets intensity 0.4), then `.venv\Scripts\python.exe tools\reaper_render.py
-    --mid <stem>.human.mid --consort cello_solo --out <stem>.flac` -- or add `--render` to the compose. **C2** (§11) is built on
+    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\` -- files the render gate
+    now refuses (they arm the VPO keys 36/40, which the Philharmonia cello plays as full-level C2/E2 notes). **THE
+    cello recipe is the compose**, which carries the consort mix (the patch's own keys 24/25, the fills, the string
+    ring): `.venv\Scripts\python.exe tools\compose.py --genre cello_prelude --home-key <K> --seed <N> --humanise
+    cello/cantabile` (the genre sets intensity 0.4; each voice's dialect is its consort mix's, so no flag), then
+    `.venv\Scripts\python.exe tools\reaper_render.py --mid <stem>.human.mid --consort cello_solo --out <stem>.flac`
+    -- or add `--render` to the compose. `tools/humanise_midi.py <mid> <out> --consort cello_solo --profile
+    cello/cantabile --intensity 0.4` is the route for EXTERNAL MIDI (Bach's own notes): it arms 24/25 too, but it
+    has no plan to phrase from -- fixed 4-bar phrases, no lead/duck, no fills, string ring or CC7 ride -- so it does
+    not reproduce the compose's performance. **C2** (§11) is built on
     `s/cello-c2`, NOT registered or composed: the same four seeds now draw 25, 25, 30 and 25 bars (F minor one key
     after the pin; F♯ minor, E and E♭ two). Every tonic places but **B major, which refuses** at
     the coordinates (the apex D♯5 lies above the cello's compass top D5). C, C minor, G and G minor place, but
@@ -231,8 +235,9 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   `--reverb`/`--no-reverb`, the REAPER `.rpp` removed. The renders run one seed at a time
   after the batch (REAPER is single-instance), and a failed render throws. A piece carrying
   checker errors is still rendered, for diagnosis (D015), and logged as not fit for audition
-  (E010). With a cc-mode `--target` (VPO, SINE) the render keeps `reaper_render`'s moving-CC
-  dynamics guard; with none, or a velocity target, the guard is lifted, as for publish.
+  (E010). Each voice's MIDI dialect is its consort mix's (`target:`), so a sustained consort
+  carries its dynamic CC and switch keys with no flag, and `reaper_render`'s render gate judges
+  every voice by its own dialect -- nothing is waived (as for publish).
   Refused beside `--publish` (it renders already), `--mechanical` (no `.human.mid`) and for a
   suite/partita.
 - **Multiple seeds / batch:** repeat `--seed` (it appends); `--workers K` parallelises.
@@ -348,14 +353,14 @@ sanctioned performance layer and is what a listener hears.
 ```bash
 python tools/reaper_render.py \
     --mid <dir>/<stem>.human.mid \
-    --consort harpsichord --allow-flat-dynamics \
+    --consort harpsichord \
     --out <dir>/<stem>.flac
 ```
 
 **One step from compose:** `python tools/compose.py … --out <dir> --render` composes, then
 renders each seed's `.human.mid` to `<dir>/<stem>.flac` through this same tool (via
 `publisher.render.render_flac`, the edge `--publish` uses) and removes the `.rpp` itself (§1).
-The dynamics-guard choice below is made for you from `--target`. Call `reaper_render.py`
+Each voice's dialect comes from its consort mix, so there is nothing to choose. Call `reaper_render.py`
 directly to render an existing `.human.mid` through another consort, or with `--voice` /
 `--no-render` / `--no-normalize`.
 
@@ -368,11 +373,16 @@ consort (§1). Without one, `reaper_render.py` refuses before reading the MIDI o
 `compose.py --render` / `--publish` refuse at the render, each naming `--consort`. There is no
 consort-less fallback: the `--template` clone-one route was deleted (operator ruling 2026-09-16).
 
-- **`--allow-flat-dynamics` is REQUIRED for harpsichord / organ** (plucked /
-  velocity instruments). Without it the dynamics guard aborts: *"no moving CC1
-  dynamic stream … this render would be dead-flat."* Only sustained CC samplers
-  (VPO/SINE, reached via a `--target`) carry a CC1 dynamic curve; the plucked
-  path is velocity-only. Do **not** pass it for a sustained-CC render.
+- **The render gate** (`publisher.render_dialect`, 2026-09-29) runs on every rendered voice before
+  the project is built, so a refusal writes nothing. The MIDI must speak the voice's mix dialect: no
+  switch arm outside its mix's map (an old `.human.mid` armed at the violin's 36/40 refused on the
+  Philharmonia cello), and a cc / keyswitch voice (VPO, the cello) must carry a moving dynamic CC and
+  its arms over its first 100 sounding notes (*"no moving CC1 … the render would be dead-flat"*). A
+  velocity voice (harpsichord, organ, recorder) needs nothing. The patch must speak what its mix
+  declares: its loudness CC, its switch range. `--allow-flat-dynamics` is now ONLY for a
+  deliberately flat, unarticulated measurement MIDI (`tools/measure_key_evenness.py --scale-mid`);
+  it waives the curve and the arms, never a foreign arm or the patch rule. `--target` is retired and
+  refused.
 - **Reverb defaults ON** (shared convolution room, St Margaret's IR); `--no-reverb`
   for a dry render.
 - REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
@@ -497,7 +507,7 @@ To publish a piece already composed to a folder (the one you auditioned), give t
 publish.cmd d:\downloads\serenda\duetto
 ```
 
-(`tools/publish_folder.py`; `--target` / `--humanise` as below.) The folder must hold exactly
+(`tools/publish_folder.py`; `--humanise` as below.) The folder must hold exactly
 one `<stem>.human.mid` with its
 `<stem>.brief` and `<stem>.note`. It re-composes the piece from the `.brief`'s own inputs
 through this same publish procedure, then exits 1 unless the bundle's `.note` equals the
@@ -517,14 +527,13 @@ and FLAC are re-humanised at the publish condition (0.4).
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.
-- **`--humanise` and `--target` apply (#0488).** They shape the bundled `.human.mid` and
-  `.flac` only, never the engraved surface, so the `.note` is byte-identical whatever they
-  are. A **sustained** consort (VPO, SINE) needs its cc-mode `--target` or the bundle ships
-  a dead-flat performance of a piece you auditioned through one:
-  `--target vpo_ks --humanise cello/cantabile --publish`. A **plucked** consort
-  (harpsichord, organ) is velocity-only by nature and needs no target. `publish.cmd` takes
-  the same two flags — a `.brief` records neither, so a folder's performance pair must be
-  re-stated there: `publish.cmd <folder> --target vpo_ks --humanise cello/cantabile`.
+- **`--humanise` applies (#0488).** It shapes the bundled `.human.mid` and `.flac` only,
+  never the engraved surface, so the `.note` is byte-identical whatever it is. Each voice's
+  MIDI dialect is its consort mix's (`target:`), so a **sustained** consort's bundle carries
+  its dynamic curve and switch keys with no flag (`--humanise cello/cantabile --publish`), and
+  a **plucked** one its velocities. `publish.cmd` takes `--humanise` too -- a `.brief` does
+  not record the style, so re-state it there: `publish.cmd <folder> --humanise cello/cantabile`.
+  `--target` (#0488's operator-chosen dialect) was retired 2026-09-29 and is refused.
   `--mechanical` beside `--publish` is **refused**: a mechanical render carries no dynamic
   at all.
 - The genre must **bind an ensemble** to be publishable (publishing renders through

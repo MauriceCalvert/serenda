@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import NamedTuple
 
 from driver import compose
-from humanisation.target import load_target
 
 _logger: logging.Logger = logging.getLogger("compose")
 
@@ -52,7 +51,6 @@ class _SeedTask(NamedTuple):
     humanise: str | None
     annotate: bool
     pdf: bool
-    target: str | None
 
 
 class _SeedResult(NamedTuple):
@@ -114,7 +112,6 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         humanise_profile=task.humanise,
         annotate=task.annotate,
         pdf=task.pdf,
-        target=load_target(task.target) if task.target else None,
     )
     # The resolved/expanded brief beside the .note is compose's own output (driver_outputs.
     # _write_brief), written at the subject draw so even a seed the body refuses leaves one (#0377).
@@ -153,8 +150,8 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     (its assert names the cause) -- publishing is deliberate, so a failure is
     surfaced, not swallowed.
 
-    --humanise and --target ride through to the bundle's performance (#0488): a
-    sustained consort publishes the same reading it auditioned, not a flat one."""
+    --humanise rides through to the bundle's performance (#0488); each voice's MIDI dialect is
+    its consort mix's, so a sustained consort publishes the reading it auditioned, not a flat one."""
     from publisher.publish import publish_piece
 
     assert not args.mechanical, (
@@ -171,7 +168,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
             reverb=args.reverb, pdf=args.pdf, index=args.index, annotate=args.annotate,
-            humanise_profile=args.humanise, target=args.target,
+            humanise_profile=args.humanise,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return EXIT_OK
@@ -193,7 +190,7 @@ def _run_batch(
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
             tempo=args.tempo, bars=args.bars, humanise=humanise,
-            annotate=args.annotate, pdf=args.pdf, target=args.target,
+            annotate=args.annotate, pdf=args.pdf,
         )
         for seed in seeds
     ]

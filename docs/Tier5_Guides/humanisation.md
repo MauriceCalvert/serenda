@@ -69,7 +69,8 @@ Scope of the port versus this plan:
   `first_in_order`, the part it has always been (voice 0). It is resolved on the piece's formation by
   the caller (`Formation.select`) and passed to `humanise` as a part index; the layer itself reads no
   formation. The sidecar replay resolves it on the piece's formation, the chromatic panels on their
-  scoring's, and `tools/humanise_midi.py` (a standalone `.mid` has none) on the default binding's.
+  scoring's, and `tools/humanise_midi.py` (a standalone `.mid` has none) on its REQUIRED `--consort`'s
+  (2026-09-29; until then on the default binding's).
   `load_profile` refuses a style without it, a value outside the selectors, and an instrument file
   that states it (one part sings for the whole ensemble, so a per-voice map must agree on it).
 - **Implemented — sustained-instrument continuous control** (the 2026-06-21
@@ -82,18 +83,21 @@ Scope of the port versus this plan:
   "wah-wah" failure mode). This *is* the §4.2 Attack Shaping work, generalised
   from attack-only to a full per-note envelope. Abstract **articulation
   labels** (`legato` / `tenuto` / `staccato` / `non_legato`) are derived per
-  note and, on keyswitch targets, emitted as keyswitches. For the whole
+  note and, for a voice whose patch switches, emitted as keyswitches. For the whole
   velocity / CC1 / keyswitch / detachment story on a sampled bowed string — and
   the acoustic and industry evidence behind it — see
-  [`bowed_string_dynamics.md`](bowed_string_dynamics.md). The CC numbers and
-  keyswitch layout are per-target **config** in `data/humanisation/targets/`
-  (`src/humanisation/target.py`, `RenderTarget`), never hard-coded, keyed by
-  `dynamic.mode` (`velocity` | `cc`) and `articulation.mode` (`duration` |
-  `keyswitch`): `pianoteq_harpsichord` and `vcsl_recorder` are velocity/no-CC;
-  `gm_soundfont` emits the dynamic swell on CC11 only; `sine_baroque` and
-  `berlin_free_orchestra` emit CC1 dynamics + CC11 trim and select
-  articulation by keyswitch. `driver.py` gates curve/label emission on the
-  target's modes.
+  [`bowed_string_dynamics.md`](bowed_string_dynamics.md). The dynamic mode and the
+  articulation mode are per-PATCH **config**: a render-engine dialect in
+  `data/humanisation/targets/` (`src/humanisation/target.py`, `RenderTarget`), keyed by
+  `dynamic.mode` (`velocity` | `cc`) and `articulation.mode` (`duration` | `keyswitch`),
+  NAMED by each instrument mix (`data/humanisation/mix/<stem>.yaml` `target:`), which also
+  carries the patch's own switch keys (`keyswitch:`) -- never hard-coded and never passed on a
+  command line (`--target` was retired 2026-09-29). The live dialects: `vpo_ks` (the VPO `-KS`
+  strings and winds) and `philharmonia` (the cello) ride CC1 and switch by key; `vcsl` (the
+  keyboards, harp and recorders) is velocity/no-CC. `pianoteq_harpsichord`, `gm_soundfont` (a
+  CC11-only swell), `sine_baroque` and `berlin_free_orchestra` (CC1 + CC11 trim) are the
+  emitter's test fixtures. The writer (`exordium_dialect.py`) gates curve and switch emission on
+  each VOICE's dialect, so a mixed consort speaks one per voice.
 - **Not yet built — RNG expression models (permitted, gated).** §2.5
   Stochastic Drift and §3.5 Touch Variation. The port omitted them, originally
   on the reading that their RNG would break A005. The 2026-06-22 operator
@@ -1131,7 +1135,9 @@ CC/keyswitch map as a config table keyed by target, the same way §5.1 keeps
 instrument parameters in data files: one mechanical intermediate
 representation, per-target translation at emit time. The precise SINE and
 Pianoteq mappings come from their manuals and belong under
-`data/humanisation/targets/` (or equivalent), never in code.
+`data/humanisation/targets/` (or equivalent), never in code. (As built, 2026-09-29: the CC
+numbers are per target, but the switch KEYS turned out to be per PATCH -- each places its own to
+clear its compass -- so they live in each instrument mix, and the mix names its target.)
 
 ### The render stack these notes assume
 

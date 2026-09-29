@@ -257,7 +257,7 @@ def check_a_genre_with_no_consort_is_refused_before_it_is_composed(genre: str,
     """MUST-REJECT: `--genre` of a genre that binds no consort, and no --consort, is refused
     after its brief resolves and BEFORE the compose runs, naming --consort."""
     import argparse
-    args = argparse.Namespace(genre=genre, affect="Freude", key="C", seed=1000, target=None,
+    args = argparse.Namespace(genre=genre, affect="Freude", key="C", seed=1000,
                               consort=None, out=tmp_path / "x.flac")
     with pytest.raises(AssertionError, match=rf"genre '{genre}' names no consort"):
         rr._compose(args)

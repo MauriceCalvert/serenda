@@ -233,7 +233,7 @@ const STAGES=[
 
  {n:8,ph:'p',title:'Render MIDI + mix',mod:[['mix','src/mix'],['exordium','src/exordium']],sub:'consort / default binding (harpsichord)',det:'post',
   summary:'Turns the (optionally humanised) events into a .mid — program changes, notes, optional CC curves, chord roll, keyswitch — and applies the consort ducking / lead mix plan. Writes both the mechanical .note and the performed .mid.',
-  io:['mechanical all_notes, humanise profile, RenderTarget | None, ConsortMix | None, FunctionSchedule, intensity','.mid + .note + humanise sidecar JSON'],
+  io:['mechanical all_notes, humanise profile, ConsortMix | None (each voice speaks the MIDI dialect its mix names), FunctionSchedule, intensity','.mid + .note + humanise sidecar JSON'],
   funcs:[['humanise_events_and_labels_from_sidecar','driver.py:461','applies the humanisation pass (the RNG-exception locus)'],['_write_mid','exordium/exordium_writer.py:902','emits MIDI: programs, notes, optional CC + ducking, chord-roll / keyswitch (called from driver ≈1021)'],['resolve_mix_plan','mix/resolve.py:317','per-voice lead spans + level rides from consort + function schedule'],['_apply_played_length','exordium/exordium_writer.py','reshapes note lengths + lead/duck velocity from articulation labels for any consort render (the mix fill; not keyswitch-only, operator 2026-07-09)']],
   rng:'None beyond the humanisation it invokes (deterministic per intensity, no seed).',
   gotchas:['Repeats (A004) are expanded here, post-humanisation — the .note is composed once, the .mid performs the repeat twice.','The mix (ducking / lead timeline) fires for consorts only; keyboard carries no mix and stays byte-identical to legacy.'],
@@ -241,7 +241,7 @@ const STAGES=[
 
  {n:9,ph:'p',title:'Synthesize audio',mod:[['reaper_render','tools/reaper_render.py']],sub:'REAPER + Sforzando',det:'post',
   summary:'Converts the .mid to audio: the consort path assembles a REAPER project from per-voice track templates and renders it headless (Plogue Sforzando recorder consort).',
-  io:['mechanical MIDI events; RenderTarget; optional control curves / labels; MixPlan','.flac · .rpp project (REAPER)'],
+  io:['the .human.mid and its consort (the render gate checks each voice against the dialect and patch of its mix)','.flac · .rpp project (REAPER)'],
   funcs:[['build_project','tools/reaper_render.py:358','assembles the .rpp from per-voice tracks + optional reverb aux']],
   rng:'None — pure synthesis.',
   gotchas:['The two render paths never mix; the consort decides which.','Render faults never raise — they are reported and traced (D015).'],

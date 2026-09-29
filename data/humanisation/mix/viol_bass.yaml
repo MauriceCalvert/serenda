@@ -2,8 +2,10 @@
 # Bowed gut strings SUSTAIN: notes connect with a near-full fill (a legato bow
 # barely re-attacks), quite unlike the edge-blown recorder's shorter 0.60. A
 # detached (staccato) stroke lifts the bow with a small bite. Timbre-agnostic --
-# the actual sampled/soundfont colour is chosen by the render --target; this file
+# the sampled colour is the fx_source's patch, whose MIDI dialect is `target:`; this file
 # only shapes played length + attack.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vpo_ks.yaml).
+target: vpo_ks
 articulation:
   legato:   {fill: 0.95}
   staccato: {fill: 0.35, velocity_boost: 10}
@@ -11,8 +13,8 @@ default_fill:   0.85
 rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (cello-SOLO-PERF-KS-C6 (viol stand-in)): sustain = 84,
-# staccato = 88 (the abstract labeler only reaches sustain + staccato). INERT
-# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# staccato = 88 (the abstract labeler only reaches sustain + staccato). Armed
+# because this mix's `target: vpo_ks` is keyswitch-mode, and REQUIRES the
 # fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
 # docs/Tier5_Guides/bowed_string_dynamics.md §5.
 keyswitch: {legato: 84, tenuto: 84, non_legato: 84, staccato: 88}

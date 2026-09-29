@@ -35,8 +35,9 @@ reading: the tool refuses, naming ``--period``.
 Writes ``<out-dir>/<consort>.yaml`` (every key's loudness and pass range, and the reading) and
 prints the report as Markdown. The probe render is deleted unless ``--keep-render``. With
 ``--scale-mid`` it only writes a slow chromatic scale of the measured voices at the probe's
-dynamic, for the ear (render it with tools/reaper_render.py --allow-flat-dynamics). One REAPER at
-a time.
+dynamic, for the ear (render it with tools/reaper_render.py --allow-flat-dynamics: the scale is flat
+and unarticulated on purpose, which the render gate refuses on a cc or keyswitch voice without that
+flag; a velocity voice needs none). One REAPER at a time.
 """
 import argparse
 import dataclasses

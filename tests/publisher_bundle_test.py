@@ -160,18 +160,15 @@ def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
     assert "--no-reverb" in cmd                # reverb off: dry-render flag appended
 
 
-def check_render_cmd_lifts_the_dynamics_guard_by_default(tmp_path: Path) -> None:
-    cmd = render._render_cmd(
-        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        consort="harpsichord", reaper_config=None, reverb=True)
-    assert "--allow-flat-dynamics" in cmd      # velocity-mode (publish): no cc stream to guard
-
-
-def check_render_cmd_keeps_the_dynamics_guard_for_a_cc_render(tmp_path: Path) -> None:
-    cmd = render._render_cmd(
-        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        consort="harpsichord", reaper_config=None, reverb=True, allow_flat_dynamics=False)
-    assert "--allow-flat-dynamics" not in cmd  # cc-mode: reaper_render's guard stays on
+def check_render_cmd_never_lifts_the_dynamics_guard(tmp_path: Path) -> None:
+    """MUST-REJECT the old default (the reversal of archived #0488's "no target lifts the guard"):
+    the render gate judges every voice by its own consort mix's dialect, so no render is waived --
+    a velocity voice needs no waiver, and a cc voice without its curve must be refused."""
+    for reverb in (True, False):
+        cmd = render._render_cmd(
+            human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
+            consort="harpsichord", reaper_config=None, reverb=reverb)
+        assert "--allow-flat-dynamics" not in cmd
 
 
 # --------------------------------------------------------------------------- #

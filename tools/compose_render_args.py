@@ -1,18 +1,21 @@
 """Register the render / publish / notation CLI flags on the compose parser.
 
-Split from compose.py's argument wall (finding #0168, M008): these nine flags
+Split from compose.py's argument wall (finding #0168, M008): these eight flags
 form one cohesive group that lives PAST the composed .note -- how a piece is
-humanised (--humanise / --mechanical / --target), published (--publish /
---index), rendered to audio (--render / --reverb) and engraved (--pdf /
---annotate). They carry no control flow, so they sit apart from compose.py's
-brief-source and genre-vector flags. The registrar mutates the parser in place
-and returns None; it is called last in _build_parser, so these flags close the
---help listing.
+humanised (--humanise / --mechanical), published (--publish / --index),
+rendered to audio (--render / --reverb) and engraved (--pdf / --annotate). They
+carry no control flow, so they sit apart from compose.py's brief-source and
+genre-vector flags. The registrar mutates the parser in place and returns None;
+it is called last in _build_parser, so these flags close the --help listing.
+
+A ninth, `--target`, was retired 2026-09-29: each voice's MIDI dialect is its consort
+mix's. It stays registered, hidden, only to refuse with the fix (tools/retired_target.py).
 """
 
 import argparse
 
 from common.formation_binding import default_humanise_profile
+from retired_target import add_retired_target
 
 
 def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
@@ -33,16 +36,7 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
         "--mechanical", action="store_true",
         help="render a mechanical .mid (disable the default humanisation)",
     )
-    parser.add_argument(
-        "--target", type=str, default=None, metavar="NAME",
-        help="render-engine target (data/humanisation/targets/<name>.yaml): maps "
-             "the performance dynamics/articulation into a sampler's MIDI dialect "
-             "-- e.g. 'vpo' puts the dynamic curve on CC1 for Virtual Playing "
-             "Orchestra (its sfz de-emphasises velocity). Default: none "
-             "(velocity-only -- right for the plucked harpsichord path, but VPO / "
-             "SINE sustained instruments need their cc target or they render one "
-             "flat dynamic)",
-    )
+    add_retired_target(parser)
     parser.add_argument(
         "--publish", action="store_true",
         help="publish each seed to publish/NNN_Title_Key_Mode_Consort/ (bundle: "

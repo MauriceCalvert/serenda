@@ -1,18 +1,29 @@
 """RenderTarget: the data-driven render-engine descriptor (perf-render spec 2).
 
-One `data/humanisation/targets/<name>.yaml` per render engine (Pianoteq, SINE,
-a GM soundfont). The adapter is generic; the engine's quirks are data (A003).
-`dynamic.mode` (`velocity` vs `cc`) encodes the whole plucked/sustained split:
-a plucked target samples the dynamic curve at onset to one velocity and emits no
-CC; a sustained target emits the curve as its dynamic CC stream.
+One `data/humanisation/targets/<name>.yaml` per render engine's MIDI DIALECT: how loudness is
+carried (note velocity, or a CC) and how articulation is selected (note length, or keyswitch).
+The adapter is generic; the engine's quirks are data (A003). `dynamic.mode` (`velocity` vs `cc`)
+encodes the whole plucked/sustained split: a plucked target samples the dynamic curve at onset
+to one velocity and emits no CC; a sustained target emits the curve as its dynamic CC stream.
+
+A target is NAMED BY THE PATCH, never by the operator: each instrument mix
+(`data/humanisation/mix/<stem>.yaml`, 1:1 with the fx_source that loads its patch) declares the
+`target:` its patch speaks, and carries the patch's own switch keys (`keyswitch:`). So a target
+holds no keyswitch map -- which key a label presses is the patch's, and the patches place their
+keys at different octaves -- and a descriptor naming one is refused (`target_loader`). The
+`--target` flag was retired 2026-09-29 (the Philharmonia cello landing, phase B); the render
+gate (`publisher.render_dialect`) checks the declaration against the patch and the MIDI.
 
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing field takes its documented default; a contradictory descriptor throws
 with a message that makes the fix obvious. The validation invariants live on the
 dataclass (`__post_init__`) so EVERY construction path is checked, not only the
 YAML loader (L017: one source of truth for what a valid target is). The defensive
-YAML parsing (`build_target`/`load_target`) lives in `humanisation.target_loader`
-and is re-imported below so the public API resolves unchanged (M008 size split).
+YAML parsing (`build_target`/`load_target`) lives in `humanisation.target_loader`, and
+callers import it from there (M008 size split). It is no longer re-exported here: that
+re-import closed an import cycle, so importing the loader first failed on a partially
+initialised module (found by the B critique; broken 2026-09-29).
+Every field is a scalar, so a target is hashable.
 
 See docs/Tier3_Design/performance_render_model.md and
 docs/Tier4_Specs/performance_render.md.
@@ -33,15 +44,15 @@ _VALID_ARTIC_MODES: frozenset[str] = frozenset({"duration", "keyswitch"})
 
 @dataclass(frozen=True)
 class RenderTarget:
-    """A render engine's dialect, loaded from data (spec 2). All MIDI-specific
-    realisation lives here; the performance domain stays target-agnostic."""
+    """A render engine's dialect, loaded from data (spec 2) and named by each instrument
+    mix. All MIDI-specific realisation lives here; the performance domain stays
+    target-agnostic."""
 
     name: str
     dynamic_mode: DynamicMode
     dynamic_cc: int | None
     expression_cc: int | None
     artic_mode: ArticMode
-    keyswitch: dict[str, int]
     vibrato_cc: int | None
     pedal_cc: int | None
     chord_roll_ms: float
@@ -101,17 +112,6 @@ class RenderTarget:
             f"render target {n!r}: artic_mode {self.artic_mode!r} is not one "
             f"of {sorted(_VALID_ARTIC_MODES)}"
         )
-        for label, note in self.keyswitch.items():
-            assert MIDI_DATA_MIN <= note <= MIDI_DATA_MAX, (
-                f"render target {n!r}: keyswitch {label!r} -> note {note} is "
-                f"outside {MIDI_DATA_MIN}..{MIDI_DATA_MAX}"
-            )
-        if self.artic_mode == "duration":
-            assert not self.keyswitch, (
-                f"render target {n!r}: a keyswitch map is set but artic_mode is "
-                f"'duration'; duration already carries articulation -- switch "
-                f"to mode 'keyswitch' or drop the map"
-            )
         assert self.chord_roll_ms >= 0.0, (
             f"render target {n!r}: chord_roll_ms {self.chord_roll_ms} must be "
             f">= 0 (0 disables the roll)"
@@ -120,19 +120,6 @@ class RenderTarget:
             f"render target {n!r}: cc_resolution_per_whole "
             f"{self.cc_resolution_per_whole} must be >= 1"
         )
-
-
-def flat_dynamics_allowed(target: RenderTarget | None) -> bool:
-    """Whether a render of this target's ``.human.mid`` may skip the REAPER interface's
-    moving-CC dynamics guard (``--allow-flat-dynamics``). The single authority (L017) for a
-    rule two edges need: ``tools/compose_flac.py`` (--render) and ``publisher.publish``
-    (--publish).
-
-    With NO target, or a velocity-mode one, the performance carries its dynamic in note
-    velocity and writes no CC stream -- the plucked/keyboard path, which the guard would
-    wrongly refuse. A cc-mode target (VPO, SINE) puts the dynamic curve on a CC, so the
-    guard stays ON and refuses a render whose curve never reached the MIDI."""
-    return target is None or target.dynamic_mode == "velocity"
 
 
 @dataclass(frozen=True)
@@ -144,10 +131,3 @@ class VoiceCurves:
     dynamic: ControlCurve | None = None
     vibrato: ControlCurve | None = None
     articulation: dict[int, str] = field(default_factory=dict)
-
-
-# The defensive YAML parser lives in the sibling module (M008 size split). It is
-# imported AFTER RenderTarget is defined -- target_loader imports RenderTarget
-# from here, so the class must exist first. Re-imported so the public API
-# (build_target / load_target) still resolves from humanisation.target.
-from humanisation.target_loader import build_target, load_target  # noqa: E402

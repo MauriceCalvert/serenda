@@ -50,10 +50,9 @@
 # bass recorder's bottom note F3 IS 53, so the floor is reachable, but only at the very bottom of
 # the instrument where a bass recorder is weakest.
 #
-# Rendered through VCSL's Baroque recorders in Sforzando, exactly as the duo:
-#   --target vcsl_recorder --consort recorder_trio
-# (The VCSL "- Sustain" SFZ are velocity-mapped with no CC/LFO, so the render target is
-# vcsl_recorder, not vpo_baroque.)
+# Rendered through VCSL's Baroque recorders in Sforzando, exactly as the duo: `--consort
+# recorder_trio`. Every mix names the `vcsl` target (the VCSL "- Sustain" SFZ are velocity-mapped
+# with no CC/LFO), so the performance carries its dynamic in note velocity -- no flag is passed.
 #
 # `instrument` = the compass that clamps the voice; `mix` = the render fx_source; `profile` = the
 # humanise physical profile. Each voice takes its OWN profile here -- per-voice humanisation has

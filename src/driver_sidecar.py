@@ -3,7 +3,7 @@
 Split out of ``driver`` (M008 size). Builds the self-contained JSON sidecar the
 humanisation pass replays at any intensity, reads the per-voice program map back,
 re-runs the humaniser from a sidecar (events + articulation labels), and derives the
-writer's per-voice curves for a render target. ``driver`` re-imports every public
+writer's per-voice curves for each voice's dialect. ``driver`` re-imports every public
 name below so callers resolve them unchanged. Pure move: the bodies are byte-for-byte
 the historic ``driver`` definitions.
 """
@@ -18,8 +18,9 @@ from humanisation import HumanisationProfile, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import Humaniser, REAL_HUMANISER
-from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.target import VoiceCurves
 from humanisation.voice_profiles import melody_selector
+from mix.instrument_mix import InstrumentMix
 from exordium.exordium_writer import _Event
 from midi.subject_writer import VOICE_VELOCITIES
 from driver_spans import _phrase_bounds
@@ -242,7 +243,7 @@ def humanise_events_from_sidecar(
 
 
 def _build_render_curves(
-    target: RenderTarget | None,
+    dialects: tuple[InstrumentMix, ...] | None,
     events: list[_Event],
     labels_by_voice: dict[int, dict[int, str]],
 ) -> dict[int, VoiceCurves] | None:
@@ -251,13 +252,15 @@ def _build_render_curves(
     played-length (the mix `fill` / lead-duck velocity) whenever an consort mix is
     present, and that is a note-length change, not a keyswitch (operator
     2026-07-09), so the Sforzando velocity/duration audition path gets them too. The
-    dynamic CC is built only for a cc-mode target; the keyswitch ARMING stays gated
-    on the keyswitch target in the channel-track builder. `None` only when there is
-    nothing to carry -- no labels and no dynamic -- which is the bare keyboard
-    corpus path (no consort, byte-identical)."""
-    want_cc: bool = target is not None and target.dynamic_mode == "cc"
+    dynamic curve is built only for a voice whose dialect -- its instrument mix's
+    target, one per voice in *dialects* -- carries loudness on a CC (a curve is per
+    voice, so the others' are unmoved); the keyswitch ARMING is gated on each voice's
+    dialect in the channel-track builder. `None` only when there is nothing to carry
+    -- no labels and no dynamic -- which is the bare keyboard corpus path (no
+    consort, byte-identical)."""
+    cc_voices: set[int] = {v for v, m in enumerate(dialects or ()) if m.target.dynamic_mode == "cc"}
     dynamic: dict[int, ControlCurve] = (
-        build_dynamic_curves(events) if want_cc else {})
+        {v: c for v, c in build_dynamic_curves(events).items() if v in cc_voices} if cc_voices else {})
     voices: set[int] = set(dynamic) | set(labels_by_voice)
     if not voices:
         return None

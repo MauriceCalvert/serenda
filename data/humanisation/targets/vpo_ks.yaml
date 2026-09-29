@@ -1,44 +1,26 @@
-# Virtual Playing Orchestra (VPO) -- the SOLO-PERF-KS keyswitch patches
-# (render_target spec 2). Identical dynamic dialect to `vpo` (CC1 IS the dynamic:
-# the patch sets gain_cc1 + amp_veltrack=60, so the performance dynamic curve MUST
-# ride CC1 or the instrument sits dead-flat at set_cc1=64), but articulation is now
-# selected by KEYSWITCH rather than note duration, because the loaded SFZ is the
-# `-SOLO-PERF-KS-C2` variant that bundles sustain/tremolo/staccato/pizzicato behind
-# out-of-range switch keys (c2..f2 = MIDI 36..41; sw_default=c2 = Performance):
-#   key switch c2 (36) = Performance (sustain -- legato/detache by playing)
-#   key switch c#2 (37) = Performance Tremolo
-#   key switch e2 (40) = Staccato
-#   key switch f2 (41) = Performance Pizzicato
-# Our abstract labels (humanisation.articulation) map onto the switch keys:
-#   legato / tenuto / non_legato -> Performance sustain
-#   staccato                     -> Staccato
-# (tremolo/pizzicato have no abstract-labeler rule, so they are unmapped -- an
-# unmapped label is a silent no-op in the emitter, not an error.) Vibrato is baked
-# into the samples (no CC).
-#
-# THE MAP BELOW IS A FALLBACK, not the whole story. Each VPO instrument's `-KS`
-# patch places its switch keys at a DIFFERENT octave to clear that instrument's
-# range (violin/viola/winds at c2/e2 = 36/40; bassoon/horn and the viol_tenor/viol_bass
-# stand-ins, which load the VPO cello patch, at c6/e6 = 84/88),
-# so the switch notes are PER-INSTRUMENT, carried in each
-# data/humanisation/mix/<stem>.yaml `keyswitch:` block. In an consort render the
-# emitter uses the voice's instrument map -- and a non-KS voice's EMPTY map arms
-# nothing, so a mixed KS/non-KS consort is safe (no piece-global gate needed). This
-# target map applies only when there is NO consort mix (the single-instrument
-# audition path); it holds the common c2/e2 layout. See
-# docs/Tier5_Guides/bowed_string_dynamics.md §5.
-# The CELLO is not VPO since 2026-09-28 but renders through this target too: the
-# generated Philharmonia patch crossfades four recorded dynamics on CC1 (so this cc
-# dialect drives it), its two bows sit on switch keys 24/25 in
-# data/humanisation/mix/cello.yaml, and its amp_veltrack=0 makes attack_velocity inert
-# on it. It must render through a consort mix: on that patch the fallback 36/40 below
-# are full-level C2/E2 notes, and the short bow is never selected.
-# attack_velocity pins every played note-on to a fixed attack weight (74): the
-# dynamic rides CC1, so a varying velocity would double-count loudness through the
-# patch's amp_veltrack=60 (operator ear 2026-07-12 -- "volume varies wildly" was
-# CC1 and velocity both carrying the phrase dynamic). 74 sits just into VPO's
-# bright-layer crossfade (xfin_lovel=63) for a clean detache bow-speak, not a
-# marcato overshoot.
+# Virtual Playing Orchestra (VPO) -- the SOLO-PERF-KS keyswitch patches (render_target spec 2):
+# violin, viola, viol_treble, viol_tenor, viol_bass, violone, flute_concert, oboe, bassoon,
+# horn_natural, trumpet_natural (each data/humanisation/mix/<stem>.yaml names this target).
+#   - dynamic = CC1: the patch sets gain_cc1 + amp_veltrack=60 (the horn and trumpet also
+#     crossfade on CC1), so the performance dynamic curve MUST ride CC1 or the instrument sits
+#     dead-flat at its resting set_cc1=64.
+#   - articulation = KEYSWITCH: the loaded SFZ is a `-SOLO-PERF-KS-*` variant that bundles
+#     sustain / tremolo / staccato / pizzicato behind out-of-range switch keys (sw_default =
+#     Performance). Each patch places them at a DIFFERENT octave to clear its own compass
+#     (violin, viola, viol_treble and the winds at c2..f2 = 36-41; violone at c5..f5 = 72-77;
+#     bassoon, horn and the viol_tenor / viol_bass stand-ins, which load the VPO cello patch, at
+#     c6..f6 = 84-89). Which label presses which key is therefore the PATCH's, declared in each
+#     mix's `keyswitch:` block -- never here (a map in a target file is refused). Our labels land
+#     on two of the switches:
+#       legato / tenuto / non_legato -> Performance (sustain -- legato/detache by playing)
+#       staccato                     -> Staccato
+#     (tremolo and pizzicato have no labeler rule, so no mix maps them.)
+#   - vibrato: baked into the samples (no CC).
+# attack_velocity pins every played note-on to a fixed attack weight (74): the dynamic rides
+# CC1, so a varying velocity would double-count loudness through the patch's amp_veltrack=60
+# (operator ear 2026-07-12 -- "volume varies wildly" was CC1 and velocity both carrying the
+# phrase dynamic). 74 sits just into VPO's bright-layer crossfade (xfin_lovel=63) for a clean
+# detache bow-speak, not a marcato overshoot. See docs/Tier5_Guides/bowed_string_dynamics.md S5.
 dynamic:      {mode: cc, dynamic_cc: 1, attack_velocity: 74}
-articulation: {mode: keyswitch, map: {legato: 36, tenuto: 36, non_legato: 36, staccato: 40}}
+articulation: {mode: keyswitch}
 vibrato:      none

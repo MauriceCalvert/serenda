@@ -26,6 +26,7 @@ import yaml
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.formation_binding import default_humanise_profile
 from publisher.publish import Published, publish_piece
+from retired_target import add_retired_target
 
 _HUMAN_MID: str = ".human.mid"
 # The brief keys a compose's inline flags set (compose_brief_args.brief_dict_from_args), passed
@@ -76,19 +77,17 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     return brief, seed, bars
 
 
-def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
-                   target: str | None = None) -> int:
-    """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` and
-    ``target`` are the PERFORMANCE pair (#0488): a ``.brief`` records neither -- they live
-    past the engraved surface -- so a sustained consort's folder must be re-stated here, or
-    the bundle ships a flat reading of a piece auditioned through a cc target. Neither
-    touches the notes, so the byte-identity check below holds either way."""
+def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE) -> int:
+    """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` is the
+    PERFORMANCE style (#0488): a ``.brief`` does not record it -- it lives past the engraved
+    surface -- so a folder humanised in another style must re-state it here. Each voice's MIDI
+    dialect needs no re-stating: it is the consort mix's (`target:`), carried by the brief's
+    consort. Neither touches the notes, so the byte-identity check below holds either way."""
     brief_path, note = _piece(folder)
     brief, seed, bars = _brief_dict(brief_path)
-    logger.info("publishing %s: %s seed %d (humanise %s, target %s)",
-                folder, brief, seed, humanise, target or "none")
+    logger.info("publishing %s: %s seed %d (humanise %s)", folder, brief, seed, humanise)
     published: Published = publish_piece(
-        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise, target=target)
+        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise)
     bundled: list[Path] = sorted(published.folder.glob("*.note"))
     assert len(bundled) == 1, f"the bundle {published.folder} holds {len(bundled)} .note files"
     if bundled[0].read_bytes() != note.read_bytes():
@@ -114,13 +113,10 @@ def main() -> int:
                              f"a consort only its STYLE is read, the instrument being each part's consort "
                              f"row profile; with none an explicit INSTRUMENT/STYLE is taken verbatim); the "
                              f".note stays mechanical")
-    parser.add_argument("--target", type=str, default=None, metavar="NAME",
-                        help="render-engine target (data/humanisation/targets/<name>.yaml). A "
-                             "SUSTAINED consort needs its cc-mode target (vpo, vpo_ks, sine) or "
-                             "the bundled .flac is dead-flat; a plucked one needs none")
+    add_retired_target(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return publish_folder(args.folder, humanise=args.humanise, target=args.target)
+    return publish_folder(args.folder, humanise=args.humanise)
 
 
 if __name__ == "__main__":

@@ -1683,8 +1683,16 @@ decisions yourself"*.
 **The render delivery.** The files are in `d:\downloads\serenda\OURS_violin_v1\`: four `.flac` files, their
 `.human.mid` files and a README.
 - Each composed `.mid` was re-humanised with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
-  --intensity 0.4`.
+  --intensity 0.4` (a record: see the note below).
 - Each was rendered through `tools/reaper_render.py --consort violin_unaccompanied`, at 93 bpm.
+- **Note to the violin owner (2026-09-29; phase B of the Philharmonia landing, on `s/cello-philharmonia`, which
+  lands on master with the operator's approval): `--target` IS GONE.** Every CLI that took it refuses it, naming the
+  fix; a voice's MIDI dialect is its patch's, declared by its mix (`data/humanisation/mix/violin.yaml` names
+  `target: vpo_ks`). The V1 recipe becomes `tools/humanise_midi.py <stem>.mid <stem>.human.mid --consort
+  violin_unaccompanied --profile violin/baroque --intensity 0.4`, and it REPRODUCES the old recipe byte for byte
+  (screened on B 1004: the dialect is the same `vpo_ks` fields and the same 36/40, and humanise_midi still does not
+  phrase, so no fill moves a note). The delivered V1 `.human.mid` files pass the new render gate. A plain
+  `compose.py --genre violin_prelude` now writes that dialect by itself (it wrote none without `--target`).
 - The README was written before the release and still says V1 is "not released yet".
 
 **The close-out (Chaz F1-F5).** No violin note moved.

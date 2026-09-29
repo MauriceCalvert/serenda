@@ -5,8 +5,9 @@ context; the precedence is pinned (resolution/peak sing -> tenuto, a fast note
 detaches -> staccato, a leap -> non_legato, the melody -> legato, else
 non_legato). `humanise_with_labels` produces the same HumanisedNote list as
 `humanise` (byte-identity) plus labels keyed by humanised onset tick. The driver
-wires labels into VoiceCurves only for a keyswitch-mode target (None for the
-keyboard byte-identity path)."""
+wires labels into VoiceCurves on every path, and a dynamic curve only for a voice
+whose dialect (its instrument mix's target) is cc-mode (None for the keyboard
+byte-identity path)."""
 from fractions import Fraction
 
 from common.domain import Note
@@ -25,7 +26,8 @@ from humanisation.analysis import (
 )
 from humanisation.articulation import ARTICULATION_LABELS, articulation_label
 from humanisation.engine import humanise_with_labels
-from humanisation.target import load_target
+from humanisation.target_loader import load_target
+from mix.instrument_mix import InstrumentMix
 
 _LONG: float = 1.0    # clearly not a fast note
 _FAST: float = 0.05   # clearly below the fast-note threshold
@@ -154,9 +156,16 @@ def _events() -> list[_Event]:
                    channel=0, velocity=80)]
 
 
+def _dialect(target: str, keyswitch: dict[str, int] | None = None) -> InstrumentMix:
+    return InstrumentMix(name=f"probe_{target}", target=load_target(target), keyswitch=keyswitch or {})
+
+
+_SINE: InstrumentMix = _dialect("sine_baroque", {"legato": 24, "tenuto": 24, "non_legato": 24, "staccato": 26})
+
+
 def check_build_render_curves_wires_labels_for_keyswitch_target() -> None:
     rc = _build_render_curves(
-        target=load_target("sine_baroque"), events=_events(),
+        dialects=(_SINE,), events=_events(),
         labels_by_voice={0: {0: "staccato"}})
     assert rc is not None and 0 in rc
     assert rc[0].articulation == {0: "staccato"}
@@ -169,17 +178,16 @@ def check_build_render_curves_carries_labels_for_velocity_target() -> None:
     # the fill when an consort mix is present -- but emits NO dynamic CC curve
     # (operator 2026-07-09).
     rc = _build_render_curves(
-        target=load_target("pianoteq_harpsichord"), events=_events(),
+        dialects=(_dialect("pianoteq_harpsichord"),), events=_events(),
         labels_by_voice={0: {0: "staccato"}})
     assert rc is not None and rc[0].articulation == {0: "staccato"}
     assert rc[0].dynamic is None, "a velocity/duration target emits no dynamic CC"
 
 
-def check_build_render_curves_carries_labels_even_with_no_target() -> None:
-    # The target-less audition path (reaper_render --consort ...): labels still
-    # ride so the consort mix fill can shape played length; no dynamic CC.
+def check_build_render_curves_carries_labels_even_with_no_dialect() -> None:
+    # The consort-less path: labels still ride; no dynamic CC.
     rc = _build_render_curves(
-        target=None, events=_events(), labels_by_voice={0: {0: "staccato"}})
+        dialects=None, events=_events(), labels_by_voice={0: {0: "staccato"}})
     assert rc is not None and rc[0].articulation == {0: "staccato"}
     assert rc[0].dynamic is None
 
@@ -188,7 +196,17 @@ def check_build_render_curves_none_when_nothing_to_carry() -> None:
     # No labels and no dynamic curve -> nothing for the writer: the bare keyboard
     # corpus path (byte-identical).
     assert _build_render_curves(
-        target=None, events=_events(), labels_by_voice={}) is None
+        dialects=None, events=_events(), labels_by_voice={}) is None
+
+
+def check_build_render_curves_builds_a_curve_per_cc_voice_only() -> None:
+    """MUST-REJECT the old piece-global dialect: a curve for a VCSL voice became a CC1 it ignores. A
+    cc voice beside a velocity voice gets its curve; the velocity voice gets its labels alone."""
+    events = _events() + [_Event(onset=Fraction(0), duration=Fraction(1, 2), pitch=48, channel=1, velocity=70)]
+    rc = _build_render_curves(dialects=(_SINE, _dialect("vcsl")), events=events,
+                              labels_by_voice={0: {0: "staccato"}, 1: {0: "legato"}})
+    assert rc is not None and rc[0].dynamic is not None
+    assert rc[1].dynamic is None and rc[1].articulation == {0: "legato"}
 
 
 # ---------------------------------------------------------------------------

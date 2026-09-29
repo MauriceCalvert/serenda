@@ -1,4 +1,4 @@
-"""Humanise a standalone MIDI file with the src/humanisation layer.
+"""Humanise a standalone MIDI file with the src/humanisation layer, through a consort.
 
 Unlike driver.compose (which has a FormalPlan to derive phrasing from),
 this works on any two-/few-voice .mid: it reads tempo, metre and key from
@@ -6,75 +6,82 @@ the file, treats each MIDI channel as a voice, groups the bars into fixed
 phrases, and writes a humanised .mid through the project's own writer.
 
 Usage:
-    python tools/humanise_midi.py IN.mid OUT.mid
-        [--profile INSTRUMENT/STYLE] [--bars-per-phrase 4] [--target vpo_ks]
+    python tools/humanise_midi.py IN.mid OUT.mid --consort NAME
+        [--profile STYLE] [--bars-per-phrase 4] [--intensity 0.4]
 
-`--profile` defaults to the default binding's (data/formations/_defaults.yaml: its rows' `profile:` under the
-default style). A standalone .mid has no formation, so the style's `melody:` selector is resolved on the default
-binding's formation (docs/Tier3_Design/nvoice_parts.md S8.1; `first_in_order` is part 0 by construction).
+`--consort` (required) names who plays: channel i is the consort's voice i, and the MIDI must use
+exactly its channels 0..n-1. Each voice is humanised as its consort row's `profile:` -- who plays
+determines how it is humanised (operator ruling 2026-08-24; per voice when the rows differ, ruling
+2026-09-15) -- and `--profile` supplies only the STYLE (an "instrument/style" is accepted and its
+instrument half not read, as compose's `--humanise`). The style's `melody:` selector is resolved on
+the consort's formation (docs/Tier3_Design/nvoice_parts.md S8.1), and each voice's General MIDI
+program is its part's instrument's `gm_program`.
 
-`--target` writes the render target's dialect exactly as a compose does (the dynamic CC
-curve for a cc-mode target, the articulation labels a keyswitch target arms): a sustained
-sampler such as VPO renders dead-flat without it, and `reaper_render` refuses that render.
+The consort also gives each voice its MIDI DIALECT: the instrument mix's `target` (loudness by
+velocity or on a CC) and its own switch keys, exactly as compose writes them -- the dynamic curve
+for a cc voice, the arms for a keyswitch voice. It does NOT phrase: there is no plan, so no lead or
+duck spans and no mix fills or string ring; the note lengths stay the humaniser's.
 
-Deterministic: same input + profile -> identical output (A005).
+`--target` was retired 2026-09-29 (the Philharmonia cello landing, phase B) and is refused: one
+target for every voice armed a violin's switch keys (36/40) on the Philharmonia cello, whose keys are
+24/25, where they sound as full-level C2/E2 notes.
+
+Deterministic: same input + consort + profile -> identical output (A005).
 """
 import argparse
 import sys
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants import HUMANISATION_DEFAULT_INTENSITY, INSTRUMENTS_DIR
-from common.formation_binding import default_humanise_profile, load_default_formation
-from driver_sidecar import _build_render_curves
+from common.constants import HUMANISATION_DEFAULT_INTENSITY, HUMANISATION_DEFAULT_STYLE
+from common.domain_formation_binding import FormationBinding
+from driver_scoring import HumaniseSpec, _effective_humanise_profile, scoring_from_formation
+from driver_sidecar import _build_render_curves, _sidecar_profile
 from exordium.exordium_writer import _Event, _write_mid
-from humanisation import load_profile
 from humanisation.engine import humanise_with_labels
-from humanisation.target import load_target
 from humanisation.analysis import phrases_by_bar
-from midi_read import MidiRead, read_midi
-from playability.playability_schema_loader import load_instrument_data
+from humanisation.voice_profiles import melody_selector
+from midi_read import read_midi
+from mix.consort import consort_voice_count, load_consort
+from retired_target import add_retired_target
 
 
-def _programs(*, read: MidiRead, instrument: str) -> dict[int, int]:
-    """Each voice's General MIDI program: the input's own program_change where it declares one, else the
-    program of the instrument `--profile` names (its data file's `gm_program`: who plays is the profile's
-    instrument). No default program (docs/Tier3_Design/nvoice_parts.md S9.3)."""
-    voices: set[int] = {n.voice for n in read.notes}
-    if voices <= set(read.programs):
-        return read.programs
-    path = INSTRUMENTS_DIR / f"{instrument}.yaml"
-    assert path.exists(), (
-        f"the input programs no instrument on channel(s) {sorted(voices - set(read.programs))}, and --profile "
-        f"instrument {instrument!r} has no data/instruments/ file to read one from; add program_change to the input")
-    return {v: read.programs.get(v, int(load_instrument_data(path)["gm_program"])) for v in voices}
+def _programs(binding: FormationBinding) -> dict[int, int]:
+    """Each voice's General MIDI program: its part's instrument's `gm_program`, read through the scoring
+    exactly as compose reads it. Who plays is the consort's; there is no default program (nvoice_parts.md S9.3)."""
+    return {v: inst.gm_program for v, inst in scoring_from_formation(binding).assignments.items()}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Humanise a standalone .mid")
+    parser = argparse.ArgumentParser(description="Humanise a standalone .mid through a consort")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--profile", type=str, default=default_humanise_profile(),
-                        metavar="INSTRUMENT/STYLE")
+    parser.add_argument("--consort", type=str, required=True, metavar="NAME",
+                        help="who plays (data/consorts/<name>.yaml): channel i is its voice i, humanised "
+                             "as its row's profile and written in its instrument mix's MIDI dialect")
+    parser.add_argument("--profile", type=str, default=HUMANISATION_DEFAULT_STYLE, metavar="STYLE",
+                        help=f"the humanise style (default {HUMANISATION_DEFAULT_STYLE}); an INSTRUMENT/STYLE "
+                             f"is accepted, and its instrument half is not read")
     parser.add_argument("--bars-per-phrase", type=int, default=4)
     parser.add_argument(
         "--intensity", type=float, default=HUMANISATION_DEFAULT_INTENSITY,
         help="expressive intensity in [0, 1]; lower is more restrained "
              f"(default {HUMANISATION_DEFAULT_INTENSITY})",
     )
-    parser.add_argument(
-        "--target", type=str, default=None, metavar="NAME",
-        help="render-engine target (data/humanisation/targets/<name>.yaml), as compose's "
-             "--target: writes its dynamic CC / keyswitch dialect")
+    add_retired_target(parser)
     args = parser.parse_args()
 
     assert args.input.exists(), f"input not found: {args.input}"
-    instrument, _, style = args.profile.partition("/")
-    assert instrument and style, (
-        f"--profile must be 'instrument/style', got {args.profile!r}")
-
     read = read_midi(args.input)
-    profile = load_profile(instrument=instrument, style=style)
+    binding, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort))
+    channels: list[int] = sorted({n.voice for n in read.notes})
+    assert channels == list(range(len(consort_mix.mixes))), (
+        f"{args.input} plays on channels {channels}, but consort {args.consort!r} binds voices "
+        f"{list(range(len(consort_mix.mixes)))}: channel i is voice i -- pick the consort whose voices "
+        f"the file's channels are, or re-channel the file")
+    spec: HumaniseSpec | None = _effective_humanise_profile(profiles=consort_mix.profiles, profile=args.profile)
+    assert spec is not None, "--profile names no style"
+    profile = _sidecar_profile(spec if isinstance(spec, str) else list(spec))
     bar_whole: Fraction = Fraction(read.metre[0], read.metre[1])
     total_whole: float = float(
         max(n.onset + n.duration for n in read.notes))
@@ -92,15 +99,14 @@ def main() -> int:
         bar_length=bar_whole,
         phrases=phrases,
         intensity=args.intensity,
-        melody=load_default_formation().select(profile.melody),
+        melody=binding.formation.select(melody_selector(profile)),
     )
     events: list[_Event] = [
         _Event(onset=p.onset, duration=p.duration, pitch=p.pitch,
                channel=p.voice, velocity=p.velocity)
         for p in performed
     ]
-    target = load_target(args.target) if args.target else None
-    curves = _build_render_curves(target=target, events=events, labels_by_voice=labels)
+    curves = _build_render_curves(dialects=consort_mix.mixes, events=events, labels_by_voice=labels)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     _write_mid(
         events=events,
@@ -108,14 +114,14 @@ def main() -> int:
         home_key=read.home_key,
         path=args.output,
         tempo_bpm=read.tempo_bpm,
-        programs=_programs(read=read, instrument=instrument),
-        target=target,
+        programs=_programs(binding),
         curves=curves,
+        dialects=consort_mix.mixes,
     )
     print(
         f"humanised {len(read.notes)} notes "
         f"({read.tempo_bpm} bpm, {read.metre[0]}/{read.metre[1]}, "
-        f"{args.profile}, intensity {args.intensity}) -> {args.output}"
+        f"{spec}, consort {args.consort}, intensity {args.intensity}) -> {args.output}"
     )
     return 0
 

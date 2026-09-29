@@ -3,6 +3,8 @@
 # legato bow connects almost fully and barely re-attacks; even its detached stroke
 # stays fairly long (a big string speaks slowly). Timbre-agnostic; this only
 # shapes played length + attack. Soft targets, ear-tuned.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vpo_ks.yaml).
+target: vpo_ks
 articulation:
   legato:     {fill: 0.95}
   non_legato: {fill: 0.85}
@@ -16,6 +18,6 @@ rest_threshold: 0.30
 # transpose opcode (the patch's "c6" comment only applies if the part is
 # transposed down in the DAW -- we send raw MIDI), so sustain = c5 = 72, staccato
 # = e5 = 76. The switch keys sit 12 semitones above the violone ceiling (compass
-# tops at MIDI 60), so they never collide with a played note. INERT unless rendered
-# through vpo_ks. See docs/Tier5_Guides/bowed_string_dynamics.md §5.
+# tops at MIDI 60), so they never collide with a played note. Armed because
+# this mix's `target: vpo_ks` is keyswitch-mode. See docs/Tier5_Guides/bowed_string_dynamics.md §5.
 keyswitch: {legato: 72, tenuto: 72, non_legato: 72, staccato: 76}

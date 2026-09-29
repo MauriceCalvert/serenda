@@ -1,19 +1,19 @@
 """Checks for RenderTarget loading/validation (perf-render spec 2, test row 1).
 
-The three shipped descriptors load with the right fields (acceptance), and
+The shipped descriptors load with the right fields (acceptance), and
 build_target rejects each spec-5 row-1 fixture: unknown dynamic_mode, cc mode
-without dynamic_cc, a CC out of 0..127, a keyswitch note out of 0..127, a
-keyswitch map under duration mode, and a velocity-mode descriptor carrying a CC.
+without dynamic_cc, a CC out of 0..127, a velocity-mode descriptor carrying a CC --
+and, since 2026-09-29, ANY articulation map: switch keys are the patch's, declared by
+its instrument mix, never by the target (the retired `vpo` descriptor is gone too).
 A validator that has never failed proves nothing -- every rejection ships its
 fixture (CLAUDE.md Testing)."""
+import subprocess
+import sys
+
 import pytest
 
-from humanisation.target import (
-    RenderTarget,
-    VoiceCurves,
-    build_target,
-    load_target,
-)
+from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.target_loader import build_target, load_target
 
 
 # ---------------------------------------------------------------------------
@@ -26,7 +26,6 @@ def check_ships_pianoteq_harpsichord() -> None:
     assert t.dynamic_mode == "velocity"
     assert t.dynamic_cc is None and t.expression_cc is None
     assert t.artic_mode == "duration"
-    assert t.keyswitch == {}
     assert t.chord_roll_ms == 12.0 and t.chord_roll_up is True
 
 
@@ -35,7 +34,6 @@ def check_ships_sine_baroque() -> None:
     assert t.dynamic_mode == "cc"
     assert t.dynamic_cc == 1 and t.expression_cc == 11
     assert t.artic_mode == "keyswitch"
-    assert t.keyswitch == {"legato": 24, "staccato": 26, "trill": 28}
     assert t.vibrato_cc == 21
 
 
@@ -44,7 +42,6 @@ def check_ships_berlin_free_orchestra() -> None:
     assert t.dynamic_mode == "cc"
     assert t.dynamic_cc == 1 and t.expression_cc == 11
     assert t.artic_mode == "keyswitch"
-    assert t.keyswitch == {"legato": 1, "tenuto": 2, "non_legato": 2, "staccato": 3}
 
 
 def check_ships_gm_soundfont() -> None:
@@ -52,7 +49,6 @@ def check_ships_gm_soundfont() -> None:
     assert t.dynamic_mode == "cc"
     assert t.dynamic_cc == 11 and t.expression_cc is None
     assert t.artic_mode == "duration"
-    assert t.keyswitch == {}
 
 
 def check_defaults_for_minimal_descriptor() -> None:
@@ -87,24 +83,23 @@ def check_rejects_cc_out_of_range() -> None:
         )
 
 
-def check_rejects_keyswitch_note_out_of_range() -> None:
-    with pytest.raises(AssertionError):
-        build_target(
-            data={"dynamic": {"mode": "velocity"},
-                  "articulation": {"mode": "keyswitch",
-                                   "map": {"staccato": 200}}},
-            name="bad_ks",
-        )
+def check_an_articulation_map_is_refused() -> None:
+    """MUST-REJECT: a target carries no switch keys -- each patch places its own to clear its compass,
+    so one map on a target armed a violin's keys on a cello. The refusal names the mix file that owns
+    them. Both articulation modes refuse it."""
+    for mode in ("keyswitch", "duration"):
+        with pytest.raises(AssertionError, match="data/humanisation/mix/<stem>.yaml `keyswitch:`"):
+            build_target(
+                data={"dynamic": {"mode": "cc", "dynamic_cc": 1},
+                      "articulation": {"mode": mode, "map": {"staccato": 40}}},
+                name="mapped")
+    assert build_target(data={"articulation": {"mode": "keyswitch"}}, name="bare_ks").artic_mode == "keyswitch"
 
 
-def check_rejects_keyswitch_map_under_duration_mode() -> None:
-    with pytest.raises(AssertionError):
-        build_target(
-            data={"dynamic": {"mode": "velocity"},
-                  "articulation": {"mode": "duration",
-                                   "map": {"staccato": 26}}},
-            name="bad_ks_mode",
-        )
+def check_the_retired_vpo_target_is_gone() -> None:
+    """MUST-REJECT: `vpo` (the no-switch twin of vpo_ks) was deleted with --target: nothing can name it."""
+    with pytest.raises(AssertionError, match="not found"):
+        load_target("vpo")
 
 
 def check_rejects_velocity_mode_carrying_a_cc() -> None:
@@ -127,9 +122,21 @@ def check_ships_vpo_ks_pins_attack_velocity() -> None:
     t: RenderTarget = load_target("vpo_ks")
     assert t.dynamic_mode == "cc" and t.dynamic_cc == 1
     assert t.artic_mode == "keyswitch"
-    assert t.keyswitch == {
-        "legato": 36, "tenuto": 36, "non_legato": 36, "staccato": 40}
     assert t.attack_velocity == 74   # CC1 owns loudness; velocity is a fixed attack
+
+
+def check_ships_philharmonia() -> None:
+    """The Philharmonia cello's dialect: loudness crossfades on CC1, two bows on switch keys (the keys
+    are its mix's), and a pinned attack that selects nothing on a patch with amp_veltrack=0."""
+    t: RenderTarget = load_target("philharmonia")
+    assert (t.dynamic_mode, t.dynamic_cc, t.artic_mode, t.attack_velocity) == ("cc", 1, "keyswitch", 74)
+
+
+def check_ships_vcsl() -> None:
+    """Every VCSL patch (keyboards, harp, recorders): velocity is the dynamic, length the articulation."""
+    t: RenderTarget = load_target("vcsl")
+    assert (t.dynamic_mode, t.dynamic_cc, t.artic_mode, t.attack_velocity) == ("velocity", None, "duration", None)
+    assert t.chord_roll_ms == 0.0
 
 
 def check_accepts_cc_mode_attack_velocity() -> None:
@@ -195,3 +202,13 @@ def check_rejects_attack_velocity_at_the_arm_velocity() -> None:
         data={"dynamic": {"mode": "cc", "dynamic_cc": 1, "attack_velocity": 2}},
         name="softest_pin",
     ).attack_velocity == 2
+
+
+def check_the_loader_imports_first_in_a_fresh_interpreter() -> None:
+    """MUST-REJECT (the old cycle): `humanisation.target` used to re-import its loader at its foot while
+    the loader imported the target, so importing the LOADER first -- as `mix.instrument_mix` must, to
+    load each mix's target -- met a partially initialised module. Each import runs first in a clean
+    interpreter, where the order is real."""
+    for module in ("humanisation.target_loader", "mix.instrument_mix", "humanisation.target"):
+        proc = subprocess.run([sys.executable, "-c", f"import {module}"], capture_output=True, text=True)
+        assert proc.returncode == 0, f"importing {module} first fails: {proc.stderr[-400:]}"

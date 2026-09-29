@@ -2,7 +2,11 @@
 row 1). Every rejection ships a fixture it must throw on (a validator that never
 fails proves nothing); the acceptance pins that the shipped BFO flute mix loads
 and that fills are EXACT fractions (the byte-identity the move out of the
-writer's Fraction(60, 100) constants turns on)."""
+writer's Fraction(60, 100) constants turns on).
+
+Since 2026-09-29 (the Philharmonia cello landing, phase B) a mix also declares the MIDI dialect
+its patch speaks: a required `target:`, and a `keyswitch:` map present exactly when that target
+selects articulation by keyswitch, naming every label."""
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,6 +21,7 @@ from mix.instrument_mix import (
 _MIX_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "humanisation" / "mix"
 
 _GOOD: dict = {
+    "target": "vcsl",
     "articulation": {
         "legato": {"fill": 0.60},
         "staccato": {"fill": 0.20, "velocity_boost": 20},
@@ -121,10 +126,14 @@ def check_shipped_flute_mix_is_exact() -> None:
     assert mix.rest_threshold == Fraction(3, 10)
 
 
+_FULL_MAP: dict = {"legato": 84, "tenuto": 84, "non_legato": 84, "staccato": 88}
+
+
 def check_keyswitch_map_builds_and_reads() -> None:
     mix = build_instrument_mix(
-        data={**_GOOD, "keyswitch": {"legato": 84, "staccato": 88}}, name="probe")
-    assert mix.keyswitch == {"legato": 84, "staccato": 88}
+        data={**_GOOD, "target": "vpo_ks", "keyswitch": _FULL_MAP}, name="probe")
+    assert mix.keyswitch == _FULL_MAP
+    assert mix.target.name == "vpo_ks" and mix.target.artic_mode == "keyswitch"
 
 
 def check_keyswitch_defaults_empty() -> None:
@@ -134,13 +143,66 @@ def check_keyswitch_defaults_empty() -> None:
 
 
 def check_rejects_keyswitch_unknown_label() -> None:
-    with pytest.raises(AssertionError):
-        _build({"keyswitch": {"spiccato": 40}})   # not an ARTICULATION_LABEL
+    with pytest.raises(AssertionError, match="unknown label"):
+        _build({"target": "vpo_ks", "keyswitch": {**_FULL_MAP, "spiccato": 40}})   # not an ARTICULATION_LABEL
 
 
 def check_rejects_keyswitch_note_out_of_range() -> None:
-    with pytest.raises(AssertionError):
-        _build({"keyswitch": {"staccato": 200}})   # outside 0..127
+    with pytest.raises(AssertionError, match="a MIDI switch key"):
+        _build({"target": "vpo_ks", "keyswitch": {**_FULL_MAP, "staccato": 200}})   # outside 0..127
+
+
+# ---------------------------------------------------------------------------
+# The dialect its patch speaks (`target:`, phase B of the Philharmonia cello landing).
+# ---------------------------------------------------------------------------
+
+
+def check_a_mix_without_target_is_refused() -> None:
+    """MUST-REJECT: a patch always speaks a dialect, and a render that guessed it rendered a sustained
+    string dead-flat (#0486, ported). The refusal names the key and the targets directory."""
+    data: dict = {k: v for k, v in _GOOD.items() if k != "target"}
+    with pytest.raises(AssertionError, match="`target:` is required.*data/humanisation/targets/"):
+        build_instrument_mix(data=data, name="probe")
+    with pytest.raises(AssertionError, match="`target:` is required"):
+        _build({"target": ""})
+
+
+def check_an_unknown_target_is_refused() -> None:
+    with pytest.raises(AssertionError, match="not found"):
+        _build({"target": "nosuch"})
+
+
+def check_a_keyswitch_map_on_a_duration_target_is_refused() -> None:
+    """MUST-REJECT: a patch with no switch range would SOUND the switch keys as notes."""
+    with pytest.raises(AssertionError, match="selects articulation by duration"):
+        _build({"target": "vcsl", "keyswitch": _FULL_MAP})
+
+
+def check_a_keyswitch_target_without_a_map_is_refused() -> None:
+    """MUST-REJECT: a keyswitch patch with no keys armed plays its default switch for every note."""
+    with pytest.raises(AssertionError, match="selects articulation by keyswitch"):
+        _build({"target": "vpo_ks"})
+
+
+def check_a_partial_keyswitch_map_is_refused() -> None:
+    """MUST-REJECT: a label with no key plays whichever switch latched last."""
+    partial: dict = {k: v for k, v in _FULL_MAP.items() if k != "tenuto"}
+    with pytest.raises(AssertionError, match="must name every label"):
+        _build({"target": "vpo_ks", "keyswitch": partial})
+
+
+def check_every_shipped_mix_declares_its_patch_dialect() -> None:
+    """Structural, not a roster count (E008): every mix loads with a target; the mix stems are exactly
+    reaper.yaml's fx_sources, one mix per patch (the render gate checks the patch itself); and every
+    keyswitch mix maps all four labels onto keys of its own."""
+    from humanisation.articulation import ARTICULATION_LABELS
+    from mix.reaper_host import load_reaper_host
+    stems: list[str] = sorted(p.stem for p in _MIX_DIR.glob("*.yaml"))
+    assert stems == sorted(load_reaper_host().fx_sources), "every mix names a patch, and every patch a mix"
+    for stem in stems:
+        mix = load_instrument_mix(stem)
+        assert (mix.target.artic_mode == "keyswitch") == bool(mix.keyswitch), stem
+        assert not mix.keyswitch or set(mix.keyswitch) == ARTICULATION_LABELS, stem
 
 
 # ---------------------------------------------------------------------------

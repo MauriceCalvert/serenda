@@ -9,6 +9,8 @@
 # voice's channel could not both be tempered by its one pitch wheel. That reason retired with
 # #0469 (the temperament is tuned into the patch) and the cap is lifted (operator 2026-09-17):
 # a let-ring above 1 is allowed again, and restoring 1.15 is an ear call.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
 articulation:
   legato:     {fill: 1.0}
   non_legato: {fill: 0.95}

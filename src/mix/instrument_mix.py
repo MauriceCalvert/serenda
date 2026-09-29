@@ -26,6 +26,13 @@ that makes the fix obvious. The validation invariants live on the dataclasses'
 so ``0.60`` is 3/5 (not the binary-float approximation) -- the byte-identity the
 move out of the writer's ``Fraction(60, 100)`` constants turns on (spec row 5).
 
+The mix is 1:1 with the fx_source that loads its PATCH (reaper.yaml), so it is where the patch's
+MIDI DIALECT is declared (2026-09-29, the Philharmonia cello landing's phase B): a required
+``target:`` names the ``data/humanisation/targets/`` descriptor the patch speaks (loudness by
+velocity or on a CC; articulation by length or keyswitch), and ``keyswitch:`` carries the
+patch's own switch keys. Every edge takes a voice's dialect from here -- nobody passes a target
+-- and ``publisher.render_dialect`` checks the declaration against the patch at render.
+
 See docs/Tier3_Design/render_mix_model.md section 3 and
 docs/Tier4_Specs/render_mix.md section 1.
 """
@@ -38,6 +45,8 @@ import yaml
 
 from common.constants import MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.articulation import ARTICULATION_LABELS
+from humanisation.target import RenderTarget
+from humanisation.target_loader import load_target
 from mix.balance_house import assert_duck_depth
 from mix.mix_string_ring import StringRing, build_string_ring
 
@@ -108,24 +117,29 @@ class ArticFill:
 
 @dataclass(frozen=True)
 class InstrumentMix:
-    """The articulation character of one instrument (spec section 1): a fill per
-    label, a default fill for the unlabelled / unknown label, and the rest
-    threshold above which a note already followed by a real rest keeps its
-    natural attack."""
+    """The articulation character of one instrument (spec section 1): the MIDI dialect
+    its patch speaks, a fill per label, a default fill for the unlabelled / unknown
+    label, and the rest threshold above which a note already followed by a real rest
+    keeps its natural attack."""
 
     name: str
+    # The MIDI dialect this instrument's PATCH speaks: loudness by velocity or on a CC,
+    # articulation by note length or keyswitch. Required -- a patch always speaks one, and a
+    # render that guessed it rendered a sustained string dead-flat (#0486, ported).
+    target: RenderTarget
     by_label: dict[str, ArticFill] = field(default_factory=dict)
     default_fill: Fraction = Fraction(2, 5)
     rest_threshold: Fraction = Fraction(3, 10)
     # The instrument's OWN keyswitch layout: abstract label -> MIDI switch note,
-    # matching the switch keys of the sample patch its fx_source loads. Empty for an
-    # instrument with no keyswitch patch (a VCSL recorder/keyboard, or a plain
-    # -SOLO-PERF VPO patch) -- that voice then articulates by note-length (`fill`)
-    # only. The map is per-INSTRUMENT, not per-target, because the patches place
-    # their switch keys at different keys to clear each instrument's range (the VPO
-    # `-KS` patches: violin/viola/winds at c2/e2 = 36/40, bassoon/horn at c6/e6 =
-    # 84/88; the generated Philharmonia cello at 24/25, below its compass), so one
-    # piece-global target map cannot serve a mixed consort.
+    # matching the switch keys of the sample patch its fx_source loads. Present exactly
+    # when `target` selects articulation by keyswitch, and then naming EVERY label (a
+    # label with no key would play whichever switch latched last); empty for a patch
+    # with no switch range (a VCSL keyboard, harp or recorder), which articulates by
+    # note length (`fill`) only. The map is the PATCH's, not the target's, because the
+    # patches place their switch keys to clear each instrument's range (the VPO `-KS`
+    # patches: violin/viola/winds at c2/e2 = 36/40, violone at 72/76, bassoon/horn and
+    # the viol stand-ins at c6/e6 = 84/88; the generated Philharmonia cello at 24/25,
+    # below its compass).
     keyswitch: dict[str, int] = field(default_factory=dict)
     # The mix stem of this instrument's LIGHTER registration, played when it accompanies solo
     # instruments (the harpsichord's lute stop; the balance rule, mix.consort_accompaniment), or
@@ -170,6 +184,17 @@ class InstrumentMix:
                 f"instrument mix {n!r}: keyswitch {label!r} -> note {note} must be "
                 f"an int in {MIDI_DATA_MIN}..{MIDI_DATA_MAX} (a MIDI switch key)"
             )
+        assert isinstance(self.target, RenderTarget), (
+            f"instrument mix {n!r}: target must be a RenderTarget, got {type(self.target).__name__}")
+        assert bool(self.keyswitch) == (self.target.artic_mode == "keyswitch"), (
+            f"instrument mix {n!r}: its target {self.target.name!r} selects articulation by "
+            f"{self.target.artic_mode}, but the mix {'carries' if self.keyswitch else 'carries no'} "
+            f"`keyswitch:` map. A keyswitch patch needs its switch keys, and a patch with no switch "
+            f"range must arm none: fix data/humanisation/mix/{n}.yaml `target:` or `keyswitch:`")
+        assert not self.keyswitch or set(self.keyswitch) == ARTICULATION_LABELS, (
+            f"instrument mix {n!r}: keyswitch names {sorted(self.keyswitch)} but must name every "
+            f"label {sorted(ARTICULATION_LABELS)} -- a note of a missing label would play whichever "
+            f"switch latched last; add the missing labels to data/humanisation/mix/{n}.yaml")
         assert_fill(self.default_fill, f"instrument mix {n!r}: default_fill")
         assert isinstance(self.rest_threshold, Fraction) and (
             0 < self.rest_threshold < 1
@@ -242,9 +267,15 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         f"switch note, got {type(ks_raw).__name__}"
     )
     keyswitch: dict[str, int] = {str(label): note for label, note in ks_raw.items()}
+    target_raw: Any = data.get("target")
+    assert isinstance(target_raw, str) and target_raw, (
+        f"instrument mix {name!r}: `target:` is required -- the MIDI dialect this instrument's "
+        f"patch speaks, a data/humanisation/targets/ stem (vpo_ks, philharmonia, vcsl, ...); "
+        f"got {target_raw!r}")
     ring_raw: Any = data.get("string_ring")
     return InstrumentMix(
         name=name,
+        target=load_target(target_raw),
         by_label=by_label,
         default_fill=fill_field(default_raw, f"instrument mix {name!r} default_fill"),
         rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),

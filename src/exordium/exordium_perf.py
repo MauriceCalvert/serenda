@@ -2,7 +2,7 @@
 phrasing (P3 -- per-instrument played-length + lead/duck velocity). Split out of
 ``exordium_writer`` (M008 size); both are re-imported back so ``_build_mid`` and the
 perf-render tests resolve them unchanged. Every pass is byte-neutral for the keyboard
-corpus path (no consort mix / no target)."""
+corpus path (no consort mix / no dialects)."""
 from fractions import Fraction
 
 from common.constants import MIDI_DATA_MAX, MIN_PLAYED_VELOCITY
@@ -18,7 +18,9 @@ from midi.subject_writer import _to_ticks, TICKS_PER_QUARTER, TICKS_PER_WHOLE
 # chord_roll_ms per note (lowest-first for direction up) and its top note's
 # velocity is lifted. A 2-note contrapuntal vertical stays unrolled, so a
 # non-chordal keyboard genre is byte-identical through any target; and with
-# target=None (the corpus path) the roll never runs at all.
+# target=None (the corpus path) the roll never runs at all. The target is the one
+# every voice's dialect shares (`exordium_dialect.roll_dialect`); no shipped mix
+# names a target that rolls, so since 2026-09-29 the roll runs in tests alone.
 _BLOCK_CHORD_MIN_NOTES: int = 3
 _TOP_OF_CHORD_VELOCITY_LIFT: int = 6
 _MS_PER_MINUTE: int = 60_000
@@ -54,8 +56,10 @@ def _apply_chord_roll(
     any simultaneity of 3+ attacks on a chord-roll target is treated as a chord
     to spread -- this is the harpsichord idiom (the player rolls the chord
     whatever its voice-leading origin). A consort opts out the right way, by
-    having no `chord_roll` in its descriptor (`chord_roll_ms` 0), so independent
-    wind/string lines are never desynchronised."""
+    seating voices whose targets carry no `chord_roll` (`chord_roll_ms` 0), so
+    independent wind/string lines are never desynchronised. *target* is the one
+    dialect every voice shares (`exordium_dialect.roll_dialect`, which refuses voices
+    that disagree)."""
     if target is None or target.chord_roll_ms <= 0.0:
         return events
     roll_ticks: int = round(
@@ -195,7 +199,7 @@ def _apply_played_length(
     label and the consort mix (perf-render P3, design 4 "overlap and keyswitch
     must agree"). This is a note-LENGTH/velocity change, not a keyswitch, so it
     applies to EVERY consort render -- the Sforzando velocity/duration audition
-    path included (operator 2026-07-09), not only keyswitch targets. A sampled
+    path included (operator 2026-07-09), not only keyswitch dialects. A sampled
     library in Mono/legato mode glides between notes that touch or overlap and
     re-attacks only across a clear gap, so a uniform near-full length smears the
     whole line into one slur. The played length is a fraction (`fill`) of the gap
@@ -203,8 +207,8 @@ def _apply_played_length(
     voice the consort's cushioning override (spec section 5.1). A note already
     followed by a real rest keeps its natural attack. Untouched entirely with no
     `curves` (no articulation labels) or no `mix` -- the bare keyboard corpus path
-    stays byte-identical. The keyswitch ARMING itself stays target-gated in the
-    channel-track builder."""
+    stays byte-identical. The keyswitch ARMING itself is gated on each voice's
+    dialect in the channel-track builder (`exordium_dialect`)."""
     if curves is None or mix is None:
         return events
     out: list[_Event] = list(events)

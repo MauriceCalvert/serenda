@@ -121,8 +121,8 @@ class _BadMidiWriter:
 
     def write_mid(
         self, events: list[_Event], metre: tuple[int, int], home_key: str,
-        path: Path, tempo_bpm: int, programs: dict[int, int], target: object = None,
-        curves: object = None, mix: object = None,
+        path: Path, tempo_bpm: int, programs: dict[int, int],
+        curves: object = None, mix: object = None, dialects: object = None,
     ) -> None:
         mid: mido.MidiFile = _build_mid(
             events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm, programs=programs,

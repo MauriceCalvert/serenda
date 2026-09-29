@@ -4,7 +4,10 @@
 # Mono / Switch mode: BFO's solo flute maps Sustains+LEG = C#-2 (MIDI 1),
 # Sustains = D-2 (MIDI 2), Staccato short = D#-2 (MIDI 3). Our labels map:
 # legato -> Sustains+LEG, tenuto / non_legato -> Sustains, staccato -> Staccato.
+# No fx_source in reaper.yaml loads a BFO patch and no mix names this target: it is the
+# emitter's test fixture. Those switch keys would live in the `keyswitch:` block of the mix of a
+# patch that spoke it -- a target carries no map.
 dynamic:      {mode: cc, dynamic_cc: 1, expression_cc: 11}
-articulation: {mode: keyswitch, map: {legato: 1, tenuto: 2, non_legato: 2, staccato: 3}}
+articulation: {mode: keyswitch}
 vibrato:      none
 pedal:        none

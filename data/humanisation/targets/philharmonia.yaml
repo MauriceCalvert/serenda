@@ -1,0 +1,18 @@
+# The generated Philharmonia cello patch (tools/build_philharmonia_cello_patch.py, landed
+# 2026-09-28; its calibration record is data/tuning/calibration/cello_philharmonia.yaml). Named by
+# data/humanisation/mix/cello.yaml, so every consort that seats a cello -- cello_solo, flute_cello,
+# violin_cello, and violin_solo's placeholder -- speaks it.
+#   - dynamic = CC1: the patch crossfades its four recorded dynamic layers on CC1 (xfin/xfout
+#     locc1/hicc1), so the performance dynamic curve MUST ride CC1 or every note sits on one layer.
+#   - attack_velocity 74: the patch has amp_veltrack=0 and no velocity layers, so the note-on
+#     velocity selects nothing and changes nothing. It is pinned so that the note-on carries no
+#     meaning: the loudness is the CC's alone.
+#   - articulation = KEYSWITCH: its two bows sit behind switch keys in its switch range (23-26,
+#     below the compass); which label presses which key is the PATCH's, declared in
+#     data/humanisation/mix/cello.yaml `keyswitch:` (24 sustained, 25 short).
+#   - vibrato: baked into the samples (no CC).
+# Field for field this is vpo_ks, by coincidence of the two patches, not by sharing: a retune of
+# either (the attack pin, the CC) must never move the other, so each engine keeps its own file.
+dynamic:      {mode: cc, dynamic_cc: 1, attack_velocity: 74}
+articulation: {mode: keyswitch}
+vibrato:      none

@@ -43,6 +43,9 @@ kopfmotiv engine at 128812bf.)
 - `exordium_shape.py` — those passes applied in order, then the playability guard on the
   result: no voice may re-attack a pitch it is still sounding, and no played note may sit below
   `MIN_PLAYED_VELOCITY` (velocity 1 is the keyswitch arm's reserved mark, `midi.midi_played`).
+- `exordium_dialect.py` — each voice's MIDI dialect, read from the instrument mix its consort
+  seats it on (its `target` and its own switch keys), kept separate from the phrasing (the
+  `MixPlan`); and the one chord-roll dialect every voice must share.
 - `exordium_ccrender.py` — the target-agnostic performance channel: dynamic CC and friends.
 - `exordium_buildmid.py` — the MIDI and `.note` writers.
 The runnable piece moved out under A010: `tools/exordium/exordium_checker.py`, an automated

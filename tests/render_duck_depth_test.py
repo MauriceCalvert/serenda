@@ -48,9 +48,9 @@ def check_a_zero_depth_is_authored_not_absent() -> None:
 
 
 def check_an_instrument_authors_its_own_depth() -> None:
-    mix = build_instrument_mix(data={"duck_depth_db": 1.5}, name="probe")
+    mix = build_instrument_mix(data={"target": "vcsl", "duck_depth_db": 1.5}, name="probe")
     assert mix.duck_depth_db == 1.5
-    assert build_instrument_mix(data={}, name="probe").duck_depth_db is None
+    assert build_instrument_mix(data={"target": "vcsl"}, name="probe").duck_depth_db is None
 
 
 def check_a_voice_authors_its_own_depth() -> None:

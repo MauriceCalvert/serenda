@@ -15,12 +15,18 @@ renders via `reaper.exe -renderproject`, which renders and exits on its own.
 
     # or compose first, then render:
     python tools/reaper_render.py \
-        --genre invention --consort recorder_duo --target vcsl_recorder \
-        --seed 42 --key C --out mix.flac
+        --genre invention --consort recorder_duo --seed 42 --key C --out mix.flac
 
 Every render plays through a consort: the genre's own, or --consort. A genre that binds
 none, or a --mid given no --consort, is refused before anything is composed or rendered,
 naming --consort (the --template clone-one route was deleted, operator ruling 2026-09-16).
+
+Every rendered voice must speak its patch's MIDI dialect, and the patch the dialect its mix declares
+(publisher.render_dialect): no switch arm outside the voice's mix map, a moving dynamic CC and armed
+switches on a cc / keyswitch voice, and a patch whose loudness CC and switch range match the mix. It
+runs before the project is built, so a refused render writes nothing (not even a tuned patch copy).
+A velocity voice (harpsichord, organ, recorder) needs no flag; --allow-flat-dynamics exists only for
+a deliberately flat, unarticulated measurement MIDI (tools/measure_key_evenness.py --scale-mid).
 
 FLAC is the project's render standard. The base project (an fx_source .rpp) supplies the
 project settings; this tool repoints the output file and writes the FLAC <RENDER_CFG> at the
@@ -52,16 +58,17 @@ from pathlib import Path
 
 import mido
 
-from midi.midi_played import is_played_note_on
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reaper_hidden_desktop import run_on_hidden_desktop
+from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.temperament import (
     Temperament, assert_tuned_patch, load_temperament, write_tuned_patch,
 )
 from publisher.temperament_certificate import assert_certified
+from retired_target import add_retired_target
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
@@ -309,45 +316,6 @@ def _voice_tracks(mid: "mido.MidiFile") -> list["mido.MidiTrack"]:
     return [t for t in mid.tracks
             if any(m.type == "note_on" for m in t)]
 
-
-# The dynamic-CC a cc-mode sampler reads its volume from (VPO/SINE = CC1). A voice
-# with notes but no MOVING stream on it renders dead-flat, because such a sampler
-# de-emphasises note velocity (VPO: amp_veltrack=60).
-_DYNAMIC_CC: int = 1
-_DYNAMICS_CHECK_NOTES: int = 100    # the span each voice must carry dynamics over
-
-
-def _voice_has_dynamics(track: "mido.MidiTrack") -> bool:
-    """True if the voice carries a MOVING dynamic-CC (`_DYNAMIC_CC`) stream over its
-    first `_DYNAMICS_CHECK_NOTES` sounding notes. A constant CC (or none) is flat.
-    A keyswitch arm is not a sounding note (`midi.midi_played`): counted as one, every
-    arm would halve the window the stream is judged over."""
-    notes: int = 0
-    cc_values: list[int] = []
-    for msg in track:
-        if msg.type == "control_change" and msg.control == _DYNAMIC_CC:
-            cc_values.append(msg.value)
-        elif is_played_note_on(msg):
-            notes += 1
-            if notes >= _DYNAMICS_CHECK_NOTES:
-                break
-    return len(set(cc_values)) >= 2
-
-
-def assert_dynamics_present(mid: "mido.MidiFile") -> None:
-    """Hard-fail (the reaper interface refuses a lifeless render) if any sounding
-    voice lacks a moving CC dynamic stream over its first notes -- the exact
-    signature of a cc-mode render (VPO) whose dynamic curve was dropped, e.g.
-    composed with no target: every note lands at one dead level. A genuinely
-    velocity/plucked render (harpsichord, organ) opts out with --allow-flat-dynamics."""
-    for v, track in enumerate(_voice_tracks(mid)):
-        assert _voice_has_dynamics(track), (
-            f"voice {v}: no moving CC{_DYNAMIC_CC} dynamic stream over its first "
-            f"{_DYNAMICS_CHECK_NOTES} notes -- this render would be dead-flat. Compose "
-            f"the consort through its cc dynamic target (e.g. --target vpo) so the "
-            f"dynamic curve reaches the sampler; pass --allow-flat-dynamics only for a "
-            f"true velocity/plucked render (harpsichord, organ)."
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -624,9 +592,7 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     no consort is refused BEFORE composing: there is nothing to render it through."""
     from driver import compose, GENRES_DIR, AFFECTS_DIR
     from brief.brief_resolver import resolve
-    from humanisation.target import load_target
-    target = load_target(args.target) if args.target else None
-    out_dir: Path = args.out.parent / f"_compose_{args.genre}_{args.target}"
+    out_dir: Path = args.out.parent / f"_compose_{args.genre}"
     brief_dict: dict = {"genre": args.genre, "affect": args.affect,
                         "home_key": args.key, "tension_curve": "arch",
                         "seed": args.seed}
@@ -638,8 +604,7 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
     assert resolved.consort is not None, no_consort_refusal(f"genre {args.genre!r}")
-    result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
-                     target=target)
+    result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False)
     assert result.human_mid_path is not None, (
         "compose produced no performance render (.human.mid) -- the HQ host "
         "renders the humanised performance, not the score .mid"
@@ -672,6 +637,34 @@ def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
     assert all(0 <= i < voice_count for i in indices), (
         f"--voice {only_voice} out of range; the piece has {voice_count} voices")
     return indices
+
+
+def assert_render_speaks(*, host: "ReaperHost", consort_name: str, consort_mix, mid: "mido.MidiFile",
+                         only_voice: int | None, flat_ok: bool) -> None:
+    """The render gate (publisher.render_dialect), for every voice this render plays: its MIDI speaks
+    the dialect its mix declares, and every patch its fx_source loads speaks that dialect. Reads the
+    library patches the fx_source names (the tuned copy carries the same opcodes, #0460) and writes
+    nothing, so it runs before ``_consort_specs`` writes a tuned copy. Render-edge IO (A008)."""
+    voices: list["mido.MidiTrack"] = _voice_tracks(mid)
+    assert len(voices) == len(consort_mix.mixes), (
+        f"the .mid has {len(voices)} voices but consort {consort_name!r} binds "
+        f"{len(consort_mix.mixes)}; they must match")
+    for i in rendered_indices(len(voices), only_voice):
+        mix = consort_mix.mixes[i]
+        assert_voice_speaks(voices[i], mix, voice=i, consort=consort_name, flat_ok=flat_ok)
+        rpp: Path = _resolve_fx(host.fx_source_for(mix.name, consort_name))
+        assert rpp.exists(), (
+            f"reaper.yaml fx_sources[{mix.name!r}] -> {rpp}, but that file does not exist at render "
+            f"time; save the instrument's REAPER project there")
+        _, slots = repoint_text(rpp.read_text(encoding="utf-8"), ())
+        assert slots, f"{rpp} loads no Sforzando patch, so voice {i + 1} has no dialect to check"
+        for slot in slots:
+            patch: Path = Path(slot.old)
+            assert patch.is_file(), (
+                f"{rpp} loads {patch}, which is not on disk; repoint the fx_source "
+                f"(tools/fix_rpp_sample_paths.py --check)")
+            assert_patch_speaks(mix, patch.read_text(encoding="utf-8", errors="replace"),
+                                where=f"voice {i + 1}, fx_source {rpp.name}, patch {patch}")
 
 
 def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
@@ -844,7 +837,6 @@ def main() -> None:
     parser.add_argument("--consort", type=str, default=None,
                         help="the consort to render through: required with --mid; with "
                              "--genre it overrides the genre's own (audition a variant)")
-    parser.add_argument("--target", type=str, help="render target descriptor")
     parser.add_argument("--affect", type=str, default="Freude")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--key", type=str, default="C")
@@ -867,11 +859,12 @@ def main() -> None:
                         help="skip the post-render LUFS-I loudness normalise "
                              "(keep the raw render level)")
     parser.add_argument("--allow-flat-dynamics", action="store_true",
-                        help="skip the dynamics guard (which hard-fails a render "
-                             "whose voices carry no moving CC dynamic stream). Use "
-                             "ONLY for a genuine velocity/plucked render "
-                             "(harpsichord, organ); a cc sampler like VPO renders "
-                             "dead-flat without its dynamic CC")
+                        help="a deliberately flat, unarticulated measurement MIDI "
+                             "(measure_key_evenness --scale-mid): waives the render gate's "
+                             "moving-CC and arm-presence rules. The foreign-arm and patch "
+                             "rules always run, and a velocity voice (harpsichord, organ, "
+                             "recorder) never needs it")
+    add_retired_target(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -889,8 +882,6 @@ def main() -> None:
     else:
         mid_path, resolved = _compose(args)
     mid = mido.MidiFile(str(mid_path))
-    if not args.allow_flat_dynamics:
-        assert_dynamics_present(mid)
     # The temperament (#0366, #0469). Sforzando's Scala microtuning never reaches the audio, so
     # every voice loads its patch tuned key by key to reaper.yaml's temperament.
     from mix.reaper_host import load_reaper_host
@@ -913,6 +904,9 @@ def main() -> None:
         else len(_voice_tracks(mid)))
     binding, consort_mix = load_consort(
         consort_name, voice_count=voice_count)
+    # The render gate, before anything is written (_consort_specs writes the tuned patch copies).
+    assert_render_speaks(host=host, consort_name=consort_name, consort_mix=consort_mix, mid=mid,
+                         only_voice=args.voice, flat_ok=args.allow_flat_dynamics)
     specs, base_nodes = _consort_specs(
         host, consort_name, consort_mix, mid, args.voice, temperament)
     reverb_nodes: list[Node] | None = None

@@ -32,7 +32,9 @@ renders of it may differ, exactly as two performances would.
 
 - `profile.py`, `profile_model.py` — instrument and style parameter sets, loaded from data; the
   style's required `melody:` rides on the profile.
-- `target.py`, `target_loader.py` — the data-driven render-engine descriptor.
+- `target.py`, `target_loader.py` — the data-driven render-engine descriptor: one engine's MIDI
+  dialect, NAMED by each instrument mix (`target:`), never by the operator; it carries no switch
+  keys (they are each patch's, in its mix). Import `load_target` from `target_loader`.
 - `engine.py` — the layer's public entry point.
 
 ## Outputs

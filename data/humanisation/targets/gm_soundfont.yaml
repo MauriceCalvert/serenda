@@ -1,7 +1,9 @@
 # General-MIDI soundfont (MuseScore-General) -- the cheap GM audition. CC11 (expression =
 # amplitude) is the one piece of the dynamic curve a static soundfont honours,
-# so even this audition gets a loudness swell. The CC1 dynamic-layer crossfade
-# and keyswitches are unsupported and silently no-op (perf-render spec 2.2).
+# so even this audition gets a loudness swell. It has no CC1 dynamic-layer crossfade
+# and no keyswitch, so articulation is note length (perf-render spec 2.2).
+# No fx_source in reaper.yaml loads a GM soundfont and no mix names this target: it is the
+# emitter's test fixture for a CC11-only dialect.
 dynamic:      {mode: cc, dynamic_cc: 11}
 articulation: {mode: duration}
 vibrato:      none

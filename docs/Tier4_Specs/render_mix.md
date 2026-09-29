@@ -7,7 +7,8 @@ against faulty external YAML** (CLAUDE.md Coding — obvious defaults, else thro
 with a message that makes the fix obvious).
 
 The render-mix layer adds three descriptors to the existing **target** descriptor
-(`docs/Tier4_Specs/performance_render.md`, unchanged here):
+(`docs/Tier4_Specs/performance_render.md`). Since 2026-09-29 the instrument mix NAMES the target
+its patch speaks (§1), so no edge takes a target from the operator:
 
 | descriptor | file | crosses A005? |
 |---|---|---|
@@ -33,9 +34,11 @@ ArticFill = frozen dataclass:
 
 InstrumentMix = frozen dataclass:
     name:           str
+    target:         RenderTarget      # REQUIRED: the MIDI dialect this patch speaks (`target:`)
     by_label:       dict[str, ArticFill]   # label -> fill; labels ⊆ ARTIC_LABELS
     default_fill:   Fraction          # unlabelled / unknown label
     rest_threshold: Fraction          # in (0, 1)
+    keyswitch:      dict[str, int]    # the patch's own switch keys; label -> MIDI note
     string_ring:    StringRing | None # the ring on a string CROSSING; None = rings nothing
 
 StringRing = frozen dataclass (mix.mix_string_ring):
@@ -99,6 +102,14 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
   nothing, silently).
 - a missing `by_label` entry for a label ⇒ `default_fill` (not an error — the
   instrument simply does not distinguish that label).
+- (2026-09-29) `target:` is REQUIRED, a `data/humanisation/targets/` stem; a missing or empty
+  one throws naming the key and the directory, an unknown one the loader's not-found. The mix
+  stems are exactly `reaper.yaml`'s fx_sources, one mix per patch, which is why the patch's
+  dialect is declared here.
+- `keyswitch` is present EXACTLY when `target.artic_mode == "keyswitch"` (a map on a
+  duration patch would sound its keys as notes; a keyswitch patch with none plays its default
+  switch throughout), and a map names EVERY label in `ARTIC_LABELS` (a missing label would
+  play whichever switch latched last). Fixtures: `tests/instrument_mix_test.py`.
 
 ---
 
@@ -520,8 +531,10 @@ The three attenuators are disentangled — each owns exactly one thing:
 reparameterised: for each voice it reads the voice's `InstrumentMix` and its §4.3
 role instead of module constants. Played length is a note-LENGTH/velocity change,
 not a keyswitch, so it applies to EVERY consort render -- the Sforzando
-velocity/duration audition path included, not only keyswitch targets (operator
-2026-07-09). The keyswitch ARMING stays gated on the keyswitch target.
+velocity/duration audition path included, not only keyswitch dialects (operator
+2026-07-09). The keyswitch ARMING is gated on each VOICE's dialect -- its instrument mix's
+target -- and reads that mix's own map (`exordium_dialect`); a voice on a VCSL patch arms
+nothing, whatever its neighbours speak.
 
 - fill table = `instrument.by_label`, overlaid by `duck.articulation_override`
   and `default_fill_override` when the role is DUCK;
@@ -593,13 +606,14 @@ The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
   `_dynamic_cc_points` machinery.
 - **The two are one path.** `reaper_render` is handed a `.human.mid`, not a `MixPlan`, so it
   builds the `<VOLENV>` by STRIPPING CC7 out of that MIDI. The ride is therefore written as CC7
-  by every render that has one, **whatever the target, including none** — a target-less render
-  takes the house `DEFAULT_CC_RESOLUTION_PER_WHOLE` grid, the value a target defaults to anyway.
-  Until 2026-09-18 the CC7 write was gated on `target is not None` (the gate meant for the
-  DYNAMIC CC1 curve), and since the velocity-path instruments never name a target — a harpsichord
-  render is `--allow-flat-dynamics` precisely because it has no CC stream — the whole ride
+  by every render that has one, **whatever the voice's dialect, including none** — a voice with
+  no dialect takes the house `DEFAULT_CC_RESOLUTION_PER_WHOLE` grid, the value a target defaults to
+  anyway. Until 2026-09-18 the CC7 write was gated on `target is not None` (the gate meant for the
+  DYNAMIC CC1 curve), and since the velocity-path instruments then named no target — a harpsichord
+  render passed `--allow-flat-dynamics` precisely because it has no CC stream — the whole ride
   vanished silently from every harpsichord, organ, clavichord and piano render ever made
-  (finding #0482).
+  (finding #0482). Since 2026-09-29 a velocity voice needs no such flag: the render gate (§5.6)
+  judges each voice by its own dialect.
 
 ### 5.3 The static VOLPAN seat (pan + level)
 
@@ -723,6 +737,28 @@ consort) clones that one fx_source track once per voice. The consort-less `--tem
 clone-one route this section superseded is deleted (operator ruling 2026-09-16): with no
 consort there is no certificate to speak for the voices (§3, #0412), so such a render is refused.
 
+### 5.6 The render gate (every voice speaks its patch's dialect)
+
+`tools/reaper_render.py` runs `publisher.render_dialect` on every rendered voice BEFORE it builds
+the project (which writes the tuned patch copies), so a refused render has no side effect
+(2026-09-29, the Philharmonia cello landing's phase B; it replaced `assert_dynamics_present`, which
+asked every voice alike for a moving CC1 and so had to be lifted, by flag, for every keyboard):
+
+- **the MIDI** (`assert_voice_speaks`): every switch arm (velocity 1, `midi.midi_played`) is a key
+  of the voice's mix map -- an old `.human.mid` armed at the violin's 36/40 is refused on the
+  Philharmonia cello (24/25), where those keys sound as notes; a cc voice carries at least two
+  distinct values of its target's `dynamic_cc` over its first 100 SOUNDING notes (arms are not
+  counted), else it would render dead-flat (#0486, ported); a keyswitch voice arms at least once
+  there, else every note plays the default switch. A velocity voice is asked for neither.
+- **the patch** (`assert_patch_speaks`, on each library patch the voice's fx_source loads): a cc
+  target's `dynamic_cc` is one the patch changes loudness on (`gain|amplitude|volume_(on)ccN`,
+  `xf(in|out)_(lo|hi)ccN`; a CC condition such as the piano's `locc64` is not loudness), and a
+  velocity target's patch rides no such CC; a keyswitch target's keys all lie in the patch's
+  `sw_lokey..sw_hikey`, and a duration target's patch has no switch range.
+- `--allow-flat-dynamics` survives only as a MANUAL flag for a deliberately flat, unarticulated
+  measurement MIDI (`tools/measure_key_evenness.py --scale-mid`): it waives the moving-CC and
+  arm-presence rules, never a foreign arm or the patch rule, and no code path passes it.
+
 ---
 
 ## 6. Determinism
@@ -784,6 +820,13 @@ past the engraving boundary like the rest of the performance layer (design §7).
     pitches releases exactly at the next onset (it glided past it at 1.02 until
     #0382). The writer's guard (`assert_no_stolen_note`) rejects a same-voice
     same-pitch overlap and accepts an overlap across a pitch change (a chord roll's).
+13. **Render gate** (§5.6, `tests/render_dialect_test.py`): refuses foreign arms (36/40 on
+    the cello map), a cc voice with no, a constant, or another CC's curve, a keyswitch voice that
+    arms nothing, a patch whose switch range misses the map (both directions), a cc dialect on a
+    velocity patch and the converse, a wrong dynamic CC, a keyswitch dialect on a patch with no
+    switch range, a duration dialect on a switch patch, and half a switch range; accepts a
+    velocity voice with no flag, a mixed consort voice by voice, and the VPO, Philharmonia and
+    VCSL-piano patch shapes. `--allow-flat-dynamics` waives only the curve and the arms.
 
 ---
 

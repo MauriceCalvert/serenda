@@ -20,7 +20,8 @@ from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult, load_solver_config
 from playability.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile, load_profile
-from humanisation.target import RenderTarget, load_target
+from humanisation.target import RenderTarget
+from humanisation.target_loader import load_target
 
 
 def a_figure(

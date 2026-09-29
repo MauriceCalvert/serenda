@@ -4,6 +4,8 @@
 # harpsichord, but there is still no dynamic swell and no legato glide. Notes play
 # nearly to the next onset; a detached note lifts with a small bite. Timbre lives
 # in the SFZ; this only shapes played length. Soft targets, ear-tuned.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
 articulation:
   legato:   {fill: 1.0}
   staccato: {fill: 0.5, velocity_boost: 6}

@@ -3,8 +3,10 @@
 A plain compose writes the score and the performance MIDI, never audio (runbook S1). --render
 adds the audition .flac beside them, through the edge --publish already renders with
 (publisher.render.render_flac -> tools/reaper_render.py): the piece's consort, Werckmeister III
-played as a pitch bend and certified before REAPER runs (the consort's temperament certificate,
-#0412), A4=415 from each fx_source, the shared reverb room unless --no-reverb, LUFS-I normalised.
+tuned into each voice's patch and certified before REAPER runs (#0469; the consort's temperament
+certificate, #0412), A4=415 from each fx_source, the shared reverb room unless --no-reverb, LUFS-I
+normalised. Each voice passes the render gate on its own dialect (publisher.render_dialect): a cc
+voice must carry its curve, a velocity voice needs no waiver, and none is ever passed.
 
 The renders run ONE AT A TIME in the parent, after the parallel compose batch has finished:
 REAPER is single-instance, so seeds cannot render concurrently (the constraint that runs the
@@ -15,7 +17,6 @@ import logging
 from pathlib import Path
 
 from compose_run import _SeedResult
-from humanisation.target import flat_dynamics_allowed as _target_allows_flat, load_target
 from publisher.render import render_flac
 
 _logger: logging.Logger = logging.getLogger("compose")
@@ -42,14 +43,7 @@ def assert_render_request(*, render: bool, publish: bool, mechanical: bool,
     )
 
 
-def flat_dynamics_allowed(target: str | None) -> bool:
-    """Whether the --render may skip reaper_render's moving-CC dynamics guard, by target NAME.
-    The rule itself lives on the target (humanisation.target.flat_dynamics_allowed, L017 -- the
-    publish path reads the same one); this resolves the CLI's name and defers to it."""
-    return _target_allows_flat(load_target(target) if target else None)
-
-
-def _render_seed(result: _SeedResult, *, reverb: bool, allow_flat_dynamics: bool) -> Path:
+def _render_seed(result: _SeedResult, *, reverb: bool) -> Path:
     """Render one produced seed to <stem>.flac beside its .note and return the FLAC path.
     reaper_render leaves its REAPER project (<stem>.rpp) beside the FLAC: a build intermediate
     carrying absolute machine paths, never a deliverable (runbook S3), so it is removed here."""
@@ -68,7 +62,7 @@ def _render_seed(result: _SeedResult, *, reverb: bool, allow_flat_dynamics: bool
                  result.human_mid_path, result.consort)
     flac: Path = render_flac(
         human_mid=result.human_mid_path, out_flac=result.note_path.with_suffix(".flac"),
-        consort=result.consort, reverb=reverb, allow_flat_dynamics=allow_flat_dynamics,
+        consort=result.consort, reverb=reverb,
     )
     rpp: Path = flac.with_suffix(".rpp")
     assert rpp.exists(), (
@@ -79,11 +73,10 @@ def _render_seed(result: _SeedResult, *, reverb: bool, allow_flat_dynamics: bool
     return flac
 
 
-def render_batch(*, results: list[_SeedResult], reverb: bool, target: str | None) -> None:
+def render_batch(*, results: list[_SeedResult], reverb: bool) -> None:
     """Render every PRODUCED seed, in seed order, one at a time. A seed whose compose failed
     has no piece and is skipped -- the dashboard already names it. A render failure throws:
     the operator asked for the FLAC, so a missing one is never a silent row."""
-    allow_flat: bool = flat_dynamics_allowed(target)
     for result in (r for r in results if r.ok):
-        flac: Path = _render_seed(result, reverb=reverb, allow_flat_dynamics=allow_flat)
+        flac: Path = _render_seed(result, reverb=reverb)
         _logger.info("seed %d: rendered %s", result.seed, flac)

@@ -16,6 +16,8 @@
 # the onset was an amplitude ramp -- operator: "the attack is volume only, no bow bite".
 # At 0.85 a sixteenth here sounds 215 ms of its 254 and the bow has room to grip. These are the
 # fills of the render he heard and landed (2026-09-28: "VERY convincing, land it").
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/philharmonia.yaml).
+target: philharmonia
 articulation:
   legato:     {fill: 0.95}
   non_legato: {fill: 0.90}
@@ -53,7 +55,7 @@ string_ring: 1.5
 # is what makes that possible -- with the VPO cello it replaced every note was a long one and a
 # 100 ms note heard only the front of it, which is what the operator kept hearing as
 # electronic. The keys sit below the cello's compass, so they can never sound.
-# INERT unless rendered through a keyswitch-mode target (vpo_ks) AND a consort mix plan (the
-# compose route). `tools/humanise_midi.py` builds no mix plan, so it arms the target's
-# fallback 36/40 instead -- full-level C2/E2 notes on this patch, and never the short bow.
+# Armed because this mix's `target: philharmonia` is keyswitch-mode, on every route that writes
+# a cello's MIDI: compose, and `tools/humanise_midi.py --consort` (2026-09-29; until then
+# humanise_midi armed a target-wide fallback 36/40 -- full-level C2/E2 notes on this patch).
 keyswitch: {legato: 24, tenuto: 24, non_legato: 24, staccato: 25}

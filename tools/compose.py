@@ -266,7 +266,7 @@ def main() -> int:
         (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
     # After the summary is on disk, so a render that throws still leaves the dashboard behind.
     if args.render:
-        render_batch(results=results, reverb=args.reverb, target=args.target)
+        render_batch(results=results, reverb=args.reverb)
     return batch_exit_code(results)
 
 

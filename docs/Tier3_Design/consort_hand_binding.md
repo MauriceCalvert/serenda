@@ -236,6 +236,12 @@ on, as the full render; not normalised):
   flute +6 dB: -12.6 / -15.6 (flute kept at 0, the left hand 3 dB under the right). Those cuts would paper over
   causes 1 and 2; the canonical fixes are a dynamics target for the flute and a per-instrument loudness
   calibration, each an operator decision.
+- **[2026-09-29] The flute's dynamics target is built** (the Philharmonia cello landing, phase B): each
+  mix names the target its patch speaks, so this consort's flute rides its own CC1 (`vpo_ks`, its switch
+  keys 36/40, a pinned 74 attack) while the two hands stay velocity (`vcsl`) -- with no flag, and no music
+  render passes `--allow-flat-dynamics` any more. Cause 1's flat CC1 64 is therefore gone from any new
+  compose; the seats above were measured on it, and the flute's median CC1 sits near 66, so its level
+  should barely move -- unmeasured, and for the ear.
 
 **Temperament.** The full mix passed (2.22 against 2.98 cents), but per stem only the right hand is in
 Werckmeister III (2.45 / 4.55). The flute (4.02 / 3.21; C measured -2.0 against +11.7 declared) and the left

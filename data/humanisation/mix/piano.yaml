@@ -3,6 +3,8 @@
 # keyboards): a held note rings most of the way to the next onset (the sampled
 # decay does the rest), a detached note lifts short with a bite. Anachronistic for
 # the Baroque, kept as a render option. Soft targets, ear-tuned.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
 articulation:
   legato:   {fill: 1.0}
   staccato: {fill: 0.4, velocity_boost: 6}

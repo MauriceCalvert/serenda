@@ -10,18 +10,20 @@ whose generated Philharmonia patch (not VPO since 2026-09-28) switches on 24/25,
 its compass; the synthetic fixture proves the guard bites (CLAUDE.md testing rule -- a
 validator that never fails proves nothing).
 """
+from pathlib import Path
+
 import yaml
 
 from common.constants import INSTRUMENTS_DIR
 from mix.instrument_mix import load_instrument_mix
 
-# Every instrument that carries a keyswitch map: the VPO ones, and the cello, whose
-# Philharmonia patch is not VPO since 2026-09-28 but switches all the same (the VCSL
-# keyboards / harp / recorders have none, so they never emit a switch and cannot collide).
-_VPO_KS: tuple[str, ...] = (
-    "violin", "viola", "viol_treble", "flute_concert", "oboe", "trumpet_natural",
-    "cello", "viol_tenor", "viol_bass", "bassoon", "horn_natural", "violone",
-)
+_MIX_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "humanisation" / "mix"
+# Every mix whose patch speaks a keyswitch dialect (its `target:`), read from the data -- never a
+# hand list: the VPO -KS instruments and the Philharmonia cello today. A VCSL keyboard, harp or
+# recorder speaks the duration dialect, carries no map, and so never emits a switch to collide.
+_KEYSWITCH_MIXES: tuple[str, ...] = tuple(
+    p.stem for p in sorted(_MIX_DIR.glob("*.yaml"))
+    if load_instrument_mix(p.stem).target.artic_mode == "keyswitch")
 
 
 def _compass(stem: str) -> tuple[int, int]:
@@ -38,9 +40,10 @@ def _switches_inside_compass(stem: str) -> list[int]:
 
 
 def check_shipped_keyswitch_notes_clear_every_compass() -> None:
+    assert _KEYSWITCH_MIXES, f"no keyswitch-dialect mix under {_MIX_DIR}: the guard checks nothing"
     offenders: dict[str, list[int]] = {
         stem: _switches_inside_compass(stem)
-        for stem in _VPO_KS
+        for stem in _KEYSWITCH_MIXES
         if _switches_inside_compass(stem)
     }
     assert not offenders, (

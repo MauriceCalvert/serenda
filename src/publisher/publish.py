@@ -26,7 +26,6 @@ from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
 from driver_pipeline import output_stem
-from humanisation.target import RenderTarget, flat_dynamics_allowed, load_target
 from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
 
@@ -118,7 +117,6 @@ def publish_piece(
     annotate: bool = False,
     index: int | None = None,
     humanise_profile: str = HUMANISATION_DEFAULT_STYLE,
-    target: str | None = None,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
 ) -> Published:
@@ -130,18 +128,16 @@ def publish_piece(
     ``annotate=True`` (``--annotate``) makes the published PDF self-describing.
     ``index`` picks the bundle's ordinal slot (default: the next free one).
 
-    ``humanise_profile`` and ``target`` are the PERFORMANCE pair, and they shape the
-    bundled ``.human.mid`` and ``.flac`` only -- never the engraved surface, so the
-    published ``.note`` is byte-identical whatever they are. ``target`` names a
-    ``data/humanisation/targets/<name>.yaml`` render dialect (#0488): a SUSTAINED consort
-    needs its cc-mode target (VPO, SINE) or the render carries no dynamic curve at all and
-    the bundle ships a dead-flat performance of a piece auditioned with one. With no target
-    (the default) the path is velocity-only -- correct for a plucked consort by nature -- and
-    the render keeps reaper_render's flat-dynamics exemption.
+    ``humanise_profile`` is the PERFORMANCE style, and it shapes the bundled ``.human.mid``
+    and ``.flac`` only -- never the engraved surface, so the published ``.note`` is
+    byte-identical whatever it is. Each voice's MIDI dialect is its patch's, declared by its
+    consort instrument mix (``target:``), so a sustained consort's bundle carries its dynamic
+    curve and switch keys with no flag, and the render never lifts reaper_render's render
+    gate. (The ``target`` parameter, #0488's wiring of an operator-chosen dialect, was retired
+    2026-09-29: the Philharmonia cello landing, phase B.)
     Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
-    render_target: RenderTarget | None = load_target(target) if target else None
     # The published render is fixed at 0.4 humanisation (the audition
     # condition); this only shapes the .human.mid, never the engraved surface.
     piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
@@ -160,7 +156,6 @@ def publish_piece(
             tempo_bpm=tempo,
             total_bars=bars,
             humanise_profile=humanise_profile,
-            target=render_target,
             notation=False,          # the publisher engraves branded itself
         )
         assert result.brief is not None, "compose did not surface the resolved brief"
@@ -207,7 +202,6 @@ def publish_piece(
         render.render_flac(                # Werckmeister III (tuned patch) / A4=415 (fx_source)
             human_mid=staging / f"{trace_name}.human.mid",
             out_flac=staged_flac, consort=brief.consort, reverb=reverb,
-            allow_flat_dynamics=flat_dynamics_allowed(render_target),
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(

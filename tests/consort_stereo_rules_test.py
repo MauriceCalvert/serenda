@@ -27,6 +27,7 @@ from mix.consort import build_consort, load_consort
 from mix.consort_accompaniment import DerivedBalance, derive_balance
 from mix.consort_descriptor import Consort
 from mix.consort_stereo import consort_bodies, derive_pans
+from humanisation.target_loader import load_target
 from mix.instrument_mix import InstrumentMix, load_instrument_mix
 from tests.formed_scoring import with_bodies_reversed
 
@@ -342,8 +343,10 @@ def check_refuses_a_seat_the_step_pushes_below_the_mix_floor() -> None:
 
 def check_refuses_a_registration_chain(monkeypatch: pytest.MonkeyPatch) -> None:
     chained: dict[str, InstrumentMix] = {
-        "harpsichord": InstrumentMix(name="harpsichord", accompanying_registration="harpsichord_lute"),
-        "harpsichord_lute": InstrumentMix(name="harpsichord_lute", accompanying_registration="harpsichord"),
+        "harpsichord": InstrumentMix(name="harpsichord", target=load_target("vcsl"),
+                                     accompanying_registration="harpsichord_lute"),
+        "harpsichord_lute": InstrumentMix(name="harpsichord_lute", target=load_target("vcsl"),
+                                          accompanying_registration="harpsichord"),
         "flute_concert": load_instrument_mix("flute_concert")}
     monkeypatch.setattr(consort_accompaniment, "load_instrument_mix", chained.__getitem__)
     with pytest.raises(AssertionError, match="never a chain"):
@@ -352,7 +355,7 @@ def check_refuses_a_registration_chain(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def check_refuses_a_registration_naming_its_own_mix() -> None:
     with pytest.raises(AssertionError, match="must name ANOTHER mix stem"):
-        InstrumentMix(name="harpsichord", accompanying_registration="harpsichord")
+        InstrumentMix(name="harpsichord", target=load_target("vcsl"), accompanying_registration="harpsichord")
 
 
 # --- the shipped consort the rules were ruled from ---------------------------------------------------------

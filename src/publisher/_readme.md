@@ -75,8 +75,9 @@ instrument compass chart:
 | Path | Role |
 |---|---|
 | [`fx_sources/`](fx_sources) | **the saved Sforzando projects** — one `.rpp` per instrument (the manual step), plus `reverb_bus.rpp` and the IR under `fx_sources/ir/`. |
-| `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. `humanise_profile`/`target` shape the bundled performance only (#0488): a sustained consort needs its cc-mode target or the `.flac` is dead-flat. |
-| `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an consort. |
+| `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. `humanise_profile` shapes the bundled performance only (#0488); each voice's MIDI dialect is its consort mix's (`target:`), so a sustained consort's `.flac` carries its dynamic with no flag (2026-09-29). |
+| `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an consort. It never passes `--allow-flat-dynamics`: the render gate judges each voice by its own dialect. |
+| `render_dialect.py` | the render gate `tools/reaper_render.py` runs on every voice before it builds the project: the MIDI speaks the voice's mix dialect (no switch arm outside its map; a moving dynamic CC and armed switches on a cc / keyswitch voice) and the patch speaks what the mix declares (its loudness CC, its switch range). Replaced `assert_dynamics_present` 2026-09-29. |
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
@@ -164,11 +165,11 @@ the articulation label, four recorded dynamics crossfaded on CC1, `amp_veltrack=
 sets no level), no `pitch_random`, every region levelled to its own dynamic slot and tuned to
 cancel its sample's pitch as the render plays it, every value from its committed calibration record
 ([`../../data/tuning/calibration/cello_philharmonia.yaml`](../../data/tuning/calibration/_readme.md)). With
-no switch key sent each patch plays its `sw_default` layer; a switch is armed only through a
-keyswitch-mode target, from each instrument mix's `keyswitch` map when the render carries a
-consort mix plan (the compose route), else from the target's own fallback map (`tools/humanise_midi.py`,
-which must not render a cello until it takes a consort: its 36/40 are full-level notes on the
-Philharmonia patch). None carries a legato trigger, so an overlapping note selects no glide
+no switch key sent each patch plays its `sw_default` layer; a switch is armed for a voice whose
+mix's `target` is keyswitch-mode, from that mix's own `keyswitch` map, on every route (compose, and
+`tools/humanise_midi.py --consort`), and the render gate (`render_dialect.py`) refuses a MIDI that
+arms any other key -- an old `.human.mid` armed at the violin's 36/40 would sound full-level notes on
+the Philharmonia patch. None carries a legato trigger, so an overlapping note selects no glide
 (finding #0382).
 
 ### Moving a sample library

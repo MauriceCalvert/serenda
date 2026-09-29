@@ -996,6 +996,11 @@ python tools/compose.py --genre sinfonia --home-key Am --seed 1000 \
 python tools/reaper_render.py --mid <dir>/sinfonia_Am_1000.human.mid \
     --consort wind_trio --out <dir>/sinfonia_Am_1000.flac
 ```
+(2026-09-29: `--target` and the `vpo` target are gone -- drop the flag. Each voice's dialect is now its
+consort mix's, so the flute and bassoon take `vpo_ks` from their mixes (CC1 as `vpo` gave, plus their own
+switch keys and a pinned attack) and the bass recorder keeps its velocities, where `--target vpo` gave it a
+CC1 it ignores. The anchors' `.human.mid` therefore move from the ones recorded below; `.note`, `.mid` and
+`.brief` do not.)
 
 `--subject STEM` pins the exact certified row (overriding the seed draw). The three reference subjects
 are `prize_Am_1013_08` (Am), `prize_C_1010_13` (C), `prize_C_1022_24` (C) — `--home-key` is part of

@@ -9,6 +9,8 @@
 # tenuto is mapped explicitly so peaks/cadences sing to length. Shared by every
 # alto-recorder consort (the LEAD plays this at face value; there is no
 # per-consort lead override), so it retunes the recorder everywhere, by design.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
 articulation:
   legato:     {fill: 0.63, velocity_boost: 8}
   non_legato: {fill: 0.46, velocity_boost: 8}

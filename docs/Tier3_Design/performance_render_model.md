@@ -147,7 +147,7 @@ chord_roll:   {ms_per_note: 12, direction: up}
 ```yaml
 # sine_baroque.yaml
 dynamic:      {mode: cc, dynamic_cc: 1, expression_cc: 11}   # emit the curve
-articulation: {mode: keyswitch, map: {legato: 24, staccato: 26, trill: 28}}
+articulation: {mode: keyswitch}                              # the keys are the patch's (below)
 vibrato:      {cc: 21}
 pedal:        none
 ```
@@ -158,7 +158,18 @@ or a CC stream. A fourth descriptor — **`gm_soundfont.yaml`** (a general-MIDI
 soundfont, the cheap audition) — uses `{mode: cc, dynamic_cc: 11}` (CC11 = amplitude, the
 one piece of the curve a static soundfont honours) so even the MuseScore-General
 audition gets a loudness swell, while keyswitches and CC1 dynamic-layer
-crossfade are silently dropped (`map: {}`, unsupported features no-op).
+crossfade are absent (duration articulation).
+
+**As built (2026-09-29, the Philharmonia cello landing, phase B).** A target is NAMED BY THE
+PATCH: each instrument mix (`data/humanisation/mix/<stem>.yaml`, 1:1 with the fx_source that
+loads its patch) declares the `target:` its patch speaks, and carries the patch's own switch keys
+(`keyswitch:`) -- a target carries NO map, because each patch places its keys to clear its own
+compass. The writer reads each VOICE's dialect from the consort's mixes (`exordium_dialect`), so
+a mixed consort speaks one per voice; the operator's `--target` (one dialect for every voice, with
+a target-level fallback map) is retired, and `tools/reaper_render.py`'s render gate
+(`publisher.render_dialect`) checks the MIDI and the patch against the declaration. The live
+dialects are `vpo_ks`, `philharmonia` and `vcsl`; `pianoteq_harpsichord`, `sine_baroque`,
+`berlin_free_orchestra` and `gm_soundfont` are the emitter's test fixtures.
 
 ## 6. Determinism (A005), stated canonically
 
@@ -289,6 +300,10 @@ Modelled on the three-voice texture build (T0…Tn). The keystone is P1: it land
 the new representation and emitter **off by default**, so the corpus is
 byte-identical and nothing is audible yet — *then* the curve and keyswitches hang
 off a representation that can carry them.
+
+The phases below are the HISTORICAL build (`_write_mid(target=...)`, one target for the
+piece); since 2026-09-29 the writer takes one dialect per voice from the consort's mixes (§5's
+as-built note).
 
 - **P0 — target descriptor layer.** `data/humanisation/targets/*.yaml` + a
   loader (`humanisation/target.py`) with a validated `RenderTarget` dataclass.

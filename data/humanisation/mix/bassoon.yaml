@@ -4,6 +4,8 @@
 # detached stroke is idiomatically pointed and agile (its signature staccato), so
 # its short fill sits a touch tighter with a firmer bite. Timbre-agnostic -- this
 # file only shapes played length + attack. Soft targets, ear-tuned at audition.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vpo_ks.yaml).
+target: vpo_ks
 articulation:
   legato:     {fill: 0.90}
   non_legato: {fill: 0.66}
@@ -13,8 +15,8 @@ default_fill:   0.66
 rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (bassoon-SOLO-PERF-KS-C6): sustain = 84,
-# staccato = 88 (the abstract labeler only reaches sustain + staccato). INERT
-# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# staccato = 88 (the abstract labeler only reaches sustain + staccato). Armed
+# because this mix's `target: vpo_ks` is keyswitch-mode, and REQUIRES the
 # fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
 # docs/Tier5_Guides/bowed_string_dynamics.md §5.
 keyswitch: {legato: 84, tenuto: 84, non_legato: 84, staccato: 88}

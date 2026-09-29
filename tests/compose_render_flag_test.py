@@ -1,10 +1,14 @@
 """Falsifiable tests for tools/compose.py --render (tools/compose_flac.py).
 
 The refusals are checked on the runs they must REJECT (--render beside --publish, beside
---mechanical, for an assembly); the dynamics-guard decision on the data's own render targets
-(a cc-mode target must keep the guard); the batch walk on the rows it must never hand to
-REAPER (a failed seed is skipped, a produced seed binding no consort is refused before any
-render). Nothing here invokes REAPER.
+--mechanical, for an assembly, and the retired --target); the batch walk on the rows it must
+never hand to REAPER (a failed seed is skipped, a produced seed binding no consort is refused
+before any render). Nothing here invokes REAPER.
+
+The dynamics-guard decision these tests used to pin -- a --render with no --target LIFTED
+reaper_render's guard, a cc target kept it (archived #0488's resolution) -- is reversed
+(2026-09-29, the Philharmonia cello landing, phase B): no edge lifts the render gate, which
+judges each voice by its own consort mix's dialect.
 """
 
 import sys
@@ -14,13 +18,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-from compose_flac import (  # noqa: E402
-    assert_render_request, flat_dynamics_allowed, render_batch,
-)
+from compose import _build_parser  # noqa: E402
+from compose_flac import assert_render_request, render_batch  # noqa: E402
 from compose_run import _SeedResult  # noqa: E402
-from humanisation.target import load_target  # noqa: E402
-
-_TARGETS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "humanisation" / "targets"
 
 
 def _request(**conflicts: bool) -> dict[str, bool]:
@@ -53,31 +53,21 @@ def check_render_refuses_a_conflicting_run(conflict: str) -> None:
         assert_render_request(**_request(**{conflict: True}))
 
 
-def check_no_target_allows_flat_dynamics() -> None:
-    """No --target: the .human.mid carries velocity only, which the cc guard would refuse."""
-    assert flat_dynamics_allowed(None)
-
-
-def check_a_cc_target_keeps_the_dynamics_guard() -> None:
-    """FALSIFIABLE: every cc-mode target in the data keeps the guard ON and every
-    velocity-mode one lifts it -- and the data must hold a cc target, or the guard-kept
-    branch is never exercised."""
-    modes: dict[str, str] = {p.stem: load_target(p.stem).dynamic_mode
-                             for p in sorted(_TARGETS_DIR.glob("*.yaml"))}
-    assert "cc" in modes.values(), f"no cc-mode render target under {_TARGETS_DIR}"
-    for name, mode in modes.items():
-        assert flat_dynamics_allowed(name) == (mode == "velocity"), (name, mode)
+def check_compose_refuses_target() -> None:
+    """MUST-REJECT: the retired --target refuses as it is parsed -- before anything composes -- naming
+    what replaced it, rather than argparse's bare "unrecognized arguments"."""
+    with pytest.raises(AssertionError, match="--target vpo_ks is retired"):
+        _build_parser().parse_args(["--genre", "invention", "--target", "vpo_ks"])
+    assert not hasattr(_build_parser().parse_args(["--genre", "invention"]), "target")
 
 
 def check_a_failed_seed_is_never_rendered(tmp_path: Path) -> None:
     """A seed whose compose raised has no piece: the walk skips it (a row with no .note
     handed to the render would trip its own assert)."""
-    render_batch(results=[_row(ok=False, consort=None, tmp=tmp_path)], reverb=True,
-                 target=None)
+    render_batch(results=[_row(ok=False, consort=None, tmp=tmp_path)], reverb=True)
 
 
 def check_a_consortless_seed_is_refused_before_the_render(tmp_path: Path) -> None:
     """FALSIFIABLE: a produced piece binding no consort is refused by name, before REAPER."""
     with pytest.raises(AssertionError, match="binds no consort"):
-        render_batch(results=[_row(ok=True, consort=None, tmp=tmp_path)], reverb=True,
-                     target=None)
+        render_batch(results=[_row(ok=True, consort=None, tmp=tmp_path)], reverb=True)

@@ -47,8 +47,8 @@ the other.
 
 | Axis | File | Answers | Varies per |
 |---|---|---|---|
-| **Target** *(exists)* | `data/humanisation/targets/<engine>.yaml` | what MIDI dialect the engine speaks (dynamic CC, keyswitch map, chord roll) | render engine |
-| **Instrument mix** *(new)* | `data/humanisation/mix/<instrument>.yaml` | how this instrument *articulates* (note lengths, staccato bite) | instrument-in-a-library |
+| **Target** *(exists)* | `data/humanisation/targets/<engine>.yaml` | what MIDI dialect the engine speaks (dynamic by velocity or CC, articulation by length or keyswitch, chord roll) -- NAMED by each instrument mix, never by the operator (2026-09-29) | render engine |
+| **Instrument mix** *(new)* | `data/humanisation/mix/<instrument>.yaml` | how this instrument *articulates* (note lengths, staccato bite), and which target its patch speaks, with the patch's own switch keys -- the mix is 1:1 with its fx_source, so it is where the patch's dialect is declared | instrument-in-a-library |
 | **Consort** *(new)* | `data/consorts/<name>.yaml` | *who* plays each voice (the binding, ex-`instrumentation:`) **and** how they sit together (lead/duck, pan) | consort |
 | **REAPER host** *(new)* | `reaper.yaml` | how to drive REAPER to audio, and where the opaque plugin state lives | machine |
 
@@ -57,7 +57,10 @@ different CC/keyswitch *dialects* (target) yet may *articulate* alike
 (instrument); the same flute *leads* in a solo and *cushions* in a trio
 (consort, not instrument); and none of that is about REAPER (host). A BFO flute
 on Hauptwerk would change only the target; voicing it as a quartet instead of a
-trio would change only the consort.
+trio would change only the consort. (As built, 2026-09-29: the switch KEYS turned out to be the
+patch's, not the engine's -- each VPO `-KS` patch places them to clear its own compass, the
+Philharmonia cello at 24/25 -- so they live in the instrument mix, and the mix names its target.
+The operator's `--target` flag, one dialect for every voice, is retired.)
 
 The **Consort** is the one descriptor that crosses the A005 engraving line. It
 carries the **instrument binding** (which voice rides which instrument — the role

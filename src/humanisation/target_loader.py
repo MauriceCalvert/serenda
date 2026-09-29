@@ -2,8 +2,8 @@
 descriptor (perf-render spec 2). Split out of `humanisation.target` (M008 size):
 the dataclass and its invariants stay in `target`; this sibling owns the defensive
 YAML parsing that turns the nested descriptor form (design 5) into a validated
-`RenderTarget`. `humanisation.target` re-imports `build_target`/`load_target` so the
-public API resolves unchanged.
+`RenderTarget`. Import `build_target` / `load_target` from HERE: `humanisation.target`
+does not re-export them (the re-export was an import cycle, removed 2026-09-29).
 
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a missing
 field takes its documented default; a contradictory descriptor throws with a message
@@ -77,18 +77,12 @@ def build_target(data: dict, name: str) -> RenderTarget:
     dynamic_mode: Any = dyn.get("mode", _DEFAULT_DYNAMIC_MODE)
     artic_mode: Any = artic.get("mode", _DEFAULT_ARTIC_MODE)
 
-    keyswitch_raw: Any = artic.get("map", {})
-    assert isinstance(keyswitch_raw, dict), (
-        f"render target {name!r}: articulation.map must be a mapping of "
-        f"label -> MIDI note, got {type(keyswitch_raw).__name__}"
+    assert "map" not in artic, (
+        f"render target {name!r}: articulation.map is refused -- switch keys are the PATCH's "
+        f"(each patch places them to clear its own compass), so declare them in the "
+        f"data/humanisation/mix/<stem>.yaml `keyswitch:` of each mix whose `target:` is "
+        f"{name!r}, and delete the map here"
     )
-    keyswitch: dict[str, int] = {}
-    for label, note in keyswitch_raw.items():
-        assert isinstance(note, int) and not isinstance(note, bool), (
-            f"render target {name!r}: keyswitch {label!r} note must be an "
-            f"integer MIDI note, got {note!r}"
-        )
-        keyswitch[str(label)] = note
 
     ms_raw: Any = roll.get("ms_per_note", _DEFAULT_CHORD_ROLL_MS)
     assert isinstance(ms_raw, (int, float)) and not isinstance(ms_raw, bool), (
@@ -117,7 +111,6 @@ def build_target(data: dict, name: str) -> RenderTarget:
         attack_velocity=_cc_int(
             dyn.get("attack_velocity"), f"{name}.dynamic.attack_velocity"),
         artic_mode=str(artic_mode),
-        keyswitch=keyswitch,
         vibrato_cc=_cc_int(vib.get("cc"), f"{name}.vibrato.cc"),
         pedal_cc=_cc_int(pedal.get("cc"), f"{name}.pedal.cc"),
         chord_roll_ms=float(ms_raw),

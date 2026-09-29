@@ -3,7 +3,8 @@
 # bind the SAME instrument / mix / profile: reaper.yaml maps the `clavichord` mix
 # stem to src/publisher/fx_sources/clavichord.rpp, and reaper_render clones that one
 # saved track per hand's MIDI channel. Velocity path (a struck/plucked keyboard, no
-# CC1 dynamic stream), so a render passes --allow-flat-dynamics like the harpsichord.
+# CC1 dynamic stream): its mix names the `vcsl` target, so the render gate asks it for no CC,
+# like the harpsichord's.
 #
 # Structure is copied verbatim from the harpsichord consort (one instrument, one distance ->
 # uniform send); only the timbre changes. Both hands sit at unity, derived by

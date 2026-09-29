@@ -1,0 +1,20 @@
+# VCSL (Versilian Community Sample Library) patches in Sforzando -- every keyboard, the harp and
+# the recorders: harpsichord, harpsichord_lute, clavichord, organ, piano, harp, recorder_soprano,
+# recorder_alto, recorder_tenor, recorder_bass (each data/humanisation/mix/<stem>.yaml names this
+# target; it was `vcsl_recorder` until 2026-09-29). Those SFZ are bare velocity-mapped sample
+# sets: NO CC mapping (no gain, amplitude or crossfade on any CC; the piano's locc64/hicc64 is a
+# pedal condition, not loudness), NO LFO/vibrato, NO keyswitch range (verified by reading the
+# .sfz on disk, 2026-06-27, and checked on every render by publisher.render_dialect). So:
+#   - dynamic = VELOCITY: the performance dynamic curve is sampled to one velocity at each onset.
+#     It is the dynamic on the recorders, the harp and the piano (default amp_veltrack=100), and
+#     inert on the harpsichords and the organ (amp_veltrack=0), which have none by nature. It is
+#     also authentic -- a recorder barely swells within a held note, so there is no CC bloom to
+#     emit (unlike a sustained string or wind on its CC1).
+#   - articulation = DURATION: each patch carries one articulation; legato vs detached comes from
+#     note length + the mix `fill` (no keyswitch patch).
+# The duck still works (its level ride is a track VOLENV, its bite is on velocity). This dialect
+# writes exactly what a render with no dialect writes, so the keyboard renders stay byte-identical.
+dynamic:      {mode: velocity}
+articulation: {mode: duration}
+vibrato:      none
+pedal:        none

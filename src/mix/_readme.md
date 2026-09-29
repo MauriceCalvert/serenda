@@ -17,7 +17,8 @@ render.
   `keyboard_bass_seat_db` under its other voices (house data, `0.0` since 2026-09-18).
 - `consort_accompaniment.py` — the global balance rule: a keyboard accompanying solo instruments
   (its lighter registration, 6 dB under, the solo never ducks).
-- `instrument_mix.py` — how one instrument articulates.
+- `instrument_mix.py` — how one instrument articulates, and the MIDI dialect its patch speaks
+  (a required `target:` and its own `keyswitch:` map; 2026-09-29).
 - `mix_string_ring.py` — the string set a bowed instrument's render reads: where the bow
   crosses UP, so the lower string it leaves can ring under the next note.
 

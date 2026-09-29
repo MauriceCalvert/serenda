@@ -36,7 +36,6 @@ from common.domain import (
 from composition_model import get_model
 from composition_model.base import CompositionModel
 from humanisation.engine import Humaniser, REAL_HUMANISER
-from humanisation.target import RenderTarget
 from mix.consort import ConsortMix
 from checker.piece_checker import PieceFault, PieceSpan
 from exordium.exordium_writer import (
@@ -145,7 +144,7 @@ class ComposeResult:
     # device attestation reads them to know which scheduled devices this subject owes
     # (bicinium_genre.md S4.2, #0370). None only for a Form that states no subject.
     pair:       GeneratedSubjectPair | None
-    human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + target + mix)
+    human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + dialects + mix)
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
     pdf_path: Path | None = None         # LilyPond PDF of the engraved .ly (pdf=True)
@@ -168,7 +167,6 @@ def compose(
     total_bars: int | None = None,
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_STYLE,
-    target: RenderTarget | None = None,
     *,
     note_writer: NoteWriter = NOTE_WRITER,
     mid_writer: MidiWriter = REAL_MID_WRITER,
@@ -191,19 +189,21 @@ def compose(
     performance shaping. `X.human.mid` is the PERFORMANCE render --
     `humanise_profile` (a style, e.g. "baroque", or an "instrument/style" whose
     instrument half is not read: each part is humanised as its binding row's
-    `profile:`, a consort's or the default binding's) shapes it, and the
-    target dialect and consort mix ride it. The
+    `profile:`, a consort's or the default binding's) shapes it, and each
+    voice's MIDI dialect and the consort mix ride it. The
     composition notes, the .note file, the checker and the scorer all keep
     the mechanical, SIGNED surface. Pass `humanise_profile=None` to skip
     the performance render.
 
-    `target` (a RenderTarget) selects the render engine's dialect
-    (perf-render spec). The default `None` is byte-identical to today: no
-    CC, the keyboard corpus path. A `cc`-mode target (SINE / a GM
-    soundfont) makes the rendered .mid carry the per-voice dynamic curve as
-    its dynamic CC; a `velocity`-mode target (the harpsichord) emits no CC
-    and stays byte-identical. The .note and the guards are untouched either
-    way -- only the rendered .mid changes, and only where the target asks.
+    Each voice's MIDI dialect (perf-render spec) is its PATCH's, declared by the
+    instrument mix its consort seats it on (`target:` and `keyswitch:`), never passed
+    in: a `cc`-mode dialect (VPO, the Philharmonia cello) makes the rendered .mid carry
+    that voice's dynamic curve as its dynamic CC, pinned attacks and its own switch
+    keys; a `velocity`-mode dialect (VCSL: the harpsichord, organ, recorders) emits no
+    CC. A genre with no consort writes no dialect at all -- the keyboard corpus path,
+    byte-identical. The .note and the guards are untouched either way -- only the
+    rendered .mid changes. (The `target` parameter, one operator-chosen dialect for
+    every voice, was retired 2026-09-29: the Philharmonia cello landing, phase B.)
 
     `note_writer` (a NoteWriter, Phase 2 shell port) is the `.note` engraving
     sink; the default `NOTE_WRITER` reproduces today's engraved bytes exactly,
@@ -378,7 +378,7 @@ def compose(
             bl=bl, brief=brief, tempo=tempo, scoring=scoring,
             consort_mix=consort_mix, binding=binding, placeholders=placeholders,
             humanise_profile=humanise_spec,
-            target=target, notation=notation, note_writer=note_writer,
+            notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
             scores=scores, annotate=annotate, write_sidecar=write_sidecar,
             pdf=pdf,

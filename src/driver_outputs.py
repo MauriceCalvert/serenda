@@ -27,7 +27,7 @@ from common.domain import (
 from common.domain_formation import Formation
 from common.domain_formation_binding import FormationBinding
 from humanisation.engine import Humaniser
-from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.target import VoiceCurves
 from mix.consort import ConsortMix
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
@@ -180,7 +180,6 @@ def _write_performance_render(
     tempo: int,
     humanise_profile: HumaniseSpec,
     humaniser: Humaniser,
-    target: RenderTarget | None,
     consort_mix: ConsortMix | None,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     mid_writer: MidiWriter,
@@ -188,8 +187,9 @@ def _write_performance_render(
     formation: Formation,
 ) -> Path:
     """X.human.mid = the PERFORMANCE render: humanised timing/velocity (one profile, or one
-    per voice for a consort of different instruments), target
-    dialect (CC curves / keyswitches) and the consort mix. The replay sidecar is
+    per voice for a consort of different instruments), each voice's MIDI dialect
+    (CC curves / keyswitches: its instrument mix's target, the consort's `mixes`) and the
+    consort mix's phrasing. The replay sidecar is
     built in memory to drive this render; it is written to `X.humanise.json` only
     when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
     intensity without recomposing, but the default compose/publish output omits it
@@ -226,7 +226,7 @@ def _write_performance_render(
         bar_length=bl,
     )
     render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
-        target=target, events=human_events,
+        dialects=consort_mix.mixes if consort_mix is not None else None, events=human_events,
         labels_by_voice=labels_by_voice)
     render_mix: MixPlan | None = None
     if consort_mix is not None and human_events:
@@ -248,9 +248,9 @@ def _write_performance_render(
         path=human_mid_path,
         tempo_bpm=tempo,
         programs=events.programs,
-        target=target,
         curves=render_curves,
         mix=render_mix,
+        dialects=consort_mix.mixes if consort_mix is not None else None,
     )
     return human_mid_path
 
@@ -302,7 +302,6 @@ def _write_outputs(
     binding: FormationBinding,
     placeholders: frozenset[int],
     humanise_profile: HumaniseSpec | None,
-    target: RenderTarget | None,
     notation: bool | None,
     note_writer: NoteWriter,
     mid_writer: MidiWriter,
@@ -352,7 +351,7 @@ def _write_outputs(
             output_dir=output_dir, trace_name=trace_name, events=events,
             plan=plan, spans=spans, bl=bl, brief=brief, tempo=tempo,
             humanise_profile=humanise_profile, humaniser=humaniser,
-            target=target, consort_mix=consort_mix, phrase_grid=phrase_grid,
+            consort_mix=consort_mix, phrase_grid=phrase_grid,
             mid_writer=mid_writer, write_sidecar=write_sidecar, formation=scoring.formation,
         )
     _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)

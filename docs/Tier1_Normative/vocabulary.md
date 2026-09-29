@@ -153,6 +153,12 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   pin, the close floor and the close's bass sit on it, never on "the lowest voice" (`nvoice_parts.md`
   S38, the parts core's K6). The **close order** is the order a close's lines map onto the parts, top line
   first: each body's order, the bodies by their first part, the foundation last (`common/close_order.py`).
+- **Render target** (MIDI **dialect**) — how one render engine's PATCH wants the performance written:
+  loudness by note velocity or on a CC, articulation by note length or by switch keys
+  (`data/humanisation/targets/`). A property of the patch, so it is **named by each instrument mix**
+  (`data/humanisation/mix/<stem>.yaml` `target:`, 1:1 with the fx_source that loads the patch), which
+  also carries the patch's own switch keys -- never by the operator, and never one for a whole piece:
+  a consort speaks one dialect per part (2026-09-29, retiring `--target`).
 
 ## 6 · Pitch-span: Compass · Ambitus · Tessitura · Register  [canonical]
 

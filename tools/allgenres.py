@@ -15,7 +15,11 @@ folder holds only the five deliverables.
 
 Seeds START at ``--seed N`` and increment per genre in sorted order, so the run is
 reproducible and every genre gets its own seed. A genre that binds no consort of
-its own is rendered through ``--consort`` (default harpsichord). A genre whose
+its own is rendered through ``--consort`` (default harpsichord). Such a genre is
+COMPOSED with no consort, so its ``.human.mid`` speaks no dialect: only a consort
+whose every voice speaks velocity (the harpsichord, organ, clavichord, recorders)
+can render it -- reaper_render's render gate refuses a cc consort (VPO, the cello)
+for a voice with no dynamic curve, rightly: it would sound dead-flat. A genre whose
 compose or render fails is reported and skipped, never aborting the survey.
 
 Serial by design: the FLAC render shells out to REAPER, which is single-instance,
@@ -53,7 +57,8 @@ _DEFAULT_SEED: int = 1000     # seeds start here and increment per genre (sorted
 _DEFAULT_BARS: int = 32
 # Rendered through this consort when a genre binds none of its own. Every
 # consort-less genre is 2-voice (the standing 2-voice rule), so the 2-voice
-# harpsichord maps cleanly; a genre that binds its own consort keeps it.
+# harpsichord maps cleanly -- and speaks velocity, which a piece composed with no
+# consort carries; a genre that binds its own consort keeps it.
 _DEFAULT_CONSORT: str = "harpsichord"
 
 
@@ -101,7 +106,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--consort", type=str, default=_DEFAULT_CONSORT,
         help=f"consort for the FLAC render when a genre binds none of its own "
-             f"(default {_DEFAULT_CONSORT})",
+             f"(default {_DEFAULT_CONSORT}); it must speak velocity -- a cc consort is "
+             f"refused by the render gate, the piece having been composed with no consort",
     )
     parser.add_argument(
         "--home-key", "--home", dest="home_key", default=None, metavar="KEY",

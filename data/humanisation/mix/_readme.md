@@ -2,7 +2,12 @@
 
 One **per-instrument render-mix** per file: `<instrument>.yaml` is how one instrument
 ARTICULATES at render time -- the played length of each note (its `fill`), any attack-velocity
-boost, and the keyswitch layout of its sample patch. Same stems as `data/instruments/`, but a
+boost -- and the MIDI DIALECT its sample patch speaks: the render target (`target:`) and the
+patch's own switch keys (`keyswitch:`). The mix stems are exactly `reaper.yaml`'s fx_sources, one
+mix per patch, which is why the dialect is declared here and nowhere else: every edge (compose,
+`--publish`, `tools/humanise_midi.py --consort`) takes each voice's dialect from its consort's
+mixes, and `tools/reaper_render.py`'s render gate (`publisher.render_dialect`) checks the
+declaration against the patch and the MIDI against the declaration. Same stems as `data/instruments/`, but a
 different concern: this folder is the render SOUND, `data/humanisation/instruments/` is the
 timing/velocity FEEL, and `data/instruments/` is the physical playability COMPASS.
 
@@ -22,7 +27,13 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
 
 ## Keys
 
-All keys are optional; each has a default. The top level is a mapping.
+`target` is required; every other key is optional with a default. The top level is a mapping.
+
+- `target` -- **required** str, a `data/humanisation/targets/` stem: the MIDI dialect this
+  instrument's patch speaks (loudness by velocity or on a CC; articulation by note length or by
+  keyswitch). `vpo_ks` for the eleven VPO `-KS` patches, `philharmonia` for the cello, `vcsl` for
+  every keyboard, the harp and the recorders. A missing or unknown target is refused at load
+  (2026-09-29, the Philharmonia cello landing's phase B, which retired the operator's `--target`).
 
 - `articulation` -- optional map `{label: {fill, velocity_boost}}`, default `{}`: the played
   character per articulation label. Each label is validated against the legal
@@ -41,17 +52,19 @@ All keys are optional; each has a default. The top level is a mapping.
 - `rest_threshold` -- optional fill (number or `"p/q"` string), default `"3/10"` (`0.3`): a note
   already followed by a real rest longer than this fraction of its inter-onset gap keeps its
   natural attack (no fill applied). Must be strictly in `(0, 1)`.
-- `keyswitch` -- optional map `{label: MIDI switch note}`, default `{}`: THIS instrument's own
+- `keyswitch` -- map `{label: MIDI switch note}`, default `{}`: THIS instrument's own
   keyswitch layout, matching the switch keys of the sample patch its fx_source loads. Each label is
-  validated against `ARTICULATION_LABELS`; each note is an int in `0..MIDI_DATA_MAX`. Empty for
-  an instrument with no keyswitch patch (a VCSL recorder / keyboard, or a plain `-SOLO-PERF` VPO
-  patch) -- that voice then articulates by note-length (`fill`) only. The map is PER-INSTRUMENT
-  (not per-target), because the patches place their switch keys at different keys to clear each
-  instrument's range (the VPO `-KS` patches: violin/viola/winds at 36/40, bassoon/horn at 84/88;
-  the generated Philharmonia cello at 24/25, below its compass, since 2026-09-28), so no one
-  piece-global target map can serve a mixed consort. INERT unless rendered through a
-  keyswitch-mode target (e.g. `vpo_ks`) AND a consort mix plan (the compose route): without a
-  mix plan (`tools/humanise_midi.py`) the writer arms the TARGET's fallback map instead.
+  validated against `ARTICULATION_LABELS`; each note is an int in `0..MIDI_DATA_MAX`. Present
+  EXACTLY when the mix's `target` selects articulation by keyswitch, and then naming all four
+  labels (a label with no key would play whichever switch latched last); both are refused at load.
+  Empty for a patch with no switch range (a VCSL keyboard, harp or recorder), which articulates by
+  note length (`fill`) only. The map is the PATCH's, never the target's (a target file carrying a
+  map is refused), because the patches place their switch keys to clear each instrument's range
+  (the VPO `-KS` patches: violin/viola/viol_treble/winds at 36/40, violone at 72/76,
+  bassoon/horn/viol_tenor/viol_bass at 84/88; the generated Philharmonia cello at 24/25, below its
+  compass, since 2026-09-28). The writer arms it for every labelled note of a voice on this mix,
+  on every route (compose, and `tools/humanise_midi.py --consort`); the render gate refuses a
+  patch whose switch range does not hold these keys, and a MIDI that arms any other.
 - `string_ring` -- optional fill (number or `"p/q"` string), default absent: the played length of
   a note the bow CROSSES AWAY FROM, as a fraction of the gap to the next onset. Must be `> 1`
   (a ring by definition sounds INTO the next note) and `<= MAX_FILL` (= 2). A bowed note does not

@@ -5,7 +5,7 @@ size); the ``MidiWriter`` / ``NoteWriter`` ports and their singletons, plus
 the fakes, and the writer-port tests resolve them unchanged.
 
 This port sits PAST the engraving byte-guard (the ``.mid`` is downstream of the
-engraved ``.note``); the corpus keyboard path supplies no target/curves/mix, so the
+engraved ``.note``); the corpus keyboard path supplies no dialects/curves/mix, so the
 performance-channel branches are skipped and the bytes are identical to today."""
 import typing
 from fractions import Fraction
@@ -14,10 +14,12 @@ from pathlib import Path
 import mido
 
 from common.note_event import NoteEvent as _Event, midi_name as _midi_name, note_decimal
-from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.target import VoiceCurves
+from mix.instrument_mix import InstrumentMix
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
 from midi.subject_writer import _to_ticks, TICKS_PER_QUARTER
+from exordium.exordium_dialect import VoiceDialect, voice_dialect
 from exordium.exordium_shape import shape_for_render
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
@@ -30,17 +32,17 @@ def _build_channel_track(
     ch: int,
     events: list[_Event],
     programs: dict[int, int],
-    target: RenderTarget | None,
     curves: dict[int, VoiceCurves] | None,
     mix: MixPlan | None,
+    dialects: tuple[InstrumentMix, ...] | None,
     piece_end: Fraction,
 ) -> "mido.MidiTrack":
     """Assemble one voice's `mido.MidiTrack` from the shared event list: the
-    program change, the note_on/note_off pairs, and -- only when a target asks
-    for them -- the keyswitch arming, dynamic CC, and mix-level (CC7) streams,
-    sorted by (tick, kind) then delta-encoded. The kind order (program=-1,
-    cc/ks/note_off=0, note_on=1) reproduces today's ordering exactly, so the
-    keyboard corpus path (no target) is byte-identical."""
+    program change, the note_on/note_off pairs, and -- only where the voice's
+    dialect asks for them -- the keyswitch arming and dynamic CC streams, plus the
+    mix-level (CC7) ride, sorted by (tick, kind) then delta-encoded. The kind order
+    (program=-1, cc/ks/note_off=0, note_on=1) reproduces today's ordering exactly, so
+    the keyboard corpus path (no dialects) is byte-identical."""
     assert ch in programs, (
         f"channel {ch} has no General MIDI program (programs names {sorted(programs)}); every voice's "
         f"program is its instrument's `gm_program` -- pass it, never a default (nvoice_parts.md S9.3)")
@@ -50,64 +52,36 @@ def _build_channel_track(
     voice_curves: VoiceCurves | None = (
         curves.get(ch) if curves is not None else None
     )
-    # The effective keyswitch map for THIS voice: its instrument's own map when an
-    # consort mix is present (each VPO instrument's `-KS` patch places its switch
-    # keys at a different octave, so a mixed consort needs per-voice maps, and a
-    # non-KS voice's empty map simply arms nothing), else the target's map (the
-    # single-instrument / no-mix audition path).
-    voice_instrument = mix.instrument_for(ch) if mix is not None else None
-    ks_map: dict[str, int] = (
-        voice_instrument.keyswitch if voice_instrument is not None
-        else (target.keyswitch if target is not None else {})
-    )
-    emit_cc: bool = (
-        target is not None
-        and target.dynamic_mode == "cc"
-        and voice_curves is not None
-        and voice_curves.dynamic is not None
-    )
-    emit_ks: bool = (
-        target is not None
-        and target.artic_mode == "keyswitch"
-        and bool(ks_map)
-        and voice_curves is not None
-        and bool(voice_curves.articulation)
-    )
-    # A cc-mode target whose loudness rides the dynamic CC pins the note-on
-    # velocity to a fixed attack weight: the CC owns loudness, so a varying
-    # velocity would double-count it through the engine's amp_veltrack (spec 3.1,
-    # operator ear 2026-07-12). `None` (or a velocity-mode target) keeps the
-    # composed per-note velocity.
-    pin_velocity: int | None = (
-        target.attack_velocity
-        if target is not None and target.dynamic_mode == "cc"
-        else None
-    )
+    # This voice's dialect is its PATCH's, read from its instrument mix (exordium_dialect): a
+    # mixed consort speaks one per voice. A cc dialect whose loudness rides the dynamic CC pins
+    # the note-on velocity to a fixed attack weight (spec 3.1, operator ear 2026-07-12).
+    dialect: VoiceDialect = voice_dialect(ch=ch, dialects=dialects, curves=voice_curves)
     for ev in chan_events:
         abs_on: int = _to_ticks(ev.onset)
         abs_off: int = _to_ticks(ev.onset + ev.duration)
         raw.append((abs_on, 1, mido.Message(
             "note_on", channel=ch, note=ev.pitch,
-            velocity=pin_velocity if pin_velocity is not None else ev.velocity,
+            velocity=dialect.pin_velocity if dialect.pin_velocity is not None else ev.velocity,
             time=0,
         )))
         raw.append((abs_off, 0, mido.Message(
             "note_off", channel=ch, note=ev.pitch, velocity=0, time=0,
         )))
-        if emit_ks:
+        if dialect.emit_ks:
             assert voice_curves is not None  # narrowed by emit_ks
             _append_keyswitch(
                 raw=raw, ch=ch, onset_tick=abs_on,
                 label=voice_curves.articulation.get(abs_on),
-                keyswitch=ks_map,
+                keyswitch=dialect.keyswitch,
             )
-    if emit_cc:
+    if dialect.emit_cc:
         assert voice_curves is not None and voice_curves.dynamic is not None
+        assert dialect.target is not None  # narrowed by emit_cc
         _append_dynamic_cc(
             raw=raw, ch=ch, chan_events=chan_events,
-            curve=voice_curves.dynamic, target=target,
+            curve=voice_curves.dynamic, target=dialect.target,
         )
-    _append_ride(raw=raw, ch=ch, mix=mix, target=target, piece_end=piece_end)
+    _append_ride(raw=raw, ch=ch, mix=mix, target=dialect.target, piece_end=piece_end)
     raw.sort(key=lambda x: (x[0], x[1]))
     track = mido.MidiTrack()
     prev: int = 0
@@ -124,9 +98,9 @@ def _build_mid(
     home_key: str,
     tempo_bpm: int,
     programs: dict[int, int],
-    target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
+    dialects: tuple[InstrumentMix, ...] | None = None,
 ) -> "mido.MidiFile":
     """Build the MIDI file object from a raw event list -- the `.mid` render
     minus the disk write, split out (byte-neutral) so a test can capture the
@@ -137,25 +111,30 @@ def _build_mid(
     (TV-3). A channel absent from the map is refused: there is no default program
     (nvoice_parts.md S9.3).
 
-    `target` + `curves` add the target-agnostic performance channel
-    (perf-render spec 3). When a `cc`-mode target is supplied with a per-voice
-    `dynamic` ControlCurve, the curve is densified to the target's dynamic CC;
-    when a `keyswitch`-mode target is supplied with per-voice articulation
-    labels, each labelled note arms its keyswitch a tick before onset. `mix` (a
-    render-mix `MixPlan`) sets each CONSORT note's played LENGTH and velocity
-    from its voice's instrument articulation and its lead/duck role (render_mix
-    spec section 5.1) -- for any target, the Sforzando velocity/duration audition
-    path included, since played-length is a note-length change, not a keyswitch
-    (operator 2026-07-09); absent a `mix` or the labels, the note lengths are left
-    as composed. **With no consort `mix` and no target the bytes are identical to
-    today**: the keyboard corpus path supplies neither, so the emit and
-    played-length branches are skipped and the note ordering is unchanged (kind_order
-    program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
-    when a target asks for it). Chord roll (perf-render P4) likewise only fires
-    for a target whose chord_roll_ms is positive and only on block chords, so the
-    corpus and every contrapuntal genre keep their onsets."""
-    events = shape_for_render(events=events, target=target, curves=curves,
-                              mix=mix, tempo_bpm=tempo_bpm, metre=metre)
+    `dialects` + `curves` add the performance channel (perf-render spec 3). `dialects` is
+    one instrument mix per voice, index-ordered -- the consort's `mixes` -- and each voice
+    writes the MIDI dialect ITS patch speaks (`exordium_dialect`): a `cc`-mode target with a
+    `dynamic` ControlCurve densifies the curve to that target's dynamic CC (and pins the
+    attack velocity it names); a `keyswitch`-mode target with articulation labels arms each
+    labelled note's switch key from the mix a tick before onset. A mixed consort therefore
+    speaks one dialect per voice. `mix` (a render-mix `MixPlan`) is the PHRASING: it sets
+    each consort note's played LENGTH and velocity from its instrument's articulation and its
+    lead/duck role (render_mix spec section 5.1) and carries the level ride; absent a `mix`
+    or the labels, the note lengths are left as composed. The two are independent -- a
+    standalone .mid humanised through a consort passes dialects and no phrasing -- except
+    that a `mix` needs `dialects`: a consort's voices play patches, and a patch always
+    speaks one. **With no `mix` and no `dialects` the bytes are identical to today**: the
+    keyboard corpus path supplies neither, so the emit and played-length branches are
+    skipped and the note ordering is unchanged (kind_order program=-1, cc/ks/note_off=0,
+    note_on=1; the cc/ks kind 0 only ever appears where a dialect asks for it). Chord roll
+    (perf-render P4) only fires for dialects whose chord_roll_ms is positive
+    (`exordium_dialect.roll_dialect`: every voice must agree) and only on block chords; no
+    shipped mix names a rolling target, so it is exercised by tests alone."""
+    assert mix is None or dialects is not None, (
+        "a consort render (a MixPlan) was handed no dialects: every consort voice plays a patch, "
+        "and a patch speaks a dialect -- pass the consort's instrument mixes as `dialects`")
+    events = shape_for_render(events=events, curves=curves, mix=mix, dialects=dialects,
+                              tempo_bpm=tempo_bpm, metre=metre)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
@@ -179,8 +158,8 @@ def _build_mid(
         max((e.onset + e.duration for e in events), default=Fraction(0)))
     for ch in channels:
         track = _build_channel_track(
-            ch=ch, events=events, programs=programs, target=target,
-            curves=curves, mix=mix, piece_end=piece_end,
+            ch=ch, events=events, programs=programs,
+            curves=curves, mix=mix, dialects=dialects, piece_end=piece_end,
         )
         mid.tracks.append(track)
     return mid
@@ -193,9 +172,9 @@ def _write_mid(
     path: Path,
     tempo_bpm: int,
     programs: dict[int, int],
-    target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
+    dialects: tuple[InstrumentMix, ...] | None = None,
 ) -> None:
     """Write the `.mid` render to disk: build the MidiFile (`_build_mid`) then
     save it. The build/save split lets a test capture the MidiFile in memory
@@ -203,7 +182,7 @@ def _write_mid(
     bytes are unchanged (byte-neutral)."""
     mid = _build_mid(
         events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
-        programs=programs, target=target, curves=curves, mix=mix,
+        programs=programs, curves=curves, mix=mix, dialects=dialects,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(str(path))
@@ -227,9 +206,9 @@ class MidiWriter(typing.Protocol):
         path: Path,
         tempo_bpm: int,
         programs: dict[int, int],
-        target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
+        dialects: tuple[InstrumentMix, ...] | None = None,
     ) -> None: ...
 
 
@@ -246,14 +225,14 @@ class _RealMidiWriter:
         path: Path,
         tempo_bpm: int,
         programs: dict[int, int],
-        target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
+        dialects: tuple[InstrumentMix, ...] | None = None,
     ) -> None:
         _write_mid(
             events=events, metre=metre, home_key=home_key, path=path,
-            tempo_bpm=tempo_bpm, programs=programs, target=target,
-            curves=curves, mix=mix,
+            tempo_bpm=tempo_bpm, programs=programs,
+            curves=curves, mix=mix, dialects=dialects,
         )
 
 

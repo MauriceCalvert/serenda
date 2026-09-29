@@ -65,16 +65,18 @@ def _append_keyswitch(
     """Arm the note's articulation keyswitch a tick before its onset (spec
     3.2): an out-of-range note_on/note_off pair on the same channel, at
     `KEYSWITCH_VELOCITY` -- the velocity the writer reserves for the arm, its only
-    mark in the file (`midi.midi_played` reads it back). `keyswitch` is the
-    effective label -> switch-note map for THIS
-    voice (the voice's instrument map in an consort, else the target's). An
-    unmapped label (e.g. a gm soundfont's empty map) is a silent no-op -- an
-    unsupported feature does nothing, it does not throw."""
+    mark in the file (`midi.midi_played` reads it back). `keyswitch` is THIS
+    voice's instrument mix's label -> switch-note map (its patch's own keys,
+    `exordium_dialect`). An unlabelled note arms nothing. A label the map does not
+    name is refused: the mix invariant makes every keyswitch map name every label,
+    and a note of an unnamed label would play whichever switch latched last."""
     if label is None:
         return
-    ks_note: int | None = keyswitch.get(label)
-    if ks_note is None:
-        return
+    assert label in keyswitch, (
+        f"channel {ch}: articulation label {label!r} at tick {onset_tick} has no switch key in "
+        f"this voice's map {keyswitch}; a keyswitch mix names every label "
+        f"(mix.instrument_mix.InstrumentMix) -- fix the mix's `keyswitch:`")
+    ks_note: int = keyswitch[label]
     ks_on: int = max(0, onset_tick - 1)
     raw.append((ks_on, 0, mido.Message(
         "note_on", channel=ch, note=ks_note, velocity=KEYSWITCH_VELOCITY, time=0,
@@ -186,11 +188,11 @@ def _append_ride(
     """The mix-level ride (the duck) as CC7, when the resolver built one for this voice (M3).
     Empty at M1/M2 -- no ride -> no CC7 -> byte-identical.
 
-    It is emitted whatever the target, INCLUDING none (#0482). Until 2026-09-18 this was gated on
-    `target is not None`, and since `reaper_render` builds the REAPER <VOLENV> by stripping CC7
+    It is emitted whatever the voice's dialect, INCLUDING none (#0482). Until 2026-09-18 this was
+    gated on `target is not None`, and since `reaper_render` builds the REAPER <VOLENV> by stripping CC7
     out of the MIDI it is handed, the whole ride silently vanished from every velocity-path render
-    -- harpsichord, organ, clavichord, piano -- which never name a target. A target-less render
-    takes the house CC grid, the same value a target defaults to."""
+    -- harpsichord, organ, clavichord, piano -- which then named no target. A voice with no
+    dialect takes the house CC grid, the same value a target defaults to."""
     if mix is None or ch not in mix.level_rides:
         return
     _append_level_cc(

@@ -2,6 +2,8 @@
 # (soprano/alto/tenor) consort. Edge-blown: pure, warm, vibrato-free. Fills start
 # from the ear-approved flute_concert numbers (per-instrument-tunable; see
 # recorder_alto.yaml).
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
 articulation:
   legato:   {fill: 0.60}
   staccato: {fill: 0.20, velocity_boost: 20}

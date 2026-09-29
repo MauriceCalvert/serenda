@@ -185,23 +185,26 @@ gap was target *data*. The chain:
   from the analysis context ([`../../src/humanisation/articulation.py`](../../src/humanisation/articulation.py),
   `articulation_label`), keyed by humanised onset tick by `humanise_with_labels`
   ([`../../src/humanisation/engine.py`](../../src/humanisation/engine.py)).
-- The render target declares `artic_mode: keyswitch` and a `label → MIDI note`
-  map ([`../../src/humanisation/target.py`](../../src/humanisation/target.py),
-  `RenderTarget`).
+- The render target declares `artic_mode: keyswitch`
+  ([`../../src/humanisation/target.py`](../../src/humanisation/target.py), `RenderTarget`), and
+  the instrument mix that NAMES that target carries the patch's own `label → MIDI note` map (below).
 - The emitter arms the switch **a tick before onset, at velocity 1** (`KEYSWITCH_VELOCITY`,
   a velocity no played note may take; readers tell the two apart through
   [`../../src/midi/midi_played.py`](../../src/midi/midi_played.py)), on the
   voice's own channel ([`../../src/exordium/exordium_ccrender.py`](../../src/exordium/exordium_ccrender.py),
   `_append_keyswitch`); the SFZ's `sw_lokey/hikey` layer consumes it, so it selects
-  the articulation and never sounds. An unmapped label is a silent no-op.
+  the articulation and never sounds. A keyswitch map names every label (refused at load
+  otherwise), so no label plays whichever switch latched last.
 
 The `vpo_ks` target ([`../../data/humanisation/targets/vpo_ks.yaml`](../../data/humanisation/targets/vpo_ks.yaml))
-carries the **dialect** (`dynamic.mode: cc` on CC1, `attack_velocity`,
-`articulation.mode: keyswitch`) — shared by every VPO instrument, and by the
-Philharmonia cello (below), whose patch crossfades its dynamics on CC1 and ignores
-velocity (`amp_veltrack=0`, so `attack_velocity` is inert on it). But the
-switch-note **map is per-instrument**, because each VPO `-KS` patch places its
-switch keys at a different octave to clear that instrument's range:
+carries the **dialect** of every VPO `-KS` patch (`dynamic.mode: cc` on CC1, `attack_velocity`,
+`articulation.mode: keyswitch`); the Philharmonia cello (below) has its own,
+[`philharmonia.yaml`](../../data/humanisation/targets/philharmonia.yaml) -- field for field the
+same, since its patch also crossfades its dynamics on CC1, but a file of its own so a retune of
+one never moves the other (its `amp_veltrack=0` makes `attack_velocity` inert on it). Each
+instrument mix NAMES the target its patch speaks (`target:`, 2026-09-29; the operator's
+`--target` flag is retired). The switch-note **map is per-instrument**, because each `-KS`
+patch places its switch keys at a different octave to clear that instrument's range:
 
 | instrument group | `-KS` patch | sustain | staccato |
 |---|---|---|---|
@@ -221,12 +224,14 @@ collide with a played note.
 
 So the map lives in each [`../../data/humanisation/mix/<stem>.yaml`](../../data/humanisation/mix)
 `keyswitch:` block ([`InstrumentMix.keyswitch`](../../src/mix/instrument_mix.py)),
-not on the target. In an consort render the emitter uses **the voice's own
-instrument map** ([`../../src/exordium/exordium_buildmid.py`](../../src/exordium/exordium_buildmid.py),
-`_build_channel_track`); the target map is only a fallback for the
-single-instrument / no-mix path. That path (`tools/humanise_midi.py`) must not render a cello:
-it arms the target's 36/40, which on the Philharmonia patch are full-level C2/E2 notes, and
-never the short bow. Compose the cello with its consort instead.
+never on the target (a target file carrying a map is refused). The emitter arms **the voice's
+own instrument map** ([`../../src/exordium/exordium_dialect.py`](../../src/exordium/exordium_dialect.py),
+read in `_build_channel_track`) on every route: compose, and `tools/humanise_midi.py --consort`.
+Until 2026-09-29 the target also carried a fallback map for the no-mix path, and humanise_midi
+armed it -- the violin's 36/40, full-level C2/E2 notes on the Philharmonia cello, and never its
+short bow. That fallback is gone, and `tools/reaper_render.py`'s render gate
+([`../../src/publisher/render_dialect.py`](../../src/publisher/render_dialect.py)) refuses any
+`.human.mid` still armed that way.
 
 > **Mixed KS / non-KS consorts are safe.** A voice whose instrument has an **empty**
 > keyswitch map (a VCSL recorder or keyboard, or a plain `-SOLO-PERF` patch not yet
@@ -234,13 +239,14 @@ never the short bow. Compose the cello with its consort instead.
 > switch note sounds on a non-KS patch. This replaced the former piece-global gate,
 > which forced every voice under a `vpo_ks` render to be a KS patch.
 >
-> **The one coupling to respect:** a mix descriptor's `keyswitch:` map must match
-> the patch its fx_source actually loaded. The maps ship for 12 instruments (11 VPO,
-> and the Philharmonia cello) but stay **inert** until (a) the render uses `vpo_ks`
-> through a consort mix and (b) that instrument's
-> `.rpp` loads the matching switch-keyed patch (the manual REAPER step, §4 of
-> [`../../src/publisher/_readme.md`](../../src/publisher/_readme.md)). Add the map and author
-> the patch together.
+> **The one coupling to respect:** a mix descriptor's `target:` and `keyswitch:` map
+> must match the patch its fx_source actually loaded. The maps ship for 12 instruments (11
+> VPO, and the Philharmonia cello) and are armed wherever the mix's target is keyswitch-mode.
+> The render gate checks the coupling on every render -- the patch's loudness CC against the
+> target, its `sw_lokey..sw_hikey` against the map -- so a mismatch refuses instead of
+> sounding. The `.rpp` loading the matching switch-keyed patch is the manual REAPER step (§4
+> of [`../../src/publisher/_readme.md`](../../src/publisher/_readme.md)); add the map, name the
+> target and author the patch together.
 
 ---
 
@@ -262,7 +268,8 @@ applied at emission in [`../../src/exordium/exordium_buildmid.py`](../../src/exo
 `vpo_ks.yaml` sets `attack_velocity: 74` — chosen by ear to sit *just* into VPO's
 bright-layer crossfade (`xfin_lovel=63`) for a clean détaché bow-speak, short of
 a marcato overshoot (§3.1). Lower = softer / duller layer; higher = a harder
-bite.
+bite. `philharmonia.yaml` sets 74 too, and there it selects nothing: the patch has
+`amp_veltrack=0` and no velocity layers, so the pin only keeps the note-on meaningless.
 
 > **Deferred refinement.** A flat velocity discards the per-articulation
 > `velocity_boost` in the mix (a staccato's extra bite). The canon says short

@@ -2,6 +2,8 @@
 # A plucked/struck target: velocity IS the dynamic, so the dynamic curve is
 # sampled at the onset to one velocity and NO CC is emitted. This keeps the
 # keyboard corpus byte-identical (perf-render spec 2.2).
+# No fx_source in reaper.yaml loads Pianoteq and no mix names this target: it is the
+# emitter's test fixture for the chord roll, the one dialect that rolls.
 dynamic:      {mode: velocity}
 articulation: {mode: duration}
 vibrato:      none

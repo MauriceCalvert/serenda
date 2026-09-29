@@ -2,11 +2,23 @@
 
 One **render target** per file: `<name>.yaml` is the DIALECT of one render engine -- how the
 abstract performance curve (dynamics, articulation, vibrato, pedal) is emitted as MIDI for a
-specific synth or sample library. A "target" is a render ENGINE, not an instrument: the same
-piece renders through `gm_soundfont` (the cheap general-MIDI soundfont audition), `pianoteq_harpsichord`
-(a plucked target), `vpo` / `vpo_ks` (Virtual Playing Orchestra), `sine_baroque` / `vcsl_recorder`
-/ `berlin_free_orchestra` (sustained wind/string libraries). A render names one with
-`--target <name>`.
+specific synth or sample library. A "target" is a render ENGINE, not an instrument, and it is
+NAMED BY THE PATCH: each `data/humanisation/mix/<stem>.yaml` (1:1 with the fx_source that loads
+its patch) declares the `target:` its patch speaks, and every edge takes each voice's dialect from
+its consort's mixes. Nobody passes one: the `--target` flag was retired 2026-09-29 (the
+Philharmonia cello landing, phase B) and is refused with the fix.
+
+The live dialects, each named by the mixes whose patches speak it:
+
+- `vpo_ks` -- the eleven Virtual Playing Orchestra `-SOLO-PERF-KS` patches (CC1, keyswitch, a 74 attack).
+- `philharmonia` -- the generated Philharmonia cello (CC1 crossfades, keyswitch, a 74 attack that
+  selects nothing on its amp_veltrack=0).
+- `vcsl` -- every VCSL patch: the keyboards, the harp, the recorders (velocity, duration).
+
+`pianoteq_harpsichord` (the one dialect that rolls chords), `sine_baroque`, `berlin_free_orchestra`
+and `gm_soundfont` name no loaded patch: they are the emitter's per-mode TEST FIXTURES (a CC11
+trim, the chord roll, a CC11-only dialect). `vpo` (the no-switch twin of `vpo_ks`) was deleted with
+`--target`; `vcsl` was `vcsl_recorder` until then.
 
 Loaded by `src/humanisation/target_loader.py` (`load_target` -> `build_target`) into a
 `RenderTarget` (dataclass + invariants in `src/humanisation/target.py`). The adapter is generic;
@@ -35,16 +47,16 @@ The top level is a mapping of sub-spans; every span and field is optional with a
   keyswitch arm's reserved velocity) or null (default null): pins EVERY played
   note-on to one fixed attack weight so the CC owns loudness and the phrase dynamic does not
   double-count through the engine's `amp_veltrack`. Forbidden in `velocity` mode. Used by
-  `vpo_ks` (`74`).
+  `vpo_ks` and `philharmonia` (`74`).
 
 ### articulation (how legato/staccato is selected)
 
 - `articulation.mode` -- `duration` or `keyswitch`, default `duration`. `duration` carries
-  articulation by note length and FORBIDS a keyswitch map (a map with `duration` throws).
-- `articulation.map` -- map `{label: MIDI switch note}`, default `{}`: the keyswitch layout for
-  `keyswitch` mode. Each note an int in `0..MIDI_DATA_MAX`. NOTE: for a consort render the
-  emitter prefers the per-voice `data/humanisation/mix/<stem>.yaml` `keyswitch:` block; this
-  target map is the single-instrument-audition FALLBACK (the common c2/e2 = 36/40 layout).
+  articulation by note length; `keyswitch` selects it by switch key, and every mix naming the
+  target must then carry the patch's own `keyswitch:` map for all four labels.
+- `articulation.map` -- REFUSED (2026-09-29). Which label presses which key is the PATCH's: each
+  patch places its switch keys to clear its own compass, so they live in the mix's `keyswitch:`.
+  The old target map was a fallback that armed a violin's 36/40 on the Philharmonia cello.
 
 ### vibrato / pedal
 

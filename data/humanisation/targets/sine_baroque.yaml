@@ -2,7 +2,10 @@
 # loudness rides CC1 (the bloom a held wind note needs and the harpsichord
 # cannot express), trimmed by CC11. Articulation selects a legato / staccato /
 # trill sample via keyswitch; vibrato rides CC21 (perf-render spec 2.2).
+# No fx_source in reaper.yaml loads a SINE patch and no mix names this target: it is the
+# emitter's test fixture for a CC1 dynamic under a CC11 trim. The switch keys would live in the
+# `keyswitch:` block of the mix of a patch that spoke it -- a target carries no map.
 dynamic:      {mode: cc, dynamic_cc: 1, expression_cc: 11}
-articulation: {mode: keyswitch, map: {legato: 24, staccato: 26, trill: 28}}
+articulation: {mode: keyswitch}
 vibrato:      {cc: 21}
 pedal:        none

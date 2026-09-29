@@ -720,7 +720,8 @@ choice the mined data does not make for us):
 - `engrave_solo` gains a bass-clef staff. **Done at S1:** a solo staff reads its clef from the part's own register
   (`output/staff_clef.py`), so a cello line engraves in bass clef.
 - Render through the VPO cello patch with `--target vpo`; the rolled chord needs a bowed-roll setting, which today
-  exists only for the pianoteq target.
+  exists only for the pianoteq target. (A record: the cello is the Philharmonia patch since 2026-09-28, and
+  `--target` and `vpo` were retired 2026-09-29 -- the cello's dialect is its mix's, `target: philharmonia`.)
 
 ### 8.8 What the goal requires that this design does not address
 

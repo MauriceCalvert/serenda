@@ -72,9 +72,10 @@ instead of rendering flat. Each metre value is a mapping:
   whole performance takes on (rubato shape, notes inegales, metric articulation), merged OVER the
   instrument profile (style wins on a shared key). A style also names the part that sings (`melody:`, an
   owner selector; required, the style's alone; the parts core's K9b).
-- `targets/` -- **per render-engine calibration** (`vpo`, `gm_soundfont`, ...): how the abstract
-  performance curve is emitted as MIDI for one synth -- velocity vs CC dynamics, keyswitch vs
-  duration articulation, vibrato/pedal CC, chord roll.
+- `targets/` -- **per render-engine MIDI dialect** (`vpo_ks`, `philharmonia`, `vcsl`, and the
+  test fixtures `gm_soundfont`, `sine_baroque`, ...): how the abstract performance curve is emitted
+  as MIDI for one engine -- velocity vs CC dynamics, keyswitch vs duration articulation,
+  vibrato/pedal CC, chord roll. Named by each `mix/` file's `target:`, never on a command line.
 
 `instruments/` + `styles/` are merged into one `HumanisationProfile` by
 `src/humanisation/profile.py` (`load_profile(instrument, style)`); `mix/` is loaded by
