@@ -35,22 +35,29 @@ from common.constants_texture import (
     SEAT_ROLES,
 )
 
+_MIDI_TOP: int = 127
+
 
 @dataclass(frozen=True)
 class SeatRole:
     """One PART's seat in a span (the part index is its voice, nvoice_parts.md S27): role, class, material
-    (constants_texture) and the owner cause of the turn the span starts in."""
+    (constants_texture), the owner cause of the turn the span starts in, and the part's root-anchor SEAT target in
+    this span (concert MIDI, `register.span_frame.seat_target`: the Form's target, lifted for a principal above
+    its runner; S3.3, the parts core's K4)."""
     part: int
     role: str
     klass: str
     material: str
     cause: str
+    target: int
 
     def __post_init__(self) -> None:
         assert self.role in SEAT_ROLES, f"seat {self}: role outside {sorted(SEAT_ROLES)}"
         assert self.klass in SEAT_CLASSES, f"seat {self}: class outside {sorted(SEAT_CLASSES)}"
         assert self.material in SEAT_MATERIALS, f"seat {self}: material outside {sorted(SEAT_MATERIALS)}"
         assert self.cause in OWNER_CAUSES, f"seat {self}: cause outside {sorted(OWNER_CAUSES)}"
+        assert type(self.target) is int and 0 <= self.target <= _MIDI_TOP, (
+            f"seat {self}: the seat target is a MIDI note 0..{_MIDI_TOP}")
         assert (self.role == SEAT_ROLE_TACET) == (self.material == SEAT_MATERIAL_REST), (
             f"seat {self}: a tacet seat rests and only a tacet seat does -- role {SEAT_ROLE_TACET!r} iff material "
             f"{SEAT_MATERIAL_REST!r} (S1.4: a T seat is not rendered since B1 and not scripted since B3, so it has "
@@ -116,6 +123,16 @@ class SpanTexture:
         return next(s.part for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
 
     @property
+    def runner_target(self) -> int:
+        """The runner's seat target: the figure's root-anchor octave (S3.3)."""
+        return next(s.target for s in self.seats if s.klass == SEAT_CLASS_RUNNER)
+
+    @property
+    def principal_target(self) -> int:
+        """The principal's seat target, its lift above a runner below it included (S3.3)."""
+        return next(s.target for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
+
+    @property
     def tacet_parts(self) -> frozenset[int]:
         """The parts the span seats T (a D.solo span's non-runners, S1.0 C7): none is rendered -- the solo
         renders its runner alone (`realizer.realize_spun_delegate`, S1.4 B1) -- and, since S1.4 B3, none is
@@ -140,13 +157,15 @@ class SpanTexture:
 
 
 def seated_texture(
-    *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool,
-    holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None, drawn_at_bar: int | None = None,
+    *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool, runner_target: int,
+    principal_target: int, holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None,
+    drawn_at_bar: int | None = None,
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
     (`PRINCIPAL_BY_FAMILY`: role, material, strike rule), both under the owner *cause* of the turn the span
     starts in. A *principal_tacet* principal (a D.solo span's, S1.0 C7) rests: role T, material `rest`, not
-    rendered (S1.4 B1); its family and strike rule are kept, RECORDED and not run. The one construction the
+    rendered (S1.4 B1); its family and strike rule are kept, RECORDED and not run. Each seat carries its seat
+    target (*runner_target*, *principal_target*: `register.span_frame.seat_target`). The one construction the
     texture planner and the chromatic probe's one-span plan share."""
     assert family in PRINCIPAL_BY_FAMILY, (
         f"figure family {family!r} has no principal row ({sorted(PRINCIPAL_BY_FAMILY)}); add it to "
@@ -154,10 +173,10 @@ def seated_texture(
     role, material, strike = PRINCIPAL_BY_FAMILY[family]
     seats: tuple[SeatRole, ...] = (
         SeatRole(part=runner, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
-                 material=SEAT_MATERIAL_FIGURE, cause=cause),
+                 material=SEAT_MATERIAL_FIGURE, cause=cause, target=runner_target),
         SeatRole(part=principal, role=SEAT_ROLE_TACET if principal_tacet else role,
                  klass=SEAT_CLASS_PRINCIPAL, material=SEAT_MATERIAL_REST if principal_tacet else material,
-                 cause=cause))
+                 cause=cause, target=principal_target))
     return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.part)), principal_family=family,
                        strike_rule=strike, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
                        drawn_at_bar=drawn_at_bar)

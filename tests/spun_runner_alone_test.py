@@ -15,7 +15,9 @@ Pinned here on hand-built two-bar spans in C major (dto_builders; no compose), e
   (`spun_dialogue._walk_lanes`) is never reached -- while the SAME span sounding is refused by that read
   (must-reject);
 - refusals (E007): a span with no planned texture; a develop span with no register trajectory at `figure_seat`
-  (the seat's own subject, moved there from `pair_seats_at`); a T `spun_parallel` span, whose figure opens on
+  (the seat's own subject, moved there from `pair_seats_at`), and since the parts core's K4 ANY span with none,
+  at `figure_seat` and at `span_frame.fig_register_target` (the seat-target fallback it once took is gone: the
+  planner owns the figure's octave); a T `spun_parallel` span, whose figure opens on
   the root for its shadow's sake, which the runner-alone render does not reproduce; and a companion seed into a T
   span (prelude_voices.md S10 S1.5a: nothing threads into a T span), at `render_spun_span` and at the delegate --
   while the same span unseeded renders, closing its runner alone.
@@ -28,9 +30,8 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, Note, Scoring
 from common.domain_lane import WindowLane
-from common.domain_span_texture import seated_texture
 from common.peer_grammar import PeerBarGrammar
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
@@ -40,7 +41,7 @@ from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import render_spun_span
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import span_roles
+from register.span_frame import fig_register_target, span_roles
 from register.support_seat import figure_seat
 
 _BAR: Fraction = Fraction(1)
@@ -99,9 +100,7 @@ def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DO
              _EMPTY_DOOR: {}, _NO_DOOR: None}[door]
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
-    return replace(pinned, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family=family,
-        cause="solo" if tacet else "spin", principal_tacet=tacet))
+    return a_textured(spec=pinned, scoring=_SCORING, tacet=tacet)
 
 
 def _notes(spec: FigurationSpec, *, grid: str = _TONIC, seed: CompanionSeed = NO_SEED) -> list[Note]:
@@ -179,15 +178,46 @@ def check_figure_seat_refuses_a_develop_span_with_no_trajectory() -> None:
     window's seat, as it is the pair's figure half -- refuses a develop span carrying no register trajectory; the
     same span with its trajectory seats (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
-    up, down = cell_reach(_CELL.intervals)
-    seat = dict(slot=a_slot(), bar=1, roles=roles, frame_key="C", fig_inst=_SCORING.assignments[0], up=up,
-                down=down)
-    assert key_pos_midi("C")(figure_seat(spec=replace(spec, spun_develop="descend"), **seat)) == 72, (
+    assert key_pos_midi("C")(figure_seat(spec=replace(spec, spun_develop="descend"), **_seat_args())) == 72, (
         "a develop span with its trajectory seats the figure's root at the planned 72")
     bare = replace(spec, spun_develop="descend", gait_variant=replace(spec.gait_variant, register_targets=()))
     with pytest.raises(AssertionError, match="sets spun_develop='descend' but carries no register trajectory"):
-        figure_seat(spec=bare, **seat)
+        figure_seat(spec=bare, **_seat_args())
+
+
+def _seat_args() -> dict[str, object]:
+    """`figure_seat`'s window arguments for the tonic bar 1 of a soprano-led span on the keyboard."""
+    up, down = cell_reach(_CELL.intervals)
+    return dict(slot=a_slot(), bar=1, frame_key="C", fig_inst=_SCORING.assignments[0], up=up, down=down)
+
+
+_NO_TRAJECTORY: str = re.escape(
+    "the span at bar 1 carries no figure register trajectory: every span of a spun Form is stamped by "
+    "planner.figure_register_trajectory.stamp_figure_register before it is seated")
+
+
+@pytest.mark.parametrize("variant", ["empty", "none"])
+def check_figure_seat_refuses_any_span_with_no_trajectory(variant: str) -> None:
+    """Must-reject (K4): a span with no develop mode and no register trajectory -- an empty one, or no gait variant
+    at all -- is refused at the seat, where it once fell back to its rank's fixed target and seated off the plan.
+    The accept half: the same span with its trajectory seats at the planned 72 (the check above)."""
+    spec = _span(family="spun_dialogue", tacet=True)
+    bare = replace(spec, gait_variant=None if variant == "none" else replace(spec.gait_variant, register_targets=()))
+    with pytest.raises(AssertionError, match=_NO_TRAJECTORY):
+        figure_seat(spec=bare, **_seat_args())
+
+
+def check_fig_register_target_reads_the_plan_and_refuses_a_span_without_one() -> None:
+    """The figure's per-bar target is the trajectory's own entry for the absolute bar (bar 2 reads the second);
+    a span with none is refused by name, and a bar past the trajectory is a planner bug, refused too."""
+    spec = replace(_span(family="spun_dialogue", tacet=True), gait_variant=a_variant(register_targets=(70, 65)))
+    assert [fig_register_target(spec=spec, bar=bar) for bar in (1, 2)] == [70, 65]
+    with pytest.raises(AssertionError, match=_NO_TRAJECTORY):
+        fig_register_target(spec=replace(spec, gait_variant=a_variant()), bar=1)
+    with pytest.raises(AssertionError, match=_NO_TRAJECTORY):
+        fig_register_target(spec=replace(spec, gait_variant=None), bar=1)
+    with pytest.raises(AssertionError, match="bar 3 has no figure register target"):
+        fig_register_target(spec=spec, bar=3)
 
 
 def check_a_seed_into_a_tacet_span_is_refused() -> None:

@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_nvoice_seats as cs  # noqa: E402
 from axis_draw.axis_artefact import CorpusStampFields  # noqa: E402
 from common.constants import INSTRUMENTS_DIR  # noqa: E402
+from common.seat_targets_load import load_seat_target_table  # noqa: E402
 from playability.playability_schema_loader import load_instrument_reach  # noqa: E402
 
 ALL_PCS = frozenset(range(12))
@@ -160,6 +161,25 @@ def check_the_census_reach_is_the_inner_seat_reach_the_plan_reads() -> None:
     assert {a.span for a in ctx_reach.actuators} == {cs.R8_HAND_SPAN}
     assert {a.span for a in load_instrument_reach(INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
         cs.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
+
+
+def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:
+    """R6(a) (nvoice_parts.md S3.3, K4): the runner's home is its seat target plus the develop lift, the principal's
+    its seat target lifted above a bass runner -- 64 / 52 under a top runner, 52 / 76 under a bass runner, read here
+    off the prelude preset's seat-target file (never restated) on the census formation, whose inner part has none.
+    Falsifiable against a home that dropped the lift (bass runner: 64) or read the rank the wrong way round."""
+    ctx = cs.build_context(cs.load_frame())
+    table = load_seat_target_table(name="ear_approved_2v")
+    first, foundation = dict(table.targets)["first_in_order"], dict(table.targets)["foundation"]
+    assert ctx.seats.by_part == (first, None, foundation)
+    movement, chord = ctx.frame.movements[0], cs.chords("C")[0]
+    homes = {}
+    for lead in (cs.LEAD_TOP, cs.LEAD_BASS):
+        roles = cs.roles_for(lead, "C", ctx.scoring)
+        homes[lead] = (cs.runner_home(cs.R6_EAR, roles, movement, chord, ctx.scoring, 0, 0, "state", ctx.seats),
+                       cs.principal_home(cs.R6_EAR, roles, movement, ctx.seats))
+    assert homes == {cs.LEAD_TOP: (first, float(foundation)),
+                     cs.LEAD_BASS: (foundation, float(first + table.principal_lift))}
 
 
 def check_every_r7_option_is_censused_once() -> None:

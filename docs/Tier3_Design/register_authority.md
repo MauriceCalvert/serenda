@@ -311,7 +311,10 @@ asserts `home ± half_width ⊂ band`.
 This replaces, as the single source: the two divergent register-target models (§1.3 items 1-2),
 the module-local constants `FIGURATION_UPPER/LOWER_TARGET_MIDI` 64/52, `GAIT_MELODY_TARGET_MIDI`
 67, `SUBJECT_MIDI_FLOOR` 53, `_ARIOSO_BASS_TARGET_MIDI` (§1.3 item 7), and the exordium's YAML
-re-read. The frame is *where the ear's
+re-read. *(As built, 2026-09-29: the frame did not absorb the seat targets. 64/52 and the bass-led lift
+12 left the constants at the N-voice parts core's K4 as FORM data, `data/seat_targets/ear_approved_2v.yaml`,
+read by part through `register.span_frame.seat_target` -- `nvoice_parts.md` §3.3; the gait's 67/52 stay
+constants until its K11. The home-space note below is why they are not frame homes.)* The frame is *where the ear's
 standing rulings live*: a bass-led carrier lives IN THE BASS (#0244 — the home centres encode
 it); the apex happens once and late (Bob; climax_placement); the close has a floor (Bob Q4).
 
@@ -360,7 +363,8 @@ one class among several, drawn at corpus frequency — not the schema.
 
 **Home space, and the clearance constraint (pre-mortem).** The drawn homes are **per-bar
 sounding-centre space** (what the 54.0/71.5 measurement measures); the deleted constants
-64/52/67 were **root-anchor seat targets** — a different space, ~7.5 st apart for the treble,
+64/52/67 were **root-anchor seat targets** (and stay seat targets: 64/52 Form data since the parts core's K4,
+67 at K11 -- see above) — a different space, ~7.5 st apart for the treble,
 bridged by the cell's contour reaching up from its root. Each family's home→seat conversion
 goes through the existing seat-window/cell-reach machinery (the same conversion the apex check
 specifies); an S2 prediction pins it: per-bar sounding centres of unchanged spans are

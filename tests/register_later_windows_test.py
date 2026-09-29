@@ -14,7 +14,8 @@ import pytest
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from common.domain_register_ledger import SeamRow
-from common.testing.dto_builders import a_scoring, a_textured, a_variant
+from common.domain_plan import GaitVariant
+from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
 from common.voice_layout import from_scoring
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_lanes import plan_lanes, stamp_lanes
@@ -29,7 +30,7 @@ from planner.register_trace import register_plan_lines
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import span_roles
+from register.span_frame import seat_target, span_roles
 from register.support_seat import pair_seats_at, support_target
 
 _BL = Fraction(1)
@@ -55,12 +56,18 @@ def _grid() -> HarmonicGrid:
 Setup = tuple[Scoring, list[FigurationSpec], RegisterFrame, tuple[RegisterEvent, ...]]
 
 
+def _planned(lead_part: int) -> GaitVariant:
+    """The figure register trajectory of a span led by *lead_part*, stamped flat at its runner's seat target over
+    the whole piece: the octave the planner hands the seat (K4: a span with none is refused at `figure_seat`)."""
+    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, runner=lead_part),) * _TOTAL)
+
+
 def _setup(*, lead_part: int = 0) -> Setup:
     scoring = a_scoring()
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
-                                           progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=a_variant(),
-                                           lead_part=lead_part), scoring=scoring)]
+                                           progression=(1, 4, 5, 1), spun_cell=_CELL,
+                                           gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
                              total_bars=_TOTAL, bar_length=_BL)

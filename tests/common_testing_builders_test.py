@@ -31,6 +31,7 @@ from episode.solver_types import SolverConfig, SolverResult
 from playability.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile
 from humanisation.target import RenderTarget
+from common.domain_seat_targets import SeatTargets
 from common.testing import dto_builders as db
 from common.testing import service_builders as sb
 
@@ -50,6 +51,7 @@ def check_every_builder_constructs_its_declared_dto() -> None:
         (db.a_episode_spec(), EpisodeSpec),
         (db.a_figuration_spec(), FigurationSpec),
         (db.a_textured(spec=db.a_figuration_spec(), scoring=db.a_scoring()), FigurationSpec),
+        (db.a_seat_targets(), SeatTargets),
         (db.a_cadence_spec(), CadenceSpec),
         (db.a_variant(), GaitVariant),
         (db.a_zones(), SubjectZones),

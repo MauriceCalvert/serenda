@@ -16,8 +16,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, Note, Scoring
 from common.domain_lane import WindowLane
-from common.domain_span_texture import seated_texture
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
@@ -47,8 +46,7 @@ def _span(*, family: str) -> FigurationSpec:
     lanes = {roles.walk_voice: {(bar, 0): WindowLane(target=_C3, lo=29, hi=89, derived=False) for bar in (1, 2)}}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
-    return replace(pinned, texture=seated_texture(runner=roles.fig_voice, principal=roles.walk_voice,
-                                                  family=family, cause="spin", principal_tacet=False))
+    return a_textured(spec=pinned, scoring=_SCORING)
 
 
 def _walk_bar_one(render: SpunSpanRender) -> list[Note]:

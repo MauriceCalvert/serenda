@@ -25,7 +25,7 @@ from common.constants_two_voice_texture import SOLO_LOWER_VOICE_PIECE_SHARE
 from common.domain import GestureCell, Scoring
 from common.domain_owner_schedule import of_bars
 from common.formation_load import load_formation
-from common.testing.dto_builders import a_brief, a_scoring
+from common.testing.dto_builders import a_brief, a_scoring, a_seat_targets
 from common.voice_layout import VoiceLayout
 from composition_model.device_schedule_solo import solo_lead_part
 from device_schedule.device_schedule_device_isa import _spin, realise_device
@@ -153,7 +153,8 @@ def _planned(owners: tuple[int, ...]) -> tuple:
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
                   owners=owners, foundation=_FOUNDATION, develop_plan=None)
     schedule = of_bars(first_bar=1, owners=list(owners), causes=["solo"] * len(owners))
-    return tuple(plan_texture(figurations=specs, owners=schedule, scoring=_scoring(), base_subdivision=4))
+    return tuple(plan_texture(figurations=specs, owners=schedule, scoring=_scoring(), base_subdivision=4,
+                              seat_targets=a_seat_targets()))
 
 
 def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
@@ -175,7 +176,7 @@ def check_a_solo_span_with_no_planned_tacet_seat_is_refused_by_the_trace() -> No
         op_line(recipe=_solo_recipe(), specs=bare, from_key="C", to_key="C", formation=_FORMATION)
     sounding = tuple(plan_texture(figurations=list(bare), scoring=_scoring(), base_subdivision=4,
                                   owners=of_bars(first_bar=1, owners=list(_BASS_SLICE),
-                                                 causes=["spin"] * 2)))
+                                                 causes=["spin"] * 2), seat_targets=a_seat_targets()))
     with pytest.raises(AssertionError, match="seats no voice tacet"):
         op_line(recipe=_solo_recipe(), specs=sounding, from_key="C", to_key="C", formation=_FORMATION)
 

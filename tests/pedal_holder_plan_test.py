@@ -6,7 +6,9 @@ name -- M010), over the first seeds whose plans hold a pedal span on every Form 
 (the pedal is a drawn device and the drone a 7% class, so the seeds are searched for, never named): every
 pedal span's `holder_by_bar` equals `draw_companion` at the Locus written out by hand from the SpanRecipe
 `build_resolved_plan` gives the span -- the Locus the render drew at before C6 -- and it records that recipe's
-phrase index and its own start bar. The chromatic probe's one-span plan draws at the index its plan gives.
+phrase index and its own start bar. The chromatic probe's one-span plan draws at the index its plan gives, and
+seats its parts at the seat targets it names, resolved on its scoring's formation (nvoice_parts.md S3.3, K4): a
+scoring carrying no formation is refused, and the render seats the holder's pedal off the principal's target.
 
 The render READS the plan: two plans of one span differing only in their holders sound different holders, and
 the stall detector is handed exactly the bars whose planned holder walks. A pedal span leaves no companion close
@@ -21,9 +23,11 @@ from fractions import Fraction
 import pytest
 
 from common.constants import FIGURE_FAMILY_PEDAL
-from common.domain import FigurationSpec, Note
+from common.domain import FigurationSpec, Note, Scoring
 from common.domain_span_texture import SpanTexture
+from common.seat_targets_load import load_seat_target_table
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot
+from common.testing.scoring_builders import a_keyboard_scoring
 from common.testing.spun_plans import SpunPlan, spun_path_forms, spun_plans
 from realizer import realize_emit
 from realizer.companion_state import EMPTY_COMPANION_STATE, NO_SEED, SEEDED, CompanionSeed
@@ -39,6 +43,8 @@ from realizer.seam_carry import empty_carry
 _MAX_SEED: int = 40
 _BARS: int = 4                    # the probe fixtures' span length
 _BAR: Fraction = Fraction(1)      # a 4/4 bar in whole-note units
+# The probe's scoring: the two-part keyboard, carrying the formation its seat targets resolve on (K4).
+_SCORING: Scoring = a_keyboard_scoring()
 
 
 def _drawn(*, phrase_index: int, spec: FigurationSpec, base_subdivision: int) -> tuple[str, ...]:
@@ -94,7 +100,7 @@ def check_the_probe_draws_each_region_at_its_one_span_plans_index() -> None:
     """Two regions of one probe: each is its own one-span plan, so each draws at that plan's index (0) and its
     own start bar -- never at its position among the regions."""
     for spec in (a_figuration_spec(start_bar=1, bars=3), a_figuration_spec(start_bar=4, bars=5, from_key="Am")):
-        claimed, resolved = authored_plan(spec=spec, scoring=a_scoring())
+        claimed, resolved = authored_plan(spec=spec, scoring=_SCORING)
         recipe = resolved.span_recipes[spec.start_bar]
         texture = claimed.texture
         assert texture is not None and (texture.phrase_index, texture.drawn_at_bar) == (0, spec.start_bar), texture
@@ -102,18 +108,35 @@ def check_the_probe_draws_each_region_at_its_one_span_plans_index() -> None:
         assert texture.principal_family == FIGURE_FAMILY_PEDAL
 
 
+def check_the_probe_seats_its_parts_at_the_seat_targets_it_names() -> None:
+    """The probe's runner (the first part) at the first part's seat target, its holder (the foundation) at the
+    foundation's, unlifted below the runner -- the shipped file's values, read off the file (never restated)."""
+    table = load_seat_target_table(name="ear_approved_2v")
+    claimed, _resolved = authored_plan(spec=a_figuration_spec(start_bar=1, bars=_BARS), scoring=_SCORING)
+    assert claimed.texture is not None and (claimed.texture.runner, claimed.texture.principal) == (0, 1)
+    assert (claimed.texture.runner_target, claimed.texture.principal_target) == (
+        dict(table.targets)["first_in_order"], dict(table.targets)["foundation"])
+
+
+def check_the_probe_refuses_a_scoring_with_no_formation() -> None:
+    """Must-reject (K4): the probe's seat targets resolve on the scoring's formation, so a hand-built scoring
+    carrying none is refused by name, never seated off a guessed one."""
+    with pytest.raises(AssertionError, match="resolve on the piece's formation, but this scoring carries none"):
+        authored_plan(spec=a_figuration_spec(start_bar=1, bars=_BARS), scoring=a_scoring())
+
+
 # ---- the render reads the plan -------------------------------------------------------------------------------
 
 def _probe(holders: tuple[str, ...]) -> tuple[FigurationSpec, ResolvedPlan]:
     """The probe's one-span plan over bars 1-4 with its holders replaced by *holders*."""
-    spec, resolved = authored_plan(spec=a_figuration_spec(start_bar=1, bars=_BARS), scoring=a_scoring())
+    spec, resolved = authored_plan(spec=a_figuration_spec(start_bar=1, bars=_BARS), scoring=_SCORING)
     assert spec.texture is not None
     return dataclasses.replace(spec, texture=dataclasses.replace(spec.texture, holder_by_bar=holders)), resolved
 
 
 def _render(spec: FigurationSpec, resolved: ResolvedPlan, seed: CompanionSeed = NO_SEED) -> list[Note]:
     notes, state = realize_span(
-        spec=spec, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
+        spec=spec, resolved=resolved, scoring=_SCORING, bar_length=_BAR, metre=(4, 4),
         harmonic_grid=a_grid(slots=(a_slot(end=_BARS * _BAR),)), carry=empty_carry(voice_count=2), seed=seed)
     assert state == EMPTY_COMPANION_STATE, "a pedal span leaves no companion close (S1.5a: spun to spun only)"
     return notes
@@ -130,6 +153,20 @@ def check_the_render_sounds_the_planned_holder_not_its_own_draw() -> None:
     walk_line = [(n.onset, n.duration, n.pitch) for n in _render(walked, resolved) if n.voice == holder]
     assert drone_line != walk_line, drone_line
     assert len({pitch for _o, _d, pitch in drone_line}) == 1, drone_line
+
+
+def check_the_render_seats_the_pedal_off_the_principals_seat_target() -> None:
+    """The drone holder re-strikes the pedal, seated nearest the texture's PRINCIPAL seat target (K4: realize_span
+    reads the seat, not a fixed rank target): the same plan with that target an octave higher sounds its drone an
+    octave higher. Falsifiable against a render that seats the pedal off a constant: both drones would agree."""
+    droned, resolved = _probe((HOLDER_DRONE,) * _BARS)
+    assert droned.texture is not None
+    holder = droned.texture.principal
+    lifted = dataclasses.replace(droned, texture=dataclasses.replace(droned.texture, seats=tuple(
+        dataclasses.replace(s, target=s.target + 12) if s.part == holder else s for s in droned.texture.seats)))
+    low = {n.pitch for n in _render(droned, resolved) if n.voice == holder}
+    high = {n.pitch for n in _render(lifted, resolved) if n.voice == holder}
+    assert len(low) == 1 and high == {pitch + 12 for pitch in low}, (low, high)
 
 
 def check_the_stall_detector_is_handed_the_walking_bars(monkeypatch: pytest.MonkeyPatch) -> None:

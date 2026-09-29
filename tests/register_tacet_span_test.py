@@ -18,9 +18,10 @@ from common.constants_texture import OWNER_CAUSE_SPIN
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterFrame
 from common.domain_span_texture import seated_texture
-from common.testing.dto_builders import a_scoring, a_textured
+from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
 from planner.register_frame_draw import draw_frame
 from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
+from register.span_frame import seat_target
 
 _BL = Fraction(1, 2)
 _BARS = 4
@@ -42,9 +43,12 @@ def _frame() -> RegisterFrame:
     return draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=_BARS, seed=3)
 
 
-def _spec(*, start_bar: int) -> FigurationSpec:
+def _spec(*, start_bar: int, runner: int = _FIG) -> FigurationSpec:
+    """A two-bar spun span, its figure register trajectory stamped flat at *runner*'s seat target (the plan seats
+    the runner's roots off it, `runner_roots` -> `figure_seat`, which refuses a span with none since K4)."""
+    target = seat_target(seats=a_seat_targets(), part=runner, runner=runner)
     return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", lead_voice=0, progression=(1, 4),
-                          spun_cell=_CELL)
+                          spun_cell=_CELL, gait_variant=a_variant(register_targets=(target,) * _BARS))
 
 
 def _spans(*, figurations: list[FigurationSpec]) -> tuple[DPSpan, ...]:
@@ -85,7 +89,10 @@ def check_the_walk_scripted_is_the_textures_principal_not_the_rank_roles_walk() 
     it (`span_frame.texture_roles`), never the rank roles' walk. A span the rank roles would lead from v0 (walk v1)
     carrying a texture that seats v1 runner and v0 principal scripts v0, one node per bar. Falsifiable against a
     builder that still read the rank roles: it scripts v1."""
+    seats = a_seat_targets()
     swapped = seated_texture(runner=_WALK, principal=_FIG, family=FIGURE_FAMILY_DIALOGUE,
-                             cause=OWNER_CAUSE_SPIN, principal_tacet=False)
-    spec = replace(_spec(start_bar=1), figure_family=FIGURE_FAMILY_DIALOGUE, texture=swapped)
+                             cause=OWNER_CAUSE_SPIN, principal_tacet=False,
+                             runner_target=seat_target(seats=seats, part=_WALK, runner=_WALK),
+                             principal_target=seat_target(seats=seats, part=_FIG, runner=_WALK))
+    spec = replace(_spec(start_bar=1, runner=_WALK), figure_family=FIGURE_FAMILY_DIALOGUE, texture=swapped)
     assert [(span.bars, span.voices) for span in _spans(figurations=[spec])] == [((1,), (_FIG,)), ((2,), (_FIG,))]

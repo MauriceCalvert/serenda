@@ -27,7 +27,7 @@ import nvoice_s1_3_reporter as reporter  # noqa: E402
 from nvoice_plan_read import DONE, plan_read  # noqa: E402
 from common.domain import GestureCell, Instrument, Scoring  # noqa: E402
 from common.testing.dto_builders import (a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot,  # noqa: E402
-                                         a_variant)
+                                         a_textured, a_variant)
 from common.voice_layout import from_scoring  # noqa: E402
 from planner.register_principal_clearance import principal_runner_hook, runner_roots  # noqa: E402
 from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, seat_windows, voice_candidates,  # noqa: E402
@@ -48,12 +48,13 @@ def _span(cands: tuple[int, ...], *, rows: tuple[str, ...] = (), bar: int = 1) -
 
 
 def _walk(*, fig_target: int, walk_hand: Instrument | None = None) -> tuple[plan_layer.WalkBar, Scoring]:
-    """One soprano-led spun bar over a C chord, the figure planned at *fig_target*, the walk on v1."""
+    """One soprano-led spun bar over a C chord, the figure planned at *fig_target*, the walk on v1, its texture
+    planned (the walk's home is its principal seat target, K4)."""
     base = a_scoring()
     scoring = base if walk_hand is None else dataclasses.replace(
         base, assignments={0: base.assignments[0], 1: walk_hand})
-    spec = dataclasses.replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(
-        register_targets=(fig_target,))), spun_cell=CELL, figure_family="spun_gesture")
+    spec = a_textured(spec=dataclasses.replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(
+        register_targets=(fig_target,))), spun_cell=CELL, figure_family="spun_gesture"), scoring=scoring)
     roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
     runners = runner_roots(spec=spec, roles=roles, scoring=scoring, grid=a_grid(), bar_length=Fraction(1))
     return plan_layer.WalkBar(spec=spec, roles=roles, slot=a_slot(), runners=runners, n_windows=1), scoring
@@ -100,11 +101,11 @@ def check_the_render_set_diagnostic_is_the_render_seat_set() -> None:
     cands, home, windows = plan_layer.render_set_walk(walk, bar=1, scoring=scoring)
     assert cands == (36, 48, 60) and windows == seat_windows(candidates=cands, reach=_DEFAULT_REACH,
                                                              inst=scoring.assignments[1])
-    head, _home, _windows = voice_candidates(voice=1, home_centre=walk_home_centre(roles=walk.roles),
+    head, _home, _windows = voice_candidates(voice=1, home_centre=walk_home_centre(spec=walk.spec),
                                              reach=_DEFAULT_REACH, frame_key="C", scoring=scoring)
     assert set(head) < set(cands) and min(cands) <= home <= max(cands)
     walk, scoring = _walk(fig_target=72, walk_hand=a_instrument(name="lh", sounding_low=55, sounding_high=77))
-    assert walk_home_centre(roles=walk.roles) < 60, "fixture: the walk home lies under the set"
+    assert walk_home_centre(spec=walk.spec) < 60, "fixture: the walk home lies under the set"
     assert plan_layer.render_set_walk(walk, bar=1, scoring=scoring)[:2] == ((60, 72), 60)
 
 

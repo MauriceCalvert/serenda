@@ -75,14 +75,17 @@ RQ3, until S1.1a put prelude_arch on the register plan; a texture preset without
 **LAYER 2 — ROLE: `SpanRoles`** (in `figuration_span_frame.py` so it may read the
 `FIGURATION_*_TARGET_MIDI`; built FROM a VoiceLayout). Replaces `_LineRoles`, **keeps the
 field names** `fig_voice/walk_voice/fig_is_upper/fig_target/walk_target` so the untouched
-families (chromatic/scalar/bariolage/chordal/walk) need no change. `for_figuration(spec, layout)`:
+families (chromatic/scalar/bariolage/chordal/walk) need no change. *(Since the parts core's K4 `SpanRoles`
+is `fig_voice/walk_voice/fig_is_upper` only: the targets and the `FIGURATION_*_TARGET_MIDI` read left it,
+and a part's seat target is the Form's data, `register.span_frame.seat_target` -- nvoice_parts.md §3.3.)*
+`for_figuration(spec, layout)`:
 - `soprano` (since K3: a `lead_part` on the layout's top seat, or none): fig=`top`, walk=`bass`,
   fig_is_upper=True. **If `spec.held_inner`** the held
   fill occupies `inner[0]` and the walk STAYS `bass` — so at vc3 fig=0/fill=1/walk=2, and
   the current `replace(roles, walk_voice=_BASS_VOICE)` hack in `figuration_arpeggio.py`
   **dissolves** (the frame over vc3 already returns walk=bass=2).
 - `bass` (bass-leads; since K3: a `lead_part` on the bass seat): fig=`bass`, walk=`top`, targets
-  swapped. Invariant: role is keyed to `lead_part` (the span's owner part, a part index; `lead_role`
+  swapped (until K4, above). Invariant: role is keyed to `lead_part` (the span's owner part, a part index; `lead_role`
   until the parts core's K3, nvoice_parts.md S4.1), **never** hardwired to register; a part on an
   inner seat names no rank and is refused.
 

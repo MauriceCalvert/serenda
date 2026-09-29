@@ -34,7 +34,8 @@ from register.seat_window import fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
 from register.span_frame import SpanRoles, fig_register_target
 
-# The walk voice's HOME -- its role target, plus BASS_LED_SUPPORT_LIFT when bass-led -- is the register
+# The walk voice's HOME -- its principal seat target, the Form's lifted when bass-led (`span_frame.seat_target`,
+# data/seat_targets/) -- is the register
 # DP's (`planner.register_script_costs`, register_authority_specs.md S13.7). The seat never reads that
 # home: it reads the LANE the DP solved from it (`support_target`). The plan-less target that added the
 # lift here was deleted at S1.1a (prelude_voices.md S10), when prelude_arch, its last reader, joined
@@ -111,7 +112,7 @@ def support_seats(*, slot: HarmonicSlot, frame_key: str, sup_inst: Instrument, b
     return seats
 
 
-def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key: str,
                 fig_inst: Instrument, up: int, down: int) -> int:
     """The figure root's seat (a diatonic position in *frame_key*) for the window's chord: the octave nearest the
     planner's per-bar target (`fig_register_target`) whose cell fits the figure's seat window -- EXACT where a
@@ -128,7 +129,7 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: Sp
     )
     max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     return voice_base_pos(
-        slot=slot, frame_key=frame_key, target_midi=fig_register_target(spec=spec, roles=roles, bar=bar),
+        slot=slot, frame_key=frame_key, target_midi=fig_register_target(spec=spec, bar=bar),
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high)
 
 
@@ -216,7 +217,7 @@ def pair_seats_at(
     the one seat arithmetic, for a caller that states the target itself: the planner deriving a split
     bar's later-window seat from the bar's own walk seat before any lane is stamped
     (`planner.register_later_windows`, prelude_voices.md S10 C12)."""
-    fig_base: int = figure_seat(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key,
+    fig_base: int = figure_seat(slot=slot, spec=spec, bar=bar, frame_key=frame_key,
                                 fig_inst=fig_inst, up=up, down=down)
     sup_octave: int = support_octave(
         seats=support_seats(slot=slot, frame_key=frame_key, sup_inst=sup_inst, bar=bar), target_midi=sup_target,

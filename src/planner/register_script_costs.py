@@ -22,8 +22,7 @@ from fractions import Fraction
 
 from dataclasses import dataclass, field
 
-from common.constants import (BASS_LED_SUPPORT_LIFT, CHROMATIC_RAISE_SEMITONES,
-                              DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST)
+from common.constants import CHROMATIC_RAISE_SEMITONES, DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Instrument, Scoring)
 from common.domain_register import RegisterFrame
@@ -33,7 +32,7 @@ from planner.episode_band_seats import episode_bands
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from register.seat_window import fig_seat_window
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import SpanRoles, texture_roles
+from register.span_frame import texture_roles
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
@@ -110,11 +109,15 @@ def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tupl
     return min(max(round(home_centre) - _reach_semitones(reach[0] - reach[1]) // 2, min(candidates)), max(candidates))
 
 
-def walk_home_centre(*, roles: SpanRoles) -> float:
-    """The figuration WALK's home in sounding-centre space: `walk_target`, plus BASS_LED_SUPPORT_LIFT when the walk
-    is the upper voice -- the ear-tuned, known-clear register (operator ruling 2026-08-27, `_figuration_bars`).
-    Stated once for every reader of a walk span's home (the S1.3 reporter's render-set diagnostic too)."""
-    return float(roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT))
+def walk_home_centre(*, spec: FigurationSpec) -> float:
+    """The figuration WALK's home in sounding-centre space: its planned texture's PRINCIPAL seat target, the
+    Form's target lifted by the principal lift when the walk is the upper line (`register.span_frame.seat_target`,
+    S3.3) -- the ear-tuned, known-clear register (operator ruling 2026-08-27, `_figuration_bars`). Stated once for
+    every reader of a walk span's home (the S1.3 reporter's render-set diagnostic too)."""
+    assert spec.texture is not None, (
+        f"the span at bar {spec.start_bar} carries no planned texture, so its walk has no seat target; every span "
+        f"of a spun Form is stamped by planner.texture_plan before the register plan (L021)")
+    return float(spec.texture.principal_target)
 
 
 def seat_windows(*, candidates: tuple[int, ...], reach: tuple[int, int],
@@ -156,7 +159,7 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     walk = roles.walk_voice
     if fg.texture.runner_alone:
         return tacet_nodes(fg=fg)
-    walk_home = walk_home_centre(roles=roles)
+    walk_home = walk_home_centre(spec=fg)
     runners = (runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid, bar_length=bar_length)
                if fg.spun_cell is not None else None)
     out: list[DPSpan] = []

@@ -579,7 +579,10 @@ Today:
 - `GAIT_MELODY_TARGET_MIDI = 67` for the dance melody, and 52 for the dance bass (`gait/gait_span.py:80-89`).
 
 **They move to the FORM's data, keyed by the formation's part names.** They never go into the formation: a seat
-target is a Form fact (the prelude's 64/52 and the dance's 67 are different Forms on one formation).
+target is a Form fact (the prelude's 64/52 and the dance's 67 are different Forms on one formation). **As built at
+K4:** keyed by owner SELECTOR, not part name, so one preset serves keyboard_2 and duo_2 (S10.6 item 45); the
+numbers stated once in `data/seat_targets/ear_approved_2v.yaml`, which the presets and the chromatic probe name
+(item 47); the lift by part order until `partner_side` (item 46); the gait's values stay K11's (item 51).
 - The spun path's texture preset gains `seat_targets: {upper: 64, lower: 52}` and `principal_lift: 12`, and names
   the formation it is written for (`formation: keyboard_2`). The loader refuses a part name the formation lacks.
 - The periodic Form's gait data gains `seat_targets: {melody: {upper: 67}, bass: {lower: 52}}`.
@@ -1432,7 +1435,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | S06, S09, S10, S11, S25 owner literals (pedal, develop, spin, migration, solo) | K2 | preset selectors over formation data (§4.1) |
 | S13, S14, S15, S17, S18 figure side, `figure_is_bass`, `fig_is_upper` | K3 | `partner_side()`; "bass figure" = the runner is the foundation |
 | S16, S28-S33 side clearance in the spun families | K5 (restated), T1 (`free` for secondaries in a home group) | side contract from `partner_side` |
-| S19 figure trajectory `fig_target`; S20 64/52, lift, rank map; S21 walk home keyed on `fig_is_upper` | K4 | `seat_target(part, role, frame)` from the Form's `seat_targets` (§3.3); constants and rank map deleted |
+| S19 figure trajectory `fig_target`; S20 64/52, lift, rank map; S21 walk home keyed on `fig_is_upper` | K4 | `seat_target(part, role, frame)` from the Form's `seat_targets` (§3.3); constants and rank map deleted (built at K4 as `seat_target(seats, part, runner)` over the named seat-target file; the targets carried on the texture's seats; S10.6 items 45-51) |
 | S22 the scoring builders; S23 `body or name`; S24 monophonic `body=name` (`driver_scoring.py:128`); S93 `RIGHT_HAND`/`LEFT_HAND` gate | K1 | `scoring_from_formation`; body from `PartSpec.body`; hand names only in data |
 | S26 texture plan two seats; S27 `SpanTexture` one runner + one principal | K3 (keyed by part), A3b (co-runner live), T1 (secondaries live) | seats over all parts (built at K3b: keyed by part, the principal by `Formation.principal_of`; S10.6 items 41, 43) |
 | S34 A1 principal clearance; S36 `_pair_rows` index order; S37 order row a<b | K5 | `order_pairs()` only |
@@ -1782,6 +1785,13 @@ or left for him because only his ear or his ruling can settle it.
 | 42 | How the render and the post-texture planner read the texture (S03, S78, S79; S2.14) | **`span_frame.texture_roles(spec)`**: the SpanRoles binding built from `texture.runner` / `principal` (the runner on the TOP rank iff it has the lower part index, L004), so the K4 targets and K5 side readers keep their fields. Read by the register events, lanes, later windows, seam ledger and script costs, the companion seed, and the pedal, spun and dialogue renders. The four readers that run before `plan_texture` (the hand-over bars, the figure register trajectory, the cell seats, the arch's phase trace) keep `span_roles` on `lead_part`, the same part. |
 | 43 | The texture's words (S27) | **Keyed by part**: `SeatRole.part`, `SpanTexture.tacet_parts`, `seated_texture(runner=, principal=)`; `sounding_secondaries` names the seats the render guard refuses (S2.14: secondaries are planned from T1 and rendered from S3a). The spun render keys its lines by every seated part (A9), runner and principal first. |
 | 44 | `domain_formation.py` at its M008 cap | **Split**: `PartBinding` / `FormationBinding` moved to `common/domain_formation_binding.py` (no re-export), so the formation's pair queries (`principal_of` now, `partner_side` at K5/K7) stay on `Formation` as S4.5 places them. |
+| 45 | Seat targets keyed by part NAME (S3.3) or by selector? | **By owner selector** (`first_in_order`, `foundation`), item 28's reason: the SD set runs the same presets on duo_2 (`line_1`/`line_2`), where part-name keys would refuse or fall through and move its notes. A selector-keyed file resolves on any formation (`SeatTargetTable.on`); two selectors naming one part (a one-part formation) must agree or it is refused. |
+| 46 | S3.3's lift "when the part is principal ABOVE a runner in its body" | **Above the runner by part order (L004), any body, until `partner_side`** (K5/K7): today's rule, and the one `texture_roles` reads. "In its body" would drop the lift on duo_2's bass-led spans (76 -> 64) and move SD; a distinct-body principal's side comes from geometry when the home windows land. |
+| 47 | One home for 64/52/12 | **`data/seat_targets/ear_approved_2v.yaml`**, named by the three spun presets (`seat_targets:`) and the chromatic probe's authored plan: stated once (L017), the presets naming, never restating (RQ2). New family `data/seat_targets/` with its readme and loader (`common/seat_targets_load.py`, `common/domain_seat_targets.py`). |
+| 48 | How a Form's targets reach readers that hold only a span | **On the planned texture's seats** (`SeatRole.target`: `runner_target`, `principal_target`, stamped by `plan_texture` and the authored plan) for the post-texture readers (the DP's walk home, the pedal render's runner and holder); **handed explicitly** to the figure trajectory, which runs before the texture (`stamp_figure_register(seat_targets=)`). `SpanRoles` drops `fig_target` / `walk_target`. |
+| 49 | S3.3's "otherwise derive from the drawn home" | **Refused until the home windows land (K7/T1)**: a part no selector names (an inner part) has no target, and `seat_target` refuses it by name. No silent derive branch with no caller to test it (L021; `partner_side`'s precedent, item 34). |
+| 50 | Two readers of the fixed targets with no compose reach | `fig_register_target`'s fallback to the fixed figure target (never reached: every spun span carries its trajectory) **becomes a refusal**; `_bar_base_positions`' walk position (its one caller discarded it) **is dropped**. |
+| 51 | The gait's 67/52 and the rest | **K11, per rows S54-S57**: `FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` stay for the dances until then; the gait's dead development frame and span (no caller) go at K11 with them; the melody-skeleton defaults (unreachable) go with the surface package at K12. `DEVELOP_HOME_LIFT` stays a planner rule, not a seat target. Deleted at K4: `FIGURATION_UPPER_TARGET_MIDI`, `FIGURATION_RANK_TARGET_MIDI`, `FIGURATION_RANK_TOP/BASS` (their strings now `constants_rank`'s) and `BASS_LED_SUPPORT_LIFT`. |
 
 ---
 

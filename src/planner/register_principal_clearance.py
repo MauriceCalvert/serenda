@@ -52,7 +52,7 @@ def runner_roots(*, spec: FigurationSpec, roles: SpanRoles, scoring: Scoring, gr
         f"A1 binds a spun span's walk alone (S1.3); pass the spun spans only")
     up, down = cell_reach(spec.spun_cell.intervals)
     midi, fig_inst = key_pos_midi(spec.from_key), scoring.assignments[roles.fig_voice]
-    return {(bar, w): midi(figure_seat(slot=window.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
+    return {(bar, w): midi(figure_seat(slot=window.slot, spec=spec, bar=bar, frame_key=spec.from_key,
                                        fig_inst=fig_inst, up=up, down=down))
             for bar in range(spec.start_bar, spec.start_bar + spec.bars)
             for w, window in enumerate(bar_windows(bar=bar, bar_length=bar_length, grid=grid))}

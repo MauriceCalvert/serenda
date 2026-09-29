@@ -364,6 +364,8 @@ texture_preset  ::= schema: "texture_preset"
                     holders: "realize_companion_draw"     # the pedal holder's weights' home
                     owners: owners_block                  # who leads, by selector (K2)
                     pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
+                    seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
+                                                          # checked) with the preset (K4)
                     provenance: STRING                    # non-empty
 
 owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure law alternates them
@@ -384,6 +386,35 @@ population_block ::= reference: "device_vocabulary" | "phase_bank"
                    | rows: [NUM+]                         # measured values (N=3, S2); numbers, never bools
                      floor_exception: STRING              # optional; REQUIRED when len(rows) <
                                                           # HULL_MIN_POPULATION (16): the ruling's stamp
+```
+
+### data/seat_targets/*.yaml
+
+A Form's root-anchor SEAT TARGETS (`nvoice_parts.md` §3.3, the parts core's K4): the concert MIDI each
+part's chord root is seated nearest, keyed by owner SELECTOR so one file serves every formation the Form
+runs on, and the lift a principal takes above its runner. Named by a texture preset's `seat_targets:` key
+(and by the chromatic probe's authored plan); read by `common.seat_targets_load.load_seat_target_table`
+into `common.domain_seat_targets.SeatTargetTable`, resolved on the piece's formation
+(`SeatTargetTable.on`) and read part by part through `register.span_frame.seat_target`. A seat target is
+not a sounding-centre home (register authority §4.1). The files, and what names each, are listed in
+`data/seat_targets/_readme.md`; the values are definitions.md § *Texture Presets* (*Seat Targets*).
+
+```
+                    # CLOSED key set (common.artefact_gates.exact_keys): a missing key and an extra
+                    # key are both refused, naming the file and the set.
+seat_targets    ::= schema: "seat_targets"
+                    name: STRING                          # == the file stem; `/`, `\`, `.`, `..` refused
+                    targets: {SELECTOR: INT}              # one or more, distinct selectors (the owner
+                                                          # selectors above); concert MIDI 0..127, an
+                                                          # int, never a bool. Two selectors that name one part
+                                                          # on a formation must agree, or the file is
+                                                          # refused on that formation
+                    principal_lift: NAT                   # semitones a principal sits above its target
+                                                          # when it is above the runner (lower part index)
+                    provenance: STRING                    # non-empty
+
+                    # A part no selector names (an inner part) has no target: seat_target refuses it
+                    # until the home windows derive one (K7/T1).
 ```
 
 ### The `canon:` block and data/canon/presets/*.yaml
@@ -712,6 +743,8 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
 - `ResolvedBrief.affect` must match a file in `data/rhetoric/affects/`
 - `ResolvedBrief.texture` must match a file in `data/grammars/device_schedule/textures/` on a Form
   whose `requires_texture` is set, and be `""` on every other
+- A texture preset's `seat_targets` must match a file in `data/seat_targets/` (checked when the preset
+  loads)
 - `EntrySpec.treatment` must be in `TREATMENT_VOCABULARY`
 - `CadenceSpec.cadence_type` must be in {"PAC", "HC", "IAC", "DC"}
 - All key strings must follow the convention in definitions.md §9

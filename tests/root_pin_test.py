@@ -147,8 +147,9 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     `_FAMILY_WINDOW_RULE` fails on the first compose rather than quietly thinning the harmony.
 
     Falsifiable both ways: the same span renders once it is stamped. The span carries its walk voice's
-    lane, as every spun span does since S1.1a, and its planned texture (the render reads its runner and walk
-    off it, `span_frame.texture_roles`), so the only thing the stamp adds is the root-pin rule. The scoring
+    lane, as every spun span does since S1.1a, its figure register trajectory (flat at its runner's seat
+    target: the seat refuses a span with none since K4), and its planned texture (the render reads its runner
+    and walk off it, `span_frame.texture_roles`), so the only thing the stamp adds is the root-pin rule. The scoring
     carries its formation (the two-part keyboard), which a rendered spun span names its figure's part by."""
     scoring = a_keyboard_scoring()
     cell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
@@ -156,7 +157,7 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
                       scoring=scoring)
     walk = bare.texture.principal
     lanes = {walk: {(1, 0): WindowLane(target=48, lo=29, hi=65, derived=False)}}
-    spec = replace(bare, gait_variant=replace(a_variant(), lanes=lanes))
+    spec = replace(bare, gait_variant=replace(a_variant(register_targets=(bare.texture.runner_target,)), lanes=lanes))
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
     with pytest.raises(AssertionError, match="carries no root-pin rule"):
         _render_spun_gesture_span(spec=spec, scoring=scoring, bar_length=Fraction(1), metre=(4, 4),

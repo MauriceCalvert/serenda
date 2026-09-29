@@ -257,23 +257,11 @@ SUBJECT_LIBRARIES: tuple[str, ...] = (SUBJECT_LIBRARY_COMMITTED, SUBJECT_LIBRARY
 # half note does not). Amended L010.
 FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 
-# Register targets (MIDI) for placing each voice's chord root per bar. The
-# upper (figuring) voice arpeggiates above; the lower holds the supporting
-# bass below (PD-6 figure-over-bass texture). The octave is chosen nearest
-# these targets and clamped to the instrument so the whole arpeggio stays on
-# the keyboard (deterministic, A005). The gap keeps the upper arpeggio's apex
-# within the spacing ceiling of the bass.
-FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
+# The DANCE bass's register target (MIDI; ~E3): the gait seats the periodic Form's bass root nearest it (gait_span,
+# gait_bass, the dormant drone and melody skeleton). The spun Forms' seat targets -- this value among them -- are Form
+# data since the parts core's K4 (data/seat_targets/, nvoice_parts.md S3.3); the dance's move to its gait data at
+# K11 (rows S54-S57).
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
-
-# Semitones the BASS-LED support (the slow UPPER voice, over a figure migrated to the bass) sits
-# above its register target: an octave, so it sings in a genuine upper register clear of the low
-# figure rather than hugging just above it. Promoted from realizer.spun_seat._BASS_LED_SUPPORT_LIFT
-# (L002 cross-module home): the register-authority DP anchors the WALK voice's ear-tuned home at
-# `walk_target + this` when bass-led (register_authority_specs.md S13.7 -- ear-tuned home + DP
-# continuity). The seat added it too, as the plan-less target, until S1.1a deleted that branch
-# (prelude_voices.md S10); it now reads the DP's lane, so the DP home is this value's one engine reader.
-BASS_LED_SUPPORT_LIFT: int = 12
 
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
 # number read at EVERY layer that decides the pitch (#0264): the walk DP refuses a seat that
@@ -327,23 +315,6 @@ ORNAMENT_HEADROOM_ST: int = 2
 # augmented cell leaves for the slot's quality tones, S10.4), and neither may import the
 # other, so the one number lives here.
 FIGURE_RELIEF_AUGMENT: int = 2
-
-# Figure-trading register RANKS (finding #0072, the BWV 856 model). A span's lead PART
-# (`FigurationSpec.lead_part`) rides one of the VoiceLayout's two OUTER ranks: the TOP seat runs
-# the fast figure in the HIGH register over a slow melodic line below; the register BASS seat runs
-# it in the LOW register under a slow melodic line above. The figure is always the faster-attacking
-# line and the slow line its melodic complement. A rank resolves to a voice index through the
-# layout, never restated as an index (prelude_voices.md S4.2, RQ10: named ranks), so a lower index
-# stays above a higher one (L004); at N=2 the two ranks are the only seats, at N=3 they leave the
-# inner seat between them. Each rank's base-octave register target is the figure's when it leads
-# from that rank and the walk's when the walk sits there (nvoice_parts.md S20, retired at K4).
-# Normative, read by the rank frame (register.span_frame) and the register planner.
-FIGURATION_RANK_TOP: str = "top"
-FIGURATION_RANK_BASS: str = "bass"
-FIGURATION_RANK_TARGET_MIDI: dict[str, int] = {
-    FIGURATION_RANK_TOP: FIGURATION_UPPER_TARGET_MIDI,
-    FIGURATION_RANK_BASS: FIGURATION_LOWER_TARGET_MIDI,
-}
 
 # Which of a spun span's CHORD WINDOWS carry the planned ROOT PIN (#0381, the operator's
 # 2026-09-21 ruling; docs/Tier3_Design/root_pin.md). The root-statement decision -- which voice

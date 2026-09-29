@@ -34,11 +34,18 @@ direction the layering law enforces.
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
   span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4
   B1, nor scripted, S1.4 B3 (`planner.register_script_costs.tacet_nodes`); `runner_alone`, a T principal,
-  is the one test of a solo span), built by `seated_texture`.
+  is the one test of a solo span; each seat's root-anchor seat target, `SeatRole.target`, read as
+  `runner_target` / `principal_target`, K4), built by `seated_texture`.
+  `domain_seat_targets.py` holds a Form's SEAT TARGETS (nvoice_parts.md §3.3, the parts core's K4): the
+  `SeatTargetTable` as written (a concert-MIDI target per owner selector and the principal lift) and its
+  resolution on a formation, `SeatTargets.by_part` (`SeatTargetTable.on`), which `register.span_frame.seat_target`
+  reads part by part; loaded from `data/seat_targets/` by `seat_targets_load.py` (`piece_seat_targets` resolves
+  a file on the piece's formation).
   `domain_lane.py` holds the register plan's LANE: `WindowLane`, one voice's planned seat in one chord
   window, and the `LaneDoor` it is keyed in (`GaitVariant.lanes`, S1.0 C14).
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
-  where each value's home is), loaded by `planner/texture_preset_load.py`; `constants_rank.py` holds the rank vocabulary (top, mid,
+  where each value's home is, its seat-target file, `seat_targets`, among them), loaded by
+  `planner/texture_preset_load.py`; `constants_rank.py` holds the rank vocabulary (top, mid,
   bass and the orders by voice count, S1.0 C9); `artefact_gates.py` holds the
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).
   `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,

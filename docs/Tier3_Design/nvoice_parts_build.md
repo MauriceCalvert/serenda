@@ -204,6 +204,12 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **K4 tests:** `figure_register_trajectory` tests, the preset loader (the `seat_targets` key refused for a part
   the formation lacks); the kept tools that imported `BASS_LED_SUPPORT_LIFT` (`census_nvoice_seats`,
   `plan_census_arch`), re-pointed to the preset's `principal_lift`.
+- **K4 as built (2026-09-29):** `data/seat_targets/ear_approved_2v.yaml` (64 / 52 by owner selector, lift 12),
+  named by the three spun presets (`seat_targets:`) and the chromatic probe; `span_frame.seat_target(seats, part,
+  runner)`; the targets carried on the texture's seats (`SeatRole.target`) and handed to the figure trajectory;
+  `SpanRoles` without targets; `fig_register_target`'s unreached fallback refused; the rank-keyed constants and
+  `BASS_LED_SUPPORT_LIFT` deleted (the gait's 52 and 67 stay for K11). Witness 0 firings; Q1 identical. Decisions:
+  design S10.6 items 45-51.
 - **K5 split first:** `register_script_costs.py` (80) by S2.4's `DPSpan` and imitative-span moves, and
   `register_ledger_build.py` (69). **Tests:** `register_ledger_test`, `plan_invariants_register` tests,
   `spun_peer_test`, the families' side tests. `SpanRoles` retired, its tests removed with it.

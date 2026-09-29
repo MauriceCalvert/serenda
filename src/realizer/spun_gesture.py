@@ -263,7 +263,7 @@ def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[i
     (`register.support_seat.pair_seats`). With no second voice (the walk TACET, S1.4 B1) the figure's
     seat alone -- `figure_seat`, the pair seat's figure half -- and no support: no lane is read."""
     if frame.second_voice is None:
-        return figure_seat(slot=slot, spec=frame.spec, bar=bar, roles=frame.roles, frame_key=frame.spec.from_key,
+        return figure_seat(slot=slot, spec=frame.spec, bar=bar, frame_key=frame.spec.from_key,
                            fig_inst=frame.fig_inst, up=frame.up, down=frame.down), None
     return pair_seats(
         slot=slot, spec=frame.spec, bar=bar, w=w, roles=frame.roles, frame_key=frame.spec.from_key,

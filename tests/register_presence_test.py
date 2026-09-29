@@ -21,17 +21,20 @@ from common.constants_texture import PRINCIPAL_BY_FAMILY, SEAT_MATERIAL_REST
 from common.domain import FigurationSpec, GestureCell
 from common.domain_register import BarWindow, RegisterScript
 from common.domain_span_texture import SeatRole, SpanTexture
-from common.testing.dto_builders import a_figuration_spec
+from common.testing.dto_builders import a_figuration_spec, a_seat_targets
 from planner.register_presence import PresenceFault, assert_presence, presence_faults
+from register.span_frame import seat_target
 
 WALK = BarWindow(target=48, lo=45, hi=52)
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RUNNER_SCRIPTED = "the runner is scripted -- its figure keeps its own trajectory"
+SEATS = a_seat_targets()     # the seat targets the planner stamps on each seat (S3.3); the presence rule reads none
 
 
 def _texture(*, principal: SeatRole) -> SpanTexture:
     """Runner v0 on the figure; *principal* on v1."""
-    runner = SeatRole(part=0, role="R", klass="runner", material="figure", cause=principal.cause)
+    runner = SeatRole(part=0, role="R", klass="runner", material="figure", cause=principal.cause,
+                      target=seat_target(seats=SEATS, part=0, runner=0))
     return SpanTexture(seats=(runner, principal), principal_family=FIGURE_FAMILY_DIALOGUE,
                        strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])
 
@@ -41,10 +44,11 @@ def _span(*, start: int, principal: SeatRole, spun: bool) -> FigurationSpec:
                    texture=_texture(principal=principal), spun_cell=CELL if spun else None)
 
 
-SOUNDING = _span(start=1, principal=SeatRole(part=1, role="C", klass="principal", material="peer", cause="spin"),
-                 spun=True)
+PRINCIPAL_TARGET: int = seat_target(seats=SEATS, part=1, runner=0)
+SOUNDING = _span(start=1, principal=SeatRole(part=1, role="C", klass="principal", material="peer", cause="spin",
+                                             target=PRINCIPAL_TARGET), spun=True)
 SOLO = _span(start=3, principal=SeatRole(part=1, role="T", klass="principal", material=SEAT_MATERIAL_REST,
-                                         cause="solo"), spun=True)
+                                         cause="solo", target=PRINCIPAL_TARGET), spun=True)
 
 
 def _script(*, walk: tuple[BarWindow | None, ...], runner: tuple[BarWindow | None, ...] = (None,) * 4) -> RegisterScript:

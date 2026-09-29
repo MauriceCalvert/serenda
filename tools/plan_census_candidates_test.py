@@ -22,7 +22,7 @@ from common.constants import FIGURE_FAMILY_PEDAL, SPUN_FIGURE_FAMILIES  # noqa: 
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
 from common.domain_owner_schedule import of_bars  # noqa: E402
 from common.formation_load import load_formation  # noqa: E402
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring  # noqa: E402
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_seat_targets  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.device_schedule_texture import SEQUENCE_APPLIED_FAMILY, SEQUENCE_DEFAULT_FAMILY  # noqa: E402
 from realizer.realize_companion_draw import draw_companion  # noqa: E402
@@ -57,7 +57,8 @@ def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:
     leads = [f.lead_part for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
     owners = of_bars(first_bar=min(f.start_bar for f in figs), owners=leads, causes=[_SPIN] * len(leads))
     scoring = dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
-    return plan_texture(figurations=figs, owners=owners, scoring=scoring, base_subdivision=SUBDIVISION)
+    return plan_texture(figurations=figs, owners=owners, scoring=scoring, base_subdivision=SUBDIVISION,
+                        seat_targets=a_seat_targets())
 
 
 def _holders(figs: list[FigurationSpec]) -> list[dict]:

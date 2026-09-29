@@ -77,11 +77,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
   pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1; not
-  scripted since S1.4 B3, `register_script_costs.tacet_nodes`). It
+  scripted since S1.4 B3, `register_script_costs.tacet_nodes`), and each seat's root-anchor seat target
+  (`register.span_frame.seat_target` over the Form's seat-target file; nvoice_parts.md §3.3, K4), which the
+  register DP's walk home (`register_script_costs.walk_home_centre`, the principal's) and the pedal render read. It
   does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
   withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
-  loaded with every key checked exactly, and `assert_tenure_law`, the Form's side of the law contract.
+  loaded with every key checked exactly, `assert_tenure_law`, the Form's side of the law contract, and
+  `texture_seat_targets`, the seat targets the preset names (`data/seat_targets/`) resolved on the piece's
+  formation (K4).
 - `device_schedule_owner.py` — WHICH PART carries the running figure in every body bar of a spun-path
   Form, and why (the `OwnerSchedule`, prelude_voices.md S4.4, nvoice_parts.md S4.1): the `period_pair`
   law for the device walk (the carrier swap over the preset's rotation, its halving, the break plan's
@@ -124,7 +128,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar
   indexed over the whole piece, so the line is continuous across span boundaries by construction;
   it replaced a proximity re-octave applied after the notes existed (#0229). Its docstring records
-  the measured ceiling of the lever, which is small — read it before driving anything from it. Its leash,
+  the measured ceiling of the lever, which is small — read it before driving anything from it. Its home is
+  the runner's seat target (`register.span_frame.seat_target`, the Form's data since K4). Its leash,
   develop lift, per-bar pick (`seated_root`), seat window (`span_seat`) and entry classification
   (`bar_marches`) are public since S2.2, so the S0 seat census and the S2 reporter read HEAD's rule, never a copy.
 

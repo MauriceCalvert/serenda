@@ -98,6 +98,7 @@ from composition_model.device_schedule_vm_route import resolved_plan
 from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
+from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law
 from common.domain_formation import Formation
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
@@ -376,9 +377,10 @@ class PreludeArchModel(CompositionModel):
         # sits in. The arch's own carrier swaps are where it earns its keep -- each SPIN span
         # hands the figure between soprano and bass, so the register HOME moves with it and the
         # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
+        seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
         spans = stamp_figure_register(
             figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
-            metre=brief.metre, total_bars=total_bars,
+            metre=brief.metre, total_bars=total_bars, seat_targets=seats,
         )
         # The moving PEER rhythm for the follow voice (peer_rhythm_grammar.md), drawn once here on
         # its own salt and stamped onto every spun_dialogue span (A005). This is what the shipped
@@ -389,7 +391,7 @@ class PreludeArchModel(CompositionModel):
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)
+        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

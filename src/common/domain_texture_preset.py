@@ -82,11 +82,12 @@ class TexturePreset:
     holders: str            # where the pedal holder's weights live (HOLDER_REFERENCES)
     owners: OwnerSelectors  # who leads, by selector (S4.1)
     pre_cadence_gather: str  # does the texture close on the held-foundation gather (PRE_CADENCE_GATHERS)
+    seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
 
     def __post_init__(self) -> None:
-        assert self.name and self.provenance, (
-            f"texture preset {self.name!r}: a preset names itself and states its provenance")
+        assert self.name and self.provenance and self.seat_targets, (
+            f"texture preset {self.name!r}: a preset names itself, its seat targets and its provenance")
         assert self.voice_count >= 2, (
             f"texture preset {self.name!r}: voice_count {self.voice_count} is under the two a texture needs")
         assert self.contract in CONTRACTS_BUILT, (

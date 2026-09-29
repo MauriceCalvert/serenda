@@ -117,8 +117,9 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
 from common import voice_layout
+from common.domain_seat_targets import SeatTargets
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, seat_target, span_roles
 from register.seat_window import cell_reach, fig_seat_window
 from theory.grid_harmony import slot_at
 from theory.metre import bar_length
@@ -157,9 +158,11 @@ def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
 
 
 def span_seat(
-    *, spec: FigurationSpec, scoring: Scoring,
-) -> tuple[SpanRoles, int, int, int, int]:
-    """One spun span's ``(roles, home target, max_offset, seat floor, seat ceiling)``.
+    *, spec: FigurationSpec, scoring: Scoring, seat_targets: SeatTargets,
+) -> tuple[SpanRoles, int, int, int, int, int]:
+    """One spun span's ``(roles, seat target, home target, max_offset, seat floor, seat ceiling)``: the runner's
+    seat target is the Form's (`register.span_frame.seat_target`, S3.3), the home that target lifted by the
+    span's develop mode.
 
     The window is ``fig_seat_window``'s -- the renderer's OWN budget, not a re-derivation --
     so the plan can only ever name an octave the seat would actually accept. #0229 measured
@@ -175,8 +178,9 @@ def span_seat(
     up, down = cell_reach(spec.spun_cell.intervals)
     max_offset, seat_low, seat_high = fig_seat_window(
         fig_inst=scoring.assignments[roles.fig_voice], up=up, down=down)
-    home: int = roles.fig_target + DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
-    return roles, home, max_offset, seat_low, seat_high
+    target: int = seat_target(seats=seat_targets, part=roles.fig_voice, runner=roles.fig_voice)
+    home: int = target + DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
+    return roles, target, home, max_offset, seat_low, seat_high
 
 
 def seated_root(
@@ -281,6 +285,7 @@ def plan_figure_register(
     scoring: Scoring,
     bar_length: Fraction,
     total_bars: int,
+    seat_targets: SeatTargets,
 ) -> tuple[int, ...]:
     """The per-bar figure register targets (concert MIDI), one per bar of the whole piece,
     1-based and ABSOLUTE -- so the line is continuous across span boundaries by construction,
@@ -302,7 +307,8 @@ def plan_figure_register(
         if spec is None:
             rough.append(None)
             continue
-        roles, home, max_offset, seat_low, seat_high = span_seat(spec=spec, scoring=scoring)
+        roles, target, home, max_offset, seat_low, seat_high = span_seat(
+            spec=spec, scoring=scoring, seat_targets=seat_targets)
         seats: tuple[tuple[int, int], ...] = octave_seats(
             root_degree_in_frame(
                 slot=slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length),
@@ -339,7 +345,7 @@ def plan_figure_register(
             swap_span = spec
         unlifted: bool = spec is swap_span
         chosen: int = seated_root(
-            seats=seats, home=roles.fig_target if unlifted else home,
+            seats=seats, home=target if unlifted else home,
             prev=prev_by_voice.get(roles.fig_voice),
             marching=bar_marches(spec=spec, swap=swap))
         prev_by_voice[roles.fig_voice] = chosen
@@ -355,6 +361,7 @@ def stamp_figure_register(
     scoring: Scoring,
     metre: tuple[int, int],
     total_bars: int,
+    seat_targets: SeatTargets,
 ) -> list[FigurationSpec]:
     """Plan the trajectory and carry it on EVERY span -- the one call both spun models make
     (A007), so neither owns a private copy of the stamp. Call it AFTER the final cell is
@@ -362,6 +369,6 @@ def stamp_figure_register(
     trajectory planned against a probe cell would name octaves the real cell cannot use."""
     carrier: GaitVariant = register_carrier(targets=plan_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
-        bar_length=bar_length(metre=metre), total_bars=total_bars,
+        bar_length=bar_length(metre=metre), total_bars=total_bars, seat_targets=seat_targets,
     ))
     return [replace(fg, gait_variant=carrier) for fg in figurations]

@@ -26,12 +26,12 @@ from common.domain import FigurationSpec, GestureCell, HarmonicSlot
 from common.domain_lane import WindowLane
 from common.domain_plan import GaitVariant
 from common.domain_register import BarWindow, RegisterScript
-from common.testing.dto_builders import a_scoring, a_textured
+from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured
 from common.voice_layout import from_scoring
 from planner.register_lanes import plan_lanes, stamp_lanes
 from register.support_seat import pair_seats
 from register.seat_window import cell_reach
-from register.span_frame import span_roles
+from register.span_frame import seat_target, span_roles
 
 _BL = Fraction(1)
 _Q = Fraction(1, 8)
@@ -119,8 +119,9 @@ def _slot_C_tonic() -> HarmonicSlot:
 def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
     """Call `pair_seats` for a single scripted spun bar whose walk voice's only lane is *walk_seat*
     (None: the door holds a lane for ANOTHER bar only, so the rendered window has none).
-    register_targets stays EMPTY, so the figure keeps its fixed trajectory target and only the
-    SUPPORT can respond to the walk seat -- the point under test."""
+    The figure's trajectory is stamped flat at its runner's seat target (K4: the planner owns the
+    figure's octave, so a span with none is refused), so the figure keeps its planned target and only
+    the SUPPORT can respond to the walk seat -- the point under test."""
     scoring = a_scoring()
     layout = from_scoring(scoring=scoring)
     bare = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
@@ -130,7 +131,9 @@ def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
     key = (1, 0) if walk_seat is not None else (2, 0)
     lanes = {roles.walk_voice: {key: WindowLane(target=48 if walk_seat is None else walk_seat, lo=0, hi=127,
                                                 derived=False)}}
-    spec = replace(bare, gait_variant=stamp_lanes(gv=bare.gait_variant, lanes=lanes))
+    fig_target = seat_target(seats=a_seat_targets(), part=roles.fig_voice, runner=roles.fig_voice)
+    spec = replace(bare, gait_variant=replace(stamp_lanes(gv=bare.gait_variant, lanes=lanes),
+                                              register_targets=(fig_target,)))
     up, down = cell_reach(_CELL.intervals)
     return pair_seats(slot=_slot_C_tonic(), spec=spec, bar=1, w=0, roles=roles, frame_key="C",
                       fig_inst=scoring.assignments[roles.fig_voice],
@@ -142,7 +145,7 @@ def check_pair_seats_seats_the_support_from_its_lane_and_leaves_the_figure() -> 
     octave lower drops the support to a lower octave -- while the FIGURE base is unchanged (the
     figure keeps its own trajectory; only the walk/support voice is scripted at S2, S13.7). Each lane is a C
     root seat clearing the figure, as the walk DP's lanes are since S1.3 (the support seats on it).
-    Falsifiable: a seat that ignored the lane (the legacy `roles.walk_target + lift`) would
+    Falsifiable: a seat that ignored the lane (the legacy role target plus the lift) would
     return the SAME support base for both walk seats."""
     fig_low, sup_low = _pair_seats_with_walk_seat(36)
     fig_high, sup_high = _pair_seats_with_walk_seat(48)

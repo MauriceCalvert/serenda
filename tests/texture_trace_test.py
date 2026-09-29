@@ -22,6 +22,7 @@ from common.domain import FigurationSpec, FormalPlan, ResolvedBrief
 from common.domain_formation import Formation
 from common.domain_span_texture import SeatRole, SpanTexture
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
+from common.testing.dto_builders import a_seat_targets
 from common.testing.spun_plans import genres_on, plan_prefix
 from composition_model import MODELS
 from composition_model.device_schedule_model import DeviceScheduleModel
@@ -31,6 +32,7 @@ from device_schedule.device_schedule_plan_tree_texture import texture_node
 from planner.texture_plan import turn_line
 from realizer.companion_state import NO_SEED
 from realizer.span_render_loop import SpanTally
+from register.span_frame import seat_target
 from tracer import NullTracer
 from tracer_tree import TraceNode
 
@@ -60,12 +62,15 @@ def _span(*, start: int, bars: int, lead: int, family: str, texture: SpanTexture
 
 def _textured(*, start: int, bars: int, lead: int, family: str, cause: str) -> FigurationSpec:
     """A span of *family* led by part *lead* with its N=2 texture: the runner on the lead's voice, the family's
-    principal on the other, in voice order, every seat carrying *cause*; a pedal span also a walking holder
-    per bar at phrase index 0 (the holders are not what a turn line states)."""
+    principal on the other, in voice order, every seat carrying *cause* and its part's seat target (K4); a pedal
+    span also a walking holder per bar at phrase index 0 (neither is what a turn line states)."""
     role, material, strike = PRINCIPAL_BY_FAMILY[family]
     runner_voice, principal_voice = _N2_RUNNER_PRINCIPAL[lead]
-    runner = SeatRole(part=runner_voice, role="R", klass="runner", material="figure", cause=cause)
-    principal = SeatRole(part=principal_voice, role=role, klass="principal", material=material, cause=cause)
+    seats = a_seat_targets()
+    runner = SeatRole(part=runner_voice, role="R", klass="runner", material="figure", cause=cause,
+                      target=seat_target(seats=seats, part=runner_voice, runner=runner_voice))
+    principal = SeatRole(part=principal_voice, role=role, klass="principal", material=material, cause=cause,
+                         target=seat_target(seats=seats, part=principal_voice, runner=runner_voice))
     seats = (runner, principal) if lead == _S else (principal, runner)
     return _span(start=start, bars=bars, lead=lead, family=family,
                  texture=SpanTexture(seats=seats, principal_family=family, strike_rule=strike,

@@ -52,7 +52,9 @@ from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, R
                                     RegisterFrame, RegisterScript)
 from common.domain_span_texture import SeatRole, SpanTexture  # noqa: E402
 from common.domain_owner_schedule import of_bars  # noqa: E402
-from common.testing.dto_builders import a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring  # noqa: E402
+from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring,  # noqa: E402
+                                         a_seat_targets)
+from register.span_frame import seat_target  # noqa: E402
 from planner.register_presence import PresenceFault, presence_faults  # noqa: E402
 from planner.register_script_costs import DPSpan, tacet_nodes  # noqa: E402
 
@@ -68,9 +70,12 @@ def _w(target: int) -> BarWindow:
 
 def _span(*, start: int, runner: int, principal: int, tacet: bool = False, spun: bool = False) -> FigurationSpec:
     """A two-bar span: *runner* on the figure, *principal* the peer -- or, *tacet*, resting as a D.solo's does."""
-    seats_ = (SeatRole(part=runner, role="R", klass="runner", material="figure", cause="solo" if tacet else "spin"),
+    cause, targets = "solo" if tacet else "spin", a_seat_targets()
+    seats_ = (SeatRole(part=runner, role="R", klass="runner", material="figure", cause=cause,
+                       target=seat_target(seats=targets, part=runner, runner=runner)),
               SeatRole(part=principal, role="T" if tacet else "C", klass="principal",
-                       material=SEAT_MATERIAL_REST if tacet else "peer", cause="solo" if tacet else "spin"))
+                       material=SEAT_MATERIAL_REST if tacet else "peer", cause=cause,
+                       target=seat_target(seats=targets, part=principal, runner=runner)))
     texture = SpanTexture(seats=tuple(sorted(seats_, key=lambda seat: seat.part)),
                           principal_family=FIGURE_FAMILY_DIALOGUE,
                           strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])

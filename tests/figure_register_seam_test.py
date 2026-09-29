@@ -13,6 +13,7 @@ the leap) is the must-reject case in ``check_stranded_state_seam_takes_joint_cos
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, Instrument, Scoring
+from common.testing.dto_builders import a_seat_targets
 from planner.figure_register_trajectory import (
     REGISTER_LEASH, seated_root, plan_figure_register,
 )
@@ -103,10 +104,10 @@ def _spun_dev(start: int, part: int, develop: str, bars: int = 1) -> FigurationS
 
 
 def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
-    """#0333 Part 1: a develop span that OPENS at a carrier swap seats at the PLAIN ``fig_target``
-    -- NOT ``fig_target + DEVELOP_HOME_LIFT`` -- for the WHOLE span, and its ENTRY bar takes the
-    joint cost (``marching`` False) rather than the home-first marching rule; its continuation bars
-    keep the marching rule at that plain home. The lift is a within-hand register statement and
+    """#0333 Part 1: a develop span that OPENS at a carrier swap seats at its runner's PLAIN seat target
+    (``span_frame.seat_target``, K4) -- NOT that target + ``DEVELOP_HOME_LIFT`` -- for the WHOLE span,
+    and its ENTRY bar takes the joint cost (``marching`` False) rather than the home-first marching
+    rule; its continuation bars keep the marching rule at that plain home. The lift is a within-hand register statement and
     yields to continuity where the hand changes (corpus: the incoming figure opens in the incoming
     voice's own neighbourhood, never a register above it).
 
@@ -129,7 +130,7 @@ def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
         figurations=[_spun_dev(1, _SOPRANO, "descend"), _spun(2, _BASS),
                      _spun_dev(3, _SOPRANO, "descend", bars=2)],
         harmonic_grid=am_grid(bars=4, bl=Fraction(1)), scoring=_two_voice_scoring(),
-        bar_length=Fraction(1), total_bars=4,
+        bar_length=Fraction(1), total_bars=4, seat_targets=a_seat_targets(),
     )
     assert seen == [(76, True), (52, False), (64, False), (64, True)], (
         f"swap-opening develop must suppress the lift for the WHOLE span and take the joint cost "
@@ -155,7 +156,7 @@ def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
     plan_figure_register(
         figurations=[_spun(1, _SOPRANO), _spun(2, _BASS), _spun(3, _SOPRANO)],
         harmonic_grid=am_grid(bars=3, bl=Fraction(1)), scoring=_two_voice_scoring(),
-        bar_length=Fraction(1), total_bars=3,
+        bar_length=Fraction(1), total_bars=3, seat_targets=a_seat_targets(),
     )
     assert seen_prev == [None, None, 64], (
         f"bar 3 (soprano) must continue the SOPRANO's own seat (64), not the bass's (52); the "

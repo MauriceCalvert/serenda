@@ -1,0 +1,22 @@
+# Seat targets (docs/Tier3_Design/nvoice_parts.md S3.3; loader src/common/seat_targets_load.py): the root-anchor SEAT
+# target (concert MIDI) each part's chord root is seated nearest, per owner SELECTOR over the piece's formation (the
+# parts core's K4, S10.6 item 45), and the lift a principal takes above its runner. The spun Forms' texture presets
+# and the chromatic probe's authored plan name this file; one statement of the numbers (L017).
+schema: seat_targets
+name: ear_approved_2v
+targets:
+  # The upper part's seat: its figure arpeggiates above; ~E4. The gap to the foundation's keeps the upper
+  # arpeggio's apex within the spacing ceiling of the bass (PD-6 figure-over-bass texture).
+  first_in_order: 64
+  # The foundation's seat: it holds or walks the supporting bass below; ~E3.
+  foundation: 52
+# Semitones a PRINCIPAL sits above its target when it is the upper line over a runner below (the bass-led span):
+# an octave, so it sings in a genuine upper register clear of the low figure rather than hugging just above it.
+# The register-authority DP anchors the walk's ear-tuned home here (register_authority_specs.md S13.7).
+principal_lift: 12
+provenance: >-
+  Ear-approved; D018 debt at N=2 (the same status as the N=2 owner clock). Restated at the parts core's K4 from
+  constants_figuration's FIGURATION_UPPER_TARGET_MIDI / FIGURATION_LOWER_TARGET_MIDI (64 / 52, read by rank) and
+  BASS_LED_SUPPORT_LIFT (12, promoted from realizer.spun_seat's private lift), every value unchanged. Authored MIDI
+  on the keyboards: converting it to compass positions would move organ, piano and clavichord pieces (design S3.3,
+  S10.6 item 3).

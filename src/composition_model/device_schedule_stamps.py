@@ -37,6 +37,7 @@ from planner.figure_register_trajectory import stamp_figure_register
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.relief_schedule import stamp_relief_bars
 from planner.texture_plan import plan_texture
+from planner.texture_preset_load import texture_seat_targets
 from register.span_frame import handover_bars
 from rng import RngSource
 
@@ -48,9 +49,10 @@ def stamp_spans(
 ) -> list[FigurationSpec]:
     """Stamp the hand-over, register, relief, peer and texture passes onto *figurations*, in that order."""
     handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
+    seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
     spans: list[FigurationSpec] = stamp_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
-        metre=brief.metre, total_bars=total_bars,
+        metre=brief.metre, total_bars=total_bars, seat_targets=seats,
     )
     spans = stamp_relief_bars(
         spans=spans, rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre)
@@ -58,4 +60,5 @@ def stamp_spans(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
-    return plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision)
+    return plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
+                        seat_targets=seats)

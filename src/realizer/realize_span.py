@@ -84,7 +84,7 @@ def _build_span_ctx(
         pos_midi=key_pos_midi(key=spec.from_key), inst_high=runner_inst.sounding_high,
     )
     pedal_pitch = pedal_midi(
-        key=spec.from_key, degree=spec.pedal_degree, target_midi=roles.walk_target,
+        key=spec.from_key, degree=spec.pedal_degree, target_midi=texture.principal_target,
         inst_low=holder_inst.sounding_low, inst_high=holder_inst.sounding_high,
     )
     locus = span_locus(spec=spec, phrase_index=sr.phrase_index, base_subdivision=sr.base_subdivision)
@@ -112,10 +112,10 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
         subject_span(intervals=subject.intervals) if subject is not None
         else arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
     )
-    slot, fig_base_pos, _walk = _bar_base_positions(
+    slot, fig_base_pos = _bar_base_positions(
         bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
-        summit_headroom=sc.spec.summit_headroom,
+        fig_target=sc.spec.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
     )
     recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)

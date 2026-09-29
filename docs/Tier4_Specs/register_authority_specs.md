@@ -577,7 +577,10 @@ exordium's stage, §9.1.6); `GAIT_MELODY_TARGET_MIDI` + `FIGURATION_LOWER_TARGET
 delete with S8 (gait/periodic/arioso still read them — deleting earlier is an ImportError
 on live paths). S2's deletion commit also edits the docs still stating the trajectory as
 current (`vm_implementation.md` seat rows, `vm_migration.md` trajectory rows) — doc-drift
-rule.
+rule. *(As built: `span_frame`'s read went at the N-voice parts core's K4, with
+`FIGURATION_UPPER_TARGET_MIDI`, the rank map and `BASS_LED_SUPPORT_LIFT`; the values did not join the
+frame but became the Form's seat-target data, `data/seat_targets/` -- `nvoice_parts.md` §3.3.
+`FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` stay for the gait until the core's K11.)*
 
 ### 5.4 Gate
 
@@ -1101,7 +1104,9 @@ transcription forced; the rest transcribes the mechanism.
 3. **[verified — REFINES §5.1] The pedal GATHER/PEDAL phases stay LEGACY at S2 (cross-regime), owned
    by S5.** The prelude's close phases (the `pedal` family, `FIGURE_FAMILY_PEDAL` since S1.0 C6b; `F.arpeggio` over a held pedal) seat through
    `span_frame._bar_base_positions` at the constant `roles.fig_target` (the trajectory override is
-   NOT passed at `realize_span.py:118` — verified). The gather/close register is S5's engine (design
+   NOT passed at `realize_span.py:118` — verified). *(Since the N-voice parts core's K4 that seat is the
+   planned texture's runner seat target, `SpanTexture.runner_target` -- the same 64/52, now Form data,
+   `nvoice_parts.md` §3.3 -- and the holder's is `principal_target`; still no trajectory.)* The gather/close register is S5's engine (design
    §4.5, §9.1.2). So S2 scripts the **HEAD/SPIN spun body** (`spun_dialogue`); the GATHER/PEDAL close
    is the legacy regime until S5. The `gather` event (A6) still shapes the SCRIPT (the DP places the
    pre-gather spun bars toward `gather.target_by_voice`), but the pedal RENDER is not rewired here.
@@ -1356,7 +1361,10 @@ close — trusted/robust-default bounds, no provisional-number dependency.
 bass-led figure); the soprano-led walk 52→~53 is negligible. This is the S2 gate's ear question. If
 the operator's ear rejects the frame home for the walk, the fallback is to anchor the walk DP at the
 ear-tuned `walk_target(+lift)` instead of the frame home — keeping the register, adding only the
-continuity that fixes the flip (a one-line home source swap, no structural change).
+continuity that fixes the flip (a one-line home source swap, no structural change). *(Taken: §13.8
+item 2 anchors the walk at the ear-tuned home. Since the N-voice parts core's K4 that home is the planned
+texture's principal seat target, `register_script_costs.walk_home_centre(spec)`, the same 52 / 76 from
+the Form's seat-target data -- `nvoice_parts.md` §3.3.)*
 
 **S2 predictions (revised, verified at the gate).** Bb_15 b11→12 bass seam becomes a continuation
 (the walk no longer argmin-flips); the figure is byte-identical to baseline-S0 (trajectory untouched
@@ -1393,6 +1401,11 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    share the walk's voice INDEX (continuous WITHIN a carrier-tenure = the flip fix), and drops at a
    carrier swap (the walk changes index → the incoming walk seats at its own ear-tuned home = the
    deliberate swap register event). `grid`+`bar_length` wired for per-bar actual-root candidates.
+   *(Since the N-voice parts core's K4 the same home is read off the planned texture:
+   `register_script_costs.walk_home_centre(spec)` is the texture's PRINCIPAL seat target, the Form's
+   target plus its `principal_lift` when the walk sits above the runner (`register.span_frame.seat_target`,
+   `data/seat_targets/ear_approved_2v.yaml`: 52 under a top runner, 64 + 12 = 76 under a bass runner --
+   `nvoice_parts.md` §3.3). `SpanRoles.walk_target` and the constant are gone; every value is unchanged.)*
 
 2b. **The peer window is a RANKED PREFERENCE, not a hard bound** (`spun_peer._ranked_peer_positions`
    `in_window` key, threaded via `spun_dialogue`). The first cut hard-narrowed the peer's compass to
@@ -1414,7 +1427,9 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    for the ear-tuned walk (which no longer reads the frame home) but corrects the traced frame.
 4. `BASS_LED_SUPPORT_LIFT` promoted `spun_seat`-private → `common/constants_figuration` (L002), read
    by both the DP walk home and the legacy seat fallback (A007). *(The legacy seat fallback was deleted
-   at prelude_voices.md S1.1a; the DP walk home is its one engine reader.)*
+   at prelude_voices.md S1.1a; the DP walk home is its one engine reader. At the N-voice parts core's K4
+   the constant was deleted: the lift is the seat-target file's `principal_lift`, applied by
+   `register.span_frame.seat_target` -- `nvoice_parts.md` §3.3.)*
 
 **Verified (full Bb battery, seeds 1-24 vs the pre-S2 baseline):** EVERY seed matches the baseline
 error+warning count EXACTLY — S2 introduces NO new error or warning on any of the 24 preludes. The

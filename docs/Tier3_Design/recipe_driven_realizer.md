@@ -628,7 +628,8 @@ session 2026-08-19).
 - **Emission rule (corrected — reuse critique):** `realize_subject` does **not** re-tile the cell
   per bar (that would strand the module-private ear tuning in `figuration_spun_gesture`:
   `_bar_bases`/`_cell_reach` born-in-compass seating, the bar-parity rotation arch,
-  `_BASS_LED_SUPPORT_LIFT` — plus, since #0229, the planner-stamped
+  `_BASS_LED_SUPPORT_LIFT` (since the N-voice parts core's K4 the seat-target file's `principal_lift`,
+  `data/seat_targets/`, `nvoice_parts.md` §3.3) — plus, since #0229, the planner-stamped
   per-bar register the seat reads, which now carries the develop opening lift that used to be
   `_DEVELOP_SEAT_LIFT` in the seat; the rosalia agogic lean was in this list until it was deleted
   2026-08-15, see `prelude_subject_spine.md`). Because a v1 span is

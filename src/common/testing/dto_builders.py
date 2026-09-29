@@ -17,11 +17,13 @@ from common.constants import MIDI_PROGRAM_HARPSICHORD
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
+from common.domain_seat_targets import SeatTargets
 from common.domain_span_texture import seated_texture
+from common.seat_targets_load import load_seat_target_table
 from common.voice_layout import from_scoring
 from counterpoint.answer import derive_answer_type
 from realizer.realize_companion_draw import HOLDER_WALK
-from register.span_frame import span_roles
+from register.span_frame import seat_target, span_roles
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -218,7 +220,19 @@ def a_figuration_spec(
     )
 
 
-def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False) -> FigurationSpec:
+def a_seat_targets(*, voice_count: int = 2) -> SeatTargets:
+    """The ear-approved seat targets on a *voice_count*-part keyboard, resolved as a keyboard formation resolves
+    them (the first part `first_in_order`, the last the `foundation`; inner parts none) -- for a test scoring that
+    carries no formation."""
+    assert voice_count >= 2, f"a_seat_targets seats a first part and a foundation: {voice_count} parts is too few"
+    table = dict(load_seat_target_table(name="ear_approved_2v").targets)
+    inner: tuple[None, ...] = (None,) * (voice_count - 2)
+    return SeatTargets(name="ear_approved_2v", by_part=(table["first_in_order"], *inner, table["foundation"]),
+                       principal_lift=load_seat_target_table(name="ear_approved_2v").principal_lift)
+
+
+def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False,
+               seats: SeatTargets | None = None) -> FigurationSpec:
     """*spec* with a planned texture SHAPED as `planner.texture_plan` stamps one, not drawn by it (no owner
     schedule): its runner and principal seated through its rank roles over *scoring*'s layout (the same
     `seated_texture`), the family its own or, where it names none, `spun_dialogue` on a spun span (a cell)
@@ -226,11 +240,14 @@ def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False) -
     is `spin`, or, *tacet*, `solo` with the principal resting `(T, rest)` (S1.0 C7; S1.4 B1). The register
     plan reads it (S1.4 B2: a voice back from a tacet enters)."""
     roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
+    seat_targets = seats if seats is not None else a_seat_targets(voice_count=len(scoring.assignments))
     family: str = spec.figure_family or (
         FIGURE_FAMILY_DIALOGUE if spec.spun_cell is not None else FIGURE_FAMILY_PEDAL)
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     return replace(spec, figure_family=family, texture=seated_texture(
         runner=roles.fig_voice, principal=roles.walk_voice, family=family,
+        runner_target=seat_target(seats=seat_targets, part=roles.fig_voice, runner=roles.fig_voice),
+        principal_target=seat_target(seats=seat_targets, part=roles.walk_voice, runner=roles.fig_voice),
         cause=OWNER_CAUSE_SOLO if tacet else OWNER_CAUSE_SPIN, principal_tacet=tacet,
         holder_by_bar=(HOLDER_WALK,) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
         drawn_at_bar=spec.start_bar if pedal else None))

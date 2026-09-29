@@ -887,7 +887,8 @@ one behind is exactly the partial-move defect class this task exists to stress.)
 
 **This is file motion, not a rewrite.** The private ear tuning — `_bar_bases`, `_cell_reach` seating,
 the bar-parity rotation arch, `_BASS_LED_SUPPORT_LIFT` — moves intact and is
-not re-derived. That is exactly what D2 rules. (The rosalia agogic lean stood in this list until
+not re-derived. (The lift was later promoted to `constants_figuration`, and at the N-voice parts core's K4
+became Form data, the seat-target file's `principal_lift` -- `nvoice_parts.md` §3.3.) That is exactly what D2 rules. (The rosalia agogic lean stood in this list until
 2026-08-15, when it was DELETED rather than moved: a hardcoded 1/8 duplicating the planner's drawn
 relief schedule, which also broke the figure's bar tiling — `prelude_subject_spine.md`, "What landed".)
 

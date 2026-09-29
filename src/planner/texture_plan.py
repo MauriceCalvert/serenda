@@ -34,6 +34,8 @@ from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import SpanTexture, seated_texture
 from common.domain_formation import Formation
+from common.domain_seat_targets import SeatTargets
+from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.voice_layout import VoiceLayout
 from realizer.realize_companion_draw import planned_holders
@@ -42,6 +44,7 @@ from realizer.realize_plan import phrase_indices, span_locus
 
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
+    seat_targets: SeatTargets,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
     schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1)."""
@@ -57,7 +60,7 @@ def plan_texture(
         "formation binding (driver_scoring.scoring_from_formation)")
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
-        formation=scoring.formation)) for spec in figurations]
+        formation=scoring.formation, seat_targets=seat_targets)) for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
                            if sorted(s.part for s in f.texture.seats) != list(layout.present)]
     assert not unseated, (
@@ -68,6 +71,7 @@ def plan_texture(
 
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, phrase_index: int, base_subdivision: int, formation: Formation,
+    seat_targets: SeatTargets,
 ) -> SpanTexture:
     """One span's texture over the formation's parts (nvoice_parts.md S26): the runner is the span's owner part and
     the principal the formation's principal beside it (`Formation.principal_of`, S4.5); a pedal span
@@ -86,10 +90,12 @@ def span_texture(
         f"{owned}: the span and the schedule must be one statement")
     runner: int = owned[0]
     principal: int = formation.principal_of(runner)
+    targets = (seat_target(seats=seat_targets, part=runner, runner=runner),
+               seat_target(seats=seat_targets, part=principal, runner=runner))
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     cause: str = owners.turn_at(bar=spec.start_bar).cause
     return seated_texture(
-        runner=runner, principal=principal, family=family,
+        runner=runner, principal=principal, family=family, runner_target=targets[0], principal_target=targets[1],
         cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)

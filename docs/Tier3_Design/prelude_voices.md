@@ -145,7 +145,7 @@ it makes stale). "K", "W", "M", "T", "KB" are the core's stages.
 | §4.2 "inner seat Instrument: keyboard union seat (R14)" | `keyboard_3`'s hand-free middle part (`band: body`, the union of its hands' ranges) and `hand_of` per chord window | KB3 |
 | §4.2 admissible rows "companion_runner at R7(b)'s all-sounding floors" | order rows from the body's `order_pairs()`; the floors re-derived per within-body adjacent part pair | K5, KB3 |
 | §4.2 staff home "planned rank home" | `BodySpec.staff_of` | K9 |
-| §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors | K2, K4, K8 |
+| §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors *(K4 as built: `seat_targets` names a `data/seat_targets/` file holding the targets by owner selector AND the `principal_lift`; no `formation:` key -- §4.3)* | K2, K4, K8 |
 | §4.3 OwnerSchedule "the runner seat rank, spelled soprano/bass until S5" | the owner PART, with `mark`, `co_owner` and `lead_by_bar()` | K2 |
 | §4.3 RegisterFrame `inner` / `InnerRank(phi, ...)` | DELETED | K8 |
 | §4.3 FigurationSpec `lead_role` (rank-keyed) | `lead_part`, the span's owner part | K3 |
@@ -755,10 +755,10 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - prelude_arch has its own carrier-swap arithmetic: max(2, round(spin_total / SPIN_SWAP_BARS)) segments (`SPIN_SWAP_BARS` 3, constants_phase_bank_arch.py:22), an even split whose later segments take the remainder (`_even_split`, prelude_arch.py:128-133), alternating by index (:209-229; operator ear 2026-08-19).
 
 **Roles**
-- `span_roles` binds only top/bass, with targets 64/52 (span_frame.py:54-75).
-- The runner trajectory home reads `roles.fig_target` (figure_register_trajectory.py:178, :333).
+- `span_roles` binds only top/bass, with targets 64/52 (span_frame.py:54-75). *(K4: `SpanRoles` carries no targets; a part's seat target is the Form's data, `data/seat_targets/ear_approved_2v.yaml` by owner selector, read by `register.span_frame.seat_target` and stamped on the planned texture's seats, `nvoice_parts.md` §3.3.)*
+- The runner trajectory home reads `roles.fig_target` (figure_register_trajectory.py:178, :333). *(K4: it reads the runner's seat target, `seat_target(...)` in `span_seat`, the same 64/52.)*
 - The figure's opening offset is binary: the root for a bass figure, or for any figure of a `spun_parallel` span (`opens_on_root`, #0329; spun_parallel.py:217); else the third (`figure_opening_offset`, spun_cell.py:97-111; spun_gesture.py:180).
-- The walk home is `walk_target` + `BASS_LED_SUPPORT_LIFT` 12 (register_script_costs.py:103; constants_figuration.py:259): 52 under a top runner, 76 under a bass runner.
+- The walk home is `walk_target` + `BASS_LED_SUPPORT_LIFT` 12 (register_script_costs.py:103; constants_figuration.py:259): 52 under a top runner, 76 under a bass runner. *(K4: `walk_home_centre(spec)` is the planned texture's principal seat target, the seat-target file's `principal_lift` 12 folded in above a runner below; the constant is deleted, the values unchanged.)*
 - The root obligation is planner data keyed on the register bass (D011, #0381; built): `stamp_root_pins` pins `layout.bass` on every spun span (root_pin.py:77, :81-82; called at formal_planner.py:277), and `window_root_pin` returns a pin only where that voice is the span's walk voice (spun_request.py:100). No family branches on `fig_is_upper` for it (Realizer, root obligation).
 
 **Frame**
@@ -923,7 +923,7 @@ Each row is ONE function. "E" marks an N=2 value that restates HEAD's ear-approv
 | secondary articulation + hold pattern, drawn BEFORE the seat solve | none (no secondaries) | S0 plan-grain table read over the plan options at legal positions, C and H voices only (secondary attack .182, 14/77; root attack .214 / tie .786, n=117, R' rows excluded; an illegal position is an attack, .756 measured); the hold exchange re-read on a C or H secondary's legal rows and rooted at that root (8 of its 10 principal-state cells back off to the root: a top-runner secondary's observed tie .938 when the principal attacks, n=32, is drawn at the root's .786), §3.2 | pooled table | — |
 | secondary weak-slot rhythm | none | mined companion profile of **fig13 + trusted4**, floor in movement bars (R10 ruled; the pool's candidate block in `companion_profile.yaml` `floor_units` holds its profile and per-piece densities, and `verdicts['4/4'].ruled` points to it) | pooled 3v+4v | — |
 | `draw_frame` (rank rows) | 2-rank rows = the existing `preludes` / `inventions` artefacts re-keyed, values and M1 provenance unchanged (E; C11) | `preludes_3v` | `keyboard_4v` | invention; prelude, toccata; prelude_arch from S1.1a |
-| home(rank, runner state) | runner: trajectory (S13.7); principal under an outer runner: `walk_target` + lift (E; C5, C6) | + inner companion by phi(runner state) | inner runner: frame home; principal during an inner-runner turn: frame home (R6(a)) | same |
+| home(rank, runner state) | runner: trajectory (S13.7); principal under an outer runner: `walk_target` + lift (E; C5, C6) *(since K4 the principal's seat target, the Form's data with its `principal_lift`, §4.3)* | + inner companion by phi(runner state) | inner runner: frame home; principal during an inner-runner turn: frame home (R6(a)) | same |
 | DP (one solver, co-equal costs) | figuration: principal node per bar (downbeat window); second window of a split bar DERIVED by HEAD's seat rule (E) | + a node per window for every sounding secondary, pedal windows included | same | same + invention (imitative spans) |
 | principal candidates | HEAD reach window (register_script_costs.py:59-85) until S1.3; the render's seat set (spun_seat.py:167-169) from S1.3 | same | same | same |
 | admissible rows | A1 principal_runner 8 on both windows (E; C4), emitted only from S1.3, where it gates (RQ13); empty admissible set = L030 assert, landing with the S1.0 DPSpan hooks (RQ12) | + companion_runner at **R7(b)'s all-sounding floors** (ruled: top->mid 0.0, mid->top 2.0, mid->bass 1.1, bass->mid 2.0), A2 (p10 3), A3 allocation, tie rows, approach | + A4 holdability, A5 staff side | same |
@@ -956,6 +956,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 **TexturePreset** (`data/grammars/device_schedule/textures/{runner_companions_2v, leaping_bass_2v, arch_2v, runner_companions_3v, runner_companions_4v}.yaml`; exact-key loader with reject fixtures at S1.0)
 - **As built at S1.0 (C4):** the type is `common/domain_texture_preset.TexturePreset` / `TextureClock` (split from `domain_span_texture`, M008), the loader `planner/texture_preset_load.py` (on the shared `common/artefact_gates` exact-key and floor gates, promoted from `register_frame_load`), the resolver `brief/brief_resolver_texture.py`. Every N=2 field is a REFERENCE token (`common/constants_texture.py`): `clock.population` `{reference: device_vocabulary}` (period_pair) or `{reference: phase_bank}` (even_split), `devices` `base_recipes` / `phase_bank`, `holders` `realize_companion_draw`; the loader also accepts `{rows: [...], floor_exception?}` for S2's measured populations, held to `HULL_MIN_POPULATION`. The ratio, coprime key and halving stay in the homes the `device_vocabulary` reference names (RQ2), so the N=2 files restate no measured value.
 - **As built at S1.0 (C21), the preset/Form contract:** the Form states its device table beside its tenure law (`CompositionModel.device_table`), and `brief_resolver_texture` refuses a preset naming another; it refuses measured clock `rows` too -- no owner schedule reads them before S2's N=3 clock, and a preset carrying them would compose on the N=2 clock unannounced.
+- **As built at the parts core's K4, the seat targets:** the preset names its Form's root-anchor seat-target file, `seat_targets:` (`ear_approved_2v` in all three N=2 presets: `first_in_order` 64, `foundation` 52, `principal_lift` 12, `data/seat_targets/`; `nvoice_parts.md` §3.3). `register.span_frame.seat_target` reads it by part, for the figure register trajectory (the runner's target, its home) and for `planner.texture_plan`, which stamps each seat's target (`SeatRole.target`) that the register DP's walk home (the principal's) and the pedal render (both) read. The constants `FIGURATION_UPPER_TARGET_MIDI`, `FIGURATION_RANK_TARGET_MIDI` and `BASS_LED_SUPPORT_LIFT` are deleted; every value is unchanged.
 - `voice_count` and `contract`. The resolver asserts both against the brief. `contract:` stays a genre key (ruled a preset 2026-09-15).
 - `inner_seat` (R14): `keyboard_union` at N>=3, absent at N=2.
 - `clock`:
@@ -1181,8 +1182,8 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - The feasibility redraw stays inside the draw. No ladder rung redraws the frame, phi or arcs, and no rung touches owners, presence, articulation or the runner.
 
 **Homes: one function home(rank, runner state).**
-- **Runner, outer rank:** the trajectory mechanism, untouched (S13.7). **Inner rank** (N=4): the frame's rank home in seat space (R6(a); S5).
-- **Principal under an outer runner:** `walk_target` + lift (register_script_costs.py:103), 52 under a top runner and 76 under a bass runner (S13.8 decision 2; C5, C6).
+- **Runner, outer rank:** the trajectory mechanism, untouched (S13.7), homed on the runner's seat target (since K4, the Form's data, §4.3). **Inner rank** (N=4): the frame's rank home in seat space (R6(a); S5).
+- **Principal under an outer runner:** its seat target, the Form's target plus the `principal_lift` when it sits above the runner (`register_script_costs.walk_home_centre`, reading the planned texture's `principal_target`; `register.span_frame.seat_target`, K4 -- `walk_target` + lift before), 52 under a top runner and 76 under a bass runner (S13.8 decision 2; C5, C6).
 - **Principal during an inner-runner turn** (N=4): the frame's rank home (R6(a)).
 - **Inner companion:** lower active outer home + phi(rank, runner state) x (upper active outer home - lower active outer home). phi is drawn per piece by quantile, with a bounded feasibility redraw inside its draw. S0 phi(mid): under a top runner .307/.468/.681, under a bass runner .532/.693/.745 (8 pieces, backed off before use).
 - **Arcs** move secondaries' homes within a turn.
@@ -1617,7 +1618,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 - **Root obligations** (E), per family, including the B3 refit (f) for the peer and the per-window root for the held and suspension families.
 - **The suspension decision** (E): the render-time lean on the carried pitch.
 - **Walk register:**
-  - the walk home `walk_target` + lift (S13.8 decision 2);
+  - the walk home `walk_target` + lift (S13.8 decision 2; since K4 the principal's seat target, the same values as Form data, §4.3);
   - bar-grain principal seats, with the half-bar seat nearest the bar's seat (the B3 refit's "bass stepping into it");
   - the swap register event;
   - the peer `in_window` as a ranked key over the bar window (S13.8 2b);
@@ -1685,7 +1686,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 **What N=4 adds in CODE (revision 3's claim that the one path already carries everything N=4 needs was wrong; FACT):**
 1. **Owner schedule:** the `drawn_tenure` law, i.e. tenure draws plus an owner-transition draw over S/A/T. It is a new law of `plan_owner_schedule` that N=2 and N=3 never exercise, with its own tests and reject fixtures. `_swap_roles` alternates only soprano and bass (device_schedule_device_isa.py:194-212).
 2. **Runner binding:** `span_roles` binds a runner only to top or bass (span_frame.py:54-75). S5 adds rank-keyed binding for inner ranks. Outer-rank values stay unchanged (additive).
-3. **Runner home:** the trajectory reads `roles.fig_target` 64/52 (figure_register_trajectory.py:178, :333). An inner runner reads the frame's rank home.
+3. **Runner home:** the trajectory reads `roles.fig_target` 64/52 (figure_register_trajectory.py:178, :333). An inner runner reads the frame's rank home. *(K4: the trajectory reads the runner's seat target by part, `register.span_frame.seat_target` over the Form's `data/seat_targets/` file; an inner part is refused there until its drawn home derives one, K7/T1.)*
 4. **Figure opening:** `figure_opening_offset` is binary: the root for a bass figure or any `spun_parallel` figure (`opens_on_root`, #0329; spun_parallel.py:217), else the third (spun_cell.py:97-111, the key at :111; spun_gesture.py:180-181; §3.6). An inner runner's opening degree is measured at S5-0, then keyed by rank.
 5. **Principal home in inner-runner turns:** from the frame (R6(a)).
 6. **SecondVoiceRequest side:** `fig_is_upper` is binary (spun_request.py). At N=4 the principal's side is read from rank order.

@@ -35,6 +35,9 @@ owners:
 # idiom, drawn per piece at its rate. A texture fact (S95: it was a list of schedule-type names in code).
 # The arch never reaches the gather (it walks no devices), so this key is validated and unread.
 pre_cadence_gather: held_foundation
+# WHERE each part's chord root is seated (nvoice_parts.md S3.3; the parts core's K4): the root-anchor seat targets,
+# by owner selector, and the principal lift -- named here, stated once in data/seat_targets/.
+seat_targets: ear_approved_2v
 provenance: >-
   S1.0 C4 (2026-09-23). The arch restored at S5.6b and ear-approved (P4 baseline 2026-09-18,
   prelude_arch 1004/1007/1000/1021). Every value is referenced from its home.

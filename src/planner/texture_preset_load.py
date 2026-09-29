@@ -14,12 +14,15 @@ import math
 from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
+from common.domain import Scoring
+from common.domain_seat_targets import SeatTargets
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
+from common.seat_targets_load import load_seat_target_table, piece_seat_targets
 
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
 _SCHEMA: str = "texture_preset"
 _TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners",
-                       "pre_cadence_gather", "provenance"})
+                       "pre_cadence_gather", "seat_targets", "provenance"})
 _OWNER_KEYS = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _CLOCK_KEYS = frozenset({"law", "population"})
 _REFERENCE_KEYS = frozenset({"reference"})
@@ -32,6 +35,11 @@ def load_texture_preset(*, name: str) -> TexturePreset:
     if name not in _CACHE:
         _CACHE[name] = _load(name=name)
     return _CACHE[name]
+
+
+def texture_seat_targets(*, texture: str, scoring: Scoring) -> SeatTargets:
+    """The seat targets preset *texture* names (S3.3), resolved on the formation *scoring* was built from."""
+    return piece_seat_targets(name=load_texture_preset(name=texture).seat_targets, scoring=scoring)
 
 
 def assert_tenure_law(*, texture: str, law: str, form: str) -> None:
@@ -62,6 +70,7 @@ def _load(*, name: str) -> TexturePreset:
         clock=_clock(raw=raw["clock"], source=f"{src} clock"), devices=_text(raw=raw, key="devices", source=src),
         holders=_text(raw=raw, key="holders", source=src), owners=_owners(raw=raw["owners"], source=f"{src} owners"),
         pre_cadence_gather=_text(raw=raw, key="pre_cadence_gather", source=src),
+        seat_targets=load_seat_target_table(name=_text(raw=raw, key="seat_targets", source=src)).name,
         provenance=_text(raw=raw, key="provenance", source=src).strip())
 
 

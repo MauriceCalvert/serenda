@@ -874,9 +874,29 @@ read by `composition_model.device_schedule_gather`).
 | `held_foundation` | A D.pedal gather before the close, drawn per piece at its rate | [live] |
 | `none` | No pre-cadence gather | [live] |
 
-Read today: `clock.law` (the resolver and each Form check it), `owners` (the owner planner; the arch
-reads `rotation` and `pedal` only) and `pre_cadence_gather` (the device walk's gather; the arch never
-reaches it). `clock.population`, `devices`, `holders`, and the arch's unread owner and gather keys, are
+### Seat Targets
+
+`seat_targets`: the Form's root-anchor SEAT-target file, `data/seat_targets/<name>.yaml` (grammar.md §
+*data/seat_targets/\*.yaml*; `nvoice_parts.md` §3.3, the parts core's K4). A seat target is the concert MIDI a
+part's chord root is seated nearest when the planner and the render choose its octave -- a different space from
+the sounding-centre homes (register authority §4.1). The file keys each target by owner selector (§ *Owner
+Selectors* above) and states the principal lift: the semitones a principal sits above its target when it is the
+upper line over a runner below. `register.span_frame.seat_target` reads it part by part: for the figure register
+trajectory (the runner's target, its home) and for `planner.texture_plan`, which stamps each seat's target on the
+planned texture (`SeatRole.target`) that the register DP's walk home (the principal's) and the pedal render (both)
+read. A part no selector names (an inner part) is refused until the home windows derive its target (K7/T1).
+
+| Value | Targets | `principal_lift` | Named by | Status |
+|---|---|---|---|---|
+| `ear_approved_2v` | `first_in_order` 64, `foundation` 52 | 12 | all three presets above; the chromatic probe's authored plan (`realizer.realize_authored`) | [live] (ear-approved; D018 debt at N=2) |
+
+The dances' 67 / 52 (`GAIT_MELODY_TARGET_MIDI`, `FIGURATION_LOWER_TARGET_MIDI`) are the gait's constants until
+K11 moves them to its data.
+
+Read today: `clock.law` (the resolver and each Form check it), `devices` (the resolver checks it against the
+Form's device table, `brief_resolver_texture`), `owners` (the owner planner; the arch
+reads `rotation` and `pedal` only), `pre_cadence_gather` (the device walk's gather; the arch never
+reaches it) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner and gather keys, are
 validated and read by nothing yet: the N=2 laws read their homes directly (`two_voice_clock` the device
 vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan (S1.0 C5) reads the device table.
 The `.brief` records only the preset's name.

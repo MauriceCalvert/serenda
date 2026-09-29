@@ -3,7 +3,9 @@
 No compose: the plan is hand-built (dto_builders) over the phase layout HEAD's own `_phase_spans` gives a 13-bar
 body in C (HEAD 1-4, SPIN 5-6 soprano-led, SPIN 7-8 bass-led, GATHER 9-11, PEDAL 12-13, final 14-15). Every seat
 below is hand-computed from the default harpsichord scoring (RH 53-89 carries the bass-led walk, LH 29-65 the
-figure) and a cell of reach (1, 0):
+figure), a cell of reach (1, 0), and each span's figure planned flat at its runner's seat target (the plan the
+register trajectory stamps; the bass-led figure at the foundation's target, the walk's home the first part's target
+lifted above it, 76 -- data/seat_targets/, K4):
   bar 7, F major: figure root F3 53; render seats 53/65/77/89, of which 65/77/89 clear 53 by 8, and the
     at-or-below-76 pick is 65 (legacy); the DP set at reach (2, 2) is 65/77, so the seat nearest 76 is 77 in
     both sets and the bar MOVES -- the roots straddle 76;
@@ -28,14 +30,14 @@ from common import voice_layout  # noqa: E402
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
-                                         a_scoring, a_slot, a_variant)
+                                         a_scoring, a_seat_targets, a_slot, a_variant)
 from common.formation_load import load_formation  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
 from planner.owner_clock import OwnerParts  # noqa: E402
 from register.seat_window import cell_reach  # noqa: E402
 from register.skeleton import key_pos_midi  # noqa: E402
-from register.span_frame import span_roles  # noqa: E402
+from register.span_frame import seat_target, span_roles  # noqa: E402
 from register.support_seat import pair_seats  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
@@ -56,8 +58,15 @@ def _grid(chords: dict[int, tuple[int, frozenset[int]]]) -> HarmonicGrid:
                chord_pcs=chords.get(bar, C_MAJOR)[1]) for bar in range(1, TOTAL + 1)))
 
 
+def _planned(fg: FigurationSpec) -> FigurationSpec:
+    """*fg* with its figure register trajectory stamped flat at its runner's seat target, over the whole piece."""
+    runner = span_roles(spec=fg, layout=voice_layout.from_scoring(scoring=a_scoring())).fig_voice
+    target = seat_target(seats=a_seat_targets(), part=runner, runner=runner)
+    return replace(fg, gait_variant=a_variant(register_targets=(target,) * TOTAL))
+
+
 def _figurations() -> list[FigurationSpec]:
-    return [replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg
+    return [_planned(replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg)
             for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
                                           turns=_phase_turns(body_end=BODY_END, parts=PARTS))]
 
@@ -123,9 +132,10 @@ def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
     here seats the walk on each bar's top root -- 89 on bar 7's F, 84 on bar 8's C -- where the lane-reading
     `pair_seats` seats it (on its lane since S1.3); a legacy column that read the lane would report those instead
     of 65 and 72."""
-    walked = replace(a_variant(), lanes={0: {(bar, 0): WindowLane(target=84 if bar == 8 else 89, lo=0, hi=127,
-                                                                  derived=False) for bar in range(1, TOTAL + 1)}})
-    stamped = [replace(fg, gait_variant=walked) if fg.start_bar == 7 else fg for fg in _figurations()]
+    lanes = {0: {(bar, 0): WindowLane(target=84 if bar == 8 else 89, lo=0, hi=127, derived=False)
+                 for bar in range(1, TOTAL + 1)}}
+    stamped = [replace(fg, gait_variant=replace(fg.gait_variant, lanes=lanes)) if fg.start_bar == 7 else fg
+               for fg in _figurations()]
     assert arch.measure(_read(figurations=stamped)) == arch.measure(_read())
     (spec,) = [fg for fg in stamped if fg.start_bar == 7]
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))

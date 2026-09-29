@@ -20,6 +20,7 @@ from common.constants_texture import LAW_POPULATION_REFERENCE, OWNER_SELECTORS, 
 from common.constants_two_voice_contract import CONTRACTS, CONTRACTS_BUILT
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from planner import texture_preset_load
+from common.seat_targets_load import load_seat_target_table
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 
 _NAME: str = "probe_2v"
@@ -27,9 +28,10 @@ _FORM: str = "probe"
 _RULING: str = "operator ruling: under-floor rows accepted for this texture"
 _TOP_KEYS: frozenset[str] = frozenset(
     {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners", "pre_cadence_gather",
-     "provenance"})
+     "seat_targets", "provenance"})
 _OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
+_SEATS: str = "ear_approved_2v"     # the one shipped seat-target file (data/seat_targets/), read from disk
 
 
 def _owners() -> dict:
@@ -51,6 +53,7 @@ def _preset(*, name: str = _NAME) -> dict:
         "holders": "realize_companion_draw",
         "owners": _owners(),
         "pre_cadence_gather": "held_foundation",
+        "seat_targets": _SEATS,
         "provenance": "a synthetic fixture",
     }
 
@@ -98,6 +101,7 @@ def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
     owners: OwnerSelectors = preset.owners
     assert {*owners.rotation, owners.pedal, owners.develop, owners.spin, owners.migration} <= OWNER_SELECTORS
     assert len(owners.rotation) >= 2 and preset.pre_cadence_gather in PRE_CADENCE_GATHERS, preset
+    assert load_seat_target_table(name=preset.seat_targets).name == preset.seat_targets, preset
 
 
 @pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
@@ -122,6 +126,7 @@ def check_the_base_fixture_loads(textures: Path) -> None:
             preset.owners.migration) == (("first_in_order", "foundation"), "first_in_order", "first_in_order",
                                          "first_in_order", "foundation"), preset.owners
     assert preset.pre_cadence_gather == "held_foundation"
+    assert preset.seat_targets == _SEATS
 
 
 def check_a_preset_that_gathers_nothing_loads(textures: Path) -> None:
@@ -247,7 +252,7 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
      "contract 'no_such_contract' is not one of the built contracts"),
     ("unknown device table", _set("devices", "no_such_table"), "device table 'no_such_table' names no home in"),
     ("unknown holder", _set("holders", "no_such_holder"), "holder weights 'no_such_holder' name no home in"),
-    ("empty provenance", _set("provenance", "   "), "a preset names itself and states its provenance"),
+    ("empty provenance", _set("provenance", "   "), "a preset names itself, its seat targets and its provenance"),
     ("clock not a mapping", _set("clock", "period_pair"), "clock: expected a mapping, got str"),
     ("clock missing population", _drop_clock("population"), "clock: keys ['law'] != required ['law', 'population']"),
     ("clock extra key", _set_clock("period", 4),
@@ -317,6 +322,18 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
     ("unknown pre_cadence_gather", _set("pre_cadence_gather", "held_dominant"),
      f"pre_cadence_gather 'held_dominant' is not one of {sorted(PRE_CADENCE_GATHERS)}"),
     ("pre_cadence_gather a bool", _set("pre_cadence_gather", False), "`pre_cadence_gather` must be text, got False"),
+    # The Form's seat targets (nvoice_parts.md S3.3, K4): a required key naming ONE seat-target file on disk,
+    # as text; the file itself is refused by its own loader (seat_targets_load_test).
+    ("missing seat_targets", _drop("seat_targets"),
+     f"keys {sorted(_TOP_KEYS - {'seat_targets'})} != required {sorted(_TOP_KEYS)}"),
+    ("seat_targets naming no file", _set("seat_targets", "no_such_targets"),
+     "no seat targets 'no_such_targets' at "),
+    ("seat_targets a path", _set("seat_targets", "../ear_approved_2v"),
+     "seat-target name '../ear_approved_2v' must be ONE file name under "),
+    ("seat_targets empty", _set("seat_targets", ""), "seat-target name '' must be ONE file name under "),
+    ("seat_targets a number", _set("seat_targets", 64), "`seat_targets` must be text, got 64"),
+    ("seat_targets a mapping", _set("seat_targets", {"first_in_order": 64}),
+     "`seat_targets` must be text, got {'first_in_order': 64}"),
 ]
 
 
@@ -390,14 +407,25 @@ def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str)
     with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
         TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      provenance="a synthetic fixture")
+                      seat_targets=_SEATS, provenance="a synthetic fixture")
 
 
 def check_preset_rejects_an_empty_name() -> None:
     """The loader's name gate refuses an empty name first, so the domain type's refusal is exercised directly."""
     clock: TextureClock = TextureClock(law="period_pair", population_reference="device_vocabulary",
                                        population_rows=(), floor_exception=None, source="probe")
-    with pytest.raises(AssertionError, match=re.escape("a preset names itself and states its provenance")):
+    with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      provenance="a synthetic fixture")
+                      seat_targets=_SEATS, provenance="a synthetic fixture")
+
+
+def check_preset_rejects_an_empty_seat_target_name() -> None:
+    """The loader refuses an empty `seat_targets:` by the seat-target loader's name gate first, so the domain
+    type's own refusal is exercised directly (S3.3: a preset names the file its seat targets live in)."""
+    clock: TextureClock = TextureClock(law="period_pair", population_reference="device_vocabulary",
+                                       population_rows=(), floor_exception=None, source="probe")
+    with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
+        TexturePreset(name="probe_2v", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
+                      holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
+                      seat_targets="", provenance="a synthetic fixture")

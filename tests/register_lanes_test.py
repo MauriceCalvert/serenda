@@ -18,7 +18,8 @@ import pytest
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_lane import WindowLane
 from common.domain_register import RegisterScript
-from common.testing.dto_builders import a_scoring, a_textured, a_variant
+from common.domain_plan import GaitVariant
+from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
 from common.voice_layout import from_scoring
 from planner.register_events import classify_events
 from planner.register_frame_draw import draw_frame
@@ -26,7 +27,7 @@ from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_script_solve import solve_register_script
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats
-from register.span_frame import span_roles
+from register.span_frame import seat_target, span_roles
 from register.support_seat import pair_seats, support_octave, support_target
 from realizer import spun_dialogue as dialogue
 from realizer.spun_request import SecondVoiceRequest
@@ -36,6 +37,12 @@ _TOTAL = 4
 _CELL = GestureCell(intervals=(2, 2, 2, -2), durations=(Fraction(1, 8),) * 5)
 RH_C = octave_seats(1, "C", 0, 53, 89)     # C roots 60, 72, 84
 LH_C = octave_seats(1, "C", 0, 29, 65)     # C roots 36, 48, 60
+
+
+def _planned(lead_part: int) -> GaitVariant:
+    """The figure register trajectory of a span led by *lead_part*, stamped flat at its runner's seat target over
+    the whole piece: the octave the planner hands the seat (K4: a span with none is refused at `figure_seat`)."""
+    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, runner=lead_part),) * _TOTAL)
 
 
 def _grid() -> HarmonicGrid:
@@ -53,8 +60,8 @@ def _solved(*, lead_part: int) -> tuple[list[FigurationSpec], RegisterScript]:
     scoring = a_scoring()
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
-                                           progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=a_variant(),
-                                           lead_part=lead_part), scoring=scoring)]
+                                           progression=(1, 4, 5, 1), spun_cell=_CELL,
+                                           gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
                              total_bars=_TOTAL, bar_length=_BL)
@@ -125,7 +132,7 @@ def check_a_rendered_window_without_a_lane_is_refused() -> None:
 def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_part: int) -> None:
     """S1.1a deleted the plan-less branch (prelude_arch's until then): an unstamped door names the fix, at
     every window, where it used to aim at the role target plus the bass-led lift. Falsifiable: the old branch
-    returns `roles.walk_target` (+12 bass-led) here instead of refusing."""
+    returns the walk's role target (+12 bass-led) here instead of refusing."""
     spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
                           gait_variant=a_variant(), lead_part=lead_part)
     roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))

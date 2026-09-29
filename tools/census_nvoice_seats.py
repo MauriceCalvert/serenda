@@ -4,8 +4,10 @@
 Design: docs/Tier3_Design/prelude_voices.md revision 4, sec 4.5 ("S0 feasibility census ... decides R7
 and predicts S2") and sec 10 S0 (prediction: "R7(a) with R6(a) needs k=2 in top-runner D.trade windows").
 Options, as revision 2's rulings file stated them:
-  R6(a) ear-tuned homes: runner home = the role target (span_roles.fig_target, 64 / 52) + the develop lift;
-        principal home = walk_target + the bass-led lift (52 under a top runner, 76 under a bass runner).
+  R6(a) ear-tuned homes: runner home = the runner's seat target (64 / 52) + the develop lift; principal home =
+        the principal's seat target, lifted above a bass runner (52 under a top runner, 76 under a bass runner).
+        Both are `register.span_frame.seat_target` over the seat targets HEAD's prelude texture preset names,
+        resolved on the census formation (nvoice_parts.md S3.3, the parts core's K4).
   R6(b) (a), but the TOP principal over a bass runner takes the rank frame's docked home.
   R6(c) all outer homes from the rank frame: each outer rank's state home in that runner state.
   R7(a) 8 semitones (FIGURATION_SUPPORT_CLEARANCE), runner seat to middle seat.
@@ -32,9 +34,9 @@ in that runner state (a piece whose phi in the state is unmeasured, under 3 bars
   principal      HEAD's pick is register.support_seat.support_octave over octave_seats (the render's own set,
                  sec 4.5 "From S1.3"); the R9(a) re-request order is every other seat clearing the runner
                  by 8 on its own side, nearest the home first. A1 (8, hard from S1.3) is required.
-  pedal window   runner = voice_base_pos with realize_broken_chord.arpeggio_summit_offset at span_roles'
-                 fig_target (realize_span's own computation); principal = register.skeleton.pedal_midi at
-                 walk_target, degree from the D.pedal recipe; no A1 (HEAD's holder has none).
+  pedal window   runner = voice_base_pos with realize_broken_chord.arpeggio_summit_offset at the runner's
+                 seat target (realize_span's own computation); principal = register.skeleton.pedal_midi at the
+                 principal's seat target, degree from the D.pedal recipe; no A1 (HEAD's holder has none).
   middle         member seats: pitch class in chord_pcs, raised pcs excluded (A3), strictly between the
                  outer seats, inside the keyboard-union compass (R14(b), Scoring.voice_compass), A2 against
                  the principal (frame companion_companion floor), A4 playability.body_can_hold at the R8(b)
@@ -84,10 +86,11 @@ from typing import Callable, Iterator, Mapping, Sequence
 import yaml
 
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
-from common.constants import BASS_LED_SUPPORT_LIFT, FIGURATION_SUPPORT_CLEARANCE, PITCH_CLASS_NAMES_MIXED
+from common.constants import FIGURATION_SUPPORT_CLEARANCE, PITCH_CLASS_NAMES_MIXED
 from common.constants_rank import RANK_NAMES
 from common.constants_texture import R8_HAND_SPAN
 from common.domain import FigurationSpec, HarmonicSlot, Instrument, Scoring
+from common.domain_seat_targets import SeatTargets
 from common import voice_layout
 from composition_model.device_schedule_cells import _load_vocab
 from composition_model.device_schedule_geometry import GRAMMARS_DIR, recipes
@@ -98,6 +101,7 @@ from planner.register_frame_load import (FLOOR_BAR_SETS, REGISTER_FRAME_FILE, Ra
                                          load_register_frame)
 from planner.register_rank_rows import RegisterMovement
 from planner.register_script_costs import voice_candidates
+from planner.texture_preset_load import texture_seat_targets
 from playability.playability_inner_seat import inner_seat_reach
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_body_reach import body_can_hold
@@ -105,7 +109,7 @@ from realizer.realize_broken_chord import arpeggio_summit_offset
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
 from register.support_seat import support_octave
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, seat_target, span_roles
 from theory.chord_spelling import identify_quality, quality_pcs
 from theory.grid_harmony import alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs
 
@@ -253,13 +257,19 @@ class Context:
     pool: Mapping[tuple[int, int], int]  # (up, down) -> cells in HEAD's prelude pool
     pedal_degree: int
     frame: RegisterArtefact
+    seats: SeatTargets                   # the prelude Form's seat targets on the census formation (R6(a) homes)
+
+
+def prelude_genre(key: str, what: str) -> str:
+    """HEAD's prelude genre's *key* (text), refused when the file states none."""
+    genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
+    assert isinstance(genre, dict) and isinstance(genre.get(key), str), (
+        f"{GENRES_DIR / PRELUDE_GENRE_FILE}: no {key}, so the census cannot name HEAD's {what}")
+    return genre[key]
 
 
 def cell_pool() -> dict[tuple[int, int], int]:
-    genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
-    assert isinstance(genre, dict) and isinstance(genre.get("schedule_type"), str), (
-        f"{GENRES_DIR / PRELUDE_GENRE_FILE}: no schedule_type, so the census cannot name HEAD's cell pool")
-    cells = _load_vocab(GRAMMARS_DIR / f"{genre['schedule_type']}_cells.yaml")
+    cells = _load_vocab(GRAMMARS_DIR / f"{prelude_genre('schedule_type', 'cell pool')}_cells.yaml")
     return dict(Counter(cell_reach(c.intervals) for _source_metre, c in cells))
 
 
@@ -276,7 +286,8 @@ def build_context(frame: RegisterArtefact) -> Context:
     require_one_a2_floor(frame.floors, source=FRAME_SOURCE)
     return Context(scoring=scoring, middle_compass=scoring.voice_compass()[1],
                    middle_rh_compass=(inner.sounding_low, inner.sounding_high), reach=inner_seat_reach(instrument=INSTRUMENT),
-                   pool=cell_pool(), pedal_degree=degree, frame=frame)
+                   pool=cell_pool(), pedal_degree=degree, frame=frame,
+                   seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring))
 
 
 def roles_for(lead_role: str, key: str, scoring: Scoring) -> SpanRoles:
@@ -456,19 +467,20 @@ def principal_rank(roles: SpanRoles) -> str:
     return RANK_BASS if roles.fig_is_upper else RANK_TOP
 
 
-def principal_home(r6: str, roles: SpanRoles, movement: RegisterMovement) -> float | None:
-    """R6(a): walk_target + the bass-led lift; (b): the docked frame home for a TOP principal; (c): frame home."""
-    ear = roles.walk_target + (0 if roles.fig_is_upper else BASS_LED_SUPPORT_LIFT)
+def principal_home(r6: str, roles: SpanRoles, movement: RegisterMovement, seats: SeatTargets) -> float | None:
+    """R6(a): the principal's seat target, lifted above a bass runner; (b): the docked frame home for a TOP
+    principal; (c): frame home."""
+    ear = seat_target(seats=seats, part=roles.walk_voice, runner=roles.fig_voice)
     if r6 == R6_EAR or (r6 == R6_EAR_DOCKED_TOP and roles.fig_is_upper):
         return float(ear)
     return movement.state_homes[principal_rank(roles)][runner_rank(roles)]
 
 
 def runner_home(r6: str, roles: SpanRoles, movement: RegisterMovement, chord: Chord, scoring: Scoring,
-                up: int, down: int, develop: str) -> int | None:
+                up: int, down: int, develop: str, seats: SeatTargets) -> int | None:
     lift = DEVELOP_HOME_LIFT.get(develop, 0)
     if r6 != R6_FRAME:
-        return roles.fig_target + lift
+        return seat_target(seats=seats, part=roles.fig_voice, runner=roles.fig_voice) + lift
     centre = movement.state_homes[runner_rank(roles)][runner_rank(roles)]
     if centre is None:
         return None
@@ -563,8 +575,8 @@ def _spun_options(ctx: Context, roles: SpanRoles, chord: Chord, up: int, down: i
                   develop: str, leash: bool = True) -> Iterator[Outcome]:
     for movement in (m for m in ctx.frame.movements if has_phi(m, roles)):
         for r6 in R6_OPTIONS:
-            home_r = runner_home(r6, roles, movement, chord, ctx.scoring, up, down, develop)
-            home_p = principal_home(r6, roles, movement)
+            home_r = runner_home(r6, roles, movement, chord, ctx.scoring, up, down, develop, ctx.seats)
+            home_p = principal_home(r6, roles, movement, ctx.seats)
             if home_r is None or home_p is None:
                 continue
             seats = spun_runner_seats(chord, roles, ctx.scoring, up, down, home_r, leash=leash)
@@ -587,9 +599,9 @@ def pedal_outcomes(ctx: Context) -> Iterator[Outcome]:
         for chord in chords(key):
             for movement in (m for m in frame.movements if has_phi(m, roles)):
                 for r6 in R6_OPTIONS:
-                    home_r = (roles.fig_target if r6 != R6_FRAME
-                              else movement.state_homes[runner_rank(roles)][runner_rank(roles)])
-                    home_p = principal_home(r6, roles, movement)
+                    home_r = (seat_target(seats=ctx.seats, part=roles.fig_voice, runner=roles.fig_voice)
+                              if r6 != R6_FRAME else movement.state_homes[runner_rank(roles)][runner_rank(roles)])
+                    home_p = principal_home(r6, roles, movement, ctx.seats)
                     if home_r is None or home_p is None:
                         continue
                     runner = pedal_runner_seat(chord, roles, ctx.scoring, round(home_r))

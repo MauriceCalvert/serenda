@@ -27,13 +27,12 @@ from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.domain import GestureCell, Scoring  # noqa: E402
 from common.formation_load import load_formation  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
-    a_brief, a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot, a_variant)
+    a_brief, a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot, a_textured, a_variant)
 from composition_model.device_schedule_model import DeviceScheduleModel  # noqa: E402
 from register.skeleton import octave_seats  # noqa: E402
 from register.span_frame import span_roles  # noqa: E402
 from common import voice_layout  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
-from common.domain_span_texture import seated_texture  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
@@ -59,9 +58,7 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
                                 **{key: WindowLane(target=t, lo=0, hi=127, derived=True)
                                    for key, t in (later or {}).items()}}} if walk_seats else None
     spec = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
-    return replace(spec, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_gesture",
-        cause="solo" if solo else "spin", principal_tacet=solo))
+    return a_textured(spec=spec, scoring=a_scoring(), tacet=solo)
 
 
 def _scored(scoring: Scoring) -> Scoring:

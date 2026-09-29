@@ -20,8 +20,7 @@ from checker.repetition_invariant import (
     repetition_faults,
 )
 from common.domain import Note
-from common.domain_span_texture import seated_texture
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_textured
 from driver_pipeline import _runner_by_bar
 
 
@@ -246,8 +245,9 @@ def check_a_runner_map_the_notes_cannot_bear_is_refused(runner_by_bar: dict[int,
 
 
 def _textured(*, start: int, runner: int):
-    return replace(a_figuration_spec(start_bar=start, bars=2), figure_family="spun_gesture", texture=seated_texture(
-        runner=runner, principal=1 - runner, family="spun_gesture", cause="spin", principal_tacet=False))
+    """A two-bar spun-gesture span led by part *runner*, its texture planned as `plan_texture` stamps it."""
+    return a_textured(spec=replace(a_figuration_spec(start_bar=start, bars=2, lead_part=runner),
+                                   figure_family="spun_gesture"), scoring=a_scoring())
 
 
 def check_the_driver_keys_the_map_on_the_briefs_texture_not_figurations() -> None:

@@ -30,7 +30,7 @@ from common.domain_lane import WindowLane
 from common.domain_span_texture import seated_texture
 from common.peer_grammar import PeerBarGrammar
 from common.domain import Scoring
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_seat_targets, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
@@ -42,7 +42,7 @@ from realizer.realize_span import realize_span
 from realizer.seam_carry import empty_carry
 from realizer.spun_request import SpunSpanRender
 from register.skeleton import key_midi_pos, key_pos_midi
-from register.span_frame import span_roles
+from register.span_frame import seat_target, span_roles
 
 _BAR: Fraction = Fraction(1)
 _CELL: GestureCell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
@@ -75,9 +75,7 @@ def _span(*, start: int, lead_part: int = 0, key: str = "C", lane: tuple[int, in
                                 for bar in (start, start + 1)}} if laned else {}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
-    return replace(pinned, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_dialogue",
-        cause="solo" if tacet else "spin", principal_tacet=tacet))
+    return a_textured(spec=pinned, scoring=_SCORING, tacet=tacet)
 
 
 def _closed(*, bar: int = 2, walk_midi: int = 48, key: str = "C") -> CompanionState:
@@ -196,8 +194,11 @@ def check_the_seed_threads_the_textures_principal_not_the_rank_roles_walk() -> N
                                    CompanionClose(voice=1, klass=SEAT_CLASS_RUNNER, bar=2, midi=48)))
     spec = _span(start=3, laned=False)
     lanes = {0: {(bar, 0): WindowLane(target=72, lo=_WIDE_LO, hi=_WIDE_HI, derived=False) for bar in (3, 4)}}
+    seats = a_seat_targets()
     flipped = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes), texture=seated_texture(
-        runner=1, principal=0, family="spun_dialogue", cause="spin", principal_tacet=False))
+        runner=1, principal=0, family="spun_dialogue", cause="spin", principal_tacet=False,
+        runner_target=seat_target(seats=seats, part=1, runner=1), principal_target=seat_target(seats=seats, part=0,
+                                                                                               runner=1)))
     assert _seed(state=state, spec=flipped) == CompanionSeed(decision=SEEDED, pos=key_midi_pos(key="C")(72))
 
 

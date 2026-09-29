@@ -33,22 +33,23 @@ import pytest
 import composition_model.device_schedule_model as device_schedule_model
 import composition_model.prelude_arch as prelude_arch
 import realizer.span_render_loop as loop
-from common import voice_layout
 from common.domain import FigurationSpec, GestureCell
-from common.domain_span_texture import SeatRole, SpanTexture, seated_texture
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_note, a_plan, a_scoring
+from common.domain_span_texture import SeatRole, SpanTexture
+from common.testing.dto_builders import (a_brief, a_figuration_spec, a_note, a_plan, a_scoring, a_seat_targets,
+                                         a_textured)
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, OUT_OF_LANE, CompanionClose, CompanionSeed,
                                       CompanionState)
 from realizer.realize_plan import ResolvedPlan
 from realizer.seam_carry import empty_carry
-from register.span_frame import span_roles
+from register.span_frame import seat_target
 from tracer import NULL_TRACER, NullTracer
 
 _BAR: Fraction = Fraction(1)
 # A dialogue span carries its drawn cell, as the planner stamps every spun span: the loop's real `span_close` (the
 # refusal tests below do not replace it) asserts a spun family's span carries one.
 _CELL: GestureCell = GestureCell(intervals=(2, 2), durations=(Fraction(1, 16),) * 3)
+_INNER_TARGET: int = 60   # a secondary's seat target: stated, as no selector names an inner part (K4 item 49)
 
 
 def _calls_in(source: str, method: str) -> set[str]:
@@ -132,10 +133,7 @@ def _span(*, start: int, bars: int, lead_part: int = 0, solo: bool = False) -> F
     principal seated T on a solo span -- as the texture planner stamps it."""
     spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_part=lead_part), figure_family="spun_dialogue",
                    spun_cell=_CELL)
-    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
-    return replace(spec, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_dialogue",
-        cause="solo" if solo else "spin", principal_tacet=solo))
+    return a_textured(spec=spec, scoring=a_scoring(), tacet=solo)
 
 
 def _render(monkeypatch, *, figurations, leaky: bool = False, thread: bool = False,
@@ -221,10 +219,15 @@ def check_a_span_with_no_planned_texture_is_refused(monkeypatch) -> None:
 
 
 def _with_secondary(*, start: int, role: str, material: str) -> FigurationSpec:
-    """A three-part dialogue span: the runner v0, a secondary v1 seated *role* / *material*, the principal v2."""
-    seats = (SeatRole(part=0, role="R", klass="runner", material="figure", cause="spin"),
-             SeatRole(part=1, role=role, klass="secondary", material=material, cause="spin"),
-             SeatRole(part=2, role="C", klass="principal", material="peer", cause="spin"))
+    """A three-part dialogue span: the runner v0, a secondary v1 seated *role* / *material*, the principal v2, the
+    outer seats at their parts' seat targets and the secondary at a stated one (an inner part's derives from its
+    drawn home, K7; no reader here)."""
+    targets = a_seat_targets(voice_count=3)
+    seats = (SeatRole(part=0, role="R", klass="runner", material="figure", cause="spin",
+                      target=seat_target(seats=targets, part=0, runner=0)),
+             SeatRole(part=1, role=role, klass="secondary", material=material, cause="spin", target=_INNER_TARGET),
+             SeatRole(part=2, role="C", klass="principal", material="peer", cause="spin",
+                      target=seat_target(seats=targets, part=2, runner=0)))
     return replace(_span(start=start, bars=2), texture=SpanTexture(
         seats=seats, principal_family="spun_dialogue", strike_rule="runner_strong_onsets_and_drawn_slots"))
 

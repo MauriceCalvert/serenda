@@ -12,7 +12,7 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterEvent, RegisterScript
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_textured
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_seat_targets, a_textured
 from planner import register_driver_step
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
@@ -75,7 +75,8 @@ def _figs(*, grid, scoring, total_bars):
     (`a_textured`): the events read it where the two spans meet (S1.4 B2)."""
     return stamp_figure_register(figurations=[a_textured(spec=f, scoring=scoring)
                                               for f in (_fig(1), _fig(5, develop="descend"))],
-                                 harmonic_grid=grid, scoring=scoring, metre=_METRE, total_bars=total_bars)
+                                 harmonic_grid=grid, scoring=scoring, metre=_METRE, total_bars=total_bars,
+                                 seat_targets=a_seat_targets())
 
 
 def _setup(seed, total_bars):

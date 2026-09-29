@@ -146,7 +146,7 @@ def render_set_walk(walk: WalkBar, *, bar: int, scoring: Scoring) -> tuple[tuple
     inst = scoring.assignments[walk.roles.walk_voice]
     candidates = tuple(midi for _octave, midi in support_seats(slot=walk.slot, frame_key=walk.spec.from_key,
                                                                sup_inst=inst, bar=bar))
-    home = clamped_home(home_centre=walk_home_centre(roles=walk.roles), reach=_DEFAULT_REACH, candidates=candidates)
+    home = clamped_home(home_centre=walk_home_centre(spec=walk.spec), reach=_DEFAULT_REACH, candidates=candidates)
     return candidates, home, seat_windows(candidates=candidates, reach=_DEFAULT_REACH, inst=inst)
 
 
