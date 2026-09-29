@@ -14,7 +14,18 @@ check that has never rejected anything is visibly untested.
   voice by, and the range of a voice `voice_ranges` omits. The final gate passes the scoring's
   formation (`formation_scope`: every pair of one body, oriented by the body's order, the parts'
   labels, no default range); every scoring-free caller passes `PAIR_DEFAULT` (one body, index
-  order, the rank words, the harpsichord compass). No silent `voice_bodies=None`.
+  order, the rank words, the harpsichord compass). No silent `voice_bodies=None`. It also names the
+  DISTINCT-body pairs (`distinct_pairs`) and, on a formation's scope only, the formation's two veto bounds the part
+  kinds read.
+- The PART kinds (the parts core's K9d, `docs/Tier3_Design/nvoice_parts.md` S5.3-S5.4): `piece_checker_parts.py`
+  (the wrapper: `part_fusion` and `part_collision`, WARNINGS, over every distinct-body pair) on the ruler core
+  `part_slices.py` (the parts census's time base in src: each voice read by its TOP, chords intact, and one slice
+  table cut at every voice's attack and every bar line), `part_fusion_ruler.py` (the census's fused bar, run LONGER
+  than the formation's `fusion_max_bars`), `part_collision_attacks.py` (the pair's joint attacks, paired one-to-one,
+  and the cadence-arrival exemption's two rules) and `part_collision_ruler.py` (unison runs and held unisons past
+  `collision_max_beats`). The core takes bar lines and a beat per bar and returns structured hits, so
+  `tools/nvoice_part_kinds_calibration.py` runs it on the census clock; the definitions are
+  `data/formations/_pair_relations.yaml` (`common/pair_relations_load.py`).
 - Rules: `piece_checker_parallels.py` (parallel perfects at common offsets),
   `piece_checker_beat_octaves.py` (W4: an octave/unison on two consecutive BEATS with a
   voice moving between them, which the common-offset walk cannot see -- the `beat_octaves`

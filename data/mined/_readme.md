@@ -38,7 +38,12 @@ before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); no
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
 as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's
-re-derivation, its rejects, the bar-clock census and the criteria the run read. It is the staged
+re-derivation, its rejects, the bar-clock census and the criteria the run read. `nvoice/parts_census/` is the parts
+census (`tools/nvoice_parts_census.py`), and `nvoice/part_kinds_calibration/calibration.yaml` the Bach calibration of
+the checker's two part kinds, `part_fusion` and `part_collision`, on that census's clock and part map
+(`tools/nvoice_part_kinds_calibration.py`; `docs/Tier3_Design/checker_bach_calibration.md`, the K9d head note): its
+provenance is `nvoice_code_state.code_state` (HEAD plus every uncommitted file the run read), the corpus folder and
+its DB stamps, the part map's sha256, and the definitions and bounds it applied, each with its source file. It is the staged
 PROOF, not the pin: the authored populations and criteria are `data/selection/` (a different file,
 confusingly with the same name -- see that folder's `_readme.md`), and this one is what the corpus
 said about them.

@@ -15,26 +15,26 @@
 # `scored_parts:` is the part count of the SCORE where the class template does not say it; fewer
 # surviving lines than that refuses the movement as `reduced`.
 #
-# Loaded by tools/nvoice_formation_load.py (exact keys; a typo is refused, never read as absent).
+# Loaded by tools/nvoice_formation_load.py (exact keys; a typo is refused, never read as absent), which reads the
+# census's fusion and collision thresholds from data/formations/_pair_relations.yaml (below, `census:`).
 schema: nvoice_formations/1
 
 # --- the census thresholds (docs/Tier4_Specs/nvoice_parts_census.md) --------------------------------------
+# The fusion and collision DEFINITIONS -- coincidence_tolerance, doubling_pc_share, proximity_semitones,
+# fused_coverage_min, fused_sync_min, fused_semblant_min and sustained_fusion_bars -- live in the production file
+# data/formations/_pair_relations.yaml since the parts core's K9d (values unchanged), which the checker's part kinds
+# read too; the census reads them through that file's src loader (tools/nvoice_formation_load.py), and this block
+# may not restate one (an unknown key is refused).
 census:
-  coincidence_tolerance: 0.03125   # whole notes: two onsets within a 32nd are one attack
-  doubling_onset_share: 0.95       # A doubles B when B attacks with >= this share of A's onsets ...
-  doubling_pc_share: 0.9           # ... at the same pitch class this often (an exact or octave duplicate).
-                                   # REVISED from 0.95 after the first proposal run (docs/Tier4_Specs/nvoice_parts_census.md S9): 40
-                                   # colla-parte copies coincided on >= 95% of onsets at 0.90-0.94
+  # A doubles B when B attacks within `coincidence_tolerance` (data/formations/_pair_relations.yaml) at >= this share
+  # of A's onsets AND their top pitch classes agree at >= `doubling_pc_share` (same file) of those onsets: the
+  # part-map proposer's actuator doubling (tools/nvoice_part_propose.py), an exact or octave duplicate of a line.
+  doubling_onset_share: 0.95
   near_miss_margin: 0.1            # a doubling or realisation this far under its threshold is flagged
   stray_notes_below: 16            # an actuator with fewer notes is no line
   sparse_part_share: 0.25          # a bound part this sparse against the fullest part is flagged (it may be an aux line)
   realisation_chord_size: 3        # a continuo realisation attacks chords of this many notes ...
   realisation_chord_share: 0.3     # ... at this share of its onsets (keyboard formations only)
-  proximity_semitones: 12          # within an octave: the measure recorder_trio's refusal used
-  fused_coverage_min: 0.75         # a fused bar: both sound this much of it ...
-  fused_sync_min: 0.8              # ... this share of their onsets is common ...
-  fused_semblant_min: 0.8          # ... and their common moves go the same way this often
-  sustained_fusion_bars: 2         # "bars on end": a fused span of at least this many bars
   tenure_bars: 2                   # a turn this long is a tenure: the part "gets a crack of the whip"
   cue_window_beats: 1              # identity cues read one beat either side of a crossing
   cue_asynchrony_min: 0.5          # a crossing counts as asynchronous when at least half its nearby onsets differ

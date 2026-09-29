@@ -650,6 +650,26 @@ that names no consort: `no_consort: {instrument: STEM, formation: STEM, rows: [{
 rows in part order (`src/common/formation_binding.py`). A row's `profile` is a `data/humanisation/instruments/`
 STEM, the humanise instrument the part is performed as, stated as a consort row states it (the parts core's K9b).
 
+`data/formations/_pair_relations.yaml` (`schema: pair_relations`) is not a formation either: the fusion and collision
+DEFINITION thresholds (docs/Tier3_Design/nvoice_parts.md S5.3-S5.4), read by the checker's part kinds and, through the
+same loader, by the parts census (`src/common/pair_relations_load.py`; moved out of `data/selection/formations.yaml`'s
+`census:` block at the parts core's K9d, values unchanged). The two veto BOUNDS it is judged against are each
+formation's (`fusion_max_bars`, `collision_max_beats` above), never this file's. A CLOSED key set, every key required;
+a count is an int (a bool refused), a share or a tolerance an int or a float, read as a float:
+
+```
+pair_relations  ::= schema: "pair_relations"
+                    coincidence_tolerance: FLOAT          # whole notes: two onsets this close are one attack
+                    doubling_pc_share: FLOAT              # one pitch class this share of the time: one line doubled
+                    proximity_semitones: INT              # >= 0: fusion's proximity, the census's within-octave share
+                    fused_coverage_min: FLOAT
+                    fused_sync_min: FLOAT
+                    fused_semblant_min: FLOAT
+                    sustained_fusion_bars: INT            # >= 2; = every formation's fusion_max_bars + 1 (asserted
+                                                          # where the checker builds a formation's scope)
+                    collision_run_onsets: INT             # >= 2: consecutive unison joint attacks that collide
+```
+
 ### data/consorts/*.yaml -- the formation binding
 
 The rest of a consort file is `data/consorts/_readme.md`'s; the binding keys, read by

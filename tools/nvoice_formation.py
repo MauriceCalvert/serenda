@@ -28,7 +28,11 @@ TOPOLOGIES = (TOPOLOGY_BODIES, TOPOLOGY_AMBIGUOUS)
 
 @dataclass(frozen=True)
 class CensusParams:
-    """The census thresholds (`formations.yaml` -> `census:`), echoed into every report."""
+    """The census thresholds, echoed into every report: the fusion and collision DEFINITIONS (`coincidence_tolerance`,
+    `doubling_pc_share`, `proximity_semitones`, the three `fused_*` shares, `sustained_fusion_bars`) from
+    `data/formations/_pair_relations.yaml` through `common.pair_relations_load` (moved there at the parts core's K9d,
+    values and types unchanged, so the checker's part kinds read the same copy), every other from `formations.yaml`
+    -> `census:`."""
     coincidence_tolerance: float      # whole notes: two onsets within this are one attack
     doubling_onset_share: float
     doubling_pc_share: float

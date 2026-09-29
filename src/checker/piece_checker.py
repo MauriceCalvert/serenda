@@ -26,7 +26,7 @@ piece_checker_dissonance, piece_checker_exposed_seconds,
 piece_checker_exposed_sustain, piece_checker_proximity,
 piece_checker_crossing, piece_checker_harmony, piece_checker_repetition,
 piece_checker_repeat_runs, piece_checker_pitch_field, piece_checker_final,
-piece_checker_spans) and the long-standing ones are re-exported here so
+piece_checker_spans, piece_checker_parts) and the long-standing ones are re-exported here so
 external callers resolve the public surface unchanged.
 
 Spec: docs/Tier4_Specs/piece_checker.md.
@@ -84,6 +84,7 @@ from checker.piece_checker_parallels import (
     find_pair_parallels,
     is_parallel_perfect_pair,
 )
+from checker.piece_checker_parts import part_faults
 from checker.piece_checker_render import at, line, midi, pcs, voices, window
 from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
 from checker.piece_checker_timeline import (
@@ -119,7 +120,9 @@ def check_piece(
     pairs: the PAIR INPUT, REQUIRED and named (checker.pair_scope; nvoice_parts.md
     S8.2): which voice pairs the crossing and unison checks visit (shared-body pairs
     only, #0103) and which member of each is the upper, the range of a voice
-    `voice_ranges` does not bound, and the word a crossing's detail names a voice by.
+    `voice_ranges` does not bound, and the word a crossing's detail names a voice by;
+    and the distinct-body pairs the part kinds visit (`part_fusion`, `part_collision`,
+    S5.4) with the formation's veto bounds, which only a formation's scope carries.
     The final gate passes the scoring's formation (`formation_scope`: every pair of
     one body, oriented by the body's order, the parts' labels, no default range);
     every scoring-free caller passes `PAIR_DEFAULT` (one body, every pair in index
@@ -254,12 +257,14 @@ def check_piece(
         spans=spans,
         pairs=pairs,
     ))
+    # The shared-body unison (by_voice, the head) and the distinct-body PART kinds (the NOTES, chords intact: they read
+    # a part by its top, as the census does -- piece_checker_parts), side by side: one statement, M008.
     faults.extend(voice_unison_faults(
         by_voice=by_voice,
         metre=metre,
         spans=spans,
         pairs=pairs,
-    ))
+    ) + part_faults(notes=notes, metre=metre, pairs=pairs, spans=spans))
 
     faults = _assign_severities(faults=faults, spans=spans)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))

@@ -41,6 +41,7 @@ class PartsPiece:
     ambiguous: bool
     bar_lines: tuple[float, ...]                     # n_bars + 1: each bar's start, then the end
     bar_beats: tuple[float, ...]                     # each bar's beat, in whole notes
+    bar_metres: tuple[tuple[int, int], ...]          # each bar's metre (num, den): the clock `bar_beats` is read on
     parts: tuple[MappedPart, ...]
     streams: tuple[Stream, ...]
     starts: tuple[float, ...]                        # slice start times
@@ -74,32 +75,40 @@ def beat_of(metre: tuple[int, int]) -> float:
     return (COMPOUND_BEAT_UNITS if compound else 1) / den
 
 
-def bar_lines(metre: tuple[int, int], changes: Sequence[tuple[float, int, int]],
-              last_onset: float) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """(bar lines incl. the end, beat per bar) for the metre and its changes, up to the bar of the last onset."""
+def bar_clock(metre: tuple[int, int], changes: Sequence[tuple[float, int, int]],
+              last_onset: float) -> tuple[tuple[float, ...], tuple[tuple[int, int], ...]]:
+    """(bar lines incl. the end, metre per bar) for the metre and its changes, up to the bar of the last onset."""
     segments = {0.0: metre}
     segments.update({round(t, ONSET_DECIMALS): (n, d) for t, n, d in changes if t < last_onset + EPS})
     starts = sorted(segments)
-    lines, beats = [], []
+    lines, metres = [], []
     for i, start in enumerate(starts):
         stop = starts[i + 1] if i + 1 < len(starts) else float("inf")
         num, den = segments[start]
         t = start
         while t < stop - EPS and t <= last_onset + EPS:
             lines.append(t)
-            beats.append(beat_of((num, den)))
+            metres.append((num, den))
             t += num / den
     last = segments[max(s for s in starts if s <= lines[-1] + EPS)]
-    return tuple(lines) + (lines[-1] + last[0] / last[1],), tuple(beats)
+    return tuple(lines) + (lines[-1] + last[0] / last[1],), tuple(metres)
+
+
+def bar_lines(metre: tuple[int, int], changes: Sequence[tuple[float, int, int]],
+              last_onset: float) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """(bar lines incl. the end, beat per bar) for the metre and its changes, up to the bar of the last onset."""
+    lines, metres = bar_clock(metre, changes, last_onset)
+    return lines, tuple(beat_of(m) for m in metres)
 
 
 def build_piece(entry: PartMapEntry, rows: Mapping[int, Sequence[TickNote]], ppq: int, metre: tuple[int, int],
                 changes: Sequence[tuple[float, int, int]], composer: str, topology: str) -> PartsPiece:
     assert not entry.refused, f"{entry.address.label}: a refused movement is never measured ({entry.refused})"
     streams = tuple(stream_of(p.actuator, rows[p.actuator], ppq) for p in entry.parts)
-    lines, beats = bar_lines(metre, changes, max(n.off for s in streams for n in s.notes))
+    lines, metres = bar_clock(metre, changes, max(n.off for s in streams for n in s.notes))
     first = bisect.bisect_right(lines, min(s.onsets[0] for s in streams) + EPS) - 1
-    lines, beats = lines[first:], beats[first:]      # a count-in bar where no part sounds is not the music's
+    lines, metres = lines[first:], metres[first:]    # a count-in bar where no part sounds is not the music's
+    beats = tuple(beat_of(m) for m in metres)
     end = lines[-1]
     cuts = {round(t, ONSET_DECIMALS) for s in streams for t in s.onsets if t < end - EPS}
     starts = sorted(cuts | {round(t, ONSET_DECIMALS) for t in lines[:-1]})
@@ -109,5 +118,5 @@ def build_piece(entry: PartMapEntry, rows: Mapping[int, Sequence[TickNote]], ppq
         heard = [sounding(s, t) for s in streams]
         pitch.append(tuple(n.pitch if n is not None else None for n in heard))
     return PartsPiece(entry.address.label, composer, entry.formation, topology == TOPOLOGY_AMBIGUOUS, lines, beats,
-                      entry.parts, streams, tuple(starts), tuple(weights),
+                      metres, entry.parts, streams, tuple(starts), tuple(weights),
                       tuple(bisect.bisect_right(lines, t + EPS) - 1 for t in starts), tuple(pitch))

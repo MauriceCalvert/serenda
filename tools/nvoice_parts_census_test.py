@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sqlite3
 import sys
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 from typing import Callable
 
@@ -21,6 +21,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nvoice_formation_load as fl  # noqa: E402
+from common.pair_relations_load import PairRelations  # noqa: E402
 import nvoice_part_map_load as pl  # noqa: E402
 from nvoice_formation import (CensusParams, FormationClass, FormationMember, Formations,  # noqa: E402
                               PartTemplate)
@@ -434,7 +435,10 @@ def _write(tmp: Path, name: str, data: object) -> Path:
 
 
 def _formations_doc() -> dict:
-    return {"schema": fl.SCHEMA, "census": {k: getattr(P, k) for k in P.__dataclass_fields__},
+    """A well-formed formations file: its `census:` block holds only the keys that stay there -- the fusion and
+    collision definitions moved to data/formations/_pair_relations.yaml at K9d, so a moved key here is an unknown one."""
+    stay = [k for k in P.__dataclass_fields__ if k not in {f.name for f in fields(PairRelations)}]
+    return {"schema": fl.SCHEMA, "census": {k: getattr(P, k) for k in stay},
             "keyboard_program_hints": ["harpsichord"],
             "classes": {"trio": {"why": "t", "topology": "bodies", "continuo_keyboard": True,
                                  "parts": [{"name": "t1", "bind": "order", "body": "own"},
@@ -470,6 +474,7 @@ def _mutations() -> list[tuple[str, object]]:
         ("unknown top key", at(["extra"], 1)),
         ("census param typo", at(["census", "floor_movement"], 16)),
         ("census param missing", at(["census", "floor_movements"], _DELETE)),
+        ("a moved definition restated in census", at(["census", "fused_sync_min"], 0.8)),
         ("parts AND bind_all", at(trio + ["bind_all"], "own")),
         ("a bind that is no bind", at(trio + ["parts", 0, "bind"], "rank")),
         ("an instrument that is no file", at(trio + ["members", 0, "instruments", "t1"], "theorbo")),

@@ -43,14 +43,16 @@ class PieceFault:
     severity: str = "error"    # "error" | "warning" (D012 tiers), assigned by check_piece
 ```
 
-`PIECE_FAULT_KINDS` (`common/constants_piece.py`) — twenty-one kinds: `parallel_perfect`,
+`PIECE_FAULT_KINDS` (`common/constants_piece.py`) — twenty-three kinds: `parallel_perfect`,
 `beat_octaves`, `metric_parallels`, `unprepared_dissonance`, `masked_resolution`, `exposed_second_over_sustain`,
 `range`, `literal_repeat`, `span_boundary`, `unwarranted_chromatic`, `cross_relation`,
 `voice_crossing`, `voice_unison`, `exposed_second`, `chord_not_stated`, `unrooted_arrival`,
-`bar_shape_repeat`, `monotone_pitch_field`, `final_sonority`, `dead_repeat`, `unseated_repeat`.
+`bar_shape_repeat`, `monotone_pitch_field`, `final_sonority`, `dead_repeat`, `unseated_repeat`,
+`part_fusion`, `part_collision`.
 (`spacing` is no longer a kind — removed 2026-07-11, below.) [2026-09-23, W4: this list, the
 `PieceSpan` fields and the `check_piece` signature had drifted since the six-kind v1 list; brought
-to the code.] [2026-09-25: `metric_parallels` added, the twenty-first.]
+to the code.] [2026-09-25: `metric_parallels` added, the twenty-first.] [2026-09-29, the parts
+core's K9d: `part_fusion` and `part_collision` added, the twenty-second and twenty-third.]
 
 ### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
 
@@ -61,7 +63,7 @@ warnings stay on the dashboard/trace:
 | kind | severity |
 |---|---|
 | range, literal_repeat, span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491) | error |
-| cross_relation, exposed_second, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, metric_parallels, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison | warning (chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating; metric_parallels a warning from birth under that precedent, delegated ruling 2026-09-25, `metric_parallels.md`) |
+| cross_relation, exposed_second, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, metric_parallels, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison, part_fusion, part_collision | warning (part_fusion / part_collision warnings from birth, nvoice_parts.md S5.4: no tier before the Bach calibration, promotion decided by Bob's read of the trio, T3; chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating; metric_parallels a warning from birth under that precedent, delegated ruling 2026-09-25, `metric_parallels.md`) |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
 
 The three tiers PARTITION `PIECE_FAULT_KINDS`: `constants_piece.py` asserts at import that
@@ -141,6 +143,32 @@ them. A fault names its voices by the pair input's words: the parts'
 labels (`Formation.label_of`) at the final gate, the rank words on
 `PAIR_DEFAULT`.
 
+### `part_fusion` / `part_collision` (the parts core's K9d; warnings)
+
+**Files:** `src/checker/piece_checker_parts.py` (the wrapper), `src/checker/part_slices.py`,
+`src/checker/part_fusion_ruler.py`, `src/checker/part_collision_attacks.py`, `src/checker/part_collision_ruler.py`
+(the ruler core); the definitions `data/formations/_pair_relations.yaml` (`src/common/pair_relations_load.py`)
+**Tests:** `tests/piece_checker_parts_test.py`, `tests/pair_relations_load_test.py`
+**Calibration:** `tools/nvoice_part_kinds_calibration.py` -> `data/mined/nvoice/part_kinds_calibration/calibration.yaml`
+
+The mirror of the shared-body kinds: every pair of sounding voices on DIFFERENT bodies (`PairScope.distinct_pairs`),
+none on `PAIR_DEFAULT`, so every scoring-free caller is silent. The definitions are the parts census's
+(`docs/Tier4_Specs/nvoice_parts_census.md` S2, S4) as `docs/Tier3_Design/nvoice_parts.md` S5.3 adopts them, and the
+design's S5.4 "Built at K9d" note states them in full; in short:
+
+- They read the NOTES, chords intact, each voice by its TOP, on the census's SLICE clock (cut at every voice's attack
+  and every bar line; a note sounds to min(onset + duration, its voice's next attack)), never `by_voice` and never the
+  `for_simultaneous_pairs` walk. The clock is built from `metre`, bar 1 at offset 0; the beat is
+  `theory.metre.beat_length`.
+- `part_fusion`: a run of FUSED bars (coverage, onset synchrony, proximity, semblant motion; a bar sounding one pitch
+  class is DOUBLED, never fused) longer than the formation's `fusion_max_bars`: one fault at the run's first bar.
+- `part_collision`: two or more consecutive unison JOINT attacks (the two parts' onsets paired one-to-one), or a held
+  unison whose non-exempt time exceeds the formation's `collision_max_beats` beats; one fault per maximal stretch per
+  pair, naming the condition(s) and pitch(es). An attack inside a cadence span (`name` starts with `cadence`), or a
+  bar-line attack where the lowest-sounding voice rises a fourth (+5 mod 12) from its own previous attack, is exempt.
+- The bounds are the formation's, carried only by `formation_scope`; a scope with a distinct pair and no bounds is
+  refused, naming `formation_scope`.
+
 ### Pedal exemption (R015 as amended, same ruling)
 
 A dissonant strong-beat interval is NOT flagged when the lower of
@@ -166,7 +194,8 @@ def check_piece(
     open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491) and P1 (D019)
     runner_by_bar: dict[int, int] | None = None,  # the planned runner per bar (S1.0 C18, RQ5)
     *,
-    pairs: PairScope,                            # the REQUIRED pair input: crossing topology (#0103), names, default range
+    pairs: PairScope,                            # the REQUIRED pair input: crossing topology (#0103), names, default range,
+                                                 # and the distinct-body pairs and veto bounds of the part kinds (K9d)
 ) -> list[PieceFault]:
 ```
 

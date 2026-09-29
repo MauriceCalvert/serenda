@@ -1,4 +1,4 @@
-"""A voice read as its LINE -- the one reading of `Note.voice` that every line reader shares (L017).
+"""A voice read as its LINE -- the one reading of `Note.voice` every line reader shares (L017), bar the two part kinds.
 
 A voice is monophonic EXCEPT for an equal-duration double-stop: a chord, the duetto's pseudo-third
 voice (bicinium_genre.md S3.3a, `episode.pseudo_third`). Its LOWEST member is the head -- the real
@@ -9,7 +9,9 @@ monophonic line per voice.
 Two readers need exactly this reading and must never disagree about it: the piece checker, whose
 vertical checks read the head (`checker.piece_checker_timeline._split_by_voice`), and the
 dissonance-artefact detector (`theory.artefact_detect`), whose approach/departure geometry is a
-question about a LINE. Read as successive notes, a chord member has its partner for a neighbour, so
+question about a LINE. The piece checker's two PART kinds deliberately do NOT read it (the parts core's
+K9d, `checker.part_slices._top_line`): they read a part by its TOP, the parts census's reading, so the
+checker and the census ruler measure fusion and collision alike; the other line readers are unchanged. Read as successive notes, a chord member has its partner for a neighbour, so
 adjacency fails and the tone is misnamed; and every member gets a label of its own, two labels at
 one instant in one voice (finding #0378). It lives in `theory` because the detector sits below
 `checker` (A009) and may not import it.

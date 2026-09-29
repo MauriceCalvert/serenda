@@ -256,6 +256,19 @@ def _clock_refusal(entry: PartMapEntry, source: SourceMovement, p: CensusParams)
     return f"clock: parts {sorted(stray)} stray up to {max(stray.values()):.3f} whole notes from the raw clock" if stray else ""
 
 
+def drifted(entry: PartMapEntry, source: SourceMovement, cls: FormationClass, member: FormationMember,
+            formations: Formations) -> bool:
+    """A `review: auto` entry that no longer matches a fresh proposal: the census, and every reader of its gate,
+    stops on it rather than measure an unreviewed map."""
+    return entry.review == REVIEW_AUTO and _proposal(source, cls, member, formations).as_record() != entry.as_record()
+
+
+def movement_refusal(entry: PartMapEntry, source: SourceMovement, p: CensusParams) -> str:
+    """Why the census does not measure this movement: the map's refusal, the source's, or the legacy clock's; '' when
+    it is measured. The ONE gate the census and the part-kinds calibration read (never copied)."""
+    return entry.refused or source.refusal or _clock_refusal(entry, source, p)
+
+
 def run_propose(corpus: Path, formations: Formations) -> list[PartMapEntry]:
     membership = formations.membership()
     conns = _connections(corpus, membership)
@@ -271,21 +284,23 @@ def run_census(corpus: Path, formations: Formations, part_map: Mapping[PartsAddr
     conns = _connections(corpus, membership)
     results: dict[str, list[MovementResult]] = {n: [] for n in formations.classes}
     refused: dict[str, list[dict[str, str]]] = {n: [] for n in formations.classes}
-    drifted = []
+    drift = []
     for address, (cls, member) in sorted(membership.items(), key=lambda kv: (kv[1][0].name, kv[0].db, kv[0].label)):
         entry = part_map[address]
         assert entry.formation == cls.name, f"{address.label}: mapped as {entry.formation!r}, formations say {cls.name!r}"
         source = read_source(conns, address)
-        if entry.review == REVIEW_AUTO and _proposal(source, cls, member, formations).as_record() != entry.as_record():
-            drifted.append(address.label)
+        if drifted(entry, source, cls, member, formations):
+            drift.append(address.label)
             continue
-        reason = entry.refused or source.refusal or _clock_refusal(entry, source, formations.params)
+        reason = movement_refusal(entry, source, formations.params)
         if reason:
             refused[cls.name].append({"movement": address.label, "reason": reason})
             continue
         results[cls.name].append(_measure(entry, source, cls, formations.params))
-    assert not drifted, (f"{len(drifted)} `review: auto` entries no longer match the proposer ({drifted[:6]}): the "
-                         f"proposer or the formations changed under an unreviewed map. Re-run `propose` and re-review them")
+    assert not drift, (f"{len(drift)} `review: auto` entries no longer match the proposer ({drift[:6]}): the "
+                       f"proposer, the formations or the pair relations (data/formations/_pair_relations.yaml: "
+                       f"coincidence_tolerance, doubling_pc_share) changed under an unreviewed map. Re-run `propose` "
+                       f"and re-review them")
     return {n: _class_report(formations.classes[n], results[n], refused[n], formations.params) for n in formations.classes}
 
 

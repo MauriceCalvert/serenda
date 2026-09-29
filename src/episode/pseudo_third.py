@@ -17,8 +17,11 @@ equal-duration double-stop the checker collapses to its head (theory.voice_line.
 a stray note overlapping a sustained real note (D008); (2) does not overflow
 the leader's compass; and (3) forms no parallel perfect against a real voice. Where any fails, the
 double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
-parallel authority the other generators call, so the piece checker (which reads the head) never has
-to police the double.
+parallel authority the other generators call, so the piece checker's vertical checks (which read the
+head) never have to police the double. The two PART kinds are the exception (the parts core's K9d,
+`checker.piece_checker_parts`): `part_fusion` and `part_collision` read each part by its TOP, as the
+parts census does, so on a distinct-body duetto (duo_2, e.g. flute_cello) the double IS that part's
+line for them, and a double in unison with the other part can be reported as a collision.
 
 The coincidence gate (1) matters because the seeds are read off the RAW per-repetition grid while
 the double rides the TIED surface (render_finalise ties suspensions before appending the double): a

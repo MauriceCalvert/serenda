@@ -4383,6 +4383,8 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre (corrected 2026-09-15: it never empties. The `duetto` entry is permanent: it has no mineable corpus slice, so the authored route is the only legal home for its length, `formal_planner.py:87-95`). `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
 | `NULL_SHUFFLES` | 200 | the R4d i.i.d.-null resample count (§10.1); 200 puts the 2.5/97.5 percentiles on real order statistics |
 | `SERIAL_KINDS` | probability, curve | which axes need a temporal figure (§6.2 rule 10); a scalar does not vary within a piece and a distribution's per-slot sampling is out of scope |
+| `fusion_max_bars` (every `data/formations/*.yaml`) | 1 | a FEASIBILITY (veto) bound, not a decision (`nvoice_parts.md` S5.3): a fused run longer than it is vetoed by the plan and reported by `part_fusion`; its first reader is the checker's part kind (the parts core's K9d), coupled to the census's `sustained_fusion_bars` (2) by an assert. Bach's trio trebles: fused 4.5% of bars, longest span 3 (census) -- evidence, never an allowance |
+| `collision_max_beats` (every `data/formations/*.yaml`) | 1 | a FEASIBILITY (veto) bound (S5.3): a unison held past it, outside a cadence arrival, is a collision; its first reader is `part_collision` (K9d). Bach's rate is the K9d head note of `checker_bach_calibration.md` |
 
 ---
 

@@ -651,6 +651,25 @@ plan mirror (plan-equal to a real compose, one seed per genre) whenever compose'
 
 ---
 
+## 6a3. The part kinds' Bach calibration (`part_fusion`, `part_collision`)
+
+A MEASUREMENT, never a gate (`docs/Tier3_Design/nvoice_parts.md` S5.4; `checker_bach_calibration.md`, the K9d head
+note). It runs the checker's ruler core on the parts census's clock over every measured movement of the reviewed part
+map, reports each class per composer (Bach the calibration, the legacy DBs evidence only), and ASSERTS the hard check
+(BWV 1039/2 census bars 6-15 fire neither kind; a failure prints the notes at whole notes 10.25-10.75 and stops). The
+bounds come from the named shipped formation. From the worktree, reading the main checkout's corpus; about ninety
+seconds:
+
+```bash
+.venv/Scripts/python.exe tools/nvoice_part_kinds_calibration.py --corpus D:/projects/serenda/corpus --bounds-from trio_3 --listed trio_sonata,obbligato
+```
+
+It writes `data/mined/nvoice/part_kinds_calibration/calibration.yaml`: the per-class rows with every hit by movement
+and 1-based census bar, every attack rule 2 exempted with the bass's two pitches, the same-language check of the
+checker's fused bars against the census's own, and the 6/4-type movements under both beats.
+
+---
+
 ## 6b. Compose on YOUR OWN subject (import a `.mid`)
 
 Write a subject in your notation program, export it as a single unaccompanied line, and the DCP

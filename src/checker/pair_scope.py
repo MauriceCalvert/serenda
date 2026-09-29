@@ -18,6 +18,13 @@ by, and the range of a voice the caller's `voice_ranges` does not bound. Three s
   (kind, onset, voices, detail), so the default keeps today's naming and orientation exactly.
 - **`bodies_scope`**, the episode crossing gates' (`episode.render_finalise`, `episode.render_certified_context`;
   K10 converts them to their formation): the scoring's bodies by id, index orientation, rank names.
+
+The two PART kinds (`part_fusion`, `part_collision`; `checker.piece_checker_parts`, the parts core's K9d) visit the
+other half: every pair of sounding voices on DIFFERENT bodies (`distinct_pairs`), held to the formation's two veto
+bounds, which only `formation_scope` carries (`fusion_max_bars`, `collision_max_beats`; None on the other two, where
+PAIR_DEFAULT has no distinct pair and every `bodies_scope` that reaches `check_piece` is one body). Where it builds a
+formation's scope it also ties the census's "sustained" fusion to the formation's veto
+(`pair_relations_load.assert_fusion_coupled`).
 """
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -25,6 +32,7 @@ from dataclasses import dataclass
 from annotation.vocab import voice_full
 from common import voice_layout
 from common.domain_formation import Formation
+from common.pair_relations_load import assert_fusion_coupled, load_pair_relations
 
 from checker.piece_checker_applicator import _all_voice_pairs
 
@@ -51,11 +59,14 @@ class VoiceNames:
 class PairScope:
     """One pair input (module docstring). `bodies` lists each body's voices top to bottom (None: ONE body of every
     voice, in index order); `labels` is each voice's word (None: its rank among the voices present);
-    `default_range` bounds a voice `voice_ranges` omits (None: such a voice is refused)."""
+    `default_range` bounds a voice `voice_ranges` omits (None: such a voice is refused); `fusion_max_bars` and
+    `collision_max_beats` are the formation's veto bounds on a distinct-body pair (None off a formation)."""
     name: str
     bodies: tuple[tuple[int, ...], ...] | None
     labels: tuple[str, ...] | None
     default_range: tuple[int, int] | None
+    fusion_max_bars: int | None
+    collision_max_beats: int | None
 
     def pairs(self, voices: list[int]) -> list[tuple[int, int]]:
         """The (upper, lower) pairs of the sounding *voices* the crossing and unison checks visit."""
@@ -67,6 +78,18 @@ class PairScope:
             f"crossing check is scoped by body, so every sounding voice must be one of the scoring's parts")
         return [(hi, lo) for body in self.bodies for i, hi in enumerate(body) for lo in body[i + 1:]
                 if hi in voices and lo in voices]
+
+    def distinct_pairs(self, voices: list[int]) -> list[tuple[int, int]]:
+        """The (lower index, higher index) pairs of the sounding *voices* that ride DIFFERENT bodies: the part kinds'
+        pairs. Empty on PAIR_DEFAULT, whose one body holds every voice."""
+        if self.bodies is None:
+            return []
+        body_of = {v: i for i, body in enumerate(self.bodies) for v in body}
+        assert set(voices) <= set(body_of), (
+            f"pair scope {self.name!r}: voices {sorted(set(voices) - set(body_of))} ride no body of {self.bodies}; the "
+            f"part kinds are scoped by body, so every sounding voice must be one of the scoring's parts")
+        present = sorted(set(voices))
+        return [(a, b) for i, a in enumerate(present) for b in present[i + 1:] if body_of[a] != body_of[b]]
 
     def names(self, present: Iterable[int]) -> VoiceNames:
         """How a report names the *present* voices."""
@@ -88,7 +111,8 @@ class PairScope:
         return self.default_range
 
 
-PAIR_DEFAULT: PairScope = PairScope(name="pair_default", bodies=None, labels=None, default_range=_DEFAULT_RANGE)
+PAIR_DEFAULT: PairScope = PairScope(name="pair_default", bodies=None, labels=None, default_range=_DEFAULT_RANGE,
+                                     fusion_max_bars=None, collision_max_beats=None)
 
 
 def formation_scope(formation: Formation | None) -> PairScope:
@@ -97,11 +121,14 @@ def formation_scope(formation: Formation | None) -> PairScope:
         "the final gate checks a composed piece by its FORMATION (Scoring.formation, set by "
         "driver_scoring.scoring_from_formation), and this scoring carries none; a scoring-free caller passes "
         "checker.pair_scope.PAIR_DEFAULT")
+    assert_fusion_coupled(relations=load_pair_relations(), formation=formation)
     return PairScope(
         name=formation.name,
         bodies=tuple(tuple(formation.index(part) for part in body.order) for body in formation.bodies),
         labels=tuple(formation.label_of(i) for i in range(len(formation.parts))),
         default_range=None,
+        fusion_max_bars=formation.fusion_max_bars,
+        collision_max_beats=formation.collision_max_beats,
     )
 
 
@@ -110,4 +137,4 @@ def bodies_scope(voice_bodies: dict[int, str]) -> PairScope:
     voices = sorted(voice_bodies)
     ids = list(dict.fromkeys(voice_bodies[v] for v in voices))
     return PairScope(name="voice_bodies", bodies=tuple(tuple(v for v in voices if voice_bodies[v] == b) for b in ids),
-                     labels=None, default_range=None)
+                     labels=None, default_range=None, fusion_max_bars=None, collision_max_beats=None)

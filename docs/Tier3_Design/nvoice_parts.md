@@ -231,8 +231,9 @@ class Formation:
                                     # unless a ruling is named beside the list (§4.2)
     presence: PresenceSpec
     fusion_max_bars: int            # veto bound: the longest fused run the plan admits (§5.3); 1 on every
-                                    # formation, so a SUSTAINED fusion (>= 2 bars) is always vetoed
-    collision_max_beats: int        # veto bound: the longest unison the plan admits (§5.3)
+                                    # formation, so a SUSTAINED fusion (>= 2 bars) is always vetoed; the checker's
+                                    # `part_fusion` reads it (K9d, §5.4)
+    collision_max_beats: int        # veto bound: the longest unison the plan admits (§5.3); `part_collision` reads it
 ```
 
 Queries on `Formation` (each a few statements, M008):
@@ -318,8 +319,9 @@ bodies:
 home_groups: []
 eligible: [upper, lower]
 presence: {tacet_causes: [solo], silent_bar_share: null}
-fusion_max_bars: 1          # authored veto bound (D018 audit list): a sustained fused run is vetoed. Read only by
-                            # A3b's co-run pair; one-body evidence: keyboard_baseline longest fused span 6 (census)
+fusion_max_bars: 1          # authored veto bound (D018 audit list): a sustained fused run is vetoed. Read by A3b's
+                            # co-run pair and, since K9d, the checker's part_fusion on a distinct-body pair (none at
+                            # the keyboard); one-body evidence: keyboard_baseline longest fused span 6 (census)
 collision_max_beats: 1
 ```
 - `harpsichord.yaml` gains `formation: keyboard_2` and `part: upper` / `part: lower` on its two rows at K0, and
@@ -1094,6 +1096,56 @@ Tiers and fixtures:
   heard as "2 flutes, clearly"; its one two-slice unison (both trebles on D5 at whole-note 10.4375 and 10.5) lands
   on a V-I arrival and is passed by the cadence-arrival exemption.
 - `voice_crossing` and `voice_unison` (#0325) stay shared-body only, as now.
+
+*(Built at K9d: `part_fusion` and `part_collision`, WARNINGS (`common/constants_piece.py`, D012), in
+`checker/piece_checker_parts.py` (the wrapper `check_piece` calls with its raw notes, metre, `pairs` and spans) over the
+ruler core `checker/part_slices.py`, `checker/part_fusion_ruler.py`, `checker/part_collision_attacks.py` and
+`checker/part_collision_ruler.py`, which takes the bar lines and a beat per bar and returns structured hits. The
+definition thresholds moved out of the census's `formations.yaml` into `data/formations/_pair_relations.yaml`
+(`common/pair_relations_load.py`), values unchanged, which the census reads too.*
+- ***The time base*** *is the census's slice table (NPC S2): slices cut at the attacks of EVERY voice plus the bar
+  lines; a note sounds from its onset to min(onset + length, its voice's next attack); a voice's pitch in a slice is
+  the highest still-sounding note of its latest attack at the slice start; coverage, both-sounding time, the doubled
+  share and a held unison's length are sums of slice weights. It is not the pair walk of `for_simultaneous_pairs`,
+  which cuts at the pair's own attacks: a third voice's attack cuts a slice here, as in the census.*
+- ***The top-line reading.*** *The kinds read the notes, chords intact, each voice by its TOP (the census's reading),
+  never `by_voice`'s head (`theory.voice_line` keeps a chord's LOWEST member). On a distinct-body duetto carrying
+  Device D the double therefore counts as that part's line for these two kinds (`episode/pseudo_third.py`).*
+- ***Pairing.*** *Fusion's synchrony and semblant motion pair onsets the census's way, verbatim: each onset of the
+  lower-index part matched to the EARLIEST onset of the other within `coincidence_tolerance`, inclusive, many-to-one,
+  union |A| + |B| - common; a move is the top attacked minus the top at the part's OWN previous attack. Collision pairs
+  the two parts' onsets ONE-TO-ONE into JOINT attacks (both attack; never D013's common offset): exact coincidences
+  first, then the nearest remaining partner within the tolerance, ties to the earlier. The census's pairing, reused
+  there, turns a 32nd hand-off into a false unison (BWV 1039/2 bars 17, 42, 107).*
+- ***Collision*** *is a run of `collision_run_onsets` (2, a definition number in the pair relations file) consecutive
+  unison joint attacks (any other joint attack, a slice in which either part is silent between two of its attacks,
+  or an exempt attack ends it, and an exempt attack does not count), or a held unison (consecutive slices both
+  sounding one pitch; a re-attack does not break it, a silent slice does) whose NON-exempt time exceeds
+  `collision_max_beats` beats of the bars it lies in. One hit per maximal collision stretch per pair. The host
+  sentence's "a single passing slice" (S5.3) is read the same way: a unison attack with no unison attack beside it,
+  held no longer than `collision_max_beats`; T1's hosts implement the same test.*
+- ***The cadence-arrival exemption*** *is per attack. Rule 1: inside a span named as a cadence
+  (`PIECE_CADENCE_SPAN_PREFIX`; the pair in its `exempt_pairs` when it names any; a `crossing_exempt` span exempts
+  nothing, the vetoes holding inside a crossing). Rule 2: on a bar line, where the voice sounding the LOWEST note
+  (every chord member of every voice, a pair member included, so a duo's bass counts) attacks, and its lowest pitch
+  lies +5 mod 12 above the lowest pitch of that voice's own previous ATTACK (attacks, never gate ends: BWV 1039/2's
+  bass A2 gates off at 10.4974, before the bar line at 10.5). Rule 2 is a key-free SUPERSET of "the bass moves 5 -> 1
+  of the local key": I -> IV and every link of a descending-fifths sequence pass, and so does a unison pair that is
+  itself the lowest line while the bass rests; a bass reaching 1 by step does not. Its over-exemption is read from
+  the calibration's list before any tier (`data/mined/nvoice/part_kinds_calibration/calibration.yaml`,
+  `rule2_exempted`). A held unison's exempt time is every slice inside a cadence span plus the time from a rule-2
+  arrival (a joint attack) until either part's next attack.*
+- ***The bounds*** *are the FORMATION's (`fusion_max_bars`: a run of fused bars LONGER than it is one `part_fusion`
+  hit, at its first bar; `collision_max_beats`), carried only by `formation_scope`; `PAIR_DEFAULT` has no distinct
+  pair and every `bodies_scope` that reaches `check_piece` is one body. `formation_scope` asserts the census's
+  `sustained_fusion_bars` = `fusion_max_bars` + 1. The beat is `theory.metre.beat_length`; the census's `beat_of` reads
+  6/4-type metres as compound and was NOT rewired (NPC S0 unchanged): the disagreement is the operator's ruling in
+  the style of #0476, and the calibration records BWV 1014/1, 1030/2 and 1066/4 under both beats.*
+- ***Calibrated on Bach*** *on the census clock (the ruler core, not `check_piece`: 34 part-map movements change
+  metre); the counts and the deviation are `checker_bach_calibration.md`'s K9d head note. The checker's fused bars
+  agree with the census's classification bar for bar on every legacy pair and on 1312 of the 1351 Bach pairs; the
+  107 Bach bars that differ are all INPUT differences (the census's 1e-6 slack against six-decimal onsets, on
+  triplet-grid sources), so the census's classifier was not rewired onto the ruler.)*
 
 ### 5.5 The identity cues
 
@@ -1895,6 +1947,16 @@ or left for him because only his ear or his ruling can settle it.
 | 104 | The `.formation` sidecar | **Written beside every composed `.note`**, solo pieces included (`formation: track 0 cello`), one line plus a newline, written as the `.trace` is; never on the early `.brief` write, so a refused piece has none. The binding and its placeholder parts come from `driver_resolve._resolve_scoring`; the placeholders are read by the consort's name (`consort_placeholders`), not added to `ConsortMix`: a placeholder is a fact Bob reads, not a render field. |
 | 105 | The published bundle | **Carries `.formation`** (`publish._BUNDLE_SUFFIXES`): a published multi-part piece is read by Bob with its line, from the bundle. |
 | 106 | `tools/bob_sheet.py` | **Reads the sidecar only**: a piece with none is refused (compose it again), never rebuilt from its `.brief`, since the line Bob is told is the one the piece was composed with. A one-part piece is refused, naming the solo protocols (runbook S1), which S8.3 leaves untouched. The neutral name may not carry the piece's stem or a path separator; nothing is overwritten. It writes `<name>.note` and `<name>.prompt.txt` (the runbook's prompt, one constant, filled in). `print_formation_line.py` stays, to print a brief's line. |
+| 107 | K9d's spec, reviewed before building | An adversarial review (four lenses, each material finding put to a refuter: 25 stood, 2 refuted, 12 minor) found the first spec undefined on the time base, wrong about where the veto bounds live, and silent on the chord reading, the beat and the onset pairing. All of it was fixed in the spec before any code (items 108-114). |
+| 108 | The time base of the part kinds | **The census's slice table** (census S2): slices cut at every voice's attacks plus the bar lines; a voice's pitch in a slice is the highest still-sounding note of its latest attack; every duration is a sum of slice weights. Not `for_simultaneous_pairs`, which cuts at the pair's own attacks. Read any other way, the BWV 1039/2 cadence exemption fails and coverage drifts from the census. |
+| 109 | Which line the part kinds read | **Each part's TOP** (the census's convention), from the raw notes, never `by_voice`'s chord head: a deliberate second line reading, named and justified in `checker/part_slices.py`. The pseudo-third double counts as its part's line for these two kinds (`pseudo_third.py` and `voice_line.py` say so). |
+| 110 | Where the veto bounds live | **The FORMATION** (`fusion_max_bars`, `collision_max_beats`, already on every formation file), read through the pair scope, which is None for `PAIR_DEFAULT`. The definition thresholds moved from the census block to `data/formations/_pair_relations.yaml` (one home, read by the checker and the census; the census's echo proved byte-equal), with `sustained_fusion_bars == fusion_max_bars + 1` asserted so the census's "sustained" and the veto cannot drift. The two bounds join D018's audit list (`planner_authority_specs.md` S16.2) now that a stage reads them. |
+| 111 | Onset pairing | **Fusion pairs onsets as the census does** (first match, many-to-one, inclusive 1/32), so it measures what the census measures. **Collision pairs JOINT ATTACKS one-to-one** (exact first, then the nearest within 1/32), because the census's first match turns a 32nd hand-off into a false unison (BWV 1039/2 bars 17, 42, 107, absent under the one-to-one pairing). |
+| 112 | The collision's parts | A run of consecutive unison joint attacks (a silent slice or an exempt attack ends it; at least `collision_run_onsets`, 2), and a held unison counted in slices (re-attacks do not break it), charged only for its NON-exempt time against `collision_max_beats`. S5.3's "single passing slice" is read as a lone unison attack held no longer than the bound, so T1's hosts implement the same test. |
+| 113 | The cadence-arrival exemption without a key | **Rule 2 is key-free**: an attack on a bar line where the lowest voice attacks a pitch class a fourth above its own previous attack. It is a SUPERSET of "5 -> 1 of the local key" (every root motion by fifth into a bar line passes), read on attacks, never gates. The calibration lists every exemption it grants (Bach: 11 in the trio sonatas, 101 in the obbligato sonatas), so the over-exemption is visible before any tier. |
+| 114 | The beat of `collision_max_beats` | **`theory.metre.beat_length`** (the engine's one beat authority, #0476), in the checker and in the calibration; the census's own `beat_of` is not rewired. They disagree on 6/4-type metres only: BWV 1014.1 (4 collisions against 1), 1030.2 (7 against 2), 1066.4 (0 against 0). The checker keeps its authority. |
+| 115 | The calibration's result (S5.4) | **Bach trips both, about once per hundred bars, in the classes our formations calibrate against**: trio sonatas 1.01 fused runs and 1.14 collisions per 100 bars (8 movements, 793 bars), obbligato sonatas 0.93 and 1.31 (49 movements, 4738 bars). The ensemble classes run far higher (concerto collisions 46.7, orchestral suite 71.2), mostly colla-parte doubling, which fusion exempts as a doubled bar and collision, by S5.3, does not. So both stay WARNINGS (S5.4), and promotion is Bob's read of the trio (T3). The BWV 1039/2 hard check (census bars 6-15) passes: its run at 10.4375-10.5 is broken by rule 2 at the V-I bar line. The record (`data/mined/nvoice/part_kinds_calibration/calibration.yaml`) lists every hit and exemption for the two calibrating classes (`--listed`) and counts for the rest, which a re-run reproduces. |
+| 116 | One fusion language, two implementations | **The census keeps its own float ruler**; the checker's exact ruler is not wired into it. On every pair of the part map the two agree bar for bar except 107 Bach bars in 39 pairs (BWV 1030.1, 1050.1, 1050.3, 1067.7, 1068.1, 1068.4, 1068.5; none a trio or obbligato sonata), all diagnosed as INPUT differences: a gate end 1.7e-7 to 6.7e-7 past an onset rounded to six decimals (triplet grids), which the census's EPS reads as silent, and five coverage values within 1e-6 of 0.75. Rewiring would move the committed census on re-run for no definitional reason, so the spec's condition for it (exact agreement) was not met. The calibration's same-language check stays a runnable standing comparison of the two. |
 
 ---
 

@@ -16,5 +16,5 @@ bodies:
 home_groups: []
 eligible: [upper, lower]
 presence: {tacet_causes: [solo], silent_bar_share: null}
-fusion_max_bars: 1        # authored veto bound (D018 audit list); read only by A3b's co-run pair
+fusion_max_bars: 1        # authored veto bound (D018 audit list); read by A3b's co-run pair and the part kinds (K9d)
 collision_max_beats: 1

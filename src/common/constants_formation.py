@@ -9,6 +9,10 @@ from common.constants_root import _ROOT
 FORMATIONS_DIR: Path = _ROOT / "data" / "formations"
 FORMATION_SCHEMA: str = "formation"
 FORMATION_DEFAULTS_STEM: str = "_defaults"
+# The pair relations' DEFINITION thresholds (fusion and collision, nvoice_parts.md S5.3): one file beside the
+# formations, read by the checker's part kinds and, through its loader, by the parts census (the K9d move).
+PAIR_RELATIONS_PATH: Path = FORMATIONS_DIR / "_pair_relations.yaml"
+PAIR_RELATIONS_SCHEMA: str = "pair_relations"
 
 # A part's FUNCTION: a line, or the foundation (the one part that carries the harmonic bass when it sounds;
 # the root pin, the close floor and the final floor read it).

@@ -12,13 +12,64 @@ beat-level octave class it reached for is the W4 kind `beat_octaves`, a WARNING 
 metric kind, `metric_parallels` (similar perfects or contrary octaves on consecutive beats or
 subdivisions, both pitch classes moved, that neither `parallel_perfect` nor `beat_octaves`
 reports), is a WARNING under the same precedent (`docs/Tier4_Specs/metric_parallels.md`); its Bach
-counts, the committed provenance, are in §5's head.] Answers the operator
+counts, the committed provenance, are in §5's head.] [2026-09-29: the parts core's two distinct-body kinds,
+`part_fusion` and `part_collision`, are WARNINGS from birth, their Bach counts measured before any tier: the K9d
+head note below.] Answers the operator
 observation (2026-08-28, during the R0.3 whole-set re-audit): *"our error rules are technically
 correct but real music allows them in small doses."* This measures how far the checker's ERROR bar
 sits from Bach's own practice, and proposes a recalibration. It is normative-adjacent (L004,
 `piece_checker`, Bob's rubric), so it changes nothing until ruled on.
 
 Method is the way-of-working method: **measure real Bach first** (`canonical.db`), do not tweak.
+
+## K9d head note (2026-09-29) · `part_fusion` and `part_collision` on Bach
+
+`docs/Tier3_Design/nvoice_parts.md` S5.4 sets no tier for the two part kinds before Bach is measured by this
+document's method. **The stated DEVIATION:** the measurement runs the checker's ruler CORE (`checker.part_slices`,
+`part_fusion_ruler`, `part_collision_attacks`, `part_collision_ruler`) on the parts census's own clock, not
+`check_piece`, because `check_piece` takes one metre and 34 part-map movements change metre. Its input is the
+census's (`tools/nvoice_part_kinds_calibration.py --corpus <main checkout>/corpus --bounds-from trio_3 --listed trio_sonata,obbligato`; every hit and exemption is listed for the two classes that calibrate a shipped formation, counts for the rest): every
+movement of the reviewed part map the census measures, every distinct-body pair, the census `Stream` notes of all
+mapped parts as exact Fraction images, the census's bar lines, the beat per bar by `theory.metre.beat_length` on each
+bar's own metre, the bounds of the shipped `trio_3` (`fusion_max_bars` 1, `collision_max_beats` 1). The committed
+record, with every hit by movement and 1-based census bar, is `data/mined/nvoice/part_kinds_calibration/calibration.yaml`.
+
+The Bach rows (canonical.db; the legacy composers are evidence only, R3.6, and sit beside them in the record):
+
+| class | movements | bars | distinct pairs | `part_fusion` (per 100 bars) | `part_collision` (per 100 bars) | rule-2 exempt attacks |
+|---|---|---|---|---|---|---|
+| trio_sonata | 8 | 793 | 24 | 8 (1.01) | 9 (1.14) | 11 |
+| obbligato | 49 | 4738 | 107 | 44 (0.93) | 62 (1.31) | 101 |
+| strings_4 | 4 | 708 | 24 | 59 (8.33) | 60 (8.47) | 27 |
+| concerto | 16 | 2546 | 345 | 278 (10.92) | 1188 (46.66) | 817 |
+| orchestral_suite | 19 | 2453 | 317 | 146 (5.95) | 1747 (71.22) | 1036 |
+| satb_chorale | 18 | 370 | 108 | 45 (12.16) | 22 (5.95) | 5 |
+| chorale_obbligato | 7 | 210 | 221 | 67 (31.90) | 197 (93.81) | 56 |
+| satb_motet | 8 | 1116 | 205 | 55 (4.93) | 392 (35.13) | 238 |
+
+Read before any tier:
+- **The independent-line classes are the calibration.** In the trio sonatas and the obbligato sonatas -- two or three
+  players on independent lines, the texture the composing formations `duo_2`, `trio_3` and `obbligato_1` write -- Bach
+  trips each kind about once per 100 bars. The ensemble classes are dominated by colla-parte doubling (an oboe on the
+  first violin's line, the violins in unison): `part_fusion` excuses a DOUBLED bar and `part_collision` has no such
+  exemption, so their collision rates count orchestration, not two lines colliding.
+- **The hard check holds.** BWV 1039/2 census bars 6-15 (whole notes [4.5, 12.0)): no hit of either kind; the trebles'
+  unison joint attacks there are at 4.75, 10.4375, 10.5 and 11.5, and 10.5 is exempt by rule 2 (the bass's own
+  previous attack A2 (45) at 10.375, its attack D3 (50) on the bar line: +5 mod 12). The movement's own hits are bar 47
+  (a unison run into a held B4, the bass rising a tritone to the bar line) and bar 112 (the flutes' two unison runs in
+  the approach to the final cadence, before its exempt arrival on the bar line at 84.75).
+- **Rule 2's over-exemption** (a key-free superset of "5 -> 1 of the local key") is read from the record's
+  `rule2_exempted` lists: 11 exempt unison attacks in the Bach trio sonatas, 101 in the obbligato sonatas, 3089 over
+  the whole part map; each lists the bass's two pitches.
+- **The beat is not yet one definition.** The census's `beat_of` reads 6/4 as compound, `theory.metre.beat_length` as
+  simple: `part_collision` counts BWV 1014/1 4 (beat_length) against 1 (beat_of), 1030/2 7 against 2, and 1066/4 0
+  against 0. Which is the felt beat is an operator ruling in the style of #0476; neither was rewired.
+- **One language for fusion, up to input slack.** The checker's per-bar fusion classes equal the census's on every
+  legacy pair and on 1312 of 1351 Bach pairs; the 107 Bach bars that differ (BWV 1050/1, 1050/3, 1067/7, 1068/1,
+  1068/4, 1068/5, 1030/1) are all INPUT differences: the census reads six-decimal onsets with a 1e-6 slack (a gate end
+  3e-7 past a triplet-grid onset is silent to it and sounding to the exact reading; five bars sit within 1e-6 of the
+  0.75 coverage threshold). 446 of 143,255 Bach slices differ that way, and 69 of the Bach collision stretches touch
+  one (none in the trio or obbligato sonatas).
 
 ## 1 · The measurement
 

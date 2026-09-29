@@ -4,6 +4,12 @@ External data is faulty until proven otherwise (CLAUDE.md, Coding): an unknown k
 as a missing one (`nvoice_data_read.exact`), an instrument must name a file in `data/instruments/` (and
 an actuator that file declares), and a member names movements by catalogue, by legacy file or by a
 pinned population -- never by id and never by an instrument row.
+
+The census's thresholds come from TWO files since the parts core's K9d: the fusion and collision DEFINITIONS
+(`coincidence_tolerance`, `doubling_pc_share`, `proximity_semitones`, the three `fused_*` shares and
+`sustained_fusion_bars`) from the production `data/formations/_pair_relations.yaml`, read through its src loader
+(`common.pair_relations_load`) so the census and the checker's part kinds read one copy; every other threshold from
+this file's `census:` block, which may not restate a moved key (an unknown key there is refused).
 """
 from __future__ import annotations
 
@@ -12,6 +18,7 @@ from pathlib import Path
 
 import nvoice_data_read as rd
 from common.constants_cadence import INSTRUMENTS_DIR
+from common.pair_relations_load import PairRelations, load_pair_relations
 from nvoice_formation import (BINDS, TOPOLOGIES, CensusParams, FormationClass, FormationMember, Formations,
                               PartTemplate)
 from nvoice_movement_key import MovementKey
@@ -22,13 +29,21 @@ from playability.playability_schema_loader import load_instrument_data
 SCHEMA = "nvoice_formations/1"
 FORMATIONS_FILE = rd.SELECTION_DIR / "formations.yaml"
 _INT_PARAMS = frozenset(f.name for f in fields(CensusParams) if f.type in ("int", int))
+# The CensusParams fields the pair relations own (moved at K9d): read from its loader, never from `census:`.
+_MOVED = frozenset(f.name for f in fields(CensusParams)) & frozenset(f.name for f in fields(PairRelations))
+assert all(str(f.type) == next(g.type.__name__ for g in fields(PairRelations) if g.name == f.name)
+           for f in fields(CensusParams) if f.name in _MOVED), (
+    "CensusParams and common.pair_relations_load.PairRelations type a moved key differently; the census's echo would "
+    "change its bytes -- give the two dataclasses one type per key")
 
 
 def _params(raw: object, source: str) -> CensusParams:
-    keys = frozenset(f.name for f in fields(CensusParams))
+    keys = frozenset(f.name for f in fields(CensusParams)) - _MOVED
     block = rd.exact(raw, keys, source=source)
+    relations = load_pair_relations()
     return CensusParams(**{k: (rd.counting(v, source=f"{source}.{k}") if k in _INT_PARAMS
-                              else rd.number(v, source=f"{source}.{k}")) for k, v in block.items()})
+                              else rd.number(v, source=f"{source}.{k}")) for k, v in block.items()},
+                        **{k: getattr(relations, k) for k in _MOVED})
 
 
 def _template(raw: object, source: str) -> tuple[PartTemplate, ...]:

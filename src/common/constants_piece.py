@@ -140,6 +140,10 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # such an omission at import.
     "masked_resolution",      # S16.4: a dissonance leaps away while another voice lies nearer
     "exposed_second_over_sustain",  # #0313: a 2nd attacked over a sustain, left without a step
+    # The PART kinds (docs/Tier3_Design/nvoice_parts.md S5.3-S5.4, checker.piece_checker_parts; the parts core's
+    # K9d): two parts on DIFFERENT bodies, read the parts census's way (their tops, its slice clock).
+    "part_fusion",            # a fused run longer than the formation's fusion_max_bars (lockstep, in one octave)
+    "part_collision",         # >= 2 unison joint attacks running, or a unison held past collision_max_beats
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -263,6 +267,11 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",
     "voice_crossing",
     "voice_unison",
+    # The PART kinds, WARNINGS at first (nvoice_parts.md S5.4, the W4 `beat_octaves` precedent): Bach's count is
+    # measured before any tier (tools/nvoice_part_kinds_calibration.py, checker_bach_calibration.md's head note), and a
+    # promotion to error is decided by Bob's read of the trio (T3, S10.6 item 11). In none of the gate sets below.
+    "part_fusion",
+    "part_collision",
 })
 # THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
 # on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to

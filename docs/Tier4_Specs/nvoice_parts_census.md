@@ -2,15 +2,22 @@
 
 The measurement behind the parts-based N-voice core (`docs/Tier3_Design/nvoice_parts.md`; operator ruling
 2026-09-28). Tool: `tools/nvoice_parts_census.py` (`propose` / `census`); data: `data/selection/formations.yaml`
-(which movements, which formation, which instruments) and the reviewed `data/selection/part_map.yaml` (which
-actuator is which part); output: `data/mined/nvoice/parts_census/census.yaml`. Every section number the
+(which movements, which formation, which instruments), the production `data/formations/_pair_relations.yaml` (the
+fusion and collision definitions' thresholds, shared with the checker since the parts core's K9d) and the reviewed
+`data/selection/part_map.yaml` (which actuator is which part); output: `data/mined/nvoice/parts_census/census.yaml`. Every section number the
 tools cite (S1-S9b) is a section of this document.
 
 Status: Phase A, 2026-09-28. These definitions were fixed before the census ran. A definition changed
 after seeing a number is a new definition, stated as such with its reason in S9; the text above S9 is the
 CURRENT definition, and S9 says what changed from the first one and why. The
-thresholds are data (`data/selection/formations.yaml` -> `census:`), not code; the values below are
-the ones the first run uses.
+thresholds are data, not code: `data/selection/formations.yaml` -> `census:`, except the seven the fusion and
+collision definitions read -- `coincidence_tolerance`, `doubling_pc_share`, `proximity_semitones`,
+`fused_coverage_min`, `fused_sync_min`, `fused_semblant_min` and `sustained_fusion_bars` -- which moved at the parts
+core's K9d, values and types unchanged, into the production `data/formations/_pair_relations.yaml`, read through its
+src loader (`common.pair_relations_load`), so the checker's part kinds (`part_fusion`, `part_collision`;
+`docs/Tier3_Design/nvoice_parts.md` S5.4) read the very copy this census does. Changing `coincidence_tolerance` or
+`doubling_pc_share` there changes the proposer's output (S1's doubling): re-run `propose` and re-review every
+`review: auto` entry. The values below are the ones the first run uses.
 
 Time is in WHOLE NOTES from the movement start, the unit every N-voice tool already reads (`tNote.Offset`
 for canonical; for legacy, the clock rule of S1 Refusal). A beat is the metre's denominator unit (1/den), or
@@ -113,7 +120,13 @@ count-in bar in which no part sounds is not the music's.
   >= `doubling_pc_share` (0.90) of their both-sounding time. It is one line on two instruments (a colla-parte
   unison or octave), counted apart and never a fused bar.
 - **Fused span:** a maximal run of fused bars. **Sustained fusion** is a fused span of >= 2 bars:
-  "two lines collapsing into one sound for bars on end" in countable form.
+  "two lines collapsing into one sound for bars on end" in countable form. The checker's `part_fusion` implements
+  this definition on this clock (S2), and `sustained_fusion_bars` is every formation's `fusion_max_bars` + 1, asserted
+  where the checker builds a formation's scope (K9d). Its per-bar classification agrees with this census's
+  (`nvoice_parts_fusion.fusion_rows`) bar for bar on every legacy pair and on 1312 of 1351 Bach pairs; the other
+  107 Bach bars are input differences only (this census's 1e-6 slack against six-decimal onsets, which the checker's
+  exact arithmetic does not take), so the census's classifier stays its own
+  (`data/mined/nvoice/part_kinds_calibration/calibration.yaml`).
 - **Identity cues at a crossing.** For each crossing, in the window of one beat either side of its
   first inverted slice:
   - **asynchrony:** the share of the two parts' onsets in the window that are NOT common;

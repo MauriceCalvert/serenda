@@ -16,7 +16,8 @@ consort's binding (`FormationBinding`) by `src/mix/consort_loader.py`, the defau
 **Status (K1, nvoice_parts_build.md):** the scoring reads each part's BODY (the performer: `Instrument.body`, the
 one body test in the tree) and BAND (`band: own` on a multi-part body plans in its held hand's own band) through
 `driver_scoring.scoring_from_formation`; the rest is read from later stages (the foundation from K6 and the
-`artefact_row` homes from K7, both below; groups, presence and vetoes still later).
+`artefact_row` homes from K7, both below; the two veto bounds from K9d, by the checker's part kinds, below; groups and
+presence still later).
 
 | File | Bodies | Bound by |
 |---|---|---|
@@ -41,6 +42,17 @@ parts, the organ trio, the four-recorder consort) arrive with their stages. The 
 the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the
 header gloss, the D.solo trace leaf and the generated trace legend; nvoice_parts.md §10.6 items 87, 94).
 
+`_pair_relations.yaml` (`schema: pair_relations`) is not a formation either: the fusion and collision DEFINITIONS
+the checker's part kinds and the parts census both read (nvoice_parts.md S5.3-S5.4; the parts core's K9d moved them
+out of `data/selection/formations.yaml`'s `census:` block, values unchanged). Loaded by
+`src/common/pair_relations_load.py` (a closed key set, typed, refusals in `tests/pair_relations_load_test.py`). It holds
+DEFINITION numbers only -- `coincidence_tolerance`, `doubling_pc_share`, `proximity_semitones`, the three `fused_*`
+shares, `sustained_fusion_bars` and `collision_run_onsets` -- never a veto bound: `fusion_max_bars` and
+`collision_max_beats` stay each formation's, and `sustained_fusion_bars` must equal every formation's `fusion_max_bars`
++ 1 (asserted by `checker/pair_scope.formation_scope`). Changing `coincidence_tolerance` or `doubling_pc_share` moves
+the part-map proposer's output (re-run the census's `propose`, re-review every `review: auto` entry). Every reader of
+`data/formations/*.yaml` skips a stem starting with `_`.
+
 `_defaults.yaml` is the default binding of a genre that names no consort (§2.1): `no_consort: {instrument,
 formation, rows}`, each row exactly `{part, actuator, profile}`. `profile` is the humanise INSTRUMENT the part is
 performed as (a `data/humanisation/instruments/` stem, refused if no file), stated as a consort row states it
@@ -61,7 +73,9 @@ the earlier one upper; `checker/pair_scope.py`, K9a). `staves` is NOT read (nvoi
 `staff_of` must be empty (the loader takes no key) until KB4: with it empty, a body's first part engraves on the
 upper staff and every other part on the lower where the register cannot say (`output/part_staff.py`, K9a).
 The authored `half_width` and veto bounds go on D018's audit list
-(`planner_authority_specs.md` §16.2) when a stage first reads them.
+(`planner_authority_specs.md` §16.2) when a stage first reads them: `fusion_max_bars` and `collision_max_beats` are
+there since K9d, whose checker kinds `part_fusion` and `part_collision` are their first reader
+(`checker/pair_scope.formation_scope` carries them to `checker/piece_checker_parts.py`).
 
 **The foundation.** Exactly one part is `function: foundation`, and it must be the formation's **LAST part and
 the last of its body's `order`** -- the loader refuses anything else by name (`formation_rules.validate`; the

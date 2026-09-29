@@ -273,6 +273,12 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   it as `<stem>.formation` beside every composed `.note`; the published bundle carries it; `tools/bob_sheet.py`
   assembles the multi-part blind read from it. Q1: one new `.formation` per piece and no other byte; every sidecar
   equals `print_formation_line.py` on its `.brief`. Decisions: design S10.6 items 103-106. **Next: K9d.**
+- **K9d as built (2026-09-29):** `part_fusion` and `part_collision`, WARNINGS on distinct-body pairs, read on the census's
+  slice clock by each part's top, their bounds from the formation, their thresholds in `data/formations/_pair_relations.yaml`
+  (the census reads them there, echo byte-equal); the spec was reviewed adversarially before any code. Calibrated on
+  Bach first (`tools/nvoice_part_kinds_calibration.py`): trio sonatas 1.01 / 1.14 and obbligato sonatas 0.93 / 1.31 per
+  100 bars; the BWV 1039/2 hard check passes. Q1: exactly the three predicted CS pieces moved (`.trace` and logs only).
+  Decisions: design S10.6 items 107-116. **K9 is complete. Next: K10.**
 
 ### K10 Imitative path by part, restated · W Weave by part, restated
 - **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the

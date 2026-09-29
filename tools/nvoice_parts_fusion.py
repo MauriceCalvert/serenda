@@ -90,9 +90,15 @@ def _fused(piece: PartsPiece, a: int, b: int, bar: int, tops: tuple[dict[float, 
     return _FUSED if _semblant(on[0], on[1], tops, streams, p) else _APART
 
 
-def fusion_stats(piece: PartsPiece, a: int, b: int, p: CensusParams) -> FusionStats:
+def fusion_rows(piece: PartsPiece, a: int, b: int, p: CensusParams) -> tuple[str, ...]:
+    """What every bar is for the pair (a, b): not eligible, apart, fused, or doubled -- the per-bar classification
+    `fusion_stats` counts, and the one the part-kinds calibration compares the checker's ruler with."""
     tops = (_tops(piece.streams[a]), _tops(piece.streams[b]))
-    rows = [_fused(piece, a, b, bar, tops, p) for bar in range(piece.n_bars)]
+    return tuple(_fused(piece, a, b, bar, tops, p) for bar in range(piece.n_bars))
+
+
+def fusion_stats(piece: PartsPiece, a: int, b: int, p: CensusParams) -> FusionStats:
+    rows = list(fusion_rows(piece, a, b, p))
     spans, run = [], 0
     for kind in rows + [_NOT_ELIGIBLE]:
         if kind == _FUSED:
