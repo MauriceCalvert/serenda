@@ -149,7 +149,7 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     Falsifiable both ways: the same span renders once it is stamped. The span carries its walk voice's
     lane, as every spun span does since S1.1a, its figure register trajectory (flat at its runner's seat
     target: the seat refuses a span with none since K4), and its planned texture (the render reads its runner
-    and walk off it, `span_frame.texture_roles`), so the only thing the stamp adds is the root-pin rule. The scoring
+    and walk off it, `span_frame.texture_of`), so the only thing the stamp adds is the root-pin rule. The scoring
     carries its formation (the two-part keyboard), which a rendered spun span names its figure's part by."""
     scoring = a_keyboard_scoring()
     cell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)

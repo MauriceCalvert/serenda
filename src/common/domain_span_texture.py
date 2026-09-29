@@ -71,6 +71,9 @@ class SpanTexture:
     seats: tuple[SeatRole, ...]
     principal_family: str
     strike_rule: str
+    # Whether the runner sits ABOVE its principal (`Formation.partner_side`, stamped where the texture is planned,
+    # S4.5; the parts core's K5): the side every family, the seat clearance and the principal lift read.
+    runner_above: bool
     # A PEDAL span's principal holder class per bar ("drone" / "walk"), drawn by the planner with the
     # render's own pick, and the Locus it was drawn at -- the phrase index and the span's start bar, the two
     # coordinates the pick's stream index reads -- which the render asserts are its own, so a span list that
@@ -88,6 +91,7 @@ class SpanTexture:
             f"phrase_index {self.phrase_index}, drawn_at_bar {self.drawn_at_bar}")
         parts: list[int] = [s.part for s in self.seats]
         assert parts == sorted(set(parts)), f"span texture seats {parts} are not distinct parts in order"
+        assert type(self.runner_above) is bool, f"span texture runner_above {self.runner_above!r} is not a bool"
         classes: list[str] = [s.klass for s in self.seats]
         assert classes.count(SEAT_CLASS_RUNNER) == 1 and classes.count(SEAT_CLASS_PRINCIPAL) == 1, (
             f"a span texture seats exactly one runner and one principal, got {classes}")
@@ -158,7 +162,7 @@ class SpanTexture:
 
 def seated_texture(
     *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool, runner_target: int,
-    principal_target: int, holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None,
+    principal_target: int, runner_above: bool, holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None,
     drawn_at_bar: int | None = None,
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
@@ -178,5 +182,5 @@ def seated_texture(
                  klass=SEAT_CLASS_PRINCIPAL, material=SEAT_MATERIAL_REST if principal_tacet else material,
                  cause=cause, target=principal_target))
     return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.part)), principal_family=family,
-                       strike_rule=strike, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
+                       strike_rule=strike, runner_above=runner_above, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
                        drawn_at_bar=drawn_at_bar)

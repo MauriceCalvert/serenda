@@ -2,12 +2,12 @@
 
 > **Anchors moved or deleted since (corrected 2026-09-15).** `src/common/voice_layout.py` is live.
 > `SpanRoles`/`span_roles` moved with `figuration_span_frame.py` to `src/register/span_frame.py:35/54`
-> (`54ef4c38`). The one fill loop is GONE: `src/figuration/inner_fill_core.py`, its test and
+> (`54ef4c38`; retired at K5 of the parts core, below). The one fill loop is GONE: `src/figuration/inner_fill_core.py`, its test and
 > `figuration_inner_fill.py` were deleted at T10 (`ea2e17f3`); its other adopter, `fortspinnung/fill.py`,
 > went with D3 (`eef62753`); no inner-fill core exists in `src/`. Step 6's target was renamed, not deleted:
-> `figuration_checker.py` is `src/emission/bass_rhythm.py` (`54ef4c38`), still deriving
-> `bass_voice = 1 - figure_voice` (`:41-42`), now a warning-only detector called from
-> `realizer/realize_emit.py:80`. The vc3 held-inner config Step 6 would unblock is gone too:
+> `figuration_checker.py` is `src/emission/bass_rhythm.py` (`54ef4c38`), now a warning-only detector
+> called from `realizer/realize_emit.py` that no longer derives the walk (`1 - figure_voice` is gone): its
+> caller hands it the holder voice, the planned texture's principal. The vc3 held-inner config Step 6 would unblock is gone too:
 > `FigurationSpec.held_inner` was deleted 2026-09-15 and `wtc_prelude.yaml` at `ca21c0b0`.
 > **Step 14's parity line is RETIRED (2026-09-19).** `lead = layout.bass if gap_idx % 2 == 0 else
 > layout.top` in `episode_planner_build.py` was a gap-index clock (L028); fingerprints W1
@@ -21,6 +21,15 @@
 > `_SPIN_TOP`/`_SPIN_BASS` constants had no caller once fortspinnung went with D3 (`eef62753`), and
 > were deleted at the parts core's K3, address-or-delete (nvoice_parts.md S9.2 row A32). The LAYER 3
 > text, step 1's `spin_frame` and step 19's option A below are the record.
+> **LAYER 2 is GONE (K5 of the parts core).** `SpanRoles`, `span_roles` and `texture_roles` are retired
+> (nvoice_parts.md S10.6 items 54-57). A spun span's ROLES are its planned texture
+> (`common.domain_span_texture.SpanTexture`: `runner`, `principal`, and the side between them,
+> `runner_above`, stamped by `planner.texture_plan` from `Formation.partner_side`), read through
+> `register.span_frame.texture_of`; the steps before the texture plan read `FigurationSpec.lead_part`, and the
+> owner-less figuration readers (the mix's carrier timeline, the chromatic probe) take the layout's `top`. `fig_is_upper` survives only as the
+> spun families' `SecondVoiceRequest` bool, set from `runner_above`; the old `figure_is_bass` is split into
+> the opening's `runner_is_foundation` and the weave's `figure_below`. LAYER 1 (the SEAT) is unchanged. The
+> LAYER 2 text, steps 3-6 and the as-built notes below are the record.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE

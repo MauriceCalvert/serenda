@@ -12,8 +12,8 @@ loses exactly on the hard chords (measured 2026-08-26: all seven residual
 `chord_not_stated` faults after Stage 2 were quality-tone misses across three textures).
 A dissonant quality tone belongs UNACCENTED -- the seventh/dim-fifth as an idiomatic
 passing/arrival tone -- so the weave never touches a strong beat (R015's scope), never the
-bar's opening note (the Stage-2 opening contract: root for a bass figure, third for an
-upper one), and moves the nearest eligible note by the least displacement. The two failed
+bar's opening note (the Stage-2 opening contract: the root for a figure on the foundation part,
+the third for any other), and moves the nearest eligible note by the least displacement. The two failed
 Stage-3 attempts (the 2026-08-25 handoff) both rewrote STRONG beats and broke the
 figure<->second-voice contract; this is the complement they left untouched.
 
@@ -66,21 +66,21 @@ def figure_position(*, midi: int, degree: int, pos_midi: PosMidi) -> int:
         f"expects a diatonic figure (spun in position space); a chromatic figure note reached here")
 
 
-def _envelope_class(*, nat: int, lo: int, hi: int, figure_is_bass: bool) -> "int | None":
+def _envelope_class(*, nat: int, lo: int, hi: int, figure_below: bool) -> "int | None":
     """Rank a woven pitch against the bar's original envelope [lo, hi]: 0 inside, 1 widening
-    on the figure's FREE side (up for an upper figure, down for a bass one), 2 widening
+    on the figure's FREE side (up for a figure above its second voice, down for one below it), 2 widening
     toward the second voice by at most `_TOWARD_ENVELOPE_MAX` semitones, None (rejected)
     beyond that."""
     if lo <= nat <= hi:
         return 0
-    if (nat < lo) if figure_is_bass else (nat > hi):
+    if (nat < lo) if figure_below else (nat > hi):
         return 1
-    toward: int = (nat - hi) if figure_is_bass else (lo - nat)
+    toward: int = (nat - hi) if figure_below else (lo - nat)
     return 2 if toward <= _TOWARD_ENVELOPE_MAX else None
 
 
 def _guarded(*, out: list[RawNote], idx: int, target: int, pc: int, slot: HarmonicSlot,
-             pos_midi: PosMidi, lo: int, hi: int, figure_is_bass: bool,
+             pos_midi: PosMidi, lo: int, hi: int, figure_below: bool,
              inst_low: int, inst_high: int) -> "tuple | None":
     """One (note, target-position) candidate as its ranking tuple, or None where a guard
     rejects it: displacement cap, spelled compass, the stutter guard (never equal to an
@@ -104,7 +104,7 @@ def _guarded(*, out: list[RawNote], idx: int, target: int, pc: int, slot: Harmon
         return None                          # stutter against the previous note
     if idx + 1 < len(out) and nat == out[idx + 1][2]:
         return None                          # stutter against the next note
-    env: "int | None" = _envelope_class(nat=nat, lo=lo, hi=hi, figure_is_bass=figure_is_bass)
+    env: "int | None" = _envelope_class(nat=nat, lo=lo, hi=hi, figure_below=figure_below)
     if env is None:
         return None
     tie: int = 0 if (
@@ -116,7 +116,7 @@ def _guarded(*, out: list[RawNote], idx: int, target: int, pc: int, slot: Harmon
 
 def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: list[int],
                     slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
-                    pos_midi: PosMidi, lo: int, hi: int, figure_is_bass: bool,
+                    pos_midi: PosMidi, lo: int, hi: int, figure_below: bool,
                     inst_low: int, inst_high: int) -> "tuple | None":
     """The minimal ranking tuple over every eligible (note, realization) pair for one owed
     tone -- a non-opening note (never index 0), attacked on a WEAK onset, inside the slot's
@@ -135,7 +135,7 @@ def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: li
             for target in (pos + delta, pos + delta - _DIATONIC_DEGREES):
                 cand: "tuple | None" = _guarded(
                     out=out, idx=idx, target=target, pc=pc, slot=slot, pos_midi=pos_midi,
-                    lo=lo, hi=hi, figure_is_bass=figure_is_bass,
+                    lo=lo, hi=hi, figure_below=figure_below,
                     inst_low=inst_low, inst_high=inst_high)
                 if cand is not None and (best is None or cand < best):
                     best = cand
@@ -144,11 +144,13 @@ def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: li
 
 def weave_quality_tones(
     *, notes: list[RawNote], slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
-    pos_midi: PosMidi, figure_is_bass: bool, inst_low: int, inst_high: int,
+    pos_midi: PosMidi, figure_below: bool, inst_low: int, inst_high: int,
 ) -> list[RawNote]:
     """One bar's figure notes with the slot's still-unstated quality tones woven onto weak
     onsets -- or byte-identical where the slot is a plain triad, the figure already states
-    them, or no candidate passes the guards (`_best_candidate` / `_guarded`)."""
+    them, or no candidate passes the guards (`_best_candidate` / `_guarded`). *figure_below* is the
+    envelope's side: the figure sounds BELOW its second voice (the planned texture's runner does not sit
+    above its principal, `SpanTexture.runner_above`), so its free side is down."""
     quality: frozenset[int] = quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
     if not quality or len(notes) < 2:
         return notes
@@ -178,7 +180,7 @@ def weave_quality_tones(
         best: "tuple | None" = _best_candidate(
             out=out, woven=woven, pc=pc, degrees=[d for d, p in reached.items() if p == pc],
             slot=slot, base_pos=base_pos, metre=metre, pos_midi=pos_midi, lo=lo, hi=hi,
-            figure_is_bass=figure_is_bass, inst_low=inst_low, inst_high=inst_high)
+            figure_below=figure_below, inst_low=inst_low, inst_high=inst_high)
         if best is None:
             continue        # the honest ceiling: this tone stays owed and the bar unchanged
         idx: int = best[4]

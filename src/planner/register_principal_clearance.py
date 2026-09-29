@@ -36,50 +36,52 @@ from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import SpanRoles
+from register.span_frame import texture_of
 from register.support_seat import clearance_gap, figure_seat, support_seats
 
 Hook = Callable[[Mapping[int, int]], tuple[str, ...]]   # a DPSpan `admissible` hook: seats -> the rows it fails
 
 
-def runner_roots(*, spec: FigurationSpec, roles: SpanRoles, scoring: Scoring, grid: HarmonicGrid,
+def runner_roots(*, spec: FigurationSpec, scoring: Scoring, grid: HarmonicGrid,
                  bar_length: Fraction) -> dict[tuple[int, int], int]:
     """The runner's root MIDI per (bar, window) of spun span *spec*: `figure_seat` over each bar's chord windows,
     the root `pair_seats` seats -- EXACT where the trajectory is stamped (L025: the planner owns the figure's
-    octave)."""
+    octave). The runner is the span's planned texture's (`span_frame.texture_of`)."""
     assert spec.spun_cell is not None, (
         f"runner_roots: the span at bar {spec.start_bar} has no spun cell, so no runner is seated against its walk -- "
         f"A1 binds a spun span's walk alone (S1.3); pass the spun spans only")
     up, down = cell_reach(spec.spun_cell.intervals)
-    midi, fig_inst = key_pos_midi(spec.from_key), scoring.assignments[roles.fig_voice]
+    midi, fig_inst = key_pos_midi(spec.from_key), scoring.assignments[texture_of(spec=spec).runner]
     return {(bar, w): midi(figure_seat(slot=window.slot, spec=spec, bar=bar, frame_key=spec.from_key,
                                        fig_inst=fig_inst, up=up, down=down))
             for bar in range(spec.start_bar, spec.start_bar + spec.bars)
             for w, window in enumerate(bar_windows(bar=bar, bar_length=bar_length, grid=grid))}
 
 
-def principal_runner_hook(*, spec: FigurationSpec, roles: SpanRoles, scoring: Scoring, bar: int, grid: HarmonicGrid,
+def principal_runner_hook(*, spec: FigurationSpec, scoring: Scoring, bar: int, grid: HarmonicGrid,
                           bar_length: Fraction, runners: Mapping[tuple[int, int], int]) -> Hook:
     """The A1 `admissible` hook of spun walk bar *bar* (prelude_voices.md S4.5; #0264, bound 8, R7(b) leaves it
     alone): the `principal_runner` rows one node's seat fails, w=0 first, then each later window's derived seat.
-    *runners* is `runner_roots` of the bar's span; a bar it does not cover is refused here, not at the solve."""
+    *runners* is `runner_roots` of the bar's span; a bar it does not cover is refused here, not at the solve. The
+    principal, its runner and the side between them are the span's planned texture's (`span_frame.texture_of`)."""
     windows = bar_windows(bar=bar, bar_length=bar_length, grid=grid)
     assert all((bar, w) in runners for w in range(len(windows))), (
         f"principal_runner_hook: bar {bar} has {len(windows)} chord windows and the runner roots cover "
         f"{sorted(k for k in runners if k[0] == bar)} -- pass `runner_roots` of this bar's own spun span")
-    sup_inst = scoring.assignments[roles.walk_voice]
-    row = f"{PAIR_CLASS_PRINCIPAL_RUNNER} v{roles.walk_voice}/v{roles.fig_voice} bar {bar} w"
+    texture = texture_of(spec=spec)
+    sup_inst = scoring.assignments[texture.principal]
+    row = f"{PAIR_CLASS_PRINCIPAL_RUNNER} v{texture.principal}/v{texture.runner} bar {bar} w"
 
     def clears(seat: int, w: int) -> bool:
         return clearance_gap(seat_midi=seat, fig_root_midi=runners[(bar, w)],
-                             fig_is_upper=roles.fig_is_upper) >= FIGURATION_SUPPORT_CLEARANCE
+                             fig_is_upper=texture.runner_above) >= FIGURATION_SUPPORT_CLEARANCE
 
     unclearable = tuple(f"{row}{w}" for w, window in enumerate(windows) if w and not any(
         clears(midi, w) for _octave, midi in support_seats(slot=window.slot, frame_key=spec.from_key,
                                                              sup_inst=sup_inst, bar=bar)))
 
     def failed(seats: Mapping[int, int]) -> tuple[str, ...]:
-        return ((f"{row}0",) if not clears(seats[roles.walk_voice], 0) else ()) + unclearable
+        return ((f"{row}0",) if not clears(seats[texture.principal], 0) else ()) + unclearable
     return failed
 
 

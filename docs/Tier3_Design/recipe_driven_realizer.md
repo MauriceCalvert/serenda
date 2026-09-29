@@ -732,7 +732,8 @@ in the realizer (D004: melodic approach resolved separately from the harmonic fo
 `figuration._skeleton.key_pos_midi(key) -> PosMidi`; `voice_base_pos(...) -> int`; `pedal_midi(...)
 -> int` for the drone. Roles from `figuration_span_frame._line_roles(spec) -> _LineRoles`
 (carrier-swap, L004), bundled into `RealizeRoles`. `lead_role='bass'` (since the parts core's K3, a
-`lead_part` on the layout's bass seat, `register.span_frame.span_roles`) **inverts** the register
+`lead_part` on the layout's bass seat; since its K5, a planned texture whose runner does not sit above its
+principal, `SpanTexture.runner_above` False, read through `register.span_frame.texture_of`) **inverts** the register
 window (runner = low, holder = high) via `_line_roles` — the primitives are unchanged (interval-class
 guards hold whichever voice leads, D011). Compass from `Scoring.voice_capability(voice)` /
 `VoiceCapability.allows(pitch)` applied before selection (D010 prevent), with

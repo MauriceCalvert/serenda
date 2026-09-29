@@ -2,13 +2,14 @@
 
 For every window-change seam the ledger emits a `reach` row (typed by the event at the seam;
 its bound is the M4-mined per-type reach), for every distinct window a `compass` row, and for
-every shared-body voice pair an `order` row per chord window both voices are scripted in, with
+every ORDER pair (`Formation.order_pairs()`: adjacent parts in a body's declared order, upper first;
+nvoice_parts.md S36-S37) an `order` row per chord window both voices are scripted in, with
 its class and bound (line_line at FIGURATION_SUPPORT_CLEARANCE; prelude_voices.md S1.0 C13 --
 before it, one bound-0 `order` and one `clearance` row per pair, neither read), and for every spun
 chord window a principal_runner `order` row binding the walk to its runner's planned root (S1.3, RQ13;
-the runner is not scripted, so the row carries it -- whatever the two hands' bodies). Distinct-body
-pairs get NO order row (register inversion is idiomatic there -- the #0103 body topology the
-checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
+the runner is not scripted, so the row carries it -- whatever the two hands' bodies, until K7's geometry
+gates it, S35). A distinct-body pair is no order pair, so it gets NO order row (register inversion is
+idiomatic there -- the #0103 body topology the checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
 per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
 onsets, `frame` is unused here but kept for the validator's parallel signature -- both are S1
 refinements recorded in S12. The ledger is emitted, not gated; the validator checks it
@@ -22,7 +23,7 @@ from common.domain_register import (RegisterEvent, RegisterScript, event_bar)
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
 from planner.register_frame_load import RegisterArtefact, SeamBound
 from planner.register_principal_clearance import runner_roots
-from register.span_frame import texture_roles
+from register.span_frame import texture_of
 
 
 def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
@@ -88,41 +89,47 @@ def _compass_rows(*, script: RegisterScript, scoring: Scoring) -> list[SeamRow]:
 
 
 def _pair_rows(*, script: RegisterScript, scoring: Scoring, bar_length: Fraction) -> list[SeamRow]:
-    """Per shared-body pair, pair then bar then window: one line_line `order` row wherever both
-    voices are scripted (a TACET bar binds nothing)."""
-    bodies = scoring.voice_bodies()
-    voices = sorted(script.bars)
-    out: list[SeamRow] = []
-    for i, upper in enumerate(voices):
-        for lower in voices[i + 1:]:
-            if bodies[upper] != bodies[lower]:
-                continue                       # distinct-body pair: no order row (idiomatic)
-            for bar, window in _shared_windows(script=script, upper=upper, lower=lower):
-                out.append(SeamRow(kind="order", boundary=(bar - 1) * bar_length, seam_type="continuation",
-                                   voice=None, pair=(upper, lower), proof="geometry", exit_mode="hull",
-                                   bound=FIGURATION_SUPPORT_CLEARANCE, pair_class=PAIR_CLASS_LINE_LINE,
-                                   bar=bar, window=window))
+    """Per ORDER pair both of whose voices the script seats -- `Formation.order_pairs()`, adjacent parts in each
+    body's declared order, upper first (nvoice_parts.md S36-S37: the only source of an order row) -- pair then bar
+    then window: one line_line `order` row wherever both voices are scripted (a TACET bar binds nothing). A
+    distinct-body pair is no order pair, so it gets no row (register inversion is idiomatic there)."""
+    assert scoring.formation is not None, (
+        "build_seam_ledger: the scoring carries no formation, so no pair's order is stated -- an order row is "
+        "read from Formation.order_pairs() (nvoice_parts.md S36); score the piece from its formation")
+    pairs = [(upper, lower) for upper, lower in scoring.formation.order_pairs()
+             if upper in script.bars and lower in script.bars]
+    out = [_order_row(pair=(upper, lower), bar=bar, window=window, bar_length=bar_length)
+           for upper, lower in pairs for bar, window in _shared_windows(script=script, upper=upper, lower=lower)]
     return out
+
+
+def _order_row(*, pair: tuple[int, int], bar: int, window: int, bar_length: Fraction) -> SeamRow:
+    """One line_line `order` row of (upper, lower) *pair* at chord window *window* of *bar*."""
+    return SeamRow(kind="order", boundary=(bar - 1) * bar_length, seam_type="continuation", voice=None, pair=pair,
+                   proof="geometry", exit_mode="hull", bound=FIGURATION_SUPPORT_CLEARANCE,
+                   pair_class=PAIR_CLASS_LINE_LINE, bar=bar, window=window)
 
 
 def _principal_runner_rows(*, script: RegisterScript, figurations: list[FigurationSpec],
                            grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction) -> list[SeamRow]:
     """Per spun span, bar then window: one principal_runner `order` row wherever the walk is scripted, anchored at
-    `runner_roots`' figure root -- the root the A1 hook cleared the walk from (S1.3)."""
+    `runner_roots`' figure root -- the root the A1 hook cleared the walk from (S1.3). The walk is the span's planned
+    texture's principal and the pair is oriented by the texture's side (`SpanTexture.runner_above`, S4.5), for every
+    pair class: the shared-body gate waits for K7's home-window geometry (nvoice_parts.md S35, S10.6 item 52)."""
     spun = [fg for fg in figurations if fg.spun_cell is not None]
     assert grid is not None or not spun, (
         f"build_seam_ledger: spun spans at bars {[fg.start_bar for fg in spun]} and no harmonic grid -- a runner's "
         f"root is the chord window's, so the ledger of a figuration plan is built after its grid")
     out: list[SeamRow] = []
     for fg in spun:
-        roles = texture_roles(spec=fg)
-        walk, runner = roles.walk_voice, roles.fig_voice
-        for (bar, w), root in sorted(runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid,
+        texture = texture_of(spec=fg)
+        walk, runner = texture.principal, texture.runner
+        for (bar, w), root in sorted(runner_roots(spec=fg, scoring=scoring, grid=grid,
                                                   bar_length=bar_length).items()):
             if script.bars[walk][bar - 1] is None or (w and (walk, bar, w) not in script.later):
                 continue                       # the walk is TACET here: nothing to clear
             out.append(SeamRow(kind="order", boundary=(bar - 1) * bar_length, seam_type="continuation",
-                               voice=None, pair=(runner, walk) if roles.fig_is_upper else (walk, runner),
+                               voice=None, pair=(runner, walk) if texture.runner_above else (walk, runner),
                                proof="solver", exit_mode="hull", bound=FIGURATION_SUPPORT_CLEARANCE,
                                pair_class=PAIR_CLASS_PRINCIPAL_RUNNER, bar=bar, window=w, runner=runner,
                                anchor=root))

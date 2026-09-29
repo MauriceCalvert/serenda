@@ -24,11 +24,10 @@ import plan_census_solo as solo  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.domain import FormalPlan, GestureCell  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
-from common.voice_layout import from_scoring  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
     a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring, a_textured, a_variant)
 from composition_model import get_model  # noqa: E402
-from register.span_frame import span_roles  # noqa: E402
+from register.span_frame import texture_of  # noqa: E402
 
 S, B = "soprano", "bass"
 TOP, BASS = 0, 1   # a_scoring's layout: voice 0 is the top seat, voice 1 the bass
@@ -49,25 +48,24 @@ def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[in
     spun span a dialogue, an unspun one a pedal (a walk holder every bar)."""
     spans = [a_figuration_spec(start_bar=start, bars=bars, lead_part=_PART_OF[role], gait_variant=a_variant())
              for start, bars, role, _spun in runs]
-    spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
-    layout = from_scoring(scoring=a_scoring())
+    spans = [a_textured(spec=replace(f, spun_cell=CELL) if run[3] else f, scoring=a_scoring(),
+                        tacet=f.start_bar in marked) for f, run in zip(spans, runs)]
     lanes: dict[int, dict[tuple[int, int], WindowLane]] = {}
     for f in spans:
-        walk = span_roles(spec=f, layout=layout).walk_voice
+        walk = texture_of(spec=f).principal
         for bar in range(f.start_bar, f.start_bar + f.bars):
             tacet = f.start_bar in marked and bar not in laned_tacet
             if f.spun_cell is not None and not tacet and bar <= len(targets) and targets[bar - 1]:
                 lanes.setdefault(walk, {})[(bar, 0)] = WindowLane(target=targets[bar - 1], lo=0, hi=127,
                                                                   derived=False)
-    spans = [replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans]
     return a_plan(genre="prelude", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=TOTAL, bars=2)],
-                  figurations=[a_textured(spec=f, scoring=a_scoring(), tacet=f.start_bar in marked) for f in spans])
+                  figurations=[replace(f, gait_variant=replace(f.gait_variant, lanes=lanes)) for f in spans])
 
 
 def _row(*, named: set[int], device: set[int], seed: int = 1, plan: FormalPlan | None = None) -> dict[str, object]:
     """The row of *plan* -- by default the fixture plan marked by the *named* rule, as the planner marks it."""
     built = _plan(marked=frozenset(named)) if plan is None else plan
-    row = solo.solo_row(plan=built, scoring=a_scoring(), named=named, device=device)
+    row = solo.solo_row(plan=built, named=named, device=device)
     return {"genre": "prelude", "seed": seed, "key": "C", "lead_role": S, **row}
 
 

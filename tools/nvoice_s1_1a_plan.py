@@ -41,16 +41,17 @@ from typing import Mapping
 
 import plan_census_arch as arch
 import plan_census_ladder as ladder
-from common import voice_layout
-from common.domain import FigurationSpec, FormalPlan, Scoring
+from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_register import RegisterScript
+from common.domain_span_texture import SpanTexture
 from nvoice_plan_read import DONE, PlanRead
 from planner.register_events import classify_events
 from planner.register_script_costs import DPSpan, build_dp_spans
 from planner.register_script_solve import solve_register_script
+from planner.texture_preset_load import texture_seat_targets
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, root_degree_in_frame
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import texture_of
 from register.support_seat import pair_seats, pair_seats_at, support_target
 
 FINAL = "final"   # the phase of a bar past the body: the terminal cadence's
@@ -63,12 +64,14 @@ _VIOLATION = re.compile(r"(\w+) v(\d+)(?:/\d+)? bar (\d+): .+")   # plan_invaria
 
 @dataclasses.dataclass(frozen=True)
 class _Solved:
-    """One overlay plan's DP, read per bar: its spans, its pre-ladder script and the plan's own script."""
+    """One overlay plan's DP, read per bar: its spans, its pre-ladder script and the plan's own script, and its brief
+    (whose texture preset names the seat targets census (vi) reads its walk home off, K4)."""
     plan: FormalPlan
     scoring: Scoring
     spans: Mapping[int, DPSpan]
     raw: RegisterScript
     script: RegisterScript
+    brief: ResolvedBrief
 
 
 def preconditions(*, legacy: PlanRead, overlay: PlanRead, slice_name: str) -> None:
@@ -142,18 +145,18 @@ def move_class(*, legacy_seat: int, nearest_home: int, dp_raw: int, dp_seat: int
 
 def solved(overlay: PlanRead) -> _Solved:
     """The overlay plan's DP inputs and its pre-ladder solve, as `run_register_plan` builds them."""
-    plan, scoring = overlay.plan, overlay.scoring
-    assert plan is not None and scoring is not None and plan.register_frame is not None and (
-        plan.register_script is not None), "S1.1a reporter: a DONE overlay plan carries its frame and script"
+    plan, scoring, brief = overlay.plan, overlay.scoring, overlay.brief
+    assert plan is not None and scoring is not None and brief is not None and plan.register_frame is not None and (
+        plan.register_script is not None), "S1.1a reporter: a DONE overlay plan carries its brief, frame and script"
     chain = dict(figurations=plan.figurations, entries=plan.entries, episodes=plan.episodes, grid=plan.harmonic_grid,
                  scoring=scoring, bar_length=plan.bar_length)
     spans = build_dp_spans(frame=plan.register_frame, **chain)
     by_bar = {span.bars[0]: span for span in spans}
     assert all(len(span.bars) == 1 for span in spans) and len(by_bar) == len(spans), (
         "S1.1a reporter: a figuration chain's DP spans are one per bar (register_script_costs._figuration_bars)")
-    events = classify_events(total_bars=plan.total_bars, **chain)
-    raw = solve_register_script(frame=plan.register_frame, events=events, total_bars=plan.total_bars, **chain)
-    return _Solved(plan=plan, scoring=scoring, spans=by_bar, raw=raw, script=plan.register_script)
+    raw = solve_register_script(frame=plan.register_frame, events=classify_events(total_bars=plan.total_bars, **chain),
+                                total_bars=plan.total_bars, **chain)
+    return _Solved(plan=plan, scoring=scoring, spans=by_bar, raw=raw, script=plan.register_script, brief=brief)
 
 
 def _target(script: RegisterScript, *, voice: int, bar: int, plan: FormalPlan) -> int | None:
@@ -162,22 +165,23 @@ def _target(script: RegisterScript, *, voice: int, bar: int, plan: FormalPlan) -
 
 
 def seat_columns(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: FigurationSpec, bar: int,
-                 roles: SpanRoles, dp_row: Mapping[str, object]) -> dict[str, object]:
-    """A spun bar's render seats: the legacy aim's, and the lane's."""
+                 texture: SpanTexture, dp_row: Mapping[str, object]) -> dict[str, object]:
+    """A spun bar's render seats: the legacy aim's, and the lane's; the walk is the span's planned principal."""
     slot = arch._slot(plan=dp.plan, bar=bar)
     lanes = spec.gait_variant.lanes if spec.gait_variant is not None else None
-    lane = None if lanes is None else lanes.get(roles.walk_voice, {}).get((bar, 0))
+    lane = None if lanes is None else lanes.get(texture.principal, {}).get((bar, 0))
     assert lane is not None and lane.target == dp_row["dp_seat"], (
-        f"S1.1a reporter: spun bar {bar}'s walk v{roles.walk_voice} has lane {lane} against the script seat "
+        f"S1.1a reporter: spun bar {bar}'s walk v{texture.principal} has lane {lane} against the script seat "
         f"{dp_row['dp_seat']} -- register_lanes stamps every spun bar's w=0 lane off the script")
     up, down = cell_reach(spec.spun_cell.intervals)
-    seat = dict(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key, up=up, down=down,
-                fig_inst=dp.scoring.assignments[roles.fig_voice], sup_inst=dp.scoring.assignments[roles.walk_voice])
+    seat = dict(slot=slot, spec=spec, bar=bar, frame_key=spec.from_key, up=up, down=down,
+                fig_inst=dp.scoring.assignments[texture.runner], sup_inst=dp.scoring.assignments[texture.principal])
     midi = key_pos_midi(spec.from_key)
-    aim = support_target(spec=legacy, roles=roles, bar=bar, w=0)
+    aim = support_target(spec=legacy, bar=bar, w=0)
     old, new = midi(pair_seats_at(**seat, sup_target=aim)[1]), midi(pair_seats(**seat, w=0)[1])
-    census = (arch.bass_seat_row(spec=spec, bar=bar, slot=slot, scoring=dp.scoring)["moves"]
-              if label == arch.SPIN and not roles.fig_is_upper else None)
+    census = (arch.bass_seat_row(spec=spec, bar=bar, slot=slot, scoring=dp.scoring,
+                                 seats=texture_seat_targets(texture=dp.brief.texture, scoring=dp.scoring))["moves"]
+              if label == arch.SPIN and not texture.runner_above else None)
     return {"legacy_target": aim, "legacy_seat": old, "lane_lo": lane.lo, "lane_hi": lane.hi, "new_seat": new,
             "seat_moved": old != new, "census_vi_moves": census,
             "move_class": move_class(legacy_seat=old, nearest_home=int(dp_row["nearest_home_dp"]),
@@ -185,12 +189,13 @@ def seat_columns(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: Figur
 
 
 def bar_row(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: FigurationSpec, bar: int) -> dict[str, object]:
-    """One body bar: the DP's view of its walk, and on a spun bar the render's seats."""
-    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=dp.scoring))
-    walk, span = roles.walk_voice, dp.spans[bar]
+    """One body bar: the DP's view of its walk (the span's planned principal), and on a spun bar the render's
+    seats."""
+    texture = texture_of(spec=spec)
+    walk, span = texture.principal, dp.spans[bar]
     row: dict[str, object] = {
         "bar": bar, "phase": label, "lead_role": dp.scoring.formation.label_of(spec.lead_part), "walk_voice": walk,
-        "fig_voice": roles.fig_voice,
+        "fig_voice": texture.runner,
         "degree": root_degree_in_frame(slot=arch._slot(plan=dp.plan, bar=bar), frame_key=spec.from_key),
         "rendered": spec.spun_cell is not None,
         "nearest_home_dp": arch._nearest(span.candidates[walk], span.home_seat[walk]),
@@ -198,7 +203,7 @@ def bar_row(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: Figuration
         "dp_seat": _target(dp.script, voice=walk, bar=bar, plan=dp.plan)}
     if spec.spun_cell is None:
         return {**row, **dict.fromkeys(SEAT_COLUMNS)}
-    return {**row, **seat_columns(dp, label=label, legacy=legacy, spec=spec, bar=bar, roles=roles, dp_row=row)}
+    return {**row, **seat_columns(dp, label=label, legacy=legacy, spec=spec, bar=bar, texture=texture, dp_row=row)}
 
 
 def bar_rows(*, legacy: PlanRead, overlay: PlanRead) -> list[dict[str, object]]:

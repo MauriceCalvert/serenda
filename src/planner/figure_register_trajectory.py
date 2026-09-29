@@ -73,7 +73,7 @@ The register's real jaggedness is the figure's ANCHOR, not its octave, and that 
 finding.
 
 CONTINUITY IS KEYED PER VOICE (#0333, 2026-08-26). ``prev`` is threaded per figure VOICE
-(``prev_by_voice[roles.fig_voice]`` in ``plan_figure_register``), so at a carrier swap the
+(``prev_by_voice[runner]`` in ``plan_figure_register``, the span's lead part), so at a carrier swap the
 incoming hand continues from ITS OWN previous bar, never from where the OTHER hand left off.
 Bach does the same: over 50 two-actuator movements of ``canonical.db`` (15 inventions + 35
 preludes, 2,560 barlines, 618 hand changes) the incoming hand's displacement from its own
@@ -116,10 +116,9 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
-from common import voice_layout
 from common.domain_seat_targets import SeatTargets
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import SpanRoles, seat_target, span_roles
+from register.span_frame import seat_target
 from register.seat_window import cell_reach, fig_seat_window
 from theory.grid_harmony import slot_at
 from theory.metre import bar_length
@@ -159,10 +158,11 @@ def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
 
 def span_seat(
     *, spec: FigurationSpec, scoring: Scoring, seat_targets: SeatTargets,
-) -> tuple[SpanRoles, int, int, int, int, int]:
-    """One spun span's ``(roles, seat target, home target, max_offset, seat floor, seat ceiling)``: the runner's
-    seat target is the Form's (`register.span_frame.seat_target`, S3.3), the home that target lifted by the
-    span's develop mode.
+) -> tuple[int, int, int, int, int, int]:
+    """One spun span's ``(runner, seat target, home target, max_offset, seat floor, seat ceiling)``: the runner is
+    the span's lead part (its owner part -- this plan runs before `planner.texture_plan`, so it reads the part the
+    texture will seat as its runner; the parts core's K5), its seat target the Form's
+    (`register.span_frame.seat_target`, S3.3), the home that target lifted by the span's develop mode.
 
     The window is ``fig_seat_window``'s -- the renderer's OWN budget, not a re-derivation --
     so the plan can only ever name an octave the seat would actually accept. #0229 measured
@@ -173,14 +173,16 @@ def span_seat(
         f"planned over spun spans only (the pedal and head-descent families seat their "
         f"figure by their own vocabulary). Filter before calling span_seat."
     )
-    roles: SpanRoles = span_roles(
-        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+    runner: int | None = spec.lead_part
+    assert runner is not None, (
+        f"span at bar {spec.start_bar} names no lead part, so no runner carries its figure: the register "
+        f"trajectory is planned over a Form's owned spun spans (its owner schedule names each span's part)")
     up, down = cell_reach(spec.spun_cell.intervals)
     max_offset, seat_low, seat_high = fig_seat_window(
-        fig_inst=scoring.assignments[roles.fig_voice], up=up, down=down)
-    target: int = seat_target(seats=seat_targets, part=roles.fig_voice, runner=roles.fig_voice)
+        fig_inst=scoring.assignments[runner], up=up, down=down)
+    target: int = seat_target(seats=seat_targets, part=runner, above_runner=False)
     home: int = target + DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
-    return roles, target, home, max_offset, seat_low, seat_high
+    return runner, target, home, max_offset, seat_low, seat_high
 
 
 def seated_root(
@@ -307,7 +309,7 @@ def plan_figure_register(
         if spec is None:
             rough.append(None)
             continue
-        roles, target, home, max_offset, seat_low, seat_high = span_seat(
+        runner, target, home, max_offset, seat_low, seat_high = span_seat(
             spec=spec, scoring=scoring, seat_targets=seat_targets)
         seats: tuple[tuple[int, int], ...] = octave_seats(
             root_degree_in_frame(
@@ -316,7 +318,7 @@ def plan_figure_register(
             spec.from_key, max_offset, seat_low, seat_high,
         )
         assert seats, (
-            f"bar {bar}: no octave seats the figure voice {roles.fig_voice} in "
+            f"bar {bar}: no octave seats the figure voice {runner} in "
             f"[{seat_low}, {seat_high}] with a reach of {max_offset} diatonic steps. The cell "
             f"is too wide for this voice's compass and the DRAW should have rejected it "
             f"(spun_seat.cell_seats_spans, #0163) -- fix the draw, not this plan."
@@ -340,16 +342,16 @@ def plan_figure_register(
         # for the whole span, not the entry alone, is required: the marching rule ranks home first,
         # so an entry-only suppression would re-state the +12 at bar 2. Non-swap develop spans are
         # untouched -- their lift is the register statement the ear ruled on (2026-07-15).
-        swap: bool = prev_carrier is not None and roles.fig_voice != prev_carrier
+        swap: bool = prev_carrier is not None and runner != prev_carrier
         if swap and spec.spun_develop is not None:
             swap_span = spec
         unlifted: bool = spec is swap_span
         chosen: int = seated_root(
             seats=seats, home=target if unlifted else home,
-            prev=prev_by_voice.get(roles.fig_voice),
+            prev=prev_by_voice.get(runner),
             marching=bar_marches(spec=spec, swap=swap))
-        prev_by_voice[roles.fig_voice] = chosen
-        prev_carrier = roles.fig_voice
+        prev_by_voice[runner] = chosen
+        prev_carrier = runner
         rough.append(chosen)
     return _filled(rough)
 

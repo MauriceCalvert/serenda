@@ -13,9 +13,8 @@ A spun Form plans an OWNER SCHEDULE -- the one statement of which part carries t
 body bar (``planner.device_schedule_owner``, ``prelude_arch``) -- and ``owner_timeline`` reads it
 (S80): the parts its spans run their figures on, asserted equal where the texture is planned. The
 Forms that publish figurations and plan no owner schedule (the periodic dances, the canons, the solo
-line, the chromatic panels) keep ``carrier_timeline``: each span's rank roles
-(``register.span_frame.span_roles``, the resolver every other reader uses) seat its figure on a voice
--- the top seat, since none of them names a lead part. Both build the same ``(lo, hi, leader)``
+line, the chromatic panels) keep ``carrier_timeline``: each span's figure rides its lead part, or the
+layout's TOP seat where it names none -- and none of them names one. Both build the same ``(lo, hi, leader)``
 timeline the entry reader produces, so section 4.3's ride is built from one shape whichever record
 the plan carries. ``lead_voice`` on the spec is NOT that record -- it is the figuring upper voice and
 is pinned to 0 on every device-schedule span.
@@ -29,7 +28,6 @@ from fractions import Fraction
 from common.domain_owner_schedule import OwnerSchedule
 from common.domain_plan_figuration import FigurationSpec
 from common.voice_layout import VoiceLayout, dense
-from register.span_frame import span_roles
 
 
 def _bars_of(start_bar: int, bars: int, bar_length: Fraction, total: Fraction) -> tuple[Fraction, Fraction]:
@@ -70,11 +68,15 @@ def owner_timeline(owners: OwnerSchedule, *, bar_length: Fraction,
 def carrier_timeline(figurations: list[FigurationSpec], *, bar_length: Fraction, total: Fraction,
                      voice_count: int) -> list[tuple[Fraction, Fraction, int]]:
     """``(lo, hi, leader)`` over ``[0, total)``, total and gapless, from the figuration spans'
-    carrier roles, for a Form that plans no owner schedule."""
+    carriers (each span's lead part, the top seat where it names none), for a Form that plans no owner schedule."""
     assert figurations, "carrier_timeline needs at least one figuration span to read a carrier from"
     layout: VoiceLayout = dense(voice_count=voice_count)
+    unseated: list[int] = [s.start_bar for s in figurations if s.lead_part is not None and s.lead_part not in layout.present]
+    assert not unseated, (
+        f"the spans at bars {unseated} name a lead part the {voice_count}-voice mix does not seat; a span's lead part "
+        f"is one of the piece's parts {list(layout.present)}")
     spans: list[tuple[Fraction, Fraction, int]] = sorted(
-        ((lo, hi, span_roles(spec=spec, layout=layout).fig_voice)
+        ((lo, hi, layout.top if spec.lead_part is None else spec.lead_part)
          for spec, (lo, hi) in ((s, _bars_of(s.start_bar, s.bars, bar_length, total)) for s in figurations)
          if lo < hi), key=lambda s: s[0])
     assert spans, (

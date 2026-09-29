@@ -32,11 +32,11 @@ SEATS = a_seat_targets()     # the seat targets the planner stamps on each seat 
 
 
 def _texture(*, principal: SeatRole) -> SpanTexture:
-    """Runner v0 on the figure; *principal* on v1."""
+    """Runner v0 on the figure, above *principal* on v1."""
     runner = SeatRole(part=0, role="R", klass="runner", material="figure", cause=principal.cause,
-                      target=seat_target(seats=SEATS, part=0, runner=0))
+                      target=seat_target(seats=SEATS, part=0, above_runner=False))
     return SpanTexture(seats=(runner, principal), principal_family=FIGURE_FAMILY_DIALOGUE,
-                       strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])
+                       strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2], runner_above=True)
 
 
 def _span(*, start: int, principal: SeatRole, spun: bool) -> FigurationSpec:
@@ -44,7 +44,7 @@ def _span(*, start: int, principal: SeatRole, spun: bool) -> FigurationSpec:
                    texture=_texture(principal=principal), spun_cell=CELL if spun else None)
 
 
-PRINCIPAL_TARGET: int = seat_target(seats=SEATS, part=1, runner=0)
+PRINCIPAL_TARGET: int = seat_target(seats=SEATS, part=1, above_runner=False)
 SOUNDING = _span(start=1, principal=SeatRole(part=1, role="C", klass="principal", material="peer", cause="spin",
                                              target=PRINCIPAL_TARGET), spun=True)
 SOLO = _span(start=3, principal=SeatRole(part=1, role="T", klass="principal", material=SEAT_MATERIAL_REST,

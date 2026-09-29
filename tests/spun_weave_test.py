@@ -12,7 +12,7 @@ import pytest
 
 from common.domain import HarmonicSlot
 from realizer.spun_cell import RawNote
-from realizer.spun_weave import weave_quality_tones
+from realizer.spun_weave import _envelope_class, weave_quality_tones
 from register.skeleton import key_pos_midi
 
 _PM = key_pos_midi("C")
@@ -32,7 +32,7 @@ def _slot(*, root_pc: int, chord_pcs: frozenset[int],
 def _weave(notes: list[RawNote], slot: HarmonicSlot, *, base_pos: int) -> list[RawNote]:
     return weave_quality_tones(
         notes=notes, slot=slot, base_pos=base_pos, metre=_METRE, pos_midi=_PM,
-        figure_is_bass=False, inst_low=36, inst_high=84)
+        figure_below=False, inst_low=36, inst_high=84)
 
 
 # One 4/4 bar in the running shape the spun cell tiles: quarters on the strong beats,
@@ -135,3 +135,18 @@ def check_an_unreachable_owed_tone_is_REJECTED():
     slot = _slot(root_pc=0, chord_pcs=frozenset({0, 4, 7, 1}))
     with pytest.raises(AssertionError, match="owes quality tone"):
         _weave(list(_RUN), slot, base_pos=28)
+
+
+@pytest.mark.parametrize("figure_below, free, toward, too_far", [(True, 40, 62, 63), (False, 70, 46, 45)],
+                         ids=["figure below its second voice", "figure above it"])
+def check_the_envelope_widens_freely_on_the_figures_own_side(figure_below: bool, free: int, toward: int,
+                                                             too_far: int) -> None:
+    """The weave's side is a SIDE (`figure_below`, the planned texture's: the runner not above its principal; the
+    parts core's K5 split it from the opening's `runner_is_foundation`): against the bar's envelope [48, 60] a woven
+    pitch past the figure's FREE edge ranks 1 however far, one toward the second voice ranks 2 up to two semitones
+    past the envelope and is refused beyond. Falsifiable against a weave that ignored the side: the two rows swap."""
+    lo, hi = 48, 60
+    assert _envelope_class(nat=54, lo=lo, hi=hi, figure_below=figure_below) == 0
+    assert _envelope_class(nat=free, lo=lo, hi=hi, figure_below=figure_below) == 1
+    assert _envelope_class(nat=toward, lo=lo, hi=hi, figure_below=figure_below) == 2
+    assert _envelope_class(nat=too_far, lo=lo, hi=hi, figure_below=figure_below) is None

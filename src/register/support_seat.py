@@ -32,7 +32,7 @@ from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicSlot, Instrument
 from register.seat_window import fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
-from register.span_frame import SpanRoles, fig_register_target
+from register.span_frame import fig_register_target, texture_of
 
 # The walk voice's HOME -- its principal seat target, the Form's lifted when bass-led (`span_frame.seat_target`,
 # data/seat_targets/) -- is the register
@@ -134,7 +134,7 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key
 
 
 def pair_seats(
-    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, w: int, roles: SpanRoles, frame_key: str,
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, w: int, frame_key: str,
     fig_inst: Instrument, sup_inst: Instrument, up: int, down: int,
 ) -> tuple[int, int]:
     """Seat the figure root and the support root for one chord window AS A PAIR (#0264) --
@@ -166,10 +166,11 @@ def pair_seats(
     in the bar), which every spun span carries since S1.1a -- and since S1.3 the support SEATS on it: the lane
     is a root seat the walk DP chose clear of the figure (A1), on which the pick is idempotent, so a pick
     that differs means the lane is not such a seat and the plan did not prove it (asserted, never re-seated).
+    The support is the span's planned texture's principal and its side the texture's (`span_frame.texture_of`).
     Returns the (figure, support) root seats as diatonic positions in *frame_key*.
     """
-    lane = support_target(spec=spec, roles=roles, bar=bar, w=w)
-    fig_base, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key,
+    lane = support_target(spec=spec, bar=bar, w=w)
+    fig_base, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, frame_key=frame_key,
                                        fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down, sup_target=lane)
     midi = key_pos_midi(frame_key)
     assert midi(sup_base) == lane, (
@@ -180,7 +181,7 @@ def pair_seats(
     return fig_base, sup_base
 
 
-def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) -> int:
+def support_target(*, spec: FigurationSpec, bar: int, w: int) -> int:
     """The support/WALK voice's register target in chord window *w* of *bar* (MIDI): the register plan's
     LANE for that window (`GaitVariant.lanes`, S1.0 C14) -- at w=0 the per-bar walk seat of
     register_authority_specs.md S13.7 (home-anchored and continuous, so the support no longer octave-flips
@@ -201,16 +202,17 @@ def support_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int, w: int) 
         f"seat. Every spun span is seated off the register plan (S1.1a): the genre declares `register_slice:` "
         f"so the planner draws its frame, and attach_register_plan stamps the lanes (planner.register_lanes) "
         f"-- never seat on a role target here.")
-    lane = gv.lanes.get(roles.walk_voice, {}).get((bar, w))
+    walk: int = texture_of(spec=spec).principal
+    lane = gv.lanes.get(walk, {}).get((bar, w))
     assert lane is not None, (
-        f"bar {bar} window {w}: the register plan gave this spun window's walk voice v{roles.walk_voice} no "
+        f"bar {bar} window {w}: the register plan gave this spun window's walk voice v{walk} no "
         f"lane (no walk seat). A sounding spun walk window must be covered by the walk DP -- fix "
         f"attach_register_plan / build_dp_spans / register_lanes, never seat at 0 (Chaz S2 review).")
     return lane.target
 
 
 def pair_seats_at(
-    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key: str,
     fig_inst: Instrument, sup_inst: Instrument, up: int, down: int, sup_target: int,
 ) -> tuple[int, int]:
     """`pair_seats` with the support aimed at *sup_target* (MIDI) rather than at `support_target`'s --
@@ -222,6 +224,6 @@ def pair_seats_at(
     sup_octave: int = support_octave(
         seats=support_seats(slot=slot, frame_key=frame_key, sup_inst=sup_inst, bar=bar), target_midi=sup_target,
         fig_root_midi=key_pos_midi(frame_key)(fig_base),
-        fig_is_upper=roles.fig_is_upper, bar=bar,
+        fig_is_upper=texture_of(spec=spec).runner_above, bar=bar,
     )
     return fig_base, sup_octave * 7 + (root_degree_in_frame(slot=slot, frame_key=frame_key) - 1)

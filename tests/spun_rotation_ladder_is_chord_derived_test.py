@@ -65,10 +65,10 @@ def _triad_slot():
     return a_slot(chord_pcs=_TRIAD_PCS)
 
 
-def _anchors(slot, *, figure_is_bass: bool = False) -> list[int]:
+def _anchors(slot, *, runner_is_foundation: bool = False) -> list[int]:
     return rotation_anchors(
         base_pos=_BASE, up_reach=2, down_reach=2, inst_low=0, inst_high=127,
-        pos_midi=_PM, figure_is_bass=figure_is_bass, slot=slot)
+        pos_midi=_PM, runner_is_foundation=runner_is_foundation, slot=slot)
 
 
 def _rungs(slot) -> frozenset[int]:

@@ -9,7 +9,8 @@ the bar's first window AND on each later window, where the seat judged is the on
 `register_script_costs._figuration_bars`, so it may import nothing from there. Must-rejects (E007): a seat inside the
 clearance at w0, a later window with no clearing seat, a crossing, a pedal span's runner, runner roots that miss the
 bar, an empty composition, a hook returning a bool, an import of the span builder, and a spun walk with no clearing
-candidate at the solve.
+candidate at the solve. The runner, its walk and the side between them are the span's planned texture's
+(`span_frame.texture_of`; the parts core's K5): the hook judges the walk on the texture's STAMPED side.
 """
 import ast
 from dataclasses import replace
@@ -23,13 +24,13 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument,
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring, a_slot, a_textured, a_variant
-from common.voice_layout import from_scoring
+from common.domain_span_texture import SpanTexture
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_solve import solve_register_script
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import texture_of
 from register.support_seat import clearance_gap, pair_seats, pair_seats_at
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)   # reach (2, 0)
@@ -48,24 +49,26 @@ def _scoring(walk: Instrument | None = None) -> Scoring:
 
 
 def _spec(*, fig_target: int, lanes: dict[tuple[int, int], int] | None = None) -> FigurationSpec:
-    """One soprano-led spun bar, the figure planned at *fig_target*; *lanes* stamps walk seats per (bar, w)."""
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(register_targets=(fig_target,))),
-                   spun_cell=CELL, figure_family="spun_gesture")
+    """One soprano-led spun bar, the figure planned at *fig_target*; *lanes* stamps walk seats per (bar, w). Its
+    texture is the two-part keyboard's, as the texture plan stamps it (the runner v0 above the walk v1)."""
+    spec = a_textured(spec=replace(
+        a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(register_targets=(fig_target,))),
+        spun_cell=CELL, figure_family="spun_gesture"), scoring=a_scoring())
     door = None if lanes is None else {1: {key: WindowLane(target=t, lo=0, hi=127, derived=key[1] > 0)
                                            for key, t in lanes.items()}}
     return replace(spec, gait_variant=replace(spec.gait_variant, lanes=door))
 
 
-def _roles(spec: FigurationSpec, scoring: Scoring) -> SpanRoles:
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
-    assert (roles.fig_voice, roles.walk_voice, roles.fig_is_upper) == (0, 1, True), "fixture: soprano-led"
-    return roles
+def _texture(spec: FigurationSpec) -> SpanTexture:
+    texture = texture_of(spec=spec)
+    assert (texture.runner, texture.principal, texture.runner_above) == (0, 1, True), "fixture: soprano-led"
+    return texture
 
 
 def _hook(spec: FigurationSpec, scoring: Scoring, grid: HarmonicGrid) -> tuple[Hook, dict[tuple[int, int], int]]:
-    roles = _roles(spec, scoring)
-    runners = runner_roots(spec=spec, roles=roles, scoring=scoring, grid=grid, bar_length=BL)
-    return principal_runner_hook(spec=spec, roles=roles, scoring=scoring, bar=1, grid=grid, bar_length=BL,
+    _texture(spec)
+    runners = runner_roots(spec=spec, scoring=scoring, grid=grid, bar_length=BL)
+    return principal_runner_hook(spec=spec, scoring=scoring, bar=1, grid=grid, bar_length=BL,
                                  runners=runners), runners
 
 
@@ -88,13 +91,13 @@ def check_a_runner_root_is_the_figure_root_pair_seats_seats_on_every_window(fig_
     walk's lane there (the figure never yields)."""
     scoring = _scoring()
     spec = _spec(fig_target=fig_target, lanes={(1, 0): 48, (1, 1): 43})
-    roles = _roles(spec, scoring)
-    runners = runner_roots(spec=spec, roles=roles, scoring=scoring, grid=SPLIT, bar_length=BL)
+    _texture(spec)
+    runners = runner_roots(spec=spec, scoring=scoring, grid=SPLIT, bar_length=BL)
     up, down = cell_reach(CELL.intervals)
     windows = bar_windows(bar=1, bar_length=BL, grid=SPLIT)
     assert set(runners) == {(1, 0), (1, 1)}
     for w, window in enumerate(windows):
-        fig, _sup = pair_seats(slot=window.slot, spec=spec, bar=1, w=w, roles=roles, frame_key="C", up=up, down=down,
+        fig, _sup = pair_seats(slot=window.slot, spec=spec, bar=1, w=w, frame_key="C", up=up, down=down,
                                fig_inst=scoring.assignments[0], sup_inst=scoring.assignments[1])
         assert runners[(1, w)] == MIDI(fig)
     assert runners[(1, 0)] == fig_target, "the trajectory names the figure's octave exactly (L025)"
@@ -104,7 +107,7 @@ def check_a_pedal_span_has_no_runner_to_clear() -> None:
     """Must-reject: a span with no spun cell seats no runner against its walk."""
     spec = replace(_spec(fig_target=72), spun_cell=None)
     with pytest.raises(AssertionError, match="has no spun cell"):
-        runner_roots(spec=spec, roles=_roles(spec, _scoring()), scoring=_scoring(), grid=WHOLE, bar_length=BL)
+        runner_roots(spec=spec, scoring=_scoring(), grid=WHOLE, bar_length=BL)
 
 
 # ---- the A1 hook -----------------------------------------------------------------------------------------------
@@ -144,9 +147,10 @@ def check_the_later_window_judges_the_seat_the_render_derives() -> None:
     scoring = _scoring()
     spec = _spec(fig_target=60)
     hook, runners = _hook(spec, scoring, SPLIT)
-    roles, (up, down) = _roles(spec, scoring), cell_reach(CELL.intervals)
+    _texture(spec)
+    up, down = cell_reach(CELL.intervals)
     for seat in (36, 48, 60):
-        _fig, sup = pair_seats_at(slot=DOMINANT, spec=spec, bar=1, roles=roles, frame_key="C", up=up, down=down,
+        _fig, sup = pair_seats_at(slot=DOMINANT, spec=spec, bar=1, frame_key="C", up=up, down=down,
                                   fig_inst=scoring.assignments[0], sup_inst=scoring.assignments[1], sup_target=seat)
         expected = [w for w, placed in ((0, seat), (1, MIDI(sup))) if clearance_gap(
             seat_midi=placed, fig_root_midi=runners[(1, w)], fig_is_upper=True) < FIGURATION_SUPPORT_CLEARANCE]
@@ -154,13 +158,30 @@ def check_the_later_window_judges_the_seat_the_render_derives() -> None:
     assert hook({1: 60}) == ("principal_runner v1/v0 bar 1 w0",), "fixture: the figure's own octave fails w0 only"
 
 
+def check_the_hook_judges_the_walk_on_the_textures_stamped_side() -> None:
+    """K5 (nvoice_parts.md S4.5, S10.6 item 54): the side is the texture's, never re-derived from the part order. The
+    same soprano-led bar stamped with its runner BELOW its walk -- the side K7's geometry may give a distinct pair --
+    refuses the seat under the figure (now a crossing) and admits the one twelve above it; stamped above, the reverse.
+    Falsifiable against a hook that read the part order: it judges both stamps alike."""
+    scoring = _scoring(a_instrument(name="lh", sounding_low=29, sounding_high=77))
+    spec = _spec(fig_target=60)
+    below = replace(spec, texture=replace(spec.texture, runner_above=False))
+    verdicts: dict[bool, tuple[tuple[str, ...], tuple[str, ...]]] = {}
+    for stamped in (spec, below):
+        runners = runner_roots(spec=stamped, scoring=scoring, grid=WHOLE, bar_length=BL)
+        hook = principal_runner_hook(spec=stamped, scoring=scoring, bar=1, grid=WHOLE, bar_length=BL,
+                                     runners=runners)
+        verdicts[stamped.texture.runner_above] = (hook({1: 48}), hook({1: 72}))
+    row = ("principal_runner v1/v0 bar 1 w0",)
+    assert verdicts == {True: ((), row), False: (row, ())}
+
+
 def check_runner_roots_that_miss_the_bar_are_refused() -> None:
     """Must-reject: roots that cover the first window of a split bar and not its second are another span's."""
     scoring = _scoring()
     spec = _spec(fig_target=72)
     with pytest.raises(AssertionError, match="has 2 chord windows"):
-        principal_runner_hook(spec=spec, roles=_roles(spec, scoring), scoring=scoring, bar=1, grid=SPLIT,
-                              bar_length=BL, runners={(1, 0): 72})
+        principal_runner_hook(spec=spec, scoring=scoring, bar=1, grid=SPLIT, bar_length=BL, runners={(1, 0): 72})
 
 
 # ---- the composition -------------------------------------------------------------------------------------------
@@ -219,9 +240,9 @@ def check_the_solve_seats_a_spun_walk_clear_of_its_runner() -> None:
     and takes 36, twelve below: the render no longer has to re-octave it (census (i)'s `reoctave`)."""
     scoring = _low_figure_scoring(walk_low=24)
     spec = _spec(fig_target=48)
-    assert runner_roots(spec=spec, roles=_roles(spec, scoring), scoring=scoring, grid=WHOLE,
-                        bar_length=BL) == {(1, 0): 48}, "fixture: the figure roots on 48"
-    assert _walk_seat(replace(spec, spun_cell=None, figure_family=a_figuration_spec().figure_family),
+    assert runner_roots(spec=spec, scoring=scoring, grid=WHOLE, bar_length=BL) == {(1, 0): 48}, (
+        "fixture: the figure roots on 48")
+    assert _walk_seat(replace(spec, spun_cell=None, figure_family=a_figuration_spec().figure_family, texture=None),
                       scoring) == 48, "fixture: unhooked, the walk sits in the figure's own octave"
     assert _walk_seat(spec, scoring) == 36
 

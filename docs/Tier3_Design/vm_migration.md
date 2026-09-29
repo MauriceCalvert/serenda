@@ -4,7 +4,9 @@
 > `realize_dialogue.py` (`run_dialogue`, `dialogue_notes`), `realize_carrier.advance_carrier` and
 > `CarrierToken.swap`/`.boundary`, and the derivation ledger (`planner/material_ledger.py`,
 > `derivation_pool/_scheduler/_regions.py`) were test-only and were deleted; every reference to them
-> below is the record.
+> below is the record. At K5 the rank role binding `SpanRoles` was retired: a spun span's roles are its
+> planned texture (`SpanTexture`: runner, principal and the side between them, `nvoice_parts.md` S10.6
+> items 54 and 57).
 
 **Status: COMPLETE (2026-08-14) — the VM is the one engine; `src/figuration/` is gone.** Operator ruling
 2026-08-07: *"build vm and excise figuration"*, finished 2026-08-14 under the ruling *"migrate the

@@ -35,7 +35,10 @@ direction the layering law enforces.
   span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4
   B1, nor scripted, S1.4 B3 (`planner.register_script_costs.tacet_nodes`); `runner_alone`, a T principal,
   is the one test of a solo span; each seat's root-anchor seat target, `SeatRole.target`, read as
-  `runner_target` / `principal_target`, K4), built by `seated_texture`.
+  `runner_target` / `principal_target`, K4; and `runner_above`, whether the runner sits above its principal,
+  the side `Formation.partner_side` gives, K5), built by `seated_texture`. The render and every planner step
+  after the texture plan read a span's runner, principal and side off it (`register.span_frame.texture_of`),
+  never re-deriving them from the formation.
   `domain_seat_targets.py` holds a Form's SEAT TARGETS (nvoice_parts.md §3.3, the parts core's K4): the
   `SeatTargetTable` as written (a concert-MIDI target per owner selector and the principal lift) and its
   resolution on a formation, `SeatTargets.by_part` (`SeatTargetTable.on`), which `register.span_frame.seat_target`
@@ -51,7 +54,10 @@ direction the layering law enforces.
   `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,
   presence; docs/Tier3_Design/nvoice_parts.md S2), loaded from `data/formations/` by `formation_load.py`,
   its structural rules in `formation_rules.py`, its principal rule `Formation.principal_of` (S4.5, the K3 texture
-  planner's); its `FormationBinding` (`domain_formation_binding.py`: the formation and each part's
+  planner's), its side rule `Formation.partner_side` (S4.5, K5: above or below, from the body's declared order
+  within a body and the part order across bodies until K7's home windows; `free` is T1's), its pair relation
+  `Formation.pair_class` and its `order_pairs()` (adjacent parts in each body's order: the seam ledger's only
+  order pairs, K5); its `FormationBinding` (`domain_formation_binding.py`: the formation and each part's
   instrument and actuator) is what the planner receives from a consort (`mix.consort_loader`), or from
   `formation_binding.py`'s default binding for a genre that names none, and the scoring reads it
   (`driver_scoring.scoring_from_formation`, from the parts core's K1).
@@ -65,7 +71,8 @@ direction the layering law enforces.
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
   vocabularies: why a bar has its owner; and R8's ruled inner-seat hand span, `R8_HAND_SPAN`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
-  home and gap kinds, staves, tacet causes). A constant used
+  home and gap kinds, staves, tacet causes; the pair relation, shared or distinct, and the partner side,
+  above or below). A constant used
   by one module lives in that
   module, not here.
 

@@ -93,6 +93,16 @@ def check_a_spun_start_after_a_gap_or_a_pedal_is_outside_a_tenure() -> None:
     assert cand.tenure_starts(figurations=figs, scoring=a_scoring()) == []
 
 
+def check_a_span_naming_no_lead_part_rides_the_top_seat() -> None:
+    """The carrier is the span's lead part, or the layout's TOP seat where it names none (a Form with no owner
+    schedule): an unowned span after a soprano-led one keeps the tenure, after a bass-led one it is a swap.
+    Falsifiable against a carrier that read a missing lead part as the bass, or as no carrier at all."""
+    unowned = dataclasses.replace(_spun(3, 2), lead_part=None)
+    kept = cand.tenure_starts(figurations=[_spun(1, 2), unowned], scoring=a_scoring())
+    assert [(r["bar"], r["fig_voice"]) for r in kept] == [(3, 0)]
+    assert cand.tenure_starts(figurations=[_spun(1, 2, role=B), unowned], scoring=a_scoring()) == []
+
+
 def check_overlapping_spans_are_refused() -> None:
     with pytest.raises(AssertionError, match=r"overlap at bars \[2\]"):
         cand.spun_by_bar([_spun(1, 2), _spun(2, 2)])

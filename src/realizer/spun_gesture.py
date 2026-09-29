@@ -6,9 +6,10 @@ FigurationSpec as a ``GestureCell``, is TILED -- shape AND coupled rhythm -- to 
 each bar from that bar's chord anchor, and the descending-fifths grid transposes it bar to
 bar: one invariant cell over travelling harmony. A supporting chord-tone voice sounds one
 imperfect consonance per strong beat below (or above) the figure. The carrier-swap is owned
-by ``spec.lead_part`` via the shared register-role frame (finding #0072): the figure runs
-HIGH over a slow support (soprano-led) or LOW under one (bass-led), so voice 0 stays above
-voice 1 (L004) whichever leads.
+by ``spec.lead_part`` and read through the span's PLANNED texture (``register.span_frame.texture_of``:
+its runner, its principal and the side between them; nvoice_parts.md S03, the parts core's K5): the
+figure runs HIGH over a slow support (soprano-led) or LOW under one (bass-led), so the body's order
+holds (L004) whichever leads.
 
 This module is the SPAN ORCHESTRATOR every spun family shares (A007) -- it walks the bars,
 and each family hands it only its own second voice, called once per bar with the shared
@@ -37,7 +38,8 @@ from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
 from register.skeleton import key_pos_midi
 from common import voice_layout
-from register.span_frame import SpanRoles, texture_roles
+from common.domain_span_texture import SpanTexture
+from register.span_frame import texture_of
 from realizer.spun_bar import _bar_fig_notes
 from realizer.seam_carry import SeamCarry, window_close
 from register.chord_window import ChordWindow, bar_windows
@@ -62,7 +64,8 @@ class _SpanFrame:
     """A spun span's per-span invariants, built once so the window loop stays small (M008)."""
     spec: FigurationSpec
     cell: GestureCell
-    roles: SpanRoles
+    texture: SpanTexture                 # the planned texture: the runner, its principal, the side (K5)
+    runner_is_foundation: bool           # the runner is the formation's foundation: the figure's OPENING (S13/S18)
     pos_midi: PosMidi
     up: int
     down: int
@@ -149,17 +152,13 @@ def render_spun_span(
     assert len(carry.voices) == layout.voice_count, (
         f"{label} span at bar {spec.start_bar} was handed a seam carry of {len(carry.voices)} voices for a "
         f"{layout.voice_count}-voice scoring: build it for the piece's voices (realizer.seam_carry)")
-    roles: SpanRoles = texture_roles(spec=spec)
-    up, down = cell_reach(spec.spun_cell.intervals)
-    frame: _SpanFrame = _SpanFrame(
-        spec=spec, cell=spec.spun_cell, roles=roles, pos_midi=key_pos_midi(spec.from_key),
-        up=up, down=down, fig_inst=scoring.assignments[roles.fig_voice],
-        sup_inst=scoring.assignments[roles.walk_voice], metre=metre,
-        opens_on_root=opens_on_root, second_voice=second_voice)
+    frame: _SpanFrame = _span_frame(
+        spec=spec, scoring=scoring, metre=metre, opens_on_root=opens_on_root, second_voice=second_voice)
+    runner, principal = frame.texture.runner, frame.texture.principal
     # A key per SEATED part (nvoice_parts.md A9), the runner's and the principal's first; a part the render does
     # not yet voice (a secondary, from T1) keeps an empty line.
     raw: dict[int, list[RawNote]] = {part: [] for part in dict.fromkeys(
-        (roles.fig_voice, roles.walk_voice, *(s.part for s in spec.texture.seats)))}
+        (runner, principal, *(s.part for s in frame.texture.seats)))}
     prev_sup_pos: int | None = seed_pos
     # The seam context handed to each window's second voice: the previous SPAN's close at the first
     # window, then this span's own previous WINDOW (finding 0177).
@@ -171,16 +170,16 @@ def render_spun_span(
             fig_notes, sup_notes, prev_sup_pos = _spin_window(
                 frame=frame, bar=bar, bar_length=bar_length, w=w, windows=windows,
                 prev_sup_pos=prev_sup_pos, seam=seam)
-            raw[roles.fig_voice].extend(fig_notes)
-            raw[roles.walk_voice].extend(sup_notes)
+            raw[runner].extend(fig_notes)
+            raw[principal].extend(sup_notes)
             seam = window_close(
-                fig_notes=fig_notes, fig_voice=roles.fig_voice,
-                sup_notes=sup_notes, sup_voice=roles.walk_voice, voice_count=layout.voice_count)
+                fig_notes=fig_notes, fig_voice=runner,
+                sup_notes=sup_notes, sup_voice=principal, voice_count=layout.voice_count)
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: cell {spec.spun_cell.intervals} ({_part_word(scoring, roles.fig_voice)}-led figure "
-        f"v{roles.fig_voice} " + (f"alone (v{roles.walk_voice} tacet))" if second_voice is None
-                                  else f"over v{roles.walk_voice})")
+        f"{spec.from_key}: cell {spec.spun_cell.intervals} ({_part_word(scoring, runner)}-led figure "
+        f"v{runner} " + (f"alone (v{principal} tacet))" if second_voice is None
+                         else f"over v{principal})")
     )
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
     assert_in_range(
@@ -189,13 +188,35 @@ def render_spun_span(
     )
     # The closes (SpunSpanRender): the figure's last raw pitch, and the second voice's last threaded position read
     # through the span's key -- none where the walk is TACET, whose position stays the (asserted None) seed.
-    assert raw[roles.fig_voice], (
+    assert raw[runner], (
         f"{label} span at bar {spec.start_bar} spun no figure note: every chord window tiles its cell (`spun_bar`), "
         f"so an empty figure is a render defect -- and the span would have no close to hand on")
-    fig_close: int = max(raw[roles.fig_voice], key=lambda n: n[0])[2]
-    closes: dict[int, int] = ({roles.fig_voice: fig_close} if prev_sup_pos is None else
-                              {roles.fig_voice: fig_close, roles.walk_voice: frame.pos_midi(prev_sup_pos)})
+    fig_close: int = max(raw[runner], key=lambda n: n[0])[2]
+    closes: dict[int, int] = ({runner: fig_close} if prev_sup_pos is None else
+                              {runner: fig_close, principal: frame.pos_midi(prev_sup_pos)})
     return SpunSpanRender(notes=notes, closes=closes)
+
+
+def _span_frame(
+    *, spec: FigurationSpec, scoring: Scoring, metre: tuple[int, int], opens_on_root: bool,
+    second_voice: SecondVoice | None,
+) -> _SpanFrame:
+    """The span's per-span invariants off its planned texture (`register.span_frame.texture_of`): the runner, its
+    principal and the side between them -- and whether the runner is the formation's foundation part, the figure's
+    OPENING fact (the root, else the third). The old `figure_is_bass` spelled these two facts as one
+    (nvoice_parts.md S13/S18): the opening reads the foundation, the weave and the families read the side."""
+    texture: SpanTexture = texture_of(spec=spec)
+    assert scoring.formation is not None, (
+        f"the spun span at bar {spec.start_bar}: the figure opens on the root when its runner is the formation's "
+        f"foundation part, but this scoring carries no formation; score the piece from its formation binding "
+        f"(driver_scoring.scoring_from_formation)")
+    runner_is_foundation: bool = texture.runner == scoring.formation.foundation()
+    up, down = cell_reach(spec.spun_cell.intervals)
+    return _SpanFrame(
+        spec=spec, cell=spec.spun_cell, texture=texture, runner_is_foundation=runner_is_foundation,
+        pos_midi=key_pos_midi(spec.from_key), up=up, down=down, fig_inst=scoring.assignments[texture.runner],
+        sup_inst=scoring.assignments[texture.principal], metre=metre, opens_on_root=opens_on_root,
+        second_voice=second_voice)
 
 
 def _part_word(scoring: Scoring, voice: int) -> str:
@@ -217,7 +238,7 @@ def _spin_window(
     began (the B3 refit). A span with no second voice (its walk TACET, S1.4 B1) returns the figure
     alone, right after it is spun, and the support position stays unthreaded."""
     window: ChordWindow = windows[w]
-    spec, roles, slot = frame.spec, frame.roles, window.slot
+    spec, texture, slot = frame.spec, frame.texture, window.slot
     bar_start: Fraction = (bar - 1) * bar_length
     bar_end: Fraction = bar * bar_length
     whole: bool = (window.win_start, window.win_end) == (bar_start, bar_end)
@@ -225,7 +246,8 @@ def _spin_window(
     fig_notes: list[RawNote] = _bar_fig_notes(
         spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
         fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
-        metre=frame.metre, pos_midi=frame.pos_midi, figure_is_bass=not roles.fig_is_upper,
+        metre=frame.metre, pos_midi=frame.pos_midi, runner_is_foundation=frame.runner_is_foundation,
+        figure_below=not texture.runner_above,
         slot=slot, opens_on_root=frame.opens_on_root,
         window=None if whole else (window.win_start, window.win_end),
         earlier=tuple((win, _seat(frame=frame, bar=bar, slot=win.slot, w=i)[0])
@@ -239,7 +261,7 @@ def _spin_window(
     # exclusion and the quality want hold on every spun Form (S1.1b): `elaborate` is runner
     # elaboration only (the relief bars, the snap, the weave).
     sup_notes, sup_pos = frame.second_voice(SecondVoiceRequest(
-        fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
+        fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=texture.runner_above,
         bar_start=window.win_start, bar_end=window.win_end, bar_span=(bar_start, bar_end), window_index=w,
         metre=frame.metre, inst_low=frame.sup_inst.sounding_low,
         inst_high=frame.sup_inst.sounding_high, prev_pos=prev_sup_pos, pos_midi=frame.pos_midi,
@@ -250,10 +272,10 @@ def _spin_window(
         # the family's rule on the span, and this is the one place it becomes a pin. The families
         # read it; none of them re-derives which voice owes the root or on which onset.
         root_pin=window_root_pin(
-            rule=spec.root_pin, slot=slot, second_voice=roles.walk_voice,
+            rule=spec.root_pin, slot=slot, second_voice=texture.principal,
             win_start=window.win_start, bar_start=bar_start, metre=frame.metre),
-        prev_fig=seam.tail(voice=roles.fig_voice),
-        prev_sup=seam.tail(voice=roles.walk_voice),
+        prev_fig=seam.tail(voice=texture.runner),
+        prev_sup=seam.tail(voice=texture.principal),
     ))
     return fig_notes, sup_notes, sup_pos
 
@@ -266,7 +288,7 @@ def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[i
         return figure_seat(slot=slot, spec=frame.spec, bar=bar, frame_key=frame.spec.from_key,
                            fig_inst=frame.fig_inst, up=frame.up, down=frame.down), None
     return pair_seats(
-        slot=slot, spec=frame.spec, bar=bar, w=w, roles=frame.roles, frame_key=frame.spec.from_key,
+        slot=slot, spec=frame.spec, bar=bar, w=w, frame_key=frame.spec.from_key,
         fig_inst=frame.fig_inst, sup_inst=frame.sup_inst, up=frame.up, down=frame.down,
     )
 

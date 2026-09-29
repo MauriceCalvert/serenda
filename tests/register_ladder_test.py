@@ -12,7 +12,8 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterEvent, RegisterScript
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring, a_seat_targets, a_textured
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_seat_targets, a_textured
+from common.testing.scoring_builders import a_keyboard_scoring
 from planner import register_driver_step
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
@@ -64,7 +65,7 @@ def _grid(total_bars):
 
 def _fig(start_bar, develop=None):
     return FigurationSpec(start_bar=start_bar, bars=4, from_key="C", lead_voice=0,
-                          progression=(1, 4, 5, 1), spun_cell=_CELL, spun_develop=develop)
+                          progression=(1, 4, 5, 1), spun_cell=_CELL, spun_develop=develop, lead_part=0)
 
 
 def _figs(*, grid, scoring, total_bars):
@@ -80,7 +81,7 @@ def _figs(*, grid, scoring, total_bars):
 
 
 def _setup(seed, total_bars):
-    scoring = a_scoring()
+    scoring = a_keyboard_scoring()
     grid = _grid(total_bars)
     figs = _figs(grid=grid, scoring=scoring, total_bars=total_bars)
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=total_bars, seed=seed)
@@ -204,12 +205,12 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     monkeypatch.setattr(register_driver_step, "reach_bounds",
                         lambda **_kwargs: dict(_TIGHT_CONTINUATION))
     grid = _grid(8)
-    figs = _figs(grid=grid, scoring=a_scoring(), total_bars=8)
+    figs = _figs(grid=grid, scoring=a_keyboard_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
     plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
                           episodes=[], cadences=[], harmonic_grid=grid),
-                   register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
-    result = run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
+                   register_frame=draw_frame(scoring=a_keyboard_scoring(), slice_name="preludes", total_bars=8, seed=3))
+    result = run_register_plan(plan=plan, scoring=a_keyboard_scoring(), brief=brief, tracer=NULL_TRACER)
     assert result is not None                                     # gated clean, no throw
     assert len(result.script.events) > 1                          # the ladder did fire (breaths in)
 
@@ -225,13 +226,13 @@ def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(
                         lambda **_kwargs: {"continuation": 0, "entry": 0, "sequence_walk": 0,
                                           "exchange": 0, "gather": 0})
     grid = _grid(8)
-    figs = _figs(grid=grid, scoring=a_scoring(), total_bars=8)
+    figs = _figs(grid=grid, scoring=a_keyboard_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
     plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
                           episodes=[], cadences=[], harmonic_grid=grid),
-                   register_frame=draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=8, seed=3))
+                   register_frame=draw_frame(scoring=a_keyboard_scoring(), slice_name="preludes", total_bars=8, seed=3))
     with pytest.raises(AssertionError, match="not provable"):
-        run_register_plan(plan=plan, scoring=a_scoring(), brief=brief, tracer=NULL_TRACER)
+        run_register_plan(plan=plan, scoring=a_keyboard_scoring(), brief=brief, tracer=NULL_TRACER)
 
 
 def check_a_fired_ladder_trace_survives_a_tree_mode_serialise(monkeypatch) -> None:
@@ -267,7 +268,7 @@ def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
     from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
     from common.testing.dto_builders import a_pair
     from tests.register_events_test import _entry
-    scoring = a_scoring()
+    scoring = a_keyboard_scoring()
     frame = RegisterFrame(home={v: HomeBand(70.0 if v == 0 else 54.0, 3) for v in (0, 1)},
                           shape={v: "early_corridor" for v in (0, 1)}, opening={v: 0 for v in (0, 1)},
                           apex=ApexSpan(1, 8, {v: 30 for v in (0, 1)}),   # apex below every seat

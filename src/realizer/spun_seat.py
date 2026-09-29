@@ -14,11 +14,9 @@ Determinism (A005): integer arithmetic over the drawn cell, the grid and the sco
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
-from common import voice_layout
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import voice_base_fits
-from register.span_frame import SpanRoles, span_roles
 from theory.cell_attack import attacks_at
 
 
@@ -32,7 +30,8 @@ def cell_seats_spans(
 ) -> bool:
     """True iff *cell*'s figure seat is born in compass for EVERY chord window of every bar of
     every spun span -- the exact, NON-throwing prediction of the render seat (``pair_seats`` ->
-    ``voice_base_pos``), over the real grid, roles and scoring. The draw-time gate (#0163): the
+    ``voice_base_pos``), over the real grid and scoring, the figure on each span's lead part (its owner part,
+    the runner the texture plan will seat; the parts core's K5). The draw-time gate (#0163): the
     device_schedule model picks the top-ranked kopfmotiv whose cell passes this, so a cell whose
     down-reach cannot fit the figure voice's narrow compass in some key/degree is never chosen --
     fixing feasibility at the DRAW (L021), not aborting render. Non-spun specs (the head-descent
@@ -48,9 +47,10 @@ def cell_seats_spans(
     for spec in figurations:
         if spec.spun_cell is None:
             continue
-        roles: SpanRoles = span_roles(
-            spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
-        fig_inst: Instrument = scoring.assignments[roles.fig_voice]
+        assert spec.lead_part is not None, (
+            f"spun span at bar {spec.start_bar} names no lead part, so no part carries its figure: the draw-time "
+            f"seat gate reads the span's owner part (a Form with an owner schedule names one per span)")
+        fig_inst: Instrument = scoring.assignments[spec.lead_part]
         max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):

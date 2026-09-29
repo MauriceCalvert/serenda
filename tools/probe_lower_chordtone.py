@@ -57,17 +57,17 @@ from pathlib import Path
 
 from analysis.io.mined_slice import slice_movements
 from analysis.io.movement_voices import metre_or_refusal
-from common import voice_layout
 from common.domain import FigurationSpec
 from corpus.tools.canonical.decorate_read import DecoNote, read_movement
 from corpus.tools.canonical.interpret_chords import chord_pcs
 from driver import compose
-from register.span_frame import span_roles
+from register.span_frame import texture_of
 from theory.metre import bar_length
 
 _DEFAULT_DB: str = "corpus/canonical.db"
 _SLICE: str = "preludes"
-# L004 fixes voice 0 above voice 1 whichever line leads (register.span_frame), so the LOWER
+# L004 fixes voice 0 above voice 1 whichever line leads (the keyboard body's part order,
+# `Formation.partner_side`), so the LOWER
 # voice is an index on our side, not a register measurement.
 _LOWER_VOICE: int = 1
 _UPPER_VOICE: int = 0
@@ -239,17 +239,17 @@ def bach_tallies(*, db: Path, per_bar: bool = False
     return out, measured, seen
 
 
-def _figure_voice_by_bar(*, figurations: list[FigurationSpec], scoring: object) -> dict[int, int]:
+def _figure_voice_by_bar(*, figurations: list[FigurationSpec]) -> dict[int, int]:
     """1-based bar -> the voice index carrying the running FIGURE there.
 
-    Read from the plan's own authority (`span_frame.span_roles` over the seated layout), never
-    inferred from the rendered notes: on `swap_dialogue` the figure hands between the voices, so
-    which voice is the PEER is a per-span fact and not a voice index.
+    Read from the plan's own authority (each span's planned texture's runner,
+    `span_frame.texture_of`), never inferred from the rendered notes: on `swap_dialogue` the
+    figure hands between the voices, so which voice is the PEER is a per-span fact and not a
+    voice index.
     """
-    layout = voice_layout.from_scoring(scoring=scoring)
     out: dict[int, int] = {}
     for spec in figurations:
-        fig_voice: int = span_roles(spec=spec, layout=layout).fig_voice
+        fig_voice: int = texture_of(spec=spec).runner
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             out[bar] = fig_voice
     return out
@@ -264,8 +264,7 @@ def ours_streams(result: object) -> dict[str, list[Event]]:
     over spun bars alone.
     """
     bar_length: Fraction = result.plan.bar_length
-    fig_by_bar: dict[int, int] = _figure_voice_by_bar(
-        figurations=result.plan.figurations, scoring=result.scoring)
+    fig_by_bar: dict[int, int] = _figure_voice_by_bar(figurations=result.plan.figurations)
     out: dict[str, list[Event]] = {
         "lower": [], "upper": [], "peer": [], "figure": [], "peer.pin": [], "peer.free": []}
     for note in sorted(result.notes, key=lambda n: (n.onset, n.pitch)):

@@ -76,7 +76,7 @@ def span_rows(*, a: Piece, b: Piece, moved: Moved) -> list[dict[str, object]]:
     """One row per span of the body (module docstring)."""
     assert a.plan is not None and a.scoring is not None, "a refused piece has no spans"
     specs = sorted(a.plan.figurations, key=lambda f: f.start_bar)
-    hand = handover_bars(figurations=specs, scoring=a.scoring)
+    hand = handover_bars(figurations=specs)
     out: list[dict[str, object]] = []
     for k, fg in enumerate(specs):
         start, last = fg.start_bar, fg.start_bar + fg.bars - 1

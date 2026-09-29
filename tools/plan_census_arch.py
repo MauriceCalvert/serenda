@@ -11,10 +11,11 @@ layout's (start_bar, bars, lead_part) must be the plan's figuration spans one fo
 ASSERT -- otherwise the labels would be read off spans the plan does not have). The measurements read the PLAN's
 own specs for the SPIN phases (the stamped register targets, the drawn cell), never the unstamped phase specs.
 
-PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted). The walk voice's home is its
-seat target, `register.span_frame.seat_target` over the seat targets the brief's texture preset names on the scored
-formation: the Form's target lifted above the bass runner (76, the home the register DP anchors a bass-led walk at;
-nvoice_parts.md S3.3, the parts core's K4):
+PER BASS-LED SPIN BAR (the genre's bar clock: one chord window per bar, asserted; bass-led: the span's planned
+texture seats its runner below its principal, `register.span_frame.texture_of`). The walk voice -- the texture's
+principal -- has its home at its seat target, `register.span_frame.seat_target` over the seat targets the brief's
+texture preset names on the scored formation: the Form's target lifted above the bass runner (76, the home the
+register DP anchors a bass-led walk at; nvoice_parts.md S3.3, the parts core's K4):
   legacy_seat       the LEGACY render seat: the one seat arithmetic, `pair_seats_at`, aimed at that home -- the
                     target `support_target` gave a bass-led walk where no lane was stamped, until S1.1a deleted
                     that branch. It is aimed there EXPLICITLY, so a stamped lane (S1.1a's register plan) never
@@ -43,7 +44,6 @@ from __future__ import annotations
 from collections import Counter
 from typing import Mapping, Sequence
 
-from common import voice_layout
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_seat_targets import SeatTargets
 from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phase_turns
@@ -56,7 +56,7 @@ from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
 from register.support_seat import pair_seats_at
-from register.span_frame import seat_target, span_roles
+from register.span_frame import seat_target, texture_of
 from theory.chord_spelling import QUALITY_OFFSETS, QUALITY_TEMPLATES, identify_quality
 
 ARTEFACT = "arch_bass_seats.yaml"
@@ -108,19 +108,19 @@ def _nearest(seats: Sequence[int], home: int) -> int:
 def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring: Scoring,
                   seats: SeatTargets) -> dict[str, object]:
     """One bass-led SPIN bar: the legacy render seat against the seat nearest the walk's home (its seat target in
-    *seats*) in each set."""
-    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
-    assert not roles.fig_is_upper and spec.spun_cell is not None, (
-        f"plan_census_arch: bar {bar} is not a bass-led spun bar (fig_is_upper {roles.fig_is_upper}, "
+    *seats*) in each set. The walk is the span's planned principal, the figure its runner (`texture_of`)."""
+    texture = texture_of(spec=spec)
+    assert not texture.runner_above and spec.spun_cell is not None, (
+        f"plan_census_arch: bar {bar} is not a bass-led spun bar (runner_above {texture.runner_above}, "
         f"cell drawn {spec.spun_cell is not None})")
-    home = seat_target(seats=seats, part=roles.walk_voice, runner=roles.fig_voice)
+    home = seat_target(seats=seats, part=texture.principal, above_runner=not texture.runner_above)
     up, down = cell_reach(spec.spun_cell.intervals)
-    sup_inst = scoring.assignments[roles.walk_voice]
-    _fig, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
-                                   fig_inst=scoring.assignments[roles.fig_voice], sup_inst=sup_inst, up=up,
+    sup_inst = scoring.assignments[texture.principal]
+    _fig, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, frame_key=spec.from_key,
+                                   fig_inst=scoring.assignments[texture.runner], sup_inst=sup_inst, up=up,
                                    down=down, sup_target=home)
     degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
-    dp = voice_candidates(voice=roles.walk_voice, home_centre=float(home), reach=_DEFAULT_REACH,
+    dp = voice_candidates(voice=texture.principal, home_centre=float(home), reach=_DEFAULT_REACH,
                           frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]
     render = [midi for _octave, midi in octave_seats(
         degree, spec.from_key, 0, sup_inst.sounding_low, sup_inst.sounding_high)]
@@ -151,8 +151,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         f"plan_census_arch: {read.genre} seed {read.seed}: the scoring carries no formation to name the SPIN "
         f"segments' lead parts by")
     spin = [spec for label, spec in plan_phases(brief=brief, scoring=scoring, plan=plan) if label == SPIN]
-    layout = voice_layout.from_scoring(scoring=scoring)
-    bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
+    bass = [spec for spec in spin if not texture_of(spec=spec).runner_above]
     targets = texture_seat_targets(texture=brief.texture, scoring=scoring)
     seats = [bass_seat_row(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar), scoring=scoring, seats=targets)
              for spec in bass for bar in _bars(spec)]

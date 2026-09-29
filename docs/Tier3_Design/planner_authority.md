@@ -1963,8 +1963,9 @@ fix), but the rosalia opened on the bare root — so every develop bar's upper f
 (the bare octave `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord it marched into the ♭5.
 
 **The fix is at source, not a cap.** A shared `figure_opening_offset(figure_is_bass=…)` is now the
-ONE source both ladders read — root for the bass, third for an upper figure — and `spun_bar` opens
-the rosalia on `fig_base + figure_opening_offset(…)`. Bar 6 renders `A#4 E5 F5 G5…` (the mild ♭3
+ONE source both ladders read — root for the bass, third for an upper figure (its flag is
+`runner_is_foundation` since the N-voice parts core's K5: the root where the runner is the formation's
+foundation part, `nvoice_parts.md` S10.6 item 56) — and `spun_bar` opens the rosalia on `fig_base + figure_opening_offset(…)`. Bar 6 renders `A#4 E5 F5 G5…` (the mild ♭3
 figure) with no ♭5 hammer; faults 27→25. **Blast radius, stated honestly:** this touches EVERY
 develop rosalia bar in every genre that has one (not just the prelude), because it corrects a
 general §11.9a violation — an intended, correct change, re-auditioned via the operator's ear.

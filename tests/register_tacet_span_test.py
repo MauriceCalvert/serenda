@@ -1,11 +1,11 @@
 """The walk span builder reads the planned texture (prelude_voices.md S4.3 DPSpan, S4.5 "Script and presence"; S10 S1.4
 B3): `register_script_costs._figuration_bars` scripts the span's texture PRINCIPAL, read with its runner off the
-texture (`span_frame.texture_roles`, K3b), and a span whose principal the texture seats T (a D.solo's) is production's
+texture (`span_frame.texture_of`, K3b, K5), and a span whose principal the texture seats T (a D.solo's) is production's
 voiceless `tacet_nodes` -- exactly, no apex hook and no A1 hook -- so the script leaves that walk None and
 `register_presence` holds it.
 
 A sounding span's nodes are the texture principal's, one per bar with the hooks, and a T span beside it does not
-touch them; a texture seating its principal off the rank roles is scripted on that principal. Must-reject (E007,
+touch them; a texture seating its principal off the lead part's is scripted on that principal. Must-reject (E007,
 L021): a span with no planned texture is refused by name.
 """
 from dataclasses import replace
@@ -46,7 +46,7 @@ def _frame() -> RegisterFrame:
 def _spec(*, start_bar: int, runner: int = _FIG) -> FigurationSpec:
     """A two-bar spun span, its figure register trajectory stamped flat at *runner*'s seat target (the plan seats
     the runner's roots off it, `runner_roots` -> `figure_seat`, which refuses a span with none since K4)."""
-    target = seat_target(seats=a_seat_targets(), part=runner, runner=runner)
+    target = seat_target(seats=a_seat_targets(), part=runner, above_runner=False)
     return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", lead_voice=0, progression=(1, 4),
                           spun_cell=_CELL, gait_variant=a_variant(register_targets=(target,) * _BARS))
 
@@ -84,15 +84,15 @@ def check_a_span_with_no_planned_texture_is_refused() -> None:
         _spans(figurations=[_spec(start_bar=1)])
 
 
-def check_the_walk_scripted_is_the_textures_principal_not_the_rank_roles_walk() -> None:
+def check_the_walk_scripted_is_the_textures_principal_not_the_lead_parts_walk() -> None:
     """L021, K3b (the harvested S2.14): the builder scripts the voice the planned TEXTURE seats principal, read off
-    it (`span_frame.texture_roles`), never the rank roles' walk. A span the rank roles would lead from v0 (walk v1)
-    carrying a texture that seats v1 runner and v0 principal scripts v0, one node per bar. Falsifiable against a
-    builder that still read the rank roles: it scripts v1."""
+    it (`span_frame.texture_of`), never the walk its lead part would give. A span that names no lead part -- whose
+    figure would ride the top seat v0, walk v1 -- carrying a texture that seats v1 runner and v0 principal scripts
+    v0, one node per bar. Falsifiable against a builder that read the lead part's seat: it scripts v1."""
     seats = a_seat_targets()
-    swapped = seated_texture(runner=_WALK, principal=_FIG, family=FIGURE_FAMILY_DIALOGUE,
+    swapped = seated_texture(runner=_WALK, principal=_FIG, runner_above=False, family=FIGURE_FAMILY_DIALOGUE,
                              cause=OWNER_CAUSE_SPIN, principal_tacet=False,
-                             runner_target=seat_target(seats=seats, part=_WALK, runner=_WALK),
-                             principal_target=seat_target(seats=seats, part=_FIG, runner=_WALK))
+                             runner_target=seat_target(seats=seats, part=_WALK, above_runner=False),
+                             principal_target=seat_target(seats=seats, part=_FIG, above_runner=True))
     spec = replace(_spec(start_bar=1, runner=_WALK), figure_family=FIGURE_FAMILY_DIALOGUE, texture=swapped)
     assert [(span.bars, span.voices) for span in _spans(figurations=[spec])] == [((1,), (_FIG,)), ((2,), (_FIG,))]

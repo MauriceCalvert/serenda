@@ -6,7 +6,8 @@ scripts that voice no window there.
 On REAL plans of every spun-path Form over seeds 1-24 (`common.testing.spun_plans`, chosen by `requires_texture`,
 never by genre name -- M010): the bars of the spans seating a voice T are EXACTLY the bars of the schedule's `solo`
 turns (so no span straddles a solo turn's edge and every solo bar rests its walk), and in each such span the T voice
-is the principal, the runner the rank-role figure voice, so the figure sounds whichever register leads (#0359).
+is the formation's principal of the runner and the runner the span's lead part (its owner part; the parts core's
+K5), so the figure sounds whichever register leads (#0359).
 The rule is evaluated at plan time (inside the stamp chain) and here on the finished plan, so a later stage that
 moved a span fails here. The register plan's half (S1.4 B3): with the register plan attached as compose attaches
 it (`attach_register_plan`, no final re-walk), every T bar's voice is None in the script and carries no lane --
@@ -25,12 +26,10 @@ import functools
 
 import pytest
 
-from common import voice_layout
 from common.constants_texture import OWNER_CAUSE_SOLO
 from common.domain_span_texture import SpanTexture
 from common.testing.spun_plans import SpunPlan, spun_plans
 from planner.register_driver_step import attach_register_plan, run_register_plan
-from register.span_frame import span_roles
 from tracer import NULL_TRACER
 
 _SEEDS: tuple[int, ...] = tuple(range(1, 25))
@@ -49,15 +48,14 @@ def check_the_tacet_spans_are_exactly_the_solo_turns() -> None:
         owners = p.plan.owner_schedule
         assert owners is not None, where
         solo: set[int] = {b for t in owners.turns if t.cause == OWNER_CAUSE_SOLO for b in range(t.start, t.start + t.bars)}
-        layout = voice_layout.from_scoring(scoring=p.scoring)
         tacet: set[int] = set()
         for spec in p.plan.figurations:
             texture = spec.texture
             assert texture is not None, where
             if not texture.tacet_parts:
                 continue
-            roles = span_roles(spec=spec, layout=layout)
-            assert (texture.tacet_parts, texture.runner) == (frozenset({roles.walk_voice}), roles.fig_voice), (
+            principal: int = p.scoring.formation.principal_of(spec.lead_part)
+            assert (texture.tacet_parts, texture.runner) == (frozenset({principal}), spec.lead_part), (
                 where, spec.start_bar, texture)
             tacet |= set(range(spec.start_bar, spec.start_bar + spec.bars))
             tacet_spans += 1

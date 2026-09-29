@@ -87,11 +87,11 @@ import yaml
 
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from common.constants import FIGURATION_SUPPORT_CLEARANCE, PITCH_CLASS_NAMES_MIXED
+from common.constants_formation import SIDE_BELOW
 from common.constants_rank import RANK_NAMES
 from common.constants_texture import R8_HAND_SPAN
-from common.domain import FigurationSpec, HarmonicSlot, Instrument, Scoring
+from common.domain import HarmonicSlot, Instrument, Scoring
 from common.domain_seat_targets import SeatTargets
-from common import voice_layout
 from composition_model.device_schedule_cells import _load_vocab
 from composition_model.device_schedule_geometry import GRAMMARS_DIR, recipes
 from driver_scoring import GENRES_DIR, scoring_from_formation
@@ -109,7 +109,7 @@ from realizer.realize_broken_chord import arpeggio_summit_offset
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
 from register.support_seat import support_octave
-from register.span_frame import SpanRoles, seat_target, span_roles
+from register.span_frame import seat_target
 from theory.chord_spelling import identify_quality, quality_pcs
 from theory.grid_harmony import alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs
 
@@ -290,16 +290,28 @@ def build_context(frame: RegisterArtefact) -> Context:
                    seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring))
 
 
-def roles_for(lead_role: str, key: str, scoring: Scoring) -> SpanRoles:
-    """The rank roles of a span led by the part the census names *lead_role*: LEAD_TOP the formation's first part,
-    LEAD_BASS its foundation (a span names its lead PART, nvoice_parts.md K3)."""
+@dataclass(frozen=True)
+class CensusRoles:
+    """A census window's two outer seats: the part running the figure, its principal beside it, and the side
+    between them -- the runner, principal and side `planner.texture_plan` stamps on a span's texture."""
+    runner: int           # the part running the figure (the span's lead part)
+    principal: int        # the formation's principal beside it (`Formation.principal_of`)
+    runner_above: bool    # the runner sits above its principal (`Formation.partner_side`)
+
+
+def roles_for(lead_role: str, scoring: Scoring) -> CensusRoles:
+    """The roles of a span led by the part the census names *lead_role* -- LEAD_TOP the formation's first part,
+    LEAD_BASS its foundation (a span names its lead PART, nvoice_parts.md K3) -- read as `planner.texture_plan`
+    reads them: the principal the formation's beside that runner, the side between them the formation's
+    (`Formation.principal_of`, `Formation.partner_side`, nvoice_parts.md S4.5; the parts core's K5)."""
     formation = scoring.formation
     assert formation is not None, "the census scoring is built from its formation binding, so it carries one"
     parts = {LEAD_TOP: formation.first_in_order(), LEAD_BASS: formation.foundation()}
     assert lead_role in parts, f"the census leads are {sorted(parts)}, got {lead_role!r}"
-    spec = FigurationSpec(start_bar=1, bars=1, from_key=key, lead_voice=0, progression=(1,),
-                          lead_part=parts[lead_role])
-    return span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+    runner = parts[lead_role]
+    principal = formation.principal_of(runner)
+    return CensusRoles(runner=runner, principal=principal,
+                       runner_above=formation.partner_side(runner, principal) == SIDE_BELOW)
 
 
 # --- windows ------------------------------------------------------------------------------------------------
@@ -342,9 +354,9 @@ class RunnerSeat:
     lane_high: int    # root + the reserved up reach, through the key's diatonic positions
 
 
-def spun_runner_seats(chord: Chord, roles: SpanRoles, scoring: Scoring, up: int, down: int, home: int,
+def spun_runner_seats(chord: Chord, roles: CensusRoles, scoring: Scoring, up: int, down: int, home: int,
                       *, leash: bool = True) -> tuple[RunnerSeat, ...]:
-    return _spun_runner_seats(chord, scoring.assignments[roles.fig_voice], up, down, home, leash)
+    return _spun_runner_seats(chord, scoring.assignments[roles.runner], up, down, home, leash)
 
 
 @functools.lru_cache(maxsize=None)
@@ -376,8 +388,8 @@ def leashed_seats(seats: Sequence[tuple[int, int]], home: int) -> list[tuple[int
     return within_leash or ([min(seats, key=lambda s: (abs(s[1] - home), s[1]))] if seats else [])
 
 
-def pedal_runner_seat(chord: Chord, roles: SpanRoles, scoring: Scoring, home: int) -> RunnerSeat:
-    inst = scoring.assignments[roles.fig_voice]
+def pedal_runner_seat(chord: Chord, roles: CensusRoles, scoring: Scoring, home: int) -> RunnerSeat:
+    inst = scoring.assignments[roles.runner]
     offset = arpeggio_summit_offset(slot=chord.slot)
     pos = voice_base_pos(slot=chord.slot, frame_key=chord.key, target_midi=home, max_offset=offset,
                          inst_low=inst.sounding_low, inst_high=inst.sounding_high)
@@ -397,10 +409,10 @@ class Principal:
     candidates: tuple[int, ...]    # R9(a) order, A1-clearing only
 
 
-def principal_candidates(chord: Chord, roles: SpanRoles, scoring: Scoring, runner: int, home: int) -> Principal:
+def principal_candidates(chord: Chord, roles: CensusRoles, scoring: Scoring, runner: int, home: int) -> Principal:
     """HEAD's support_octave pick first, then every other seat clearing the runner by 8 on its own side, nearest
     the home first. A candidate failing A1 is dropped (A1 is hard from S1.3)."""
-    return _principal(chord, scoring.assignments[roles.walk_voice], roles.fig_is_upper, runner, home)
+    return _principal(chord, scoring.assignments[roles.principal], roles.runner_above, runner, home)
 
 
 @functools.lru_cache(maxsize=None)
@@ -459,48 +471,48 @@ def within(seats: Sequence[int], window: tuple[float, float]) -> list[int]:
 
 # --- homes by option --------------------------------------------------------------------------------------------
 
-def runner_rank(roles: SpanRoles) -> str:
-    return RANK_TOP if roles.fig_is_upper else RANK_BASS
+def runner_rank(roles: CensusRoles) -> str:
+    return RANK_TOP if roles.runner_above else RANK_BASS
 
 
-def principal_rank(roles: SpanRoles) -> str:
-    return RANK_BASS if roles.fig_is_upper else RANK_TOP
+def principal_rank(roles: CensusRoles) -> str:
+    return RANK_BASS if roles.runner_above else RANK_TOP
 
 
-def principal_home(r6: str, roles: SpanRoles, movement: RegisterMovement, seats: SeatTargets) -> float | None:
+def principal_home(r6: str, roles: CensusRoles, movement: RegisterMovement, seats: SeatTargets) -> float | None:
     """R6(a): the principal's seat target, lifted above a bass runner; (b): the docked frame home for a TOP
     principal; (c): frame home."""
-    ear = seat_target(seats=seats, part=roles.walk_voice, runner=roles.fig_voice)
-    if r6 == R6_EAR or (r6 == R6_EAR_DOCKED_TOP and roles.fig_is_upper):
+    ear = seat_target(seats=seats, part=roles.principal, above_runner=not roles.runner_above)
+    if r6 == R6_EAR or (r6 == R6_EAR_DOCKED_TOP and roles.runner_above):
         return float(ear)
     return movement.state_homes[principal_rank(roles)][runner_rank(roles)]
 
 
-def runner_home(r6: str, roles: SpanRoles, movement: RegisterMovement, chord: Chord, scoring: Scoring,
+def runner_home(r6: str, roles: CensusRoles, movement: RegisterMovement, chord: Chord, scoring: Scoring,
                 up: int, down: int, develop: str, seats: SeatTargets) -> int | None:
     lift = DEVELOP_HOME_LIFT.get(develop, 0)
     if r6 != R6_FRAME:
-        return seat_target(seats=seats, part=roles.fig_voice, runner=roles.fig_voice) + lift
+        return seat_target(seats=seats, part=roles.runner, above_runner=False) + lift
     centre = movement.state_homes[runner_rank(roles)][runner_rank(roles)]
     if centre is None:
         return None
     degree = root_degree_in_frame(slot=chord.slot, frame_key=chord.key)
-    _c, home_seat, _w = voice_candidates(voice=roles.fig_voice, home_centre=centre, reach=(up, down),
+    _c, home_seat, _w = voice_candidates(voice=roles.runner, home_centre=centre, reach=(up, down),
                                          frame_key=chord.key, scoring=scoring, root_degree=degree)
     return home_seat + lift
 
 
-def has_phi(movement: RegisterMovement, roles: SpanRoles) -> bool:
+def has_phi(movement: RegisterMovement, roles: CensusRoles) -> bool:
     """A piece enters a runner state's windows only when its phi in that state is measured (>= 3 bars)."""
     return movement.phi[MID][runner_rank(roles)] is not None
 
 
-def middle_window(movement: RegisterMovement, roles: SpanRoles, runner: RunnerSeat, home_p: float) -> tuple[float, float]:
+def middle_window(movement: RegisterMovement, roles: CensusRoles, runner: RunnerSeat, home_p: float) -> tuple[float, float]:
     """The middle's candidate range: its reach about lower + phi x (upper - lower), phi in this runner state."""
     phi = movement.phi[MID][runner_rank(roles)]
     assert phi is not None, f"{movement_key(movement).label}: no phi under a {runner_rank(roles)} runner; filter with has_phi"
     centre = (runner.lane_low + runner.lane_high) / 2
-    upper, lower = (centre, home_p) if roles.fig_is_upper else (home_p, centre)
+    upper, lower = (centre, home_p) if roles.runner_above else (home_p, centre)
     home = lower + phi * (upper - lower)
     lo, hi = movement.params[MID].reach
     return home + lo, home + hi
@@ -549,7 +561,7 @@ def spun_outcomes(ctx: Context, *, leash: bool = True, develops: Sequence[str] =
     weight_pieces = 1 / len(frame.movements)
     for key in keys():
         for lead in (LEAD_TOP, LEAD_BASS):
-            roles = roles_for(lead, key, ctx.scoring)
+            roles = roles_for(lead, ctx.scoring)
             for chord in chords(key):
                 for (up, down), count in sorted(ctx.pool.items()):
                     for develop in develops:
@@ -563,15 +575,15 @@ def r7_floor(ctx: Context, rank: str, r7: str) -> float:
     return ctx.frame.floors[bar_set].companion_runner[rank][MID]
 
 
-def _rows(ctx: Context, roles: SpanRoles, r7: str) -> tuple[Rows, Rows]:
+def _rows(ctx: Context, roles: CensusRoles, r7: str) -> tuple[Rows, Rows]:
     rank = runner_rank(roles)
-    base = Rows(fig_is_upper=roles.fig_is_upper, r7=r7, r7_floor=r7_floor(ctx, rank, r7),
+    base = Rows(fig_is_upper=roles.runner_above, r7=r7, r7_floor=r7_floor(ctx, rank, r7),
                 a2_floor=ctx.frame.floors[FLOOR_BAR_SETS[0]].companion_companion[rank],
                 compass=ctx.middle_compass)
     return base, dataclasses.replace(base, compass=ctx.middle_rh_compass)
 
 
-def _spun_options(ctx: Context, roles: SpanRoles, chord: Chord, up: int, down: int, weight: float,
+def _spun_options(ctx: Context, roles: CensusRoles, chord: Chord, up: int, down: int, weight: float,
                   develop: str, leash: bool = True) -> Iterator[Outcome]:
     for movement in (m for m in ctx.frame.movements if has_phi(m, roles)):
         for r6 in R6_OPTIONS:
@@ -594,12 +606,12 @@ def pedal_outcomes(ctx: Context) -> Iterator[Outcome]:
     frame = ctx.frame
     weight = 1 / len(frame.movements)
     for key in keys():
-        roles = roles_for(LEAD_TOP, key, ctx.scoring)
-        holder = ctx.scoring.assignments[roles.walk_voice]
+        roles = roles_for(LEAD_TOP, ctx.scoring)
+        holder = ctx.scoring.assignments[roles.principal]
         for chord in chords(key):
             for movement in (m for m in frame.movements if has_phi(m, roles)):
                 for r6 in R6_OPTIONS:
-                    home_r = (seat_target(seats=ctx.seats, part=roles.fig_voice, runner=roles.fig_voice)
+                    home_r = (seat_target(seats=ctx.seats, part=roles.runner, above_runner=False)
                               if r6 != R6_FRAME else movement.state_homes[runner_rank(roles)][runner_rank(roles)])
                     home_p = principal_home(r6, roles, movement, ctx.seats)
                     if home_r is None or home_p is None:

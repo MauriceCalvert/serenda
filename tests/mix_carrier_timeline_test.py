@@ -42,7 +42,7 @@ def check_a_carrier_swap_hands_the_lead_over() -> None:
     assert [_leader_at(timeline, bar) for bar in (1, 10, 11, 14, 15, 21)] == [0, 0, 1, 1, 0, 0]
 
 
-def check_a_span_leads_from_its_parts_outer_seat_and_a_span_naming_none_from_the_top() -> None:
+def check_a_span_leads_from_its_part_and_a_span_naming_none_from_the_top() -> None:
     # A three-voice keyboard: the foundation is part 2, the lowest SEAT -- never a fixed 1; a span naming
     # no lead part (a Form that plans no owner schedule) runs its figure on the top seat, voice 0.
     timeline = carrier_timeline([_span(1, 2, 2), _span(3, 2, None)], bar_length=_BAR, total=Fraction(4),
@@ -50,10 +50,12 @@ def check_a_span_leads_from_its_parts_outer_seat_and_a_span_naming_none_from_the
     assert [_leader_at(timeline, bar) for bar in (1, 2, 3, 4)] == [2, 2, 0, 0]
 
 
-def check_refuses_a_span_led_by_an_inner_part() -> None:
-    # The middle part of three sits on neither outer seat: its span names no rank to lead from.
-    with pytest.raises(AssertionError, match="sits on neither outer seat"):
-        carrier_timeline([_span(1, 2, 1)], bar_length=_BAR, total=Fraction(2), voice_count=3)
+def check_a_span_led_by_an_inner_part_leads_from_that_part() -> None:
+    # The parts core's K5 retired the rank roles (nvoice_parts.md S10.6 item 57): the timeline reads the span's lead
+    # PART itself, so the middle part of three leads its own span -- where the rank roles refused it for sitting on
+    # neither outer seat. Falsifiable against a timeline that still read a rank: it moves the lead to an outer seat.
+    timeline = carrier_timeline([_span(1, 2, 1)], bar_length=_BAR, total=Fraction(2), voice_count=3)
+    assert [_leader_at(timeline, bar) for bar in (1, 2)] == [1, 1]
 
 
 def check_the_timeline_is_total_and_gapless() -> None:
@@ -80,3 +82,10 @@ def check_refuses_a_piece_with_no_figuration_span() -> None:
 def check_refuses_spans_that_all_fall_outside_the_piece() -> None:
     with pytest.raises(AssertionError, match="outside"):
         carrier_timeline([_span(9, 2, _BASS)], bar_length=_BAR, total=Fraction(0), voice_count=2)
+
+
+def check_refuses_a_lead_part_the_mix_does_not_seat() -> None:
+    """A span naming a part outside the piece (the retired rank read refused it as seating no outer seat) has no
+    voice to lead from: refused, never a leader the mix cannot ride."""
+    with pytest.raises(AssertionError, match="does not seat"):
+        carrier_timeline([_span(1, 2, 5)], bar_length=_BAR, total=Fraction(4), voice_count=2)

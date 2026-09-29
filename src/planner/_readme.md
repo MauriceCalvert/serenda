@@ -79,7 +79,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1; not
   scripted since S1.4 B3, `register_script_costs.tacet_nodes`), and each seat's root-anchor seat target
   (`register.span_frame.seat_target` over the Form's seat-target file; nvoice_parts.md §3.3, K4), which the
-  register DP's walk home (`register_script_costs.walk_home_centre`, the principal's) and the pedal render read. It
+  register DP's walk home (`register_script_costs.walk_home_centre`, the principal's) and the pedal render read,
+  and the side between the runner and its principal (`SpanTexture.runner_above`, from `Formation.partner_side`;
+  nvoice_parts.md S4.5, the parts core's K5), which the spun families, the A1 clearance, the seam ledger's
+  `principal_runner` rows and the principal's seat-target lift read -- the render and every planner step after
+  this one read the span's runner, principal and side through its texture (`register.span_frame.texture_of`),
+  never re-deriving them from the formation. It
   does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
   withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),

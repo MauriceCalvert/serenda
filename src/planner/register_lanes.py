@@ -17,17 +17,18 @@ from common.domain import FigurationSpec, Scoring
 from common.domain_lane import LaneDoor, WindowLane
 from common.domain_plan import GaitVariant
 from common.domain_register import RegisterScript
-from register.span_frame import texture_roles
+from register.span_frame import texture_of
 
 
 def plan_lanes(*, script: RegisterScript, figurations: list[FigurationSpec], scoring: Scoring,
                total_bars: int, bar_length: Fraction) -> dict[int, dict[tuple[int, int], WindowLane]]:
-    """The lane door off the solved script: each spun bar's walk voice, its first window then its later ones."""
+    """The lane door off the solved script: each spun bar's walk voice (its planned texture's principal), its first
+    window then its later ones."""
     lanes: dict[int, dict[tuple[int, int], WindowLane]] = {}
     for fg in figurations:
         if fg.spun_cell is None:
             continue
-        walk = texture_roles(spec=fg).walk_voice
+        walk = texture_of(spec=fg).principal
         for bar in range(max(fg.start_bar, 1), min(fg.start_bar + fg.bars, total_bars + 1)):
             lanes.setdefault(walk, {}).update(_bar_lanes(script=script, voice=walk, bar=bar, bar_length=bar_length))
     return lanes

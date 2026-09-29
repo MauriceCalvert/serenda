@@ -16,7 +16,7 @@ from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, Regi
 from common.domain_register_ledger import SeamRow
 from common.domain_plan import GaitVariant
 from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
-from common.voice_layout import from_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_events import classify_events
@@ -30,7 +30,7 @@ from planner.register_trace import register_plan_lines
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import seat_target, span_roles
+from register.span_frame import seat_target
 from register.support_seat import pair_seats_at, support_target
 
 _BL = Fraction(1)
@@ -59,11 +59,12 @@ Setup = tuple[Scoring, list[FigurationSpec], RegisterFrame, tuple[RegisterEvent,
 def _planned(lead_part: int) -> GaitVariant:
     """The figure register trajectory of a span led by *lead_part*, stamped flat at its runner's seat target over
     the whole piece: the octave the planner hands the seat (K4: a span with none is refused at `figure_seat`)."""
-    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, runner=lead_part),) * _TOTAL)
+    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, above_runner=False),)
+                     * _TOTAL)
 
 
 def _setup(*, lead_part: int = 0) -> Setup:
-    scoring = a_scoring()
+    scoring = a_keyboard_scoring()      # the formation states the ledger's order pair (keyboard_2's one)
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,
@@ -91,16 +92,16 @@ def _render_picks(*, script: RegisterScript, setup: Setup) -> dict[tuple[int, in
     picks: dict[tuple[int, int, int], BarWindow] = {}
     for spec in figs:
         stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes=lanes))
-        roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
+        runner, walk = spec.texture.runner, spec.texture.principal
         up, down = cell_reach(_CELL.intervals)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-            first = script.bars[roles.walk_voice][bar - 1]
+            first = script.bars[walk][bar - 1]
             for w, win in list(enumerate(bar_windows(bar=bar, bar_length=_BL, grid=_grid())))[1:]:
-                _fig, sup = pair_seats_at(slot=win.slot, spec=stamped, bar=bar, roles=roles, frame_key="C",
-                                          fig_inst=scoring.assignments[roles.fig_voice],
-                                          sup_inst=scoring.assignments[roles.walk_voice], up=up, down=down,
-                                          sup_target=support_target(spec=stamped, roles=roles, bar=bar, w=0))
-                picks[(roles.walk_voice, bar, w)] = BarWindow(target=key_pos_midi("C")(sup), lo=first.lo, hi=first.hi)
+                _fig, sup = pair_seats_at(slot=win.slot, spec=stamped, bar=bar, frame_key="C",
+                                          fig_inst=scoring.assignments[runner],
+                                          sup_inst=scoring.assignments[walk], up=up, down=down,
+                                          sup_target=support_target(spec=stamped, bar=bar, w=0))
+                picks[(walk, bar, w)] = BarWindow(target=key_pos_midi("C")(sup), lo=first.lo, hi=first.hi)
     return picks
 
 
@@ -109,7 +110,7 @@ def check_a_split_bar_states_the_render_seat_of_its_later_window(lead_part: int)
     """Soprano-led (the support below, nearest its aim) and bass-led (above, at or below its aim)."""
     setup = _setup(lead_part=lead_part)
     script = _solve(setup)
-    walk = span_roles(spec=setup[1][0], layout=from_scoring(scoring=setup[0])).walk_voice
+    walk = setup[1][0].texture.principal
     assert set(script.later) == {(walk, 2, 1)}, "only the split bar, and only the principal"
     assert script.later == _render_picks(script=script, setup=setup)
     first, later = script.bars[walk][1], script.later[(walk, 2, 1)]

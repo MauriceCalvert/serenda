@@ -9,7 +9,8 @@ reports the re-entry without the event and nothing with it). Must-rejects (E007)
 voice sounded through, none where it is seated T again and rests on, none across a gap, and a span with
 an adjacent predecessor and no planned texture is refused (L021). Every span a row reads carries a
 planned texture shaped as the planner's (`a_textured`): the classifier reads it at every adjacent boundary,
-and A1/A2 read the runner off it (`span_frame.texture_roles`).
+and A1/A2 read the runner off it (`span_frame.texture_of`). The carrier comparison at a boundary is the spans' lead
+parts (`span_frame.carrier_changes`, the parts core's K5), so two adjacent spans naming none are refused.
 """
 from fractions import Fraction
 
@@ -50,7 +51,7 @@ def _classify(**over):
 
 
 def check_a_rosalia_figuration_is_a_sequence_walk() -> None:
-    """The walk rides the planned texture's runner (A1 reads the texture, `span_frame.texture_roles`)."""
+    """The walk rides the planned texture's runner (A1 reads the texture, `span_frame.texture_of`)."""
     events = _classify(figurations=[_planned(spun_develop="descend")])
     assert [(e.kind, tuple(e.carriage)) for e in events] == [("sequence_walk", (0,))]
     assert all(b == a for b, a in events[0].carriage.values())     # non-exchange: before == after
@@ -184,8 +185,16 @@ def check_a_prep_slot_in_the_lead_in_is_a_gather() -> None:
 
 
 def check_a_plain_boundary_emits_no_event() -> None:
-    figs = [_planned(start_bar=1), _planned(start_bar=5)]          # same voice, same family
+    figs = [_planned(start_bar=1, lead_part=0), _planned(start_bar=5, lead_part=0)]   # same part, same family
     assert [e.kind for e in _classify(figurations=figs, total_bars=8)] == []
+
+
+def check_a_boundary_between_spans_naming_no_lead_part_is_refused() -> None:
+    """Must-reject (K5): the carrier comparison reads the spans' owner parts, so a boundary between spans that name
+    none (a Form that plans no owner schedule) has no carrier to compare and is refused by name, never guessed."""
+    figs = [_planned(start_bar=1), _planned(start_bar=5)]
+    with pytest.raises(AssertionError, match="the spans at bars 1 and 5 lead parts None and None: a carrier change"):
+        _classify(figurations=figs, total_bars=8)
 
 
 def _entry():

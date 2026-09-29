@@ -97,11 +97,11 @@ def window_close(
     natural-scale MIDI (module docstring). The spun texture is the figure and its second voice, so only their two
     voices carry; any other voice of the piece carries nothing across a window seam."""
     assert fig_voice != sup_voice, (
-        f"the figure and its second voice share voice index {fig_voice} -- the register-role frame must bind them "
-        f"to different voices (L004).")
+        f"the figure and its second voice share voice index {fig_voice} -- the span's planned texture must seat its "
+        f"runner and principal on different parts (L004).")
     assert 0 <= fig_voice < voice_count and 0 <= sup_voice < voice_count, (
         f"the spun pair (figure v{fig_voice}, second voice v{sup_voice}) lies outside the piece's {voice_count} "
-        f"voices -- the register-role frame seats both inside the layout (span_frame.span_roles)")
+        f"voices -- the planned texture seats both on the formation's parts (span_frame.texture_of)")
     tails: list[tuple[Note, ...]] = [()] * voice_count
     for voice, raw in ((fig_voice, fig_notes), (sup_voice, sup_notes)):
         tails[voice] = _tail(notes=[Note(pitch=m, onset=o, duration=d, voice=voice, degree=g) for o, d, m, g in raw])

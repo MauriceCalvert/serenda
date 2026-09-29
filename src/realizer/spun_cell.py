@@ -80,8 +80,8 @@ _CHROMATIC_PCS: int = 12
 # this cushion keeps a rotated anchor's whole cell born in compass.
 _ROTATION_OCTAVES: tuple[int, ...] = (-1, 0, 1)
 _SNAP_CUSHION: int = 2
-# Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which voice the
-# figure is. The ROOT belongs to the lower voice and to it alone: two voices both opening on the
+# Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which part the
+# figure runs on. The ROOT belongs to the foundation part and to it alone: two voices both opening on the
 # root sound a bare octave, and `_consonance_rank` rightly ranks that under a third/sixth, so an
 # upper figure sitting on the root pushes the bass OFF it (measured 2026-08-05: 3.6% of
 # soprano-led bars put the root in the bass). An upper figure therefore opens on the THIRD, which
@@ -94,9 +94,10 @@ _UPPER_FIGURE_OPENING: int = 2   # the third
 _MAX_ROTATION_ANCHORS: int = 3
 
 
-def figure_opening_offset(*, figure_is_bass: bool, opens_on_root: bool = False) -> int:
-    """The diatonic offset from the seated root the figure OPENS on -- the root for the bass, the
-    third for an upper figure (the ONE source both ladders read). The rotation (`rotation_anchors`)
+def figure_opening_offset(*, runner_is_foundation: bool, opens_on_root: bool = False) -> int:
+    """The diatonic offset from the seated root the figure OPENS on -- the root where the runner is the
+    formation's foundation part (*runner_is_foundation*), the third for any other figure, an upper one
+    (the ONE source both ladders read; nvoice_parts.md S13/S18). The rotation (`rotation_anchors`)
     and the develop rosalia (`spun_rosalia`, via `spun_bar`) must open on the SAME tone, or the
     upper figure opens on the root on every develop bar -- a bare octave against the bass and the
     root-doubling `_UPPER_FIGURE_OPENING` exists to forbid, and on a diminished chord the cell then
@@ -108,7 +109,7 @@ def figure_opening_offset(*, figure_is_bass: bool, opens_on_root: bool = False) 
     idiom, and states the root a two-voice {3rd,5th} pair otherwise leaves unsounded -- the ONE
     texture where the bare-octave the third-opening guards against cannot arise (a 6th below the
     root is the third, never a doubled root)."""
-    return _BASS_FIGURE_OPENING if (figure_is_bass or opens_on_root) else _UPPER_FIGURE_OPENING
+    return _BASS_FIGURE_OPENING if (runner_is_foundation or opens_on_root) else _UPPER_FIGURE_OPENING
 
 
 def _statement_notes(
@@ -144,7 +145,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    pos_midi: PosMidi, runner_is_foundation: bool, slot: HarmonicSlot, opens_on_root: bool = False,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -156,8 +157,8 @@ def rotation_anchors(
 
     The list is returned in ROTATION order, because `spin_bar_figure` starts every bar at index 0
     -- so index 0 is the bar's first sounding figure position and, where the figure is the lower
-    voice, the bar's BASS. A bass figure opens on the ROOT; an upper figure opens on the THIRD and
-    leaves the root to the voice below it (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`).
+    voice, the bar's BASS. A figure on the foundation part opens on the ROOT; any other opens on the THIRD
+    and leaves the root to the foundation below it (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`).
 
     **This ordering was wrong until 2026-08-05 and it inverted every chord in the engine**
     (campaign section 5.14, operator ruling: fix the bass position first). The function chose the three
@@ -200,7 +201,7 @@ def rotation_anchors(
         return [base_pos]
     rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
     wanted: int = base_pos + figure_opening_offset(
-        figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
+        runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
     # it, the nearest kept anchor to it where the compass does not.
     opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))

@@ -20,14 +20,13 @@ from common.domain_lane import WindowLane
 from common.domain_register import RegisterScript
 from common.domain_plan import GaitVariant
 from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
-from common.voice_layout import from_scoring
 from planner.register_events import classify_events
 from planner.register_frame_draw import draw_frame
 from planner.register_lanes import plan_lanes, stamp_lanes
 from planner.register_script_solve import solve_register_script
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats
-from register.span_frame import seat_target, span_roles
+from register.span_frame import seat_target
 from register.support_seat import pair_seats, support_octave, support_target
 from realizer import spun_dialogue as dialogue
 from realizer.spun_request import SecondVoiceRequest
@@ -42,7 +41,8 @@ LH_C = octave_seats(1, "C", 0, 29, 65)     # C roots 36, 48, 60
 def _planned(lead_part: int) -> GaitVariant:
     """The figure register trajectory of a span led by *lead_part*, stamped flat at its runner's seat target over
     the whole piece: the octave the planner hands the seat (K4: a span with none is refused at `figure_seat`)."""
-    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, runner=lead_part),) * _TOTAL)
+    return a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=lead_part, above_runner=False),)
+                     * _TOTAL)
 
 
 def _grid() -> HarmonicGrid:
@@ -74,7 +74,7 @@ def check_the_lanes_are_the_script_on_a_split_bar(lead_part: int) -> None:
     """Every spun bar's first window is its lane, exactly; the split bar's later window is its derived lane,
     bounded by the first. Nothing else is laned."""
     figs, script = _solved(lead_part=lead_part)
-    walk = span_roles(spec=figs[0], layout=from_scoring(scoring=a_scoring())).walk_voice
+    walk = figs[0].texture.principal
     lanes = plan_lanes(script=script, figurations=figs, scoring=a_scoring(), total_bars=_TOTAL, bar_length=_BL)
     first = {(bar, 0): WindowLane(target=w.target, lo=w.lo, hi=w.hi, derived=False)
              for bar, w in enumerate(script.bars[walk], start=1)}
@@ -107,25 +107,24 @@ def check_a_later_window_seats_its_derived_lane(lead_part: int) -> None:
     scoring = a_scoring()
     lanes = plan_lanes(script=script, figurations=figs, scoring=scoring, total_bars=_TOTAL, bar_length=_BL)
     spec = replace(figs[0], gait_variant=stamp_lanes(gv=figs[0].gait_variant, lanes=lanes))
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
+    runner, walk = spec.texture.runner, spec.texture.principal
     up, down = cell_reach(_CELL.intervals)
     second = _grid().slots[2]
-    _fig, sup = pair_seats(slot=second, spec=spec, bar=2, w=1, roles=roles, frame_key="C", up=up, down=down,
-                           fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[roles.walk_voice])
-    assert key_pos_midi("C")(sup) == lanes[roles.walk_voice][(2, 1)].target
+    _fig, sup = pair_seats(slot=second, spec=spec, bar=2, w=1, frame_key="C", up=up, down=down,
+                           fig_inst=scoring.assignments[runner], sup_inst=scoring.assignments[walk])
+    assert key_pos_midi("C")(sup) == lanes[walk][(2, 1)].target
 
 
 def check_a_rendered_window_without_a_lane_is_refused() -> None:
     """On the scripted path (lanes stamped) a window with no lane is the DP's refusal, never a seat at 0."""
-    spec = FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 1), spun_cell=_CELL,
-                          gait_variant=a_variant())
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
-    stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes={roles.walk_voice: {
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 1),
+                                          spun_cell=_CELL, gait_variant=a_variant()), scoring=a_scoring())
+    stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes={spec.texture.principal: {
         (1, 0): WindowLane(target=48, lo=43, hi=55, derived=False)}}))
-    assert support_target(spec=stamped, roles=roles, bar=1, w=0) == 48
+    assert support_target(spec=stamped, bar=1, w=0) == 48
     for bar, w in ((2, 0), (1, 1)):
         with pytest.raises(AssertionError, match=f"bar {bar} window {w}: .* no lane"):
-            support_target(spec=stamped, roles=roles, bar=bar, w=w)
+            support_target(spec=stamped, bar=bar, w=w)
 
 
 @pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
@@ -133,12 +132,12 @@ def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_p
     """S1.1a deleted the plan-less branch (prelude_arch's until then): an unstamped door names the fix, at
     every window, where it used to aim at the role target plus the bass-led lift. Falsifiable: the old branch
     returns the walk's role target (+12 bass-led) here instead of refusing."""
-    spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
-                          gait_variant=a_variant(), lead_part=lead_part)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+                                          spun_cell=_CELL, gait_variant=a_variant(), lead_part=lead_part),
+                      scoring=a_scoring())
     for w in (0, 1):
         with pytest.raises(AssertionError, match=f"bar 1 window {w}: .* no lane door .*`register_slice:`"):
-            support_target(spec=spec, roles=roles, bar=1, w=w)
+            support_target(spec=spec, bar=1, w=w)
 
 
 def check_an_inverted_lane_is_refused() -> None:
@@ -149,12 +148,11 @@ def check_an_inverted_lane_is_refused() -> None:
 def check_a_stamped_empty_door_is_the_scripted_path_and_refuses() -> None:
     """A stamped door with no lane for the walk voice refuses the window (HEAD's all-zero walk_targets rule): an
     empty door is the plan declining the seat, never a fallback, as a None door is refused too (S1.1a)."""
-    spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
-                          gait_variant=a_variant())
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+                                          spun_cell=_CELL, gait_variant=a_variant()), scoring=a_scoring())
     stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes={}))
     with pytest.raises(AssertionError, match="bar 1 window 0: .* no lane"):
-        support_target(spec=stamped, roles=roles, bar=1, w=0)
+        support_target(spec=stamped, bar=1, w=0)
 
 
 def check_a_stamped_door_is_read_only() -> None:
@@ -204,7 +202,7 @@ def check_a_moving_peer_with_no_lane_for_its_window_is_refused(lanes: dict[tuple
 
 def _dialogue_spec(*, lanes: dict[int, dict[tuple[int, int], WindowLane]] | None) -> FigurationSpec:
     """A soprano-led dialogue bar seated as the texture planner stamps it: `_walk_lanes` reads its walk off the
-    planned texture (`span_frame.texture_roles`), the principal v1."""
+    planned texture (`span_frame.texture_of`), the principal v1."""
     return a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
                                           spun_cell=_CELL, gait_variant=replace(a_variant(), lanes=lanes)),
                       scoring=a_scoring())

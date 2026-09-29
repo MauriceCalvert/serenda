@@ -35,7 +35,7 @@ from common.domain import FigurationSpec, Scoring
 from common.domain_lane import WindowLane
 from realizer.spun_request import SpunSpanRender
 from register.skeleton import key_midi_pos
-from register.span_frame import texture_roles
+from register.span_frame import texture_of
 
 # A span start's seed decision: nothing threads (no close for its principal from the adjacent spun span, or a class
 # change); seeded; declined, the close outside the principal's first planned lane; declined, the close no degree of
@@ -88,13 +88,10 @@ def companion_seed(*, state: CompanionState, spec: FigurationSpec, scoring: Scor
     span with no spun cell, a runner-alone span, no close for the principal, a close not from the adjacent bar, or a
     close whose class was not principal; else NOT_DEGREE or OUT_OF_LANE, or SEEDED at the close's position in the
     span's key."""
-    texture = spec.texture
-    assert texture is not None, (
-        f"the span at bar {spec.start_bar} carries no planned texture: the companion thread reads its seats' classes "
-        f"(prelude_voices.md S10 S1.5a) -- every span of a spun-path Form is stamped by planner.texture_plan (L021)")
+    texture = texture_of(spec=spec)
     if spec.spun_cell is None or texture.runner_alone:
         return NO_SEED
-    walk: int = texture_roles(spec=spec).walk_voice
+    walk: int = texture.principal
     close = next((c for c in state.closes if c.voice == walk), None)
     if close is None or close.bar != spec.start_bar - 1 or close.klass != SEAT_CLASS_PRINCIPAL:
         return NO_SEED

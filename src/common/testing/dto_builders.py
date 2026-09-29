@@ -23,7 +23,8 @@ from common.seat_targets_load import load_seat_target_table
 from common.voice_layout import from_scoring
 from counterpoint.answer import derive_answer_type
 from realizer.realize_companion_draw import HOLDER_WALK
-from register.span_frame import seat_target, span_roles
+from common.constants_formation import SIDE_BELOW
+from register.span_frame import seat_target
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -239,15 +240,23 @@ def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False,
     and `pedal` on an unspun one; a pedal holds a walk every bar (not the render's drawn holders); the cause
     is `spin`, or, *tacet*, `solo` with the principal resting `(T, rest)` (S1.0 C7; S1.4 B1). The register
     plan reads it (S1.4 B2: a voice back from a tacet enters)."""
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
+    layout = from_scoring(scoring=scoring)
+    runner: int = layout.top if spec.lead_part is None else spec.lead_part
+    # The formation's principal and side where the test scoring carries one; else the outer pair in part order
+    # (the rank frame's rule, the one a formation-less test scoring can state).
+    formation = scoring.formation
+    principal: int = (formation.principal_of(runner) if formation is not None
+                      else layout.bass if runner == layout.top else layout.top)
+    above: bool = (formation.partner_side(runner, principal) == SIDE_BELOW if formation is not None
+                   else runner < principal)
     seat_targets = seats if seats is not None else a_seat_targets(voice_count=len(scoring.assignments))
     family: str = spec.figure_family or (
         FIGURE_FAMILY_DIALOGUE if spec.spun_cell is not None else FIGURE_FAMILY_PEDAL)
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     return replace(spec, figure_family=family, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family=family,
-        runner_target=seat_target(seats=seat_targets, part=roles.fig_voice, runner=roles.fig_voice),
-        principal_target=seat_target(seats=seat_targets, part=roles.walk_voice, runner=roles.fig_voice),
+        runner=runner, principal=principal, family=family, runner_above=above,
+        runner_target=seat_target(seats=seat_targets, part=runner, above_runner=False),
+        principal_target=seat_target(seats=seat_targets, part=principal, above_runner=not above),
         cause=OWNER_CAUSE_SOLO if tacet else OWNER_CAUSE_SPIN, principal_tacet=tacet,
         holder_by_bar=(HOLDER_WALK,) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
         drawn_at_bar=spec.start_bar if pedal else None))

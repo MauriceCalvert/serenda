@@ -28,12 +28,11 @@ from nvoice_plan_read import DONE, plan_read  # noqa: E402
 from common.domain import GestureCell, Instrument, Scoring  # noqa: E402
 from common.testing.dto_builders import (a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot,  # noqa: E402
                                          a_textured, a_variant)
-from common.voice_layout import from_scoring  # noqa: E402
 from planner.register_principal_clearance import principal_runner_hook, runner_roots  # noqa: E402
 from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, seat_windows, voice_candidates,  # noqa: E402
                                            walk_home_centre)
 from planner.register_script_solve import solve_placements  # noqa: E402
-from register.span_frame import span_roles  # noqa: E402
+from register.span_frame import texture_of  # noqa: E402
 
 GENRE = "fixture_genre"
 A1_ROW = "principal_runner v1/v0 bar 1 w0"
@@ -55,9 +54,9 @@ def _walk(*, fig_target: int, walk_hand: Instrument | None = None) -> tuple[plan
         base, assignments={0: base.assignments[0], 1: walk_hand})
     spec = a_textured(spec=dataclasses.replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(
         register_targets=(fig_target,))), spun_cell=CELL, figure_family="spun_gesture"), scoring=scoring)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=scoring))
-    runners = runner_roots(spec=spec, roles=roles, scoring=scoring, grid=a_grid(), bar_length=Fraction(1))
-    return plan_layer.WalkBar(spec=spec, roles=roles, slot=a_slot(), runners=runners, n_windows=1), scoring
+    runners = runner_roots(spec=spec, scoring=scoring, grid=a_grid(), bar_length=Fraction(1))
+    return plan_layer.WalkBar(spec=spec, texture=texture_of(spec=spec), slot=a_slot(), runners=runners,
+                              n_windows=1), scoring
 
 
 # -- the landed precondition -----------------------------------------------------------------------------------------
@@ -113,8 +112,8 @@ def check_head_set_a1_empty_is_heads_set_failing_where_the_render_set_clears() -
     """Under a figure rooted on 60: HEAD's (60,) holds no clearing seat and the render set's 48 clears -- counted;
     HEAD's (48,) clears, and a render set as empty of clearing seats as HEAD's is not the widening's parity."""
     walk, scoring = _walk(fig_target=60)
-    a1 = principal_runner_hook(spec=walk.spec, roles=walk.roles, scoring=scoring, bar=1, grid=a_grid(),
-                               bar_length=Fraction(1), runners=walk.runners)
+    a1 = principal_runner_hook(spec=walk.spec, scoring=scoring, bar=1, grid=a_grid(), bar_length=Fraction(1),
+                               runners=walk.runners)
     assert plan_layer.a1_empty(a1, voice=1, bar=1, w=0, head=(60,), render=(36, 48, 60)) is True
     assert plan_layer.a1_empty(a1, voice=1, bar=1, w=0, head=(48,), render=(36, 48, 60)) is False
     assert plan_layer.a1_empty(a1, voice=1, bar=1, w=0, head=(60,), render=(60,)) is False

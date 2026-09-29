@@ -34,6 +34,7 @@ from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import SpanTexture, seated_texture
 from common.domain_formation import Formation
+from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.domain_seat_targets import SeatTargets
 from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
@@ -90,12 +91,14 @@ def span_texture(
         f"{owned}: the span and the schedule must be one statement")
     runner: int = owned[0]
     principal: int = formation.principal_of(runner)
-    targets = (seat_target(seats=seat_targets, part=runner, runner=runner),
-               seat_target(seats=seat_targets, part=principal, runner=runner))
+    side: str = formation.partner_side(runner, principal)
+    targets = (seat_target(seats=seat_targets, part=runner, above_runner=False),
+               seat_target(seats=seat_targets, part=principal, above_runner=side == SIDE_ABOVE))
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     cause: str = owners.turn_at(bar=spec.start_bar).cause
     return seated_texture(
         runner=runner, principal=principal, family=family, runner_target=targets[0], principal_target=targets[1],
+        runner_above=side == SIDE_BELOW,
         cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)

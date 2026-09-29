@@ -152,8 +152,8 @@ def check_a_three_voice_carry_answers_voice_two_and_refuses_voice_three() -> Non
 
 
 def check_a_window_close_carries_the_spun_pair_wherever_the_layout_seats_it() -> None:
-    """At N=3 the spun pair is the outer voices (0 over 2, `span_frame.span_roles`): each carries its window's last
-    notes in natural MIDI, the inner voice nothing, and the close is a spun one."""
+    """At N=3 the spun pair is the outer voices (0 over 2, the planned texture's runner and principal): each carries
+    its window's last notes in natural MIDI, the inner voice nothing, and the close is a spun one."""
     raw = [(Fraction(0), _Q, 72, 1), (_Q, _Q, 74, 2)]
     close = window_close(fig_notes=raw, fig_voice=0, sup_notes=raw[:1], sup_voice=2, voice_count=3)
     assert close.spun

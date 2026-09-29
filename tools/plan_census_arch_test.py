@@ -26,18 +26,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_arch as arch  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common import voice_layout  # noqa: E402
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
-                                         a_scoring, a_seat_targets, a_slot, a_variant)
+                                         a_scoring, a_seat_targets, a_slot, a_textured, a_variant)
 from common.formation_load import load_formation  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
 from planner.owner_clock import OwnerParts  # noqa: E402
 from register.seat_window import cell_reach  # noqa: E402
 from register.skeleton import key_pos_midi  # noqa: E402
-from register.span_frame import seat_target, span_roles  # noqa: E402
+from register.span_frame import seat_target, texture_of  # noqa: E402
 from register.support_seat import pair_seats  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
@@ -59,10 +58,12 @@ def _grid(chords: dict[int, tuple[int, frozenset[int]]]) -> HarmonicGrid:
 
 
 def _planned(fg: FigurationSpec) -> FigurationSpec:
-    """*fg* with its figure register trajectory stamped flat at its runner's seat target, over the whole piece."""
-    runner = span_roles(spec=fg, layout=voice_layout.from_scoring(scoring=a_scoring())).fig_voice
-    target = seat_target(seats=a_seat_targets(), part=runner, runner=runner)
-    return replace(fg, gait_variant=a_variant(register_targets=(target,) * TOTAL))
+    """*fg* with its texture planned on the fixture formation (`a_textured`: the runner its lead part, the principal
+    and the side between them the formation's) and its figure register trajectory stamped flat at its runner's seat
+    target, over the whole piece."""
+    textured = a_textured(spec=fg, scoring=replace(a_scoring(), formation=FORMATION))
+    target = seat_target(seats=a_seat_targets(), part=texture_of(spec=textured).runner, above_runner=False)
+    return replace(textured, gait_variant=a_variant(register_targets=(target,) * TOTAL))
 
 
 def _figurations() -> list[FigurationSpec]:
@@ -138,12 +139,12 @@ def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
                for fg in _figurations()]
     assert arch.measure(_read(figurations=stamped)) == arch.measure(_read())
     (spec,) = [fg for fg in stamped if fg.start_bar == 7]
-    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
+    texture = texture_of(spec=spec)
     up, down = cell_reach(CELL.intervals)
     lane_read = [key_pos_midi("C")(pair_seats(
-        slot=a_slot(root_pc=CHORDS[bar][0], chord_pcs=CHORDS[bar][1]), spec=spec, bar=bar, w=0, roles=roles,
-        frame_key="C", fig_inst=a_scoring().assignments[roles.fig_voice],
-        sup_inst=a_scoring().assignments[roles.walk_voice], up=up, down=down)[1]) for bar in (7, 8)]
+        slot=a_slot(root_pc=CHORDS[bar][0], chord_pcs=CHORDS[bar][1]), spec=spec, bar=bar, w=0,
+        frame_key="C", fig_inst=a_scoring().assignments[texture.runner],
+        sup_inst=a_scoring().assignments[texture.principal], up=up, down=down)[1]) for bar in (7, 8)]
     assert lane_read == [89, 84], "the lane-reading seat differs, so the unchanged column is not vacuous"
 
 

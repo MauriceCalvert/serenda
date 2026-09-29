@@ -199,9 +199,10 @@ def check_the_render_refuses_a_seeded_pedal_span() -> None:
 
 
 def check_the_render_refuses_a_pedal_span_with_no_texture() -> None:
+    """Refused by the one read of a planned texture (`span_frame.texture_of`, the parts core's K5), by name."""
     spec, resolved = _probe((HOLDER_WALK,) * _BARS)
     _refused(dataclasses.replace(spec, texture=None), resolved,
-             "pedal span at bar 1 must carry its planned holder per bar")
+             "the span at bar 1 carries no planned texture: .*planner.texture_plan")
 
 
 def check_the_render_refuses_holders_drawn_at_another_phrase_index() -> None:
@@ -233,4 +234,5 @@ def check_a_pedal_texture_without_holders_and_a_spun_one_with_holders_are_refuse
         dataclasses.replace(texture, drawn_at_bar=None)
     with pytest.raises(AssertionError, match="a PEDAL span texture carries its holder per bar"):
         SpanTexture(seats=texture.seats, principal_family="spun_gesture", strike_rule="strong_beats_and_window_start",
-                    holder_by_bar=texture.holder_by_bar, phrase_index=0, drawn_at_bar=1)
+                    runner_above=texture.runner_above, holder_by_bar=texture.holder_by_bar, phrase_index=0,
+                    drawn_at_bar=1)

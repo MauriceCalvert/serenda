@@ -30,8 +30,7 @@ from common.testing.dto_builders import (  # noqa: E402
     a_brief, a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot, a_textured, a_variant)
 from composition_model.device_schedule_model import DeviceScheduleModel  # noqa: E402
 from register.skeleton import octave_seats  # noqa: E402
-from register.span_frame import span_roles  # noqa: E402
-from common import voice_layout  # noqa: E402
+from register.span_frame import texture_of  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
@@ -49,16 +48,14 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
     """A one-bar held-support span with its planned texture, its principal seated T on a D.solo span; the walk
     seats are stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a
     split bar's derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part,
-                                     gait_variant=a_variant(register_targets=register_targets)),
-                   spun_cell=CELL, figure_family="spun_gesture")
-    roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
-    lanes = {roles.walk_voice: {**{(bar, 0): WindowLane(target=t, lo=0, hi=127, derived=False)
-                                   for bar, t in enumerate(walk_seats, start=1) if t},
-                                **{key: WindowLane(target=t, lo=0, hi=127, derived=True)
-                                   for key, t in (later or {}).items()}}} if walk_seats else None
-    spec = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
-    return a_textured(spec=spec, scoring=a_scoring(), tacet=solo)
+    spec = a_textured(spec=replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part,
+                                                     gait_variant=a_variant(register_targets=register_targets)),
+                                   spun_cell=CELL, figure_family="spun_gesture"), scoring=a_scoring(), tacet=solo)
+    lanes = {texture_of(spec=spec).principal: {**{(bar, 0): WindowLane(target=t, lo=0, hi=127, derived=False)
+                                                  for bar, t in enumerate(walk_seats, start=1) if t},
+                                               **{key: WindowLane(target=t, lo=0, hi=127, derived=True)
+                                                  for key, t in (later or {}).items()}}} if walk_seats else None
+    return replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
 
 
 def _scored(scoring: Scoring) -> Scoring:

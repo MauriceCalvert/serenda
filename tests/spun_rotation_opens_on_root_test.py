@@ -10,20 +10,36 @@ lowest sounding voice stated the planned chord root on 1.7% of bars.
 **The ROOT belongs to the lower voice and to it alone**, which the first attempt at this fix got
 wrong and the measurement caught: putting BOTH voices on the root sounds a bare octave, and
 `_consonance_rank` ranks that under a third/sixth, so an upper figure sitting on the root pushes
-the bass off it -- 3.6% of soprano-led bars, against 100% of bass-led ones. A bass figure opens
-on the root; an upper figure opens on the THIRD, which makes the root the uniquely best bass note.
+the bass off it -- 3.6% of soprano-led bars, against 100% of bass-led ones. A figure on the
+foundation part opens on the root; any other figure opens on the THIRD, which makes the root the uniquely best
+bass note.
 
-The rejecting fixture for every check here is the ascending return: each fails if
+Since the parts core's K5 the opening is a FUNCTION question (nvoice_parts.md S5.2, S13/S18; S10.6 item 56): the
+old `figure_is_bass` spelled two facts as one, and it is split into the opening's `runner_is_foundation` (the runner
+is the formation's foundation part: `figure_opening_offset`, `rotation_anchors`, read off the formation by
+`spun_gesture._span_frame`) and the weave's `figure_below` (a SIDE, spun_weave_test's). The split's must-rejects: a
+frame whose texture puts the foundation runner on the other side keeps its root opening (the function, not the
+side), and a scoring with no formation is refused.
+
+The rejecting fixture for every rotation check here is the ascending return: each fails if
 `rotation_anchors` is reverted to `sorted(nearest[:_MAX_ROTATION_ANCHORS])`.
 """
+from dataclasses import replace
+from fractions import Fraction
+
+import pytest
+
 from realizer.spun_cell import (
     _MAX_ROTATION_ANCHORS,
+    figure_opening_offset,
     rotation_anchors,
     spin_bar_figure,
 )
-from common.domain import GestureCell
-from common.testing.dto_builders import a_slot
-from fractions import Fraction
+from common.domain import FigurationSpec, GestureCell
+from common.domain import Scoring
+from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_textured
+from common.testing.scoring_builders import a_keyboard_scoring
+from realizer.spun_gesture import _span_frame
 
 
 def _pm(p: int) -> int:
@@ -46,18 +62,28 @@ def _triad_at(base_pos: int):
 
 
 def _anchors(base_pos: int = 0, *, low: int = 0, high: int = 127,
-             figure_is_bass: bool = True) -> list[int]:
+             runner_is_foundation: bool = True) -> list[int]:
     return rotation_anchors(base_pos=base_pos, up_reach=1, down_reach=1,
                             inst_low=low, inst_high=high, pos_midi=_pm,
-                            figure_is_bass=figure_is_bass, slot=_triad_at(base_pos))
+                            runner_is_foundation=runner_is_foundation, slot=_triad_at(base_pos))
 
 
-def check_a_bass_figure_opens_on_the_root() -> None:
+def check_the_opening_offset_is_the_root_on_the_foundation_and_the_third_elsewhere() -> None:
+    """The ONE source both ladders read, by hand: the diatonic offset 0 (the root) where the runner is the
+    formation's foundation part, 2 (the third) for any other runner, and the root wherever `opens_on_root` forces it
+    (the leaping bass's idiom)."""
+    assert figure_opening_offset(runner_is_foundation=True) == 0
+    assert figure_opening_offset(runner_is_foundation=False) == 2
+    assert figure_opening_offset(runner_is_foundation=False, opens_on_root=True) == 0
+    assert figure_opening_offset(runner_is_foundation=True, opens_on_root=True) == 0
+
+
+def check_a_foundation_figure_opens_on_the_root() -> None:
     """REJECT the ascending return: with the root in compass, index 0 must BE the root."""
     for base in (-14, -7, 0, 7, 14):
         got = _anchors(base)
         assert got[0] == base, (
-            f"base {base}: a bass figure must open on the seated root, got {got[0]} "
+            f"base {base}: a figure on the foundation must open on the seated root, got {got[0]} "
             f"(anchors {got})")
 
 
@@ -67,7 +93,7 @@ def check_an_upper_figure_opens_on_the_THIRD_and_leaves_the_root_to_the_bass() -
     because `_consonance_rank` puts a third/sixth above a perfect interval, pushes the bass off
     the root entirely (measured: 3.6% of soprano-led bars)."""
     for base in (-14, -7, 0, 7, 14):
-        got = _anchors(base, figure_is_bass=False)
+        got = _anchors(base, runner_is_foundation=False)
         assert got[0] == base + 2, (
             f"base {base}: an upper figure must open on the third, got {got[0]} (anchors {got})")
         assert got[0] != base, "an upper figure must NOT take the bass's root"
@@ -112,7 +138,40 @@ def check_an_opening_squeezed_out_of_compass_falls_to_the_nearest_chord_tone() -
     opens on the chord tone closest to it rather than on the lowest available."""
     got = rotation_anchors(base_pos=0, up_reach=1, down_reach=1,
                            inst_low=_pm(-2), inst_high=127, pos_midi=_pm,
-                           figure_is_bass=True, slot=_triad_at(0))
+                           runner_is_foundation=True, slot=_triad_at(0))
     assert got, "the anchors must never be empty"
     assert got[0] == min(got, key=lambda p: (abs(p - 0), p)), (
         f"with the root excluded the opening anchor must be the nearest chord tone, got {got}")
+
+
+# ---- the split (K5): the frame reads the opening off the formation's function, never the texture's side ----------
+
+_CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
+
+
+def _stamped(*, lead_part: int, scoring: Scoring) -> FigurationSpec:
+    """One spun bar run by *lead_part*, its texture planned as the texture plan stamps it on *scoring*."""
+    return a_textured(spec=replace(a_figuration_spec(bars=1, lead_part=lead_part), spun_cell=_CELL,
+                                   figure_family="spun_gesture"), scoring=scoring)
+
+
+@pytest.mark.parametrize("voices, lead_part, foundation", [(2, 0, False), (2, 1, True), (3, 0, False),
+                                                           (3, 2, True)])
+def check_the_frame_opens_on_the_root_iff_the_runner_is_the_foundation(voices: int, lead_part: int,
+                                                                       foundation: bool) -> None:
+    """Whatever side the texture stamps: the keyboard's foundation (its last part) opens on the root, and so does it
+    stamped ABOVE its principal (a side no shipped formation gives it, so only the function can decide); any other
+    runner, stamped either way, opens on the third. Falsifiable against a frame that read the side."""
+    scoring = a_keyboard_scoring(voice_count=voices)
+    spec = _stamped(lead_part=lead_part, scoring=scoring)
+    for above in (True, False):
+        flipped = replace(spec, texture=replace(spec.texture, runner_above=above))
+        frame = _span_frame(spec=flipped, scoring=scoring, metre=(4, 4), opens_on_root=False, second_voice=None)
+        assert frame.runner_is_foundation is foundation, (voices, lead_part, above)
+
+
+def check_a_frame_over_a_scoring_with_no_formation_is_refused() -> None:
+    """Must-reject: the foundation is the formation's, so a scoring carrying none cannot say where the figure opens."""
+    spec = _stamped(lead_part=0, scoring=a_scoring())
+    with pytest.raises(AssertionError, match="this scoring carries no formation"):
+        _span_frame(spec=spec, scoring=a_scoring(), metre=(4, 4), opens_on_root=False, second_voice=None)

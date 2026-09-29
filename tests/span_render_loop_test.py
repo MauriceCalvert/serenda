@@ -129,7 +129,7 @@ class _Lines(NullTracer):
 
 
 def _span(*, start: int, bars: int, lead_part: int = 0, solo: bool = False) -> FigurationSpec:
-    """A dialogue span with its planned texture: the runner and the principal by the span's rank roles, the
+    """A dialogue span with its planned texture: the runner its lead part and the principal the other, the
     principal seated T on a solo span -- as the texture planner stamps it."""
     spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_part=lead_part), figure_family="spun_dialogue",
                    spun_cell=_CELL)
@@ -224,12 +224,13 @@ def _with_secondary(*, start: int, role: str, material: str) -> FigurationSpec:
     drawn home, K7; no reader here)."""
     targets = a_seat_targets(voice_count=3)
     seats = (SeatRole(part=0, role="R", klass="runner", material="figure", cause="spin",
-                      target=seat_target(seats=targets, part=0, runner=0)),
+                      target=seat_target(seats=targets, part=0, above_runner=False)),
              SeatRole(part=1, role=role, klass="secondary", material=material, cause="spin", target=_INNER_TARGET),
              SeatRole(part=2, role="C", klass="principal", material="peer", cause="spin",
-                      target=seat_target(seats=targets, part=2, runner=0)))
+                      target=seat_target(seats=targets, part=2, above_runner=False)))
     return replace(_span(start=start, bars=2), texture=SpanTexture(
-        seats=seats, principal_family="spun_dialogue", strike_rule="runner_strong_onsets_and_drawn_slots"))
+        seats=seats, principal_family="spun_dialogue", strike_rule="runner_strong_onsets_and_drawn_slots",
+        runner_above=True))
 
 
 def check_a_span_seating_a_sounding_secondary_is_refused_before_it_renders(monkeypatch) -> None:

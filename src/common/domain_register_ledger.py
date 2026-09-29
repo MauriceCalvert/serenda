@@ -38,7 +38,7 @@ class SeamRow:
     boundary: Fraction             # anchored at the EVENT onset, not the barline
     seam_type: str                 # REGISTER_EVENT_KINDS
     voice: int | None              # reach/compass/apex_supremacy: the voice; order: None
-    pair: tuple[int, int] | None   # order rows only, (upper, lower); line_line: shared-body pairs only
+    pair: tuple[int, int] | None   # order rows only, (upper, lower); line_line: Formation.order_pairs() only
     proof: str                     # SEAM_PROOFS
     exit_mode: str                 # SEAM_EXIT_MODES
     bound: int                     # reach: per-type bound (entry = continuation reach; continuation

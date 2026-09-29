@@ -2,20 +2,21 @@
 
 On a hand-built plan fragment (specs led by formation PARTS, an owner schedule of the same parts, a two-voice
 scoring carrying its formation; K2, K3) every expected texture is
-written by hand: the runner the span's lead (owner) part and the principal the formation's principal beside it
-(`Formation.principal_of`, K3b), the principal's role,
-material and strike rule by its family, the family COPIED from the span's `figure_family`, the cause the
-owner turn at the span's START, each seat's target its part's seat target (the shipped seat-target file's
-values, the principal lifted above a bass runner; nvoice_parts.md S3.3, K4). The stamped spans are then
-stated per owner turn (`turn_line`, whose own unit fixtures are texture_trace_test's), every line pinned by
+written by hand: the runner the span's lead (owner) part, the principal the formation's principal beside it
+(`Formation.principal_of`, K3b) and the side between them the formation's (`Formation.partner_side`, stamped as
+`SpanTexture.runner_above`; the parts core's K5 -- a keyboard whose body order is reversed shows it is not the part
+order), the principal's role, material and strike rule by its family, the family COPIED from the span's
+`figure_family`, the cause the owner turn at the span's START, each seat's target its part's seat target (the
+shipped seat-target file's values, the principal lifted exactly where it sits above its runner; nvoice_parts.md
+S3.3, K4, K5). The stamped spans are then stated per owner turn (`turn_line`, whose own unit fixtures are texture_trace_test's), every line pinned by
 hand. Each refusal has a fixture it must
 REJECT, matched on its message (E007) -- among them spans that do not cover the owned bars exactly once, and a
 scoring carrying no formation.
 
 On REAL plans of every spun-path Form (chosen by `requires_texture`, never by genre name -- M010), built by
 compose's own plan prefix (`common.testing.spun_plans`) and stopped before the render: every figuration span
-carries a texture that agrees with its family, its owner part and the formation's principal beside it, and the
-plan's owner schedule, and every owner
+carries a texture that agrees with its family, its owner part, the formation's principal beside it and their
+side, and the plan's owner schedule, and every owner
 turn's line names exactly the principal materials of the spans it covers. The plans reach hand-written
 coverage floors, and the checks are shown doctored plans they must reject.
 """
@@ -26,6 +27,7 @@ import re
 import pytest
 
 from common import voice_layout
+from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.constants_texture import PRINCIPAL_BY_FAMILY
 from common.domain import FigurationSpec, FormalPlan, Scoring
 from common.domain_formation import Formation
@@ -120,7 +122,7 @@ def check_a_soprano_led_dialogue_runs_v0_over_a_v1_peer() -> None:
                            seat_targets=_SEATS)
     expected = SpanTexture(
         seats=(_seat(0, "R", "runner", "figure", _SWAP, _UP), _seat(1, "C", "principal", "peer", _SWAP, _LO)),
-        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE)
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=True)
     assert stamped[0] == dataclasses.replace(specs[0], texture=expected), stamped[0].texture
 
 
@@ -129,7 +131,7 @@ def check_a_bass_led_dialogue_runs_v1_under_a_v0_peer() -> None:
                            seat_targets=_SEATS)
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "C", "principal", "peer", _SWAP, _LIFTED), _seat(1, "R", "runner", "figure", _SWAP, _LO)),
-        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=False), stamped[1].texture
 
 
 def check_a_pedal_span_holds_its_principal() -> None:
@@ -138,7 +140,7 @@ def check_a_pedal_span_holds_its_principal() -> None:
     assert stamped[2].texture == SpanTexture(
         seats=(_seat(0, "R", "runner", "figure", _PEDAL, _UP),
                _seat(1, "H", "principal", "pedal_holder", _PEDAL, _LO)),
-        principal_family="pedal", strike_rule="holder_class_per_bar",
+        principal_family="pedal", strike_rule="holder_class_per_bar", runner_above=True,
         holder_by_bar=_drawn(phrase_index=2, start=7, bars=2), phrase_index=2, drawn_at_bar=7), stamped[2].texture
 
 
@@ -167,7 +169,7 @@ def check_each_family_seats_its_own_principal_row() -> None:
         pedal = family == "pedal"
         assert texture == SpanTexture(
             seats=(_seat(0, "R", "runner", "figure", _SPIN, _UP), _seat(1, role, "principal", material, _SPIN, _LO)),
-            principal_family=family, strike_rule=strike,
+            principal_family=family, strike_rule=strike, runner_above=True,
             holder_by_bar=_drawn(phrase_index=0, start=1, bars=2) if pedal else (),
             phrase_index=0 if pedal else None, drawn_at_bar=1 if pedal else None), (family, texture)
 
@@ -203,7 +205,7 @@ def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
                            scoring=_scoring(), base_subdivision=_SUBDIVISION, seat_targets=_SEATS)
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "T", "principal", _REST, _SOLO, _LIFTED), _seat(1, "R", "runner", "figure", _SOLO, _LO)),
-        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=False), stamped[1].texture
     assert stamped[1].texture.tacet_parts == frozenset({0})
     assert [s.texture.tacet_parts for s in (stamped[0], stamped[2])] == [frozenset(), frozenset()]
 
@@ -377,12 +379,29 @@ def check_an_inner_owner_part_runs_beside_the_foundation() -> None:
     the foundation (2), which the rank roles could never seat (an inner part names no rank). Falsifiable against
     a planner that still seated through the rank roles: they refuse part 1. The seats carry their parts' seat
     targets (K4) off a resolution that names the inner part one (as its drawn home will, K7/T1): the runner's
-    plain, the principal below it plain."""
+    plain, the principal below it plain -- the runner ABOVE it, the body's order (K5)."""
     inner: int = 60
     texture = _inner_run(SeatTargets(name="probe", by_part=(_UP, inner, _LO), principal_lift=_TABLE.principal_lift))
     assert texture == SpanTexture(
         seats=(_seat(1, "R", "runner", "figure", _SPIN, inner), _seat(2, "C", "principal", "peer", _SPIN, _LO)),
-        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), texture
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=True), texture
+
+
+def check_the_side_is_the_formations_not_the_part_order() -> None:
+    """K5 (nvoice_parts.md S4.5; S10.6 items 53-54): the texture stamps the side `Formation.partner_side` gives,
+    and the principal's seat target takes the lift exactly when the principal sits ABOVE its runner. keyboard_2 with
+    its body order reversed ([lower, upper]) seats part 1 above part 0, so the first part's span runs BELOW its
+    principal, which is lifted -- where the part order would stamp the runner above and leave the principal plain."""
+    formation = load_formation("keyboard_2")
+    (body,) = formation.bodies
+    reversed_order = dataclasses.replace(formation, bodies=(dataclasses.replace(body, order=body.order[::-1]),))
+    texture = span_texture(spec=_span(start=1, bars=2, lead=_S, family=_DIALOGUE), owners=_spin_owners(2),
+                           phrase_index=0, base_subdivision=_SUBDIVISION, formation=reversed_order,
+                           seat_targets=_SEATS)
+    assert texture == SpanTexture(
+        seats=(_seat(0, "R", "runner", "figure", _SPIN, _UP),
+               _seat(1, "C", "principal", "peer", _SPIN, _LO + _TABLE.principal_lift)),
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=False), texture
 
 
 def check_an_inner_owner_part_the_form_names_no_seat_target_is_refused() -> None:
@@ -429,8 +448,9 @@ _MIN_CAUSES: int = 3
 def _texture_faults(plan: FormalPlan, formation: Formation, seats: SeatTargets) -> list[str]:
     """Where a span's planned texture disagrees with the plan: no texture, a principal family that is not
     the span's `figure_family`, a runner that is not its lead (owner) part or a principal that is not the
-    formation's principal beside it (K3b, S4.5), a seat whose cause is not the owner turn at the span's
-    start, or a seat whose target is not the Form's seat target for its part (*seats*, K4 S3.3)."""
+    formation's principal beside it (K3b, S4.5), a stamped side that is not the formation's (`partner_side`, K5),
+    a seat whose cause is not the owner turn at the span's start, or a seat whose target is not the Form's seat
+    target for its part, lifted where the part sits above the runner (*seats*, K4 S3.3)."""
     schedule = plan.owner_schedule
     if schedule is None:
         return ["the plan carries no owner schedule"]
@@ -451,11 +471,15 @@ def _texture_faults(plan: FormalPlan, formation: Formation, seats: SeatTargets) 
         if (texture.runner, texture.principal) != (fg.lead_part, principal):
             faults.append(f"span b{fg.start_bar}: runner/principal v{texture.runner}/v{texture.principal}, "
                           f"owner part {fg.lead_part} and its principal {principal}")
+        elif texture.runner_above != (formation.partner_side(fg.lead_part, principal) == SIDE_BELOW):
+            faults.append(f"span b{fg.start_bar}: runner_above {texture.runner_above}, the formation's side of "
+                          f"v{principal} from v{fg.lead_part} is {formation.partner_side(fg.lead_part, principal)}")
         if {s.cause for s in texture.seats} != {cause}:
             faults.append(f"span b{fg.start_bar}: seat causes {sorted({s.cause for s in texture.seats})}, "
                           f"turn cause {cause!r}")
         targets = [(s.part, s.target) for s in texture.seats]
-        expected = [(s.part, seat_target(seats=seats, part=s.part, runner=texture.runner)) for s in texture.seats]
+        expected = [(s.part, seat_target(seats=seats, part=s.part, above_runner=s.part != texture.runner and (
+            formation.partner_side(texture.runner, s.part) == SIDE_ABOVE))) for s in texture.seats]
         if targets != expected:
             faults.append(f"span b{fg.start_bar}: seat targets {targets}, the Form's {expected}")
     return faults
@@ -507,9 +531,9 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     owner part and the formation's principal beside it, and the owner schedule, and every owner turn's line
     names exactly the principal materials of the spans it covers; the plans reach the hand-written coverage
     floors, every seat carrying its part's seat target. Then the checks must REJECT a plan with the first span's
-    texture stripped, its lead flipped, its cause changed or its seat targets moved, and a turn line whose span's
-    principal holds another family's material; the TYPE refuses a family rewritten after the stamp and a
-    texture re-seated as another family's (S1.0 C21)."""
+    texture stripped, its lead flipped, its side flipped, its cause changed or its seat targets moved, and a turn
+    line whose span's principal holds another family's material; the TYPE refuses a family rewritten after the
+    stamp and a texture re-seated as another family's (S1.0 C21)."""
     plans = spun_plans(seeds=_SEEDS)
     assert {p.brief.composition_model for p in plans} == set(spun_path_forms())
     for p in plans:
@@ -540,8 +564,10 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     retargeted = dataclasses.replace(texture, seats=tuple(dataclasses.replace(s, target=s.target + 1)
                                                           for s in texture.seats))
     seats0 = texture_seat_targets(texture=plans[0].brief.texture, scoring=plans[0].scoring)
+    flipped = dataclasses.replace(texture, runner_above=not texture.runner_above)
     for doctored in (dataclasses.replace(first, texture=None),
                      dataclasses.replace(first, lead_part=layout.bass if first.lead_part == layout.top else layout.top),
+                     dataclasses.replace(first, texture=flipped),
                      dataclasses.replace(first, texture=recaused),
                      dataclasses.replace(first, texture=retargeted)):
         assert _texture_faults(_doctored(plan, doctored), plans[0].scoring.formation, seats0), doctored

@@ -91,7 +91,7 @@ def check_a_major_key_lists_seven_triads_and_its_seventh_chord() -> None:
 
 def check_the_principal_candidates_start_at_head_s_pick() -> None:
     ctx_scoring = cs.census_scoring()
-    roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
+    roles = cs.roles_for(cs.LEAD_TOP, ctx_scoring)
     tonic = cs.chords("C")[0]
     principal = cs.principal_candidates(tonic, roles, ctx_scoring, runner=72, home=52)
     assert principal.head == 48 and not principal.relaxed and principal.candidates == (48, 60, 36)
@@ -99,7 +99,7 @@ def check_the_principal_candidates_start_at_head_s_pick() -> None:
 
 def check_a_relaxed_pick_is_not_a_candidate() -> None:
     ctx_scoring = cs.census_scoring()
-    roles = cs.roles_for(cs.LEAD_TOP, "C", ctx_scoring)
+    roles = cs.roles_for(cs.LEAD_TOP, ctx_scoring)
     principal = cs.principal_candidates(cs.chords("C")[0], roles, ctx_scoring, runner=36, home=52)
     assert principal.relaxed and principal.head not in principal.candidates
 
@@ -175,11 +175,26 @@ def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:
     movement, chord = ctx.frame.movements[0], cs.chords("C")[0]
     homes = {}
     for lead in (cs.LEAD_TOP, cs.LEAD_BASS):
-        roles = cs.roles_for(lead, "C", ctx.scoring)
+        roles = cs.roles_for(lead, ctx.scoring)
         homes[lead] = (cs.runner_home(cs.R6_EAR, roles, movement, chord, ctx.scoring, 0, 0, "state", ctx.seats),
                        cs.principal_home(cs.R6_EAR, roles, movement, ctx.seats))
     assert homes == {cs.LEAD_TOP: (first, float(foundation)),
                      cs.LEAD_BASS: (foundation, float(first + table.principal_lift))}
+
+
+def check_the_roles_are_the_formations_principal_and_side() -> None:
+    """The census reads a window's roles as `planner.texture_plan` stamps a texture (K5): the runner the lead part,
+    its principal `Formation.principal_of`, the side `Formation.partner_side` -- on keyboard_3_rh the top runner's
+    principal the foundation below it, the bass runner's the first part above it, never the inner part. Falsifiable
+    against a principal read as the adjacent part (1) or a side read the wrong way round."""
+    scoring = cs.census_scoring()
+    formation = scoring.formation
+    assert formation is not None
+    top, bass = formation.first_in_order(), formation.foundation()
+    assert cs.roles_for(cs.LEAD_TOP, scoring) == cs.CensusRoles(runner=top, principal=bass, runner_above=True)
+    assert cs.roles_for(cs.LEAD_BASS, scoring) == cs.CensusRoles(runner=bass, principal=top, runner_above=False)
+    with pytest.raises(AssertionError, match="census leads"):
+        cs.roles_for("alto", scoring)
 
 
 def check_every_r7_option_is_censused_once() -> None:
@@ -241,7 +256,7 @@ def check_a_stale_interpret_layer_is_refused() -> None:
 
 def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
     scoring = cs.census_scoring()
-    roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
+    roles = cs.roles_for(cs.LEAD_TOP, scoring)
     tonic = cs.chords("C")[0]
     leashed = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64)
     free = cs.spun_runner_seats(tonic, roles, scoring, 5, 0, 64, leash=False)
@@ -252,7 +267,7 @@ def check_the_unleashed_pass_keeps_the_seats_the_leash_cuts() -> None:
 
 def check_the_middle_window_needs_a_measured_phi() -> None:
     scoring = cs.census_scoring()
-    roles = cs.roles_for(cs.LEAD_TOP, "C", scoring)
+    roles = cs.roles_for(cs.LEAD_TOP, scoring)
 
     class _Movement:
         movement = ("BWV", "861", 1)

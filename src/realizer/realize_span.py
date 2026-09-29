@@ -5,7 +5,7 @@ pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar 
 holder in the low voice (`texture.holder_by_bar`: a walk or a drone per bar); both voices are spelled ONCE
 per span (A007) and the opening is seam-checked against the prior pedal span's close -- LOGGED, never
 vetoed (`realizer.seam_carry.seam_faults`, prelude_voices.md S4.7). It drives the correct law-checked
-layers verbatim (texture_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit,
+layers verbatim (texture_of, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit,
 find_pair_parallels) and makes ONLY the middle: which notes, at which values, in which shape.
 """
 from __future__ import annotations
@@ -17,7 +17,8 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
 from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi
-from register.span_frame import SpanRoles, _bar_base_positions, texture_roles
+from common.domain_span_texture import SpanTexture
+from register.span_frame import _bar_base_positions, texture_of
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
@@ -56,7 +57,7 @@ class _SpanCtx:
     bar_length: Fraction
     metre: tuple[int, int]
     harmonic_grid: HarmonicGrid
-    roles: SpanRoles
+    texture: SpanTexture                # the planned texture: runner, principal, side (S03, K5)
     realize_roles: RealizeRoles
     locus: Locus
     recipes: dict[str, MinedFigureRecipe]
@@ -70,16 +71,15 @@ def _build_span_ctx(
 ) -> _SpanCtx:
     """Resolve the span's register roles, drone pitch and position axes once."""
     sr = resolved.span_recipes[spec.start_bar]
-    texture = spec.texture
-    assert texture is not None and (texture.phrase_index, texture.drawn_at_bar) == (
+    texture = texture_of(spec=spec)
+    assert (texture.phrase_index, texture.drawn_at_bar) == (
         sr.phrase_index, spec.start_bar) and len(texture.holder_by_bar) == spec.bars, (
         f"the pedal span at bar {spec.start_bar} must carry its planned holder per bar, drawn at the render's "
         f"phrase index {sr.phrase_index} and start bar {spec.start_bar}: texture {texture!r}. A span list that "
         f"changed between plan and render (a span inserted, split, moved or reordered after plan_texture) "
         f"re-indexes every later span")
-    roles = texture_roles(spec=spec)
-    runner_inst = scoring.assignments[roles.fig_voice]
-    holder_inst = scoring.assignments[roles.walk_voice]
+    runner_inst = scoring.assignments[texture.runner]
+    holder_inst = scoring.assignments[texture.principal]
     realize_roles = RealizeRoles(
         pos_midi=key_pos_midi(key=spec.from_key), inst_high=runner_inst.sounding_high,
     )
@@ -90,7 +90,7 @@ def _build_span_ctx(
     locus = span_locus(spec=spec, phrase_index=sr.phrase_index, base_subdivision=sr.base_subdivision)
     return _SpanCtx(
         spec=spec, recipe_bars=sr, scoring=scoring, bar_length=bar_length, metre=metre,
-        harmonic_grid=harmonic_grid, roles=roles, realize_roles=realize_roles, locus=locus,
+        harmonic_grid=harmonic_grid, texture=texture, realize_roles=realize_roles, locus=locus,
         recipes=resolved.recipes, pedal_pitch=pedal_pitch, holders=texture.holder_by_bar,
     )
 
@@ -113,9 +113,9 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
         else arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
     )
     slot, fig_base_pos = _bar_base_positions(
-        bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
+        bar=bar, fig_voice=sc.texture.runner, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
-        fig_target=sc.spec.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
+        fig_target=sc.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
     )
     recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)
@@ -157,15 +157,17 @@ def _companion_ctx(
 ) -> CompanionCtx:
     """One bar's companion context. The runner is committed FIRST, in `placed`, because the
     walk vetoes its own side against it (`clean_own_side`) -- a companion that could not see
-    the lead would be choosing blind."""
-    holder = sc.roles.walk_voice
+    the lead would be choosing blind. The holder is the planned texture's principal, the UPPER line where the
+    runner does not sit above it (`SpanTexture.runner_above`, S4.5; nvoice_parts.md S76)."""
+    holder = sc.texture.principal
+    is_upper: bool = not sc.texture.runner_above
     return CompanionCtx(
         slot=slot, win_start=bar_start, win_end=bar_end,
         roles=LineRoles(
-            voice=holder, is_upper=holder < sc.roles.fig_voice,
-            partner_voices=(sc.roles.fig_voice,),
+            voice=holder, is_upper=is_upper,
+            partner_voices=(sc.texture.runner,),
         ),
-        placed={sc.roles.fig_voice: tuple(runner_bar)},
+        placed={sc.texture.runner: tuple(runner_bar)},
         carry=token, intensity=intensity,
         seat_hint=sc.pedal_pitch, band=None,
     )
@@ -206,7 +208,7 @@ def realize_span(
         spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid,
     )
-    raw: RawVoices = {sc.roles.fig_voice: [], sc.roles.walk_voice: []}
+    raw: RawVoices = {sc.texture.runner: [], sc.texture.principal: []}
     run_ordinal = 0
     # The holder's memory, threaded bar to bar so a WALKING companion actually walks: each
     # bar's chord tone is chosen nearest the previous one. Seeded with the planned pedal
@@ -217,25 +219,25 @@ def realize_span(
             sc=sc, bar=spec.start_bar + bar_idx, bar_idx=bar_idx, run_ordinal=run_ordinal,
             token=token,
         )
-        raw[sc.roles.fig_voice].extend(runner_bar)
-        raw[sc.roles.walk_voice].extend(holder_bar)
+        raw[sc.texture.runner].extend(runner_bar)
+        raw[sc.texture.principal].extend(holder_bar)
         if holder_bar:
             token = replace(token, low_seat=holder_bar[-1][2])
         run_ordinal += n_runs
     notes = emit_span(
         raw=raw, harmonic_grid=harmonic_grid, scoring=scoring, spec=spec, bar_length=bar_length,
-        runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice, pedal_pitch=sc.pedal_pitch,
+        runner_voice=sc.texture.runner, holder_voice=sc.texture.principal, pedal_pitch=sc.pedal_pitch,
         walk_bars=tuple(spec.start_bar + i for i, h in enumerate(sc.holders) if h != HOLDER_DRONE),
     )
     # The seam against the previous span's close is LOGGED, never vetoed: `seam_faults` reads a pedal close only,
     # and the checker's `parallel_perfect` warning is the backstop (prelude_voices.md S4.7 "One seam carry").
     for fault in seam_faults(
-        notes=notes, carry=carry, runner_voice=sc.roles.fig_voice, holder_voice=sc.roles.walk_voice,
+        notes=notes, carry=carry, runner_voice=sc.texture.runner, holder_voice=sc.texture.principal,
     ):
         _LOG.warning("realizer cross-span seam parallel at onset %s: %s", fault.onset, fault.detail)
     tracer.trace_decision(
         f"L2v realizer VM gather bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: F.arpeggio (v{sc.roles.fig_voice}) over held pedal degree "
-        f"{spec.pedal_degree} (v{sc.roles.walk_voice})"
+        f"{spec.from_key}: F.arpeggio (v{sc.texture.runner}) over held pedal degree "
+        f"{spec.pedal_degree} (v{sc.texture.principal})"
     )
     return notes, EMPTY_COMPANION_STATE

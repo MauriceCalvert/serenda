@@ -42,10 +42,11 @@ class FigurationSpec:
     # stood here -- "8 over the cap" -- was stale: the module sits well under the cap, S1.0 C5.)
     # Which PART runs the figure this span (finding #0072, the BWV 856 trade; nvoice_parts.md S4.1, K3): its
     # bars' owner in the plan's owner schedule, stamped by the spun Forms' span builders (device_isa,
-    # prelude_arch), a part index in the formation's part order (= the voice). The part rides its RANK of the
-    # layout (register.span_frame.span_roles): the top seat runs the fast figure HIGH over a slow melodic line
-    # below, the register bass seat runs it LOW under one above. None on the Forms that plan no owner schedule
-    # (periodic, canon, solo line, the chromatic panels), whose figure rides the top seat.
+    # prelude_arch), a part index in the formation's part order (= the voice). The texture plan seats it as the
+    # span's RUNNER (planner.texture_plan; its principal and the side between them are the formation's, K5): the
+    # upper part runs the fast figure HIGH over a slow melodic line below, the foundation runs it LOW under one
+    # above. None on the Forms that plan no owner schedule (periodic, canon, solo line, the chromatic panels),
+    # whose figure rides the top seat.
     lead_part:    "int | None" = None
     # The per-SPAN figure family (genre_taxonomy.md Phase 4, the sectional Form):
     # each block of a sectional piece carries its OWN idiom, so the figure family

@@ -47,14 +47,13 @@ from __future__ import annotations
 from typing import AbstractSet, Iterable, Mapping, Sequence
 
 import nvoice_preregistration as pre
-from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
-from common.voice_layout import VoiceLayout, from_scoring
+from common.domain import FigurationSpec, FormalPlan, ResolvedBrief
 from composition_model.device_schedule_geometry import piece_total_bars, recipes, tiled_blocks
 from composition_model.device_schedule_model import _SOLO_DEVICE, DeviceScheduleModel
 from composition_model.device_schedule_solo import solo_lead_part
 from nvoice_plan_blocks import device_blocks, head_clock
 from nvoice_plan_read import DONE, Item, PlanRead, tally
-from register.span_frame import span_roles
+from register.span_frame import texture_of
 from texture_grammar_stats import share
 
 ARTEFACT = "solo.yaml"
@@ -77,10 +76,11 @@ def solo_blocks(bars: Iterable[int]) -> list[tuple[int, int]]:
     return [(first, last) for first, last in runs]
 
 
-def walk_seat(*, spec: FigurationSpec, bar: int, layout: VoiceLayout) -> dict[str, int]:
-    """`{bar, voice, midi}`: the span's walk voice and its DP seat at `bar` (its first window's lane), as the
-    spun seat reads it. Read for a block's NEIGHBOURS only: a solo bar's walk is tacet and has no seat (S1.4 B3)."""
-    walk = span_roles(spec=spec, layout=layout).walk_voice
+def walk_seat(*, spec: FigurationSpec, bar: int) -> dict[str, int]:
+    """`{bar, voice, midi}`: the span's walk voice (its planned texture's principal, `texture_of`) and its DP seat
+    at `bar` (its first window's lane), as the spun seat reads it. Read for a block's NEIGHBOURS only: a solo bar's
+    walk is tacet and has no seat (S1.4 B3)."""
+    walk = texture_of(spec=spec).principal
     lanes = spec.gait_variant.lanes if spec.gait_variant is not None else None
     lane = None if lanes is None else lanes.get(walk, {}).get((bar, 0))
     assert lane is not None, (
@@ -91,7 +91,7 @@ def walk_seat(*, spec: FigurationSpec, bar: int, layout: VoiceLayout) -> dict[st
     return {"bar": bar, "voice": walk, "midi": lane.target}
 
 
-def neighbour(*, bar: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec], layout: VoiceLayout,
+def neighbour(*, bar: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec],
               voice: int) -> tuple[dict[str, int] | None, str | None]:
     """The walk seat beside a block and why it does NOT enter the reach (None when it does)."""
     if not 1 <= bar <= plan.total_bars:
@@ -103,12 +103,11 @@ def neighbour(*, bar: int, plan: FormalPlan, covering: Mapping[int, FigurationSp
         return None, CADENCE
     if spec.spun_cell is None:
         return None, PEDAL
-    seat = walk_seat(spec=spec, bar=bar, layout=layout)
+    seat = walk_seat(spec=spec, bar=bar)
     return seat, (None if seat["voice"] == voice else OTHER_WALK_VOICE)
 
 
-def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec],
-              layout: VoiceLayout) -> dict[str, object]:
+def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int, FigurationSpec]) -> dict[str, object]:
     """One unaccompanied passage: its bars, the voice it rests, both neighbours and the reach."""
     assert all(f.texture is not None and f.gait_variant is not None and f.gait_variant.lanes is not None
                for f in (covering[bar] for bar in range(first, last + 1))), (
@@ -129,8 +128,8 @@ def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int,
         f"lane for it -- since S1.4 B3 the register plan leaves a tacet walk None in the script and "
         f"attach_register_plan stamps a TACET bar no lane; fix the register plan (planner.register_script_costs), "
         f"never read a lane on a T bar")
-    before, before_why = neighbour(bar=first - 1, plan=plan, covering=covering, layout=layout, voice=voices[0])
-    after, after_why = neighbour(bar=last + 1, plan=plan, covering=covering, layout=layout, voice=voices[0])
+    before, before_why = neighbour(bar=first - 1, plan=plan, covering=covering, voice=voices[0])
+    after, after_why = neighbour(bar=last + 1, plan=plan, covering=covering, voice=voices[0])
     why = next((f"{side}_{cause}" for side, cause in ((BEFORE, before_why), (AFTER, after_why)) if cause), None)
     reach = None if why or before is None or after is None else abs(after["midi"] - before["midi"])
     return {"start": first, "end": last, "bars": last - first + 1, "dropped_voice": voices[0],
@@ -138,8 +137,7 @@ def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int,
             "seat_after": after, "after_reason": after_why, "reentry_reach": reach, "reentry_null": why}
 
 
-def solo_row(*, plan: FormalPlan, scoring: Scoring, named: AbstractSet[int],
-             device: AbstractSet[int]) -> dict[str, object]:
+def solo_row(*, plan: FormalPlan, named: AbstractSet[int], device: AbstractSet[int]) -> dict[str, object]:
     """The plan's solo columns: what the render hears alone, set beside what HEAD names and built."""
     covering = {bar: f for f in plan.figurations for bar in range(f.start_bar, f.start_bar + f.bars)}
     assert len(covering) == sum(f.bars for f in plan.figurations), "plan_census_solo: figuration spans overlap"
@@ -148,10 +146,9 @@ def solo_row(*, plan: FormalPlan, scoring: Scoring, named: AbstractSet[int],
         "planner.texture_plan, and the render reads its tacet seats")
     heard = {bar for f in plan.figurations if f.texture is not None and f.texture.runner_alone
              for bar in range(f.start_bar, f.start_bar + f.bars)}
-    layout = from_scoring(scoring=scoring)
     return {"total_bars": plan.total_bars, "solo_drawn": bool(device), "solo_bars": len(heard),
             "named_off_render": sorted(set(named) ^ heard), "device_off_render": sorted(set(device) ^ heard),
-            "blocks": [block_row(first=first, last=last, plan=plan, covering=covering, layout=layout)
+            "blocks": [block_row(first=first, last=last, plan=plan, covering=covering)
                        for first, last in solo_blocks(heard)]}
 
 
@@ -172,8 +169,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         f"formation)")
     device = {bar for start, bars, dev in device_blocks(read, clock=head_clock(devices=recipes().devices)).blocks
               if dev == _SOLO_DEVICE for bar in range(start, start + bars)}
-    row = solo_row(plan=read.plan, scoring=read.scoring, named=named_solo_bars(brief=read.brief, plan=read.plan),
-                   device=device)
+    row = solo_row(plan=read.plan, named=named_solo_bars(brief=read.brief, plan=read.plan), device=device)
     return [{"genre": read.genre, "seed": read.seed, "key": read.brief.home_key,
              "lead_role": read.scoring.formation.label_of(
                  solo_lead_part(brief=read.brief, formation=read.scoring.formation)), **row}]

@@ -29,7 +29,7 @@ from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
 from realizer.spun_request import SecondVoice, SecondVoiceRequest, SpunSpanRender
-from register.span_frame import texture_roles
+from register.span_frame import texture_of
 from tracer import NULL_TRACER, Tracer
 
 
@@ -155,7 +155,7 @@ def _render_spun_dialogue_span(
 
 
 def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int, int], WindowLane]:
-    """The span's walk voice's lanes -- the peer IS the walk voice. Every spun span is stamped since S1.1a
+    """The span's walk voice's lanes -- the peer IS the walk voice, the planned texture's principal. Every spun span is stamped since S1.1a
     (prelude_voices.md S10), so a span with no lane door, or none for its walk voice, is refused."""
     gv = spec.gait_variant
     assert gv is not None and gv.lanes is not None, (
@@ -163,7 +163,7 @@ def _walk_lanes(*, spec: FigurationSpec, scoring: Scoring) -> Mapping[tuple[int,
         f"{'no gait variant' if gv is None else 'no lane door (lanes None)'}: its moving peer has no planned "
         f"window. The genre declares `register_slice:` so the planner draws its frame, and attach_register_plan "
         f"stamps the lanes -- never render the peer lane-less.")
-    walk = texture_roles(spec=spec).walk_voice
+    walk = texture_of(spec=spec).principal
     assert walk in gv.lanes, (
         f"the spun_dialogue span at bar {spec.start_bar}: the lane door holds voices {sorted(gv.lanes)} but not "
         f"its walk voice v{walk} -- the lane stamp (attach_register_plan) covers every spun bar's walk voice; "

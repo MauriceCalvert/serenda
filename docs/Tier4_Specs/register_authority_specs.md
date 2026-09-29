@@ -43,6 +43,10 @@ governance — binding), §12 (risk register); `way_of_working.md`; this file's 
 (`SEED_AXIS_REGISTER_SALT = 617`, `HULL_BLEND_K`, `HULL_MIN_POPULATION`),
 `checker.piece_checker_crossing` (the body-scoped pair selector), `Scoring.voice_bodies()`,
 `Scoring.voice_capabilities()`, `theory.metre.bar_length`, `theory.grid_harmony.slot_at`.
+*(Since the N-voice parts core's K5, `nvoice_parts.md` S10.6 items 52-60: `SpanRoles` / `span_roles` are
+retired -- a span is read through its planned texture, `register.span_frame.texture_of` (runner, principal and
+`SpanTexture.runner_above`, the side), or before the texture is planned through `FigurationSpec.lead_part` --
+and the ledger's order pairs are `Formation.order_pairs()`, not `Scoring.voice_bodies()`.)*
 
 **Build order** (design §9 + §9.1.2 resequencing):
 
@@ -263,7 +267,7 @@ class SeamRow:
     boundary: Fraction   # anchored at the EVENT onset, not the barline
     seam_type: str       # in REGISTER_EVENT_KINDS
     voice: int | None    # reach/compass: the voice; order: None
-    pair: tuple[int, int] | None   # order rows only; shared-body pairs only
+    pair: tuple[int, int] | None   # order rows only, (upper, lower); line_line: Formation.order_pairs() only
     proof: str           # "geometry" | "solver"
     exit_mode: str       # "pinned" | "hull"
     bound: int           # reach: per-type bound (entry = the continuation bound; continuation =
@@ -274,8 +278,12 @@ class SeamRow:
     window: int = 0                # order rows: the chord window (0 = the bar's first)
 ```
 
-Row POLICY per pair class from `Scoring.voice_bodies()` (design §4.2): distinct-body pairs
-get NO order row. Canon: §4.7.
+Row POLICY per pair class (design §4.2; `nvoice_parts.md` §5.1-§5.2, the parts core's K5): a `line_line`
+order row only for an ORDER pair, `Formation.order_pairs()` (adjacent parts in a body's declared order, upper
+first), so distinct-body pairs get NO line_line row. The `principal_runner` rows (and the A1 clearance hook)
+stay on every spun span's runner/principal pair whatever its pair class, oriented by the planned texture's side
+(`SpanTexture.runner_above`): their shared-body gate waits for K7's home-window geometry (`nvoice_parts.md`
+S10.6 item 52). Canon: §4.7.
 
 ### 4.2 The frame draw — `src/planner/register_frame_draw.py`
 
@@ -320,8 +328,9 @@ def classify_events(*, figurations: Sequence[FigurationSpec],
                     total_bars: int, bar_length: Fraction) -> tuple[RegisterEvent, ...]
 ```
 
-Fixed derivations (design §4.2): carriage from `lead_voice`/`treatment`/`exchange_at`/
-`SpanRoles`, and (A7, prelude_voices.md S1.4 B2) from the adjacent spans' planned-texture seats
+Fixed derivations (design §4.2): carriage from `lead_voice`/`treatment`/`exchange_at`, a figuration
+span's planned runner (`span_frame.texture_of`; `SpanRoles` until the parts core's K5), and (A7,
+prelude_voices.md S1.4 B2) from the adjacent spans' planned-texture seats
 (`FigurationSpec.texture`, stamped by `planner.texture_plan`); dominant-prep swap from the GRID's
 prep stamps (never `harmonic_progression`); a `span_frame.handover_bars` carrier swap = `entry`,
 never `exchange`; a voice back from a tacet = `entry` (A7, `tacet_reentries`); gather = the close's
@@ -915,8 +924,8 @@ Non-`exchange` kinds have `before == after` per voice.
 
 | # | source & condition | kind | onset | carriage |
 |---|---|---|---|---|
-| A1 | `FigurationSpec` span with `spun_develop ∈ {descend, ascend}` | `sequence_walk` | `(start_bar-1)·bl` | `{fig_voice:(fam,fam)}` — the marching rosalia; planned displacement = `(bars-1) × rosalia_step` |
-| A2 | boundary `fg_i→fg_{i+1}` where `span_roles(fg).fig_voice` differs AND `(start_bar_{i+1}-1) ∈ handover_bars` | `entry` | boundary onset | incoming `fig_voice:("fig:"+new_family, "fig:"+new_family)` — `before == after` (`entry` is non-exchange, so the domain assert forbids a permuting carriage; the KIND, not the carriage, marks the swap); the carrier-swap rest is the breath (design §4.2: a `handover_bars` swap = `entry`, never `exchange`) |
+| A1 | `FigurationSpec` span with `spun_develop ∈ {descend, ascend}` | `sequence_walk` | `(start_bar-1)·bl` | `{runner:(fam,fam)}` (the span's planned runner, `span_frame.texture_of`) — the marching rosalia; planned displacement = `(bars-1) × rosalia_step` |
+| A2 | adjacent boundary `fg_i→fg_{i+1}` where the carrier changes (`span_frame.carrier_changes`: the two spans' `lead_part`s differ, since the parts core's K5); every adjacent pair counts, a spun span into a pedal as much as a spun->spun `handover_bars` swap (S1.0 C28) | `entry` | boundary onset | the incoming span's planned runner `runner:("fig:"+new_family, "fig:"+new_family)` — `before == after` (`entry` is non-exchange, so the domain assert forbids a permuting carriage; the KIND, not the carriage, marks the swap); the carrier-swap rest is the breath (design §4.2: a `handover_bars` swap = `entry`, never `exchange`) |
 | A3 | `EntrySpec` (imitative) | `entry` | `(bar-1)·bl + (delay or 0)` | `{lead_voice:("subject", "subject")}` — `before == after` (non-exchange; the KIND marks the new statement); the pre-entry rest is the breath |
 | A4 | `EpisodeSpec` with `exchange_at is None` | `sequence_walk` | `(start_bar-1)·bl` | `{lead_voice:(m,m), follower:(m,m)}`; planned displacement = `repetition_count × transposition_interval` (diatonic steps) |
 | A5 | `EpisodeSpec` with `exchange_at not None` | `exchange` | onset of rep `exchange_at` = `(start_bar-1)·bl + exchange_at × (bars/repetition_count)·bl` | permutation: `{lead_voice:("epi_lead","epi_follow"), follower:("epi_follow","epi_lead")}` — `before ≠ after` (design §4.2: the mapping IS the row, never a swap flag) |
@@ -924,9 +933,10 @@ Non-`exchange` kinds have `before == after` per voice.
 | A7 | boundary `fg_i→fg_{i+1}` (adjacent) where a voice `fg_i.texture` seats T SOUNDS in `fg_{i+1}.texture` — a voice back from a D.solo's tacet (prelude_voices.md S4.5 Events, S1.4 B2) | `entry` | boundary onset | one event per re-entering voice: `{voice:(m,m)}`, `m` its seat's material in `fg_{i+1}` (`SEAT_MATERIALS`); never the runner, which is never scripted: a voice back from a tacet that takes the figure is a carrier change, entered once by A2 (the S4.4 next-runner rule, withdrawn 2026-09-24, no longer makes this vacuous); the tacet is the breath. Both spans must carry a planned texture (L021) |
 
 Fixed derivations (design §4.2, verified against the domain map):
-- **carriage source**: `FigurationSpec.lead_part`→`SpanRoles.fig_voice`/`walk_voice`
-  (`span_roles(spec=…, layout=from_scoring(scoring=…))`; the owner part, a part index, `lead_role` until the
-  parts core's K3); `EntrySpec.lead_voice`/`treatment`;
+- **carriage source**: a figuration span's planned texture, `runner`/`principal` (`span_frame.texture_of`,
+  stamped by `planner.texture_plan` from the span's `FigurationSpec.lead_part`, the owner part; `lead_role` until
+  the parts core's K3, `SpanRoles.fig_voice`/`walk_voice` over `span_roles` until its K5), the carrier comparison
+  over the spans' `lead_part`s; `EntrySpec.lead_voice`/`treatment`;
   `EpisodeSpec.lead_voice`/`exchange_at`; A7 reads the adjacent spans' `FigurationSpec.texture` seats
   (S1.4 B2). No `harmonic_progression` read.
 - **dominant-prep leader swap** reads `slot.is_dominant_prep` via `slot_at(grid, onset)` (NOT

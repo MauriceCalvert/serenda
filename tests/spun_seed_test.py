@@ -18,14 +18,12 @@ from common.domain import FigurationSpec, GestureCell, Note, Scoring
 from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
-from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.seam_carry import empty_carry
 from realizer.spun_leapbass import _move_class, _render_spun_leapbass_span
 from realizer.spun_request import SpunSpanRender
 from realizer.spun_suspension import _render_spun_suspension_span
 from register.skeleton import key_midi_pos
-from register.span_frame import span_roles
 
 _BAR: Fraction = Fraction(1)
 _CELL: GestureCell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
@@ -42,8 +40,7 @@ def _span(*, family: str) -> FigurationSpec:
     laned on C3 in a window as wide as both hands' compass, root-pinned and seated as the planner stamps them."""
     variant = a_variant(register_targets=(72, 72))
     spec = replace(a_figuration_spec(bars=2, gait_variant=variant), figure_family=family, spun_cell=_CELL)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
-    lanes = {roles.walk_voice: {(bar, 0): WindowLane(target=_C3, lo=29, hi=89, derived=False) for bar in (1, 2)}}
+    lanes = {_WALK: {(bar, 0): WindowLane(target=_C3, lo=29, hi=89, derived=False) for bar in (1, 2)}}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
     return a_textured(spec=pinned, scoring=_SCORING)

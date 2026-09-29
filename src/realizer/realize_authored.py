@@ -24,6 +24,7 @@ from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_PEDAL
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.domain_span_texture import seated_texture
+from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.seat_targets_load import piece_seat_targets
 from realizer.companion_state import NO_SEED
 from realizer.realize_companion_draw import planned_holders
@@ -32,7 +33,7 @@ from realizer.realize_plan import ResolvedPlan, build_resolved_plan, span_locus
 from realizer.realize_recipe import MinedFigureRecipe, RecipeEvidence
 from realizer.realize_span import realize_span
 from realizer.seam_carry import empty_carry
-from register.span_frame import seat_target, span_roles
+from register.span_frame import seat_target
 from tracer import NULL_TRACER, Tracer
 
 # The probe's authored broken-chord figure. It has no slice, so these are STATED: a semiquaver
@@ -65,14 +66,18 @@ def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[Figuration
         base_subdivision=_ARPEGGIO_SUBDIVISION,
     )
     recipe = resolved.span_recipes[claimed.start_bar]
-    roles = span_roles(spec=claimed, layout=voice_layout.from_scoring(scoring=scoring))
     seats = piece_seat_targets(name=_SEAT_TARGETS, scoring=scoring)
-    targets = (seat_target(seats=seats, part=roles.fig_voice, runner=roles.fig_voice),
-               seat_target(seats=seats, part=roles.walk_voice, runner=roles.fig_voice))
+    # The probe plans no owner schedule: its figure rides the top seat (S10.6 item 35), its principal the
+    # formation's beside it, on the side the formation gives (S4.5).
+    runner: int = voice_layout.from_scoring(scoring=scoring).top
+    principal: int = scoring.formation.principal_of(runner)
+    side: str = scoring.formation.partner_side(runner, principal)
+    targets = (seat_target(seats=seats, part=runner, above_runner=False),
+               seat_target(seats=seats, part=principal, above_runner=side == SIDE_ABOVE))
     locus = span_locus(spec=claimed, phrase_index=recipe.phrase_index, base_subdivision=recipe.base_subdivision)
     return replace(claimed, texture=seated_texture(
-        runner=roles.fig_voice, principal=roles.walk_voice, family=FIGURE_FAMILY_PEDAL, runner_target=targets[0],
-        principal_target=targets[1],
+        runner=runner, principal=principal, family=FIGURE_FAMILY_PEDAL, runner_target=targets[0],
+        principal_target=targets[1], runner_above=side == SIDE_BELOW,
         cause=OWNER_CAUSE_PEDAL, principal_tacet=False, holder_by_bar=planned_holders(locus=locus, bars=claimed.bars),
         phrase_index=recipe.phrase_index, drawn_at_bar=claimed.start_bar)), resolved
 

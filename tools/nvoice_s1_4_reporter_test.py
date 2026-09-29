@@ -69,16 +69,18 @@ def _w(target: int) -> BarWindow:
 
 
 def _span(*, start: int, runner: int, principal: int, tacet: bool = False, spun: bool = False) -> FigurationSpec:
-    """A two-bar span: *runner* on the figure, *principal* the peer -- or, *tacet*, resting as a D.solo's does."""
-    cause, targets = "solo" if tacet else "spin", a_seat_targets()
+    """A two-bar span: *runner* on the figure, *principal* the peer -- or, *tacet*, resting as a D.solo's does. The
+    runner sits above its principal when it is the lower part index: the side `Formation.partner_side` gives a
+    two-part keyboard, whose body order is its part order."""
+    cause, targets, above = "solo" if tacet else "spin", a_seat_targets(), runner < principal
     seats_ = (SeatRole(part=runner, role="R", klass="runner", material="figure", cause=cause,
-                       target=seat_target(seats=targets, part=runner, runner=runner)),
+                       target=seat_target(seats=targets, part=runner, above_runner=False)),
               SeatRole(part=principal, role="T" if tacet else "C", klass="principal",
                        material=SEAT_MATERIAL_REST if tacet else "peer", cause=cause,
-                       target=seat_target(seats=targets, part=principal, runner=runner)))
+                       target=seat_target(seats=targets, part=principal, above_runner=not above)))
     texture = SpanTexture(seats=tuple(sorted(seats_, key=lambda seat: seat.part)),
                           principal_family=FIGURE_FAMILY_DIALOGUE,
-                          strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])
+                          strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2], runner_above=above)
     return dataclasses.replace(a_figuration_spec(start_bar=start, bars=2), figure_family=FIGURE_FAMILY_DIALOGUE,
                                texture=texture, spun_cell=CELL if spun else None)
 

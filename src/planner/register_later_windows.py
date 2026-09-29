@@ -17,7 +17,7 @@ from common.domain_register import BarWindow, RegisterScript
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import SpanRoles, texture_roles
+from register.span_frame import texture_of
 from register.support_seat import pair_seats_at
 
 
@@ -32,17 +32,18 @@ def with_later_windows(*, script: RegisterScript, figurations: list[FigurationSp
     for spec in figurations:
         if spec.spun_cell is None:
             continue
-        later.update(_span_later(script=script, spec=spec, roles=texture_roles(spec=spec),
-                                 grid=grid, scoring=scoring, bar_length=bar_length))
+        later.update(_span_later(script=script, spec=spec, grid=grid, scoring=scoring, bar_length=bar_length))
     return replace(script, later=later)
 
 
-def _span_later(*, script: RegisterScript, spec: FigurationSpec, roles: SpanRoles, grid: HarmonicGrid,
+def _span_later(*, script: RegisterScript, spec: FigurationSpec, grid: HarmonicGrid,
                 scoring: Scoring, bar_length: Fraction) -> dict[tuple[int, int, int], BarWindow]:
-    """One spun span's later windows: in each split bar the principal (the walk voice) has a first
-    window, the support root the render seats in each later chord window, aimed at that first seat."""
+    """One spun span's later windows: in each split bar the principal (the walk voice, the span's planned
+    texture's, `span_frame.texture_of`) has a first window, the support root the render seats in each later
+    chord window, aimed at that first seat."""
     up, down = cell_reach(spec.spun_cell.intervals)
-    walk = roles.walk_voice
+    texture = texture_of(spec=spec)
+    walk = texture.principal
     total_bars = len(script.bars[walk])
     out: dict[tuple[int, int, int], BarWindow] = {}
     for bar in range(max(spec.start_bar, 1), min(spec.start_bar + spec.bars, total_bars + 1)):
@@ -51,8 +52,8 @@ def _span_later(*, script: RegisterScript, spec: FigurationSpec, roles: SpanRole
         if len(windows) == 1 or first is None:
             continue
         for w, window in enumerate(windows[1:], start=1):
-            _fig, sup = pair_seats_at(slot=window.slot, spec=spec, bar=bar, roles=roles, frame_key=spec.from_key,
-                                      fig_inst=scoring.assignments[roles.fig_voice],
+            _fig, sup = pair_seats_at(slot=window.slot, spec=spec, bar=bar, frame_key=spec.from_key,
+                                      fig_inst=scoring.assignments[texture.runner],
                                       sup_inst=scoring.assignments[walk], up=up, down=down,
                                       sup_target=first.target)
             out[(walk, bar, w)] = BarWindow(target=key_pos_midi(spec.from_key)(sup), lo=first.lo, hi=first.hi)

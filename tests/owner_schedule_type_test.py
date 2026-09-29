@@ -6,16 +6,20 @@ here it must REJECT (E007), beside the valid schedule it must round-trip.
 The owners are PART indices in the formation's part order (K2): 0 is the first part (the soprano-led upper
 part at N=2), 1 the foundation (bass-led). The causes are the closed set `constants_texture.OWNER_CAUSES`,
 the hand-off marks the closed set `constants_texture.HANDOFF_MARKS`. A span names its owner as the same part
-(`FigurationSpec.lead_part`, K3), which leads from the outer seat it occupies (`register.span_frame.span_roles`).
+(`FigurationSpec.lead_part`, K3), which the texture plan seats as the span's RUNNER beside the formation's principal
+of it, on the side the formation gives (`planner.texture_plan.span_texture`; nvoice_parts.md S4.5, K5).
 """
+from dataclasses import replace
+
 import pytest
 
 from common.constants_texture import HANDOFF_MARKS, OWNER_CAUSES
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
+from common.domain_span_texture import SpanTexture
 from common.formation_load import load_formation
+from common.seat_targets_load import load_seat_target_table
 from common.testing.dto_builders import a_figuration_spec
-from common.voice_layout import VoiceLayout, dense
-from register.span_frame import span_roles
+from planner.texture_plan import span_texture
 
 _S: int = 0   # the first part (formation part order)
 _B: int = 1   # the foundation at N=2
@@ -108,36 +112,44 @@ def check_of_bars_keeps_a_change_of_cause_as_a_new_turn_under_the_same_owner() -
                                   OwnerTurn(start=9, bars=1, owner=_S, cause=_SWAP)), same_soprano.turns
 
 
-# ---- the owner part leads its span from the outer seat it occupies (K3: one part, end to end) -----------
+# ---- the owner part runs its span, beside the formation's principal, on the formation's side (K3, K5) ----------
 
-def _fig_voice(*, part: int, layout: VoiceLayout) -> int:
-    """The voice a span led by owner *part* runs its figure on (the span's rank roles)."""
-    return span_roles(spec=a_figuration_spec(lead_part=part), layout=layout).fig_voice
+def _texture(*, formation: str, part: int) -> SpanTexture:
+    """The texture the texture plan seats on a two-bar dialogue span owned by *part* on *formation* (a spin turn)."""
+    f = load_formation(formation)
+    return span_texture(
+        spec=replace(a_figuration_spec(lead_part=part), figure_family="spun_dialogue"),
+        owners=of_bars(first_bar=1, owners=[part, part], causes=[_SPIN, _SPIN]), phrase_index=0, base_subdivision=4,
+        formation=f, seat_targets=load_seat_target_table(name="ear_approved_2v").on(f))
 
 
 @pytest.mark.parametrize("formation", ["keyboard_2", "duo_2"])
-def check_the_first_part_leads_from_the_top_and_the_foundation_from_the_bass(formation: str) -> None:
-    """On a two-part formation the first part's span runs its figure on the TOP seat and the foundation's on
-    the BASS seat -- the parts read off the formation (`first_in_order`, `foundation`), never off the index
-    alone -- and the formation's words for them are the soprano and the bass a trace prints."""
+def check_the_first_part_runs_above_its_principal_and_the_foundation_below(formation: str) -> None:
+    """On a two-part formation the first part's span runs its figure ABOVE its principal (the foundation) and the
+    foundation's BELOW its principal (the first part) -- the parts read off the formation (`first_in_order`,
+    `foundation`), never off the index alone -- and the formation's words for them are the soprano and the bass a
+    trace prints."""
     f = load_formation(formation)
-    layout = dense(voice_count=len(f.parts))
     assert (f.first_in_order(), f.foundation()) == (0, 1), (f.first_in_order(), f.foundation())
-    assert _fig_voice(part=f.first_in_order(), layout=layout) == layout.top
-    assert _fig_voice(part=f.foundation(), layout=layout) == layout.bass
+    top = _texture(formation=formation, part=f.first_in_order())
+    bass = _texture(formation=formation, part=f.foundation())
+    assert (top.runner, top.principal, top.runner_above) == (0, 1, True)
+    assert (bass.runner, bass.principal, bass.runner_above) == (1, 0, False)
     assert (f.label_of(f.first_in_order()), f.label_of(f.foundation())) == ("soprano", "bass")
 
 
-def check_a_part_that_is_neither_first_nor_foundation_leads_no_span() -> None:
-    """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2): it sits on no
-    outer seat, so a span it leads names no rank and is refused by name rather than guessed; the foundation
-    still leads from the bass. The formation names no part past its last."""
+def check_a_part_that_is_neither_first_nor_foundation_is_seated_by_no_target_yet() -> None:
+    """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2). The formation gives it a
+    principal and a side (the foundation, below it), but no owner selector names its seat target -- that derives
+    from its drawn home, which lands with the home windows (K7/T1) -- so a span it owns is refused by name where its
+    texture is seated, rather than guessed; the foundation still runs, below the first part. The formation names no
+    part past its last."""
     f = load_formation("keyboard_3_rh")
-    layout = dense(voice_count=len(f.parts))
     assert (f.first_in_order(), f.foundation()) == (0, 2), (f.first_in_order(), f.foundation())
-    assert _fig_voice(part=f.foundation(), layout=layout) == layout.bass, "the foundation still leads"
-    with pytest.raises(AssertionError, match="sits on neither outer seat"):
-        _fig_voice(part=1, layout=layout)
+    bass = _texture(formation="keyboard_3_rh", part=f.foundation())
+    assert (bass.runner, bass.principal, bass.runner_above) == (2, 0, False), "the foundation still runs"
+    with pytest.raises(AssertionError, match="name no target for part 1 .*an inner part"):
+        _texture(formation="keyboard_3_rh", part=1)
     with pytest.raises(AssertionError, match="there is no part 3"):
         f.label_of(3)
 

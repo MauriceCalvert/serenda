@@ -59,6 +59,7 @@ from common import voice_layout
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript
 from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
+from common.domain_span_texture import SpanTexture
 from nvoice_plan_read import DONE, PlanRead, raised_at
 from plan_census_seats import tacet
 from planner.plan_invariants_register import validate_register_plan
@@ -74,7 +75,7 @@ from planner.register_script_solve import assemble_script, solve_placements
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import texture_of
 from register.support_seat import pair_seats, pair_seats_at, support_seats
 from theory.grid_harmony import slot_at
 
@@ -89,9 +90,10 @@ _A1_ROW = re.compile(rf"{PAIR_CLASS_PRINCIPAL_RUNNER} v(\d+)/v(\d+) bar (\d+) w(
 
 @dataclasses.dataclass(frozen=True)
 class WalkBar:
-    """One spun walk bar: its span's spec and roles, its first chord window's slot, its span's runner roots."""
+    """One spun walk bar: its span's spec and planned texture (the walk its principal, the figure its runner), its
+    first chord window's slot, its span's runner roots."""
     spec: FigurationSpec
-    roles: SpanRoles
+    texture: SpanTexture
     slot: HarmonicSlot
     runners: Mapping[tuple[int, int], int]
     n_windows: int
@@ -118,24 +120,22 @@ class Solves:
 
 def walk_bars(plan: FormalPlan, scoring: Scoring) -> dict[int, WalkBar]:
     """Every bar of every spun span (`spun_cell` set) -- the bars whose walk the render seats against a runner."""
-    layout = voice_layout.from_scoring(scoring=scoring)
     out: dict[int, WalkBar] = {}
     for spec in (spec for spec in plan.figurations if spec.spun_cell is not None):
-        roles = span_roles(spec=spec, layout=layout)
-        runners = runner_roots(spec=spec, roles=roles, scoring=scoring, grid=plan.harmonic_grid,
-                               bar_length=plan.bar_length)
+        texture = texture_of(spec=spec)
+        runners = runner_roots(spec=spec, scoring=scoring, grid=plan.harmonic_grid, bar_length=plan.bar_length)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             windows = bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)
             slot = slot_at(grid=plan.harmonic_grid, onset=(bar - 1) * plan.bar_length)
             assert bar not in out and slot == windows[0].slot, (
                 f"S1.3 reporter: spun bar {bar} is claimed twice, or its first chord window is not the slot "
                 f"_figuration_bars reads -- the walk bars are not one chain")
-            out[bar] = WalkBar(spec=spec, roles=roles, slot=slot, runners=runners, n_windows=len(windows))
+            out[bar] = WalkBar(spec=spec, texture=texture, slot=slot, runners=runners, n_windows=len(windows))
     return out
 
 
 def a1_hook(walk: WalkBar, *, bar: int, plan: FormalPlan, scoring: Scoring) -> Hook:
-    return principal_runner_hook(spec=walk.spec, roles=walk.roles, scoring=scoring, bar=bar, grid=plan.harmonic_grid,
+    return principal_runner_hook(spec=walk.spec, scoring=scoring, bar=bar, grid=plan.harmonic_grid,
                                  bar_length=plan.bar_length, runners=walk.runners)
 
 
@@ -143,7 +143,7 @@ def render_set_walk(walk: WalkBar, *, bar: int, scoring: Scoring) -> tuple[tuple
     """DIAGNOSTIC: (candidates, home seat, windows) of a spun walk bar on the render's compass set -- `support_seats`
     at its first chord window, windowed by `seat_windows` at `_DEFAULT_REACH`, the walk home clamped into it by
     `voice_candidates`' own `clamped_home` -- the widening S1.3 rejected."""
-    inst = scoring.assignments[walk.roles.walk_voice]
+    inst = scoring.assignments[walk.texture.principal]
     candidates = tuple(midi for _octave, midi in support_seats(slot=walk.slot, frame_key=walk.spec.from_key,
                                                                sup_inst=inst, bar=bar))
     home = clamped_home(home_centre=walk_home_centre(spec=walk.spec), reach=_DEFAULT_REACH, candidates=candidates)
@@ -151,7 +151,7 @@ def render_set_walk(walk: WalkBar, *, bar: int, scoring: Scoring) -> tuple[tuple
 
 
 def _walk_of(span: DPSpan, walk: WalkBar) -> tuple[int, int]:
-    bar, voice = span.bars[0], walk.roles.walk_voice
+    bar, voice = span.bars[0], walk.texture.principal
     assert span.bars == (bar,) and span.voices == (voice,) and span.admissible is not None, (
         f"S1.3 reporter: HEAD's span at bar {bar} seats {span.voices} over {span.bars} with hook {span.admissible}, "
         f"not the walk v{voice} of one bar under C29's apex hook -- register_script_costs._figuration_bars moved")
@@ -318,11 +318,11 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
     plan, scoring, walk = got.read.plan, got.read.scoring, got.walks[bar]
     assert plan is not None and scoring is not None and scoring.formation is not None
     assert plan.register_script is not None
-    roles, spec, voice = walk.roles, walk.spec, walk.roles.walk_voice
+    texture, spec, voice = walk.texture, walk.spec, walk.texture.principal
     (up, down), midi = cell_reach(spec.spun_cell.intervals), key_pos_midi(spec.from_key)
     seat = dict(slot=bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)[w].slot, spec=spec,
-                bar=bar, roles=roles, frame_key=spec.from_key, up=up, down=down,
-                fig_inst=scoring.assignments[roles.fig_voice], sup_inst=scoring.assignments[voice])
+                bar=bar, frame_key=spec.from_key, up=up, down=down,
+                fig_inst=scoring.assignments[texture.runner], sup_inst=scoring.assignments[voice])
     fig, render = (midi(pos) for pos in pair_seats(**seat, w=w))
     lanes = {name: lane(solved.script, voice=voice, bar=bar, w=w, plan=plan) for name, solved in got.by_name.items()}
     picks = {name: None if got_lane is None else midi(pair_seats_at(**seat, sup_target=got_lane.target)[1])
@@ -340,7 +340,7 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
         ("sounding_moved", picks[name] is not None and picks[name] != render),
         ("edge", None if w or lanes[name] is None else lanes[name].target not in head_cands))}
     return {"bar": bar, "window": w, "n_windows": walk.n_windows, "span_start": spec.start_bar,
-            "lead_role": scoring.formation.label_of(spec.lead_part), "walk_voice": voice, "fig_voice": roles.fig_voice,
+            "lead_role": scoring.formation.label_of(spec.lead_part), "walk_voice": voice, "fig_voice": texture.runner,
             "solo": tacet(spec),
             "runner_root": walk.runners[(bar, w)], "fig_parity": fig == walk.runners[(bar, w)],
             "head_seat": head.target, "head_lo": head.lo, "head_hi": head.hi, "render_seat": render,

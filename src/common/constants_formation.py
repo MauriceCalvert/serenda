@@ -47,6 +47,10 @@ TACET_CAUSES: frozenset[str] = frozenset({"solo", "entry", "breath"})
 # The pair relation (nvoice_parts.md S5.1): the one body test in the tree.
 PAIR_SHARED: str = "shared"
 PAIR_DISTINCT: str = "distinct"
+# The side a partner sits on relative to a runner (nvoice_parts.md S4.5, `Formation.partner_side`): above or below;
+# `free` (overlapping home windows between bodies) is T1's and returned by nothing before it.
+SIDE_ABOVE: str = "above"
+SIDE_BELOW: str = "below"
 
 # A ruled hand span belongs only to a body of at least this many parts (R8: three- and four-part keyboards).
 HAND_SPAN_MIN_PARTS: int = 3

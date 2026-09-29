@@ -5,8 +5,8 @@ state spin, and render seam 3b hardcoded `n.voice == 0`; because every solo span
 soprano-led, keeping voice 0 happened to keep the FIGURE. Change one without the other and the
 solo keeps the WALK instead -- an unaccompanied accompaniment. These check the pair moves
 together: the ISA seats the figure on the drawn register, and the solo sounds the span's runner
-(the texture planner seats the other voice T from the span's roles, S1.0 C7, and the render renders the
-runner alone, S1.4 B1) rather than a constant voice.
+(the texture planner seats the span's lead part as its runner and the other voice T, S1.0 C7 and the parts
+core's K5, and the render renders the runner alone, S1.4 B1) rather than a constant voice.
 
 The drawn register now reaches the ISA as the device's slice of the planner's owner schedule
 (planner.device_schedule_owner, prelude_voices.md S4.4), one owner PART per bar (K3: the parts the schedule
@@ -32,7 +32,7 @@ from device_schedule.device_schedule_device_isa import _spin, realise_device
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from device_schedule.device_schedule_plan_tree_op import op_line
 from planner.texture_plan import plan_texture
-from register.span_frame import span_roles
+from register.span_frame import texture_of
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 _WALK: tuple[int, ...] = (1, 4)
@@ -56,18 +56,18 @@ def _solo_recipe() -> DeviceRecipe:
 
 
 def check_a_bass_led_solo_seats_the_figure_on_the_LOWER_voice() -> None:
-    """The whole point: a bass owner slice must move the FIGURE, not merely relabel the span.
-    span_roles must resolve fig_voice to the layout's bass and the vertical sense to False."""
+    """The whole point: a bass owner slice must move the FIGURE, not merely relabel the span. The planned
+    texture must seat its runner on the layout's bass and below its principal (`runner_above` False)."""
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
                   progression=_WALK, owners=_BASS_SLICE, foundation=_FOUNDATION, develop_plan=None)
     assert len(specs) == 1, f"a plain state spin is one span, got {len(specs)}"
     assert specs[0].lead_part == _FOUNDATION
-    roles = span_roles(spec=specs[0], layout=_TWO_VOICE)
-    assert roles.fig_voice == _TWO_VOICE.bass, (
+    texture = texture_of(spec=_planned(_BASS_SLICE)[0])
+    assert texture.runner == _TWO_VOICE.bass, (
         f"a bass-led solo must carry the figure on the layout's bass voice "
-        f"({_TWO_VOICE.bass}), got {roles.fig_voice} -- the solo keeps the runner (fig_voice), so a figure "
+        f"({_TWO_VOICE.bass}), got {texture.runner} -- the solo keeps the runner, so a figure "
         f"left on the top voice would strand the WALK alone")
-    assert roles.fig_is_upper is False
+    assert texture.runner_above is False
 
 
 def check_a_SOPRANO_slice_stays_soprano_led() -> None:
@@ -77,7 +77,8 @@ def check_a_SOPRANO_slice_stays_soprano_led() -> None:
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
                   progression=_WALK, owners=_SOPRANO_SLICE, foundation=_FOUNDATION, develop_plan=None)
     assert specs[0].lead_part == _FORMATION.first_in_order()
-    assert span_roles(spec=specs[0], layout=_TWO_VOICE).fig_voice == _TWO_VOICE.top
+    texture = texture_of(spec=_planned(_SOPRANO_SLICE)[0])
+    assert (texture.runner, texture.runner_above) == (_TWO_VOICE.top, True)
 
 
 def check_a_CARRIER_SWAP_runs_the_owners_it_is_handed() -> None:
@@ -107,7 +108,10 @@ def check_a_DEVELOP_ROSALIA_runs_the_bass_owner_it_is_handed() -> None:
     specs = realise_device(recipe=_device("D.sequence.down"), start_bar=1, bars=2, key="C",
                            cell=_CELL, progression=_WALK, owners=_BASS_SLICE, foundation=_FOUNDATION)
     assert [(s.lead_part, s.spun_develop) for s in specs] == [(_FOUNDATION, "descend")], specs
-    assert span_roles(spec=specs[0], layout=_TWO_VOICE).fig_voice == _TWO_VOICE.bass
+    (planned,) = plan_texture(figurations=specs, owners=of_bars(first_bar=1, owners=list(_BASS_SLICE),
+                                                               causes=["spin"] * 2),
+                              scoring=_scoring(), base_subdivision=4, seat_targets=a_seat_targets())
+    assert texture_of(spec=planned).runner == _TWO_VOICE.bass
 
 
 def check_a_PEDAL_REFUSES_its_foundation_as_owner() -> None:

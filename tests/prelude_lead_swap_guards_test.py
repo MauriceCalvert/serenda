@@ -27,8 +27,7 @@ from checker.piece_checker import is_parallel_perfect_pair
 from common.constants_texture import OWNER_CAUSE_SOLO
 from driver import compose
 from gait.gait_walk_line import _first_legal_bass
-from common import voice_layout
-from register.span_frame import span_roles
+from register.span_frame import texture_of
 
 
 # ---------------------------------------------------------------------------
@@ -95,7 +94,7 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
             fg = next(f for f in r.plan.figurations
                       if f.start_bar <= bar < f.start_bar + f.bars)
             assert r.scoring is not None, "compose must surface the resolved scoring"
-            kept: int = span_roles(spec=fg, layout=voice_layout.from_scoring(scoring=r.scoring)).fig_voice
+            kept: int = texture_of(spec=fg).runner      # the planned texture's runner (K5)
             sounding = {0: up, 1: dn}
             assert sounding[kept] and not sounding[1 - kept], (
                 f"bar {bar} is a D.solo bar on a span led by part {fg.lead_part}, so the FIGURE's "

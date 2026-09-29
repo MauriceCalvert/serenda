@@ -21,6 +21,7 @@ from driver_scoring import GENRES_DIR
 from common.domain import HarmonicGrid
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.testing.dto_builders import a_entry_spec, a_pair, a_scoring
+from common.testing.scoring_builders import a_keyboard_scoring
 from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
 
@@ -55,8 +56,9 @@ def _plan(*, figurations: list, frame: RegisterFrame) -> SimpleNamespace:
 def _run(tracer) -> object:
     brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture",
                             draws_register_frame=True)
-    frame = draw_frame(scoring=a_scoring(), slice_name=brief.register_slice, total_bars=8, seed=brief.seed)
-    return run_register_plan(plan=_plan(figurations=[], frame=frame), scoring=a_scoring(), brief=brief,
+    scoring = a_keyboard_scoring()      # the ledger's order rows are the formation's (keyboard_2's one pair)
+    frame = draw_frame(scoring=scoring, slice_name=brief.register_slice, total_bars=8, seed=brief.seed)
+    return run_register_plan(plan=_plan(figurations=[], frame=frame), scoring=scoring, brief=brief,
                              tracer=tracer, pair=_HIGH_REACHING)
 
 

@@ -591,7 +591,8 @@ then the ear.
 - **R5.5 — Realizer**: a third line producer where exactly two exist today
   (`runner_bar`/`holder_bar`; the singular `SecondVoice` callback; the binary `SpanRoles`
   binding; `span_frame.py`'s own comment — "what leaves the inner seat free" — becomes
-  real work).
+  real work). *[amended 2026-09-29: the `SpanRoles` binding is retired (`nvoice_parts.md`
+  K5): a span is read through its planned texture's runner, principal and side.]*
 - **R5.6 — Four voices**: repeat R5.3–R5.5's pattern for the second inner line. Per §6.9
   nothing register-shaped moves; the solver and the data dominate.
 

@@ -213,6 +213,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **K5 split first:** `register_script_costs.py` (80) by S2.4's `DPSpan` and imitative-span moves, and
   `register_ledger_build.py` (69). **Tests:** `register_ledger_test`, `plan_invariants_register` tests,
   `spun_peer_test`, the families' side tests. `SpanRoles` retired, its tests removed with it.
+- **K5 as built (2026-09-29):** `Formation.partner_side` (body order within a body; part order across bodies until
+  K7), stamped on the texture (`SpanTexture.runner_above`); `SpanRoles` retired (readers take `texture_of` or
+  `lead_part`); `figure_is_bass` split into `runner_is_foundation` / `figure_below`; order rows from `order_pairs()`;
+  S35's shared-only gate DEFERRED to K7 (it would move SD). The S2.4 split was not needed (count-neutral). Witness 0
+  firings; Q1 identical. Decisions: design S10.6 items 52-60.
 - **K6 tests:** `root_pin` tests (master's `episode_root_pin_test` included), `final_seat_test`,
   `close_coverage_guarantee_test`, `cadence_retrieval_test`; the five periodic machinery tests.
 

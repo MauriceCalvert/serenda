@@ -402,7 +402,10 @@ existing implementation, which the ledger inherits, not replaces): shared-body p
 the strict order row; **distinct-body pairs carry none** — register inversion between two
 instruments is idiomatic counterpoint, the checker already says so
 (`piece_checker_crossing.py:120-125`) — and "adjacent" is defined only where an order row
-exists, i.e. within a body. Exit registers are **plan-derivable**
+exists, i.e. within a body. *(Since the parts core's K5 the ledger reads the order pairs from the
+formation, `Formation.order_pairs()`: adjacent parts in each body's declared order, upper first. The
+`principal_runner` rows stay on every pair class, oriented by the planned texture's side, until K7's
+home windows prove a distinct pair's side -- `nvoice_parts.md` §5.1-§5.2, S10.6 items 52 and 58.)* Exit registers are **plan-derivable**
 (seat + the material's known contour delta; a sequence-walk's exit is seat + reps × step), so
 the whole ledger is provable **before any note exists** — the same "impossible by construction"
 standard `root_pin.md` set, applied to geometry. `plan_invariants` gains
@@ -461,8 +464,8 @@ obligation — congruent with S6's arrival pins) or an *interval proof over the 
 **Two derivation notes, recorded now so S1/S3 do not invent them locally (2026-08-27 triage):**
 the event classifier is a pure plan-side function, specified in S1's own paper design (E001) —
 material carriage is **derivable from existing fields** (`EntrySpec.lead_voice`/`treatment`,
-`EpisodeSpec.lead_voice`/`exchange_at`, `FigurationSpec.lead_part` → `SpanRoles` (`lead_role`
-until the parts core's K3); the
+`EpisodeSpec.lead_voice`/`exchange_at`, `FigurationSpec.lead_part` → the span's planned runner
+(`register.span_frame.texture_of`; `SpanRoles` until the parts core's K5, `lead_role` until its K3); the
 dominant-prep leader swap reads the plan-side HarmonicGrid's prep stamps
 (`harmonic_planner_dominant.py`), never `EpisodeSpec.harmonic_progression`, which does not
 encode prep) — **no new spec fields**. And the **formal-joint set is deliberately NOT defined

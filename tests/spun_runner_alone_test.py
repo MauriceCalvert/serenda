@@ -33,7 +33,6 @@ from common.domain_lane import WindowLane
 from common.peer_grammar import PeerBarGrammar
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
-from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.companion_state import NO_SEED, SEEDED, CompanionSeed
 from realizer.realize_spun_delegate import spun_span_notes
@@ -41,7 +40,7 @@ from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import render_spun_span
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import fig_register_target, span_roles
+from register.span_frame import fig_register_target
 from register.support_seat import figure_seat
 
 _BAR: Fraction = Fraction(1)
@@ -94,9 +93,9 @@ def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DO
     variant = a_variant(register_targets=fig_roots)
     spec = replace(a_figuration_spec(bars=2, lead_part=lead_part, gait_variant=variant), figure_family=family,
                    spun_cell=_CELL, peer_grammar=_PEER)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
-    lanes = {_WALK_DOOR: {roles.walk_voice: {(bar, 0): WindowLane(target=lane, lo=29, hi=89, derived=False)
-                                             for bar, lane in zip((1, 2), lanes_by_bar)}},
+    walk: int = _SCORING.formation.principal_of(lead_part)      # the principal the texture plan seats
+    lanes = {_WALK_DOOR: {walk: {(bar, 0): WindowLane(target=lane, lo=29, hi=89, derived=False)
+                                 for bar, lane in zip((1, 2), lanes_by_bar)}},
              _EMPTY_DOOR: {}, _NO_DOOR: None}[door]
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)

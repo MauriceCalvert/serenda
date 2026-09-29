@@ -21,15 +21,16 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
   grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock
   splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).
-- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`: the span's
-  `lead_part` names the outer rank its figure rides by the seat it sits on, the TOP seat when it
-  names none; an inner part is refused, nvoice_parts.md K3; the readers that run before the texture is planned),
-  `texture_roles` (the same binding read off the span's PLANNED texture, runner and principal: the render and the
-  register plan's post-texture steps, K3b), a part's root-anchor SEAT target (`seat_target`: the Form's target
-  for the part, from `data/seat_targets/`, plus the principal lift when the part sits above the runner; an inner
-  part is refused; nvoice_parts.md §3.3, K4 -- `SpanRoles` carries no targets since), the figure's per-bar
-  register target (`fig_register_target`: the planner's stamped trajectory, a span with none refused), and the one carrier comparison
-  (`carrier_changes`) that the spun hand-over bars (`handover_bars`) and the register events' entry
-  seam (`planner.register_events`) both read.
+- `span_frame.py` — the per-span register frame: `texture_of` (the span's PLANNED texture -- its runner, its
+  principal and the side between them, `SpanTexture.runner_above` -- the one read of the render and of the
+  register plan's post-texture steps; nvoice_parts.md S03, K5; a span with none refused), a part's root-anchor
+  SEAT target (`seat_target`: the Form's target for the part, from `data/seat_targets/`, plus the principal lift
+  when the part sits above its runner; an inner part is refused; nvoice_parts.md §3.3, K4), the figure's per-bar
+  register target (`fig_register_target`: the planner's stamped trajectory, a span with none refused), and the one
+  carrier comparison (`carrier_changes`, over the two spans' lead parts) that the spun hand-over bars
+  (`handover_bars`) and the register events' entry seam (`planner.register_events`) both read. The readers that
+  run before the texture is planned (the hand-over bars, the figure register trajectory, the cell seats) read the
+  span's `lead_part` directly. The rank role binding it once held (`SpanRoles`, `span_roles`, `texture_roles`;
+  finding #0072) is retired at the parts core's K5 (nvoice_parts.md S10.6 item 57).
 - `chord_ladder_pos.py` — the chord-tone ladder in diatonic-position space (D4).
 - `melody_skeleton.py` — the melody core's register context and tonal-plane goal skeleton.

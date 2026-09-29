@@ -46,7 +46,9 @@ _ROSALIA = {"descend": spin_bar_descend, "ascend": spin_bar_ascend}
 @dataclass(frozen=True)
 class _BarFigure:
     """The bar's figure context every chord window's builders share: the span, the cell as it spins in
-    this bar (relief applied), its reach, the figure voice and the bar's bounds."""
+    this bar (relief applied), its reach, the figure voice and the bar's bounds, and whether its runner is the
+    formation's foundation part -- the OPENING's fact (the root, else the third; nvoice_parts.md S13/S18), not
+    the weave's side (`_bar_fig_notes`' *figure_below*)."""
     spec: FigurationSpec
     cell: GestureCell
     up: int
@@ -56,14 +58,14 @@ class _BarFigure:
     bar_end: Fraction
     metre: tuple[int, int]
     pos_midi: PosMidi
-    figure_is_bass: bool
+    runner_is_foundation: bool
     opens_on_root: bool
 
 
 def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
-    figure_is_bass: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    runner_is_foundation: bool, figure_below: bool, slot: HarmonicSlot, opens_on_root: bool = False,
     window: "tuple[Fraction, Fraction] | None" = None,
     earlier: "tuple[tuple[ChordWindow, int], ...]" = (),
 ) -> list[RawNote]:
@@ -100,13 +102,17 @@ def _bar_fig_notes(
     or None for the whole bar, which is every bar of a bar-clock piece and builds exactly as before.
     A statement that STARTS inside the window opens on the window's chord; the tail of one that began
     in an EARLIER window (``earlier``: the bar's earlier windows, each with its figure seat) is that
-    statement's literal continuation re-fitted onto this chord (`_refitted_tail`)."""
+    statement's literal continuation re-fitted onto this chord (`_refitted_tail`).
+
+    The figure's side is two facts (nvoice_parts.md S13/S18): *runner_is_foundation* -- the runner is the
+    formation's foundation part -- decides the OPENING (the root, else the third); *figure_below* -- the figure
+    sounds below its second voice -- decides the weave's free side."""
     # The relief schedule is the PLANNER's, carried on the spec and read here (A005), keyed on the bar.
     bf: _BarFigure = _BarFigure(
         spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=bar, relief_bars=spec.relief_bars)
                          if spec.elaborate else cell),
         up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
-        pos_midi=pos_midi, figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)
+        pos_midi=pos_midi, runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
     fig: list[RawNote] = _raw_fig_notes(
         bf=bf, slot=slot, fig_base=fig_base, window=window, snap=spec.elaborate)
     # A window opening INSIDE a statement (a whole-bar cell, a relief-augmented half-bar cell) does not
@@ -127,7 +133,7 @@ def _bar_fig_notes(
     # never a post-checker repair (spun_weave, root_pin.md Stage 3).
     return weave_quality_tones(
         notes=fig, slot=slot, base_pos=fig_base, metre=metre, pos_midi=pos_midi,
-        figure_is_bass=figure_is_bass,
+        figure_below=figure_below,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
     )
 
@@ -143,7 +149,7 @@ def _raw_fig_notes(
     rosalia = _ROSALIA.get(bf.spec.spun_develop)
     if rosalia is not None:
         # The rosalia OPENS on the same chord tone the state rotation does -- the third for an upper
-        # figure, the root for the bass (`figure_opening_offset`) -- not the bare seated root. Opening
+        # figure, the root for one on the foundation (`figure_opening_offset`) -- not the bare seated root. Opening
         # on the root made every develop bar's upper figure state the root (the bare octave
         # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
         # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
@@ -151,7 +157,7 @@ def _raw_fig_notes(
         return rosalia(
             cell=bf.cell,
             start_anchor=fig_base + figure_opening_offset(
-                figure_is_bass=bf.figure_is_bass, opens_on_root=bf.opens_on_root),
+                runner_is_foundation=bf.runner_is_foundation, opens_on_root=bf.opens_on_root),
             bar_start=bf.bar_start, bar_end=bf.bar_end,
             pos_midi=bf.pos_midi, up_reach=bf.up, down_reach=bf.down,
             inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window,
@@ -165,7 +171,7 @@ def _raw_fig_notes(
     anchors = rotation_anchors(
         base_pos=fig_base, up_reach=bf.up, down_reach=bf.down,
         inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, pos_midi=bf.pos_midi,
-        figure_is_bass=bf.figure_is_bass, slot=slot, opens_on_root=bf.opens_on_root,
+        runner_is_foundation=bf.runner_is_foundation, slot=slot, opens_on_root=bf.opens_on_root,
     )
     return spin_bar_figure(
         cell=bf.cell, anchors=anchors, base_pos=fig_base, bar_start=bf.bar_start,

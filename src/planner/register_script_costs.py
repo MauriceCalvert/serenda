@@ -32,7 +32,7 @@ from planner.episode_band_seats import episode_bands
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from register.seat_window import fig_seat_window
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import texture_roles
+from register.span_frame import texture_of
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
@@ -151,16 +151,16 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     span seats no runner against its walk and keeps the apex row alone.
 
     The walk is the span's planned texture's PRINCIPAL (`planner.texture_plan`, L021), read with its runner
-    off the texture (`span_frame.texture_roles`). A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
+    off the texture (`span_frame.texture_of`). A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
     `tacet_nodes` node per bar -- no candidate, no apex hook, no A1 hook -- so the script leaves its walk None
     there and `register_presence` holds it to the texture. The T decision is the texture's own one test of a solo
     span (`SpanTexture.runner_alone`: the principal is T), never the owner cause's."""
-    roles = texture_roles(spec=fg)
-    walk = roles.walk_voice
-    if fg.texture.runner_alone:
+    texture = texture_of(spec=fg)
+    walk = texture.principal
+    if texture.runner_alone:
         return tacet_nodes(fg=fg)
     walk_home = walk_home_centre(spec=fg)
-    runners = (runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid, bar_length=bar_length)
+    runners = (runner_roots(spec=fg, scoring=scoring, grid=grid, bar_length=bar_length)
                if fg.spun_cell is not None else None)
     out: list[DPSpan] = []
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
@@ -172,7 +172,7 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
         out.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: c},
                           home_seat={walk: h}, window={walk: w},
                           admissible=apex if runners is None else compose_admissible(apex, principal_runner_hook(
-                              spec=fg, roles=roles, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
+                              spec=fg, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
                               runners=runners))))
     return out
 

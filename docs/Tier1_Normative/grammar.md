@@ -410,7 +410,9 @@ seat_targets    ::= schema: "seat_targets"
                                                           # on a formation must agree, or the file is
                                                           # refused on that formation
                     principal_lift: NAT                   # semitones a principal sits above its target
-                                                          # when it is above the runner (lower part index)
+                                                          # when it is above the runner (the side
+                                                          # Formation.partner_side gives, stamped on the
+                                                          # texture as runner_above; K5)
                     provenance: STRING                    # non-empty
 
                     # A part no selector names (an inner part) has no target: seat_target refuses it
@@ -599,7 +601,9 @@ reach_block     ::= method: "span"  span: POS_INT
 
 The ensemble class, read as players; names NO instrument (M011). Loaded by
 `src/common/formation_load.py`, its rules in `src/common/formation_rules.py`
-(docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Read by the scoring from K1 (each part's body and band).
+(docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Read by the scoring from K1 (each part's body and band);
+from K5 a body's `order` is also the side a partner sits on within the body (`Formation.partner_side`, the part
+order across bodies until K7's home windows; stamped on each span's planned texture) and the seam ledger's order pairs (`Formation.order_pairs()`: adjacent parts in the order).
 
 ```
                     # CLOSED key set at every level: a missing key and an undeclared one are both

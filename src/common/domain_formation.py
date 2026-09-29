@@ -11,7 +11,7 @@ Read from K1 by the scoring (`driver_scoring.scoring_from_formation`): each part
 """
 from dataclasses import dataclass
 
-from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION
+from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION, SIDE_ABOVE, SIDE_BELOW
 from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION
 
 
@@ -91,6 +91,17 @@ class Formation:
     def pair_class(self, a: int, b: int) -> str:
         """`shared` when one player plays both parts (L004: their order holds), else `distinct`."""
         return PAIR_SHARED if self.parts[a].body == self.parts[b].body else PAIR_DISTINCT
+
+    def partner_side(self, runner: int, partner: int) -> str:
+        """The side *partner* sits on relative to *runner* (nvoice_parts.md S4.5): within one body, the body's declared
+        order (L004); across bodies, the parts' order -- the INTERIM until K7 resolves the home windows, whose geometry
+        then decides it (disjoint: above or below; overlapping: `free`, T1). Every shipped formation lists each body's
+        order in part order, so the two agree today (S10.6 item 53)."""
+        assert runner != partner and {runner, partner} <= set(range(len(self.parts))), (
+            f"formation {self.name!r}: no side between runner {runner} and partner {partner}")
+        a, b = self.parts[runner], self.parts[partner]
+        order = self.body(a.body).order if a.body == b.body else [p.name for p in self.parts]
+        return SIDE_ABOVE if order.index(b.name) < order.index(a.name) else SIDE_BELOW
 
     def order_pairs(self) -> tuple[tuple[int, int], ...]:
         """(upper, lower) index pairs of adjacent parts inside each body, from the body's declared order: the

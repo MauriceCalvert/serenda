@@ -30,7 +30,7 @@ def bass_rhythm_faults(
     ascending; an empty list means the holder is varied -- the clean case).
 
     The HOLDER voice, *holder_voice* -- the line that is NOT the figure, which the caller reads
-    off the span's rank roles (`span_roles(...).walk_voice`, finding #0072) and which is never
+    off the span's planned texture (its principal, `register.span_frame.texture_of`) and which is never
     re-derived here -- is bucketed into bars. A bar is UNIFORM if it has at least
     FIGURATION_BASS_UNIFORM_MIN_ATTACKS attacks all of one duration; a STRETCH is more than
     FIGURATION_BASS_MAX_UNVARIED_BARS consecutive bars whose onset-ordered rhythm is identical (a

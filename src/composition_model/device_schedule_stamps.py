@@ -48,7 +48,7 @@ def stamp_spans(
     blocks: list[tuple[int, int, str]], owners: OwnerSchedule,
 ) -> list[FigurationSpec]:
     """Stamp the hand-over, register, relief, peer and texture passes onto *figurations*, in that order."""
-    handover: frozenset[int] = handover_bars(figurations=figurations, scoring=scoring)
+    handover: frozenset[int] = handover_bars(figurations=figurations)
     seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
     spans: list[FigurationSpec] = stamp_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,

@@ -977,7 +977,9 @@ This replaces three rank readings of "order":
 - `_principal_runner_rows` emits an order row for every spun walk bar with NO body test
   (`register_ledger_build.py:109-131`, the pair ordered by `fig_is_upper` at `:128`) [S35]. Between players that
   contradicts L004. It gains the body test: only `shared` pairs get the solver row. A distinct-body principal's
-  side is the geometry proof of §4.5. Every spun genre on master is one body, so no note moves.
+  side is the geometry proof of §4.5. (Stale since K2 added the SD set, which runs the spun genres on duo_2's two
+  bodies: gating the row there would move SD's notes before any geometry exists. **As built at K5 the gate is
+  DEFERRED to K7**, where the home windows prove a distinct principal's side: S10.6 item 52.)
 - `_check_voice_crossing` reads "the lower-index voice sounding below" (`checker/piece_checker_crossing.py:120-143`),
   scoped by `_shared_body_pair_selector` (`:179-203`). It reads the order from `BodySpec.order`.
 
@@ -992,6 +994,11 @@ This replaces three rank readings of "order":
 - It replaces `SecondVoiceRequest.fig_is_upper` [S17] and `figure_is_bass` [S13, S18].
 - `figure_is_bass` has a second meaning: "the figure opens on the root if it is the bass figure" [S13]. That is a
   FUNCTION question: `runner in formation.foundation()`. At the keyboard it equals today's value.
+- **As built at K5** (S10.6 items 52-60): `partner_side` on `Formation` returns `above` / `below` from the body order
+  within a body and from the part order across bodies (the interim until K7's geometry; `free` waits for T1); the
+  planner stamps the principal's side on the texture (`SpanTexture.runner_above`); the families keep their one
+  bool, derived from that stamp, until T1; `figure_is_bass` is split into the opening's `runner_is_foundation` and
+  the weave's `figure_below`; the order rows come from `order_pairs()`; `SpanRoles` is retired.
 
 ### 5.3 Fusion and collision: vetoes where both lines' notes are seen
 
@@ -1792,6 +1799,15 @@ or left for him because only his ear or his ruling can settle it.
 | 49 | S3.3's "otherwise derive from the drawn home" | **Refused until the home windows land (K7/T1)**: a part no selector names (an inner part) has no target, and `seat_target` refuses it by name. No silent derive branch with no caller to test it (L021; `partner_side`'s precedent, item 34). |
 | 50 | Two readers of the fixed targets with no compose reach | `fig_register_target`'s fallback to the fixed figure target (never reached: every spun span carries its trajectory) **becomes a refusal**; `_bar_base_positions`' walk position (its one caller discarded it) **is dropped**. |
 | 51 | The gait's 67/52 and the rest | **K11, per rows S54-S57**: `FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` stay for the dances until then; the gait's dead development frame and span (no caller) go at K11 with them; the melody-skeleton defaults (unreachable) go with the surface package at K12. `DEVELOP_HOME_LIFT` stays a planner rule, not a seat target. Deleted at K4: `FIGURATION_UPPER_TARGET_MIDI`, `FIGURATION_RANK_TARGET_MIDI`, `FIGURATION_RANK_TOP/BASS` (their strings now `constants_rank`'s) and `BASS_LED_SUPPORT_LIFT`. |
+| 52 | S35's gate (`principal_runner` rows and the A1 hook only for a `shared` pair) | **Deferred to K7.** On duo_2 (SD) the gate would drop the A1 clearance before any geometry proves the distinct principal's side: SD_prelude's refusal names the A1 row (so its message moves) and SD_toccata's walk could reseat. The rows and the hook stay on the runner/principal pair of every class, oriented by the stamped side; K7's home windows decide a distinct pair (and whether #0264's 8-semitone clearance, measured on a plucked keyboard, binds between players at all). |
+| 53 | `partner_side` before the home windows | **Body order within a body; part order across bodies** (item 46's interim), on `Formation`; `free` returned by nothing until T1. Every shipped formation lists each body's order in part order, so it reproduces today's side everywhere. |
+| 54 | Where the side lives | **Stamped on the texture** (`SpanTexture.runner_above`, by `plan_texture`, the chromatic probe's authored plan and the test builder), as K4 stamped the targets (item 48): the render and the post-texture planner read the texture (`span_frame.texture_of`), never the formation again. `seat_target`'s lift reads the side (`above_runner`). |
+| 55 | `SecondVoiceRequest.fig_is_upper` [S17] | **Kept as the families' one bool**, set from the stamped side: a bool cannot say `free`, so its replacement by a side value lands with `free` itself at T1. |
+| 56 | `figure_is_bass` [S13, S18] | **Split**: the opening's `runner_is_foundation` (the runner is the formation's foundation: a FUNCTION test) and the weave envelope's `figure_below` (a SIDE). Equal at every N=2 formation; they differ at N=3. |
+| 57 | `SpanRoles` retired (S03) | Post-texture readers read the texture; pre-texture readers (the hand-over bars, the figure trajectory, the cell seats) read `lead_part`; the owner-less figuration Forms (the mix's carrier timeline, the chromatic probe) take the top seat (item 35) and the formation's principal. |
+| 58 | S36/S37 order rows | **From `order_pairs()`** (adjacent parts in a body's order). Byte-inert on every set (no three-part scoring draws a register frame). Owed at KB3: a TACET middle part leaves the outer pair unordered under adjacency; whether to order the adjacent SOUNDING parts per bar is KB3's question. The validator judges each row by its own orientation and is unchanged. |
+| 59 | The S2.4 split of `register_script_costs` | **Not needed at K5** (the conversion is count-neutral, 79/80); it stays owed as headroom before K7/T1 grow the module. `domain_formation.py` is at 78/80 after `partner_side`: a split is owed before K7's window test lands there. |
+| 60 | The checker's crossing order (`_check_voice_crossing`, §5.1) | No S9.1 row assigns it; **carried to K9** with the checker's other part reads (it must read `BodySpec.order`, identical today). |
 
 ---
 
