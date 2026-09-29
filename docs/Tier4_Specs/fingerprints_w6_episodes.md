@@ -1,7 +1,7 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
 **Status (2026-09-28):** §3.6, the SEQUENCE UNIT, was built to B6 on its own branch and DROPPED by the operator; the branch and every parked W6 attempt were deleted (§3.6 below is the record).
-**Status (2026-09-24):** §3.5 is still OWED on `master`: two attempts were built and refused by blind Bob (3.5.R; both branches deleted 2026-09-28). The open question is the operator's.
+**Status (2026-09-24, restated 2026-09-29):** §3.5 is not built on `master`: two attempts were built and refused by blind Bob (3.5.R; both branches deleted 2026-09-28). The operator has answered its open question: links become shorter (charter §5.1 item 20) and are designed WITH THE KEY PLAN (item 33, ruled 2026-09-28), so §3.5's link texture goes with the key-plan design, not with a W6 step. §3.6, the sequence unit it was to follow, was DROPPED 2026-09-28.
 **Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under
 its settled §3.1; the rest as below. **Status (2026-09-22):** NOT BUILT, save two sub-parts absorbed elsewhere and on `master`: the
 skeleton source chosen by the walked device, then by the gap's two seams (W1 `d757106fb`, S2b
@@ -460,12 +460,13 @@ statements and exact copies hold. What no attempt has solved is **what realises 
 of a link** (Bach's free counterpoint): master's tapping carrier, Stage A's lines built apart, the cell
 at one pitch, the cell re-rooted on the walk, and the cell as joints have each been refused. Two causes
 sit outside W6: our links are long and same-key where Bach's long gaps modulate (W1's layout, 3.5.3 on
-the deleted branches), and entries repeat at pitch.
+the deleted branches), and entries repeat at pitch. [Answered: charter §5.1 items 20 and 33 -- the links
+shrink, with the key plan.]
 
 ### 3.6 · The sequence unit -- built to B6, DROPPED 2026-09-28 (the record)
 
-Settled 2026-09-25 under delegation (rulings 33-35, recorded only in the branch's copy of
-`algorithmic_fingerprints.md` §5.1), built on `s/seq-unit`, stopped at B6, and dropped by the operator on 2026-09-28 with the branch deleted
+Settled 2026-09-25 under delegation (rulings numbered 33-35 only in the branch's copy of
+`algorithmic_fingerprints.md` §5.1, gone with it; master's §5.1 item 33 is a later, different ruling), built on `s/seq-unit`, stopped at B6, and dropped by the operator on 2026-09-28 with the branch deleted
 (*"archiving is just creating debt. either we address or delete"*). Its 1,000-line spec went with the
 branch; this is what stands.
 

@@ -818,7 +818,8 @@ sixteenth off the beat ("the ear loses the barline"). Two further rulings follow
   until the next beat; the earlier leader carries its countersubject tail over the extra, so
   nothing goes silent and every entry starts on a beat.
 
-**Built** (session decisions under the operator's unattended /goal, each recorded here):
+**Built** (session decisions under the operator's unattended /goal, each recorded here; the three he was asked about
+were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
 
 - **The cap** is `max(pile_sizes_interior(brief.device_grammar))` -- 4 for `inventions`, the slice
   every imitative genre reads -- applied in `exhibition_ledger.build_ledger` (a REQUIRED argument,
@@ -902,7 +903,8 @@ sixteenth off the beat ("the ear loses the barline"). Two further rulings follow
   line frame: 5 of 322, none refused; the 2-bar frames 200 of 365 / 15 and 22 of 332 / 1). Over duetti and inventions
   1000-1019 and D/37, three pieces move: D/37 and duetto D/1016 one note each (both a C natural become D), and duetto
   D/1012 redraws its subject (`prize_C_40_166` is refused), 0 errors. The operator approved D/37 with the fix
-  (2026-09-29; he stopped the blind Bob read and released it himself). **Left, measured, for a ruling:** a note wholly
+  (2026-09-29; he stopped the blind Bob read and released it himself). **Left, measured, for a ruling** [RULED
+  2026-09-29, *"Stay in the home key"*: *Rulings, 2026-09-29* below]**:** a note wholly
   under a fourth run still takes the EXACT fourth (#0436), which above a major subdominant is the lowered seventh (in
   minor the lowered second or raised third), a note Bach never sounds there; the duetto frame still carries such a
   note in 13 tonal rows (24 before) and a transport-made augmented or diminished interval in 50 (53 before). Two ways
@@ -911,6 +913,19 @@ sixteenth off the beat ("the ear loses the barline"). Two further rulings follow
   fallback, forbidden). **Still open at 24-25:** the F#5-C5 tritone there is a different root -- the episode of bars
   23-24 has no free tail, so its last certified arpeggio ends on the figure's top (F#5) rather than walking into the
   countersubject's opening C5 (#0435 directs only a free tail at the next entry's first pitch).
+- **Rulings, 2026-09-29** (operator, in chat).
+  - **"Ratify all three"**: the session's three /goal decisions above are his. (1) The beat rounding reaches the
+    EPISODE after a delayed entry, not only the entry (*Every span, not only entries*; the landing's screen moved 34
+    of 40 duetto seeds 1000-1039). (2) A travelling stretto never hosts on a key arrival: W2 §4.3's
+    structural-arrival rule is kept (*The hosts*). (3) The yield cost is recorded, not fixed: the 8 duetto prizes (of
+    306) that owe a surplus lose seeds, because `development_spread.panel_caps` counts optimistic panel seats (*The
+    cost, measured*).
+  - **The exact-fourth residue: *"Stay in the home key"*.** A countersubject note wholly under a fourth run shifts a
+    fourth but takes the home key's own scale step -- the first of the two ways set aside above. It amends #0436's
+    exactness for countersubject notes only. Ruled, build pending: the duetto lane builds it and updates this record.
+  - **The authentic-frame close gate governs the invention and the duetto only** (*"Invention + duetto"*, answering
+    whether the 2-voice preludes and the praeludium should get it: they do not). Already recorded as ruled in
+    cadence_redesign.md §11 "The authentic frame" (*Scope, ruled*), `unified_close.md` and `cadence_planner.md`.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

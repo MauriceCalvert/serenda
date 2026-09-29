@@ -1,6 +1,6 @@
 # Algorithmic fingerprints — the campaign
 
-**Status (2026-09-24), superseding the stale clauses below:** W3's imitative arm LANDED on `master` (`a28b64fbf`, `e061a8b3c`; `s/w3-seams` pruned); W6 §3, §3.3 and §3.4 LANDED (the sequence panel steps per bar, its halves follow the model, a delivering link closes on V). W6 §3.5 (the link's texture, item 4) is still OWED: two attempts were built and refused by blind Bob -- Stage A's planned texture and the operator's thematic-link pivot -- and the question they isolate (what realises a link's non-sequenced half) is the operator's (`fingerprints_w6_episodes.md` §3.5.R). Outstanding repairs landed with them: O3 (the far point's area reserves the pile it owes), O1 (the free tail is never re-seated), O4 (zone skeletons keep the certified countersubject's contour).
+**Status (2026-09-24), superseding the stale clauses below:** W3's imitative arm LANDED on `master` (`a28b64fbf`, `e061a8b3c`; `s/w3-seams` pruned); W6 §3, §3.3 and §3.4 LANDED (the sequence panel steps per bar, its halves follow the model, a delivering link closes on V). W6 §3.5 (the link's texture, item 4) is still OWED: two attempts were built and refused by blind Bob -- Stage A's planned texture and the operator's thematic-link pivot -- and the question they isolate (what realises a link's non-sequenced half) is the operator's (`fingerprints_w6_episodes.md` §3.5.R). [Answered: links become shorter (§5.1 item 20), designed with the key plan (item 33, 2026-09-28).] Outstanding repairs landed with them: O3 (the far point's area reserves the pile it owes), O1 (the free tail is never re-seated), O4 (zone skeletons keep the certified countersubject's contour).
 
 **Status (2026-09-22): PARTLY BUILT, NOT complete** (the completion audit and its unblocking
 rulings are §5.1). Step 0 is measured (session S1, `b5c6baace`), re-mined on the 2026-09-21 corpus
@@ -2449,6 +2449,7 @@ AskUserQuestion; the evidence is `fingerprints_w6_episodes.md` §3.5.R and the l
     the next entry, with no filler; the longer stretches go to entries and key-changing episodes. W1
     owns the layout; W6's thematic-link machinery (the refused attempt 2, deleted 2026-09-28: runs of the cell,
     exact copies, the approach) is the realiser, without joints. Designed before code; Bob judges the form.
+    [2026-09-28: designed WITH the key plan, not alone -- item 33.]
 21. **O2 (the per-episode stream overlap) is LEFT AS IS and documented.** In 5 of 21 census duetti the
     11th episode's harmony stream (433 + 10) is the subject-length stream (443): a correlation, not a
     fault, and fixing it would re-roll every approved episode. Recorded in `common/constants_form.py`
@@ -2492,7 +2493,22 @@ answered by the operator):
     changes frame inside one episode.
 32. **A key-plan design opens after the crossing lands:** more, closer arrivals (Bach stays in one
     key at most 6 bars mid-piece, 41/41; our duetto median is 14), with item 20's shorter links
-    designed alongside it. Order: crossing, 3-bar crossing, key plan.
+    designed alongside it. Order: crossing, 3-bar crossing, key plan. [2026-09-29: that order is spent.
+    The crossing was refused by blind Bob 3/3 and deleted (§4 W1 LS12), and the sequence unit that item
+    20's links and item 31's 3-bar crossing rested on (`fingerprints_w6_episodes.md` §3.6) was DROPPED
+    2026-09-28 (*"Delete both"*). The key plan is next, with item 20's links in it (item 33).]
+
+**RULED 2026-09-28 -- item 20, asked again once the crossing and the sequence unit were gone**
+(operator, answering the cleanup session's owed-questions sweep; recorded 2026-09-29). As asked: same-key
+links shrunk to 2-3 bars make W1's ruler reject about 75% of duetto layouts, and 11 or more of the 21
+census duetti accept 0 of 300; the crossing and the sequence unit that item 20 was to follow are both
+deleted.
+
+33. **Item 20's short links go *"With the key plan"*.** A same-key link is capped at 2-3 bars only where
+    the key plan adds more, closer key changes (Bach stays in one key at most 6 bars mid-piece, 41/41;
+    our duetto one-key median is 14). Item 20 is not built on its own. [2026-09-29, in chat: *"Record
+    ruling, design later"* -- the key-plan redesign opens after the N-voice K10 restatement lands, in its
+    own session, designed before code, with Bob judging the form.]
 
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
@@ -2716,7 +2732,7 @@ slug; master's #0485 is a mix finding and the integrator renumbers).
 | S3 | W3 | **IMITATIVE ARM BUILT 2026-09-23 and PARKED on `s/w3-seams`** (§4 W3 Outcome); unparked by §5.1 items 17-18, resumes there. [Was: **NOT BUILT**.] The imitative arm builds now, the prelude arm after S1.0 (§5.1 item 1). Settle first: the grade table per genre from Step 0 item 4; which proto carries the approach in duple metres under B3; the annotation labels; the misattribution fix. |
 | S4 | W4 | **IMITATIVE ARM BUILT** 2026-09-23 (`s/w4-octaves`; settled first in §4 W4 "Settled design" and §9's S4 table, R1–R10; status and gate in §4 W4); the prelude arm after S1.0 (§5.1 item 1). [2026-09-25: the prelude arm is `docs/Tier4_Specs/metric_parallels.md` (C1 the checker kind `metric_parallels`, built; C2 the seat's tiered price, analysed and not built).] [Was: **NOT BUILT**.] Settle first: the predicate's signature (beat length per metre class); the bill per call site (10 note-list sites, 9 four-pitch sites left untouched per `fingerprints_w4_octaves.md` §1, the CP-SAT law); the cost term; the kind and tier entries; authored must-reject fixtures. |
 | S5 | W7 | **PARTLY BUILT**: option 1 (`6093bbd7f`); the re-sweep runs NOW, after the certifier fix, and Bob ranks the demos (§5.1 items 3–5). Settle first: Step 0 item 9's gate numbers → the criteria decision; the rung declaration per frame; the length draw through `brief_resolver_subject_length`; the blind ranking of demos. |
-| S6 | W6 | **§3, §3.3, §3.4 LANDED 2026-09-23** (`5a4b16bb2`, `cdd66453d`, `ac2dca4a3`: a same-key sequence panel steps per bar, its halves follow the model's roots, a same-key link closes on V; `fingerprints_w6_episodes.md` §3.1-§3.4); the link's texture is next. [Was: **NOT BUILT** (two sub-parts absorbed, §4 W6).] Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
+| S6 | W6 | **§3, §3.3, §3.4 LANDED 2026-09-23** (`5a4b16bb2`, `cdd66453d`, `ac2dca4a3`: a same-key sequence panel steps per bar, its halves follow the model's roots, a same-key link closes on V; `fingerprints_w6_episodes.md` §3.1-§3.4); the link's texture is next. [2026-09-29: it goes with the key plan (§5.1 item 33); §3.6, the sequence unit, was DROPPED 2026-09-28.] [Was: **NOT BUILT** (two sub-parts absorbed, §4 W6).] Settle first, after W7: the source choice by device; the suspension-chain episode carrier's design; the follower-transform reading from Step 0 item 6. |
 | — | W5, W8 | #0466's and #0411's own sessions, this doc as their brief. **W5 CLOSED** by #0521's direction ruling (`wontfix`, 2026-09-21), with residue (§4 W5); **W8 PARTLY BUILT**, #0411 open (§4 W8). |
 
 **The two parallel campaigns, and where they touch this one.**

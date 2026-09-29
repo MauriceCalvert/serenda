@@ -268,7 +268,17 @@ Deleting a clause to fit the build would tailor the target to the gate.
 | R5 major first | F7 | The rules-drawn form and violin V1 already reach minor |
 | *"Draw the pin at Bach's rate"* (his pick of a Recommended option, 09-19) | Fixed cycles and the half-bar clock (§7.4) | Its per-window coin destroyed the one approved state (L5) and drew five Bob refusals under root B (slice C §2) |
 | Q14 "keep S4d" (session wording) | F1 | Scoped to V1; its reason (S5) dies with the weave |
-| **R3, rolled chords at the close (binds in slice C)** | **DEFERRED to C2**, not superseded | C1 ends on V1's arpeggio (`final: rise`); a chord final needs 3–4 notes at once against the engine's `max_simultaneous: 2`. Five of the six cello preludes end on a chord (slice B §1); predicted fault 10 (§7.13) |
+| **R3, rolled chords at the close (binds in slice C)** | **DEFERRED to C2**, not superseded | C1 ends on V1's arpeggio (`final: rise`); a chord final needs 3–4 notes at once against the engine's `max_simultaneous: 2`. Five of the six cello preludes end on a chord (slice B §1); predicted fault 10 (§7.13). **Ruled 2026-09-28: a stage after C4** (the rulings block below) |
+
+**Operator rulings 2026-09-28 (recorded 2026-09-29).** Asked in the owed-questions sweep of 2026-09-28 (this table
+and §9.2 items 1 and 5), he answered:
+- **(10) The chord final** (R3's rolled chords at the close; 5 of Bach's 6 cello preludes end on a struck chord of 3-4
+  notes): *"Yes, a stage after C4"*. Not superseded, and no longer C2's: its own stage, after C4.
+- **(11) F♯ minor seed 1002 bars 2-5 against BWV 1007/1 bars 1-4** (the watch item, §9.2 item 5): *"Accept"*, as
+  RESEMBLANCE, not a copy. Chaz's adjudication stands.
+- **(12) The supersessions in this table** -- R1 (the family 1007-1009 only), R5 (major first), Q14 ("keep S4d") and
+  *"Draw the pin at Bach's rate"*: *"Confirm replacements"*. F3, F7, F1 and the fixed cycles with the half-bar clock
+  (§7.4) stand in their place.
 
 ---
 
@@ -2539,7 +2549,8 @@ superseded; Q14 not binding; the reference piece not recomposed; the violin's Q9
 ### 9.2 Owed to, or to be told to, the operator
 
 1. **Tell him the supersessions and the deferral** (§4.4): R1, R5, *"Draw the pin at Bach's rate"*, Q14; **R3 (rolled
-   chords at the close) deferred to C2**, because the engine sounds at most two notes at once.
+   chords at the close) deferred to C2**, because the engine sounds at most two notes at once. [Told; ruled 2026-09-28:
+   replacements confirmed, the chord final a stage after C4 (§4.4's rulings block).]
 2. **Tell him the three session-worded "rulings"** are not his (§2.4), and that the approved clock state is the cello's
    one credited state, C1's 4/4 clock record, and tested by release item (i).
 3. **Tell him the gate keys and why:** G minor was dropped as a 1007 copy on 1007's own strings; E was kept for the
@@ -2554,11 +2565,13 @@ superseded; Q14 not binding; the reference piece not recomposed; the violin's Q9
      ruled "land it" (2026-09-25, §7.18).
    - **Tell him the watch item:** F♯ minor bars 2–5 share 1007/1 1–4's harmonic frame, in minor, over a tonic pedal.
      Bob named it and called the schema *"common property"*; Chaz adjudicated it RESEMBLANCE, not COPIED. It sits
-     on the operator's own *"very close to plagiarism of bwv1007"* line (L1).
+     on the operator's own *"very close to plagiarism of bwv1007"* line (L1). [Told; ruled 2026-09-28: *"Accept"*, as
+     resemblance (§4.4's rulings block).]
 6. **`s/cello-bow`** stayed his, unable to land as it stood (§8) -- RESOLVED 2026-09-28: he heard one C3 prelude
    through its Philharmonia cello, ruled *"VERY convincing, land it"*, and it landed for every cello-bearing
    consort (§7.7).
-7. **Violin Q6 (law M011) and Q8** remain owed from the violin plan; C1 does not assume them.
+7. **Violin Q6 (law M011) and Q8** remain owed from the violin plan; C1 does not assume them. [Answered 2026-09-28:
+   M011 yes, now in `laws.md` (its text ratified 2026-09-29); Q8 moot.]
 8. **The Bach-through-checker counts** in `laws.md` D019, `piece_checker.md` and `violin_prelude.md` were stale since the
    2026-09-23 DB rebuild; commit 4 corrects them.
 9. Nothing else blocks the build.
