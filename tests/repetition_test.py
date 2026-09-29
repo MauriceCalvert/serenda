@@ -171,6 +171,33 @@ def check_hard_multibar_octave_drone_is_flagged() -> None:
     assert warnings and any(w.end_bar - w.start_bar + 1 >= 3 for w in warnings), warnings
 
 
+def check_hard_moving_oscillation_is_not_a_drone() -> None:
+    """A 2-pitch oscillation that takes a NEW pair on every bar (three copies a bar, four bars) never
+    drones: each pair spans one bar, under the multi-bar floor, so the union of four different pairs is
+    not a 4-bar loop (#0158's ruling; toccata_prelude D/52). The same pair held three bars is still
+    caught (`check_hard_multibar_octave_drone_is_flagged`)."""
+    notes: list[Note] = []
+    onset = Fraction(0)
+    for pair in ((66, 73), (62, 69), (71, 78), (67, 74)):
+        for pitch in pair * 4:
+            notes.append(Note(pitch=pitch, onset=onset, duration=Fraction(1, 8), voice=0, degree=1))
+            onset += Fraction(1, 8)
+    assert find_loops_in_notes(notes=notes, metre=_METRE, hard=True) == []
+
+
+def check_hard_oscillation_droning_inside_moving_bars_is_flagged() -> None:
+    """MUST-REJECT: the per-run floor spares a pair only below three bars of ITS OWN -- a pair held for
+    three bars between moving ones is the drone, and is caught."""
+    notes: list[Note] = []
+    onset = Fraction(0)
+    for pair in ((66, 73), (62, 69), (62, 69), (62, 69), (67, 74)):
+        for pitch in pair * 4:
+            notes.append(Note(pitch=pitch, onset=onset, duration=Fraction(1, 8), voice=0, degree=1))
+            onset += Fraction(1, 8)
+    warnings = find_loops_in_notes(notes=notes, metre=_METRE, hard=True)
+    assert warnings and any(w.end_bar - w.start_bar + 1 >= 3 for w in warnings), warnings
+
+
 def check_hard_short_three_pitch_figure_is_still_flagged() -> None:
     """A real figure (3 distinct pitches) looped three times is a hard fault at
     ANY span -- the 2-pitch idiom exemption must not spare a >2-distinct rut, the

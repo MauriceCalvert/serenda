@@ -188,7 +188,7 @@ def _voice_loops(
             continue
         warning: RepetitionWarning | None = _group_warning(
             voice=voice, events=events, bl=bl,
-            first=group_start, last=prev, period_at=period_at, hard=hard,
+            first=group_start, last=prev, period_at=period_at, hard=hard, runs=runs,
         )
         if warning is not None:
             out.append(warning)
@@ -196,6 +196,20 @@ def _voice_loops(
             group_start = idx
             prev = idx
     return out
+
+
+def _one_cell_drones(*, events: list[Note], runs: list[tuple[int, int, int]], first: int, last: int,
+                     bl: Fraction) -> bool:
+    """Whether a low-distinct group [first, last] (its first cell a 2-pitch bariolage / drum / tremolo) is a DRONE:
+    one of its own runs a real figure (> `_HARD_OSCILLATION_MAX_DISTINCT` pitches), or one run -- one cell, a run
+    being maximal -- sounding for `_MIN_LOOP_BARS` bars. The ruling spares an oscillation unless it drones that long
+    (operator 2026-07-12, #0158); a MOVING oscillation, a new pair of pitches on every chord, is contiguous runs of
+    DIFFERENT cells, which the union joins into one group without their ever droning (toccata_prelude D/52, BWV
+    875's cell: a 2-pitch tremolo, one pair a bar, read as one 21-copy loop over bars 1-7)."""
+    inside = [(s, e, p) for s, e, p in runs if first <= s and e - 1 <= last]
+    return any(len({events[k].pitch for k in range(s, s + p)}) > _HARD_OSCILLATION_MAX_DISTINCT
+               or _bar_of(onset=events[e - 1].onset, bl=bl) - _bar_of(onset=events[s].onset, bl=bl) + 1 >= _MIN_LOOP_BARS
+               for s, e, p in inside)
 
 
 def _min_loop_bars(
@@ -220,15 +234,19 @@ def _group_warning(
     last: int,
     period_at: dict[int, int],
     hard: bool,
+    runs: list[tuple[int, int, int]],
 ) -> RepetitionWarning | None:
     """Build a warning for one maximal covered group [first, last], or None if it
-    spans fewer bars than its (mode- and distinctness-dependent) floor requires."""
+    spans fewer bars than its (mode- and distinctness-dependent) floor requires, or is
+    a hard-gate oscillation none of whose runs drones (`_one_cell_drones`)."""
     start_bar: int = _bar_of(onset=events[first].onset, bl=bl)
     end_bar: int = _bar_of(onset=events[last].onset, bl=bl)
     period: int = min(period_at[k] for k in range(first, last + 1))
-    if end_bar - start_bar + 1 < _min_loop_bars(
-        events=events, first=first, period=period, hard=hard,
-    ):
+    floor: int = _min_loop_bars(events=events, first=first, period=period, hard=hard)
+    if end_bar - start_bar + 1 < floor:
+        return None
+    if hard and floor == _MIN_LOOP_BARS and not _one_cell_drones(
+            events=events, runs=runs, first=first, last=last, bl=bl):
         return None
     copies: int = (last - first + 1) // period
     detail: str = (

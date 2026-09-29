@@ -434,7 +434,10 @@ is judged by the ear now (operator ruling 2026-07-11), never a mechanical proxy.
 Each voice line (`_split_by_voice`) is scanned for a `(pitch, duration)` cell of period >= 2 and
 >= 2 distinct pitches stated identically three or more times in a row (`literal_runs(hard=True)`); the
 runs are unioned into maximal spans and each span is one `literal_repeat` ERROR (a 2-pitch oscillation
-only across `_MIN_LOOP_BARS` bars).
+only across `_MIN_LOOP_BARS` bars, and only where it DRONES: one of the span's own runs -- one cell --
+sounds that long, or the span holds a real figure (`_one_cell_drones`). A moving oscillation, a new pair
+of pitches on every chord, is contiguous runs of different cells that the union joins without their ever
+droning; #0158's ruling spares it -- `toccata_prelude` D/52 and D/76, BWV 875's tremolo cell, 2026-09-29).
 
 **P1** (violin V1 step 3, `docs/Tier3_Design/violin_prelude.md` S11.8; operator rulings Q5/Q5b). In an
 UNACCOMPANIED BOWED line -- the one voice `piece_checker_repeat_runs.bowed_solo` returns, i.e. a piece

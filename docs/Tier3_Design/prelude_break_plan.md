@@ -1041,6 +1041,50 @@ floor AND ceiling for the downbeat, not a band either side; (4) motion against t
 hands leaping together), not only similar motion into a perfect interval. Until then the leaping bass is master's, and
 toccata F/10's `literal_repeat` stands (the #0527 change removed G/1's and G/20's).
 
+**The third attempt -- the compound line with lookahead, STOPPED IN SIMULATION before any build (2026-09-29).** It
+answered all four points above, and the pre-read shows the leaping bass is not where these pieces fail. *Corpus.* Over
+every two-actuator movement in canonical.db, only BWV 850 (and the lute 999) strikes about once a beat, by leap, under a
+running upper line; 924a (a rising arpeggio dropping an octave into the barline, stepwise descents, an octave bounce on a
+pedal) and 926 (an octave bounce, low-high-low, on held harmony) are its nearest relatives. Read as strands, 850 zigzags
+low-high in 24 of its 28 bars; its downbeats move within five semitones 27 of 27; its beat-2/beat-4 strand holds or
+steps in about 40 of 55 moves; its last strike falls a seventh (15) or an octave (7) onto the next root. Read as a PAIR,
+the hands never leap a fourth or more the same way at one onset (0 of 111; 924a 1 of 37, 926 0 of 61) and both leap
+contrary 49 of 111 times, because 850's figure mirrors the bass (its beat contour down-up-down against the bass's
+up-down-up, contrary 79%) and STEPS into its downbeats (24 of 27). Ours (`toccata_prelude` seeds 1-30, organ, 627
+soprano-led windows) leaps with the figure 112 times in 1,081 moves, and the figure LEAPS into 65% of its downbeats,
+either way about equally: the drawn cell re-seats on each chord. *The design, simulated.* A pre-compose simulator (the
+real requests of real composes recorded and a candidate replayed over them, chained; master's own `_leaping_bass`
+replays 1,910 of 1,910 windows exactly, and its output spliced into the composed `.note` is byte-identical to it) ran
+the downbeat on the plan's lane, a low strand on even strikes and a tenor on odd ones, the last strike planned against
+the NEXT window's lane and figure note (the renderer spinning every window's figure before any second voice, which moves
+no note), and as rules: no repeated pitch, no two-pitch-class A-B-A-B, no leap a fourth or more with the figure's own
+leap into that onset or into the next downbeat, no tritone or unison into the next downbeat, no move beyond the octave,
+and the operator's 2026-08-14 shape ruling ("a shape may repeat once transposed, but the third bar must change") applied
+to the bass bar, the bar chosen whole by depth-first search. Against master: leaps with the figure 112 -> 0-6, downbeats
+on the lane 464 -> 618 of 618 owed, barline tritones 18 -> 1, and the `literal_repeat` loops of F/10 and C/46 gone.
+*The pre-read.* Bob read the simulated bass spliced into master's composed pieces (G/1, G/15, F/10, D/23, A/12), and
+master's same five, and BWV 850 itself, all blind under one prompt: 11 of 11 NOT FIT, 850 included (on its cadenza's
+chords, a MIDI actuator split, and a "stall" in bars 18-26). In all ten of ours the first faults are INHERITED and none
+is the bass's: the figure transposed as a block a tenth over the bass root (planed sevenths, parallel tenths and fifths,
+register cliffs at the barline), a root walk that circles (dominants unresolved, two-chord rocking, no cadence for 16
+bars) and literal bar repeats. Of the bass faults master's reads name, the candidate removed the downbeat in the tenor
+(G/15 5, 15, 17; F/10 13, 15), the unvoiced and tritone barlines (F/10 9-10; A/12 3-4, 4-5, 8-9, 13-14), the octave on
+beat 4 dropping a ninth or more (G/15 3-4, 6-7, 8-9, 9-10) and the two-note shuttle (G/15); it introduced open fifths
+and octave doubling against the figure on beat 2 (D/23 throughout; A/12 7, 9, 11-13) and drops beyond the octave inside
+the bar (G/1 3, 12, 17, 18, 20, 26; F/10 13). *The stop.* Refined in simulation, each fix surfaced the next named fault:
+the octave bound cut the drops (moves beyond the octave 9% -> 2%); the tenor on an imperfect consonance first cleared
+the beat-2 fifths and fell back to root-third-root, master's own stamp (named in D/23's master read); master's strike
+order kept under the same rules doubled the octaves with the figure (strike 2 5% -> 12%, strike 4 11% -> 22%), because
+the pair and repeat rules take the imperfect strikes away (the refusals of an imperfect last strike: pair 92, repeat 75,
+the octave bound 38, the alternation 32). The coupled-space stop (way_of_working.md), reached before a compose.
+*Chaz.* The cause is upstream of the bass, twice. 850's figure steps into its downbeats and mirrors the bass, so its
+bass has every chord tone free; ours re-seats by leap into two downbeats in three, so the pair rule leaves the bass one
+or two chord tones, often the figure's own. And what Bob hears as a bass line is the LONG-RANGE downbeat line -- of 850:
+"two long descents, D3 to D2 in bars 1-13 and B2 to D2 in bars 16-25" -- which 850 gets from inversions and pedals under
+a directed harmony; ours are root-position roots of a walk that circles, pinned on the lane. Nothing of the bass was
+built. What would move these pieces is the figure's voice-leading across the barline and a walk with a directed bass
+line, not the leaping bass.
+
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
 tonic-pedal openings are 846 (tonic held 2 bars), 861 (2.2), 860 (2.5, re-struck in octave eighths),
