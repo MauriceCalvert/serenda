@@ -1,13 +1,14 @@
-"""The canonical root-statement fix (docs/Tier3_Design/root_pin.md): the per-slot ``RootPin``,
-the per-span ``RootPinRule``, and the planner that emits them.
+"""The canonical root-statement fix (docs/Tier3_Design/root_pin.md): the per-slot ``RootPin`` type and
+the per-span ``RootPinRule`` the planner stamps.
 
-``plan_root_pins`` (the every-slot policy) stays additive -- computed and validated, never
-consumed -- so its checks are on the COMMITMENT (which voice, which onset, which pitch class).
 ``stamp_root_pins`` is the WIRED half (#0381, operator ruling 2026-09-21): it carries each spun
 family's own onset rule as planner data, which is what retired the four inline ``state_root``
-spellings in the executor. Per CLAUDE.md every check ships beside a fixture the planner or the
-type MUST reject: a malformed pin, a root the chord does not contain, an empty grid, an unknown
-window rule.
+spellings in the executor. The pinned part is the formation's FOUNDATION (nvoice_parts.md S9.1 S38;
+the parts core's K6), so a scoring with no formation is refused. The every-slot planner
+``plan_root_pins`` was DELETED at K6 (S10.6 item 65: no production caller since it landed), and its
+checks with it; the ``RootPin`` type stays, with its own must-rejects. Per CLAUDE.md every check ships
+beside a fixture the planner or the type MUST reject: a malformed pin, an unknown window rule, a
+formation-less scoring, a pin read off the last part instead of the foundation.
 """
 from fractions import Fraction
 
@@ -21,55 +22,17 @@ from common.constants import (
     ROOT_PIN_WINDOW_NONE,
 )
 from common.domain import GestureCell, RootPin, RootPinRule
-from common.domain_harmony import HarmonicGrid
 from common.domain_lane import WindowLane
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
-from planner.root_pin import _FAMILY_WINDOW_RULE, plan_root_pins, stamp_root_pins
+from planner.root_pin import _FAMILY_WINDOW_RULE, stamp_root_pins
 from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import _render_spun_gesture_span
+from tests.formed_scoring import formed, with_foundation
 
-
-def check_low_voice_carries_the_root() -> None:
-    """The pin's voice is the register bass -- the lowest seat (index 1 of a two-voice
-    keyboard scoring), the bare-octave-safe carrier."""
-    pins = plan_root_pins(grid=a_grid(), scoring=a_scoring())
-    assert len(pins) == 1
-    assert pins[0].voice == 1
-
-
-def check_pin_anchors_on_the_slot_onset_and_root() -> None:
-    """Each pin carries its slot's own onset and root pitch class."""
-    slot = a_slot(start=Fraction(3), end=Fraction(4), root_pc=0)
-    (pin,) = plan_root_pins(grid=a_grid(slots=(slot,)), scoring=a_scoring())
-    assert pin.onset == Fraction(3)
-    assert pin.root_pc == 0
-
-
-def check_one_pin_per_slot_each_its_own_root() -> None:
-    """A multi-slot grid yields one pin per slot, each anchored on that slot's root and onset --
-    a moving harmony is pinned chord by chord, not once for the bar."""
-    tonic = a_slot(start=Fraction(0), end=Fraction(1), root_pc=0, chord_pcs=frozenset({0, 4, 7}))
-    dominant = a_slot(
-        start=Fraction(1), end=Fraction(2), function="D", numeral="V",
-        root_pc=7, chord_pcs=frozenset({7, 11, 2}),
-    )
-    pins = plan_root_pins(grid=a_grid(slots=(tonic, dominant)), scoring=a_scoring())
-    assert [(p.onset, p.root_pc) for p in pins] == [(Fraction(0), 0), (Fraction(1), 7)]
-
-
-def check_root_absent_from_the_chord_is_rejected() -> None:
-    """REJECT: a slot whose root_pc is not among its own chord_pcs is a malformed plan -- the pin
-    cannot commit to a root the chord never sounds, so the planner throws rather than emit it."""
-    rootless = a_slot(root_pc=2, chord_pcs=frozenset({0, 4, 7}))
-    with pytest.raises(AssertionError, match="root must be a chord tone"):
-        plan_root_pins(grid=a_grid(slots=(rootless,)), scoring=a_scoring())
-
-
-def check_empty_grid_is_rejected() -> None:
-    """REJECT: an empty grid is an upstream planner bug, not a piece with no harmony."""
-    with pytest.raises(AssertionError, match="at least one slot"):
-        plan_root_pins(grid=HarmonicGrid(slots=()), scoring=a_scoring())
+# a_scoring (the two-hand harpsichord) on its formation: part 1 (the left hand) is the foundation.
+_KEYBOARD = formed(a_scoring(), formation="keyboard_2")
 
 
 def check_a_pitch_class_out_of_range_is_rejected() -> None:
@@ -94,7 +57,7 @@ def check_every_spun_family_is_stamped_with_its_own_window_rule() -> None:
     that starts its bar (the B3 refit (f)); the locked parallel shadow pins none."""
     spans = [replace(a_figuration_spec(), figure_family=family)
              for family in sorted(_FAMILY_WINDOW_RULE)]
-    stamped = stamp_root_pins(figurations=spans, scoring=a_scoring())
+    stamped = stamp_root_pins(figurations=spans, scoring=_KEYBOARD)
     by_family = {s.figure_family: s.root_pin for s in stamped}
     assert all(rule is not None for rule in by_family.values()), by_family
     assert {f: r.windows for f, r in by_family.items()} == {
@@ -105,16 +68,34 @@ def check_every_spun_family_is_stamped_with_its_own_window_rule() -> None:
         "spun_suspension": ROOT_PIN_WINDOW_EVERY,
     }
     assert {r.voice for r in by_family.values()} == {1}, (
-        "the rule pins the register bass -- index 1 of a two-voice keyboard scoring")
+        "the rule pins the foundation -- part 1 of the two-part keyboard")
+
+
+def check_the_rule_pins_the_formation_s_foundation_not_the_register_bass() -> None:
+    """S38 (the parts core's K6): the pinned part is READ off the formation's foundation. The fixture moves the
+    foundation onto part 0 of the two-part keyboard (a unit fixture: the loader refuses a foundation that is not
+    the last part), so every other read disagrees: the register bass, the last part and a fixed index all give 1."""
+    scoring = replace(_KEYBOARD, formation=with_foundation(load_formation("keyboard_2"), part=0))
+    (span,) = stamp_root_pins(figurations=[replace(a_figuration_spec(), figure_family="spun_gesture")],
+                              scoring=scoring)
+    assert span.root_pin is not None and span.root_pin.voice == 0, span.root_pin
+
+
+def check_a_scoring_with_no_formation_is_refused() -> None:
+    """REJECT: the root pin names the formation's foundation, so a scoring with no formation is refused by name,
+    never pinned on the lowest seat."""
+    with pytest.raises(AssertionError, match="the root pin names the formation's foundation"):
+        stamp_root_pins(figurations=[replace(a_figuration_spec(), figure_family="spun_gesture")],
+                        scoring=a_scoring())
 
 
 def check_a_non_spun_span_is_left_unstamped() -> None:
     """REJECT the over-reach: only a spun span takes a root-pin rule. A pedal/arpeggio span has no
     second-voice family that reads one, and stamping it would be a fact nothing owns."""
     (span,) = stamp_root_pins(
-        figurations=[replace(a_figuration_spec(), figure_family="pedal")], scoring=a_scoring())
+        figurations=[replace(a_figuration_spec(), figure_family="pedal")], scoring=_KEYBOARD)
     assert span.root_pin is None
-    (unfamilied,) = stamp_root_pins(figurations=[a_figuration_spec()], scoring=a_scoring())
+    (unfamilied,) = stamp_root_pins(figurations=[a_figuration_spec()], scoring=_KEYBOARD)
     assert unfamilied.root_pin is None, "a span with no family named is not a spun span"
 
 
@@ -123,7 +104,7 @@ def check_the_stamp_changes_nothing_else_about_the_span() -> None:
     rule is note-identical. Falsifiable: rebuilding the span from scratch instead of `replace`
     would drop a drawn field (the cell, the relief schedule) and move notes."""
     before = replace(a_figuration_spec(bars=3, lead_part=1), figure_family="spun_gesture")
-    (after,) = stamp_root_pins(figurations=[before], scoring=a_scoring())
+    (after,) = stamp_root_pins(figurations=[before], scoring=_KEYBOARD)
     assert replace(after, root_pin=None) == before
 
 

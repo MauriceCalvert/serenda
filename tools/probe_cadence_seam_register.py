@@ -39,7 +39,6 @@ import statistics
 import sys
 
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from common import voice_layout
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import CadenceSpec, Note
 from driver import ComposeResult, compose
@@ -47,8 +46,13 @@ from planner import arc_planner, entry_planner
 
 
 def _top(result: ComposeResult) -> int:
-    """The UPPER voice's index."""
-    return voice_layout.from_scoring(scoring=result.scoring).top
+    """The UPPER part: the formation's first part, the one the template close's soprano sounds on
+    (`cadence_planner_octaves._octaves_for`, the parts core's K6)."""
+    formation = result.scoring.formation
+    assert formation is not None, (
+        "the composed scoring carries no formation, but the close's soprano is the formation's first part; "
+        "compose scores every piece from its formation binding (driver_scoring.scoring_from_formation)")
+    return formation.first_in_order()
 
 
 def _top_notes(result: ComposeResult) -> list[Note]:

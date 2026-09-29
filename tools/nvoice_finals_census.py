@@ -22,7 +22,8 @@ WHAT IT CALLS (production, never restated):
     the draw walks PAST any final with no whole-octave seat in the piece's key and its voices' compasses, so it
     is a function of (cell, key, compasses): it is made once per home tonic in HOME_TONICS, with `tonic_pc`
     the home tonic and `compasses` = production's own (`draw_compasses`): `FinalCadenceRequest.compasses` is
-    `voice_layout.body_compasses(scoring)`, the per-BODY compass the CHECKER gates on, so on the harpsichord
+    `common.close_order.close_compasses(scoring)`, the per-BODY compass the CHECKER gates on in the close order
+    (the parts core's K6; on the keyboard, part order), so on the harpsichord
     every voice is asked with the keyboard's whole union, never the per-hand seats `rank_compasses` gives the
     SEATING. The compass model is therefore a seating axis only: both models are drawn alike;
   * `cadence.cadence_retrieval.outer_frame_finals` / `cadence_retrieval_voices.voice_finals` (require_third
@@ -141,7 +142,7 @@ from cadence.final_coverage import final_drawable
 from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
 from corpus.tools.canonical.canonical_inputs import text_digest_of
 from common.domain import RetrievedFinal
-from common.voice_layout import body_compasses
+from common.close_order import close_compasses
 from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
@@ -482,13 +483,14 @@ def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
 
 
 def draw_compasses(voices: int) -> Compasses:
-    """The compasses production's draw is asked with (#0481), top to bottom: `composition_model.base` builds
-    `FinalCadenceRequest.compasses` as `voice_layout.body_compasses(scoring)`, the per-BODY range the CHECKER
-    gates on, and the prelude's harpsichord consort scores through its formation binding
+    """The compasses production's draw is asked with (#0481), in close order (the parts core's K6; on the keyboard
+    top to bottom): `composition_model.base` builds `FinalCadenceRequest.compasses` as
+    `common.close_order.close_compasses(scoring)`, the per-BODY range the CHECKER gates on, and the prelude's
+    harpsichord consort scores through its formation binding
     (`driver_scoring.scoring_from_formation`, every part on the one keyboard body) -- so every
     voice is asked with the keyboard's whole union. CALLED, never restated: the per-hand `rank_compasses` are
     the renderer's musical seats, which the SEATING reads and the draw does not."""
-    return body_compasses(scoring=scoring_from_formation(load_consort_binding(DRAW_CONSORTS[voices], voice_count=voices)))
+    return close_compasses(scoring=scoring_from_formation(load_consort_binding(DRAW_CONSORTS[voices], voice_count=voices)))
 
 
 def key_closable(cell: Cell, tonic: int, compasses: Compasses) -> bool:

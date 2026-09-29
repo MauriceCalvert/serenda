@@ -66,7 +66,10 @@ exists**, not a checker fault after.
 
 The root is stated by the **lower voice of the slot**, at the slot's **first onset** — the anchor
 Bach restarts each chord on. A bass root never forms a bare octave against the upper voice's chord
-tone, so this is always consonant-safe. Two refinements:
+tone, so this is always consonant-safe. *(As built since the parts core's K6: the pinned voice is the
+formation's FOUNDATION, `Formation.foundation()`, in the spun spans and the imitative episodes alike --
+never a register rank (`nvoice_parts.md` S38). The loader keeps the foundation the last part, so at every
+shipped formation it is the voice this section calls the lower one.)* Two refinements:
 
 - **Sub-bar slots** (episode half-bars; `plan_episode_progression` gives a degree per half-bar):
   the figure holds one register across the bar, so the **companion/second voice** carries each
@@ -160,7 +163,9 @@ guarantees the pin:
 
 1. **`RootPin` object + per-slot planner commitment** (voice policy, asserts). Checker still soft.
    **✓ landed** — `common/domain_harmony.py`, `planner/root_pin.py`, `tests/root_pin_test.py` (7
-   pass); additive, byte-identical.
+   pass); additive, byte-identical. *(Its every-slot planner, `plan_root_pins`, never gained a
+   production caller and was DELETED at the parts core's K6 (address or delete, 2026-09-28;
+   `nvoice_parts.md` S10.6 item 65); the `RootPin` type stays.)*
 2. **The second voice honors the pin, family by family** (support → peer → parallel/suspension):
    the low voice takes the pinned root as a hard top term when the figure does not state it. Each
    family lands with a prediction + one compose + the error-delta; first sound-changing stage,
@@ -173,9 +178,9 @@ guarantees the pin:
    window's `RootPin`; the four families read that pin and derive nothing. Note-identical BY
    CONSTRUCTION and proven so: 20 pieces across prelude / toccata_prelude / prelude_arch (all
    five spun families exercised) and invention / sinfonia / duetto as controls, every `.note`
-   and `.mid` byte-identical. `plan_root_pins` (the EVERY-SLOT policy) is deliberately still
+   and `.mid` byte-identical. `plan_root_pins` (the EVERY-SLOT policy) was deliberately left
    unwired: it pins onsets the families do not, so it moves notes, and that stays a separate
-   decision.
+   decision (the function itself was deleted at the parts core's K6, stage 1 above).
 3. **Feasibility ladder** (reassign voice → slow slot → reject cell at draw); folds in the
    `_bar_opens_on_root` playability case. **First slice landed 2026-08-26**: the quality-tone
    weave (`spun_weave`) + the relief statability gate (`relief_schedule`, the ladder acting on
@@ -416,7 +421,8 @@ a metrical strong beat (`theory.metre.is_strong_beat_onset`: 4/4 beats 1 and 3) 
 ROOT in the register bass, at the octave nearest the bass's line.
 
 **Where it lives.** The planner stamps `RootPinRule(voice=bass, windows=ROOT_PIN_WINDOW_TONIC)` on
-every episode (`planner.root_pin.stamp_episode_root_pins`, from `formal_planner`); the executor's
+every episode (`planner.root_pin.stamp_episode_root_pins`, from `formal_planner`; the bass is the
+formation's FOUNDATION since the parts core's K6, `nvoice_parts.md` S38); the executor's
 one resolve (`realizer.spun_request.window_root_pin`, L017) answers it per slot; the
 chord-outlining carrier (`counterpoint.arpeggiate`, via `episode.render_root_pin`) opens a pinned
 slot on its root (`arpeggio_anchor.slot_shift`), which OUTRANKS the #0414 joint anchor — the

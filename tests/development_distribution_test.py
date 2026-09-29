@@ -16,6 +16,7 @@ Compose-free: the plan alone, so this runs at the gate without a render.
 from __future__ import annotations
 
 from planner import formal_planner
+from tests.formed_scoring import formed
 from tests.genre_fixture import form_field
 
 _SEEDS: tuple[int, ...] = (1000, 1001, 1002, 1003, 1004)
@@ -41,8 +42,9 @@ def _plan_for(seed: int):
         # fixture hands over -- the engine asserts the identity and this is where it comes from.
         subject_length_bars=_entry_bars(pair),
         continuous_flow=bool(form_field(form="imitative", field="continuous_flow")))
+    # The two-hand keyboard on its formation: the plan's root pins and template closes read it (K6).
     return formal_planner.plan(
-        brief=brief, pair=pair, scoring=a_scoring(), tension_curve="arch")
+        brief=brief, pair=pair, scoring=formed(a_scoring(), formation="keyboard_2"), tension_curve="arch")
 
 
 def check_no_two_seeds_share_the_development_entry_grid() -> None:

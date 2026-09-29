@@ -12,7 +12,8 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
 **Rendering**
 
 - `cadence_template.py` — the template model and loader.
-- `cadence_renderer.py` — formulaic cadence stamps from those templates.
+- `cadence_renderer.py` — formulaic cadence stamps from those templates, on the two parts the planner
+  seated octaves for (the formation's first part and its foundation, K6).
 - `cadence_render_pipeline.py` — `render_cadence` and its private stage helpers.
 - `cadence_voice_geometry.py` — the pure positional and pitch internals of the renderer.
 
@@ -33,7 +34,9 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
 - `final_seat.py` — WHERE a gesture may be seated: the whole-octave shifts that put every line
   inside its own voice's compass (#0481). The draw filters on it (an unseatable final is passed
   over) and the renderer clamps into it, so the final a piece draws and the seat it is given
-  cannot disagree.
+  cannot disagree. Both hand it the compasses in the CLOSE ORDER (`common/close_order.py`, the parts
+  core's K6: line k to the k-th part, the foundation last), and `floored_compasses` floors the last
+  one, the foundation's, at the body floor (#0417).
 - `finals_geometry.py` — the voice lines, landing pair and strata a stored window is read as.
 - `finals_surface.py` — the surface filter: the source body's currency and the stamped lines'
   running motion.

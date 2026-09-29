@@ -6,6 +6,9 @@ These fixtures make that contract falsifiable: the span read up front equals the
 appends across a matrix of mode, metre, surface motion and seed; the final does not move when the
 number of interior cadences does; and a diverged final is refused by the plan-time gate.
 
+The template close sounds on the formation's FIRST part and its FOUNDATION (nvoice_parts.md S9.1 S51/S53, the
+parts core's K6), so the scoring carries its formation and a formation-less one is refused.
+
 No genre is named (M010): the brief-level inputs are built directly.
 """
 import inspect
@@ -21,9 +24,10 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     SEED_CADENCE_VARIANT_SALT,
 )
+from common.close_order import close_compasses
 from common.domain import CadenceSpec, DramaturgicArc, Instrument, Scoring
+from common.formation_load import load_formation
 from planner import arc_planner
-from common import voice_layout
 from planner.cadence_final_draw import (
     FinalCadenceRequest,
     appended_close_bars,
@@ -33,6 +37,7 @@ from planner.cadence_final_draw import (
     final_variant,
 )
 from planner.cadence_planner import build_cadence_spec, plan_cadences
+from tests.formed_scoring import with_foundation
 
 _SEEDS: range = range(1000, 1012)
 _KEYS: tuple[str, ...] = ("C", "Am")
@@ -44,14 +49,17 @@ _BODY_BARS: int = 24
 _TEMPLATES = CADENCE_TEMPLATES_PATH
 
 
+def _hand(*, name: str, low: int, high: int) -> Instrument:
+    """One harpsichord hand, its own body (so its own compass)."""
+    return Instrument(name=name, sounding_low=low, sounding_high=high, written_low=low, written_high=high,
+                      transposition=0, monophonic=False, body=name, stem="harpsichord", gm_program=6)
+
+
 def _scoring() -> Scoring:
-    upper = Instrument(name="harpsichord_rh", sounding_low=53, sounding_high=89,
-                       written_low=53, written_high=89, transposition=0, monophonic=False,
-                       body="harpsichord_rh", stem="harpsichord", gm_program=6)
-    lower = Instrument(name="harpsichord_lh", sounding_low=29, sounding_high=65,
-                       written_low=29, written_high=65, transposition=0, monophonic=False,
-                       body="harpsichord_lh", stem="harpsichord", gm_program=6)
-    return Scoring(assignments={0: upper, 1: lower}, preferences={0: "high", 1: "low"})
+    """The two-hand harpsichord on its formation (`keyboard_2`, the foundation the left hand)."""
+    return Scoring(assignments={0: _hand(name="harpsichord_rh", low=53, high=89),
+                                1: _hand(name="harpsichord_lh", low=29, high=65)},
+                   preferences={0: "high", 1: "low"}, formation=load_formation("keyboard_2"))
 
 
 def _arc(body_bars: int) -> DramaturgicArc:
@@ -63,8 +71,8 @@ def _request(*, key: str, metre: tuple[int, int], subdivision: Fraction | None,
     return FinalCadenceRequest(local_key=key, metre=metre, voice_count=2, final_family="authentic",
                                running_subdivision=subdivision, seed=seed,
                                # #0481: the final is filtered for a legal seat, so the request
-                               # states the compasses -- _scoring()'s own, top to bottom.
-                               compasses=voice_layout.body_compasses(scoring=_scoring()))
+                               # states the compasses -- _scoring()'s own, in close order (K6).
+                               compasses=close_compasses(scoring=_scoring()))
 
 
 def _plan(*, request: FinalCadenceRequest, journey: list[tuple[int, str]], body_bars: int,
@@ -160,6 +168,43 @@ def check_build_cadence_spec_refuses_a_final_without_its_request() -> None:
         build_cadence_spec(slot=CADENCE_SLOT_SPAN_END, local_key="C", final=request, **kw)
     with pytest.raises(AssertionError, match="one statement of the final"):
         build_cadence_spec(slot=CADENCE_SLOT_FINAL, local_key="G", final=request, **kw)
+
+
+def _middle_foundation() -> Scoring:
+    """Three hands on a three-part keyboard whose foundation is moved onto the MIDDLE part (a unit fixture the
+    loader refuses: its foundation is not the last part), so the first part, the foundation, the register bass
+    and the last part are three different reads."""
+    return Scoring(assignments={0: _hand(name="rh", low=53, high=89), 1: _hand(name="mid", low=41, high=77),
+                                2: _hand(name="lh", low=29, high=65)},
+                   preferences={0: "high", 1: "mid", 2: "low"},
+                   formation=with_foundation(load_formation("keyboard_3_rh"), part=1))
+
+
+def _interior(*, scoring: Scoring) -> CadenceSpec:
+    """An interior (template) close at the body's end, on *scoring*."""
+    return build_cadence_spec(
+        bar=_BODY_BARS, slot=CADENCE_SLOT_SPAN_END, local_key="C", tension=0.5,
+        arc=arc_planner.plan_arc(total_bars=_BODY_BARS, curve_name="arch", scoring=scoring), scoring=scoring,
+        total_bars=_BODY_BARS, metre=(4, 4), templates_path=_TEMPLATES, inversion_interval=7,
+        cadence_rng=random.Random(0))
+
+
+def check_the_template_close_sounds_on_the_first_part_and_the_foundation() -> None:
+    """S51/S53 (K6): the template's two lines are keyed by the formation's first part and its FOUNDATION. With the
+    foundation on the middle part the octaves name parts 0 and 1 -- a register-bass or last-part read names 2."""
+    scoring = _middle_foundation()
+    spec = _interior(scoring=scoring)
+    assert spec.template is not None and spec.retrieved is None, "an interior close is a template close"
+    assert set(spec.octaves) == {scoring.formation.first_in_order(), scoring.formation.foundation()} == {0, 1}, (
+        spec.octaves)
+    assert set(_interior(scoring=_scoring()).octaves) == {0, 1}, "the keyboard: the right hand and the left"
+
+
+def check_the_template_close_refuses_a_scoring_with_no_formation() -> None:
+    """MUST-REJECT: the close's lines are the formation's, so a formation-less scoring is refused by name rather
+    than read by register rank."""
+    with pytest.raises(AssertionError, match="a template close sounds on the formation's first part"):
+        _interior(scoring=replace(_scoring(), formation=None))
 
 
 def check_the_final_reads_nothing_the_body_decides() -> None:

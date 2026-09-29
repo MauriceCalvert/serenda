@@ -29,6 +29,11 @@ def validate(*, f: Formation, where: str) -> None:
         f"{where}: exactly one part must be the foundation (the root pin and the floors read it), got {foundations}")
     for body in f.bodies:
         _body(body=body, names=names, members=[p.name for p in f.parts if p.body == body.name], where=where)
+    home = next(b for b in f.bodies if b.name == next(p.body for p in f.parts if p.name == foundations[0]))
+    assert f.parts[-1].name == foundations[0] and home.order[-1] == foundations[0], (
+        f"{where}: the foundation {foundations[0]!r} must be the LAST part, and the last of its body's order: a close "
+        f"maps its lines onto the parts with the foundation last, and the template close sounds its soprano on the "
+        f"first part and its bass on the foundation (nvoice_parts.md S9.1 S02, S51; the parts core's K6)")
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
 

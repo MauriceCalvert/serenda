@@ -226,10 +226,11 @@ class EpisodeSpec:
     # moves the line.
     sequence_step:          int = 0
     # The episode's PLANNED ROOT-STATEMENT rule (operator ruling 2026-09-28; the #0381 contract the
-    # spun spans already carry): the register bass stands on the ROOT of every home chord that
-    # starts on a strong beat (`ROOT_PIN_WINDOW_TONIC`). Stamped on every episode by
-    # `planner.root_pin.stamp_episode_root_pins`; the chord-outlining carrier honours it when the
-    # bass is the voice arpeggiating (a supporting bass already opens each chord on its root). None
+    # spun spans already carry): the formation's FOUNDATION (the parts core's K6, S38) stands on the
+    # ROOT of every home chord that starts on a strong beat (`ROOT_PIN_WINDOW_TONIC`). Stamped on
+    # every episode by `planner.root_pin.stamp_episode_root_pins`; the chord-outlining carrier honours
+    # it when the foundation is the voice arpeggiating (a supporting bass already opens each chord on
+    # its root). None
     # only on a bare test DTO, which owes no root and renders as before.
     root_pin:               "RootPinRule | None" = None
 

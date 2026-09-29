@@ -287,7 +287,7 @@ def check_the_peer_is_not_pinned_when_it_is_the_upper_voice():
 
     Falsifiable: resolving the pin without the voice test returns a pin here, which is exactly the
     `is_downbeat and fig_is_upper` coupling this wire replaced."""
-    rule = RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY)   # the register bass is voice 1
+    rule = RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY)   # the foundation: part 1 of the two-part keyboard
     upper_peer = window_root_pin(
         rule=rule, slot=_SLOT, second_voice=0, win_start=Fraction(0), bar_start=Fraction(0), metre=(4, 4))
     assert upper_peer is None, (

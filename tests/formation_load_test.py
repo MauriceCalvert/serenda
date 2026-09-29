@@ -16,17 +16,20 @@ import yaml
 from common.constants_formation import FORMATIONS_DIR, PAIR_DISTINCT, PAIR_SHARED
 from common.formation_load import load_formation
 
+# Two single-part players, then the keyboard with its foundation hand LAST: the loader refuses a foundation that is
+# not the formation's last part, or not the last of its body's order (the parts core's K6). Part indices: c 0, d 1,
+# a 2, b 3 -- the mutations below address a part by index, so each names the part it breaks.
 _BASE: dict = {
     "schema": "formation", "name": "fx", "why": "a fixture",
     "parts": [
-        {"name": "a", "body": "kb", "function": "line", "band": "body", "label": "soprano",
-         "home": {"kind": "artefact_row", "row": "a"}},
-        {"name": "b", "body": "kb", "function": "foundation", "band": "body", "label": "bass",
-         "home": {"kind": "artefact_row", "row": "b"}},
         {"name": "c", "body": "p1", "function": "line", "band": "own", "label": "alto",
          "home": {"kind": "band_centre", "half_width": 5}},
         {"name": "d", "body": "p2", "function": "line", "band": "own", "label": "tenor",
          "home": {"kind": "bound", "position": [0.3, 0.5], "half_width": 5}},
+        {"name": "a", "body": "kb", "function": "line", "band": "body", "label": "soprano",
+         "home": {"kind": "artefact_row", "row": "a"}},
+        {"name": "b", "body": "kb", "function": "foundation", "band": "body", "label": "bass",
+         "home": {"kind": "artefact_row", "row": "b"}},
     ],
     "bodies": {
         "kb": {"order": ["a", "b"], "hand_span": None, "staves": "grand", "staff_of": {}},
@@ -62,8 +65,8 @@ _DELETE = object()
 
 def check_the_fixture_itself_loads(tmp_path: Path) -> None:
     f = load_formation("fx", _write(tmp_path, _BASE))
-    assert f.order_pairs() == ((0, 1),) and f.shared_home_pairs() == ((2, 3),) and f.foundation() == 1
-    assert f.pair_class(0, 1) == PAIR_SHARED and f.pair_class(1, 2) == PAIR_DISTINCT
+    assert f.order_pairs() == ((2, 3),) and f.shared_home_pairs() == ((0, 1),) and f.foundation() == 3
+    assert f.pair_class(2, 3) == PAIR_SHARED and f.pair_class(1, 2) == PAIR_DISTINCT
 
 
 @pytest.mark.parametrize("path, value", [
@@ -71,22 +74,22 @@ def check_the_fixture_itself_loads(tmp_path: Path) -> None:
     (("why",), _DELETE),                                                  # no provenance
     (("name",), "other"),                                                 # name is not the stem
     (("schema",), "formations"),                                          # wrong schema
-    (("bodies", "kb", "order"), ["a"]),                                   # order omits a part of the body
+    (("bodies", "kb", "order"), ["b"]),                                   # order omits a part of the body
     (("bodies", "kb", "order"), ["a", "b", "b"]),                         # order repeats a part
     (("bodies", "kb", "staves"), "triple"),                               # unknown staves
     (("bodies", "kb", "staff_of"), {"c": 1}),                             # staff_of names another body's part
     (("bodies", "kb", "hand_span"), 12),                                  # a ruled span on a 2-part body
-    (("parts", 1, "function"), "line"),                                   # no foundation
-    (("parts", 0, "function"), "foundation"),                             # two foundations
-    (("parts", 0, "band"), "free"),                                       # unknown band
-    (("parts", 0, "label"), ""),                                          # empty label
-    (("parts", 0, "body"), "nowhere"),                                    # a body not declared
-    (("parts", 2, "home"), {"kind": "band_centre"}),                      # centre-only home, no half_width
-    (("parts", 0, "home"), {"kind": "artefact_row", "row": "a", "half_width": 3}),  # half_width on a row
-    (("parts", 3, "home"), {"kind": "bound", "position": [0.6, 0.2], "half_width": 5}),  # low above high
-    (("parts", 3, "home"), {"kind": "bound", "position": [0.3, 1.4], "half_width": 5}),  # outside [0, 1]
-    (("parts", 3, "home"), {"kind": "mined", "half_width": 5}),           # mined with no artefact
-    (("parts", 3, "home"), {"kind": "guessed", "half_width": 5}),         # unknown kind
+    (("parts", 3, "function"), "line"),                                   # no foundation
+    (("parts", 2, "function"), "foundation"),                             # two foundations
+    (("parts", 2, "band"), "free"),                                       # unknown band
+    (("parts", 2, "label"), ""),                                          # empty label
+    (("parts", 2, "body"), "nowhere"),                                    # a body not declared
+    (("parts", 0, "home"), {"kind": "band_centre"}),                      # centre-only home, no half_width
+    (("parts", 2, "home"), {"kind": "artefact_row", "row": "a", "half_width": 3}),  # half_width on a row
+    (("parts", 1, "home"), {"kind": "bound", "position": [0.6, 0.2], "half_width": 5}),  # low above high
+    (("parts", 1, "home"), {"kind": "bound", "position": [0.3, 1.4], "half_width": 5}),  # outside [0, 1]
+    (("parts", 1, "home"), {"kind": "mined", "half_width": 5}),           # mined with no artefact
+    (("parts", 1, "home"), {"kind": "guessed", "half_width": 5}),         # unknown kind
     (("home_groups",), [{"members": ["a", "b"], "max_gap": {"kind": "bound", "semitones": 5}}]),  # one body
     (("home_groups",), [{"members": ["c"], "max_gap": {"kind": "bound", "semitones": 5}}]),        # one member
     (("home_groups",), [{"members": ["c", "d"], "max_gap": {"kind": "bound", "semitones": 5}},
@@ -104,10 +107,28 @@ def check_a_formation_breaking_a_rule_is_refused(tmp_path: Path, path: tuple, va
 
 
 def check_parts_of_one_body_must_be_contiguous(tmp_path: Path) -> None:
+    """d between the keyboard's hands (c, a, d, b): the foundation is still last, so contiguity is what refuses."""
     data = copy.deepcopy(_BASE)
     data["parts"][1], data["parts"][2] = data["parts"][2], data["parts"][1]
     with pytest.raises(AssertionError, match="contiguous"):
         load_formation("fx", _write(tmp_path, data))
+
+
+def check_a_foundation_that_is_not_the_last_part_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT (K6): the keyboard listed first (a, b, c, d) puts its foundation hand at part 1 of 4, though it
+    is still the last of its body's order -- a close maps its lines onto the parts with the foundation last."""
+    data = copy.deepcopy(_BASE)
+    data["parts"] = data["parts"][2:] + data["parts"][:2]
+    assert [p["name"] for p in data["parts"]] == ["a", "b", "c", "d"], "fixture did not move the keyboard first"
+    with pytest.raises(AssertionError, match="must be the LAST part"):
+        load_formation("fx", _write(tmp_path, data))
+
+
+def check_a_foundation_not_last_in_its_body_s_order_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT (K6): the foundation is the last PART, but its body's order lists it first ([b, a]): the close
+    order walks a body in its own order, so the foundation would not close last."""
+    with pytest.raises(AssertionError, match="must be the LAST part"):
+        load_formation("fx", _write(tmp_path, _mutated(("bodies", "kb", "order"), ["b", "a"])))
 
 
 def check_a_shorter_eligible_list_needs_a_named_ruling(tmp_path: Path) -> None:
@@ -137,10 +158,11 @@ def check_the_keyboard_orders_its_hands_and_the_trio_does_not() -> None:
 # ---- the owner selectors (nvoice_parts.md S4.1, K2): a texture preset names a part by selector ----------------
 
 def check_the_first_part_in_order_is_part_zero_whatever_the_foundation(tmp_path: Path) -> None:
-    """`first_in_order` is the formation's part order, never a runner or a register: part 0 on the fixture (whose
-    foundation is part 1) and on the trio (whose foundation is part 2)."""
+    """`first_in_order` is the formation's part order, never a runner or a register: part 0 on the fixture (a
+    single-part player's line, whose foundation is the keyboard's hand at part 3) and on the trio (whose
+    foundation is part 2)."""
     fixture, trio = load_formation("fx", _write(tmp_path, _BASE)), load_formation("trio_3")
-    assert (fixture.first_in_order(), fixture.foundation()) == (0, 1)
+    assert (fixture.first_in_order(), fixture.foundation()) == (0, 3)
     assert (trio.first_in_order(), trio.foundation()) == (0, 2)
 
 

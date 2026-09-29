@@ -67,7 +67,6 @@ import plan_census_ladder as ladder
 import planner.register_driver_step as step
 from cadence.cadence_line_sources import row_source
 from close.close_append import _final
-from common import voice_layout
 from common.constants_texture import OWNER_CAUSE_SOLO
 from common.domain import CadenceSpec, FigurationSpec, FormalPlan
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript, event_bar
@@ -369,11 +368,14 @@ def final_cadence(*, plan: FormalPlan) -> CadenceSpec | None:
 
 
 def floors(*, got: Solves) -> dict[str, int | None]:
-    """The close's body floor per solve (`_body_floor`: the bass's lowest body window low) beside the one HEAD stamped
-    on the final -- None, or HEAD's own (the S1.3 guard: arch plans stamp None, a refused plan has none)."""
+    """The close's body floor per solve (`_body_floor`: the FOUNDATION's lowest body window low, K6) beside the one
+    HEAD stamped on the final -- None, or HEAD's own (the S1.3 guard: arch plans stamp None, a refused plan has
+    none)."""
     plan, scoring = got.read.plan, got.read.scoring
     assert plan is not None and scoring is not None
-    bass = voice_layout.from_scoring(scoring=scoring).bass
+    assert scoring.formation is not None, (
+        "the close floor is the formation's foundation's (the parts core's K6, S39), but this scoring carries none")
+    bass = scoring.formation.foundation()
     out: dict[str, int | None] = {name: _body_floor(script=solved.script, plan=plan, voice=bass)
                                   for name, solved in got.by_name.items()}
     final = final_cadence(plan=plan)

@@ -1,9 +1,10 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""The episode bass's HOME-CHORD root (operator ruling 2026-09-28): the register bass stands on the
+"""The episode bass's HOME-CHORD root (operator ruling 2026-09-28): the formation's foundation stands on the
 root of every chord that is its local key's tonic and starts on a strong beat.
 
 Four layers, each with the fixture it must reject (CLAUDE.md Testing):
-  * the plan -- `stamp_episode_root_pins` puts the `tonic` rule on the register bass;
+  * the plan -- `stamp_episode_root_pins` puts the `tonic` rule on the formation's FOUNDATION (nvoice_parts.md
+    S9.1 S38, the parts core's K6), never the register bass, and refuses a scoring with no formation;
   * the one executor resolve -- `window_root_pin` pins a strong-beat home chord and NOTHING else (not
     a weak beat, not III, not an applied V/iv standing on the tonic root, not the other voice, not a
     3/4 bar's midpoint);
@@ -12,18 +13,23 @@ Four layers, each with the fixture it must reject (CLAUDE.md Testing):
   * the carrier -- a compound figure that opens a home chord on its 3rd opens it on its ROOT once
     the slot is pinned.
 """
+from dataclasses import replace
 from fractions import Fraction
+
+import pytest
 
 from common.constants import ROOT_PIN_WINDOW_TONIC
 from common.domain import RootPinRule
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_episode_spec, a_scoring, a_slot
 from counterpoint.arpeggiate import _arpeggio_line
 from counterpoint.arpeggio_anchor import rotated, slot_shift
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from planner.root_pin import stamp_episode_root_pins
 from realizer.spun_request import window_root_pin
+from tests.formed_scoring import formed, with_foundation
 
-_BASS: int = 1                                    # a_scoring's register bass (the LH)
+_BASS: int = 1                                    # a_scoring's foundation on keyboard_2 (the LH)
 _RULE: RootPinRule = RootPinRule(voice=_BASS, windows=ROOT_PIN_WINDOW_TONIC)
 _E_MINOR_TONIC = a_slot(local_key="Em", function="T", numeral="i", root_pc=4,
                         chord_pcs=frozenset({4, 7, 11}))
@@ -39,10 +45,26 @@ def _pin(slot, *, win_start: Fraction, voice: int = _BASS, metre: tuple[int, int
 
 
 def check_the_plan_stamps_the_tonic_rule_on_the_bass() -> None:
-    """Every episode carries the home-chord rule, on the seated register bass."""
+    """Every episode carries the home-chord rule, on the formation's foundation (the LH of the keyboard)."""
     stamped = stamp_episode_root_pins(episodes=[a_episode_spec(), a_episode_spec(start_bar=5)],
-                                      scoring=a_scoring())
+                                      scoring=formed(a_scoring(), formation="keyboard_2"))
     assert [ep.root_pin for ep in stamped] == [_RULE, _RULE], stamped
+
+
+def check_the_plan_pins_the_foundation_not_the_register_bass() -> None:
+    """S38 (K6): the pinned part is READ off the formation. The fixture moves the foundation onto part 0 (a unit
+    fixture the loader refuses: its foundation is not the last part), where the register bass, the last part and a
+    fixed index all give 1 -- the rule names part 0."""
+    scoring = replace(formed(a_scoring(), formation="keyboard_2"),
+                      formation=with_foundation(load_formation("keyboard_2"), part=0))
+    (stamped,) = stamp_episode_root_pins(episodes=[a_episode_spec()], scoring=scoring)
+    assert stamped.root_pin == RootPinRule(voice=0, windows=ROOT_PIN_WINDOW_TONIC), stamped.root_pin
+
+
+def check_the_plan_refuses_a_scoring_with_no_formation() -> None:
+    """REJECT: the rule names the formation's foundation, so a formation-less scoring is refused by name."""
+    with pytest.raises(AssertionError, match="the root pin names the formation's foundation"):
+        stamp_episode_root_pins(episodes=[a_episode_spec()], scoring=a_scoring())
 
 
 def check_a_strong_beat_home_chord_is_pinned() -> None:

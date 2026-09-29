@@ -55,7 +55,6 @@ from typing import Mapping, Sequence
 
 import plan_census_ladder as ladder
 import planner.register_script_costs as span_builder
-from common import voice_layout
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript
 from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
@@ -358,8 +357,10 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
 # -- the plan --------------------------------------------------------------------------------------------------------
 
 def _floor(script: RegisterScript | None, plan: FormalPlan, scoring: Scoring) -> int | None:
-    return None if script is None else _body_floor(script=script, plan=plan,
-                                                   voice=voice_layout.from_scoring(scoring=scoring).bass)
+    """The close's body floor as the handover stamps it: `_body_floor` on the formation's FOUNDATION (K6, S39)."""
+    assert scoring.formation is not None, (
+        "the close floor is the formation's foundation's (the parts core's K6, S39), but this scoring carries none")
+    return None if script is None else _body_floor(script=script, plan=plan, voice=scoring.formation.foundation())
 
 
 def _count(rows: Sequence[Mapping[str, object]], column: str, value: object = True) -> int:

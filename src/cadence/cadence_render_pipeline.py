@@ -324,8 +324,10 @@ def render_cadence(
         f"spans {template.bars} bar(s) -- planner and template disagree"
     )
 
-    # The renderer holds no scoring here, only the voices the planner seated octaves
-    # for -- so the register pair comes from a layout over THOSE indices (#0156).
+    # The pair comes from a layout over the voices the planner seated octaves for (#0156):
+    # its keys are the formation's first part and its foundation (the parts core's K6), so
+    # min is the soprano and max the bass while the loader keeps the foundation last
+    # (nvoice_parts.md S10.6 items 62-63).
     close_layout: VoiceLayout = voice_layout.from_present(indices=spec.octaves)
     soprano_voice: int = close_layout.top
     bass_voice: int = close_layout.bass

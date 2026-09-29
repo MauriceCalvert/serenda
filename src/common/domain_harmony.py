@@ -58,17 +58,19 @@ class RootPin:
     the planner emits one per slot and proves it placeable, and the realizer honours it. As
     built (corrected 2026-09-21, #0381 WIRED): the spun families no longer re-derive anything --
     the planner stamps a per-span ``RootPinRule`` and ``realizer.spun_request.window_root_pin``
-    resolves it into the window's pin, which is the pin the four second voices read. What is
-    still unwired is ``planner.root_pin.plan_root_pins``, the EVERY-SLOT policy: it pins onsets
-    the families do not, so adopting it MOVES notes and is a separate decision. And
+    resolves it into the window's pin, which is the pin the four second voices read. The
+    EVERY-SLOT policy (``plan_root_pins``) never gained a production caller and was deleted at
+    the parts core's K6 (nvoice_parts.md S10.6 item 65): it pinned onsets the families do not,
+    so adopting it would MOVE notes and is a separate decision. And
     ``check_chord_stated`` reports a WARNING -- its Stage-5 flip to a throw was abandoned
     (root_pin.md, operator ruling 2026-08-26).
 
     Corpus warrant: over 504 strict-2-voice movements / 23,470 harmony windows Bach omits
     the root 0.00% (the third 17.6%), so "always state the root" is fact, not preference. The
-    default carrier is the register-LOW voice, which is bare-octave-safe -- a bass root never
-    doubles an upper chord tone at the octave."""
-    voice:   int        # the seated voice index that states the root (VoiceLayout.bass by default)
+    carrier is the formation's FOUNDATION (the parts core's K6, nvoice_parts.md S38; the
+    register-low part at every formation, the loader keeping the foundation last), which is
+    bare-octave-safe -- a bass root never doubles an upper chord tone at the octave."""
+    voice:   int        # the part that states the root (the formation's foundation)
     onset:   Fraction   # absolute whole-note units; the anchor within the slot's window
     root_pc: int        # the chromatic pitch class the voice must sound at onset
 
@@ -100,13 +102,14 @@ class RootPinRule:
     re-derive nothing. A009 forces this direction -- the executor may not import the planner -- so
     the rule travels as plain domain data on the ``FigurationSpec``, exactly like ``peer_grammar``.
 
-    ``voice`` is the seated voice index that owes the root: the register BASS (the bare-octave-safe
-    carrier, see ``RootPin``). A span's second voice owes the root exactly when it IS that voice,
+    ``voice`` is the part that owes the root: the formation's FOUNDATION (``Formation.foundation()``,
+    the parts core's K6, S38; the bare-octave-safe carrier, see ``RootPin``). A span's second voice
+    owes the root exactly when it IS that part,
     which is what the ``fig_is_upper`` proxy used to spell. ``windows`` says WHICH of the span's
     chord windows are pinned (``ROOT_PIN_WINDOW_*``); inside a pinned window the anchor is the
     family's OWN first onset -- the window's first strike for the held families, its first beat for
     the leaping bass, its first drawn peer onset for the moving peer."""
-    voice:   int   # the seated voice index that states the root (the register bass)
+    voice:   int   # the part that states the root (the formation's foundation)
     windows: str   # ROOT_PIN_WINDOW_*: which of the span's chord windows carry the pin
 
     def __post_init__(self) -> None:

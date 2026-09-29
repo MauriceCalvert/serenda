@@ -97,7 +97,10 @@ def render_cadence(
   `[(spec.bar - spec.bars) * bar_length, spec.bar * bar_length)`.
   R016 is asserted on every emitted note before returning.
 - Voices: soprano = lowest voice index in `spec.octaves`, bass =
-  highest. v1 renders exactly two voices.
+  highest. v1 renders exactly two voices. The planner keys `spec.octaves`
+  on the formation's first part and its FOUNDATION (the parts core's K6),
+  and the formation loader keeps the foundation the last part, so the min
+  is the soprano and the max the bass (`nvoice_parts.md` S10.6 item 63).
 - **Octaves are explicit (L025).** `spec.octaves[voice][i]` is the
   octave of the i-th template note for that voice;
   `midi = diatonic_pos_to_midi(octave * 7 + degree - 1, root, scale)`

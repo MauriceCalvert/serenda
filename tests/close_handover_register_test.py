@@ -10,6 +10,9 @@ Falsifiable pins for the two moving parts:
 - S1.0 C17 (prelude_voices.md S4.9): the handover centres the MEAN over every line (in line order,
   HEAD's two-term average at two lines), and the targets exist only where the gather covers every
   seated voice -- the render passes none otherwise, and the stamp refuses to hand over.
+- The parts core's K6 (nvoice_parts.md S9.1 S39, S48): the close floor is the formation's FOUNDATION's, and
+  the render maps the lines onto the parts in close order, so both refuse a scoring with no formation. The
+  scorings here carry the matching shipped keyboard formation (`tests.formed_scoring`), ranges untouched.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -23,7 +26,9 @@ from common.domain import CadenceSpec, RetrievedFinal
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
 from common.testing.dto_builders import a_cadence_spec, a_instrument, a_plan, a_scoring
+from common.formation_load import load_formation
 from planner.register_driver_step import _stamp_close_handover
+from tests.formed_scoring import formed, with_foundation
 from tracer import NULL_TRACER
 
 _Q: Fraction = Fraction(1, 4)
@@ -36,7 +41,9 @@ def _retrieved(*, hi_midi: int, lo_midi: int) -> RetrievedFinal:
         lines=(((Fraction(0), _Q, hi_midi),), ((Fraction(0), _Q, lo_midi),)))
 
 
-# a_scoring: rh sounding_low 53 (top floor), lh sounding_low 29 (bass floor).
+# a_scoring on the two-part keyboard formation: rh sounding_low 53 (top floor), lh sounding_low 29 (the
+# foundation's floor).
+_KEYBOARD = formed(a_scoring(), formation="keyboard_2")
 _TOP_FLOOR: int = 53
 _BASS_FLOOR: int = 29
 
@@ -107,7 +114,7 @@ def check_stamp_close_handover_stamps_a_retrieved_final() -> None:
     """The final retrieved cadence gains the frame's per-voice gather target."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring(),
+                                script=_script(lo=48), scoring=_KEYBOARD,
                                 request=None, tracer=NULL_TRACER)
     final = max(out.cadences, key=lambda c: c.bar)
     assert final.gather_target == {0: 67, 1: 47}, final.gather_target
@@ -117,7 +124,7 @@ def check_stamp_close_handover_is_a_noop_on_a_template_final() -> None:
     """A template (non-retrieved) final is untouched -- its gather_target stays None."""
     plan = a_plan(genre="prelude", cadences=[a_cadence_spec(bar=8)])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring(),
+                                script=_script(lo=48), scoring=_KEYBOARD,
                                 request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
     assert out is plan                                 # nothing rebuilt
@@ -127,7 +134,7 @@ def check_stamp_close_handover_is_a_noop_when_the_frame_omits_a_voice() -> None:
     """A frame that does not cover both outer voices leaves the final unstamped (defensive)."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67}),
-                                script=_script(lo=48), scoring=a_scoring(),
+                                script=_script(lo=48), scoring=_KEYBOARD,
                                 request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).gather_target is None
 
@@ -135,12 +142,12 @@ def check_stamp_close_handover_is_a_noop_when_the_frame_omits_a_voice() -> None:
 def check_render_retrieved_honours_the_gather_target() -> None:
     """End to end: the bass of the rendered final lands nearer the gather target than the
     compass-floor seat it would otherwise take."""
-    scoring = a_scoring()
+    scoring = _KEYBOARD
     floored = render_retrieved(
         spec=_retrieved_cadence(gather_target=None), metre=(4, 4), scoring=scoring)
     handed = render_retrieved(
         spec=_retrieved_cadence(gather_target={0: 67, 1: 47}), metre=(4, 4), scoring=scoring)
-    bass_floored = min(n.pitch for n in floored)       # the lo line = layout.bass
+    bass_floored = min(n.pitch for n in floored)       # the lo line = the foundation's
     bass_handed = min(n.pitch for n in handed)
     assert abs(bass_handed - 47) < abs(bass_floored - 47), (bass_handed, bass_floored)
 
@@ -199,16 +206,36 @@ def check_stamp_close_handover_stamps_the_bodys_floor() -> None:
     BODY's bars -- the bound `gather` (a centre-relative marginal) cannot express."""
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
     out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}),
-                                script=_script(lo=48), scoring=a_scoring(),
+                                script=_script(lo=48), scoring=_KEYBOARD,
                                 request=None, tracer=NULL_TRACER)
     assert max(out.cadences, key=lambda c: c.bar).body_floor == 48
+
+
+def check_the_close_floor_is_the_foundation_s() -> None:
+    """S39 (K6): the floor is READ off the formation's foundation. With the foundation moved onto part 0 (a unit
+    fixture the loader refuses: its foundation is not the last part) the floor is part 0's window low (60), where
+    the register bass, the last part and a fixed index all read part 1's (48)."""
+    moved = replace(_KEYBOARD, formation=with_foundation(load_formation("keyboard_2"), part=0))
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    out = _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), script=_script(lo=48),
+                                scoring=moved, request=None, tracer=NULL_TRACER)
+    assert max(out.cadences, key=lambda c: c.bar).body_floor == 60
+
+
+def check_the_close_floor_refuses_a_scoring_with_no_formation() -> None:
+    """MUST-REJECT: the floor is the foundation's, so a handover on a formation-less scoring is refused by name
+    rather than floored at the lowest seat."""
+    plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])
+    with pytest.raises(AssertionError, match="the close floor is the foundation's"):
+        _stamp_close_handover(plan=plan, frame=_frame(gather={0: 67, 1: 47}), script=_script(lo=48),
+                              scoring=a_scoring(), request=None, tracer=NULL_TRACER)
 
 
 def check_the_floored_window_lifts_a_close_that_speaks_under_the_body() -> None:
     """The defect: the gesture is seated against the INSTRUMENT floor, so the close speaks far
     below a register the body never broke. Floored at the body's own, it takes the next legal
     seat up -- one whole octave, Bach's own spacing intact."""
-    scoring = a_scoring()
+    scoring = _KEYBOARD
     unfloored = render_retrieved(
         spec=replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=None),
         metre=(4, 4), scoring=scoring)
@@ -223,7 +250,7 @@ def check_a_close_already_inside_the_bodys_floor_is_not_moved() -> None:
     """The must-reject: a floor the close already respects may not move it. This is what the
     reverted build got wrong -- its raise-only safety lifted eleven already-compliant pieces an
     octave and no offender."""
-    scoring = a_scoring()
+    scoring = _KEYBOARD
     spec = _retrieved_cadence(gather_target={0: 67, 1: 47})
     without = render_retrieved(spec=replace(spec, body_floor=None), metre=(4, 4), scoring=scoring)
     within = render_retrieved(spec=replace(spec, body_floor=40), metre=(4, 4), scoring=scoring)
@@ -236,15 +263,15 @@ def check_a_final_with_no_seat_inside_the_bodys_floor_is_refused() -> None:
     register plan, #0346), so the gesture is refused here rather than squeezed in (L030)."""
     spec = replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=80)
     with pytest.raises(AssertionError, match="inside the register the body held"):
-        render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring())
+        render_retrieved(spec=spec, metre=(4, 4), scoring=_KEYBOARD)
 
 
-def check_a_body_floor_above_the_lower_voices_ceiling_is_refused() -> None:
-    """The second fixture it MUST reject: a floor so high that the window itself inverts. That is
+def check_a_body_floor_above_the_foundations_ceiling_is_refused() -> None:
+    """The second fixture it MUST reject: a floor so high that the foundation's window itself inverts. That is
     a register-plan fault, named as one, rather than a silently clamped window."""
     spec = replace(_retrieved_cadence(gather_target={0: 67, 1: 47}), body_floor=120)
-    with pytest.raises(AssertionError, match="above the lower voice's own ceiling"):
-        render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring())
+    with pytest.raises(AssertionError, match="above the foundation's own ceiling"):
+        render_retrieved(spec=spec, metre=(4, 4), scoring=_KEYBOARD)
 
 
 # ---- S1.0 C17: the mean over every line, and the gate over every seated voice --------------------------------
@@ -275,6 +302,9 @@ def check_a_half_octave_tie_rounds_to_even(targets: tuple[int, int], shift: int)
 _THREE_VOICES = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
                  1: a_instrument(name="mid", sounding_low=41, sounding_high=77),
                  2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
+# The three hands on the three-part keyboard formation (foundation last, on the left hand).
+_THREE = formed(a_scoring(assignments=_THREE_VOICES, preferences={0: "high", 1: "mid", 2: "low"}),
+                formation="keyboard_3_rh")
 
 
 def _render_three(*, monkeypatch: pytest.MonkeyPatch, gather: dict[int, int] | None) -> list[object]:
@@ -283,8 +313,7 @@ def _render_three(*, monkeypatch: pytest.MonkeyPatch, gather: dict[int, int] | N
     three = RetrievedFinal(bwv="t", source_tonic_pc=0, bars=1, line_source=CLOSE_ROW_ACTUATOR_VOICES,
                            lines=_one_note_lines(72, 60, 48))
     spec = replace(a_cadence_spec(bar=8), retrieved=three, gather_target=gather)
-    render_retrieved(spec=spec, metre=(4, 4), scoring=a_scoring(assignments=_THREE_VOICES,
-                                                                preferences={0: "high", 1: "mid", 2: "low"}))
+    render_retrieved(spec=spec, metre=(4, 4), scoring=_THREE)
     return seen
 
 
@@ -318,7 +347,7 @@ def _frame3(*, gather: dict[int, int]) -> RegisterFrame:
 def check_the_handover_needs_a_gather_for_every_seated_voice(gather: dict[int, int], stamped: bool) -> None:
     """MUST-REJECT: a three-voice frame whose gather lacks the inner voice leaves the final unstamped -- HEAD's
     gate asked for the outer two only and would have handed over."""
-    scoring = a_scoring(assignments=_THREE_VOICES, preferences={0: "high", 1: "mid", 2: "low"})
+    scoring = _THREE
     script = RegisterScript(bars={v: tuple(BarWindow(target=60 - 6 * v, lo=48 - 6 * v, hi=72 - 6 * v)
                                            for _ in range(8)) for v in (0, 1, 2)}, events=())
     plan = a_plan(genre="prelude", cadences=[_retrieved_cadence()])

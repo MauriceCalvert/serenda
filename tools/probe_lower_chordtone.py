@@ -277,8 +277,8 @@ def ours_streams(result: object) -> dict[str, list[Event]]:
             out["figure"].append(event)
             continue
         out["peer"].append(event)
-        # `root_pin.stamp_root_pins` pins the seated layout's register BASS, which L004 fixes at
-        # voice 1 for the whole piece; `window_root_pin` returns None for any other voice. So on a
+        # `root_pin.stamp_root_pins` pins the formation's FOUNDATION (K6), part 1 of the two-part
+        # keyboard for the whole piece; `window_root_pin` returns None for any other voice. So on a
         # BASS-LED span the peer is voice 0 and no root pin can reach it -- and a whole-bar window
         # carries no `change_pcs` either, which leaves its downbeat with no chord term at all.
         out["peer.pin" if note.voice == _LOWER_VOICE else "peer.free"].append(event)

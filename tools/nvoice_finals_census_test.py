@@ -425,9 +425,9 @@ def _compasses(voices: int) -> dict[str, tuple[tuple[int, int], ...]]:
 
 
 def check_the_draw_is_asked_with_the_checkers_body_compass_not_the_hand_seats() -> None:
-    """#0481: production's FinalCadenceRequest carries voice_layout.body_compasses -- the per-BODY range the
-    checker gates on, the keyboard's whole union for every voice -- so the census draws with that, never with
-    the per-hand seats the seating reads (which would drop finals production draws)."""
+    """#0481: production's FinalCadenceRequest carries common.close_order.close_compasses -- the per-BODY range
+    the checker gates on, in close order, the keyboard's whole union for every voice -- so the census draws with
+    that, never with the per-hand seats the seating reads (which would drop finals production draws)."""
     reach = census.keyboard_reach()
     for voices in census.VOICE_COUNTS:
         seats = census.rank_compasses(voices, reach, census.COMPASS_R14)

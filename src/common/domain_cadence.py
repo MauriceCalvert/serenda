@@ -99,7 +99,8 @@ class CadenceSpec:
     # path -- where the retrieved renderer keeps the finding-0316 compass-floor seat.
     gather_target: "dict[int, int] | None" = None
     # The BODY's own floor, as the plan states it: the lowest per-bar window the solved register
-    # script gives the lower voice over the body's bars (#0417). It is the bound Bach honours and
+    # script gives the FOUNDATION over the body's bars (#0417; the formation's foundation since the
+    # parts core's K6, S39 -- the lower voice at every formation). It is the bound Bach honours and
     # the frame does NOT carry -- `gather` is a CENTRE-relative marginal (the close bar's centre
     # against the body bars' mean, `mine_register_m5.VoiceM5.final_rel_home`), and a marginal
     # cannot reproduce a joint fact: our close landed on the mined gather target and still spoke

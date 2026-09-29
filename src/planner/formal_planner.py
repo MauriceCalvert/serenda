@@ -264,7 +264,8 @@ def _finalize_plan(
         bar_length=bl,
         entries=spans.entries,
         # The episodes carry their PLANNED home-chord root rule from here on (operator ruling
-        # 2026-09-28): the register bass stands on the root of every strong-beat tonic chord.
+        # 2026-09-28): the formation's foundation stands on the root of every strong-beat tonic chord
+        # (the parts core's K6, S38).
         episodes=stamp_episode_root_pins(episodes=spans.episodes, scoring=scoring),
         cadences=cadences,
         arc=arc,

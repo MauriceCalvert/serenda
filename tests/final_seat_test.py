@@ -21,7 +21,7 @@ from cadence.cadence_gesture_render import render_retrieved
 from cadence.final_seat import (
     is_seatable, line_seat_shifts, nearest_seat, shared_seat_shifts,
 )
-from common import voice_layout
+from common.close_order import close_compasses
 from common.domain import CadenceSpec
 from brief.brief_resolver import resolve
 from driver_resolve import _resolve_scoring
@@ -60,7 +60,7 @@ def _distinct_scorings() -> list[tuple[str, object]]:
     """One representative genre per distinct (voice count, compasses) shape."""
     seen: dict[tuple, tuple[str, object]] = {}
     for genre, scoring in _roster_scorings().items():
-        seen.setdefault(voice_layout.body_compasses(scoring=scoring), (genre, scoring))
+        seen.setdefault(close_compasses(scoring=scoring), (genre, scoring))
     return sorted(seen.values(), key=lambda pair: pair[0])
 
 
@@ -162,8 +162,8 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scor
     final the draw returns -- seated by the real renderer -- puts every note inside the compass the
     checker gates a `range` fault on. This is what `invention G/1002` failed: 12 errors, 15
     otherwise-clean pieces lost to the class."""
-    compasses = voice_layout.body_compasses(scoring=scoring)
-    seated = voice_layout.from_scoring(scoring=scoring).present
+    compasses = close_compasses(scoring=scoring)
+    gate = scoring.voice_compass()          # the compass the checker gates a `range` fault on, per part
     checked: int = 0
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)
@@ -173,7 +173,7 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scor
                 voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses)
             for note in render_retrieved(
                     spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
-                lo, hi = compasses[seated.index(note.voice)]
+                lo, hi = gate[note.voice]
                 assert lo <= note.pitch <= hi, (
                     genre, key, variant, final.bwv, note.voice, note.pitch, (lo, hi))
                 checked += 1
@@ -191,8 +191,8 @@ def check_every_walk_start_renders(genre: str, scoring) -> None:
     on the clamp's own refusal -- a piece the draw had already approved. On the sinfonia's real
     consort, 18 (key, final) pairs are admitted by the draw and would be refused by a shared clamp;
     on a keyboard default, none are, which is why this walks the roster's own scorings."""
-    compasses = voice_layout.body_compasses(scoring=scoring)
-    seated = voice_layout.from_scoring(scoring=scoring).present
+    compasses = close_compasses(scoring=scoring)
+    gate = scoring.voice_compass()          # the compass the checker gates a `range` fault on, per part
     seen: set[tuple[str, str]] = set()
     for key in _EXHAUSTIVE_KEYS:
         tonic_pc, mode = parse_key(key=key)
@@ -208,7 +208,7 @@ def check_every_walk_start_renders(genre: str, scoring) -> None:
             seen.add((key, final.bwv))
             for note in render_retrieved(
                     spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
-                lo, hi = compasses[seated.index(note.voice)]
+                lo, hi = gate[note.voice]
                 assert lo <= note.pitch <= hi, (genre, key, variant, final.bwv, note.pitch, (lo, hi))
     assert len(seen) > 1, f"{genre}: only {len(seen)} distinct (key, final) pairs walked"
 
@@ -217,7 +217,7 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
     """FALSIFIABLE against the live vocabulary: at least one fit final is UNSEATABLE on the
     keyboard in some key, and the draw never returns it. Without this the filter could be a no-op
     and the guarantee above would pass vacuously."""
-    compasses = voice_layout.body_compasses(scoring=_roster_scorings()["invention"])
+    compasses = close_compasses(scoring=_roster_scorings()["invention"])
     unseatable: list[tuple[str, str]] = []
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)

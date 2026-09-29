@@ -205,7 +205,10 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
     target = frame.gather.target_by_voice
     if not all(v in target for v in layout.present):
         return plan
-    floor = _body_floor(script=script, plan=plan, voice=layout.bass)
+    assert scoring.formation is not None, (
+        "the close floor is the foundation's (S39), but this scoring carries no formation; score the piece from its "
+        "formation binding (driver_scoring.scoring_from_formation)")
+    floor = _body_floor(script=script, plan=plan, voice=scoring.formation.foundation())
     stamped = replace(final, gather_target=dict(target), body_floor=floor, retrieved=final.retrieved
                       if request is None else refloor_final(
                           request=request, drawn=final.retrieved, body_floor=floor, tracer=tracer))

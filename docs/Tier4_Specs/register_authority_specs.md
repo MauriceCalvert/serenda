@@ -677,7 +677,9 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
   compose in the gate.
 - **S6 obligations**: bass-function line (per-slot `HarmonicSlot` field), arrival pins wire
   `plan_root_pins` — still unwired after #0381, which carried the spun families' OWN onset
-  rule as a `RootPinRule` instead; the every-slot policy moves notes and is what S6 adopts —
+  rule as a `RootPinRule` instead; the every-slot policy moves notes and is what S6 adopts
+  (the function itself was DELETED at the parts core's K6, 2026-09-29, never having had a
+  production caller: S6 builds its arrival pins afresh on the `RootPin` type, on the foundation) —
   solver obligation term, `solver_pair._pick`'s relaxable boundary veto
   becomes a ledger-visible decision (design §4.6), delete `complete_understated_slots`,
   unify the D013 dialect. Full evening; the S0 revoicing ear-probe's verdict gates entry
@@ -1524,8 +1526,11 @@ most +7. A marginal cannot reproduce a joint fact. So the seat gains a WINDOW be
 - `CadenceSpec.body_floor: int | None` (new field, default None) carries the lowest per-bar window
   low the solved script gives the LOWER voice over bars 1..`body_bars` -- the plan's own statement
   of the register the piece lived in. Stamped by `_stamp_close_handover` beside `gather_target`,
-  for a retrieved final only; None wherever no script was solved (duetto, sinfonia).
-- `final_seat.floored_compasses` raises the BOTTOM line's compass low to
+  for a retrieved final only; None wherever no script was solved (duetto, sinfonia). *(Since the
+  parts core's K6 the voice is the formation's FOUNDATION, `Formation.foundation()`, never the
+  register-low seat; `nvoice_parts.md` S39.)*
+- `final_seat.floored_compasses` raises the BOTTOM line's compass low *(the last compass of the
+  close order, the foundation's, K6)* to
   `body_floor - _CLOSE_UNDER_FLOOR_MAX` (7, the corpus maximum), and `render_retrieved` hands that
   window to `_octave_shift`. The legal seat set becomes the seats that respect the body's floor;
   `nearest_seat` still takes the one nearest the gather-chosen shift, so **a close already inside
@@ -1893,7 +1898,8 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
 
 **S6 — obligations (§8).** Aligned; minor re-scope.
 - The **bass-function line** (per-slot `HarmonicSlot` field, §4.3) IS the authority/support voice's
-  line → survives intact and is core §13.7 work. Arrival pins (`plan_root_pins`, still unwired
+  line → survives intact and is core §13.7 work. Arrival pins (`plan_root_pins`, deleted at the
+  parts core's K6 without ever gaining a caller; before that still unwired
   after #0381 — that wire carried the per-family onset RULE, not the every-slot pins), the solver obligation
   term, and `solver_pair._pick`'s relaxable boundary veto (design §4.6) govern the bass/support → survive.
 - *Re-scope:* the D013 dialect unification and `complete_understated_slots` deletion are voice-agnostic.

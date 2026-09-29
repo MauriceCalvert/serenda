@@ -22,6 +22,7 @@ from common.domain import (
     Scoring,
     SubjectZones,
 )
+from common.formation_load import load_formation
 from tests.genre_fixture import form_field
 
 # An opaque label. `make_brief` never resolves `data/genres/`, so any string serves and naming a
@@ -32,6 +33,9 @@ TEMPLATES: Path = _ROOT / "data" / "cadences" / "templates.yaml"
 
 
 def make_scoring() -> Scoring:
+    """The two-hand harpsichord (RH 53-89, LH 29-65, each hand its own compass) on its formation, `keyboard_2`: the
+    plan's root pins name its foundation and its template closes sound on its first part and its foundation, which
+    refuse a scoring with no formation (the parts core's K6)."""
     upper: Instrument = Instrument(
         name="harpsichord_rh", sounding_low=53, sounding_high=89,
         written_low=53, written_high=89, transposition=0, monophonic=False,
@@ -45,6 +49,7 @@ def make_scoring() -> Scoring:
     return Scoring(
         assignments={0: upper, 1: lower},
         preferences={0: "high", 1: "low"},
+        formation=load_formation("keyboard_2"),
     )
 
 

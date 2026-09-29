@@ -114,7 +114,9 @@ Rules:
   the last entry in key_journey whose bar <= resolution_bar.
 - **Octave assignment (`_octaves_for`):** For each CadenceSpec, load
   `templates.yaml`, then place the **soprano first** (the arc-driven outlier,
-  free to climb). An INTERIOR cadence's formula keeps its own shape (`seat_formula`,
+  free to climb). The soprano sounds on the formation's FIRST part and the bass on
+  its FOUNDATION (`first_in_order()`, `foundation()`; the parts core's K6, never a
+  register rank; a scoring with no formation is refused). An INTERIOR cadence's formula keeps its own shape (`seat_formula`,
   2026-09-23): it DEPARTS where the register plan's per-note walk (`_walk`:
   `fit_register` + `assign_octaves`, a long descent anchored at the band apex,
   `_DESCENT_TEMPLATES`) puts its first note -- the pitch every stamp and episode aiming

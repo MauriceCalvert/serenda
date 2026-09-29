@@ -24,7 +24,7 @@ Mechanical only: it reports where the close sits, never whether it belongs there
 # lawcheck: M008 a measurement script -- one function per statistic
 import sys
 
-from common import voice_layout
+from common.close_order import close_compasses, close_parts
 from common.domain import CadenceSpec, Note
 from cadence.cadence_gesture_render import render_retrieved
 from cadence.final_seat import _line_bounds, shared_seat_shifts
@@ -42,9 +42,15 @@ def _final(result: ComposeResult) -> CadenceSpec:
     return max(result.plan.cadences, key=lambda c: c.bar)
 
 
+def _foundation(result: ComposeResult) -> int:
+    """The FOUNDATION part: the close's last line in close order (`common.close_order`, the parts core's K6), the
+    part whose floor the close handover reads (S39)."""
+    return close_parts(scoring=result.scoring)[-1]
+
+
 def _line(*, result: ComposeResult, first: int, last: int) -> list[Note]:
-    """The LOWER voice's notes in bars [first, last], in onset order."""
-    bass: int = voice_layout.from_scoring(scoring=result.scoring).bass
+    """The FOUNDATION's notes in bars [first, last], in onset order."""
+    bass: int = _foundation(result)
     bl = result.plan.bar_length
     return sorted((n for n in result.notes
                    if n.voice == bass and (first - 1) * bl <= n.onset < last * bl),
@@ -53,13 +59,13 @@ def _line(*, result: ComposeResult, first: int, last: int) -> list[Note]:
 
 def _script_floor(*, result: ComposeResult, last_body_bar: int) -> int | None:
     """The BODY's floor as the PLAN states it: the lowest per-bar window low the solved register
-    script gives the lower voice over the body's bars (#0417's own design note -- it tracks the
+    script gives the foundation over the body's bars (#0417's own design note -- it tracks the
     realised floor to ~3 semitones, where the frame's `home` band misses by 7-16). None wherever
     no script was solved (a genre with no `register_slice`)."""
     script = result.plan.register_script
     if script is None:
         return None
-    bass: int = voice_layout.from_scoring(scoring=result.scoring).bass
+    bass: int = _foundation(result)
     bl = result.plan.bar_length
     lows = [w.lo for w in (script.window(voice=bass, bar=bar, bar_length=bl,
                                          onset=(bar - 1) * bl)
@@ -68,22 +74,22 @@ def _script_floor(*, result: ComposeResult, last_body_bar: int) -> int | None:
 
 
 def _seat_options(*, result: ComposeResult, final: CadenceSpec, floor: int | None) -> str:
-    """The legal whole-octave seats once the bass compass is FLOORED at the corpus bound
-    (`body_floor - 7`), and the `under_floor` each would give. This is the question the finding's
+    """The legal whole-octave seats once the foundation's compass (the last in close order) is FLOORED at the
+    corpus bound (`body_floor - 7`), and the `under_floor` each would give. This is the question the finding's
     'exactly one seat exists' answered for one gesture and one tree: does the offender have
     anywhere else to sit?"""
     if final.retrieved is None or floor is None:
         return ""
     lines = final.retrieved.lines
     delta_pc: int = (_tonic_pc(final.local_key) - final.retrieved.source_tonic_pc) % 12  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta
-    compasses = voice_layout.body_compasses(scoring=result.scoring)
+    compasses = close_compasses(scoring=result.scoring)
     floored = compasses[:-1] + ((max(compasses[-1][0], floor - _CORPUS_UNDER_FLOOR_MAX),
                                  compasses[-1][1]),)
     seats = shared_seat_shifts(lines=lines, delta_pc=delta_pc, compasses=floored)
     legal = shared_seat_shifts(lines=lines, delta_pc=delta_pc, compasses=compasses)
     seated: int = (min(n.pitch for n in render_retrieved(
         spec=final, metre=result.brief.metre, scoring=result.scoring)
-        if n.voice == voice_layout.from_scoring(scoring=result.scoring).bass)
+        if n.voice == _foundation(result))
         - _line_bounds(line=lines[-1], delta_pc=delta_pc)[0])
     return (f"  script_floor {floor:3} seat {seated:+3} legal {sorted(legal)} "
             f"floored {sorted(seats)}{'  MOVES' if seated not in seats else ''}"

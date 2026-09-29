@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from common import voice_layout
+from common.close_order import close_compasses
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -251,10 +251,10 @@ class CompositionModel(ABC):
                 rhythmic_archetype=brief.rhythmic_archetype, continuous_flow=brief.continuous_flow,
                 base_subdivision=brief.base_subdivision),
             seed=brief.seed,
-            # Top to bottom, matching the gesture's own line order, and the compass the CHECKER
-            # gates on -- a retrieved final that cannot be seated inside it is rejected at the draw
-            # rather than rendered out of range (#0481).
-            compasses=voice_layout.body_compasses(scoring=scoring),
+            # In CLOSE ORDER (common.close_order, S02: the order the render maps the gesture's lines onto the
+            # parts), and the compass the CHECKER gates on -- a retrieved final that cannot be seated inside it is
+            # rejected at the draw rather than rendered out of range (#0481).
+            compasses=close_compasses(scoring=scoring),
         )
 
     # --- Seam 2a: spine ------------------------------------------------------

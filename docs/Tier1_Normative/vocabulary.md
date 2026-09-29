@@ -148,7 +148,11 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   an obbligato, a trio sonata, a consort (`data/formations/`). It names NO instrument: a **consort**
   binds each part to an instrument and actuator (hand) and carries the mix (`nvoice_parts.md` §2.1).
   Data, never code (M010, M011). The planner composes for a formation; the keyboard is ONE formation,
-  with extra constraints (two hands, span, staves), not the model of all N-voice writing.
+  with extra constraints (two hands, span, staves), not the model of all N-voice writing. Its one
+  **foundation** part (`function: foundation`, the formation's last part) owes the chord roots: the root
+  pin, the close floor and the close's bass sit on it, never on "the lowest voice" (`nvoice_parts.md`
+  S38, the parts core's K6). The **close order** is the order a close's lines map onto the parts, top line
+  first: each body's order, the bodies by their first part, the foundation last (`common/close_order.py`).
 
 ## 6 · Pitch-span: Compass · Ambitus · Tessitura · Register  [canonical]
 

@@ -90,7 +90,8 @@ refactor that makes room for the carrier; invariants; tests; docs.
 - The woven sinfonia (W8): its episodes are the weave's marches; `EpisodeSpec` reaches its plan, not
   its sound. W6 changes the invention and duetto in sound.
 - `#0381`: the release carrier re-derives NO root pin (it reads each slot's `root_pc` from
-  `ctx.harmonic_grid`, as the arpeggio's `_chord_at` does); `plan_root_pins` stays unwired and its
+  `ctx.harmonic_grid`, as the arpeggio's `_chord_at` does); `plan_root_pins` stays unwired (deleted
+  at the parts core's K6, 2026-09-29) and its
   finding's scope stays `RootPin`. Say so in the finding.
 - The prelude's `spun_suspension` family: its docstring gains the second consumer; its behaviour is
   untouched (the n-voice preludes campaign owns the realizer).

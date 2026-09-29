@@ -303,7 +303,7 @@ def draw_retrieved_final(
     SEATABLE is the piece-dependent one (#0481): the gesture moves by whole octaves only, so one
     narrower than the compass can still have no placement that fits, and the renderer then has no
     move left -- `invention G/1002` closed on G6 over an F6 ceiling because dropping an octave would
-    have put its bass under the keyboard. `tonic_pc` and `compasses` (top to bottom, the compass the
+    have put its bass under the keyboard. `tonic_pc` and `compasses` (in close order, the compass the
     CHECKER gates on) are what make that decidable here, where another final can still be walked to,
     rather than at the render where it cannot."""
     from cadence.cadence_line_walks import draw_row_final  # function-level: breaks the import cycle

@@ -604,6 +604,10 @@ The ensemble class, read as players; names NO instrument (M011). Loaded by
 (docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Read by the scoring from K1 (each part's body and band);
 from K5 a body's `order` is also the side a partner sits on within the body (`Formation.partner_side`, the part
 order across bodies until K7's home windows; stamped on each span's planned texture) and the seam ledger's order pairs (`Formation.order_pairs()`: adjacent parts in the order).
+From K6 the `foundation` part carries the root pin, the close floor and the template close's bass, and a close
+maps its lines onto the parts in close order (`src/common/close_order.py`: each body's order, the bodies by
+their first part, the foundation last); the loader refuses a foundation that is not the LAST part and the last
+of its body's `order` (nvoice_parts.md S10.6 item 62).
 
 ```
                     # CLOSED key set at every level: a missing key and an undeclared one are both
@@ -619,7 +623,8 @@ formation       ::= schema: "formation"
                     presence: {tacet_causes: [TACET_CAUSE*], silent_bar_share: [FLOAT, FLOAT] | null}
                     fusion_max_bars: POS_INT
                     collision_max_beats: POS_INT
-part            ::= name: PART_NAME  body: BODY_ID  function: "line" | "foundation"   # one foundation
+part            ::= name: PART_NAME  body: BODY_ID  function: "line" | "foundation"   # one foundation,
+                                                          # the LAST part and last of its body's order (K6)
                     band: "body" | "own"  label: STRING  home: home
 home            ::= kind: "artefact_row"  row: STRING
                   | kind: "mined"  artefact: STRING  half_width: POS_INT

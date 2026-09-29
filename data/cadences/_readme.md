@@ -117,7 +117,8 @@ the vocabulary offered in 3/4.
   voices, reduced to the piece's voice count by register (`cadence_retrieval_voices._reduce_to_n_voices`).
 
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
-and seats each voice into its own instrument's register (`cadence_gesture_render`). Rebuild:
+and seats each voice into its own instrument's register (`cadence_gesture_render`: line k, top line first,
+sounds in the k-th part of the piece's CLOSE ORDER, `src/common/close_order.py`, the foundation last). Rebuild:
 `python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
 Which (mode, metre, voice count) requests have any final is measured by
 `cadence.final_coverage.final_drawable`, through the same line-source row as the draw, and the brief

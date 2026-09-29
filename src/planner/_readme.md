@@ -63,12 +63,19 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `sequence_progression.py` — a same-key D.sequence panel as a sequence (W6 section 3.1): its
   per-unit step drawn from the slice's floor-3 runs under the drift cap, and its harmony, one
   model shifted by the line's offset every unit.
+- `root_pin.py` — the planned ROOT-STATEMENT rule (#0381; docs/Tier3_Design/root_pin.md): the per-family
+  `RootPinRule` stamped on every spun span (`stamp_root_pins`) and the home-chord rule on every imitative
+  episode (`stamp_episode_root_pins`, ruling 2026-09-28). The pinned part is the formation's FOUNDATION
+  (nvoice_parts.md S38, the parts core's K6). The every-slot planner `plan_root_pins` was deleted at K6 (no
+  production caller); the `RootPin` type stays.
 
 **Rhetoric and shape**
 
 - `arc_planner.py` — the dramaturgic arc from named tension-curve templates.
 - `cadence_planner*.py` — cadence placement at key arrivals, the interior budget and its
-  demotion, and per-note octave seating for the two cadence voices.
+  demotion, and per-note octave seating for the two cadence voices: the soprano on the formation's
+  first part, the bass on its foundation (`cadence_planner_octaves._octaves_for`; the parts core's K6).
+  The retrieved final's close floor is the foundation's too (`register_driver_step._stamp_close_handover`).
 - `cadence_final_draw.py` — the FINAL cadence's own seeded draw, known before the body: the one
   draw the spine builds the final from and `--bars` / the mined length route narrow a piece by
   (#0346), plus the plan-time gate that the two agree.

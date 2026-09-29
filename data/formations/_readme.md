@@ -43,3 +43,10 @@ hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_
 row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
 band_centre, half_width}`. The authored `half_width` and veto bounds go on D018's audit list
 (`planner_authority_specs.md` §16.2) when a stage first reads them.
+
+**The foundation.** Exactly one part is `function: foundation`, and it must be the formation's **LAST part and
+the last of its body's `order`** -- the loader refuses anything else by name (`formation_rules.validate`; the
+parts core's K6, nvoice_parts.md S10.6 item 62). It is the part that owes the chord roots: the root pin (spun
+spans and imitative episodes), the close floor and the template close's bass sit on it, and a close maps its
+lines onto the parts in CLOSE ORDER, the foundation last (`src/common/close_order.py`). Every shipped file lists
+it last, so a read of "the last part" is a read of the foundation by construction, never a rank.

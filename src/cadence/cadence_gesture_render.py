@@ -25,7 +25,7 @@ from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_sea
 from common.constants import CLOSE_ROW_LANDING_FRAME, CLOSE_SEAT_SHARED
 from cadence.cadence_line_sources import LineSource, row_source
 from common.domain import CadenceSpec, Note, RetrievedFinal, Scoring
-from common import voice_layout
+from common.close_order import close_compasses, close_parts
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 from theory.metre import bar_length
 
@@ -49,7 +49,7 @@ def _octave_shift(
     """The whole-gesture octave shift (a multiple of 12) that seats the retrieved final.
 
     With a register HANDOVER (register_authority.md S4.5, S5) -- `targets` the frame's gather target
-    for each line's voice, top to bottom (the corpus close register, bass ~6 st below home) -- the
+    for each line's part, in close order (the corpus close register, bass ~6 st below home) -- the
     gesture is seated toward them: its internal spacing is fixed, so one whole-octave shift serves
     every voice, chosen to centre the RESOLVING sonority on the targets -- the MEAN, over the lines in
     line order, of each target less its line's last pitch (prelude_voices.md S4.9, S1.0 C17; at two
@@ -182,21 +182,21 @@ def render_retrieved(
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     delta_pc: int = (root_pc - retrieved.source_tonic_pc) % 12
 
-    layout = voice_layout.from_scoring(scoring=scoring)
-    bass_floor: int = scoring.assignments[layout.bass].sounding_low
-    top_floor: int = scoring.assignments[layout.top].sounding_low
+    order: tuple[int, ...] = close_parts(scoring=scoring)
+    bass_floor: int = scoring.assignments[order[-1]].sounding_low
+    top_floor: int = scoring.assignments[order[0]].sounding_low
     gather: dict[int, int] | None = spec.gather_target
-    # one gather target per line, top to bottom. The register plan's handover stamps a gather only where it
+    # one gather target per line, in close order. The register plan's handover stamps a gather only where it
     # covers every seated voice (S1.0 C17), so a partial one is a planner fault, never a quiet fallback (C22).
-    assert gather is None or all(v in gather for v in layout.present), (
-        f"the close's gather target {gather} misses seated voice(s) {[v for v in layout.present if v not in gather]}: "
+    assert gather is None or all(v in gather for v in order), (
+        f"the close's gather target {gather} misses seated voice(s) {[v for v in order if v not in gather]}: "
         f"the register plan's close handover stamps one only when it covers every present voice (S1.0 C17)")
-    targets: tuple[int, ...] | None = tuple(gather[v] for v in layout.present) if gather is not None else None
-    top_ceiling: int = scoring.assignments[layout.top].sounding_high
+    targets: tuple[int, ...] | None = tuple(gather[v] for v in order) if gather is not None else None
+    top_ceiling: int = scoring.assignments[order[0]].sounding_high
 
-    assert len(retrieved.lines) == layout.voice_count, (
+    assert len(retrieved.lines) == len(order), (
         f"retrieved final has {len(retrieved.lines)} lines but the scoring seats "
-        f"{layout.voice_count} voices; the draw takes voice_count lines (cadence_retrieval)")
+        f"{len(order)} voices; the draw takes voice_count lines (cadence_retrieval)")
     # The final's ROW decides how it renders (S1.0 C16, C22), read as the draw reads it: its seat convention
     # (one shared shift, or each line in its own compass) and its floor walk, the row's flags; and whether the
     # last note fills the bar, its WALK's shape -- the landing frame (#0394) is one pitch per attack, legato,
@@ -220,7 +220,7 @@ def render_retrieved(
     # is not a musical bound at all, and against it the close was seated under everything the piece
     # had sounded. The per-hand `sounding_*` values above stay the MUSICAL seat.
     seat_window: tuple[tuple[int, int], ...] = floored_compasses(
-        compasses=voice_layout.body_compasses(scoring=scoring),
+        compasses=close_compasses(scoring=scoring),
         body_floor=spec.body_floor if source.floor_walk else None)
     assert not shared or shared_seat_shifts(
         lines=retrieved.lines, delta_pc=delta_pc, compasses=seat_window), (
@@ -240,9 +240,9 @@ def render_retrieved(
     start_offset: Fraction = bl * (spec.bar - spec.bars)
     end_offset: Fraction = bl * spec.bar
     notes: list[Note] = []
-    # lines run top -> bottom, layout.present is the seated voice indices top -> bottom, so line k
-    # sounds in voice present[k] and seats in window k; the two-line case is the old (hi, top), (lo, bass).
-    for line, voice, compass in zip(retrieved.lines, layout.present, seat_window, strict=True):
+    # lines run top -> bottom and the seated parts run in close order (common.close_order, S02/S48: the foundation
+    # last), so line k sounds in part order[k] and seats in window k; the two-line case is (hi, upper), (lo, foundation).
+    for line, voice, compass in zip(retrieved.lines, order, seat_window, strict=True):
         notes.extend(_render_voice_line(
             line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose, shared=shared,
             holds_last=holds_last, scoring=scoring, start_offset=start_offset,

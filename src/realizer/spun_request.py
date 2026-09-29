@@ -113,7 +113,7 @@ def window_root_pin(
     ``is_downbeat and fig_is_upper``); all four now read the pin this returns.
 
     Two questions, both answered from the PLANNER's stamped rule and neither from a register name:
-    is this second voice the one the plan pinned (``rule.voice`` -- the register bass, which is
+    is this second voice the one the plan pinned (``rule.voice`` -- the formation's foundation, which is
     exactly what ``fig_is_upper`` used to stand for), and is this window one the family pins
     (``rule.windows``). The moving peer pins only a window that STARTS its bar, because a mid-bar
     window's first onset is a LINE onset onto the new chord and carries no root obligation

@@ -30,6 +30,13 @@
 > spun families' `SecondVoiceRequest` bool, set from `runner_above`; the old `figure_is_bass` is split into
 > the opening's `runner_is_foundation` and the weave's `figure_below`. LAYER 1 (the SEAT) is unchanged. The
 > LAYER 2 text, steps 3-6 and the as-built notes below are the record.
+> **The closes and the root pin read the FORMATION (K6 of the parts core).** The template close
+> (`cadence_planner_octaves._octaves_for`, step 11) sounds its soprano on `Formation.first_in_order()` and its
+> bass on `Formation.foundation()`; the root pin and the retrieved close's body floor read the foundation, not
+> `layout.bass`; `voice_layout.body_compasses` is deleted, and the retrieved close maps its lines onto the parts
+> in the close order of `common/close_order.py` (the foundation last). Step 12's `from_present(spec.octaves)`
+> stays: its min and max ARE the first part and the foundation while the loader keeps the foundation last
+> (nvoice_parts.md S10.6 items 61-65). Step 11 is the record.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE

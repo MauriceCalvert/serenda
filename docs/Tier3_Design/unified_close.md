@@ -110,8 +110,9 @@ Plus STAMPABILITY, FIT (leap / parallel-unison run), LANDING. No fallback (L030)
 WHOLE OCTAVES, so one narrower than the compass can still have no legal placement -- every octave
 position overshoots one end or the other -- and the renderer then has nothing left to do. The draw is
 where an alternative still exists, so it filters there: `cadence.final_seat` computes the legal
-whole-octave seats, `FinalCadenceRequest.compasses` carries the piece's voice compasses (top to
-bottom, the per-BODY range the CHECKER gates a `range` fault on, not the narrower per-hand band), and
+whole-octave seats, `FinalCadenceRequest.compasses` carries the piece's voice compasses (in the CLOSE
+ORDER the render maps the lines onto, `common.close_order.close_compasses` since the parts core's K6;
+the per-BODY range the CHECKER gates a `range` fault on, not the narrower per-hand band), and
 an unseatable final is passed over for the next in the walk. Each final is seated by its ROW's seat
 convention: a SHARED row (the landing frame) needs ONE shift legal for both lines -- which can fail where
 each line alone would fit -- while a PER-LINE row (the actuator voices) seats each voice independently and
@@ -123,7 +124,9 @@ roster x every affect x both modes x every offered metre.
 **Domain.** `RetrievedFinal.lines: tuple[line, …]` top→bottom; `hi = lines[0]`, `lo = lines[-1]`
 as properties (back-compat).
 
-**Render.** `render_retrieved` maps `lines[k]` onto the scoring voices top→bottom (`voice_layout`)
+**Render.** `render_retrieved` maps `lines[k]` onto the seated parts in CLOSE ORDER
+(`common.close_order.close_parts`, the parts core's K6: each body's order, the bodies by their first part,
+the FOUNDATION last -- `voice_layout`'s top→bottom until K6, the same parts at every shipped formation)
 and reads the final's ROW flags exactly as the draw does (S1.0 C22). A shared row keeps Bach's exact
 spacing (one whole-gesture octave shift). A per-line row **seats each voice into its own instrument's
 compass** (`_seat_to_compass`, key- and register-independent — the "relative pitches, any key"

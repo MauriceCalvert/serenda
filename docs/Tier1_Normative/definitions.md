@@ -859,7 +859,7 @@ exactly one (`LAW_POPULATION_REFERENCE`); any other pairing is refused. S2's N=3
 | Value | The part it names | Status |
 |---|---|---|
 | `first_in_order` | The first part of the formation's part order (`upper` at a keyboard) | [live] |
-| `foundation` | The formation's one foundation part | [live] |
+| `foundation` | The formation's one foundation part: its LAST part, and the last of its body's order (the loader refuses otherwise, K6) | [live] |
 
 `owners.rotation` is the ordered list a tenure law alternates (distinct, two or more); `pedal`,
 `develop`, `spin` and `migration` name the part each of those devices seats.

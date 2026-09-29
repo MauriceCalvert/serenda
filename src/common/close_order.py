@@ -1,0 +1,33 @@
+"""The CLOSE ORDER (docs/Tier3_Design/nvoice_parts.md S9.1 S02/A37, S48; the parts core's K6): the order a close's
+lines map onto a piece's parts, top line first -- each body's parts in the body's own order, the bodies by their
+first part (the interim across bodies until W plans the gather seats), the foundation last. A retrieved final's line
+k sounds in the k-th seated part of this order and seats in its compass: the draw's seat filter
+(`FinalCadenceRequest.compasses`) and the render (`cadence.cadence_gesture_render.render_retrieved`) read the ONE
+order (L017). The loader keeps the foundation the formation's last part (`common.formation_rules`), so the last
+compass is the foundation's (`cadence.final_seat.floored_compasses` floors it)."""
+from common.domain import Scoring
+from common.domain_formation import Formation
+
+
+def close_order(formation: Formation) -> tuple[int, ...]:
+    """*formation*'s parts in close order: each body's order, the bodies by their first part, the foundation last."""
+    bodies = sorted(formation.bodies, key=lambda b: min(formation.index(name) for name in b.order))
+    foundation: int = formation.foundation()
+    ordered: list[int] = [formation.index(name) for body in bodies for name in body.order]
+    return tuple(p for p in ordered if p != foundation) + (foundation,)
+
+
+def close_parts(*, scoring: Scoring) -> tuple[int, ...]:
+    """The parts *scoring* seats, in close order (a placeholder part it does not seat is skipped)."""
+    assert scoring.formation is not None, (
+        "a close's lines map onto the piece's parts in close order, but this scoring carries no formation; score "
+        "the piece from its formation binding (driver_scoring.scoring_from_formation)")
+    return tuple(p for p in close_order(scoring.formation) if p in scoring.assignments)
+
+
+def close_compasses(*, scoring: Scoring) -> tuple[tuple[int, int], ...]:
+    """The seated parts' compasses in close order, as the CHECKER gates on them: `Scoring.voice_compass()`, the
+    per-BODY range (a keyboard's two hands union into the one instrument they share), the bound a `range` fault is
+    measured against -- the per-hand sounding range is the narrower musical seat."""
+    compass: dict[int, tuple[int, int]] = scoring.voice_compass()
+    return tuple(compass[part] for part in close_parts(scoring=scoring))

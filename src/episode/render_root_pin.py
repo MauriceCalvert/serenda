@@ -1,7 +1,7 @@
 """Which slots of an episode's chord-outlining CARRIER owe their root, read from the plan.
 
 The episode carries its planned root-statement rule (`EpisodeSpec.root_pin`, operator ruling
-2026-09-28: the register bass stands on the root of every home chord on a strong beat). The rule is
+2026-09-28: the foundation stands on the root of every home chord on a strong beat). The rule is
 resolved per slot by the executor's ONE root-pin resolve (`realizer.spun_request.window_root_pin`,
 L017) -- the same function the spun families read -- so which chord a pin binds, and on which beat,
 has one home and is never re-derived here. This module only asks it for the carrier's slots.

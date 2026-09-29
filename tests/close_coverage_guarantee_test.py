@@ -34,7 +34,7 @@ import pytest
 from brief.brief_resolver import _resolve_flow_knobs, resolve, resolve_genre_point
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_metre import metre_palette
-from common import voice_layout
+from common.close_order import close_compasses
 from common.constants import CADENCE_TEMPLATES_PATH
 from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
@@ -82,9 +82,10 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
     _brief, genre = resolve_genre_point(genres_dir=GENRES_DIR, brief={"genre": genre_file.stem})
     merged: dict = genre.merged
     # The genre's own instrument, through the driver's one scoring authority -- a consort, an
-    # instrumentation, or the keyboard default. It depends on the genre alone (not the affect,
-    # mode, metre or seed), so it is resolved once and reused across the sweep below (#0481).
-    compasses: tuple[tuple[int, int], ...] = voice_layout.body_compasses(
+    # instrumentation, or the keyboard default -- in the close order the draw is asked with
+    # (`FinalCadenceRequest.compasses`, the parts core's K6). It depends on the genre alone (not the
+    # affect, mode, metre or seed), so it is resolved once and reused across the sweep below (#0481).
+    compasses: tuple[tuple[int, int], ...] = close_compasses(
         scoring=_resolve_scoring(
             brief=resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                           brief={"genre": genre_file.stem, "home_key": "C", "seed": 1}),

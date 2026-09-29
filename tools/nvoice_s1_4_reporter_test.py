@@ -55,6 +55,7 @@ from common.domain_owner_schedule import of_bars  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring,  # noqa: E402
                                          a_seat_targets)
 from register.span_frame import seat_target  # noqa: E402
+from tests.formed_scoring import formed  # noqa: E402
 from planner.register_presence import PresenceFault, presence_faults  # noqa: E402
 from planner.register_script_costs import DPSpan, tacet_nodes  # noqa: E402
 
@@ -116,7 +117,8 @@ def _read(*, plan: FormalPlan | None = None, stage: str = DONE, register_slice: 
     refusal = None if stage == DONE else Refusal(stage=stage, type="AssertionError", message_first_line="refused",
                                                  raised_at="src/planner/x.py:1")
     return PlanRead(genre=GENRE, seed=1, home_key=None, stage_reached=stage, refusal=refusal,
-                    brief=dataclasses.replace(a_brief(), register_slice=register_slice), scoring=a_scoring(),
+                    brief=dataclasses.replace(a_brief(), register_slice=register_slice),
+                    scoring=formed(a_scoring(), formation="keyboard_2"),  # the close floor reads its foundation (K6)
                     model=None, pair=None, plan=_plan() if plan is None else plan, trace=())
 
 

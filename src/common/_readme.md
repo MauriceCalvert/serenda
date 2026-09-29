@@ -53,7 +53,9 @@ direction the layering law enforces.
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).
   `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,
   presence; docs/Tier3_Design/nvoice_parts.md S2), loaded from `data/formations/` by `formation_load.py`,
-  its structural rules in `formation_rules.py`, its principal rule `Formation.principal_of` (S4.5, the K3 texture
+  its structural rules in `formation_rules.py` (among them, from K6: the one foundation is the LAST part and the
+  last of its body's order), its foundation `Formation.foundation()` (the part the root pin, the close floor and
+  the template close's bass read, K6), its principal rule `Formation.principal_of` (S4.5, the K3 texture
   planner's), its side rule `Formation.partner_side` (S4.5, K5: above or below, from the body's declared order
   within a body and the part order across bodies until K7's home windows; `free` is T1's), its pair relation
   `Formation.pair_class` and its `order_pairs()` (adjacent parts in each body's order: the seam ledger's only
@@ -86,6 +88,13 @@ direction the layering law enforces.
   modal note value binned 8th/16th/32nd/other. The one rule the cell's currency draw, the peer's
   refusal gate (`serves_figure`) and the peer-rhythm mine share.
 - `range_guard.py` — the born-in-compass exit guard for generators.
+- `close_order.py` — the CLOSE ORDER (docs/Tier3_Design/nvoice_parts.md S02/S48, the parts core's K6): the
+  order a close's lines map onto a piece's parts, top line first -- each body's order, the bodies by their
+  first part, the foundation last. `close_parts` (the seated parts in that order) is the retrieved final's
+  render pairing (`cadence.cadence_gesture_render.render_retrieved`: line k sounds in the k-th of them) and
+  `close_compasses` (their checker compasses, `Scoring.voice_compass()`) the draw's seat filter
+  (`FinalCadenceRequest.compasses`): one order for both (L017). The last compass is the foundation's, which
+  `cadence.final_seat.floored_compasses` floors.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

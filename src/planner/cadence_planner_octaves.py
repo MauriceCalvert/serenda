@@ -14,8 +14,6 @@ from pathlib import Path
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import PIECE_MAX_SPACING_SEMITONES
 from common.domain import DramaturgicArc, Scoring
-from common import voice_layout
-from common.voice_layout import VoiceLayout
 from counterpoint.stretto_tail import join_steps
 from planner import arc_planner, entry_planner
 
@@ -268,11 +266,13 @@ def _octaves_for(
         name=template_name,
         metre=metre,
     )
-    # The close's two lines are a REGISTER pair (a cadence has no lead concept), so
-    # they come from the canonical layout rather than a re-spelled sort (#0156).
-    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
-    soprano_voice: int = layout.top
-    bass_voice: int = layout.bass
+    # The close's two lines are the formation's FIRST part and its FOUNDATION (a cadence has no lead concept;
+    # nvoice_parts.md S9.1 S51/S53, the parts core's K6), never a re-spelled sort (#0156).
+    assert scoring.formation is not None, (
+        "a template close sounds on the formation's first part and its foundation, but this scoring carries none; "
+        "score the piece from its formation binding (driver_scoring.scoring_from_formation)")
+    soprano_voice: int = scoring.formation.first_in_order()
+    bass_voice: int = scoring.formation.foundation()
     octaves: dict[int, list[int]] = {}
 
     # #0038: bound the RUNNING soprano-bass span across the close, not

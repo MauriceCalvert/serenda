@@ -221,6 +221,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **K6 tests:** `root_pin` tests (master's `episode_root_pin_test` included), `final_seat_test`,
   `close_coverage_guarantee_test`, `cadence_retrieval_test`; the five periodic machinery tests.
 
+- **K6 as built (2026-09-29):** `common/close_order.py` (one close order for the draw and the render); the
+  loader requires the foundation last; the root pins, the close floor and the template close read the
+  foundation and the first part; `plan_root_pins` deleted. Witness 0 firings; Q1 identical. Decisions: design
+  S10.6 items 61-67.
+
 ### K7 Frame homes by part
 - **Tests:** `register_frame_test` (the re-keyed artefacts, every value equal field by field), the rung-0 redraw
   kept (a fixture whose first draw fails feasibility composes from its sub-seed).

@@ -63,7 +63,8 @@ class FinalCadenceRequest:
     final_family: str
     running_subdivision: Fraction | None
     seed: int
-    # The voices' compasses, TOP TO BOTTOM, as the CHECKER gates on them (`Scoring.voice_compass()`,
+    # The voices' compasses in CLOSE ORDER (common.close_order: the top line first, the foundation last), as
+    # the CHECKER gates on them (`Scoring.voice_compass()`,
     # which unions a keyboard's two hands into their one body). A retrieved gesture shifts by whole
     # octaves, so a compass decides whether it can be seated at all -- and an unseatable one must be
     # rejected HERE, where another final can be walked to, not at the render where it cannot (#0481).
@@ -130,7 +131,8 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
         assert len(request.compasses) == request.voice_count, (
             f"the final request carries {len(request.compasses)} compasses for "
             f"{request.voice_count} voices; a retrieved final is filtered for a legal whole-octave "
-            f"seat in each voice's compass (#0481), so every caller must pass them top to bottom")
+            f"seat in each voice's compass (#0481), so every caller must pass them in close order "
+            f"(common.close_order.close_compasses)")
         retrieved: RetrievedFinal = draw_retrieved_final(
             mode=mode, metre=request.metre, subdivision=request.running_subdivision,
             variant=variant, voice_count=request.voice_count,

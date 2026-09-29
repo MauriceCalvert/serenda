@@ -53,12 +53,13 @@ _CLOSE_UNDER_FLOOR_MAX: int = 7
 def floored_compasses(
     *, compasses: tuple[Compass, ...], body_floor: int | None,
 ) -> tuple[Compass, ...]:
-    """The seat window with its BOTTOM line floored at the body's own floor (#0417).
+    """The seat window with its LAST compass floored at the body's own floor (#0417) -- the
+    FOUNDATION's, in close order (`common.close_order`: the foundation last; the parts core's K6).
 
     The window a retrieved final was seated in was the INSTRUMENT's -- "the instrument floor,
     which is not a musical bound at all" -- so the close could speak far below a register the
     piece had never visited (invention C/1009 went sixteen semitones under a floor its body had
-    held for thirty-six bars). Flooring the bottom line at `body_floor - _CLOSE_UNDER_FLOOR_MAX`
+    held for thirty-six bars). Flooring the foundation's line at `body_floor - _CLOSE_UNDER_FLOOR_MAX`
     makes the legal set the seats that respect the register the body established; `nearest_seat`
     then takes the one nearest the musically-chosen shift, so a close already inside the window
     keeps the seat it has.
@@ -71,7 +72,7 @@ def floored_compasses(
     lo, hi = compasses[-1]
     floored: int = max(lo, body_floor - _CLOSE_UNDER_FLOOR_MAX)
     assert floored <= hi, (
-        f"the planned body floor {body_floor} puts the close's window above the lower voice's "
+        f"the planned body floor {body_floor} puts the close's window above the foundation's "
         f"own ceiling {hi}: the body is seated higher than the instrument can close under, which "
         f"is a register-plan fault (the script's per-bar window lows) and not something the close "
         f"may paper over")
@@ -107,7 +108,7 @@ def shared_seat_shifts(
     shift."""
     assert len(lines) == len(compasses), (
         f"{len(lines)} retrieved lines against {len(compasses)} compasses; the caller must pass "
-        f"one compass per line, top to bottom"
+        f"one compass per line, in close order (common.close_order)"
     )
     legal: set[int] = set(_OCTAVE_SHIFTS)
     for line, compass in zip(lines, compasses):
