@@ -46,7 +46,9 @@ governance — binding), §12 (risk register); `way_of_working.md`; this file's 
 *(Since the N-voice parts core's K5, `nvoice_parts.md` S10.6 items 52-60: `SpanRoles` / `span_roles` are
 retired -- a span is read through its planned texture, `register.span_frame.texture_of` (runner, principal and
 `SpanTexture.runner_above`, the side), or before the texture is planned through `FigurationSpec.lead_part` --
-and the ledger's order pairs are `Formation.order_pairs()`, not `Scoring.voice_bodies()`.)*
+and the ledger's order pairs are `Formation.order_pairs()`, not `Scoring.voice_bodies()`. Since K9a the
+checker's body-scoped pair selector is its pair input, `checker.pair_scope` (`formation_scope` at the final gate:
+every same-body pair, oriented by `BodySpec.order`; S10.6 items 85-86).)*
 
 **Build order** (design §9 + §9.1.2 resequencing):
 

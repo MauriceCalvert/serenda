@@ -78,6 +78,8 @@ voice_count=3)` (`driver_scoring.py:49`; `voice_count` 2/3/4 is allowed, `brief_
 *(K1: `keyboard_scoring` is gone; the three voices are the three parts of a 3-part keyboard formation
 binding -- the `harpsichord3` consort, formation `keyboard_3_rh` -- scored by
 `driver_scoring.scoring_from_formation`. The consort-less default binding is two parts only.)*
+*(K9a: the crossing selector is the checker's pair input, `checker.pair_scope`; the final gate's
+formation scope asserts every sounding voice rides one of the formation's bodies.)*
 
 **2.2 A voice must be MONOPHONIC.** `_split_by_voice` asserts non-overlap within a voice
 (`theory/voice_line.py`, which it delegates to; the one tolerated simultaneity is an equal-duration
@@ -111,6 +113,11 @@ strong beats, or a step-resolved suspension.
 register: soprano 0 > companion 1 > bass 2. `render_surface` already seats accompaniment below the
 lead (voice 0), so 0-is-top holds natively; the register layout (§6) orders 1 above 2. (Crossing is
 only a WARNING per 2.3, but it is a real fault the hard veto and register bands prevent.)
+*(K9a: the final gate orients each same-body pair by the body's order, `BodySpec.order`, and passes
+the formation's pair scope in place of `voice_bodies` (`checker.pair_scope.formation_scope`,
+`nvoice_parts.md` S10.6 items 85-86); at every keyboard formation the body's order is the part
+index order, so the rule above reads the same. The ≥ half a bar threshold has been 0 since
+2026-08-22.)*
 
 **2.6 Spelling is CROSS-VOICE, on RAW lines.** `spell_lines` (`grid_harmony_spelling.py:115`)
 suppresses a raised leading tone in one line when another emits the natural pc in the same slot

@@ -406,7 +406,13 @@ private to the passes -- never surface to the writers.
   obbligato harpsichord is a flute staff above the harpsichord's braced pair,
   not three loose staves. A run of one is never braced to itself, so a consort
   of distinct instruments is unchanged. A body whose voices are not adjacent is
-  REFUSED: a brace spans a contiguous run of staves.
+  REFUSED: a brace spans a contiguous run of staves. The formation loader refuses
+  it once, at load time (`common.formation_rules`, nvoice_parts.md S2.2); the
+  duplicate check `body_runs` carried was deleted at the parts core's K9a.
+  A voice's body is its part's formation body (`PartSpec.body`, carried on the
+  scoring's `Instrument` since K1); `BodySpec.staves` stays UNREAD (nvoice_parts.md
+  S10.6 item 90: reading it would move obbligato_1's and CS flute_harpsichord's
+  engraving).
 
 The orchestrator is a strict one-direction fold (no back-patching, D008):
 `chord_group` (A0) -> `staff_assign` (A1) -> `stem_assign` (A2) ->
@@ -418,12 +424,18 @@ reads the prior passes' output and never revises it.
 Per voice, two-stage register sweep (the hard part of #0064):
 
 1. Each voice has a HOME staff: its median register decides upper (treble) or
-   lower (bass); ties go to the voice's `Scoring` body/register hint. A texture
+   lower (bass); a median exactly on the split goes to the staff the part's BODY
+   seats it on (`output.part_staff`, nvoice_parts.md S10.6 item 90, K9a: with the
+   body's `staff_of` empty, as every shipped formation has it, the body's first
+   part -- `BodySpec.order[0]` -- upper and every other part lower; a non-empty
+   `staff_of` is KB4's and refused until then). It replaced the scoring's rank
+   register preference, value-identical. A texture
    preset's voice takes its PLANNED home instead -- the register frame's home
-   centre against middle C, a frameless plan refused
+   centre against middle C (a centre exactly on it to the same body staff), a
+   frameless plan refused
    (`staff_home_planned`, prelude_voices.md S4.10, S1.0 C20, S1.1a); at most two voices
    are planned native to one staff (R18). A voice that only rests is homed on
-   its planned home where the plan states one, else its preference staff, where
+   its planned home where the plan states one, else on the staff its body seats it on, where
    its rests sit, so A1 states EVERY voice's home;
    the resolver returns the homes beside the tags (`ResolvedLayout`), and both
    writers read them -- the LilyPond Voice's host staff and the MusicXML

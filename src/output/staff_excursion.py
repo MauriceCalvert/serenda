@@ -43,24 +43,24 @@ def side_of(midi: int, split: int, hysteresis: int) -> int:
     return 0
 
 
-def staff_of_centre(centre: float, split: int, preference: str) -> int:
-    """1 (upper) or 2 (lower) for a register centre against the split; the
-    scoring register hint breaks an exact tie. The one divide both homes read:
-    the realised median's (`home_staff`) and the planned one's
-    (`staff_home_planned`)."""
+def staff_of_centre(centre: float, split: int, tie: int) -> int:
+    """1 (upper) or 2 (lower) for a register centre against the split; a centre
+    exactly ON the split takes *tie* (a grand staff's part: the staff its body
+    seats it on, `part_staff`). The one divide both homes read: the realised
+    median's (`home_staff`) and the planned one's (`staff_home_planned`)."""
     if centre > split:
         return NOTATION_STAFF_UPPER
     if centre < split:
         return NOTATION_STAFF_LOWER
-    return NOTATION_STAFF_UPPER if preference == "high" else NOTATION_STAFF_LOWER
+    return tie
 
 
-def home_staff(midis: list[int], split: int, preference: str) -> int:
-    """1 (upper) or 2 (lower) from the voice's median register. A texture
-    preset's voice takes its PLANNED home instead (`staff_home_planned`,
-    prelude_voices.md S4.10); this is every other genre's."""
+def home_staff(midis: list[int], split: int, tie: int) -> int:
+    """1 (upper) or 2 (lower) from the voice's median register, *tie* on the
+    split. A texture preset's voice takes its PLANNED home instead
+    (`staff_home_planned`, prelude_voices.md S4.10); this is every other genre's."""
     ordered: list[int] = sorted(midis)
-    return staff_of_centre(ordered[len(ordered) // 2], split, preference)
+    return staff_of_centre(ordered[len(ordered) // 2], split, tie)
 
 
 def assert_engravable(note: NotatedNote) -> None:

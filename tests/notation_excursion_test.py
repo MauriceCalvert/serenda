@@ -9,6 +9,7 @@ run; a dead-band note ends candidacy unless it bridges two far notes.
 from fractions import Fraction
 
 from common.testing.dto_builders import a_brief, a_grid, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from output.score_source import build_score_source
 from output.staff_layout import config_for, resolve_layout
 
@@ -16,7 +17,7 @@ _f = Fraction
 
 
 def _resolve(notes, *, total_bars=3):
-    scoring = a_scoring()
+    scoring = formed(a_scoring(), formation="keyboard_2")
     stream, header = build_score_source(
         notes=notes, grid=a_grid(slots=(a_slot(start=_f(0), end=_f(64)),)),
         brief=a_brief(), scoring=scoring, total_bars=total_bars, tempo_bpm=96,

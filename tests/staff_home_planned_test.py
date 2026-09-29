@@ -1,7 +1,8 @@
 """Planned staff homes (prelude_voices.md S4.10 "Engraving", S10 C20; R18, RQ3).
 
 A texture preset's voices take their home staff from the plan -- the frame's home centre against the split,
-an exact split to the scoring preference; every other genre, and every layout with no grand staff, keeps the
+an exact split to the staff the part's body seats it on (`part_staff`); every other genre, and every layout with
+no grand staff, keeps the
 realised median. Must-rejects (E007): a texture preset engraved with no plan, a texture preset whose plan
 carries no frame -- with a register slice (no median fallback) or without one (the rank-order branch RQ3
 gave prelude_arch until S1.1a, deleted) -- a frame homing other voices than the scoring seats, three voices
@@ -13,12 +14,14 @@ from fractions import Fraction
 import pytest
 
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_brief, a_instrument, a_plan, a_scoring
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, StaffAssignment
 from output.score_types import NotatedNote
 from output.staff_assign import assign_staves
 from output.staff_home_planned import planned_homes
+from tests.formed_scoring import formed, with_bodies_reversed
 
 _CONFIG = LayoutConfig(policy="grand_staff")
 
@@ -37,7 +40,7 @@ def _brief(*, texture: str = "runner_companions_2v", register_slice: str = "prel
 
 def _homes(centres: dict[int, float], scoring=None) -> dict[int, int] | None:
     plan = replace(a_plan(genre="prelude"), register_frame=_frame(centres))
-    return planned_homes(plan=plan, brief=_brief(), scoring=scoring or a_scoring(), config=_CONFIG)
+    return planned_homes(plan=plan, brief=_brief(), scoring=scoring or formed(a_scoring(), formation="keyboard_2"), config=_CONFIG)
 
 
 def check_no_texture_keeps_the_realised_median() -> None:
@@ -55,16 +58,19 @@ def check_a_layout_with_no_grand_staff_keeps_the_realised_median(policy: str) ->
     ({0: 70.0, 1: 54.0}, {0: 1, 1: 2}),
     ({0: 64.5, 1: 61.0}, {0: 1, 1: 1}),
     ({0: 60.0, 1: 48.0}, {0: 1, 1: 2}),
-], ids=["apart", "both above middle C", "a tie at middle C to the preference"])
+], ids=["apart", "both above middle C", "a tie at middle C to the part's body staff"])
 def check_the_frames_home_centre_decides_the_staff(centres: dict[int, float], homes: dict[int, int]) -> None:
     assert _homes(centres) == homes
 
 
-def check_the_tie_follows_the_scoring_preference_not_the_rank() -> None:
-    """The lower-ranked voice sits exactly on middle C with a HIGH preference: the preference homes it upper
-    (rank order would put it lower)."""
-    assert _homes({0: 72.0, 1: 60.0}, scoring=a_scoring(preferences={0: "high", 1: "high"})) == {0: 1, 1: 1}
-    assert _homes({0: 72.0, 1: 60.0}, scoring=a_scoring(preferences={0: "high", 1: "low"})) == {0: 1, 1: 2}
+def check_the_tie_follows_the_bodys_order_not_the_rank() -> None:
+    """Part 1 sits exactly on middle C: the staff its body seats it on decides (nvoice_parts.md S10.6 item 90) --
+    the lower staff as keyboard_2 ships, the upper where the body's order is read bottom to top and part 1 is its
+    first part (rank order would put it lower either way)."""
+    reversed_keyboard = replace(a_scoring(preferences={0: "low", 1: "high"}),
+                                formation=with_bodies_reversed(load_formation("keyboard_2")))
+    assert _homes({0: 72.0, 1: 60.0}, scoring=reversed_keyboard) == {0: 1, 1: 1}
+    assert _homes({0: 72.0, 1: 60.0}) == {0: 1, 1: 2}
 
 
 def check_a_frameless_texture_preset_with_no_slice_is_refused_not_ranked() -> None:
@@ -98,8 +104,8 @@ def check_a_frame_homing_other_voices_than_the_scoring_seats_is_refused(centres:
 
 
 def check_three_voices_native_to_one_staff_are_refused() -> None:
-    scoring = a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
-                        preferences={0: "high", 1: "high", 2: "high"})
+    scoring = formed(a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
+                               preferences={0: "high", 1: "mid", 2: "low"}), formation="keyboard_3_rh")
     plan = replace(a_plan(genre="prelude", voice_count=3), register_frame=_frame({0: 74.0, 1: 68.0, 2: 62.0}))
     with pytest.raises(AssertionError, match="planned native to staff 1"):
         planned_homes(plan=plan, brief=_brief(), scoring=scoring, config=_CONFIG)
@@ -114,7 +120,7 @@ def _note(*, voice: int, midi: int, bar: int) -> NotatedNote:
 
 def _assign(planned: dict[int, int] | None) -> StaffAssignment:
     notes = tuple(_note(voice=v, midi=m, bar=b) for b in (1, 2, 3, 4) for v, m in ((0, 84), (1, 72)))
-    return assign_staves(notes=notes, scoring=a_scoring(), policy="grand_staff", split=_CONFIG.split_point,
+    return assign_staves(notes=notes, scoring=formed(a_scoring(), formation="keyboard_2"), policy="grand_staff", split=_CONFIG.split_point,
                          hysteresis=_CONFIG.hysteresis, min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit,
                          geometry=BarGeometry(metre=(4, 4), total_bars=4, anacrusis=Fraction(0)),
                          planned_homes=planned)

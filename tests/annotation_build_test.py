@@ -16,6 +16,7 @@ from annotation.model import (
     LAYER_TONAL,
 )
 from common.domain import FormalPlan, HarmonicSlot
+from common.formation_load import load_formation
 from common.testing.dto_builders import (
     a_arc,
     a_grid,
@@ -56,6 +57,30 @@ _APPROACH_BAR_TWO: tuple[HarmonicSlot, ...] = (
 )
 
 
+# The invention's default binding (data/formations/_defaults.yaml): the annotation names parts by it.
+_KEYBOARD = load_formation("keyboard_2")
+
+
+def _figuration_thematic(*, lead_part: int | None, later_part: int | None, lead_voice: int = 0) -> list:
+    """The Thematic spans of a two-span figuration plan whose first span is led by *lead_part*, the second by
+    *later_part*, both stamped `lead_voice`."""
+    from annotation.build_running import build_marks_spans
+    from annotation.tonal import key_area_timeline
+    from common.testing.dto_builders import a_figuration_spec, a_plan
+    plan = a_plan(
+        total_bars=8, entries=[], episodes=[], cadences=[],
+        figurations=[a_figuration_spec(start_bar=1, bars=4, lead_voice=lead_voice, lead_part=lead_part),
+                     a_figuration_spec(start_bar=5, bars=4, lead_voice=lead_voice, lead_part=later_part)],
+        arc=a_arc(climax_bar=4, tension_curve=[0.5] * 8),
+        harmonic_grid=a_grid(slots=(a_slot(start=_f(0), end=_f(8), local_key="C"),)),
+    )
+    notes = [a_note(pitch=72, onset=_f(0), duration=_f(1), voice=0, degree=1),
+             a_note(pitch=48, onset=_f(0), duration=_f(1), voice=1, degree=1)]
+    _m, spans = build_marks_spans(plan=plan, brief=_brief(), notes=notes, span_marks=(),
+                                  key_areas=key_area_timeline(plan, _brief()), formation=_KEYBOARD)
+    return [s for s in spans if s.layer == LAYER_THEMATIC]
+
+
 def _mods(*, plan: FormalPlan, key_areas: tuple[tuple[int, str], ...] | None = None) -> list[str]:
     """The Tonal `Mod` marks the builder derives from *plan* (its own key areas unless given)."""
     from annotation.build_running import build_marks_spans
@@ -63,6 +88,7 @@ def _mods(*, plan: FormalPlan, key_areas: tuple[tuple[int, str], ...] | None = N
     marks, _spans = build_marks_spans(
         plan=plan, brief=_brief(), notes=[], span_marks=(),
         key_areas=key_areas if key_areas is not None else key_area_timeline(plan, _brief()),
+        formation=_KEYBOARD,
     )
     return [m.text for m in marks if m.layer == LAYER_TONAL and m.text.startswith("Mod ")]
 
@@ -153,7 +179,7 @@ class CheckRunning:
         plan, brief = _plan(), _brief()
         marks, _spans = build_marks_spans(
             plan=plan, brief=brief, notes=[], span_marks=(4,),
-            key_areas=key_area_timeline(plan, brief),
+            key_areas=key_area_timeline(plan, brief), formation=_KEYBOARD,
         )
         rhetorical = [(m.bar, m.text) for m in marks if m.layer == "rhetorical"]
         assert rhetorical == [(5, "B")], "section 2 (letter B) opens the bar after mark 4"
@@ -166,7 +192,7 @@ class CheckRunning:
         plan, brief = _plan(), _brief()   # total_bars == 8
         marks, _spans = build_marks_spans(
             plan=plan, brief=brief, notes=[], span_marks=(8,),
-            key_areas=key_area_timeline(plan, brief),
+            key_areas=key_area_timeline(plan, brief), formation=_KEYBOARD,
         )
         assert all(m.bar <= plan.total_bars for m in marks), "no mark past the piece end"
         assert not [m for m in marks if m.layer == "rhetorical"], "no phantom Span mark"
@@ -190,13 +216,27 @@ class CheckRunning:
         inner = a_note(pitch=60, onset=_f(0), duration=_f(1), voice=2, degree=1)
         lead = a_note(pitch=72, onset=_f(0), duration=_f(1), voice=0, degree=1)
         _m, spans = build_marks_spans(
-            plan=plan, brief=brief, notes=[lead, inner], span_marks=(), key_areas=ka)
+            plan=plan, brief=brief, notes=[lead, inner], span_marks=(), key_areas=ka,
+            formation=load_formation("keyboard_3_rh"))
         by_text = {s.text: (s.voice, s.start_bar, s.end_bar) for s in spans}
         assert by_text.get("Vordersatz") == (0, 1, 1), by_text
         assert "Fortspinnung" in by_text, by_text
         _m2, spans2 = build_marks_spans(
-            plan=plan, brief=brief, notes=[lead], span_marks=(), key_areas=ka)
+            plan=plan, brief=brief, notes=[lead], span_marks=(), key_areas=ka, formation=_KEYBOARD)
         assert not any(s.text == "Vordersatz" for s in spans2), "no fill -> no Vordersatz"
+
+    def check_the_thematic_lead_is_the_first_spans_owner_part(self) -> None:
+        """S58 (nvoice_parts.md S10.6 item 88): the Thematic spans sit on the FIRST span's `lead_part`, its owner --
+        not on `lead_voice`, which the spun Forms pin to 0 whichever part leads. Falsifiable: the first span is led
+        by part 1 while `lead_voice` says 0, and a later span's owner is not read."""
+        spans = _figuration_thematic(lead_part=1, later_part=0)
+        assert {s.voice for s in spans} == {1}, spans
+
+    def check_a_plan_with_no_owner_leads_on_the_formations_first_part(self) -> None:
+        """item 35: a Form that plans no owner schedule leaves `lead_part` None; its Thematic spans sit on the
+        formation's first part, whatever `lead_voice` says."""
+        spans = _figuration_thematic(lead_part=None, later_part=None, lead_voice=1)
+        assert {s.voice for s in spans} == {0}, spans
 
 
 class CheckSeamPivotText:

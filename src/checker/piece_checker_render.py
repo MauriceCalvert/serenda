@@ -22,15 +22,15 @@ by definition the preceding common offset -- so it is named by its PITCHES alone
 from collections.abc import Iterable
 from fractions import Fraction
 
-from annotation.vocab import pc_name, pitch_name, voice_full
-from common.voice_layout import VoiceLayout
+from annotation.vocab import pc_name, pitch_name
 from theory.metre import bar_and_beat
 
+from checker.pair_scope import VoiceNames
 from checker.piece_checker_faults import PieceFault
 
 # The whole texture, not a voice: the two harmony rules read every voice at once, so
 # their fault names no voice and `voices=()` reported that as an empty tuple.
-# How a fault that reads every voice at once (the harmony rules, `voices=()`) names them, by the layout's
+# How a fault that reads every voice at once (the harmony rules, `voices=()`) names them, by the report's
 # voice count (S1.0 C19): "both voices" was HEAD's at every count, wrong for one voice or three.
 _WHOLE_TEXTURE: dict[int, str] = {1: "the voice", 2: "both voices"}
 _EVERY_VOICE: str = "every voice"
@@ -87,14 +87,15 @@ def midi(*pitches: int) -> str:
     return "/".join(pitch_name(p) for p in pitches)
 
 
-def voices(indices: tuple[int, ...], layout: VoiceLayout) -> str:
-    """The voices a fault names, by their parts in *layout*: 'bass', 'soprano and bass' (S1.0 C19)."""
+def voices(indices: tuple[int, ...], names: VoiceNames) -> str:
+    """The voices a fault names, by *names* (the pair input's, `PairScope.names`: a formation's labels, or the rank
+    words): 'bass', 'soprano and bass' (S1.0 C19)."""
     if not indices:
-        return _WHOLE_TEXTURE.get(layout.voice_count, _EVERY_VOICE)
-    return " and ".join(voice_full(v, layout) for v in indices)
+        return _WHOLE_TEXTURE.get(names.count, _EVERY_VOICE)
+    return " and ".join(names.of(v) for v in indices)
 
 
-def line(*, fault: PieceFault, metre: tuple[int, int], layout: VoiceLayout) -> str:
+def line(*, fault: PieceFault, metre: tuple[int, int], names: VoiceNames) -> str:
     """The one console line for a fault: location, rule, voices, detail.
 
     No `[severity]` tag: report_faults logs errors at ERROR and warnings at WARNING,
@@ -103,5 +104,5 @@ def line(*, fault: PieceFault, metre: tuple[int, int], layout: VoiceLayout) -> s
     its own tagged format (tracer_faults.format_fault)."""
     return (
         f"{at(onset=fault.onset, metre=metre)}: {fault.kind} "
-        f"({voices(fault.voices, layout)}) -- {fault.detail}"
+        f"({voices(fault.voices, names)}) -- {fault.detail}"
     )

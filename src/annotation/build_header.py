@@ -13,6 +13,7 @@ from common.voice_layout import VoiceLayout
 from annotation.model import PlanHeader, ScoreLine
 from annotation.provenance import Provenance
 from common.domain import FormalPlan, Note, ResolvedBrief
+from common.domain_formation import Formation
 from scorer.evaluation_scorer import PieceScores
 
 
@@ -53,7 +54,7 @@ def _tempo(brief: ResolvedBrief, tempo_bpm: int) -> str:
     return f"{brief.tempo_term} ({tempo_bpm})"
 
 
-def _score_lines(scores: PieceScores, layout: VoiceLayout) -> tuple[ScoreLine, ...]:
+def _score_lines(scores: PieceScores, layout: VoiceLayout, formation: Formation) -> tuple[ScoreLine, ...]:
     lines: list[ScoreLine] = []
     for name, value in scores.as_dict().items():
         if name == "hard_fault_count":
@@ -61,8 +62,9 @@ def _score_lines(scores: PieceScores, layout: VoiceLayout) -> tuple[ScoreLine, .
             continue
         if name.startswith("smoothness_v"):
             voice: int = int(name[len("smoothness_v"):])
-            # `smoothness_v{k}` numbers the k-th SEATED voice (evaluation_scorer), so it names by rank
-            gloss: str = f"step-fraction, {vocab.voice_full(layout.present[voice], layout)} (voice {voice})"
+            # `smoothness_v{k}` numbers the k-th SEATED voice (evaluation_scorer); that part is named by its label
+            # (nvoice_parts.md S10.6 item 87)
+            gloss: str = f"step-fraction, {formation.label_of(layout.present[voice])} (voice {voice})"
             lines.append(ScoreLine(name, f"{value:.4f}", gloss))
             continue
         lines.append(ScoreLine(name, f"{value:.4f}", vocab.SCORE_GLOSS[name]))
@@ -80,10 +82,12 @@ def build_header(
     key_areas: tuple[tuple[int, str], ...],
     tension_arc: tuple[float, ...],
     region_count: int,
+    formation: Formation,
 ) -> PlanHeader:
     """One header, generated from the plan / brief / scores (S4). The baseline
     (S7): the first three fields state the Occasion/Form/Idiom, the Key states
-    the home key -- the initial value of every layer that never changes."""
+    the home key -- the initial value of every layer that never changes. A score
+    row names a part by *formation*'s label for it."""
     occasion: str = brief.occasion if brief.occasion else brief.genre
     idiom: str = brief.idiom if brief.idiom is not None else "-"
     fields: tuple[tuple[str, str], ...] = (
@@ -114,5 +118,5 @@ def build_header(
         tension_arc=tension_arc,
         region_count=region_count,
         provenance=provenance_fields,
-        scores=_score_lines(scores, voice_layout.from_present(indices={n.voice for n in notes})),
+        scores=_score_lines(scores, voice_layout.from_present(indices={n.voice for n in notes}), formation),
     )

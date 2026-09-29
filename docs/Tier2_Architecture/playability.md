@@ -399,14 +399,13 @@ play differently from a violin in the model (#0075, was the residual).
 ### The single live check
 
 `piece_checker._check_ranges` is the whole of playability enforcement.
-The driver collapses the actuator ranges to one piece-wide band —
-`[min(sounding_low), max(sounding_high)]` across all assigned
-instruments — and applies it to **every** voice:
+The driver collapses the actuator ranges to one band PER BODY —
+`[min(sounding_low), max(sounding_high)]` across the instruments on that
+body (`Scoring.voice_compass()`, #0074) — and applies it to every voice
+on the body:
 
 ```python
-inst_lo = min(i.sounding_low for i in scoring.assignments.values())
-inst_hi = max(i.sounding_high for i in scoring.assignments.values())
-voice_ranges = {v: (inst_lo, inst_hi) for v in scoring.assignments}
+voice_ranges = scoring.voice_compass()   # {voice: its body's union (low, high)}
 ```
 
 So even the per-hand range distinction is not enforced at the gate: a
@@ -414,9 +413,13 @@ right-hand line dipping into the left hand's territory is ordinary
 keyboard writing, not a fault (**S001**: hand redistribution is
 performance practice, out of scope). A note outside the union band
 yields a `range` fault — an **error**-tier kind (`constants.py`,
-`PIECE_ERROR_KINDS`), so it counts against the acceptance gate. The
-fallback when no scoring supplies a band is `PIECE_DEFAULT_RANGE =
-(29, 89)`.
+`PIECE_ERROR_KINDS`), so it counts against the acceptance gate. A
+composed piece has no fallback: its pair input (the formation's,
+`checker.pair_scope.formation_scope`) refuses a voice with no compass.
+Only the scoring-free callers (the certifications, the planners' gates,
+the corpus path, the tools) take a default, `PAIR_DEFAULT`'s (29, 89)
+(`PIECE_DEFAULT_RANGE` deleted into it at the parts core's K9a,
+nvoice_parts.md S10.6 item 85).
 
 ### Consequence for new instruments
 

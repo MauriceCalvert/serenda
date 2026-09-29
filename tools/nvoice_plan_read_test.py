@@ -40,7 +40,7 @@ def check_the_recorder_keeps_both_channels_in_order() -> None:
     rec = npr.Recorder()
     rec.trace_decision("L2b Break plan from x: flat")
     rec.trace_register(["R4 Ladder entry: 2 violations", "R4 Ladder rung 1: 0 residual"])
-    rec.trace_tree(None)   # every other channel stays a no-op
+    rec.trace_tree(None, legend="")   # every other channel stays a no-op
     assert rec.lines == [(npr.TRACE_DECISION, "L2b Break plan from x: flat"),
                          (npr.TRACE_REGISTER, "R4 Ladder entry: 2 violations"),
                          (npr.TRACE_REGISTER, "R4 Ladder rung 1: 0 residual")]

@@ -107,10 +107,11 @@ def cells_from_notes(
 def detector_hard_faults(notes: list[Note], frame: SolveFrame) -> list:
     """Run the real check_piece with range enabled, return the subject-hard
     faults only (the legality oracle, design S6)."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     faults = check_piece(
         notes, metre=frame.metre,
-        voice_ranges=frame.voice_ranges,
+        voice_ranges=frame.voice_ranges, pairs=PAIR_DEFAULT,
     )
     return [f for f in faults if f.kind in SUBJECT_HARD_KINDS]
 

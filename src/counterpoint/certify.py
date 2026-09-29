@@ -109,6 +109,7 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
     two spellings at once is NOT judged here (#0463): a derivative is a restatement, which the piece
     spells from its grid, one mode per slot, and dropping the shifted alteration would invent clashes that
     never sound. The statement gate and `answer_profile` judge it where the stored spellings sound."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     cs_degrees: list[int] = list(pair.cs1_degrees)
@@ -128,7 +129,8 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
         ],
         key=pair.home_key, metre=pair.metre,
     )
-    return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+    return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
+                                   pairs=PAIR_DEFAULT)
             if f.kind in PAIR_GATE_HARD_KINDS]
 
 
@@ -166,6 +168,7 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
     (masked resolution, the exposed second) are seat-dependent, so the statement's certification does
     not carry over. A letter the answer and the countersubject sound in two spellings at once refuses it
     (#0463): the exposition sounds exactly this pair."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from counterpoint.answer_transposition import second_entry
     from theory.harmony import realise_statement_voices
@@ -178,7 +181,8 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
         (lifted, c_dur, c_pl, base // 7, c_alt),
         (a_deg, a_dur, a_pl, _SUBJECT_ANCHOR_OCT, a_alt),
     ], key=pair.home_key, metre=pair.metre)
-    return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+    return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
+                                   pairs=PAIR_DEFAULT)
                  if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes))
 
 
@@ -275,10 +279,11 @@ def _order_clean(
     clef by theory.stack_seat, the same geometry the demo renders) carry no triple-invertibility
     hard fault. Judged, like the pair certifier, by the real check_piece, whose chord-context
     fourth relaxation (R2.6(a)) accepts a legitimate 6/3 the re-seating can create."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre,
                         alterations=triple_alterations(pair))
-    faults = check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE)
+    faults = check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE, pairs=PAIR_DEFAULT)
     return not [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
 
 

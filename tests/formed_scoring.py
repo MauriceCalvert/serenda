@@ -8,6 +8,8 @@ its instruments, and so every range the test pins, are untouched. The test-build
 
 `with_foundation` builds the one fixture the loader cannot: a formation whose foundation is NOT its last part
 (`common.formation_rules` refuses it by name), so a test can prove a reader names the FOUNDATION, not the last part.
+`with_bodies_reversed` builds another (K9a): every body's order read bottom to top, so a test can prove a reader
+takes a body's top part from `BodySpec.order`, not from the part index.
 """
 from dataclasses import replace
 
@@ -33,3 +35,9 @@ def with_foundation(formation: Formation, *, part: int) -> Formation:
     parts = tuple(replace(p, function=PART_FUNCTION_FOUNDATION if i == part else PART_FUNCTION_LINE)
                   for i, p in enumerate(formation.parts))
     return replace(formation, parts=parts)
+
+
+def with_bodies_reversed(formation: Formation) -> Formation:
+    """*formation* with every body's order read bottom to top: a UNIT fixture that bypasses the loader, which
+    refuses a foundation that is not the last of its body's order."""
+    return replace(formation, bodies=tuple(replace(b, order=tuple(reversed(b.order))) for b in formation.bodies))

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from driver import compose
 from tracer_faults import Fault
-from tracer_tree import TraceNode, TraceTreeSink
+from tracer_tree import TraceNode, TraceTreeSink, legend
 
 
 def _trace(tmp_path, seed=1000, key="C") -> str:
@@ -130,7 +130,7 @@ def check_footer_itemizes_each_fault(tmp_path):
 def check_footer_lists_one_line_per_fault():
     """Unit (no compose): the sink renders one line per fault under the count. The rejecting fixture
     is the old count-only footer -- these per-fault substrings were absent before S8.4."""
-    sink = TraceTreeSink(TraceNode("PIECE  test  C major"))
+    sink = TraceTreeSink(TraceNode("PIECE  test  C major"), legend(labels=("soprano", "bass")))
     sink.set_faults(faults=[
         Fault(bar=3, beat=Fraction(1), category="parallel_perfect", message="G/D to A/E"),
         Fault(bar=7, beat=Fraction(2), category="unprepared_dissonance", message="m2 v0/v1", severity="warning"),
@@ -145,7 +145,7 @@ def check_footer_lists_one_line_per_fault():
 def check_footer_with_no_faults_lists_none():
     """Unit: a clean piece's footer is the bare count line -- no fault lines between FAULTS and
     SCORES, and no spurious blank line."""
-    sink = TraceTreeSink(TraceNode("PIECE  test  C major"))
+    sink = TraceTreeSink(TraceNode("PIECE  test  C major"), legend(labels=("soprano", "bass")))
     sink.set_faults(faults=[])
     sink.set_scores({"smoothness": 0.5})
     lines = sink.render().splitlines()

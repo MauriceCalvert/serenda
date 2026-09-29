@@ -164,7 +164,7 @@ def engrave_score(
         )
         annotation = build_annotation(
             plan=plan, brief=brief, scores=scores, notes=notes, tempo_bpm=tempo_bpm,
-            span_marks=span_marks,
+            span_marks=span_marks, formation=scoring.formation,
             provenance=Provenance(
                 seed=brief.seed,
                 gen_commit=gen_commit if gen_commit is not None else _gen_commit(),

@@ -117,6 +117,7 @@ def _statement_hard_faults(
     canonical statement in *key*, realised with the pair's alterations (the raised
     leading tone SOUNDS). Raw-list core shared by the pair object wrapper and the
     multi-key authority; no alteration is byte-identical to before."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     notes = realise_statement_notes(
         subject_degrees=subject_degrees, subject_durations=subject_durations,
@@ -125,7 +126,7 @@ def _statement_hard_faults(
         key=key, metre=metre,
         subject_alteration=subject_alteration, cs_alteration=cs_alteration,
     )
-    return [f for f in check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_RANGE)
+    return [f for f in check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_RANGE, pairs=PAIR_DEFAULT)
             if f.kind in PAIR_GATE_HARD_KINDS]
 
 
@@ -138,6 +139,7 @@ def statement_beat_octaves(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) 
     so that law never reaches it; the sweep refuses the pair here instead, at the gate the
     construction already answers to. It is kept OUT of `PAIR_GATE_HARD_KINDS`, which the weave and
     canon gates share and the W4 ruling leaves unchanged."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from checker.piece_checker_beat_octaves import KIND as BEAT_OCTAVES_KIND
     notes = realise_statement_notes(
@@ -147,7 +149,8 @@ def statement_beat_octaves(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) 
         key=brief.home_key, metre=pair.metre,
         subject_alteration=pair.subject_alteration, cs_alteration=pair.cs1_alteration,
     )
-    return sum(1 for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE)
+    return sum(1 for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
+                                  pairs=PAIR_DEFAULT)
                if f.kind == BEAT_OCTAVES_KIND)
 
 

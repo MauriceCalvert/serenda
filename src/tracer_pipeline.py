@@ -80,12 +80,13 @@ class PipelineTracer:
         mode (get_output emits it in both modes, register_authority_specs.md S4.6)."""
         if TRACE_ENABLED: self._register_lines.extend(lines)   # noqa: E701 (M008 footprint)
 
-    def trace_tree(self, root: TraceNode) -> None:
-        """Open tree mode with a whole indented trace tree (device_schedule VM, S8). When present
-        it REPLACES the flat line dump at serialise time; the sink also collects the faults/scores
-        (reported by the gate after render) for the footer."""
+    def trace_tree(self, root: TraceNode, legend: str) -> None:
+        """Open tree mode with a whole indented trace tree (device_schedule VM, S8) under its *legend*
+        (`tracer_tree.legend`, from the piece's formation). When present it REPLACES the flat line dump
+        at serialise time; the sink also collects the faults/scores (reported by the gate after render)
+        for the footer."""
         if not TRACE_ENABLED: return   # noqa: E701  (one-line guard: M008 footprint)
-        self._tree = TraceTreeSink(root)
+        self._tree = TraceTreeSink(root, legend)
 
     def trace_render_span(
         self,

@@ -26,7 +26,10 @@ _GLYPH_FOR: dict[str, str] = {"#": _SHARP, "b": _FLAT}
 # (prelude_voices.md S4.10, S1.0 C19, RQ6): the two-voice table (definitions.md S10: voice 0 upper, voice 1
 # lower) was HEAD's at every count, so the middle of three voices read "bass" and the bottom "voice 2". Past
 # four voices there are no part names: a voice reads `voice N`, by index, as HEAD printed it -- the corpus
-# checker hands the checker Bach movements of five to seventeen actuators.
+# checker hands the checker Bach movements of five to seventeen actuators. This is the naming of a report with
+# no formation in scope (the checker's PAIR_DEFAULT, checker.pair_scope); where a formation is in scope a part
+# is named by its label (`Formation.label_of`, nvoice_parts.md S10.6 item 87), the same words at every shipped
+# formation.
 _VOICE_NAMES: dict[int, tuple[str, ...]] = {
     1: ("soprano",),
     2: ("soprano", "bass"),

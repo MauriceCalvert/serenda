@@ -26,6 +26,7 @@ from composition_model.device_schedule_spine import has_journey_spine, spine_req
 from device_schedule import device_schedule_plan_tree as plan_tree
 from realizer.span_render_loop import SpanTally
 from tracer import Tracer
+from tracer_tree import legend
 
 
 def emit_plan_tree(
@@ -33,8 +34,8 @@ def emit_plan_tree(
     bar_length: Fraction, tracer: Tracer, formation: Formation,
 ) -> None:
     """Build the single indented .trace tree from the frozen plan + the render tally and hand
-    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey; the leaves name the
-    parts by *formation*'s words."""
+    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey; the leaves and the
+    legend name the parts by *formation*'s words (nvoice_parts.md S10.6 items 37, 87)."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
     total_bars = piece_total_bars(plan=plan)
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
@@ -58,4 +59,5 @@ def emit_plan_tree(
         break_plan=planned_break(brief=brief, total_bars=total_bars, blocks=blocks),
         owner_schedule=plan.owner_schedule, formation=formation,
     )
-    tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs))
+    text: str = legend(labels=tuple(formation.label_of(i) for i in range(len(formation.parts))))
+    tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs), legend=text)

@@ -36,7 +36,13 @@ import pytest
 
 from analysis.io.canonical_grid import movement_grid
 from analysis.io.canonical_stream import signed_streams
-from checker.piece_checker import check_piece as _check_piece  # aliased: pytest collects check_* names
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT, bodies_scope
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from common.domain import Note
 from common.testing.scoring_builders import a_lines_scoring
 from theory.metre import bar_length
@@ -111,7 +117,7 @@ def _faults(conn: sqlite3.Connection, triple: str, *, open_strings: bool) -> dic
     found: dict[tuple[str, str], list[int]] = {}
     for notes, metre, before in _segments(conn, _movement(conn, triple)):
         faults = _check_piece(notes=notes, metre=metre, voice_ranges=scoring.voice_compass(),
-                              voice_bodies=scoring.voice_bodies(),
+                              pairs=bodies_scope(scoring.voice_bodies()),
                               open_strings=scoring.voice_open_strings() if open_strings else None)
         for fault in faults:
             bar = int(fault.onset // bar_length(metre=metre)) + 1 + before

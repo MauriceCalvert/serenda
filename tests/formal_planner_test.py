@@ -208,6 +208,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     clean stretto WITHIN the treatment. Falsifiable: with the full candidate set the
     shipped entry is a parallel-free stretto whose delay has moved off the
     canonical."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -242,7 +243,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     assert any(
         f.kind == "parallel_perfect"
         for f in check_piece(notes=render_entry(spec=_spec, pair=pair, bar_length=bl),
-                             metre=pair.metre)
+                             metre=pair.metre, pairs=PAIR_DEFAULT)
     ), "fixture is not an irreducible-at-canonical stretto (the pinned candidate must parallel)"
     # Arm 2: pinned (no clean delay available), _build_entry keeps the entry AS a
     # stretto and SURFACES the parallel -- it never substitutes another treatment
@@ -258,7 +259,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     pinned_notes = render_entry(spec=pinned_spec, pair=pair, bar_length=bl)
     assert any(
         f.kind == "parallel_perfect"
-        for f in check_piece(notes=pinned_notes, metre=pair.metre)
+        for f in check_piece(notes=pinned_notes, metre=pair.metre, pairs=PAIR_DEFAULT)
     ), "the pinned stretto should ship its irreducible parallel (surfaced, not substituted away)"
     monkeypatch.undo()  # restore the real candidates for the #0050 world below
 
@@ -277,7 +278,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     notes = render_entry(spec=spec, pair=pair, bar_length=bl)
     assert not any(
         f.kind == "parallel_perfect"
-        for f in check_piece(notes=notes, metre=pair.metre)
+        for f in check_piece(notes=notes, metre=pair.metre, pairs=PAIR_DEFAULT)
     ), "the re-delayed stretto still parallels"
 
 

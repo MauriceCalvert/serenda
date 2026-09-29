@@ -10,8 +10,8 @@ The 2-part calibration it is compared against is the 2026-08-28 one (`common/con
 WHAT RUNS. `checker.piece_checker.check_piece`, imported, called the way the existing Bach calibration calls it
 (`analysis.proof.corpus_check`): `spans=None` (no R016 span check, and no cadence windows, so every cadence-scoped
 kind returns at WARNING), `harmonic_grid=None` (no chromatic warrant, no cross relation, no chord statement:
-Bach's plan did not survive him), `voice_ranges=None` (`PIECE_DEFAULT_RANGE`, the harpsichord compass),
-`voice_bodies=None` (every pair one shared keyboard body). Severity is the checker's own D012 tier; the
+Bach's plan did not survive him), `voice_ranges=None` and `pairs=PAIR_DEFAULT` (`checker.pair_scope`: the
+harpsichord compass for every voice, every pair one shared keyboard body). Severity is the checker's own D012 tier; the
 existing corpus rung re-tiers `literal_repeat` to warning (#0236) and that is recorded, not applied.
 
 WHICH NOTES. The population is `nvoice_corpus`'s (selection, never separation): a voice is one selected stream --
@@ -63,6 +63,7 @@ from analysis.io.selection import Slice, select_movements
 from analysis.proof.corpus_check import (
     _GENERATOR_CALIBRATED, metre_refusal, movement_notes, simultaneity_refusal,
 )
+from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceFault
 from common.constants import (
@@ -118,7 +119,7 @@ CAVEAT_CHORDS = ("a co-onset group inside one voice is read by the checker as it
 CAVEAT_LENGTH = ("ioi (primary) is tNote.Duration, the inter-onset interval: a note sounds through a following rest. "
                  "gate clips it to the MIDI gate, a performance length. length_reading_delta names faults that "
                  "exist in only one reading")
-CAVEAT_BODIES = ("voice_bodies=None: every pair is one keyboard body, so an organ pedal line crossing a manual line "
+CAVEAT_BODIES = ("pairs=PAIR_DEFAULT: every pair is one keyboard body, so an organ pedal line crossing a manual line "
                  "is reported as voice_crossing")
 CAVEAT_KEYS = ("#0405 and #0404 do not reach this table: no key, chord or harmonic grid is read (harmonic_grid=None)")
 LISTING_RULE = (
@@ -143,7 +144,7 @@ BAR_UNIT_NOTE = ("checked_bars are MOVEMENT bars on the checker's own onsets; ce
 RANGE_KIND = "range"
 RANGE_EXPECTATION = (
     "PRE-STATED EXPECTATION (sec 4.11 / R11(iv)): voice_ranges=None, so every voice is judged against "
-    "PIECE_DEFAULT_RANGE, the harpsichord compass -- Bach's own keyboard notes should sit inside it, so `range`, an "
+    "PAIR_DEFAULT's range, the harpsichord compass -- Bach's own keyboard notes should sit inside it, so `range`, an "
     "unconditional ERROR kind, was expected to fire 0 times on every population here. BREACHED, on the prel2fig "
     "2-voice reference only (per_population below; 0 on both targets). The breach is reported, not tuned: the range "
     "is the production one and no band was moved. It is a CORPUS-SOURCE question, not a checker question (triage).")
@@ -285,7 +286,7 @@ def units(voices: int, arity: int) -> int:
 
 def run_checker(notes: Sequence[Note], metre: tuple[int, int]) -> tuple[PieceFault, ...]:
     """The production checker, called as the existing Bach calibration calls it."""
-    return tuple(check_piece(notes=list(notes), metre=metre))
+    return tuple(check_piece(notes=list(notes), metre=metre, pairs=PAIR_DEFAULT))
 
 
 def rate(count: int, bars: int, unit_count: int = 1) -> float:
@@ -570,7 +571,7 @@ def main(argv: Sequence[str]) -> int:
     records = {r.name: population_record(r) for r in runs}
     records[CALIBRATION]["recorded_2026_08_28_under_that_checker"] = dict(CALIBRATION_RECORDED)
     report = {
-        "checker_call": "check_piece(notes, metre) -- spans=None, harmonic_grid=None, voice_ranges=None, voice_bodies=None",
+        "checker_call": "check_piece(notes, metre, pairs=PAIR_DEFAULT) -- spans=None, harmonic_grid=None, voice_ranges=None",
         "listing_rule": LISTING_RULE, "operator_list": operator_list(ioi_tables, IOI_REFERENCES),
         "operator_list_gate_reading": operator_list(gate_tables, GATE_REFERENCES),
         "operator_list_both_readings": operator_list(both_tables, GATE_REFERENCES),

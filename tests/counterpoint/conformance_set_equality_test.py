@@ -81,6 +81,7 @@ def _notes_from_cells(seq: tuple[int, ...], voice: int, unit: Fraction) -> list[
 
 
 def _detector_clean_set() -> set:
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     unit = _WINDOW.unit
     n_cells = int((Fraction(_METRE[0], _METRE[1]) * _N_BARS) / unit)
@@ -92,7 +93,7 @@ def _detector_clean_set() -> set:
         for cs in cs_seqs:
             notes = s_notes + _notes_from_cells(cs, 1, unit)
             faults = check_piece(notes, metre=_METRE,
-                                 voice_ranges={0: _SUBJ_RANGE, 1: _CS_RANGE})
+                                 voice_ranges={0: _SUBJ_RANGE, 1: _CS_RANGE}, pairs=PAIR_DEFAULT)
             if not any(f.kind in SUBJECT_HARD_KINDS for f in faults):
                 clean.add((s, cs))
     return clean
@@ -187,6 +188,7 @@ def _note_midis(seq: tuple[int, ...]) -> tuple[int, ...]:
 
 
 def _minor_detector_clean_set() -> set:
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     unit = _WINDOW.unit
     n_cells = int((Fraction(_METRE[0], _METRE[1]) * _N_BARS) / unit)
@@ -202,7 +204,7 @@ def _minor_detector_clean_set() -> set:
                 continue
             notes = s_notes + _notes_from_cells(cs, 1, unit)
             faults = check_piece(notes, metre=_METRE,
-                                 voice_ranges={0: _MINOR_SUBJ_RANGE, 1: _MINOR_CS_RANGE})
+                                 voice_ranges={0: _MINOR_SUBJ_RANGE, 1: _MINOR_CS_RANGE}, pairs=PAIR_DEFAULT)
             if not any(f.kind in SUBJECT_HARD_KINDS for f in faults):
                 clean.add((s, cs))
     return clean

@@ -25,17 +25,23 @@ from output.stem_assign import assign_stems
 
 
 def config_for(scoring: Scoring) -> LayoutConfig:
-    """The policy branch (S3.2, D008): decided by the INSTRUMENT SET, not
-    voice count -- all voices on one keyboard body = grand staff (a 3-voice
-    keyboard fugue is still grand staff); distinct bodies = one staff per
-    voice, no brace."""
+    """The policy branch (S3.2, D008): decided by the formation's BODIES, not
+    voice count -- all parts on one body = grand staff (a 3-voice keyboard fugue
+    is still grand staff); distinct bodies = one staff per voice, no brace. A
+    part's body is the formation's (`PartSpec.body`, which the scoring carries on
+    each part's Instrument from K1, `Scoring.voice_bodies`), so two flutes are two
+    bodies (nvoice_parts.md S8.1, S9.1 S89).
+
+    `BodySpec.staves` stays UNREAD (nvoice_parts.md S10.6 item 90): reading it would
+    put obbligato_1's keyboard on one grand staff and move the CS set's
+    flute_harpsichord engraving."""
     bodies: set[str] = set(scoring.voice_bodies().values())
     policy: str = NOTATION_POLICY_GRAND_STAFF if len(bodies) == 1 else NOTATION_POLICY_ONE_PER_VOICE
     return LayoutConfig(policy=policy)
 
 
 def body_runs(scoring: Scoring, voices: list[int]) -> list[tuple[str | None, list[int]]]:
-    """*voices* split into consecutive runs that ride ONE physical body, top to bottom (#0401).
+    """*voices* split into consecutive runs that ride ONE body of the formation, top to bottom (#0401).
 
     `one_per_voice` gives every voice its own staff, which is right for a consort of distinct
     instruments and wrong for a KEYBOARD among them: `flute_harpsichord` is a flute over a
@@ -43,8 +49,11 @@ def body_runs(scoring: Scoring, voices: list[int]) -> list[tuple[str | None, lis
     run's body id is None where it is a single voice, so a solo instrument is never braced to
     itself; a run of two or more is one body and the writers brace it.
 
-    A body's voices must be adjacent, because a brace spans a contiguous run of staves and nothing
-    can be engraved for an interleaved one -- refused here rather than silently regrouped (L021)."""
+    A brace spans a contiguous run of staves, so a body's parts must be adjacent: the formation
+    loader refuses a body whose parts are not contiguous in part order (`common.formation_rules`,
+    nvoice_parts.md S2.2), once, at load time, so the duplicate of that check which stood here is
+    gone (`mix.consort_stereo`'s goes with the render's K9b). The body is the formation's
+    `PartSpec.body`, as the scoring carries it (`Scoring.voice_bodies`)."""
     bodies: dict[int, str] = scoring.voice_bodies()
     runs: list[tuple[str | None, list[int]]] = []
     for voice in voices:
@@ -53,11 +62,6 @@ def body_runs(scoring: Scoring, voices: list[int]) -> list[tuple[str | None, lis
             runs[-1][1].append(voice)
             continue
         runs.append((body, [voice]))
-    seen: list[str | None] = [b for b, _vs in runs]
-    assert len(seen) == len(set(seen)), (
-        f"voices {voices} put one body's staves apart: {[(b, vs) for b, vs in runs]}. A brace spans "
-        f"a contiguous run of staves, so a body's voices must be adjacent in voice order -- fix the "
-        f"consort's voice order, never the grouping")
     return [(body if len(vs) > 1 else None, vs) for body, vs in runs]
 
 

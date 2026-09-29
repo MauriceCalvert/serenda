@@ -6,6 +6,7 @@ from fractions import Fraction
 import pytest
 
 from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from output.layout_check import check_layout as _check_layout
 from output.layout_types import BeamLevel, LayoutConfig
 from output.ly_staves import shared_voice_slots
@@ -20,7 +21,7 @@ def _grid():
 
 
 def _resolve(notes, *, total_bars=2, metre=(4, 4), scoring=None, validate=True):
-    scoring = scoring if scoring is not None else a_scoring()
+    scoring = scoring if scoring is not None else formed(a_scoring(), formation="keyboard_2")
     stream, header = build_score_source(
         notes=notes, grid=_grid(), brief=a_brief(metre=metre), scoring=scoring,
         total_bars=total_bars, tempo_bpm=96,

@@ -40,7 +40,7 @@ class Tracer(typing.Protocol):
 
     def trace_decision(self, line: str) -> None: ...
 
-    def trace_tree(self, root: "TraceNode") -> None: ...
+    def trace_tree(self, root: "TraceNode", legend: str) -> None: ...
 
     def trace_render_span(
         self,
@@ -86,7 +86,7 @@ class NullTracer:
     def trace_decision(self, line: str) -> None:
         return None
 
-    def trace_tree(self, root: "TraceNode") -> None:
+    def trace_tree(self, root: "TraceNode", legend: str) -> None:
         return None
 
     def trace_render_span(

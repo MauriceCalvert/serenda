@@ -6,6 +6,7 @@ from fractions import Fraction
 import pytest
 
 from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from tests.notation_layout_test import (
     _HIGH,
     _HIGH_DEG,
@@ -31,10 +32,10 @@ class CheckStems:
 
     def check_crossing_opposes_by_physical_position(self) -> None:
         # Two voices native to ONE staff; the 'lower' voice crosses above.
-        high_scoring = a_scoring(assignments={
+        high_scoring = formed(a_scoring(assignments={
             0: a_instrument(name="rh", body="harpsichord"),
             1: a_instrument(name="rh2", body="harpsichord"),
-        }, preferences={0: "high", 1: "high"})
+        }), formation="keyboard_2")
         notes = [
             a_note(pitch=72, onset=_f(0), duration=_f(1, 4), voice=0, degree=1),
             a_note(pitch=67, onset=_f(0), duration=_f(1, 4), voice=1, degree=5),
@@ -67,10 +68,10 @@ class CheckStems:
         # oppose by engraving voice number instead: the run (voice 1) stems up
         # throughout, the inner voice (voice 2) down -- and check_layout accepts
         # it (it rejected the old 'both stem down' at onset 1/4).
-        high_scoring = a_scoring(assignments={
+        high_scoring = formed(a_scoring(assignments={
             0: a_instrument(name="rh", body="harpsichord"),
             1: a_instrument(name="rh2", body="harpsichord"),
-        }, preferences={0: "high", 1: "high"})
+        }), formation="keyboard_2")
         notes = _sixteenths(0, _f(0), 8, [60, 64, 69, 76, 69, 65, 62, 65],
                             [1, 3, 6, 3, 6, 4, 2, 4])
         notes += [

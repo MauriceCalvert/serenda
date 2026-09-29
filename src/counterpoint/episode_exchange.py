@@ -204,12 +204,13 @@ def _lifted_stays_above(
     the non-crossing half of a genuine voice exchange (the subject stays the LOWER voice). Realises
     both and reads check_piece's own voice_crossing verdict with the lifted line as the upper voice
     (index 0), so the test matches exactly the fault the downstream by-construction gate raises."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     notes = realise_statement_voices(voices=[lifted, subject], key=key, metre=metre)
     return not any(
         f.kind == "voice_crossing"
-        for f in check_piece(notes=notes, metre=metre, voice_ranges=None)
+        for f in check_piece(notes=notes, metre=metre, voice_ranges=None, pairs=PAIR_DEFAULT)
     )
 
 

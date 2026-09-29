@@ -38,7 +38,8 @@ corpus's, restating the draw a frame-drawing genre makes on them today (the SD s
 §10.6 item 69; D018 debt: a duo's own mined rows are owed). `obbligato_1`, `trio_3` and `solo_1` keep centre homes
 (`band_centre`), which no stage reads before T1. New formations (the trio sonata, keyboard N=3/N=4 with hand-free
 parts, the organ trio, the four-recorder consort) arrive with their stages. The labels are today's voice names for
-the part count, so no emitted text changes when they are read (K9).
+the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the
+header gloss, the D.solo trace leaf and the generated trace legend; nvoice_parts.md §10.6 items 87, 94).
 
 `_defaults.yaml` is the default binding of a genre that names no consort (§2.1).
 
@@ -48,7 +49,11 @@ hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_
 `eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling), `presence:
 {tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`. A home is `{kind: artefact_row,
 row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
-band_centre, half_width}`. The authored `half_width` and veto bounds go on D018's audit list
+band_centre, half_width}`. A body's `order` is also the checker's crossing orientation (every pair of its parts,
+the earlier one upper; `checker/pair_scope.py`, K9a). `staves` is NOT read (nvoice_parts.md §10.6 item 90), and
+`staff_of` must be empty (the loader takes no key) until KB4: with it empty, a body's first part engraves on the
+upper staff and every other part on the lower where the register cannot say (`output/part_staff.py`, K9a).
+The authored `half_width` and veto bounds go on D018's audit list
 (`planner_authority_specs.md` §16.2) when a stage first reads them.
 
 **The foundation.** Exactly one part is `function: foundation`, and it must be the formation's **LAST part and

@@ -258,6 +258,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   staff layout and stereo tests; the five periodic machinery tests.
 - **Calibration first:** the four new kinds on Bach through the census part map (design §5.4), before their tier.
 
+- **K9a as built (2026-09-29):** the required `check_piece` pair input (`checker/pair_scope`: the formation's scope at the
+  final gate, `PAIR_DEFAULT` for the scoring-free callers); the crossing order by body order; names and the legend from
+  labels; the thematic lead from `lead_part`; staff homes by body order (`output/part_staff.py`); A27 deleted. Q1
+  identical; witness 0. Decisions: design S10.6 items 84-96. **Next: K9b** (performance), **K9c** (new outputs).
+
 ### K10 Imitative path by part, restated · W Weave by part, restated
 - **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the
   `lead:` block's loader refusals, `brief_resolver` tests for the block.

@@ -17,7 +17,13 @@ kinds fire, so the linear-scan equality covers it too. A beat where one voice re
 from fractions import Fraction
 
 from checker import piece_checker_timeline as timeline
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from checker.piece_checker_beat_octaves import _grid_verticals_for_pair
 from checker.piece_checker_timeline import (
     _note_index_at,

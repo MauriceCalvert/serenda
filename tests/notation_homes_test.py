@@ -1,15 +1,18 @@
 """A1's home is the ONE home (notation_output.md S3.1, S3.3; prelude_voices.md S4.10, S1.0 C23).
 
 `staff_assign` homes EVERY voice of the stream -- a sounding voice by its planned or median register, a voice
-that only rests by its scoring preference, the staff its rests already sat on -- and the resolver returns those
+that only rests on the staff its body seats it on (`part_staff`), where its rests already sat -- and the resolver returns those
 homes beside the tags (`ResolvedLayout`). The writers read them: the LilyPond Voice's host staff and the
 MusicXML direction staff are A1's home, never re-derived from the tags (the majority staff, the first note's
 staff). Must-rejects (E007): a writer handed no home for a scored voice.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
+from common.domain_formation import Formation
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_brief, a_grid, a_note, a_scoring, a_slot
 from output import annotation_mx
 from output.bar_geometry import BarGeometry
@@ -20,6 +23,7 @@ from output.score_types import NotatedNote
 from output.staff_assign import assign_staves
 from output.staff_layout import config_for, resolve_layout
 from tests.annotation_fixtures import build_sample_annotation
+from tests.formed_scoring import formed, with_bodies_reversed
 
 _CONFIG = LayoutConfig(policy="grand_staff")
 _GEOMETRY = BarGeometry(metre=(4, 4), total_bars=2, anacrusis=Fraction(0))
@@ -35,12 +39,18 @@ def _rest(*, voice: int, bar: int) -> NotatedNote:
                        letter="", alter=0, octave=0, tie_start=False, tie_stop=False, degree=0)
 
 
-@pytest.mark.parametrize("preference, staff", [("high", 1), ("low", 2)])
-def check_a_voice_that_only_rests_is_homed_on_its_preference_staff(preference: str, staff: int) -> None:
-    """Voice 1 rests throughout: A1 homes it where its rests sit, by its preference -- so every voice of the
-    stream has a home and no writer invents one."""
+@pytest.mark.parametrize("formation, preferences, staff", [
+    (load_formation("keyboard_2"), {0: "high", 1: "low"}, 2),
+    (with_bodies_reversed(load_formation("keyboard_2")), {0: "low", 1: "high"}, 1),
+], ids=["the lower part", "the body's first part"])
+def check_a_voice_that_only_rests_is_homed_on_its_body_staff(formation: Formation, preferences: dict[int, str],
+                                                           staff: int) -> None:
+    """Voice 1 rests throughout: A1 homes it where its rests sit, on the staff its body seats it on (the body's
+    first part upper, every other part lower; nvoice_parts.md S10.6 item 90) -- so every voice of the stream has a
+    home and no writer invents one. Falsifiable: reverse the body's order and the silent part is its top."""
     notes = (_n(voice=0, midi=72, bar=1), _rest(voice=1, bar=1))
-    assignment = assign_staves(notes=notes, scoring=a_scoring(preferences={0: "high", 1: preference}),
+    scoring = replace(a_scoring(preferences=preferences), formation=formation)
+    assignment = assign_staves(notes=notes, scoring=scoring,
                                policy="grand_staff", split=_CONFIG.split_point, hysteresis=_CONFIG.hysteresis,
                                min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit, geometry=_GEOMETRY,
                                planned_homes=None)
@@ -50,14 +60,14 @@ def check_a_voice_that_only_rests_is_homed_on_its_preference_staff(preference: s
 
 def _stream(notes: list) -> tuple:
     return build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
-                              brief=a_brief(), scoring=a_scoring(), total_bars=2, tempo_bpm=96)
+                              brief=a_brief(), scoring=formed(a_scoring(), formation="keyboard_2"), total_bars=2, tempo_bpm=96)
 
 
 def check_the_resolver_homes_a_silent_scored_voice_too() -> None:
     """Voice 1 is scored but plays nothing: the rest filler gives it rests, and the resolver homes it on its
-    preference staff (a_scoring's bass: low -> 2) beside the sounding voice."""
+    body's staff (keyboard_2's lower part -> 2) beside the sounding voice."""
     stream, header = _stream([a_note(pitch=72, onset=Fraction(0), voice=0)])
-    layout = resolve_layout(notes=stream, header=header, config=config_for(a_scoring()), planned_homes=None)
+    layout = resolve_layout(notes=stream, header=header, config=config_for(formed(a_scoring(), formation="keyboard_2")), planned_homes=None)
     assert layout.homes == {0: 1, 1: 2} and len(layout.tags) == len(stream)
 
 
@@ -68,7 +78,7 @@ def check_the_lilypond_voice_lives_on_its_home_not_its_majority_staff(tmp_path) 
     exists in its clef for the visitor to change into (the staff was dropped when no voice was hosted)."""
     stream, header = _stream([a_note(pitch=72, onset=Fraction(b), duration=Fraction(1), voice=0) for b in (0, 1)]
                              + [a_note(pitch=36, onset=Fraction(b), duration=Fraction(1), voice=1) for b in (0, 1)])
-    config = config_for(a_scoring())
+    config = config_for(formed(a_scoring(), formation="keyboard_2"))
     layout = resolve_layout(notes=stream, header=header, config=config, planned_homes={0: 1, 1: 1})
     assert layout.homes == {0: 1, 1: 1}
     assert {layout.tags[i].staff_index for i, n in enumerate(stream) if n.voice == 1 and not n.is_rest} == {2}
@@ -88,8 +98,8 @@ def check_a_rest_after_an_excursion_prints_on_its_home_staff(tmp_path) -> None:
              + [a_note(pitch=36, onset=Fraction(b), duration=Fraction(1), voice=1) for b in (3, 4, 5)]
              + [a_note(pitch=84, onset=Fraction(b), duration=Fraction(1), voice=0) for b in (3, 4, 5)])
     stream, header = build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
-                                        brief=a_brief(), scoring=a_scoring(), total_bars=6, tempo_bpm=96)
-    config = config_for(a_scoring())
+                                        brief=a_brief(), scoring=formed(a_scoring(), formation="keyboard_2"), total_bars=6, tempo_bpm=96)
+    config = config_for(formed(a_scoring(), formation="keyboard_2"))
     layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
     rest = next(i for i, n in enumerate(stream) if n.voice == 1 and n.is_rest and n.bar == 3)
     assert layout.homes[1] == 2 and layout.tags[rest].staff_index == 2
@@ -105,7 +115,7 @@ def check_a_rest_after_an_excursion_prints_on_its_home_staff(tmp_path) -> None:
 def check_the_lilypond_writer_refuses_a_voice_with_no_home(tmp_path) -> None:
     """Must-reject: the writer reads A1's homes and invents none."""
     notes = [a_note(pitch=72, onset=Fraction(0), voice=0), a_note(pitch=48, onset=Fraction(0), voice=1)]
-    scoring = a_scoring()
+    scoring = formed(a_scoring(), formation="keyboard_2")
     stream, header = build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
                                         brief=a_brief(), scoring=scoring, total_bars=2, tempo_bpm=96)
     config = config_for(scoring)

@@ -19,7 +19,13 @@ from pathlib import Path
 import pytest
 
 from checker.audition_gate import error_faults
-from checker.piece_checker import check_piece as run_piece_check
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+run_piece_check = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import example_a, example_b, example_c
 from weave.weave_entry import entry_notes, transposition_levels

@@ -12,13 +12,13 @@ from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
 from checker.entry_attest import attest_entries
+from checker.pair_scope import PairScope, VoiceNames, formation_scope
 from checker.piece_checker import (
     PieceFault,
     PieceSpan,
     check_piece,
     report_faults,
 )
-from common import voice_layout
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
     GeneratedSubjectPair,
@@ -234,6 +234,9 @@ def _gate_and_score(
     trace_realized_register(script=plan.register_script, notes=all_notes, bar_length=bl,
                             grid=plan.harmonic_grid, tracer=tracer)
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
+    # The PAIR INPUT (nvoice_parts.md S8.2): the scoring's FORMATION -- every pair of parts on one body (#0103),
+    # upper first by the body's order; each part named by its label; every part bounded by its compass above.
+    pairs: PairScope = formation_scope(scoring.formation)
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
@@ -241,7 +244,7 @@ def _gate_and_score(
         voice_ranges=voice_ranges,
         harmonic_grid=None if woven else plan.harmonic_grid,
         check_span_boundary=not woven,
-        voice_bodies=scoring.voice_bodies(),
+        pairs=pairs,
         # The OPEN STRINGS of each voice's body (#0491): the repeat-run law's one
         # discriminator, and it reads an unaccompanied bowed line alone.
         open_strings=scoring.voice_open_strings(),
@@ -266,9 +269,9 @@ def _gate_and_score(
         # never on "has figurations" -- the canon Forms carry figurations and no texture.
         runner_by_bar=_runner_by_bar(plan=plan, brief=brief),
     )
-    layout: voice_layout.VoiceLayout = voice_layout.from_scoring(scoring=scoring)  # the faults' names (S1.0 C19)
+    names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
-        faults=faults, metre=brief.metre, layout=layout,
+        faults=faults, metre=brief.metre, names=names,
     ))
     # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
     # for EVERY genre -- unlike checker.device_attest, which runs at PUBLISH only and only for a
@@ -280,7 +283,7 @@ def _gate_and_score(
         tracer.trace_decision(line)
     # The ONE console report, on the final accepted surface. check_piece no longer
     # logs (it is an internal oracle called many times); this gate owns the display.
-    report_faults(faults=faults, metre=brief.metre, layout=layout)
+    report_faults(faults=faults, metre=brief.metre, names=names)
     error_count: int = sum(1 for f in faults if f.severity == "error")
     scores: PieceScores = score_piece(
         notes=all_notes,

@@ -42,6 +42,7 @@ from pathlib import Path
 import mido
 import yaml
 
+from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
 from common.constants import FULL_MIDI_RANGE, PITCH_CLASS_NAMES
 from common.domain import Note
@@ -138,7 +139,7 @@ def weave(triple: Triple, n_bars: int, *, block: bool) -> list[Note]:
 
 def faults_of(piece: list[Note], metre: tuple[int, int]) -> list:
     ranges = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
-    return check_piece(notes=piece, metre=metre, voice_ranges=ranges)
+    return check_piece(notes=piece, metre=metre, voice_ranges=ranges, pairs=PAIR_DEFAULT)
 
 
 # --- writers (mido, mirroring subject_writer_midi) ----------------------------

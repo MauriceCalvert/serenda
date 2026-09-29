@@ -8,6 +8,7 @@ and #0347 (arrival) for why each exists.
 
 from fractions import Fraction
 
+from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
 from common.domain import Note
 from cadence.finals_geometry import strata_from_window
@@ -53,4 +54,4 @@ def is_legal(gesture: dict) -> bool:
              duration=Fraction(d).limit_denominator(_STORE_GRID) or _MIN_CHECKED_DURATION,
              voice=v, degree=1)
         for v, line in ((0, hi), (1, lo)) for o, d, m in line]
-    return not any(f.severity == "error" for f in check_piece(notes=notes, metre=(num, den)))
+    return not any(f.severity == "error" for f in check_piece(notes=notes, metre=(num, den), pairs=PAIR_DEFAULT))

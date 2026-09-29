@@ -2,8 +2,9 @@
 
 A frozen ``TraceNode`` (label + children) and ``render_tree`` -- a pure box-drawing serialiser
 that knows NOTHING about music (A006 keeps the sink domain-agnostic): the device model builds the
-tree from its plan and hands the root to the tracer's ``trace_tree`` port. ``LEGEND`` is the S8.3
-abbreviation block, emitted above the tree.
+tree from its plan and hands the root, with its ``legend``, to the tracer's ``trace_tree`` port.
+``legend`` is the S8.3 abbreviation block, emitted above the tree; the two lines that name parts
+read the piece's formation (nvoice_parts.md S10.6 item 87).
 
 L019: the source stays ASCII; the box-drawing connectors and the middle-dot separator are produced
 from their code points via ``chr()``, never the literal glyphs.
@@ -30,28 +31,50 @@ _PIPE: str = chr(0x2502) + "  "                  # an ancestor line continues be
 _GAP: str = "   "                                # a cleared column -- the ancestor was last
 _DOT: str = chr(0x00B7)                          # the middle-dot separator (human-facing)
 
-# The trace's abbreviation legend (S8.3), emitted as ``# `` comment lines above the tree.
-LEGEND: str = "\n".join((
-    "# Serenda device-schedule trace -- one indented tree; top-to-bottom == bar-to-bar.",
-    "# LEGEND",
-    "#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)",
-    f"#   scope: global = every note {_DOT} {{phase:X}} = within a phase {_DOT} {{device:X}} = within a device",
-    "#   led  = which voice carries the running figure (soprano = high, bass = low; a swap hands it over)",
-    f"#   develop: state = cell rotates in place {_DOT} descend/ascend = rosalia, restates a step lower/higher",
-    f"#   T / PD / D = tonic / pre-dominant / dominant function   {_DOT}   PAC = perfect authentic cadence",
-    f"#   v0 / v1 = upper / lower voice   {_DOT}   st = semitones   {_DOT}   b = bar   {_DOT}   d^ = scale degree pedal",
-)) + "\n"
+# Where each part sits in the formation's part order, as the legend states it: the FIRST part sings high on the
+# upper voice, the LAST (the foundation) low on the lower, any part between them in the inner register.
+_REGISTER_WORDS: tuple[str, str, str] = ("high", "mid", "low")
+_VOICE_WORDS: tuple[str, str, str] = ("upper", "inner", "lower")
+
+
+def _placed(words: tuple[str, str, str], parts: int) -> list[str]:
+    """*words* (first, between, last) laid over *parts* parts in part order."""
+    return [words[0]] + [words[1]] * (parts - 2) + [words[2]]
+
+
+def legend(*, labels: tuple[str, ...]) -> str:
+    """The trace's abbreviation legend (S8.3), emitted as ``# `` comment lines above the tree, for a formation whose
+    parts carry *labels* in part order. The `led` line names each part by its label and the register its place in
+    part order gives it; the `v<i>` line spells the index the tree's tallies print. At every two-part formation
+    labelled soprano / bass (keyboard_2, duo_2) it is the block the trace has always printed."""
+    assert len(labels) >= 2, (
+        f"a device-schedule trace names a figure handed between parts, and parts {list(labels)} are fewer than two")
+    led = ", ".join(f"{label} = {word}" for label, word in zip(labels, _placed(_REGISTER_WORDS, len(labels))))
+    index = " / ".join(f"v{i}" for i in range(len(labels)))
+    return "\n".join((
+        "# Serenda device-schedule trace -- one indented tree; top-to-bottom == bar-to-bar.",
+        "# LEGEND",
+        "#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)",
+        f"#   scope: global = every note {_DOT} {{phase:X}} = within a phase {_DOT} {{device:X}} = within a device",
+        f"#   led  = which voice carries the running figure ({led}; a swap hands it over)",
+        f"#   develop: state = cell rotates in place {_DOT} descend/ascend = rosalia, restates a step lower/higher",
+        f"#   T / PD / D = tonic / pre-dominant / dominant function   {_DOT}   PAC = perfect authentic cadence",
+        f"#   {index} = {' / '.join(_placed(_VOICE_WORDS, len(labels)))} voice   {_DOT}   st = semitones   {_DOT}   "
+        f"b = bar   {_DOT}   d^ = scale degree pedal",
+    )) + "\n"
 
 
 class TraceTreeSink:
     """A device model's plan tree plus the gate's faults/scores, rendered as the whole .trace
-    document (LEGEND + tree + FAULTS/SCORES footer, S8.4). Held by the PipelineTracer in tree mode
+    document (legend + tree + FAULTS/SCORES footer, S8.4). Held by the PipelineTracer in tree mode
     so the tracer stays small (M008); a plain mutable sink, like the tracer itself (not a frozen
     dataclass). The faults/scores arrive after the tree (the gate runs after render), so they are
-    fed in later via ``set_faults``/``set_scores``."""
+    fed in later via ``set_faults``/``set_scores``. *legend* is the block ``legend`` builds for the
+    piece's formation, rendered as handed over."""
 
-    def __init__(self, root: TraceNode) -> None:
+    def __init__(self, root: TraceNode, legend: str) -> None:
         self._root: TraceNode = root
+        self._legend: str = legend
         self._faults: tuple[Fault, ...] = ()
         self._scores: dict[str, float] = {}
 
@@ -72,7 +95,7 @@ class TraceTreeSink:
             f"FAULTS  {errors} error {_DOT} {warnings} warning\n"
             f"{fault_lines}SCORES  {scores}\n"
         )
-        return LEGEND + render_tree(self._root) + footer
+        return self._legend + render_tree(self._root) + footer
 
 
 def register_footer(lines: list[str]) -> str:

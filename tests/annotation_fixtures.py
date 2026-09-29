@@ -13,6 +13,7 @@ from annotation.annotation_build import build_annotation
 from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
 from common.domain import FormalPlan, ResolvedBrief
+from common.formation_load import load_formation
 from common.testing.dto_builders import (
     a_arc,
     a_brief,
@@ -73,4 +74,5 @@ def build_sample_annotation(*, plan: FormalPlan | None = None) -> Annotation:
     return build_annotation(
         plan=sample_plan() if plan is None else plan, brief=brief, scores=sample_scores(),
         notes=notes, tempo_bpm=96, span_marks=(), provenance=prov,
+        formation=load_formation("keyboard_2"),   # the invention's default binding (data/formations/_defaults.yaml)
     )

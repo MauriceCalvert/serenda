@@ -52,11 +52,12 @@ def slice_faults(
     voice_ranges: dict[int, tuple[int, int]] | None = None,
 ) -> list[PieceFault]:
     """The D3-hard faults in the realised slice; empty iff the slice is clean."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     notes: list[Note] = realise_statement_voices(voices=voices, key=key, metre=metre)
     faults: list[PieceFault] = [
-        f for f in check_piece(notes=notes, metre=metre, voice_ranges=voice_ranges)
+        f for f in check_piece(notes=notes, metre=metre, voice_ranges=voice_ranges, pairs=PAIR_DEFAULT)
         if f.kind in _HARD_KINDS
     ]
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
@@ -93,10 +94,11 @@ def seat_faults(
     via TWO_VOICE_CADENCE_SCOPED_HARD_KINDS (they left PIECE_ERROR_KINDS when the piece-level
     severity became cadence-scoped, 2026-08-23, but stay hard at this context-free gate);
     check_piece emits them regardless of severity, so no separate call is needed."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     notes: list[Note] = realise_statement_voices(voices=voices, key=key, metre=metre)
     return [
-        f for f in check_piece(notes=notes, metre=metre, voice_ranges=voice_ranges)
+        f for f in check_piece(notes=notes, metre=metre, voice_ranges=voice_ranges, pairs=PAIR_DEFAULT)
         if f.kind in _SEAT_HARD_KINDS
     ]

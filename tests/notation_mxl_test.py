@@ -12,6 +12,7 @@ from xml.etree.ElementTree import fromstring
 import pytest
 
 from common.testing.dto_builders import a_brief, a_grid, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from output.musicxml_writer import write_musicxml
 from output.score_source import build_score_source
 from output.staff_layout import config_for, resolve_layout
@@ -33,7 +34,7 @@ def _bar_of_16ths():
 
 def _write(path, **kw):
     """Engrave one fixed bar to *path* through the real writer; returns *path*."""
-    scoring = a_scoring()
+    scoring = formed(a_scoring(), formation="keyboard_2")
     stream, header = build_score_source(
         notes=_bar_of_16ths(),
         grid=a_grid(slots=(a_slot(start=_f(0), end=_f(64)),)),

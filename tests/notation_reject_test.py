@@ -8,6 +8,7 @@ from fractions import Fraction
 import pytest
 
 from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from tests.notation_layout_test import (
     _HIGH,
     _HIGH_DEG,
@@ -58,10 +59,10 @@ class CheckRejectFixtures:
             _check_layout(notes=stream, tags=tuple(bad), header=header, config=config)
 
     def check_rejects_shared_staff_stems_same_direction(self) -> None:
-        high_scoring = a_scoring(assignments={
+        high_scoring = formed(a_scoring(assignments={
             0: a_instrument(name="rh", body="harpsichord"),
             1: a_instrument(name="rh2", body="harpsichord"),
-        }, preferences={0: "high", 1: "high"})
+        }), formation="keyboard_2")
         notes = [
             a_note(pitch=72, onset=_f(0), duration=_f(1, 4), voice=0, degree=1),
             a_note(pitch=67, onset=_f(0), duration=_f(1, 4), voice=1, degree=5),
@@ -80,10 +81,10 @@ class CheckRejectFixtures:
         # staff voices at one onset must never carry the same stem, beam or not.
         # Same run-crosses-inner-voice geometry as the passing fixture, stems
         # forced all-up -> the beamed run and the inner voice collide at 1/4.
-        high_scoring = a_scoring(assignments={
+        high_scoring = formed(a_scoring(assignments={
             0: a_instrument(name="rh", body="harpsichord"),
             1: a_instrument(name="rh2", body="harpsichord"),
-        }, preferences={0: "high", 1: "high"})
+        }), formation="keyboard_2")
         notes = _sixteenths(0, _f(0), 8, [60, 64, 69, 76, 69, 65, 62, 65],
                             [1, 3, 6, 3, 6, 4, 2, 4])
         notes += [

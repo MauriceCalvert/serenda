@@ -249,7 +249,7 @@ def check_a_fired_ladder_trace_survives_a_tree_mode_serialise(monkeypatch) -> No
     monkeypatch.setattr(tracer_pipeline, "TRACE_ENABLED", True)    # auto-restored (no L001 try)
     scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
     tracer = PipelineTracer()
-    tracer.trace_tree(TraceNode(label="D root"))                  # open tree mode -> _lines discarded
+    tracer.trace_tree(TraceNode(label="D root"), legend="")       # open tree mode -> _lines discarded
     tracer.trace_decision("L9 ephemeral _lines marker")          # a plain decision -> _lines
     apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                  grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,

@@ -8,9 +8,9 @@ historic ``driver`` definitions.
 """
 from fractions import Fraction
 
+from checker.pair_scope import VoiceNames
 from checker.piece_checker import PieceFault
 from checker.piece_checker_render import voices as voices_named
-from common.voice_layout import VoiceLayout
 from common.constants import HUMANISATION_TICKS_PER_WHOLE
 from exordium.exordium_writer import _Event
 from theory.metre import bar_and_beat
@@ -90,7 +90,7 @@ def _expand_reprise_labels(
 def _faults_to_trace(
     faults: list[PieceFault],
     metre: tuple[int, int],
-    layout: VoiceLayout,
+    names: VoiceNames,
 ) -> list[Fault]:
     """Piece faults on the tracer's bar/beat coordinates.
 
@@ -99,13 +99,14 @@ def _faults_to_trace(
     the console line cannot drift into two vocabularies -- which is what they had
     done: the trace said `voices (0, 1)` and the console `voices=()`. The bar length
     argument went with the inlined arithmetic: `bar_and_beat` derives it from the
-    metre, so passing it too would be two sources for one number."""
+    metre, so passing it too would be two sources for one number. *names* is the pair
+    input's (`PairScope.names`): at the compose gate the formation's labels."""
     out: list[Fault] = []
     for f in faults:
         bar, beat = bar_and_beat(onset=f.onset, metre=metre)
         out.append(Fault(
             bar=bar, beat=beat, category=f.kind,      # beat is a Fraction; keep it exact (#0301)
-            message=f"{voices_named(f.voices, layout)}: {f.detail}",
+            message=f"{voices_named(f.voices, names)}: {f.detail}",
             severity=f.severity,
         ))
     return out

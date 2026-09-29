@@ -9,6 +9,7 @@ from xml.etree.ElementTree import Element, fromstring
 import pytest
 
 from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from output.musicxml_writer import write_musicxml
 from output.score_source import build_score_source
 from output.staff_layout import config_for, resolve_layout
@@ -22,7 +23,7 @@ def _grid():
 
 def _emit(tmp_path, notes, *, total_bars=2, metre=(4, 4), scoring=None,
           tempo_term=None, extended=False, anacrusis=_f(0)):
-    scoring = scoring if scoring is not None else a_scoring()
+    scoring = scoring if scoring is not None else formed(a_scoring(), formation="keyboard_2")
     brief = a_brief(metre=metre)
     if tempo_term is not None:
         import dataclasses

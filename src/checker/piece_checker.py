@@ -37,8 +37,8 @@ from fractions import Fraction
 
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
-from common.voice_layout import VoiceLayout
 
+from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import (
     _all_voice_pairs,
     _verticals_for_pair,
@@ -51,11 +51,10 @@ from checker.piece_checker_chromatic import (
     _steps_to_licit,
 )
 from checker.piece_checker_crossing import (
-    _check_voice_crossing,
-    _check_voice_unison,
     _crossing_fault,
-    _shared_body_pair_selector,
     _unison_fault,
+    voice_crossing_faults,
+    voice_unison_faults,
 )
 from checker.piece_checker_dissonance import (
     _check_pair_dissonance,
@@ -105,17 +104,27 @@ def check_piece(
     spans: list[PieceSpan] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
-    voice_bodies: dict[int, str] | None = None,
     cadence_onsets: tuple[Fraction, ...] | None = None,
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,
     open_strings: dict[int, frozenset[int]] | None = None,
     runner_by_bar: dict[int, int] | None = None,
+    *,
+    pairs: PairScope,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every fault found, each tiered by D012
     (`_assign_severities`: error, warning, or cadence-scoped).
 
+    pairs: the PAIR INPUT, REQUIRED and named (checker.pair_scope; nvoice_parts.md
+    S8.2): which voice pairs the crossing and unison checks visit (shared-body pairs
+    only, #0103) and which member of each is the upper, the range of a voice
+    `voice_ranges` does not bound, and the word a crossing's detail names a voice by.
+    The final gate passes the scoring's formation (`formation_scope`: every pair of
+    one body, oriented by the body's order, the parts' labels, no default range);
+    every scoring-free caller passes `PAIR_DEFAULT` (one body, every pair in index
+    order, the rank names, the harpsichord compass), which is what the retired
+    `voice_bodies=None` gave them. There is no silent default.
     notes: all voices, any order; voice index identifies the line.
     spans: R016 boundaries; when None the span check is skipped
     (the driver always passes them; None is for partial fixtures).
@@ -124,16 +133,12 @@ def check_piece(
     ONE continuous body, not rendered span-by-span, so its notes legitimately cross
     the plan's nominal span ends (a stretto follower runs past its lead's entry bar);
     `spans` is still passed for the crossing/unison exemptions and D012 severities.
-    voice_ranges: per-voice (low, high) concert MIDI; voices without an
-    entry use PIECE_DEFAULT_RANGE.
+    voice_ranges: per-voice (low, high) concert MIDI; a voice without an
+    entry takes the pair input's default range (`PairScope.range_of`).
     harmonic_grid: chromatic warrant (amended L007/L010, OD-1/B2).
     When given, every sounded pitch outside its slot's natural scale
     must be licensed by the slot; when None the check is skipped
     (pre-grid fixtures and the entry planner's pre-grid gate).
-    voice_bodies: per-voice physical-body id (Scoring.voice_bodies); scopes
-    the voice-crossing check to shared-body voice pairs only (#0103). When
-    None (partial fixtures / no scoring) every pair is treated as shared, the
-    historic keyboard behaviour -- so the keyboard corpus is unchanged.
     cadence_onsets: the cadence bars as absolute onsets. Structural arrivals
     must be ROOTED (piece_checker_harmony); the piece start is read off the grid,
     but a cadence is not derivable from it, so the driver passes them. None means
@@ -164,16 +169,7 @@ def check_piece(
     is now omissible EVERYWHERE (check_chord_stated / _omissible_third, operator ruling
     2026-08-24), so the third exemption needs no span. Default () exempts nothing.
     """
-    assert len(notes) > 0, "check_piece: empty note list"
-    assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
-        f"check_piece: metre denominator {metre[1]} not in "
-        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)}"
-    )
-    for n in notes:
-        assert n.duration > Fraction(0), (
-            f"check_piece: non-positive duration {n.duration} at onset {n.onset} "
-            f"voice {n.voice} -- fix the renderer, not the checker (D008)"
-        )
+    _check_inputs(notes=notes, metre=metre, pairs=pairs)
 
     by_voice: dict[int, list[Note]] = _split_by_voice(notes=notes)
 
@@ -181,6 +177,7 @@ def check_piece(
     faults.extend(_check_ranges(
         by_voice=by_voice,
         voice_ranges=voice_ranges,
+        pairs=pairs,
     ))
     faults.extend(_check_literal_repeats(
         by_voice=by_voice,
@@ -251,17 +248,17 @@ def check_piece(
             cadences=cadence_onsets if cadence_onsets is not None else (),
             retrieved_spans=retrieved_spans,
         ))
-    faults.extend(_check_voice_crossing(
+    faults.extend(voice_crossing_faults(
         by_voice=by_voice,
         metre=metre,
         spans=spans,
-        voice_bodies=voice_bodies,
+        pairs=pairs,
     ))
-    faults.extend(_check_voice_unison(
+    faults.extend(voice_unison_faults(
         by_voice=by_voice,
         metre=metre,
         spans=spans,
-        voice_bodies=voice_bodies,
+        pairs=pairs,
     ))
 
     faults = _assign_severities(faults=faults, spans=spans)
@@ -269,7 +266,26 @@ def check_piece(
     return faults
 
 
-def report_faults(*, faults: list[PieceFault], metre: tuple[int, int], layout: VoiceLayout) -> None:
+def _check_inputs(*, notes: list[Note], metre: tuple[int, int], pairs: PairScope) -> None:
+    """check_piece's preconditions, refused by name (a helper: check_piece sits at the M008 function cap)."""
+    assert isinstance(pairs, PairScope), (
+        f"check_piece: `pairs` must name the pair input -- the scoring's formation "
+        f"(checker.pair_scope.formation_scope) at the final gate, checker.pair_scope.PAIR_DEFAULT for a "
+        f"scoring-free caller -- never a stand-in: got {pairs!r} (nvoice_parts.md S8.2)"
+    )
+    assert len(notes) > 0, "check_piece: empty note list"
+    assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
+        f"check_piece: metre denominator {metre[1]} not in "
+        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)}"
+    )
+    for n in notes:
+        assert n.duration > Fraction(0), (
+            f"check_piece: non-positive duration {n.duration} at onset {n.onset} "
+            f"voice {n.voice} -- fix the renderer, not the checker (D008)"
+        )
+
+
+def report_faults(*, faults: list[PieceFault], metre: tuple[int, int], names: VoiceNames) -> None:
     """Log a FINAL, accepted fault list to the console for the operator.
 
     check_piece is called many times per compose as an internal oracle (seat
@@ -286,10 +302,12 @@ def report_faults(*, faults: list[PieceFault], metre: tuple[int, int], layout: V
     then carries the tier -- `line` no longer tags `[error]`/`[warning]` in the text.
     Rendered as music, never in the checker's own units: the operator judges by ear
     and reads bars and note names, so `at 12 voices=() ... [11] never sound in
-    [12, 13)` reported nothing he could act on (piece_checker_render).
+    [12, 13)` reported nothing he could act on (piece_checker_render). *names* is the
+    pair input's (`PairScope.names`): the parts' labels at the compose gate, the rank
+    words at the CLI.
     """
     for f in faults:
         _logger.log(
             logging.ERROR if f.severity == "error" else logging.WARNING,
-            "%s", line(fault=f, metre=metre, layout=layout),
+            "%s", line(fault=f, metre=metre, names=names),
         )

@@ -15,7 +15,13 @@ from cadence.cadence_renderer import (
     _voice_raw,
 )
 from checker.piece_checker import PieceSpan
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 
 
 TEMPLATES: Path = _ROOT / "data" / "cadences" / "templates.yaml"

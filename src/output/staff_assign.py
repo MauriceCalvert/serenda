@@ -20,6 +20,7 @@ from common.domain import Scoring
 from output.bar_geometry import BarGeometry
 from output.score_types import NotatedNote
 from output.layout_types import StaffAssignment
+from output.part_staff import part_staff
 from output.staff_clef import solo_assignment
 from output.staff_excursion import committed_excursions, home_staff
 from output.staff_geometry import default_clef
@@ -30,7 +31,7 @@ def _one_per_voice(notes: tuple[NotatedNote, ...], split: int) -> StaffAssignmen
     firsts: dict[int, int] = {}
     for voice in sorted({n.voice for n in notes}):
         midis: list[int] = [n.midi for n in notes if n.voice == voice and not n.is_rest]
-        clefs[voice] = "treble" if not midis or home_staff(midis, split, "high") == 1 else "bass"
+        clefs[voice] = "treble" if not midis or home_staff(midis, split, NOTATION_STAFF_UPPER) == 1 else "bass"
         first: int | None = next(
             (i for i, n in enumerate(notes) if n.voice == voice and not n.is_rest),
             None,
@@ -102,7 +103,9 @@ def _grand_staff(
     """The braced two-staff assignment: a register HOME per voice plus committed
     excursions onto the other staff (module docstring). Split from assign_staves (M008).
     The home is the PLANNED one where the plan states it (`staff_home_planned`, S1.0 C20),
-    the realised median where *planned_homes* is None (a genre with no texture preset)."""
+    the realised median where *planned_homes* is None (a genre with no texture preset); a
+    median exactly on the split, and a voice that only rests, take the staff the part's body
+    seats it on (`part_staff`, nvoice_parts.md S10.6 item 90)."""
     voices: list[int] = sorted({n.voice for n in notes})
     midis_by_voice: dict[int, list[int]] = {
         v: [n.midi for n in notes if n.voice == v and not n.is_rest] for v in voices
@@ -111,15 +114,15 @@ def _grand_staff(
         f"voices {[v for v in voices if midis_by_voice[v] and v not in planned_homes]} sound but have no planned "
         f"home in {planned_homes}: plan a home for every sounding voice")
     homes: dict[int, int] = {
-        v: home_staff(midis_by_voice[v], split, scoring.preferences.get(v, "high"))
+        v: home_staff(midis_by_voice[v], split, part_staff(scoring=scoring, voice=v))
         if planned_homes is None else planned_homes[v]
         for v in voices if midis_by_voice[v]
     }
     # A voice that only RESTS has no register to home it: its rests sit on its planned home where the plan
-    # states one, on its preference staff otherwise. A1 states that home too, so every voice of the stream is
-    # homed here and no writer re-derives one (S1.0 C23).
+    # states one, on the staff its body seats it on otherwise. A1 states that home too, so every voice of the
+    # stream is homed here and no writer re-derives one (S1.0 C23).
     every: dict[int, int] = {v: homes[v] if v in homes else planned_homes[v] if planned_homes is not None else (
-        NOTATION_STAFF_UPPER if scoring.preferences.get(v, "high") == "high" else NOTATION_STAFF_LOWER)
+        part_staff(scoring=scoring, voice=v))
         for v in voices}
     staff: list[int] = [every[n.voice] for n in notes]
     clef: list[str] = [default_clef(s) for s in staff]

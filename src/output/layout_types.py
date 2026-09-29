@@ -32,7 +32,7 @@ class StaffAssignment:
     clef_here:    list[str | None]  # printed clef change AT this note
     voice_number: list[int]         # the ONE numbering scheme (S3.3)
     homes:        dict[int, int]    # voice -> home staff, EVERY voice of the stream (a rest-only voice
-                                    # its preference staff; S1.0 C23)
+                                    # the staff its body seats it on, output.part_staff; S1.0 C23)
 
 
 @dataclass(frozen=True)

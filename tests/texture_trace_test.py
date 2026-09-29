@@ -92,7 +92,7 @@ class _Recorder(NullTracer):
     def trace_decision(self, line: str) -> None:
         self.lines.append(line)
 
-    def trace_tree(self, root: TraceNode) -> None:
+    def trace_tree(self, root: TraceNode, legend: str) -> None:
         self.trees.append(root)
 
 

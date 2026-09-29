@@ -9,6 +9,12 @@ check that has never rejected anything is visibly untested.
 - `piece_checker.py` — the driver; `piece_checker_faults.py` its domain records (fault, span,
   vertical pair); `piece_checker_timeline.py` the voice-timeline primitives;
   `piece_checker_applicator.py` the simultaneous-pair applicator.
+- `pair_scope.py` — the checker's REQUIRED, named pair input (nvoice_parts.md S8.2): which voice
+  pairs the crossing and unison checks visit and which is the upper, the word a report names a
+  voice by, and the range of a voice `voice_ranges` omits. The final gate passes the scoring's
+  formation (`formation_scope`: every pair of one body, oriented by the body's order, the parts'
+  labels, no default range); every scoring-free caller passes `PAIR_DEFAULT` (one body, index
+  order, the rank words, the harpsichord compass). No silent `voice_bodies=None`.
 - Rules: `piece_checker_parallels.py` (parallel perfects at common offsets),
   `piece_checker_beat_octaves.py` (W4: an octave/unison on two consecutive BEATS with a
   voice moving between them, which the common-offset walk cannot see -- the `beat_octaves`

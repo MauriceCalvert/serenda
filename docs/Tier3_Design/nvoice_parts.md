@@ -986,7 +986,8 @@ This replaces three rank readings of "order":
   bodies: gating the row there would move SD's notes before any geometry exists. **As built at K5 the gate is
   DEFERRED to K7**, where the home windows prove a distinct principal's side: S10.6 item 52.)
 - `_check_voice_crossing` reads "the lower-index voice sounding below" (`checker/piece_checker_crossing.py:120-143`),
-  scoped by `_shared_body_pair_selector` (`:179-203`). It reads the order from `BodySpec.order`.
+  scoped by `_shared_body_pair_selector` (`:179-203`). It reads the order from `BodySpec.order` (built at K9a: the
+  checker's required `pairs` input, `checker/pair_scope`; the selector is gone, S10.6 items 85-86).
 
 ### 5.2 Order within one body
 
@@ -1362,10 +1363,12 @@ The same functions, different data. No function branches on N, except the justif
   (`planner/entry_planner_build.py:196,308`), the weave gate (`weave/weave_gate.py:29`, whose docstring relies on
   the default range for voices without a compass entry) and the subject statement gate
   (`subject_generator/subject_dcp_statement_gate.py:128,150`). Their verdicts decide which episodes and exchanges seat, so
-  changing their scope would move I, R, X and the imitative published pieces. They take a named data default,
-  `pair_default` (one body, every pair checked, the range (29, 89)), stated once in data and read only by them:
+  changing their scope would move I, R, X and the imitative published pieces. They take a named default,
+  `pair_default` (one body, every pair checked, the range (29, 89)), stated once and read only by them:
   semantically what `voice_bodies=None` and `PIECE_DEFAULT_RANGE` give them today (§9.5). Every COMPOSED piece
-  reads its formation from K1; the fallback retires for them only.
+  reads its formation from K1; the fallback retires for them only. *(Built at K9a as a MODULE CONSTANT, not data:
+  `checker/pair_scope.PAIR_DEFAULT`, beside the final gate's `formation_scope`, passed to `check_piece` as its
+  REQUIRED keyword `pairs`; `PIECE_DEFAULT_RANGE` deleted into it; §10.6 items 85, 93.)*
 
 ### 8.3 The generator of Bob's FORMATION line
 
@@ -1462,7 +1465,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | S51 template soprano = top octave; S53 close soprano/bass = layout top/bass | K6 | the template's two lines map to the first part of the runner body's order and to the foundation (as built at K6: the formation's FIRST part and its foundation, item 64) |
 | S52 template holds two named lines | stays | template data (§7 branch 7) |
 | S54 periodic drone on `layout.bass` at 52; S55-S57 gait melody at 67, bass 52 | K11 | foundation part; `seat_targets` in the gait data (keyboard identical). The dances are SHELVED: no compose; the gate is the five periodic machinery tests with the witness inside them |
-| S58 `FigurationSpec.lead_voice` pinned 0; its role word `lead_role` | K3 (`lead_role`), K9 (`lead_voice`) | `lead_part`, the span's owner part, replaced `lead_role` at K3 (None on a Form with no owner schedule, §10.6 item 35); `lead_voice`, the annotation's thematic seat, waits for K9 (S85) |
+| S58 `FigurationSpec.lead_voice` pinned 0; its role word `lead_role` | K3 (`lead_role`), K9 (`lead_voice`) | `lead_part`, the span's owner part, replaced `lead_role` at K3 (None on a Form with no owner schedule, §10.6 item 35); `lead_voice`, the annotation's thematic seat, waits for K9 (S85) (built at K9a: the annotation's thematic lead reads the first span's `lead_part`, None -> the formation's first part; the `lead_voice` field and its literals go at K11 with the gait, their last reader; S10.6 item 88) |
 | S59-S63 episode lead/follower on the outer pair (S60's pseudo-third burst included), index-0 pull | K10 | the entry/episode plan names its parts from the owner schedule; pulls and proximity only on `order_pairs()` |
 | S64 `is_consort` / `enforce_no_cross` (body by name; scoring-wide, not per pair) | K1 (body), M4 (enforcement per PAIR) | `pair_class` |
 | S65-S68 entry planner by index | K10 | the planned parts; order only within a body |
@@ -1475,9 +1478,9 @@ the M011 list and the site master added after `eb1b9396a`.
 | S77 `realize_roles` / `realize_dialogue` (test-only) | K3 | deleted with their test-only callers (address or delete, 2026-09-28) |
 | S80 mix carrier timeline | K3 | `lead_by_bar()` for the spun Forms (their owner schedule); `lead_timeline` kept for the imitative and woven Forms, `carrier_timeline` for the periodic Form (§8.1) (render identical) |
 | S81 humanised melody = voice 0 | K9 | `melody: first_in_order` selector (identical) |
-| S82-S86 crossing order and names by rank; vocab; fault/header/trace names; thematic lead 0 and inner fill; false-relation "upper" = lower index | K9 | order from the body; text from labels; the thematic lead = the first span's owner part; the false relation names the sounding upper part at the event |
+| S82-S86 crossing order and names by rank; vocab; fault/header/trace names; thematic lead 0 and inner fill; false-relation "upper" = lower index | K9 | order from the body; text from labels; the thematic lead = the first span's owner part; the false relation names the sounding upper part at the event (built at K9a: `check_piece`'s REQUIRED pair input, `checker/pair_scope.py` -- the final gate's `formation_scope` visits every same-body pair oriented by `BodySpec.order` and names parts by `Formation.label_of`, while the scoring-free callers' `PAIR_DEFAULT` keeps index order and the rank words; the console and `.trace` faults, the header gloss and the D.solo leaf read the labels; the trace legend is generated from the labels and part count; the thematic lead reads `lead_part`; the inner fill kept byte-identical, named as the parts after the first two; the false relation (S86) keeps index order, since a library pair is certified scoring-free on `PAIR_DEFAULT`, line 0 over line 1 (A31); S10.6 items 85-89, 94) |
 | S87 `consort_stereo`; S88 keyboard last seat, accompaniment classes | K9 | §8.1 |
-| S89 staff layout by body-by-name; S90 staff home from rank preferences | K9 | formation bodies; `staff_of` |
+| S89 staff layout by body-by-name; S90 staff home from rank preferences | K9 | formation bodies; `staff_of` (built at K9a: the layout reads the formation's bodies through `Scoring.voice_bodies()` (the body is `PartSpec.body` since K1), `BodySpec.staves` UNREAD, and the duplicate adjacency check left `body_runs` for the loader's; a median or planned centre exactly on the split, and a rest-only voice, take the staff the body seats the part on, `output/part_staff.py` -- its first part upper, every other part lower while `staff_of` is empty; a non-empty `staff_of` is KB4's and refused; S10.6 item 90) |
 | S91 `playability_vertical_veto` (no production caller except `voice_compasses`) | K1 | the veto deleted; `voice_compasses` kept (the canon imports it) and `body_can_hold` kept (the kept census tools import it: `census_nvoice_seats.py:102`, `nvoice_finals_census.py:156`), both moved beside `inner_seat_reach` until K8's `body_reach` absorbs them |
 | S92 `brief_resolver_canon` keyboard body id | stays | canons are closed. `_canon_voice_bodies` does NOT read `voice_bodies()`: it returns `{v: 'keyboard'}` with no instrumentation, else the body by instrument NAME (`brief/brief_resolver_canon.py:22-33`). That is a second body convention (an L004/A007 residual) kept under the canon closure, correct today only because no canon consort repeats an instrument. Recorded; not converted while canons are closed |
 | S94 `surface_frame` fixed indices (dormant) | K12 | DELETED with the dormant surface package (A30) and the brief's `surface` field, decided under the operator's 2026-09-28 "address or delete" ruling (§10.6 item 10): no genre declares `surface:`. K12 DECLARES the `.brief` diff: every `.brief` loses its `surface: null` line (`brief/brief_dump.py:47-72` dumps every field) |
@@ -1508,8 +1511,8 @@ the M011 list and the site master added after `eb1b9396a`.
 | A24 the "two-voice hands contract" in every preset | K3 | the contract binds (runner, principal) at any N; `TWO_VOICE_CONTRACTS_BUILT` renamed `CONTRACTS_BUILT` |
 | A25 `gait_bass` refuses a bass at or above the melody (body-blind) | K11 | only for a shared pair (dances are one keyboard body: identical) |
 | A26 mix timeline "voice 0 leads" | K3 | the first owner turn's part (identical at N=2); as built, `lead_timeline` with no entries is refused, since no Form reaches it (§10.6 item 39) |
-| A27 `score_source._register_stable_inner` | K9 | deleted |
-| A28 `mx_measure` upper = voice_number in (1, 3) | K9 | by `staff_of` position (identical at the keyboard) |
+| A27 `score_source._register_stable_inner` | K9 | deleted (built at K9a; S10.6 item 91) |
+| A28 `mx_measure` upper = voice_number in (1, 3) | K9 | by `staff_of` position (identical at the keyboard) (closed at K9a as NOT a rank read: `voice_number` is `staff_assign`'s native order by register on the note's staff; the comment restated; S10.6 item 91) |
 | A29 `consort_descriptor` doc "index top to bottom" | K0 | "index = track = part order" |
 | A30 `surface/arioso_accompaniment` | K12 | deleted with the surface package (S94) |
 | A31 counterpoint objective/exchange/law/frame: line 0 over line 1 | stays; K10 converts the mapping | the DCP library's subjects and exchanges are composed two-line counterpoint and FROZEN (R10). Line 0/1 is the pair's own identity; the mapping to parts is at `render_certified_exchange.py:145` [S61] |
@@ -1534,7 +1537,10 @@ the M011 list and the site master added after `eb1b9396a`.
   an organ piece, carries the harpsichord program today). The value is flagged as data debt in each file; a true GM
   program is a separate, declared render change.
 - `PIECE_DEFAULT_RANGE` (29, 89): K9. Every composed piece's checker reads the scoring's compasses; the value
-  itself moves to the `pair_default` data read only by the scoring-free callers (§8.2).
+  itself moves to the `pair_default` data read only by the scoring-free callers (§8.2). *(Built at K9a:
+  `PIECE_DEFAULT_RANGE` deleted; the value is the default range of `checker/pair_scope.PAIR_DEFAULT`, a module
+  constant rather than data; the final gate's formation scope has no default and refuses a voice without a
+  compass; S10.6 items 85, 93.)*
 - `exordium_octave` floor/ceiling and its `actuators["right_hand"]`: K10. The part's actuator band.
 - `HARPSICHORD_RH_LOW/HIGH` (`sg_constants_tables.py:22-23`, no consumer): K1, deleted.
 - `build_header` "keyboard"/"harpsichord", `musicxml_writer` "keyboard": K9. From the binding's instrument (its stem,
@@ -1584,7 +1590,7 @@ Read at P1 (§10.1); the rescan may find more.
 
 | Site | Stage | Converts to |
 |---|---|---|
-| The scoring-free `check_piece` callers: `counterpoint/certify.py:131,181,281`, `certify_slice.py:59,100`, `episode_exchange.py:212`, `analysis/proof/corpus_check.py:218` | K9 | the `pair_default` data (§8.2), semantically unchanged; named in K9's witness |
+| The scoring-free `check_piece` callers: `counterpoint/certify.py:131,181,281`, `certify_slice.py:59,100`, `episode_exchange.py:212`, `analysis/proof/corpus_check.py:218` | K9 | the `pair_default` data (§8.2), semantically unchanged; named in K9's witness (built at K9a: each passes `pairs=PAIR_DEFAULT`, `checker/pair_scope.py`, a module constant rather than data; S10.6 items 85, 93) |
 | `analysis/proof/corpus_check.py`'s voice assignment BY REGISTER (the checker's Bach calibration path) | K9 | the calibration input of §5.4: a formation from the census part map |
 | `weave/weave_rest_pass.py` `_TARGET_BEATS` keyed by register position (`:77-78`) | W | by part, identical for `trio_3`; not the T role (§4.4) |
 | `planner/progression_planner.py:240` (`voice_count == 2`) | T1 | the episode's planned sounding-part count (§7 branch 9) |
@@ -1593,7 +1599,7 @@ Read at P1 (§10.1); the rescan may find more.
 | `planner/plan_invariants_checks.py:75-90` `assert_voice_coverage` | K10 | folded into `every_part_turn` as the imitative Form's statement (§4.1) |
 | `planner/entry_planner_sequence.py` `LeadSchedule` | K10 | the input from which owner turns are emitted (§4.1) |
 | `output/score_types.py:119-128` `instrument_label()` (the single body's id, title-cased, engraved at `ly_score_frame.py:90`, `mx_front_matter.py:57`) and the brace-group name (`musicxml_parts.py:23-32`) | K1 | the body's instrument STEM, title-cased as today (identical); in K1's witness (§8.1) |
-| The in-compose `check_piece` callers with no `voice_bodies`: `planner/entry_planner_build.py:196,308`, `weave/weave_gate.py:29`, `subject_generator/subject_dcp_statement_gate.py:128,150` | K9 | `pair_default` (§8.2), semantically unchanged; in K9's witness |
+| The in-compose `check_piece` callers with no `voice_bodies`: `planner/entry_planner_build.py:196,308`, `weave/weave_gate.py:29`, `subject_generator/subject_dcp_statement_gate.py:128,150` | K9 | `pair_default` (§8.2), semantically unchanged; in K9's witness (built at K9a: each passes `pairs=PAIR_DEFAULT`, as do the tools `check_piece_cli`, `bach_finals_gates`, `nvoice_checker_calibration` and `weave_demo`; S10.6 item 85) |
 | The other callers of the scoring builders K1 replaces: `canon/canon_compass.py:83`, `subject_source_dcp_select._draw_binding` (`:92-102`), `subject_source_register_admits._register_frame` (`:56-71`) | K1 (the builder), T1 (the arch gate's centre, §3.4) | `scoring_from_formation`; the arch gate through `weave_register.window` |
 | The `instrumentation:` genre / brief / suite key path (`driver_pipeline.py:84-85`, `assembly/suite_composer.py:198-199`, `brief/brief_keys.py:40`; no file in `data/` uses it) | K1 (refused), K12 (deleted) | K1's `scoring_from_formation` REFUSES a non-null `instrumentation` by name (no data uses it; no byte moves: the field stays and is dumped `null`); K12 DELETES the key path and the field under the 2026-09-28 "address or delete" ruling (§10.6 item 10), declaring the `.brief` diff (the consort-less genres' `.brief`s lose `instrumentation: null`). An old `.brief` carrying `instrumentation:` stays recomposable through `publish_folder`'s key projection (`tools/publish_folder.py:41-44`), which never passes it |
 | The kept S0/S2 tools' imports of what the core deletes: `keyboard_scoring` and `body_can_hold` (`tools/census_nvoice_seats.py:94,102`, `nvoice_finals_census.py:145,156`), `BASS_LED_SUPPORT_LIFT` (`census_nvoice_seats.py:87`, `plan_census_arch.py:45`), `voice_layout`'s rank API (`census_nvoice_seats.py:91`, `nvoice_finals_census.py:144`, the `nvoice_s1_*` plan tools) | K1, K4, K12 | re-pointed in the deleting stage's commit (the scoring from the formation, the lift from the preset, a tools-side rank vocabulary on `constants_rank`); their tests at those gates |
@@ -1836,6 +1842,19 @@ or left for him because only his ear or his ruling can settle it.
 | 81 | The draw's 3-row refusal | **Kept as KB3's guard**, reworded (no `RegisterFrame.inner`). |
 | 82 | The "R8 moves at K8" line (`prelude_voices.md` S0.1) | Wrong against the build plan and this design: `R8_HAND_SPAN` moves at KB3 (into `keyboard_3.yaml`'s `hand_span`). Corrected there. |
 | 83 | The S2 lane | **Executed as ruled 2026-09-28 (item 8)**: the S2.2 rank machinery removed from the engine; the tool ports, renames, slice check and imputed flag kept; no S2 session was live at K8. `prelude_voices.md` S9 item 8 is marked EXECUTED. |
+| 84 | How K9 is cut | **Three parts, one Q1 read each.** K9a (names, order and engraving: `pair_default`, the crossing order, names and the legend from labels, the thematic lead, staff layout and homes, A27/A28) and K9b (performance: stereo, the keyboard seat, the humaniser's melody selector and profiles, the test-builder rebuild) move no byte. K9c (the four S5.4 kinds, calibrated on Bach first; the `.formation` sidecar; `bob_sheet`) adds declared bytes. |
+| 85 | `pair_default` (S8.2) | **A named, REQUIRED pair input** for `check_piece` (no silent `voice_bodies=None`): the scoring's formation pairs on the final gate, `PAIR_DEFAULT` for every scoring-free caller -- one body, every pair, index orientation, today's rank naming, range (29, 89) for an uncovered voice (`PIECE_DEFAULT_RANGE` deleted into it). The entry planner subtracts its baseline by (kind, onset, voices, detail), so the default keeps today's naming and orientation exactly. |
+| 86 | The checker's crossing order (item 60) | **Every same-body pair, oriented by `BodySpec.order`** -- not `order_pairs()`, which is adjacent-only and would drop (0, 2) at keyboard_3_rh. The episode crossing gates are K10's modules and convert there. |
+| 87 | Names, the legend and the header | From the parts' labels (`Formation.label_of`) where a formation is in scope; `PAIR_DEFAULT` keeps the rank naming. The trace legend has TWO rank-worded lines, both generated from the labels (the same bytes at keyboard_2 and duo_2, both labelled soprano / bass). |
+| 88 | S58 / A35 at K9 | **The annotation's thematic lead** reads the first span's `lead_part` (None -> the formation's first part). The `lead_voice` field and its literals are deleted at K11 with the gait, their last reader; the closed canons' writers go with them. |
+| 89 | S85's inner fill | **Kept byte-identical and named for what it is**: the parts after the first two in part order (the foundation at N=3). The design gives no part rule, and any other rule moves the canons' engraving; the part rule is KB3's. |
+| 90 | `BodySpec.staves` and `staff_of` | `staves` stays UNREAD (reading it would put obbligato_1's keyboard on one grand staff and move CS flute_harpsichord's engraving). With `staff_of` empty (as the loader forces it today), a body's first part takes staff 1 and every other part staff 2. |
+| 91 | A27, A28 | A27 (`score_source._register_stable_inner`) **deleted** (it needs four sounding voices; no piece has more than three tracks). A28 (`mx_measure`'s voice number) is **not a rank read** (the native order by pitch): closed, its comment restated. |
+| 92 | The K9 row's declared warnings | **Stale**: measured on the K8 Q1, `part_collision` fires on three CS pieces (duetto flute_cello and violin_solo at bar 4, flute_harpsichord at bars 23 and 28), not on X or 010; `part_fusion` fires nowhere. `unmarked_handoff` and `part_never_leads` have no planned marks or `every_part` key before T1: built with fixtures at K9c, wired only for `hard` formations (dark until T1); `part_never_leads` live would fire on every toccata and contradict S4.2's `report`. |
+| 93 | Where `pair_default` lives (S8.2 said "in data") | **A module constant**, `checker/pair_scope.PAIR_DEFAULT`, beside the formation's scope (`formation_scope`) and the episode gates' `bodies_scope`: it names the checker's own pairing for a scoring with no formation, not a Form fact, and the `_defaults.yaml` binding loader is exact-key. |
+| 94 | The trace legend's part line | Generated from the part COUNT and order (`v0 / v1 = upper / lower voice` at two parts; the middle parts of three or more read "mid" / "inner", reached by no shipped formation) -- the labels alone cannot restate its bytes. The legend travels with the trace tree (`trace_tree(root, legend)`). |
+| 95 | S86's false relation ("upper" = the lower index) | **Kept in index order on the `PAIR_DEFAULT` path**: its readers are the scoring-free certify library (line 0 over line 1, A31) and the offline statement gate, so the S9.1 row's "the sounding upper part at the event" is not built; no composed piece reaches it. It is restated when a Form certifies with a formation. |
+| 96 | `Scoring.preferences` after K9a | **No production reader is left** (the staff home reads the body order, item 90); only the test builders set it. It is deleted with the rank vocabulary at K12 (S01). |
 
 ---
 

@@ -22,6 +22,7 @@ from annotation.model import (
 )
 from annotation import tonal
 from common.domain import EntrySpec, EpisodeSpec, FormalPlan, Note, ResolvedBrief
+from common.domain_formation import Formation
 
 # Imitative treatments that read as an imitative answer rather than a fresh
 # statement (definitions.md S"Function Map" / S"Voice Expansion").
@@ -79,18 +80,23 @@ def _episode_spans(episodes: list[EpisodeSpec], total_bars: int) -> list[Span]:
     return spans
 
 
-def _figuration_spans(plan: FormalPlan, notes: list[Note]) -> list[Span]:
+def _figuration_spans(plan: FormalPlan, notes: list[Note], formation: Formation) -> list[Span]:
     """A figuration genre states no subject, so its Thematic passage function is
     the Fortspinnungstypus shape read off the surface (Layer 5): the VORDERSATZ
     (the opening fore-statement -- the bars an inner fill voice sounds), the
     FORTSPINNUNG (the spun-out sequence), and the EPILOG (the cadential close, from
-    the final cadence's bar). On the figuration's lead voice. A plain figuration
-    with no fore-statement and no cadence reduces to one `figuration` span."""
+    the final cadence's bar). On the THEMATIC LEAD: the first span's owner part
+    (`lead_part`, nvoice_parts.md S10.6 item 88), or, on a Form that plans no owner
+    schedule (its `lead_part` None, item 35), *formation*'s first part. A plain
+    figuration with no fore-statement and no cadence reduces to one `figuration` span."""
     if not plan.figurations:
         return []
     home: str = plan.figurations[0].from_key
-    lead: int = plan.figurations[0].lead_voice
+    lead: int = formation.first_in_order() if plan.figurations[0].lead_part is None else plan.figurations[0].lead_part
     total: int = plan.total_bars
+    # The INNER FILL the Vordersatz is read off: the parts after the first two in part order -- at N=3 that is the
+    # foundation. Kept byte-identical and named for what it is (nvoice_parts.md S10.6 item 89): the design gives no
+    # part rule, and any other rule moves the canons' engraving; the part rule is KB3's.
     inner: list[int] = [int(n.onset / plan.bar_length) + 1 for n in notes if n.voice >= 2]
     v_end: int = min(max(inner), total) if inner else 0
     # The EPILOG is the cadential close -- the final cadence's bar, or (a tour genre
@@ -159,8 +165,10 @@ def build_marks_spans(
     notes: list[Note],
     span_marks: tuple[int, ...],
     key_areas: tuple[tuple[int, str], ...],
+    formation: Formation,
 ) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
-    """Derive the rehearsal marks and the per-voice spans (S5)."""
+    """Derive the rehearsal marks and the per-voice spans (S5); *formation* is the piece's (its first part
+    carries a figuration genre's Thematic spans where the plan names no owner)."""
     # An interior key arrival confirmed by a seam pivot reads as an interior CADENCE: the `Mod X`
     # mark carries the confirming pivot -- `Mod G (approach V/II->V/V)`, the W3 seam grade and its
     # numeral chain, or the bare `Mod G (V/V)` where no grade touched the seam
@@ -181,7 +189,7 @@ def build_marks_spans(
     spans: list[Span] = _entry_spans(plan.entries, brief.home_key, plan.total_bars)
     spans.extend(_episode_spans(plan.episodes, plan.total_bars))
     if not plan.entries and not plan.episodes:
-        spans.extend(_figuration_spans(plan, notes))
+        spans.extend(_figuration_spans(plan, notes, formation))
     marks.sort(key=lambda m: (m.bar, m.layer, m.text))
     spans.sort(key=lambda s: (s.voice, s.start_bar, s.layer, s.text))
     return tuple(marks), tuple(spans)

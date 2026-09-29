@@ -301,8 +301,9 @@ PIECE_CADENCE_SPAN_PREFIX: str = "cadence"
 #       (unwarranted_chromatic -- an abstract pair realises in one key);
 #   (2) voice_crossing and voice_unison (#0325) -- a bare pair CAN cross or meet at a unison,
 #       but the context-free two-voice gates (certify_slice.seat_faults, counterpoint.certify,
-#       subject_dcp_statement_gate) call check_piece with NO spans and NO voice_bodies, so they
-#       cannot tell a PLANNED (crossing_exempt, L004 invertible) meeting from an unplanned one.
+#       subject_dcp_statement_gate) call check_piece with NO spans and no scoring (the pair
+#       input PAIR_DEFAULT, checker.pair_scope), so they cannot tell a PLANNED (crossing_exempt,
+#       L004 invertible) meeting from an unplanned one.
 #       Both therefore bite at the PIECE level (span-aware, driver-supplied spans) and, for
 #       crossing, in the subject SOLVE (counterpoint.law_crossing), never here -- exactly the
 #       deferral certify_slice's docstring already states (S15 step 2). Excluding them keeps
@@ -411,8 +412,9 @@ MIDI_DATA_MAX: int = 127
 # The whole MIDI note range as one (low, high) compass -- NO range constraint. Declared per
 # voice by the register-ABSTRACT certifications (counterpoint.certify, the DCP statement gate,
 # the weave tables), whose `range` fault would otherwise judge an abstract combination against
-# PIECE_DEFAULT_RANGE; and the planner's walk-window sentinel for a bar the spun seat never
-# reads. Each per-voice-count compass is BUILT from this value over its own voice ids
+# the checker's default range (`checker.pair_scope.PAIR_DEFAULT`); and the planner's walk-window
+# sentinel for a bar the spun seat never reads. Each per-voice-count compass is BUILT from this
+# value over its own voice ids
 # (`dict.fromkeys(voices, FULL_MIDI_RANGE)`), never restated (L002, finding #0373).
 FULL_MIDI_RANGE: tuple[int, int] = (MIDI_DATA_MIN, MIDI_DATA_MAX)
 
@@ -437,10 +439,6 @@ MAX_RAMP_MS: float = 2000.0     # the longest lead<->duck handoff ramp (ms, temp
 # render since #0482, including the velocity-path ones that name no target -- so it is hoisted
 # here rather than kept private to either (the tiered-constants ruling).
 DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
-
-# Default concert-pitch range used when no per-voice ranges are given
-# (harpsichord sounding range, data/instruments/harpsichord.yaml).
-PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)
 
 PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
 

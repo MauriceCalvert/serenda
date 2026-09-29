@@ -188,13 +188,14 @@ def _context_baseline(
 ) -> Counter:
     """The count-aware fault baseline the seam context carries on its own
     (#0008): candidates answer only for the faults they ADD over this."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
 
     return Counter(
         (f.kind, f.onset, f.voices, f.detail)
         for f in (
             check_piece(
-                notes=context, metre=pair.metre, voice_ranges=voice_ranges,
+                notes=context, metre=pair.metre, voice_ranges=voice_ranges, pairs=PAIR_DEFAULT,
             )
             if context else []
         )
@@ -237,6 +238,7 @@ def _search_anchor_grid(
     *seats* is what the piece has already sounded (`entry_seat_ledger`): it is the LAST
     term of the key and the early return requires it, so a seat is spent once while an
     equally clean alternative remains, and never at the price of a fault."""
+    from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -311,6 +313,7 @@ def _search_anchor_grid(
                         notes=context + notes,
                         metre=pair.metre,
                         voice_ranges=voice_ranges,
+                        pairs=PAIR_DEFAULT,
                     ),
                     baseline=baseline,
                 )

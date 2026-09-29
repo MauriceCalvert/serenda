@@ -22,8 +22,8 @@ from pathlib import Path
 
 
 from common.domain import Note
+from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import PieceFault, check_piece, report_faults
-from common import voice_layout
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 _logger: logging.Logger = logging.getLogger("check_piece_cli")
@@ -66,10 +66,12 @@ def main(argv: list[str]) -> int:
     total: int = 0
     for path in args.notes:
         notes: list[Note] = load_note_csv(path=path)
-        faults: list[PieceFault] = check_piece(notes=notes, metre=args.metre)
+        # A .note file carries no scoring: the scoring-free pair input (every pair one keyboard body, index order,
+        # the rank names, the harpsichord compass; checker.pair_scope).
+        faults: list[PieceFault] = check_piece(notes=notes, metre=args.metre, pairs=PAIR_DEFAULT)
         # check_piece no longer logs; a display site reports the final list itself.
         report_faults(faults=faults, metre=args.metre,
-                      layout=voice_layout.from_present(indices={n.voice for n in notes}))
+                      names=PAIR_DEFAULT.names(present={n.voice for n in notes}))
         errors: int = sum(1 for f in faults if f.severity == "error")
         _logger.info("%s: %d error(s), %d warning(s)", path.name, errors, len(faults) - errors)
         total += errors

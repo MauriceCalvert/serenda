@@ -11,7 +11,13 @@ import pytest
 
 from annotation.vocab import voice_full
 from checker import piece_checker_render as render
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT, VoiceNames
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from checker.piece_checker_faults import PieceFault
 from driver_reprise import _faults_to_trace
 from common.domain import Note
@@ -20,6 +26,11 @@ from common.voice_layout import dense, from_present
 _f = Fraction
 _4_4: tuple[int, int] = (4, 4)
 _6_8: tuple[int, int] = (6, 8)
+
+
+def _ranked(count: int) -> VoiceNames:
+    """The rank words of *count* dense voices: the scoring-free pair input's names (PAIR_DEFAULT)."""
+    return PAIR_DEFAULT.names(present=range(count))
 
 
 # --- a moment -------------------------------------------------------------
@@ -91,16 +102,16 @@ def check_midi_integers_are_named_pitches() -> None:
 
 
 def check_voices_are_named_parts() -> None:
-    assert render.voices((0,), dense(voice_count=2)) == "soprano"
-    assert render.voices((0, 1), dense(voice_count=2)) == "soprano and bass"
+    assert render.voices((0,), _ranked(2)) == "soprano"
+    assert render.voices((0, 1), _ranked(2)) == "soprano and bass"
 
 
 def check_a_textureless_fault_names_the_texture() -> None:
     """REJECT FIXTURE: the two harmony rules read every voice at once and reported
-    that as `voices=()`, which names nothing. The phrase follows the layout's count (S1.0 C19)."""
-    assert render.voices((), dense(voice_count=2)) == "both voices"
-    assert render.voices((), dense(voice_count=1)) == "the voice"
-    assert render.voices((), dense(voice_count=3)) == "every voice"
+    that as `voices=()`, which names nothing. The phrase follows the report's count (S1.0 C19)."""
+    assert render.voices((), _ranked(2)) == "both voices"
+    assert render.voices((), _ranked(1)) == "the voice"
+    assert render.voices((), _ranked(3)) == "every voice"
 
 
 # --- the names from the layout (S1.0 C19, RQ6) --------------------------------------------
@@ -133,14 +144,14 @@ def check_past_four_voices_a_voice_reads_by_index() -> None:
 
 
 def check_the_console_names_three_voices_by_rank() -> None:
-    three = dense(voice_count=3)
+    three = _ranked(3)
     assert (render.voices((0, 1), three), render.voices((1, 2), three), render.voices((0, 2), three)) == (
         "soprano and alto", "alto and bass", "soprano and bass")
 
 
 def check_the_trace_names_the_voices_of_the_scoring_layout() -> None:
     fault = PieceFault(kind="parallel_perfect", onset=_f(0), voices=(1, 2), detail="d", severity="warning")
-    [traced] = _faults_to_trace(faults=[fault], metre=_4_4, layout=dense(voice_count=3))
+    [traced] = _faults_to_trace(faults=[fault], metre=_4_4, names=_ranked(3))
     assert traced.message == "alto and bass: d"
 
 
@@ -165,7 +176,7 @@ def check_the_console_line_carries_place_rule_and_voices() -> None:
         detail="the V of C major plans D G B, but B never sounds in bar 13",
         severity="warning",   # chord_not_stated is a warning kind (ruling 2026-08-26)
     )
-    assert render.line(fault=fault, metre=_4_4, layout=dense(voice_count=2)) == (
+    assert render.line(fault=fault, metre=_4_4, names=_ranked(2)) == (
         "bar 13: chord_not_stated (both voices) -- "
         "the V of C major plans D G B, but B never sounds in bar 13"
     )

@@ -64,6 +64,10 @@ def _rest_display_step(
         if notes[j].voice == n.voice and not notes[j].is_rest
         and tags[j].staff_index == t.staff_index
     ]
+    # Not a rank read (nvoice_parts.md S10.6 item 91, A28): on a grand staff `voice_number` is staff_assign's native
+    # order on the note's staff, upper REGISTER first (by each voice's highest pitch), so 1 and 3 are the higher line
+    # of their staff by what it sounds, whatever the part; a single staff (`staff_clef.solo_assignment`) numbers its
+    # voices in part order, the one order it has.
     upper: bool = t.voice_number in (1, 3)
     anchor: int = (sorted(own)[len(own) // 2] if own else middle)
     lo, hi = (middle + 2, middle + 5) if upper else (middle - 5, middle - 2)

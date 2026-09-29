@@ -33,7 +33,13 @@ from fractions import Fraction
 
 import pytest
 
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT, bodies_scope
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from common.domain import DramaturgicArc, FramePlan, Note
 from common.note_event import midi_name
 from composition_model.solo_line_passage import backstop
@@ -237,7 +243,7 @@ def check_the_pedal_pieces_on_a_fixed_walk_pass_the_checker_with_p1(genre: Passa
     key = plan.home_key
     notes, grid = fixed_line(genre, plan)
     kwargs = dict(notes=notes, metre=plan.draw.metre, voice_ranges=scoring.voice_compass(), harmonic_grid=grid,
-                  voice_bodies=scoring.voice_bodies(), cadence_onsets=())
+                  pairs=bodies_scope(scoring.voice_bodies()), cadence_onsets=())
     assert not [f for f in _check_piece(open_strings=scoring.voice_open_strings(), **kwargs) if f.severity == "error"]
     assert any(f.kind == "literal_repeat" for f in _check_piece(open_strings=None, **kwargs)), (
         f"{key}: without P1 the open-string PEDAL is a literal repeat -- if it is not, the fixture tests nothing")
@@ -255,7 +261,7 @@ def check_the_stopped_pedal_is_refused_by_the_checker_and_the_backstop(genre: Pa
     stopped = [replace(n, pitch=n.pitch - 1) for n in pedal]
     assert not {n.pitch for n in stopped} & genre.open_strings
     faults = _check_piece(notes=stopped, metre=plan.draw.metre, voice_ranges=scoring.voice_compass(),
-                         voice_bodies=scoring.voice_bodies(), open_strings=scoring.voice_open_strings(),
+                         pairs=bodies_scope(scoring.voice_bodies()), open_strings=scoring.voice_open_strings(),
                          cadence_onsets=())
     assert any(f.kind == "literal_repeat" and f.severity == "error" for f in faults)
     with pytest.raises(AssertionError, match="closed a loop the literal-repeat gate refuses"):

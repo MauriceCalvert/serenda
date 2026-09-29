@@ -16,6 +16,7 @@ from common.constants import (
     ORNAMENT_TRILL,
 )
 from common.testing.dto_builders import a_brief, a_cadence_spec, a_grid, a_note, a_scoring, a_slot
+from tests.formed_scoring import formed
 from cadence.cadence_renderer import load_cadence_template, render_cadence
 from output.score_source import build_score_source
 from output.score_types import NotatedNote
@@ -72,7 +73,7 @@ class CheckOrnamentThroughTheWriters:
         ]
         import dataclasses
         notes[0] = dataclasses.replace(notes[0], ornament=ORNAMENT_TRILL)
-        scoring = a_scoring()
+        scoring = formed(a_scoring(), formation="keyboard_2")
         stream, header = build_score_source(
             notes=notes, grid=a_grid(slots=(a_slot(start=_f(0), end=_f(64)),)),
             brief=a_brief(), scoring=scoring, total_bars=1, tempo_bpm=96,

@@ -29,6 +29,9 @@ def simultaneous_false_relations(notes: list[Note]) -> list:
                 continue
             if (a.pitch - b.pitch) % _OCTAVE_SEMITONES == 0:  # lawcheck: L028 pitch-class wrap (an identity)
                 continue
+            # "Upper" is the LOWER index: a library pair is certified scoring-free, on the pair input PAIR_DEFAULT,
+            # whose orientation is the index order (line 0 over line 1, the pair's own identity, nvoice_parts.md
+            # S9.2 A31), so it names the fault as the pair gates' check_piece does (S10.6 item 85; S86).
             upper, lower = (a, b) if a.voice < b.voice else (b, a)
             faults.append(PieceFault(
                 kind=FAULT_KIND, onset=max(a.onset, b.onset), voices=(upper.voice, lower.voice),

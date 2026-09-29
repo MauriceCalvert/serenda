@@ -13,9 +13,14 @@ from checker.piece_checker import (
     PieceFault,
     PieceSpan,
 )
-# Aliased: pytest's python_functions = check_* would otherwise collect
-# the imported function itself as a test.
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT, PairScope, formation_scope
+from common.formation_load import load_formation
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest's python_functions = check_* would otherwise collect the imported function itself as a test.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from checker.piece_checker import find_pair_parallels as _find_pair_parallels
 from checker.piece_checker import for_simultaneous_pairs as _for_simultaneous_pairs
 from checker.piece_checker import VerticalPair
@@ -31,6 +36,16 @@ T: Fraction = Fraction(1, 32)  # demisemiquaver
 
 def _n(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
     return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=1)
+
+
+def _on(formation: str) -> PairScope:
+    """The pair input of the shipped formation *formation*: the body topology the #0103 fixtures below scope by."""
+    return formation_scope(load_formation(formation))
+
+
+# A formation's pair input has no default range, so the body-scoped fixtures bound every voice by the harpsichord
+# compass the scoring-free default gives the rest.
+_COMPASS: dict[int, tuple[int, int]] = {v: (29, 89) for v in range(3)}
 
 
 def _kinds(faults: list[PieceFault]) -> set[str]:
@@ -903,7 +918,7 @@ def check_exempt_pairs_excuses_only_the_named_pair() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "harpsichord", 1: "harpsichord", 2: "harpsichord"},
+        pairs=_on("keyboard_3_rh"), voice_ranges=_COMPASS,
         spans=[PieceSpan(
             name="figuration@1", start=Fraction(0), end=Fraction(1),
             crossing_exempt=True, exempt_pairs=frozenset({(0, 1)}),
@@ -934,7 +949,7 @@ def check_exempt_pairs_none_still_excuses_every_pair() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "harpsichord", 1: "harpsichord", 2: "harpsichord"},
+        pairs=_on("keyboard_3_rh"), voice_ranges=_COMPASS,
         spans=[PieceSpan(
             name="entry@1", start=Fraction(0), end=Fraction(1), crossing_exempt=True,
         )],
@@ -955,7 +970,7 @@ def check_persistent_crossing_on_shared_body_still_flagged() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "harpsichord", 1: "harpsichord"},
+        pairs=_on("keyboard_2"), voice_ranges=_COMPASS,
     )
     assert "voice_crossing" in _kinds(faults), (
         f"shared-body persistent crossing must still be flagged: {faults}"
@@ -975,7 +990,7 @@ def check_persistent_crossing_on_distinct_bodies_silent() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "recorder_alto", 1: "recorder_tenor"},
+        pairs=_on("duo_2"), voice_ranges=_COMPASS,
     )
     assert "voice_crossing" not in _kinds(faults), (
         f"distinct-body (consort) crossing must be silent (#0103): {faults}"
@@ -1104,7 +1119,7 @@ def check_unison_on_distinct_bodies_silent() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "recorder_alto", 1: "recorder_tenor"},
+        pairs=_on("duo_2"), voice_ranges=_COMPASS,
     )
     assert "voice_unison" not in _kinds(faults), (
         f"distinct-body (consort) unison must be silent (#0103): {faults}"
@@ -1121,7 +1136,7 @@ def check_unison_on_shared_body_flagged() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        voice_bodies={0: "harpsichord", 1: "harpsichord"},
+        pairs=_on("keyboard_2"), voice_ranges=_COMPASS,
     )
     assert "voice_unison" in _kinds(faults), (
         f"shared-body unison must still be flagged: {faults}"

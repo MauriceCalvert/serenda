@@ -28,7 +28,7 @@ def solo_assignment(notes: tuple[NotatedNote, ...], split: int) -> "StaffAssignm
     (C2-G4, median around F3) on permanent ledger lines."""
     midis: list[int] = [n.midi for n in notes if not n.is_rest]
     clef: str = (
-        "treble" if not midis or home_staff(midis, split, "high") == NOTATION_STAFF_UPPER else "bass")
+        "treble" if not midis or home_staff(midis, split, NOTATION_STAFF_UPPER) == NOTATION_STAFF_UPPER else "bass")
     marks: list[str | None] = [None] * len(notes)
     first: int | None = next((i for i, n in enumerate(notes) if not n.is_rest), None)
     if first is not None:

@@ -112,7 +112,7 @@ def check_the_register_block_survives_tree_mode() -> None:
     set_trace_enabled(True)
     try:
         tracer = PipelineTracer()
-        tracer.trace_tree(TraceNode(label="root", children=()))   # enter tree mode
+        tracer.trace_tree(TraceNode(label="root", children=()), legend="")   # enter tree mode
         tracer.trace_register(["R1 Register frame [script]: home v0=70.0"])
         output = tracer.get_output()
         assert "REGISTER (S1, dark)" in output and "R1 Register frame" in output

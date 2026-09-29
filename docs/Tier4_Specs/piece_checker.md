@@ -81,7 +81,9 @@ prevents these (spell_lines coordination); the guard proves it.
 
 ### `voice_crossing` (L004; v1.3 item 7, #0015)
 
-The lower-index voice sounding BELOW the higher-index voice over a
+The UPPER voice of a pair the pair input names sounding BELOW the lower
+one (at the final gate the upper by the body's order, `BodySpec.order`; on
+`PAIR_DEFAULT` the lower index -- see Topology below) over a
 contiguous run of common offsets of ANY length
 (`VOICE_CROSSING_MIN_BAR_FRACTION = 0` since the operator ruling
 2026-08-22: any unplanned crossing is reported. That ruling made it an ERROR; the 2026-08-28
@@ -120,13 +122,24 @@ finding, coordinating with #0074.
 
 Topology-scoped (#0103): the crossing prohibition is the keyboard
 hand-identity constraint (#0015) — it only applies between two voices on
-the SAME physical body. `check_piece` takes `voice_bodies`
-(`Scoring.voice_bodies()`); the check visits shared-body pairs only, so a
-keyboard's two hands are still gated while a consort's distinct
-instruments (where register inversion is idiomatic counterpoint) are
-silent. With `voice_bodies` omitted (partial fixtures, the entry/CS
-pre-grid gates) every pair is treated as shared — the historic all-pairs
-behaviour.
+the SAME physical body. `check_piece` takes the PAIR INPUT, a REQUIRED
+keyword `pairs` (a `PairScope`, `src/checker/pair_scope.py`; nvoice_parts.md
+S8.2, S10.6 items 85-87 and 93, built at the parts core's K9a). The final gate
+passes the scoring's formation (`formation_scope`): the check visits every
+pair of parts on ONE body, the upper one first by the body's order
+(`BodySpec.order`) -- every such pair, not only adjacent ones -- so a
+keyboard's hands are still gated while a consort's distinct instruments
+(where register inversion is idiomatic counterpoint) are silent. Every
+scoring-free caller (the DCP pair certification, the episode seat gate, the
+exchange lift, the corpus path, the entry planner, the weave gate, the
+subject statement gate, and the tools) passes `PAIR_DEFAULT`: one body,
+every pair, the lower index upper -- the historic all-pairs behaviour the
+retired `voice_bodies=None` gave them. There is no silent default. The
+episode crossing gates keep a body-id form (`_check_voice_crossing` /
+`_check_voice_unison` over `pair_scope.bodies_scope`) until K10 converts
+them. A fault names its voices by the pair input's words: the parts'
+labels (`Formation.label_of`) at the final gate, the rank words on
+`PAIR_DEFAULT`.
 
 ### Pedal exemption (R015 as amended, same ruling)
 
@@ -146,13 +159,14 @@ def check_piece(
     spans: list[PieceSpan] | None = None,       # the "sections" of the prose below
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
-    voice_bodies: dict[int, str] | None = None,  # crossing topology (#0103)
     cadence_onsets: tuple[Fraction, ...] | None = None,   # rooted arrivals
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     check_span_boundary: bool = True,            # False for the woven surface
     open_strings: dict[int, frozenset[int]] | None = None,   # the repeat-run law (#0491) and P1 (D019)
     runner_by_bar: dict[int, int] | None = None,  # the planned runner per bar (S1.0 C18, RQ5)
+    *,
+    pairs: PairScope,                            # the REQUIRED pair input: crossing topology (#0103), names, default range
 ) -> list[PieceFault]:
 ```
 
@@ -192,7 +206,7 @@ rather than formatting its own (A007):
 | slot window `[23, 47/2)` | `bar 24 beats 1-2` — the beats it REACHES, the end being exclusive |
 | pitch classes `[2, 7, 11]` | `D G B` (`annotation.vocab`, sharp default) |
 | MIDI `83/59` | `B5/B3` |
-| `voices=()` / `(0, 1)` | `both voices` / `soprano and bass` at two voices; by the layout's count and rank otherwise (`the voice`; `every voice`, `soprano and alto` at three -- S1.0 C19) |
+| `voices=()` / `(0, 1)` | `both voices` / `soprano and bass` at two voices; otherwise by the pair input's names (`PairScope.names`): the parts' labels (`Formation.label_of`) and part count at the compose gate, the rank words and count of the voices present on `PAIR_DEFAULT` (the CLI) -- `the voice`; `every voice`, `soprano and alto` at three (S1.0 C19; labels since K9a, nvoice_parts.md S10.6 item 87) |
 
 Bar/beat is `theory.metre.bar_and_beat`; spelling is `annotation.vocab`. Neither
 is re-implemented here, and the `.trace` adapter (`driver_reprise._faults_to_trace`)
@@ -393,8 +407,12 @@ apply strict rules uniformly across all phrase positions).
 ### `range`
 
 Every note's concert pitch must lie within its voice's
-`(low, high)`. Voices without an entry in `voice_ranges` use
-`PIECE_DEFAULT_RANGE` (harpsichord sounding span, 29..89).
+`(low, high)`. A voice without an entry in `voice_ranges` takes the pair
+input's default range (`PairScope.range_of`): the harpsichord sounding span,
+29..89, on `PAIR_DEFAULT` (the scoring-free callers); a formation's scope has
+none and refuses such a voice, since the final gate passes every part's
+compass (`Scoring.voice_compass`). (`PIECE_DEFAULT_RANGE` was deleted into
+`PAIR_DEFAULT` at the parts core's K9a, nvoice_parts.md S10.6 item 85.)
 
 ### `spacing` — REMOVED (2026-07-11)
 

@@ -3,16 +3,21 @@
 Two verticals-over-a-pair detectors that share ONE persistent-run engine
 (`_persistent_relation_faults`, L017):
 
-- `_check_voice_crossing`: the lower-index voice sounding BELOW the higher-index
-  voice for ANY duration (VOICE_CROSSING_MIN_BAR_FRACTION = 0 since the operator
-  ruling 2026-08-22: any UNPLANNED crossing is illegal).
-- `_check_voice_unison` (#0325): two INDEPENDENT voices sounding the SAME pitch --
+- `voice_crossing_faults`: the UPPER voice of a pair sounding BELOW the lower one for
+  ANY duration (VOICE_CROSSING_MIN_BAR_FRACTION = 0 since the operator ruling
+  2026-08-22: any UNPLANNED crossing is illegal).
+- `voice_unison_faults` (#0325): two INDEPENDENT voices sounding the SAME pitch --
   the boundary case of a crossing (the two lines meet before they invert), which
   folds the two-voice frame into one audible line.
 
-Both scope to shared-body voice pairs (#0103) and fold at the same zero-tolerance
-threshold. Both are a WARNING (D012 tier, `PIECE_WARNING_KINDS`: demoted from error by the
-operator ruling of 2026-08-28, docs/Tier3_Design/checker_bach_calibration.md -- Bach crosses
+Both visit the pairs the PAIR INPUT names (`checker.pair_scope`, nvoice_parts.md S8.2;
+S10.6 item 86): at the final gate every pair of parts on one body (#0103), the upper
+one first by the body's order (`BodySpec.order`); for a scoring-free caller
+(`PAIR_DEFAULT`) every pair, the lower index upper. A fault names its voices by the
+pair input's words (a formation's labels; the rank words on PAIR_DEFAULT). Both fold
+at the same zero-tolerance threshold. Both are a WARNING (D012 tier, `PIECE_WARNING_KINDS`:
+demoted from error by the operator ruling of 2026-08-28,
+docs/Tier3_Design/checker_bach_calibration.md -- Bach crosses
 hands routinely). They differ only in the vertical relation and the span
 exemption: crossing excuses a crossing_exempt span; unison excuses that AND a cadence
 span (a cadential unison, where two voices converge on the tonic, is idiomatic, not a
@@ -25,16 +30,11 @@ re-exported from checker.piece_checker.
 from collections.abc import Callable
 from fractions import Fraction
 
-from annotation.vocab import voice_full
-from common import voice_layout
 from common.domain import Note
-from common.voice_layout import VoiceLayout
 from theory.metre import bar_length
 
-from checker.piece_checker_applicator import (
-    _all_voice_pairs,
-    for_simultaneous_pairs,
-)
+from checker.pair_scope import PairScope, VoiceNames, bodies_scope
+from checker.piece_checker_applicator import for_simultaneous_pairs
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_render import at
 
@@ -52,13 +52,13 @@ def _persistent_relation_faults(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     spans: list[PieceSpan] | None,
-    voice_bodies: dict[int, str] | None,
+    pairs: PairScope,
     relation: _Relation,
     fault_of: _FaultOf,
     span_is_exempt: "Callable[[PieceSpan], bool]",
 ) -> list[PieceFault]:
     """The shared engine behind the crossing and unison checks (L017: one run-fold,
-    two detectors). Folds each shared-body pair's verticals into maximal RUNS where
+    two detectors). Folds the verticals of each pair *pairs* names into maximal RUNS where
     `relation` holds outside a span the detector's `span_is_exempt` excuses, and emits
     `fault_of` for every run at least `min_span` long. VOICE_CROSSING_MIN_BAR_FRACTION
     = 0 makes min_span 0, so a run of any length flags (the zero-tolerance ruling
@@ -111,20 +111,17 @@ def _persistent_relation_faults(
         flush()
         return faults
 
-    return for_simultaneous_pairs(
-        by_voice=by_voice, rule=rule,
-        pair_selector=_shared_body_pair_selector(voice_bodies=voice_bodies),
-    )
+    return for_simultaneous_pairs(by_voice=by_voice, rule=rule, pair_selector=pairs.pairs)
 
 
-def _check_voice_crossing(
+def voice_crossing_faults(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     spans: list[PieceSpan] | None,
-    voice_bodies: dict[int, str] | None = None,
+    pairs: PairScope,
 ) -> list[PieceFault]:
-    """L004 (v1_3_plan item 7): crossing -- the lower-index voice sounding
-    BELOW the higher-index voice for ANY duration (operator ruling 2026-08-22,
+    """L004 (v1_3_plan item 7): crossing -- the UPPER voice of a pair sounding
+    BELOW the lower one for ANY duration (operator ruling 2026-08-22,
     VOICE_CROSSING_MIN_BAR_FRACTION = 0) -- outside crossing_exempt spans
     (intentional invertible counterpoint). The #0015 interlocked-register class.
 
@@ -132,22 +129,23 @@ def _check_voice_crossing(
     voices that ride the SAME physical body (a keyboard's two hands lose
     their hand identity, #0015). Voices on distinct bodies (a consort) each
     ride an independent instrument, where register inversion is idiomatic
-    counterpoint, not a fault -- so the rule visits shared-body pairs only.
-    `voice_bodies` None keeps the historic all-pairs (keyboard) behaviour."""
+    counterpoint, not a fault -- so the rule visits the pairs *pairs* names:
+    every pair of one body, upper first by the body's order, at the final gate;
+    every pair in index order on PAIR_DEFAULT (the scoring-free callers)."""
     return _persistent_relation_faults(
-        by_voice=by_voice, metre=metre, spans=spans, voice_bodies=voice_bodies,
+        by_voice=by_voice, metre=metre, spans=spans, pairs=pairs,
         relation=lambda vp: vp.na.pitch < vp.nb.pitch,
         fault_of=lambda va, vb, start, end: _crossing_fault(
-            va=va, vb=vb, start=start, end=end, metre=metre, layout=voice_layout.from_present(indices=by_voice)),
+            va=va, vb=vb, start=start, end=end, metre=metre, names=pairs.names(present=by_voice)),
         span_is_exempt=lambda s: s.crossing_exempt,
     )
 
 
-def _check_voice_unison(
+def voice_unison_faults(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     spans: list[PieceSpan] | None,
-    voice_bodies: dict[int, str] | None = None,
+    pairs: PairScope,
 ) -> list[PieceFault]:
     """#0325: a UNISON collapse -- two INDEPENDENT voices (distinct voice ids, a
     shared body) sounding the exact SAME pitch for ANY duration, outside
@@ -155,8 +153,8 @@ def _check_voice_unison(
     check reads `<`): the two lines meet on one pitch and the two-voice texture
     folds into a single audible line, then typically recovers by a wide leap.
 
-    Same zero-tolerance threshold and shared-body / crossing_exempt scoping as
-    `_check_voice_crossing` (both are L004's spirit). A single voice's double-stop
+    Same zero-tolerance threshold and pair / crossing_exempt scoping as
+    `voice_crossing_faults` (both are L004's spirit). A single voice's double-stop
     (Device D) is ONE voice id and is never paired against itself, so a chord is not
     flagged; only two SEPARATE voices landing on one pitch is. An OCTAVE (12 apart)
     is two distinct pitches, not a collapse, and does not fire (`==` is exact).
@@ -167,39 +165,35 @@ def _check_voice_unison(
     finding's mid-flow collapses still fire while a cadential unison does not."""
     from common.constants import PIECE_CADENCE_SPAN_PREFIX
     return _persistent_relation_faults(
-        by_voice=by_voice, metre=metre, spans=spans, voice_bodies=voice_bodies,
+        by_voice=by_voice, metre=metre, spans=spans, pairs=pairs,
         relation=lambda vp: vp.na.pitch == vp.nb.pitch,
         fault_of=lambda va, vb, start, end: _unison_fault(
-            va=va, vb=vb, start=start, end=end, metre=metre, layout=voice_layout.from_present(indices=by_voice)),
+            va=va, vb=vb, start=start, end=end, metre=metre, names=pairs.names(present=by_voice)),
         span_is_exempt=lambda s: (
             s.crossing_exempt or s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)),
     )
 
 
-def _shared_body_pair_selector(
-    voice_bodies: dict[int, str] | None,
-) -> Callable[[list[int]], list[tuple[int, int]]]:
-    """The pair_selector the crossing/unison checks apply their rule over:
-    shared-body voice pairs only (#0103). Two voices share a body iff `voice_bodies`
-    maps them to the same id (`Scoring.voice_bodies`). When `voice_bodies` is None
-    (partial fixtures / no scoring) every pair is shared -- the historic
-    all-pairs keyboard behaviour, so the keyboard corpus is byte-identical."""
-    if voice_bodies is None:
-        return _all_voice_pairs
+def _check_voice_crossing(
+    by_voice: dict[int, list[Note]],
+    metre: tuple[int, int],
+    spans: list[PieceSpan] | None,
+    voice_bodies: dict[int, str],
+) -> list[PieceFault]:
+    """The episode crossing gates' form (`episode.render_finalise`, `episode.render_certified_context`; K10's
+    modules, converted there): `voice_crossing_faults` scoped by the scoring's body ids (`pair_scope.bodies_scope`)."""
+    return voice_crossing_faults(by_voice=by_voice, metre=metre, spans=spans, pairs=bodies_scope(voice_bodies))
 
-    def selector(voices: list[int]) -> list[tuple[int, int]]:
-        missing: list[int] = [v for v in voices if v not in voice_bodies]
-        assert not missing, (
-            f"_check_voice_crossing: voice_bodies has no body for voices "
-            f"{missing}; the driver must map every voice to its instrument "
-            f"body (Scoring.voice_bodies) before scoping the crossing check"
-        )
-        return [
-            (va, vb) for va, vb in _all_voice_pairs(voices)
-            if voice_bodies[va] == voice_bodies[vb]
-        ]
 
-    return selector
+def _check_voice_unison(
+    by_voice: dict[int, list[Note]],
+    metre: tuple[int, int],
+    spans: list[PieceSpan] | None,
+    voice_bodies: dict[int, str],
+) -> list[PieceFault]:
+    """The episode unison gate's form (`episode.render_certified_context`; K10's): `voice_unison_faults` scoped by
+    the scoring's body ids."""
+    return voice_unison_faults(by_voice=by_voice, metre=metre, spans=spans, pairs=bodies_scope(voice_bodies))
 
 
 def _crossing_fault(
@@ -208,14 +202,14 @@ def _crossing_fault(
     start: Fraction,
     end: Fraction,
     metre: tuple[int, int],
-    layout: VoiceLayout,
+    names: VoiceNames,
 ) -> PieceFault:
     return PieceFault(
         kind="voice_crossing",
         onset=start,
         voices=(va, vb),
         detail=(
-            f"the {voice_full(va, layout)} sounds below the {voice_full(vb, layout)} from "
+            f"the {names.of(va)} sounds below the {names.of(vb)} from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
             f"(unplanned crossing, L004; hand identity lost, #0015)"
         ),
@@ -228,14 +222,14 @@ def _unison_fault(
     start: Fraction,
     end: Fraction,
     metre: tuple[int, int],
-    layout: VoiceLayout,
+    names: VoiceNames,
 ) -> PieceFault:
     return PieceFault(
         kind="voice_unison",
         onset=start,
         voices=(va, vb),
         detail=(
-            f"the {voice_full(va, layout)} and the {voice_full(vb, layout)} sound the same pitch from "
+            f"the {names.of(va)} and the {names.of(vb)} sound the same pitch from "
             f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
             f"(unison collapse of the pair, #0325; L004 boundary)"
         ),

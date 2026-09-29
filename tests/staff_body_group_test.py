@@ -7,12 +7,12 @@ unbraced staves in a flat StaffGroup -- the hands not braced as one instrument, 
 staff not grouped with the left's.
 
 `staff_layout.body_runs` is the one definition both writers read (A007): the LilyPond writer wraps a
-run in a `PianoStaff`, the MusicXML writer in a braced `part-group`. Its reject fixture is a body
-whose voices are not adjacent, which no brace can span.
+run in a `PianoStaff`, the MusicXML writer in a braced `part-group`. A body whose parts are not adjacent,
+which no brace can span, is refused where the formation is loaded (`common.formation_rules`; its reject
+fixture is tests/formation_load_test.py's `check_parts_of_one_body_must_be_contiguous`), so the duplicate
+refusal and its fixture that stood here went (nvoice_parts.md S2.2, the parts core's K9a).
 """
 from __future__ import annotations
-
-import pytest
 
 from common.testing.dto_builders import a_instrument, a_scoring
 from output.staff_layout import body_runs
@@ -48,10 +48,3 @@ def check_both_hands_of_a_keyboard_are_one_run() -> None:
     """CONTROL: the keyboard pair is one body over both voices."""
     assert body_runs(_scoring("harpsichord", "harpsichord"), [0, 1]) == [("harpsichord", [0, 1])]
 
-
-def check_a_body_whose_voices_are_not_adjacent_is_refused() -> None:
-    """THE REJECT FIXTURE. A brace spans a contiguous run of staves, so a consort that puts one
-    instrument's voices apart cannot be engraved -- refused naming the runs, never silently
-    regrouped into an order the score does not have (L021)."""
-    with pytest.raises(AssertionError, match="must be adjacent"):
-        body_runs(_scoring("harpsichord", "flute_concert", "harpsichord"), [0, 1, 2])

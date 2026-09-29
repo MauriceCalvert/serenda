@@ -16,7 +16,13 @@ from common.constants import (
 )
 from common.domain import Note
 from checker.piece_checker import PieceSpan
-from checker.piece_checker import check_piece as _check_piece
+from functools import partial
+
+from checker import piece_checker
+from checker.pair_scope import PAIR_DEFAULT
+# The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
+# pytest collects check_* names.
+_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from checker.piece_checker_exposed_sustain import KIND, exposed_second_over_sustain
 
 _METRE: tuple[int, int] = (4, 4)

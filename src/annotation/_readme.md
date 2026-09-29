@@ -6,8 +6,13 @@ doing bar by bar. Built as one pure function of the plan, so the annotation cann
 the composition it describes.
 
 - `model.py` — the annotation IR.
-- `build.py` — the builder; `build_header.py` the plan header block, field by field;
-  `build_running.py` the running marks (boundaries) and spans (roles).
+- `annotation_build.py` — the builder; `build_header.py` the plan header block, field by field;
+  `build_running.py` the running marks (boundaries) and spans (roles). All three take the piece's
+  FORMATION (`Scoring.formation`): a part is named by its label (`Formation.label_of`), and a
+  figuration genre's Thematic spans sit on the first span's owner part (`lead_part`, else the
+  formation's first part) -- nvoice_parts.md S10.6 items 87-88, since the parts core's K9a.
+- `formation_line.py` — Bob's FORMATION line (which instrument plays each track, which tracks one
+  player plays), derived from the formation binding (nvoice_parts.md S8.3).
 - `tonal.py` — the tonal-plan derivations the header, marks and validator share.
 - `tonal_bands.py` — the two piece-anchored band lines (S5a): the key journey with its
   extent, and one chord label per `HarmonicGrid` slot. Both folded from the grid.

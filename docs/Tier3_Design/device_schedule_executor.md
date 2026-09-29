@@ -343,19 +343,28 @@ SCORES  <k=v …>                                                            (fo
 #   v0 / v1 = upper / lower voice   ·   st = semitones   ·   b = bar   ·   d^ = scale degree pedal
 ```
 
+**As built at the parts core's K9a** (nvoice_parts.md S10.6 items 87, 94): the block is GENERATED
+for the piece's formation, `tracer_tree.legend(labels=...)` over its parts' labels in part order
+(`Formation.label_of`), never a constant. The `led` line names each part by its label and the
+register its place gives it (the first part high, the last low, any between mid); the `v<i>` line
+spells one index per part (the first upper, the last lower, any between inner). At every two-part
+formation labelled soprano / bass (keyboard_2, duo_2) it is the block above, byte for byte.
+
 ### 8.4 Implementation seam
 
 - New generic `tracer_tree.py`: a frozen `TraceNode(label: str, children: tuple[TraceNode, …])`
   and `render_tree(root) -> str` (box-drawing via `│`/`├─`/`└─`
-  code-point escapes — L019 keeps source ASCII), plus the `LEGEND` constant.
+  code-point escapes — L019 keeps source ASCII), plus the §8.3 legend (a `LEGEND` constant until
+  the parts core's K9a; since then `legend(labels)`, generated from the formation's labels).
 - New `device_schedule/device_schedule_plan_tree.py`: pure `build_plan_tree(...) -> TraceNode` from
   (brief, walk, blocks, figure schedule, rules-in-scope, harmonic grid). Built in `build_spans`
-  and handed over via `tracer.trace_tree(root)`.
-- `tracer_pipeline.py`: `trace_tree(root)` stores the root; `trace_render_span` also records
-  per-section counts keyed by `start_bar`; `get_output()` — **if a tree root is present** — emits
-  `LEGEND + render_tree(root, counts) + FAULTS/SCORES footer`; **otherwise the flat lines,
-  unchanged** for every other model. `tracer.py` (facade) + `NullTracer` gain the `trace_tree`
-  no-op (Protocol parity).
+  and handed over via `tracer.trace_tree(root, legend)` (as built, both are made at the render seam
+  by `composition_model.device_schedule_tree.emit_plan_tree`, the legend since K9a).
+- `tracer_pipeline.py`: `trace_tree(root, legend)` stores both in a `TraceTreeSink(root, legend)`;
+  `trace_render_span` also records per-section counts keyed by `start_bar`; `get_output()` — **if a
+  tree root is present** — emits `legend + render_tree(root, counts) + FAULTS/SCORES footer`;
+  **otherwise the flat lines, unchanged** for every other model. `tracer.py` (facade) +
+  `NullTracer` gain the `trace_tree` no-op (Protocol parity).
 - No `driver.py` change; no `FigurationSpec` provenance bloat. The tree is assembled from the walk
   (a deterministic re-derive, as the key journey and the tiling are re-derived at every seam) + the frozen
   specs + the grid.
@@ -416,7 +425,7 @@ SCORES  smoothness=0.146  mean_interval=4.30st  harmonic_quality=0.571  key_corr
 | `src/device_schedule/device_schedule_device_isa.py` | device → policy table (`spin`/`pedal`/`cadence`), harmony op + realise policy; drives `_realize` |
 | `src/device_schedule/device_schedule_figure_schedule.py` | planner-side per-bar figure assignment from a device recipe (A005) |
 | `src/device_schedule/device_schedule_plan_tree.py` | pure `build_plan_tree(...) -> TraceNode` |
-| `src/tracer_tree.py` | generic `TraceNode` + `render_tree` (box-drawing) + `LEGEND` |
+| `src/tracer_tree.py` | generic `TraceNode` + `render_tree` (box-drawing) + the §8.3 legend (`LEGEND`; `legend(labels)` since the parts core's K9a) |
 | `data/grammars/device_schedule/base_recipes.yaml` | the shared figure/device/rule vocabulary (data) |
 
 **Touched**
@@ -439,11 +448,14 @@ class TraceNode:
     label: str
     children: tuple["TraceNode", ...] = ()
 def render_tree(root: TraceNode) -> str: ...     # box-drawing, no trailing spaces
-LEGEND: str                                       # the §8.3 comment block
+def legend(*, labels: tuple[str, ...]) -> str: ...  # the §8.3 comment block, for a formation's labels
 
 # Tracer protocol (+ NullTracer, + PipelineTracer)
-def trace_tree(self, root: "TraceNode") -> None: ...
+def trace_tree(self, root: "TraceNode", legend: str) -> None: ...
 ```
+
+(Frozen as `LEGEND: str` and `trace_tree(self, root)` until the parts core's K9a generated the legend
+from the formation, nvoice_parts.md S10.6 items 87, 94.)
 
 ---
 
@@ -542,6 +554,9 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   directly, keeps both frozen signatures and the generic node untouched, and stays A005/A008-clean.
   Only the CALL SITE of `build_plan_tree` moved; no interface changed. The FAULTS/SCORES footer is
   still appended by `get_output` from the stored faults/scores (the gate runs after render).
+  (The parts core's K9a later gave `trace_tree` a second argument, the legend generated from the
+  formation's labels -- `trace_tree(root, legend)`, nvoice_parts.md S10.6 item 94; still no counts
+  channel.)
 
 - **`D.pedal.expands` ships as `{F.arpeggio: 100}`, not the mined `{arpeggio, scale}`.** The
   shipped pedal renderer (`figuration_pedal`) realises the arpeggio family only, so drawing

@@ -14,6 +14,7 @@ moving, a piece-level WARNING) is not in ``PAIR_GATE_HARD_KINDS``, so this gate 
 woven surface for it: ``check_piece`` reports it as a warning, and pricing it inside the weave is
 W8's, not this gate's.
 """
+from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
 from common.constants_piece import PAIR_GATE_HARD_KINDS
 from common.domain import Note
@@ -25,8 +26,9 @@ def gate_faults(
     *, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band],
 ) -> list:
     """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. Voices
-    without a ``compass`` entry fall back to the checker's default range."""
-    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass)
+    without a ``compass`` entry take ``PAIR_DEFAULT``'s range (the harpsichord compass): the weave
+    gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2)."""
+    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
     return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
 
 
