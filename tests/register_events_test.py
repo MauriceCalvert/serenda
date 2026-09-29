@@ -56,7 +56,7 @@ def check_a_rosalia_figuration_is_a_sequence_walk() -> None:
 
 
 def check_a_carrier_swap_is_an_entry_not_an_exchange() -> None:
-    figs = [_planned(start_bar=1, lead_role="soprano"), _planned(start_bar=5, lead_role="bass")]
+    figs = [_planned(start_bar=1, lead_part=0), _planned(start_bar=5, lead_part=1)]
     events = _classify(figurations=figs, total_bars=8)
     assert "entry" in [e.kind for e in events]
     assert "exchange" not in [e.kind for e in events]
@@ -65,7 +65,7 @@ def check_a_carrier_swap_is_an_entry_not_an_exchange() -> None:
 def check_a_carrier_change_into_a_pedal_is_an_entry() -> None:
     """S1.0 C28: a bass-led spun turn handing to a soprano-led pedal (no cell) changes the walk voice -- the
     voice the script now seats enters; the spun->spun seam gesture never saw this boundary."""
-    figs = [_planned(start_bar=1, lead_role="bass"), _planned(start_bar=5, lead_role="soprano", spun_cell=None,
+    figs = [_planned(start_bar=1, lead_part=1), _planned(start_bar=5, lead_part=0, spun_cell=None,
                                                                figure_family="pedal")]
     events = _classify(figurations=figs, total_bars=8)
     assert [(e.kind, e.onset) for e in events] == [("entry", 4 * _BL)]
@@ -74,9 +74,9 @@ def check_a_carrier_change_into_a_pedal_is_an_entry() -> None:
 def check_no_entry_without_a_carrier_change_or_across_a_gap() -> None:
     """Must-reject: a same-carrier boundary is no entry, and neither is a carrier change across a gap (a
     cadence between the spans is not an adjacent hand-over)."""
-    same = [_planned(start_bar=1, lead_role="soprano"), _planned(start_bar=5, lead_role="soprano", spun_cell=None,
+    same = [_planned(start_bar=1, lead_part=0), _planned(start_bar=5, lead_part=0, spun_cell=None,
                                                                   figure_family="pedal")]
-    gapped = [_planned(start_bar=1, bars=3, lead_role="bass"), _planned(start_bar=5, lead_role="soprano")]
+    gapped = [_planned(start_bar=1, bars=3, lead_part=1), _planned(start_bar=5, lead_part=0)]
     assert [e.kind for e in _classify(figurations=same, total_bars=8)] == []
     assert [e.kind for e in _classify(figurations=gapped, total_bars=8)] == []
 
@@ -86,8 +86,8 @@ def check_no_entry_without_a_carrier_change_or_across_a_gap() -> None:
 def _solo_then(*, start: int) -> list[FigurationSpec]:
     """A soprano-led solo at b1-2 (v1, the bass walk, seated T) and a soprano-led span from *start*: the runner
     keeps the figure, and v1 sounds again as its peer -- adjacent at b3, across a gap later."""
-    return [_planned(start_bar=1, bars=2, lead_role="soprano", tacet=True),
-            _planned(start_bar=start, bars=2, lead_role="soprano")]
+    return [_planned(start_bar=1, bars=2, lead_part=0, tacet=True),
+            _planned(start_bar=start, bars=2, lead_part=0)]
 
 
 def check_a_voice_back_from_a_tacet_enters() -> None:
@@ -102,8 +102,8 @@ def check_a_runner_back_from_a_tacet_enters_once_as_a_carrier_change() -> None:
     the voice that rested (the S4.4 next-runner rule was withdrawn, 2026-09-24). The runner is never scripted, so
     it gets no A7 re-entry; the carrier change's entry is the boundary's one event, and v0 -- the solo's runner,
     now the peer -- sounded through and does not re-enter."""
-    figs = [_planned(start_bar=1, bars=2, lead_role="soprano", tacet=True),
-            _planned(start_bar=3, bars=2, lead_role="bass")]
+    figs = [_planned(start_bar=1, bars=2, lead_part=0, tacet=True),
+            _planned(start_bar=3, bars=2, lead_part=1)]
     events = _classify(figurations=figs, total_bars=4)
     assert [(e.kind, e.onset) for e in events] == [("entry", 2 * _BL)], events
     assert list(events[0].carriage) == [1], events[0].carriage
@@ -114,8 +114,8 @@ def check_no_reentry_where_the_voice_sounded_through_rests_on_or_meets_a_gap() -
     inside a solo turn tiled by two spans, where v1 is seated T again and rests on (only a SOUNDING seat
     re-enters); and neither is the solo's re-entry across a gap (a cadence between the spans is no adjacent
     boundary)."""
-    through = [_planned(start_bar=1, bars=2, lead_role="soprano"), _planned(start_bar=3, bars=2, lead_role="soprano")]
-    rests_on = [_planned(start_bar=start, bars=2, lead_role="soprano", tacet=True) for start in (1, 3)]
+    through = [_planned(start_bar=1, bars=2, lead_part=0), _planned(start_bar=3, bars=2, lead_part=0)]
+    rests_on = [_planned(start_bar=start, bars=2, lead_part=0, tacet=True) for start in (1, 3)]
     assert _classify(figurations=through, total_bars=4) == ()
     assert _classify(figurations=rests_on, total_bars=4) == ()
     assert _classify(figurations=_solo_then(start=4), total_bars=5) == ()
@@ -126,7 +126,7 @@ def check_a_span_meeting_another_with_no_planned_texture_is_refused(bare: int) -
     """Must-reject (L021): at an adjacent boundary the classifier reads both spans' seats, so a span with no
     planned texture there is refused by its bar -- the one before the boundary or the one after it."""
     figs = _solo_then(start=3)
-    figs[bare] = _fig(start_bar=figs[bare].start_bar, bars=2, lead_role="soprano")
+    figs[bare] = _fig(start_bar=figs[bare].start_bar, bars=2, lead_part=0)
     with pytest.raises(AssertionError, match=f"the span at bar {figs[bare].start_bar} carries no planned texture"):
         _classify(figurations=figs, total_bars=4)
 
@@ -142,7 +142,7 @@ def check_the_reentry_event_covers_the_window_after_the_tacet() -> None:
                           gather=GatherSpec(bars_from_end=1, target_by_voice={0: 60, 1: 48}), home_shift=None)
 
     def report(*, solo: bool) -> tuple[str, ...]:
-        figs = [_planned(start_bar=start, bars=2, lead_role="soprano", tacet=solo and start == 3)
+        figs = [_planned(start_bar=start, bars=2, lead_part=0, tacet=solo and start == 3)
                 for start in (1, 3, 5)]
         events: tuple[RegisterEvent, ...] = _classify(figurations=figs, total_bars=6)
         script = RegisterScript(bars={0: (None,) * 6, 1: (window, window, None, None, window, window)},

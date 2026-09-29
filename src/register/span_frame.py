@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
-    FIGURATION_LEAD_RANK,
     FIGURATION_RANK_BASS,
     FIGURATION_RANK_TARGET_MIDI,
     FIGURATION_RANK_TOP,
@@ -41,12 +40,12 @@ class SpanRoles:
     which voice INDEX each maps to is resolved from a ``VoiceLayout`` so voice 0
     stays above the bass (L004) whichever line leads.
 
-    The lead role names a RANK (``FIGURATION_LEAD_RANK``): soprano-leads puts the
-    figure on the layout's TOP seat and the walk on its BASS seat; bass-leads the
-    figure at the BASS and the walk on TOP. ``fig_is_upper`` is the vertical sense
-    the producers and guards read (the figure on top, or the walk on top). The
-    role is keyed to ``lead_role``, NEVER hardwired to a register -- and the rank
-    resolves to the layout's seat, never a re-derived ``1 - lead_voice``."""
+    The span's lead PART names a RANK by the seat it occupies: the part on the layout's
+    TOP seat puts the figure there and the walk on the BASS seat; the part on the BASS
+    seat puts the figure at the bass and the walk on TOP. ``fig_is_upper`` is the vertical
+    sense the producers and guards read (the figure on top, or the walk on top). The rank
+    is keyed to ``lead_part``, NEVER hardwired to a register -- and it resolves to the
+    layout's seat, never a re-derived ``1 - lead_voice``."""
     fig_voice:     int   # voice index carrying the running figure
     walk_voice:    int   # voice index carrying the slow melodic line
     fig_target:    int   # register target (MIDI) for the figure's base octave
@@ -55,18 +54,21 @@ class SpanRoles:
 
 
 def span_roles(*, spec: FigurationSpec, layout: VoiceLayout) -> SpanRoles:
-    """Resolve the span's role binding from ``spec.lead_role`` over *layout*, by RANK
-    (prelude_voices.md S4.2, RQ10). The lead role names the rank the FIGURE rides
-    (``FIGURATION_LEAD_RANK``) and the WALK takes the other OUTER rank, each seated
-    through the layout: at N=2 those are the only two voices; at N=3 the inner seat
-    between them is left free for a held fill, whichever line leads -- the walk is the
-    register BASS under a soprano lead and the TOP seat under a bass lead. The
-    higher-sounding line is therefore always the lower voice index -- no crossing (L004)."""
-    assert spec.lead_role in FIGURATION_LEAD_RANK, (
-        f"span at bar {spec.start_bar} has lead_role {spec.lead_role!r}, which names no rank; "
-        f"the lead roles are {sorted(FIGURATION_LEAD_RANK)} (FIGURATION_LEAD_RANK)")
+    """Resolve the span's role binding from ``spec.lead_part`` over *layout*, by RANK
+    (prelude_voices.md S4.2, RQ10; nvoice_parts.md K3). A part index IS its voice (the scoring's
+    voices are the formation's parts in order), so the lead part names the rank the FIGURE rides
+    by the seat it occupies, the layout's TOP or its register BASS -- a span with no lead part (a
+    Form that plans no owner schedule) runs its figure on the TOP seat -- and the WALK takes the
+    other OUTER rank: at N=2 those are the only two voices; at N=3 the inner seat between them is
+    left free for a held fill, whichever line leads. The higher-sounding line is therefore always
+    the lower voice index -- no crossing (L004). A part on an inner seat names no rank: refused."""
+    part: int = layout.top if spec.lead_part is None else spec.lead_part
+    assert part in (layout.top, layout.bass), (
+        f"span at bar {spec.start_bar} is led by part {part}, which sits on neither outer seat of "
+        f"{layout.present!r} (top {layout.top}, bass {layout.bass}); the rank roles seat a figure on an "
+        f"outer seat only")
     seat: dict[str, int] = {FIGURATION_RANK_TOP: layout.top, FIGURATION_RANK_BASS: layout.bass}
-    fig_rank: str = FIGURATION_LEAD_RANK[spec.lead_role]
+    fig_rank: str = FIGURATION_RANK_TOP if part == layout.top else FIGURATION_RANK_BASS
     walk_rank: str = FIGURATION_RANK_BASS if fig_rank == FIGURATION_RANK_TOP else FIGURATION_RANK_TOP
     return SpanRoles(
         fig_voice=seat[fig_rank], walk_voice=seat[walk_rank],

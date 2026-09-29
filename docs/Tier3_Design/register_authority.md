@@ -457,7 +457,8 @@ obligation — congruent with S6's arrival pins) or an *interval proof over the 
 **Two derivation notes, recorded now so S1/S3 do not invent them locally (2026-08-27 triage):**
 the event classifier is a pure plan-side function, specified in S1's own paper design (E001) —
 material carriage is **derivable from existing fields** (`EntrySpec.lead_voice`/`treatment`,
-`EpisodeSpec.lead_voice`/`exchange_at`, `FigurationSpec.lead_role` → `SpanRoles`; the
+`EpisodeSpec.lead_voice`/`exchange_at`, `FigurationSpec.lead_part` → `SpanRoles` (`lead_role`
+until the parts core's K3); the
 dominant-prep leader swap reads the plan-side HarmonicGrid's prep stamps
 (`harmonic_planner_dominant.py`), never `EpisodeSpec.harmonic_progression`, which does not
 encode prep) — **no new spec fields**. And the **formal-joint set is deliberately NOT defined

@@ -18,7 +18,7 @@ from common.constants_texture import (
     PRE_CADENCE_GATHERS,
     TENURE_LAWS,
 )
-from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS_BUILT
+from common.constants_two_voice_contract import CONTRACTS_BUILT
 
 
 @dataclass(frozen=True)
@@ -89,9 +89,9 @@ class TexturePreset:
             f"texture preset {self.name!r}: a preset names itself and states its provenance")
         assert self.voice_count >= 2, (
             f"texture preset {self.name!r}: voice_count {self.voice_count} is under the two a texture needs")
-        assert self.contract in TWO_VOICE_CONTRACTS_BUILT, (
+        assert self.contract in CONTRACTS_BUILT, (
             f"texture preset {self.name!r}: contract {self.contract!r} is not one of the built "
-            f"contracts {sorted(TWO_VOICE_CONTRACTS_BUILT)}")
+            f"contracts {sorted(CONTRACTS_BUILT)}")
         assert self.devices in DEVICE_TABLE_REFERENCES, (
             f"texture preset {self.name!r}: device table {self.devices!r} names no home in "
             f"{sorted(DEVICE_TABLE_REFERENCES)}")

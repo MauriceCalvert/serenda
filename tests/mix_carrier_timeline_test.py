@@ -3,7 +3,9 @@
 
 The falsifier that matters is the one the operator heard: a carrier swap must hand the balance
 over. A timeline that stays on voice 0 through a bass-led span is the defect, so every fixture
-here is stated in terms of who leads WHERE, never in terms of stored output (E008).
+here is stated in terms of who leads WHERE, never in terms of stored output (E008). A span names
+its lead PART (K3; a part index IS its voice), or none on a Form that plans no owner schedule,
+whose figure rides the top seat.
 """
 from fractions import Fraction
 
@@ -13,11 +15,14 @@ from common.domain_plan_figuration import FigurationSpec
 from mix.mix_resolve_carrier import carrier_timeline
 
 _BAR: Fraction = Fraction(1)
+# The two-voice keyboard's parts: the soprano on the top seat, the bass on the register bass.
+_SOPRANO: int = 0
+_BASS: int = 1
 
 
-def _span(start_bar: int, bars: int, role: str) -> FigurationSpec:
+def _span(start_bar: int, bars: int, part: int | None) -> FigurationSpec:
     return FigurationSpec(start_bar=start_bar, bars=bars, from_key="G", lead_voice=0,
-                          progression=(1,) * bars, lead_role=role)
+                          progression=(1,) * bars, lead_part=part)
 
 
 def _leader_at(timeline: list[tuple[Fraction, Fraction, int]], bar: int) -> int:
@@ -32,22 +37,29 @@ def check_a_carrier_swap_hands_the_lead_over() -> None:
     # The shape of the toccata the operator auditioned: soprano-led, then a bass-led turn, then
     # back. Before #0483 the resolver read no entries and led with voice 0 for all of it.
     timeline = carrier_timeline(
-        [_span(1, 10, "soprano"), _span(11, 4, "bass"), _span(15, 7, "soprano")],
+        [_span(1, 10, _SOPRANO), _span(11, 4, _BASS), _span(15, 7, _SOPRANO)],
         bar_length=_BAR, total=Fraction(21), voice_count=2)
     assert [_leader_at(timeline, bar) for bar in (1, 10, 11, 14, 15, 21)] == [0, 0, 1, 1, 0, 0]
 
 
-def check_the_bass_role_names_the_register_bass_not_voice_one() -> None:
-    # A three-voice keyboard: 'bass' is the lowest SEAT, which is voice 2 here -- never a fixed 1.
-    timeline = carrier_timeline([_span(1, 2, "bass")], bar_length=_BAR, total=Fraction(2),
+def check_a_span_leads_from_its_parts_outer_seat_and_a_span_naming_none_from_the_top() -> None:
+    # A three-voice keyboard: the foundation is part 2, the lowest SEAT -- never a fixed 1; a span naming
+    # no lead part (a Form that plans no owner schedule) runs its figure on the top seat, voice 0.
+    timeline = carrier_timeline([_span(1, 2, 2), _span(3, 2, None)], bar_length=_BAR, total=Fraction(4),
                                 voice_count=3)
-    assert _leader_at(timeline, 1) == 2
+    assert [_leader_at(timeline, bar) for bar in (1, 2, 3, 4)] == [2, 2, 0, 0]
+
+
+def check_refuses_a_span_led_by_an_inner_part() -> None:
+    # The middle part of three sits on neither outer seat: its span names no rank to lead from.
+    with pytest.raises(AssertionError, match="sits on neither outer seat"):
+        carrier_timeline([_span(1, 2, 1)], bar_length=_BAR, total=Fraction(2), voice_count=3)
 
 
 def check_the_timeline_is_total_and_gapless() -> None:
     # The appended final cadence is not covered by any figuration span; the role at every moment
     # is total (section 4.2), so the uncovered tail holds the carrier before it.
-    timeline = carrier_timeline([_span(1, 2, "soprano"), _span(3, 2, "bass")],
+    timeline = carrier_timeline([_span(1, 2, _SOPRANO), _span(3, 2, _BASS)],
                                 bar_length=_BAR, total=Fraction(6), voice_count=2)
     assert timeline[0][0] == Fraction(0) and timeline[-1][1] == Fraction(6)
     assert all(hi == timeline[i + 1][0] for i, (_lo, hi, _v) in enumerate(timeline[:-1]))
@@ -55,7 +67,7 @@ def check_the_timeline_is_total_and_gapless() -> None:
 
 
 def check_a_gap_before_the_first_span_takes_its_carrier() -> None:
-    timeline = carrier_timeline([_span(3, 2, "bass")], bar_length=_BAR, total=Fraction(4),
+    timeline = carrier_timeline([_span(3, 2, _BASS)], bar_length=_BAR, total=Fraction(4),
                                 voice_count=2)
     assert _leader_at(timeline, 1) == 1
 
@@ -67,4 +79,4 @@ def check_refuses_a_piece_with_no_figuration_span() -> None:
 
 def check_refuses_spans_that_all_fall_outside_the_piece() -> None:
     with pytest.raises(AssertionError, match="outside"):
-        carrier_timeline([_span(9, 2, "bass")], bar_length=_BAR, total=Fraction(0), voice_count=2)
+        carrier_timeline([_span(9, 2, _BASS)], bar_length=_BAR, total=Fraction(0), voice_count=2)

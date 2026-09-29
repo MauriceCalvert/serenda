@@ -85,17 +85,3 @@ def check_preferences_are_the_scorer_dict() -> None:
     assert voice_layout.dense(voice_count=4).preferences() == {
         0: "high", 1: "mid", 2: "mid", 3: "low"}
     assert voice_layout.dense(voice_count=1).preferences() == {0: "high"}
-
-
-def check_spin_frame_names_the_emit_convention() -> None:
-    """LAYER 3: fortspinnung emits soprano 0, bass 1, then its inner fills -- an
-    EMIT index, not a register rank."""
-    frame = voice_layout.dense(voice_count=4).spin_frame()
-    assert (frame.top, frame.bass, frame.fill_slots) == (0, 1, (2, 3))
-
-
-def check_spin_frame_rejects_a_layout_with_no_bass_slot() -> None:
-    """REJECT: a spin frame emits a soprano AND a bass, so one voice cannot hold
-    both emit slots."""
-    with pytest.raises(AssertionError):
-        voice_layout.dense(voice_count=1).spin_frame()

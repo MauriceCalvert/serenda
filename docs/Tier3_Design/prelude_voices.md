@@ -148,7 +148,7 @@ it makes stale). "K", "W", "M", "T", "KB" are the core's stages.
 | §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors | K2, K4, K8 |
 | §4.3 OwnerSchedule "the runner seat rank, spelled soprano/bass until S5" | the owner PART, with `mark`, `co_owner` and `lead_by_bar()` | K2 |
 | §4.3 RegisterFrame `inner` / `InnerRank(phi, ...)` | DELETED | K8 |
-| §4.3 FigurationSpec `lead_role` (rank-keyed) | `lead_part`, the span's owner part | K2 |
+| §4.3 FigurationSpec `lead_role` (rank-keyed) | `lead_part`, the span's owner part | K3 |
 | §4.4 `period_pair` / `even_split` over soprano/bass | the same arithmetic over the preset's rotation list `[upper, lower]` (byte-identical); the N=3 clock is the `rotation` law with turn lengths from Bach's tenure, not a measured `period_pair` | K2, T1 |
 | §7 distinction from the rejected routes (its item 3 docks the middle "inside phi") | restated without phi: each part by its own home and the body's order rows (`nvoice_parts.md` §6.4) | K8 |
 | §4.4 `_migrate` | migration is FORBIDDEN under `fixed_leaping_bass` (ruled 2026-09-28, §9 item 4) | M2 |

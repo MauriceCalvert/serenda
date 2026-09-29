@@ -21,8 +21,8 @@ upper : lower ratio 2.27, the coprimality key 7); `_vocabulary_as_worked` refuse
 the maps were not worked against, so a retuned recipe fails there, by name, rather than as eight
 wrong maps. Device names (`D.trade`) are the device vocabulary, not genres (M010).
 
-The planner-level SAME-TREE check at the bottom builds real plans (no render) and holds every
-figuration span's `lead_role` to the schedule the plan carries.
+The planner-level SAME-TREE check (tests/owner_schedule_same_tree_test.py) builds real plans (no render) and
+holds every figuration span's `lead_part` to the schedule the plan carries.
 """
 import dataclasses
 import inspect

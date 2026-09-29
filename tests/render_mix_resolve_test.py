@@ -3,16 +3,21 @@ matrix rows 6-9): the timeline foregrounds the most-recent subject entry per
 phrase (total + gapless, #0108), the subject-statement exemption holds a non-lead
 subject voice un-ducked, the ramp clamp keeps every span a plateau with no
 overlap, and the ownership rule keeps the duck on level + a small bite (never
-the dynamic CC)."""
+the dynamic CC). A plan that publishes no subject entries leads from its owner
+schedule (nvoice_parts.md S80), never from a voice-0 default (A26)."""
 from fractions import Fraction
 
+import pytest
+
 from common.domain import EntrySpec
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from mix.consort import load_consort
 from mix.resolve import (
     _build_ride,
     _ramp_whole,
     entry_lead_intervals,
     lead_timeline,
+    owner_timeline,
     resolve_mix_plan,
 )
 
@@ -21,6 +26,12 @@ _, _EM = load_consort("recorder_duo", voice_count=2)
 
 def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
     return [(Fraction(i), Fraction(i + 1), False) for i in range(n)]
+
+
+def _turns(*turns: tuple[int, int, int]) -> OwnerSchedule:
+    """An owner schedule of (start, bars, owner part) swap turns."""
+    return OwnerSchedule(turns=tuple(OwnerTurn(start=s, bars=b, owner=o, cause="swap_turn")
+                                     for s, b, o in turns))
 
 
 def _entry(bar: int, lead_voice: int, entry_bars: int) -> EntrySpec:
@@ -49,13 +60,47 @@ def check_lead_timeline_follows_the_most_recent_entry() -> None:
     assert spans[0][0] == Fraction(0) and spans[-1][1] == Fraction(3)
 
 
-def check_lead_timeline_subject_free_genre_leads_voice_zero() -> None:
-    # A subject-free genre names no entries: voice 0 (the figural top) leads --
-    # the historical static default, falsifiable against an empty/crashing timeline.
-    tl = lead_timeline([], _grid(3), bar_length=Fraction(1))
-    assert tl == [(Fraction(0), Fraction(1), 0),
-                  (Fraction(1), Fraction(2), 0),
-                  (Fraction(2), Fraction(3), 0)]
+def check_a_plan_with_no_entries_and_no_other_record_is_refused() -> None:
+    # MUST-REJECT (A26): the voice-0 default is gone. A plan naming no entries leads from its owner
+    # schedule or its spans' carriers; one publishing neither has no leader to read, and says so --
+    # at the entry reader and through the resolver alike.
+    with pytest.raises(AssertionError, match="reads subject ENTRIES and this plan publishes none"):
+        lead_timeline([], _grid(3), bar_length=Fraction(1))
+    with pytest.raises(AssertionError, match="reads subject ENTRIES and this plan publishes none"):
+        resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[], figurations=[], owners=None,
+                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
+
+
+def check_the_owner_timeline_follows_the_owner_turns_and_holds_the_tail() -> None:
+    # S80: part 0 owns bars 1-2 and part 1 bars 3-4; bar 5 (the appended cadence) no turn covers, so
+    # it holds the owner before it. Total and gapless over [0, 5).
+    tl = owner_timeline(_turns((1, 2, 0), (3, 2, 1)), bar_length=Fraction(1), total=Fraction(5))
+    assert tl == [(Fraction(0), Fraction(2), 0),
+                  (Fraction(2), Fraction(4), 1),
+                  (Fraction(4), Fraction(5), 1)]
+
+
+def check_a_gap_before_the_first_owner_turn_takes_the_first_owner() -> None:
+    # An anacrusis bar no turn covers takes the FIRST turn's owner (part 1 here), never voice 0.
+    tl = owner_timeline(_turns((2, 2, 1), (4, 1, 0)), bar_length=Fraction(1), total=Fraction(5))
+    assert tl == [(Fraction(0), Fraction(1), 1),
+                  (Fraction(1), Fraction(3), 1),
+                  (Fraction(3), Fraction(4), 0),
+                  (Fraction(4), Fraction(5), 0)]
+
+
+def check_an_owner_schedule_wholly_outside_the_piece_is_refused() -> None:
+    # MUST-REJECT: turns past the piece's end leave no part leading it.
+    with pytest.raises(AssertionError, match="every owner turn falls outside"):
+        owner_timeline(_turns((9, 2, 1)), bar_length=Fraction(1), total=Fraction(4))
+
+
+def check_a_plan_publishing_entries_and_an_owner_schedule_is_refused() -> None:
+    # MUST-REJECT: the lead timeline reads ONE record; which leads when a Form plans both is undecided.
+    with pytest.raises(AssertionError, match="publishes subject entries AND an owner schedule"):
+        resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[_entry(bar=1, lead_voice=0, entry_bars=1)],
+                         figurations=[], owners=_turns((1, 3, 0)),
+                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
 
 
 # --- row 7: the stretto subject-statement exemption ------------------------
@@ -70,7 +115,7 @@ def check_stretto_subject_voice_is_not_ducked() -> None:
     entries = [_entry(bar=1, lead_voice=0, entry_bars=2),
                _entry(bar=1, lead_voice=1, entry_bars=2)]   # the stretto pair
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=entries, figurations=[],
+        _EM, phrase_grid=grid, entries=entries, figurations=[], owners=None,
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
     # inside the entry span [0, 2): BOTH subject voices are LEAD
     assert plan.is_lead(0, Fraction(1, 2)), "the timeline lead stays lead"
@@ -89,7 +134,7 @@ def check_subject_statement_leads_outright_and_ducks_the_other_voice() -> None:
     entries = [_entry(bar=1, lead_voice=0, entry_bars=1),
                _entry(bar=7, lead_voice=1, entry_bars=3)]
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=entries, figurations=[],
+        _EM, phrase_grid=grid, entries=entries, figurations=[], owners=None,
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9))
     assert plan.is_lead(1, Fraction(13, 2)), "the subject voice leads during 7-9"
     assert not plan.is_lead(0, Fraction(13, 2)), (
@@ -147,13 +192,13 @@ def check_ramp_whole_conversion() -> None:
 
 
 def check_duck_voice_sounds_lower_than_lead_voice() -> None:
-    # No entries (a subject-free render): the timeline foregrounds voice 0, so voice 0 sounds at
+    # No entries (a subject-free render): its owner schedule gives part 0 the bar, so voice 0 sounds at
     # its seat and voice 1 sounds at least its duck depth under it. This consort seats voice 1 at
     # -7.0 by ear -- already past the 3 dB house depth -- so the ride adds nothing and the
     # SOUNDING levels, seat plus ride, are what the invariant is stated in (section 5.3).
     grid = _grid(1)
     plan = resolve_mix_plan(
-        _EM, phrase_grid=grid, entries=[], figurations=[],
+        _EM, phrase_grid=grid, entries=[], figurations=[], owners=_turns((1, 1, 0)),
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1))
     at: Fraction = Fraction(1, 2)
     lead: float = _EM.levels[0] + plan.level_rides[0].sample_db(at)

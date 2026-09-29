@@ -34,23 +34,6 @@ from common.domain import Scoring
 _PREFERENCE_TOP: str = "high"
 _PREFERENCE_INNER: str = "mid"
 _PREFERENCE_BASS: str = "low"
-# LAYER 3 (EMIT). The fortspinnung tower emits a two-voice spin -- soprano first,
-# then bass -- and appends its inner fills AFTER them, so an emit index is not a
-# register rank: emit 1 is the sounding bass while the highest emit index is a
-# tenor fill. These name that convention instead of pretending it is register.
-_SPIN_TOP: int = 0
-_SPIN_BASS: int = 1
-
-
-@dataclass(frozen=True)
-class SpinFrame:
-    """LAYER 3 -- the fortspinnung EMIT frame: which emit slot carries the spun
-    soprano, which the bass, and which are inner fills. ``fill_slots`` sit BETWEEN
-    top and bass in register despite their higher indices; the output re-registers
-    by pitch, which is why the tower renders at all."""
-    top:         int
-    bass:        int
-    fill_slots:  tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -108,15 +91,6 @@ class VoiceLayout:
         """The scorer's per-voice register preference: high on top, low at the
         bass, mid between (the single source for driver_scoring)."""
         return {v: _preference_of(voice=v, layout=self) for v in self.present}
-
-    def spin_frame(self) -> SpinFrame:
-        """This layout read in fortspinnung's EMIT convention (LAYER 3)."""
-        assert self.voice_count > _SPIN_BASS, (
-            f"a spin frame emits a soprano AND a bass, so it needs at least "
-            f"{_SPIN_BASS + 1} voices; this layout seats {self.present!r}"
-        )
-        return SpinFrame(top=_SPIN_TOP, bass=_SPIN_BASS,
-                         fill_slots=tuple(self.present[_SPIN_BASS + 1:]))
 
 
 def _preference_of(*, voice: int, layout: VoiceLayout) -> str:

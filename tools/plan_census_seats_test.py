@@ -24,7 +24,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_census_seats as pcs  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.domain import GestureCell  # noqa: E402
+from common.domain import GestureCell, Scoring  # noqa: E402
+from common.formation_load import load_formation  # noqa: E402
 from common.testing.dto_builders import (  # noqa: E402
     a_brief, a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot, a_variant)
 from composition_model.device_schedule_model import DeviceScheduleModel  # noqa: E402
@@ -37,16 +38,19 @@ from common.domain_span_texture import seated_texture  # noqa: E402
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
 LH_C_SEATS = octave_seats(1, "C", 0, 29, 65)   # C roots 36, 48, 60
+# The fixture scorings carry the two-part keyboard's formation, as a composed plan's does: the rows name a span's
+# lead part by its word (part 0 the soprano, part 1 the bass).
+FORMATION = load_formation("keyboard_2")
 NARROW = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
           1: a_instrument(name="lh", sounding_low=55, sounding_high=65)}   # the LH seats C at 60 alone
 
 
-def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_role: str = "soprano",
+def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_part: int = 0,
           solo: bool = False, later: dict[tuple[int, int], int] | None = None):
     """A one-bar held-support span with its planned texture, its principal seated T on a D.solo span; the walk
     seats are stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a
     split bar's derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role,
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part,
                                      gait_variant=a_variant(register_targets=register_targets)),
                    spun_cell=CELL, figure_family="spun_gesture")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
@@ -60,11 +64,17 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
         cause="solo" if solo else "spin", principal_tacet=solo))
 
 
+def _scored(scoring: Scoring) -> Scoring:
+    """*scoring* carrying the fixture formation."""
+    return replace(scoring, formation=FORMATION)
+
+
 def _read(spec, *, genre: str = "prelude", seed: int = 1, grid=None, scoring=None, model=None,
           stage: str = DONE) -> PlanRead:
     plan = a_plan(genre=genre, total_bars=1, figurations=[spec], harmonic_grid=grid if grid is not None else a_grid())
     return PlanRead(genre=genre, seed=seed, home_key=None, stage_reached=stage, refusal=None, brief=a_brief(),
-                    scoring=scoring if scoring is not None else a_scoring(), model=model, pair=None, plan=plan,
+                    scoring=_scored(scoring if scoring is not None else a_scoring()), model=model, pair=None,
+                    plan=plan,
                     trace=())
 
 
@@ -116,17 +126,17 @@ def check_a_lane_heads_render_cannot_seat_on_surfaces_its_assert(walk_seat: int,
 def check_a_bass_led_support_is_seated_on_its_walk_seat() -> None:
     """Bass-led: the support (the RH) seats on its lane, 72 -- the row the legacy regime wrote for prelude_arch
     before S1.1a (64 + the 12 lift), now read off the lane like every other."""
-    row = _one(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass")))
+    row = _one(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_part=1)))
     assert _pick(row) == (48, 72, 72, 72, True, pcs.KEPT)
     assert (row["seat_source"], row["lead_role"]) == (pcs.WALK_DP, "bass")
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_spun_span_with_no_lane_door_surfaces_heads_assert(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_spun_span_with_no_lane_door_surfaces_heads_assert(lead_part: int) -> None:
     """Must-reject (S1.1a): the legacy row is gone -- a spun span with no lane door is refused by HEAD's own seat,
     uncaught, never classed as `legacy`. Falsifiable: the deleted plan-less branch returned a legacy row here."""
     with pytest.raises(AssertionError, match=r"no lane door \(lanes None\)"):
-        pcs.measure(_read(_spec(register_targets=(72,) if lead_role == "soprano" else (48,), lead_role=lead_role)))
+        pcs.measure(_read(_spec(register_targets=(72,) if lead_part == 0 else (48,), lead_part=lead_part)))
 
 
 def check_a_split_bar_gives_one_row_per_window() -> None:
@@ -235,7 +245,7 @@ def check_the_summary_pools_by_seat_regime() -> None:
     reoct = [{**row, "class": pcs.REOCTAVE, "head_seat": 36} for row in pcs.measure(_read(
         _spec(register_targets=(72,), walk_seats=(48,)), seed=2, model=DeviceScheduleModel()))]
     toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
-    arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_role="bass"), genre="prelude_arch",
+    arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_part=1), genre="prelude_arch",
                              seed=1000))
     summary = pcs.summarise(kept + reoct + toccata + arch)
     assert summary["by_genre_seed"]["prelude"] == {

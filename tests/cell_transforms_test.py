@@ -22,7 +22,6 @@ from planner.cell_transforms import (
     drop_anchor,
     invert_cell,
     lift_rest,
-    ornament_cell,
     retrograde_cell,
     step_run,
     to_cell,
@@ -153,20 +152,9 @@ def check_duration_guards_accept_what_they_should() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Ornament (derived from the source's opening note)
-# --------------------------------------------------------------------------- #
-def check_ornament_resolves_into_source_opening_duration() -> None:
-    orn = ornament_cell(cell=_CELL)
-    assert orn.intervals == (-1, 1)              # lower-neighbour mordent
-    assert orn.durations[2] == _CELL.durations[0]
-    # the mordent pair sits ON the composed 1/16 grid (32nds are humanisation-land)
-    assert orn.durations[0] == Fraction(1, 16) and orn.durations[1] == Fraction(1, 16)
-
-
-# --------------------------------------------------------------------------- #
 # E004 negative-musical: a figure must never be the identity (musically inert)
 # --------------------------------------------------------------------------- #
 def check_pitch_figures_never_identity() -> None:
-    for figure in (lift_rest, drop_anchor, invert_cell, retrograde_cell, ornament_cell):
+    for figure in (lift_rest, drop_anchor, invert_cell, retrograde_cell):
         assert figure(cell=_CELL) != _CELL, f"{figure.__name__} returned its input unchanged"
     assert step_run(cell=_CELL, direction=-1) != _CELL

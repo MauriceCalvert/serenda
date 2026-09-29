@@ -2076,7 +2076,7 @@ would help a two-ground seed (1002 walks two D.trade grounds) but not seed 1000'
 the change must reach WITHIN the ground.
 
 **The seam is already there.** `_trade_specs` emits one `FigurationSpec` per maximal run of constant
-`(lead_role, develop)`, and EACH spec already carries its own `spun_cell` — the whole ground is one
+`(lead_role, develop)` (`lead_role` became `lead_part`, a part index, at the parts core's K3), and EACH spec already carries its own `spun_cell` — the whole ground is one
 cell only because `build_spans` hands `realise_device` a single `cell` and `seat_spun_cell` then
 forces one seatable cell onto every spun span. The register trajectory (`span_seat`) and the render
 (`render_figuration`) both read `spun_cell` PER SPEC, so per-span cells need no ISA, domain or engine

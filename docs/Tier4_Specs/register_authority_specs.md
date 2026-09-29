@@ -921,8 +921,9 @@ Non-`exchange` kinds have `before == after` per voice.
 | A7 | boundary `fg_i→fg_{i+1}` (adjacent) where a voice `fg_i.texture` seats T SOUNDS in `fg_{i+1}.texture` — a voice back from a D.solo's tacet (prelude_voices.md S4.5 Events, S1.4 B2) | `entry` | boundary onset | one event per re-entering voice: `{voice:(m,m)}`, `m` its seat's material in `fg_{i+1}` (`SEAT_MATERIALS`); never the runner, which is never scripted: a voice back from a tacet that takes the figure is a carrier change, entered once by A2 (the S4.4 next-runner rule, withdrawn 2026-09-24, no longer makes this vacuous); the tacet is the breath. Both spans must carry a planned texture (L021) |
 
 Fixed derivations (design §4.2, verified against the domain map):
-- **carriage source**: `FigurationSpec.lead_role`→`SpanRoles.fig_voice`/`walk_voice`
-  (`span_roles(spec=…, layout=from_scoring(scoring=…))`); `EntrySpec.lead_voice`/`treatment`;
+- **carriage source**: `FigurationSpec.lead_part`→`SpanRoles.fig_voice`/`walk_voice`
+  (`span_roles(spec=…, layout=from_scoring(scoring=…))`; the owner part, a part index, `lead_role` until the
+  parts core's K3); `EntrySpec.lead_voice`/`treatment`;
   `EpisodeSpec.lead_voice`/`exchange_at`; A7 reads the adjacent spans' `FigurationSpec.texture` seats
   (S1.4 B2). No `harmonic_progression` read.
 - **dominant-prep leader swap** reads `slot.is_dominant_prep` via `slot_at(grid, onset)` (NOT

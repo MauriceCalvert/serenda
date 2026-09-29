@@ -347,19 +347,33 @@ lead_timeline: list[(span_lo, span_hi, leader)]
 - `phrase_grid` is `driver._phrase_bounds` (exact `Fraction` spans, contiguous
   over `[0, total)`).
 - A phrase before the first entry takes the first entry's lead voice. The timeline is
-  **total and gapless**.
-- **A genre with no entries reads its CARRIER instead** (`mix/mix_resolve_carrier.py`,
-  finding #0483, 2026-09-18). A figuration model publishes `entries=[]` — `PlanSpans` has the
-  imitative model fill entries and the figuration models "do the reverse" — so the rule above
-  used to collapse the whole prelude and toccata-prelude line to "voice 0 throughout", straight
-  through the carrier swap, whose entire subject is which hand holds the figure. Each
-  `FigurationSpec` carries the `lead_role` its device scheduled (`soprano` / `bass`, from
-  the owner schedule, `planner.device_schedule_owner`); those spans become the same `(lo, hi, leader)`
-  timeline, `soprano` naming the layout's top seat and `bass` its REGISTER bass. A bar no span
-  covers — the appended final cadence, an anacrusis — holds the carrier beside it, so this
-  timeline is total and gapless too. `FigurationSpec.lead_voice` is **not** that record: it is
-  the figuring upper voice and is pinned to `0` on every device-schedule span.
-- Entries win where a model publishes both; only an entry-less plan reads carriers.
+  **total and gapless**. A plan with **no** entries is **refused** here: the old default, "a
+  subject-free genre names no entries, so voice 0 (the figural top) leads", is gone
+  (nvoice_parts.md A26, K3) — an entry-less plan reads one of the two records below.
+- **Who leads is read from exactly ONE record** (`mix.resolve._timeline`, nvoice_parts.md S80,
+  §8.1), in this order:
+  1. subject **ENTRIES** (the imitative and woven Forms) → `lead_timeline`, above;
+  2. else the plan's **OWNER SCHEDULE** (`FormalPlan.owner_schedule`, handed in as
+     `resolve_mix_plan(owners=…)`; the spun Forms — prelude, toccata-prelude, arch) →
+     `mix.mix_resolve_carrier.owner_timeline`: each owner turn's PART leads its bars;
+  3. else the figuration spans' **CARRIERS** (the Forms with figurations and no owner schedule —
+     the periodic dances, the canons, the solo line, the chromatic panels) → `carrier_timeline`:
+     each span's figure voice from its rank roles (`register.span_frame.span_roles`), the layout's
+     TOP seat, since none of these Forms names a `FigurationSpec.lead_part`.
+
+  A plan publishing entries AND an owner schedule is **refused** (which record leads is not yet
+  decided, S80). The rendered result is identical for every shipped piece.
+- Why an entry-less plan needs its own record (finding #0483, 2026-09-18): a figuration model
+  publishes `entries=[]` — `PlanSpans` has the imitative model fill entries and the figuration
+  models "do the reverse" — so reading entries alone used to collapse the whole prelude and
+  toccata-prelude line to "voice 0 throughout", straight through the carrier swap, whose entire
+  subject is which hand holds the figure. The owner schedule (`planner.device_schedule_owner`,
+  `prelude_arch`) is that hand, bar by bar, and each span it stamps carries the same part as its
+  `lead_part` (K3). Both figure timelines are the same `(lo, hi, leader)` shape and **total and
+  gapless**: a gap before the first turn or span takes the first's leader, and a later bar
+  nothing covers — the appended final cadence, an anacrusis — holds the leader before it.
+  `FigurationSpec.lead_voice` is **not** that record: it is the figuring upper voice and is
+  pinned to `0` on every device-schedule span.
 - **Per-voice duck exemption** (operator ruling 2026-09-15, `flute_harpsichord`: "flute
   can't duck here"). A consort voice whose `ConsortMix.ducks` entry is false is LEAD over the
   whole piece whatever the timeline says: its fills and velocity are its instrument's own and its
@@ -680,8 +694,10 @@ past the engraving boundary like the rest of the performance layer (design §7).
    `mix/bfo_solo_flute.yaml` emits identical MIDI (the constant→data move is
    faithful).
 6. **Lead timeline**: a 3-voice fugue's resolved timeline equals
-   `[(phrase.span, function_schedule.lead_for(p))]` for every phrase; the union of
-   spans is `[0, total)` with no gap and no overlap.
+   `[(phrase.span, lead voice of the latest entry at or before it)]` for every phrase (§4.1); the
+   union of spans is `[0, total)` with no gap and no overlap. Rejects: `lead_timeline` with no
+   entries (A26, never a voice-0 default) and a plan with entries AND an owner schedule (S80);
+   an owner schedule's timeline leads each turn's part, a gap before the first turn taking its owner.
 7. **Stretto exemption**: a stretto fixture (two entries overlapping) — the
    non-lead subject-voice's role is LEAD over its entry span (it is **not**
    ducked); falsifiable against a resolver that consults only the function lead.

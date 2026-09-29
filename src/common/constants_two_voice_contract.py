@@ -22,11 +22,13 @@ CONTRACT_FIXED_LEAPING_BASS: str = "fixed_leaping_bass"
 # pedal-plus-oscillation axis -- the pedal-prelude line (B1b: built and retired by ear 2026-09-16).
 CONTRACT_INTERLOCKED_BASS_ENGINE: str = "interlocked_bass_engine"
 
-TWO_VOICE_CONTRACTS: frozenset[str] = frozenset({
+# A contract binds the texture's RUNNER and its PRINCIPAL companion -- two roles at any part count (nvoice_parts.md
+# S9.2 A24), so the sets are named CONTRACTS, not two-voice contracts.
+CONTRACTS: frozenset[str] = frozenset({
     CONTRACT_SWAP_DIALOGUE, CONTRACT_FIXED_LEAPING_BASS, CONTRACT_INTERLOCKED_BASS_ENGINE,
 })
 # The contracts the engine renders today. A genre naming one outside this set is refused at
 # resolve (L021), and the refusal names the build step that adds it.
-TWO_VOICE_CONTRACTS_BUILT: frozenset[str] = frozenset({
+CONTRACTS_BUILT: frozenset[str] = frozenset({
     CONTRACT_SWAP_DIALOGUE, CONTRACT_FIXED_LEAPING_BASS,
 })

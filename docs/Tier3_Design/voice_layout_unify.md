@@ -17,6 +17,10 @@
 > the keyboard formation's parts (`data/formations/keyboard_*.yaml`, the foundation last, on the left
 > hand), scored by `driver_scoring.scoring_from_formation` with the preferences of `voice_layout.dense`.
 > Idx 0 = highest, idx n-1 = lowest is unchanged; the table below keeps the old name as its evidence.
+> **LAYER 3 is GONE (K3 of the parts core).** `SpinFrame`, `VoiceLayout.spin_frame()` and their
+> `_SPIN_TOP`/`_SPIN_BASS` constants had no caller once fortspinnung went with D3 (`eef62753`), and
+> were deleted at the parts core's K3, address-or-delete (nvoice_parts.md S9.2 row A32). The LAYER 3
+> text, step 1's `spin_frame` and step 19's option A below are the record.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
@@ -72,12 +76,15 @@ RQ3, until S1.1a put prelude_arch on the register plan; a texture preset without
 `FIGURATION_*_TARGET_MIDI`; built FROM a VoiceLayout). Replaces `_LineRoles`, **keeps the
 field names** `fig_voice/walk_voice/fig_is_upper/fig_target/walk_target` so the untouched
 families (chromatic/scalar/bariolage/chordal/walk) need no change. `for_figuration(spec, layout)`:
-- `soprano`: fig=`top`, walk=`bass`, fig_is_upper=True. **If `spec.held_inner`** the held
+- `soprano` (since K3: a `lead_part` on the layout's top seat, or none): fig=`top`, walk=`bass`,
+  fig_is_upper=True. **If `spec.held_inner`** the held
   fill occupies `inner[0]` and the walk STAYS `bass` — so at vc3 fig=0/fill=1/walk=2, and
   the current `replace(roles, walk_voice=_BASS_VOICE)` hack in `figuration_arpeggio.py`
   **dissolves** (the frame over vc3 already returns walk=bass=2).
-- `bass` (bass-leads): fig=`bass`, walk=`top`, targets swapped. Invariant: role is keyed to
-  `lead_role`, **never** hardwired to register.
+- `bass` (bass-leads; since K3: a `lead_part` on the bass seat): fig=`bass`, walk=`top`, targets
+  swapped. Invariant: role is keyed to `lead_part` (the span's owner part, a part index; `lead_role`
+  until the parts core's K3, nvoice_parts.md S4.1), **never** hardwired to register; a part on an
+  inner seat names no rank and is refused.
 
 **LAYER 3 — EMIT: `VoiceLayout.spin_frame()`** (fortspinnung only). The tower emits a
 2-voice spin (emit 0=soprano, emit 1=bass) then appends fills at emit (2,3) that sit in

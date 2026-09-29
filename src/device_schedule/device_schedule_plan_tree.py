@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
+from common.domain_formation import Formation
 from common.domain_owner_schedule import OwnerSchedule
 from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
 from device_schedule.device_schedule_plan_tree_block import block_node
@@ -43,6 +44,7 @@ class TreeInputs:
     bar_length:    Fraction
     break_plan:    BreakPlan          # the drawn form events (prelude_break_plan.md); empty off a grammar
     owner_schedule: "OwnerSchedule | None"  # the plan's owner schedule, read by texture_node
+    formation:     Formation          # the piece's formation: its words for the parts the leaves name
 
 
 def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
@@ -127,7 +129,8 @@ def _body_nodes(i: TreeInputs) -> list[TraceNode]:
             device=dev, start=start, bars=bars, recipe=i.recipes.device(dev), specs=specs,
             figurations=tuple(i.figurations),
             from_key=from_key, to_key=to_key, rule_labels=labels, harmonic_grid=i.harmonic_grid,
-            bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head))
+            bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head,
+            formation=i.formation))
     return out
 
 

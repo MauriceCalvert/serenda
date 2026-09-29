@@ -21,7 +21,8 @@ own independent re-walk of the tiling:
            measures. A widened climax panel that IS a D.solo grows past the bars `named` names, and the
            render rests the walk over all of it.
 
-`lead_role` is the piece's drawn solo carrier (`device_schedule_solo.solo_lead_part`, as its lead role), one draw per piece
+`lead_role` is the piece's drawn solo carrier (`device_schedule_solo.solo_lead_part`, in the formation's word for the
+part), one draw per piece
 whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice (the
 registration's R4 key: the voice the block RESTS) is the one voice its covering spans' textures seat T
 (`SpanTexture.tacet_voices`, asserted one: at N=2 the solo span's walk voice). Since S1.4 B3 the register plan
@@ -50,7 +51,6 @@ from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.voice_layout import VoiceLayout, from_scoring
 from composition_model.device_schedule_geometry import piece_total_bars, recipes, tiled_blocks
 from composition_model.device_schedule_model import _SOLO_DEVICE, DeviceScheduleModel
-from common.domain_owner_schedule import lead_role_of
 from composition_model.device_schedule_solo import solo_lead_part
 from nvoice_plan_blocks import device_blocks, head_clock
 from nvoice_plan_read import DONE, Item, PlanRead, tally
@@ -166,15 +166,17 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     """One row per device_schedule plan that built; [] for any other plan."""
     if read.stage_reached != DONE or not isinstance(read.model, DeviceScheduleModel):
         return []
-    assert read.brief is not None and read.plan is not None and read.scoring is not None, (
-        f"plan_census_solo: {read.genre}/{read.seed} reached {DONE} without a brief, plan and scoring")
+    assert read.brief is not None and read.plan is not None and read.scoring is not None and (
+        read.scoring.formation is not None), (
+        f"plan_census_solo: {read.genre}/{read.seed} reached {DONE} without a brief, plan and scoring (from its "
+        f"formation)")
     device = {bar for start, bars, dev in device_blocks(read, clock=head_clock(devices=recipes().devices)).blocks
               if dev == _SOLO_DEVICE for bar in range(start, start + bars)}
     row = solo_row(plan=read.plan, scoring=read.scoring, named=named_solo_bars(brief=read.brief, plan=read.plan),
                    device=device)
     return [{"genre": read.genre, "seed": read.seed, "key": read.brief.home_key,
-             "lead_role": lead_role_of(part=solo_lead_part(brief=read.brief, formation=read.scoring.formation),
-                                       formation=read.scoring.formation), **row}]
+             "lead_role": read.scoring.formation.label_of(
+                 solo_lead_part(brief=read.brief, formation=read.scoring.formation)), **row}]
 
 
 def _blocks(row: Mapping[str, object]) -> list[Mapping[str, object]]:

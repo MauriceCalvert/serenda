@@ -113,6 +113,12 @@ class Formation:
         never on a runner, so it is well-defined on a formation of many players (nvoice_parts.md S4.1)."""
         return 0
 
+    def label_of(self, part: int) -> str:
+        """The formation's word for *part* (its `label:`): what a trace prints for a part."""
+        assert 0 <= part < len(self.parts), (
+            f"formation {self.name!r} has parts 0..{len(self.parts) - 1}; there is no part {part}")
+        return self.parts[part].label
+
     def select(self, selector: str) -> int:
         """The part an OWNER SELECTOR names (`constants_texture.OWNER_SELECTORS`)."""
         by_selector = {OWNER_SELECTOR_FIRST_IN_ORDER: self.first_in_order, OWNER_SELECTOR_FOUNDATION: self.foundation}

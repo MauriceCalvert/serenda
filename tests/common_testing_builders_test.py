@@ -49,6 +49,7 @@ def check_every_builder_constructs_its_declared_dto() -> None:
         (db.a_skeleton(), PairedSkeleton),
         (db.a_episode_spec(), EpisodeSpec),
         (db.a_figuration_spec(), FigurationSpec),
+        (db.a_textured(spec=db.a_figuration_spec(), scoring=db.a_scoring()), FigurationSpec),
         (db.a_cadence_spec(), CadenceSpec),
         (db.a_variant(), GaitVariant),
         (db.a_zones(), SubjectZones),
@@ -100,10 +101,12 @@ def check_invalid_instrument_tessitura_is_rejected() -> None:
         db.a_instrument(tessitura_high=200)
 
 
-def check_invalid_figuration_lead_role_is_rejected() -> None:
-    """An unknown lead_role trips the FigurationSpec assert."""
-    with pytest.raises(AssertionError):
-        db.a_figuration_spec(lead_role="middle")
+def check_invalid_figuration_lead_part_is_rejected() -> None:
+    """A lead_part that is no part index -- negative, or a role name -- trips the FigurationSpec assert."""
+    with pytest.raises(AssertionError, match="must be a part index"):
+        db.a_figuration_spec(lead_part=-1)
+    with pytest.raises(AssertionError, match="must be a part index"):
+        db.a_figuration_spec(lead_part="soprano")  # type: ignore[arg-type]
 
 
 def check_invalid_figure_degrees_are_rejected() -> None:

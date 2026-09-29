@@ -20,9 +20,9 @@ from tests.surface_fixtures import am_grid
 
 
 def _two_voice_scoring() -> Scoring:
-    """The prelude's texture: one high voice (0) and one low voice (1), so a `bass`-led span
-    resolves its figure to a DISTINCT low voice from a `soprano`-led one -- what makes a carrier
-    swap a swap. The 4-voice consort fixture collapses both leads onto one voice and cannot."""
+    """The prelude's texture: one high voice (0) and one low voice (1), so a span led by the bass
+    part (1) resolves its figure to a DISTINCT low voice from one led by the soprano part (0) -- what
+    makes a carrier swap a swap. The 4-voice consort fixture collapses both leads onto one voice and cannot."""
     def inst(name: str) -> Instrument:
         return Instrument(
             name=name, sounding_low=29, sounding_high=89, written_low=29, written_high=89,
@@ -79,20 +79,25 @@ def check_first_bar_opens_at_home():
     assert chosen == 58
 
 
-def _spun(start: int, role: str) -> FigurationSpec:
-    """One single-bar spun span leading in *role*, cell tiny so the seat window is wide."""
+# The two parts of the fixture scoring (a part index IS its voice): the high soprano and the low bass.
+_SOPRANO: int = 0
+_BASS: int = 1
+
+
+def _spun(start: int, part: int) -> FigurationSpec:
+    """One single-bar spun span led by *part*, cell tiny so the seat window is wide."""
     return FigurationSpec(
         start_bar=start, bars=1, from_key="Am", lead_voice=0, progression=(1,),
-        lead_role=role, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
+        lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
         spun_develop=None,
     )
 
 
-def _spun_dev(start: int, role: str, develop: str, bars: int = 1) -> FigurationSpec:
-    """A *bars*-long spun DEVELOP span (rosalia) leading in *role*."""
+def _spun_dev(start: int, part: int, develop: str, bars: int = 1) -> FigurationSpec:
+    """A *bars*-long spun DEVELOP span (rosalia) led by *part*."""
     return FigurationSpec(
         start_bar=start, bars=bars, from_key="Am", lead_voice=0, progression=(1,) * bars,
-        lead_role=role, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
+        lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
         spun_develop=develop,
     )
 
@@ -121,8 +126,8 @@ def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
     monkeypatch.setattr(
         "planner.figure_register_trajectory.seated_root", _recorder)
     plan_figure_register(
-        figurations=[_spun_dev(1, "soprano", "descend"), _spun(2, "bass"),
-                     _spun_dev(3, "soprano", "descend", bars=2)],
+        figurations=[_spun_dev(1, _SOPRANO, "descend"), _spun(2, _BASS),
+                     _spun_dev(3, _SOPRANO, "descend", bars=2)],
         harmonic_grid=am_grid(bars=4, bl=Fraction(1)), scoring=_two_voice_scoring(),
         bar_length=Fraction(1), total_bars=4,
     )
@@ -148,7 +153,7 @@ def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
     monkeypatch.setattr(
         "planner.figure_register_trajectory.seated_root", _recorder)
     plan_figure_register(
-        figurations=[_spun(1, "soprano"), _spun(2, "bass"), _spun(3, "soprano")],
+        figurations=[_spun(1, _SOPRANO), _spun(2, _BASS), _spun(3, _SOPRANO)],
         harmonic_grid=am_grid(bars=3, bl=Fraction(1)), scoring=_two_voice_scoring(),
         bar_length=Fraction(1), total_bars=3,
     )

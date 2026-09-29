@@ -100,7 +100,7 @@ from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import assert_tenure_law
 from common.domain_formation import Formation
-from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, lead_role_of, of_bars
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 from planner.device_schedule_owner import even_split
 from planner.owner_clock import OwnerParts, owner_parts
 from planner.figure_register_trajectory import stamp_figure_register
@@ -137,7 +137,7 @@ def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
 
 def _spun_span(
     *, start_bar: int, bars: int, key: str, progression: tuple[int, ...],
-    lead_role: str,
+    lead_part: int,
 ) -> FigurationSpec:
     """A HEAD/SPIN span in the spun_dialogue family. ``spun_cell`` is left None here --
     the phase layout is a fixed function of the length (no RNG, so the budget assert is
@@ -145,12 +145,12 @@ def _spun_span(
     fills it onto every spun span before rendering."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=progression, figure_family=_SPUN_FAMILY, lead_role=lead_role,
+        progression=progression, figure_family=_SPUN_FAMILY, lead_part=lead_part,
     )
 
 
 def _pedal_span(
-    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...], lead_role: str,
+    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...], lead_part: int,
 ) -> FigurationSpec:
     """A pedal-arrival span: the bass HOLDS *pedal_degree* (5 = the GATHER dominant pedal, 1 = the
     PEDAL tonic close) while the upper voice arpeggiates a CHANGING *harmony* tiled over it. The bass
@@ -167,7 +167,7 @@ def _pedal_span(
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
         progression=_tiled(harmony, bars), figure_family=FIGURE_FAMILY_PEDAL,
-        lead_role=lead_role, pedal_degree=pedal_degree,
+        lead_part=lead_part, pedal_degree=pedal_degree,
     )
 
 
@@ -194,7 +194,7 @@ def _phase_turns(*, body_end: int, parts: OwnerParts) -> tuple[OwnerTurn, ...]:
 
 
 def _phase_spans(
-    *, home_key: str, body_end: int, turns: tuple[OwnerTurn, ...], formation: Formation,
+    *, home_key: str, body_end: int, turns: tuple[OwnerTurn, ...],
 ) -> list[tuple[str, FigurationSpec]]:
     """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE and led
     by its planned owner turn (`_phase_turns`): HEAD, the alternating carrier-swapped SPIN spans,
@@ -232,20 +232,20 @@ def _phase_spans(
     spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, sum(t.bars for t in spin_turns))
     spans: list[tuple[str, FigurationSpec]] = [("HEAD", _spun_span(
         start_bar=head.start, bars=head.bars, key=home_key,
-        progression=_tiled(_HEAD_CELL, head.bars), lead_role=lead_role_of(part=head.owner, formation=formation)))]
+        progression=_tiled(_HEAD_CELL, head.bars), lead_part=head.owner))]
     for turn in spin_turns:
         pos: int = turn.start - spin_turns[0].start
         spans.append(("SPIN", _spun_span(
             start_bar=turn.start, bars=turn.bars, key=home_key,
-            progression=spin[pos:pos + turn.bars], lead_role=lead_role_of(part=turn.owner, formation=formation))))
+            progression=spin[pos:pos + turn.bars], lead_part=turn.owner)))
     spans.append(("GATHER", _pedal_span(
         start_bar=gather.start, bars=gather.bars, key=home_key,
         pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY,
-        lead_role=lead_role_of(part=gather.owner, formation=formation))))
+        lead_part=gather.owner)))
     spans.append(("PEDAL", _pedal_span(
         start_bar=pedal.start, bars=pedal.bars, key=home_key,
         pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY,
-        lead_role=lead_role_of(part=pedal.owner, formation=formation))))
+        lead_part=pedal.owner)))
     bar: int = pedal.start + pedal.bars
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
@@ -254,16 +254,17 @@ def _phase_spans(
 
 
 def _trace_phases(
-    *, phases: list[tuple[str, FigurationSpec]], cell: GestureCell, tracer: Tracer,
+    *, phases: list[tuple[str, FigurationSpec]], cell: GestureCell, formation: Formation, tracer: Tracer,
 ) -> None:
     """State the PHASE BANK in the run's own explanation (D003: a decision the listener is
     meant to hear is one the trace must state). The phase is the grammar here, and it is
-    otherwise invisible -- a span carries its family and its roots, never its phase name."""
+    otherwise invisible -- a span carries its family and its roots, never its phase name. Each
+    phase's lead part is named by *formation*'s word for it."""
     for phase, fg in phases:
         tracer.trace_decision(
             f"L2p Phase {phase}: bars {fg.start_bar}-{fg.start_bar + fg.bars - 1} in "
             f"{fg.from_key} roots {list(fg.progression)} "
-            f"({fg.figure_family}, {fg.lead_role}-led)"
+            f"({fg.figure_family}, {formation.label_of(fg.lead_part)}-led)"
         )
     tracer.trace_decision(
         f"L2p Prelude arch: invariant cell {list(cell.intervals)} spun through HEAD + SPIN; "
@@ -340,7 +341,7 @@ class PreludeArchModel(CompositionModel):
         turns: tuple[OwnerTurn, ...] = _phase_turns(
             body_end=total_bars - final.bars, parts=owner_parts(texture=brief.texture, scoring=scoring))
         phases: list[tuple[str, FigurationSpec]] = _phase_spans(
-            home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns, formation=scoring.formation,
+            home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns,
         )
         # The piece's INVARIANT cell, drawn here in the planner (A005) from the slice's own
         # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
@@ -359,7 +360,7 @@ class PreludeArchModel(CompositionModel):
             seats=lambda c: serves_figure(
                 spans=[fg for _phase, fg in phases], metre=brief.metre, currency=cell_currency(c)),
         )
-        _trace_phases(phases=phases, cell=cell, tracer=tracer)
+        _trace_phases(phases=phases, cell=cell, formation=scoring.formation, tracer=tracer)
         spans: list[FigurationSpec] = [
             replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
             for _phase, fg in phases

@@ -3,7 +3,7 @@ order (prelude_voices.md S4.1 stage 5, S10 S1.0 C1).
 
 Split out of device_schedule_model (M008). It is one function because the ORDER is the contract:
 
-1. the HAND-OVER bars (#0333 Part 2) -- a function of the span structure (lead_role +
+1. the HAND-OVER bars (#0333 Part 2) -- a function of the span structure (lead_part +
    spun_cell), which the stamps below do not change, so they are read off the PRE-stamp spans
    and carried onto the peer grammar for the seam-approach gesture (`span_frame.handover_bars`);
 2. the per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure sits in,

@@ -152,7 +152,8 @@ def companion_admits(
       durations, a rhythm change only where they are not palindromic) -- and `_figure_slots` excludes
       the climax and liquidation panels so `diminish_cell` and `augment_cell` never touch a
       scheduled bar -- but `subdivide_cell` (which its own docstring calls the corpus-idiomatic
-      rhythm enrichment) and `ornament_cell` DO change rhythm and are unexplored here. Before any
+      rhythm enrichment) DOES change rhythm and is unexplored here (so did the written-out mordent
+      `ornament_cell`, deleted at the parts core's K3, address-or-delete: no caller). Before any
       of it is built, the corpus question must be answered: **does Bach's second figure in a
       prelude differ from his first in rhythm, in note count, or only in contour?** Measured, as
       the two rules above were, not chosen."""

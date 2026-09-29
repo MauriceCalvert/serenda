@@ -101,16 +101,9 @@ def _bar_fig_notes(
     A statement that STARTS inside the window opens on the window's chord; the tail of one that began
     in an EARLIER window (``earlier``: the bar's earlier windows, each with its figure seat) is that
     statement's literal continuation re-fitted onto this chord (`_refitted_tail`)."""
-    # The derivation-identity pin (anchor_bar): an echo/sequence/recall keys its
-    # bar-dependent decisions (rhythm relief, rotation-arch parity) off its SOURCE bar,
-    # so the derivation relationship renders audibly (operator 2026-07-21). None (every
-    # other genre) keys off the actual bar -- byte-identical.
-    keyed_bar: int = spec.anchor_bar if spec.anchor_bar is not None else bar
-    # The relief schedule is the PLANNER's, carried on the spec and read here (A005). It is keyed on
-    # `keyed_bar` like every other bar-dependent decision, so a derived span still breathes with its
-    # SOURCE bar and the derivation stays audible.
+    # The relief schedule is the PLANNER's, carried on the spec and read here (A005), keyed on the bar.
     bf: _BarFigure = _BarFigure(
-        spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=keyed_bar, relief_bars=spec.relief_bars)
+        spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=bar, relief_bars=spec.relief_bars)
                          if spec.elaborate else cell),
         up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
         pos_midi=pos_midi, figure_is_bass=figure_is_bass, opens_on_root=opens_on_root)

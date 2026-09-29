@@ -230,6 +230,7 @@ def _write_performance_render(
             phrase_grid=phrase_grid,
             entries=plan.entries,
             figurations=plan.figurations,
+            owners=plan.owner_schedule,
             bar_length=bl,
             tempo_bpm=tempo,
             total=plan.total_bars * bl,

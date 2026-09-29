@@ -28,8 +28,8 @@ direction the layering law enforces.
   model plan, bass, top, clock, weave and figure, and the rules layer's archetypes, form rules, devices and
   synthesised spans, ten modules -- were deleted with it (`docs/Tier3_Design/cello_prelude_passage.md` §5.5).
   `domain_owner_schedule.py` holds the `OwnerSchedule`: which PART owns the figure in every body bar, and
-  why (`FormalPlan.owner_schedule`; its turns' co-owner and hand-off marks, `lead_by_bar()`), and
-  `lead_role_of`, the one bridge from an owner part to a span's lead role until K3 (nvoice_parts.md S4.1).
+  why (`FormalPlan.owner_schedule`; its turns' co-owner and hand-off marks, `lead_by_bar()`); a span names
+  its owner as `FigurationSpec.lead_part`, the same part (nvoice_parts.md S4.1, K3).
   `domain_span_texture.py` holds a spun-path Form's planned texture: each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
   span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4

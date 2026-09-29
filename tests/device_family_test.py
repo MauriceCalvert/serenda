@@ -8,7 +8,7 @@ family, so spin_family would dress it in the spin default) -- so a `device_famil
 pedal branch fails here, and the spin answers are not all the pedal either.
 """
 from common.constants import FIGURE_FAMILY_PEDAL
-from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS_BUILT
+from common.constants_two_voice_contract import CONTRACTS_BUILT
 from composition_model.device_schedule_geometry import recipes
 from device_schedule.device_schedule_contract import spin_family
 from device_schedule.device_schedule_device_isa import _SPUN, POLICY_PEDAL, device_family
@@ -22,7 +22,7 @@ def _by_policy(*, pedal: bool) -> list[DeviceRecipe]:
 def check_a_pedal_device_wears_the_pedal_under_every_contract() -> None:
     pedals: list[DeviceRecipe] = _by_policy(pedal=True)
     assert pedals, "base_recipes.yaml holds no pedal-policy device: the fixture binds nothing"
-    for contract in sorted(TWO_VOICE_CONTRACTS_BUILT):
+    for contract in sorted(CONTRACTS_BUILT):
         for recipe in pedals:
             assert device_family(recipe=recipe, contract=contract) == FIGURE_FAMILY_PEDAL, (
                 recipe.name, contract)
@@ -34,7 +34,7 @@ def check_a_pedal_device_wears_the_pedal_under_every_contract() -> None:
 def check_every_other_device_wears_its_spin_family() -> None:
     others: list[DeviceRecipe] = _by_policy(pedal=False)
     assert others, "base_recipes.yaml holds no non-pedal device: the fixture binds nothing"
-    for contract in sorted(TWO_VOICE_CONTRACTS_BUILT):
+    for contract in sorted(CONTRACTS_BUILT):
         for recipe in others:
             family: str = device_family(recipe=recipe, contract=contract)
             assert family == spin_family(contract=contract, recipe_family=recipe.figure_family,

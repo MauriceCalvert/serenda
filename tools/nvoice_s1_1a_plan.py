@@ -189,7 +189,8 @@ def bar_row(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: Figuration
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=dp.scoring))
     walk, span = roles.walk_voice, dp.spans[bar]
     row: dict[str, object] = {
-        "bar": bar, "phase": label, "lead_role": spec.lead_role, "walk_voice": walk, "fig_voice": roles.fig_voice,
+        "bar": bar, "phase": label, "lead_role": dp.scoring.formation.label_of(spec.lead_part), "walk_voice": walk,
+        "fig_voice": roles.fig_voice,
         "degree": root_degree_in_frame(slot=arch._slot(plan=dp.plan, bar=bar), frame_key=spec.from_key),
         "rendered": spec.spun_cell is not None,
         "nearest_home_dp": arch._nearest(span.candidates[walk], span.home_seat[walk]),
@@ -208,7 +209,7 @@ def bar_rows(*, legacy: PlanRead, overlay: PlanRead) -> list[dict[str, object]]:
     assert ladder.rungs(overlay.trace) or dp.raw.bars == dp.script.bars, (
         "S1.1a reporter: no ladder rung fired, yet the re-solved script differs from the plan's -- the pre-ladder "
         "solve here is not run_register_plan's")
-    old = {(fg.start_bar, fg.bars, fg.lead_role): fg for fg in legacy.plan.figurations}
-    return [bar_row(dp, label=label, legacy=old[(spec.start_bar, spec.bars, spec.lead_role)], spec=spec, bar=bar)
+    old = {(fg.start_bar, fg.bars, fg.lead_part): fg for fg in legacy.plan.figurations}
+    return [bar_row(dp, label=label, legacy=old[(spec.start_bar, spec.bars, spec.lead_part)], spec=spec, bar=bar)
             for label, spec in arch.plan_phases(brief=legacy.brief, scoring=legacy.scoring, plan=dp.plan)
             for bar in range(spec.start_bar, spec.start_bar + spec.bars)]

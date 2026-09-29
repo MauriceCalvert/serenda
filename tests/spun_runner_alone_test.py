@@ -26,11 +26,12 @@ from fractions import Fraction
 
 import pytest
 
-from common.domain import FigurationSpec, GestureCell, Note
+from common.domain import FigurationSpec, GestureCell, Note, Scoring
 from common.domain_lane import WindowLane
 from common.domain_span_texture import seated_texture
 from common.peer_grammar import PeerBarGrammar
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.companion_state import NO_SEED, SEEDED, CompanionSeed
@@ -43,6 +44,11 @@ from register.span_frame import span_roles
 from register.support_seat import figure_seat
 
 _BAR: Fraction = Fraction(1)
+# The two-part keyboard (the default binding; a rendered spun span names its figure's part by the formation):
+# part 0 the soprano on v0 (RH 53-89), part 1 the bass on v1 (LH 29-65). A part index IS its voice, so a
+# span's runner is its lead part's voice: the soprano runs v0 over a v1 walk, the bass v1 under a v0 walk.
+_SCORING: Scoring = a_keyboard_scoring()
+_S, _B = 0, 1
 _CELL: GestureCell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
 # Two bars of C major, one chord window each: the tonic twice; and V/V (D major, F raised to F#: the raised
 # natural pc 5) into V (G major), the grid on which the joint spelling could couple the runner to its walk.
@@ -61,89 +67,87 @@ _RATES_44: tuple[float, ...] = (
     0.87, 0.13, 0.43, 0.19, 0.71, 0.13, 0.47, 0.16,
     0.75, 0.13, 0.42, 0.17, 0.71, 0.14, 0.45, 0.17)
 _PEER = PeerBarGrammar(patterns=((0, 4, 8, 12), (0, 4, 8, 12)), rates=_RATES_44)
-# Per grid and lead role, bar by bar: the figure's planned root (register_targets) and the walk's lane -- a root
-# seat of the bar's chord clearing the figure's root by an octave or more on its own side (a_scoring: RH 53-89,
-# LH 29-65), on which the render's pick is idempotent, as the walk DP lays it down (S1.3). Tonic: C5 over C3
+# Per grid and lead part, bar by bar: the figure's planned root (register_targets) and the walk's lane -- a root
+# seat of the bar's chord clearing the figure's root by an octave or more on its own side (RH 53-89, LH 29-65),
+# on which the render's pick is idempotent, as the walk DP lays it down (S1.3). Tonic: C5 over C3
 # soprano-led, C3 under C5 bass-led. V/V -> V soprano-led: D5 over D3, then G4 over G3 (the clearing seats
 # nearest the lane, 50 and 55); bass-led: D3 under D4, then G2 under G3 (the only clearing seats at or below the
 # lane, 62 and 55).
-_SEATS: dict[tuple[str, str], tuple[tuple[int, int], tuple[int, int]]] = {
-    (_TONIC, "soprano"): ((72, 72), (48, 48)),
-    (_TONIC, "bass"): ((48, 48), (72, 72)),
-    (_VV_V, "soprano"): ((74, 67), (50, 55)),
-    (_VV_V, "bass"): ((50, 43), (62, 55)),
+_SEATS: dict[tuple[str, int], tuple[tuple[int, int], tuple[int, int]]] = {
+    (_TONIC, _S): ((72, 72), (48, 48)),
+    (_TONIC, _B): ((48, 48), (72, 72)),
+    (_VV_V, _S): ((74, 67), (50, 55)),
+    (_VV_V, _B): ((50, 43), (62, 55)),
 }
-# The runner's voice per lead role at N=2: soprano runs v0 over a v1 walk, bass runs v1 under a v0 walk.
-_RUNNER: dict[str, int] = {"soprano": 0, "bass": 1}
 # The span's lane door: its walk voice's lanes (as attach_register_plan stamps them), a door holding no lane for
 # the walk voice, or no door at all.
 _WALK_DOOR, _EMPTY_DOOR, _NO_DOOR = "walk", "empty", "none"
 
 
-def _span(*, family: str, lead_role: str = "soprano", tacet: bool, door: str = _WALK_DOOR,
+def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DOOR,
           grid: str = _TONIC) -> FigurationSpec:
     """A two-bar spun span of *family* over *grid*, root-pinned as the planner stamps it, its lane *door* stamped --
     its walk's lanes, an empty door (no lane for the walk voice) or none at all -- and its principal seated T on a
     solo (*tacet*): the texture `plan_texture` stamps."""
-    fig_roots, lanes_by_bar = _SEATS[(grid, lead_role)]
+    fig_roots, lanes_by_bar = _SEATS[(grid, lead_part)]
     variant = a_variant(register_targets=fig_roots)
-    spec = replace(a_figuration_spec(bars=2, lead_role=lead_role, gait_variant=variant), figure_family=family,
+    spec = replace(a_figuration_spec(bars=2, lead_part=lead_part, gait_variant=variant), figure_family=family,
                    spun_cell=_CELL, peer_grammar=_PEER)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
     lanes = {_WALK_DOOR: {roles.walk_voice: {(bar, 0): WindowLane(target=lane, lo=29, hi=89, derived=False)
                                              for bar, lane in zip((1, 2), lanes_by_bar)}},
              _EMPTY_DOOR: {}, _NO_DOOR: None}[door]
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
-                                scoring=a_scoring())
+                                scoring=_SCORING)
     return replace(pinned, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
         cause="solo" if tacet else "spin", principal_tacet=tacet))
 
 
 def _notes(spec: FigurationSpec, *, grid: str = _TONIC, seed: CompanionSeed = NO_SEED) -> list[Note]:
-    notes, _state = spun_span_notes(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4),
+    notes, _state = spun_span_notes(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4),
                                     harmonic_grid=_GRIDS[grid], carry=empty_carry(voice_count=2), seed=seed)
     return notes
 
 
-@pytest.mark.parametrize("family, lead_role", [
-    ("spun_dialogue", "soprano"), ("spun_dialogue", "bass"), ("spun_leapbass", "soprano")])
-def check_a_tacet_span_sounds_only_its_runner(family: str, lead_role: str) -> None:
-    notes = _notes(_span(family=family, lead_role=lead_role, tacet=True))
-    assert notes, f"a {lead_role}-led {family} solo sounds its figure"
-    assert {n.voice for n in notes} == {_RUNNER[lead_role]}, (
-        f"a {lead_role}-led {family} solo sounds its runner v{_RUNNER[lead_role]} alone")
+@pytest.mark.parametrize("family, lead_part", [
+    ("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_leapbass", _S)])
+def check_a_tacet_span_sounds_only_its_runner(family: str, lead_part: int) -> None:
+    notes = _notes(_span(family=family, lead_part=lead_part, tacet=True))
+    assert notes, f"a {family} solo led by part {lead_part} sounds its figure"
+    assert {n.voice for n in notes} == {lead_part}, (
+        f"a {family} solo led by part {lead_part} sounds its runner v{lead_part} alone")
 
 
-_PAIRED_CASES = [("spun_dialogue", "soprano"), ("spun_dialogue", "bass"), ("spun_gesture", "soprano"),
-                 ("spun_leapbass", "soprano")]
+_PAIRED_CASES = [("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_gesture", _S), ("spun_leapbass", _S)]
 
 
 @pytest.mark.parametrize("grid", [_TONIC, _VV_V])
-@pytest.mark.parametrize("family, lead_role", _PAIRED_CASES)
-def check_the_runner_alone_is_the_paired_renders_runner(family: str, lead_role: str, grid: str) -> None:
+@pytest.mark.parametrize("family, lead_part", _PAIRED_CASES)
+def check_the_runner_alone_is_the_paired_renders_runner(family: str, lead_part: int, grid: str) -> None:
     """The same span, laned, rendered sounding (its family's pair) and tacet (the runner alone): the runner's notes
     -- pitch, onset, duration, degree and key -- are equal, and the pair sounds its walk too."""
-    runner = _RUNNER[lead_role]
-    paired = _notes(_span(family=family, lead_role=lead_role, tacet=False, grid=grid), grid=grid)
-    alone = _notes(_span(family=family, lead_role=lead_role, tacet=True, grid=grid), grid=grid)
+    runner = lead_part
+    paired = _notes(_span(family=family, lead_part=lead_part, tacet=False, grid=grid), grid=grid)
+    alone = _notes(_span(family=family, lead_part=lead_part, tacet=True, grid=grid), grid=grid)
     assert {n.voice for n in paired} == {0, 1}, "the sounding span renders its pair"
     assert alone == [n for n in paired if n.voice == runner]
 
 
-@pytest.mark.parametrize("family, lead_role", _PAIRED_CASES)
-def check_the_v_of_v_raise_stands_in_the_pair_and_alone(family: str, lead_role: str) -> None:
+@pytest.mark.parametrize("family, lead_part", _PAIRED_CASES)
+def check_the_v_of_v_raise_stands_in_the_pair_and_alone(family: str, lead_part: int) -> None:
     """The V/V fixture exercises the raise the joint spelling could suppress: the runner sounds F# in the V/V bar,
     alone and paired, and no voice of the pair sounds an F natural there -- the natural `spell_lines` would read to
     suppress it (the second voice excludes the slot's raised pitch class)."""
-    runner = _RUNNER[lead_role]
-    paired = _notes(_span(family=family, lead_role=lead_role, tacet=False, grid=_VV_V), grid=_VV_V)
-    alone = _notes(_span(family=family, lead_role=lead_role, tacet=True, grid=_VV_V), grid=_VV_V)
+    runner = lead_part
+    paired = _notes(_span(family=family, lead_part=lead_part, tacet=False, grid=_VV_V), grid=_VV_V)
+    alone = _notes(_span(family=family, lead_part=lead_part, tacet=True, grid=_VV_V), grid=_VV_V)
     vv = [n for n in paired if n.onset < _BAR]
     assert any(n.pitch % 12 == _F_SHARP for n in alone if n.onset < _BAR), (
-        f"the {lead_role}-led {family} runner sounds no F# in its V/V bar: the fixture exercises no raise")
+        f"the {family} runner led by part {lead_part} sounds no F# in its V/V bar: the fixture exercises no raise")
     assert not [n for n in vv if n.pitch % 12 == _F_NATURAL], (
-        f"the {lead_role}-led {family} pair sounds an F natural in its V/V bar, which suppresses the runner's F#")
+        f"the {family} pair led by part {lead_part} sounds an F natural in its V/V bar, which suppresses the "
+        f"runner's F#")
     assert {n.voice for n in vv} == {runner, 1 - runner}
 
 
@@ -175,9 +179,9 @@ def check_figure_seat_refuses_a_develop_span_with_no_trajectory() -> None:
     window's seat, as it is the pair's figure half -- refuses a develop span carrying no register trajectory; the
     same span with its trajectory seats (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
     up, down = cell_reach(_CELL.intervals)
-    seat = dict(slot=a_slot(), bar=1, roles=roles, frame_key="C", fig_inst=a_scoring().assignments[0], up=up,
+    seat = dict(slot=a_slot(), bar=1, roles=roles, frame_key="C", fig_inst=_SCORING.assignments[0], up=up,
                 down=down)
     assert key_pos_midi("C")(figure_seat(spec=replace(spec, spun_develop="descend"), **seat)) == 72, (
         "a develop span with its trajectory seats the figure's root at the planned 72")
@@ -191,14 +195,14 @@ def check_a_seed_into_a_tacet_span_is_refused() -> None:
     no second voice, and the delegate refuses a seeded decision on a runner-alone span; the same span unseeded
     renders, and closes its runner alone (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)
-    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC],
+    render = dict(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC],
                   second_voice=None, label="SpunRunnerAlone", carry=empty_carry(voice_count=2))
     with pytest.raises(AssertionError, match="nothing threads into a T span"):
         render_spun_span(**render, seed_pos=40)
     with pytest.raises(AssertionError, match="span at bar 1 was handed a companion seed"):
         _notes(spec, seed=CompanionSeed(decision=SEEDED, pos=40))
     alone = render_spun_span(**render, seed_pos=None)
-    assert alone.notes and set(alone.closes) == {_RUNNER["soprano"]}
+    assert alone.notes and set(alone.closes) == {_S}
 
 
 def check_a_tacet_parallel_span_is_refused() -> None:

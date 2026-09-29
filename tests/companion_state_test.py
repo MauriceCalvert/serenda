@@ -28,7 +28,9 @@ from common.domain import FigurationSpec, GestureCell
 from common.domain_lane import WindowLane
 from common.domain_span_texture import seated_texture
 from common.peer_grammar import PeerBarGrammar
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
+from common.domain import Scoring
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, NOT_DEGREE, OUT_OF_LANE, SEEDED,
@@ -49,27 +51,29 @@ _RATES_44: tuple[float, ...] = (
 _PEER = PeerBarGrammar(patterns=((0, 4, 8, 12), (0, 4, 8, 12)), rates=_RATES_44)
 # Four tonic bars of C major, one chord window each.
 _GRID = a_grid(slots=tuple(a_slot(start=Fraction(bar), end=Fraction(bar + 1)) for bar in range(4)))
-# A lane as wide as both hands' compass (a_scoring: RH 53-89, LH 29-65), so it bounds no close but the ones a
-# fixture narrows it for; soprano-led the walk's seat is C3 (48) under a C5 figure, bass-led C5 (72) over C3.
+# The two-part keyboard (the default binding): part 0 the soprano (RH 53-89), part 1 the bass (LH 29-65). A lane as
+# wide as both hands' compass, so it bounds no close but the ones a fixture narrows it for; led by part 0 the walk's
+# seat is C3 (48) under a C5 figure, led by part 1 C5 (72) over C3.
+_SCORING: Scoring = a_keyboard_scoring()
 _WIDE_LO, _WIDE_HI = 29, 89
-_SEATS: dict[str, tuple[int, int]] = {"soprano": (72, 48), "bass": (48, 72)}   # lead role -> (figure root, walk lane)
+_SEATS: dict[int, tuple[int, int]] = {0: (72, 48), 1: (48, 72)}   # lead part -> (figure root, walk lane)
 
 
-def _span(*, start: int, lead_role: str = "soprano", key: str = "C", lane: tuple[int, int] | None = None,
+def _span(*, start: int, lead_part: int = 0, key: str = "C", lane: tuple[int, int] | None = None,
           tacet: bool = False, laned: bool = True) -> FigurationSpec:
     """A two-bar spun dialogue span at bars *start*..*start*+1 in *key*, root-pinned as the planner stamps it, its walk
     laned on both bars (the seat at *lane* = (lo, hi), the wide window by default; none where not *laned*), seated as
     `plan_texture` stamps it: runner and principal by rank roles, the principal T on a *tacet* solo."""
-    fig_root, walk_seat = _SEATS[lead_role]
+    fig_root, walk_seat = _SEATS[lead_part]
     variant = a_variant(register_targets=(fig_root,) * 4)
-    spec = replace(a_figuration_spec(start_bar=start, bars=2, from_key=key, lead_role=lead_role, gait_variant=variant),
+    spec = replace(a_figuration_spec(start_bar=start, bars=2, from_key=key, lead_part=lead_part, gait_variant=variant),
                    figure_family="spun_dialogue", spun_cell=_CELL, peer_grammar=_PEER)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
     lo, hi = lane if lane is not None else (_WIDE_LO, _WIDE_HI)
     lanes = {roles.walk_voice: {(bar, 0): WindowLane(target=walk_seat, lo=lo, hi=hi, derived=False)
                                 for bar in (start, start + 1)}} if laned else {}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
-                                scoring=a_scoring())
+                                scoring=_SCORING)
     return replace(pinned, texture=seated_texture(
         runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_dialogue",
         cause="solo" if tacet else "spin", principal_tacet=tacet))
@@ -83,7 +87,7 @@ def _closed(*, bar: int = 2, walk_midi: int = 48, key: str = "C") -> CompanionSt
 
 
 def _seed(*, state: CompanionState, spec: FigurationSpec) -> CompanionSeed:
-    return companion_seed(state=state, spec=spec, scoring=a_scoring())
+    return companion_seed(state=state, spec=spec, scoring=_SCORING)
 
 
 # ---- the seed -------------------------------------------------------------------------------------------------
@@ -109,7 +113,7 @@ def check_a_start_with_no_threadable_close_is_not_seeded(case: str) -> None:
     bass-led), the span's principal is T, the close is not from the bar before, the span before was a pedal (no
     close), and the span has no spun cell."""
     state, spec = {
-        "swap": (_closed(), _span(start=3, lead_role="bass")),
+        "swap": (_closed(), _span(start=3, lead_part=1)),
         "tacet": (_closed(), _span(start=3, tacet=True)),
         "gap": (_closed(), _span(start=4)),
         "pedal_predecessor": (EMPTY_COMPANION_STATE, _span(start=3)),
@@ -145,9 +149,9 @@ def check_through_realize_span_a_same_class_seam_seeds_and_a_swap_does_not() -> 
     """Two real consecutive specs rendered by the VM: the first span's state closes each sounding voice at its last
     bar on its last natural pitch (C major: the spelled pitch is the natural one); that close seeds the soprano-led
     span after it, which renders seeded, and seeds nothing in a bass-led one (the swap)."""
-    first, same, swap = _span(start=1), _span(start=3), _span(start=3, lead_role="bass")
+    first, same, swap = _span(start=1), _span(start=3), _span(start=3, lead_part=1)
     resolved = build_resolved_plan(figurations=(first, same), recipes={}, base_subdivision=16)
-    render = dict(resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
+    render = dict(resolved=resolved, scoring=_SCORING, bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
                   carry=empty_carry(voice_count=2))
     notes, state = realize_span(spec=first, seed=NO_SEED, **render)
     last = {voice: max((n for n in notes if n.voice == voice), key=lambda n: n.onset).pitch for voice in (0, 1)}

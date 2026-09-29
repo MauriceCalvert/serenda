@@ -97,7 +97,8 @@ def start_rows(*, a: Piece, b: Piece, moved: Moved,
                b_only: Mapping[LeanKey, Mapping[str, object]]) -> list[dict[str, object]]:
     """One row per span start B took a decision other than NONE at (module docstring); *b_only* holds the
     preparation of every lean B alone strikes."""
-    assert a.plan is not None and a.metre is not None, "a refused piece has no starts"
+    assert a.plan is not None and a.metre is not None and a.scoring is not None and a.scoring.formation is not None, (
+        "a refused piece has no starts; a composed one is scored from its formation")
     by_end = {fg.start_bar + fg.bars - 1: fg for fg in a.plan.figurations}
     out: list[dict[str, object]] = []
     for fg in sorted(a.plan.figurations, key=lambda f: f.start_bar):
@@ -113,7 +114,8 @@ def start_rows(*, a: Piece, b: Piece, moved: Moved,
                   else n.pitch // PITCH_CLASSES for n in first]  # lawcheck: L028 midi -> octave, one unit
         lean = b_only.get((onset, voice))
         out.append({"bar": fg.start_bar, "prev_span_start": prev.start_bar, "family": fg.figure_family,
-                    "prev_family": prev.figure_family, "lead": fg.lead_role, "key_prev": prev.from_key,
+                    "prev_family": prev.figure_family, "lead": a.scoring.formation.label_of(fg.lead_part),
+                    "key_prev": prev.from_key,
                     "key": fg.from_key, "decision": seed.decision,
                     "span_notes_changed": _moved_in(moved=moved, first=fg.start_bar, last=fg.start_bar + fg.bars - 1),
                     "first_note_moved": (first[0].onset, first[0].pitch, first[0].duration) != (

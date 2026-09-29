@@ -280,7 +280,14 @@ def build_context(frame: RegisterArtefact) -> Context:
 
 
 def roles_for(lead_role: str, key: str, scoring: Scoring) -> SpanRoles:
-    spec = FigurationSpec(start_bar=1, bars=1, from_key=key, lead_voice=0, progression=(1,), lead_role=lead_role)
+    """The rank roles of a span led by the part the census names *lead_role*: LEAD_TOP the formation's first part,
+    LEAD_BASS its foundation (a span names its lead PART, nvoice_parts.md K3)."""
+    formation = scoring.formation
+    assert formation is not None, "the census scoring is built from its formation binding, so it carries one"
+    parts = {LEAD_TOP: formation.first_in_order(), LEAD_BASS: formation.foundation()}
+    assert lead_role in parts, f"the census leads are {sorted(parts)}, got {lead_role!r}"
+    spec = FigurationSpec(start_bar=1, bars=1, from_key=key, lead_voice=0, progression=(1,),
+                          lead_part=parts[lead_role])
     return span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
 
 

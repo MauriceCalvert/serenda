@@ -17,8 +17,8 @@ from __future__ import annotations
 from common.constants import FIGURE_FAMILY_LEAPBASS
 from common.constants_two_voice_contract import (
     CONTRACT_FIXED_LEAPING_BASS,
-    TWO_VOICE_CONTRACTS,
-    TWO_VOICE_CONTRACTS_BUILT,
+    CONTRACTS,
+    CONTRACTS_BUILT,
 )
 
 # The spin texture of a fixed-division piece (realizer.spun_leapbass).
@@ -27,12 +27,12 @@ LEAPING_BASS_FAMILY: str = FIGURE_FAMILY_LEAPBASS
 
 def assert_contract_built(contract: str) -> None:
     """Refuse an unknown contract, or one named in the alphabet but not yet rendered (L021)."""
-    assert contract in TWO_VOICE_CONTRACTS, (
-        f"unknown two-voice contract {contract!r}; the contracts are {sorted(TWO_VOICE_CONTRACTS)} "
+    assert contract in CONTRACTS, (
+        f"unknown two-voice contract {contract!r}; the contracts are {sorted(CONTRACTS)} "
         f"(common.constants_two_voice_contract). Fix the genre file's `contract:`.")
-    assert contract in TWO_VOICE_CONTRACTS_BUILT, (
+    assert contract in CONTRACTS_BUILT, (
         f"two-voice contract {contract!r} is in the alphabet but not built: the engine renders "
-        f"{sorted(TWO_VOICE_CONTRACTS_BUILT)} today; the interlocked bass engine's line (step B1b of "
+        f"{sorted(CONTRACTS_BUILT)} today; the interlocked bass engine's line (step B1b of "
         f"docs/Tier3_Design/prelude_break_plan.md) was retired by the operator's ear on 2026-09-16. "
         f"Name a built contract in the genre file.")
 

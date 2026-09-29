@@ -1,5 +1,11 @@
 # VM migration — one engine, one genre at a time
 
+> **Deleted since (K3 of the parts core, address-or-delete).** The holder-side driver
+> `realize_dialogue.py` (`run_dialogue`, `dialogue_notes`), `realize_carrier.advance_carrier` and
+> `CarrierToken.swap`/`.boundary`, and the derivation ledger (`planner/material_ledger.py`,
+> `derivation_pool/_scheduler/_regions.py`) were test-only and were deleted; every reference to them
+> below is the record.
+
 **Status: COMPLETE (2026-08-14) — the VM is the one engine; `src/figuration/` is gone.** Operator ruling
 2026-08-07: *"build vm and excise figuration"*, finished 2026-08-14 under the ruling *"migrate the
 [chromatic] probe to the VM and finish the migration completely"*. The prelude and the invention render
@@ -1330,7 +1336,7 @@ row is corrected in #0294 rather than edited here, since a paired session owns i
     relief schedule** (it takes no rng), so every spec it makes would be refused by
     `spun_elaboration`. Harmless today: its model (`prelude_derivation`) was deleted at T1 and its
     only remaining callers are two tests that never render. It is orphan plumbing of the same class
-    as items 1 and 2 -- *dies with its readers*, and the refusal is a correct detector meeting a
+    as items 1 and 2 -- *dies with its readers* (it did: deleted at the parts core's K3), and the refusal is a correct detector meeting a
     dead producer, not a new defect.
 15. **`src/common/domain_plan.py` is 8 statements OVER the M008 cap before anything is added**
     (88 at `694f5d1b`, cap 80), so **any new `FigurationSpec` field is blocked by the pre-commit

@@ -221,9 +221,11 @@ consort, per instrument and house-wide); the *timing* is the composition's.
 > contrapuntal-function model was excised at `86f059ca` (2026-06-28): `FunctionSchedule`, the
 > plan's `function_schedule` field and `data/texture/*.yaml` are gone, and its design doc
 > `contrapuntal_function_model.md` (cited below) was retired at `6d27e2b8`. The lead timeline is
-> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:15`, called from `src/mix/resolve.py:106`):
-> a phrase's leader is the lead voice of the most recent subject entry, voice 0 when the plan has
-> no entries; `LeadSchedule` stayed. Read every `FunctionSchedule` / `function_schedule` mention
+> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:15`, chosen by `src/mix/resolve.py`'s `_timeline`):
+> a phrase's leader is the lead voice of the most recent subject entry. A plan with no entries reads
+> its owner schedule (`owner_timeline`) or else its figuration carriers (`carrier_timeline`) instead;
+> the old "voice 0 when the plan has no entries" default is refused since the parts core's K3
+> (nvoice_parts.md S80, A26; render_mix.md §4.1). `LeadSchedule` stayed. Read every `FunctionSchedule` / `function_schedule` mention
 > in this file (§4, §5, §8, §9) as the as-built record, not the live path.
 
 The pivot of the whole model, and it **already exists**. The composition is the

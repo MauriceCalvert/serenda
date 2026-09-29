@@ -12,6 +12,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import FormalPlan, ResolvedBrief
+from common.domain_formation import Formation
 from composition_model.device_schedule_geometry import (
     grammar_for,
     key_journey,
@@ -29,10 +30,11 @@ from tracer import Tracer
 
 def emit_plan_tree(
     *, brief: ResolvedBrief, plan: FormalPlan, counts: dict[int, SpanTally],
-    bar_length: Fraction, tracer: Tracer,
+    bar_length: Fraction, tracer: Tracer, formation: Formation,
 ) -> None:
     """Build the single indented .trace tree from the frozen plan + the render tally and hand
-    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey."""
+    it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey; the leaves name the
+    parts by *formation*'s words."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
     total_bars = piece_total_bars(plan=plan)
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
@@ -54,6 +56,6 @@ def emit_plan_tree(
         cadence=max(plan.cadences, key=lambda c: c.bar), counts=counts,
         voice_count=plan.voice_count, bar_length=bar_length,
         break_plan=planned_break(brief=brief, total_bars=total_bars, blocks=blocks),
-        owner_schedule=plan.owner_schedule,
+        owner_schedule=plan.owner_schedule, formation=formation,
     )
     tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs))

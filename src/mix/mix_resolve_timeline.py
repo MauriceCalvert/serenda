@@ -20,12 +20,15 @@ def lead_timeline(
     """The lead timeline (spec section 4.1): ``(span_lo, span_hi, leader)`` per
     phrase. The leader of a phrase is the lead voice of the most recent subject
     ENTRY -- the foreground follows whoever last took the subject (#0108: track
-    the active material, not a fixed function-lead). A subject-free genre names
-    no entries, so voice 0 (the figural top) leads -- the historical static
-    default. The outright subject-statement exemption is added on top in
-    ``resolve_mix_plan`` (``entry_lead_intervals``)."""
-    if not entries:
-        return [(lo, hi, 0) for lo, hi, _cad in phrase_grid]
+    the active material, not a fixed function-lead). A plan with no entries is
+    refused: a figure's leader is read from the owner schedule or the spans' carriers
+    (``mix_resolve_carrier``), never defaulted to voice 0 (nvoice_parts.md A26). The
+    outright subject-statement exemption is added on top in ``resolve_mix_plan``
+    (``entry_lead_intervals``)."""
+    assert entries, (
+        "the lead timeline reads subject ENTRIES and this plan publishes none: a Form with an owner schedule "
+        "reads it (mix_resolve_carrier.owner_timeline), one with figurations their carriers (carrier_timeline); "
+        "no Form's leader defaults to voice 0 (nvoice_parts.md A26)")
     starts: list[tuple[Fraction, int]] = sorted(
         ((e.bar - 1) * bar_length, e.lead_voice) for e in entries
     )

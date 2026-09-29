@@ -206,14 +206,15 @@ def a_figuration_spec(
     *, start_bar: int = 1, bars: int = 2, from_key: str = "C", lead_voice: int = 0,
     progression: tuple[int, ...] | None = None,
     gait_variant: GaitVariant | None = None,
-    lead_role: str = "soprano",
+    lead_part: int | None = None,
 ) -> FigurationSpec:
-    """A two-bar prelude figuration span over a tonic-only progression."""
+    """A two-bar prelude figuration span over a tonic-only progression, led by *lead_part* (None: the top seat,
+    as on a Form that plans no owner schedule)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=lead_voice,
         progression=progression if progression is not None else tuple([1] * bars),
         gait_variant=gait_variant,
-        lead_role=lead_role,
+        lead_part=lead_part,
     )
 
 

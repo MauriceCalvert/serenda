@@ -13,8 +13,8 @@ stream (formal_planner makes the stream fresh and the phrased body is its first 
 A RE-DERIVATION MUST PROVE ITSELF, so three self-checks are ASSERTED on every plan: (a) the blocks tile exactly
 the bars the plan's figuration spans cover; (b) every figuration span lies inside exactly one block; (c) the
 re-derived owner schedule IS the one the plan carries (`FormalPlan.owner_schedule`), turn for turn, owner and
-cause, over exactly the blocks' bars (`verify_schedule`), and every figuration bar's lead role is the schedule's
-owner there (`verify_blocks`). (c) covers EVERY body bar and EVERY cause -- the swap turns, the migration run, a
+cause, over exactly the blocks' bars (`verify_schedule`), and every figuration bar's lead part is the schedule's
+owner there (`verify_blocks`, both stated in the census's role words). (c) covers EVERY body bar and EVERY cause -- the swap turns, the migration run, a
 D.solo's drawn register, a develop rosalia, a plain spin and a pedal -- not the swap blocks alone. A failing
 check stops the census: the blocks the items would read are not the plan's.
 
@@ -46,7 +46,7 @@ from typing import Mapping, Sequence
 
 from common.constants import SEED_CONTENT_VARIANT_SALT
 from common.domain import FigurationSpec
-from common.domain_owner_schedule import OwnerSchedule, lead_role_of
+from common.domain_owner_schedule import OwnerSchedule
 from common.formation_binding import load_default_binding
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_geometry import recipes, tiled_blocks
@@ -62,11 +62,11 @@ from planner.device_schedule_owner import migrated, plan_owner_schedule, press_b
 from planner.owner_clock import owner_parts, two_voice_clock
 
 Block = tuple[int, int, str]   # (start_bar, bars, device), as tiled_blocks and plan_break state it
-# The census's two-part view: the default binding's rotation (first part, foundation) and each part's lead role
-# (`domain_owner_schedule.lead_role_of`), the vocabulary HEAD's N=2 spans and this census speak.
+# The census's two-part view: the default binding's rotation (first part, foundation) and each part's word, the
+# formation's `label:` (soprano / bass on every two-part formation), the role vocabulary this census speaks.
 _FORMATION = load_default_binding(voice_count=2).formation
 _ROTATION: tuple[int, int] = (_FORMATION.first_in_order(), _FORMATION.foundation())
-_LABELS: dict[int, str] = {part: lead_role_of(part=part, formation=_FORMATION) for part in _ROTATION}
+LEAD_LABELS: dict[int, str] = {part: _FORMATION.label_of(part) for part in _ROTATION}
 
 
 @dataclass(frozen=True)
@@ -154,7 +154,7 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
 
 def owner_roles(schedule: OwnerSchedule) -> dict[int, str]:
     """bar -> the schedule's owner as its lead role, for every bar it owns."""
-    return {bar: _LABELS[t.owner] for t in schedule.turns for bar in range(t.start, t.start + t.bars)}
+    return {bar: LEAD_LABELS[t.owner] for t in schedule.turns for bar in range(t.start, t.start + t.bars)}
 
 
 def block_roles(*, start: int, bars: int, swap: int | None, halve_from: int | None,
@@ -168,7 +168,7 @@ def block_roles(*, start: int, bars: int, swap: int | None, halve_from: int | No
     parts = [_ROTATION[0]] * bars if swap is None else swap_roles(
         bars=bars, swap=swap, start_bar=start, halve_from=halve_from, ratio=clock.ratio, coprime=clock.coprime,
         rotation=_ROTATION)
-    return [_LABELS[_ROTATION[1]] if migrated(bar=start + i, migration=migration) else _LABELS[part]
+    return [LEAD_LABELS[_ROTATION[1]] if migrated(bar=start + i, migration=migration) else LEAD_LABELS[part]
             for i, part in enumerate(parts)]
 
 
@@ -196,9 +196,9 @@ def verify_blocks(*, blocks: Sequence[Block], figurations: Sequence[FigurationSp
                   planned: Mapping[int, str]) -> int:
     """Self-checks (a), (b), and (c)'s per-bar half over the bars *planned* names, ASSERTED; returns the number
     of bars (c) checked. `device_blocks` hands it the whole owner schedule (every body bar); the trade census
-    its swap-block bars (`planned_roles`)."""
+    its swap-block bars (`planned_roles`). A span's lead part is read in the census's word for it (`LEAD_LABELS`)."""
     block_bars = [b for s, n, _d in blocks for b in range(s, s + n)]
-    role_at = {b: f.lead_role for f in figurations for b in range(f.start_bar, f.start_bar + f.bars)}
+    role_at = {b: LEAD_LABELS[f.lead_part] for f in figurations for b in range(f.start_bar, f.start_bar + f.bars)}
     assert len(block_bars) == len(set(block_bars)), f"verify_blocks: the blocks overlap: {list(blocks)}"
     assert sum(f.bars for f in figurations) == len(role_at), "verify_blocks: the plan's figuration spans overlap"
     assert set(block_bars) == set(role_at), (

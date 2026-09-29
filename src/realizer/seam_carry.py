@@ -17,7 +17,7 @@ Two boundaries read it, and both measure the seam through the shared D013 author
   veto does.
 
 Keyed by VOICE INDEX, not by role. The piece checker reports `parallel_perfect` between voice indices, so at a
-CARRIER SWAP (`spec.lead_role` trades which voice runs the figure) the veto must compare exactly the lines the checker
+CARRIER SWAP (`spec.lead_part` trades which voice runs the figure) the veto must compare exactly the lines the checker
 will -- a role-keyed carry would compare the previous figure with the next figure while the checker compares voice 0
 with voice 0. It replaced two carries at S1.5b R0, byte for byte: the role-keyed VM `SpanCarry` (`realize_seam`) and the
 spun families' two-tail `SpunCarry` (`spun_carry`).

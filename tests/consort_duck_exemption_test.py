@@ -79,7 +79,7 @@ def check_flute_harpsichord_exempts_only_the_flute() -> None:
 def _plan(mix: ConsortMix) -> MixPlan:
     # voice 0 enters at bar 1, the right hand (voice 1) at bar 2, the left hand (voice 2) at bar 3.
     return resolve_mix_plan(mix, phrase_grid=_grid(4),
-                            entries=[_entry(1, 0), _entry(2, 1), _entry(3, 2)], figurations=[],
+                            entries=[_entry(1, 0), _entry(2, 1), _entry(3, 2)], figurations=[], owners=None,
                             bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
 
 
@@ -136,7 +136,7 @@ def check_a_following_voice_sits_its_depth_under_the_leader(stem: str, voice_cou
     _binding, mix = load_consort(stem, voice_count=voice_count)
     entries: list[EntrySpec] = [_entry(bar, (bar - 1) % voice_count) for bar in (1, 2, 3)]
     total: Fraction = Fraction(4)
-    plan: MixPlan = resolve_mix_plan(mix, phrase_grid=_grid(4), entries=entries, figurations=[],
+    plan: MixPlan = resolve_mix_plan(mix, phrase_grid=_grid(4), entries=entries, figurations=[], owners=None,
                                      bar_length=_BAR, tempo_bpm=_TEMPO, total=total)
     for at in (Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(7, 2)):
         leading: list[int] = [v for v in range(voice_count) if plan.is_lead(v, at)]
@@ -163,6 +163,7 @@ def check_a_zero_depth_consort_never_rides(stem: str = "", voice_count: int = 0)
         _binding, mix = load_consort(name, voice_count=count)
         plan: MixPlan = resolve_mix_plan(
             mix, phrase_grid=_grid(4), entries=[_entry(bar, (bar - 1) % count) for bar in (1, 2, 3)], figurations=[],
+            owners=None,
             bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
         for voice in range(count):
             assert {db for _onset, db in plan.level_rides[voice].points} == {0.0}, (name, voice)

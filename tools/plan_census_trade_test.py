@@ -31,6 +31,7 @@ from composition_model import get_model  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
 
 S, B = "soprano", "bass"
+_PART_OF: dict[str, int] = {S: 0, B: 1}   # the lead PART each census role word names on the default binding
 CELL = GestureCell(intervals=(1, -1), durations=(Fraction(1, 8),) * 3)
 PRESS_PIECE = [(1, 8, "D.solo"), (9, 8, "D.trade")]      # 20 bars: press = round(20 * .65) = 13
 REFERENT = {"q10": 0.09, "median": 0.32, "q90": 0.65}
@@ -42,7 +43,7 @@ def _spans(blocks: list[tuple[int, int, str]], *, total_bars: int, contract: str
            migration: tuple[int, int] | None = None) -> list[FigurationSpec]:
     head = blk.planned_roles(blocks=blocks, contract=contract, total_bars=total_bars, migration=migration,
                              clock=HEAD)
-    return [replace(a_figuration_spec(start_bar=bar, bars=1, lead_role=head.get(bar, S)),
+    return [replace(a_figuration_spec(start_bar=bar, bars=1, lead_part=_PART_OF[head.get(bar, S)]),
                     spun_cell=None if device == "D.pedal" else CELL)
             for start, bars, device in blocks for bar in range(start, start + bars)]
 
@@ -86,7 +87,7 @@ def check_a_block_wholly_before_the_press_is_not_affected() -> None:
 
 def check_a_block_list_that_fails_self_check_c_is_refused() -> None:
     spans = _spans(PRESS_PIECE, total_bars=20)
-    spans[10] = replace(spans[10], lead_role=S)    # bar 11 is HEAD's first bass turn
+    spans[10] = replace(spans[10], lead_part=_PART_OF[S])    # bar 11 is HEAD's first bass turn
     with pytest.raises(AssertionError, match=r"verify_blocks \(c\).*11: \('bass', 'soprano'\)"):
         _trade(PRESS_PIECE, total_bars=20, spans=spans)
 

@@ -7,7 +7,7 @@ other plan gives no row, and an arch plan the engine refused gives a row that sa
 
 THE PHASES are re-derived by HEAD's own `_phase_spans`, called as `PreludeArchModel.build_spans` calls it (the
 home key; the body end = the piece total less the final cadence's bars), and PROVED against the plan: the phase
-layout's (start_bar, bars, lead_role) must be the plan's figuration spans one for one (`phase_segments`, an
+layout's (start_bar, bars, lead_part) must be the plan's figuration spans one for one (`phase_segments`, an
 ASSERT -- otherwise the labels would be read off spans the plan does not have). The measurements read the PLAN's
 own specs for the SPIN phases (the stamped register targets, the drawn cell), never the unstamped phase specs.
 
@@ -67,13 +67,13 @@ DIMINISHED_QUALITIES: tuple[str, ...] = tuple(
 def phase_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
                    figurations: Sequence[FigurationSpec]) -> list[tuple[str, FigurationSpec]]:
     """The PLAN's spec for every phase, labelled, once the phase layout is proved to be the plan's spans."""
-    planned = {(fg.start_bar, fg.bars, fg.lead_role): fg for fg in figurations}
-    layout = sorted((fg.start_bar, fg.bars, fg.lead_role) for _label, fg in phases)
+    planned = {(fg.start_bar, fg.bars, fg.lead_part): fg for fg in figurations}
+    layout = sorted((fg.start_bar, fg.bars, fg.lead_part) for _label, fg in phases)
     assert len(planned) == len(figurations) and layout == sorted(planned), (
         f"plan_census_arch: the phase layout {layout} is not the plan's figuration spans "
-        f"{sorted((fg.start_bar, fg.bars, fg.lead_role) for fg in figurations)} -- _phase_spans no longer "
+        f"{sorted((fg.start_bar, fg.bars, fg.lead_part) for fg in figurations)} -- _phase_spans no longer "
         f"builds this plan's spans, so its phase labels cannot be read off them")
-    return [(label, planned[(fg.start_bar, fg.bars, fg.lead_role)]) for label, fg in phases]
+    return [(label, planned[(fg.start_bar, fg.bars, fg.lead_part)]) for label, fg in phases]
 
 
 def plan_phases(*, brief: ResolvedBrief, scoring: Scoring, plan: FormalPlan) -> list[tuple[str, FigurationSpec]]:
@@ -82,8 +82,7 @@ def plan_phases(*, brief: ResolvedBrief, scoring: Scoring, plan: FormalPlan) -> 
     the scored formation."""
     body_end = plan.total_bars - plan.cadences[-1].bars
     turns = _phase_turns(body_end=body_end, parts=owner_parts(texture=brief.texture, scoring=scoring))
-    return phase_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end, turns=turns,
-                                              formation=scoring.formation),
+    return phase_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end, turns=turns),
                           figurations=plan.figurations)
 
 
@@ -143,6 +142,9 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     assert brief is not None and plan is not None and scoring is not None and plan.cadences, (
         f"plan_census_arch: {read.genre} seed {read.seed} reached {DONE} without a brief, a plan with its final "
         f"cadence (the phases end where it starts) and a scoring")
+    assert scoring.formation is not None, (
+        f"plan_census_arch: {read.genre} seed {read.seed}: the scoring carries no formation to name the SPIN "
+        f"segments' lead parts by")
     spin = [spec for label, spec in plan_phases(brief=brief, scoring=scoring, plan=plan) if label == SPIN]
     layout = voice_layout.from_scoring(scoring=scoring)
     bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
@@ -152,7 +154,8 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
             if (row := dim_bar(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar))) is not None]
     return [{"genre": read.genre, "seed": read.seed, "stage_reached": DONE, "key": brief.home_key,
              "metre": f"{brief.metre[0]}/{brief.metre[1]}",
-             "spin_segments": [{"start": s.start_bar, "bars": s.bars, "lead_role": s.lead_role} for s in spin],
+             "spin_segments": [{"start": s.start_bar, "bars": s.bars,
+                                "lead_role": scoring.formation.label_of(s.lead_part)} for s in spin],
              "has_bass_led_spin": bool(bass), "bars": seats,
              "octave_moves": sum(1 for row in seats if row["moves"]), "vii_dim_bars": dims, "vii_dim_count": len(dims)}]
 

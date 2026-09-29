@@ -653,7 +653,8 @@ a stage of this build** (decided under the delegation, §10.6 item 3).
 `OwnerSchedule` (`common/domain_span_texture.py:172-194`) stays the ONE statement of who leads each body bar, and
 why. Changes to `OwnerTurn` (`:163-169`):
 - `owner` becomes a PART INDEX. Today it is asserted to be a member of `FIGURATION_LEAD_ROLES` = {soprano, bass}
-  (`:185-186`; `common/constants_figuration.py:357`).
+  (`:185-186`; `common/constants_figuration.py:357`). (Built at K2; the role set was deleted at K3, when each
+  span came to name its owner as `FigurationSpec.lead_part`.)
 - `co_owner: int | None`: the second running part of a co-run turn (§4.6).
 - `mark: frozenset[str]`: the marks of the hand-off INTO this turn. It is non-empty only where the owner differs
   from the previous turn's owner. A turn that changes only its CAUSE is no hand-off. Turns are maximal by (owner,
@@ -696,7 +697,8 @@ Today they are literals (`device_schedule_owner.py:173-187` [S06]; the device IS
 [S11]; the solo literal [S25]). `first_in_order` is the first part of the FORMATION's part order (`upper` at a
 keyboard) -- defined on the formation, never on the runner it selects, so it is well-defined on a multi-body
 formation. The solo owner keeps its per-piece choice (`solo_lead_role`,
-`composition_model/device_schedule_model.py:278`), mapped to a part through the formation.
+`composition_model/device_schedule_model.py:278`), mapped to a part through the formation (built at K2 as
+`device_schedule_solo.solo_lead_part`).
 
 ### 4.2 WHEN, WHO, HOW LONG: the `rotation` law and the every-part guarantee
 
@@ -1445,7 +1447,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | S51 template soprano = top octave; S53 close soprano/bass = layout top/bass | K6 | the template's two lines map to the first part of the runner body's order and to the foundation |
 | S52 template holds two named lines | stays | template data (§7 branch 7) |
 | S54 periodic drone on `layout.bass` at 52; S55-S57 gait melody at 67, bass 52 | K11 | foundation part; `seat_targets` in the gait data (keyboard identical). The dances are SHELVED: no compose; the gate is the five periodic machinery tests with the witness inside them |
-| S58 `FigurationSpec.lead_voice` pinned 0 | K2 | `lead_part`, the span's owner part |
+| S58 `FigurationSpec.lead_voice` pinned 0; its role word `lead_role` | K3 (`lead_role`), K9 (`lead_voice`) | `lead_part`, the span's owner part, replaced `lead_role` at K3 (None on a Form with no owner schedule, §10.6 item 35); `lead_voice`, the annotation's thematic seat, waits for K9 (S85) |
 | S59-S63 episode lead/follower on the outer pair (S60's pseudo-third burst included), index-0 pull | K10 | the entry/episode plan names its parts from the owner schedule; pulls and proximity only on `order_pairs()` |
 | S64 `is_consort` / `enforce_no_cross` (body by name; scoring-wide, not per pair) | K1 (body), M4 (enforcement per PAIR) | `pair_class` |
 | S65-S68 entry planner by index | K10 | the planned parts; order only within a body |
@@ -1490,7 +1492,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A23 `register_ladder` breath on `voices[0]` | K7 | the breath on the entering part (identical: a figuration walk span has one voice) |
 | A24 the "two-voice hands contract" in every preset | K3 | the contract binds (runner, principal) at any N; `TWO_VOICE_CONTRACTS_BUILT` renamed `CONTRACTS_BUILT` |
 | A25 `gait_bass` refuses a bass at or above the melody (body-blind) | K11 | only for a shared pair (dances are one keyboard body: identical) |
-| A26 mix timeline "voice 0 leads" | K3 | the first owner turn's part (identical at N=2) |
+| A26 mix timeline "voice 0 leads" | K3 | the first owner turn's part (identical at N=2); as built, `lead_timeline` with no entries is refused, since no Form reaches it (§10.6 item 39) |
 | A27 `score_source._register_stable_inner` | K9 | deleted |
 | A28 `mx_measure` upper = voice_number in (1, 3) | K9 | by `staff_of` position (identical at the keyboard) |
 | A29 `consort_descriptor` doc "index top to bottom" | K0 | "index = track = part order" |
@@ -1499,7 +1501,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A32 `SpinFrame` (no caller) | K3 | deleted |
 | A33 `derivation_pool`, `material_ledger` (test-only) | K3 | deleted with their tests |
 | A34 `gait_walk_line` walk window flip (only `_walk_parallel` live) | K11 | dead branches deleted; the live one by body order |
-| A35 `lead_voice=0` literals (`prelude_arch`, `material_ledger`, `chromatic/panel_render`, `canon_engine_model`) | K2 (canon stays, closed) | the owner part |
+| A35 `lead_voice=0` literals (`prelude_arch`, `chromatic/panel_render`, `canon_engine_model`; `material_ledger` deleted at K3, A33) | K9, with S58's `lead_voice` (canon stays, closed) | the owner part |
 | A36 `entry_planner_crossing.py:82-101` lower index = upper | K10 | as S68 |
 | A37 `base.py:257` | K6 | with S02 |
 
@@ -1764,11 +1766,18 @@ or left for him because only his ear or his ruling can settle it.
 | 26 | A consort-less canon of three voices (`canon_compass`'s default branch) | **Refused**, naming the fix: the default binding is two parts (`load_default_binding(voice_count=...)` asserts the count, the voice-count ruling). Every shipped three-voice canon names `harpsichord3`; the compass tests that drove the dead branch at three voices read `harpsichord3` |
 | 27 | K1's witness scope (the round-2 critique's gap: unions cannot see which hand a part rides) | **Widened**: per voice, the whole `Instrument` with `body`/`planning_body`/`stem` masked (name, program, range, tessitura, capability, open strings), the preferences, the body and planning partitions, compass, band, capabilities and the engraved label, over all 20 consorts and the default binding. Result: 0 of 21 differ (harpsichord4 witness-only) |
 | 28 | Is the rotation written as part names (`[upper, lower]`, S4.1) or as selectors? | **Selectors** (`[first_in_order, foundation]`): one preset then serves every formation (duo_2's parts are `line_1`/`line_2`); a part-name rotation would refuse a spun Form off the keyboard. Measured by the new Q1 set SD (prelude, toccata and arch on duo_2 consorts) |
-| 29 | S58/A35: `lead_voice` pinned 0 -> `lead_part` | **Moved to K3**, where the spans become parts. At K2 `FigurationSpec.lead_role` stays the role string: the owner schedule holds parts and `domain_owner_schedule.lead_role_of` maps a part to its role (first part -> soprano, foundation -> bass; any other part refused). `annotation/build_running.py` reads `lead_voice` at 79/80 M008 statements and its value is engraved, so it waits for K9 (S85) |
+| 29 | S58/A35: `lead_voice` pinned 0 -> `lead_part` | **Moved to K3**, where the spans become parts (built there: item 35; `lead_voice` itself waits for K9). At K2 `FigurationSpec.lead_role` stays the role string: the owner schedule holds parts and `domain_owner_schedule.lead_role_of` maps a part to its role (first part -> soprano, foundation -> bass; any other part refused). `annotation/build_running.py` reads `lead_voice` at 79/80 M008 statements and its value is engraved, so it waits for K9 (S85) |
 | 30 | Where the formation reaches the spun Forms | **`Scoring.formation`** (`Formation | None`, set by `scoring_from_formation`): the one carrier that needs no change to the Form ABC. None only for a hand-built test scoring; the spun Forms, `plan_texture` and `owner_parts` refuse it by name. No `.brief` field is added (every `.brief` would move) |
 | 31 | The device ISA's S09/S10 role literals | **The develop assert removed** (the preset's `develop` selector decides). **The pedal guard kept**, reworded: a pedal holds its degree in the bass, so the part running above it is soprano-led; the pedal spec now emits the owner it is handed, never a literal. The ISA takes lead-role strings until K3 |
 | 32 | arch_2v's unread owner and gather keys | **Kept, validated and unread** (definitions.md § Texture Presets states which keys each Form reads): the preset precedent for validated-but-unread keys (population, devices, holders), not #0380's instrument rule |
 | 33 | K2's REPORT tool: which plan does it measure? | The plan mirror's, **proved to be the composed plan**: its owner turns must equal the `.trace`'s turn lines (start, end, runner, cause), or the piece is refused. Marks are measured on the composed notes at the PLANNED hand-offs with the census's own ruler (`nvoice_parts_lead.handoff_marks`) |
+| 34 | How K3 is cut | **Two halves, one Q1 read each.** K3a: the dead code (A32, A33, S77, A15's carrier token, RealizeRoles' and LineRoles' dead fields), A24's rename, `lead_part` (S58) and the mix (S80, A26). K3b: `SpanTexture` over parts and the render, events and lanes reading it (S03, S78, S79; the harvested S2.14). **`partner_side` (S13-S18, S76) moved to K5/K7**: no distinct-body side geometry exists before K7's homes, and on keyboard_2 the body order reproduces today's sides, so building it at K3 would state a rule nothing can yet test. |
+| 35 | What `lead_part` holds on a Form with no owner schedule (periodic, canon, solo line, chromatic panels) | **None**: its figure rides the layout's top seat, as it always has. A default part 0 would state an owner nobody planned. |
+| 36 | How `span_roles` reads a part until SpanRoles retires (K5) | By the SEAT the part occupies (a part index is its voice): the layout's top seat -> the figure on TOP, its bass seat -> BASS; `fig_is_upper` derived as before; an inner part is refused. Identical at every shipped formation. |
+| 37 | What the trace prints for a part | The formation's `label:` (`Formation.label_of`), and its initial on the op line's swap runs: the same bytes at every two-part formation. `TreeInputs`, `emit_plan_tree`, `block_node` and `op_line` carry the formation; the L2s line reads `Scoring.formation`. |
+| 38 | The pedal guard over parts (item 31's) | One owner, never the FOUNDATION (the part that holds the pedal): `realise_device` is handed the formation's foundation. At N=2 the same refusal as soprano-led. |
+| 39 | The mix's lead record (S80, A26) | **The owner schedule for the spun Forms** (`mix_resolve_carrier.owner_timeline`); entries for the imitative Forms; the spans' carriers for the figuration Forms with no owner schedule. A plan with entries AND an owner schedule is refused until a Form plans both (the invention at K10 decides which leads). `lead_timeline` with no entries is refused: no Form reaches it, and its voice-0 default was A26's. Identical on every shipped piece. |
+| 40 | `FigurationSpec.anchor_bar` | **Deleted** with A33's derivation chain, its only writer; `spun_bar` keys the relief on the bar. |
 
 ---
 

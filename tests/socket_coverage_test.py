@@ -1,27 +1,24 @@
 """Coverage for the socket components the follower tests left unexercised (line_engine_socket.md S8).
 
-The audit confirmed walk/tacet/drone, `companion_of` dispatch, `bar_windows`, the follower's `sparse`
-branch, and the `dialogue_notes` render path were built + live-dispatchable but untested. CLAUDE.md
-("write tests for what you build") + S8 ("each engine on the socket ships the E004 quartet") apply
-whether or not a production path consumes them yet. These are hand-built isolation fixtures (ms, no
-pipeline).
+The audit confirmed walk/tacet/drone, `companion_of` dispatch, `bar_windows` and the follower's `sparse`
+branch were built + live-dispatchable but untested. CLAUDE.md ("write tests for what you build") + S8
+("each engine on the socket ships the E004 quartet") apply whether or not a production path consumes
+them yet. These are hand-built isolation fixtures (ms, no pipeline). (The `dialogue_notes` render path
+went with `realize_dialogue`, deleted at the parts core's K3: test-only, address-or-delete.)
 """
 from fractions import Fraction
 
 import pytest
 
 from checker.piece_checker_parallels import find_pair_parallels
-from common.domain import HarmonicGrid, HarmonicSlot, Instrument, Note, Scoring
+from common.domain import HarmonicGrid, HarmonicSlot, Note
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_table import companion_of, drone, tacet
-from realizer.realize_dialogue import dialogue_notes
 from realizer.realize_follower import echo_follower
 from realizer.realize_roles import LineRoles
 from realizer.realize_walk import walk_companion
 from register.chord_window import bar_windows
-
-from tests.socket_fixtures import dialogue_stretch, simple_runner
 
 _HALF = Fraction(1, 2)
 _C = HarmonicSlot(
@@ -31,7 +28,7 @@ _C = HarmonicSlot(
 
 
 def _roles(*, voice: int, is_upper: bool, partner: int) -> LineRoles:
-    return LineRoles(voice=voice, is_upper=is_upper, partner_voices=(partner,), tradeable=True, yields_on_parallel=True)
+    return LineRoles(voice=voice, is_upper=is_upper, partner_voices=(partner,))
 
 
 def _ctx(*, roles: LineRoles, placed: dict, carry: CarrierToken, intensity: str, slot: HarmonicSlot = _C) -> CompanionCtx:
@@ -39,14 +36,6 @@ def _ctx(*, roles: LineRoles, placed: dict, carry: CarrierToken, intensity: str,
         slot=slot, win_start=Fraction(0), win_end=_HALF, roles=roles, placed=placed, carry=carry,
         intensity=intensity,
     )
-
-
-def _hpsd2() -> Scoring:
-    def inst(name):
-        return Instrument(name=name, sounding_low=29, sounding_high=89, written_low=29, written_high=89,
-                          transposition=0, monophonic=False, body="harpsichord", stem="harpsichord",
-                          gm_program=6)
-    return Scoring(assignments={0: inst("rh"), 1: inst("lh")}, preferences={0: "high", 1: "low"})
 
 
 # ---- companion_of dispatch --------------------------------------------------------------
@@ -71,7 +60,7 @@ def check_tacet_is_silent() -> None:
 
 
 def check_drone_holds_the_pinned_low_seat() -> None:
-    carry = CarrierToken(prev_foll=None, prev_lead=None, lead_seat=None, low_seat=43, seam_lead=None, seam_foll=None)
+    carry = CarrierToken(prev_foll=None, prev_lead=None, low_seat=43, seam_lead=None, seam_foll=None)
     ctx = _ctx(roles=_roles(voice=1, is_upper=False, partner=0), placed={0: ()}, carry=carry, intensity="drone")
     notes = drone(ctx)
     assert notes and all(m == 43 for _o, _d, m, _g in notes), "the drone re-strikes the pinned low seat (G2=43)"
@@ -88,7 +77,7 @@ def check_drone_without_a_pinned_seat_is_rejected() -> None:
 def check_walk_seats_a_clean_own_side_chord_tone() -> None:
     # A low walk under a high lead: it must land a C-triad tone BELOW the lead, voice-led from low_seat.
     lead = ((Fraction(0), _HALF, 72, 1),)      # C5 lead
-    carry = CarrierToken(prev_foll=None, prev_lead=None, lead_seat=None, low_seat=48, seam_lead=None, seam_foll=None)
+    carry = CarrierToken(prev_foll=None, prev_lead=None, low_seat=48, seam_lead=None, seam_foll=None)
     ctx = _ctx(roles=_roles(voice=1, is_upper=False, partner=0), placed={0: lead}, carry=carry, intensity="moving")
     notes = walk_companion(ctx)
     assert len(notes) == 1
@@ -103,7 +92,7 @@ def check_walk_rejects_an_over_constrained_register() -> None:
     unison = HarmonicSlot(start=Fraction(0), end=_HALF, local_key="C", function="T", numeral="I", root_pc=0,
                           chord_pcs=frozenset({0}), raised_natural_pcs=frozenset(), is_dominant_prep=False)
     lead = ((Fraction(0), _HALF, 48, 1),)       # C3 lead, having fallen an octave from C4
-    carry = CarrierToken(prev_foll=60, prev_lead=60, lead_seat=60, low_seat=60, seam_lead=60, seam_foll=60)
+    carry = CarrierToken(prev_foll=60, prev_lead=60, low_seat=60, seam_lead=60, seam_foll=60)
     ctx = _ctx(roles=_roles(voice=1, is_upper=False, partner=0), placed={0: lead}, carry=carry, intensity="moving", slot=unison)
     with pytest.raises(AssertionError, match="ParallelUnavoidable"):
         walk_companion(ctx)
@@ -115,7 +104,7 @@ def check_sparse_follower_emits_a_voice_led_dyad() -> None:
     # The lead MOVES within the window (E5 then G5); a sparse follower answers with a 2-note dyad, each
     # note independently voice-led and clean, on its own side (below, since it is the low voice here).
     lead = ((Fraction(0), Fraction(1, 4), 76, 3), (Fraction(1, 4), Fraction(1, 4), 79, 5))
-    carry = CarrierToken(prev_foll=60, prev_lead=72, lead_seat=72, low_seat=60, seam_lead=72, seam_foll=60)
+    carry = CarrierToken(prev_foll=60, prev_lead=72, low_seat=60, seam_lead=72, seam_foll=60)
     ctx = _ctx(roles=_roles(voice=1, is_upper=False, partner=0), placed={0: lead}, carry=carry, intensity="sparse")
     notes = echo_follower(ctx)
     assert len(notes) == 2, f"a sparse follower is a 2-note dyad; got {len(notes)}"
@@ -148,19 +137,3 @@ def check_bar_windows_length_one_is_the_degenerate_whole_bar() -> None:
         chord_pcs=frozenset({0, 4, 7}), raised_natural_pcs=frozenset(), is_dominant_prep=False),))
     windows = bar_windows(bar=2, bar_length=Fraction(1), grid=grid)
     assert len(windows) == 1 and windows[0].win_start == Fraction(1) and windows[0].win_end == Fraction(2)
-
-
-# ---- dialogue_notes render path (parity with render_surface) ----------------------------
-
-def check_dialogue_notes_emits_spelled_in_range_notes() -> None:
-    grid = HarmonicGrid(slots=tuple(
-        dw.window.slot for dw in dialogue_stretch()
-    ))
-    notes, _token = dialogue_notes(
-        windows=dialogue_stretch(), lead_of=simple_runner, scoring=_hpsd2(), harmonic_grid=grid,
-    )
-    assert notes and {n.voice for n in notes} == {0, 1}, "the dialogue emits two spelled voices"
-    assert all(29 <= n.pitch <= 89 for n in notes), "every emitted note is born in the harpsichord compass"
-    high = [n for n in notes if n.voice == 0]
-    low = [n for n in notes if n.voice == 1]
-    assert find_pair_parallels(high, low, 0, 1) == [], "the spelled dialogue carries no parallel perfect"

@@ -8,16 +8,13 @@ running part of a co-run turn (`co_owner`, S4.6: none before A3b) and the marks 
 S4.3: planned from T1, measured and reported at the pre-core genres). `lead_by_bar()` is the one accessor of the
 owner per bar.
 
-Split out of `common.domain_span_texture` (M008; the S2 plan's S2.4 move), which keeps the span textures.
-Until K3 a span still names its lead as a ROLE string (`FigurationSpec.lead_role`, soprano / bass):
-`lead_role_of` is the one bridge from an owner part to that role, by the part's place in the formation.
+Split out of `common.domain_span_texture` (M008; the S2 plan's S2.4 move), which keeps the span textures. A
+span names its owner as `FigurationSpec.lead_part` (K3), the same part.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from common.constants_figuration import FIGURATION_LEAD_BASS, FIGURATION_LEAD_SOPRANO
 from common.constants_texture import HANDOFF_MARKS, OWNER_CAUSES
-from common.domain_formation import Formation
 
 
 @dataclass(frozen=True)
@@ -103,13 +100,3 @@ def of_bars(*, first_bar: int, owners: Sequence[int], causes: Sequence[str]) -> 
         turns.append(OwnerTurn(start=first_bar + i, bars=1, owner=owner, cause=cause))
     return OwnerSchedule(turns=tuple(turns))
 
-
-def lead_role_of(*, part: int, formation: Formation) -> str:
-    """The lead ROLE a span led by owner *part* names until K3 converts the spans to parts: the formation's first
-    part is the soprano-led figure, its foundation the bass-led one (the two-part spun Forms' only owners). Any
-    other part has no role and is refused -- a spun Form over more parts needs K3's part-keyed spans."""
-    roles = {formation.first_in_order(): FIGURATION_LEAD_SOPRANO, formation.foundation(): FIGURATION_LEAD_BASS}
-    assert part in roles and len(roles) == 2, (
-        f"formation {formation.name!r}: owner part {part} has no lead role; a two-part spun Form's owners are its "
-        f"first part and its foundation ({sorted(roles)}), and more parts need part-keyed spans (K3)")
-    return roles[part]

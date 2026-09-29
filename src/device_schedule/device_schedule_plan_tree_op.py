@@ -6,8 +6,8 @@ the frozen realisation. Declarative dispatch by harmony op (A001), no if-chain.
 from __future__ import annotations
 
 from annotation.vocab import voice_full
-from common.constants import FIGURATION_LEAD_SOPRANO
 from common.domain import FigurationSpec
+from common.domain_formation import Formation
 from common.domain_span_texture import SpanTexture
 from common.voice_layout import VoiceLayout, from_present
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
@@ -19,9 +19,17 @@ def _cell_sig(specs: tuple[FigurationSpec, ...]) -> str:
     return f"cell {cell.intervals}" if cell is not None else "cell -"
 
 
-def _op_sequence(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
+def lead_label(*, spec: FigurationSpec, formation: Formation) -> str:
+    """The span's lead part in *formation*'s word for it (`soprano` / `bass` at every two-part formation)."""
+    assert spec.lead_part is not None, (
+        f"the span at bar {spec.start_bar} names no lead part: every device-schedule span is stamped with its "
+        f"owner (device_schedule_device_isa)")
+    return formation.label_of(spec.lead_part)
+
+
+def _op_sequence(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str, formation: Formation) -> str:
     if recipe.swap_period_bars:
-        return (f"{_cell_sig(specs)}  swap {_role_runs(specs)}  "
+        return (f"{_cell_sig(specs)}  swap {_role_runs(specs, formation)}  "
                 f"develop {_develop_runs(specs)}")
     runs: str = _develop_runs(specs) if specs else recipe.develop
     tag: str = " (rosalia)" if recipe.develop in ("descend", "ascend") else ""
@@ -44,12 +52,12 @@ def _bar_runs(specs, *, label) -> str:
     return ", ".join(f"{lab} x{n}" for lab, n in groups)
 
 
-def _role_runs(specs) -> str:
-    """The CARRIER exchange: consecutive bars per lead role (``S`` soprano, ``B`` bass), e.g.
-    ``S x2, B x1, S x2``. The role turns ARE the swap -- and a turn shrinking (``S x2`` -> ``S x1``)
-    is the piece's one structural escalation, the period halving, shown by what ran rather than by
-    a nominal period, now that a turn may be split across develop runs."""
-    return _bar_runs(specs, label=lambda s: "S" if s.lead_role == FIGURATION_LEAD_SOPRANO else "B")
+def _role_runs(specs, formation: Formation) -> str:
+    """The CARRIER exchange: consecutive bars per lead part, by the initial of *formation*'s word for it
+    (``S`` soprano, ``B`` bass), e.g. ``S x2, B x1, S x2``. The turns ARE the swap -- and a turn shrinking
+    (``S x2`` -> ``S x1``) is the piece's one structural escalation, the period halving, shown by what ran
+    rather than by a nominal period, now that a turn may be split across develop runs."""
+    return _bar_runs(specs, label=lambda s: lead_label(spec=s, formation=formation)[0].upper())
 
 
 def _develop_runs(specs) -> str:
@@ -59,11 +67,11 @@ def _develop_runs(specs) -> str:
     return _bar_runs(specs, label=lambda s: s.spun_develop or "state")
 
 
-def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
+def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str, formation: Formation) -> str:
     return f"{_cell_sig(specs)}  develop={recipe.develop}  key {from_key}->{to_key}"
 
 
-def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
+def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str, formation: Formation) -> str:
     """Which voice is TACET is drawn per piece (#0359) and planned: the trace names the voices the
     span's texture seats T (`SpanTexture.tacet_voices`, S1.0 C7; not rendered since S1.4 B1), by the
     texture's own seats, rather than working the silent voice out again; the span is a solo by the
@@ -78,7 +86,7 @@ def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
     return f"{_cell_sig(specs)}  develop={recipe.develop}  solo ({tacet} tacet)"
 
 
-def _op_pedal(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
+def _op_pedal(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str, formation: Formation) -> str:
     return f"pedal {recipe.harmony.degree}^ (bass {recipe.bass_figure}), moving harmony above"
 
 
@@ -89,10 +97,10 @@ _OP_BUILDERS = {
 
 
 def op_line(
-    *, recipe: DeviceRecipe, specs: tuple[FigurationSpec, ...], from_key: str, to_key: str,
+    *, recipe: DeviceRecipe, specs: tuple[FigurationSpec, ...], from_key: str, to_key: str, formation: Formation,
 ) -> str:
-    """The device's op line, dispatched on its harmony op."""
+    """The device's op line, dispatched on its harmony op; a part is named by *formation*'s word for it."""
     builder = _OP_BUILDERS.get(recipe.harmony.op)
     assert builder is not None, (
         f"no op-line builder for harmony op {recipe.harmony.op!r}; add one in plan_tree_op")
-    return builder(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key)
+    return builder(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key, formation=formation)

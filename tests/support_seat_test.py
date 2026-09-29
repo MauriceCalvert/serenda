@@ -75,9 +75,9 @@ def check_where_nothing_clears_the_pick_is_refused() -> None:
 # ---- pair_seats ----------------------------------------------------------------------------------------------
 
 def _spec(*, register_targets: tuple[int, ...], walk_targets: tuple[int, ...] = (),
-          lead_role: str = "soprano") -> FigurationSpec:
+          lead_part: int = 0) -> FigurationSpec:
     """One spun bar; *walk_targets* are stamped as first-window lanes of its walk voice (the plan's walk seats)."""
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role,
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part,
                                      gait_variant=a_variant(register_targets=register_targets)),
                    spun_cell=CELL, figure_family="spun_gesture")
     walk = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring())).walk_voice
@@ -102,9 +102,9 @@ def check_the_render_seat_is_the_shared_function() -> None:
     tonic and a dominant window, soprano-led and bass-led."""
     scoring = a_scoring()
     dominant = a_slot(function="D", numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}))
-    for slot, register_target, lane, lead_role in ((a_slot(), 72, 48, "soprano"), (dominant, 72, 55, "soprano"),
-                                                    (a_slot(), 48, 72, "bass"), (dominant, 48, 67, "bass")):
-        spec = _spec(register_targets=(register_target,), walk_targets=(lane,), lead_role=lead_role)
+    for slot, register_target, lane, lead_part in ((a_slot(), 72, 48, 0), (dominant, 72, 55, 0),
+                                                    (a_slot(), 48, 72, 1), (dominant, 48, 67, 1)):
+        spec = _spec(register_targets=(register_target,), walk_targets=(lane,), lead_part=lead_part)
         roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         up, down = cell_reach(CELL.intervals)
         frame = _SpanFrame(spec=spec, cell=CELL, roles=roles, pos_midi=_MIDI, up=up, down=down,
@@ -121,35 +121,35 @@ def check_the_support_reads_its_walk_seat_on_either_lead() -> None:
     assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(72,), walk_targets=(48,)))) == (72, 48)
     for lane in (72, 84):
         assert tuple(_MIDI(p) for p in _seats(_spec(register_targets=(48,), walk_targets=(lane,),
-                                                    lead_role="bass"))) == (48, lane)
+                                                    lead_part=1))) == (48, lane)
 
 
-@pytest.mark.parametrize("register_target, lane, lead_role", [
-    (72, 72, "soprano"), (72, 54, "soprano"), (48, 76, "bass"), (48, 48, "bass"),
+@pytest.mark.parametrize("register_target, lane, lead_part", [
+    (72, 72, 0), (72, 54, 0), (48, 76, 1), (48, 48, 1),
 ], ids=["in the figure's octave", "not a root seat", "not a root seat, bass-led", "in the figure's octave, bass-led"])
-def check_a_lane_the_support_cannot_seat_on_is_refused(register_target: int, lane: int, lead_role: str) -> None:
+def check_a_lane_the_support_cannot_seat_on_is_refused(register_target: int, lane: int, lead_part: int) -> None:
     """Must-reject (S1.3): the render seats on the plan's lane, so a lane that is no root seat, or one that does
     not clear the figure, is a plan the walk DP did not prove -- refused by name, never re-seated."""
     with pytest.raises(AssertionError, match=rf"the plan's lane {lane} is not the support seat the render picks"):
-        _seats(_spec(register_targets=(register_target,), walk_targets=(lane,), lead_role=lead_role))
+        _seats(_spec(register_targets=(register_target,), walk_targets=(lane,), lead_part=lead_part))
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_spun_span_with_no_gait_variant_is_refused(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_spun_span_with_no_gait_variant_is_refused(lead_part: int) -> None:
     """Must-reject (S1.1a): the plan-less target is deleted, so a spun span reaching the seat with no gait
     variant names the fix -- the genre's register slice and the lane stamp -- whatever its lead."""
-    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_role=lead_role), spun_cell=CELL,
+    spec = replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part), spun_cell=CELL,
                    figure_family="spun_gesture")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
     with pytest.raises(AssertionError, match=r"no gait variant.*declares `register_slice:`.*stamps the lanes"):
         support_target(spec=spec, roles=roles, bar=1, w=0)
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_spun_span_with_no_lane_door_is_refused(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_spun_span_with_no_lane_door_is_refused(lead_part: int) -> None:
     """Must-reject (S1.1a): a gait variant whose door was never stamped (`lanes` None) is the deleted plan-less
     path -- refused, never aimed at the role target plus the bass-led lift."""
-    spec = _spec(register_targets=(72,), lead_role=lead_role)
+    spec = _spec(register_targets=(72,), lead_part=lead_part)
     assert spec.gait_variant is not None and spec.gait_variant.lanes is None, "fixture: an unstamped door"
     with pytest.raises(AssertionError, match=r"no lane door \(lanes None\).*declares `register_slice:`"):
         _seats(spec)

@@ -98,7 +98,7 @@ def check_no_voice_crossing_in_any_accompanied_figuration_bar() -> None:
             kept: int = span_roles(spec=fg, layout=voice_layout.from_scoring(scoring=r.scoring)).fig_voice
             sounding = {0: up, 1: dn}
             assert sounding[kept] and not sounding[1 - kept], (
-                f"bar {bar} is a D.solo bar on a {fg.lead_role}-led span, so the FIGURE's "
+                f"bar {bar} is a D.solo bar on a span led by part {fg.lead_part}, so the FIGURE's "
                 f"voice {kept} must sound alone; got {len(up)} v0 / {len(dn)} v1 -- keeping "
                 f"the other voice would strand the walk (#0359)"
             )

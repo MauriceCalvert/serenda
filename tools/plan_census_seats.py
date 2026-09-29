@@ -127,8 +127,10 @@ def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | 
 def span_rows(*, read: PlanRead, spec: FigurationSpec) -> list[dict[str, object]]:
     """Every chord window of every bar of one spun span whose walk sounds, seated by `pair_seats` exactly as
     `spun_gesture._seat`."""
-    assert read.scoring is not None and read.plan is not None and spec.spun_cell is not None, (
-        f"span_rows: {read.genre} seed {read.seed} span at bar {spec.start_bar} has no scoring, plan or cell")
+    assert read.scoring is not None and read.scoring.formation is not None and read.plan is not None and (
+        spec.spun_cell is not None), (
+        f"span_rows: {read.genre} seed {read.seed} span at bar {spec.start_bar} has no scoring (from its "
+        f"formation), plan or cell")
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=read.scoring))
     (up, down), pos = cell_reach(spec.spun_cell.intervals), key_pos_midi(spec.from_key)
     fig_inst, sup_inst = read.scoring.assignments[roles.fig_voice], read.scoring.assignments[roles.walk_voice]
@@ -143,7 +145,7 @@ def span_rows(*, read: PlanRead, spec: FigurationSpec) -> list[dict[str, object]
             seats = support_seats(slot=win.slot, frame_key=spec.from_key, sup_inst=sup_inst, bar=bar)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),
                          "span_start": spec.start_bar, "figure_family": spec.figure_family,
-                         "lead_role": spec.lead_role, "seat_source": source,
+                         "lead_role": read.scoring.formation.label_of(roles.fig_voice), "seat_source": source,
                          **window_row(window=w, bar=bar, fig_root=pos(fig_base), head_seat=pos(sup_base), seats=seats,
                                       planned_fig_root=planned[bar - 1] if planned else None, target=target,
                                       fig_is_upper=roles.fig_is_upper)})

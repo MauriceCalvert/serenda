@@ -185,7 +185,9 @@ guarantees the pin:
 4. **Sequence transposition fix** (#0314).
 5. **Flip the checker to throw.** By this point a `chord_not_stated` is structurally unreachable;
    the throw guards against regression. NOT yet flippable: the weave declines where its guards
-   leave no candidate, `anchor_bar`-keyed spans read their source bar's relief, and sub-bar slots
+   leave no candidate, `anchor_bar`-keyed spans read their source bar's relief (no longer: `anchor_bar`
+   was deleted with its only writer, the derivation prelude's chain, at the parts core's K3, and
+   `spun_bar` keys the relief on the bar itself), and sub-bar slots
    still anchor per bar (the honest ceiling in *The staged build*). The **episode / invention**
    path is the last live `chord_not_stated` class (its sub-bar slots leak the root where the chord-
    stating arpeggio falls through to the grid-blind figure solve) — designed in the companion
@@ -357,7 +359,8 @@ feasibility ladder acting on the rhythm plan: the planner changes the plan, the 
 emits-and-fails.
 
 **Honest ceiling of this stage.** The weave declines (bar unchanged) when no candidate passes its
-guards; a span keyed on `anchor_bar` reads its SOURCE bar's relief, which the filter does not map;
+guards; a span keyed on `anchor_bar` reads its SOURCE bar's relief, which the filter does not map
+(`anchor_bar` is gone since the parts core's K3, so this case with it);
 and sub-bar slots still anchor the figure per bar (§4 subtlety 2). So `chord_not_stated` is driven
 to zero on the measured seeds but is not yet **provably** unreachable — the Stage-5 checker-throw
 stays deferred until the feasibility ladder covers those cases.

@@ -17,7 +17,7 @@ from common.constants_two_voice_contract import (
     CONTRACT_SWAP_DIALOGUE,
 )
 from common.constants_texture import OWNER_CAUSE_SPIN, OWNER_CAUSE_SWAP_TURN
-from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, lead_role_of
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.domain_subject import GestureCell
 from common.formation_load import load_formation
 from device_schedule.device_schedule_contract import (
@@ -31,7 +31,7 @@ from planner.owner_clock import OwnerParts
 # The piece frame the owner planner places the press bar in: round(32 * 0.65) = b21, past both
 # trade fixtures, so neither sees the escalation.
 _TOTAL: int = 32
-# The N=2 owner parts on keyboard_2 (K2): part 0 the first part (soprano-led), part 1 the foundation.
+# The N=2 owner parts on keyboard_2 (K2): part 0 the first part (the soprano), part 1 the foundation.
 _FORMATION = load_formation("keyboard_2")
 _PARTS: OwnerParts = OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)
 
@@ -47,10 +47,9 @@ def _trade_owners(*, bars: int, contract: str) -> OwnerSchedule:
         total_bars=_TOTAL, migration=None, solo_part=0, parts=_PARTS, seed=1)
 
 
-def _lead_roles(schedule: OwnerSchedule, *, bars: int) -> tuple[str, ...]:
-    """The schedule's owner parts over b1..*bars* as the lead roles the device ISA reads (as the model hands
-    them, `lead_role_of` on the piece's formation)."""
-    return tuple(lead_role_of(part=p, formation=_FORMATION) for p in schedule.owners(start=1, bars=bars))
+def _owners(schedule: OwnerSchedule, *, bars: int) -> tuple[int, ...]:
+    """The schedule's owner parts over b1..*bars*: what the device ISA runs, as the model hands them (K3)."""
+    return schedule.owners(start=1, bars=bars)
 
 
 def check_swap_dialogue_keeps_the_recipe_answers():
@@ -81,9 +80,10 @@ def check_a_trade_under_the_fixed_contract_keeps_its_develop_plan_but_never_hand
     plan = ("state", "state", "descend", "descend", "state", "ascend")
     specs = realise_device(
         recipe=r.device("D.trade"), start_bar=1, bars=6, key="C", cell=_cell(),
-        progression=(1, 4, 5, 6, 2, 5), owners=_lead_roles(schedule, bars=6), develop_plan=plan,
+        progression=(1, 4, 5, 6, 2, 5), owners=_owners(schedule, bars=6), foundation=_FORMATION.foundation(), develop_plan=plan,
         contract=CONTRACT_FIXED_LEAPING_BASS)
-    assert all(s.lead_role == "soprano" for s in specs), "the fixed division never hands the figure over"
+    assert all(s.lead_part == _FORMATION.first_in_order() for s in specs), (
+        "the fixed division never hands the figure over")
     assert all(s.figure_family == LEAPING_BASS_FAMILY for s in specs)
     assert sum(s.bars for s in specs) == 6
     assert [s.spun_develop for s in specs] == [None, "descend", None, "ascend"], "the develop runs survive"
@@ -96,8 +96,8 @@ def check_a_trade_under_the_swap_dialogue_still_alternates():
         f"the swap dialogue keeps the trade's carrier swap, got {schedule.turns}")
     specs = realise_device(
         recipe=r.device("D.trade"), start_bar=1, bars=4, key="C", cell=_cell(),
-        progression=(1, 4, 5, 6), owners=_lead_roles(schedule, bars=4),
+        progression=(1, 4, 5, 6), owners=_owners(schedule, bars=4), foundation=_FORMATION.foundation(),
         contract=CONTRACT_SWAP_DIALOGUE)
-    roles = [s.lead_role for s in specs]
-    assert roles[0] == "soprano" and any(role == "bass" for role in roles)
+    parts = [s.lead_part for s in specs]
+    assert parts[0] == _FORMATION.first_in_order() and any(p == _FORMATION.foundation() for p in parts)
     assert all(s.figure_family == "spun_dialogue" for s in specs)

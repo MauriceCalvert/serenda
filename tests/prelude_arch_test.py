@@ -33,8 +33,11 @@ from planner.owner_clock import OwnerParts
 from realizer.realize_plan import STATE_SUBJECT, vm_figure_bars
 
 _KEY = "C"
-# The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it.
+# The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it. A
+# span names its owner as that part (K3): _S the first part (the soprano), _B the foundation (the bass).
 _FORMATION = load_formation("keyboard_2")
+_S: int = _FORMATION.first_in_order()
+_B: int = _FORMATION.foundation()
 _PARTS = OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)
 # A body long enough that the spin runs more than one circuit of STATIONS_SPIN, so the
 # tiling's wrap is exercised rather than only its first pass.
@@ -46,8 +49,7 @@ _FIFTH_STEPS_DOWN = 4
 
 
 def _phases(body_end: int = _BODY) -> list[tuple[str, FigurationSpec]]:
-    return _phase_spans(home_key=_KEY, body_end=body_end, turns=_phase_turns(body_end=body_end, parts=_PARTS),
-                        formation=_FORMATION)
+    return _phase_spans(home_key=_KEY, body_end=body_end, turns=_phase_turns(body_end=body_end, parts=_PARTS))
 
 
 def _is_descending_fifth(frm: int, to: int) -> bool:
@@ -78,12 +80,11 @@ class CheckThePhaseBank:
 
     def check_the_SPIN_spans_CARRIER_SWAP_and_alternate(self) -> None:
         """S3.2: the spin trades the figure hand-to-hand every few bars (operator 2026-08-19), so
-        the lead_role ALTERNATES soprano/bass from the first span -- the swaps are what stop the
+        the lead_part ALTERNATES soprano/bass from the first span -- the swaps are what stop the
         spin being one long soprano run. It always trades hands at least once (>= 2 spans)."""
         spins = [fg for name, fg in _phases() if name == "SPIN"]
         assert len(spins) >= 2, "the spin must trade hands at least once"
-        assert [fg.lead_role for fg in spins] == [
-            "soprano" if i % 2 == 0 else "bass" for i in range(len(spins))]
+        assert [fg.lead_part for fg in spins] == [_S if i % 2 == 0 else _B for i in range(len(spins))]
         assert {fg.figure_family for fg in spins} == {"spun_dialogue"}
 
     def check_the_phase_owners_are_the_parts_the_preset_names(self) -> None:
@@ -92,12 +93,11 @@ class CheckThePhaseBank:
         and the first SPIN turn are bass-led and the SPIN alternates bass / soprano, while the pedals keep part 0
         (soprano). Falsifiable against a planner that still wrote the soprano for the HEAD or the first turn."""
         led_low = OwnerParts(rotation=(1, 0), pedal=0, develop=0, spin=0, migration=1)
-        phases = _phase_spans(home_key=_KEY, body_end=_BODY, turns=_phase_turns(body_end=_BODY, parts=led_low),
-                              formation=_FORMATION)
+        phases = _phase_spans(home_key=_KEY, body_end=_BODY, turns=_phase_turns(body_end=_BODY, parts=led_low))
         spins = [fg for name, fg in phases if name == "SPIN"]
-        assert phases[0][1].lead_role == "bass", phases[0]
-        assert [fg.lead_role for fg in spins] == ["bass" if i % 2 == 0 else "soprano" for i in range(len(spins))]
-        assert [fg.lead_role for name, fg in phases if name in ("GATHER", "PEDAL")] == ["soprano", "soprano"]
+        assert phases[0][1].lead_part == _B, phases[0]
+        assert [fg.lead_part for fg in spins] == [_B if i % 2 == 0 else _S for i in range(len(spins))]
+        assert [fg.lead_part for name, fg in phases if name in ("GATHER", "PEDAL")] == [_S, _S]
 
     def check_a_long_spin_swaps_more_than_once_and_early(self) -> None:
         """FALSIFIABLE, the operator's ruling (2026-08-19): the lone midpoint swap fell ~13 bars

@@ -55,8 +55,9 @@ def _spun_spec(*, start: int) -> FigurationSpec:
                                    spun_cell=_CELL), scoring=a_scoring())
 
 
-def _pedal_spec(*, start: int, holders: tuple[str, ...], lead: str = "soprano") -> FigurationSpec:
-    spec = a_textured(spec=replace(a_figuration_spec(start_bar=start, bars=len(holders), lead_role=lead),
+def _pedal_spec(*, start: int, holders: tuple[str, ...], lead: int = 0) -> FigurationSpec:
+    """A pedal span led by part *lead* (0 the soprano, 1 the bass on the two-part fixture scoring)."""
+    spec = a_textured(spec=replace(a_figuration_spec(start_bar=start, bars=len(holders), lead_part=lead),
                                    figure_family=FIGURE_FAMILY_PEDAL), scoring=a_scoring())
     assert spec.texture is not None
     return replace(spec, texture=replace(spec.texture, holder_by_bar=holders))
@@ -260,7 +261,7 @@ def check_every_consecutive_pair_is_a_seam_and_only_a_pedal_entry_is_read_furthe
 def check_a_bass_led_pedal_span_is_refused() -> None:
     """The checker names a pair top voice first; a runner below its holder would compare the reads in another
     order, so the instrument refuses it rather than report a false disagreement."""
-    spec = _pedal_spec(start=3, holders=WALKS, lead="bass")
+    spec = _pedal_spec(start=3, holders=WALKS, lead=1)
     piece = _piece(spans=[(_spun_spec(start=1), _spun_notes(close=_OBLIQUE)),
                           (spec, _pedal_notes(start=3, holders=WALKS, runner=_OBLIQUE[2]))])
     with pytest.raises(AssertionError, match="runs v1 BELOW its holder v0"):

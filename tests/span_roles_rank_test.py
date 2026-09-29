@@ -1,19 +1,20 @@
-"""register.span_frame.span_roles, keyed on RANK (prelude_voices.md S10 S1.0 C2, RQ10).
+"""register.span_frame.span_roles, keyed on RANK (prelude_voices.md S10 S1.0 C2, RQ10; nvoice_parts.md K3).
 
-A lead role names the rank the figure rides; the walk takes the other outer rank; the layout
-seats both. Pinned here: the five role values for both leads at N=2 and N=3 (written out by
-hand, not derived through the code under test), the principal rule (the walk is the register
-bass unless the figure is there), the closed role set DERIVED from the rank map, and the refusal
-of a role that names no rank -- at FigurationSpec construction and by span_roles itself.
+A span's lead PART names the rank the figure rides by the seat it occupies (a part index IS its voice); the walk
+takes the other outer rank; the layout seats both. Pinned here: the five role values for both outer leads at
+N=2 and N=3, and for a span with no lead part (a Form that plans no owner schedule: the top seat), written out by
+hand, not derived through the code under test; the principal rule (the walk is the register bass unless the
+figure is there); the closed rank set, one register target per outer rank; and the refusals -- a lead part that
+is no part index at FigurationSpec construction, and a part on no outer seat (an inner part, or one the layout
+does not seat) by span_roles itself.
 """
-import dataclasses
-
 import pytest
 
 from common.constants import (
-    FIGURATION_LEAD_RANK,
-    FIGURATION_LEAD_ROLES,
     FIGURATION_LOWER_TARGET_MIDI,
+    FIGURATION_RANK_BASS,
+    FIGURATION_RANK_TARGET_MIDI,
+    FIGURATION_RANK_TOP,
     FIGURATION_UPPER_TARGET_MIDI,
 )
 from common.testing.dto_builders import a_figuration_spec
@@ -22,41 +23,45 @@ from register.span_frame import SpanRoles, span_roles
 
 _UP: int = FIGURATION_UPPER_TARGET_MIDI
 _LO: int = FIGURATION_LOWER_TARGET_MIDI
+_TOP_LED_2 = SpanRoles(fig_voice=0, walk_voice=1, fig_target=_UP, walk_target=_LO, fig_is_upper=True)
+_TOP_LED_3 = SpanRoles(fig_voice=0, walk_voice=2, fig_target=_UP, walk_target=_LO, fig_is_upper=True)
 
 
-@pytest.mark.parametrize("voices, lead_role, expected", [
-    (2, "soprano", SpanRoles(fig_voice=0, walk_voice=1, fig_target=_UP, walk_target=_LO, fig_is_upper=True)),
-    (2, "bass", SpanRoles(fig_voice=1, walk_voice=0, fig_target=_LO, walk_target=_UP, fig_is_upper=False)),
-    (3, "soprano", SpanRoles(fig_voice=0, walk_voice=2, fig_target=_UP, walk_target=_LO, fig_is_upper=True)),
-    (3, "bass", SpanRoles(fig_voice=2, walk_voice=0, fig_target=_LO, walk_target=_UP, fig_is_upper=False)),
+@pytest.mark.parametrize("voices, lead_part, expected", [
+    (2, 0, _TOP_LED_2),
+    (2, 1, SpanRoles(fig_voice=1, walk_voice=0, fig_target=_LO, walk_target=_UP, fig_is_upper=False)),
+    (2, None, _TOP_LED_2),
+    (3, 0, _TOP_LED_3),
+    (3, 2, SpanRoles(fig_voice=2, walk_voice=0, fig_target=_LO, walk_target=_UP, fig_is_upper=False)),
+    (3, None, _TOP_LED_3),
 ])
-def check_the_roles_resolve_by_rank(voices: int, lead_role: str, expected: SpanRoles) -> None:
-    assert span_roles(spec=a_figuration_spec(lead_role=lead_role), layout=dense(voice_count=voices)) == expected
+def check_the_roles_resolve_by_rank(voices: int, lead_part: int | None, expected: SpanRoles) -> None:
+    assert span_roles(spec=a_figuration_spec(lead_part=lead_part), layout=dense(voice_count=voices)) == expected
 
 
 @pytest.mark.parametrize("voices", [2, 3, 4])
 def check_the_walk_is_the_register_bass_unless_the_figure_is_there(voices: int) -> None:
     layout = dense(voice_count=voices)
-    soprano_led = span_roles(spec=a_figuration_spec(lead_role="soprano"), layout=layout)
-    bass_led = span_roles(spec=a_figuration_spec(lead_role="bass"), layout=layout)
-    assert soprano_led.walk_voice == layout.bass
+    top_led = span_roles(spec=a_figuration_spec(lead_part=layout.top), layout=layout)
+    bass_led = span_roles(spec=a_figuration_spec(lead_part=layout.bass), layout=layout)
+    assert top_led.walk_voice == layout.bass
     assert bass_led.fig_voice == layout.bass and bass_led.walk_voice == layout.top
     inner = set(layout.present) - {layout.top, layout.bass}
-    assert not inner & {soprano_led.fig_voice, soprano_led.walk_voice, bass_led.fig_voice, bass_led.walk_voice}
+    assert not inner & {top_led.fig_voice, top_led.walk_voice, bass_led.fig_voice, bass_led.walk_voice}
 
 
-def check_the_role_set_is_derived_from_the_rank_map() -> None:
-    assert FIGURATION_LEAD_ROLES == frozenset(FIGURATION_LEAD_RANK)
+def check_the_rank_set_is_the_two_outer_ranks_each_with_its_target() -> None:
+    assert FIGURATION_RANK_TARGET_MIDI == {FIGURATION_RANK_TOP: _UP, FIGURATION_RANK_BASS: _LO}
 
 
-def check_a_role_naming_no_rank_is_refused_at_construction() -> None:
-    with pytest.raises(AssertionError, match="lead_role must be one of"):
-        a_figuration_spec(lead_role="alto")
+@pytest.mark.parametrize("lead_part", [-1, "alto", True, 1.0])
+def check_a_lead_part_that_is_no_part_index_is_refused_at_construction(lead_part: object) -> None:
+    with pytest.raises(AssertionError, match="lead_part must be a part index"):
+        a_figuration_spec(lead_part=lead_part)  # type: ignore[arg-type]
 
 
-def check_a_role_naming_no_rank_is_refused_by_span_roles() -> None:
-    spec = a_figuration_spec()
-    object.__setattr__(spec, "lead_role", "alto")      # past the constructor's own guard
-    assert dataclasses.is_dataclass(spec)
-    with pytest.raises(AssertionError, match="names no rank"):
-        span_roles(spec=spec, layout=dense(voice_count=2))
+@pytest.mark.parametrize("voices, lead_part", [(3, 1), (4, 1), (4, 2), (2, 2)])
+def check_a_part_on_no_outer_seat_is_refused_by_span_roles(voices: int, lead_part: int) -> None:
+    """An inner part (N=3's middle, N=4's two), and a part the layout does not seat, name no rank."""
+    with pytest.raises(AssertionError, match="sits on neither outer seat"):
+        span_roles(spec=a_figuration_spec(lead_part=lead_part), layout=dense(voice_count=voices))

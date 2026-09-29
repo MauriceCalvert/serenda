@@ -807,7 +807,7 @@ any other value.
 | `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `toccata_prelude` | [live] |
 | `arch_2v` | prelude_arch | `swap_dialogue` | `even_split` | 2 | `prelude_arch` | [live] |
 
-A preset's `contract` is a BUILT two-voice contract (`TWO_VOICE_CONTRACTS_BUILT`,
+A preset's `contract` is a BUILT two-voice contract (`CONTRACTS_BUILT`,
 `common/constants_two_voice_contract.py`): `swap_dialogue` or `fixed_leaping_bass`.
 `interlocked_bass_engine` is in the alphabet and refused (built and retired by ear 2026-09-16).
 

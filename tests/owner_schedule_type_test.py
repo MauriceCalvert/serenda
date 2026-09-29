@@ -5,15 +5,17 @@ here it must REJECT (E007), beside the valid schedule it must round-trip.
 
 The owners are PART indices in the formation's part order (K2): 0 is the first part (the soprano-led upper
 part at N=2), 1 the foundation (bass-led). The causes are the closed set `constants_texture.OWNER_CAUSES`,
-the hand-off marks the closed set `constants_texture.HANDOFF_MARKS`. `lead_role_of` is the one bridge from an
-owner part to the lead ROLE a span still names until K3.
+the hand-off marks the closed set `constants_texture.HANDOFF_MARKS`. A span names its owner as the same part
+(`FigurationSpec.lead_part`, K3), which leads from the outer seat it occupies (`register.span_frame.span_roles`).
 """
 import pytest
 
-from common.constants_figuration import FIGURATION_LEAD_BASS, FIGURATION_LEAD_SOPRANO
 from common.constants_texture import HANDOFF_MARKS, OWNER_CAUSES
-from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, lead_role_of, of_bars
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 from common.formation_load import load_formation
+from common.testing.dto_builders import a_figuration_spec
+from common.voice_layout import VoiceLayout, dense
+from register.span_frame import span_roles
 
 _S: int = 0   # the first part (formation part order)
 _B: int = 1   # the foundation at N=2
@@ -106,26 +108,38 @@ def check_of_bars_keeps_a_change_of_cause_as_a_new_turn_under_the_same_owner() -
                                   OwnerTurn(start=9, bars=1, owner=_S, cause=_SWAP)), same_soprano.turns
 
 
-# ---- lead_role_of: the owner part -> the span's lead role, by the part's place in the formation ----------
+# ---- the owner part leads its span from the outer seat it occupies (K3: one part, end to end) -----------
+
+def _fig_voice(*, part: int, layout: VoiceLayout) -> int:
+    """The voice a span led by owner *part* runs its figure on (the span's rank roles)."""
+    return span_roles(spec=a_figuration_spec(lead_part=part), layout=layout).fig_voice
+
 
 @pytest.mark.parametrize("formation", ["keyboard_2", "duo_2"])
-def check_lead_role_of_names_the_first_part_soprano_and_the_foundation_bass(formation: str) -> None:
-    """On a two-part formation the first part leads the soprano-led figure and the foundation the bass-led
-    one -- read off the formation (`first_in_order`, `foundation`), never off the index alone."""
+def check_the_first_part_leads_from_the_top_and_the_foundation_from_the_bass(formation: str) -> None:
+    """On a two-part formation the first part's span runs its figure on the TOP seat and the foundation's on
+    the BASS seat -- the parts read off the formation (`first_in_order`, `foundation`), never off the index
+    alone -- and the formation's words for them are the soprano and the bass a trace prints."""
     f = load_formation(formation)
+    layout = dense(voice_count=len(f.parts))
     assert (f.first_in_order(), f.foundation()) == (0, 1), (f.first_in_order(), f.foundation())
-    assert lead_role_of(part=0, formation=f) == FIGURATION_LEAD_SOPRANO
-    assert lead_role_of(part=1, formation=f) == FIGURATION_LEAD_BASS
+    assert _fig_voice(part=f.first_in_order(), layout=layout) == layout.top
+    assert _fig_voice(part=f.foundation(), layout=layout) == layout.bass
+    assert (f.label_of(f.first_in_order()), f.label_of(f.foundation())) == ("soprano", "bass")
 
 
-def check_lead_role_of_refuses_a_part_that_is_neither_first_nor_foundation() -> None:
-    """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2): it has no lead role
-    until K3's part-keyed spans, so it is refused by name rather than guessed."""
+def check_a_part_that_is_neither_first_nor_foundation_leads_no_span() -> None:
+    """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2): it sits on no
+    outer seat, so a span it leads names no rank and is refused by name rather than guessed; the foundation
+    still leads from the bass. The formation names no part past its last."""
     f = load_formation("keyboard_3_rh")
+    layout = dense(voice_count=len(f.parts))
     assert (f.first_in_order(), f.foundation()) == (0, 2), (f.first_in_order(), f.foundation())
-    assert lead_role_of(part=2, formation=f) == FIGURATION_LEAD_BASS, "the foundation still maps"
-    with pytest.raises(AssertionError, match="has no lead role"):
-        lead_role_of(part=1, formation=f)
+    assert _fig_voice(part=f.foundation(), layout=layout) == layout.bass, "the foundation still leads"
+    with pytest.raises(AssertionError, match="sits on neither outer seat"):
+        _fig_voice(part=1, layout=layout)
+    with pytest.raises(AssertionError, match="there is no part 3"):
+        f.label_of(3)
 
 
 # ---- the refusals (E007): each a schedule whose bars disagree about their owner -----------------

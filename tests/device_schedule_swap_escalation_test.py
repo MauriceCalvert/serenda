@@ -27,10 +27,11 @@ from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from planner.device_schedule_owner import plan_owner_schedule
 from planner.owner_clock import OwnerParts
 
-# The N=2 owner parts (K2): the schedule swaps PARTS, part 0 (the first part) and part 1 (the foundation);
-# the ISA reads them as the lead roles the model hands it, written here by hand.
-_PARTS: OwnerParts = OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)
-_ROLE_OF_PART: dict[int, str] = {0: "soprano", 1: "bass"}
+# The N=2 owner parts (K2): the schedule swaps PARTS, part 0 (the first part, the soprano) and part 1 (the
+# foundation, the bass); the ISA runs them as they come (K3).
+_UPPER: int = 0
+_FOUNDATION: int = 1
+_PARTS: OwnerParts = OwnerParts(rotation=(_UPPER, _FOUNDATION), pedal=0, develop=0, spin=0, migration=1)
 # A piece frame wide enough for a long ground block. The shipped 0.65 puts the press at b26.
 _TOTAL: int = 40
 # The block under test: b2-33, so the press falls well inside it.
@@ -56,12 +57,12 @@ def _trade(*, devices: Mapping[str, DeviceRecipe]) -> list[FigurationSpec]:
         total_bars=_TOTAL, migration=None, solo_part=0, parts=_PARTS, seed=_SEED)
     specs = realise_device(recipe=devices["D.trade"], start_bar=_START, bars=_BARS, key="C",
                            cell=_cell(), progression=_progression(_BARS),
-                           owners=tuple(_ROLE_OF_PART[p] for p in schedule.owners(start=_START, bars=_BARS)))
+                           owners=schedule.owners(start=_START, bars=_BARS), foundation=_FOUNDATION)
     # A flat develop (no plan) makes the ISA's (owner, develop) runs exactly the schedule's turns:
-    # it cuts one span per owner turn and computes no role of its own.
-    assert [(s.start_bar, s.bars, s.lead_role) for s in specs] == [
-        (t.start, t.bars, _ROLE_OF_PART[t.owner]) for t in schedule.turns], (
-        f"the ISA must cut one span per owner turn, got {[(s.start_bar, s.bars, s.lead_role) for s in specs]} "
+    # it cuts one span per owner turn and computes no owner of its own.
+    assert [(s.start_bar, s.bars, s.lead_part) for s in specs] == [
+        (t.start, t.bars, t.owner) for t in schedule.turns], (
+        f"the ISA must cut one span per owner turn, got {[(s.start_bar, s.bars, s.lead_part) for s in specs]} "
         f"for the schedule {schedule.turns}")
     assert {t.cause for t in schedule.turns} == {OWNER_CAUSE_SWAP_TURN}, (
         f"every bar of a swap-dialogue trade is a carrier-swap turn, got {schedule.turns}")
@@ -80,15 +81,15 @@ def check_the_swap_period_halves_once_at_the_piece_intensification():
     specs = _trade(devices=load_recipes().devices)
     # The SOPRANO turn is the exchange period (the bass turn is its asymmetric `bass_led_bars`,
     # a fixed 1 here, section 5.17); the escalation HALVES the soprano turn 2 -> 1 at the press.
-    soprano = [(s.start_bar, s.bars) for s in specs if s.lead_role == "soprano"]
+    soprano = [(s.start_bar, s.bars) for s in specs if s.lead_part == _UPPER]
     assert all(n == 2 for b, n in soprano if b < 26), f"before the press the soprano turn is 2: {soprano}"
     assert all(n == 1 for b, n in soprano if b > 26), f"after the press the soprano turn is 1: {soprano}"
     sop_bars = [n for _b, n in soprano]
     changes = sum(1 for a, b in zip(sop_bars, sop_bars[1:]) if a != b)
     assert changes == 1, f"the soprano period must change exactly once, got {changes}: {soprano}"
-    roles = [s.lead_role for s in specs]
-    assert all(a != b for a, b in zip(roles, roles[1:])), (
-        f"the carrier must still alternate across the escalation, got {roles}")
+    leads = [s.lead_part for s in specs]
+    assert all(a != b for a, b in zip(leads, leads[1:])), (
+        f"the carrier must still alternate across the escalation, got {leads}")
 
 
 def check_a_device_with_no_escalation_keeps_one_period():
@@ -102,7 +103,7 @@ def check_a_device_with_no_escalation_keeps_one_period():
     specs = _trade(devices={**r.devices, "D.trade": flat})
     # No escalation: the period is fixed for the whole block -- a soprano turn of the nominal 2, a
     # bass turn of its asymmetric 1 (section 5.17), and never any other value.
-    assert {s.bars for s in specs if s.lead_role == "soprano"} == {2}, (
+    assert {s.bars for s in specs if s.lead_part == _UPPER} == {2}, (
         f"with no escalation every soprano turn is the nominal 2, got {[s.bars for s in specs]}")
-    assert {s.bars for s in specs if s.lead_role == "bass"} == {1}, (
+    assert {s.bars for s in specs if s.lead_part == _FOUNDATION} == {1}, (
         f"the bass turn is a fixed asymmetric 1, got {[s.bars for s in specs]}")

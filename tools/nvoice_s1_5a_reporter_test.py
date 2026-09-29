@@ -44,7 +44,8 @@ from checker.piece_checker_faults import PieceFault  # noqa: E402
 from common.domain import GestureCell, Note  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_cadence_spec, a_figuration_spec, a_grid, a_note, a_plan,  # noqa: E402
-                                         a_scoring, a_slot, a_textured, a_variant)
+                                         a_slot, a_textured, a_variant)
+from common.testing.scoring_builders import a_keyboard_scoring  # noqa: E402
 from composition_model.prelude_arch import PreludeArchModel  # noqa: E402
 from nvoice_plan_population_load import load_plan_population  # noqa: E402
 from nvoice_plan_read import brief_dict  # noqa: E402
@@ -60,16 +61,19 @@ _Q, _H = Fraction(1, 4), Fraction(1, 2)
 _CELL = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
 _GRID = a_grid(slots=tuple(a_slot(start=Fraction(bar), end=Fraction(bar + 1)) for bar in range(4)))
 _REFUSED = {"type": "AssertionError", "message_first_line": "x", "raised_at": "src/x.py:1"}
+# The two-part keyboard (the default binding): a composed piece is scored from its formation, whose words the rows
+# name a span's lead part by, and a rendered spun span names its figure's part by it.
+_SCORING = a_keyboard_scoring()
 
 
 def _piece(*, notes: list[Note], faults: tuple[PieceFault, ...] = (), family: str = "spun_dialogue",
            refusal: dict[str, str] | None = None) -> render_layer.Piece:
     """The fixture piece: *notes* on a two-bar spun span of *family* (bars 1-2) and a close on bars 3-4."""
     spec = a_textured(spec=replace(a_figuration_spec(start_bar=1, bars=2), figure_family=family, spun_cell=_CELL),
-                      scoring=a_scoring())
+                      scoring=_SCORING)
     plan = a_plan(genre="fixture_genre", figurations=[spec], cadences=[a_cadence_spec(bar=4, bars=2)], total_bars=4,
                   harmonic_grid=_GRID)
-    return render_layer.Piece(notes=tuple(notes), faults=faults, trace="", plan=plan, scoring=a_scoring(),
+    return render_layer.Piece(notes=tuple(notes), faults=faults, trace="", plan=plan, scoring=_SCORING,
                               metre=(4, 4), stem="fixture_genre_C_1",
                               tally={1: SpanTally(voices=(1, 1), seed=NO_SEED, companion_label="")},
                               spans={1: tuple(n for n in notes if n.onset < 2)}, refusal=refusal)
@@ -200,11 +204,11 @@ def check_the_lean_reading_finds_the_lean_the_engine_renders() -> None:
     plan = a_plan(genre="fixture_genre", figurations=[spec], total_bars=2, harmonic_grid=_SEED_GRID)
 
     def lean_of(seed_pos: int | None) -> dict[render_layer.LeanKey, tuple[Note, int]]:
-        notes = tuple(_render_spun_suspension_span(spec=spec, scoring=a_scoring(), bar_length=Fraction(1),
+        notes = tuple(_render_spun_suspension_span(spec=spec, scoring=_SCORING, bar_length=Fraction(1),
                                                    metre=(4, 4), harmonic_grid=_SEED_GRID, seed_pos=seed_pos,
                                                    carry=empty_carry(voice_count=2)).notes)
         return render_layer.leans(piece=render_layer.Piece(
-            notes=notes, faults=(), trace="", plan=plan, scoring=a_scoring(), metre=(4, 4), stem=None, tally={},
+            notes=notes, faults=(), trace="", plan=plan, scoring=_SCORING, metre=(4, 4), stem=None, tally={},
             spans={1: notes}, refusal=None))
 
     seeded, unseeded = lean_of(seed_pos=key_midi_pos(key="C")(_D3)), lean_of(seed_pos=None)
@@ -243,10 +247,10 @@ def _joined(*, moves: dict[tuple[int, int], int]) -> render_layer.Piece:
     C3), each (bar, voice) of *moves* re-pitched. The walk v1 is laned 43-55 at bar 3's first window. The start at
     bar 3 is SEEDED where *moves* is non-empty (the threaded piece), else unseeded."""
     lanes = {1: {(3, 0): WindowLane(target=48, lo=43, hi=55, derived=False)}}
-    specs = [a_textured(spec=replace(a_figuration_spec(start_bar=start, bars=2, lead_role=lead,
+    specs = [a_textured(spec=replace(a_figuration_spec(start_bar=start, bars=2, lead_part=lead,
                                                        gait_variant=replace(a_variant(), lanes=lanes)),
-                                     figure_family="spun_dialogue", spun_cell=_CELL), scoring=a_scoring())
-             for start, lead in ((1, "soprano"), (3, "soprano"), (5, "bass"))]
+                                     figure_family="spun_dialogue", spun_cell=_CELL), scoring=_SCORING)
+             for start, lead in ((1, 0), (3, 0), (5, 1))]
     grid = a_grid(slots=tuple(a_slot(start=Fraction(bar), end=Fraction(bar + 1)) for bar in range(8)))
     plan = a_plan(genre="fixture_genre", figurations=specs, cadences=[a_cadence_spec(bar=8, bars=2)], total_bars=8,
                   harmonic_grid=grid)
@@ -254,7 +258,7 @@ def _joined(*, moves: dict[tuple[int, int], int]) -> render_layer.Piece:
              for bar in range(1, 9) for voice in (0, 1)]
     seed = CompanionSeed(decision=SEEDED, pos=21) if moves else NO_SEED
     return render_layer.Piece(
-        notes=tuple(notes), faults=(), trace="", plan=plan, scoring=a_scoring(), metre=(4, 4), stem="fixture_genre_C_1",
+        notes=tuple(notes), faults=(), trace="", plan=plan, scoring=_SCORING, metre=(4, 4), stem="fixture_genre_C_1",
         tally={start: SpanTally(voices=(2, 2), seed=seed if start == 3 else NO_SEED, companion_label="")
                for start in (1, 3, 5)},
         spans={start: tuple(n for n in notes if start - 1 <= n.onset < start + 1) for start in (1, 3, 5)}, refusal=None)

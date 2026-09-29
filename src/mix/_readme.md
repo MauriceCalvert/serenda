@@ -19,8 +19,19 @@ render.
 
 **Resolution**
 
-- `resolve.py` — the resolver: consort + composition → the per-voice render instructions.
-- `mix_resolve_timeline.py` — the lead timeline and the subject-statement exemption.
+- `resolve.py` — the resolver: consort + composition → the per-voice render instructions. Who
+  leads is read from ONE record: subject entries, else the plan's owner schedule, else the
+  figuration spans' carriers; a plan with entries AND an owner schedule is refused
+  (render_mix.md §4.1, nvoice_parts.md S80).
+- `mix_resolve_timeline.py` — the lead timeline from subject entries (a plan with none is refused:
+  no voice-0 default, nvoice_parts.md A26) and the subject-statement exemption.
+- `mix_resolve_carrier.py` — who leads a figure: `owner_timeline` (each owner turn's part, the spun
+  Forms) and `carrier_timeline` (each span's figure seat, the Forms with no owner schedule); both
+  total and gapless.
+- `mix_resolve_reference.py` — the lead reference a following voice ducks against (the duck is a
+  contrast under the leader, render_mix.md §4.3).
+- `balance_house.py` — the house balance numbers (`data/humanisation/balance.yaml`): duck depths and
+  the global seats.
 - `mix_resolve_ride.py` — the per-voice dB level ride.
 - `mix_resolve_intervals.py` — interval algebra over half-open whole-note spans.
 - `mix_resolve_types.py` — the writer-facing data types.

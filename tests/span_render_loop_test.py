@@ -125,10 +125,10 @@ class _Lines(NullTracer):
         self.lines.append(line)
 
 
-def _span(*, start: int, bars: int, lead_role: str = "soprano", solo: bool = False) -> FigurationSpec:
+def _span(*, start: int, bars: int, lead_part: int = 0, solo: bool = False) -> FigurationSpec:
     """A dialogue span with its planned texture: the runner and the principal by the span's rank roles, the
     principal seated T on a solo span -- as the texture planner stamps it."""
-    spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_role=lead_role), figure_family="spun_dialogue",
+    spec = replace(a_figuration_spec(start_bar=start, bars=bars, lead_part=lead_part), figure_family="spun_dialogue",
                    spun_cell=_CELL)
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
     return replace(spec, texture=seated_texture(
@@ -150,18 +150,18 @@ def _render(monkeypatch, *, figurations, leaky: bool = False, thread: bool = Fal
     return rec, notes, counts
 
 
-@pytest.mark.parametrize("lead_role, figure_voice", [("soprano", 0), ("bass", 1)])
+@pytest.mark.parametrize("lead_part, figure_voice", [(0, 0), (1, 1)], ids=["soprano", "bass"])
 def check_a_solo_span_sounds_its_figure_voice_alone_and_a_sounding_span_is_whole(
-        monkeypatch, lead_role: str, figure_voice: int) -> None:
+        monkeypatch, lead_part: int, figure_voice: int) -> None:
     figurations = [
         _span(start=5, bars=3),                                    # no T seat: sounds whole
-        _span(start=3, bars=2, lead_role=lead_role, solo=True),    # a solo span, its principal seated T
+        _span(start=3, bars=2, lead_part=lead_part, solo=True),    # a solo span, its principal seated T
         _span(start=1, bars=2),
     ]
     rec, notes, counts = _render(monkeypatch, figurations=figurations)
     assert rec.rendered == [1, 3, 5], "spans render in bar order"
     solo_voices = {n.voice for n in notes if 2 * _BAR <= n.onset < 4 * _BAR}
-    assert solo_voices == {figure_voice}, f"a {lead_role}-led solo sounds the figure voice {figure_voice} alone"
+    assert solo_voices == {figure_voice}, f"a solo led by part {lead_part} sounds the figure voice {figure_voice} alone"
     whole = [n for n in notes if n.onset >= 4 * _BAR]
     assert len(whole) == 6, "a span seating no voice T sounds whole"
     expected_solo = tuple(2 if v == figure_voice else 0 for v in (0, 1))
@@ -173,7 +173,7 @@ def check_the_seam_carry_threads_span_to_span_from_the_rendered_notes(monkeypatc
     """The first span is handed the EMPTY carry over the PLAN's voices; span k the close of what span k-1 RENDERED,
     built over the plan's voices -- one carry, whatever each span's family reads of it (`seam_carry.spun_prior`,
     seam_carry_test). Must-reject (the 3-voice plan): a loop that builds the carry over a fixed two voices."""
-    figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_role="bass", solo=True), _span(start=5, bars=2)]
+    figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_part=1, solo=True), _span(start=5, bars=2)]
     rec, _notes, _counts = _render(monkeypatch, figurations=figurations, voice_count=voice_count)
     assert rec.carry_in[1] == empty_carry(voice_count=voice_count)
     assert rec.carry_in[3] == ("close", 1, voice_count, (0, 1))
@@ -181,11 +181,11 @@ def check_the_seam_carry_threads_span_to_span_from_the_rendered_notes(monkeypatc
         "the carry into bar 5 must be built from the notes the solo span RENDERED (its runner, voice 1, alone)")
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_span_rendering_a_note_in_a_tacet_voice_is_refused(monkeypatch, lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_span_rendering_a_note_in_a_tacet_voice_is_refused(monkeypatch, lead_part: int) -> None:
     """Must-reject: a stand-in family that renders the pair on a T span (the render-and-drop S1.4 B1 retired) is
     refused by name -- the loop never drops a note, it asserts none lies in a T voice."""
-    figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_role=lead_role, solo=True)]
+    figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_part=lead_part, solo=True)]
     with pytest.raises(AssertionError, match="span at bar 3 rendered notes in voices .* a T seat is never rendered"):
         _render(monkeypatch, figurations=figurations, leaky=True)
 

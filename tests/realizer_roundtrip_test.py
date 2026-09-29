@@ -29,10 +29,7 @@ _C4_POS = next(p for p in range(60) if key_pos_midi("C")(p) == 60)   # the diato
 
 
 def _ctx(recipe: MinedFigureRecipe) -> RealizeCtx:
-    roles = RealizeRoles(
-        pos_midi=key_pos_midi("C"), inst_low=40, inst_high=90,
-        runner_voice=0, holder_voice=1, lead_is_upper=True,
-    )
+    roles = RealizeRoles(pos_midi=key_pos_midi("C"), inst_high=90)
     locus = Locus(phrase_index=0, segment=0, span_start_bar=1, base_subdivision=16, is_minor=False)
     return RealizeCtx(
         recipe=recipe, slot=_C_TONIC, bar_start=Fraction(0), bar_end=Fraction(1), metre=_METRE,

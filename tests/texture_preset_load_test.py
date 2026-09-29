@@ -17,7 +17,7 @@ import yaml
 
 from common.constants import HULL_MIN_POPULATION
 from common.constants_texture import LAW_POPULATION_REFERENCE, OWNER_SELECTORS, PRE_CADENCE_GATHERS, TENURE_LAWS
-from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS, TWO_VOICE_CONTRACTS_BUILT
+from common.constants_two_voice_contract import CONTRACTS, CONTRACTS_BUILT
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from planner import texture_preset_load
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
@@ -382,7 +382,7 @@ def check_clock_rejects_a_reference_beside_rows() -> None:
                      population_rows=tuple(_rows(HULL_MIN_POPULATION)), floor_exception=None, source="probe")
 
 
-@pytest.mark.parametrize("contract", sorted(TWO_VOICE_CONTRACTS - TWO_VOICE_CONTRACTS_BUILT))
+@pytest.mark.parametrize("contract", sorted(CONTRACTS - CONTRACTS_BUILT))
 def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str) -> None:
     """The gate is the BUILT set, not the whole alphabet: a named but unbuilt contract is refused."""
     clock: TextureClock = TextureClock(law="period_pair", population_reference="device_vocabulary",

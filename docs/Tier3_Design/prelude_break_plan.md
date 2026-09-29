@@ -141,7 +141,8 @@ or doubles durations; `stamp_relief_bars` augments a drawn few bars. Nothing els
   ornament, subdivide. Their only callers are `derivation_scheduler.py` / `derivation_pool.py`, whose
   Form `prelude_derivation` was deleted under the D3 roster cull (`composition_model/__init__.py`
   records that `vm_migration.md` S5.6 names the genre line that restores it). Only augment/diminish
-  are live.
+  are live. [Since: B2 made the others live through `cell_derivations`; `ornament`, the derivation
+  modules and `material_ledger.py` were deleted at the parts core's K3, address-or-delete.]
 
 **P3 — Break grammar = one event, one place, when the journey allows it.** `plan_and_sustain_climax`
 diminishes the cell at the far-point block if that block is ≤ 6 bars, ends by 0.75 of the span, sits
@@ -1086,7 +1087,7 @@ a returning chord replaying bar 1 at bar 3, is the engine-wide #0415.
 companion mechanism already carries a per-span cell and splits the ground at slot boundaries
 (`_split_by_slot`). B2 changes WHAT the companion is and WHEN it enters: a DERIVATION of the head
 from the live-able `cell_transforms` verbs (`step_run`, `invert_cell`, `lift_rest`, `drop_anchor`,
-`subdivide_cell`, `ornament_cell`), assigned per journey PHASE — a new phase is a new figure, the
+`subdivide_cell`, `ornament_cell` -- the last never wired, deleted at the parts core's K3), assigned per journey PHASE — a new phase is a new figure, the
 48/94 majority's behaviour — never a per-bar coin and never a weighted `draw_figure` with authored
 weights. The VM's per-run `realize_scale` / `realize_broken_chord` are **not** used: `realize_span`
 delegates a whole span on `state_subject`, its per-bar path seats a pedal pitch and swaps the moving

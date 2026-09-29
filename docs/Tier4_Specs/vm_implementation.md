@@ -852,7 +852,9 @@ harmony agreement is below its floors (§3.1); T0b's dashboard recorded as a dat
   `socket_coverage_test.py` and `socket_fixtures.py` -- its production caller WAS
   `dialogue_model.py`. Wiring `realize_figure` into a socket nothing reaches would be
   untestable preparation; it belongs with **T11**, where an invention's `D.trade` gives it a
-  first real driver and the wiring can be exercised rather than asserted.
+  first real driver and the wiring can be exercised rather than asserted. (No driver came:
+  `realize_dialogue.py`, `socket_fixtures.py` and the dialogue checks were deleted at the parts
+  core's K3, address-or-delete.)
 - The carrier-swap schedule moves to the planner as a drawn parameter. **CLOSED BY T1, and
   nothing was built here.** `dialogue_model.py:95`'s `((bar - 1) // _SWAP_BARS) % 2` died with
   the file. Verified at T7: no swap schedule survives anywhere -- `run_dialogue` reads

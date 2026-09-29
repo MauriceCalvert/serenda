@@ -30,7 +30,7 @@ from realizer.realize_context import Locus  # noqa: E402
 from planner.texture_plan import plan_texture  # noqa: E402
 
 S, B = "soprano", "bass"
-_PART_OF_ROLE: dict[str, int] = {S: 0, B: 1}   # the owner part each lead role is on keyboard_2 (K2)
+_PART_OF_ROLE: dict[str, int] = {S: 0, B: 1}   # the lead / owner part each role word is on keyboard_2 (K2, K3)
 _E = Fraction(1, 8)
 CELL = GestureCell(intervals=(1, 1), durations=(_E, _E, _E))
 OTHER_CELL = GestureCell(intervals=(-1, 2), durations=(_E, _E, _E))
@@ -40,18 +40,21 @@ _SPIN = "spin"
 
 def _spun(start: int, bars: int, *, role: str = S, key: str = "C", cell: GestureCell = CELL,
           family: str = SEQUENCE_DEFAULT_FAMILY, develop: str | None = None) -> FigurationSpec:
-    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars, from_key=key, lead_role=role),
+    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars, from_key=key,
+                                                 lead_part=_PART_OF_ROLE[role]),
                                spun_cell=cell, figure_family=family, spun_develop=develop)
 
 
 def _pedal(start: int, bars: int) -> FigurationSpec:
-    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars), figure_family=FIGURE_FAMILY_PEDAL)
+    """A pedal span, its arpeggio led by the first part (the foundation holds the pedal)."""
+    return dataclasses.replace(a_figuration_spec(start_bar=start, bars=bars, lead_part=_PART_OF_ROLE[S]),
+                               figure_family=FIGURE_FAMILY_PEDAL)
 
 
 def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:
-    """*figs* with their textures planned by production's `plan_texture`, every bar owned by its span's lead's
-    PART (K2: part 0 soprano-led, part 1 bass-led on keyboard_2, the formation the scoring carries)."""
-    leads = [_PART_OF_ROLE[f.lead_role] for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
+    """*figs* with their textures planned by production's `plan_texture`, every bar owned by its span's lead
+    PART (K3: the span's lead IS its bars' owner; part 0 the soprano, part 1 the bass on keyboard_2)."""
+    leads = [f.lead_part for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
     owners = of_bars(first_bar=min(f.start_bar for f in figs), owners=leads, causes=[_SPIN] * len(leads))
     scoring = dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
     return plan_texture(figurations=figs, owners=owners, scoring=scoring, base_subdivision=SUBDIVISION)

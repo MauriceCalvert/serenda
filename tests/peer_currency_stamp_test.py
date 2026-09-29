@@ -21,7 +21,7 @@ _EIGHTHS = GestureCell(intervals=(2, -1, 2), durations=(_E,) * 4)
 def _span(*, start: int, bars: int, cell: GestureCell,
           family: str = "spun_dialogue") -> FigurationSpec:
     return FigurationSpec(start_bar=start, bars=bars, from_key="C", lead_voice=0,
-                          progression=(1,) * bars, figure_family=family, lead_role="soprano",
+                          progression=(1,) * bars, figure_family=family, lead_part=0,
                           spun_cell=cell, elaborate=True)
 
 

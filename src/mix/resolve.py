@@ -26,11 +26,12 @@ here so the whole resolver surface stays importable from ``mix.resolve``.
 from fractions import Fraction
 
 from common.domain import EntrySpec
+from common.domain_owner_schedule import OwnerSchedule
 from common.domain_plan_figuration import FigurationSpec
 from mix.consort import Balance, ConsortMix
 from mix.instrument_mix import InstrumentMix
 from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
-from mix.mix_resolve_carrier import carrier_timeline
+from mix.mix_resolve_carrier import carrier_timeline, owner_timeline
 from mix.mix_resolve_reference import ride_runs
 from mix.mix_resolve_ride import (
     _MIN_RAMP_WHOLE,
@@ -56,6 +57,7 @@ __all__ = [
     "_ramp_whole",
     "_subtract_intervals",
     "carrier_timeline",
+    "owner_timeline",
     "ride_runs",
     "_voice_lead_spans",
     "entry_lead_intervals",
@@ -91,12 +93,31 @@ def static_mix_plan(
     return MixPlan(voices=voices, duck=consort_mix.balance.duck)
 
 
+def _timeline(
+    *, entries: list[EntrySpec], figurations: list[FigurationSpec], owners: "OwnerSchedule | None",
+    phrase_grid: list[tuple[Fraction, Fraction, bool]], bar_length: Fraction, total: Fraction, voice_count: int,
+) -> list[tuple[Fraction, Fraction, int]]:
+    """Who leads, from whichever record the model publishes: subject ENTRIES (the imitative model), else the
+    spun Forms' OWNER SCHEDULE (S80), else the figuration spans' CARRIER roles (#0483 -- a figuration model
+    publishes no entries, and reading only entries left the whole prelude line leading with voice 0). A plan
+    publishing entries AND an owner schedule is refused: which record leads is not yet decided."""
+    assert owners is None or not entries, (
+        "the plan publishes subject entries AND an owner schedule, but the mix's lead timeline reads one record; "
+        "decide which leads (nvoice_parts.md S80) before a Form plans both")
+    if owners is not None:
+        return owner_timeline(owners, bar_length=bar_length, total=total)
+    if figurations and not entries:
+        return carrier_timeline(figurations, bar_length=bar_length, total=total, voice_count=voice_count)
+    return lead_timeline(entries, phrase_grid, bar_length)
+
+
 def resolve_mix_plan(
     consort_mix: ConsortMix,
     *,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     entries: list[EntrySpec],
     figurations: list[FigurationSpec],
+    owners: "OwnerSchedule | None",
     bar_length: Fraction,
     tempo_bpm: int,
     total: Fraction,
@@ -104,7 +125,8 @@ def resolve_mix_plan(
     """The M3 resolver (spec section 4): build each voice's LEAD spans from the
     lead timeline (the most-recent subject entry per phrase) plus the
     subject-statement exemption -- or, for a model that publishes figurations instead of entries,
-    from the carrier role its devices scheduled (``mix.mix_resolve_carrier``, #0483) -- and its dB
+    from the part its owner schedule names, else its spans' carrier (``mix.mix_resolve_carrier``, #0483,
+    nvoice_parts.md S80) -- and its dB
     level ride. The duck follows whoever
     holds the material -- the structural, time-varying balance the operator asked
     for. A voice the consort marks ``duck: false`` leads over the whole piece instead
@@ -113,14 +135,9 @@ def resolve_mix_plan(
     to an authored absolute level (``mix.mix_resolve_reference``, operator ruling
     2026-09-18). Pure (deterministic past the A005 boundary, section 6)."""
     assert total > 0, f"resolve_mix_plan: total must be > 0, got {total}"
-    # Who leads comes from whichever record the model publishes: subject ENTRIES (the imitative
-    # model), else the figuration spans' CARRIER roles (#0483 -- a figuration model publishes no
-    # entries, and reading only entries left the whole prelude line leading with voice 0).
-    timeline: list[tuple[Fraction, Fraction, int]] = (
-        carrier_timeline(figurations, bar_length=bar_length, total=total,
-                         voice_count=len(consort_mix.mixes))
-        if figurations and not entries
-        else lead_timeline(entries, phrase_grid, bar_length))
+    timeline: list[tuple[Fraction, Fraction, int]] = _timeline(
+        entries=entries, figurations=figurations, owners=owners, phrase_grid=phrase_grid,
+        bar_length=bar_length, total=total, voice_count=len(consort_mix.mixes))
     exempt_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = (
         entry_lead_intervals(entries, bar_length))
     # The union of every voice's subject statements: where ANY voice speaks the

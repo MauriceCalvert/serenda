@@ -5,7 +5,10 @@
 > (`src/figuration/fortspinnung/`) it folds in were both deleted in the VM migration (commit 2bf281de),
 > and the bar-tiled figuration family with them. The `device_schedule` VM is now the single note-making
 > spine. Read the "Fortspinnung tower" / `figuration/fortspinnung/` references below as deleted code;
-> kept as design record.
+> kept as design record. The socket's own test-only remnants went at the parts core's K3
+> (address-or-delete): the dialogue driver (`realize_dialogue.py`), `advance_carrier`,
+> `CarrierToken.swap`/`.boundary` and its `lead_seat`, and `LineRoles.tradeable`/`.yields_on_parallel`.
+> `LineRoles`, `CarrierToken`, the companion table and the follower stay.
 
 Status: DESIGN (E001 — full end-to-end design before code; E002 — interfaces frozen here).
 No code in this document.

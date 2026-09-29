@@ -25,7 +25,7 @@ from realizer.realize_emit import _keyed
 
 _SPEC = FigurationSpec(
     start_bar=1, bars=2, from_key="G", lead_voice=0, progression=(1, 5),
-    figure_family="pedal", lead_role="soprano", pedal_degree=5,
+    figure_family="pedal", lead_part=0, pedal_degree=5,
 )
 
 # A two-bar grid with a key-area SEAM at bar 2: bar 1 is in the span frame G, bar 2 tonicises D.

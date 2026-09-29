@@ -55,12 +55,12 @@ def _grid() -> HarmonicGrid:
 Setup = tuple[Scoring, list[FigurationSpec], RegisterFrame, tuple[RegisterEvent, ...]]
 
 
-def _setup(*, lead_role: str = "soprano") -> Setup:
+def _setup(*, lead_part: int = 0) -> Setup:
     scoring = a_scoring()
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
                                            progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=a_variant(),
-                                           lead_role=lead_role), scoring=scoring)]
+                                           lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
                              total_bars=_TOTAL, bar_length=_BL)
@@ -97,10 +97,10 @@ def _render_picks(*, script: RegisterScript, setup: Setup) -> dict[tuple[int, in
     return picks
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_split_bar_states_the_render_seat_of_its_later_window(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_split_bar_states_the_render_seat_of_its_later_window(lead_part: int) -> None:
     """Soprano-led (the support below, nearest its aim) and bass-led (above, at or below its aim)."""
-    setup = _setup(lead_role=lead_role)
+    setup = _setup(lead_part=lead_part)
     script = _solve(setup)
     walk = span_roles(spec=setup[1][0], layout=from_scoring(scoring=setup[0])).walk_voice
     assert set(script.later) == {(walk, 2, 1)}, "only the split bar, and only the principal"

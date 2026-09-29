@@ -333,15 +333,17 @@ performed `.mid`.
 - `_write_mid` — `src/exordium/exordium_writer.py:902` — emits the MIDI:
   program changes, note on/off, optional CC curves (dynamic + ducking),
   chord-roll/keyswitch transforms. (Called from `src/driver.py` ≈ 1021.)
-- `resolve_mix_plan` — `src/mix/resolve.py:91` — builds per-voice lead
+- `resolve_mix_plan` — `src/mix/resolve.py:114` — builds per-voice lead
   spans and level rides from the consort, deterministically.
   **Corrected 2026-09-14:** the `function_schedule` parameter was dropped at
   `86f059ca` together with the function model itself. The lead timeline now
-  foregrounds the most-recent subject ENTRY per phrase — voice 0 for
-  subject-free genres — via `lead_timeline`
-  (`src/mix/mix_resolve_timeline.py:15`, called from `resolve.py:106`). That
+  foregrounds the most-recent subject ENTRY per phrase via `lead_timeline`
+  (`src/mix/mix_resolve_timeline.py:15`, chosen by `resolve._timeline`). That
   was the #0108 fix: the duck tracks the active material. The subject-statement
-  exemption is unchanged.
+  exemption is unchanged. Since the parts core's K3 (nvoice_parts.md S80, A26) a
+  plan with no entries reads its owner schedule (`owner_timeline`, the spun Forms)
+  or else its figuration carriers (`carrier_timeline`, `src/mix/mix_resolve_carrier.py`);
+  the old "voice 0 for subject-free genres" default is refused (render_mix.md §4.1).
 - `_apply_played_length` — `src/exordium/exordium_writer.py` —
   reshapes note lengths + lead/duck velocity from articulation labels for any
   consort render (the mix `fill`; not keyswitch-only — operator 2026-07-09).

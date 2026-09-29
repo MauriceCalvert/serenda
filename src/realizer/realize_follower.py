@@ -9,6 +9,9 @@ socket with three reconciliations:
   `echo(3)+smooth(1)` cost ranks ONLY among already-clean candidates, so the follower is a selection
   among legal notes; `find_pair_parallels` is the one hard authority.
 - **Threaded memory is an immutable `CarrierToken` (S4.3),** read from the ctx, advanced by the driver.
+  (The carrier-swap dialogue driver that scheduled and reset it, `realize_dialogue`, was test-only and
+  was deleted at the parts core's K3, address-or-delete; the follower stays bound as the `follower`
+  companion name in `realize_companion_table`.)
 - **The follower is companion-EXEMPT (S4).** It is never fed to `assert_run_realizes`; a held 5/16
   follower has a denominator-16 duration the frame-hold contract (`FRAME_DENOM_MAX=4`) rejects. The
   socket figure-checks only the runner window, exactly as `drone_bar` is exempt today.

@@ -53,11 +53,14 @@ freely.
 
 **The companion / line-engine socket**
 
-- `realize_roles.py` — the line-role model; capabilities are data.
+- `realize_roles.py` — the line-role model: which voice a line writes, its vertical sense, whom
+  it vetoes against.
 - `realize_companion.py`, `realize_companion_ctx.py`, `realize_companion_table.py` — the
   holder voice and its dispatch across drone / follower / walk / tacet.
-- `realize_follower.py`, `realize_carrier.py`, `realize_dialogue.py` — the carrier-swap
-  dialogue: the running figure migrating between voices, with the follower's threaded memory.
+- `realize_follower.py` — the echo follower (bound as the `follower` companion name);
+  `realize_carrier.py` — the companion's threaded memory (`CarrierToken`), which `realize_span`
+  seeds and advances bar to bar. The carrier-swap dialogue driver `realize_dialogue.py` was
+  test-only and was deleted at the parts core's K3.
 - `realize_walk.py` — the walking-bass companion; `realize_degree.py` — the shared degree
   helper.
 - `realize_parallel_filter.py` — the companion's one hard candidate filter: widen or throw.

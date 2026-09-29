@@ -882,7 +882,8 @@ once the genre is mined, corpus-backed (§4.3b). `_DERIVATION_DEFAULT_BARS` is d
 `data/genres/*.yaml` carries `form: prelude_derivation`, so the model is reachable only by an explicit
 `--form prelude_derivation`; nothing composed by genre touches it, and no test constructs the model
 class (`tests/prelude_derivation_test.py` exercises `planner.derivation_scheduler` and
-`planner.material_ledger`, not the model). It is nevertheless registered
+`planner.material_ledger`, not the model; that test and both modules were deleted at the parts
+core's K3, address-or-delete). It is nevertheless registered
 (`composition_model/__init__.py:36`) and carries three planner constants — `_FORM_DEFAULT_MIN_BARS`
 16, `_FORM_DEFAULT_BARS_RANGE` (36, 44), and its debt-set entry — plus a comment recording that the
 operator wants ~40 bars. A model implementing the 2026-07-21 derivation-ledger ruling with no route

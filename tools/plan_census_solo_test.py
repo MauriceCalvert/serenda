@@ -32,6 +32,7 @@ from register.span_frame import span_roles  # noqa: E402
 
 S, B = "soprano", "bass"
 TOP, BASS = 0, 1   # a_scoring's layout: voice 0 is the top seat, voice 1 the bass
+_PART_OF: dict[str, int] = {S: TOP, B: BASS}   # the lead PART each fixture role word names (K3)
 CELL = GestureCell(intervals=(2, -1), durations=(Fraction(1, 8),) * 3)
 TOTAL = 12         # body bars 1-10, the close's cadence 11-12
 WT = (50, 52, 55, 57, 48, 60, 62, 72, 45, 47, 0, 0)   # the walk's DP seat per bar; the cadence has none
@@ -46,7 +47,7 @@ def _plan(runs: tuple[tuple[int, int, str, bool], ...] = RUNS, targets: tuple[in
     unlaned) -- a marked span's walk is tacet and gets none (S1.4 B3), save the bars in *laned_tacet*, the
     register-plan defect the census refuses. Each span carries a texture shaped as the planner's (`a_textured`): a
     spun span a dialogue, an unspun one a pedal (a walk holder every bar)."""
-    spans = [a_figuration_spec(start_bar=start, bars=bars, lead_role=role, gait_variant=a_variant())
+    spans = [a_figuration_spec(start_bar=start, bars=bars, lead_part=_PART_OF[role], gait_variant=a_variant())
              for start, bars, role, _spun in runs]
     spans = [replace(f, spun_cell=CELL) if run[3] else f for f, run in zip(spans, runs)]
     layout = from_scoring(scoring=a_scoring())

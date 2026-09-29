@@ -10,7 +10,7 @@ a hardcoded if-ladder. Each device leaves a signature recoverable from the notes
 gate, device_schedule_roundtrip_test.py):
 
   sequence.down/up : SPIN the invariant cell down/up the fifths (a descending/ascending rosalia)
-  trade            : CARRIER-SWAP -- the figure hands between the voices (alternating lead_role)
+  trade            : CARRIER-SWAP -- the figure hands between the voices (alternating lead_part)
   pedal            : a real HELD pedal degree (bass sustains while the upper arpeggiates)
   solo             : a SINGLE unaccompanied voice (which one is drawn per piece, #0359)
   modulate         : a real KEY CHANGE (the schedule-driven key journey steps here)
@@ -62,7 +62,6 @@ from composition_model.device_schedule_sounding_guard import assert_body_sounds_
 from composition_model.device_schedule_sounding_roots import plan_body_roots
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_solo import solo_lead_part
-from common.domain_owner_schedule import lead_role_of
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
@@ -258,7 +257,7 @@ class DeviceScheduleModel(CompositionModel):
         # carrier swap over the preset's rotation, its halving at the piece's press bar, the break plan's
         # migration and the per-piece D.solo part (#0359, one draw per PIECE, so every solo block commits
         # together), each named by the texture preset's selectors on the piece's formation (nvoice_parts.md
-        # S4.1). The devices read their slice, as lead roles until K3 (lead_role_of); none computes one.
+        # S4.1). The devices read their slice of parts; none computes one.
         assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         owners = plan_owner_schedule(
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
@@ -296,8 +295,8 @@ class DeviceScheduleModel(CompositionModel):
             figurations.extend(realise_device(
                 recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
-                owners=tuple(lead_role_of(part=p, formation=scoring.formation)
-                             for p in owners.owners(start=start, bars=bars)), develop_plan=develop_plan,
+                owners=owners.owners(start=start, bars=bars), foundation=scoring.formation.foundation(),
+                develop_plan=develop_plan,
                 # The piece's two-voice CONTRACT (prelude_break_plan.md B1, a genre preset):
                 # the swap dialogue leaves every device byte-identical.
                 contract=brief.contract,
@@ -388,6 +387,7 @@ class DeviceScheduleModel(CompositionModel):
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             emit_plan_tree(
                 brief=brief, plan=plan, counts=counts, bar_length=bar_length, tracer=tracer,
+                formation=scoring.formation,
             )
         return notes
 

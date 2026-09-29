@@ -34,15 +34,17 @@ from composition_model.device_schedule_geometry import recipes  # noqa: E402
 from planner.device_schedule_owner import plan_owner_schedule  # noqa: E402
 from planner.owner_clock import OwnerParts, two_voice_clock  # noqa: E402
 
-S, B = "soprano", "bass"   # the census's role LABELS (spans' lead roles, `owner_roles`, `block_roles`)
-PS, PB = 0, 1              # the schedule's owner PARTS on the default two-part binding (K2)
+S, B = "soprano", "bass"   # the census's role LABELS (`owner_roles`, `block_roles`, a span's lead in them)
+PS, PB = 0, 1              # the schedule's owner PARTS on the default two-part binding (K2), a span's lead (K3)
+_PART_OF: dict[str, int] = {S: PS, B: PB}
 N2_PARTS = OwnerParts(rotation=(PS, PB), pedal=PS, develop=PS, spin=PS, migration=PB)
 BLOCKS = [(1, 4, "D.trade"), (5, 2, "D.pedal")]
 HEAD = blk.head_clock(devices=recipes().devices)
 
 
 def _spans(*runs: tuple[int, int, str]) -> list:
-    return [a_figuration_spec(start_bar=s, bars=n, lead_role=role) for s, n, role in runs]
+    """Spans of (start, bars, the census word for the lead part)."""
+    return [a_figuration_spec(start_bar=s, bars=n, lead_part=_PART_OF[role]) for s, n, role in runs]
 
 
 GOOD_SPANS = _spans((1, 2, S), (3, 1, B), (4, 1, S), (5, 2, S))
@@ -238,7 +240,7 @@ def check_device_blocks_proves_real_plans_every_bar_and_every_cause() -> None:
     migration, a literal solo register, a wrong piece length). `device_blocks` re-derives from
     plan_break's own output, the break plan's migration, `solo_lead_part` and the preset's `owner_parts` on the
     scored formation, and the plan's length, and
-    asserts it equals the carried schedule turn for turn and every span's lead role bar for bar."""
+    asserts it equals the carried schedule turn for turn and every span's lead part bar for bar."""
     import yaml
     from common.constants_taxonomy import SHELVED_PRESETS
     from composition_model.device_schedule_model import DeviceScheduleModel

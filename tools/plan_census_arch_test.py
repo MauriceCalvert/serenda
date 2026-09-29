@@ -59,7 +59,7 @@ def _grid(chords: dict[int, tuple[int, frozenset[int]]]) -> HarmonicGrid:
 def _figurations() -> list[FigurationSpec]:
     return [replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg
             for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
-                                          turns=_phase_turns(body_end=BODY_END, parts=PARTS), formation=FORMATION)]
+                                          turns=_phase_turns(body_end=BODY_END, parts=PARTS))]
 
 
 def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid | None = None,
@@ -110,7 +110,8 @@ def check_a_tie_goes_to_the_lower_seat() -> None:
 
 
 def check_a_phase_layout_that_disagrees_with_the_plan_is_refused() -> None:
-    flipped = [replace(fg, lead_role="soprano") if fg.start_bar == 7 else fg for fg in _figurations()]
+    flipped = [replace(fg, lead_part=FORMATION.first_in_order()) if fg.start_bar == 7 else fg
+               for fg in _figurations()]
     with pytest.raises(AssertionError, match="is not the plan's figuration spans"):
         arch.measure(_read(figurations=flipped))
     with pytest.raises(AssertionError, match="is not the plan's figuration spans"):

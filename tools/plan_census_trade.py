@@ -46,7 +46,8 @@ from composition_model.device_schedule_break import _in_swap_ground
 from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.device_schedule_seat import merged_grounds
-from nvoice_plan_blocks import Block, CensusClock, device_blocks, head_clock, planned_roles, verify_blocks
+from nvoice_plan_blocks import (LEAD_LABELS, Block, CensusClock, device_blocks, head_clock, planned_roles,
+                                verify_blocks)
 from nvoice_plan_read import DONE, Item, PlanRead
 
 MEDIAN_OUTSIDE_ON_MAJORITY = "median_outside_range_on_majority"
@@ -60,7 +61,7 @@ class Trade:
     """One plan's trade inputs, proved against its figuration spans."""
     blocks: tuple[Block, ...]
     swap: tuple[tr.SwapBlock, ...]
-    roles: Mapping[int, str]        # bar -> the plan's lead role, every figuration bar
+    roles: Mapping[int, str]        # bar -> the plan's lead part in the census's word for it, every figuration bar
     spun: frozenset[int]            # the bars inside a span carrying a spun_cell
     contract: str
     total_bars: int
@@ -77,7 +78,7 @@ def trade_inputs(*, blocks: Sequence[Block], figurations: Sequence[FigurationSpe
     spans = [(f, range(f.start_bar, f.start_bar + f.bars)) for f in figurations]
     return Trade(blocks=tuple(blocks), swap=tuple(tr.swap_blocks(blocks=blocks, contract=contract,
                                                                  total_bars=total_bars, clock=clock)),
-                 roles={bar: f.lead_role for f, bars in spans for bar in bars},
+                 roles={bar: LEAD_LABELS[f.lead_part] for f, bars in spans for bar in bars},
                  spun=frozenset(bar for f, bars in spans if f.spun_cell is not None for bar in bars),
                  contract=contract, total_bars=total_bars, migration=migration, clock=clock)
 

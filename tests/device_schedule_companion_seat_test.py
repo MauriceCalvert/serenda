@@ -16,7 +16,7 @@ def _span(start: int, bars: int) -> FigurationSpec:
     return FigurationSpec(
         start_bar=start, bars=bars, from_key="C", lead_voice=0,
         progression=tuple(range(start, start + bars)), spun_cell=_HEAD,
-        lead_role="soprano", spun_develop="descend")
+        lead_part=0, spun_develop="descend")
 
 
 def _slots(start: int, pattern: list[int]) -> dict[int, int]:
@@ -71,7 +71,7 @@ def check_per_span_fields_are_preserved() -> None:
     slots = _slots(1, [FIGURE_HEAD, FIGURE_COMPANION, FIGURE_HEAD, FIGURE_COMPANION])
     out = _split_by_slot(spec=spec, figure_slots=slots, head=_HEAD, companion=_COMPANION)
     for s in out:
-        assert (s.from_key, s.lead_role, s.spun_develop) == ("C", "soprano", "descend")
+        assert (s.from_key, s.lead_part, s.spun_develop) == ("C", 0, "descend")
 
 
 # --- the companion draw's admission (prelude break plan A1, 2026-09-16) ------------------------

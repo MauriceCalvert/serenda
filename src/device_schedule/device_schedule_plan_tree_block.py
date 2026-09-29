@@ -24,7 +24,8 @@ from common.constants import (
     FIGURE_FAMILY_PEDAL,
 )
 from common.domain import FigurationSpec, HarmonicGrid
-from device_schedule.device_schedule_plan_tree_op import op_line
+from common.domain_formation import Formation
+from device_schedule.device_schedule_plan_tree_op import lead_label, op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from common.domain_subject import GestureCell
 from device_schedule.device_schedule_figure_schedule import bar_figures, cell_figure_label
@@ -99,15 +100,17 @@ def block_node(
     *, device: str, start: int, bars: int, recipe: DeviceRecipe,
     specs: tuple[FigurationSpec, ...], figurations: tuple[FigurationSpec, ...], from_key: str, to_key: str,
     rule_labels: tuple[str, ...], harmonic_grid: HarmonicGrid, bar_length: Fraction,
-    counts: dict, voice_count: int, head: "GestureCell | None",
+    counts: dict, voice_count: int, head: "GestureCell | None", formation: Formation,
 ) -> TraceNode:
     """The device block subtree: header, rules, op, per-bar leaves, realise leaves. A spun
     bar's figure label is read off its REALISED cell against the piece's *head* (F.subject, its
     diminution/augmentation, or F.companion -- prelude_break_plan.md A1); a bar with no cell (a
     pedal) keeps the recipe's own figure. *specs* are the spans STARTING in the block (its op and realise
-    leaves); each bar's leaf reads the span that COVERS it among all the plan's *figurations*."""
+    leaves); each bar's leaf reads the span that COVERS it among all the plan's *figurations*, and names
+    its lead part by *formation*'s word for it."""
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
-    op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
+    op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key,
+                                                 formation=formation))
     family: str = specs[0].figure_family if specs else ""
     # A D.solo has NO second voice -- its non-runner is seated T and the render renders the figure
     # alone (S1.4 B1) -- so naming the family's accompaniment texture here would describe a line the
@@ -123,10 +126,11 @@ def block_node(
         spec: FigurationSpec = _spec_at(figurations=figurations, bar=bar)
         figure: str = (cell_figure_label(cell=spec.spun_cell, head=head)
                        if head is not None and spec.spun_cell is not None else figures[i])
+        lead: str = lead_label(spec=spec, formation=formation)
         bar_nodes.append(_bar_leaf(
-            bar=bar, figure=figure, lead=spec.lead_role, prev_lead=prev_lead,
+            bar=bar, figure=figure, lead=lead, prev_lead=prev_lead,
             family=spec.figure_family, harmonic_grid=harmonic_grid, bar_length=bar_length))
-        prev_lead = spec.lead_role
+        prev_lead = lead
     realise: list[TraceNode] = [
         _realise_leaf(spec=s, counts=counts, multi=len(specs) > 1, voice_count=voice_count)
         for s in specs]

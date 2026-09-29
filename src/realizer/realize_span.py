@@ -83,9 +83,7 @@ def _build_span_ctx(
     runner_inst = scoring.assignments[roles.fig_voice]
     holder_inst = scoring.assignments[roles.walk_voice]
     realize_roles = RealizeRoles(
-        pos_midi=key_pos_midi(key=spec.from_key), inst_low=runner_inst.sounding_low,
-        inst_high=runner_inst.sounding_high, runner_voice=roles.fig_voice,
-        holder_voice=roles.walk_voice, lead_is_upper=roles.fig_is_upper,
+        pos_midi=key_pos_midi(key=spec.from_key), inst_high=runner_inst.sounding_high,
     )
     pedal_pitch = pedal_midi(
         key=spec.from_key, degree=spec.pedal_degree, target_midi=roles.walk_target,
@@ -167,7 +165,7 @@ def _companion_ctx(
         slot=slot, win_start=bar_start, win_end=bar_end,
         roles=LineRoles(
             voice=holder, is_upper=holder < sc.roles.fig_voice,
-            partner_voices=(sc.roles.fig_voice,), tradeable=False, yields_on_parallel=True,
+            partner_voices=(sc.roles.fig_voice,),
         ),
         placed={sc.roles.fig_voice: tuple(runner_bar)},
         carry=token, intensity=intensity,

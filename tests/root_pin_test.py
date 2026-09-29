@@ -24,6 +24,7 @@ from common.domain import GestureCell, RootPin, RootPinRule
 from common.domain_harmony import HarmonicGrid
 from common.domain_lane import WindowLane
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
+from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import _FAMILY_WINDOW_RULE, plan_root_pins, stamp_root_pins
 from realizer.seam_carry import empty_carry
@@ -123,7 +124,7 @@ def check_the_stamp_changes_nothing_else_about_the_span() -> None:
     """The stamp is ADDITIVE: it sets one field and touches no other, which is why carrying the
     rule is note-identical. Falsifiable: rebuilding the span from scratch instead of `replace`
     would drop a drawn field (the cell, the relief schedule) and move notes."""
-    before = replace(a_figuration_spec(bars=3, lead_role="bass"), figure_family="spun_gesture")
+    before = replace(a_figuration_spec(bars=3, lead_part=1), figure_family="spun_gesture")
     (after,) = stamp_root_pins(figurations=[before], scoring=a_scoring())
     assert replace(after, root_pin=None) == before
 
@@ -148,17 +149,20 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     `_FAMILY_WINDOW_RULE` fails on the first compose rather than quietly thinning the harmony.
 
     Falsifiable both ways: the same span renders once it is stamped. The span carries its walk voice's
-    lane, as every spun span does since S1.1a, so the only thing the stamp adds is the root-pin rule."""
+    lane, as every spun span does since S1.1a, so the only thing the stamp adds is the root-pin rule. The
+    scoring carries its formation (the two-part keyboard), which a rendered spun span names its figure's
+    part by."""
+    scoring = a_keyboard_scoring()
     cell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
     bare = replace(a_figuration_spec(bars=1), figure_family="spun_gesture", spun_cell=cell)
-    walk = span_roles(spec=bare, layout=from_scoring(scoring=a_scoring())).walk_voice
+    walk = span_roles(spec=bare, layout=from_scoring(scoring=scoring)).walk_voice
     lanes = {walk: {(1, 0): WindowLane(target=48, lo=29, hi=65, derived=False)}}
     spec = replace(bare, gait_variant=replace(a_variant(), lanes=lanes))
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
     with pytest.raises(AssertionError, match="carries no root-pin rule"):
-        _render_spun_gesture_span(spec=spec, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
+        _render_spun_gesture_span(spec=spec, scoring=scoring, bar_length=Fraction(1), metre=(4, 4),
                                   harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2))
-    (stamped,) = stamp_root_pins(figurations=[spec], scoring=a_scoring())
-    assert _render_spun_gesture_span(spec=stamped, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
+    (stamped,) = stamp_root_pins(figurations=[spec], scoring=scoring)
+    assert _render_spun_gesture_span(spec=stamped, scoring=scoring, bar_length=Fraction(1), metre=(4, 4),
                                      harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2)).notes, (
         "the stamped span must render -- the refusal is about the missing stamp, nothing else")

@@ -19,7 +19,7 @@ family with no row there is refused by name (L021).
 
 Pure (A005): no RNG, no stream -- the holder pick is the VM's deterministic Dist walk by Locus index -- a
 function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
-the owned bars, each span's `lead_role` must be its bars' owner (the same statement, planned once), and every
+the owned bars, each span's `lead_part` must be its bars' owner (the same statement, planned once), and every
 span's seats must be the layout's voices -- all asserted, so every owner turn has spans to state (`turn_line`)
 and no seated voice goes unplanned. The S4.4 hard rule that a T seat is never the next runner is NOT stated here:
 S1.4 B2 built it and the operator withdrew it (2026-09-24) -- it refused a plan the owner schedule produces (the
@@ -33,8 +33,7 @@ from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import SpanTexture, seated_texture
-from common.domain_formation import Formation
-from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, lead_role_of
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.voice_layout import VoiceLayout
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
@@ -53,12 +52,9 @@ def plan_texture(
         f"once; not so at bars {sorted(b for b in set(owned) | set(covered) if covered.count(b) != (b in owned))}")
     layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
     indices: dict[int, int] = phrase_indices(figurations=figurations)
-    assert scoring.formation is not None, (
-        "a spun Form's texture is planned on the piece's formation, but this scoring carries none; score the "
-        "piece from its formation binding (driver_scoring.scoring_from_formation)")
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, layout=layout, phrase_index=indices[spec.start_bar],
-        base_subdivision=base_subdivision, formation=scoring.formation)) for spec in figurations]
+        base_subdivision=base_subdivision)) for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
                            if sorted(s.voice for s in f.texture.seats) != list(layout.present)]
     assert not unseated, (
@@ -69,7 +65,6 @@ def plan_texture(
 
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, layout: VoiceLayout, phrase_index: int, base_subdivision: int,
-    formation: Formation,
 ) -> SpanTexture:
     """One span's texture: the runner and the principal seated through the span's rank roles; a pedal span
     also its holder per bar, drawn by the render's own pick at the span's phrase index (C6); a span starting
@@ -82,9 +77,9 @@ def span_texture(
         f"the span at bar {spec.start_bar} runs figure family {family!r}, which has no principal row "
         f"({sorted(PRINCIPAL_BY_FAMILY)}); add it to constants_texture.PRINCIPAL_BY_FAMILY with its strike rule")
     owned: tuple[int, ...] = owners.owners(start=spec.start_bar, bars=spec.bars)
-    assert tuple(lead_role_of(part=p, formation=formation) for p in owned) == (spec.lead_role,) * spec.bars, (
-        f"the span at bar {spec.start_bar} is {spec.lead_role}-led, but the owner schedule says parts {owned}: "
-        f"the span and the schedule must be one statement")
+    assert owned == (spec.lead_part,) * spec.bars, (
+        f"the span at bar {spec.start_bar} is led by part {spec.lead_part}, but the owner schedule says parts "
+        f"{owned}: the span and the schedule must be one statement")
     roles: SpanRoles = span_roles(spec=spec, layout=layout)
     assert roles.fig_voice == owned[0], (
         f"the span at bar {spec.start_bar} runs its figure in voice {roles.fig_voice}, but its owner is part "

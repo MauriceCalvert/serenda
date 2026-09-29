@@ -55,11 +55,7 @@ class Locus:
 class RealizeRoles:
     """Static per-span role info (D011: a line is its ROLE, not a register name)."""
     pos_midi: PosMidi                   # register.skeleton.key_pos_midi(frame_key): pos -> midi
-    inst_low: int                       # runner voice compass (concert MIDI)
-    inst_high: int
-    runner_voice: int                   # the voice index carrying the run (fig_voice)
-    holder_voice: int                   # the companion voice index (walk_voice)
-    lead_is_upper: bool                 # from register.span_frame.span_roles (L004)
+    inst_high: int                      # the runner voice's compass ceiling (concert MIDI)
 
 
 @dataclass(frozen=True)

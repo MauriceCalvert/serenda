@@ -183,6 +183,15 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **Carried from K2 (design §10.6 item 29):** S58/A35 -- the span's owner part (`lead_part`) replaces
   `FigurationSpec.lead_role` as the spans become parts, and `lead_role_of` (the K2 bridge) is deleted with it;
   `lead_voice` and `annotation/build_running.py` still wait for K9 (S85).
+- **As built, K3a (2026-09-29):** K3 is cut in two halves, one Q1 read each (design S10.6 item 34). K3a: the
+  dead code (A32, A33 and `anchor_bar`, S77, A15's carrier token, the dead RealizeRoles / LineRoles fields); A24's
+  rename; `FigurationSpec.lead_part` in place of `lead_role` (None where no owner schedule is planned), the ISA
+  spending parts with a foundation-aware pedal guard, `span_roles` ranking the part by its seat, the trace naming
+  parts by `Formation.label_of`; the mix reading the owner schedule (`owner_timeline`, S80) and refusing A26's
+  voice-0 default. Q1 identical (every set plus SD, performed), the chromatic probe identical. Decisions: design
+  S10.6 items 34-40. **K3b next:** `SpanTexture` over parts, the render, events and lanes reading it (S2.14's
+  guard and fixture); `texture_plan`'s runner-voice assert is unreachable since K3a and goes with it.
+  `partner_side` (S13-S18, S76) moved to K5/K7.
 
 ### K4 Seat targets by part · K5 Pair policy by class · K6 Foundation and closes by part
 - **K4 tests:** `figure_register_trajectory` tests, the preset loader (the `seat_targets` key refused for a part

@@ -191,7 +191,7 @@ vocabulary:
 
 | policy | devices | material | harmony op | distinguisher |
 |---|---|---|---|---|
-| `spin`  | `sequence.down/up`, `trade`, `modulate`, `solo` | the **invariant cell** (`F.subject`) spun per chord | descending-fifths progression (or key step / solo) | `develop` mode + `lead_role` + key op (below) |
+| `spin`  | `sequence.down/up`, `trade`, `modulate`, `solo` | the **invariant cell** (`F.subject`) spun per chord | descending-fifths progression (or key step / solo) | `develop` mode + `lead_part` (the owner schedule's part) + key op (below) |
 | `pedal` | `pedal` | `F.hold` in the bass + a drawn upper figure (`F.arpeggio`/`F.scale`) over a **moving** progression | held pedal `degree` (5 = dominant gather) | bass holds one pc |
 | `cadence` | `close` | the cadence **tells** are the figures (`F.suspension`, `F.trill`) | authentic cadence, `locus: home` | the final PAC |
 
@@ -203,14 +203,15 @@ does*, not by swapping the figure:
   statement — it travels instead of rotating in place; renderer already supports `spun_develop="descend"`).
 - `sequence.up` → `develop: ascend` (the mirror rosalia — **new** renderer mode `spin_bar_ascend`,
   and `FigurationSpec.spun_develop` gains `"ascend"`). This is the fix for "seq.up folds onto seq.down".
-- `trade` → `develop: state`, `lead_role` alternates soprano/bass every `swap_period_bars`, and
-  that period HALVES once at `swap_halves_at` of the piece (the carrier-swap and its one
+- `trade` → `develop: state`, `lead_part` alternates between the two outer parts (soprano/bass) every
+  `swap_period_bars` — the owner schedule's turns (`planner.device_schedule_owner`), which the ISA
+  stamps per span as a part index (nvoice_parts.md K3) — and that period HALVES once at `swap_halves_at` of the piece (the carrier-swap and its one
   structural escalation; data-driven). The period is the corpus MEDIAN across the fifteen
   inventions (half-bar x3, one bar x1, two bars x6, four bars x3) and the halving is the dossier's
   "standard, and often the only, structural escalation", placed at the form dossier's climax PRESS
   (55-75% of the span). Without it a mined 33-bar ground device is seventeen identical exchanges.
 - `modulate` → the key journey steps a fifth here (the harmony op), `develop: descend`.
-- `solo` → the FIGURE sounds alone in its bars: the texture plan seats the non-runner T and the render renders the runner alone, never the pair then a drop (`realizer.realize_spun_delegate`, prelude_voices.md S10 S1.4 B1). Which voice that is follows the span's `lead_role`, drawn per piece (#0359): the soprano in ~4 pieces of 5, the bass in the rest.
+- `solo` → the FIGURE sounds alone in its bars: the texture plan seats the non-runner T and the render renders the runner alone, never the pair then a drop (`realizer.realize_spun_delegate`, prelude_voices.md S10 S1.4 B1). Which voice that is follows the span's `lead_part`, drawn per piece (`device_schedule_solo.solo_lead_part`, #0359): the formation's first part (the soprano) in ~4 pieces of 5, its foundation (the bass) in the rest.
 
 `expands` is genuinely **consulted** where a policy draws (the `pedal` upper figure, the `close`
 tells); for `spin` it is descriptive corpus data — the figure IS the cell, not a drawn figure
@@ -220,7 +221,8 @@ single-figure device needs none.
 ### 4.1 Figure schedule (planner, A005)
 
 `figure_schedule.py` turns a device block + its recipe + the seeded RNG into the frozen per-bar/
-per-sub-span **figure assignment** (which figure realises which bars, and in which lead-role). For a
+per-sub-span **figure assignment** (which figure realises which bars; which part leads them is the
+owner schedule's, stamped as each span's `lead_part`). For a
 `spin` device the schedule is `[F.subject]×bars`; for `pedal`, `F.hold` (bass) + a drawn upper
 figure per bar; for `close`, the drawn tell set. Deterministic; the assignment is carried into the
 trace tree and reflected honestly (the trace never labels a bar with a figure the renderer did not
@@ -270,7 +272,7 @@ must preserve each signature; §4's enrichments touch only the material the reco
 |---|---|---|
 | `solo` | one voice absent | the render renders only the figure's voice in solo bars, the other seated T (#0359; S1.4 B1) |
 | `pedal` | bass holds one pitch-class | `F.hold` holds `degree` across the span (moving harmony above) |
-| `trade` | the running (dense) voice migrates between voices | `lead_role` still alternates; the swap is the carrier |
+| `trade` | the running (dense) voice migrates between voices | `lead_part` still alternates (the owner schedule's turns); the swap is the carrier |
 | `modulate` | the section's implied key differs from the previous | the key journey still steps a fifth here |
 | `sequence.down/up` | the bass roots move by a fixed interior interval (the fifths) | `develop=descend/ascend` changes the UPPER cell, not the bass fifths; `_normalise` folds up→down |
 | `close` | the final section | unchanged |
@@ -317,9 +319,11 @@ SCORES  <k=v …>                                                            (fo
 
 - `<numeral>`/`<fn>` per bar come from the harmonic grid slot at that bar (the same source as the
   retired `L2h Harmony` lines) — read at plan time, so per-bar harmony is available before render.
-- Per-bar leaves carry the **plan** decision (figure, lead-role, key:numeral function, family). Note
+- Per-bar leaves carry the **plan** decision (figure, lead part, key:numeral function, family); the
+  lead part prints as its formation `label:` (`Formation.label_of`, soprano/bass at every two-part
+  formation, nvoice_parts.md K3). Note
   **counts** are a render fact, shown once per `FigurationSpec` on its `realise` leaf (§8.4). A
-  multi-span device (e.g. `trade`) shows one `realise` leaf per span; the per-bar lead-role already
+  multi-span device (e.g. `trade`) shows one `realise` leaf per span; the per-bar lead part already
   makes the carrier-swap visible bar-by-bar.
 - The **FAULTS** footer names its error/warning **count**, then lists **one indented line per fault**
   (`<bar.beat>: [<severity>] <category> -- <message>`, the same rendering as the flat trace via the

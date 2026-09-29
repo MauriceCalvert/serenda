@@ -21,8 +21,9 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
   grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock
   splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).
-- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`), the
-  figure's per-bar register target (`fig_register_target`), and the one carrier comparison
+- `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`: the span's
+  `lead_part` names the outer rank its figure rides by the seat it sits on, the TOP seat when it
+  names none; an inner part is refused, nvoice_parts.md K3), the figure's per-bar register target (`fig_register_target`), and the one carrier comparison
   (`carrier_changes`) that the spun hand-over bars (`handover_bars`) and the register events' entry
   seam (`planner.register_events`) both read.
 - `chord_ladder_pos.py` — the chord-tone ladder in diatonic-position space (D4).

@@ -49,12 +49,12 @@ def _grid() -> HarmonicGrid:
                                slot(3 * _BL, 4 * _BL, 0, {0, 4, 7})))
 
 
-def _solved(*, lead_role: str) -> tuple[list[FigurationSpec], RegisterScript]:
+def _solved(*, lead_part: int) -> tuple[list[FigurationSpec], RegisterScript]:
     scoring = a_scoring()
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
                                            progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=a_variant(),
-                                           lead_role=lead_role), scoring=scoring)]
+                                           lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
                              total_bars=_TOTAL, bar_length=_BL)
@@ -62,11 +62,11 @@ def _solved(*, lead_role: str) -> tuple[list[FigurationSpec], RegisterScript]:
                                        grid=_grid(), scoring=scoring, total_bars=_TOTAL, bar_length=_BL)
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_the_lanes_are_the_script_on_a_split_bar(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_the_lanes_are_the_script_on_a_split_bar(lead_part: int) -> None:
     """Every spun bar's first window is its lane, exactly; the split bar's later window is its derived lane,
     bounded by the first. Nothing else is laned."""
-    figs, script = _solved(lead_role=lead_role)
+    figs, script = _solved(lead_part=lead_part)
     walk = span_roles(spec=figs[0], layout=from_scoring(scoring=a_scoring())).walk_voice
     lanes = plan_lanes(script=script, figurations=figs, scoring=a_scoring(), total_bars=_TOTAL, bar_length=_BL)
     first = {(bar, 0): WindowLane(target=w.target, lo=w.lo, hi=w.hi, derived=False)
@@ -92,11 +92,11 @@ def check_the_pick_is_idempotent_on_its_own_seat(seats: tuple[tuple[int, int], .
         assert again == picked, f"{branch}: aim {aim} picks {picked}, but re-aimed there it picks {again}"
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_later_window_seats_its_derived_lane(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_later_window_seats_its_derived_lane(lead_part: int) -> None:
     """Stamped as production stamps them, the render's seat at the split bar's later window IS the derived
     seat -- the identity C14 rests on."""
-    figs, script = _solved(lead_role=lead_role)
+    figs, script = _solved(lead_part=lead_part)
     scoring = a_scoring()
     lanes = plan_lanes(script=script, figurations=figs, scoring=scoring, total_bars=_TOTAL, bar_length=_BL)
     spec = replace(figs[0], gait_variant=stamp_lanes(gv=figs[0].gait_variant, lanes=lanes))
@@ -121,13 +121,13 @@ def check_a_rendered_window_without_a_lane_is_refused() -> None:
             support_target(spec=stamped, roles=roles, bar=bar, w=w)
 
 
-@pytest.mark.parametrize("lead_role", ["soprano", "bass"])
-def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_role: str) -> None:
+@pytest.mark.parametrize("lead_part", [0, 1], ids=["soprano", "bass"])
+def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_part: int) -> None:
     """S1.1a deleted the plan-less branch (prelude_arch's until then): an unstamped door names the fix, at
     every window, where it used to aim at the role target plus the bass-led lift. Falsifiable: the old branch
     returns `roles.walk_target` (+12 bass-led) here instead of refusing."""
     spec = FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
-                          gait_variant=a_variant(), lead_role=lead_role)
+                          gait_variant=a_variant(), lead_part=lead_part)
     roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
     for w in (0, 1):
         with pytest.raises(AssertionError, match=f"bar 1 window {w}: .* no lane door .*`register_slice:`"):

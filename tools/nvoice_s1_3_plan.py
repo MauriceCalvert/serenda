@@ -316,7 +316,8 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
     """One spun chord window: the runner, HEAD's lane and render seat, S13's lane and why it moved, the parity, and
     the diagnostics' lanes."""
     plan, scoring, walk = got.read.plan, got.read.scoring, got.walks[bar]
-    assert plan is not None and scoring is not None and plan.register_script is not None
+    assert plan is not None and scoring is not None and scoring.formation is not None
+    assert plan.register_script is not None
     roles, spec, voice = walk.roles, walk.spec, walk.roles.walk_voice
     (up, down), midi = cell_reach(spec.spun_cell.intervals), key_pos_midi(spec.from_key)
     seat = dict(slot=bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)[w].slot, spec=spec,
@@ -339,7 +340,8 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
         ("sounding_moved", picks[name] is not None and picks[name] != render),
         ("edge", None if w or lanes[name] is None else lanes[name].target not in head_cands))}
     return {"bar": bar, "window": w, "n_windows": walk.n_windows, "span_start": spec.start_bar,
-            "lead_role": spec.lead_role, "walk_voice": voice, "fig_voice": roles.fig_voice, "solo": tacet(spec),
+            "lead_role": scoring.formation.label_of(spec.lead_part), "walk_voice": voice, "fig_voice": roles.fig_voice,
+            "solo": tacet(spec),
             "runner_root": walk.runners[(bar, w)], "fig_parity": fig == walk.runners[(bar, w)],
             "head_seat": head.target, "head_lo": head.lo, "head_hi": head.hi, "render_seat": render,
             "s13_seat": None if s13 is None else s13.target, "s13_lo": None if s13 is None else s13.lo,

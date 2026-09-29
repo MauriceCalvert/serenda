@@ -8,7 +8,7 @@ voice is no longer one held chord tone per strong beat -- it MOVES at a DRAWN de
 per-piece peer:figure onset ratio mined from Bach's two-voice bars, peer_rhythm_grammar.md) as
 a consonant, non-crossing, contrary-motion counter-line, so the two voices run near the
 corpus's own density relationship instead of a 16-vs-2 figure-over-drone. The carrier-swap
-(``spec.lead_role``) still trades which voice leads, so across the piece BOTH voices take
+(``spec.lead_part``) still trades which voice leads, so across the piece BOTH voices take
 turns running the figure -- the invention's dialogue of peers.
 
 Everything except the second voice is shared with spun_gesture via ``render_spun_span``

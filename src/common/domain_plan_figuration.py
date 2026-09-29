@@ -7,7 +7,6 @@ it is much the biggest span spec and the one field-adding traffic grows, so it g
 module. domain_plan re-exports it, so every `from common.domain_plan import FigurationSpec`
 importer is unchanged."""
 from dataclasses import dataclass
-from common.constants import FIGURATION_LEAD_ROLES
 
 
 @dataclass(frozen=True)
@@ -41,15 +40,13 @@ class FigurationSpec:
     # only the test builder and `tests/periodic_fortspinnung_test.py`, which had not COLLECTED
     # since T1 took `_mark_development_span` out from under it. Deleted at P1a. (The M008 note that
     # stood here -- "8 over the cap" -- was stale: the module sits well under the cap, S1.0 C5.)
-    # Which REGISTER carries the running figure this span (finding #0072, the
-    # BWV 856 trade). "soprano" (the default) runs the fast figure in the HIGH
-    # register over a slow melodic walking line below; "bass" runs the figure
-    # in the LOW register under a slow melodic line above. The figure voice is
-    # always the louder-attacking line and the slow line its melodic complement;
-    # which voice INDEX each maps to is owned by the span's rank roles, which keep
-    # a lower index above a higher one (L004). Defaults to "soprano" so a non-trading prelude is
-    # byte-identical. Validated against FIGURATION_LEAD_ROLES at construction.
-    lead_role:    str = "soprano"
+    # Which PART runs the figure this span (finding #0072, the BWV 856 trade; nvoice_parts.md S4.1, K3): its
+    # bars' owner in the plan's owner schedule, stamped by the spun Forms' span builders (device_isa,
+    # prelude_arch), a part index in the formation's part order (= the voice). The part rides its RANK of the
+    # layout (register.span_frame.span_roles): the top seat runs the fast figure HIGH over a slow melodic line
+    # below, the register bass seat runs it LOW under one above. None on the Forms that plan no owner schedule
+    # (periodic, canon, solo line, the chromatic panels), whose figure rides the top seat.
+    lead_part:    "int | None" = None
     # The per-SPAN figure family (genre_taxonomy.md Phase 4, the sectional Form):
     # each block of a sectional piece carries its OWN idiom, so the figure family
     # can vary span-to-span (arpeggio here, chordal there -- block contrast &
@@ -93,18 +90,11 @@ class FigurationSpec:
     # The prelude-arch's INVARIANT spun cell (spun_gesture family only): the mined
     # head gesture drawn per seed in the planner and spun -- shape AND coupled rhythm,
     # tiled -- through each of this span's chords (the HEAD states it, the two SPIN
-    # spans sequence it through the descending fifths, carrier-swapped by lead_role).
+    # spans sequence it through the descending fifths, carrier-swapped by lead_part).
     # None (the default) for every other family/genre, which never sets it -- so they
     # are byte-identical; the spun_gesture renderer asserts it is present (A005: the
     # planner must have drawn and carried the cell).
     spun_cell:    "GestureCell | None" = None
-    # The derivation prelude's render-identity pin (prelude_derivation): compute the
-    # bar-keyed figure decisions (the rotation-arch parity, the per-bar rhythm relief)
-    # as if this bar were ``anchor_bar``, so an echo/sequence/recall renders its SOURCE
-    # bar's sweep and the derivation relationship is AUDIBLE -- not scrambled by bar
-    # parity (the "ledger says echo, music plays a transposition" defect, operator
-    # 2026-07-21). None (the default) keys off the actual bar -- byte-identical.
-    anchor_bar:   "int | None" = None
     # How a spun span DEVELOPS the cell (the grammar's travel/develop rework, 2026-07-13;
     # device-schedule VM, 2026-07-15). None (the default) = STATE the whole cell tiled (byte-
     # identical for spun_gesture and every non-develop span). "descend" = a rosalia: restate the
@@ -200,11 +190,9 @@ class FigurationSpec:
         assert self.texture is None or self.texture.principal_family == self.figure_family, (
             f"the span at bar {self.start_bar} runs figure family {self.figure_family!r}, but its planned "
             f"texture records {self.texture.principal_family!r}: re-plan the texture after rewriting the family")
-        assert self.lead_role in FIGURATION_LEAD_ROLES, (
-            f"FigurationSpec.lead_role must be one of "
-            f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "
-            f"figuration model's span builder, not the spec"
-        )
+        assert self.lead_part is None or (type(self.lead_part) is int and self.lead_part >= 0), (
+            f"FigurationSpec.lead_part must be a part index (0 or more) or None, got {self.lead_part!r}; fix "
+            f"the figuration model's span builder, not the spec")
         # A continuous (through-composed) span carries no per-bar progression: its
         # harmony is the HarmonicGrid's modulating slots, read at render time by the
         # idiom's own generator. A non-empty progression here would be a placeholder

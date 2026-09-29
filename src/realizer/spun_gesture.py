@@ -6,7 +6,7 @@ FigurationSpec as a ``GestureCell``, is TILED -- shape AND coupled rhythm -- to 
 each bar from that bar's chord anchor, and the descending-fifths grid transposes it bar to
 bar: one invariant cell over travelling harmony. A supporting chord-tone voice sounds one
 imperfect consonance per strong beat below (or above) the figure. The carrier-swap is owned
-by ``spec.lead_role`` via the shared register-role frame (finding #0072): the figure runs
+by ``spec.lead_part`` via the shared register-role frame (finding #0072): the figure runs
 HIGH over a slow support (soprano-led) or LOW under one (bass-led), so voice 0 stays above
 voice 1 (L004) whichever leads.
 
@@ -90,7 +90,7 @@ def render_spun_span(
     """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
     SECOND voice the caller supplies -- the held strong-beat support (spun_gesture) or the
     moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
-    rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here.
+    rotation, carrier-swap by ``spec.lead_part``, spelling, range guard) is shared here.
 
     The figure's register comes from the PLAN: ``pair_seats`` seats each bar at the per-bar target
     the planner laid down (``planner.figure_register_trajectory``), absolute-bar indexed, so the
@@ -175,7 +175,7 @@ def render_spun_span(
                 sup_notes=sup_notes, sup_voice=roles.walk_voice, voice_count=layout.voice_count)
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: cell {spec.spun_cell.intervals} ({spec.lead_role}-led figure "
+        f"{spec.from_key}: cell {spec.spun_cell.intervals} ({_part_word(scoring, roles.fig_voice)}-led figure "
         f"v{roles.fig_voice} " + (f"alone (v{roles.walk_voice} tacet))" if second_voice is None
                                   else f"over v{roles.walk_voice})")
     )
@@ -193,6 +193,15 @@ def render_spun_span(
     closes: dict[int, int] = ({roles.fig_voice: fig_close} if prev_sup_pos is None else
                               {roles.fig_voice: fig_close, roles.walk_voice: frame.pos_midi(prev_sup_pos)})
     return SpunSpanRender(notes=notes, closes=closes)
+
+
+def _part_word(scoring: Scoring, voice: int) -> str:
+    """The formation's word for the part on *voice* (a part index IS its voice): what the L2s line names the
+    figure's part by."""
+    assert scoring.formation is not None, (
+        "a spun span names its figure's part by the piece's formation, but this scoring carries none; score the "
+        "piece from its formation binding (driver_scoring.scoring_from_formation)")
+    return scoring.formation.label_of(voice)
 
 
 def _spin_window(
@@ -282,7 +291,7 @@ def _render_spun_gesture_span(
     tracer: Tracer = NULL_TRACER,
 ) -> SpunSpanRender:
     """Render one HEAD/SPIN span: the drawn cell tiled per chord over an imperfect
-    strong-beat support, carrier-swapped by ``spec.lead_role`` (the shipped prelude_arch
+    strong-beat support, carrier-swapped by ``spec.lead_part`` (the shipped prelude_arch
     texture; byte-unchanged). ``seed_pos`` is the support's companion seed (`render_spun_span`)."""
     return render_spun_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,

@@ -35,7 +35,7 @@ import nvoice_s2_clock as clk  # noqa: E402
 import plan_census_trade as pct  # noqa: E402
 import plan_census_trade_roles as tr  # noqa: E402
 from axis_draw.axis_streams import axis_rng  # noqa: E402
-from common.constants import FIGURATION_LEAD_SOPRANO, SEED_AXIS_OWNER_PERIOD_SALT  # noqa: E402
+from common.constants import SEED_AXIS_OWNER_PERIOD_SALT  # noqa: E402
 from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
 from nvoice_plan_read import DONE, plan_read  # noqa: E402
@@ -169,7 +169,8 @@ def check_the_n3_clock_is_refused_by_an_n2_call(tmp_path: Path) -> None:
 
 
 def _trade(*, blocks: tuple[tuple[int, int, str], ...], contract: str) -> pct.Trade:
-    return pct.Trade(blocks=blocks, swap=(), roles={bar: FIGURATION_LEAD_SOPRANO for bar in range(1, 9)},
+    # Every bar led by the first part, in the census's word for it (the default binding's label).
+    return pct.Trade(blocks=blocks, swap=(), roles={bar: blk.LEAD_LABELS[0] for bar in range(1, 9)},
                      spun=frozenset(range(1, 9)), contract=contract, total_bars=8, migration=None, clock=HEAD)
 
 

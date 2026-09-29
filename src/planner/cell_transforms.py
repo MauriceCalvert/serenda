@@ -30,29 +30,15 @@ from planner.thematic_transform import (
 )
 from planner.thematic_transform import can_augment as _pattern_can_augment
 from planner.thematic_transform import can_diminish as _pattern_can_diminish
-from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 
-# The SUBJECT lattice unit (1/16). Deliberately NOT the legal note-carry grid, which is
-# `constants_duration.LEGAL_GRID` -- 1/32 since the demisemiquaver was reinstated on
-# 2026-08-03 -- and which `score_source` asserts. These transforms operate on SUBJECT material,
-# floored at the QUAVER by `CS_MIN_NOTE_DURATION`, so the coarser lattice is the correct bound
-# here and the reinstated demisemiquaver deliberately does not reach it: the finer vocabulary
-# belongs to the mined FIGURE gestures, not to subjects. The comment this replaces read "NO
-# composed duration may sit below it", which is no longer true of the engine as a whole.
-# The ornament figure's written-out mordent runs at this unit, and subdivision refuses a cell it
-# would push below it. (Diminution refuses too, but against VALID_DURATIONS rather than this
-# bound -- the lattice floor alone lets a dotted quaver halve to 3/32, still not a composed
-# value, #0195.)
-_GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
-_ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
 # The shortest note a SUBDIVISION may leave. Deliberately NOT `min(VALID_DURATIONS)`:
 # the figure vocabulary reaches the demisemiquaver, but halving a semiquaver into a
 # demisemiquaver pair is a different enrichment from the mined 16th-passing motion this
 # derivation IS (five little preludes are dot-free; the variety is within-bar 16th
 # passing motion over the 8th pulse, mining 2026-07-21). Widening to it here would give
 # two new derivations to all 64 semiquaver-final cells in the committed pools,
-# uncommanded. Stated as its own figure-level floor rather than borrowed from
-# `_GRID_UNIT`, which is the SUBJECT GENERATOR's lattice -- the conflation
+# uncommanded. Stated as its own figure-level floor rather than borrowed from the
+# SUBJECT GENERATOR's 1/16 lattice (`SLOTS_PER_WHOLE_NOTE`) -- the conflation
 # `common/constants_duration.py` records as having been removed from `score_source`
 # when the demisemiquaver separated the two vocabularies.
 _MIN_SUBDIVIDED_NOTE: Fraction = Fraction(1, 16)
@@ -165,19 +151,6 @@ def step_run(*, cell: GestureCell, direction: int) -> GestureCell:
     return GestureCell(
         intervals=(direction,) * len(cell.intervals),
         durations=cell.durations,
-    )
-
-
-def ornament_cell(*, cell: GestureCell) -> GestureCell:
-    """The source's opening note ORNAMENTED: a written-out lower-neighbour mordent
-    (note / step below / note, the first two at 32nds) resolving into the source's
-    own opening duration -- the 926-family 'trill imitation' as a derivation of the
-    source's first note, composed as data (the cadence ornament-sign path is not
-    involved)."""
-    _assert_cell_shape(cell=cell, where="ornament_cell")
-    return GestureCell(
-        intervals=(-1, 1),
-        durations=(_ORNAMENT_NOTE_VALUE, _ORNAMENT_NOTE_VALUE, cell.durations[0]),
     )
 
 

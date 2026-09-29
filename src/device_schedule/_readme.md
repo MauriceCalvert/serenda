@@ -6,7 +6,10 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
 
 **The three instruction sets**
 
-- `device_schedule_device_isa.py` — a device realises its span through a named policy;
+- `device_schedule_device_isa.py` — a device realises its span through a named policy, spending
+  the owner schedule's PARTS (`realise_device(owners=…, foundation=…)`): each span it emits carries
+  its owner as `FigurationSpec.lead_part`, and a pedal refuses an owner equal to the foundation part
+  (nvoice_parts.md K3);
   `device_schedule_contract.py` — what the piece's two-voice contract does to a spin device
   (its texture, and whether its carrier swap runs).
 - `device_schedule_figure_isa.py` — a figure's realisation primitive binds to a figure family.

@@ -14,10 +14,11 @@ compose), soprano-led over a C3 walk seat, every expected value by hand:
 from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, GestureCell, Note
+from common.domain import FigurationSpec, GestureCell, Note, Scoring
 from common.domain_lane import WindowLane
 from common.domain_span_texture import seated_texture
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_variant
+from common.testing.scoring_builders import a_keyboard_scoring
 from common.voice_layout import from_scoring
 from planner.root_pin import stamp_root_pins
 from realizer.seam_carry import empty_carry
@@ -32,6 +33,9 @@ _CELL: GestureCell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8)
 _GRID = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)), a_slot(start=Fraction(1), end=Fraction(2))))
 _C3, _D3 = 48, 50
 _WALK: int = 1       # soprano-led at N=2: the figure v0 over the walk v1
+# The two-part keyboard (the default binding, RH 53-89 over LH 29-65): a rendered spun span names its figure's
+# part by the formation its scoring carries.
+_SCORING: Scoring = a_keyboard_scoring()
 
 
 def _span(*, family: str) -> FigurationSpec:
@@ -39,10 +43,10 @@ def _span(*, family: str) -> FigurationSpec:
     laned on C3 in a window as wide as both hands' compass, root-pinned and seated as the planner stamps them."""
     variant = a_variant(register_targets=(72, 72))
     spec = replace(a_figuration_spec(bars=2, gait_variant=variant), figure_family=family, spun_cell=_CELL)
-    roles = span_roles(spec=spec, layout=from_scoring(scoring=a_scoring()))
+    roles = span_roles(spec=spec, layout=from_scoring(scoring=_SCORING))
     lanes = {roles.walk_voice: {(bar, 0): WindowLane(target=_C3, lo=29, hi=89, derived=False) for bar in (1, 2)}}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
-                                scoring=a_scoring())
+                                scoring=_SCORING)
     return replace(pinned, texture=seated_texture(runner_voice=roles.fig_voice, principal_voice=roles.walk_voice,
                                                   family=family, cause="spin", principal_tacet=False))
 
@@ -53,7 +57,7 @@ def _walk_bar_one(render: SpunSpanRender) -> list[Note]:
 
 def check_a_seeded_leaping_bass_first_strike_leaps_from_the_seed() -> None:
     spec = _span(family="spun_leapbass")
-    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
+    render = dict(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
                   carry=empty_carry(voice_count=2))
     seeded = _walk_bar_one(_render_spun_leapbass_span(**render, seed_pos=key_midi_pos(key="C")(_C3)))[0]
     unseeded = _walk_bar_one(_render_spun_leapbass_span(**render, seed_pos=None))[0]
@@ -64,7 +68,7 @@ def check_a_seeded_leaping_bass_first_strike_leaps_from_the_seed() -> None:
 
 def check_a_seeded_suspension_leans_where_its_filters_pass_and_an_unseeded_one_does_not() -> None:
     spec = _span(family="spun_suspension")
-    render = dict(spec=spec, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
+    render = dict(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRID,
                   carry=empty_carry(voice_count=2))
     seeded = _walk_bar_one(_render_spun_suspension_span(**render, seed_pos=key_midi_pos(key="C")(_D3)))
     unseeded = _walk_bar_one(_render_spun_suspension_span(**render, seed_pos=None))

@@ -93,5 +93,5 @@ class FormalPlan:
     line:               tuple[LineNote, ...] = ()
     # WHO carries the running figure in every body bar, and why (prelude_voices.md S4.4), carried
     # from `PlanSpans.owner_schedule`: the spun-path Forms plan it before any span exists, and every
-    # span's `lead_role` is its owner. None for every Form that plans none (RQ4).
+    # span's `lead_part` is its owner. None for every Form that plans none (RQ4).
     owner_schedule:     OwnerSchedule | None = None

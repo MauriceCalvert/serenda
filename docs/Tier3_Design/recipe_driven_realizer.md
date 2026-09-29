@@ -509,7 +509,7 @@ def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: Harmonic
 | `RawNote = (onset, dur, natural_midi, degree)` | figuration-family pre-spelling tuple | `emission.emit.RawVoices` element (was `figuration._emit`) |
 | `RawVoices = dict[int, list[RawNote]]` -> `list[Note]` | `spell_and_emit(raw, harmonic_grid)` (spells both voices together; **no per-note bypass flag**) | `emission/emit.py:27` (was `figuration/_emit.py`) |
 | chord content per onset | `HarmonicSlot.chord_pcs / root_pc / raised_natural_pcs` | `common/domain_harmony.py` |
-| span placement / carrier role | `FigurationSpec.{start_bar,bars,from_key,lead_role,progression,pedal_degree,spun_cell}` | `common/domain_plan_figuration.py:14` (was `domain_plan.py:134`; still re-exported there) (read-only) |
+| span placement / carrier part | `FigurationSpec.{start_bar,bars,from_key,lead_part,progression,pedal_degree,spun_cell}` (`lead_part`: the owner part, a part index; `lead_role` until the parts core's K3) | `common/domain_plan_figuration.py:13` (was `domain_plan.py:134`; still re-exported there) (read-only) |
 | pitch | `Note(pitch, onset, duration, voice, degree)` frozen | emitted only by `spell_and_emit` |
 | parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:74` |
 | ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `register/skeleton.py` (was `figuration/_skeleton.py`) |
@@ -730,7 +730,8 @@ in the realizer (D004: melodic approach resolved separately from the harmonic fo
 
 `figuration._skeleton.key_pos_midi(key) -> PosMidi`; `voice_base_pos(...) -> int`; `pedal_midi(...)
 -> int` for the drone. Roles from `figuration_span_frame._line_roles(spec) -> _LineRoles`
-(carrier-swap, L004), bundled into `RealizeRoles`. `lead_role='bass'` **inverts** the register
+(carrier-swap, L004), bundled into `RealizeRoles`. `lead_role='bass'` (since the parts core's K3, a
+`lead_part` on the layout's bass seat, `register.span_frame.span_roles`) **inverts** the register
 window (runner = low, holder = high) via `_line_roles` — the primitives are unchanged (interval-class
 guards hold whichever voice leads, D011). Compass from `Scoring.voice_capability(voice)` /
 `VoiceCapability.allows(pitch)` applied before selection (D010 prevent), with
@@ -799,7 +800,8 @@ No hand-rolled parallel check anywhere.
 The holder voice is not only a `hold`/`support` frame: a device carrying `bass_figure` (a walking or
 figureed bass) has its **holder voice dispatch its own `realize_figure`** in the low band (the same
 `_REALIZERS` table, `RealizeRoles` inverted). The `_trade` device emits multiple spans that hand the
-running cell between voices (`lead_role='bass'` runs the fast figure low); the `SpanCarry` role-keyed
+running cell between voices (`lead_role='bass'` runs the fast figure low -- since K3 a `lead_part` on
+the bass seat); the `SpanCarry` role-keyed
 seam veto (§7.4.3) covers the swap *(since S1.5b R0 the voice-keyed `SeamCarry`, §7.4.3's as-built note)*. **Scope:** the interface path is specced now; the full `_trade`
 multi-span dialogue is exercised **Phase 3** (no `_trade`/`bass_figure` device is scheduled by the v1
 `prelude_fortspinnung` genre, and the per-genre knob keeps such genres on legacy until the path is
@@ -1111,7 +1113,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 | **D005** | Currency resolves a note value filling the bar budget (`pack_runs`); runs are budget-laid, not chosen from a variant catalogue. |
 | **D008** | The surface is emitted as-is: no post-hoc pitch adjustment, no fix loop, no quantise; sub-grain residue is a rest, not a stretch. Correct-by-construction within-span + prevented seams; the whole-body pass is a D012 backstop, not a repair. Whole-piece deferred spell explicitly not adopted. |
 | **D010** | `find_pair_parallels` prevents parallels at construction (within-bar, within-span, cross-span); `assert_run_realizes` + `figuration_bass_rhythm_faults` are falsifiable detectors shipping with reject fixtures; strong-beat metric consonance is **prevented at lay time**, not only detected. |
-| **D011** | A line is driven by ROLE (runner/holder); parallel guards are interval-class, so they hold whichever voice leads; `lead_role='bass'` only flips the register window. |
+| **D011** | A line is driven by ROLE (runner/holder); parallel guards are interval-class, so they hold whichever voice leads; a `lead_part` on the bass seat (`lead_role='bass'` before the parts core's K3) only flips the register window. |
 | **D012** | Residual cross-seam parallels after prevention fall to the whole-body report-and-continue pass, honestly scoped (§7.4). |
 | **D013** | The veto is at COMMON offsets via `find_pair_parallels` (catches holder-sustains-while-runner-attacks), at every seam. |
 | **D014** | Every parked limitation (§2.3, §5.5, §7.6, §11) carries an escalation reference (a law, a finding, or a roadmap phase). |
