@@ -29,10 +29,11 @@ See docs/Tier3_Design/performance_render_model.md and
 docs/Tier4_Specs/performance_render.md.
 """
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Literal
 
 from common.constants import (
-    KEYSWITCH_VELOCITY, MIDI_DATA_MAX, MIDI_DATA_MIN, MIN_PLAYED_VELOCITY)
+    ARTICULATION_LABELS, KEYSWITCH_VELOCITY, MIDI_DATA_MAX, MIDI_DATA_MIN, MIN_PLAYED_VELOCITY)
 from humanisation.curve import ControlCurve
 
 DynamicMode = Literal["velocity", "cc"]
@@ -123,11 +124,72 @@ class RenderTarget:
 
 
 @dataclass(frozen=True)
+class NoteArticulation:
+    """What the performance knows about one note that the render needs and cannot
+    recover from the performed events (2026-09-29, the ported #0487 / #0488):
+
+    - `label`: the abstract articulation (`humanisation.articulation.articulation_label`),
+      which picks the instrument's fill and, on a keyswitch patch, its switch key;
+    - `shaping`: the player's own gate over the gate at the note's reference context
+      (`articulation.gate_shaping`), exact to the tick. The render plays a fill at or below
+      1 as ``min(1, fill x shaping)``, so the metric lift, the phrase-end breath and a leap's
+      detachment survive the fill (#0488). 1 when the profile applies no articulation;
+    - `rest_follows`: whether a WRITTEN rest follows the note in its voice (the voice's last
+      note, or one whose chord's longest member ends before the next attack) -- a fact of the
+      SCORE. The render used to infer it from the PERFORMED gap, which already holds the gate
+      and the rubato, so a note in a ritardando read as a rest and skipped its phrasing (#0487).
+    """
+
+    label: str
+    shaping: Fraction
+    rest_follows: bool
+
+    def __post_init__(self) -> None:
+        assert self.label in ARTICULATION_LABELS, (
+            f"articulation label {self.label!r} is not one of {sorted(ARTICULATION_LABELS)}; the "
+            f"performance chooses from that set (humanisation.articulation.articulation_label)")
+        assert isinstance(self.shaping, Fraction) and self.shaping > 0, (
+            f"note shaping {self.shaping!r} must be a positive Fraction (the player's gate over its "
+            f"reference, exact to the tick); a zero or negative one comes from a profile whose gate "
+            f"factors are not all positive -- fix data/humanisation (HumanisationProfile bounds them)")
+        assert isinstance(self.rest_follows, bool), (
+            f"rest_follows must be a bool (a written rest follows the note, or not), got "
+            f"{self.rest_follows!r}")
+
+
+@dataclass(frozen=True)
 class VoiceCurves:
     """The per-voice performance curves handed to the writer (spec 3): a
-    `dynamic` intensity curve, an optional `vibrato` curve, and per-note
-    articulation labels keyed by the note's onset tick."""
+    `dynamic` intensity curve, an optional `vibrato` curve, and one
+    `NoteArticulation` per performed note keyed by the note's HUMANISED onset tick.
+
+    An EMPTY articulation map is the explicit absence -- the performance supplied none
+    (`IdentityHumaniser`), and the writer phrases nothing and arms no switch in that voice.
+    A map that is present covers every note: `note_at` refuses a tick it lacks, so a keyswitch
+    voice is never silently left unarmed and no note silently plays a default fill."""
 
     dynamic: ControlCurve | None = None
     vibrato: ControlCurve | None = None
-    articulation: dict[int, str] = field(default_factory=dict)
+    articulation: dict[int, NoteArticulation] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        bad: list[object] = [
+            (tick, note) for tick, note in self.articulation.items()
+            if not isinstance(tick, int) or isinstance(tick, bool) or not isinstance(note, NoteArticulation)]
+        assert not bad, (
+            f"VoiceCurves.articulation maps an onset tick (int) to a NoteArticulation record; got {bad[:3]}. "
+            f"Carry the humaniser's records (humanise_with_articulation), never bare labels")
+
+    def note_at(self, tick: int) -> NoteArticulation:
+        """The record of the note that attacks at *tick*. Refused when there is none: the
+        performance keyed a record for every note it played, so a miss means the humaniser
+        dropped the note, or its onset moved after humanisation -- the chord roll moves a block
+        chord's later members, which is why the played-length pass runs BEFORE the roll
+        (`exordium_shape.shape_for_render`) and why a keyswitch voice on a rolling target, which
+        arms at the rolled onset, is refused here (no shipped target does both)."""
+        assert tick in self.articulation, (
+            f"no articulation record at tick {tick} (records at {sorted(self.articulation)[:6]}...): every "
+            f"performed note carries one, keyed by its HUMANISED onset. Either the humaniser dropped this note, "
+            f"or a pass moved its onset first -- the chord roll does, so read the records before the roll, and "
+            f"never seat a keyswitch patch on a target that rolls chords")
+        return self.articulation[tick]

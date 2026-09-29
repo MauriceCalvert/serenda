@@ -9,7 +9,8 @@ on top of the music and beat against it, which the same ear heard at once as mus
 electronic (`playability_string_geometry.string_left_ringing` holds the reasons).
 
 The render says so with a played-length `fill` above 1 on a crossing
-(`exordium_perf._voice_fill`, render_mix.md section 5.1). Which pairs cross is not a render
+(`exordium_played_length._voice_fill`, render_mix.md section 5.1). The ring is the one fill the
+performance's shaping never scales: it is the string's physics, not the bow. Which pairs cross is not a render
 opinion: it is the instrument's own authored string set (`data/instruments/<name>.yaml`,
 `reach.method: strings`), read here so the mix layer never re-declares an open-string map
 that already exists (A007).

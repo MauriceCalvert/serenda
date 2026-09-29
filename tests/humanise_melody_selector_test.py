@@ -19,7 +19,7 @@ from common.formation_binding import load_default_formation, load_default_profil
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_note
 from common.testing.service_builders import a_profile
-from driver import humanise_events_and_labels_from_sidecar
+from driver import humanise_events_and_articulation_from_sidecar
 from humanisation import humanise, profile as profile_module
 from humanisation.analysis import PerfNote, PhraseSpan
 from humanisation.analysis_melodic_voice import analyze_voice
@@ -88,7 +88,7 @@ def check_a_melody_that_is_no_part_index_is_refused() -> None:
 def check_a_replay_handed_no_formation_is_refused() -> None:
     sidecar: dict = {"profile": "x/baroque", "notes": []}
     with pytest.raises(AssertionError, match="resolves the melody part on the piece's formation"):
-        humanise_events_and_labels_from_sidecar(sidecar, 0.0, formation=None)  # type: ignore[arg-type]
+        humanise_events_and_articulation_from_sidecar(sidecar, 0.0, formation=None)  # type: ignore[arg-type]
 
 
 # --- the shipped styles and the resolution ---------------------------------------------------------------

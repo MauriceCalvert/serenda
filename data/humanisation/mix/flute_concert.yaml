@@ -17,7 +17,6 @@ articulation:
   tenuto:     {fill: 0.96, velocity_boost: 6}   # peaks / cadences sing to length
   staccato:   {fill: 0.34, velocity_boost: 16}  # short but a firm tongue transient
 default_fill:   0.72
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (flute-SOLO-PERF-KS-C2): sustain = 36,
 # staccato = 40 (the abstract labeler only reaches sustain + staccato). Armed

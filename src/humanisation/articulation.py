@@ -7,12 +7,22 @@ and peaks / resolutions are allowed to sing a little longer. The result
 multiplies the time the note has AVAILABLE -- the gap to the next attack in its
 own voice, in realised (post-timing) time. Durations are quantised to the tick
 grid.
+
+The consort render re-phrases a note's length from its label's instrument fill
+(render_mix.md section 5.1), which would throw this gate away. So the part of the gate
+no label encodes -- the metric lift, the phrase-end breath and the leap's detachment --
+travels to the render as the note's SHAPING (`gate_shaping`, carried on
+`humanisation.target.NoteArticulation`): the gate over the same gate at the note's
+reference context, which holds what the label already says (melody, fast, peak,
+resolution) and sets the rest to neutral (the mean weight over the note's own grid, no
+phrase end, no leap). One gate, one source (`note_gate`, L017).
 """
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from common.constants import (
+    ARTICULATION_LABELS,
     HUMANISATION_FAST_NOTE_WHOLE,
     HUMANISATION_LEAP_GATE,
     HUMANISATION_MIN_DURATION_WHOLE,
@@ -60,12 +70,8 @@ def _duration_factor(note: PerfNote, ctx: NoteContext,
 # (first match wins) -- declarative, not an if-chain (A001).
 # ---------------------------------------------------------------------------
 
-# legato  : a connected, singing line (the melody)
-# tenuto  : a note held to its full length (peaks, cadential arrivals sing)
-# staccato: a short, detached note (fast passage-work)
-# non_legato: the default, lightly-detached touch
-ARTICULATION_LABELS: frozenset[str] = frozenset(
-    {"legato", "tenuto", "staccato", "non_legato"})
+# The legal set is `common.constants.ARTICULATION_LABELS` (three layers read it); every rule
+# below and the default name one of them (asserted at import).
 _DEFAULT_LABEL: str = "non_legato"
 # The melody slurs only once it is INSIDE the phrase: a note at or before this
 # phrase position re-attacks (a fresh phrase start), so the line breathes
@@ -107,6 +113,11 @@ _LABEL_RULES: tuple[_LabelRule, ...] = (
         ),
         label="legato"),
 )
+
+
+assert {rule.label for rule in _LABEL_RULES} | {_DEFAULT_LABEL} <= ARTICULATION_LABELS, (
+    "an articulation rule names a label outside common.constants.ARTICULATION_LABELS; add it there, "
+    "or every instrument mix and keyswitch map would miss it")
 
 
 def articulation_label(note: PerfNote, ctx: NoteContext) -> str:
@@ -151,6 +162,35 @@ def _available_time(notes: list[PerfNote]) -> list[float]:
     return room
 
 
+def note_gate(note: PerfNote, ctx: NoteContext, profile: ArticulationProfile,
+              intensity: float) -> float:
+    """The note's gate eased by *intensity*: the fraction of its available time it
+    sounds. `intensity` in [0, 1] lerps the gate toward 1.0 (no change)."""
+    return 1.0 + intensity * (_duration_factor(note, ctx, profile) - 1.0)
+
+
+def gate_shaping(note: PerfNote, ctx: NoteContext, profile: ArticulationProfile,
+                 intensity: float) -> float:
+    """How much longer or shorter than its label's fill the consort render plays
+    this note (render_mix.md section 5.1): the gate over the gate at the note's
+    REFERENCE context. The reference keeps what the label already encodes (melody,
+    fast, peak, resolution -- each cancels) and neutralises what no label does: the
+    metric weight goes to the mean over the note's own written grid in its bar
+    (`MetricContext.grid_mean_weight`, so a bar of such notes keeps the fill's mean,
+    the length the ear tuned), the phrase end and the leap to none. So a strong beat
+    plays above the fill, a weak one lifts below it, a phrase end breathes and a leap
+    detaches -- the player's own gate, which the fill alone replaced (the ported
+    #0488). 1 exactly at intensity 0. Positive, because every gate factor is
+    (`HumanisationProfile` and the metric table bound them at source)."""
+    reference: NoteContext = replace(
+        ctx,
+        metric=replace(ctx.metric, metric_weight=ctx.metric.grid_mean_weight),
+        phrase=replace(ctx.phrase, is_phrase_boundary=False),
+        melodic=replace(ctx.melodic, is_leap=False),
+    )
+    return note_gate(note, ctx, profile, intensity) / note_gate(note, reference, profile, intensity)
+
+
 def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],
                        profile: HumanisationProfile,
                        intensity: float) -> list[PerfNote]:
@@ -161,8 +201,7 @@ def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],
     room: list[float] = _available_time(notes)
     result: list[PerfNote] = []
     for i, (note, ctx) in enumerate(zip(notes, contexts)):
-        factor: float = _duration_factor(note, ctx, articulation)
-        eased: float = 1.0 + intensity * (factor - 1.0)
+        eased: float = note_gate(note, ctx, articulation, intensity)
         scaled: float = min(note.duration, room[i]) * eased
         ticks: int = max(1, round(scaled * HUMANISATION_TICKS_PER_WHOLE))
         duration: float = max(

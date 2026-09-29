@@ -42,11 +42,11 @@ from exordium.exordium_writer import (
 )
 from midi.subject_writer import VOICE_VELOCITIES
 
-from driver_reprise import _expand_reprise_labels, _expand_reprises
+from driver_reprise import _expand_reprise_articulation, _expand_reprises
 from driver_scoring import HumaniseSpec
 from driver_sidecar import (
     build_humanise_sidecar,
-    humanise_events_and_labels_from_sidecar,
+    humanise_events_and_articulation_from_sidecar,
     _build_render_curves,
 )
 
@@ -193,7 +193,7 @@ def _write_performance_render(
     built in memory to drive this render; it is written to `X.humanise.json` only
     when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
     intensity without recomposing, but the default compose/publish output omits it
-    (operator 2026-07-09). The dynamic curve / articulation labels are recomputed
+    (operator 2026-07-09). The dynamic curve / articulation records are recomputed
     per intensity, not stored. The melody part is resolved on *formation*, the piece's."""
     sidecar: dict = build_humanise_sidecar(
         notes=events.performed_notes,
@@ -210,8 +210,8 @@ def _write_performance_render(
         (output_dir / f"{trace_name}.humanise.json").write_text(
             json.dumps(sidecar), encoding="utf-8",
         )
-    human_events, labels_by_voice = (
-        humanise_events_and_labels_from_sidecar(
+    human_events, articulation_by_voice = (
+        humanise_events_and_articulation_from_sidecar(
             sidecar, brief.humanisation_intensity, formation=formation, humaniser=humaniser,
         )
     )
@@ -220,14 +220,13 @@ def _write_performance_render(
         reprises=events.reprises,
         bar_length=bl,
     )
-    labels_by_voice = _expand_reprise_labels(
-        labels_by_voice=labels_by_voice,
+    articulation_by_voice = _expand_reprise_articulation(
+        articulation_by_voice=articulation_by_voice,
         reprises=events.reprises,
-        bar_length=bl,
     )
     render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
         dialects=consort_mix.mixes if consort_mix is not None else None, events=human_events,
-        labels_by_voice=labels_by_voice)
+        articulation_by_voice=articulation_by_voice)
     render_mix: MixPlan | None = None
     if consort_mix is not None and human_events:
         render_mix = resolve_mix_plan(

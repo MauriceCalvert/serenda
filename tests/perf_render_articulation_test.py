@@ -3,15 +3,19 @@
 The label chooser (`articulation_label`) classifies a note from its analysis
 context; the precedence is pinned (resolution/peak sing -> tenuto, a fast note
 detaches -> staccato, a leap -> non_legato, the melody -> legato, else
-non_legato). `humanise_with_labels` produces the same HumanisedNote list as
-`humanise` (byte-identity) plus labels keyed by humanised onset tick. The driver
-wires labels into VoiceCurves on every path, and a dynamic curve only for a voice
-whose dialect (its instrument mix's target) is cc-mode (None for the keyboard
-byte-identity path)."""
+non_legato). `humanise_with_articulation` produces the same HumanisedNote list as
+`humanise` (byte-identity) plus one NoteArticulation record per note keyed by humanised
+onset tick. The driver wires the records into VoiceCurves on every path -- all voices or
+none -- and a dynamic curve only for a voice whose dialect (its instrument mix's target) is
+cc-mode (None for the keyboard byte-identity path). A reprise with records is refused
+(driver_reprise: a record's written rest is the page's, not the repeat's)."""
 from fractions import Fraction
 
+import pytest
+
+from common.constants import ARTICULATION_LABELS
 from common.domain import Note
-from driver import _build_render_curves, _expand_reprise_labels
+from driver import _build_render_curves, _expand_reprise_articulation
 from exordium.exordium_writer import _Event
 from humanisation import humanise, load_profile
 from humanisation.analysis import (
@@ -24,8 +28,9 @@ from humanisation.analysis import (
     PhraseSpan,
     VoiceContext,
 )
-from humanisation.articulation import ARTICULATION_LABELS, articulation_label
-from humanisation.engine import humanise_with_labels
+from humanisation.articulation import articulation_label
+from humanisation.engine import humanise_with_articulation
+from humanisation.target import NoteArticulation
 from humanisation.target_loader import load_target
 from mix.instrument_mix import InstrumentMix
 
@@ -42,7 +47,7 @@ def _ctx(is_resolution: bool = False, is_peak: bool = False,
                              boundary_type="none"),
         metric=MetricContext(metric_weight=0.5, is_downbeat=False,
                              is_syncopation=False, beat_subdivision=4,
-                             bar_position=0.25),
+                             bar_position=0.25, grid_mean_weight=0.5),
         harmonic=HarmonicContext(tension=0.0, is_resolution=is_resolution,
                                  is_prepared_dissonance=False, interval_class=0),
         melodic=MelodicContext(interval_from_previous=interval, is_leap=is_leap,
@@ -118,7 +123,7 @@ def check_every_label_is_known() -> None:
 
 
 # ---------------------------------------------------------------------------
-# humanise_with_labels: identical notes + labels keyed by humanised onset tick.
+# humanise_with_articulation: identical notes + records keyed by humanised onset tick.
 # ---------------------------------------------------------------------------
 
 
@@ -130,7 +135,7 @@ def _two_voice_notes() -> list[Note]:
     ]
 
 
-def check_humanise_with_labels_matches_humanise() -> None:
+def check_humanise_with_articulation_matches_humanise() -> None:
     notes = _two_voice_notes()
     profile = load_profile(instrument="harpsichord", style="baroque")
     kwargs = dict(base_velocity={0: 70, 1: 60}, profile=profile, metre=(4, 4),
@@ -138,22 +143,27 @@ def check_humanise_with_labels_matches_humanise() -> None:
                   phrases=[PhraseSpan(start=0.0, end=1.0, is_cadential=True)],
                   intensity=0.35)
     plain = humanise(melody=0, notes=notes, **kwargs)
-    labelled, labels = humanise_with_labels(notes=notes, melody=0, **kwargs)
-    assert plain == labelled, "humanise_with_labels must not change the notes"
-    assert labels, "labels must be produced"
-    assert all(isinstance(tick, int) for voice in labels.values() for tick in voice), (
-        "labels must be keyed by integer MIDI ticks"
+    labelled, records = humanise_with_articulation(notes=notes, melody=0, **kwargs)
+    assert plain == labelled, "humanise_with_articulation must not change the notes"
+    assert records, "records must be produced"
+    assert all(isinstance(tick, int) and isinstance(record, NoteArticulation)
+               for voice in records.values() for tick, record in voice.items()), (
+        "records must be NoteArticulation keyed by integer MIDI ticks"
     )
 
 
 # ---------------------------------------------------------------------------
-# Driver wiring: labels reach VoiceCurves only for a keyswitch-mode target.
+# Driver wiring: records reach VoiceCurves on every path; a curve only for a cc voice.
 # ---------------------------------------------------------------------------
 
 
 def _events() -> list[_Event]:
     return [_Event(onset=Fraction(0), duration=Fraction(1, 2), pitch=60,
                    channel=0, velocity=80)]
+
+
+def _record(label: str) -> NoteArticulation:
+    return NoteArticulation(label=label, shaping=Fraction(1), rest_follows=True)
 
 
 def _dialect(target: str, keyswitch: dict[str, int] | None = None) -> InstrumentMix:
@@ -166,9 +176,9 @@ _SINE: InstrumentMix = _dialect("sine_baroque", {"legato": 24, "tenuto": 24, "no
 def check_build_render_curves_wires_labels_for_keyswitch_target() -> None:
     rc = _build_render_curves(
         dialects=(_SINE,), events=_events(),
-        labels_by_voice={0: {0: "staccato"}})
+        articulation_by_voice={0: {0: _record("staccato")}})
     assert rc is not None and 0 in rc
-    assert rc[0].articulation == {0: "staccato"}
+    assert rc[0].articulation == {0: _record("staccato")}
     assert rc[0].dynamic is not None   # sine is cc-mode -> a dynamic curve too
 
 
@@ -179,16 +189,16 @@ def check_build_render_curves_carries_labels_for_velocity_target() -> None:
     # (operator 2026-07-09).
     rc = _build_render_curves(
         dialects=(_dialect("pianoteq_harpsichord"),), events=_events(),
-        labels_by_voice={0: {0: "staccato"}})
-    assert rc is not None and rc[0].articulation == {0: "staccato"}
+        articulation_by_voice={0: {0: _record("staccato")}})
+    assert rc is not None and rc[0].articulation == {0: _record("staccato")}
     assert rc[0].dynamic is None, "a velocity/duration target emits no dynamic CC"
 
 
 def check_build_render_curves_carries_labels_even_with_no_dialect() -> None:
     # The consort-less path: labels still ride; no dynamic CC.
     rc = _build_render_curves(
-        dialects=None, events=_events(), labels_by_voice={0: {0: "staccato"}})
-    assert rc is not None and rc[0].articulation == {0: "staccato"}
+        dialects=None, events=_events(), articulation_by_voice={0: {0: _record("staccato")}})
+    assert rc is not None and rc[0].articulation == {0: _record("staccato")}
     assert rc[0].dynamic is None
 
 
@@ -196,7 +206,7 @@ def check_build_render_curves_none_when_nothing_to_carry() -> None:
     # No labels and no dynamic curve -> nothing for the writer: the bare keyboard
     # corpus path (byte-identical).
     assert _build_render_curves(
-        dialects=None, events=_events(), labels_by_voice={}) is None
+        dialects=None, events=_events(), articulation_by_voice={}) is None
 
 
 def check_build_render_curves_builds_a_curve_per_cc_voice_only() -> None:
@@ -204,33 +214,44 @@ def check_build_render_curves_builds_a_curve_per_cc_voice_only() -> None:
     cc voice beside a velocity voice gets its curve; the velocity voice gets its labels alone."""
     events = _events() + [_Event(onset=Fraction(0), duration=Fraction(1, 2), pitch=48, channel=1, velocity=70)]
     rc = _build_render_curves(dialects=(_SINE, _dialect("vcsl")), events=events,
-                              labels_by_voice={0: {0: "staccato"}, 1: {0: "legato"}})
+                              articulation_by_voice={0: {0: _record("staccato")}, 1: {0: _record("legato")}})
     assert rc is not None and rc[0].dynamic is not None
-    assert rc[1].dynamic is None and rc[1].articulation == {0: "legato"}
+    assert rc[1].dynamic is None and rc[1].articulation == {0: _record("legato")}
+
+
+def check_build_render_curves_refuses_records_missing_a_voice() -> None:
+    """MUST-REJECT: records for voice 0 only while voice 1 sounds. The old `labels_by_voice.get(voice, {})`
+    left voice 1 silently unphrased and unarmed; the records name every sounding voice or none."""
+    events = _events() + [_Event(onset=Fraction(0), duration=Fraction(1, 2), pitch=48, channel=1, velocity=70)]
+    with pytest.raises(AssertionError, match="a record for every note it plays, or none"):
+        _build_render_curves(dialects=None, events=events, articulation_by_voice={0: {0: _record("staccato")}})
+
+
+def check_build_render_curves_accepts_no_records_at_all() -> None:
+    """HOLD: the explicit absence (IdentityHumaniser) passes -- no voice is phrased or armed."""
+    events = _events() + [_Event(onset=Fraction(0), duration=Fraction(1, 2), pitch=48, channel=1, velocity=70)]
+    assert _build_render_curves(dialects=None, events=events, articulation_by_voice={}) is None
 
 
 # ---------------------------------------------------------------------------
-# Reprise label remap: a keyswitch survives onto every repeated note (the HIGH
-# review fix). A label keyed by a pre-reprise tick must be re-keyed to each of
-# its post-reprise ticks, exactly as _expand_reprises remaps the event.
+# Reprises: the records are refused across a repeat (a record's rest_follows is the
+# written score's, and a repeat changes what follows each first pass's last note).
 # ---------------------------------------------------------------------------
 
 
-def check_reprise_labels_follow_the_repeat() -> None:
-    # Binary form A A B B: A = bars 1-2 ([0,2) whole), B = bars 3-4 ([2,4)).
-    bar: Fraction = Fraction(1)
-    labels = {0: {0: "legato", 2 * 1920: "staccato"}}   # one note in A, one in B
-    out = _expand_reprise_labels(
-        labels_by_voice=labels, reprises=[(1, 2), (3, 4)], bar_length=bar)
-    assert out[0] == {
-        0: "legato",          # A, first pass
-        2 * 1920: "legato",   # A, repeat
-        4 * 1920: "staccato",  # B, first pass
-        6 * 1920: "staccato",  # B, repeat
-    }, f"reprise labels did not follow the repeat: {out[0]}"
+def check_reprise_articulation_noop_without_reprises() -> None:
+    records = {0: {0: _record("legato")}}
+    assert _expand_reprise_articulation(articulation_by_voice=records, reprises=[]) is records
 
 
-def check_reprise_labels_noop_without_reprises() -> None:
-    labels = {0: {0: "legato"}}
-    assert _expand_reprise_labels(
-        labels_by_voice=labels, reprises=[], bar_length=Fraction(1)) is labels
+def check_reprise_with_records_is_refused() -> None:
+    """MUST-REJECT: the remap that carried bare labels through a repeat would carry a first pass's
+    last note's rest_follows from the page, where the performance repeats instead."""
+    with pytest.raises(AssertionError, match="Expand the written notes through the reprise"):
+        _expand_reprise_articulation(
+            articulation_by_voice={0: {0: _record("legato")}}, reprises=[(1, 2), (3, 4)])
+
+
+def check_reprise_without_records_passes() -> None:
+    """HOLD: an IdentityHumaniser render (no records) may reprise."""
+    assert _expand_reprise_articulation(articulation_by_voice={}, reprises=[(1, 2)]) == {}

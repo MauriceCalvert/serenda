@@ -183,7 +183,8 @@ gap was target *data*. The chain:
 
 - Abstract labels `{legato, tenuto, staccato, non_legato}` are derived per note
   from the analysis context ([`../../src/humanisation/articulation.py`](../../src/humanisation/articulation.py),
-  `articulation_label`), keyed by humanised onset tick by `humanise_with_labels`
+  `articulation_label`), keyed by humanised onset tick by `humanise_with_articulation`
+  (one `NoteArticulation` record per note: the label, the gate's shaping, the written rest)
   ([`../../src/humanisation/engine.py`](../../src/humanisation/engine.py)).
 - The render target declares `artic_mode: keyswitch`
   ([`../../src/humanisation/target.py`](../../src/humanisation/target.py), `RenderTarget`), and
@@ -332,7 +333,11 @@ Detachment is the mix **`fill`**: the played length as a fraction of the gap to
 the next onset ([`../Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
 §5.1, [`../../src/mix/instrument_mix.py`](../../src/mix/instrument_mix.py)). It is
 applied **at compose time**, baked into the `.human.mid` note-offs (the mechanical
-`.mid` has zero gaps; the `.human.mid` has them). The per-label fills for the
+`.mid` has zero gaps; the `.human.mid` has them). Since 2026-09-29 a fill at or below 1 is
+the label's length at the note's reference weight -- the mean over its own grid in the bar --
+and each note plays `min(1, fill x shaping)`: the humaniser's metric lift, phrase-end breath
+and leap detachment, which the fill used to replace (one length per label, the ported #0488),
+play under it, and over a bar of one value the fill keeps its mean. The per-label fills for the
 violin live in [`../../data/humanisation/mix/violin.yaml`](../../data/humanisation/mix/violin.yaml):
 
 | label | fill | character |
@@ -397,7 +402,11 @@ loop (`loop_mode=no_loop`) and no `pitch_random`, and a real bowed note needs 10
 to speak, so the 0.38 fill that hid VPO's loop cut this bow off before it gripped
 (2026-09-19, on a 1003-note weave-engine piece: 531 notes played shorter than their
 recording's rise; *"the attack is volume only, no bow bite"*). Its fills went up to
-0.85–0.98 (§8): a 59 bpm sixteenth sounds ~215 ms of its 254. Its four recorded
+0.85–0.98 (§8): a 59 bpm sixteenth sounds ~215 ms of its 254 on average. Since 2026-09-29 the
+player's shaping plays under the fill (§8): in the F minor 1006 prelude the short bows range
+0.77–0.93 of their gap (weak-sixteenth leaps ~0.80, downbeats ~0.93; mean 0.833 -> 0.820,
+median 214 -> 206 ms), and the 13 notes the old pass read as rests in the closing ritardando
+are phrased (4 of them ring). Its four recorded
 dynamics crossfade on CC1 with `amp_veltrack=0`, so loudness moves timbre and velocity
 sets no level — unlike VPO, whose CC1 is a volume rider and whose velocity tracks
 amplitude (§4).

@@ -30,11 +30,8 @@ from exordium.exordium_octave import (
     _exposition_octaves,
 )
 from exordium.exordium_safe_octave import _find_safe_octave
-from exordium.exordium_perf import (
-    _apply_chord_roll,
-    _apply_played_length,
-    _ks_velocity,
-)
+from exordium.exordium_perf import _apply_chord_roll
+from exordium.exordium_played_length import _apply_played_length, _role_velocity
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
     _append_keyswitch,

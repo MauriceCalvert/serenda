@@ -11,7 +11,6 @@ articulation:
   tenuto:     {fill: 0.98}
   staccato:   {fill: 0.38, velocity_boost: 7}
 default_fill:   0.80
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (viola-SOLO-PERF-KS-C2): sustain = 36,
 # staccato = 40 (the abstract labeler only reaches sustain + staccato). Armed

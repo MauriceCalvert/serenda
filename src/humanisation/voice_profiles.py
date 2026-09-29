@@ -51,6 +51,17 @@ def profile_groups(profile: ProfileBinding, voices: set[int]) -> list[_Group]:
     return [(p, frozenset(members)) for p, members in groups]
 
 
+def profile_of(profile: ProfileBinding, voice: int) -> HumanisationProfile:
+    """The profile *voice* is humanised through: the one profile, or its own entry in a per-voice mapping
+    (which must name it, as `profile_groups` requires of every sounding voice)."""
+    if isinstance(profile, HumanisationProfile):
+        return profile
+    assert voice in profile, (
+        f"per-voice humanisation names voices {sorted(profile)} but voice {voice} sounds; give every sounding "
+        f"voice a profile")
+    return profile[voice]
+
+
 def melody_selector(profile: ProfileBinding) -> str:
     """The owner selector of the part that sings (the style's `melody:`): one for the ensemble, so a per-voice
     mapping's profiles must agree on it (they share the piece's one style). The caller resolves it on the piece's

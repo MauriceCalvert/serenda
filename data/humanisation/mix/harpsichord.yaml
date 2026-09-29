@@ -9,7 +9,6 @@ articulation:
   legato:   {fill: 1.0}
   staccato: {fill: 0.5, velocity_boost: 8}
 default_fill:   0.92
-rest_threshold: 0.30
 # The lighter registration this harpsichord plays when it accompanies solo instruments (the global balance
 # rule, operator 2026-09-16, from the flute_harpsichord A/B choice "h"): the English harpsichord's lute stop.
 accompanying_registration: harpsichord_lute

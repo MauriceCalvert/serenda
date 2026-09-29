@@ -59,7 +59,7 @@ def _append_keyswitch(
     raw: list[tuple[int, int, "mido.Message"]],
     ch: int,
     onset_tick: int,
-    label: str | None,
+    label: str,
     keyswitch: dict[str, int],
 ) -> None:
     """Arm the note's articulation keyswitch a tick before its onset (spec
@@ -67,11 +67,10 @@ def _append_keyswitch(
     `KEYSWITCH_VELOCITY` -- the velocity the writer reserves for the arm, its only
     mark in the file (`midi.midi_played` reads it back). `keyswitch` is THIS
     voice's instrument mix's label -> switch-note map (its patch's own keys,
-    `exordium_dialect`). An unlabelled note arms nothing. A label the map does not
-    name is refused: the mix invariant makes every keyswitch map name every label,
-    and a note of an unnamed label would play whichever switch latched last."""
-    if label is None:
-        return
+    `exordium_dialect`). Every note of an armed voice carries a label (its record,
+    `VoiceCurves.note_at`). A label the map does not name is refused: the mix invariant
+    makes every keyswitch map name every label, and a note of an unnamed label would play
+    whichever switch latched last."""
     assert label in keyswitch, (
         f"channel {ch}: articulation label {label!r} at tick {onset_tick} has no switch key in "
         f"this voice's map {keyswitch}; a keyswitch mix names every label "

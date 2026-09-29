@@ -65,10 +65,10 @@ from driver_spans import (
     _phrase_bounds,
     _plan_spans,
 )
-from driver_reprise import _expand_reprise_labels, _expand_reprises
+from driver_reprise import _expand_reprise_articulation, _expand_reprises
 from driver_sidecar import (
     build_humanise_sidecar,
-    humanise_events_and_labels_from_sidecar,
+    humanise_events_and_articulation_from_sidecar,
     humanise_events_from_sidecar,
     programs_from_sidecar,
     _build_render_curves,

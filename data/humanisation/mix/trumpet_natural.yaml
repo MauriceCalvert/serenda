@@ -12,7 +12,6 @@ articulation:
   tenuto:     {fill: 0.95}
   staccato:   {fill: 0.30, velocity_boost: 10}
 default_fill:   0.70
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (trumpet-SOLO-PERF-KS-C2): sustain = 36,
 # staccato = 40 (the abstract labeler only reaches sustain + staccato). Armed

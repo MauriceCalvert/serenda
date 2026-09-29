@@ -116,6 +116,18 @@ HUMANISATION_PREPARATION_WINDOW_WHOLE: float = 0.5
 HUMANISATION_CONTOUR_REFERENCE_PITCH: int = 60
 HUMANISATION_CONTOUR_SPAN_SEMITONES: int = 24
 
+# The abstract articulation labels the performance chooses per note (`humanisation.articulation.
+# articulation_label`), which an instrument mix fills and a keyswitch map arms:
+#   legato     a connected, singing line (the melody);
+#   tenuto     a note held to its full length (peaks, cadential arrivals sing);
+#   staccato   a short, detached note (fast passage-work);
+#   non_legato the default, lightly-detached touch.
+# Here, not in the articulation module, because three layers read it: the label chooser, the
+# instrument mix (`mix.instrument_mix`) and the per-note record the render carries
+# (`humanisation.target.NoteArticulation`) -- constants at minimal scope by reach.
+ARTICULATION_LABELS: frozenset[str] = frozenset(
+    {"legato", "tenuto", "staccato", "non_legato"})
+
 # Articulation: a note shorter than this (whole notes) is "fast"; the
 # fixed gate adjustments for leaps, peaks, and resolutions.
 HUMANISATION_FAST_NOTE_WHOLE: float = 0.125

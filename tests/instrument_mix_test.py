@@ -6,7 +6,9 @@ writer's Fraction(60, 100) constants turns on).
 
 Since 2026-09-29 (the Philharmonia cello landing, phase B) a mix also declares the MIDI dialect
 its patch speaks: a required `target:`, and a `keyswitch:` map present exactly when that target
-selects articulation by keyswitch, naming every label."""
+selects articulation by keyswitch, naming every label. And since phase A (the same day) it carries
+no `rest_threshold`: whether a written rest follows is the performance's fact (`NoteArticulation`), and
+a key the schema does not name is refused, the retired one included."""
 from fractions import Fraction
 from pathlib import Path
 
@@ -27,7 +29,6 @@ _GOOD: dict = {
         "staccato": {"fill": 0.20, "velocity_boost": 20},
     },
     "default_fill": 0.40,
-    "rest_threshold": 0.30,
 }
 
 
@@ -66,8 +67,8 @@ def check_accepts_a_connection_fill_above_one() -> None:
     mix = build_instrument_mix(
         data={**_GOOD, "articulation": {"legato": {"fill": 1.15}}, "default_fill": 1.02},
         name="probe")
-    assert mix.fill_for("legato") == Fraction(23, 20) and mix.fill_for(None) == Fraction(51, 50)
-    assert build_instrument_mix(data={**_GOOD, "default_fill": 2}, name="probe").fill_for(None) == 2
+    assert mix.fill_for("legato") == Fraction(23, 20) and mix.fill_for("tenuto") == Fraction(51, 50)
+    assert build_instrument_mix(data={**_GOOD, "default_fill": 2}, name="probe").fill_for("tenuto") == 2
 
 
 def check_every_shipped_mix_loads() -> None:
@@ -89,14 +90,28 @@ def check_rejects_unknown_label() -> None:
         _build({"articulation": {"sforzando": {"fill": 0.5}}})
 
 
-def check_rejects_rest_threshold_zero() -> None:
-    with pytest.raises(AssertionError):
-        _build({"rest_threshold": 0})
+def check_rejects_a_retired_rest_threshold_key() -> None:
+    """MUST-REJECT: the key retired 2026-09-29, refused by name with the fix -- the old loader accepted any
+    value in (0, 1) and the render inferred a written rest from the performed gap (the ported #0487)."""
+    with pytest.raises(AssertionError, match="rest_threshold` was RETIRED"):
+        _build({"rest_threshold": 0.3})
 
 
-def check_rejects_rest_threshold_one() -> None:
-    with pytest.raises(AssertionError):
-        _build({"rest_threshold": 1})
+def check_rejects_any_unknown_key() -> None:
+    """MUST-REJECT: a key the schema does not name (a typo, a stale field) is refused, naming it; the
+    loader used to ignore it silently."""
+    with pytest.raises(AssertionError, match="unknown key"):
+        _build({"defualt_fill": 0.5})
+
+
+def check_fill_for_refuses_a_label_outside_the_set() -> None:
+    """MUST-REJECT: every note carries a real label now (its record), so there is no `None` to fall back
+    on; a label outside the legal set is a drift, refused."""
+    mix = build_instrument_mix(data=_GOOD, name="probe")
+    with pytest.raises(AssertionError, match="portato"):
+        mix.fill_for("portato")
+    with pytest.raises(AssertionError, match="portato"):
+        mix.boost_for("portato")
 
 
 def check_artic_fill_invariants_on_every_path() -> None:
@@ -120,10 +135,8 @@ def check_shipped_flute_mix_is_exact() -> None:
     assert mix.fill_for("staccato") == Fraction(34, 100)
     assert mix.boost_for("non_legato") == 10
     assert mix.boost_for("staccato") == 16
-    # the unlabelled note takes the default fill.
-    assert mix.fill_for(None) == Fraction(72, 100)
     assert mix.boost_for("legato") == 6
-    assert mix.rest_threshold == Fraction(3, 10)
+    assert mix.default_fill == Fraction(72, 100)
 
 
 _FULL_MAP: dict = {"legato": 84, "tenuto": 84, "non_legato": 84, "staccato": 88}
@@ -195,7 +208,7 @@ def check_every_shipped_mix_declares_its_patch_dialect() -> None:
     """Structural, not a roster count (E008): every mix loads with a target; the mix stems are exactly
     reaper.yaml's fx_sources, one mix per patch (the render gate checks the patch itself); and every
     keyswitch mix maps all four labels onto keys of its own."""
-    from humanisation.articulation import ARTICULATION_LABELS
+    from common.constants import ARTICULATION_LABELS
     from mix.reaper_host import load_reaper_host
     stems: list[str] = sorted(p.stem for p in _MIX_DIR.glob("*.yaml"))
     assert stems == sorted(load_reaper_host().fx_sources), "every mix names a patch, and every patch a mix"

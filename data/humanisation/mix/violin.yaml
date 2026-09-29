@@ -24,7 +24,6 @@ articulation:
   tenuto:     {fill: 0.90, velocity_boost: 8}   # held / sings, a touch longer than legato
   staccato:   {fill: 0.38, velocity_boost: 16}  # spiccato bite
 default_fill:   0.80
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (1st-violin-SOLO-PERF-KS-C2): sustain = 36,
 # staccato = 40 (the abstract labeler only reaches sustain + staccato). Armed

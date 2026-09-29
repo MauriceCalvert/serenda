@@ -1,7 +1,8 @@
 """Reprise (repeat-realisation) and fault-to-trace transforms for the driver.
 
-Split out of ``driver`` (M008 size). ``_expand_reprises`` / ``_expand_reprise_labels``
-realise binary repeats at performance time (A004); ``_faults_to_trace`` maps piece
+Split out of ``driver`` (M008 size). ``_expand_reprises`` realises binary repeats at
+performance time (A004), and ``_expand_reprise_articulation`` refuses to carry the
+articulation records across one (below); ``_faults_to_trace`` maps piece
 faults onto the tracer's bar/beat coordinates. ``driver`` re-imports every name below
 so callers resolve them unchanged. Pure move: the bodies are byte-for-byte the
 historic ``driver`` definitions.
@@ -11,8 +12,8 @@ from fractions import Fraction
 from checker.pair_scope import VoiceNames
 from checker.piece_checker import PieceFault
 from checker.piece_checker_render import voices as voices_named
-from common.constants import HUMANISATION_TICKS_PER_WHOLE
 from exordium.exordium_writer import _Event
+from humanisation.engine import Articulation
 from theory.metre import bar_and_beat
 from tracer import Fault
 
@@ -52,39 +53,27 @@ def _expand_reprises(
     return out
 
 
-def _expand_reprise_labels(
-    labels_by_voice: dict[int, dict[int, str]],
+def _expand_reprise_articulation(
+    articulation_by_voice: Articulation,
     reprises: list[tuple[int, int]],
-    bar_length: Fraction,
-) -> dict[int, dict[int, str]]:
-    """Remap the articulation labels through the SAME reprise transform as
-    `_expand_reprises` (A004), so a label still lines up with its note's
-    post-reprise onset tick. Without this, a keyswitch-mode render of a
-    reprising genre would drop the keyswitch on every repeated note (the label
-    key would still point at the pre-reprise tick). Mirrors `_expand_reprises`
-    note-for-note: each segment is sounded twice, the label onset (tick on the
-    humanisation grid) carried by `cursor + (onset - seg_start)` and re-ticked
-    exactly as the event is."""
-    if not reprises:
-        return labels_by_voice
-    out: dict[int, dict[int, str]] = {}
-    cursor: Fraction = Fraction(0)
-    for start_bar, end_bar in reprises:
-        seg_start: Fraction = (start_bar - 1) * bar_length
-        seg_end: Fraction = end_bar * bar_length
-        seg_len: Fraction = seg_end - seg_start
-        for _pass in range(2):
-            for voice, labels in labels_by_voice.items():
-                voice_out: dict[int, str] = out.setdefault(voice, {})
-                for tick, label in labels.items():
-                    onset: Fraction = Fraction(tick, HUMANISATION_TICKS_PER_WHOLE)
-                    if seg_start <= onset < seg_end:
-                        new_onset: Fraction = cursor + (onset - seg_start)
-                        new_tick: int = int(
-                            new_onset * HUMANISATION_TICKS_PER_WHOLE)
-                        voice_out[new_tick] = label
-            cursor += seg_len
-    return out
+) -> Articulation:
+    """The articulation records for a reprised performance: unchanged with no reprise, and
+    REFUSED across one while any voice carries records.
+
+    Until 2026-09-29 this remapped bare labels through the reprise transform, which was exact: a
+    label belongs to its note wherever the note sounds. A record also carries `rest_follows`, a
+    fact of the WRITTEN score that a repeat changes: the last note of a first pass is followed by
+    the segment's own opening, not by what followed it on the page, so a remapped record would fill
+    through (or stop short of) a rest the performed score does not have. The humaniser reads the
+    score before any repeat, so the fact cannot be recomputed here from what the records hold. No
+    composition model reprises today (`reprise_bars` returns [] in every model); the day one does,
+    expand the written notes through the reprise BEFORE humanising, so every record is computed on
+    the score as performed."""
+    assert not reprises or not any(articulation_by_voice.values()), (
+        f"reprises {reprises} with articulation records: a record's rest_follows is read from the "
+        f"written score, and a repeat changes what follows the last note of each first pass. Expand "
+        f"the written notes through the reprise before humanising (driver_reprise docstring)")
+    return articulation_by_voice
 
 
 def _faults_to_trace(

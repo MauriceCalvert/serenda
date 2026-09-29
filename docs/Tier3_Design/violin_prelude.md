@@ -1693,6 +1693,11 @@ decisions yourself"*.
   (screened on B 1004: the dialect is the same `vpo_ks` fields and the same 36/40, and humanise_midi still does not
   phrase, so no fill moves a note). The delivered V1 `.human.mid` files pass the new render gate. A plain
   `compose.py --genre violin_prelude` now writes that dialect by itself (it wrote none without `--target`).
+- **Phase A of the same landing (note length, 2026-09-29) leaves the V1 recipe byte-identical** (screened on B
+  1004): humanise_midi still does not phrase. The COMPOSE route's `.human.mid` moves, in played lengths only
+  (render_mix.md 5.1: each note plays `min(1, fill x shaping)`, the rest read from the score): 177 of its 259 notes,
+  the spiccato 0.34-0.42 of the gap by metric position, phrase end and leap instead of one 0.38, and the two closing
+  notes the old pass read as rests now phrased.
 - The README was written before the release and still says V1 is "not released yet".
 
 **The close-out (Chaz F1-F5).** No violin note moved.

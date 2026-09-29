@@ -106,14 +106,18 @@ Everything else REAPER needs, the generator writes.
 Portable (no machine paths). The played length of a note as a fraction of the
 gap to the next note in the same voice: `< 1` leaves a re-attack gap, `1`
 releases exactly on the next onset. This is where every number tuned by hand
-lives.
+lives. Since 2026-09-29 a fill at or below 1 is the label's length at the note's
+reference weight (the mean over its own written grid in the bar): the player's shaping
+(`NoteArticulation.shaping`, spec §5.1) plays each note `min(1, fill x shaping)`, so the
+metric lift, the phrase-end breath and a leap's detachment survive the fill and the bar
+keeps the mean the ear tuned.
 
 A `fill > 1` is a CONNECTION into the next note, overlapping it across a pitch
 change (spec §1.1, §5.1). A note is released no later than the voice's next
 re-attack of its own pitch, however many notes later that comes (so an adjacent
 repeat is ceilinged at 1), because an overlap on one key makes the writer's
 `note_on` precede the previous `note_off` and the release silences the new note
-(`exordium_perf._connection_fill`, guarded by
+(`exordium_played_length._connection_fill`, guarded by
 `humanisation.performable.assert_no_stolen_note`). From 2026-09-15 to 2026-09-17 no
 fill could exceed 1 (operator ruling, #0382): the patches loaded then had no legato
 trigger to glide with, and the render tempered each voice channel with one
@@ -125,14 +129,13 @@ for it 2026-09-18, *"i don't hear the bow changing strings when playing broken
 chords"*; it landed with the Philharmonia cello 2026-09-28).
 
 ```yaml
-# data/humanisation/mix/bfo_solo_flute.yaml
+# data/humanisation/mix/recorder_bass.yaml (M1's bfo_solo_flute numbers)
+target: vcsl
 articulation:
   legato:     {fill: 0.60}
-  non_legato: {fill: 0.40}
-  tenuto:     {fill: 0.55}
   staccato:   {fill: 0.20, velocity_boost: 20}
-default_fill:   0.40            # unlabelled / unknown
-rest_threshold: 0.30           # gap-after > this*inter_onset = a real rest; keep the natural attack
+default_fill:   0.40            # a label the instrument does not distinguish
+# (no rest_threshold: retired 2026-09-29 -- a written rest is the performance's rest_follows)
 ```
 
 The label set is the one the performance layer already chooses

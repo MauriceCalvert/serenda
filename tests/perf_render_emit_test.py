@@ -5,7 +5,9 @@ The keystone is byte-identity: a keyboard event list rendered with no dialect,
 and again with a velocity-mode dialect carrying a curve, must produce identical
 bytes (row 2). The other rows pin the CC stream (row 3), the no-CC modes
 (row 4), the keyswitch (row 5), and the gm soundfont's CC11/keyswitch-no-op
-(row 6). Curves and labels are supplied by hand here; P2/P3 generate them.
+(row 6). Curves and articulation records are supplied by hand here; P2/P3 generate them.
+A keyswitch voice arms every note from its record (`VoiceCurves.note_at`), so every fixture
+that arms keys a record at every onset.
 
 Since 2026-09-29 (the Philharmonia cello landing, phase B) a voice's dialect is its
 instrument mix's -- its `target` and its own `keyswitch` -- passed one per voice as
@@ -19,12 +21,18 @@ import pytest
 from exordium.exordium_ccrender import _append_keyswitch
 from exordium.exordium_writer import _Event, _build_mid, _write_mid
 from humanisation.curve import Breakpoint, ControlCurve, constant_curve
-from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.target import NoteArticulation, RenderTarget, VoiceCurves
 from humanisation.target_loader import build_target, load_target
 from mix.instrument_mix import InstrumentMix
 
 # Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
 _PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
+
+
+def _art(labels: dict[int, str]) -> dict[int, NoteArticulation]:
+    """Articulation records for hand fixtures: each tick's label, unshaped, no written rest."""
+    return {tick: NoteArticulation(label=label, shaping=Fraction(1), rest_follows=False)
+            for tick, label in labels.items()}
 
 
 def _keys(sustain: int, staccato: int) -> dict[str, int]:
@@ -160,7 +168,7 @@ def check_keyswitch_fires_immediately_before_onset_on_sine(tmp_path: Path) -> No
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
                tempo_bpm=96, programs=_PROGRAMS, dialects=_SINE,
                curves={0: VoiceCurves(dynamic=constant_curve(0.5),
-                                      articulation={onset_tick: "staccato"})})
+                                      articulation=_art({onset_tick: "staccato"}))})
     ks_ons: list[tuple[int, mido.Message]] = [
         (t, m) for t, m in _abs_messages(path, channel=0)
         if m.type == "note_on" and m.note == 26
@@ -185,7 +193,7 @@ def check_keyswitch_silent_on_velocity_duration_target(tmp_path: Path) -> None:
     path: Path = tmp_path / "noks.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
                tempo_bpm=96, programs=_PROGRAMS, dialects=_PIANOTEQ,
-               curves={0: VoiceCurves(articulation={onset_tick: "staccato"})})
+               curves={0: VoiceCurves(articulation=_art({onset_tick: "staccato"}))})
     assert not any(
         m.note == 26 for _t, m in _abs_messages(path, channel=0)
         if m.type in ("note_on", "note_off")
@@ -203,7 +211,7 @@ def check_gm_emits_cc11_not_cc1_and_keyswitch_noops(tmp_path: Path) -> None:
                path=path, tempo_bpm=96, programs=_PROGRAMS,
                dialects=(_dialect("gm_soundfont"),),
                curves={0: VoiceCurves(dynamic=_bloom_curve(),
-                                      articulation={0: "staccato"})})
+                                      articulation=_art({0: "staccato"}))})
     assert len(set(_cc_values(path, control=11))) >= 2, (
         "gm_soundfont must shape CC11 (amplitude) from the curve"
     )
@@ -237,7 +245,7 @@ def check_cc_attack_velocity_pins_note_on(tmp_path: Path) -> None:
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
                tempo_bpm=100, programs=_PROGRAMS, dialects=(_dialect(target, _keys(36, 40)),),
                curves={0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
-                                      articulation={0: "staccato"})})
+                                      articulation=_art({0: "staccato", 480: "staccato"}))})
     mid = mido.MidiFile(str(path))
     played = [m.velocity for t in mid.tracks for m in t
               if m.type == "note_on" and m.velocity > 0 and m.note >= 48]
@@ -290,9 +298,9 @@ def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
     ]
     curves = {
         0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
-                       articulation={0: "staccato"}),
+                       articulation=_art({0: "staccato"})),
         1: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
-                       articulation={0: "staccato"}),
+                       articulation=_art({0: "staccato"})),
     }
     path: Path = tmp_path / "perkey.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
@@ -313,7 +321,7 @@ def check_non_ks_voice_in_ks_consort_arms_nothing(tmp_path: Path) -> None:
     events = [_Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=72,
                      channel=0, velocity=80)]
     curves = {0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
-                             articulation={0: "staccato"})}
+                             articulation=_art({0: "staccato"}))}
     path: Path = tmp_path / "noks.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
                tempo_bpm=100, programs=_PROGRAMS, curves=curves, dialects=(v0,))
@@ -335,7 +343,7 @@ def check_a_velocity_voice_beside_a_cc_voice_keeps_its_velocity(tmp_path: Path) 
         _Event(onset=Fraction(0), duration=Fraction(1, 4), pitch=60, channel=1, velocity=55),
         _Event(onset=Fraction(1, 4), duration=Fraction(1, 4), pitch=62, channel=1, velocity=99),
     ]
-    curves = {v: VoiceCurves(dynamic=_bloom_curve(), articulation={0: "staccato", 480: "legato"})
+    curves = {v: VoiceCurves(dynamic=_bloom_curve(), articulation=_art({0: "staccato", 480: "legato"}))
               for v in (0, 1)}
     path: Path = tmp_path / "mixed.mid"
     _write_mid(events=events, metre=(4, 4), home_key="C", path=path, tempo_bpm=100, programs=_PROGRAMS,
@@ -354,7 +362,7 @@ def check_no_dialect_writes_no_dialect(tmp_path: Path) -> None:
     no CC, no arm, the composed velocities."""
     path: Path = tmp_path / "none.mid"
     _write_mid(events=_keyboard_events(), metre=(4, 4), home_key="C", path=path, tempo_bpm=96,
-               programs=_PROGRAMS, curves={0: VoiceCurves(dynamic=_bloom_curve(), articulation={0: "staccato"})})
+               programs=_PROGRAMS, curves={0: VoiceCurves(dynamic=_bloom_curve(), articulation=_art({0: "staccato"}))})
     mid = mido.MidiFile(str(path))
     assert not any(m.type == "control_change" for t in mid.tracks for m in t)
     assert sorted(m.velocity for t in mid.tracks for m in t if m.type == "note_on") == [72, 76, 80]
@@ -379,12 +387,14 @@ def check_a_mix_plan_without_dialects_is_refused() -> None:
 
 
 def check_an_unmapped_label_on_a_keyswitch_voice_asserts() -> None:
-    """MUST-REJECT: a label with no key would play whichever switch latched last (was a silent no-op)."""
+    """MUST-REJECT: a label with no key would play whichever switch latched last (was a silent no-op).
+    There is no unlabelled note to skip any more: every note of an armed voice carries its record, and a
+    note without one is refused before it reaches the arm (check_a_keyswitch_note_without_a_record_is_refused)."""
     with pytest.raises(AssertionError, match="has no switch key"):
         _append_keyswitch(raw=[], ch=0, onset_tick=480, label="staccato", keyswitch={"legato": 36})
     raw: list = []
-    _append_keyswitch(raw=raw, ch=0, onset_tick=480, label=None, keyswitch={"legato": 36})
-    assert raw == [], "an unlabelled note arms nothing"
+    _append_keyswitch(raw=raw, ch=0, onset_tick=480, label="legato", keyswitch={"legato": 36})
+    assert [m.note for _t, _k, m in raw] == [36, 36], "a mapped label arms its key (on, then off at the onset)"
 
 
 def check_a_played_note_at_the_arm_velocity_is_refused() -> None:
@@ -402,3 +412,17 @@ def check_a_played_note_at_the_arm_velocity_is_refused() -> None:
     built = _build_mid(events=_one(2), metre=(4, 4), home_key="C", tempo_bpm=60,
                        programs=_PROGRAMS)
     assert [m.velocity for t in built.tracks for m in t if m.type == "note_on"] == [2]
+
+
+def check_a_keyswitch_note_without_a_record_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT: an armed voice whose records miss one note's onset. Before 2026-09-29 the arm was
+    skipped (`articulation.get` -> None), so the note played whichever switch latched last; now the
+    writer refuses, naming the tick."""
+    events = [
+        _Event(onset=Fraction(0), duration=Fraction(1, 4), pitch=72, channel=0, velocity=80),
+        _Event(onset=Fraction(1, 4), duration=Fraction(1, 4), pitch=74, channel=0, velocity=80),
+    ]
+    curves = {0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)), articulation=_art({0: "staccato"}))}
+    with pytest.raises(AssertionError, match="no articulation record at tick 480"):
+        _write_mid(events=events, metre=(4, 4), home_key="C", path=tmp_path / "missing.mid", tempo_bpm=100,
+                   programs=_PROGRAMS, curves=curves, dialects=(_dialect("vpo_ks", _keys(36, 40)),))

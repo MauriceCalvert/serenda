@@ -16,6 +16,13 @@
 # the onset was an amplitude ramp -- operator: "the attack is volume only, no bow bite".
 # At 0.85 a sixteenth here sounds 215 ms of its 254 and the bow has room to grip. These are the
 # fills of the render he heard and landed (2026-09-28: "VERY convincing, land it").
+#
+# Since 2026-09-29 each fill at or below 1 is the label's length at the note's REFERENCE weight (the
+# mean over its own grid in the bar): the player's shaping plays each note min(1, fill x shaping),
+# so a bar of sixteenths keeps 0.85 on average while the downbeats land longer and the weak
+# sixteenths, the phrase ends and the leaps play shorter (render_mix.md section 5.1). In the F
+# minor 1006 prelude the short bows now range 0.77-0.93 of their gap (median 214 -> 206 ms); no
+# number below moved. The ring (1.5) is never shaped: it is the string's, not the bow's.
 # The MIDI dialect this instrument's patch speaks (data/humanisation/targets/philharmonia.yaml).
 target: philharmonia
 articulation:
@@ -24,7 +31,6 @@ articulation:
   tenuto:     {fill: 0.98}
   staccato:   {fill: 0.85, velocity_boost: 8}
 default_fill:   0.85
-rest_threshold: 0.30
 
 # THE BOW CHANGES STRINGS (operator ear 2026-09-18: "i don't hear the bow changing strings
 # when playing broken chords"). A bowed note does not stop when the bow leaves it: the string
@@ -44,7 +50,8 @@ rest_threshold: 0.30
 # string, keep their label's fill: a string cannot ring under itself. 1.5 = the bass sounds
 # half of the next note under it -- a resonance, not a held chord.
 #
-# It is deliberately the one fill above 1: every other fill here is 0.85 to 0.98 of the gap, so
+# It is deliberately the one fill above 1: every other fill here is 0.85 to 0.98 of the gap (and a
+# shaped one touches the next onset at most), so
 # the ringing bass notes are the only ones that go on sounding under the next note. That is
 # the compound melody -- a bass under a figure -- and it is what a ring is for.
 string_ring: 1.5

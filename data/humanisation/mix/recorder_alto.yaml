@@ -17,4 +17,3 @@ articulation:
   tenuto:     {fill: 0.82, velocity_boost: 6}
   staccato:   {fill: 0.20, velocity_boost: 20}
 default_fill:   0.46
-rest_threshold: 0.30

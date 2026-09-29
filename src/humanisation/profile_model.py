@@ -111,6 +111,19 @@ class HumanisationProfile:
             f"profile {self.name!r}: default_gate {a.default_gate} must be "
             f"> 0; fix the instrument/style YAML"
         )
+        # The gate's other factors, bounded where they are read from data: the consort render
+        # carries the gate's shaping (articulation.gate_shaping), a ratio of two gates, so every
+        # factor must keep a gate positive, and each must mean what its name says.
+        assert 0.0 <= a.metric_articulation < 1.0, (
+            f"profile {self.name!r}: metric_articulation {a.metric_articulation} must lie in [0, 1): "
+            f"a weak beat LIFTS by it (never lengthens), and at 1 the weakest beat's gate is zero; fix the "
+            f"instrument/style YAML")
+        assert 0.0 < a.phrase_end_gate <= 1.0, (
+            f"profile {self.name!r}: phrase_end_gate {a.phrase_end_gate} must lie in (0, 1]: a phrase end "
+            f"BREATHES (a shorter note), never holds longer; fix the instrument/style YAML")
+        assert a.fast_passage_gate > 0.0 and a.melody_legato > 0.0, (
+            f"profile {self.name!r}: fast_passage_gate {a.fast_passage_gate} and melody_legato "
+            f"{a.melody_legato} must be > 0 (each multiplies or caps the gate); fix the instrument/style YAML")
 
 
 _DEFAULT_TIMING = TimingProfile(

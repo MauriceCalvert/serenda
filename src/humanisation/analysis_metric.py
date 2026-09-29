@@ -11,7 +11,17 @@ That is a degrading fallback (L021/L030) in the one sanctioned non-deterministic
 pass, and a silent one: a hornpipe performed without a metre just "sounds a bit
 flat". The off-grid default itself stays -- a note on no named grid is a real
 weight, not a missing one.
+
+Every weight in the table lies on the scale's own [0, 1] (the file's header: "1.0 = strongest beat,
+0.0 = weakest"), refused otherwise at the row read: the articulation gate multiplies by
+``1 - metric_articulation * (1 - weight)``, so a weight above 1 lengthens a note past its gate and one
+below 0 can drive the gate to zero (2026-09-29, the consort render's length shaping reads the weight).
+
+Each note also carries the MEAN weight over its own written grid in the bar (`MetricContext.
+grid_mean_weight`): the reference the consort render plays a label's fill at, so the fill keeps its
+mean over a bar of such notes (`articulation.gate_shaping`; render_mix.md section 5.1).
 """
+import math
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +40,9 @@ from common.constants import (
 
 _METRIC_WEIGHTS_PATH: Path = _ROOT / "data" / "humanisation" / "metric_weights.yaml"
 _SUBDIVISION_LEVELS: tuple[int, ...] = (1, 2, 4, 8, 16)
+# The weight scale's ends (the table's header: 1.0 = strongest beat, 0.0 = weakest).
+_WEIGHT_MIN: float = 0.0
+_WEIGHT_MAX: float = 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -59,12 +72,22 @@ def _metre_row(*, metre: str, table: dict[str, Any], bar_whole: float) -> dict[s
     for the wrong bar puts every beat position off its grid, which the old
     `table.get(metre, {})` would have absorbed silently into the default weight."""
     row: Any = table.get(metre)
-    assert isinstance(row, dict) and row.get("beats"), (
+    assert isinstance(row, dict) and isinstance(row.get("beats"), dict) and row["beats"], (
         f"no metric-weight row for metre {metre!r} in {_METRIC_WEIGHTS_PATH} "
         f"(rows: {sorted(table)}). Author one -- the Lerdahl & Jackendoff beat hierarchy "
         f"for this metre, as the 9/8 row followed 12/8's -- rather than humanising every "
         f"note of it, downbeats included, at the flat off-grid default"
     )
+    subdivisions: Any = row.get("subdivisions", {})
+    assert isinstance(subdivisions, dict), (
+        f"{_METRIC_WEIGHTS_PATH} row {metre!r}: subdivisions must be a mapping of grid -> weight, got "
+        f"{subdivisions!r}")
+    weights: list[Any] = [*row["beats"].values(), *subdivisions.values()]
+    assert all(isinstance(w, (int, float)) and not isinstance(w, bool) and _WEIGHT_MIN <= w <= _WEIGHT_MAX
+               for w in weights), (
+        f"{_METRIC_WEIGHTS_PATH} row {metre!r}: every weight must be a number in [{_WEIGHT_MIN}, {_WEIGHT_MAX}] "
+        f"(1.0 = strongest beat, 0.0 = weakest), got {weights}; a weight off that scale lengthens a note past "
+        f"its gate or drives the gate to zero -- fix the row")
     declared: Any = row.get("bar_duration")
     assert isinstance(declared, (int, float)) and not isinstance(declared, bool) and (
         abs(float(declared) - bar_whole) < HUMANISATION_GRID_EPSILON), (
@@ -108,6 +131,16 @@ def _beat_subdivision(beat_pos: float, bar_whole: float) -> int:
     return _SUBDIVISION_LEVELS[-1]
 
 
+def _grid_mean_weight(beat_pos: float, duration: float, bar_whole: float, row: dict[str, Any]) -> float:
+    """The mean weight over the note's own written grid in its bar: the positions beat_pos + k x duration
+    (k any integer) that lie inside the bar. A note as long as the bar, or longer, is its own grid."""
+    assert duration > 0.0, f"a note of duration {duration} has no grid; the analysis reads written notes"
+    phase: float = beat_pos % duration
+    count: int = math.ceil((bar_whole - HUMANISATION_GRID_EPSILON - phase) / duration)
+    assert count >= 1, f"no grid position inside the bar for a note at {beat_pos} of {bar_whole}"
+    return sum(_metric_weight(phase + k * duration, row) for k in range(count)) / count
+
+
 def _is_syncopation(beat_pos: float, weight: float, duration: float,
                     bar_whole: float) -> bool:
     # A weak-beat note longer than an eighth, or any off-beat note that
@@ -136,5 +169,6 @@ def analyze_metric(notes: list[PerfNote], metre: str,
                 beat_pos, weight, n.duration, bar_whole),
             beat_subdivision=_beat_subdivision(beat_pos, bar_whole),
             bar_position=beat_pos / bar_whole,
+            grid_mean_weight=_grid_mean_weight(beat_pos, n.duration, bar_whole, row),
         ))
     return contexts

@@ -25,7 +25,13 @@ untouched by every rule here — the mix is post-engraving.
 ## 1. Instrument mix (`data/humanisation/mix/<instrument>.yaml`)
 
 The articulation character: played note length as a fraction of the gap to the
-next onset in the same voice. Portable — no machine paths.
+next onset in the same voice. Portable — no machine paths. Since 2026-09-29 (the
+Philharmonia cello landing, phase A) a fill at or below 1 is the label's length at the
+note's REFERENCE weight — the mean over its own written grid in the bar — and each note
+plays `min(1, fill x shaping)`, the performance's shaping (§5.1) lifting the weak beats,
+breathing at a phrase end and detaching a leap; over a bar of one note value the fill
+keeps the mean the ear tuned. A fill above 1 (a connection, the string ring) plays as
+authored.
 
 ```
 ArticFill = frozen dataclass:
@@ -36,8 +42,7 @@ InstrumentMix = frozen dataclass:
     name:           str
     target:         RenderTarget      # REQUIRED: the MIDI dialect this patch speaks (`target:`)
     by_label:       dict[str, ArticFill]   # label -> fill; labels ⊆ ARTIC_LABELS
-    default_fill:   Fraction          # unlabelled / unknown label
-    rest_threshold: Fraction          # in (0, 1)
+    default_fill:   Fraction          # a label the instrument does not distinguish
     keyswitch:      dict[str, int]    # the patch's own switch keys; label -> MIDI note
     string_ring:    StringRing | None # the ring on a string CROSSING; None = rings nothing
 
@@ -77,15 +82,16 @@ when the ring is. Absent on
 every plucked, struck and blown instrument: nothing rings behind them.
 
 `ARTIC_LABELS = {legato, tenuto, staccato, non_legato}` — the set the performance
-layer already chooses (`articulation_label`). The shipped `bfo_solo_flute.yaml`
-reproduces today's `exordium_writer` constants exactly (§8): legato 0.60,
-non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
-0.30.
+layer already chooses (`articulation_label`; the set is `common.constants.ARTICULATION_LABELS`).
+The M1 `bfo_solo_flute.yaml` reproduced the writer's then constants exactly (§8): legato
+0.60, non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20 (and a
+`rest_threshold` 0.30, retired 2026-09-29, below); that file no longer ships -- the recorder
+mixes carry its legato, staccato and default numbers.
 
 ### 1.1 Validation (falsifiable — a fixture MUST exist that each rejects)
 
 - every `fill` > 0; a `fill <= 0` throws naming the label (a zero-length note is
-  never intended — a real rest is handled by `rest_threshold`, not `fill: 0`).
+  never intended — a written rest is the performance's `rest_follows` (§5.1), not `fill: 0`).
 - `fill` MUST be `<= MAX_FILL` (= 2.0): above that a fill is an authoring slip, not an
   overlap. One refusal (`instrument_mix.assert_fill`) guards every fill the render reads.
   (The ceiling was 1.0 from 2026-09-15 to 2026-09-17, #0382: the render's per-channel
@@ -94,7 +100,12 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 - `velocity_boost` in `0..MIDI_DATA_MAX`; default 0.
 - every key in `by_label` ∈ `ARTIC_LABELS`; an unknown label throws naming it and
   listing the legal set (A003 drift guard).
-- `default_fill` > 0 and `<= MAX_FILL`; `rest_threshold` strictly in `(0, 1)`.
+- `default_fill` > 0 and `<= MAX_FILL`.
+- (2026-09-29) a key the schema does not name is refused, naming it — `rest_threshold`
+  among them: it was a fraction of the PERFORMED gap above which the render took a note for
+  one followed by a rest, and the performed gap already holds the gate and the rubato, so a
+  note in a ritardando read as a rest (the ported #0487). Whether a written rest follows is
+  the score's fact, carried by the performance (`NoteArticulation.rest_follows`).
 - `string_ring`, when authored, is `> 1` and `<= MAX_FILL`: at or below 1 the note stops
   at the next onset and rings nothing, which is not a ring but a mis-authored fill. It is
   loaded as one `StringRing` that carries its string set, and a `string_ring` on a mix stem whose instrument
@@ -527,9 +538,29 @@ The three attenuators are disentangled — each owns exactly one thing:
 
 ### 5.1 Articulation + velocity (replaces the `_KS_*` constants)
 
-`_apply_played_length` (perf-render P3; formerly `_apply_keyswitch_phrasing`) is
-reparameterised: for each voice it reads the voice's `InstrumentMix` and its §4.3
-role instead of module constants. Played length is a note-LENGTH/velocity change,
+`exordium_played_length._apply_played_length` (perf-render P3; formerly
+`_apply_keyswitch_phrasing`) is reparameterised: for each voice it reads the voice's
+`InstrumentMix` and its §4.3 role instead of module constants, and each note's
+performance RECORD (`humanisation.target.NoteArticulation`, one per note keyed by its
+humanised onset tick; since 2026-09-29):
+
+- `label` — picks the fill (and, on a keyswitch patch, the switch key);
+- `shaping` — the player's gate over the gate at the note's reference context
+  (`humanisation.articulation.gate_shaping`): the reference keeps what the label encodes
+  (melody, fast, peak, resolution — each cancels) and neutralises what no label does (the
+  metric weight to the mean over the note's own written grid in its bar, no phrase end, no
+  leap). The note plays `inter x min(1, fill x shaping)` for a fill at or below 1, and a
+  fill above 1 (the ring) as authored. Before, `inter x fill` replaced the player's gate
+  entire, so a consort voice played one length per label (the ported #0488: 102 short bows
+  of the F minor 1006 cello prelude at one 0.85; after, 0.77-0.93 by metric position,
+  phrase end and leap);
+- `rest_follows` — whether a WRITTEN rest follows the note in its voice (its chord's
+  longest member ending before the next attack, or the voice's end). Such a note, a chord
+  member and the voice's last note keep their performed event whole, length AND velocity.
+  Every other note of a voice that carries records is phrased; a missing record is refused.
+
+The pass runs BEFORE the chord roll (`exordium_shape.shape_for_render`), because the records
+are keyed by the humanised onsets the roll moves; the roll keeps each note's end. Played length is a note-LENGTH/velocity change,
 not a keyswitch, so it applies to EVERY consort render -- the Sforzando
 velocity/duration audition path included, not only keyswitch dialects (operator
 2026-07-09). The keyswitch ARMING is gated on each VOICE's dialect -- its instrument mix's
@@ -547,14 +578,18 @@ nothing, whatever its neighbours speak.
   label's fill;
 - LEAD: a `staccato` note adds `velocity_boost`; DUCK: every note trims
   `velocity_trim` (§4.4);
-- `rest_threshold` and the "leave a note already followed by a real rest" rule are
-  unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`);
+- the "leave a note already followed by a real rest" rule reads the WRITTEN score
+  (`rest_follows`, above); until 2026-09-29 it read `gap_after > inter x rest_threshold`
+  off the PERFORMED gap (from 2026-06-26 the instrument's field, before that
+  `_KS_REST_THRESHOLD`), which read a note in a ritardando as a rest (13 of 295 notes of
+  the F minor 1006 cello prelude, 4 of them losing their string ring) and filled a small
+  written rest (the ported #0487);
 - **a fill above 1 connects into the next note, across a pitch change only**
   (the cap is lifted, operator 2026-09-17, after #0469 moved the temperament into the
   patch). `fill: 1.0` releases exactly on the next onset's tick (the writer orders
   `note_off` before `note_on` at one tick); a fill above 1 holds the note past it, but
   it is released when the voice takes THAT PITCH again, however many notes later
-  (`exordium_perf._connection_fill`) — one key, one string, one finger — and
+  (`exordium_played_length._connection_fill`) — one key, one string, one finger — and
   `humanisation.performable.assert_no_stolen_note` refuses any re-attack of a pitch still
   sounding. With the adjacent note repeating the pitch this is the 2026-08-15 rule
   unchanged (released exactly at the re-attack); the general form is what a ring reaching
@@ -569,7 +604,7 @@ nothing, whatever its neighbours speak.
   key's `note_on` BEFORE the previous `note_off`, so the sampler's release
   silenced the note that had just started (94 overlaps per `output/canon` piece,
   16 on a repeated pitch, 4–12 ticks each: the "clipped note"), so the fill was
-  ceilinged at 1 on a repeat (`exordium_perf._connection_fill`; deleted with #0382's cap as
+  ceilinged at 1 on a repeat (`_connection_fill`, then in `exordium_perf`; deleted with #0382's cap as
   an identity, restored when the cap was lifted) and
   `humanisation.performable.assert_no_stolen_note` was added on the writer's final event
   list, where it stays;
@@ -775,7 +810,8 @@ past the engraving boundary like the rest of the performance layer (design §7).
 ## 7. Test matrix (each row ships a fixture it must reject/accept)
 
 1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; `velocity_boost: 200`; an
-   unknown label key; `rest_threshold: 0`; `rest_threshold: 1`; a `string_ring: 0.9` (at
+   unknown label key; any unknown top-level key, the retired `rest_threshold` among them; a
+   `fill_for` / `boost_for` label outside `ARTICULATION_LABELS`; a `string_ring: 0.9` (at
    or below 1 it rings nothing) and a `string_ring` on a stem whose instrument file
    declares no `strings` actuator. Accepts a fill of exactly `1.0`, a connection fill
    above it (the #0382 cap was lifted 2026-09-17), and every shipped
@@ -820,7 +856,20 @@ past the engraving boundary like the rest of the performance layer (design §7).
     pitches releases exactly at the next onset (it glided past it at 1.02 until
     #0382). The writer's guard (`assert_no_stolen_note`) rejects a same-voice
     same-pitch overlap and accepts an overlap across a pitch change (a chord roll's).
-13. **Render gate** (§5.6, `tests/render_dialect_test.py`): refuses foreign arms (36/40 on
+13. **The per-note record** (§5.1, `tests/note_articulation_test.py`,
+    `tests/perf_render_phrasing_test.py`, `tests/perf_render_chord_roll_test.py`): refuses a
+    `NoteArticulation` with a label outside the set, a zero, negative or float shaping, or a
+    non-bool `rest_follows`; a `VoiceCurves` holding a bare label; a missing record
+    (`note_at`); a voice's last note claiming a successor; records naming some sounding voices
+    but not all; a reprise with records; a roll delay at or past its note's length; and, at the
+    source, a metric weight off `[0, 1]` and a profile whose `phrase_end_gate` is outside
+    `(0, 1]`, `metric_articulation` outside `[0, 1)`, or `fast_passage_gate` / `melody_legato`
+    not positive. Must-reject twins of #0487 (a gated note with no written rest is phrased; a
+    small written rest keeps its release) and #0488 (a shaping of 3/4 plays 3/4 of the fill; a
+    humanised bar plays its staccato at several lengths, and exactly one with the shaping forced
+    to 1), and of the old roll order (a chord releases together; an in-voice chord is phrased
+    against the next onset, not its roll gap).
+14. **Render gate** (§5.6, `tests/render_dialect_test.py`): refuses foreign arms (36/40 on
     the cello map), a cc voice with no, a constant, or another CC's curve, a keyswitch voice that
     arms nothing, a patch whose switch range misses the map (both directions), a cc dialect on a
     velocity patch and the converse, a wrong dynamic CC, a keyswitch dialect on a patch with no

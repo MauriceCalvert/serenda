@@ -13,6 +13,7 @@ imposes on this layer -- the 2026-06-22 operator ruling holds A005 bounds the
 engraved music, not the performance pass, so a render-time RNG stage (drift /
 touch variation) may be added here later (plan C3).
 """
+from bisect import bisect_right
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Mapping, Protocol, Sequence
@@ -22,9 +23,14 @@ from common.constants import (
     HUMANISATION_TICKS_PER_WHOLE,
 )
 from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
-from humanisation.articulation import articulation_label
+from humanisation.articulation import articulation_label, gate_shaping
 from humanisation.performable import assert_performable
-from humanisation.voice_profiles import ProfileBinding, shape_ensemble
+from humanisation.profile import HumanisationProfile
+from humanisation.target import NoteArticulation
+from humanisation.voice_profiles import ProfileBinding, profile_of, shape_ensemble
+
+# Per voice, its NoteArticulation per performed note, keyed by humanised onset tick.
+Articulation = dict[int, dict[int, NoteArticulation]]
 
 
 class SourceNote(Protocol):
@@ -82,7 +88,7 @@ def humanise(
         f"intensity must lie in [0, 1], got {intensity}"
     )
 
-    performed, _labels = humanise_with_labels(
+    performed, _articulation = humanise_with_articulation(
         notes=notes,
         base_velocity=base_velocity,
         profile=profile,
@@ -97,27 +103,56 @@ def humanise(
     return performed
 
 
-def _articulation_labels(
+def _written_rest_follows(notes: Sequence[SourceNote]) -> list[bool]:
+    """Per note, whether a WRITTEN rest follows it in its voice: nothing attacks after it, or its
+    attack's longest member (a chord's, so every member agrees) ends before the voice's next attack.
+    Exact Fractions from the score, never the performed gap, which already holds the gate and the
+    rubato (the ported #0487: a note in a ritardando read as a rest)."""
+    ends: dict[tuple[int, Fraction], Fraction] = {}
+    for note in notes:
+        key: tuple[int, Fraction] = (note.voice, note.onset)
+        ends[key] = max(ends.get(key, note.onset), note.onset + note.duration)
+    attacks: dict[int, list[Fraction]] = {}
+    for voice, onset in sorted(ends):
+        attacks.setdefault(voice, []).append(onset)
+    out: list[bool] = []
+    for note in notes:
+        later: int = bisect_right(attacks[note.voice], note.onset)
+        out.append(later == len(attacks[note.voice])
+                   or ends[(note.voice, note.onset)] < attacks[note.voice][later])
+    return out
+
+
+def _note_articulations(
     base_perf: list[PerfNote],
     shaped: list[PerfNote],
     contexts: list[NoteContext],
-) -> dict[int, dict[int, str]]:
-    """Per-voice abstract articulation labels keyed by the note's HUMANISED
-    onset tick. The label reads the analysis context and the note's NOMINAL
-    duration (`base_perf`), but is keyed by the SHAPED onset so it lines up with
-    the event the writer emits. Aligned by `PerfNote.index`, robust to any model
-    reordering."""
-    labels: dict[int, dict[int, str]] = {}
+    rests: list[bool],
+    profile: ProfileBinding,
+    intensity: float,
+) -> Articulation:
+    """Per voice, one `NoteArticulation` per performed note, keyed by its HUMANISED onset tick so
+    it lines up with the event the writer emits. The label and the shaping read the analysis
+    context and the WRITTEN note (`base_perf`, so the fast clamp and the label's `fast` agree), each
+    through the voice's own profile; the shaping is 1 where that profile applies no articulation (the
+    fill then plays as authored). *rests* is `_written_rest_follows`, index-aligned. Aligned by
+    `PerfNote.index`, robust to any model reordering."""
+    records: Articulation = {}
     for shaped_note in shaped:
         base: PerfNote = base_perf[shaped_note.index]
         ctx: NoteContext = contexts[shaped_note.index]
-        label: str = articulation_label(note=base, ctx=ctx)
+        own: HumanisationProfile = profile_of(profile, base.voice)
+        shaping: float = (
+            gate_shaping(note=base, ctx=ctx, profile=own.articulation, intensity=intensity)
+            if "articulation" in own.enabled_models else 1.0)
         tick: int = int(_to_fraction(shaped_note.onset) * HUMANISATION_TICKS_PER_WHOLE)
-        labels.setdefault(shaped_note.voice, {})[tick] = label
-    return labels
+        records.setdefault(shaped_note.voice, {})[tick] = NoteArticulation(
+            label=articulation_label(note=base, ctx=ctx), shaping=_to_fraction(shaping),
+            rest_follows=rests[shaped_note.index])
+    return records
 
 
-def humanise_with_labels(
+def humanise_with_articulation(
     notes: Sequence[SourceNote],
     base_velocity: Mapping[int, int],
     profile: ProfileBinding,
@@ -129,11 +164,11 @@ def humanise_with_labels(
     intensity: float = HUMANISATION_DEFAULT_INTENSITY,
     *,
     melody: int,
-) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
-    """As `humanise`, plus the per-voice abstract articulation labels keyed by
-    HUMANISED onset tick (perf-render P3), for a keyswitch-mode render target.
-    The HumanisedNote list is byte-identical to `humanise`; the labels are an
-    extra output a velocity/duration target ignores.
+) -> tuple[list[HumanisedNote], Articulation]:
+    """As `humanise`, plus the per-voice articulation RECORDS keyed by HUMANISED onset tick
+    (perf-render P3): each performed note's label, its gate's shaping and whether a written rest
+    follows it (`humanisation.target.NoteArticulation`). The render reads them for the consort
+    played length and the keyswitch arms. The HumanisedNote list is byte-identical to `humanise`.
 
     `profile` is one profile for every voice, or a voice -> profile mapping: each voice
     is then shaped by its own instrument's profile (`humanisation.voice_profiles`).
@@ -194,9 +229,10 @@ def humanise_with_labels(
     ]
     performed.sort(key=lambda n: (n.onset, n.voice))
     assert_performable(performed, bar_length, metre, stage="output")
-    labels: dict[int, dict[int, str]] = _articulation_labels(
-        base_perf=base_perf, shaped=perf, contexts=contexts)
-    return performed, labels
+    records: Articulation = _note_articulations(
+        base_perf=base_perf, shaped=perf, contexts=contexts, rests=_written_rest_follows(notes),
+        profile=profile, intensity=intensity)
+    return performed, records
 
 
 class Humaniser(Protocol):
@@ -206,9 +242,9 @@ class Humaniser(Protocol):
     Drawn ON the pure-core / shell line (A008): humanisation runs PAST the
     engraving boundary and shapes only the rendered `.mid`, NEVER the engraved
     `.note` -- so it is the one sanctioned home for a render-time RNG (the A005
-    exception, 2026-06-22). Signature is exactly `humanise_with_labels`."""
+    exception, 2026-06-22). Signature is exactly `humanise_with_articulation`."""
 
-    def humanise_with_labels(
+    def humanise_with_articulation(
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
@@ -221,16 +257,16 @@ class Humaniser(Protocol):
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
         *,
         melody: int,
-    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]: ...
+    ) -> tuple[list[HumanisedNote], Articulation]: ...
 
 
 class _RealHumaniser:
     """The shipped `Humaniser`: delegates to the module-level engine functions,
-    so the free `humanise` / `humanise_with_labels` stay the library entry
+    so the free `humanise` / `humanise_with_articulation` stay the library entry
     points while the driver injects an object. A stateless singleton
     (`REAL_HUMANISER`), mirroring the `NULL_TRACER` pattern."""
 
-    def humanise_with_labels(
+    def humanise_with_articulation(
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
@@ -243,8 +279,8 @@ class _RealHumaniser:
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
         *,
         melody: int,
-    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
-        return humanise_with_labels(
+    ) -> tuple[list[HumanisedNote], Articulation]:
+        return humanise_with_articulation(
             notes=notes, base_velocity=base_velocity, profile=profile,
             metre=metre, tempo_bpm=tempo_bpm, bar_length=bar_length,
             phrases=phrases, thematic_spans=thematic_spans, intensity=intensity,
@@ -258,14 +294,15 @@ REAL_HUMANISER: _RealHumaniser = _RealHumaniser()
 
 class IdentityHumaniser:
     """A no-shaping `Humaniser`: returns every note at its per-voice BASE
-    velocity, on the tick grid, with EMPTY articulation labels -- the render
-    path's identity element (analogous to NullTracer). Lets the `.mid` write
+    velocity, on the tick grid, with NO articulation records -- the render
+    path's identity element (analogous to NullTracer): the writer then phrases no
+    voice and arms no switch. Lets the `.mid` write
     path be exercised with no performance modelling: no timing/dynamics/
     articulation, no profile or melody use, no render-time RNG. Onset/duration are
     quantised to the same tick grid the real engine and the writer expect, so
     the events are writer-valid; only the expressive shaping is dropped."""
 
-    def humanise_with_labels(
+    def humanise_with_articulation(
         self,
         notes: Sequence[SourceNote],
         base_velocity: Mapping[int, int],
@@ -278,7 +315,7 @@ class IdentityHumaniser:
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
         *,
         melody: int,
-    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
+    ) -> tuple[list[HumanisedNote], Articulation]:
         performed: list[HumanisedNote] = []
         for note in notes:
             assert note.voice in base_velocity, (

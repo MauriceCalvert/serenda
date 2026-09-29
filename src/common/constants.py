@@ -171,6 +171,7 @@ from common.constants_cadence import (
 )
 
 from common.constants_humanisation import (
+    ARTICULATION_LABELS,
     DEFAULT_TEMPO_BPM,
     EPISODE_SOFT_KNOT_PULL,
     EPISODE_SOFT_KNOT_WINDOW,

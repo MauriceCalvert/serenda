@@ -57,6 +57,12 @@ class MetricContext:
     is_syncopation: bool
     beat_subdivision: int      # 1, 2, 4, 8, 16
     bar_position: float        # 0.0 .. 1.0 within the bar
+    # The MEAN metric weight over this note's own written grid in its bar: the positions
+    # onset + k x duration that lie inside the bar -- where a run of notes of this value
+    # would fall. The consort render's length reference (`articulation.gate_shaping`): a
+    # label's fill is played at this weight, so over a bar of such notes it keeps the mean
+    # the ear tuned while the strong beats land longer and the weak ones lift.
+    grid_mean_weight: float
 
 
 @dataclass(frozen=True)

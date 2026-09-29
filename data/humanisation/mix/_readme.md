@@ -15,12 +15,16 @@ Loaded by `src/mix/instrument_mix.py` (`load_instrument_mix` -> `build_instrumen
 `InstrumentMix`; a consort references it per voice via its `mix:` stem. `fill` is the played
 length as a fraction of the gap to the next onset in the same voice: `< 1` leaves a re-attack
 gap, `1` releases exactly on the next onset, above 1 connects into the next note across a pitch
-change. A note is never held past the voice's next re-attack of its own pitch, however many notes
-later that comes (`exordium_perf._connection_fill`; an adjacent repeat therefore caps the fill at
-1). Above `MAX_FILL` = 2 is refused at load as an
+change. A fill at or below 1 is the label's length at the note's REFERENCE weight (the mean over
+its own written grid in the bar): each note plays `min(1, fill x shaping)`, the performance's
+shaping lifting the weak beats, breathing at a phrase end and detaching a leap, so over a bar the
+fill keeps the mean the ear tuned; a fill above 1 plays as authored (2026-09-29, render_mix S5.1).
+A note is never held past the voice's next re-attack of its own pitch, however many notes
+later that comes (`exordium_played_length._connection_fill`; an adjacent repeat therefore caps the
+fill at 1). Above `MAX_FILL` = 2 is refused at load as an
 authoring slip. (From 2026-09-15 to 2026-09-17 a fill above 1 was refused, finding #0382: the
 render's one-bend-per-channel temperament could not tune two sounding notes. The temperament is
-tuned into the patch since #0469, and the operator lifted the cap.) Every fill / threshold is parsed as an EXACT `Fraction` via
+tuned into the patch since #0469, and the operator lifted the cap.) Every fill is parsed as an EXACT `Fraction` via
 `Fraction(str(x))`, so `0.60` is `3/5`, never the binary-float approximation -- this is the
 byte-identity the design turns on. External YAML is treated as faulty: a missing label simply
 takes `default_fill`; a bad value throws with a fix-obvious message.
@@ -49,9 +53,11 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
   played length for a note whose label is unlabelled or not in `articulation`. Same Fraction
   parsing and `0 < fill <= MAX_FILL` bounds. A plucked keyboard sits near `0.92`-`1.0`; a bowed
   string detache sits near `0.80`.
-- `rest_threshold` -- optional fill (number or `"p/q"` string), default `"3/10"` (`0.3`): a note
-  already followed by a real rest longer than this fraction of its inter-onset gap keeps its
-  natural attack (no fill applied). Must be strictly in `(0, 1)`.
+- `rest_threshold` -- RETIRED 2026-09-29 and refused at load (with every key the schema does not
+  name): it was a fraction of the PERFORMED gap above which a note counted as followed by a rest,
+  and the performed gap already holds the gate and the rubato, so a note in a ritardando read as a
+  rest. Whether a written rest follows is the score's fact, carried by the performance
+  (`NoteArticulation.rest_follows`); such a note keeps its performed length and velocity.
 - `keyswitch` -- map `{label: MIDI switch note}`, default `{}`: THIS instrument's own
   keyswitch layout, matching the switch keys of the sample patch its fx_source loads. Each label is
   validated against `ARTICULATION_LABELS`; each note is an int in `0..MIDI_DATA_MAX`. Present

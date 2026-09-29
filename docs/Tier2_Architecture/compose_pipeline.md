@@ -303,7 +303,7 @@ gating). An `intensity` (0–1) linearly interpolates every adjustment
 toward neutral, so a render is replayable at any intensity without
 recomposing.
 
-- `humanise_with_labels` — `src/humanisation/engine.py:118` — entry
+- `humanise_with_articulation` — `src/humanisation/engine.py` — entry
   point; runs analysis then the three passes.
 - `apply_timing` — `src/humanisation/timing.py:259`.
 - `apply_dynamics` — `src/humanisation/dynamics.py:156`.
@@ -328,7 +328,7 @@ performance features (chord roll, keyswitch phrasing) and, for consorts,
 the ducking/lead mix plan. Writes both the mechanical `.note` and the
 performed `.mid`.
 
-- `humanise_events_and_labels_from_sidecar` — `src/driver.py:461` —
+- `humanise_events_and_articulation_from_sidecar` — `src/driver_sidecar.py` —
   applies the humanisation pass (the one RNG-exception locus).
 - `_write_mid` — `src/exordium/exordium_writer.py:902` — emits the MIDI:
   program changes, note on/off, optional CC curves (dynamic + ducking),
@@ -344,9 +344,10 @@ performed `.mid`.
   plan with no entries reads its owner schedule (`owner_timeline`, the spun Forms)
   or else its figuration carriers (`carrier_timeline`, `src/mix/mix_resolve_carrier.py`);
   the old "voice 0 for subject-free genres" default is refused (render_mix.md §4.1).
-- `_apply_played_length` — `src/exordium/exordium_writer.py` —
-  reshapes note lengths + lead/duck velocity from articulation labels for any
-  consort render (the mix `fill`; not keyswitch-only — operator 2026-07-09).
+- `_apply_played_length` — `src/exordium/exordium_played_length.py` —
+  reshapes note lengths + lead/duck velocity from each note's articulation record
+  (label, shaping, written rest) for any consort render (the mix `fill` x the player's
+  shaping; not keyswitch-only — operator 2026-07-09).
 
 **RNG:** none beyond the humanisation it invokes (deterministic per
 intensity, no seed). **Post-`.note`.**
@@ -388,7 +389,7 @@ audio not in the declared temperament each abort the render (`publisher/render.p
 | 5 Render the lines | `src/exordium · entry · cadence · episode` | `render_exordium` / `render_entry` / `render_cadence` / `render_episode` | `exordium/exordium_span.py:38`, `entry/entry_renderer.py:105`, `cadence/cadence_renderer.py:128`, `episode/episode_renderer.py:187` |
 | 6 Check & score | `src/checker · scorer` | `check_piece` / `score_piece` | `checker/piece_checker.py:88`, `scorer/evaluation_scorer.py:49` |
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
-| 7 Humanise | `src/humanisation` | `humanise_with_labels` | `humanisation/engine.py:118` |
+| 7 Humanise | `src/humanisation` | `humanise_with_articulation` | `humanisation/engine.py` |
 | 8 Render MIDI + mix | `src/mix · exordium` | `_write_mid` / `resolve_mix_plan` | `exordium/exordium_writer.py:902`, `mix/resolve.py:317` |
 | 9 Synthesize audio | `tools/reaper_render` | `build_project` | `tools/reaper_render.py:486` |
 
@@ -397,7 +398,7 @@ Driver call order (read this if a line number above looks stale):
 `formal_planner.plan` → `model.render_body` (exordium + entries) →
 `render_cadence` (before episodes) → `render_episode` → `check_piece` →
 `score_piece` → [`_write_note` ≈ line 1020] →
-`humanise_events_and_labels_from_sidecar` → `_write_mid`.
+`humanise_events_and_articulation_from_sidecar` → `_write_mid`.
 
 ---
 

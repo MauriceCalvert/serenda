@@ -6,7 +6,12 @@ vertical is NOT rolled, so a non-chordal keyboard render stays byte-identical
 (the falsifiable keyboard guard). A target with no chord_roll (the consort) never
 staggers. The roll is the dialect every voice shares (`exordium_dialect.roll_dialect`); voices
 whose dialects disagree on it are refused. No shipped mix names a rolling target, so since
-2026-09-29 the roll lives in these tests alone."""
+2026-09-29 the roll lives in these tests alone.
+
+Since phase A (2026-09-29) the roll keeps each note's END -- a rolled member starts later and
+releases with its chord -- and runs AFTER the consort played-length pass, whose records are keyed
+by the humanised onsets the roll moves (before, a rolled member missed its record and a chord inside
+one voice was phrased against its own 9-tick roll gap)."""
 from fractions import Fraction
 from pathlib import Path
 
@@ -14,9 +19,11 @@ import mido
 import pytest
 
 from exordium.exordium_writer import _Event, _write_mid
-from humanisation.target import RenderTarget
+from humanisation.target import NoteArticulation, RenderTarget, VoiceCurves
 from humanisation.target_loader import build_target, load_target
+from mix.consort import load_consort
 from mix.instrument_mix import InstrumentMix
+from mix.resolve import static_mix_plan
 
 # Every channel's General MIDI program (the harpsichord's): the writer takes no default (S9.3).
 _PROGRAMS: dict[int, int] = {ch: 6 for ch in range(16)}
@@ -134,3 +141,48 @@ def check_a_mixed_dialect_consort_is_refused_a_roll(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="disagree on the chord roll"):
         _write_mid(events=_two_note_vertical(), metre=(4, 4), home_key="C", path=tmp_path / "mixed.mid",
                    tempo_bpm=96, programs=_PROGRAMS, dialects=mixed)
+
+
+def _note_offs(path: Path, channel: int) -> dict[int, int]:
+    return {m.note: t for t, m in _abs_messages(path, channel)
+            if m.type == "note_off" or (m.type == "note_on" and m.velocity == 0)}
+
+
+def check_a_rolled_chord_releases_together(tmp_path: Path) -> None:
+    """MUST-REJECT the old end-shifting roll, whose note_offs were staggered by the roll (960, 969, 978):
+    a rolled member starts later and plays that much shorter, so the chord releases on one tick."""
+    path: Path = tmp_path / "together.mid"
+    _write_mid(events=_block_chord(), metre=(4, 4), home_key="C", path=path,
+               tempo_bpm=96, programs=_PROGRAMS, dialects=_dialects(_PIANOTEQ, 1))
+    assert set(_note_offs(path, channel=0).values()) == {960}
+
+
+def check_a_rolled_chord_in_a_consort_voice_is_phrased_before_the_roll(tmp_path: Path) -> None:
+    """MUST-REJECT roll-then-length: a triad inside one voice, then a note, under a consort mix. Phrased
+    AFTER the roll, the bass was phrased against the 9-tick gap to the rolled middle note (a blip), and the
+    rolled members missed their records. Phrased first, the two lower members are chord members (kept
+    whole, ending at 960) and the top one plays the lead's fill against the next onset, ending where it
+    ended before the roll."""
+    events = _block_chord() + [
+        _Event(onset=Fraction(1, 2), duration=Fraction(1, 2), pitch=72, channel=0, velocity=80)]
+    curves = {0: VoiceCurves(articulation={
+        0: NoteArticulation(label="non_legato", shaping=Fraction(1), rest_follows=False),
+        960: NoteArticulation(label="non_legato", shaping=Fraction(1), rest_follows=True)})}
+    _, consort = load_consort("harpsichord", voice_count=2)
+    fill: Fraction = consort.mixes[0].fill_for("non_legato")
+    path: Path = tmp_path / "consort_roll.mid"
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=path, tempo_bpm=96, programs=_PROGRAMS,
+               curves=curves, mix=static_mix_plan(consort, lead_voice=0, total=Fraction(4)),
+               dialects=_dialects(_PIANOTEQ, 1))
+    offs: dict[int, int] = _note_offs(path, channel=0)
+    assert offs[60] == 960 and offs[64] == 960, offs
+    assert offs[67] == int(Fraction(1, 2) * fill * 1920), offs
+
+
+def check_a_roll_longer_than_its_note_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT: a chord member shorter than its roll delay would, end-preserved, sound nothing."""
+    short = [_Event(onset=Fraction(0), duration=Fraction(1, 256), pitch=p, channel=0, velocity=80)
+             for p in (60, 64, 67)]
+    with pytest.raises(AssertionError, match="rolled it would sound nothing"):
+        _write_mid(events=short, metre=(4, 4), home_key="C", path=tmp_path / "short.mid",
+                   tempo_bpm=96, programs=_PROGRAMS, dialects=_dialects(_PIANOTEQ, 1))

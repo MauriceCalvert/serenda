@@ -13,7 +13,6 @@ articulation:
   tenuto:     {fill: 0.94}
   staccato:   {fill: 0.32, velocity_boost: 8}
 default_fill:   0.66
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (oboe-SOLO-PERF-KS-C2): sustain = 36,
 # staccato = 40 (the abstract labeler only reaches sustain + staccato). Armed

@@ -5,11 +5,15 @@ played length of a note as a fraction of the gap to the next onset in the same
 voice (`fill`): ``< 1`` leaves a re-attack gap, ``1`` releases exactly on the next
 onset. This is the portable articulation character -- every number the BFO
 consort tuned by hand on 2026-06-26 lives here as data (A003), not as a constant
-in the writer.
+in the writer. Since 2026-09-29 (the Philharmonia cello landing, phase A) a fill at or
+below 1 is the label's length at the note's REFERENCE weight -- the mean over its own
+grid in the bar -- and each note plays ``min(1, fill x shaping)``, the performance's
+shaping lifting the weak beats, breathing at a phrase end and detaching a leap
+(``exordium_played_length``); so over a bar the fill keeps the mean the ear tuned.
 
 A fill above 1 CONNECTS into the next note: it holds the note past the next onset
 in its own voice, and is released when the voice takes THIS PITCH again, however many
-notes later (``exordium_perf._connection_fill``) -- one key, one string, one finger. A
+notes later (``exordium_played_length._connection_fill``) -- one key, one string, one finger. A
 bowed instrument's ``string_ring`` is such a fill, applied where the bow crosses to
 another string (``mix.mix_string_ring``). A fill above ``MAX_FILL`` (2) is
 refused (``assert_fill``) on every fill the render reads -- an instrument's per-label
@@ -20,7 +24,10 @@ temperament is tuned into the patch since #0469, and the operator lifted the cap
 
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing label simply takes ``default_fill``; a bad value throws with a message
-that makes the fix obvious. The validation invariants live on the dataclasses'
+that makes the fix obvious, and so does a key the schema does not name (``_MIX_KEYS``).
+``rest_threshold`` is such a key since 2026-09-29: whether a written rest follows a
+note is a fact of the score, carried by the performance (``NoteArticulation.rest_follows``),
+not a fraction of the performed gap (the ported #0487). The validation invariants live on the dataclasses'
 ``__post_init__`` so EVERY construction path is checked, not only the YAML loader
 (L017). `fill` values are parsed as EXACT ``Fraction``s via ``Fraction(str(x))``
 so ``0.60`` is 3/5 (not the binary-float approximation) -- the byte-identity the
@@ -43,18 +50,21 @@ from typing import Any
 
 import yaml
 
-from common.constants import MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
-from humanisation.articulation import ARTICULATION_LABELS
+from common.constants import ARTICULATION_LABELS, MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.target import RenderTarget
 from humanisation.target_loader import load_target
 from mix.balance_house import assert_duck_depth
 from mix.mix_string_ring import StringRing, build_string_ring
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
+# Every key an instrument mix may carry; any other is refused at load, naming it.
+_MIX_KEYS: frozenset[str] = frozenset({
+    "target", "articulation", "default_fill", "keyswitch", "string_ring",
+    "accompanying_registration", "duck_depth_db"})
 
 
 def fraction_field(value: Any, where: str) -> Fraction:
-    """Coerce a fill / threshold field to an EXACT Fraction. ``Fraction(str(x))``
+    """Coerce a fill field to an EXACT Fraction. ``Fraction(str(x))``
     reads ``0.60`` as 3/5 and the int ``1`` as 1 and the string ``"3/5"`` as 3/5
     -- the authored decimal, never the binary-float approximation a raw
     ``Fraction(0.60)`` would give (which would break the byte-identity move out of
@@ -73,8 +83,8 @@ def assert_fill(fill: Fraction, where: str) -> None:
         f"{where} must be a Fraction, got {type(fill).__name__}"
     )
     assert fill > 0, (
-        f"{where} {fill} must be > 0; a zero-length note is never intended (a real "
-        f"rest is handled by rest_threshold, not fill 0)"
+        f"{where} {fill} must be > 0; a zero-length note is never intended (a written "
+        f"rest is the performance's rest_follows, not fill 0)"
     )
     assert fill <= MAX_FILL, (
         f"{where} {fill} exceeds {MAX_FILL}: a fill that large is an authoring slip, "
@@ -118,9 +128,8 @@ class ArticFill:
 @dataclass(frozen=True)
 class InstrumentMix:
     """The articulation character of one instrument (spec section 1): the MIDI dialect
-    its patch speaks, a fill per label, a default fill for the unlabelled / unknown
-    label, and the rest threshold above which a note already followed by a real rest
-    keeps its natural attack."""
+    its patch speaks, a fill per label and a default fill for a label the instrument does
+    not distinguish."""
 
     name: str
     # The MIDI dialect this instrument's PATCH speaks: loudness by velocity or on a CC,
@@ -129,7 +138,6 @@ class InstrumentMix:
     target: RenderTarget
     by_label: dict[str, ArticFill] = field(default_factory=dict)
     default_fill: Fraction = Fraction(2, 5)
-    rest_threshold: Fraction = Fraction(3, 10)
     # The instrument's OWN keyswitch layout: abstract label -> MIDI switch note,
     # matching the switch keys of the sample patch its fx_source loads. Present exactly
     # when `target` selects articulation by keyswitch, and then naming EVERY label (a
@@ -196,24 +204,22 @@ class InstrumentMix:
             f"label {sorted(ARTICULATION_LABELS)} -- a note of a missing label would play whichever "
             f"switch latched last; add the missing labels to data/humanisation/mix/{n}.yaml")
         assert_fill(self.default_fill, f"instrument mix {n!r}: default_fill")
-        assert isinstance(self.rest_threshold, Fraction) and (
-            0 < self.rest_threshold < 1
-        ), (
-            f"instrument mix {n!r}: rest_threshold {self.rest_threshold} must be "
-            f"strictly in (0, 1) -- it is a fraction of the inter-onset gap"
-        )
 
-    def fill_for(self, label: str | None) -> Fraction:
-        """The played-length fill for a note's label: its ``by_label`` entry, else
+    def fill_for(self, label: str) -> Fraction:
+        """The authored played-length fill for a note's label: its ``by_label`` entry, else
         ``default_fill`` (the instrument simply does not distinguish that label).
-        A missing entry is not an error (spec section 1.1)."""
-        entry: ArticFill | None = self.by_label.get(label) if label else None
+        A missing entry is not an error (spec section 1.1); a label outside the legal set is."""
+        assert label in ARTICULATION_LABELS, (
+            f"instrument mix {self.name!r}: label {label!r} is not one of {sorted(ARTICULATION_LABELS)}")
+        entry: ArticFill | None = self.by_label.get(label)
         return entry.fill if entry is not None else self.default_fill
 
-    def boost_for(self, label: str | None) -> int:
+    def boost_for(self, label: str) -> int:
         """The velocity boost for a note's label (0 when the label is unmapped or
         carries no boost). Applied to a LEAD note only (spec section 5.1)."""
-        entry: ArticFill | None = self.by_label.get(label) if label else None
+        assert label in ARTICULATION_LABELS, (
+            f"instrument mix {self.name!r}: label {label!r} is not one of {sorted(ARTICULATION_LABELS)}")
+        entry: ArticFill | None = self.by_label.get(label)
         return entry.velocity_boost if entry is not None else 0
 
 
@@ -257,10 +263,15 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         f"instrument mix {name!r}: the top level must be a mapping, got "
         f"{type(data).__name__}"
     )
+    unknown: set[str] = {str(key) for key in data} - _MIX_KEYS
+    assert not unknown, (
+        f"instrument mix {name!r}: unknown key(s) {sorted(unknown)}; an instrument mix carries "
+        f"{sorted(_MIX_KEYS)}. `rest_threshold` was RETIRED 2026-09-29: whether a written rest follows a "
+        f"note is the score's fact, carried by the performance (NoteArticulation.rest_follows) -- delete "
+        f"the key from data/humanisation/mix/{name}.yaml")
     by_label: dict[str, ArticFill] = parse_artic_fills(
         data.get("articulation", {}), f"instrument mix {name!r} articulation")
     default_raw: Any = data.get("default_fill", "2/5")
-    rest_raw: Any = data.get("rest_threshold", "3/10")
     ks_raw: Any = data.get("keyswitch", {})
     assert isinstance(ks_raw, dict), (
         f"instrument mix {name!r}: keyswitch must be a mapping of label -> MIDI "
@@ -278,7 +289,6 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         target=load_target(target_raw),
         by_label=by_label,
         default_fill=fill_field(default_raw, f"instrument mix {name!r} default_fill"),
-        rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
         keyswitch=keyswitch,
         accompanying_registration=data.get("accompanying_registration"),
         duck_depth_db=_optional_depth(data.get("duck_depth_db"), name),

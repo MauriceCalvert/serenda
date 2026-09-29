@@ -12,7 +12,6 @@ articulation:
   tenuto:     {fill: 0.96}
   staccato:   {fill: 0.34, velocity_boost: 8}
 default_fill:   0.72
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (french-horn-SOLO-PERF-KS-C6): sustain = 84,
 # staccato = 88 (the abstract labeler only reaches sustain + staccato). Armed

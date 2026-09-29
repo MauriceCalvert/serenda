@@ -39,7 +39,9 @@ kopfmotiv engine at 128812bf.)
 
 - `exordium_writer.py` — the facade the driver, output and test code import the writers
   through. Its listening-demo CLI (`exordium_writer_cli.py`) was deleted at 128812bf.
-- `exordium_perf.py` — performance passes on the raw event list (chord roll, consort spread).
+- `exordium_perf.py` — the chord roll on the raw event list (end-preserving; runs after the played length).
+- `exordium_played_length.py` — the consort played-length pass (P3): each note's length and lead/duck
+  velocity from its performance record (label, shaping, written rest) and the consort mix.
 - `exordium_shape.py` — those passes applied in order, then the playability guard on the
   result: no voice may re-attack a pitch it is still sounding, and no played note may sit below
   `MIN_PLAYED_VELOCITY` (velocity 1 is the keyswitch arm's reserved mark, `midi.midi_played`).

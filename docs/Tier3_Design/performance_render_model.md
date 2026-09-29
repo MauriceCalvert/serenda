@@ -327,6 +327,11 @@ as-built note).
   abstract label; the keyboard realisation is unchanged (duration), the
   keyswitch realisation emits the target's keyswitch. *Falsifiable:* the
   staccato/legato fixtures of §7.
+  **Since 2026-09-29** (the Philharmonia cello landing, phase A) the labels travel as
+  `NoteArticulation` records — label, the gate's context-only shaping (`articulation.gate_shaping`)
+  and whether a written rest follows — so the consort played length keeps the player's metric lift,
+  phrase-end breath and leap detachment, and reads a rest from the score, never from the performed gap
+  (the ported #0487 / #0488; render_mix.md §5.1).
 - **P4 — chord roll + voicing** (cheap scalar items): onset stagger within a
   vertical; top-of-chord velocity lift. Keyboard-audible immediately.
   *Falsifiable:* a block chord's onsets are staggered by the target's

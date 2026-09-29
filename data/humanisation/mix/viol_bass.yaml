@@ -10,7 +10,6 @@ articulation:
   legato:   {fill: 0.95}
   staccato: {fill: 0.35, velocity_boost: 10}
 default_fill:   0.85
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (cello-SOLO-PERF-KS-C6 (viol stand-in)): sustain = 84,
 # staccato = 88 (the abstract labeler only reaches sustain + staccato). Armed

@@ -2,7 +2,7 @@
 
 The performance pass is injected so the `.mid` render path is testable without
 performance modelling: an `IdentityHumaniser` returns every note at its base
-velocity with empty labels -- the render path's identity element. The port only
+velocity with no articulation records -- the render path's identity element. The port only
 touches the `.mid`; the engraved `.note` is humanisation-independent, so this
 cut cannot move an engraved byte (verified by the byte-identity guard).
 
@@ -32,7 +32,7 @@ _PHRASES: list[PhraseSpan] = [PhraseSpan(start=0.0, end=1.0, is_cadential=True)]
 
 
 def _run(humaniser: object, intensity: float = 0.8) -> tuple[list[HumanisedNote], dict]:
-    return humaniser.humanise_with_labels(
+    return humaniser.humanise_with_articulation(
         notes=_NOTES, base_velocity=_BASE, profile=a_profile(), metre=(4, 4),
         tempo_bpm=100, bar_length=Fraction(1), phrases=_PHRASES,
         intensity=intensity, melody=0,
@@ -40,18 +40,18 @@ def _run(humaniser: object, intensity: float = 0.8) -> tuple[list[HumanisedNote]
 
 
 def _all_at_base(humaniser: object) -> bool:
-    performed, _labels = _run(humaniser)
+    performed, _articulation = _run(humaniser)
     return all(n.velocity == _BASE[n.voice] for n in performed)
 
 
-def check_identity_returns_base_velocity_and_empty_labels() -> None:
-    performed, labels = _run(IdentityHumaniser())
-    assert labels == {}
+def check_identity_returns_base_velocity_and_no_articulation() -> None:
+    performed, articulation = _run(IdentityHumaniser())
+    assert articulation == {}
     assert all(n.velocity == _BASE[n.voice] for n in performed)
 
 
 def check_identity_preserves_notes() -> None:
-    performed, _labels = _run(IdentityHumaniser())
+    performed, _articulation = _run(IdentityHumaniser())
     assert len(performed) == len(_NOTES)
     assert {(n.pitch, n.voice) for n in performed} == {(60, 0), (48, 1), (64, 0)}
 
@@ -63,7 +63,7 @@ def check_identity_is_intensity_independent() -> None:
 
 
 def check_real_humaniser_runs_and_preserves_count() -> None:
-    performed, _labels = _run(REAL_HUMANISER)
+    performed, _articulation = _run(REAL_HUMANISER)
     assert len(performed) == len(_NOTES)
 
 
@@ -73,7 +73,7 @@ class _MisWiredHumaniser:
     proving the check is load-bearing and the port really is the velocity
     authority."""
 
-    def humanise_with_labels(
+    def humanise_with_articulation(
         self, notes, base_velocity, profile, metre, tempo_bpm, bar_length,
         phrases, thematic_spans=(), intensity=0.5, *, melody,
     ) -> tuple[list[HumanisedNote], dict]:
@@ -119,3 +119,29 @@ def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
     ]
     assert note_ons, "no note_on messages in the rendered .mid"
     assert all(v in base_values for v in note_ons), sorted(set(note_ons))
+
+
+def _covers_every_note(humaniser: object) -> bool:
+    """The coverage predicate the render leans on: a record for every performed note, keyed by its voice
+    and humanised onset tick (the writer's `VoiceCurves.note_at` refuses a miss)."""
+    performed, articulation = _run(humaniser)
+    keys: set[tuple[int, int]] = {(v, tick) for v, records in articulation.items() for tick in records}
+    return keys == {(n.voice, int(n.onset * 1920)) for n in performed}
+
+
+class _DroppingHumaniser:
+    """The real humaniser with one note's record dropped: the rejecting fixture for the coverage check."""
+
+    def humanise_with_articulation(self, **kwargs) -> tuple[list[HumanisedNote], dict]:
+        performed, articulation = REAL_HUMANISER.humanise_with_articulation(**kwargs)
+        voice: int = performed[-1].voice
+        dropped = dict(articulation[voice])
+        dropped.pop(int(performed[-1].onset * 1920))
+        return performed, {**articulation, voice: dropped}
+
+
+def check_articulation_coverage_is_falsifiable() -> None:
+    """The real humaniser records every note it plays; a humaniser that drops one fails the predicate,
+    so the coverage the writer depends on is a checked property, not an assumption."""
+    assert _covers_every_note(REAL_HUMANISER)
+    assert not _covers_every_note(_DroppingHumaniser())

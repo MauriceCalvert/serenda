@@ -120,3 +120,45 @@ def check_a_named_metre_is_analysed_with_its_own_hierarchy() -> None:
     assert weights[0] > weights[2] > weights[1], f"3/2 beat hierarchy is flat: {weights}"
     assert weights[3] < weights[1], f"the crotchet outweighs beat 2: {weights}"
     assert len(set(weights)) > 1, f"every 3/2 note took one weight: {weights}"
+
+
+def check_a_weight_off_the_scale_is_refused() -> None:
+    """FALSIFIABLE (2026-09-29): every weight lies on the table's own [0, 1] scale -- above 1 a weak-beat
+    lift turns into a lengthening, below 0 the gate can reach zero, and the consort render divides by
+    it. Each end is refused; the shipped rows (loaded above) pass."""
+    table: dict[str, Any] = _load_metric_weights()
+    for bad in (1.5, -0.1):
+        row: dict[str, Any] = {**table["3/4"], "beats": {**table["3/4"]["beats"], 0.25: bad}}
+        with pytest.raises(AssertionError, match="every weight must be a number"):
+            _metre_row(metre="3/4", table={**table, "3/4": row}, bar_whole=0.75)
+
+
+def check_the_grid_mean_is_the_mean_over_the_notes_own_grid() -> None:
+    """The consort render's length reference: the mean weight over the positions onset + k x duration
+    inside the bar. 3/4 semiquavers: 12 positions, 1 + 0.4 + 0.5 on the beats, 0.2 x 3 on the quavers,
+    0.1 x 6 -> 3.1/12, the same for every semiquaver of the bar. A syncopated 4/4 quaver (on a 16th)
+    sees its own off-grid run (all 0.1); a note as long as the bar is its own grid."""
+    def means(onsets: tuple[float, ...], duration: float, metre: str, bar: float) -> list[float]:
+        notes = [PerfNote(index=i, pitch=60, onset=o, duration=duration, voice=0, velocity=64,
+                          is_thematic=False) for i, o in enumerate(onsets)]
+        return [c.grid_mean_weight for c in analyze_metric(notes, metre, bar)]
+    assert means((0.0, 0.0625, 0.5625), 0.0625, "3/4", 0.75) == pytest.approx([3.1 / 12] * 3)
+    assert means((0.0625,), 0.125, "4/4", 1.0) == pytest.approx([0.1])
+    assert means((0.0,), 1.0, "4/4", 1.0) == pytest.approx([1.0])
+
+
+def check_a_row_whose_levels_are_not_mappings_is_refused() -> None:
+    """FALSIFIABLE: `beats` and `subdivisions` are position -> weight mappings; a list in either place is
+    refused at the row read, before any weight is looked up."""
+    table: dict[str, Any] = _load_metric_weights()
+    for field in ("beats", "subdivisions"):
+        row: dict[str, Any] = {**table["3/4"], field: [1.0, 0.4, 0.5]}
+        with pytest.raises(AssertionError):
+            _metre_row(metre="3/4", table={**table, "3/4": row}, bar_whole=0.75)
+
+
+def check_a_note_with_no_duration_has_no_grid() -> None:
+    """FALSIFIABLE: the grid mean needs the note's written length; a zero-length note is refused."""
+    notes = [PerfNote(index=0, pitch=60, onset=0.0, duration=0.0, voice=0, velocity=64, is_thematic=False)]
+    with pytest.raises(AssertionError, match="has no grid"):
+        analyze_metric(notes, "3/4", 0.75)

@@ -37,8 +37,11 @@ Scope of the port versus this plan:
   monophonic — the model relies on it) and on its output.
   `assert_no_stolen_note` refuses only the universal case — a voice re-attacking
   a pitch it is still sounding — and the `.mid` writer runs it on the FINAL event
-  list, after the chord-roll and consort played-length passes, which are the last
-  things to move a note. Nothing is repaired: a violation names the model to fix
+  list, after the consort played-length pass and then the chord roll, which are the
+  last things to move a note. That order is forced (2026-09-29): the played length reads
+  each note's record by its humanised onset, which the roll moves, so it runs first, and
+  the roll keeps each note's END (a rolled member starts later and releases with its
+  chord). Nothing is repaired: a violation names the model to fix
   (L021). The guard is what caught the reported "clipped note", a click the ear
   could not place: a `fill > 1` overlapped a repeated pitch, so the writer emitted
   that key's `note_on` before the previous `note_off` and the sampler's release
@@ -83,7 +86,12 @@ Scope of the port versus this plan:
   "wah-wah" failure mode). This *is* the §4.2 Attack Shaping work, generalised
   from attack-only to a full per-note envelope. Abstract **articulation
   labels** (`legato` / `tenuto` / `staccato` / `non_legato`) are derived per
-  note and, for a voice whose patch switches, emitted as keyswitches. For the whole
+  note and, for a voice whose patch switches, emitted as keyswitches. Since 2026-09-29 each
+  note travels to the render as a record (`humanisation.target.NoteArticulation`: the label,
+  the gate's context-only SHAPING and whether a WRITTEN rest follows), which every consort
+  render reads: its played length is `min(1, fill x shaping)` for a detached fill, so the
+  metric lift, the phrase-end breath and a leap's detachment survive the instrument's fill,
+  and a rest is read from the score, never from the performed gap (`render_mix.md` §5.1). For the whole
   velocity / CC1 / keyswitch / detachment story on a sampled bowed string — and
   the acoustic and industry evidence behind it — see
   [`bowed_string_dynamics.md`](bowed_string_dynamics.md). The dynamic mode and the

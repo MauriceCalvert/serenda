@@ -12,7 +12,6 @@ articulation:
   tenuto:     {fill: 0.94}
   staccato:   {fill: 0.30, velocity_boost: 10}
 default_fill:   0.66
-rest_threshold: 0.30
 
 # Keyswitch layout for this instrument's VPO -KS patch (bassoon-SOLO-PERF-KS-C6): sustain = 84,
 # staccato = 88 (the abstract labeler only reaches sustain + staccato). Armed

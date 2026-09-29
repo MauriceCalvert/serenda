@@ -7,4 +7,3 @@ articulation:
   legato:   {fill: 0.60}
   staccato: {fill: 0.20, velocity_boost: 20}
 default_fill:   0.40
-rest_threshold: 0.30

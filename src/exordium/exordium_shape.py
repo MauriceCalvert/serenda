@@ -1,14 +1,17 @@
 """The render-time shaping of a raw event list, and the playability guard on its
 result.
 
-Two passes move a note after humanisation has finished: the chord roll (P4)
-staggers a block chord's onsets, and the consort played-length pass (P3) sets each
-note's sounding length from its articulation label and lead/duck role. They are
-the LAST things to touch a note, so the guard belongs after them, not inside the
-humanisation layer -- and it is exactly here that the reported "clipped note" was
-made: a ducked `fill` of 1.02 overlapped a repeated pitch, so the writer emitted
-that key's `note_on` before the previous `note_off` and the sampler's release
-silenced the note that had just started.
+Two passes move a note after humanisation has finished: the consort played-length
+pass (P3, `exordium_played_length`) sets each note's sounding length from its
+performance record (label, shaping, written rest) and lead/duck role, and THEN the
+chord roll (P4) staggers a block chord's onsets, keeping each note's end. The order is
+forced: the records are keyed by the humanised onsets, which the roll moves (until
+2026-09-29 the roll ran first, so a rolled note's record was missed and it silently
+played the default fill). They are the LAST things to touch a note, so the guard belongs
+after them, not inside the humanisation layer -- and it is exactly here that the
+reported "clipped note" was made: a ducked `fill` of 1.02 overlapped a repeated pitch, so
+the writer emitted that key's `note_on` before the previous `note_off` and the sampler's
+release silenced the note that had just started.
 
 Both passes are no-ops without dialects / a consort mix, so the bare keyboard corpus
 path is byte-identical and the guard simply confirms it. The roll is the voices' shared
@@ -31,7 +34,8 @@ from mix.instrument_mix import InstrumentMix
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
 from exordium.exordium_dialect import roll_dialect
-from exordium.exordium_perf import _apply_chord_roll, _apply_played_length
+from exordium.exordium_perf import _apply_chord_roll
+from exordium.exordium_played_length import _apply_played_length
 
 
 @dataclasses.dataclass(frozen=True)
@@ -54,14 +58,15 @@ def shape_for_render(
     tempo_bpm: int,
     metre: tuple[int, int],
 ) -> list[_Event]:
-    """Chord roll (the voices' shared dialect's), then consort played length, then refuse a
+    """Consort played length (on the humanised onsets its records are keyed by), then the chord roll
+    (the voices' shared dialect's, end-preserving), then refuse a
     result no instrument could sound: a voice may never re-attack a pitch it is still sounding
     (`assert_no_stolen_note`). Overlap ACROSS a pitch change is left alone -- that
     is the consort fill's connection, working as designed. Then refuse a played
     note below `MIN_PLAYED_VELOCITY`: a reader would take it for a release or a
     keyswitch arm."""
-    events = _apply_chord_roll(events=events, target=roll_dialect(dialects), tempo_bpm=tempo_bpm)
     events = _apply_played_length(events=events, curves=curves, mix=mix)
+    events = _apply_chord_roll(events=events, target=roll_dialect(dialects), tempo_bpm=tempo_bpm)
     assert_no_stolen_note(
         [_Voiced(pitch=e.pitch, onset=e.onset, duration=e.duration,
                  voice=e.channel) for e in events],

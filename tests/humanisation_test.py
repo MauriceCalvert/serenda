@@ -120,6 +120,46 @@ def check_profile_rejects_velocity_min_at_the_arm_velocity() -> None:
     assert _profile(MIN_PLAYED_VELOCITY).dynamics.velocity_min == MIN_PLAYED_VELOCITY
 
 
+def _gated(**articulation: float) -> HumanisationProfile:
+    return HumanisationProfile(
+        name="gates", timing=_DEFAULT_TIMING, dynamics=_DEFAULT_DYNAMICS,
+        articulation=dataclasses.replace(_DEFAULT_ARTICULATION, **articulation),
+        enabled_models=("articulation",), melody=OWNER_SELECTOR_FIRST_IN_ORDER)
+
+
+def check_profile_rejects_phrase_end_gate_outside_zero_one() -> None:
+    """MUST-REJECT: a phrase end breathes (a shorter note), so a gate above 1 is a slip, and at 0 the gate
+    and the consort render's shaping (a ratio of gates) vanish. HOLD: 1 (no breath) is legal."""
+    for bad in (1.05, 0.0):
+        with pytest.raises(AssertionError, match="phrase_end_gate"):
+            _gated(phrase_end_gate=bad)
+    assert _gated(phrase_end_gate=1.0).articulation.phrase_end_gate == 1.0
+
+
+def check_profile_rejects_metric_articulation_outside_zero_one() -> None:
+    """MUST-REJECT: a weak beat lifts by metric_articulation, so a negative one lengthens it and 1 zeroes
+    the weakest beat's gate. HOLD: 0 (no lift) is legal."""
+    for bad in (-0.1, 1.0):
+        with pytest.raises(AssertionError, match="metric_articulation"):
+            _gated(metric_articulation=bad)
+    assert _gated(metric_articulation=0.0).articulation.metric_articulation == 0.0
+
+
+def check_profile_rejects_a_zero_fast_gate_or_melody_legato() -> None:
+    """MUST-REJECT: either one at 0 zeroes a gate, so the render's shaping would divide by zero."""
+    for field in ("fast_passage_gate", "melody_legato"):
+        with pytest.raises(AssertionError, match=field):
+            _gated(**{field: 0.0})
+
+
+def check_every_shipped_instrument_style_pair_loads() -> None:
+    """The bounds hold on every shipped profile, so they refuse only a slip, never the data."""
+    root: Path = Path(__file__).resolve().parent.parent / "data" / "humanisation"
+    for instrument in sorted(p.stem for p in (root / "instruments").glob("*.yaml")):
+        for style in sorted(p.stem for p in (root / "styles").glob("*.yaml")):
+            load_profile(instrument=instrument, style=style)
+
+
 def check_profile_rejects_inverted_velocity_window() -> None:
     bad = dataclasses.replace(
         _DEFAULT_DYNAMICS, velocity_min=90, velocity_max=70)
@@ -330,7 +370,7 @@ def _flag_ctx(is_downbeat: bool, is_melody: bool) -> NoteContext:
             is_phrase_boundary=False, boundary_type="none"),
         metric=MetricContext(
             metric_weight=0.0, is_downbeat=is_downbeat, is_syncopation=False,
-            beat_subdivision=1, bar_position=0.0),
+            beat_subdivision=1, bar_position=0.0, grid_mean_weight=0.0),
         harmonic=HarmonicContext(
             tension=0.0, is_resolution=False, is_prepared_dissonance=False,
             interval_class=0),

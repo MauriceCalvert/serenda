@@ -20,7 +20,10 @@ program is its part's instrument's `gm_program`.
 The consort also gives each voice its MIDI DIALECT: the instrument mix's `target` (loudness by
 velocity or on a CC) and its own switch keys, exactly as compose writes them -- the dynamic curve
 for a cc voice, the arms for a keyswitch voice. It does NOT phrase: there is no plan, so no lead or
-duck spans and no mix fills or string ring; the note lengths stay the humaniser's.
+duck spans and no mix fills or string ring; the note lengths stay the humaniser's. That stays so after
+the per-note records (label, shaping, written rest) reach the writer (2026-09-29, the Philharmonia
+landing's phase A): the ear released the violin V1 performance through this route unphrased, and a
+consort's lead and duck roles need the plan this route does not have.
 
 `--target` was retired 2026-09-29 (the Philharmonia cello landing, phase B) and is refused: one
 target for every voice armed a violin's switch keys (36/40) on the Philharmonia cello, whose keys are
@@ -38,7 +41,7 @@ from common.domain_formation_binding import FormationBinding
 from driver_scoring import HumaniseSpec, _effective_humanise_profile, scoring_from_formation
 from driver_sidecar import _build_render_curves, _sidecar_profile
 from exordium.exordium_writer import _Event, _write_mid
-from humanisation.engine import humanise_with_labels
+from humanisation.engine import humanise_with_articulation
 from humanisation.analysis import phrases_by_bar
 from humanisation.voice_profiles import melody_selector
 from midi_read import read_midi
@@ -90,7 +93,7 @@ def main() -> int:
         bar_whole=float(bar_whole),
         bars_per_phrase=args.bars_per_phrase,
     )
-    performed, labels = humanise_with_labels(
+    performed, articulation = humanise_with_articulation(
         notes=read.notes,
         base_velocity=read.base_velocity,
         profile=profile,
@@ -106,7 +109,7 @@ def main() -> int:
                channel=p.voice, velocity=p.velocity)
         for p in performed
     ]
-    curves = _build_render_curves(dialects=consort_mix.mixes, events=events, labels_by_voice=labels)
+    curves = _build_render_curves(dialects=consort_mix.mixes, events=events, articulation_by_voice=articulation)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     _write_mid(
         events=events,

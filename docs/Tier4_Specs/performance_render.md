@@ -107,7 +107,10 @@ _write_mid(events, metre, home_key, path, tempo_bpm,
            dialects: tuple[InstrumentMix, ...] | None = None)
 ```
 `VoiceCurves` = per-voice `{dynamic: ControlCurve|None, vibrato: ControlCurve|None,
-articulation: dict[note_onset_tick, label]}`. `dialects` is one instrument mix per voice,
+articulation: dict[note_onset_tick, NoteArticulation]}` — one record per performed note
+(since 2026-09-29): `label`, `shaping` (the player's gate over its reference, exact to the tick)
+and `rest_follows` (a WRITTEN rest follows it); `note_at(tick)` refuses a tick with none, and an
+empty map is the explicit absence (no phrasing, no arms). `dialects` is one instrument mix per voice,
 index-ordered (the consort's `mixes`): voice *v* writes the dialect of `dialects[v].target`
 with the switch keys `dialects[v].keyswitch` (`exordium_dialect.voice_dialect`). A voice the
 dialects do not cover is refused; a `mix` without `dialects` is refused (a consort's voices

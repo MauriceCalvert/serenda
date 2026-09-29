@@ -71,7 +71,7 @@ def _build_channel_track(
             assert voice_curves is not None  # narrowed by emit_ks
             _append_keyswitch(
                 raw=raw, ch=ch, onset_tick=abs_on,
-                label=voice_curves.articulation.get(abs_on),
+                label=voice_curves.note_at(abs_on).label,
                 keyswitch=dialect.keyswitch,
             )
     if dialect.emit_cc:
@@ -115,12 +115,13 @@ def _build_mid(
     one instrument mix per voice, index-ordered -- the consort's `mixes` -- and each voice
     writes the MIDI dialect ITS patch speaks (`exordium_dialect`): a `cc`-mode target with a
     `dynamic` ControlCurve densifies the curve to that target's dynamic CC (and pins the
-    attack velocity it names); a `keyswitch`-mode target with articulation labels arms each
-    labelled note's switch key from the mix a tick before onset. A mixed consort therefore
-    speaks one dialect per voice. `mix` (a render-mix `MixPlan`) is the PHRASING: it sets
-    each consort note's played LENGTH and velocity from its instrument's articulation and its
-    lead/duck role (render_mix spec section 5.1) and carries the level ride; absent a `mix`
-    or the labels, the note lengths are left as composed. The two are independent -- a
+    attack velocity it names); a `keyswitch`-mode target with articulation records arms each
+    note's switch key (its record's label, from the mix) a tick before onset. A mixed consort
+    therefore speaks one dialect per voice. `mix` (a render-mix `MixPlan`) is the PHRASING: it
+    sets each consort note's played LENGTH and velocity from its instrument's articulation, the
+    player's shaping, the written rest and its lead/duck role (render_mix spec section 5.1) and
+    carries the level ride; absent a `mix` or the records, the note lengths are left as
+    performed. The two are independent -- a
     standalone .mid humanised through a consort passes dialects and no phrasing -- except
     that a `mix` needs `dialects`: a consort's voices play patches, and a patch always
     speaks one. **With no `mix` and no `dialects` the bytes are identical to today**: the

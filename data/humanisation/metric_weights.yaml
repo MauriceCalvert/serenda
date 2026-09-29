@@ -1,6 +1,8 @@
 # Metric hierarchy weights per metre
 # Based on Lerdahl & Jackendoff metric well-formedness rules
-# Weight 1.0 = strongest beat, 0.0 = weakest
+# Weight 1.0 = strongest beat, 0.0 = weakest; a weight off [0, 1] is refused at the row read
+# (analysis_metric._metre_row). Each note also reads the MEAN weight over its own written grid in
+# the bar -- the consort render's length reference (render_mix.md section 5.1).
 
 "4/4":
   bar_duration: 1.0

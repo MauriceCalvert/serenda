@@ -993,6 +993,13 @@ consort. After C4 rebases onto that master:
   project: a `.human.mid` armed at 36/40 -- every `OURS_cello_v1`/`v3` file and anything made with
   the old humanise_midi recipe -- is REFUSED on `cello_solo` (*"the MIDI arms switch keys [36, 40],
   which this patch's map [24, 25] does not hold"*). Recompose, or re-humanise with `--consort`.
+- **phase A (note length, the same day) moves that `.human.mid`, in played lengths only** -- every note,
+  onset, velocity, arm and CC1 value in force is unchanged, and the `.note` byte-identical. Each note
+  now carries its performance record (label, shaping, written rest; render_mix.md 5.1): the 102 short
+  bows that all played 0.85 of their gap range 0.77-0.93 by metric position, phrase end and leap
+  (median 214 -> 206 ms), and the 13 notes of the closing ritardando that were read as rests are
+  phrased (4 of them ring). 115 of 295 notes move; the tenuto (0.98) and the 89 rings do not. The
+  humanise_midi route is byte-identical.
 
 **Engraving:** one bass clef for the part (`staff_clef.solo_assignment`). The gate's highest note is A4 (F♯ minor),
 above the third ledger line over the bass staff, inside `_LEDGER_ASSERT_MAX = 5` (Chaz engraved a 4/4 cello piece:

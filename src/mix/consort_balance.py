@@ -75,13 +75,14 @@ class DuckTreatment:
             return
         assert_fill(self.default_fill_override, "duck.default_fill_override")
 
-    def fill_for(self, label: str | None, instrument: InstrumentMix) -> Fraction:
-        """A ducked note's played-length fill: the duck's ``articulation_override``
+    def fill_for(self, label: str, instrument: InstrumentMix) -> Fraction:
+        """A ducked note's authored played-length fill: the duck's ``articulation_override``
         entry, else its ``default_fill_override``, else the instrument's own
         default (the duck table REPLACES the instrument's by_label -- the
-        cushioning character is the consort's, design section 4)."""
+        cushioning character is the consort's, design section 4). The performance's
+        shaping scales it like any fill at or below 1 (``exordium_played_length``)."""
         table: dict[str, ArticFill] = self.articulation_override or {}
-        entry: ArticFill | None = table.get(label) if label else None
+        entry: ArticFill | None = table.get(label)
         if entry is not None:
             return entry.fill
         if self.default_fill_override is not None:

@@ -13,10 +13,10 @@ import pytest
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_note
 from common.testing.service_builders import a_profile
-from driver import humanise_events_and_labels_from_sidecar
+from driver import humanise_events_and_articulation_from_sidecar
 from driver_scoring import _effective_humanise_profile
 from humanisation.analysis import PhraseSpan
-from humanisation.engine import HumanisedNote, humanise_with_labels
+from humanisation.engine import HumanisedNote, humanise_with_articulation
 from humanisation.profile import HumanisationProfile
 from humanisation.voice_profiles import profile_groups
 
@@ -42,7 +42,7 @@ _DUO = load_formation("duo_2")
 
 
 def _run(profile: object) -> tuple[list[HumanisedNote], dict]:
-    return humanise_with_labels(
+    return humanise_with_articulation(
         notes=_NOTES, base_velocity=_BASE, profile=profile, metre=(4, 4), tempo_bpm=96,
         bar_length=Fraction(1), phrases=_PHRASES, intensity=1.0, melody=0)
 
@@ -52,7 +52,7 @@ def _velocities(performed: list[HumanisedNote], voice: int) -> list[int]:
 
 
 def check_each_voice_takes_its_own_profile() -> None:
-    performed, _labels = _run({0: _FLUTE, 1: _HARPSICHORD})
+    performed, _articulation = _run({0: _FLUTE, 1: _HARPSICHORD})
     flute: list[int] = _velocities(performed, 0)
     harpsichord: list[int] = _velocities(performed, 1)
     assert all(_HARPSICHORD_WINDOW[0] <= v <= _HARPSICHORD_WINDOW[1] for v in harpsichord)
@@ -64,7 +64,7 @@ def check_each_voice_takes_its_own_profile() -> None:
 def check_the_flute_relief_is_absent_under_the_harpsichord_profile() -> None:
     # The falsifier of the check above: shaped by the harpsichord's profile, the same melody stays
     # inside the harpsichord window -- so leaving it proves the flute profile reached voice 0.
-    performed, _labels = _run(_HARPSICHORD)
+    performed, _articulation = _run(_HARPSICHORD)
     assert all(_HARPSICHORD_WINDOW[0] <= v <= _HARPSICHORD_WINDOW[1]
                for v in _velocities(performed, 0))
 
@@ -113,7 +113,7 @@ def _sidecar(profile: object) -> dict:
 
 
 def check_the_sidecar_replays_a_per_voice_profile() -> None:
-    events, _labels = humanise_events_and_labels_from_sidecar(
+    events, _articulation = humanise_events_and_articulation_from_sidecar(
         _sidecar(["flute_concert/baroque", "harpsichord/baroque"]), 1.0, formation=_DUO)
     direct, _ = _run({0: _FLUTE, 1: _HARPSICHORD})
     assert [(e.pitch, e.onset, e.duration, e.channel, e.velocity) for e in events] == [
@@ -122,11 +122,11 @@ def check_the_sidecar_replays_a_per_voice_profile() -> None:
 
 def check_a_per_voice_spec_naming_one_profile_is_refused() -> None:
     with pytest.raises(AssertionError, match="at least two different profiles"):
-        humanise_events_and_labels_from_sidecar(
+        humanise_events_and_articulation_from_sidecar(
             _sidecar(["harpsichord/baroque", "harpsichord/baroque"]), 1.0, formation=_DUO)
 
 
 def check_a_per_voice_spec_mixing_styles_is_refused() -> None:
     with pytest.raises(AssertionError, match="mixes styles"):
-        humanise_events_and_labels_from_sidecar(
+        humanise_events_and_articulation_from_sidecar(
             _sidecar(["flute_concert/baroque", "harpsichord/cantabile"]), 1.0, formation=_DUO)

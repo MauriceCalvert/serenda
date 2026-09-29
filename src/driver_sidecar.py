@@ -2,7 +2,7 @@
 
 Split out of ``driver`` (M008 size). Builds the self-contained JSON sidecar the
 humanisation pass replays at any intensity, reads the per-voice program map back,
-re-runs the humaniser from a sidecar (events + articulation labels), and derives the
+re-runs the humaniser from a sidecar (events + articulation records), and derives the
 writer's per-voice curves for each voice's dialect. ``driver`` re-imports every public
 name below so callers resolve them unchanged. Pure move: the bodies are byte-for-byte
 the historic ``driver`` definitions.
@@ -17,7 +17,7 @@ from driver_scoring import HumaniseSpec
 from humanisation import HumanisationProfile, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
-from humanisation.engine import Humaniser, REAL_HUMANISER
+from humanisation.engine import Articulation, Humaniser, REAL_HUMANISER
 from humanisation.target import VoiceCurves
 from humanisation.voice_profiles import melody_selector
 from mix.instrument_mix import InstrumentMix
@@ -169,18 +169,19 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int]:
     return {int(v): int(p) for v, p in raw.items()}
 
 
-def humanise_events_and_labels_from_sidecar(
+def humanise_events_and_articulation_from_sidecar(
     sidecar: dict, intensity: float,
     *,
     formation: Formation,
     humaniser: Humaniser = REAL_HUMANISER,
-) -> tuple[list[_Event], dict[int, dict[int, str]]]:
+) -> tuple[list[_Event], Articulation]:
     """Re-run the humanisation pass from a persisted sidecar at the given
-    intensity, producing MIDI events AND the per-voice abstract articulation
-    labels (perf-render P3, keyed by humanised onset tick). Shared by compose
+    intensity, producing MIDI events AND the per-voice articulation records
+    (perf-render P3, `humanisation.target.NoteArticulation` keyed by humanised onset
+    tick: label, shaping, whether a written rest follows). Shared by compose
     (fresh sidecar) and the lab's intensity slider (stored sidecar) -- one code
     path, so the slider hears exactly what compose would render at that value.
-    The labels (and, in compose, the dynamic curve) are recomputed here rather
+    The records (and, in compose, the dynamic curve) are recomputed here rather
     than stored in the sidecar JSON, because they depend on the replay
     intensity -- a statically stored curve would be wrong at any other slider
     position. A per-voice "profile" humanises each voice through its own instrument.
@@ -207,7 +208,7 @@ def humanise_events_and_labels_from_sidecar(
         for p in sidecar["phrases"]
     ]
     thematic = [(float(a), float(b)) for a, b in sidecar["thematic_spans"]]
-    performed, labels = humaniser.humanise_with_labels(
+    performed, articulation = humaniser.humanise_with_articulation(
         notes=notes,
         base_velocity=base_velocity,
         profile=profile,
@@ -226,7 +227,7 @@ def humanise_events_and_labels_from_sidecar(
         )
         for p in performed
     ]
-    return events, labels
+    return events, articulation
 
 
 def humanise_events_from_sidecar(
@@ -236,8 +237,8 @@ def humanise_events_from_sidecar(
     humaniser: Humaniser = REAL_HUMANISER,
 ) -> list[_Event]:
     """The events-only sidecar replay (back-compat for the lab and tests). See
-    `humanise_events_and_labels_from_sidecar`."""
-    events, _labels = humanise_events_and_labels_from_sidecar(
+    `humanise_events_and_articulation_from_sidecar`."""
+    events, _articulation = humanise_events_and_articulation_from_sidecar(
         sidecar=sidecar, intensity=intensity, formation=formation, humaniser=humaniser)
     return events
 
@@ -245,29 +246,35 @@ def humanise_events_from_sidecar(
 def _build_render_curves(
     dialects: tuple[InstrumentMix, ...] | None,
     events: list[_Event],
-    labels_by_voice: dict[int, dict[int, str]],
+    articulation_by_voice: Articulation,
 ) -> dict[int, VoiceCurves] | None:
-    """The per-voice curves/labels the writer reads (perf-render P2/P3). The
-    articulation LABELS are carried on EVERY path: they drive the per-instrument
-    played-length (the mix `fill` / lead-duck velocity) whenever an consort mix is
-    present, and that is a note-length change, not a keyswitch (operator
-    2026-07-09), so the Sforzando velocity/duration audition path gets them too. The
-    dynamic curve is built only for a voice whose dialect -- its instrument mix's
-    target, one per voice in *dialects* -- carries loudness on a CC (a curve is per
-    voice, so the others' are unmoved); the keyswitch ARMING is gated on each voice's
-    dialect in the channel-track builder. `None` only when there is nothing to carry
-    -- no labels and no dynamic -- which is the bare keyboard corpus path (no
-    consort, byte-identical)."""
+    """The per-voice curves and articulation records the writer reads (perf-render P2/P3).
+    The records are carried on EVERY path: they drive the per-instrument played length (the
+    mix `fill` x the note's shaping, the lead-duck velocity) whenever a consort mix is present,
+    and that is a note-length change, not a keyswitch (operator 2026-07-09), so a
+    velocity/duration dialect gets them too. The dynamic curve is built only for a voice whose
+    dialect -- its instrument mix's target, one per voice in *dialects* -- carries loudness on a CC
+    (a curve is per voice, so the others' are unmoved); the keyswitch ARMING is gated on each
+    voice's dialect in the channel-track builder. `None` only when there is nothing to carry -- no
+    records and no dynamic -- which is the bare keyboard corpus path (no consort, byte-identical).
+
+    All or nothing: the records name EVERY voice that sounds, or none (`IdentityHumaniser`, the
+    explicit absence). A humaniser that dropped one voice's records would otherwise leave that
+    voice silently unphrased and unarmed."""
+    sounding: set[int] = {e.channel for e in events}
+    assert not articulation_by_voice or set(articulation_by_voice) == sounding, (
+        f"the performance carries articulation records for voices {sorted(articulation_by_voice)} but voices "
+        f"{sorted(sounding)} sound: a humaniser returns a record for every note it plays, or none at all")
     cc_voices: set[int] = {v for v, m in enumerate(dialects or ()) if m.target.dynamic_mode == "cc"}
     dynamic: dict[int, ControlCurve] = (
         {v: c for v, c in build_dynamic_curves(events).items() if v in cc_voices} if cc_voices else {})
-    voices: set[int] = set(dynamic) | set(labels_by_voice)
+    voices: set[int] = set(dynamic) | set(articulation_by_voice)
     if not voices:
         return None
     return {
         voice: VoiceCurves(
             dynamic=dynamic.get(voice),
-            articulation=labels_by_voice.get(voice, {}),
+            articulation=articulation_by_voice.get(voice, {}),
         )
         for voice in voices
     }

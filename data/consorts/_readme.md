@@ -197,7 +197,7 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   the `articulation` override. REPLACES the instrument mix's own default for ducked notes (the
   duck cushions). `1.0` = release exactly as the next note sounds; above 1 CONNECTS into the next
   note across a pitch change (a note still releases by the voice's next re-attack of its own
-  pitch, however many notes later that comes -- `exordium_perf._connection_fill`). From 2026-09-15
+  pitch, however many notes later that comes -- `exordium_played_length._connection_fill`). From 2026-09-15
   to 2026-09-17 a fill above 1 was refused (finding #0382: one temperament bend per voice channel
   could not tune two sounding notes); the temperament is tuned into the patch since #0469 and the
   operator lifted the cap. The sustained consorts sat at 1.02 (florence 1.15) until 2026-09-15
