@@ -175,6 +175,16 @@ that deserves a session of its own, not for the debris of the session you are in
   finding — folding the check into your own analysis is cheaper than a swarm of confirmers, and a
   verifier-per-item reflex is whack-a-mole wearing a different hat. One well-scoped agent beats ten
   redundant ones; if you cannot say what each adds that you could not do inline, do not spawn it.
+- **Use every core for parallelisable work** (operator 2026-09-29: *"use all cores efficiently for all future
+  parallelisable work"*). The machine has 48 cores; COMPUTE is not what the agents bullet above rations. A batch of
+  independent processes -- composes, the Q1 gate (`tools/q1_compose.py` runs its items concurrently under a core
+  budget), recomposes, calibrations, sweeps, test files split across several pytest processes (the venv has no
+  xdist) -- runs concurrently near the core count, with BLAS threads capped per process. MEMORY binds too: the
+  machine has 32 GB and no pagefile, so its commit limit is its RAM, and 44 composes at once died of it
+  (MemoryError). **32 workers is the hardwired count** (operator 2026-09-29, *"hardwire 32 workers for future"*): 32
+  compose processes run at about 70% CPU with commit to spare, and a Q1 takes ~90 s. Independent gate steps run
+  side by side. A byte-compared gate that is
+  newly parallelised is proved once against a serial run of the same tree.
 
 ## Relationship to CLAUDE.md
 

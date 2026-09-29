@@ -1694,7 +1694,9 @@ Read at P1 (§10.1); the rescan may find more.
 
 (`way_of_working.md`, CLAUDE.md.)
 - A written prediction first, then ONE confirming compose. A failed prediction or a surprise is a hard stop.
-- **The gate composes Q1's sets** (`tools/q1.py`, the sets as data in `data/selection/q1_sets.yaml`) in a checkout
+- **The gate composes Q1's sets** (`tools/q1.py`, the sets as data in `data/selection/q1_sets.yaml`; since 2026-09-29 the items
+  run concurrently, `tools/q1_compose.py`, 32 compose workers at once, the operator's hardwired count: about 90 s
+  instead of about 40 min, proved byte-identical to a serial run of the same tree) in a checkout
   of the tree before the stage and in the tree after it (two `--tree`s, one set of inputs), and compares every
   file. The prediction names every file expected to differ, and why (a new `.formation` sidecar). Any undeclared
   difference is a stop; so is a declared one that does not appear.

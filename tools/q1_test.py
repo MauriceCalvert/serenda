@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -17,7 +19,7 @@ import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import q1  # noqa: E402
+import q1_compose  # noqa: E402
 import q1_diff  # noqa: E402
 import q1_sets  # noqa: E402
 
@@ -58,20 +60,78 @@ def check_a_malformed_sets_file_is_refused(tmp_path: Path, sets: object, schema:
 def check_a_compose_with_a_consort_passes_it_and_names_its_folder_by_it(tmp_path: Path,
                                                                          monkeypatch: pytest.MonkeyPatch) -> None:
     """A consort no genre binds is composed through a genre with `--consort` (design S10.0, set CS)."""
-    calls: list[tuple[list[str], Path]] = []
-    monkeypatch.setattr(q1, "_run", lambda tree, tail, dest: calls.append((list(tail), dest)))
     item = {"genre": "g", "seeds": [1], "key": "C", "consort": "recorder_duo"}
     sets = {"CS": {"why": "w", "composes": [item, {"genre": "g", "seeds": [1], "key": "C"}]}}
     q1_sets.load_sets(_sets_file(tmp_path, sets))
-    q1.compose(tmp_path / "out", "CS", tmp_path, sets)
-    (with_consort, dest_a), (without, dest_b) = calls
+    job_a, job_b = q1_compose.jobs_of(tmp_path / "out", "CS", sets, performed=False, budget=8)
+    (with_consort, dest_a), (without, dest_b) = (list(job_a.tail), job_a.dest), (list(job_b.tail), job_b.dest)
     assert with_consort[with_consort.index("--consort") + 1] == "recorder_duo" and "--consort" not in without
     assert dest_a.name == "CS_g_recorder_duo_C" and dest_b.name == "CS_g_C"
 
 
 def check_an_unknown_set_name_is_refused(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="no Q1 set"):
-        q1.compose(tmp_path, "ZZ", tmp_path, {"P": GOOD})
+        q1_compose.jobs_of(tmp_path, "ZZ", {"P": GOOD}, performed=False, budget=8)
+
+
+def check_a_tree_without_its_own_python_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(AssertionError, match="no .venv python"):
+        q1_compose.compose(tmp_path / "out", "P", tmp_path, {"P": GOOD})
+
+
+def check_two_items_writing_one_destination_are_refused(tmp_path: Path) -> None:
+    """Concurrent items must never share a folder: the same item twice in a set is refused before anything runs."""
+    item = {"genre": "g", "seeds": [1], "key": "C"}
+    with pytest.raises(AssertionError, match="share a destination"):
+        q1_compose.jobs_of(tmp_path, "P", {"P": {"why": "w", "composes": [item, item]}}, performed=False, budget=8)
+
+
+def check_an_item_runs_its_seeds_at_once_up_to_the_budget_and_the_largest_goes_first(tmp_path: Path) -> None:
+    sets = {"P": {"why": "w", "composes": [{"genre": "a", "seeds": [1]},
+                                           {"genre": "b", "seeds": list(range(1, 26))},
+                                           {"genre": "c", "seeds": [1, 2, 3]}]}}
+    jobs = q1_compose.jobs_of(tmp_path, "P", sets, performed=False, budget=10)
+    assert [(j.dest.name, j.workers) for j in jobs] == [("P_b_drawn", 10), ("P_c_drawn", 3), ("P_a_drawn", 1)]
+    assert jobs[0].tail[jobs[0].tail.index("--workers") + 1] == "10"
+
+
+def check_the_budget_never_lets_more_cores_run_than_it_holds() -> None:
+    """Twenty jobs of 1-4 cores through a budget of 5: the cores taken at once never exceed 5, and every job ran."""
+    budget, lock = q1_compose._Budget(5), threading.Lock()
+    held, peak, done = [0], [0], []
+
+    def job(n: int) -> None:
+        budget.take(n)
+        with lock:
+            held[0] += n
+            peak[0] = max(peak[0], held[0])
+        time.sleep(0.01)
+        with lock:
+            held[0] -= n
+            done.append(n)
+        budget.give(n)
+
+    threads = [threading.Thread(target=job, args=(1 + i % 4,)) for i in range(20)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    assert peak[0] <= 5 and len(done) == 20 and held[0] == 0
+
+
+def check_the_default_budget_is_the_hardwired_32() -> None:
+    assert q1_compose.DEFAULT_BUDGET == 32
+
+
+def check_compose_runs_every_job_in_its_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tree = tmp_path / "tree"
+    (tree / ".venv" / "Scripts").mkdir(parents=True)
+    (tree / ".venv" / "Scripts" / "python.exe").write_bytes(b"")
+    ran: list[tuple[Path, str]] = []
+    monkeypatch.setattr(q1_compose, "_run", lambda python, tr, job, budget, lock: ran.append((tr, job.dest.name)))
+    sets = {"P": {"why": "w", "composes": [{"genre": "a", "seeds": [1]}, {"genre": "b", "seeds": [1, 2]}]}}
+    q1_compose.compose(tmp_path / "out", "P", tree, sets, budget=4)
+    assert sorted(ran) == [(tree, "P_a_drawn"), (tree, "P_b_drawn")]
 
 
 # --- diff -----------------------------------------------------------------------------------------------------------
@@ -186,23 +246,19 @@ def check_published_refuses_a_bundle_that_was_not_composed(tmp_path: Path, monke
 def check_the_performed_pass_is_the_only_compose_without_mechanical(tmp_path: Path,
                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
     """A mechanical compose writes no `.human.mid`, so only the performed pass measures the mix (design S10.0)."""
-    calls: list[list[str]] = []
-    monkeypatch.setattr(q1, "_run", lambda tree, tail, dest: calls.append(list(tail)))
-    q1.compose(tmp_path / "m", "P", tmp_path, {"P": GOOD})
-    q1.compose(tmp_path / "h", "P", tmp_path, {"P": GOOD}, performed=True)
-    mechanical, performed = calls
+    (mechanical_job,) = q1_compose.jobs_of(tmp_path / "m", "P", {"P": GOOD}, performed=False, budget=8)
+    (performed_job,) = q1_compose.jobs_of(tmp_path / "h", "P", {"P": GOOD}, performed=True, budget=8)
+    mechanical, performed = list(mechanical_job.tail), list(performed_job.tail)
     assert mechanical[-1] == "--mechanical" and "--mechanical" not in performed
     assert mechanical[:-1] == performed
 
 
 def check_a_bundle_composes_from_its_own_brief_with_its_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(q1, "PUBLISH_DIR", _bundle(tmp_path / "publish", "003_x", b"1,60\n"))
-    calls: list[tuple[Path, list[str], Path]] = []
-    monkeypatch.setattr(q1, "_run", lambda tree, tail, dest: calls.append((tree, list(tail), dest)))
-    q1.compose(tmp_path / "out", "B", tmp_path / "tree", {"B": {"why": "w", "briefs": "published"}})
-    ((tree, tail, dest),) = calls
-    assert tree == tmp_path / "tree" and dest.name == "B_003_x"
-    assert tail[0] == str(dest / q1.BRIEF_INPUT) and tail[1:3] == ["--seed", "1000"] and "--bars" not in tail
-    projected = json.loads((dest / q1.BRIEF_INPUT).read_text(encoding="utf-8"))
+    monkeypatch.setattr(q1_compose, "PUBLISH_DIR", _bundle(tmp_path / "publish", "003_x", b"1,60\n"))
+    (job,) = q1_compose.jobs_of(tmp_path / "out", "B", {"B": {"why": "w", "briefs": "published"}}, performed=False, budget=8)
+    tail, dest = list(job.tail), job.dest
+    assert dest.name == "B_003_x" and job.workers == 1
+    assert tail[0] == str(dest / q1_compose.BRIEF_INPUT) and tail[1:3] == ["--seed", "1000"] and "--bars" not in tail
+    projected = json.loads((dest / q1_compose.BRIEF_INPUT).read_text(encoding="utf-8"))
     assert projected["subject_library"] == "imported" and projected["metre"] == [3, 4]
     assert "seed" not in projected and "schedule_bars" not in projected
