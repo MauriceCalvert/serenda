@@ -356,7 +356,7 @@ lead_timeline: list[(span_lo, span_hi, leader)]
   §8.1), in this order:
   1. subject **ENTRIES** (the imitative and woven Forms) → `lead_timeline`, above;
   2. else the plan's **OWNER SCHEDULE** (`FormalPlan.owner_schedule`, handed in as
-     `resolve_mix_plan(owners=…)`; the spun Forms — prelude, toccata-prelude, arch) →
+     `resolve_mix_plan(owners=…)`; the spun Forms — prelude, praeludium, arch) →
      `mix.mix_resolve_carrier.owner_timeline`: each owner turn's PART leads its bars;
   3. else the figuration spans' **CARRIERS** (the Forms with figurations and no owner schedule —
      the periodic dances, the canons, the solo line, the chromatic panels) → `carrier_timeline`:
@@ -369,7 +369,7 @@ lead_timeline: list[(span_lo, span_hi, leader)]
 - Why an entry-less plan needs its own record (finding #0483, 2026-09-18): a figuration model
   publishes `entries=[]` — `PlanSpans` has the imitative model fill entries and the figuration
   models "do the reverse" — so reading entries alone used to collapse the whole prelude and
-  toccata-prelude line to "voice 0 throughout", straight through the carrier swap, whose entire
+  praeludium line to "voice 0 throughout", straight through the carrier swap, whose entire
   subject is which hand holds the figure. The owner schedule (`planner.device_schedule_owner`,
   `prelude_arch`) is that hand, bar by bar, and each span it stamps carries the same part as its
   `lead_part` (K3). Both figure timelines are the same `(lo, hi, leader)` shape and **total and

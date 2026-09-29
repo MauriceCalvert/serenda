@@ -66,6 +66,15 @@ PRE_CADENCE_GATHER_HELD_FOUNDATION: str = "held_foundation"
 PRE_CADENCE_GATHER_NONE: str = "none"
 PRE_CADENCE_GATHERS: frozenset[str] = frozenset({PRE_CADENCE_GATHER_HELD_FOUNDATION, PRE_CADENCE_GATHER_NONE})
 
+# How a preset's running figure ENTERS each bar (docs/Tier3_Design/praeludium_figure_entry.md): `rotation` -- every
+# bar opens on its rotation's member at the register trajectory's octave, as every texture did before 2026-09-29;
+# `voice_led` -- the planner chooses each whole bar's opening member and leash-admitted octave so the figure
+# crosses the barline by the smallest move (composition_model.device_schedule_entry). A texture fact: the figure
+# of a pattern prelude arpeggiates a voice-led chord line, where a figure that restates one cell per chord rotates.
+FIGURE_ENTRY_ROTATION: str = "rotation"
+FIGURE_ENTRY_VOICE_LED: str = "voice_led"
+FIGURE_ENTRIES: frozenset[str] = frozenset({FIGURE_ENTRY_ROTATION, FIGURE_ENTRY_VOICE_LED})
+
 # What a preset REFERENCES instead of restating (RQ2, ruled 2026-09-23; L017: one home per number).
 # At N=2 every value a preset needs already has a home the engine reads, so the preset names the home
 # and restates nothing; S2's N=3 presets list their measured rows instead.

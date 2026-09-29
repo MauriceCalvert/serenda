@@ -3,7 +3,7 @@
 The device-schedule walk plans one root per bar, but three passes after it fix what some bars SOUND
 whatever the walk drew there -- the final dominant prep (V/V then V), the elided seam pivot (V of the
 incoming key) and the pre-cadence gather (V7 ... I over its pedal) -- and a phrase close is appended
-verbatim. Measured over prelude and toccata_prelude seeds 1-30 (59 pieces), the walk's one-root-per-bar
+verbatim. Measured over prelude and praeludium seeds 1-30 (59 pieces), the walk's one-root-per-bar
 law (operator 2026-08-16) checked what it planned, not what sounded, and 32 barlines in 25 pieces sounded
 one root twice outside the gather's authored hold (prelude_break_plan.md S5.3, the #0527 note).
 

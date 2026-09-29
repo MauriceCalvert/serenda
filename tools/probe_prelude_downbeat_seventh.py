@@ -97,7 +97,7 @@ def main(argv: list[str]) -> int:
     rest: list[str] = [a for a in argv if a != "--draw-quality"]
     assert len(rest) >= 3, (
         f"needs [--draw-quality] <genre> <home-key> <seed> [<seed> ...], got {argv} -- e.g. "
-        f"`probe_prelude_downbeat_seventh.py toccata_prelude C 1 2 3`")
+        f"`probe_prelude_downbeat_seventh.py praeludium C 1 2 3`")
     genre, home_key = rest[0], rest[1]
     for seed in rest[2:]:
         row = (opt_in_row(genre=genre, home_key=home_key, seed=int(seed)) if opt_in

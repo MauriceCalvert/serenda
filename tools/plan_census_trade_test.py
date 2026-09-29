@@ -141,13 +141,13 @@ def check_a_plan_that_is_not_a_finished_device_schedule_one_gives_no_row() -> No
 def check_the_summaries_count_per_genre() -> None:
     trading = {"genre": "prelude", "seed": 1, **pct.trade_clock_row(_trade(PRESS_PIECE, total_bars=20,
                                                                            migration=(15, 2)))}
-    fixed = {"genre": "toccata_prelude", "seed": 1, **pct.trade_clock_row(_trade(
+    fixed = {"genre": "praeludium", "seed": 1, **pct.trade_clock_row(_trade(
         [(1, 8, "D.trade")], total_bars=10, contract=CONTRACT_FIXED_LEAPING_BASS, migration=(3, 2)))}
     got = pct.summarise_trade_clock([trading, fixed])
     assert got["by_genre"]["prelude"] == {"plans": 1, "trading": 1, "head_rows_equal_plan": 1, "migrations_drawn": 1,
                                           "migrations_in_swap_ground": 1, "plans_with_flipped_bars": 1,
                                           "flipped_bars": 1}
-    assert got["by_genre"]["toccata_prelude"]["trading"] == 0 and list(got) == ["by_genre"]
+    assert got["by_genre"]["praeludium"]["trading"] == 0 and list(got) == ["by_genre"]
     assert pct.trade_clock_stop([trading, fixed], referent=REFERENT, genre=GENRE)["plans_trading"] == 1
     halving = pct.summarise_halving([{"genre": "prelude", "seed": 1, **pct.halving_row(
         _trade(PRESS_PIECE, total_bars=20, migration=(15, 2)))}])

@@ -16,7 +16,13 @@ import pytest
 import yaml
 
 from common.constants import HULL_MIN_POPULATION
-from common.constants_texture import LAW_POPULATION_REFERENCE, OWNER_SELECTORS, PRE_CADENCE_GATHERS, TENURE_LAWS
+from common.constants_texture import (
+    FIGURE_ENTRIES,
+    LAW_POPULATION_REFERENCE,
+    OWNER_SELECTORS,
+    PRE_CADENCE_GATHERS,
+    TENURE_LAWS,
+)
 from common.constants_two_voice_contract import CONTRACTS, CONTRACTS_BUILT
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from planner import texture_preset_load
@@ -28,7 +34,7 @@ _FORM: str = "probe"
 _RULING: str = "operator ruling: under-floor rows accepted for this texture"
 _TOP_KEYS: frozenset[str] = frozenset(
     {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners", "pre_cadence_gather",
-     "seat_targets", "provenance"})
+     "figure_entry", "seat_targets", "provenance"})
 _OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
 _SEATS: str = "ear_approved_2v"     # the one shipped seat-target file (data/seat_targets/), read from disk
@@ -53,6 +59,7 @@ def _preset(*, name: str = _NAME) -> dict:
         "holders": "realize_companion_draw",
         "owners": _owners(),
         "pre_cadence_gather": "held_foundation",
+        "figure_entry": "rotation",
         "seat_targets": _SEATS,
         "provenance": "a synthetic fixture",
     }
@@ -101,6 +108,7 @@ def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
     owners: OwnerSelectors = preset.owners
     assert {*owners.rotation, owners.pedal, owners.develop, owners.spin, owners.migration} <= OWNER_SELECTORS
     assert len(owners.rotation) >= 2 and preset.pre_cadence_gather in PRE_CADENCE_GATHERS, preset
+    assert preset.figure_entry in FIGURE_ENTRIES, preset
     assert load_seat_target_table(name=preset.seat_targets).name == preset.seat_targets, preset
 
 
@@ -126,7 +134,16 @@ def check_the_base_fixture_loads(textures: Path) -> None:
             preset.owners.migration) == (("first_in_order", "foundation"), "first_in_order", "first_in_order",
                                          "first_in_order", "foundation"), preset.owners
     assert preset.pre_cadence_gather == "held_foundation"
+    assert preset.figure_entry == "rotation"
     assert preset.seat_targets == _SEATS
+
+
+def check_a_voice_led_figure_entry_loads(textures: Path) -> None:
+    """`voice_led` is the other figure entry: the planner chooses each bar's opening (praeludium_figure_entry.md)."""
+    raw: dict = _preset()
+    raw["figure_entry"] = "voice_led"
+    _write(directory=textures, raw=raw)
+    assert load_texture_preset(name=_NAME).figure_entry == "voice_led"
 
 
 def check_a_preset_that_gathers_nothing_loads(textures: Path) -> None:
@@ -322,6 +339,12 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
     ("unknown pre_cadence_gather", _set("pre_cadence_gather", "held_dominant"),
      f"pre_cadence_gather 'held_dominant' is not one of {sorted(PRE_CADENCE_GATHERS)}"),
     ("pre_cadence_gather a bool", _set("pre_cadence_gather", False), "`pre_cadence_gather` must be text, got False"),
+    # How the running figure enters each bar: a closed set, and text.
+    ("missing figure_entry", _drop("figure_entry"),
+     f"keys {sorted(_TOP_KEYS - {'figure_entry'})} != required {sorted(_TOP_KEYS)}"),
+    ("unknown figure_entry", _set("figure_entry", "voice-led"),
+     f"figure_entry 'voice-led' is not one of {sorted(FIGURE_ENTRIES)}"),
+    ("figure_entry a bool", _set("figure_entry", True), "`figure_entry` must be text, got True"),
     # The Form's seat targets (nvoice_parts.md S3.3, K4): a required key naming ONE seat-target file on disk,
     # as text; the file itself is refused by its own loader (seat_targets_load_test).
     ("missing seat_targets", _drop("seat_targets"),
@@ -407,7 +430,7 @@ def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str)
     with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
         TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      seat_targets=_SEATS, provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture")
 
 
 def check_preset_rejects_an_empty_name() -> None:
@@ -417,7 +440,7 @@ def check_preset_rejects_an_empty_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      seat_targets=_SEATS, provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture")
 
 
 def check_preset_rejects_an_empty_seat_target_name() -> None:
@@ -428,4 +451,4 @@ def check_preset_rejects_an_empty_seat_target_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="probe_2v", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      seat_targets="", provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets="", provenance="a synthetic fixture")

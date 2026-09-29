@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from common.artefact_gates import assert_population_floor
 from common.constants_texture import (
     DEVICE_TABLE_REFERENCES,
+    FIGURE_ENTRIES,
     HOLDER_REFERENCES,
     LAW_POPULATION_REFERENCE,
     OWNER_SELECTORS,
@@ -82,6 +83,7 @@ class TexturePreset:
     holders: str            # where the pedal holder's weights live (HOLDER_REFERENCES)
     owners: OwnerSelectors  # who leads, by selector (S4.1)
     pre_cadence_gather: str  # does the texture close on the held-foundation gather (PRE_CADENCE_GATHERS)
+    figure_entry: str       # how the running figure enters each bar (FIGURE_ENTRIES)
     seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
 
@@ -102,3 +104,5 @@ class TexturePreset:
         assert self.pre_cadence_gather in PRE_CADENCE_GATHERS, (
             f"texture preset {self.name!r}: pre_cadence_gather {self.pre_cadence_gather!r} is not one of "
             f"{sorted(PRE_CADENCE_GATHERS)}")
+        assert self.figure_entry in FIGURE_ENTRIES, (
+            f"texture preset {self.name!r}: figure_entry {self.figure_entry!r} is not one of {sorted(FIGURE_ENTRIES)}")

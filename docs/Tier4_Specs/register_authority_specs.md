@@ -1542,7 +1542,7 @@ register instead:
 **Phase 1b -- the BOUND the gather target cannot express (#0417, 2026-09-21).** The gather is a
 CENTRE-relative marginal (`mine_register_m5.VoiceM5.final_rel_home`: the close bar's centre against
 the body bars' mean), so a close can land exactly on it and still speak far below a floor the body
-never broke -- measured at +12 on `toccata_prelude C/2` and +9 on `toccata_prelude Bb/1003` and
+never broke -- measured at +12 on `praeludium C/2` and +9 on `praeludium Bb/1003` and
 `prelude C/1000`, against a corpus whose close goes under at all in 10 movements of 82 and by at
 most +7. A marginal cannot reproduce a joint fact. So the seat gains a WINDOW beside its target:
 - `CadenceSpec.body_floor: int | None` (new field, default None) carries the lowest per-bar window

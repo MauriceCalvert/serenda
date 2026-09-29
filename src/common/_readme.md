@@ -47,8 +47,9 @@ direction the layering law enforces.
   `domain_lane.py` holds the register plan's LANE: `WindowLane`, one voice's planned seat in one chord
   window, and the `LaneDoor` it is keyed in (`GaitVariant.lanes`, S1.0 C14).
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
-  where each value's home is, its seat-target file, `seat_targets`, among them), loaded by
-  `planner/texture_preset_load.py`; `constants_rank.py` holds the corpus-rank vocabulary of the kept S0/S2
+  where each value's home is, its seat-target file, `seat_targets`, and its figure entry, `figure_entry`, among
+  them), loaded by `planner/texture_preset_load.py`; `domain_figure_entry.py` holds one bar's planned figure ENTRY
+  (`FigureEntry`: the member it opens on and its octave shift), carried per bar as `GaitVariant.figure_entries`; `constants_rank.py` holds the corpus-rank vocabulary of the kept S0/S2
   tools (top, mid, bass, the orders by voice count, S1.0 C9, and `ROW_OF_RANK`, the artefact row a miner writes
   each rank under), read by no engine module since the parts core's K7; `artefact_gates.py` holds the
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).

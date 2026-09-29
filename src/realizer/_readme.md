@@ -49,7 +49,9 @@ freely.
   (`spun_gesture`) both walk it, and the spun pair seat is `register/support_seat.py`. Where a
   window opens inside a statement of the spun figure, the statement's tail is re-fitted onto the new
   chord strand by strand (`spun_refit.py`), and the moving peer's first onset there is a line onset
-  onto that chord (`spun_peer_change.py`) -- the prelude break plan's B3 refit.
+  onto that chord (`spun_peer_change.py`) -- the prelude break plan's B3 refit. A bar's figure OPENS on the
+  offset its caller names (`spun_bar.entry_opening`: the rotation's rule, or a planned figure entry's member,
+  `praeludium_figure_entry.md`); `spun_bar.bar_raw_figure` is the bar's raw figure the entry plan compares.
 
 **The companion / line-engine socket**
 

@@ -167,8 +167,8 @@ Populations:
   and is not de-duplicated by t2.
 - **Ours:** the session's first BEFORE compose (base `dd44bf99f`), as its `.note` files, on the Q1
   sets. P is prelude 1-5,
-  8, 9, 15 and 23, plus toccata_prelude 1-2. A is prelude_arch 1000, 1004, 1007 and 1021. S is
-  prelude 14, 19 and 22. T5 is toccata_prelude 3-5. K is prelude 7, 10, 12, 16, 20 and 21, toccata_prelude 7,
+  8, 9, 15 and 23, plus praeludium 1-2. A is prelude_arch 1000, 1004, 1007 and 1021. S is
+  prelude 14, 19 and 22. T5 is praeludium 3-5. K is prelude 7, 10, 12, 16, 20 and 21, praeludium 7,
   and prelude_arch 1001-1003, 1005, 1006, 1008-1020 and 1022-1024. I is invention C/1000, E♭/1084
   and Am/1003. Every one of these `.note` files is byte-identical in the BEFORE on `97fe7d523` (the two
   differ only in the cello set, not read here, and in one dropped line of 60 `.brief` files).

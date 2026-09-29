@@ -50,7 +50,7 @@ the body … no adaptive episode render"), and #0411 records that the planned jo
 |---|---|---|---|---|---|---|
 | F1 | The form is a clock: entry, 2-bar episode, entry … | 1 Rhetorical / 4 Metric | the development grid constant; three generic index clocks; one duetto-only clock | invention, duetto, sinfonia | invention, duetto (sinfonia: the entry grid only) | duetto (assessor); invention C/1000 ("clockwork entries every three bars", Bob, #0346 and #0394); the weaver anchors' 12 entries / 8 episodes in 29 bars |
 | F2 | The peak is one device repeated, not a build | 1 / 5 Thematic | `treatment_for`: every entry in the tension band takes the tightest device; the peroration adds one more | invention, duetto, sinfonia | invention, duetto | duetto (3 mirror strettos + a peroration stretto); invention C/1000 ("stretto collapsing into octave doubling in bars 24, 27 and 33") |
-| F3 | Arrivals are not experienced; one cadence per piece | 2 Tonal | one applied-dominant slot per seam, grading unbuilt (two sibling passes) | prelude, toccata_prelude, invention, duetto, sinfonia | prelude family, invention, duetto (sinfonia: #0411) | duetto (assessor); invention Dm/1000 `chord_not_stated` at 9, 18, 24, 27 (#0467); the prelude's "nothing lands" (Bob, #0404) |
+| F3 | Arrivals are not experienced; one cadence per piece | 2 Tonal | one applied-dominant slot per seam, grading unbuilt (two sibling passes) | prelude, praeludium, invention, duetto, sinfonia | prelude family, invention, duetto (sinfonia: #0411) | duetto (assessor); invention Dm/1000 `chord_not_stated` at 9, 18, 24, 27 (#0467); the prelude's "nothing lands" (Bob, #0404) |
 | F4 | Octaves the checker cannot see: consecutive beats, by arpeggiation, by contrary motion | 6 Textural | `is_parallel_perfect_pair` is note-to-note and contrary-exempt; it is the one predicate at 20 call sites in 18 modules, so every seat is blind the same way | every genre | every genre except the woven body (its own gate at hard kinds) | duetto 23/26/28/32; invention ("bare octaves on 34 of 64 strong beats", "downbeats 10–17 eight in a row", "contrary-motion octaves 17–22", #0466/#0346); invention E/1126 (#0465); prelude ("octave doubling of see-saw figures", preludes2 panel) |
 | F5 | Register decided per span | 6 Textural | `episode_planner_octaves._assign_octaves` (octave nearest the span's register centre) over `_compute_register`; entries seat alone (#0466) | every imitative genre; the register-authority campaign's scope for the rest | same | invention (#0466 ×3); invention/duetto/sinfonia (#0481, 16 of 200 pieces); prelude/toccata close (#0407); every final (#0417); duetto F♯1 at 5/17/41 (cause unmeasured, §2 R5) |
 | F6 | The subject has no fingerprint | 5 Thematic | every 2-bar frame holds 0 prizes (complex product: 3, 3 and 2 subjects with a self-stretto), so a genre wanting a longer subject falls to 1 bar or to a non-grail row | duetto (forced to 1 bar), invention (2-bar line frame: 0 prizes), sinfonia (1-bar only) | same | duetto (assessor: "structurally useful, not distinctive") |
@@ -1860,7 +1860,7 @@ bracket. Where the spec and this paragraph disagree, this paragraph governs.
 
 **Deferred — the prelude arm** (waits for the n-voice preludes' S1.0, §5.1 item 1): the spun
 vertical seat, `spun_vertical._first_parallel_free` and its four callers. Its corrections are
-recorded in the spec's §4.3; the prelude and toccata_prelude cells are report-only until then.
+recorded in the spec's §4.3; the prelude and praeludium cells are report-only until then.
 [2026-09-25: S1.0 is on `master`, and the prelude arm is re-designed as `docs/Tier4_Specs/metric_parallels.md`: the
 spun seat would price a METRIC class (similar perfects and contrary octaves on the beat or its first
 subdivision, both pitch classes moved), tiered under each ranker's safety keys, in its C2. Its C1,
@@ -2514,7 +2514,7 @@ fixes; the window-seam seeding and the census re-mine are dropped.
   cell, then the five-seed distribution test. A surprise is a full stop; a second recompose on one
   change is a full stop (`way_of_working.md`).
 - **The matrix** (the shape #0481's 200-piece sweep used): invention 1-bar and 2-bar, duetto,
-  sinfonia, prelude, toccata_prelude; keys C, G, Am, Dm; seeds 1000–1004. Reported per item:
+  sinfonia, prelude, praeludium; keys C, G, Am, Dm; seeds 1000–1004. Reported per item:
   error-clean count before/after (never worse); the new warning counts against the Bach per-piece
   ceiling (W4); the entry-gap list per seed and its histogram against Bach's (W1); the device sequence
   per piece (W2: each combination once); the seam grades (W3). **No byte-identity is an acceptance

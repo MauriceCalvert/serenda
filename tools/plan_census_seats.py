@@ -27,7 +27,7 @@ this tool's. The
 when nothing had to move.
 
 R2 (`reoctave_population: dp_seated_pooled`): the band is read on the pooled windows the DP walk seats
-(`seat_source` walk_dp: prelude and toccata_prelude when the census was staged, and every spun window since S1.1a,
+(`seat_source` walk_dp: prelude and praeludium when the census was staged, and every spun window since S1.1a,
 prelude_arch's included); the legacy-seated windows are the reference row (prelude_arch before S1.1a). No genre is
 named in code: the seat regime pools. Since S1.1a the reference row is EMPTY on HEAD -- a lane-less spun span is
 refused by the seat itself (`support_target`) before a row is written, and this census lets HEAD's asserts surface

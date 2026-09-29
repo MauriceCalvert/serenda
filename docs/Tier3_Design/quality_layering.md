@@ -188,7 +188,7 @@ cornered, so no genuine draw collision is excused).
 
 **Q3 governs the draw, so a pair NEITHER slot drew is exempt (2026-09-29).** The applied-dominant
 exemption reads the numeral's slash; two forced dominants across a key seam carry none -- V of A
-minor then V of D (`toccata_prelude` A/38, G/54 refused on it) -- yet both keep the B2 major triad
+minor then V of D (`praeludium` A/38, G/54 refused on it) -- yet both keep the B2 major triad
 and neither was drawn. The resolver's own predicates now say which slots draw
 (`quality_draw.draws_quality`, which `resolve_protos` reads; `quality_drawn_slots.drawn_slots` over
 the grid), and `check_no_repeated_quality(drawn=...)` exempts a pair only when neither slot is in it;

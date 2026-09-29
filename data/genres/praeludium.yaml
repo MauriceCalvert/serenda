@@ -1,14 +1,19 @@
-# The TOCCATA-PRELUDE line: BWV 850's texture as a genre preset (docs/Tier3_Design/
+# The PRAELUDIUM: BWV 850's texture as a genre preset (docs/Tier3_Design/
 # prelude_break_plan.md S5.3 B1a; operator ruling 2026-09-15, decision 1 -- the two-voice
 # contracts are presets, never a drawn rate). One unbroken running line over a bass that strikes
 # one chord tone per beat, by leap, and never takes the figure: the opening dossier's
 # "fixed-division leaping-bass toccata", the sharpest gap of the three it named, and the one
 # fixed-division piece of the 20 motion preludes (data/mined/motion_preludes/break_grammar.yaml).
 #
+# NAMED `praeludium` 2026-09-29 (operator: "rename it Praeludium"). It was `toccata_prelude`, after that dossier
+# class, but nothing in it is a toccata's -- no sections, no free passagework, no fugue -- and Bach calls BWV 850
+# a Praeludium. Records written before the rename (the completed log, archived findings, staged mined data) keep
+# the old name.
+#
 # It shares the `prelude` occasion, Form, slice, walk, cell pool, register authority and consort,
 # and restates prelude.yaml's settings because a preset carries its keys (see that file for each
 # key's reason). What differs is commented where it is set: `contract` (the line itself),
-# `default_affect` (a toccata runs), `metre_exclude` (3/8 -- and the reason beside it is the
+# `default_affect` (it runs), `metre_exclude` (3/8 -- and the reason beside it is the
 # CODE's behaviour since #0476, not B1a's refuted premise) and `harmonic_rhythm: bar`.
 occasion:            prelude
 form:                device_schedule
@@ -37,7 +42,7 @@ metre:               [4, 4]
 # #0476; the B1a reasoning printed here until then was false and is not restored). 3/8 is a SIMPLE
 # TRIPLE metre -- three eighth beats to the bar, per `theory.metre.is_compound_metre`, which since
 # #0476 every reader of the beat takes its answer from. `realizer.spun_leapbass` strikes every beat
-# (`theory.metre_beats.beat_onsets_in_range`), so a 3/8 toccata-prelude would strike THREE eighths a
+# (`theory.metre_beats.beat_onsets_in_range`), so a 3/8 praeludium would strike THREE eighths a
 # bar: a bass moving in eighths under the running line. That is the interlocked-engine texture
 # (break plan B1b), which the operator retired by ear on 2026-09-16 -- so the exclusion stands
 # because the metre produces a texture already refused, not because the bass would pedal.

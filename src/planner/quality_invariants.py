@@ -172,7 +172,7 @@ def _is_authored_pair(*, index: int, drawn: frozenset[int]) -> bool:
     """True when NEITHER slot of the pair at *index* drew its quality (`quality_drawn_slots.drawn_slots`): two
     authored majors -- the forced dominant of one key beside the forced dominant of the next across a key seam, V of
     A minor then V of D -- that no draw chose, so the draw's no-repeat preference has nothing to govern
-    (toccata_prelude A/38, G/54). The applied-dominant pair is the case whose numerals show it."""
+    (praeludium A/38, G/54). The applied-dominant pair is the case whose numerals show it."""
     return index not in drawn and index + 1 not in drawn
 
 

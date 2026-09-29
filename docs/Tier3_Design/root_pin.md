@@ -176,7 +176,7 @@ guarantees the pin:
    per-family onset rule as DATA -- which rides the `FigurationSpec` (A009 forbids the executor
    importing the planner), and `realizer.spun_request.window_root_pin` resolves it into the
    window's `RootPin`; the four families read that pin and derive nothing. Note-identical BY
-   CONSTRUCTION and proven so: 20 pieces across prelude / toccata_prelude / prelude_arch (all
+   CONSTRUCTION and proven so: 20 pieces across prelude / praeludium / prelude_arch (all
    five spun families exercised) and invention / sinfonia / duetto as controls, every `.note`
    and `.mid` byte-identical. `plan_root_pins` (the EVERY-SLOT policy) was deliberately left
    unwired: it pins onsets the families do not, so it moves notes, and that stays a separate

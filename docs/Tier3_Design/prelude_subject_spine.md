@@ -53,7 +53,7 @@ invention calls the same function, so **it has been forced into uniform sixteent
 - ~~add `subject_length_bars` — a short spinning subject.~~ — SUPERSEDED. The figure became a mined
   cell that fits one bar (Phase 5 ruling 2026-08-19, `device_schedule_cells`), so the key was read by
   nothing on this Form (`DeviceScheduleModel.resolve_knobs` supplies an inert 1); it was removed from
-  `prelude.yaml` and `toccata_prelude.yaml` on 2026-09-17.
+  `prelude.yaml` and `praeludium.yaml` on 2026-09-17.
 - keep `schedule_type: motion_preludes` — the motion slice still grounds schedule / length / journey.
 - **add none of the fugal knobs** — no `inversion_distances`, `answer_interval`, `stretto`,
   `opening_degree`, `codetta`, `exordium`, `subject_modulates`, `archetype_bias`. Subject only, no

@@ -804,7 +804,7 @@ any other value.
 | Value | Form | `contract` | `clock.law` | `voice_count` | Genre | Status |
 |---|---|---|---|---|---|---|
 | `runner_companions_2v` | device_schedule | `swap_dialogue` | `period_pair` | 2 | `prelude` | [live] |
-| `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `toccata_prelude` | [live] |
+| `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `praeludium` | [live] |
 | `arch_2v` | prelude_arch | `swap_dialogue` | `even_split` | 2 | `prelude_arch` | [live] |
 
 A preset's `contract` is a BUILT two-voice contract (`CONTRACTS_BUILT`,
@@ -874,6 +874,16 @@ read by `composition_model.device_schedule_gather`).
 | `held_foundation` | A D.pedal gather before the close, drawn per piece at its rate | [live] |
 | `none` | No pre-cadence gather | [live] |
 
+### Figure Entry
+
+`figure_entry`: how the running figure ENTERS each bar (`FIGURE_ENTRIES`, `docs/Tier3_Design/praeludium_figure_entry.md`;
+read by `composition_model.device_schedule_entry`).
+
+| Value | Meaning | Named by | Status |
+|---|---|---|---|
+| `rotation` | Every bar opens on its rotation's member (the third for an upper figure, the root on the foundation) at the register trajectory's octave | `arch_2v`, `runner_companions_2v` | [live] |
+| `voice_led` | The planner chooses each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move (`planner.figure_entry_plan`); carried per bar as `GaitVariant.figure_entries` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29) |
+
 ### Seat Targets
 
 `seat_targets`: the Form's root-anchor SEAT-target file, `data/seat_targets/<name>.yaml` (grammar.md §
@@ -896,7 +906,7 @@ K11 moves them to its data.
 Read today: `clock.law` (the resolver and each Form check it), `devices` (the resolver checks it against the
 Form's device table, `brief_resolver_texture`), `owners` (the owner planner; the arch
 reads `rotation` and `pedal` only), `pre_cadence_gather` (the device walk's gather; the arch never
-reaches it) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner and gather keys, are
+reaches it), `figure_entry` (the device schedule's entry stamp; the arch never reaches it) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner, gather and entry keys, are
 validated and read by nothing yet: the N=2 laws read their homes directly (`two_voice_clock` the device
 vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan (S1.0 C5) reads the device table.
 The `.brief` records only the preset's name.

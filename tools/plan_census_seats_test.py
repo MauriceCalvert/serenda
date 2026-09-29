@@ -238,7 +238,7 @@ def check_the_summary_pools_by_seat_regime() -> None:
     kept = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), seed=1))
     reoct = [{**row, "class": pcs.REOCTAVE, "head_seat": 36} for row in pcs.measure(_read(
         _spec(register_targets=(72,), walk_seats=(48,)), seed=2, model=DeviceScheduleModel()))]
-    toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="toccata_prelude"))
+    toccata = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,)), genre="praeludium"))
     arch = pcs.measure(_read(_spec(register_targets=(48,), walk_seats=(72,), lead_part=1), genre="prelude_arch",
                              seed=1000))
     summary = pcs.summarise(kept + reoct + toccata + arch)
@@ -247,7 +247,7 @@ def check_the_summary_pools_by_seat_regime() -> None:
         2: {"windows": 1, "kept": 0, "reoctave": 1, "relaxed": 0, "mismatch": 0, "reoctave_share": 1.0}}
     dp = summary["pooled_dp"]
     assert (dp["genres"], dp["windows"], dp["reoctave"], dp["reoctave_share"]) == (
-        ["prelude", "prelude_arch", "toccata_prelude"], 4, 1, 0.25), "a share is written to SHARE_PLACES (3)"
+        ["praeludium", "prelude", "prelude_arch"], 4, 1, 0.25), "a share is written to SHARE_PLACES (3)"
     assert "solo" not in dp and "solo" not in summary["reference_legacy"], "no pool counts a tacet walk"
     ref = summary["reference_legacy"]
     assert (ref["genres"], ref["windows"], ref["reoctave_share"]) == ([], 0, None)
@@ -264,7 +264,7 @@ def check_the_referent_count_names_relaxed_and_missing_seeds() -> None:
     summary = {"by_genre_seed": {"prelude": {1: {"relaxed": 0}, 2: {"relaxed": 3}, 4: {"relaxed": 1}}}}
     got = pcs.referent_relaxations(summary, genre="prelude", seeds=[1, 2, 3, 4])
     assert (got["relaxed"], got["relaxed_seeds"], got["missing"]) == (4, [2, 4], [3])
-    assert pcs.referent_relaxations(summary, genre="toccata_prelude", seeds=[1])["missing"] == [1]
+    assert pcs.referent_relaxations(summary, genre="praeludium", seeds=[1])["missing"] == [1]
 
 
 def check_the_item_names_its_artefact() -> None:

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from common.domain_figure_entry import FigureEntry
 from common.domain_lane import LaneDoor
 
 if TYPE_CHECKING:
@@ -282,4 +283,9 @@ class GaitVariant:
     # holds no lane for (HEAD's "a stamped walk_targets of zeros" rule). Produced by
     # planner.register_lanes, read-only once stamped.
     lanes: LaneDoor | None = None
+    # The planned figure ENTRY per ABSOLUTE bar (praeludium_figure_entry.md): the member the figure opens on and its
+    # octave shift, None on a bar the plan does not name. Empty on every texture that does not declare
+    # `figure_entry: voice_led` -- every bar then opens as it always did. Produced by
+    # composition_model.device_schedule_entry, read by realizer.spun_gesture for the figure alone.
+    figure_entries: tuple[FigureEntry | None, ...] = ()
 

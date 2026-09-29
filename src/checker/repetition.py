@@ -204,7 +204,7 @@ def _one_cell_drones(*, events: list[Note], runs: list[tuple[int, int, int]], fi
     one of its own runs a real figure (> `_HARD_OSCILLATION_MAX_DISTINCT` pitches), or one run -- one cell, a run
     being maximal -- sounding for `_MIN_LOOP_BARS` bars. The ruling spares an oscillation unless it drones that long
     (operator 2026-07-12, #0158); a MOVING oscillation, a new pair of pitches on every chord, is contiguous runs of
-    DIFFERENT cells, which the union joins into one group without their ever droning (toccata_prelude D/52, BWV
+    DIFFERENT cells, which the union joins into one group without their ever droning (praeludium D/52, BWV
     875's cell: a 2-pitch tremolo, one pair a bar, read as one 21-copy loop over bars 1-7)."""
     inside = [(s, e, p) for s, e, p in runs if first <= s and e - 1 <= last]
     return any(len({events[k].pitch for k in range(s, s + p)}) > _HARD_OSCILLATION_MAX_DISTINCT

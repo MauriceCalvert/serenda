@@ -22,7 +22,7 @@ from common.seat_targets_load import load_seat_target_table, piece_seat_targets
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
 _SCHEMA: str = "texture_preset"
 _TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners",
-                       "pre_cadence_gather", "seat_targets", "provenance"})
+                       "pre_cadence_gather", "figure_entry", "seat_targets", "provenance"})
 _OWNER_KEYS = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _CLOCK_KEYS = frozenset({"law", "population"})
 _REFERENCE_KEYS = frozenset({"reference"})
@@ -70,6 +70,7 @@ def _load(*, name: str) -> TexturePreset:
         clock=_clock(raw=raw["clock"], source=f"{src} clock"), devices=_text(raw=raw, key="devices", source=src),
         holders=_text(raw=raw, key="holders", source=src), owners=_owners(raw=raw["owners"], source=f"{src} owners"),
         pre_cadence_gather=_text(raw=raw, key="pre_cadence_gather", source=src),
+        figure_entry=_text(raw=raw, key="figure_entry", source=src),
         seat_targets=load_seat_target_table(name=_text(raw=raw, key="seat_targets", source=src)).name,
         provenance=_text(raw=raw, key="provenance", source=src).strip())
 

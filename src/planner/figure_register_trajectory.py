@@ -112,7 +112,7 @@ the measurement. The peer's seam close approaching the planned entry -- what tig
 seam to Bach's compactness -- is #0333 Part 2, a separate ear-gated realize change.
 """
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
@@ -280,6 +280,16 @@ def _filled(rough: list[int | None]) -> tuple[int, ...]:
     return tuple(out)
 
 
+@dataclass(frozen=True)
+class BarSeat:
+    """One spun bar's register DECISION: the home it was seated against (the lifted home, or the plain target where a
+    swap-opening develop span suppresses the lift), every root seat the compass offers (concert MIDI), and the root
+    chosen. The figure entry plan reads which octaves the leash admits off it (praeludium_figure_entry.md)."""
+    home: int
+    seats: tuple[int, ...]
+    chosen: int
+
+
 def plan_figure_register(
     *,
     figurations: list[FigurationSpec],
@@ -296,18 +306,34 @@ def plan_figure_register(
     Deterministic (A005): integer arithmetic over the drawn cell, the grid and the scoring.
     No RNG -- the seed's variety is already in the cell, the harmony and the span layout; this
     decides where that material SITS, which is a consequence of them and not a fresh draw."""
+    seated: dict[int, BarSeat] = plan_bar_seats(
+        figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, bar_length=bar_length,
+        total_bars=total_bars, seat_targets=seat_targets)
+    return _filled([seated[bar].chosen if bar in seated else None for bar in range(1, total_bars + 1)])
+
+
+def plan_bar_seats(
+    *,
+    figurations: list[FigurationSpec],
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+    bar_length: Fraction,
+    total_bars: int,
+    seat_targets: SeatTargets,
+) -> dict[int, BarSeat]:
+    """Every spun bar's register decision (`BarSeat`), by absolute bar: the one statement of it both the trajectory
+    (`plan_figure_register`) and the figure entry plan read."""
     by_bar: dict[int, FigurationSpec] = {
         b: fg for fg in figurations if fg.spun_cell is not None
         for b in range(fg.start_bar, fg.start_bar + fg.bars)
     }
-    rough: list[int | None] = []
+    seated: dict[int, BarSeat] = {}
     prev_by_voice: dict[int, int] = {}
     prev_carrier: int | None = None
     swap_span: FigurationSpec | None = None
     for bar in range(1, total_bars + 1):
         spec: FigurationSpec | None = by_bar.get(bar)
         if spec is None:
-            rough.append(None)
             continue
         runner, target, home, max_offset, seat_low, seat_high = span_seat(
             spec=spec, scoring=scoring, seat_targets=seat_targets)
@@ -346,14 +372,15 @@ def plan_figure_register(
         if swap and spec.spun_develop is not None:
             swap_span = spec
         unlifted: bool = spec is swap_span
+        seated_home: int = target if unlifted else home
         chosen: int = seated_root(
-            seats=seats, home=target if unlifted else home,
+            seats=seats, home=seated_home,
             prev=prev_by_voice.get(runner),
             marching=bar_marches(spec=spec, swap=swap))
         prev_by_voice[runner] = chosen
         prev_carrier = runner
-        rough.append(chosen)
-    return _filled(rough)
+        seated[bar] = BarSeat(home=seated_home, seats=tuple(m for _o, m in seats), chosen=chosen)
+    return seated
 
 
 def stamp_figure_register(

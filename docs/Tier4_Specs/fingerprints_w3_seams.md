@@ -62,7 +62,7 @@ cleaned interior-cadence table, by journey station. Where the seam's approach is
 grade is stamped on the harmonic grid as secondary-dominant protos that the running figure carries.
 It is never a `CadenceSpec`, never a halt, and never a re-keying of `local_key` (the deleted clash
 route). A seam that a cadence joins keeps the cadence and is traced. The annotation labels the grade,
-and its validator recomputes it. The device-schedule family (prelude, toccata_prelude) keeps its
+and its validator recomputes it. The device-schedule family (prelude, praeludium) keeps its
 plain `V/V` pivot until the prelude arm (§10).
 
 **Design:** `algorithmic_fingerprints.md` §2 R3, §4 W3; `interior_cadence_confirmation.md` §4 (the
@@ -133,7 +133,7 @@ vocabularies the loader checks against moved to `common` (D4).
   aside, so `deceptive` → `light` always, traced `deceptive->light`.
 - **D8. The refusal lives in the imitative pass, not in `plan_harmonic_grid`.**
   `device_schedule_model.py` hard-codes `pivot_seams=True`. An assert in `plan_harmonic_grid` would
-  throw on every prelude and toccata_prelude compose until the prelude arm lands.
+  throw on every prelude and praeludium compose until the prelude arm lands.
 - **D9. Trace roles.** `L1 SeamGrades` is the DRAW, which Chaz checks against the table. Each `L2h`
   seam line is the STAMP, which Chaz checks against the grid (`seam=` tags). Every drawn seam that is
   not stamped gets an `L2h` line saying why.
@@ -209,7 +209,7 @@ cadence_vocabulary: inventions     # own table (D1)
 cadence_vocabulary: sinfonias      # own table (D1)
 # data/genres/duetto.yaml
 cadence_vocabulary: inventions     # DECLARED PROXY (charter S5.1 item 8): BWV 803 holds 17 of the duetti's 25 rows
-# data/genres/prelude.yaml, toccata_prelude.yaml -- NOT declared until the prelude arm (§10)
+# data/genres/prelude.yaml, praeludium.yaml -- NOT declared until the prelude arm (§10)
 ```
 
 - **Plumbing, as built.** `brief_keys._READ_BY_RESOLVER` gains the key (13 → 13 statements).
@@ -731,7 +731,7 @@ is in §10.
   deceptive arrival holds.
 - **`device_schedule_model.build_spans`** (28/30; module 78/80) draws through a one-line helper in
   `device_schedule_spine.py` (41).
-- **`cadence_vocabulary: preludes`** in `prelude.yaml` and `toccata_prelude.yaml`.
+- **`cadence_vocabulary: preludes`** in `prelude.yaml` and `praeludium.yaml`.
   `motion_preludes` has no table.
 - **The trace.** Tree mode discards flat lines (`tracer_pipeline.get_output`), so the grades need a
   plan-tree node in a sibling module (`device_schedule_plan_tree.py` is at 78/80). The CLOCK node
@@ -739,7 +739,7 @@ is in §10.
   clock split, so it would miscount approach bars.
 - **`device_schedule_texture.auto_texture_sequences`** tests the literal `'V/V'`. A non-fifth or
   approach seam would keep the locked parallel sixth under a raised leading tone (R014).
-- **Gate the approach split on `harmonic_rhythm` as well as `has_half_bar`.** The toccata_prelude is
+- **Gate the approach split on `harmonic_rhythm` as well as `has_half_bar`.** The praeludium is
   a bar-clock piece.
 - **One-bar key areas:** a deceptive stamp and the next seam's stamp can land on one proto. Test it
   or refuse it.
@@ -758,7 +758,7 @@ is in §10.
   - the `harmonic_planner_clock` module docstring;
   - the `device_schedule_model.py` comment at the grid call;
   - `harmonic_planner_seam.py`'s prelude-pass docstring;
-  - the prelude and toccata_prelude YAML comments.
+  - the prelude and praeludium YAML comments.
 - `MIN_SEVENTH_SPAN` (§11).
 
 ---

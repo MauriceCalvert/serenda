@@ -15,7 +15,7 @@ how many are chord tones of the harmony they sound under?
 
 The answer, recorded so the next reader does not re-derive it: Bach 15662/16585 (0.944) against
 15799/23312 (0.678) for step-in/step-out -- the passing-tone rule, measured. And the proposed
-mechanism is REFUTED: of 68 skip-bounded notes that are off the chord over `toccata_prelude`
+mechanism is REFUTED: of 68 skip-bounded notes that are off the chord over `praeludium`
 C/1-3, NONE is a seventh above the slot root. The heard seventh is a step-approached note, the
 one class Bach himself leaves off the chord.
 
@@ -210,7 +210,7 @@ def main(argv: list[str]) -> int:
         return 0
     assert len(argv) >= 3, (
         f"needs --bach, or <genre> <home-key> <seed> [<seed> ...], got {argv} -- e.g. "
-        f"`probe_skip_chordtone.py toccata_prelude C 1 2 3`")
+        f"`probe_skip_chordtone.py praeludium C 1 2 3`")
     genre, home_key = argv[0], argv[1]
     for seed in argv[2:]:
         tallies, off_chord = ours_tallies(genre=genre, home_key=home_key, seed=int(seed))

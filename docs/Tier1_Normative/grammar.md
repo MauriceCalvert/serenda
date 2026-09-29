@@ -365,6 +365,8 @@ texture_preset  ::= schema: "texture_preset"
                     holders: "realize_companion_draw"     # the pedal holder's weights' home
                     owners: owners_block                  # who leads, by selector (K2)
                     pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
+                    figure_entry: "rotation" | "voice_led"   # how the running figure enters each bar
+                                                          # (praeludium_figure_entry.md)
                     seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
                                                           # checked) with the preset (K4)
                     provenance: STRING                    # non-empty

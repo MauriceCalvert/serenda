@@ -174,7 +174,7 @@ def check_hard_multibar_octave_drone_is_flagged() -> None:
 def check_hard_moving_oscillation_is_not_a_drone() -> None:
     """A 2-pitch oscillation that takes a NEW pair on every bar (three copies a bar, four bars) never
     drones: each pair spans one bar, under the multi-bar floor, so the union of four different pairs is
-    not a 4-bar loop (#0158's ruling; toccata_prelude D/52). The same pair held three bars is still
+    not a 4-bar loop (#0158's ruling; praeludium D/52). The same pair held three bars is still
     caught (`check_hard_multibar_octave_drone_is_flagged`)."""
     notes: list[Note] = []
     onset = Fraction(0)

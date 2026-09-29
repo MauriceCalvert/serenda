@@ -88,7 +88,7 @@ def _all_drawn(grid: HarmonicGrid) -> frozenset[int]:
 
 def check_q3_ignores_a_pair_neither_slot_drew() -> None:
     """Two AUTHORED majors across a key seam -- V of A minor (E major) then V of D (A major), both forced
-    dominants -- are no draw collision: Q3 governs the draw (toccata_prelude A/38, G/54 refused on it)."""
+    dominants -- are no draw collision: Q3 governs the draw (praeludium A/38, G/54 refused on it)."""
     grid = HarmonicGrid(slots=(
         _slot(start=0, root_pc=4, quality="major", function="D", numeral="V"),
         _slot(start=1, root_pc=9, quality="major", function="D", numeral="V"),

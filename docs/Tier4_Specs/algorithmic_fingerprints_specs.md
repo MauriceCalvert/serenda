@@ -76,7 +76,7 @@ spec claim found false is a stop: correct the spec, record it in §9, then conti
 ## 2 · The genre matrix and the reference compose
 
 The matrix (`algorithmic_fingerprints.md` §6): genres invention (1-bar and 2-bar subject), duetto,
-sinfonia, prelude, toccata_prelude; keys C, G, Am, Dm; seeds 1000–1004. Not every item touches every
+sinfonia, prelude, praeludium; keys C, G, Am, Dm; seeds 1000–1004. Not every item touches every
 cell — each spec names its cells. Reported per item, per cell: error-clean count before/after
 (never worse); the item's own counts (W4 warning shares against T3's per-piece ceiling; W1's
 entry-gap histogram against T2's [since the layout settle, 2026-09-23: W1's equal-gap run against

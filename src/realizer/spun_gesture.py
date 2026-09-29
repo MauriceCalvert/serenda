@@ -34,13 +34,15 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common.constants import DIATONIC_DEGREE_COUNT
+from common.domain_figure_entry import FigureEntry
 from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
 from register.skeleton import key_pos_midi
 from common import voice_layout
 from common.domain_span_texture import SpanTexture
 from register.span_frame import texture_of
-from realizer.spun_bar import _bar_fig_notes
+from realizer.spun_bar import _bar_fig_notes, entry_opening
 from realizer.seam_carry import SeamCarry, window_close
 from register.chord_window import ChordWindow, bar_windows
 from realizer.spun_cell import RawNote
@@ -243,12 +245,16 @@ def _spin_window(
     bar_end: Fraction = bar * bar_length
     whole: bool = (window.win_start, window.win_end) == (bar_start, bar_end)
     fig_base, sup_base = _seat(frame=frame, bar=bar, slot=slot, w=w)
+    # A planned figure ENTRY (praeludium_figure_entry.md) moves the FIGURE's seat by its octaves and opens it on its
+    # member; the second voice's seat below stays the trajectory's.
+    entry: "FigureEntry | None" = _planned_entry(spec=spec, bar=bar, whole=whole)
     fig_notes: list[RawNote] = _bar_fig_notes(
-        spec=spec, cell=frame.cell, fig_base=fig_base, up=frame.up, down=frame.down,
+        spec=spec, cell=frame.cell, fig_base=fig_base + DIATONIC_DEGREE_COUNT * (0 if entry is None else entry.shift),
+        up=frame.up, down=frame.down,
         fig_inst=frame.fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
-        metre=frame.metre, pos_midi=frame.pos_midi, runner_is_foundation=frame.runner_is_foundation,
+        metre=frame.metre, pos_midi=frame.pos_midi, opening_offset=_opening(frame=frame, entry=entry),
         figure_below=not texture.runner_above,
-        slot=slot, opens_on_root=frame.opens_on_root,
+        slot=slot,
         window=None if whole else (window.win_start, window.win_end),
         earlier=tuple((win, _seat(frame=frame, bar=bar, slot=win.slot, w=i)[0])
                       for i, win in enumerate(windows) if win.win_end <= window.win_start),
@@ -278,6 +284,23 @@ def _spin_window(
         prev_sup=seam.tail(voice=texture.principal),
     ))
     return fig_notes, sup_notes, sup_pos
+
+
+def _planned_entry(*, spec: FigurationSpec, bar: int, whole: bool) -> "FigureEntry | None":
+    """*bar*'s planned figure entry (`GaitVariant.figure_entries`, absolute), or None where the plan names none. The
+    plan names only whole-bar windows; a named bar the harmony splits would open two chords on one entry."""
+    entries = () if spec.gait_variant is None else spec.gait_variant.figure_entries
+    entry = entries[bar - 1] if entries else None
+    assert entry is None or whole, (
+        f"bar {bar} carries a planned figure entry but its harmony splits it into windows: the entry plan names "
+        f"whole-bar windows only (composition_model.device_schedule_entry) -- fix the plan")
+    return entry
+
+
+def _opening(*, frame: _SpanFrame, entry: "FigureEntry | None") -> int:
+    """The offset the bar's figure opens on over its seated root (`spun_bar.entry_opening`)."""
+    return entry_opening(runner_is_foundation=frame.runner_is_foundation, opens_on_root=frame.opens_on_root,
+                         member=None if entry is None else entry.member)
 
 
 def _seat(*, frame: _SpanFrame, bar: int, slot: HarmonicSlot, w: int) -> tuple[int, int | None]:

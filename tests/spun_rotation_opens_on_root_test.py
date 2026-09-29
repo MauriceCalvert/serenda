@@ -65,7 +65,8 @@ def _anchors(base_pos: int = 0, *, low: int = 0, high: int = 127,
              runner_is_foundation: bool = True) -> list[int]:
     return rotation_anchors(base_pos=base_pos, up_reach=1, down_reach=1,
                             inst_low=low, inst_high=high, pos_midi=_pm,
-                            runner_is_foundation=runner_is_foundation, slot=_triad_at(base_pos))
+                            opening_offset=figure_opening_offset(runner_is_foundation=runner_is_foundation),
+                            slot=_triad_at(base_pos))
 
 
 def check_the_opening_offset_is_the_root_on_the_foundation_and_the_third_elsewhere() -> None:
@@ -138,7 +139,7 @@ def check_an_opening_squeezed_out_of_compass_falls_to_the_nearest_chord_tone() -
     opens on the chord tone closest to it rather than on the lowest available."""
     got = rotation_anchors(base_pos=0, up_reach=1, down_reach=1,
                            inst_low=_pm(-2), inst_high=127, pos_midi=_pm,
-                           runner_is_foundation=True, slot=_triad_at(0))
+                           opening_offset=figure_opening_offset(runner_is_foundation=True), slot=_triad_at(0))
     assert got, "the anchors must never be empty"
     assert got[0] == min(got, key=lambda p: (abs(p - 0), p)), (
         f"with the root excluded the opening anchor must be the nearest chord tone, got {got}")

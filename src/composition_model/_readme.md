@@ -36,8 +36,9 @@ branch in the pipeline.
   sibling `device_schedule_*.py` modules — `device_schedule_geometry.py` the walk / tiling /
   key-journey re-derivation every seam shares, `device_schedule_texture.py` the
   harmonic-necessity texture choice, `device_schedule_seat.py` its seatable spun-cell
-  selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer stamps
-  over the final span set, `device_schedule_solo.py` the per-piece solo register draw,
+  selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer / texture /
+  figure-entry stamps over the final span set (the last, `device_schedule_entry.py`, plans a voice-led texture's
+  figure entry on the realizer's own raw geometry, `praeludium_figure_entry.md`), `device_schedule_solo.py` the per-piece solo register draw,
   `device_schedule_vm_route.py` the routing seam into the recipe-driven realizer (the VM plan
   both spun-path Forms render through), `device_schedule_tree.py` the run's single indented
   `.trace` explanation, and the `cells / climax / currency / gather / gather_harmony / spine`

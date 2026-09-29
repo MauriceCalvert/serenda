@@ -102,7 +102,7 @@ def check_deploy_declines_without_a_terminal_close():
 
 def check_deploy_declines_a_one_device_body():
     """A body of ONE device before the close keeps its figure: the gather would replace it whole and leave no
-    spun span (toccata_prelude A/64, `D.trade, D.close`, refused "no spun span"). Its twin with a second body
+    spun span (praeludium A/64, `D.trade, D.close`, refused "no spun span"). Its twin with a second body
     device still deploys at the same seed, so the decline is the body's size, not the device."""
     assert deploy_pre_cadence_gather(devices=["D.trade", "D.close"], brief=_brief()) == ["D.trade", "D.close"]
     assert deploy_pre_cadence_gather(devices=["D.trade", "D.trade", "D.close"], brief=_brief())[-2] == "D.pedal"

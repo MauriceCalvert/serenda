@@ -58,14 +58,24 @@ class _BarFigure:
     bar_end: Fraction
     metre: tuple[int, int]
     pos_midi: PosMidi
-    runner_is_foundation: bool
-    opens_on_root: bool
+    opening_offset: int                  # the member the bar opens on, over the seated root (the caller's)
+
+
+def entry_opening(*, runner_is_foundation: bool, opens_on_root: bool, member: int | None) -> int:
+    """The offset a bar's figure opens on with a planned entry's *member* (None: the bar has no planned entry):
+    `spun_cell.figure_opening_offset`'s rule, or the member where that rule opens an upper figure off the root. The
+    root's two cases -- the foundation's figure and the locked parallel sixth, the rule's own root opening -- keep the
+    root, because the member exists to choose among an upper figure's tones (praeludium_figure_entry.md). The span
+    renderer and the entry plan's candidates both read this, so the plan chooses among the openings the render
+    builds."""
+    rule: int = figure_opening_offset(runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
+    return rule if member is None or rule == figure_opening_offset(runner_is_foundation=True) else member
 
 
 def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
-    runner_is_foundation: bool, figure_below: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    opening_offset: int, figure_below: bool, slot: HarmonicSlot,
     window: "tuple[Fraction, Fraction] | None" = None,
     earlier: "tuple[tuple[ChordWindow, int], ...]" = (),
 ) -> list[RawNote]:
@@ -104,15 +114,13 @@ def _bar_fig_notes(
     in an EARLIER window (``earlier``: the bar's earlier windows, each with its figure seat) is that
     statement's literal continuation re-fitted onto this chord (`_refitted_tail`).
 
-    The figure's side is two facts (nvoice_parts.md S13/S18): *runner_is_foundation* -- the runner is the
-    formation's foundation part -- decides the OPENING (the root, else the third); *figure_below* -- the figure
-    sounds below its second voice -- decides the weave's free side."""
-    # The relief schedule is the PLANNER's, carried on the spec and read here (A005), keyed on the bar.
-    bf: _BarFigure = _BarFigure(
-        spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=bar, relief_bars=spec.relief_bars)
-                         if spec.elaborate else cell),
-        up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
-        pos_midi=pos_midi, runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
+    The figure's side is two facts (nvoice_parts.md S13/S18): *opening_offset* -- the member the bar OPENS on over
+    its seated root, the caller's (`spun_cell.figure_opening_offset`: the root on the formation's foundation part,
+    else the third; or a planned figure entry's member, praeludium_figure_entry.md) -- and *figure_below* -- the
+    figure sounds below its second voice -- which decides the weave's free side."""
+    bf: _BarFigure = _bar_figure(
+        spec=spec, cell=cell, up=up, down=down, fig_inst=fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
+        metre=metre, pos_midi=pos_midi, opening_offset=opening_offset)
     fig: list[RawNote] = _raw_fig_notes(
         bf=bf, slot=slot, fig_base=fig_base, window=window, snap=spec.elaborate)
     # A window opening INSIDE a statement (a whole-bar cell, a relief-augmented half-bar cell) does not
@@ -138,6 +146,34 @@ def _bar_fig_notes(
     )
 
 
+def bar_raw_figure(
+    *, spec: FigurationSpec, cell: GestureCell, fig_base: int, up: int, down: int, fig_inst: Instrument,
+    bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
+    opening_offset: int, slot: HarmonicSlot,
+) -> list[RawNote]:
+    """A whole bar's RAW figure: its builder's notes with the relief rhythm applied and neither the strong-beat
+    snap nor the weave -- the shared geometry the figure entry plan compares its candidates by
+    (`composition_model.device_schedule_entry`, praeludium_figure_entry.md). The render builds the same notes and
+    then snaps and weaves them (`_bar_fig_notes`)."""
+    return _raw_fig_notes(
+        bf=_bar_figure(spec=spec, cell=cell, up=up, down=down, fig_inst=fig_inst, bar=bar, bar_start=bar_start,
+                       bar_end=bar_end, metre=metre, pos_midi=pos_midi, opening_offset=opening_offset),
+        slot=slot, fig_base=fig_base, window=None, snap=False)
+
+
+def _bar_figure(
+    *, spec: FigurationSpec, cell: GestureCell, up: int, down: int, fig_inst: Instrument, bar: int,
+    bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi, opening_offset: int,
+) -> _BarFigure:
+    """The bar's figure context. The relief schedule is the PLANNER's, carried on the spec and read here (A005),
+    keyed on the bar: an elaborate span's cell spins in this bar's rhythm."""
+    return _BarFigure(
+        spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=bar, relief_bars=spec.relief_bars)
+                         if spec.elaborate else cell),
+        up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
+        pos_midi=pos_midi, opening_offset=opening_offset)
+
+
 def _raw_fig_notes(
     *, bf: _BarFigure, slot: HarmonicSlot, fig_base: int,
     window: "tuple[Fraction, Fraction] | None", snap: bool,
@@ -156,8 +192,7 @@ def _raw_fig_notes(
         # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
         return rosalia(
             cell=bf.cell,
-            start_anchor=fig_base + figure_opening_offset(
-                runner_is_foundation=bf.runner_is_foundation, opens_on_root=bf.opens_on_root),
+            start_anchor=fig_base + bf.opening_offset,
             bar_start=bf.bar_start, bar_end=bf.bar_end,
             pos_midi=bf.pos_midi, up_reach=bf.up, down_reach=bf.down,
             inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window,
@@ -171,7 +206,7 @@ def _raw_fig_notes(
     anchors = rotation_anchors(
         base_pos=fig_base, up_reach=bf.up, down_reach=bf.down,
         inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, pos_midi=bf.pos_midi,
-        runner_is_foundation=bf.runner_is_foundation, slot=slot, opens_on_root=bf.opens_on_root,
+        opening_offset=bf.opening_offset, slot=slot,
     )
     return spin_bar_figure(
         cell=bf.cell, anchors=anchors, base_pos=fig_base, bar_start=bf.bar_start,

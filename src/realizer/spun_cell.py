@@ -23,7 +23,7 @@ an anchor, an anchor is already a chord tone, and in a metre with one accent per
 3/8) the bar's only strong beat IS the opening -- so there is nothing for it to pull.
 Measured (`tools/probe_skip_chordtone.py`, #0404): of Bach's prelude notes leapt INTO and
 OUT OF, 15662/16585 (0.944) are chord tones of the harmony they sound under, against
-15799/23312 (0.678) for step-in/step-out; of ours, 1/15 in `toccata_prelude` C/2 and 32/45
+15799/23312 (0.678) for step-in/step-out; of ours, 1/15 in `praeludium` C/2 and 32/45
 in C/1. Restoring the rule is REFUSED by the ruling above; the cost of not having it is
 recorded in #0404, not worked around here.
 
@@ -145,7 +145,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi, runner_is_foundation: bool, slot: HarmonicSlot, opens_on_root: bool = False,
+    pos_midi: PosMidi, opening_offset: int, slot: HarmonicSlot,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -171,6 +171,9 @@ def rotation_anchors(
     The ascending sweep is KEPT -- it is what makes the rotation a rising broken chord -- and the
     list is merely ROTATED to its opening, so the cyclic order, and therefore every
     anchor-to-anchor register move, is unchanged; only the bar's starting point moves.
+
+    *opening_offset* is the CALLER's (the diatonic offset over the seated root the bar opens on): today's rule
+    (`figure_opening_offset`), or a planned figure entry's member (praeludium_figure_entry.md).
 
     **The rungs are the BAR CHORD's own degrees** (``chord_snap_offsets``; unit 3 of
     planner_authority.md S11.7c, S11.10), not the fixed triad this swept until 2026-08-13. The
@@ -200,8 +203,7 @@ def rotation_anchors(
     if not nearest:
         return [base_pos]
     rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
-    wanted: int = base_pos + figure_opening_offset(
-        runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
+    wanted: int = base_pos + opening_offset
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
     # it, the nearest kept anchor to it where the compass does not.
     opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))

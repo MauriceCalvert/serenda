@@ -151,6 +151,13 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   the runner's seat target (`register.span_frame.seat_target`, the Form's data since K4). Its leash,
   develop lift, per-bar pick (`seated_root`), seat window (`span_seat`) and entry classification
   (`bar_marches`) are public since S2.2, so the S0 seat census and the S2 reporter read HEAD's rule, never a copy.
+  Each spun bar's decision -- the home it was seated against, the compass seats, the root chosen -- is one
+  statement, `plan_bar_seats` / `BarSeat`, which the trajectory and the figure entry plan both read.
+- `figure_entry_plan.py` — the figure ENTRY programme (`praeludium_figure_entry.md`): for a voice-led texture,
+  each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's leash admits
+  (`admitted_shifts`), chosen over the piece by a dynamic programme on the bars' raw figures so an upper figure
+  crosses the barline by the smallest move; a fifth never follows a fifth, and no entry closes a hard literal loop.
+  Its rows are built and stamped by `composition_model/device_schedule_entry.py`.
 
 ## Outputs
 

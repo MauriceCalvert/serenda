@@ -195,14 +195,15 @@ ruled 2026-09-23; L017): the population `device_vocabulary` is the D.trade row a
 `phase_bank` the arch's `SPIN_SWAP_BARS`; the device table `base_recipes` is each recipe's
 `figure_family` and `phase_bank` the arch's authored families. S2's N=3 presets list measured `rows:`
 instead, held to the hull floor unless a `floor_exception` is ruled. A preset also names who leads, by
-owner selector (`owners`), whether it closes on the held-foundation gather (`pre_cadence_gather`), and
-its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
+owner selector (`owners`), whether it closes on the held-foundation gather (`pre_cadence_gather`), how
+its running figure enters each bar (`figure_entry`: `rotation`, or `voice_led` on `leaping_bass_2v`,
+`praeludium_figure_entry.md`), and its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
 -- 64 / 52 and the principal lift 12 for all three, `ear_approved_2v`; `nvoice_parts.md` §3.3, the parts
 core's K4). Keys are exact, `schema` is
 `texture_preset` and `name` is the file stem; the grammar is `grammar.md` §
 *data/grammars/device_schedule/textures/\*.yaml*, the values `definitions.md` § *Texture Presets*.
 Read today: `clock.law` (the resolver and each Form's `assert_tenure_law`), `owners` (the owner
-planner), `pre_cadence_gather` (the device walk's gather) and `seat_targets` (the figure register
-trajectory and the texture plan); `clock.population`, `devices` and `holders` are validated and read by
+planner), `pre_cadence_gather` (the device walk's gather), `figure_entry` (the device schedule's entry
+stamp) and `seat_targets` (the figure register trajectory and the texture plan); `clock.population`, `devices` and `holders` are validated and read by
 nothing yet -- the N=2 laws read their homes directly, and the span texture plan (S1.0 C5) reads the
 device table.

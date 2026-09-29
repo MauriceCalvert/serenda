@@ -33,6 +33,7 @@ from realizer.spun_cell import (
     _SUPPORT_OFFSETS,
     _UPPER_FIGURE_OPENING,
     chord_snap_offsets,
+    figure_opening_offset,
     rotation_anchors,
     spin_bar_figure,
 )
@@ -68,7 +69,7 @@ def _triad_slot():
 def _anchors(slot, *, runner_is_foundation: bool = False) -> list[int]:
     return rotation_anchors(
         base_pos=_BASE, up_reach=2, down_reach=2, inst_low=0, inst_high=127,
-        pos_midi=_PM, runner_is_foundation=runner_is_foundation, slot=slot)
+        pos_midi=_PM, opening_offset=figure_opening_offset(runner_is_foundation=runner_is_foundation), slot=slot)
 
 
 def _rungs(slot) -> frozenset[int]:

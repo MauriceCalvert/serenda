@@ -61,7 +61,7 @@ def metre_palette(
         f"composed in)"
     )
     # An operator RULING may retire a metre a Form cannot carry well -- a per-genre ear verdict, not
-    # a tuning, so it lives in the genre YAML (toccata_prelude's 3/8, #0476).
+    # a tuning, so it lives in the genre YAML (praeludium's 3/8, #0476).
     excluded: set[tuple[int, int]] = {
         (int(m[0]), int(m[1])) for m in merged.get("metre_exclude", []) or []
     }

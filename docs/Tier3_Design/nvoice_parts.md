@@ -497,7 +497,7 @@ refused "voice_count as an axis".
   N=3 and N=4 pieces bind `harpsichord3_free` / `harpsichord4_free`: there are no `prelude3` / `prelude4` genre
   files. Its texture preset is chosen per formation (`texture: {keyboard_2: runner_companions_2v, keyboard_3:
   runner_companions_3v}`), the preset naming the formation it is written for (§3.3).
-- **Every other genre keeps its fixed count** until a stage says otherwise; toccata_prelude and prelude_arch stay
+- **Every other genre keeps its fixed count** until a stage says otherwise; praeludium and prelude_arch stay
   fixed at 2 (no ruling widens them).
 - **Tier-1 text:** `axes.md` §6/§8 ("each genre fixes its own count") and `vocabulary.md` §4 are amended at KB3,
   the first stage where one genre admits two counts. Owed by the ruling itself (§12 item 17): subject library
@@ -782,7 +782,7 @@ keyboard's guarantee will bind harder than the proxy says Bach does.
 
 **Its strength is data, `turns.every_part: hard | report`** (in the Form's lead-policy home, §4.1). `hard` is the
 default. The loader refuses a `report` with no provenance. The provenances:
-- **The pre-core genres** (prelude, toccata_prelude, prelude_arch, invention, duetto, the sinfonia): `report`,
+- **The pre-core genres** (prelude, praeludium, prelude_arch, invention, duetto, the sinfonia): `report`,
   provenance "N2 approved set and published pieces byte-identical; decided under the operator's delegation
   2026-09-28 (§10.6 item 1)". Why it cannot be hard there: the N=2 swap period is one point, 2 bars
   (`data/grammars/device_schedule/base_recipes.yaml:93`), and `bass_led_bars(period=2, ...)` returns 1

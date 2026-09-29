@@ -1,12 +1,14 @@
-# The toccata figure's barline entry -- design (2026-09-29)
+# The praeludium figure's barline entry -- design (2026-09-29)
 
-Status: **STOPPED AT THE PROTOTYPE, not built** (§6). Owner: session `leapbass-gesture` (operator 2026-09-29: "work it
-here", the lever the leaping bass's third attempt found upstream of the bass, `prelude_break_plan.md` §5.3 "The third
-attempt"). Kept as the record: what the entry plan buys, what it breaks, and the root it points at.
+Status: **BUILT 2026-09-29, released by the operator's ear** (§7): Bob refused the prototype (§6), the operator heard
+the five pieces Bob read and ruled *"toccatas are all approved"*, and the build reproduces them note for note. Owner:
+session `leapbass-gesture` (operator 2026-09-29: "work it here", the lever the leaping bass's third attempt found
+upstream of the bass, `prelude_break_plan.md` §5.3 "The third attempt"). §6 stays the record of what Bob heard and
+the root it points at.
 
 ## 1 · What Bob hears, and the one mechanism under it
 
-Bob read ten toccatas blind on 2026-09-29 (five of master, five with a simulated bass) and named, first in every one,
+Bob read ten praeludia blind on 2026-09-29 (five of master, five with a simulated bass) and named, first in every one,
 the running figure "transposed as a block, not voice-led": register cliffs at the barline, "the tune is the bass a
 tenth higher", planed seventh chords. The figure is built per bar from the chord ROOT: the planner names the root's
 octave (`planner.figure_register_trajectory`), the realizer opens the bar on the chord's THIRD
@@ -18,7 +20,7 @@ is the figure's ANCHOR, not its octave, and that is a different finding."*
 ## 2 · The corpus fact
 
 The running figure, bar by bar (`corpus/canonical.db`, the 20-movement motion-prelude slice, 467 bar pairs), against
-`toccata_prelude` seeds 1-90 on master (1,753 soprano-led bar pairs):
+`praeludium` seeds 1-90 on master (1,753 soprano-led bar pairs):
 
 | | slice | ours |
 |---|---|---|
@@ -37,33 +39,42 @@ slice movement, one pitch per onset, the highest.)
 
 ## 3 · The design
 
-**The planner plans each bar's figure OPENING as an explicit position**, for the toccata alone:
+**The planner plans each bar's figure ENTRY -- its opening member and its octave -- as an explicit choice**, for a
+texture that declares it. As built (§7):
 
-- **(a) Where.** `planner.figure_register_trajectory` already plans each bar's root octave (L025: the caller owns the
-  octave). For a span whose genre declares `figure_entry: voice_led` it plans, jointly with that octave, the bar's
-  opening MEMBER -- the third or the fifth over the root for a figure above its bass (the root stays the bass's: a
-  figure opening on it doubles the downbeat root at the octave, `_UPPER_FIGURE_OPENING`'s reason) -- and carries it on
-  the span beside `register_targets`. Every other genre plans nothing new and is byte-identical (`figure_entry:
-  rotation`, the default, which is today's third).
-- **(b) What it chooses.** A dynamic programme over the span's bars: the state is (root octave, member); the cost of
-  a bar is the barline move from the previous bar's CLOSE to this bar's opening pitch, in semitones, plus the register
-  trajectory's own leash to its home (unchanged, `REGISTER_LEASH`) as a hard bound; ties to the third (today's
-  opening), then to the trajectory's own octave. The close of a bar is the position of its last figure note as the
-  realizer will build it.
-- **(c) One statement of the figure's geometry.** To know a bar's close the planner needs the figure's geometry,
-  which lives in the realizer (`rotation_anchors`, the statement tiling `_statement_notes` / `_cell_positions`, the
-  rosalia march) and a plan-side reader may not import the realizer. It MOVES, byte-identical, to `register/` -- the
-  move `register.support_seat` made at S1.0 C10 for the same reason -- and both the realizer and the planner read it.
-- **(d) The realizer reads the plan.** `rotation_anchors` and the rosalia open on `base_pos + member` where the span
-  carries a planned member for the bar, on today's third where it does not.
+- **(a) Where.** The texture preset's `figure_entry` key (`data/grammars/device_schedule/textures/`, definitions.md §
+  *Figure Entry*): `voice_led` on `leaping_bass_2v`, the praeludium's texture, and `rotation` -- today's entry, the
+  third at the trajectory's octave -- on every other. A texture fact, not a genre name (M010). The plan is stamped by
+  `composition_model.device_schedule_entry`, the sixth and LAST of `device_schedule_stamps.stamp_spans`' passes, and
+  carried per ABSOLUTE bar on the register carrier (`GaitVariant.figure_entries`, `common.domain_figure_entry.
+  FigureEntry(member, shift)`), beside `register_targets`. The rows are the whole bars (a bar the harmony splits is
+  not one) of every spun span whose runner sounds ABOVE its second voice; a figure below keeps the root, which is the
+  bass's (a figure above opening on it doubles the downbeat root at the octave, `_UPPER_FIGURE_OPENING`'s reason).
+- **(b) What it chooses** (`planner.figure_entry_plan`). Per row, the member -- the third or the fifth over the seated
+  root -- and a whole-octave shift of the figure's seat among those the trajectory's own `REGISTER_LEASH` admits around
+  the bar's home (`admitted_shifts`, off the bar's decision `planner.figure_register_trajectory.plan_bar_seats` /
+  `BarSeat`, the one statement both plans read). A dynamic programme over the piece, its state the last two entries:
+  the cost is the barline move from the previous bar's last raw note to this bar's first, ties to the third, then to
+  the trajectory's octave (1 : 0.01 : 0.001, in integers); a fifth never follows a fifth across a barline; no entry
+  closes a hard literal loop over the last three bars (the checker's own scanner).
+- **(c) One statement of the figure's geometry.** Each candidate is the bar's RAW figure built by the realizer's own
+  builder (`realizer.spun_bar.bar_raw_figure`: the rotation or the rosalia, the relief rhythm, no strong-beat snap, no
+  weave) on the seat the render reads (`register.support_seat.figure_seat`), opened by the rule the render reads
+  (`realizer.spun_bar.entry_opening`); a candidate with a note outside the runner's compass is not one. The design had
+  the geometry MOVE to `register/`; the build reads it where it lives, as `composition_model` already reads the realizer
+  (`device_schedule_model`, `device_schedule_seat`), so no module moved and the plan cannot name an opening the render
+  does not build.
+- **(d) The realizer reads the plan** (`realizer.spun_gesture._spin_window`). A named bar's FIGURE seat moves by the
+  entry's octaves and opens on its member (`rotation_anchors` and the rosalia take an explicit `opening_offset`); the
+  second voice's seat stays the trajectory's. An unnamed bar opens on today's rule.
 
 What it does not touch: the harmony (the walk), the leaping bass (it re-reads the new figure through its existing
 authority), the strong-beat snap, the quality-tone weave (both still act on the built bar; the weave may move the
-close by a step, which the plan's estimate ignores), the develop LIFT, any genre but the toccata.
+close by a step, which the plan's estimate ignores), the develop LIFT, any genre but the praeludium.
 
 **Refined in simulation, before any build (2026-09-29).** Each soprano-led figure bar of real composes was recorded
 and re-rendered by the real builder with its opening member and octave changed (re-rendering the third reproduces
-637 of 637 bars). Measured over `toccata_prelude` 1-30, the barline within two semitones / a sixth or more:
+637 of 637 bars). Measured over `praeludium` 1-30, the barline within two semitones / a sixth or more:
 
 | entry | <= 2 st | >= 8 st |
 |---|---|---|
@@ -91,7 +102,7 @@ loop gone with the figure it looped under); barline <= 2 st 24% -> 39%, >= a six
 16%; the bar's own travel unchanged; the hands leaping together (>= a fourth, one onset) 107 -> 89 in two-strike bars,
 72 -> 41 in three, 93 -> 93 in four.
 
-## 4 · Predictions (toccata_prelude seeds 1-30, organ, against master)
+## 4 · Predictions (praeludium seeds 1-30, organ, against master)
 
 - P1. Every other genre byte-identical (the Q1 sets; prelude 1-60).
 - P2. The figure's barline moves: within two semitones in at least 45% of soprano-led bar pairs (21%), a sixth or more
@@ -101,7 +112,7 @@ loop gone with the figure it looped under); barline <= 2 st 24% -> 39%, >= a six
 - P5. 0 checker errors beyond master's two (F/10, C/46, the leaping bass), no refusal.
 - P6. The leaping bass's pair measure (the hands leaping >= a fourth the same way at one onset) does not rise: fewer
   figure leaps into the downbeat leave the bass more room.
-[refuted by: a non-toccata piece moving; P2's bands missed; a root opening above a bass; a leash breach; a new error]
+[refuted by: a piece of another genre moving; P2's bands missed; a root opening above a bass; a leash breach; a new error]
 
 ## 5 · The gate
 
@@ -134,3 +145,22 @@ is one symptom of it. The figure is a CELL TRANSPOSED per chord (`spun_cell._cel
 applied literally from a rotation anchor); a pattern prelude such as BWV 846 arpeggiates a VOICE-LED chorale, whose
 voices hold common tones and step to the next chord's, the arpeggio's rhythm and order being the fixed part. Moving
 the figure from the first model to the second is a change of the figure's generative model, not a knob on it.
+
+## 7 · His ear, and the build (2026-09-29)
+
+The five prototype pieces Bob read (§6) were delivered for the operator's ear
+(`d:\downloads\serenda\toccata_figure_entry\`: G/1, F/10, A/12, G/15, D/23, organ). He ruled
+*"toccatas are all approved"*, overruling Bob's NOT FIT: Bob holds the operator's ear by delegation (CLAUDE.md,
+Pipeline step 4), and the operator's own hearing supersedes it. The same day, asking what was toccata in it, he
+renamed the genre `praeludium` ("rename it Praeludium").
+
+The build (§3, as built) reproduces the prototype rather than re-deriving it:
+
+- **Note for note.** `praeludium` seeds 1-90 (organ) against the prototype's composes: **89 of 90 `.note` files
+  identical, the five he approved among them.** Seed 25 differs in its last two bars (35-36): two paths cost exactly
+  the same (a fifth then a third, or a third then a fifth), and the prototype's floating-point costs broke the tie by
+  rounding; the build's integer costs break it by the programme's order. Not an audition piece.
+- **Every other genre byte-identical** (P1): Q1 sets A, I, X, CN, CS, C, V, S, P13, R, AA and B (the published
+  bundles), 838 files identical between master and the build; the five that differ are refusal messages naming the
+  checkout's own path.
+- **Errors** (P5): one in 90, C/46's leaping-bass loop, master's own; F/10's is gone, as in the prototype.

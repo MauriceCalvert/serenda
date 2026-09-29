@@ -423,7 +423,7 @@ their wrappers as `beat_onsets_in_range(start=req.bar_start, end=req.bar_end, me
 see-saw figures" is this seat.
 
 [2026-09-23, S4 settle: DEFERRED — this is the prelude arm, which waits for the n-voice preludes'
-S1.0 (charter §5.1 item 1); the prelude and toccata_prelude cells are report-only until then. The
+S1.0 (charter §5.1 item 1); the prelude and praeludium cells are report-only until then. The
 seat has four callers (`spun_leapbass`, `spun_peer`, `spun_support` with its `spun_gesture` wrapper,
 `spun_suspension`). Corrections recorded for then: `spin_bar_peer` has no `bar_start`, so the beat
 grid is threaded from `spun_dialogue.py:81` or built as an argument inside the call at

@@ -193,7 +193,7 @@ def check_arch_pool_reaches_the_compound_metres() -> None:
 
 
 def check_metre_exclude_retires_a_metre() -> None:
-    """AN OPERATOR RULING (the toccata-prelude's 3/8, prelude_break_plan.md B1a). A `metre_exclude`
+    """AN OPERATOR RULING (the praeludium's 3/8, prelude_break_plan.md B1a). A `metre_exclude`
     on the merged genre drops that metre from the palette while the other compound and triple
     metres stay -- a targeted retirement, not a whole family."""
     ruled = {**_ARCH, "metre_exclude": [[3, 8]]}

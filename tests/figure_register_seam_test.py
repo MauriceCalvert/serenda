@@ -15,7 +15,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, GestureCell, Instrument, Scoring
 from common.testing.dto_builders import a_seat_targets
 from planner.figure_register_trajectory import (
-    REGISTER_LEASH, seated_root, plan_figure_register,
+    REGISTER_LEASH, seated_root, plan_bar_seats, plan_figure_register,
 )
 from tests.surface_fixtures import am_grid
 
@@ -135,6 +135,25 @@ def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
     assert seen == [(76, True), (52, False), (64, False), (64, True)], (
         f"swap-opening develop must suppress the lift for the WHOLE span and take the joint cost "
         f"at the entry; got {seen} -- the old behaviour lifts bar 3 to (76, True)")
+
+
+def check_bar_seats_record_the_decision_the_trajectory_states(monkeypatch):
+    """`plan_bar_seats` is the one statement of each spun bar's register decision, read by the trajectory and by
+    the figure entry plan (praeludium_figure_entry.md): per bar, the home handed to ``seated_root``, the compass
+    seats, and the root chosen, which IS the trajectory's target. Over the swap fixture above the homes are 76, 52,
+    64, 64. MUST REJECT a lifted 76 recorded at bar 3 -- a home the seat did not use would let the entry plan
+    admit octaves around the wrong register."""
+    monkeypatch.setattr(
+        "planner.figure_register_trajectory.seated_root", lambda *, seats, home, prev, marching: home)
+    kwargs = dict(
+        figurations=[_spun_dev(1, _SOPRANO, "descend"), _spun(2, _BASS), _spun_dev(3, _SOPRANO, "descend", bars=2)],
+        harmonic_grid=am_grid(bars=4, bl=Fraction(1)), scoring=_two_voice_scoring(),
+        bar_length=Fraction(1), total_bars=4, seat_targets=a_seat_targets())
+    seats = plan_bar_seats(**kwargs)
+    assert [(bar, s.home, s.chosen) for bar, s in sorted(seats.items())] == [
+        (1, 76, 76), (2, 52, 52), (3, 64, 64), (4, 64, 64)], seats
+    assert all(s.seats for s in seats.values()), seats
+    assert tuple(seats[bar].chosen for bar in sorted(seats)) == plan_figure_register(**kwargs)
 
 
 def check_continuity_is_keyed_per_voice_across_a_carrier_swap(monkeypatch):
