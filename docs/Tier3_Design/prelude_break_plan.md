@@ -1083,7 +1083,11 @@ or two chord tones, often the figure's own. And what Bob hears as a bass line is
 "two long descents, D3 to D2 in bars 1-13 and B2 to D2 in bars 16-25" -- which 850 gets from inversions and pedals under
 a directed harmony; ours are root-position roots of a walk that circles, pinned on the lane. Nothing of the bass was
 built. What would move these pieces is the figure's voice-leading across the barline and a walk with a directed bass
-line, not the leaping bass.
+line, not the leaping bass. *The figure's barline entry was then designed and prototyped the same day and STOPPED at the
+prototype* (`toccata_figure_entry.md` §6): a planned opening member and octave took the barline within a step 25% -> 39%
+and cleared F/10's block jumps, but the fifth opening brought four new faults Bob named, and the third alone is
+marginal; both his reads point at the figure's generative model -- a cell transposed per chord, where a pattern
+prelude arpeggiates a voice-led chorale.
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
