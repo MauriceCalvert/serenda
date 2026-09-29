@@ -17,3 +17,9 @@ SAMPLE_READ_DECAYING_S: tuple[float, float] = (0.0, 0.5)
 # evenness report (publisher.key_evenness) and by regulation, which fits a rank's register curve
 # without any sample this far off it (publisher.sfz_regulate).
 SAMPLE_JUMP_DB: float = 2.0
+
+# How many open strings the sympathetic resonator bank tunes: the string sliders of
+# `src/publisher/fx_sources/jsfx/sympathetic_strings.jsfx`. Six, the most any instrument file
+# declares (the viols); an instrument with more is refused where its mix is loaded
+# (mix.mix_open_strings), not silently truncated in the render.
+SYMPATHETIC_STRING_SLOTS: int = 6

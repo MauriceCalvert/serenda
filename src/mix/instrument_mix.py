@@ -54,12 +54,13 @@ from common.constants import ARTICULATION_LABELS, MAX_FILL, MIDI_DATA_MAX, MIDI_
 from humanisation.target import RenderTarget
 from humanisation.target_loader import load_target
 from mix.balance_house import assert_duck_depth
+from mix.mix_open_strings import build_open_strings
 from mix.mix_string_ring import StringRing, build_string_ring
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 # Every key an instrument mix may carry; any other is refused at load, naming it.
 _MIX_KEYS: frozenset[str] = frozenset({
-    "target", "articulation", "default_fill", "keyswitch", "string_ring",
+    "target", "articulation", "default_fill", "keyswitch", "string_ring", "open_strings",
     "accompanying_registration", "duck_depth_db"})
 
 
@@ -161,7 +162,9 @@ class InstrumentMix:
     duck_depth_db: float | None = None
     # The ring of the string the bow LEAVES: how long a note the line crosses away from goes
     # on sounding under the next one, with the string set that says which pairs cross
-    # (`mix.mix_string_ring`). None on every plucked, struck and blown instrument -- nothing
+    # (`mix.mix_string_ring`), and the instrument's `open_strings` block -- the ring either way
+    # off a string nothing damps, and the sympathetic resonance -- behind its switch
+    # (`mix.mix_open_strings`). None on every plucked, struck and blown instrument -- nothing
     # rings behind them -- and every note then plays its own label's fill.
     string_ring: StringRing | None = None
 
@@ -294,7 +297,8 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         duck_depth_db=_optional_depth(data.get("duck_depth_db"), name),
         string_ring=build_string_ring(
             fill_field(ring_raw, f"instrument mix {name!r} string_ring")
-            if ring_raw is not None else None, instrument=name),
+            if ring_raw is not None else None, instrument=name,
+            open_strings=build_open_strings(data.get("open_strings"), f"instrument mix {name!r} open_strings")),
     )
 
 

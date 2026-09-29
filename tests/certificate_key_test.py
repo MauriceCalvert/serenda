@@ -28,7 +28,7 @@ def _slot(tmp_path: Path, instrument: str = "flute_concert") -> VoiceSlot:
     patch.write_text("<group>\npitch_random=12\n<region>\nsample=a.wav\n", encoding="utf-8")
     rpp = _write(tmp_path, _sforzando_block(patch.as_posix()))
     return VoiceSlot(index=0, mix="flute_concert", instrument=instrument,
-                     fx_source="fx/inst.rpp", fx_path=rpp)
+                     fx_source="fx/inst.rpp", fx_path=rpp, resonance=None)
 
 
 def _key(slot: VoiceSlot, *, reference_hz: float = 415.0, tonic: str = "C") -> dict:
@@ -74,10 +74,10 @@ def check_the_fx_source_compass_and_tuning_each_stale_the_key(tmp_path: Path) ->
     other_state = _write(tmp_path / "resaved", _sforzando_block((tmp_path / "patch.sfz").as_posix()))
     other_state.write_text(other_state.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     moved = VoiceSlot(index=0, mix=slot.mix, instrument=slot.instrument,
-                      fx_source=slot.fx_source, fx_path=other_state)
+                      fx_source=slot.fx_source, fx_path=other_state, resonance=None)
     assert "fx_source_sha256" in key_difference(before, _key(moved))
     wider = VoiceSlot(index=0, mix=slot.mix, instrument="recorder_bass",
-                      fx_source=slot.fx_source, fx_path=slot.fx_path)
+                      fx_source=slot.fx_source, fx_path=slot.fx_path, resonance=None)
     assert instrument_compass("recorder_bass") != instrument_compass("flute_concert")
     assert "compass" in key_difference(before, _key(wider))
     assert "reference_hz" in key_difference(before, _key(slot, reference_hz=440.0))
@@ -115,7 +115,7 @@ def check_slots_must_be_the_consorts_voices_in_order(tmp_path: Path) -> None:
     """MUST-REJECT: a key for voices 1 and 0, or 0 twice, keys the wrong channels."""
     slot = _slot(tmp_path)
     swapped = VoiceSlot(index=1, mix=slot.mix, instrument=slot.instrument,
-                        fx_source=slot.fx_source, fx_path=slot.fx_path)
+                        fx_source=slot.fx_source, fx_path=slot.fx_path, resonance=None)
     temperament = load_temperament(scale=_WERCK3, tonic="C")
     with pytest.raises(AssertionError, match="not the consort's voices"):
         certificate_key(slots=[swapped, slot], scale="data/tuning/werck3.scl", scale_path=_WERCK3,
@@ -134,3 +134,21 @@ def check_an_fx_source_keys_the_same_with_lf_or_crlf_line_endings(tmp_path: Path
     lf = _key(slot)
     slot.fx_path.write_bytes(text.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     assert _key(slot) == lf == crlf
+
+
+def check_a_resonator_bank_is_keyed_only_while_it_is_on(tmp_path: Path) -> None:
+    """HOLD + MUST-REJECT (2026-09-29, bowed_string_dynamics.md 8.2): a voice with no bank keys
+    exactly as before the bank existed (no `resonance` entry, so every certificate measured then
+    stays current); a voice with one keys it, and another level or pitch in it stales the key --
+    the bank sits after the sampler, in the chain the probe measures."""
+    import dataclasses
+    slot = _slot(tmp_path)
+    off = _key(slot)
+    assert "resonance" not in off["voices"][0]
+    bank = {"jsfx": "serenda/sympathetic_strings.jsfx", "jsfx_sha256": "0" * 64,
+            "sliders": [62.11, 92.849, 138.803, 207.5, 0.0, 0.0, 1.0, 0.25, 2000.0, -24.0]}
+    on = _key(dataclasses.replace(slot, resonance=bank))
+    assert on["voices"][0]["resonance"] == bank
+    assert "resonance" in key_difference(off, on)
+    louder = {**bank, "sliders": [*bank["sliders"][:-1], -20.0]}
+    assert key_difference(on, _key(dataclasses.replace(slot, resonance=louder))) is not None

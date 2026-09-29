@@ -66,3 +66,24 @@ string_ring: 1.5
 # a cello's MIDI: compose, and `tools/humanise_midi.py --consort` (2026-09-29; until then
 # humanise_midi armed a target-wide fallback 36/40 -- full-level C2/E2 notes on this patch).
 keyswitch: {legato: 24, tenuto: 24, non_legato: 24, staccato: 25}
+
+# THE OPEN STRINGS (the operator's queue of 2026-09-28, "yes, queue it with cello bow", amended
+# "yes, amend it"; measured and built 2026-09-29 -- docs/Tier5_Guides/bowed_string_dynamics.md
+# 8.2). `enabled` is THE SWITCH, one per instrument: OFF until he has heard this instrument with it,
+# so every cello sounds as it did. Turning it on changes two things, both from the cello's own
+# string set (data/instruments/cello.yaml: C2 G2 D3 A3):
+#  - a note ON an open string rings (string_ring, above) whichever way the bow crosses away from
+#    it; a stopped note keeps the upward-only ring. `open_strings` is the violin family's value
+#    (an unfretted fingerboard: the fingertip damps a stopped note); a fretted viol's is
+#    `every_note`. Measured on these samples: open strings decay at 63 dB/s, stopped at 104.
+#  - the strings nobody bows answer: a resonator bank on the cello's track, one string per open
+#    string, tuned to the key as the render plays it (Werckmeister III, A4 = 415). T60 1.0 s at a
+#    string's fundamental (the open strings' measured free decay, 0.95 s), 0.25 s at 2 kHz; a
+#    steady partial exactly on a string's fundamental answered 24 dB under itself -- so in every
+#    half second of the 1006 preludes the answer stays 20.3-20.9 dB or more under the note.
+# Turning it on stales the temperament certificate of every consort with a cello (the bank sits in
+# the chain the probe measures): re-certify cello_solo, flute_cello, violin_cello and violin_solo.
+open_strings:
+  enabled: false
+  ring_either_way: open_strings
+  resonance: {decay_s: 1.0, decay_high_s: 0.25, decay_high_hz: 2000, level_db: -24}

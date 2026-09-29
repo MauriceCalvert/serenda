@@ -23,6 +23,12 @@ authoring procedure.
   `playability/` exists for these).
 - `reverb_bus.rpp` — the shared convolution room, on by default.
 - `ir/` — the impulse response that room uses.
+- `jsfx/` — effects written as TEXT, so unlike the `.rpp` states they are authored in the repo:
+  `sympathetic_strings.jsfx`, the resonator bank a bowed voice gets when its instrument's open
+  strings are switched on (2026-09-29; `publisher.sympathetic_strings`, render_mix.md §5.7). REAPER
+  loads a JSFX only from its own `Effects` folder, so the render installs it there as
+  `serenda/sympathetic_strings.jsfx` and rewrites any copy that differs; never edit the installed
+  copy. Line endings pinned LF (`.gitattributes`): a certificate keys its hash.
 
 ## Outputs
 

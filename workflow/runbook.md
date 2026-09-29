@@ -441,6 +441,17 @@ changes, or when `reaper.yaml` `tuning:` does — the render detects all of thes
 (operator ruling 2026-09-16). Those are not keyed, so nothing detects the change: run the command
 above once per consort in `data\consorts\`.
 
+**The open strings** (`docs/Tier5_Guides/bowed_string_dynamics.md` §8.2, 2026-09-29): a bowed
+instrument's mix may carry an `open_strings` block -- a note on an open string ringing either way,
+and a sympathetic resonator bank on its track. Its `enabled:` in
+`data\humanisation\mix\<instrument>.yaml` is THE SWITCH, one per instrument, and every instrument
+lands OFF (the cello's block is authored, off). Turning one on is a data edit and nothing else,
+but the bank sits in the chain the probe measures, so it stales the certificate of every consort
+holding that instrument -- for the cello `cello_solo`, `flute_cello`, `violin_cello`,
+`violin_solo` -- and the render refuses, naming the command above, until each is re-certified.
+The first render with a bank installs `serenda\sympathetic_strings.jsfx` into REAPER's own
+`Effects` folder (`%APPDATA%\REAPER\Effects`), from the committed copy.
+
 A consort's probe takes about a minute to a few minutes; its two renders land in
 `output\temperament_probe\<consort>\` (50-800 MB a consort, not read again once the certificate
 is written — delete them). A certificate that does not certify is a render defect to report, not

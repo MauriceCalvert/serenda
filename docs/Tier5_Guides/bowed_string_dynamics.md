@@ -444,6 +444,151 @@ their start and do not loop, so a ring of one and a half 59 bpm sixteenths (~381
 sounds the take's own recorded stroke and decay — inside every take, only just inside
 the shortest.
 
+### 8.2 Open strings: the ring either way, and the strings nobody bows (2026-09-29)
+
+The operator's queue of 2026-09-28 (*"yes, queue it with cello bow"*, amended *"yes, amend it"*;
+measured and built 2026-09-29 on his *"yes, measure then render"*): (1) a note played ON an open
+string rings whichever way the bow crosses away from it, while a stopped note keeps the
+upward-only rule above; (2) the strings nobody is bowing answer the ones that are — sympathetic
+resonance, a bank of resonators tuned to the open strings' exact pitches in the render's
+temperament. Both are GENERAL, switched on per instrument after he has heard that instrument:
+the cello first, the violin later and *"with special care"*; plucked and struck strings never.
+Subtle and short, because ringing every crossing was *"mushy... electronic"* (2026-09-18, above).
+
+**Measured first.**
+
+*Where the open strings are, in the two pieces he knows (score, `.note`).* The F minor seed 1006
+sounds an open string on 3 of its 295 notes (all G2): 2 cross down away from it, 1 up. The
+D minor seed 1006 sounds one on 62 (G2 8, D3 27, A3 27): 15 go on along the same string (the
+finger stops it: no ring), 8 cross up (they ring today), **39 cross down**. Every note is a
+sixteenth but the last. So rule (1) adds 2 rings to the F minor and 39 to the D minor (A3 20,
+D3 15, G2 4) — the D minor's ring rate from 3.9 to 5.5 a bar. At the performance (`.human.mid`)
+the two ring 93 and 98 notes today, every one of them upward.
+
+*What an open string does that a stopped one does not* (the Philharmonia takes,
+`P:\Philharmonia\Cello`, 741 files; RMS envelope over 10 ms at a 5 ms hop, the bow's end taken as
+the last frame within 6 dB of the peak, the decay fitted from the last crossing of peak −10 dB to
+that of peak −30 dB). Open strings decay at a median **63 dB/s** (T60 0.95 s; C2 0.93, G2 0.75,
+D3 1.67, A3 0.98 s), stopped notes up to D4 at **104 dB/s** (T60 0.58 s): no fingertip damps an
+open string, so it rings **1.65 times longer**, in every length the library recorded (0.25 s
+bow 67 vs 104 dB/s, 0.5 s 70 vs 118, 1 s 63 vs 104, 1.5 s 31 vs 104). A short-bow open D3
+holds −9 to −12 dB of ring for half a second after the bow has left it.
+
+*What the unbowed strings do.* A stopped note whose harmonic lands on an open string's makes that
+string ring, and the takes carry it: matched against the SAME harmonic of their stopped
+neighbours (±1, ±2 semitones, 4096-point spectra at a 512 hop, 0.05-0.35 s after the bow), the
+low-order coincidences decay slower in **6 of 7** cases. The clean ones are a stopped note's 2nd
+or 3rd harmonic on an open string's fundamental (D2 → the D and A strings, A2 → the A string):
+0.35 s after the bow the coincident partial still sits **16-23 dB under the note's peak**, where
+the neighbours' same partial has fallen to 31-37 dB under, and it decays at 20-25 dB/s against
+their 46-72. Two consequences. The recordings already hold each note's OWN sympathetic answer —
+but only inside that note, and the render cuts every note with a 0.4 s release (`ampeg_release`),
+so what no sample can carry is the answer outlasting the note that woke it, under the next ones.
+And 16-23 dB under the note is how loud the real instrument's answer is at its strongest: the
+ceiling for "subtle", not the target.
+
+**The design.**
+
+(1) *The ring either way.* A note on an open string holds for the instrument's `string_ring`
+(1.5, unchanged) when the next note is on ANY other string; a stopped note keeps the upward-only
+rule; a note followed along its own string keeps its label's fill. No longer fill for an open
+string: the ring holds the sample, and the Philharmonia take's own recording carries the open
+string's longer tail (above), so the extra length comes from the recording, not a number. Why a
+downward ring, vetoed on 2026-09-18, is right here: an open string is the one string no finger
+damps (measured, 1.65x), and the chorus that made the veto (two sustained upper notes a few cents
+apart, VPO's `pitch_random=12`, a per-channel bend) is gone — the Philharmonia patch tunes no
+sample and the temperament is in the patch (#0469). Stopped notes crossing down stay dry, which is
+what the veto was about. **Open strings only is the violin family's parameter** (an unfretted
+fingerboard: a stopped note is damped by the fingertip); a fretted viol stops at a fret, which
+terminates the string as the nut does, so there `every_note` rings either way. The parameter is
+authored per instrument mix (`ring_either_way`), today only the cello's.
+
+(2) *The resonator bank.* One comb filter per open string, fed by the instrument's own sound on
+its track (after the sampler, before the room): a delay of one period of that string, fed back
+through a one-pole lowpass, so it answers every harmonic of the string and lets its high partials
+die first — a string, not a metallic comb. Each string is tuned to the pitch the render plays for
+that key: `publisher.patch_intonation_reading.declared_hz`, the tempered offset at the host's
+reference pitch — C2 62.110, G2 92.849, D3 138.803, A3 207.500 Hz in Werckmeister III at
+A4 = 415 — with the loop's lowpass phase delay taken out of the delay line, so the fundamental
+is exact (the lowpass leaves the upper harmonics a fraction of a cent sharp, which real strings
+are too). It is a JSFX, `src/publisher/fx_sources/jsfx/sympathetic_strings.jsfx`: plain text in the
+repo, its parameters written by the render into the voice track's FX chain (REAPER loads a JSFX
+only from its own `Effects` folder — an absolute path hangs a headless render on a dialog,
+measured 2026-09-29 — so the render installs the committed file at `<REAPER resource>\Effects\
+serenda\` and refuses if the copy there differs). Up to six strings (the viols have six).
+
+Three numbers, all per instrument in its mix, and what **subtle and short** means as numbers:
+
+| | cello | why |
+|---|---|---|
+| `decay_s` — T60 at a string's fundamental | **1.0 s** | the open strings' measured free decay (median 0.95 s); the recordings' sympathetic partials ring 2.4-3 s — deliberately shorter: *short* |
+| `decay_high_s` at `decay_high_hz` | **0.25 s at 2 kHz** | the upper partials die first, as the stopped notes' do (0.3-0.5 s from D4 up) |
+| `level_db` — a steady partial exactly on a string's fundamental is answered this far under itself | **−24 dB** | chosen so the bound below holds with room |
+
+**Subtle, by measurement:** in every half second of the piece the resonance stays at least
+**20 dB under the note** (the real answer's strongest, 16-23 dB, is the ceiling), and it dies
+60 dB within **1.0 s** of the last note that woke it. On the dry renders of both 1006 pieces,
+simulated with the same difference equation before anything was built: D minor RMS −27.9 dB under
+the direct, half-second windows median −28.3, 95th percentile −22.6, loudest −20.9; F minor
+−28.9 / −31.6 / −23.1 / −20.3. (At −20 dB the loudest windows reach −16.9 and −16.3: not subtle.
+A shorter decay at the same level is louder, −25.9 RMS at 0.6 s, because its input coupling must
+rise.) The stopped string's own resonator is not silenced while its string is played (the JSFX
+sees audio, not which string plays): a note stopped a few semitones above an open string meets
+that string's harmonics only at high order, where the answer is tens of dB lower still.
+
+**The switch.** `open_strings.enabled` in `data/humanisation/mix/<instrument>.yaml`, one per
+instrument, beside the parameters. It lands **off for every instrument**, the cello included, so
+master sounds as it did until the operator has heard it; the render for his ear was made with the
+cello's switch on. The resonator is part of what a certificate measures (it sits after the
+sampler), so the temperament certificate keys it when it is on: turning an instrument on stales
+the certificate of every consort holding it, and the render refuses naming
+`tools\certify_temperament.py --consort <name>` until it is re-measured.
+
+**Predictions, written before the build:**
+
+- P1. Switch off: the F minor 1006 `.human.mid`, its render project and its FLAC are
+  byte-identical to master's; the certificates stay current.
+- P2. Switch on: the `.note` does not move; the F minor rings 95 notes (93 + the two G2s, bars 2
+  and 24), the D minor 137 (98 + 39), and every added ring starts on an open string.
+- P3. Switch on, the same `.human.mid` rendered dry with and without the resonator: the
+  difference is the resonance alone (REAPER renders this patch bit-identically, measured), and it
+  matches the simulation's numbers within 0.5 dB — the JSFX is the simulated filter.
+- P4. `cello_solo` re-certified with the resonator in its chain still certifies, every band's
+  slope within 0.01 of the resonator-free certificate's.
+
+### 8.3 What the render showed (2026-09-29)
+
+Every prediction held; nothing surprised.
+
+- **P1 held.** Switched off, the F minor 1006 composed from this checkout and from a `git archive`
+  of master gave the same `.note`, `.mid` and `.human.mid` byte for byte (and the `.human.mid` is
+  the published 009's), the same FLAC bit for bit, and render projects differing only in the
+  absolute path of the room's impulse response, which names the checkout that ran it (#0470). No
+  effect was installed into REAPER, and every certificate stayed current.
+- **P2 held.** Switched on, both `.note` files are unchanged; the F minor rings 95 notes, the
+  D minor 137 (+2 and +39, every added ring leaving an open string downward), and the only note
+  events that move are those 41 note-offs. The dynamic curve is sampled over every note's sounding
+  span (`exordium_ccrender._dynamic_cc_points`), so where a ring now spans a grid point the same
+  curve gains a breakpoint there (F minor +2, D minor +9) -- the curve itself is untouched.
+- **P3 held exactly.** Rendered dry with and without the bank, the difference IS the simulated
+  filter: its residual against the simulation is −85 dB (D minor) and −84 dB (F minor), float
+  precision. D minor: RMS −27.95 dB under the note; half-second windows median −28.3, 95th
+  percentile −22.6, loudest −20.9. F minor: −28.90 / −31.6 / −23.1 / −20.3. After the last note it
+  falls 60 dB in 0.96 s and 0.76 s. Each string answers exactly at its fundamental (0.00 cents,
+  −24.0 dB, from the filter's response) and at most +0.66 cents sharp at the 8th harmonic (the A
+  string; +0.15 on the C string). The same D minor through the room, loudness-normalised, differs
+  from its bank-free render by −30.1 dB.
+- **P4 held.** `cello_solo` re-certified with the bank in its chain: CERTIFIED, the four bands'
+  slopes 0.9931, 0.9988, 0.9952, 0.9982 against 1.0008, 0.9993, 0.9984, 0.9964 without it — the
+  largest move 0.0077, in the band holding the C and G strings. That certificate is not kept:
+  master's cello is off, so its certificates are the bank-free ones, and turning the cello on means
+  re-certifying (runbook §3).
+
+The render for his ear, with the cello switched on: the D minor seed 1006, the piece published as
+009, same notes, delivered alone to `d:\downloads\serenda\OURS_cello_open_strings_Dm_1006\`. Bob
+reads notes, and no note moved: whether the rings and the answer are subtle enough is the
+operator's ear, and it stays off on master until he says yes.
+
 ---
 
 ## 9. The isolation rig (auditioning a voice solo)
@@ -506,6 +651,11 @@ Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads
   **negative track delay** for attack latency, and **ride-not-draw** jitter (a
   render-time RNG draw is sanctioned here — the A005 exception) are all available
   and untried.
+- **The open strings of the other bowed instruments** (§8.2) — the machinery is general, and only
+  the cello's block is authored (off, awaiting his ear). The violin is next, *"with special
+  care"*: its V1 preludes were released by his ear, so its numbers are measured on its own samples
+  (VPO, whose `pitch_random` the §8.1 veto was about) before anything is switched on. Then the
+  viola and the viols (`ring_either_way: every_note`, fretted).
 - **The quartet** — no string-quartet consort exists yet. Its fx_sources already load
   switch-keyed patches (the viola VPO `-KS-C2`; the cello the Philharmonia patch, switch keys
   24/25, since 2026-09-28), so what a full string consort needs is its consort file and the ear.

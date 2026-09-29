@@ -20,7 +20,11 @@ render.
 - `instrument_mix.py` — how one instrument articulates, and the MIDI dialect its patch speaks
   (a required `target:` and its own `keyswitch:` map; 2026-09-29).
 - `mix_string_ring.py` — the string set a bowed instrument's render reads: where the bow
-  crosses UP, so the lower string it leaves can ring under the next note.
+  crosses UP, so the lower string it leaves can ring under the next note -- and, with the
+  instrument's open strings switched on, where it leaves a string nothing damps either way.
+- `mix_open_strings.py` — an instrument mix's `open_strings` block (2026-09-29): the
+  per-instrument switch, which notes ring either way (`open_strings` / `every_note`), and the
+  sympathetic resonator bank's decay and level.
 
 **Resolution**
 

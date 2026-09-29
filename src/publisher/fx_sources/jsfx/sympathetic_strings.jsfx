@@ -1,0 +1,100 @@
+desc:Serenda sympathetic strings (tuned resonators for an instrument's open strings)
+//tags: serenda resonator strings
+//author: Serenda -- the render installs this file; never edit an installed copy
+//
+// The strings nobody is bowing answer the ones that are. One feedback comb per open string:
+// a delay of one period of that string, fed back through a one-pole lowpass, so it answers
+// every harmonic of the string and lets its upper partials die first -- a string, not a
+// metallic comb. The render (tools/reaper_render.py, publisher.sympathetic_strings) writes
+// every slider: each string's pitch as the render plays that key, and the instrument mix's
+// decay and level. Design and measurements: docs/Tier5_Guides/bowed_string_dynamics.md 8.2.
+//
+// A string is tuned exactly at its fundamental: the lowpass's phase delay there is taken out
+// of the delay line. `level` is how far below itself a steady partial lying exactly on a
+// string's fundamental is answered; the answer is added to the instrument's own sound.
+
+slider1:0<0,4000,0.000001>-String 1 (Hz, 0 = none)
+slider2:0<0,4000,0.000001>-String 2 (Hz, 0 = none)
+slider3:0<0,4000,0.000001>-String 3 (Hz, 0 = none)
+slider4:0<0,4000,0.000001>-String 4 (Hz, 0 = none)
+slider5:0<0,4000,0.000001>-String 5 (Hz, 0 = none)
+slider6:0<0,4000,0.000001>-String 6 (Hz, 0 = none)
+slider7:1<0.01,10,0.000001>-T60 at a string's fundamental (s)
+slider8:0.25<0.01,10,0.000001>-T60 at the reference frequency (s)
+slider9:2000<20,20000,0.000001>-Reference frequency (Hz)
+slider10:-24<-120,0,0.000001>-Level re a steady partial on a string's fundamental (dB)
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+NSTR = 6;
+LINE = 16384;                // one line per string: a period of 34 Hz at 192 kHz fits
+lines = 0;                   // string i's delay line starts at lines + i * LINE
+freq = lines + NSTR * LINE;  // per-string state follows the lines
+dly = freq + NSTR;
+fb = dly + NSTR;
+pole = fb + NSTR;
+inp = pole + NSTR;
+lp = inp + NSTR;
+want = lp + NSTR;            // the pitches the sliders ask for
+memset(0, 0, want + NSTR);
+wpos = 0;
+
+@slider
+want[0] = slider1; want[1] = slider2; want[2] = slider3;
+want[3] = slider4; want[4] = slider5; want[5] = slider6;
+i = 0;
+loop(NSTR,
+  f = want[i];
+  // A string the render leaves at 0, or one whose period does not fit, is silent.
+  (f > 0 && f < 0.45 * srate && srate / f < LINE - 2) ? (
+    w0 = 2 * $pi * f / srate;
+    wr = 2 * $pi * min(slider9, 0.45 * srate) / srate;
+    g1 = 10 ^ (-3 / (f * slider7));           // loop gain per period at the fundamental
+    gr = 10 ^ (-3 / (f * slider8));           // and at the reference frequency
+    r = sqr(gr / g1);
+    c0 = cos(w0);
+    cr = cos(wr);
+    b = c0 - r * cr;
+    disc = b * b - sqr(1 - r);
+    a = (r < 1 && disc > 0) ? (b - sqrt(disc)) / (1 - r) : 0;
+    h0 = (1 - a) / sqrt(1 - 2 * a * c0 + a * a);
+    freq[i] = f;
+    fb[i] = g1 / h0;
+    pole[i] = a;
+    dly[i] = srate / f - atan2(a * sin(w0), 1 - a * c0) / w0;
+    inp[i] = 10 ^ (slider10 / 20) * (1 - g1);
+  ) : (
+    freq[i] = 0;
+  );
+  i += 1;
+);
+
+@sample
+x = 0.5 * (spl0 + spl1);
+wet = 0;
+i = 0;
+loop(NSTR,
+  freq[i] > 0 ? (
+    base = lines + i * LINE;
+    rd = wpos - dly[i];
+    rd < 0 ? rd += LINE;
+    i0 = floor(rd);
+    fr = rd - i0;
+    i1 = i0 + 1;
+    i1 >= LINE ? i1 = 0;
+    yd = base[i0] * (1 - fr) + base[i1] * fr;
+    lp[i] = (1 - pole[i]) * yd + pole[i] * lp[i];
+    y = inp[i] * x + fb[i] * lp[i];
+    base[wpos] = y;
+    wet += y;
+  );
+  i += 1;
+);
+wpos += 1;
+wpos >= LINE ? wpos = 0;
+spl0 += wet;
+spl1 += wet;

@@ -50,6 +50,7 @@ Format basis: REAPER 7 .rpp text format and the `-renderproject` CLI (verified 2
 import argparse
 import base64
 import logging
+import os
 import struct
 import subprocess
 import sys
@@ -64,6 +65,8 @@ from publisher.reaper_hidden_desktop import run_on_hidden_desktop
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.rpp_sforzando import Remap, repoint_text
+from publisher.sympathetic_strings import (
+    JSFX_NAME, install_jsfx, reaper_effects_dir, resonance_key, resonance_sliders, slider_line)
 from publisher.temperament import (
     Temperament, assert_tuned_patch, load_temperament, write_tuned_patch,
 )
@@ -630,6 +633,37 @@ def _voice_prototype(rpp: Path, temperament: Temperament | None, cache: dict[Pat
     return cache[rpp]
 
 
+def voice_resonance(mix, host: "ReaperHost") -> tuple[float, ...] | None:
+    """The sympathetic resonator bank's sliders for a voice whose instrument has its open strings
+    switched on (``mix.mix_open_strings``), or None: the bank exists only then
+    (docs/Tier5_Guides/bowed_string_dynamics.md 8.2). Tuned to the DECLARED temperament whichever
+    patch the voice loads, so a certificate's library-patch twin carries the same bank."""
+    ring = mix.string_ring
+    resonance = None if ring is None else ring.resonance()
+    if resonance is None:
+        return None
+    return resonance_sliders(open_midis=[midi for _name, midi in ring.geometry.strings],
+                             resonance=resonance, temperament=host_temperament(host),
+                             reference_hz=host.tuning.reference_hz)
+
+
+def _with_resonance(prototype: Node, sliders: tuple[float, ...] | None, host: "ReaperHost") -> Node:
+    """*prototype* with the resonator bank appended to its FX chain, after the sampler, and the
+    bank installed where REAPER loads it -- or the prototype itself when the voice has none."""
+    if sliders is None:
+        return prototype
+    install_jsfx(reaper_effects_dir(Path(host.executable), os.environ.get("APPDATA")))
+    track: Node = _clone(prototype)
+    chains: list[Node] = _child_nodes(track, "FXCHAIN")
+    assert len(chains) == 1, f"a voice track needs exactly one <FXCHAIN> for its bank, found {len(chains)}"
+    chains[0].children.extend([
+        "      BYPASS 0 0 0",
+        Node(header=f'      <JS "{JSFX_NAME}" ""', children=[f"        {slider_line(sliders)}"],
+             close="      >"),
+        "      FLOATPOS 0 0 0 0", "      WAK 0 0"])
+    return track
+
+
 def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
     """The 0-based consort indices a render plays: every voice, or the one --voice names."""
     indices: list[int] = (list(range(voice_count)) if only_voice is None
@@ -692,7 +726,9 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
             f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
         specs.append(VoiceTrackSpec(
-            prototype=_voice_prototype(rpp, temperament, cache), voice=voice_midis[i],
+            prototype=_with_resonance(_voice_prototype(rpp, temperament, cache),
+                                      voice_resonance(consort_mix.mixes[i], host), host),
+            voice=voice_midis[i],
             pan=consort_mix.pans[i], send=consort_mix.sends[i],
             level_db=consort_mix.levels[i], name=f"Voice {i + 1}"))
     base_path: Path = _resolve_fx(
@@ -769,11 +805,13 @@ def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
                 temperament: Temperament) -> dict:
     """The key a render of *consort_name* needs its temperament certificate to have been measured
     under (publisher.certificate_key, #0412): each voice's index, mix, fx_source, patch files and
-    compass, and the declared tuning."""
+    compass, its resonator bank while its open strings are switched on, and the declared tuning."""
     slots: list[VoiceSlot] = [
         VoiceSlot(index=i, mix=mix.name, instrument=binding.instruments[i],
                   fx_source=host.fx_source_for(mix.name, consort_name),
-                  fx_path=_resolve_fx(host.fx_source_for(mix.name, consort_name)))
+                  fx_path=_resolve_fx(host.fx_source_for(mix.name, consort_name)),
+                  resonance=None if (sliders := voice_resonance(mix, host)) is None
+                  else resonance_key(sliders))
         for i, mix in enumerate(consort_mix.mixes)]
     return certificate_key(slots=slots, scale=host.tuning.scale,
                            scale_path=host.tuning.scale_path(), tonic=host.tuning.tonic,

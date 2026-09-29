@@ -50,7 +50,31 @@ StringRing = frozen dataclass (mix.mix_string_ring):
     instrument:     str               # the mix stem, whose instrument file holds the strings
     fill:           Fraction          # > 1 and <= MAX_FILL; the fill on an UPWARD crossing
     geometry:       StringGeometry    # the instrument's own string set
+    open_strings:   OpenStrings | None  # the `open_strings` block; None = the mix authors none
+
+OpenStrings = frozen dataclass (mix.mix_open_strings, 2026-09-29):
+    enabled:         bool             # THE PER-INSTRUMENT SWITCH; off = the block changes nothing
+    ring_either_way: str              # open_strings (unfretted) | every_note (fretted)
+    resonance:       SympatheticResonance
+
+SympatheticResonance = frozen dataclass (mix.mix_open_strings):
+    decay_s:        float             # T60 at a string's fundamental, 0.01..10 s
+    decay_high_s:   float             # T60 at decay_high_hz, 0.01..decay_s
+    decay_high_hz:  float             # 20..20000 Hz
+    level_db:       float             # a steady partial ON a string's fundamental is answered
+                                      # this far under itself; -120 <= level_db < 0
 ```
+
+**The open strings** (`open_strings`, the operator's queue of 2026-09-28, built 2026-09-29;
+`docs/Tier5_Guides/bowed_string_dynamics.md` §8.2 holds the measurements). Switched on, two
+things change, both from the instrument's own string set: a note on a string NOTHING DAMPS rings at
+`string_ring` whichever way the bow crosses away from it (`ring_either_way: open_strings` -- an open
+string on an unfretted fingerboard, the fingertip damping a stopped note, which keeps the upward-only
+rule; `every_note` -- any note of a fretted instrument, the fret terminating the string as the nut
+does), and the render adds a sympathetic resonator bank on the voice's track (§5.7). Every
+instrument's switch lands OFF and is turned on only after the operator has heard that instrument
+with it (the cello first; the violin later, with special care); a switched-off block changes no
+byte of any render.
 
 **The ring of the string the bow leaves** (`string_ring`, operator ear 2026-09-18: *"i
 don't hear the bow changing strings when playing broken chords"*). A bowed note does not
@@ -111,6 +135,13 @@ mixes carry its legato, staccato and default numbers.
   loaded as one `StringRing` that carries its string set, and a `string_ring` on a mix stem whose instrument
   declares no `strings` actuator throws naming the file it looked for (it would ring
   nothing, silently).
+- (2026-09-29) `open_strings`, when authored, requires `string_ring` (the open strings ring for the
+  string's own length) and holds exactly `enabled`, `ring_either_way`, `resonance`; `enabled` is a
+  bool (the switch is never a default), `ring_either_way` one of `open_strings` / `every_note`,
+  `resonance` exactly its four numbers inside the resonator's slider ranges above (REAPER would
+  clamp a value outside them without a word) with `decay_high_s <= decay_s` and `level_db < 0`,
+  and the instrument has at most `SYMPATHETIC_STRING_SLOTS` (6) strings. Fixtures:
+  `tests/open_strings_test.py`.
 - a missing `by_label` entry for a label ⇒ `default_fill` (not an error — the
   instrument simply does not distinguish that label).
 - (2026-09-29) `target:` is REQUIRED, a `data/humanisation/targets/` stem; a missing or empty
@@ -326,8 +357,9 @@ one authority each:
    `reference_hz`* — `publisher.temperament_certificate.assert_certified`: the consort's
    certificate `data/tuning/certificates/<consort>.yaml` must exist, must have been measured
    under the current key (`publisher.certificate_key`: per voice its index, mix, fx_source hash,
-   the hashes of every SFZ file its tuned patch copy loads, and its sounding compass — the instrument's
-   compass cut to the keys the patch has samples for; per consort the scale's hash, tonic,
+   the hashes of every SFZ file its tuned patch copy loads, its sounding compass — the instrument's
+   compass cut to the keys the patch has samples for — and, while its instrument's open strings are
+   switched on, its resonator bank (the JSFX's hash and every slider, §5.7); per consort the scale's hash, tonic,
    `reference_hz` and the 12 offsets), and must pass the rule on its
    stored measurements: every band's slope within 0.25 of 1 by three standard errors with its
    per-key means within a quarter of the offsets' RMS of that line, and every voice's A4 within
@@ -575,7 +607,9 @@ nothing, whatever its neighbours speak.
   (`mix.mix_string_ring`), not from the label. A DUCKed voice does not take it: the
   duck's override REPLACES the instrument's table entire (below), because a follower's
   length is the mix's business. One string, a hand shift and a crossing down keep the
-  label's fill;
+  label's fill -- except, with the instrument's `open_strings` switched on (§1), a crossing
+  down off a string nothing damps (an open string; on a fretted instrument any note), which
+  rings too;
 - LEAD: a `staccato` note adds `velocity_boost`; DUCK: every note trims
   `velocity_trim` (§4.4);
 - the "leave a note already followed by a real rest" rule reads the WRITTEN score
@@ -794,6 +828,33 @@ asked every voice alike for a moving CC1 and so had to be lifted, by flag, for e
   measurement MIDI (`tools/measure_key_evenness.py --scale-mid`): it waives the moving-CC and
   arm-presence rules, never a foreign arm or the patch rule, and no code path passes it.
 
+### 5.7 The sympathetic resonator bank (2026-09-29)
+
+A voice whose instrument mix has its `open_strings` switched on (§1) gets a resonator bank as the
+LAST effect of its track's FX chain, after the sampler and before the room send:
+`src/publisher/fx_sources/jsfx/sympathetic_strings.jsfx`, one feedback comb per open string (a
+delay of one period through a one-pole lowpass, so it answers every harmonic and its upper partials
+die first), added to the voice's own sound (`reaper_render._with_resonance`). The render writes its
+sliders (`publisher.sympathetic_strings.resonance_sliders`): each open string of the instrument's
+own string set at the pitch the render plays that key -- `patch_intonation_reading.declared_hz`,
+the temperament's offset at `reference_hz`, tuned exactly at the fundamental (the loop lowpass's
+phase delay is taken out of the delay line) -- then the mix's `decay_s`, `decay_high_s`,
+`decay_high_hz` and `level_db`. It is tuned to the DECLARED temperament whichever patch the voice
+loads, so a certificate's library-patch twin carries the same bank.
+
+- REAPER loads a JSFX only from its own resource folder's `Effects` (an absolute path in the
+  project hangs a headless render on a dialog, measured 2026-09-29), so the render installs the
+  committed file at `Effects/serenda/sympathetic_strings.jsfx` -- beside `reaper.exe` for a
+  portable install, else under `%APPDATA%/REAPER/` -- rewriting any copy that differs and refusing
+  unless the copy then equals it (`install_jsfx`). `.gitattributes` pins `*.jsfx` to LF, and the
+  certificate key hashes that form.
+- The bank is keyed into the temperament certificate while it is on (§3); with it off the key is
+  exactly the key before the bank existed, so no certificate goes stale until an instrument is
+  switched on. A voice with no bank keeps its prototype node itself: a switched-off render writes
+  the project it wrote before.
+- Fixtures: `tests/open_strings_test.py` (the sliders, the install, the key's pinned form) and
+  `tests/reaper_render_test.py` (the bank after the sampler only when switched on).
+
 ---
 
 ## 6. Determinism
@@ -813,7 +874,10 @@ past the engraving boundary like the rest of the performance layer (design §7).
    unknown label key; any unknown top-level key, the retired `rest_threshold` among them; a
    `fill_for` / `boost_for` label outside `ARTICULATION_LABELS`; a `string_ring: 0.9` (at
    or below 1 it rings nothing) and a `string_ring` on a stem whose instrument file
-   declares no `strings` actuator. Accepts a fill of exactly `1.0`, a connection fill
+   declares no `strings` actuator; an `open_strings` block with no `string_ring`, a missing or
+   extra key, a non-bool switch, an unknown `ring_either_way`, a resonance number that is not a
+   number or lies outside its slider range, `decay_high_s > decay_s`, `level_db >= 0`, and more
+   than six strings (`tests/open_strings_test.py`). Accepts a fill of exactly `1.0`, a connection fill
    above it (the #0382 cap was lifted 2026-09-17), and every shipped
    `data/humanisation/mix/*.yaml`.
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a

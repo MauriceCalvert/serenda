@@ -8,6 +8,12 @@ It is the ring UNDER the line only: ringing every crossing, the upper strings' o
 on top of the music and beat against it, which the same ear heard at once as mushy and
 electronic (`playability_string_geometry.string_left_ringing` holds the reasons).
 
+The one exception is a string NOTHING DAMPS (2026-09-29, the operator's queue of 2026-09-28): an
+open string -- or any note of a fretted instrument -- rings whichever way the bow leaves it, when
+the instrument's `open_strings` block is switched on (`mix.mix_open_strings`; switched off for
+every instrument until the operator has heard it). The same block carries the sympathetic
+resonance of the strings nobody bows, which the render adds on the voice's track.
+
 The render says so with a played-length `fill` above 1 on a crossing
 (`exordium_played_length._voice_fill`, render_mix.md section 5.1). The ring is the one fill the
 performance's shaping never scales: it is the string's physics, not the bow. Which pairs cross is not a render
@@ -18,10 +24,12 @@ that already exists (A007).
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import INSTRUMENTS_DIR, MAX_FILL
+from common.constants import INSTRUMENTS_DIR, MAX_FILL, SYMPATHETIC_STRING_SLOTS
+from mix.mix_open_strings import RING_EVERY_NOTE, OpenStrings, SympatheticResonance
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
-from playability.playability_string_geometry import StringGeometry, string_left_ringing
+from playability.playability_string_geometry import (
+    StringGeometry, string_left_ringing, string_left_ringing_either_way)
 
 _STRINGS_METHOD: str = "strings"
 
@@ -29,11 +37,13 @@ _STRINGS_METHOD: str = "strings"
 @dataclass(frozen=True)
 class StringRing:
     """One bowed instrument's ring: how long a note the bow crosses away from goes on
-    sounding, and the string set that decides which pairs are crossings."""
+    sounding, the string set that decides which pairs are crossings, and its open-string
+    block (None when the mix authors none)."""
 
     instrument: str
     fill: Fraction
     geometry: StringGeometry
+    open_strings: OpenStrings | None
 
     def __post_init__(self) -> None:
         assert 1 < self.fill <= MAX_FILL, (
@@ -42,23 +52,45 @@ class StringRing:
             f"definition sounds INTO the next note; at or below 1 the note stops at the "
             f"next onset and rings nothing"
         )
+        assert self.open_strings is None or len(self.geometry.strings) <= SYMPATHETIC_STRING_SLOTS, (
+            f"instrument mix {self.instrument!r}: open_strings needs at most "
+            f"{SYMPATHETIC_STRING_SLOTS} strings (the resonator bank's), but the instrument has "
+            f"{len(self.geometry.strings)}")
+
+    def _switched_on(self) -> OpenStrings | None:
+        return self.open_strings if self.open_strings is not None and self.open_strings.enabled else None
 
     def fill_into(self, *, first: int, second: int, otherwise: Fraction) -> Fraction:
         """The played-length fill for a note at pitch *first* whose successor is *second*:
-        this ring where the bow crosses UP and leaves that string sounding UNDER the line,
-        else *otherwise* (the note's own label fill). `string_left_ringing` owns the three
-        cases that do not ring -- one string, a hand shift, and a crossing down."""
-        if not string_left_ringing(first=first, second=second, geometry=self.geometry):
-            return otherwise
-        return self.fill
+        this ring where the bow crosses UP and leaves that string sounding UNDER the line -- or,
+        with the open strings switched on, where it leaves a string nothing damps in either
+        direction -- else *otherwise* (the note's own label fill)."""
+        on: OpenStrings | None = self._switched_on()
+        if string_left_ringing(first=first, second=second, geometry=self.geometry) or (
+                on is not None and string_left_ringing_either_way(
+                    first, second, self.geometry, every_note=on.ring_either_way == RING_EVERY_NOTE)):
+            return self.fill
+        return otherwise
+
+    def resonance(self) -> SympatheticResonance | None:
+        """The sympathetic resonator bank the render adds on this instrument's track, or None
+        when its open strings are not switched on."""
+        on: OpenStrings | None = self._switched_on()
+        return None if on is None else on.resonance
 
 
-def build_string_ring(fill: Fraction | None, instrument: str) -> StringRing | None:
+def build_string_ring(fill: Fraction | None, instrument: str,
+                      open_strings: OpenStrings | None) -> StringRing | None:
     """The bowed ring *instrument*'s mix authors, or None when it authors no `string_ring`
     -- every plucked, struck and blown instrument, which ring nothing behind them. The
     string set comes from the instrument's own playability file; an instrument that
-    declares none is refused rather than left silently ringing nothing."""
+    declares none is refused rather than left silently ringing nothing, and so is an
+    `open_strings` block with no ring to lengthen."""
     if fill is None:
+        assert open_strings is None, (
+            f"instrument mix {instrument!r} authors open_strings but no string_ring: the open "
+            f"strings ring for the string's own length, so author string_ring too (or drop "
+            f"open_strings -- a plucked, struck or blown instrument has neither)")
         return None
     path = INSTRUMENTS_DIR / f"{instrument}.yaml"
     assert path.exists(), (
@@ -76,4 +108,5 @@ def build_string_ring(fill: Fraction | None, instrument: str) -> StringRing | No
         f"{len(geometries)} actuator(s) with `reach.method: {_STRINGS_METHOD}`; a ring needs "
         f"exactly one string set to decide which pairs cross"
     )
-    return StringRing(instrument=instrument, fill=fill, geometry=geometries[0])
+    return StringRing(instrument=instrument, fill=fill, geometry=geometries[0],
+                      open_strings=open_strings)

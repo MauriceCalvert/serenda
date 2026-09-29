@@ -556,3 +556,43 @@ def check_the_gate_refuses_a_project_loading_an_untuned_patch(tmp_path: Path) ->
         rr.assert_render_in_temperament(host=load_reaper_host(), consort_name="harpsichord",
                                         binding=binding, consort_mix=consort_mix,
                                         project=untuned, temperament=_werck3())
+
+
+def check_the_resonator_bank_follows_the_sampler_only_when_switched_on(tmp_path: Path) -> None:
+    """HOLD + MUST-REJECT (2026-09-29, bowed_string_dynamics.md 8.2): with no bank the voice's
+    prototype is returned as it is -- the same node, so a switched-off render is the render it was;
+    with one, a CLONE carries the bank as the last FX of its chain, after the sampler, with the
+    sliders on its one parameter line, the cached prototype untouched, and the committed JSFX
+    installed where that REAPER loads it (a portable install in tmp_path, never the real one)."""
+    import types
+    from publisher.sympathetic_strings import JSFX_NAME, JSFX_SOURCE
+    (tmp_path / "Effects").mkdir()
+    (tmp_path / "reaper.ini").write_text("", encoding="utf-8")
+    host = types.SimpleNamespace(executable=str(tmp_path / "reaper.exe"))
+    prototype = rr._first_track_of(rr.parse_rpp(_BASE))
+    before = rr.serialize(prototype)
+    assert rr._with_resonance(prototype, None, host) is prototype
+    sliders = (62.11, 92.849, 138.803, 207.5, 0.0, 0.0, 1.0, 0.25, 2000.0, -24.0)
+    track = rr._with_resonance(prototype, sliders, host)
+    assert rr.serialize(prototype) == before
+    lines = [line.strip() for line in rr.serialize(track)]
+    vst, js = lines.index(next(x for x in lines if x.startswith("<VST"))), lines.index(f'<JS "{JSFX_NAME}" ""')
+    assert vst < js and lines[js + 1].split()[:10] == [f"{v:.6f}" for v in sliders]
+    assert (tmp_path / "Effects" / JSFX_NAME).read_bytes() == JSFX_SOURCE.read_bytes()
+
+
+def check_a_voice_has_a_bank_exactly_when_its_open_strings_are_switched_on() -> None:
+    """HOLD: whatever the cello's switch reads, the render adds a bank exactly when it is on, and
+    never on an instrument with no strings to ring (a harpsichord)."""
+    import dataclasses
+    from mix.instrument_mix import load_instrument_mix
+    from mix.reaper_host import load_reaper_host
+    host = load_reaper_host()
+    cello = load_instrument_mix("cello")
+    ring = cello.string_ring
+    assert ring is not None and ring.open_strings is not None
+    for enabled in (False, True):
+        switched = dataclasses.replace(cello, string_ring=dataclasses.replace(
+            ring, open_strings=dataclasses.replace(ring.open_strings, enabled=enabled)))
+        assert (rr.voice_resonance(switched, host) is not None) is enabled
+    assert rr.voice_resonance(load_instrument_mix("harpsichord"), host) is None

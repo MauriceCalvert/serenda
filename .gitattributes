@@ -63,3 +63,9 @@ workflow/tools/lawcheck/pre-commit.sample  text eol=lf
 # CR in the shebang would make it an invalid interpreter path. Pin LF so the
 # installed copy runs regardless of a contributor's core.autocrlf.
 workflow/tools/git_hooks/post-commit  text eol=lf
+
+# The JSFX effects the render installs into REAPER (src/publisher/fx_sources/jsfx/): a temperament
+# certificate keys a voice's resonator bank on its source's hash (publisher.sympathetic_strings,
+# 2026-09-29), so every checkout must hold the same bytes -- the lesson of *.rpp above. Pin LF, the
+# form it was written and certified in; REAPER reads either.
+*.jsfx text eol=lf

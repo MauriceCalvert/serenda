@@ -140,3 +140,22 @@ def string_left_ringing(first: int, second: int, geometry: StringGeometry) -> bo
         every upward ring starts on the C, G or D string.
       - A leap along ONE string (a hand shift): the bow never left it."""
     return string_index(first, geometry) < string_index(second, geometry)
+
+
+def on_open_string(pitch: int, geometry: StringGeometry) -> bool:
+    """Is *pitch* one of the open strings -- sounded by the bow alone, no finger on it?"""
+    return any(pitch == open_midi for _name, open_midi in geometry.strings)
+
+
+def string_left_ringing_either_way(first: int, second: int, geometry: StringGeometry, *,
+                                   every_note: bool) -> bool:
+    """Does the note at *first* go on sounding under the note at *second* whichever way the bow
+    crosses? Only when the string it leaves is one NOTHING DAMPS (bowed_string_dynamics.md 8.2,
+    the operator's queue of 2026-09-28): on an unfretted fingerboard an OPEN string -- a stopped
+    one is damped by the fingertip, and keeps `string_left_ringing`'s upward-only rule -- and, on
+    a fretted instrument (*every_note*), any note, the fret terminating the string as the nut does.
+    Measured on the Philharmonia cello: open strings decay at 63 dB/s where stopped notes decay at
+    104. A pair on one string rings nothing: the finger stops the string the bow is sounding."""
+    if string_index(first, geometry) == string_index(second, geometry):
+        return False
+    return every_note or on_open_string(first, geometry)

@@ -13,7 +13,11 @@ Per voice:
 - **its sounding compass** -- the registers the probe certified: the instrument's compass, cut
   to the keys its patch has samples for (``publisher.sfz_keys``). A key outside it is either
   beyond the instrument, or silent in every render -- nothing to be in temperament. A wider
-  sounding compass is a register nobody measured.
+  sounding compass is a register nobody measured;
+- **its sympathetic resonator bank, while its instrument's open strings are switched on**
+  (``publisher.sympathetic_strings``, 2026-09-29): the bank sits after the sampler in the voice's
+  chain and sounds the open strings' pitches, so the probe measures through it. A voice with the
+  bank off keys exactly as it did before the bank existed.
 
 And for the consort: the scale file (hashed), its tonic, the declared reference pitch, and the 12
 offsets the scale gives -- the temperament as tuned.
@@ -41,12 +45,14 @@ _LF: bytes = b"\n"
 @dataclass(frozen=True)
 class VoiceSlot:
     """One consort voice as the render builds it: its index, its mix stem and compass
-    instrument, the fx_source path as ``reaper.yaml`` configures it, and that path resolved."""
+    instrument, the fx_source path as ``reaper.yaml`` configures it, that path resolved, and the
+    key of the resonator bank the render adds to its chain (None: it adds none)."""
     index: int
     mix: str
     instrument: str
     fx_source: str
     fx_path: Path
+    resonance: dict | None
 
 
 def instrument_compass(instrument: str) -> tuple[int, int]:
@@ -98,7 +104,8 @@ def _voice_key(slot: VoiceSlot, temperament: Temperament) -> dict:
             "compass": list(sounding_compass(slot.instrument, patches)),
             "fx_source": slot.fx_source, "fx_source_sha256": _checkout_sha256(slot.fx_path),
             "patches": [{"file": f.as_posix(), "sha256": _sha256(f)}
-                        for patch in patches for f in patch_files(patch)]}
+                        for patch in patches for f in patch_files(patch)],
+            **({} if slot.resonance is None else {"resonance": slot.resonance})}
 
 
 def _checked(slot: VoiceSlot) -> Path:

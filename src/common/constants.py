@@ -12,7 +12,7 @@ rationale.
 from common.constants_root import _ROOT, MINED_DIR
 
 from common.constants_render import (
-    SAMPLE_JUMP_DB, SAMPLE_READ_DECAYING_S, SAMPLE_READ_SUSTAINED_S,
+    SAMPLE_JUMP_DB, SAMPLE_READ_DECAYING_S, SAMPLE_READ_SUSTAINED_S, SYMPATHETIC_STRING_SLOTS,
 )
 
 from common.constants_duration import (
