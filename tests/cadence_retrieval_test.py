@@ -232,6 +232,19 @@ def check_figural_chromatic_final_is_fit() -> None:
     assert cr._no_unwarranted_chromatic(lines, mode="major", tonic_pc=0)
 
 
+def check_minor_final_keeps_its_own_raised_seventh() -> None:
+    """A minor final's raised 7th is the key's own tone (`grid_harmony_warrant.key_contract_licit`, the
+    contract the deployment gate reads too): B4 in C minor LEAPING to G4 is fit, no resolution needed."""
+    lines = _lines2(_entry(mode="minor", hi=[[0.0, 0.25, 71], [0.25, 0.25, 67], [0.5, 0.5, 72]]))
+    assert cr._no_unwarranted_chromatic(lines, mode="minor", tonic_pc=0)
+
+
+def check_minor_final_rejects_a_tone_of_none_of_its_forms() -> None:
+    """MUST REJECT in minor: C#5 (pc 1 in C minor, a tone of none of its scale forms) leaping to G4."""
+    lines = _lines2(_entry(mode="minor", hi=[[0.0, 0.25, 73], [0.25, 0.25, 67], [0.5, 0.5, 72]]))
+    assert not cr._no_unwarranted_chromatic(lines, mode="minor", tonic_pc=0)
+
+
 # --- STAMPABILITY (the 1/32 grid), falsified -------------------------------
 
 

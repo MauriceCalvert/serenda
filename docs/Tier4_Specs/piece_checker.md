@@ -217,6 +217,18 @@ secondary dominants), or the melodic-minor 6th in a slot that raises
 the 7th. Everything else is one fault per note, voices = the
 sounding voice.
 
+**Inside a retrieved span** (`retrieved_spans`, the bars a verbatim Bach
+final owns) a note is ALSO licit when it keeps the gesture's KEY CONTRACT
+in its slot's key (`theory.grid_harmony_warrant.key_contract_licit`): a tone
+of one of the key's scale forms -- in minor its raised 6th and 7th -- or one
+resolving by semitone to the next note of its line. L010's retrieved-gesture
+clause (2026-09-29): the slots over a retrieved final are a half-bar
+annotation that does not follow the gesture's harmony (BWV 945 sounds V6 on
+beat 2 of the planned iv half), so the grid alone refused Bach's own tones.
+Additive -- every warrant above still applies -- and falsifiable
+(`tests/piece_checker_test.py`: the same leading tone outside a retrieved
+span, and a tone outside the contract inside one, are both reported).
+
 Faults come back sorted by (onset, kind, voices) and are logged at
 INFO (L016). The caller decides what zero-hard-faults means for its
 gate; the checker only reports.

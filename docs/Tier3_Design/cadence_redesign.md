@@ -784,6 +784,52 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   passing leading tone is diatonic and the gap is silent. The cure is a decision about the E010 gate, so it is left
   to this close's owner: scope the warrant check to the same spans (the transplant's chromaticism is Bach's), or plan
   the close's slots from the retrieved notes.
+- **The chromatic warrant of a retrieved gesture (2026-09-29, lane dminor-close).** A screen of D-minor
+  duetti and inventions (seeds 1000-1019, the day the authentic frame landed) found 14 of 35 pieces carrying
+  an `unwarranted_chromatic` ERROR in the bar before the final, every one the same tone: BWV 945's
+  (E minor, the landing frame) bass C#3 at beat 2.75, the leading tone of the V6 Bach sounds on beat 2, which
+  the grid's half-bar annotation (`harmonic_planner_cadence._RETRIEVED_HALVES`: iv | V, V | i) files under
+  iv. The notes are Bach's, transposed correctly (-2, E minor to D minor); the annotation is not his harmony
+  (iv | V6 | i6 | V4-3 | i in his four voices). #0406 named this root and closed with no live seat left;
+  the authentic frame redirected D minor's walk onto BWV 945 and re-found it. It is not D minor's alone:
+  on master `1f2bd51e9` the same seeds carry it in 14 of the composed duetti and inventions of EVERY minor
+  key screened (Dm 14/35, Am 14/35, Em 14/34, Gm 14/35: seeds 1005-1008, 1011, 1013, 1019, all BWV 945 at
+  beat 2.75 of the iv half), 56 errors in all, and in none of C major's 38.
+
+  *Measured against Bach* (every drawable final, stamped in its own key against the annotation, through the
+  checker's own warrant): the two-voice vocabulary refuses **4 of 178** finals -- BWV 945, 995 (V6/5 on the
+  downbeat) and 877 (vii°7) an early dominant's leading tone, BWV 918 a melodic 6th in a descent, BWV 877
+  again a leading tone rising to the final tonic -- every refused tone Bach's own. The draw already certifies
+  a two-voice final by a KEY CONTRACT in its source key (a tone of the key's own scale forms, or a semitone
+  resolution in its line), and that contract admits all four; so the draw and the deployment gate were two
+  authorities on the same notes, disagreeing (L017). **Decision:** one statement of the contract
+  (`theory.grid_harmony_warrant.key_contract_licit`), read by the draw (`_no_unwarranted_chromatic`,
+  byte-identical) and by the checker, which ALSO admits a tone keeping it inside a retrieved span -- L010's
+  retrieved-gesture clause (laws.md). Additive (every grid and figural warrant still applies, so nothing is
+  newly refused) and falsifiable: 0 of 178 refused, while the same finals stamped in the wrong mode are still
+  refused in 104 of 178 (`tools/probe_retrieved_chromatic.py`, every composable metre). Checker-only: no note
+  moves (the final gate runs after the surface is composed; nothing upstream reads `retrieved_spans`). The
+  screen, before and after in one checkout (a `git archive` baseline): 177 pieces, every `.note` and `.mid`
+  byte-identical, `unwarranted_chromatic` 56 -> 0, error-clean 116 -> 170; the 7 errors left are
+  other kinds, identical on both sides (two `span_boundary` -- duetto Am/Gm 1013's one-bar subject holds its
+  last note over the answer's barline; two `literal_repeat` in Am 1014's episodes; three `range` -- duetto
+  C/1018, Dm/1009, Gm/1009, the Dm one an exchange panel seated an octave over its planned band).
+
+  *Not built, and why (the annotation half).* The slots over a retrieved final still do not state the
+  gesture's harmony, and two things read them wrongly still: the annotated score's numerals over the close,
+  and the N-voice closes' Picardy third. Measured with the clause in place, the three- and four-voice
+  vocabularies are still refused in **11 of 87** and **8 of 39** finals: 16 of those tones are a PICARDY third
+  (the major third at a minor final's resolution, which `finals_clausula.tonic_triad_pcs` admits for the
+  actuator-voices draw) that the retrieved resolution slot never declares -- `_retrieved_protos` passes no
+  `picardy_third`, where the template path takes it from `third_quality` (#0387) -- and three (BWV 789, 596
+  twice) open the gesture on a chromatic whose semitone neighbour is the body's last note. The Picardy cure is
+  the resolution slot reading the gesture's own final sonority; it changes only N-voice pieces, whose lane owns
+  them, and whether any live N-voice piece draws one is unmeasured. A TRUE annotation (the gesture's harmony per
+  beat, read off the stored verticals) is a larger design: the canon's reader
+  (`harmony_infer.implied_root`) is diatonic-only and reads BWV 945's V6 as ii°, `resolve_protos` never declares
+  a vii°'s leading tone, BWV 918's raised 6th needs the melodic ii, and the body's last slot draws its quality
+  against the first cadence slot (Q3's forward veto), so re-timing the annotation can move body notes -- an
+  ear-gated change, not a checker one.
 - **Prevention.** The walk is a generator the draw and `cadence/final_coverage.final_drawable`
   share; the brief resolver offers a piece only the metres whose final can be drawn for its mode,
   surface and voice count (`brief_resolver.md` Step 3b), and

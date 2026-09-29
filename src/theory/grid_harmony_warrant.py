@@ -2,15 +2,27 @@
 
 One statement of "a slot licenses this pitch", read by the piece checker (which reports a chromatic the
 slot does not license) and by the harmonic planner (which chooses an entry window's chord so that every
-chromatic the lines sound is licensed, #0462). Pure functions of a HarmonicSlot.
+chromatic the lines sound is licensed, #0462). Pure functions of a HarmonicSlot -- and, for L010's
+RETRIEVED-GESTURE clause, of a key (`key_contract_licit`): the one statement of the chromatic contract a
+verbatim Bach final is drawn by (cadence_retrieval) and held to again at the deployment gate (the piece
+checker), so the draw and the gate cannot disagree about it (L017, L030).
 """
 
 from common.domain import HarmonicSlot
 from theory.grid_harmony import natural_scale_pcs
+from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_MELODIC_ST, MINOR_SCALE_ST
 
 _PCS: int = 12
 _SUBMEDIANT_INDEX: int = 5
 _LEADING_TONE_INDEX: int = 6
+_SEMITONE: int = 1
+# The tones a key sounds by its OWN scale forms, relative to its tonic. Minor unions the natural and the
+# melodic forms (the harmonic form's raised 7th is the melodic form's too): its raised 6th and 7th are
+# the minor key's own tones, not chromatics borrowed from elsewhere.
+_KEY_FORMS: dict[str, frozenset[int]] = {
+    "major": frozenset(MAJOR_SCALE_ST),
+    "minor": frozenset(MINOR_SCALE_ST) | frozenset(MINOR_MELODIC_ST),
+}
 
 
 def natural_form(pc: int, slot: HarmonicSlot) -> int | None:
@@ -97,3 +109,23 @@ def pitch_is_licit(
     if pc in scale:
         return True
     return licit_raise_of(pc=pc, slot=slot, into_slot=into_slot) is not None
+
+
+def key_contract_licit(*, pitch: int, next_pitch: int | None, tonic_pc: int, mode: str) -> bool:
+    """A tone a RETRIEVED Bach gesture may carry in its own key: a tone of one of the key's own scale
+    forms (`_KEY_FORMS` -- in minor its raised 6th and 7th), or a chromatic that resolves by SEMITONE
+    to *next_pitch*, the next note of its line (Bach's figural chromatic, at any length). None for
+    the line's last note, which has nothing to resolve to.
+
+    This is L010's RETRIEVED-GESTURE clause (laws.md; cadence_redesign.md sec 11). The two-voice
+    draw certifies a Bach final by it in the final's SOURCE key (`cadence_retrieval`), and the piece
+    checker holds the deployed gesture to it again in the piece's key, because the grid over a
+    retrieved final is a half-bar functional annotation (`harmonic_planner_cadence`), not the
+    harmony the gesture sounds: against the annotation the checker refused 4 of the 178 drawable
+    two-voice finals, every refused tone Bach's own (an early dominant's leading tone, a melodic
+    6th, a leading tone rising to the final tonic), and 0 under this contract. It stays falsifiable:
+    a gesture stamped in the wrong mode is still refused in 104 of the 178 (`tools/probe_retrieved_chromatic.py`)."""
+    assert mode in _KEY_FORMS, f"key_contract_licit: mode must be one of {sorted(_KEY_FORMS)}, got {mode!r}"
+    if (pitch - tonic_pc) % _PCS in _KEY_FORMS[mode]:  # lawcheck: L028 pitch-class wrap
+        return True
+    return next_pitch is not None and abs(next_pitch - pitch) == _SEMITONE

@@ -152,7 +152,11 @@ def check_piece(
     a transplanted real-Bach gesture is not generated harmony to police
     (piece_checker_harmony._in_spans); unprepared_dissonance AND masked_resolution are
     scoped out for verticals/resolutions INTERNAL to a span (Bach's own spacing, seated
-    by a rigid transpose), but kept at the seam. Default () exempts nothing.
+    by a rigid transpose), but kept at the seam; exposed_second_over_sustain is scoped
+    out; and unwarranted_chromatic gains L010's retrieved-gesture warrant there (a tone
+    keeping the key contract the gesture's draw certified it by -- the grid over the span
+    is a half-bar annotation, not the gesture's harmony), every other warrant intact.
+    Default () exempts nothing.
     open_strings: per-voice open-string pitches of the body each voice rides
     (Scoring.voice_open_strings). The repeat-run law (#0491) reads it to tell a
     bariolage from a dead repeat, and the literal-repeat gate's P1 (D019,
@@ -233,6 +237,7 @@ def check_piece(
         faults.extend(_check_chromatic_warrant(
             by_voice=by_voice,
             harmonic_grid=harmonic_grid,
+            retrieved_spans=retrieved_spans,
         ))
         faults.extend(_check_cross_relations(
             by_voice=by_voice,

@@ -104,6 +104,7 @@ from cadence.finals_clausula import states_authentic_bass, tonic_triad_pcs
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
 from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
+from theory.grid_harmony_warrant import key_contract_licit
 from theory.metre import bar_length
 
 # The onset/duration grid the stored floats round to: musical durations are
@@ -224,31 +225,19 @@ def _lines_fit(lines: tuple) -> bool:
 
 
 def _no_unwarranted_chromatic(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
-    """False when a line carries a tone non-diatonic to the final's OWN key that does NOT resolve by
-    semitone within its line -- figural in the source's harmony but reading as `unwarranted_chromatic`
-    once the gesture is stamped against a piece's simpler cadence grid (#0310-class). Applied only to
-    the TWO-VOICE (bare-octave) draw, which keeps it byte-identical: a three-or-more-voice close is a
-    real Bach full-triad cadence whose cadential chromatics (a Picardy third, a raised 4 to the
-    dominant) are warranted, and the deployment gate exempts the retrieved-cadence span from the grid
-    chord checks anyway (driver_pipeline `retrieved_spans`). A minor final's raised 6/7 (melodic
-    minor) is diatonic-in-context and kept."""
-    from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
-    diatonic: frozenset[int] = frozenset(
-        MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    )
-    # Minor: the raised 6 and 7 (melodic-minor ascending) are idiomatic, not chromatic.
-    allowed: frozenset[int] = diatonic | (
-        frozenset({9, 11}) if mode == "minor" else frozenset()
-    )
-    for line in lines:
-        for i, (_o, _d, m) in enumerate(line):
-            rel: int = (m - tonic_pc) % 12  # lawcheck: L028 midi minus tonic pc, mod 12 = the note's pc relative to the tonic
-            if rel in allowed:
-                continue
-            if i + 1 < len(line) and abs(line[i + 1][2] - m) == 1:
-                continue  # figural: resolves by semitone
-            return False
-    return True
+    """False when a line carries a tone outside the final's OWN key contract
+    (`grid_harmony_warrant.key_contract_licit`: a tone of the key's own scale forms -- a minor
+    final's raised 6/7 are its own -- or a chromatic resolving by semitone within its line). Applied
+    only to the TWO-VOICE (bare-octave) draw: a three-or-more-voice close is a real Bach full-triad
+    cadence whose cadential chromatics (a Picardy third, a raised 4 to the dominant) this contract does
+    not name. The deployment gate holds the stamped gesture to the SAME contract again (L010's
+    retrieved-gesture clause, `piece_checker_chromatic`), because the grid over a retrieved final is a
+    half-bar annotation that does not follow the gesture's harmony; `chord_not_stated` and
+    `unrooted_arrival` are scoped out of the span altogether (driver_pipeline `retrieved_spans`)."""
+    return all(
+        key_contract_licit(pitch=m, next_pitch=line[i + 1][2] if i + 1 < len(line) else None,
+                           tonic_pc=tonic_pc, mode=mode)
+        for line in lines for i, (_o, _d, m) in enumerate(line))
 
 
 def _closes_on_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:

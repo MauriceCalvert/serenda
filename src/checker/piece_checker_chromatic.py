@@ -6,14 +6,18 @@ diatonic must not sound against its natural form in another voice. Split
 out of piece_checker (M008); re-exported from checker.piece_checker.
 """
 
+from fractions import Fraction
+
 from annotation.vocab import key_words, pc_name
 
 from common.constants import FIGURAL_CHROMATIC_MAX_DURATION
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
-from theory.grid_harmony_warrant import licit_raise_of, pitch_is_licit
+from theory.grid_harmony_warrant import key_contract_licit, licit_raise_of, pitch_is_licit
+from theory.harmony_scale import parse_key
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import at, midi
 
 _WHOLE_TONE: int = 2
@@ -98,6 +102,7 @@ def _check_cross_relations(
 def _check_chromatic_warrant(
     by_voice: dict[int, list[Note]],
     harmonic_grid: HarmonicGrid,
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
 ) -> list[PieceFault]:
     """Amended L007/L010 (OD-1/B2; figural amendment 2026-06-22): a sounded
     pitch outside its slot's natural scale is licensed as a raised diatonic
@@ -110,7 +115,16 @@ def _check_chromatic_warrant(
     doc retired at 6d27e2b8). A sustained chromatic note
     (> FIGURAL_CHROMATIC_MAX_DURATION) is a harmonic member, not figuration,
     and still requires the harmonic warrant. Anything else is unwarranted
-    chromaticism."""
+    chromaticism.
+
+    *retrieved_spans* ([lo, hi) onsets owned by a verbatim retrieved Bach final) adds L010's
+    RETRIEVED-GESTURE warrant there and nowhere else: a note attacked inside one is ALSO licit when
+    it keeps the key contract its draw certified it by (`_keeps_key_contract`). The grid over a
+    retrieved final is a half-bar functional annotation, not the harmony the gesture sounds -- BWV
+    945's V6 leading tone on beat 2 sits in its planned iv half -- so the annotation alone refuses
+    Bach's own tones. The clause is additive: every warrant above still applies, so nothing it
+    admitted is refused; and it is falsifiable: a tone outside the key contract (a gesture stamped
+    in the wrong key or mode) is still reported. Default () admits nothing extra."""
     faults: list[PieceFault] = []
     for voice in sorted(by_voice):
         vnotes: list[Note] = by_voice[voice]
@@ -128,6 +142,8 @@ def _check_chromatic_warrant(
                 _steps_to_licit(vnotes, i + 1, n, harmonic_grid)
                 or _steps_to_licit(vnotes, i - 1, n, harmonic_grid)
             ):
+                continue
+            if _in_spans(n.onset, retrieved_spans) and _keeps_key_contract(vnotes, i, slot):
                 continue
             pc: int = n.pitch % 12
             # ONE message, because the branch that used to sit beside it could not fire.
@@ -151,6 +167,17 @@ def _check_chromatic_warrant(
                 detail=detail,
             ))
     return faults
+
+
+def _keeps_key_contract(vnotes: list[Note], i: int, slot: HarmonicSlot) -> bool:
+    """True iff vnotes[i] keeps the retrieved gesture's key contract in the slot's key
+    (`grid_harmony_warrant.key_contract_licit`, read by the two-voice draw too), its line's next
+    note being vnotes[i + 1]. The slot's key IS the gesture's: a retrieved final is transposed
+    into its cadence's local key, and that key is the one its slots carry
+    (harmonic_planner_cadence)."""
+    tonic_pc, mode = parse_key(key=slot.local_key)
+    nxt: int | None = vnotes[i + 1].pitch if i + 1 < len(vnotes) else None
+    return key_contract_licit(pitch=vnotes[i].pitch, next_pitch=nxt, tonic_pc=tonic_pc, mode=mode)
 
 
 def _steps_to_licit(

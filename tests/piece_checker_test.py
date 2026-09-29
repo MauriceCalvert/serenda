@@ -657,6 +657,67 @@ def check_chromatic_check_skipped_without_grid() -> None:
     assert "unwarranted_chromatic" not in _kinds(faults)
 
 
+# --- L010's retrieved-gesture clause (cadence_redesign.md sec 11) -----------
+
+
+def _dm_retrieved_annotation():
+    """The half-bar annotation a 2-bar retrieved PAC gets in D minor (harmonic_planner_cadence
+    `_RETRIEVED_HALVES`): iv | V over the first bar, V | i over the second."""
+    from common.domain import HarmonicGrid
+    return HarmonicGrid(slots=(
+        _slot(Fraction(0), H, "Dm", "PD", "iv", {7, 10, 2}, set()),
+        _slot(H, Fraction(1), "Dm", "D", "V", {9, 1, 4}, {0}),
+        _slot(Fraction(1), Fraction(3, 2), "Dm", "D", "V", {9, 1, 4}, {0}),
+        _slot(Fraction(3, 2), Fraction(2), "Dm", "T", "i", {2, 5, 9}, set()),
+    ))
+
+
+def _bwv945_close_in_dm(beat2_bass: int = 49) -> list[Note]:
+    """BWV 945's two-voice landing frame transposed to D minor, as duetto Dm/1005 stamps it over its
+    last two bars: the bass sounds V6 on beat 2 of the first bar (C#3 at 7/16, approached from A2 and
+    leaping to F2 -- no semitone neighbour, so no figural warrant), INSIDE the annotation's iv half.
+    *beat2_bass* replaces that C#3."""
+    upper: list[tuple[Fraction, Fraction, int]] = [
+        (Fraction(0), H, 67), (H, H, 65), (Fraction(1), H, 64), (Fraction(3, 2), H, 62)]
+    lower: list[tuple[Fraction, Fraction, int]] = [
+        (Fraction(0), E, 43), (E, S, 52), (Fraction(3, 16), S, 50), (Q, S, 49), (Fraction(5, 16), S, 52),
+        (Fraction(3, 8), S, 45), (Fraction(7, 16), S, beat2_bass), (H, Fraction(3, 8), 41),
+        (Fraction(7, 8), E, 43), (Fraction(1), H, 45), (Fraction(3, 2), H, 38)]
+    return ([_n(m, o, d, 0) for o, d, m in upper] + [_n(m, o, d, 1) for o, d, m in lower])
+
+
+def _chromatic_onsets(faults: list[PieceFault]) -> list[Fraction]:
+    return [f.onset for f in faults if f.kind == "unwarranted_chromatic"]
+
+
+def check_retrieved_span_admits_bachs_own_leading_tone() -> None:
+    """MUST ACCEPT: inside a retrieved span, Bach's V6 leading tone in the annotation's iv half keeps
+    the gesture's key contract (a minor key's raised 7th is its own tone), so it is not reported."""
+    faults = _check_piece(notes=_bwv945_close_in_dm(), metre=METRE,
+                          harmonic_grid=_dm_retrieved_annotation(),
+                          retrieved_spans=((Fraction(0), Fraction(2)),))
+    assert _chromatic_onsets(faults) == [], [f.detail for f in faults if f.kind == "unwarranted_chromatic"]
+
+
+def check_same_leading_tone_outside_a_retrieved_span_is_rejected() -> None:
+    """MUST REJECT (the clause's twin): the same notes NOT owned by a retrieved final are generated
+    notes, held to the grid alone -- the C#3 at 7/16 has no warrant in the iv slot. The C#3 at 1/4
+    steps to D3 and stays figurally licit, so exactly one fault."""
+    faults = _check_piece(notes=_bwv945_close_in_dm(), metre=METRE,
+                          harmonic_grid=_dm_retrieved_annotation())
+    assert _chromatic_onsets(faults) == [Fraction(7, 16)], [f.detail for f in faults]
+
+
+def check_retrieved_span_still_rejects_a_tone_outside_the_key_contract() -> None:
+    """MUST REJECT inside the span: D#3 (the lowered 2nd of D minor, a tone of none of its scale forms)
+    leaping to F2 keeps no key contract -- what a gesture transposed into the wrong key sounds -- so the
+    clause admits nothing and the fault stands."""
+    faults = _check_piece(notes=_bwv945_close_in_dm(beat2_bass=51), metre=METRE,
+                          harmonic_grid=_dm_retrieved_annotation(),
+                          retrieved_spans=((Fraction(0), Fraction(2)),))
+    assert _chromatic_onsets(faults) == [Fraction(7, 16)], [f.detail for f in faults]
+
+
 # ---------------------------------------------------------------------------
 # D012 severity tiers + R015 pedal exemption (v1_3_plan item 10)
 # ---------------------------------------------------------------------------

@@ -15,7 +15,10 @@ downbeat tonic of every downbeat-landing final.
 
 A RETRIEVED final (a verbatim Bach gesture, cadence_redesign.md sec 11) has no template. Its slots
 stay the half-bar functional annotation they always were: its gesture is transposed, never spelled
-from the grid, and the checker scopes the chord checks out of a retrieved span.
+from the grid, and the checker scopes the chord checks out of a retrieved span and holds its
+chromatics to the gesture's own key contract as well as to this annotation (L010's retrieved-gesture
+clause). The annotation does NOT follow the gesture's harmonic rhythm (BWV 945 sounds V6 on beat 2
+of the planned iv half) nor its Picardy third; that is recorded, unbuilt, in sec 11.
 
 Hoisted out of harmonic_planner (M008).
 """

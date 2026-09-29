@@ -88,8 +88,12 @@ def _in_spans(onset: Fraction, spans: tuple[tuple[Fraction, Fraction], ...]) -> 
     GENERATOR fabricating a chord it never sounds (D010: guards detect, generators
     prevent); a transplanted gesture fabricates nothing, so over its span the stamped
     grid is a functional annotation, not a plan to police, and these two checks are
-    scoped out. Every OTHER check (parallels, crossing, exposed seconds, masked
-    resolution, leaps, range, chromatic warrant) still runs over the gesture."""
+    scoped out. Three siblings read it too: unprepared_dissonance and masked_resolution
+    skip the gesture's INTERIOR (the seam is kept), exposed_second_over_sustain skips the
+    span, and the chromatic warrant adds the gesture's own key contract there
+    (piece_checker_chromatic, L010's retrieved-gesture clause) rather than holding Bach's
+    tones to the annotation alone. Every OTHER check (parallels, crossing, exposed
+    seconds, leaps, range) runs over the gesture unchanged."""
     return any(lo <= onset < hi for lo, hi in spans)
 
 
