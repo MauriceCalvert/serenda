@@ -21,9 +21,10 @@ import mine_register_m4 as M4  # noqa: E402
 import nvoice_corpus as nc  # noqa: E402
 from planner import register_frame_load  # noqa: E402
 from planner.register_frame_load import FLOOR_BAR_SETS, REGISTER_FRAME_FILE, parse_register_frame  # noqa: E402
-from planner.register_rank_rows import STATE_MULTI, STATE_NONE  # noqa: E402
+from planner.register_rows_inner import STATE_MULTI, STATE_NONE  # noqa: E402
 
 NAMES = ("top", "mid", "bass")
+ROWS = ("upper", "middle", "lower")      # the rows the promoted artefact writes each rank under (K7, ROW_OF_RANK)
 SIXTEENTH = 1 / 16
 
 
@@ -215,15 +216,19 @@ def _text(frames: list[mr.PieceFrame]) -> str:
 
 def check_the_emitted_frame_reads_back_through_the_loader() -> None:
     """The emission reads back through PRODUCTION's loader (planner.register_frame_load), the one reader of the
-    promoted artefact since the S0 reader retired into it (S2.2)."""
+    promoted artefact since the S0 reader retired into it (S2.2). It is written by ROW (K7): each rank, runner
+    state, seam-bound table and floor under its row, the first row (upper, the top rank) carrying the apex."""
     frame = parse_register_frame(raw=yaml.safe_load(_text(_frames())), source="emitted")
     assert frame.population == 3 and frame.floor_exception == mr.FLOOR_EXCEPTION_3V
-    assert frame.slice_name == mr.SLICE_3V and frame.ranks == NAMES
+    assert frame.slice_name == mr.SLICE_3V and frame.rows == ROWS and frame.apex_row == "upper"
     assert frame.movements[1].movement == ("BWV", "863", 1) and frame.movements[1].movement_id is None
-    assert frame.movements[0].phi["mid"]["top"] == pytest.approx(12 / 25)   # runner bar median 73 (72/73/74 by 6/5/5), mid 60, bass 48
-    assert frame.rank_seam_bounds["bass"]["entry"].n == 0
-    assert frame.floors[FLOOR_BAR_SETS[0]].companion_runner["top"]["mid"] == -1.0
-    assert frame.floors[FLOOR_BAR_SETS[1]].companion_runner["top"]["mid"] == 0.0
+    assert frame.movements[0].phi["middle"]["upper"] == pytest.approx(12 / 25)   # runner bar median 73 (72/73/74 by 6/5/5), mid 60, bass 48
+    assert set(frame.movements[0].state_bars) == set(ROWS) | {STATE_NONE, STATE_MULTI}
+    assert set(frame.movements[0].gap_q) == {"upper_middle", "middle_lower", "outer"}
+    assert frame.row_seam_bounds["lower"]["entry"].n == 0
+    assert frame.floors[FLOOR_BAR_SETS[0]].companion_runner["upper"]["middle"] == -1.0
+    assert frame.floors[FLOOR_BAR_SETS[1]].companion_runner["upper"]["middle"] == 0.0
+    assert set(frame.floors[FLOOR_BAR_SETS[0]].companion_companion) == {"upper", "lower"}
 
 
 def check_the_emission_refuses_a_non_finite_value() -> None:

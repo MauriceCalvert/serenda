@@ -7,7 +7,7 @@ nvoice_parts.md S36-S37) an `order` row per chord window both voices are scripte
 its class and bound (line_line at FIGURATION_SUPPORT_CLEARANCE; prelude_voices.md S1.0 C13 --
 before it, one bound-0 `order` and one `clearance` row per pair, neither read), and for every spun
 chord window a principal_runner `order` row binding the walk to its runner's planned root (S1.3, RQ13;
-the runner is not scripted, so the row carries it -- whatever the two hands' bodies, until K7's geometry
+the runner is not scripted, so the row carries it -- whatever the two hands' bodies, until M4's geometry
 gates it, S35). A distinct-body pair is no order pair, so it gets NO order row (register inversion is
 idiomatic there -- the #0103 body topology the checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
 per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
@@ -38,8 +38,8 @@ def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
     thin kind ships.)"""
     bounds = artefact.seam_bounds
     assert bounds and all(b.p99 is not None for b in bounds.values()), (
-        f"{artefact.slice_name}: reach_bounds reads the corpus-wide seam bounds of a 2-rank artefact, every kind "
-        f"measured; a rank artefact's per-rank bounds (rank_seam_bounds) are read from S2")
+        f"{artefact.slice_name}: reach_bounds reads the corpus-wide seam bounds of a 2-row artefact, every kind "
+        f"measured; a 3-row artefact's per-row bounds (row_seam_bounds) are read from KB3")
     cont = round(bounds["continuation"].p99)
     return {
         "continuation": cont,
@@ -115,7 +115,7 @@ def _principal_runner_rows(*, script: RegisterScript, figurations: list[Figurati
     """Per spun span, bar then window: one principal_runner `order` row wherever the walk is scripted, anchored at
     `runner_roots`' figure root -- the root the A1 hook cleared the walk from (S1.3). The walk is the span's planned
     texture's principal and the pair is oriented by the texture's side (`SpanTexture.runner_above`, S4.5), for every
-    pair class: the shared-body gate waits for K7's home-window geometry (nvoice_parts.md S35, S10.6 item 52)."""
+    pair class: the shared-body gate is M4's, with the home-window geometry (nvoice_parts.md S35, S10.6 items 52, 68)."""
     spun = [fg for fg in figurations if fg.spun_cell is not None]
     assert grid is not None or not spun, (
         f"build_seam_ledger: spun spans at bars {[fg.start_bar for fg in spun]} and no harmonic grid -- a runner's "

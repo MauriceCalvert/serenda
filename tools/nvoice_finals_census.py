@@ -48,7 +48,8 @@ production and held by the port. Both sides of that boundary are tested (nvoice_
 TARGETS -- TWO SOURCES, both staged side by side, the fig13 rank frame PRIMARY at three ranks (Q4 names fig13,
 not the 14 of fig3):
   * `fig13_ranks` (PRIMARY at three ranks): the promoted rank frame `data/mined/preludes_3v/register_frame.yaml`
-    (S2.2), read through production's `planner.register_frame_load`, into which the S0 reader retired -- homes
+    (S2.2), read through production's `planner.register_frame_load`, into which the S0 reader retired, each rank
+    under its ROW since the parts core's K7 (`frame_ranks`, `common.constants_rank.ROW_OF_RANK`) -- homes
     are its per-rank `bar_median_home` movement p50, and `gather_pNN` adds THAT RANK's own mined `gather` at
     movement quantile NN, over the movements that STATE one (a null the loader imputes to 0.0 is named in
     `VoiceParams.imputed` and never read as a measured 0.0). Three ranks only: no 4-rank frame is mined, so this
@@ -147,7 +148,7 @@ from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from axis_draw.axis_artefact import CorpusStampFields
-from common.constants_rank import RANK_BASS, RANK_TOP
+from common.constants_rank import RANK_BASS, RANK_NAMES, RANK_ORDERS, RANK_TOP, ROW_OF_RANK
 from common.constants_texture import R8_HAND_SPAN
 from mine_register_frame_ranks import SLICE_3V, promoted_artefact
 from planner.register_frame_load import REGISTER_FRAME_FILE, RegisterArtefact, load_register_frame
@@ -766,8 +767,9 @@ def gather_quantiles(pairs: Sequence[tuple[float, float]], *, source: str) -> di
 def stated_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
     """sec 3.2 / 3.3's STATED homes with the pre-rebuild 2-rank genre gather: the upper voice's offset for every
     non-bass rank (INFERENCE -- a 2-rank artefact states no inner gather) and the lower voice's for the bass."""
-    upper = gather_quantiles([(m.params[RANK_TOP].gather, 1.0) for m in frame.movements], source="2-rank frame upper")
-    lower = gather_quantiles([(m.params[RANK_BASS].gather, 1.0) for m in frame.movements], source="2-rank frame lower")
+    top, bass = ROW_OF_RANK[RANK_TOP], ROW_OF_RANK[RANK_BASS]      # the frame is keyed by row since K7
+    upper = gather_quantiles([(m.params[top].gather, 1.0) for m in frame.movements], source="2-rank frame upper")
+    lower = gather_quantiles([(m.params[bass].gather, 1.0) for m in frame.movements], source="2-rank frame lower")
     sets: dict[int, dict[str, tuple[int, ...]]] = {}
     for voices in SEATED_VOICE_COUNTS:
         homes = STATED_RANK_HOMES[voices]
@@ -800,17 +802,31 @@ def _bar_median_home(params: VoiceParams, rank: str) -> float:
     return params.bar_median_home
 
 
+def frame_ranks(frame: RegisterArtefact) -> tuple[str, ...]:
+    """The census ranks a rank frame states, top down. The frame is keyed by ROW since the parts core's K7, each rank
+    written under its row (`common.constants_rank.ROW_OF_RANK`) in register order; a frame whose rows are anything
+    else -- another order (order is data to the loader), or no rank set -- is refused by name, never read."""
+    ranks = RANK_NAMES.get(len(frame.rows), ())
+    assert frame.rows == tuple(ROW_OF_RANK[r] for r in ranks), (
+        f"{frame.slice_name}: rows {list(frame.rows)} are not a census rank set under its rows, top down: one of "
+        f"{[[ROW_OF_RANK[r] for r in order] for order in RANK_ORDERS]} (common.constants_rank.ROW_OF_RANK)")
+    return ranks
+
+
 def rank_frame_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
     """The fig13 rank frame's OWN per-rank homes (`bar_median_home` movement p50) and per-rank mined `gather`,
     read over the movements that STATE a gather: a null the loader imputed (`VoiceParams.imputed`) is not a
-    measured 0.0. PRIMARY wherever it states the ranks: Q4's population is fig13, not fig3's 14."""
-    voices = len(frame.ranks)
-    assert voices in SEATED_VOICE_COUNTS, f"{frame.slice_name}: a {voices}-rank frame seats no census voice count"
-    homes = tuple(nearest_rank_quantile([(_bar_median_home(m.params[r], r), 1.0) for m in frame.movements],
-                                        HOME_QUANTILE) for r in frame.ranks)
-    gathers = [gather_quantiles([(m.params[r].gather, 1.0) for m in frame.movements if _states_gather(m.params[r])],
-                                source=f"{frame.slice_name} rank {r} gather") for r in frame.ranks]
-    stated = [sum(1 for m in frame.movements if _states_gather(m.params[r])) for r in frame.ranks]
+    measured 0.0. PRIMARY wherever it states the ranks: Q4's population is fig13, not fig3's 14. Each rank is read
+    under its row (`frame_ranks`); the record keeps the rank words."""
+    voices = len(frame.rows)
+    assert voices in SEATED_VOICE_COUNTS, f"{frame.slice_name}: a {voices}-row frame seats no census voice count"
+    ranks = frame_ranks(frame)
+    params = [[m.params[ROW_OF_RANK[r]] for m in frame.movements] for r in ranks]    # [rank][movement]
+    homes = tuple(nearest_rank_quantile([(_bar_median_home(p, r), 1.0) for p in by_movement], HOME_QUANTILE)
+                  for r, by_movement in zip(ranks, params))
+    gathers = [gather_quantiles([(p.gather, 1.0) for p in by_movement if _states_gather(p)],
+                                source=f"{frame.slice_name} rank {r} gather") for r, by_movement in zip(ranks, params)]
+    stated = [sum(1 for p in by_movement if _states_gather(p)) for by_movement in params]
     out = {TARGET_HOME: tuple(round(h) for h in homes)}
     for name, _q in GATHER_QUANTILES:
         out[name] = tuple(round(h + g[name]) for h, g in zip(homes, gathers))
@@ -820,8 +836,8 @@ def rank_frame_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str,
                                    f"over {frame.population} movements (Q4 floor_exception "
                                    f"{frame.floor_exception!r})"}},
         "gather": {"slice": frame.slice_name, "population": frame.population, "ranks_stated": voices,
-                   "movements_stating_gather": dict(zip(frame.ranks, stated)),
-                   "by_rank": dict(zip(frame.ranks, gathers))},
+                   "movements_stating_gather": dict(zip(ranks, stated)),
+                   "by_rank": dict(zip(ranks, gathers))},
         "voices": [voices]}
     return {voices: out}, record
 

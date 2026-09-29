@@ -470,7 +470,7 @@ the body data of both formations.
 | `solo_1` | 1 (one single-line part) | cello_solo, violin_unaccompanied |
 
 - `trio_3` is not `trio_sonata`: it has no home group, so it restates today's three separate instruments with no
-  planned crossing; its parts' homes are `band_centre` (§3.1), today's weave rule. So are `duo_2`'s.
+  planned crossing; its parts' homes are `band_centre` (§3.1), today's weave rule. (`duo_2`'s were too, until K7 re-declared them `artefact_row`, restating the draw SD makes: S10.6 item 69.)
 - **A placeholder row** (`violin_solo`'s cello, `placeholder: true`) stays a CONSORT-row fact: the part exists in
   the formation (`duo_2`), and the render skips it as `consort_bodies` does today (`consort_stereo.py:41-43`).
 - The keyboard formations of (2) and (3), hand-free, are NEW at KB3 / KB4 on new consorts; the `_rh` formations
@@ -503,17 +503,18 @@ refused "voice_count as an axis".
 
 One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[int, HomeBand]`, in
 `planner/register_frame_draw.py`, replaces the rank loop `_draw` -> `_rank_voices` -> `_home_centre`
-(`register_frame_draw.py:51-78, 81-92, 102-111`).
+(`register_frame_draw.py:51-78, 81-92, 102-111` at `59549d1fe`, before K7; as built at K7 the loop stays in
+`_draw` over `_part_rows` and `_home_centre`, `:56-84, 95-115, 125-134`).
 
 | kind | when | how the value is drawn | today |
 |---|---|---|---|
-| `artefact_row` | the genre's `register_slice` artefact has a row for the part (keyboard: `preludes`, `inventions`) | band-conditioned quantile of the row's home marginal: exactly `_home_centre` (`:102-111`) | identical; the row is named by DATA, not by "rank i on seat i" (`:81-92`) |
+| `artefact_row` | the genre's `register_slice` artefact has a row for the part (keyboard: `preludes`, `inventions`) | band-conditioned quantile of the row's home marginal: exactly `_home_centre` (`:125-134`) | identical; the row is named by DATA, not by "rank i on seat i" (`_part_rows`, `:95-115`) |
 | `mined` | the formation class clears n=16 on Bach's strict scope (two_manual 22) and the part's instrument family matches the class's movements | D018 inverse-CDF over the class's per-movement compass-POSITION values, converted to MIDI on the part's own compass | new |
 | `bound` | below the floor (trio sonata 8, strings_4 4, a flute obbligato solo, any consort with no corpus) | uniform draw inside the authored position bound, converted to MIDI on the part's own compass | new; the bound is the decision, and the ear judges it |
-| `band_centre` | a formation that restates today's weave (`trio_3`, the duos) | the midpoint of the part's planning band (`weave/weave_register.py:28-30`) | identical |
+| `band_centre` | a formation that restates today's weave (`trio_3`; the duos until K7, item 69) | the midpoint of the part's planning band (`weave/weave_register.py:28-30`) | identical |
 
 - **Only `artefact_row` carries a whole frame** (home, half-width, shape, apex, opening, gather:
-  `register_frame_draw.py:51-78`). So a part on a Form that reads a RegisterFrame (the spun and imitative paths)
+  `register_frame_draw.py:56-84`). So a part on a Form that reads a RegisterFrame (the spun and imitative paths)
   takes an `artefact_row` source. Keyboard N=3's middle reads the promoted `preludes_3v` rows (fig13, 13
   movements, under the RULED Q4 `floor_exception`, PV §9 "Ruled on revision 4"), and keyboard N=4's inner parts a
   `keyboard_4v` artefact promoted from trusted4's strict 79 movements at KB4. `mined`, `bound` and
@@ -537,29 +538,32 @@ One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[i
 - **Keyboard `artefact_row` homes stay MIDI marginals** (ear-approved). The keyboard formations are therefore on
   the swap test's allow-list, with that reason (§3.3).
 - **Truncation.** Every draw is truncated inside the part's planning band (`Instrument.planning_low/high`, as
-  today, `:106-111`), so a band-edge home is refused at the draw (RA §4.1 "rung 0").
+  today, `:129-134`), so a band-edge home is refused at the draw (RA §4.1 "rung 0").
 - **Home groups are drawn in one pass, with no retry loop.** Every member draws from its OWN source, on its own
   part-index salt. The first member's draw is untruncated (beyond its planning band). Each next member's draw is
   truncated to [home(previous) - G, home(previous) + G], G from the group's `max_gap`, intersected with its own
   planning band. So each home stays inside its own measured spread, adjacent members stay within G of each other,
   and which of two members sits higher is whatever the draws give: no sign is drawn and no order declared. An
   empty interval throws, naming the group, the pair and the bands.
-- **`draw_frame`'s rung-0 redraw loop is kept unchanged** (`register_frame_draw.py:31-48`: up to
+- **`draw_frame`'s rung-0 redraw loop is kept unchanged** (`register_frame_draw.py:40-53`: up to
   `_FRAME_REDRAW_LIMIT` = 8 redraws on `seed + attempt * _REDRAW_STRIDE`, then the assert), because a keyboard
   piece whose first draw fails feasibility composes from a sub-seed today; K7's byte identity depends on it. The
   home-group draw above is a NEW draw for new formations and adds no retry.
 - **Salts.** Today a home's salt is `SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * index` (`:110`), where `index`
-  enumerates `_rank_voices` (`:58`), which returns (top, bass) (`:81-92`). It becomes the PART index. At keyboard
+  enumerates `_rank_voices` (`:58`), which returns (top, bass) (`:81-92`; all three at `59549d1fe`, before K7). It
+  becomes the PART index (as built, `:133` over `_part_rows`, `:95-115`). At keyboard
   N=2 the upper part is index 0 and the lower index 1, the same as rank order, so the draw is byte-identical. New
   salts (the mark mix, the mark draw, the rotation tie permutation, the turn-length draw) are new primes
   registered in `AXIS_SALTS`. None is drawn for keyboard_2, so no existing stream moves.
-- **Apex, opening, gather** stay per part, drawn from the same source. Today only `RANK_TOP` gets the quantile
-  draw (`:66`, `:70`). That rule becomes a property of the artefact row (`quantile_fields: [apex_h_res,
-  opening]` on the `upper` row), so N=2 is unchanged and no code names a rank.
+- **Apex, opening, gather** stay per part, drawn from the same source. Before K7 only `RANK_TOP` got the quantile
+  draw (`:66`, `:70` at `59549d1fe`). That rule becomes a schema rule of the artefact (S10.6 item 71): its FIRST
+  row carries the apex span and the quantile-drawn fields (`apex_h`, `opening`), stated in the file and enforced
+  by the loader (`RegisterArtefact.apex_row`), and the draw applies them to the part whose home row it is
+  (`:70`, `:74`), so N=2 is unchanged and no code names a rank.
 - **Feasibility.** Today it demands `home[voices[0]] - home[voices[-1]] >= FIGURATION_SUPPORT_CLEARANCE`
-  (`:144-147`; the clearance is 8, `common/constants_figuration.py:302`). It becomes: for every `order_pairs()`
-  pair, the upper home clears the lower by the clearance. Distinct-body pairs get no clearance: they may share a
-  band.
+  (`:144-147` at `59549d1fe`; as built, `:169-171`; the clearance is 8, `common/constants_figuration.py:291`). It
+  becomes: for every `order_pairs()` pair, the upper home clears the lower by the clearance. Distinct-body pairs get
+  no clearance: they may share a band.
 
 ### 3.2 What replaces phi
 
@@ -1448,7 +1452,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | S34 A1 principal clearance; S36 `_pair_rows` index order; S37 order row a<b | K5 | `order_pairs()` only |
 | S35 `principal_runner` rows with no body test | K5 | gated on `pair_class == shared`; a distinct principal is proven by geometry (§4.5) |
 | S38 root pin = register bass; S39 close floor; S50 final floor on the last compass | K6 | `formation.foundation()` (built at K6; S50 floors the last compass of the close order, the foundation's: item 63) |
-| S40, S41 frame draw rank i on seat i, top-rank quantiles, clearance on voices[0]/[-1]; S45 axes top/bass | K7 | `draw_part_homes`; row names from the formation; clearance over `order_pairs()` |
+| S40, S41 frame draw rank i on seat i, top-rank quantiles, clearance on voices[0]/[-1]; S45 axes top/bass | K7 | `draw_part_homes`; row names from the formation; clearance over `order_pairs()` (built at K7: the draw loops the parts by their declared `artefact_row`; the artefact's FIRST row carries the apex span and quantile fields; S10.6 items 69-71) |
 | S42 `constants_rank` | K7 (the engine stops reading it) | **the module STAYS**: the S2.0/S2.1 tools import it (`tools/mine_register_frame_ranks.py`, `mine_register_frame.py`, `nvoice_rank.py`, `census_nvoice_seats.py`, `nvoice_finals_census.py`), and ruled item 8 keeps those tools. Re-documented as the corpus-rank vocabulary of those tools. K7 re-keys the WRITER of the `preludes` / `inventions` artefacts (`tools/mine_register_frame.py`) to emit part-named rows from a formation, so the hand-re-keyed artefact stays reproducible |
 | S43 `register_rank_rows`; S44 rank floors | K7 (re-keyed to part rows), K8 (inner fields and floors deleted) | part-named artefact rows. The kept `tools/census_nvoice_seats.py` imports `register_frame_load` (`FLOOR_BAR_SETS`, `RankFloors`), `register_rank_rows.RegisterMovement` (its `phi`) and `inner_seat_reach` (`:96-100`): at K8 those reads move to a tools-side reader of the STAGED S2.0 phi and floor fields (as the retired `tools/register_frame_ranks_load.py` did), and the tool's tests run at K8's gate |
 | S46 `playability_inner_seat`; S47 `R8_HAND_SPAN` | K8 | `body_reach` over `BodySpec.hand_span` (the reach machinery kept, the "inner seat" framing removed); `inner_seat_reach` re-pointed to `body_reach`; the value STAYS in `constants_texture` until KB3 moves it to `keyboard_3.yaml` (and KB4 to `keyboard_4.yaml`) with the R8 ruling as provenance, when the S0 census tools start reading it from the formation |
@@ -1498,7 +1502,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A15 `realize_carrier` seam lead = max pitch | K3 | the owner part, never `max` |
 | A16-A20 weave station, stretto probe, march, dwell, episode: fixed indices | W | by part and role; stretto lead, follow and dwell from the owner schedule |
 | A21 `weaver_episode` asserts n == 3 | stays | §7 branch 5 |
-| A22 `RegisterFrame` outer pair by min/max index | K7 | the frame keyed by part; "outer" is not a frame concept |
+| A22 `RegisterFrame` outer pair by min/max index | K7 -> **K8** (item 74) | the frame keyed by part; "outer" is not a frame concept |
 | A23 `register_ladder` breath on `voices[0]` | K7 | the breath on the entering part (identical: a figuration walk span has one voice) |
 | A24 the "two-voice hands contract" in every preset | K3 | the contract binds (runner, principal) at any N; `TWO_VOICE_CONTRACTS_BUILT` renamed `CONTRACTS_BUILT` |
 | A25 `gait_bass` refuses a bass at or above the melody (body-blind) | K11 | only for a shared pair (dances are one keyboard body: identical) |
@@ -1666,7 +1670,7 @@ Read at P1 (§10.1); the rescan may find more.
 | **K5** Pair policy by class | order rows from `order_pairs()`; the `principal_runner` body test; the side contract from `partner_side`; `SpanRoles` retired | all sets | none |
 | **K6** Foundation and closes by part | root pin (both sites, §9.4 included), close floor, finals, template closes | all sets | none |
 | **K7** Frame homes by part | `draw_part_homes` (= `_home_centre` on the part index, `draw_frame`'s redraw loop kept); `preludes` and `inventions` artefacts and their writer re-keyed, values unchanged; the engine stops reading `constants_rank` | all sets | artefact values proved equal |
-| **K8** THE S2 REMOVAL COMMIT (ruled item 8) | deletes phi and the rank floors of the 3-rank frame data, `InnerRank` / `RegisterFrame.inner`, and the "inner seat" framing of `playability_inner_seat`; `R8_HAND_SPAN` STAYS in `constants_texture` (its one home) until KB3 writes `keyboard_3.yaml`, whose `hand_span` then becomes its home (no formation carries it before KB3). KEEPS what item 8 keeps, and keeps the kept tools running (§9.1 S43) | all sets | none; nothing in production reads what goes (`register_frame_draw.py:85-87` refuses 3 ranks); the kept tools' tests green |
+| **K8** THE S2 REMOVAL COMMIT (ruled item 8) | deletes phi and the rank floors of the 3-rank frame data, `InnerRank` / `RegisterFrame.inner`, and the "inner seat" framing of `playability_inner_seat`; `R8_HAND_SPAN` STAYS in `constants_texture` (its one home) until KB3 writes `keyboard_3.yaml`, whose `hand_span` then becomes its home (no formation carries it before KB3). KEEPS what item 8 keeps, and keeps the kept tools running (§9.1 S43) | all sets | none; nothing in production reads what goes (`register_frame_draw.py:112-114` refuses a 3-row artefact); the kept tools' tests green |
 | **K9** Output by part | names, header, checker names from labels (the trace legend keeps its bytes at keyboard_2); crossing order by body; the four §5.4 kinds (warnings, calibrated first); `pair_default` for the scoring-free callers; stereo, keyboard seat and staff layout by body; humaniser `melody: first_in_order`; the `.formation` sidecar; `tools/bob_sheet.py`; M011 output literals | all sets, performed pass | a `.formation` sidecar per piece; the new warnings over all sets (keyboards: none expected; X's sinfonia and 010 may warn: reported) |
 | **K10** Imitative path by part, restated | `entry_rotation` emits owner turns from the `LeadSchedule`; the `lead:` genre block; entry, episode, exordium, seam and solver ORDER by part; follower one statement (A8); `is_woven`, its sibling and `plan_entries` off `voice_count`; `assert_voice_coverage` folded | all sets (I, X, R, CN, N2's invention) | none. A move on any set is a stop: the conversion was not faithful |
 | **K11** The periodic Form by part, restated | gait, periodic, melody skeleton; gait `seat_targets` | no compose (shelved) | the five machinery tests, the witness inside them |
@@ -1815,6 +1819,15 @@ or left for him because only his ear or his ruling can settle it.
 | 65 | `plan_root_pins` (the every-slot root planner, #0381) | **Deleted** (address or delete, 2026-09-28): no production caller since it landed; adopting it would be a separate, note-moving decision. The `RootPin` type stays. |
 | 66 | Formation-less test scorings | The K6 readers refuse a scoring with no formation (item 30), so the tests that reach them are given the matching real formation; the test-builder rebuild stays K9's (S9.3). |
 | 67 | Falsifiability at K6 | Q1 and the witness cannot tell a foundation read from a rank read (item 62 makes them equal), so the tests build formations past the loader (a foundation at another index) to prove each reader reads the FOUNDATION, and the loader's new refusal has its must-reject fixture. |
+| 68 | Which stage owns the window work (a correction) | Items 34, 41, 44, 46, 49, 52 and 59 name K7 for work that needs the home WINDOWS: `principal_of`'s window candidacy, `partner_side`'s geometry and `free`, a secondary's seat target from its home, the `domain_formation.py` split those need. **They are T1's** (S10.2's T1 row, "`principal_of` / `partner_side` over windows"): on every shipped formation the windows can only confirm today's answer or refuse, so no choice changes before T1 builds the formations that need them. S35's shared-only gate (item 52) is **M4's**, the distinct-body ruled move, with the SD set added to its scope (it moves SD). K7 draws the homes by part. |
+| 69 | SD's home source | duo_2 (and one_player_2) re-declare their parts' homes as **`artefact_row` naming the keyboard corpus rows** (line_1 upper, line_2 lower): exactly the draw SD has made since K2 (the frame-drawing genres read the `preludes` rows whatever the formation). The declared `band_centre` could not have been drawn at all: it carries no shape, apex, opening or gather, so no `RegisterFrame` can be built from it. D018 debt: a duo's own mined rows are owed. The design's premise that the duos "restate today's weave" is stale since K2's SD set (the weave runs at N=3; the duetto draws no frame). |
+| 70 | How the register artefacts are keyed | **By ROW NAME** (`rows: [upper, lower]`; the 3-row file `[upper, middle, lower]`), values unchanged, in all three files (the 3-row file too, so one schema serves the engine and the kept tools); each formation's part names its row (`home.row`). Not by selector (items 28/45): a formation's `row:` already names the row, and selectors cannot name a middle part. |
+| 71 | Where the apex span and the quantile-drawn fields live | **The artefact's FIRST row** carries them (today's "top rank" rule, now a schema rule stated in the file and enforced by the loader); the draw applies them to the part whose home row it is. |
+| 72 | The feasibility clearance between homes (#0264 at home level) | **Over `order_pairs()`**: keyboard_2 checks (0, 1) as today; duo_2 has no order pair, so no home clearance is required between its two players -- measured byte-safe on SD (0 clearance-only failures over 300 seeds on 4 scorings; no Q1 piece redraws at all). |
+| 73 | The value-equality proof (E008) | A transient check at the gate parses the old and the new artefacts and asserts every value equal under the name map; the Q1 compose and the plan mirror prove the draws equal. The committed tests assert schema facts and must-rejects, never a golden compare. |
+| 74 | A22 (`RegisterFrame`'s outer pair by min/max index) | **Moved to K8**: it guards `RegisterFrame.inner` only, always empty in production and deleted at K8. |
+| 75 | The engine and `constants_rank` | The engine stops reading it at K7 (the rows are the artefact's own ordered names); **the module STAYS** for the kept S0/S2 tools (S42). |
+| 76 | A mismatch between a genre's artefact and a formation's rows | **Refused at the draw by name** (a part whose declared row the artefact lacks, or a home kind other than `artefact_row` on a frame-drawing genre). keyboard_3_rh's `middle` and keyboard_4_rh's inner rows name rows no 2-row artefact has; no composed piece reaches them before KB3. |
 
 ---
 

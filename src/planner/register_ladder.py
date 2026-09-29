@@ -50,8 +50,8 @@ def _rung_replace(*, spans, events, bar_length):
     return tuple(_trim(s, drop_high=True, drop_low=False) for s in spans), events
 
 
-def _rung_breath(*, spans, events, bar_length):     # each span boundary becomes an entry
-    # A voiceless tacet node (S1.4 B3) seats nobody to breathe: it has no boundary seat to relax.
+def _rung_breath(*, spans, events, bar_length):     # each span boundary: the ENTERING part breathes (A23)
+    # The entering part is the span's own (a walk span seats one); a voiceless tacet node (S1.4 B3) has none to relax.
     breaths = tuple(RegisterEvent(kind="entry", onset=(s.bars[0] - 1) * bar_length,
                                   carriage={s.voices[0]: ("breath", "breath")})
                     for s in spans[1:] if s.voices)

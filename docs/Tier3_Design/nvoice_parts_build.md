@@ -231,6 +231,13 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   kept (a fixture whose first draw fails feasibility composes from its sub-seed).
 - **Docs:** `data/mined/_readme.md`; `register_authority_specs.md`'s rank-row schema; the re-keyed writer's header.
 
+- **As built (2026-09-29):** the register artefacts keyed by row name (values unchanged; the first row carries the
+  apex span and quantile fields); the frame draw by each part's declared `artefact_row` (salt = part index;
+  clearance over `order_pairs()`); duo_2 / one_player_2 declare `artefact_row` homes (restating SD's draw since
+  K2); the engine off `constants_rank`; the 3-row fields split to `register_rows_inner.py`; A22 moved to K8; the
+  window work named T1's and S35's gate M4's (design S10.6 item 68). Witness: 6000 frame draws HEAD vs new
+  identical; the artefacts value-equal field by field; Q1 identical. Decisions: design S10.6 items 68-76.
+
 ### K8 The S2 removal commit
 - **Tests:** `register_frame_test`, the S0 census tools' tests that read the 3-rank artefact
   (`census_nvoice_seats_test`, `nvoice_finals_census_test`), each through the tools-side reader (design §9.1 S43).

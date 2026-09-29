@@ -416,7 +416,7 @@ seat_targets    ::= schema: "seat_targets"
                     provenance: STRING                    # non-empty
 
                     # A part no selector names (an inner part) has no target: seat_target refuses it
-                    # until the home windows derive one (K7/T1).
+                    # until the home windows derive one (T1; nvoice_parts.md S10.6 item 68).
 ```
 
 ### The `canon:` block and data/canon/presets/*.yaml
@@ -603,7 +603,11 @@ The ensemble class, read as players; names NO instrument (M011). Loaded by
 `src/common/formation_load.py`, its rules in `src/common/formation_rules.py`
 (docs/Tier3_Design/nvoice_parts.md §2.2, §2.4). Read by the scoring from K1 (each part's body and band);
 from K5 a body's `order` is also the side a partner sits on within the body (`Formation.partner_side`, the part
-order across bodies until K7's home windows; stamped on each span's planned texture) and the seam ledger's order pairs (`Formation.order_pairs()`: adjacent parts in the order).
+order across bodies until T1's home windows; stamped on each span's planned texture) and the seam ledger's order pairs (`Formation.order_pairs()`: adjacent parts in the order).
+From K7 an `artefact_row` home names the row of the genre's register-frame artefact (its `rows:`) the frame draw
+reads that part on (`planner/register_frame_draw.py`), and the draw's home clearance binds each order pair; a
+frame-drawing genre refuses any other home kind (drawn from T1) and a row its artefact lacks (nvoice_parts.md S10.6
+items 69-72, 76).
 From K6 the `foundation` part carries the root pin, the close floor and the template close's bass, and a close
 maps its lines onto the parts in close order (`src/common/close_order.py`: each body's order, the bodies by
 their first part, the foundation last); the loader refuses a foundation that is not the LAST part and the last
@@ -626,7 +630,7 @@ formation       ::= schema: "formation"
 part            ::= name: PART_NAME  body: BODY_ID  function: "line" | "foundation"   # one foundation,
                                                           # the LAST part and last of its body's order (K6)
                     band: "body" | "own"  label: STRING  home: home
-home            ::= kind: "artefact_row"  row: STRING
+home            ::= kind: "artefact_row"  row: STRING    # a row of the genre's register frame (K7)
                   | kind: "mined"  artefact: STRING  half_width: POS_INT
                   | kind: "bound"  position: [FLOAT, FLOAT]  half_width: POS_INT     # compass fractions
                   | kind: "band_centre"  half_width: POS_INT

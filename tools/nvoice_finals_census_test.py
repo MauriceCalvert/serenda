@@ -201,7 +201,9 @@ def check_nearest_rank_quantile_and_its_refusals() -> None:
 
 
 def _two_rank_frame() -> SimpleNamespace:
-    movements = [SimpleNamespace(params={"top": SimpleNamespace(gather=g_up), "bass": SimpleNamespace(gather=g_lo)})
+    """The 2-row genre frame as the loader returns it since K7: each entry keyed by ROW (top -> upper, bass ->
+    lower)."""
+    movements = [SimpleNamespace(params={"upper": SimpleNamespace(gather=g_up), "lower": SimpleNamespace(gather=g_lo)})
                  for g_up, g_lo in ((-4.0, -8.0), (0.0, -6.0), (2.0, 0.0))]
     return SimpleNamespace(movements=movements, slice_name="preludes", population=3,
                            corpus=SimpleNamespace(schema="canonical", db_label="canonical.db",
@@ -225,12 +227,15 @@ def _rank_params(home: float, gather: float | None) -> SimpleNamespace:
     return SimpleNamespace(bar_median_home=home, gather=0.0 if gather is None else gather, imputed=unstated)
 
 
-def _rank_frame(gathers: tuple[tuple[float | None, float | None, float | None], ...]) -> SimpleNamespace:
+def _rank_frame(gathers: tuple[tuple[float | None, float | None, float | None], ...],
+                rows: tuple[str, ...] = ("upper", "middle", "lower")) -> SimpleNamespace:
+    """The 3-row rank frame as the loader returns it since K7: the ranks top/mid/bass keyed by their rows, which
+    `rows` may re-order (the loader admits any order) to prove the census refuses it."""
     homes = ((74.0, 66.0, 54.0), (73.0, 66.0, 54.0), (70.0, 62.0, 50.0))
-    ranks = ("top", "mid", "bass")
-    movements = [SimpleNamespace(params={r: _rank_params(h, g) for r, h, g in zip(ranks, row_h, row_g)})
+    by_rank = ("upper", "middle", "lower")
+    movements = [SimpleNamespace(params={r: _rank_params(h, g) for r, h, g in zip(by_rank, row_h, row_g)})
                  for row_h, row_g in zip(homes, gathers)]
-    return SimpleNamespace(ranks=ranks, movements=movements, slice_name="preludes_3v", population=3,
+    return SimpleNamespace(rows=rows, movements=movements, slice_name="preludes_3v", population=3,
                            floor_exception="ruling", corpus=SimpleNamespace(schema="canonical", db_label="canonical.db",
                                                                             derivations=("select@1@t",)))
 
@@ -252,6 +257,26 @@ def check_rank_frame_target_sets_read_each_rank_s_own_gather() -> None:
 def check_rank_frame_target_sets_refuse_a_rank_that_states_no_gather() -> None:
     with pytest.raises(AssertionError):
         census.rank_frame_target_sets(_rank_frame(((None, -6.0, -8.0), (None, -4.0, -6.0), (None, -2.0, -4.0))))
+
+
+@pytest.mark.parametrize("rows", [("lower", "middle", "upper"), ("upper", "alto", "lower"), ("top", "mid", "bass")],
+                         ids=["the rank rows bottom up", "a row no rank is written under", "the pre-K7 rank names"])
+def check_rank_frame_target_sets_refuse_rows_that_are_not_the_ranks_top_down(rows: tuple[str, ...]) -> None:
+    """The census reads a rank frame top down, each rank under its row (K7): the loader admits any row order, the
+    census refuses every row list that is not a rank set under its rows, by name."""
+    assert census.frame_ranks(_rank_frame(((-4.0, -6.0, -8.0),) * 3)) == ("top", "mid", "bass")
+    with pytest.raises(AssertionError, match="not a census rank set under its rows"):
+        census.rank_frame_target_sets(_rank_frame(((-4.0, -6.0, -8.0),) * 3, rows=rows))
+
+
+def check_the_target_sets_read_the_real_row_keyed_frames() -> None:
+    """Both frames the census reads load through production's loader, keyed by row since K7, and each target
+    source reads them under its rank words (structure only: no mined value is compared, E008)."""
+    fig13, record = census.rank_frame_target_sets(census.load_register_frame(slice_name=census.SLICE_3V))
+    assert set(record["gather"]["by_rank"]) == {"top", "mid", "bass"}                     # type: ignore[index]
+    assert len(fig13[census.PRELUDE3_VOICES][census.TARGET_HOME]) == census.PRELUDE3_VOICES
+    stated, _record = census.stated_target_sets(census.load_register_frame(slice_name="preludes"))
+    assert set(stated) == set(census.SEATED_VOICE_COUNTS)
 
 
 def check_qualified_refuses_a_name_carrying_the_separator() -> None:

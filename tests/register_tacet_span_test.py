@@ -22,6 +22,7 @@ from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a
 from planner.register_frame_draw import draw_frame
 from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
 from register.span_frame import seat_target
+from tests.formed_scoring import formed
 
 _BL = Fraction(1, 2)
 _BARS = 4
@@ -40,7 +41,9 @@ def _grid() -> HarmonicGrid:
 
 
 def _frame() -> RegisterFrame:
-    return draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=_BARS, seed=3)
+    # Drawn by part (K7): `a_scoring` on its shipped formation, instruments untouched.
+    return draw_frame(scoring=formed(a_scoring(), formation="keyboard_2"), slice_name="preludes", total_bars=_BARS,
+                      seed=3)
 
 
 def _spec(*, start_bar: int, runner: int = _FIG) -> FigurationSpec:

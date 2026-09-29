@@ -19,6 +19,7 @@ from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a
 from planner.register_frame_draw import draw_frame
 from planner.register_script_solve import solve_register_script
 from register.span_frame import seat_target
+from tests.formed_scoring import formed
 
 _BL = Fraction(1, 2)
 _BARS = 8
@@ -73,8 +74,10 @@ def _walk_his(script: RegisterScript) -> list[int]:
 
 
 def _open_frame() -> RegisterFrame:
-    """A drawn frame, the walk a corridor with its apex out of reach: the walk seats where the DP alone puts it."""
-    drawn = draw_frame(scoring=a_scoring(), slice_name="preludes", total_bars=_BARS, seed=3)
+    """A drawn frame, the walk a corridor with its apex out of reach: the walk seats where the DP alone puts it. The
+    frame is drawn by part (K7), so the draw reads `a_scoring` on its shipped formation, instruments untouched."""
+    drawn = draw_frame(scoring=formed(a_scoring(), formation="keyboard_2"), slice_name="preludes", total_bars=_BARS,
+                       seed=3)
     return replace(drawn, shape={**drawn.shape, _WALK: "flat"},
                    apex=replace(drawn.apex, midi_by_voice={**drawn.apex.midi_by_voice, _WALK: 127}))
 

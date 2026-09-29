@@ -15,7 +15,8 @@ consort's binding (`FormationBinding`) by `src/mix/consort_loader.py`, the defau
 
 **Status (K1, nvoice_parts_build.md):** the scoring reads each part's BODY (the performer: `Instrument.body`, the
 one body test in the tree) and BAND (`band: own` on a multi-part body plans in its held hand's own band) through
-`driver_scoring.scoring_from_formation`; the rest (homes, groups, presence, vetoes) is read from later stages.
+`driver_scoring.scoring_from_formation`; the rest is read from later stages (the foundation from K6 and the
+`artefact_row` homes from K7, both below; groups, presence and vetoes still later).
 
 | File | Bodies | Bound by |
 |---|---|---|
@@ -28,10 +29,16 @@ one body test in the tree) and BAND (`band: own` on a multi-part body plans in i
 | `trio_3` | three single-line players | recorder_trio, wind_trio |
 | `solo_1` | one single-line player | cello_solo, violin_unaccompanied |
 
-Every file here RESTATES today's scoring: no home group, and centre homes (`band_centre`, today's weave rule) or
-the keyboard's artefact rows. New formations (the trio sonata, keyboard N=3/N=4 with hand-free parts, the organ
-trio, the four-recorder consort) arrive with their stages. The labels are today's voice names for the part
-count, so no emitted text changes when they are read (K9).
+Every file here RESTATES today's scoring: no home group, and homes that restate today's draw. The three
+`keyboard_*` files, `duo_2` and `one_player_2` name ARTEFACT ROWS (`artefact_row`: `upper`/`lower`,
+`keyboard_3_rh` adding `middle`, `keyboard_4_rh` `inner_high`/`inner_low`): the register frame draws each part on
+the row its home names, by row name (`src/planner/register_frame_draw.py`, the parts core's K7), and refuses a row
+the genre's artefact lacks or a home of any other kind. `duo_2`'s and `one_player_2`'s rows are the keyboard
+corpus's, restating the draw a frame-drawing genre makes on them today (the SD set's since K2; nvoice_parts.md
+§10.6 item 69; D018 debt: a duo's own mined rows are owed). `obbligato_1`, `trio_3` and `solo_1` keep centre homes
+(`band_centre`), which no stage reads before T1. New formations (the trio sonata, keyboard N=3/N=4 with hand-free
+parts, the organ trio, the four-recorder consort) arrive with their stages. The labels are today's voice names for
+the part count, so no emitted text changes when they are read (K9).
 
 `_defaults.yaml` is the default binding of a genre that names no consort (§2.1).
 

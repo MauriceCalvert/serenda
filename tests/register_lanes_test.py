@@ -30,6 +30,7 @@ from register.span_frame import seat_target
 from register.support_seat import pair_seats, support_octave, support_target
 from realizer import spun_dialogue as dialogue
 from realizer.spun_request import SecondVoiceRequest
+from tests.formed_scoring import formed
 
 _BL = Fraction(1)
 _TOTAL = 4
@@ -57,7 +58,7 @@ def _grid() -> HarmonicGrid:
 
 
 def _solved(*, lead_part: int) -> tuple[list[FigurationSpec], RegisterScript]:
-    scoring = a_scoring()
+    scoring = formed(a_scoring(), formation="keyboard_2")   # the frame is drawn by part (K7); instruments untouched
     # S1.4 B3: the walk is the texture's principal.
     figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,

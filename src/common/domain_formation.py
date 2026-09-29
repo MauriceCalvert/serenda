@@ -94,7 +94,7 @@ class Formation:
 
     def partner_side(self, runner: int, partner: int) -> str:
         """The side *partner* sits on relative to *runner* (nvoice_parts.md S4.5): within one body, the body's declared
-        order (L004); across bodies, the parts' order -- the INTERIM until K7 resolves the home windows, whose geometry
+        order (L004); across bodies, the parts' order -- the INTERIM until T1 reads the home windows, whose geometry
         then decides it (disjoint: above or below; overlapping: `free`, T1). Every shipped formation lists each body's
         order in part order, so the two agree today (S10.6 item 53)."""
         assert runner != partner and {runner, partner} <= set(range(len(self.parts))), (
@@ -127,7 +127,7 @@ class Formation:
     def principal_of(self, runner: int) -> int:
         """The PRINCIPAL beside *runner* (nvoice_parts.md S4.5): the foundation, if it is not the runner; else the
         part at the OTHER end of the runner's body order, if that body seats two or more; else the first other part
-        in part order (data order, never a pitch read). Until the home WINDOWS resolve (K7), every other part is a
+        in part order (data order, never a pitch read). Until T1 reads the home WINDOWS, every other part is a
         candidate: the disjointness test that drops a part sharing the runner's band, and the refusal when none is
         left, arrive with them."""
         assert 0 <= runner < len(self.parts) and len(self.parts) >= 2, (

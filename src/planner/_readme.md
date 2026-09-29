@@ -18,11 +18,14 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
   and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
   became a voiceless `register_script_costs.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
-- `register_frame_load.py`, `register_rank_rows.py`, `register_frame_axes.py`, `register_frame_draw.py` — the
-  register hull artefact in the rank schema (one loader at every N, S1.0 C9; the promoted 3-rank
+- `register_frame_load.py`, `register_rank_rows.py` (its inner-row fields in `register_rows_inner.py`),
+  `register_frame_axes.py`, `register_frame_draw.py` — the register hull artefact in the ROW schema (`rows:
+  [upper, lower]`, keyed by the row names a formation's `artefact_row` homes read, the first row carrying the apex
+  span; the parts core's K7, nvoice_parts.md S10.6 items 70-71; one loader at every N; the promoted 3-row
   `data/mined/preludes_3v/register_frame.yaml` is read here too since S2.2, the S0 census tools with it; the
   file name every slice holds it under is stated once, `REGISTER_FRAME_FILE`), its hull axes, and the per-piece
-  frame drawn from it;
+  frame drawn from it by PART (each part on its declared row, the salt its part index; the home clearance over
+  `Formation.order_pairs()`);
   `formal_planner_trace.py` its harmony-grid trace.
 - `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
   formal plan specification.

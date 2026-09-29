@@ -404,8 +404,9 @@ instruments is idiomatic counterpoint, the checker already says so
 (`piece_checker_crossing.py:120-125`) — and "adjacent" is defined only where an order row
 exists, i.e. within a body. *(Since the parts core's K5 the ledger reads the order pairs from the
 formation, `Formation.order_pairs()`: adjacent parts in each body's declared order, upper first. The
-`principal_runner` rows stay on every pair class, oriented by the planned texture's side, until K7's
-home windows prove a distinct pair's side -- `nvoice_parts.md` §5.1-§5.2, S10.6 items 52 and 58.)* Exit registers are **plan-derivable**
+`principal_runner` rows stay on every pair class, oriented by the planned texture's side, until M4's
+shared-only gate (the distinct-body ruled move; a distinct pair's side from the home windows is T1's) --
+`nvoice_parts.md` §5.1-§5.2, S10.6 items 52, 58 and 68.)* Exit registers are **plan-derivable**
 (seat + the material's known contour delta; a sequence-walk's exit is seat + reps × step), so
 the whole ledger is provable **before any note exists** — the same "impossible by construction"
 standard `root_pin.md` set, applied to geometry. `plan_invariants` gains

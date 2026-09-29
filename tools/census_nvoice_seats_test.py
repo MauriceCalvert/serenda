@@ -182,6 +182,19 @@ def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:
                      cs.LEAD_BASS: (foundation, float(first + table.principal_lift))}
 
 
+def check_the_frame_homes_are_read_under_each_ranks_row() -> None:
+    """R6(c) reads the principal's state home off the frame, keyed by ROW since K7: under a top runner the lower
+    row's home in the `upper` state, under a bass runner the upper row's home in the `lower` state. Falsifiable
+    against a rank-keyed read (KeyError) or the principal and runner rows swapped (the other two values)."""
+    ctx = cs.build_context(cs.load_frame())
+
+    class _Movement:
+        state_homes = {"upper": {"upper": 74.0, "lower": 71.0}, "lower": {"upper": 50.0, "lower": 47.0}}
+    homes = {lead: cs.principal_home(cs.R6_FRAME, cs.roles_for(lead, ctx.scoring), _Movement(), ctx.seats)  # type: ignore[arg-type]
+             for lead in (cs.LEAD_TOP, cs.LEAD_BASS)}
+    assert homes == {cs.LEAD_TOP: 50.0, cs.LEAD_BASS: 71.0}
+
+
 def check_the_roles_are_the_formations_principal_and_side() -> None:
     """The census reads a window's roles as `planner.texture_plan` stamps a texture (K5): the runner the lead part,
     its principal `Formation.principal_of`, the side `Formation.partner_side` -- on keyboard_3_rh the top runner's
@@ -204,9 +217,18 @@ def check_every_r7_option_is_censused_once() -> None:
 
 
 def _floors(top_mid: float, a2: float = 3.0) -> cs.RankFloors:
-    return cs.RankFloors(companion_companion={cs.RANK_TOP: a2, cs.RANK_BASS: a2},
-                            companion_runner={cs.RANK_TOP: {cs.MID: top_mid}, cs.MID: {cs.RANK_TOP: 2.0, cs.RANK_BASS: 1.1},
-                                              cs.RANK_BASS: {cs.MID: 2.0}})
+    """A frame's floors as the loader returns them since K7: keyed by ROW (top -> upper, mid -> middle, bass ->
+    lower), which the census reads its rank words through."""
+    return cs.RankFloors(companion_companion={"upper": a2, "lower": a2},
+                         companion_runner={"upper": {"middle": top_mid}, "middle": {"upper": 2.0, "lower": 1.1},
+                                           "lower": {"middle": 2.0}})
+
+
+def check_the_census_reads_its_ranks_under_their_frame_rows() -> None:
+    """The census keeps its rank words; the frame is keyed by row (K7), read through ROW_OF_RANK in register order."""
+    assert cs.FRAME_ROWS == ("upper", "middle", "lower") and cs.MID_ROW == "middle"
+    assert dict(cs.RANK_OF_FRAME_ROW) == {"upper": cs.RANK_TOP, "middle": cs.MID, "lower": cs.RANK_BASS}
+    assert cs._by_rank({"upper": 3.0, "lower": 2.0}) == {cs.RANK_TOP: 3.0, cs.RANK_BASS: 2.0}
 
 
 def _frame_floors(top_mid_own: float = -1.0, top_mid_shared: float = 0.0, a2_shared: float = 3.0) -> dict:
@@ -273,7 +295,7 @@ def check_the_middle_window_needs_a_measured_phi() -> None:
         movement = ("BWV", "861", 1)
         movement_id = None
         work = "BWV 861"
-        phi = {"mid": {"top": None}}
+        phi = {"middle": {"upper": None}}       # keyed by row (K7): the middle row under a lone upper runner
     assert not cs.has_phi(_Movement(), roles)  # type: ignore[arg-type]
     with pytest.raises(AssertionError, match="phi"):
         cs.middle_window(_Movement(), roles, TOP_RUNNER, 52.0)  # type: ignore[arg-type]
@@ -307,18 +329,21 @@ def check_a_frame_row_named_by_id_is_refused() -> None:
     assert cs.movement_key(_ByTriple()).label == "BWV 861.1"  # type: ignore[arg-type]
 
 
-def check_a_frame_that_is_not_three_ranks_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The census is N=3: a frame the loader reads at any other rank count is refused by name, never censused."""
-    two = type("F", (), {"ranks": cs.RANK_NAMES[2]})()
-    monkeypatch.setattr(cs, "load_register_frame", lambda *, slice_name: two)
-    with pytest.raises(AssertionError, match="ranks"):
+@pytest.mark.parametrize("rows", [("upper", "lower"), ("lower", "middle", "upper"), ("top", "mid", "bass")],
+                         ids=["two rows", "three rows bottom up", "the pre-K7 rank names"])
+def check_a_frame_whose_rows_are_not_the_census_ranks_is_refused(monkeypatch: pytest.MonkeyPatch, rows) -> None:
+    """The census is N=3 and reads its ranks top down: a frame the loader admits with any other rows -- another
+    count, the same rows in another order (order is data to the loader), or rank names -- is refused by name."""
+    other = type("F", (), {"rows": rows})()
+    monkeypatch.setattr(cs, "load_register_frame", lambda *, slice_name: other)
+    with pytest.raises(AssertionError, match="under their rows, top down"):
         cs.load_frame()
 
 
 def check_the_census_reads_the_promoted_frame_through_production() -> None:
-    """The promoted artefact loads through production's loader at the census's three ranks, and every row keys by
-    its catalogue triple (structure only: no mined value is compared, E008)."""
+    """The promoted artefact loads through production's loader at the census's three ranks under their rows, and
+    every entry keys by its catalogue triple (structure only: no mined value is compared, E008)."""
     frame = cs.load_frame()
-    assert frame.ranks == cs.RANK_NAMES[cs.VOICES] and len(frame.movements) == frame.population
+    assert frame.rows == cs.FRAME_ROWS and len(frame.movements) == frame.population
     assert len({cs.movement_key(m) for m in frame.movements}) == frame.population
     cs.require_one_a2_floor(frame.floors, source="promoted frame")

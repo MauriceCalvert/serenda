@@ -48,8 +48,9 @@ direction the layering law enforces.
   window, and the `LaneDoor` it is keyed in (`GaitVariant.lanes`, S1.0 C14).
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
   where each value's home is, its seat-target file, `seat_targets`, among them), loaded by
-  `planner/texture_preset_load.py`; `constants_rank.py` holds the rank vocabulary (top, mid,
-  bass and the orders by voice count, S1.0 C9); `artefact_gates.py` holds the
+  `planner/texture_preset_load.py`; `constants_rank.py` holds the corpus-rank vocabulary of the kept S0/S2
+  tools (top, mid, bass, the orders by voice count, S1.0 C9, and `ROW_OF_RANK`, the artefact row a miner writes
+  each rank under), read by no engine module since the parts core's K7; `artefact_gates.py` holds the
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).
   `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,
   presence; docs/Tier3_Design/nvoice_parts.md S2), loaded from `data/formations/` by `formation_load.py`,
@@ -57,7 +58,7 @@ direction the layering law enforces.
   last of its body's order), its foundation `Formation.foundation()` (the part the root pin, the close floor and
   the template close's bass read, K6), its principal rule `Formation.principal_of` (S4.5, the K3 texture
   planner's), its side rule `Formation.partner_side` (S4.5, K5: above or below, from the body's declared order
-  within a body and the part order across bodies until K7's home windows; `free` is T1's), its pair relation
+  within a body and the part order across bodies until the home windows; both they and `free` are T1's), its pair relation
   `Formation.pair_class` and its `order_pairs()` (adjacent parts in each body's order: the seam ledger's only
   order pairs, K5); its `FormationBinding` (`domain_formation_binding.py`: the formation and each part's
   instrument and actuator) is what the planner receives from a consort (`mix.consort_loader`), or from

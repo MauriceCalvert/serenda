@@ -282,8 +282,8 @@ Row POLICY per pair class (design §4.2; `nvoice_parts.md` §5.1-§5.2, the part
 order row only for an ORDER pair, `Formation.order_pairs()` (adjacent parts in a body's declared order, upper
 first), so distinct-body pairs get NO line_line row. The `principal_runner` rows (and the A1 clearance hook)
 stay on every spun span's runner/principal pair whatever its pair class, oriented by the planned texture's side
-(`SpanTexture.runner_above`): their shared-body gate waits for K7's home-window geometry (`nvoice_parts.md`
-S10.6 item 52). Canon: §4.7.
+(`SpanTexture.runner_above`): their shared-body gate is M4's, the distinct-body ruled move (`nvoice_parts.md`
+S10.6 items 52, 68; the home-window geometry it was once to wait for is T1's). Canon: §4.7.
 
 ### 4.2 The frame draw — `src/planner/register_frame_draw.py`
 
@@ -315,6 +315,13 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int,
   ceiling, `bar_lo, bar_hi = 1, total_bars`.
 - Rung 0 (design §4.2): `assert frame_feasible(...)` — apex attainable within the form,
   clearance satisfiable; failure = conditioned redraw (bounded, then throw naming the field).
+- By PART (as built since the parts core's K7, `nvoice_parts.md` §3.1 and S10.6 items 69-72): the draw
+  loops the scoring formation's parts, each on the artefact ROW its home names (`home: {kind: artefact_row,
+  row}`, §9.1), the stream offset its part index (the rank index it replaced, so the draw is unchanged); the
+  apex span and the quantile-drawn `apex_h`/`opening` go to the part on the artefact's first row; the rung-0
+  home clearance binds each `Formation.order_pairs()` pair, never two players. A scoring with no formation, a
+  home of another kind, a row the artefact lacks, or a 3-row artefact (its middle row is KB3's) is refused by
+  name.
 
 ### 4.3 The event classifier — `src/planner/register_events.py`
 
@@ -714,24 +721,30 @@ floor_exception: <ruling ref>  # OPTIONAL: the design §8 operator ruling that l
 apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine population; S1
                                # de-trends the length-biased raw apex_h with it (S0 add,
                                # design §3.2 "conditioned on log(bar count)"). Corpus-wide.
-# As built since prelude_voices.md S1.0 C9: the RANK schema -- `schema: ranks` and `ranks: [top, bass]` (top
-# -> bass; inner ranks between from S2) sit beside `slice`; each row's parameter sets are keyed by RANK
-# (`ranks: {top: {...}, bass: {...}}`, formerly `voices: {upper, lower}`), `gap_q` by adjacent pair
-# (`{top_bass: [...]}`, plus `outer` from three ranks), and `dispersion` by rank (`home_top`, `home_bass`,
-# `apex_h_top`, `opening_top`). The inner ranks' own fields (a row's metre, runner-state bars and homes, phi; a
-# rank's bar_median_home and reach; per-rank seam bounds; the `floors` table) are required iff three or more
-# ranks. The two 2-rank artefacts are a hand re-key of the 2026-08-03 mine (RQ14), their ids kept as provenance.
+# As built since the parts core's K7 (nvoice_parts.md S10.6 items 70-71): the ROW schema -- `schema: rows` and
+# `rows: [upper, lower]` (the artefact's own ordered row names; the 3-row preludes_3v `[upper, middle, lower]`)
+# sit beside `slice`. Each movement's parameter sets are keyed by ROW (`rows: {upper: {...}, lower: {...}}`), the
+# names a formation's parts read their homes by (`home: {kind: artefact_row, row: upper}`); `gap_q` by adjacent
+# pair (`{upper_lower: [...]}`, plus `outer` from three rows), and `dispersion` by row (`home_upper`,
+# `home_lower`, `apex_h_upper`, `opening_upper`). The FIRST row carries the frame's apex span and its
+# quantile-drawn fields (apex_h, opening): the dispersion states those for that row alone, and the loader
+# enforces it. The inner rows' own fields (a movement's metre, runner-state bars and homes, phi; a row's
+# bar_median_home and reach; per-row seam bounds; the `floors` table) are required iff three or more rows. A file
+# still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed the rows by RANK
+# (`schema: ranks`, `ranks: [top, bass]`, formerly `voices: {upper, lower}`); K7 re-keyed them by name (top ->
+# upper, mid -> middle, bass -> lower), every value unchanged. The two 2-row artefacts are a hand re-key of the
+# 2026-08-03 mine (RQ14), their ids kept as provenance.
 movements:
   - id: <tMovement.ID>
     work: <catalogue name>     # "BWV 772" — human-readable; ids are corpus-generation-scoped
     bars: <int>
-    ranks:                     # keyed by RANK (top -> bass), mined by median pitch
-      top: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
-            apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
-      bass: {...}
-    gap_q: {top_bass: [<p10>, <p50>, <p90>]}   # the JOINT fact: per-bar (top - bass) quantiles.
+    rows:                      # keyed by ROW name (the file's `rows:`), mined by median pitch
+      upper: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
+              apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
+      lower: {...}
+    gap_q: {upper_lower: [<p10>, <p50>, <p90>]}   # the JOINT fact: per-bar (upper - lower) quantiles.
                                # Loaded (`RegisterMovement.gap_q` since S1.0 C9) and READ by
-                               # nothing: the frame keeps only the per-rank marginals and the DP
+                               # nothing: the frame keeps only the per-row marginals and the DP
                                # places each voice from its own. Two marginals cannot reproduce a
                                # joint distribution (#0521, which owns the decision about wiring it).
 seam_bounds:                   # M4, per event kind: the ledger's reach bounds. Corpus-wide
@@ -744,12 +757,12 @@ seam_bounds:                   # M4, per event kind: the ledger's reach bounds. 
   exchange: {...}
   gather: {...}
 dispersion:                    # per frame field: blend-sd / corpus-sd (design §12 risk 3)
-  home_top: <float>
+  home_upper: <float>
   ...
 ```
 
 Loader (`src/planner/register_frame_load.py`) is absolutely defensive: unknown keys, missing
-roles, population under floor, dispersion absent → throw naming the file and key.
+rows, population under floor, dispersion absent → throw naming the file and key.
 
 ### 9.2 Tables filed in `planner_authority_measurements.md` §11 (adversarial-passed).
 
@@ -779,7 +792,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 |---|---|---|
 | `src/common/domain_register.py` | frame/event/window/script types (59 stmts) | `tests/register_frame_test.py` |
 | `src/common/domain_register_ledger.py` | `SeamRow` | `tests/register_ledger_test.py` |
-| `src/planner/register_frame_draw.py` | `draw_frame`, rung-0 feasibility (60) | frame tests + reject fixtures |
+| `src/planner/register_frame_draw.py` | `draw_frame` (by part since nvoice_parts K7: each part on its declared `artefact_row`), rung-0 feasibility (60) | frame tests + reject fixtures |
 | `src/planner/register_frame_axes.py` | artefact→PlannerAxes adapter + de-trend (14) — **M008 split of the draw (§12.2 B.2), doc-drift add** | frame tests |
 | `src/planner/register_frame_quantile.py` | band-conditioned quantile + mode split (28) — **M008 split (§12.2 B.3)** | frame tests |
 | `src/planner/register_frame_load.py` | artefact loader (69) | loader reject fixtures |
@@ -790,7 +803,8 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
 | `src/planner/register_trace.py` | plan/realized trace table; R3 per chord window on a split bar (prelude_voices S1.0 C24) | trace shape check |
-| `src/planner/register_rank_rows.py` | the rank-row frame artefact's rows, one `schema: ranks` reader at every N (prelude_voices S1.0 C9) | frame tests |
+| `src/planner/register_rank_rows.py` | the frame artefact's row list and movement entries, one `schema: rows` reader at every N (prelude_voices S1.0 C9; keyed by row name since nvoice_parts K7) | frame tests |
+| `src/planner/register_rows_inner.py` | the 3-row artefact's inner-row fields (metre, runner states, phi, `bar_median_home`, `reach`), split off `register_rank_rows` (M008, nvoice_parts K7; K8 deletes them) | frame tests |
 | `src/planner/register_later_windows.py` | `with_later_windows`: a split spun bar's derived later principal windows (S1.0 C12) | later-window tests |
 | `src/planner/register_lanes.py` | `plan_lanes` / `stamp_lanes`: the script's walk seats onto the lane door (S1.0 C14) | lane tests |
 | `src/common/domain_lane.py` | `WindowLane`, `LaneDoor` -- the lane door's types (S1.0 C14) | lane tests |
@@ -857,8 +871,9 @@ same commit — done inline where cheap, flagged where structural).
 
 2. **[operator ruling 2026-08-27, Q1] Contracted axes → band-conditioned quantile override.**
    S0 dispersion (all four measured axes 0.583–0.612×) contracts variety under k=3 blend.
-   Ruling: `home_upper`, `home_lower`, `apex_h_upper`, `opening_upper` (named by rank since
-   prelude_voices.md S1.0 C9: `home_top`, `home_bass`, `apex_h_top`, `opening_top`) draw by
+   Ruling: `home_upper`, `home_lower`, `apex_h_upper`, `opening_upper` (named by rank from
+   prelude_voices.md S1.0 C9, `home_top`, `home_bass`, `apex_h_top`, `opening_top`, and by row name
+   again since nvoice_parts.md K7, the apex pair on the artefact's first row) draw by
    **band-conditioned inverse-CDF quantile** over the per-slice marginal; every other frame
    field reuses the register hull point (blend for numerics, categorical from the max-weight
    row for `shape`). Restores the marginal variety the owed-ears verdict said to preserve

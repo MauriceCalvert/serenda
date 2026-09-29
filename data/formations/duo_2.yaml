@@ -4,12 +4,14 @@ schema: formation
 name: duo_2
 why: >-
   Restates every two-instrument consort as scored today: two players, each its own body (identical instruments
-  included), no planned crossing. Centre homes, today's weave rule.
+  included), no planned crossing. Homes are artefact rows, the draw a frame-drawing genre makes on a duo today.
+# Homes (nvoice_parts.md S10.6 item 69): the frame-drawing genres' rows (the keyboard corpus's upper/lower),
+# restating today's SD draw; D018 debt: a duo's own mined rows are owed.
 parts:
   - {name: line_1, body: player_1, function: line, band: own, label: soprano,
-     home: {kind: band_centre, half_width: 5}}
+     home: {kind: artefact_row, row: upper}}
   - {name: line_2, body: player_2, function: foundation, band: own, label: bass,
-     home: {kind: band_centre, half_width: 5}}
+     home: {kind: artefact_row, row: lower}}
 bodies:
   player_1: {order: [line_1], hand_span: null, staves: one, staff_of: {}}
   player_2: {order: [line_2], hand_span: null, staves: one, staff_of: {}}

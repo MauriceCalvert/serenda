@@ -884,7 +884,7 @@ Selectors* above) and states the principal lift: the semitones a principal sits 
 upper line over a runner below. `register.span_frame.seat_target` reads it part by part: for the figure register
 trajectory (the runner's target, its home) and for `planner.texture_plan`, which stamps each seat's target on the
 planned texture (`SeatRole.target`) that the register DP's walk home (the principal's) and the pedal render (both)
-read. A part no selector names (an inner part) is refused until the home windows derive its target (K7/T1).
+read. A part no selector names (an inner part) is refused until the home windows derive its target (T1).
 
 | Value | Targets | `principal_lift` | Named by | Status |
 |---|---|---|---|---|

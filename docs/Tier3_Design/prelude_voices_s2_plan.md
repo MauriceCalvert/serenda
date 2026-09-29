@@ -581,7 +581,7 @@ Every importer found by grep is re-pointed, with no re-export.
 
 **Files.**
 - **New `planner/register_rank_bounds.py` (~20):** voice → kind → bound.
-  - At three ranks it reads `rank_seam_bounds[rank]`; a `None` p99 falls to continuation, the rule its docstring states.
+  - At three ranks it reads `rank_seam_bounds[rank]` (`RegisterArtefact.row_seam_bounds[row]` since the parts core's K7 keyed the artefact by row name); a `None` p99 falls to continuation, the rule its docstring states.
   - At two ranks it is today's dict for every voice.
   - `register_driver_step:76` builds it, `_reach_rows` reads it, and `reach_bounds`' 2-rank assert moves here.
   - `tools/nvoice_s1_3_plan.py:69,257` and `nvoice_s1_4_plan.py:80,263` are re-pointed. Their tests stay green; those landed reporters are not re-run.

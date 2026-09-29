@@ -3,13 +3,15 @@
 schema: formation
 name: one_player_2
 why: >-
-  Restates violin_duo and harp as scored today: two parts on one body, each row naming no actuator. Their homes
-  are read by no stage before T1; the window half-width is authored (D018 audit list when first read).
+  Restates violin_duo and harp as scored today: two parts on one body, each row naming no actuator. Homes are
+  artefact rows, the draw a frame-drawing genre would make on these parts today.
+# Homes (nvoice_parts.md S10.6 item 69): the frame-drawing genres' rows (the keyboard corpus's upper/lower),
+# restating today's SD draw; D018 debt: a duo's own mined rows are owed.
 parts:
   - {name: upper, body: player_1, function: line, band: body, label: soprano,
-     home: {kind: band_centre, half_width: 5}}
+     home: {kind: artefact_row, row: upper}}
   - {name: lower, body: player_1, function: foundation, band: body, label: bass,
-     home: {kind: band_centre, half_width: 5}}
+     home: {kind: artefact_row, row: lower}}
 bodies:
   player_1: {order: [upper, lower], hand_span: null, staves: grand, staff_of: {}}
 home_groups: []

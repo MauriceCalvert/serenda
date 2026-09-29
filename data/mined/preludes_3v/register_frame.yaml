@@ -1,13 +1,13 @@
 # regenerate: .venv\Scripts\python.exe tools\mine_register_frame_ranks.py --db <main checkout>\corpus\canonical.db --voices 3
-# The preludes_3v rank register frame (prelude_voices.md sec 4.3 RegisterFrame.inner, sec 4.5, Q4), promoted at S2.2 from the S0 staging (R7 ruled (b)); never yaml.dump, never hand-edited: regenerate it. Read it only through planner/register_frame_load (with planner/register_rank_rows), the production loader its S0 reader retired into; its report, preregistration and provenance stay in data/mined/nvoice/frame_ranks_3v/. Rank rows reuse M1 (home..half_delta, body cut by the close window and final cadence bar) and M5 (gather = final_rel_home); bar_median_home/reach are the rank schema (median of duration-weighted bar medians; bar-median p05/p95 about it). state_homes: median bar median over all-sounding bars in a runner state (R1), null under PAIRED_MIN_BARS=3 such bars -- state_homes, phi and the report's middle-dock band all move with that floor, and the band's sensitivity to it is measured in frame_ranks_report.yaml (bands[].fragility). phi = (inner - bass)/(top - bass) of those homes. seam_bounds are M4 event classes per rank (entry is not classified at N ranks). floors are Bach p10 and are keyed by the BAR SET they were read on: companion_companion (A2) under a lone outer runner, companion_runner (R7(b)) runner bar extreme to adjacent companion bar median. 'each_floor_own_bars' is the first staged reading (A2 on all-sounding bars, R7(b) on every lone-runner bar where that companion sounds); 'all_sounding_bars' reads both on the one set. Which reading a design row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 ruled (b), read on all_sounding_bars (sec 9 ruling 1). apex_h_log_slope is fitted over this population's top rank. Movements are catalogue triples, never ids (#0484).
+# The preludes_3v register frame (prelude_voices.md sec 4.3 RegisterFrame.inner, sec 4.5, Q4), promoted at S2.2 from the S0 staging (R7 ruled (b)); never yaml.dump, never hand-edited: regenerate it. Read it only through planner/register_frame_load (with planner/register_rank_rows), the production loader its S0 reader retired into; its report, preregistration and provenance stay in data/mined/nvoice/frame_ranks_3v/. Keyed by ROW name (`schema: rows`, the parts core's K7, nvoice_parts.md S10.6 item 70): the corpus ranks top, mid and bass are written as the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), and the runner states, seam bounds and floors are keyed the same way. The FIRST row of `rows:` carries the frame's apex span and its quantile-drawn fields (apex_h, opening): the dispersion states apex_h and opening for that row alone, and planner/register_frame_load enforces it. Rows reuse M1 (home..half_delta, body cut by the close window and final cadence bar) and M5 (gather = final_rel_home); bar_median_home/reach are the inner-row schema (median of duration-weighted bar medians; bar-median p05/p95 about it). state_homes: median bar median over all-sounding bars in a runner state (R1), null under PAIRED_MIN_BARS=3 such bars -- state_homes, phi and the report's middle-dock band all move with that floor, and the band's sensitivity to it is measured in frame_ranks_report.yaml (bands[].fragility). phi = (middle - lower)/(upper - lower) of those homes. seam_bounds are M4 event classes per row (entry is not classified at N rows). floors are Bach p10 and are keyed by the BAR SET they were read on: companion_companion (A2) under a lone outer runner, companion_runner (R7(b)) runner bar extreme to adjacent companion bar median. 'each_floor_own_bars' is the first staged reading (A2 on all-sounding bars, R7(b) on every lone-runner bar where that companion sounds); 'all_sounding_bars' reads both on the one set. Which reading a design row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 ruled (b), read on all_sounding_bars (sec 9 ruling 1). apex_h_log_slope is fitted over this population's first row. Movements are catalogue triples, never ids (#0484).
 corpus_stamp:
   schema: canonical
   db_label: canonical.db
   derivations: ['decorate@2.0.0@2026-09-23T20:46:15', 'inputs@1.1.0@2026-09-23T20:46:15', 'load@2.0.0@2026-09-23T20:46:15', 'pin@2.0.0@2026-09-23T20:46:15', 'quantise@2.0.0@2026-09-23T20:46:15', 'select@2.0.0@2026-09-23T20:46:15']
-schema: ranks
+schema: rows
 slice: preludes_3v
 population: 13
-ranks: [top, mid, bass]
+rows: [upper, middle, lower]
 apex_h_log_slope: 0.324
 floor_exception: operator-ruling-2026-09-17-Q4-figural-3v-preludes-are-the-13-without-846
 movements:
@@ -15,224 +15,224 @@ movements:
     work: 'BWV 821'
     bars: 18
     metre: '4/4'
-    ranks:
-      top: {home: 74.054, home_sd: 2.792, shape: late_singleton, apex_h: 9.946, apex_frac: 0.647, opening: -0.610, gather: -4.254, half_delta: 0.233, bar_median_home: 73.000, reach: [-4.250, 6.500]}
-      mid: {home: 67.093, home_sd: 2.971, shape: late_singleton, apex_h: 9.907, apex_frac: 0.647, opening: -0.204, gather: -6.093, half_delta: 0.350, bar_median_home: 66.000, reach: [-4.300, 6.300]}
-      bass: {home: 56.741, home_sd: 5.186, shape: late_singleton, apex_h: 12.259, apex_frac: 0.647, opening: 1.204, gather: -3.741, half_delta: -2.375, bar_median_home: 58.000, reach: [-10.300, 4.750]}
-    gap_q: {top_mid: [4.311, 6.192, 10.286], mid_bass: [5.705, 8.905, 17.706], outer: [11.861, 17.932, 24.399]}
-    state_bars: {top: 5, mid: 0, bass: 2, none: 6, multi: 3}
+    rows:
+      upper: {home: 74.054, home_sd: 2.792, shape: late_singleton, apex_h: 9.946, apex_frac: 0.647, opening: -0.610, gather: -4.254, half_delta: 0.233, bar_median_home: 73.000, reach: [-4.250, 6.500]}
+      middle: {home: 67.093, home_sd: 2.971, shape: late_singleton, apex_h: 9.907, apex_frac: 0.647, opening: -0.204, gather: -6.093, half_delta: 0.350, bar_median_home: 66.000, reach: [-4.300, 6.300]}
+      lower: {home: 56.741, home_sd: 5.186, shape: late_singleton, apex_h: 12.259, apex_frac: 0.647, opening: 1.204, gather: -3.741, half_delta: -2.375, bar_median_home: 58.000, reach: [-10.300, 4.750]}
+    gap_q: {upper_middle: [4.311, 6.192, 10.286], middle_lower: [5.705, 8.905, 17.706], outer: [11.861, 17.932, 24.399]}
+    state_bars: {upper: 5, middle: 0, lower: 2, none: 6, multi: 3}
     state_homes:
-      top: {top: 72.000, mid: null, bass: null, none: 73.000, multi: 79.000}
-      mid: {top: 65.000, mid: null, bass: null, none: 64.000, multi: 70.000}
-      bass: {top: 57.000, mid: null, bass: null, none: 54.000, multi: 62.000}
+      upper: {upper: 72.000, middle: null, lower: null, none: 73.000, multi: 79.000}
+      middle: {upper: 65.000, middle: null, lower: null, none: 64.000, multi: 70.000}
+      lower: {upper: 57.000, middle: null, lower: null, none: 54.000, multi: 62.000}
     phi:
-      mid: {top: 0.533, mid: null, bass: null, none: 0.526, multi: 0.471}
+      middle: {upper: 0.533, middle: null, lower: null, none: 0.526, multi: 0.471}
   - movement: [BWV, '861', 1]
     work: 'BWV 861'
     bars: 19
     metre: '4/4'
-    ranks:
-      top: {home: 72.378, home_sd: 4.290, shape: mid_crest, apex_h: 11.622, apex_frac: 0.278, opening: 3.675, gather: -5.878, half_delta: -4.699, bar_median_home: 71.000, reach: [-5.200, 10.100]}
-      mid: {home: 63.810, home_sd: 6.027, shape: late_singleton, apex_h: 20.190, apex_frac: 0.833, opening: -3.435, gather: -3.855, half_delta: 1.994, bar_median_home: 63.000, reach: [-6.500, 11.100]}
-      bass: {home: 50.697, home_sd: 4.506, shape: early_corridor, apex_h: 9.303, apex_frac: 0.333, opening: 4.303, gather: -7.697, half_delta: -2.734, bar_median_home: 50.000, reach: [-7.200, 6.200]}
-    gap_q: {top_mid: [2.545, 7.244, 18.320], mid_bass: [5.740, 14.250, 20.531], outer: [16.650, 20.714, 27.109]}
-    state_bars: {top: 6, mid: 2, bass: 2, none: 5, multi: 4}
+    rows:
+      upper: {home: 72.378, home_sd: 4.290, shape: mid_crest, apex_h: 11.622, apex_frac: 0.278, opening: 3.675, gather: -5.878, half_delta: -4.699, bar_median_home: 71.000, reach: [-5.200, 10.100]}
+      middle: {home: 63.810, home_sd: 6.027, shape: late_singleton, apex_h: 20.190, apex_frac: 0.833, opening: -3.435, gather: -3.855, half_delta: 1.994, bar_median_home: 63.000, reach: [-6.500, 11.100]}
+      lower: {home: 50.697, home_sd: 4.506, shape: early_corridor, apex_h: 9.303, apex_frac: 0.333, opening: 4.303, gather: -7.697, half_delta: -2.734, bar_median_home: 50.000, reach: [-7.200, 6.200]}
+    gap_q: {upper_middle: [2.545, 7.244, 18.320], middle_lower: [5.740, 14.250, 20.531], outer: [16.650, 20.714, 27.109]}
+    state_bars: {upper: 6, middle: 2, lower: 2, none: 5, multi: 4}
     state_homes:
-      top: {top: 68.500, mid: null, bass: null, none: 72.000, multi: 75.000}
-      mid: {top: 57.500, mid: null, bass: null, none: 63.000, multi: 66.500}
-      bass: {top: 47.000, mid: null, bass: null, none: 54.000, multi: 51.500}
+      upper: {upper: 68.500, middle: null, lower: null, none: 72.000, multi: 75.000}
+      middle: {upper: 57.500, middle: null, lower: null, none: 63.000, multi: 66.500}
+      lower: {upper: 47.000, middle: null, lower: null, none: 54.000, multi: 51.500}
     phi:
-      mid: {top: 0.488, mid: null, bass: null, none: 0.500, multi: 0.638}
+      middle: {upper: 0.488, middle: null, lower: null, none: 0.500, multi: 0.638}
   - movement: [BWV, '863', 1]
     work: 'BWV 863'
     bars: 29
     metre: '6/8'
-    ranks:
-      top: {home: 71.194, home_sd: 4.121, shape: mid_crest, apex_h: 11.806, apex_frac: 0.071, opening: 1.683, gather: null, half_delta: 3.466, bar_median_home: 70.000, reach: [-5.000, 7.200]}
-      mid: {home: 64.274, home_sd: 4.710, shape: late_singleton, apex_h: 10.726, apex_frac: 0.607, opening: -0.274, gather: -1.274, half_delta: 5.559, bar_median_home: 63.000, reach: [-5.000, 7.000]}
-      bass: {home: 51.901, home_sd: 4.565, shape: mid_crest, apex_h: 12.099, apex_frac: 0.036, opening: 5.627, gather: -7.901, half_delta: -5.191, bar_median_home: 51.000, reach: [-8.600, 7.600]}
-    gap_q: {top_mid: [3.250, 6.200, 10.972], mid_bass: [5.082, 12.818, 20.687], outer: [12.867, 19.000, 25.933]}
-    state_bars: {top: 5, mid: 2, bass: 8, none: 2, multi: 12}
+    rows:
+      upper: {home: 71.194, home_sd: 4.121, shape: mid_crest, apex_h: 11.806, apex_frac: 0.071, opening: 1.683, gather: null, half_delta: 3.466, bar_median_home: 70.000, reach: [-5.000, 7.200]}
+      middle: {home: 64.274, home_sd: 4.710, shape: late_singleton, apex_h: 10.726, apex_frac: 0.607, opening: -0.274, gather: -1.274, half_delta: 5.559, bar_median_home: 63.000, reach: [-5.000, 7.000]}
+      lower: {home: 51.901, home_sd: 4.565, shape: mid_crest, apex_h: 12.099, apex_frac: 0.036, opening: 5.627, gather: -7.901, half_delta: -5.191, bar_median_home: 51.000, reach: [-8.600, 7.600]}
+    gap_q: {upper_middle: [3.250, 6.200, 10.972], middle_lower: [5.082, 12.818, 20.687], outer: [12.867, 19.000, 25.933]}
+    state_bars: {upper: 5, middle: 2, lower: 8, none: 2, multi: 12}
     state_homes:
-      top: {top: 73.000, mid: null, bass: 72.000, none: null, multi: 70.000}
-      mid: {top: 61.000, mid: null, bass: 67.500, none: null, multi: 63.000}
-      bass: {top: 55.000, mid: null, bass: 53.000, none: null, multi: 50.000}
+      upper: {upper: 73.000, middle: null, lower: 72.000, none: null, multi: 70.000}
+      middle: {upper: 61.000, middle: null, lower: 67.500, none: null, multi: 63.000}
+      lower: {upper: 55.000, middle: null, lower: 53.000, none: null, multi: 50.000}
     phi:
-      mid: {top: 0.333, mid: null, bass: 0.763, none: null, multi: 0.650}
+      middle: {upper: 0.333, middle: null, lower: 0.763, none: null, multi: 0.650}
   - movement: [BWV, '864', 1]
     work: 'BWV 864'
     bars: 24
     metre: '4/4'
-    ranks:
-      top: {home: 76.331, home_sd: 2.742, shape: early_corridor, apex_h: 6.669, apex_frac: 0.130, opening: -0.581, gather: 4.336, half_delta: -1.508, bar_median_home: 78.000, reach: [-5.000, 2.850]}
-      mid: {home: 64.972, home_sd: 7.042, shape: mid_crest, apex_h: 13.028, apex_frac: 0.174, opening: -3.472, gather: 10.028, half_delta: -3.848, bar_median_home: 66.500, reach: [-12.200, 8.350]}
-      bass: {home: 54.227, home_sd: 4.304, shape: mid_crest, apex_h: 11.773, apex_frac: 0.261, opening: 0.148, gather: -11.393, half_delta: -6.048, bar_median_home: 54.000, reach: [-8.400, 7.000]}
-    gap_q: {top_mid: [3.629, 10.278, 19.469], mid_bass: [3.868, 13.184, 16.614], outer: [18.400, 21.812, 27.986]}
-    state_bars: {top: 6, mid: 4, bass: 5, none: 3, multi: 6}
+    rows:
+      upper: {home: 76.331, home_sd: 2.742, shape: early_corridor, apex_h: 6.669, apex_frac: 0.130, opening: -0.581, gather: 4.336, half_delta: -1.508, bar_median_home: 78.000, reach: [-5.000, 2.850]}
+      middle: {home: 64.972, home_sd: 7.042, shape: mid_crest, apex_h: 13.028, apex_frac: 0.174, opening: -3.472, gather: 10.028, half_delta: -3.848, bar_median_home: 66.500, reach: [-12.200, 8.350]}
+      lower: {home: 54.227, home_sd: 4.304, shape: mid_crest, apex_h: 11.773, apex_frac: 0.261, opening: 0.148, gather: -11.393, half_delta: -6.048, bar_median_home: 54.000, reach: [-8.400, 7.000]}
+    gap_q: {upper_middle: [3.629, 10.278, 19.469], middle_lower: [3.868, 13.184, 16.614], outer: [18.400, 21.812, 27.986]}
+    state_bars: {upper: 6, middle: 4, lower: 5, none: 3, multi: 6}
     state_homes:
-      top: {top: 76.500, mid: 78.500, bass: 74.000, none: 81.000, multi: 74.500}
-      mid: {top: 59.000, mid: 65.000, bass: 69.000, none: 71.000, multi: 62.500}
-      bass: {top: 52.500, mid: 57.500, bass: 57.000, none: 54.000, multi: 50.500}
+      upper: {upper: 76.500, middle: 78.500, lower: 74.000, none: 81.000, multi: 74.500}
+      middle: {upper: 59.000, middle: 65.000, lower: 69.000, none: 71.000, multi: 62.500}
+      lower: {upper: 52.500, middle: 57.500, lower: 57.000, none: 54.000, multi: 50.500}
     phi:
-      mid: {top: 0.271, mid: 0.357, bass: 0.706, none: 0.630, multi: 0.500}
+      middle: {upper: 0.271, middle: 0.357, lower: 0.706, none: 0.630, multi: 0.500}
   - movement: [BWV, '868', 1]
     work: 'BWV 868'
     bars: 19
     metre: '4/4'
-    ranks:
-      top: {home: 71.574, home_sd: 3.629, shape: mid_crest, apex_h: 10.426, apex_frac: 0.389, opening: 2.676, gather: null, half_delta: 0.882, bar_median_home: 71.000, reach: [-5.100, 4.200]}
-      mid: {home: 64.634, home_sd: 3.902, shape: mid_crest, apex_h: 9.366, apex_frac: 0.556, opening: 2.866, gather: null, half_delta: 1.051, bar_median_home: 64.000, reach: [-5.100, 6.100]}
-      bass: {home: 53.088, home_sd: 4.443, shape: mid_crest, apex_h: 10.912, apex_frac: 0.444, opening: 5.912, gather: null, half_delta: 1.726, bar_median_home: 54.000, reach: [-7.500, 5.000]}
-    gap_q: {top_mid: [3.778, 6.600, 9.587], mid_bass: [7.895, 10.153, 16.460], outer: [13.593, 16.633, 23.360]}
-    state_bars: {top: 4, mid: 1, bass: 5, none: 6, multi: 3}
+    rows:
+      upper: {home: 71.574, home_sd: 3.629, shape: mid_crest, apex_h: 10.426, apex_frac: 0.389, opening: 2.676, gather: null, half_delta: 0.882, bar_median_home: 71.000, reach: [-5.100, 4.200]}
+      middle: {home: 64.634, home_sd: 3.902, shape: mid_crest, apex_h: 9.366, apex_frac: 0.556, opening: 2.866, gather: null, half_delta: 1.051, bar_median_home: 64.000, reach: [-5.100, 6.100]}
+      lower: {home: 53.088, home_sd: 4.443, shape: mid_crest, apex_h: 10.912, apex_frac: 0.444, opening: 5.912, gather: null, half_delta: 1.726, bar_median_home: 54.000, reach: [-7.500, 5.000]}
+    gap_q: {upper_middle: [3.778, 6.600, 9.587], middle_lower: [7.895, 10.153, 16.460], outer: [13.593, 16.633, 23.360]}
+    state_bars: {upper: 4, middle: 1, lower: 5, none: 6, multi: 3}
     state_homes:
-      top: {top: 70.500, mid: null, bass: 73.000, none: 73.000, multi: 70.000}
-      mid: {top: 60.000, mid: null, bass: 68.000, none: 66.500, multi: 64.000}
-      bass: {top: 53.500, mid: null, bass: 54.000, none: 51.500, multi: 54.000}
+      upper: {upper: 70.500, middle: null, lower: 73.000, none: 73.000, multi: 70.000}
+      middle: {upper: 60.000, middle: null, lower: 68.000, none: 66.500, multi: 64.000}
+      lower: {upper: 53.500, middle: null, lower: 54.000, none: 51.500, multi: 54.000}
     phi:
-      mid: {top: 0.382, mid: null, bass: 0.737, none: 0.698, multi: 0.625}
+      middle: {upper: 0.382, middle: null, lower: 0.737, none: 0.698, multi: 0.625}
   - movement: [BWV, '873', 1]
     work: 'BWV 873'
     bars: 62
     metre: '9/8'
-    ranks:
-      top: {home: 75.144, home_sd: 3.115, shape: early_corridor, apex_h: 7.856, apex_frac: 0.311, opening: -0.167, gather: -2.144, half_delta: -0.241, bar_median_home: 76.000, reach: [-5.000, 4.000]}
-      mid: {home: 68.510, home_sd: 3.205, shape: mid_crest, apex_h: 9.490, apex_frac: 0.279, opening: -3.677, gather: -4.177, half_delta: 0.036, bar_median_home: 68.000, reach: [-5.000, 5.000]}
-      bass: {home: 53.452, home_sd: 4.330, shape: mid_crest, apex_h: 14.548, apex_frac: 0.475, opening: 1.882, gather: -16.452, half_delta: -2.367, bar_median_home: 54.000, reach: [-9.950, 7.950]}
-    gap_q: {top_mid: [3.900, 6.500, 10.250], mid_bass: [7.343, 15.708, 22.551], outer: [15.179, 21.250, 29.181]}
-    state_bars: {top: 2, mid: 0, bass: 4, none: 54, multi: 1}
+    rows:
+      upper: {home: 75.144, home_sd: 3.115, shape: early_corridor, apex_h: 7.856, apex_frac: 0.311, opening: -0.167, gather: -2.144, half_delta: -0.241, bar_median_home: 76.000, reach: [-5.000, 4.000]}
+      middle: {home: 68.510, home_sd: 3.205, shape: mid_crest, apex_h: 9.490, apex_frac: 0.279, opening: -3.677, gather: -4.177, half_delta: 0.036, bar_median_home: 68.000, reach: [-5.000, 5.000]}
+      lower: {home: 53.452, home_sd: 4.330, shape: mid_crest, apex_h: 14.548, apex_frac: 0.475, opening: 1.882, gather: -16.452, half_delta: -2.367, bar_median_home: 54.000, reach: [-9.950, 7.950]}
+    gap_q: {upper_middle: [3.900, 6.500, 10.250], middle_lower: [7.343, 15.708, 22.551], outer: [15.179, 21.250, 29.181]}
+    state_bars: {upper: 2, middle: 0, lower: 4, none: 54, multi: 1}
     state_homes:
-      top: {top: null, mid: null, bass: 77.500, none: 75.500, multi: null}
-      mid: {top: null, mid: null, bass: 70.000, none: 68.000, multi: null}
-      bass: {top: null, mid: null, bass: 54.000, none: 54.000, multi: null}
+      upper: {upper: null, middle: null, lower: 77.500, none: 75.500, multi: null}
+      middle: {upper: null, middle: null, lower: 70.000, none: 68.000, multi: null}
+      lower: {upper: null, middle: null, lower: 54.000, none: 54.000, multi: null}
     phi:
-      mid: {top: null, mid: null, bass: 0.681, none: 0.651, multi: null}
+      middle: {upper: null, middle: null, lower: 0.681, none: 0.651, multi: null}
   - movement: [BWV, '874', 1]
     work: 'BWV 874'
     bars: 56
     metre: '12/8'
-    ranks:
-      top: {home: 71.429, home_sd: 4.356, shape: mid_crest, apex_h: 11.571, apex_frac: 0.164, opening: 3.487, gather: 1.771, half_delta: -1.084, bar_median_home: 72.000, reach: [-8.600, 6.000]}
-      mid: {home: 64.772, home_sd: 4.652, shape: mid_crest, apex_h: 15.228, apex_frac: 0.164, opening: 11.628, gather: 2.006, half_delta: -0.307, bar_median_home: 66.000, reach: [-9.000, 4.450]}
-      bass: {home: 50.966, home_sd: 5.265, shape: mid_crest, apex_h: 18.034, apex_frac: 0.018, opening: 2.368, gather: 0.868, half_delta: -2.278, bar_median_home: 50.000, reach: [-10.500, 11.250]}
-    gap_q: {top_mid: [2.729, 6.044, 11.508], mid_bass: [8.466, 13.491, 19.971], outer: [13.795, 19.375, 27.958]}
-    state_bars: {top: 6, mid: 3, bass: 6, none: 35, multi: 1}
+    rows:
+      upper: {home: 71.429, home_sd: 4.356, shape: mid_crest, apex_h: 11.571, apex_frac: 0.164, opening: 3.487, gather: 1.771, half_delta: -1.084, bar_median_home: 72.000, reach: [-8.600, 6.000]}
+      middle: {home: 64.772, home_sd: 4.652, shape: mid_crest, apex_h: 15.228, apex_frac: 0.164, opening: 11.628, gather: 2.006, half_delta: -0.307, bar_median_home: 66.000, reach: [-9.000, 4.450]}
+      lower: {home: 50.966, home_sd: 5.265, shape: mid_crest, apex_h: 18.034, apex_frac: 0.018, opening: 2.368, gather: 0.868, half_delta: -2.278, bar_median_home: 50.000, reach: [-10.500, 11.250]}
+    gap_q: {upper_middle: [2.729, 6.044, 11.508], middle_lower: [8.466, 13.491, 19.971], outer: [13.795, 19.375, 27.958]}
+    state_bars: {upper: 6, middle: 3, lower: 6, none: 35, multi: 1}
     state_homes:
-      top: {top: 72.000, mid: 75.000, bass: 71.000, none: 72.000, multi: null}
-      mid: {top: 65.500, mid: 67.000, bass: 65.500, none: 66.000, multi: null}
-      bass: {top: 57.500, mid: 50.000, bass: 51.000, none: 50.000, multi: null}
+      upper: {upper: 72.000, middle: 75.000, lower: 71.000, none: 72.000, multi: null}
+      middle: {upper: 65.500, middle: 67.000, lower: 65.500, none: 66.000, multi: null}
+      lower: {upper: 57.500, middle: 50.000, lower: 51.000, none: 50.000, multi: null}
     phi:
-      mid: {top: 0.552, mid: 0.680, bass: 0.725, none: 0.727, multi: null}
+      middle: {upper: 0.552, middle: 0.680, lower: 0.725, none: 0.727, multi: null}
   - movement: [BWV, '878', 1]
     work: 'BWV 878'
     bars: 54
     metre: '3/4'
-    ranks:
-      top: {home: 72.275, home_sd: 3.636, shape: mid_crest, apex_h: 10.725, apex_frac: 0.642, opening: -0.700, gather: -8.275, half_delta: 1.245, bar_median_home: 73.000, reach: [-9.000, 5.000]}
-      mid: {home: 64.836, home_sd: 4.268, shape: mid_crest, apex_h: 11.164, apex_frac: 0.453, opening: 3.289, gather: -8.503, half_delta: -1.444, bar_median_home: 66.000, reach: [-9.350, 7.000]}
-      bass: {home: 53.897, home_sd: 4.558, shape: late_singleton, apex_h: 14.103, apex_frac: 0.604, opening: -1.897, gather: -1.897, half_delta: -2.752, bar_median_home: 54.000, reach: [-11.400, 7.000]}
-    gap_q: {top_mid: [3.040, 7.000, 13.358], mid_bass: [4.333, 10.621, 17.778], outer: [11.991, 17.617, 27.067]}
-    state_bars: {top: 16, mid: 7, bass: 14, none: 15, multi: 1}
+    rows:
+      upper: {home: 72.275, home_sd: 3.636, shape: mid_crest, apex_h: 10.725, apex_frac: 0.642, opening: -0.700, gather: -8.275, half_delta: 1.245, bar_median_home: 73.000, reach: [-9.000, 5.000]}
+      middle: {home: 64.836, home_sd: 4.268, shape: mid_crest, apex_h: 11.164, apex_frac: 0.453, opening: 3.289, gather: -8.503, half_delta: -1.444, bar_median_home: 66.000, reach: [-9.350, 7.000]}
+      lower: {home: 53.897, home_sd: 4.558, shape: late_singleton, apex_h: 14.103, apex_frac: 0.604, opening: -1.897, gather: -1.897, half_delta: -2.752, bar_median_home: 54.000, reach: [-11.400, 7.000]}
+    gap_q: {upper_middle: [3.040, 7.000, 13.358], middle_lower: [4.333, 10.621, 17.778], outer: [11.991, 17.617, 27.067]}
+    state_bars: {upper: 16, middle: 7, lower: 14, none: 15, multi: 1}
     state_homes:
-      top: {top: 73.000, mid: 75.000, bass: 73.000, none: 71.000, multi: null}
-      mid: {top: 62.500, mid: 66.000, bass: 66.000, none: 64.000, multi: null}
-      bass: {top: 54.000, mid: 56.000, bass: 54.000, none: 49.000, multi: null}
+      upper: {upper: 73.000, middle: 75.000, lower: 73.000, none: 71.000, multi: null}
+      middle: {upper: 62.500, middle: 66.000, lower: 66.000, none: 64.000, multi: null}
+      lower: {upper: 54.000, middle: 56.000, lower: 54.000, none: 49.000, multi: null}
     phi:
-      mid: {top: 0.447, mid: 0.526, bass: 0.632, none: 0.682, multi: null}
+      middle: {upper: 0.447, middle: 0.526, lower: 0.632, none: 0.682, multi: null}
   - movement: [BWV, '881', 1]
     work: 'BWV 881'
     bars: 71
     metre: '2/4'
-    ranks:
-      top: {home: 69.881, home_sd: 4.141, shape: early_corridor, apex_h: 10.119, apex_frac: 0.029, opening: -1.464, gather: -5.381, half_delta: -0.566, bar_median_home: 69.000, reach: [-5.000, 9.000]}
-      mid: {home: 62.090, home_sd: 6.681, shape: mid_crest, apex_h: 12.910, apex_frac: 0.200, opening: 3.076, gather: -5.090, half_delta: -4.938, bar_median_home: 62.000, reach: [-11.000, 8.000]}
-      bass: {home: 52.679, home_sd: 6.327, shape: mid_crest, apex_h: 17.321, apex_frac: 0.471, opening: 0.821, gather: 0.321, half_delta: 2.537, bar_median_home: 51.000, reach: [-11.600, 13.600]}
-    gap_q: {top_mid: [1.167, 6.500, 15.625], mid_bass: [3.200, 8.500, 18.533], outer: [11.133, 16.833, 23.000]}
-    state_bars: {top: 21, mid: 0, bass: 7, none: 27, multi: 0}
+    rows:
+      upper: {home: 69.881, home_sd: 4.141, shape: early_corridor, apex_h: 10.119, apex_frac: 0.029, opening: -1.464, gather: -5.381, half_delta: -0.566, bar_median_home: 69.000, reach: [-5.000, 9.000]}
+      middle: {home: 62.090, home_sd: 6.681, shape: mid_crest, apex_h: 12.910, apex_frac: 0.200, opening: 3.076, gather: -5.090, half_delta: -4.938, bar_median_home: 62.000, reach: [-11.000, 8.000]}
+      lower: {home: 52.679, home_sd: 6.327, shape: mid_crest, apex_h: 17.321, apex_frac: 0.471, opening: 0.821, gather: 0.321, half_delta: 2.537, bar_median_home: 51.000, reach: [-11.600, 13.600]}
+    gap_q: {upper_middle: [1.167, 6.500, 15.625], middle_lower: [3.200, 8.500, 18.533], outer: [11.133, 16.833, 23.000]}
+    state_bars: {upper: 21, middle: 0, lower: 7, none: 27, multi: 0}
     state_homes:
-      top: {top: 67.000, mid: null, bass: 73.000, none: 70.000, multi: null}
-      mid: {top: 53.000, mid: null, bass: 66.000, none: 66.000, multi: null}
-      bass: {top: 44.000, mid: null, bass: 63.000, none: 50.000, multi: null}
+      upper: {upper: 67.000, middle: null, lower: 73.000, none: 70.000, multi: null}
+      middle: {upper: 53.000, middle: null, lower: 66.000, none: 66.000, multi: null}
+      lower: {upper: 44.000, middle: null, lower: 63.000, none: 50.000, multi: null}
     phi:
-      mid: {top: 0.391, mid: null, bass: 0.300, none: 0.800, multi: null}
+      middle: {upper: 0.391, middle: null, lower: 0.300, none: 0.800, multi: null}
   - movement: [BWV, '883', 1]
     work: 'BWV 883'
     bars: 43
     metre: '3/4'
-    ranks:
-      top: {home: 71.931, home_sd: 4.763, shape: early_corridor, apex_h: 11.069, apex_frac: 0.071, opening: 1.205, gather: -6.469, half_delta: 1.262, bar_median_home: 73.000, reach: [-8.000, 5.000]}
-      mid: {home: 57.058, home_sd: 3.293, shape: mid_crest, apex_h: 10.942, apex_frac: 0.048, opening: 3.667, gather: -6.683, half_delta: 1.489, bar_median_home: 57.000, reach: [-7.700, 4.900]}
-      bass: {home: 50.652, home_sd: 3.525, shape: mid_crest, apex_h: 10.348, apex_frac: 0.000, opening: 4.848, gather: -7.902, half_delta: 2.118, bar_median_home: 50.000, reach: [-6.000, 5.900]}
-    gap_q: {top_mid: [9.110, 15.293, 20.706], mid_bass: [4.500, 6.400, 8.325], outer: [16.808, 21.350, 27.725]}
-    state_bars: {top: 37, mid: 1, bass: 1, none: 0, multi: 3}
+    rows:
+      upper: {home: 71.931, home_sd: 4.763, shape: early_corridor, apex_h: 11.069, apex_frac: 0.071, opening: 1.205, gather: -6.469, half_delta: 1.262, bar_median_home: 73.000, reach: [-8.000, 5.000]}
+      middle: {home: 57.058, home_sd: 3.293, shape: mid_crest, apex_h: 10.942, apex_frac: 0.048, opening: 3.667, gather: -6.683, half_delta: 1.489, bar_median_home: 57.000, reach: [-7.700, 4.900]}
+      lower: {home: 50.652, home_sd: 3.525, shape: mid_crest, apex_h: 10.348, apex_frac: 0.000, opening: 4.848, gather: -7.902, half_delta: 2.118, bar_median_home: 50.000, reach: [-6.000, 5.900]}
+    gap_q: {upper_middle: [9.110, 15.293, 20.706], middle_lower: [4.500, 6.400, 8.325], outer: [16.808, 21.350, 27.725]}
+    state_bars: {upper: 37, middle: 1, lower: 1, none: 0, multi: 3}
     state_homes:
-      top: {top: 73.000, mid: null, bass: null, none: null, multi: 73.000}
-      mid: {top: 57.000, mid: null, bass: null, none: null, multi: 61.000}
-      bass: {top: 50.000, mid: null, bass: null, none: null, multi: 54.000}
+      upper: {upper: 73.000, middle: null, lower: null, none: null, multi: 73.000}
+      middle: {upper: 57.000, middle: null, lower: null, none: null, multi: 61.000}
+      lower: {upper: 50.000, middle: null, lower: null, none: null, multi: 54.000}
     phi:
-      mid: {top: 0.304, mid: null, bass: null, none: null, multi: 0.368}
+      middle: {upper: 0.304, middle: null, lower: null, none: null, multi: 0.368}
   - movement: [BWV, '901', 1]
     work: 'BWV 901'
     bars: 16
     metre: '12/8'
-    ranks:
-      top: {home: 73.340, home_sd: 3.204, shape: early_corridor, apex_h: 10.660, apex_frac: 0.067, opening: -0.629, gather: -8.340, half_delta: -0.762, bar_median_home: 72.500, reach: [-7.500, 8.500]}
-      mid: {home: 66.517, home_sd: 4.647, shape: mid_crest, apex_h: 15.483, apex_frac: 0.400, opening: -7.350, gather: -8.017, half_delta: 1.498, bar_median_home: 65.500, reach: [-6.550, 6.500]}
-      bass: {home: 53.601, home_sd: 4.195, shape: mid_crest, apex_h: 15.399, apex_frac: 0.467, opening: 1.982, gather: -12.601, half_delta: -2.460, bar_median_home: 54.000, reach: [-10.000, 4.250]}
-    gap_q: {top_mid: [2.452, 6.412, 10.482], mid_bass: [4.395, 14.592, 19.314], outer: [15.163, 19.544, 24.733]}
-    state_bars: {top: 3, mid: 1, bass: 1, none: 9, multi: 0}
+    rows:
+      upper: {home: 73.340, home_sd: 3.204, shape: early_corridor, apex_h: 10.660, apex_frac: 0.067, opening: -0.629, gather: -8.340, half_delta: -0.762, bar_median_home: 72.500, reach: [-7.500, 8.500]}
+      middle: {home: 66.517, home_sd: 4.647, shape: mid_crest, apex_h: 15.483, apex_frac: 0.400, opening: -7.350, gather: -8.017, half_delta: 1.498, bar_median_home: 65.500, reach: [-6.550, 6.500]}
+      lower: {home: 53.601, home_sd: 4.195, shape: mid_crest, apex_h: 15.399, apex_frac: 0.467, opening: 1.982, gather: -12.601, half_delta: -2.460, bar_median_home: 54.000, reach: [-10.000, 4.250]}
+    gap_q: {upper_middle: [2.452, 6.412, 10.482], middle_lower: [4.395, 14.592, 19.314], outer: [15.163, 19.544, 24.733]}
+    state_bars: {upper: 3, middle: 1, lower: 1, none: 9, multi: 0}
     state_homes:
-      top: {top: 79.000, mid: null, bass: null, none: 72.000, multi: null}
-      mid: {top: 69.000, mid: null, bass: null, none: 64.000, multi: null}
-      bass: {top: 58.000, mid: null, bass: null, none: 50.000, multi: null}
+      upper: {upper: 79.000, middle: null, lower: null, none: 72.000, multi: null}
+      middle: {upper: 69.000, middle: null, lower: null, none: 64.000, multi: null}
+      lower: {upper: 58.000, middle: null, lower: null, none: 50.000, multi: null}
     phi:
-      mid: {top: 0.524, mid: null, bass: null, none: 0.636, multi: null}
+      middle: {upper: 0.524, middle: null, lower: null, none: 0.636, multi: null}
   - movement: [BWV, '936', 1]
     work: 'BWV 936'
     bars: 48
     metre: '2/4'
-    ranks:
-      top: {home: 73.265, home_sd: 6.093, shape: late_singleton, apex_h: 14.735, apex_frac: 0.957, opening: -1.265, gather: 0.735, half_delta: 8.075, bar_median_home: 76.000, reach: [-14.000, 5.000]}
-      mid: {home: 66.993, home_sd: 6.545, shape: late_singleton, apex_h: 16.007, apex_frac: 0.766, opening: -1.993, gather: 0.507, half_delta: 5.748, bar_median_home: 69.000, reach: [-12.400, 5.800]}
-      bass: {home: 53.285, home_sd: 4.039, shape: mid_crest, apex_h: 10.715, apex_frac: 0.596, opening: 2.340, gather: 3.048, half_delta: 2.816, bar_median_home: 54.000, reach: [-8.650, 5.000]}
-    gap_q: {top_mid: [4.517, 6.667, 11.917], mid_bass: [3.750, 12.583, 22.750], outer: [11.500, 19.786, 29.125]}
-    state_bars: {top: 6, mid: 4, bass: 2, none: 19, multi: 1}
+    rows:
+      upper: {home: 73.265, home_sd: 6.093, shape: late_singleton, apex_h: 14.735, apex_frac: 0.957, opening: -1.265, gather: 0.735, half_delta: 8.075, bar_median_home: 76.000, reach: [-14.000, 5.000]}
+      middle: {home: 66.993, home_sd: 6.545, shape: late_singleton, apex_h: 16.007, apex_frac: 0.766, opening: -1.993, gather: 0.507, half_delta: 5.748, bar_median_home: 69.000, reach: [-12.400, 5.800]}
+      lower: {home: 53.285, home_sd: 4.039, shape: mid_crest, apex_h: 10.715, apex_frac: 0.596, opening: 2.340, gather: 3.048, half_delta: 2.816, bar_median_home: 54.000, reach: [-8.650, 5.000]}
+    gap_q: {upper_middle: [4.517, 6.667, 11.917], middle_lower: [3.750, 12.583, 22.750], outer: [11.500, 19.786, 29.125]}
+    state_bars: {upper: 6, middle: 4, lower: 2, none: 19, multi: 1}
     state_homes:
-      top: {top: 78.000, mid: 76.000, bass: null, none: 75.000, multi: null}
-      mid: {top: 71.000, mid: 71.000, bass: null, none: 66.000, multi: null}
-      bass: {top: 55.000, mid: 51.500, bass: null, none: 54.000, multi: null}
+      upper: {upper: 78.000, middle: 76.000, lower: null, none: 75.000, multi: null}
+      middle: {upper: 71.000, middle: 71.000, lower: null, none: 66.000, multi: null}
+      lower: {upper: 55.000, middle: 51.500, lower: null, none: 54.000, multi: null}
     phi:
-      mid: {top: 0.696, mid: 0.796, bass: null, none: 0.571, multi: null}
+      middle: {upper: 0.696, middle: 0.796, lower: null, none: 0.571, multi: null}
   - movement: [BWV, '966', 1]
     work: 'BWV 966'
     bars: 17
     metre: '4/4'
-    ranks:
-      top: {home: 73.539, home_sd: 3.807, shape: mid_crest, apex_h: 10.461, apex_frac: 0.312, opening: 3.295, gather: 0.795, half_delta: -3.684, bar_median_home: 74.000, reach: [-6.000, 3.200]}
-      mid: {home: 65.482, home_sd: 3.291, shape: early_corridor, apex_h: 8.518, apex_frac: 0.062, opening: 3.518, gather: 4.185, half_delta: -1.871, bar_median_home: 67.000, reach: [-6.400, 2.600]}
-      bass: {home: 51.677, home_sd: 6.738, shape: mid_crest, apex_h: 13.323, apex_frac: 0.062, opening: 4.021, gather: -7.289, half_delta: -8.265, bar_median_home: 54.000, reach: [-18.000, 6.400]}
-    gap_q: {top_mid: [4.821, 7.000, 12.939], mid_bass: [8.124, 12.650, 23.389], outer: [15.875, 21.205, 29.222]}
-    state_bars: {top: 3, mid: 3, bass: 3, none: 8, multi: 0}
+    rows:
+      upper: {home: 73.539, home_sd: 3.807, shape: mid_crest, apex_h: 10.461, apex_frac: 0.312, opening: 3.295, gather: 0.795, half_delta: -3.684, bar_median_home: 74.000, reach: [-6.000, 3.200]}
+      middle: {home: 65.482, home_sd: 3.291, shape: early_corridor, apex_h: 8.518, apex_frac: 0.062, opening: 3.518, gather: 4.185, half_delta: -1.871, bar_median_home: 67.000, reach: [-6.400, 2.600]}
+      lower: {home: 51.677, home_sd: 6.738, shape: mid_crest, apex_h: 13.323, apex_frac: 0.062, opening: 4.021, gather: -7.289, half_delta: -8.265, bar_median_home: 54.000, reach: [-18.000, 6.400]}
+    gap_q: {upper_middle: [4.821, 7.000, 12.939], middle_lower: [8.124, 12.650, 23.389], outer: [15.875, 21.205, 29.222]}
+    state_bars: {upper: 3, middle: 3, lower: 3, none: 8, multi: 0}
     state_homes:
-      top: {top: 70.000, mid: 76.000, bass: 74.000, none: 73.000, multi: null}
-      mid: {top: 65.000, mid: 69.000, bass: 67.000, none: 68.000, multi: null}
-      bass: {top: 53.000, mid: 50.000, bass: 55.000, none: 58.000, multi: null}
+      upper: {upper: 70.000, middle: 76.000, lower: 74.000, none: 73.000, multi: null}
+      middle: {upper: 65.000, middle: 69.000, lower: 67.000, none: 68.000, multi: null}
+      lower: {upper: 53.000, middle: 50.000, lower: 55.000, none: 58.000, multi: null}
     phi:
-      mid: {top: 0.706, mid: 0.731, bass: 0.632, none: 0.667, multi: null}
+      middle: {upper: 0.706, middle: 0.731, lower: 0.632, none: 0.667, multi: null}
 seam_bounds:
-  top:
+  upper:
     continuation: {p50: 2.485, p95: 7.121, p99: 9.882, n: 375, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 1.667, p95: 3.015, p99: 3.557, n: 9, trusted: false}
     exchange: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     gather: {p50: 3.296, p95: 7.069, p99: 11.014, n: 62, trusted: true}
-  mid:
+  middle:
     continuation: {p50: 2.333, p95: 8.608, p99: 17.636, n: 350, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 2.804, p95: 5.800, p99: 5.960, n: 7, trusted: false}
     exchange: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     gather: {p50: 2.429, p95: 9.607, p99: 16.456, n: 61, trusted: true}
-  bass:
+  lower:
     continuation: {p50: 2.722, p95: 8.093, p99: 12.487, n: 373, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 2.000, p95: 4.900, p99: 4.980, n: 9, trusted: false}
@@ -240,20 +240,20 @@ seam_bounds:
     gather: {p50: 2.600, p95: 9.091, p99: 10.760, n: 61, trusted: true}
 floors:
   each_floor_own_bars:
-    companion_companion: {top: 3.000, bass: 3.000}
+    companion_companion: {upper: 3.000, lower: 3.000}
     companion_runner:
-      top: {mid: -1.000}
-      mid: {top: 2.000, bass: 1.400}
-      bass: {mid: 2.000}
+      upper: {middle: -1.000}
+      middle: {upper: 2.000, lower: 1.400}
+      lower: {middle: 2.000}
   all_sounding_bars:
-    companion_companion: {top: 3.000, bass: 3.000}
+    companion_companion: {upper: 3.000, lower: 3.000}
     companion_runner:
-      top: {mid: 0.000}
-      mid: {top: 2.000, bass: 1.100}
-      bass: {mid: 2.000}
+      upper: {middle: 0.000}
+      middle: {upper: 2.000, lower: 1.100}
+      lower: {middle: 2.000}
 dispersion:
-  home_top: 0.570
-  home_mid: 0.565
-  home_bass: 0.573
-  apex_h_top: 0.570
-  opening_top: 0.573
+  home_upper: 0.570
+  home_middle: 0.565
+  home_lower: 0.573
+  apex_h_upper: 0.570
+  opening_upper: 0.573

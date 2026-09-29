@@ -23,8 +23,9 @@ from statistics import mean, median, pstdev
 from analysis.io.barring import partition_barrable
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of, to_json
 from analysis.io.paths import mined_dir
-from common.constants_rank import RANK_BASS, RANK_TOP
+from common.constants_rank import RANK_BASS, RANK_TOP, ROW_OF_RANK
 from planner.register_frame_load import REGISTER_FRAME_FILE
+from planner.register_rank_rows import SCHEMA_ROWS
 
 from mine_register_common import (MovementRef, open_ro, quantiles, strict_two_voice,
                                   two_voice)
@@ -204,6 +205,13 @@ def _voice_yaml(v: M1.VoiceM1, gather) -> str:
         _fmt(v.opening), _fmt(gather), _fmt(v.half_delta))
 
 
+# The artefact's two ROWS (the parts core's K7, nvoice_parts.md S10.6 item 70): the corpus's top and bass ranks,
+# written under the row names the keyboard formation's parts read (`common.constants_rank.ROW_OF_RANK`), the FIRST
+# row carrying the apex span and the quantile-drawn fields.
+_UPPER: str = ROW_OF_RANK[RANK_TOP]
+_LOWER: str = ROW_OF_RANK[RANK_BASS]
+
+
 def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: dict,
                    dispersion: dict, floor_exception: str | None,
                    apex_slope: float) -> str:
@@ -213,14 +221,17 @@ def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: di
         "# S0 register-authority hull artefact (register_authority_specs.md sec 9.1); "
         "never yaml.dump. seam_bounds are corpus-wide (reach is physical); a type with "
         "trusted:false is under the min-n floor -- S1 uses a robust default for it. apex_h "
-        "is raw ceiling-home; de-trend with apex_h_log_slope * ln(bars) (design sec 3.2).",
+        "is raw ceiling-home; de-trend with apex_h_log_slope * ln(bars) (design sec 3.2). "
+        "Keyed by ROW name (`schema: rows`, the parts core's K7): the FIRST row of `rows:` carries the frame's apex "
+        "span and its quantile-drawn fields (apex_h, opening); the dispersion states apex_h and opening for that row "
+        "alone, and planner/register_frame_load enforces it.",
         "corpus_stamp:",
         f"  schema: {stamp['schema']}", f"  db_label: {stamp['db_label']}",
         f"  derivations: {stamp['derivations']}",
-        "schema: ranks",
+        f"schema: {SCHEMA_ROWS}",
         f"slice: {slice_name}",
         f"population: {len(vectors)}",
-        f"ranks: [{RANK_TOP}, {RANK_BASS}]",
+        f"rows: [{_UPPER}, {_LOWER}]",
         f"apex_h_log_slope: {_fmt(apex_slope, 3)}",
     ]
     if floor_exception:
@@ -228,10 +239,10 @@ def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: di
     lines.append("movements:")
     for ref, m1, gather, _ in vectors:
         lines += [f"  - movement: [{ref.catalog}, {ref.catalog_number!r}, {ref.ordinal}]", f"    work: {ref.work!r}",
-                  f"    bars: {m1.total_bars}", "    ranks:",
-                  f"      {RANK_TOP}: {_voice_yaml(m1.upper, gather['upper'])}",
-                  f"      {RANK_BASS}: {_voice_yaml(m1.lower, gather['lower'])}",
-                  f"    gap_q: {{{RANK_TOP}_{RANK_BASS}: [{_fmt(m1.gap_q[0])}, {_fmt(m1.gap_q[1])}, {_fmt(m1.gap_q[2])}]}}"]
+                  f"    bars: {m1.total_bars}", "    rows:",
+                  f"      {_UPPER}: {_voice_yaml(m1.upper, gather['upper'])}",
+                  f"      {_LOWER}: {_voice_yaml(m1.lower, gather['lower'])}",
+                  f"    gap_q: {{{_UPPER}_{_LOWER}: [{_fmt(m1.gap_q[0])}, {_fmt(m1.gap_q[1])}, {_fmt(m1.gap_q[2])}]}}"]
     lines.append("seam_bounds:")
     for e in M4.EVENTS:
         r = seam_rows[e]
@@ -246,11 +257,11 @@ def _artefact_yaml(*, slice_name: str, stamp: dict, vectors: list, seam_rows: di
 def _write_slice(slice_name: str, vectors: list, stamp: dict, seam_rows: dict,
                  apex_slope: float, floor_exception: str | None) -> None:
     disp = {
-        f"home_{RANK_TOP}": _dispersion([v[1].upper.home for v in vectors]),
-        f"home_{RANK_BASS}": _dispersion([v[1].lower.home for v in vectors]),
-        f"apex_h_{RANK_TOP}": _dispersion([v[1].upper.apex_h for v in vectors]),
-        f"opening_{RANK_TOP}": _dispersion([v[1].upper.opening for v in vectors
-                                            if v[1].upper.opening is not None]),
+        f"home_{_UPPER}": _dispersion([v[1].upper.home for v in vectors]),
+        f"home_{_LOWER}": _dispersion([v[1].lower.home for v in vectors]),
+        f"apex_h_{_UPPER}": _dispersion([v[1].upper.apex_h for v in vectors]),
+        f"opening_{_UPPER}": _dispersion([v[1].upper.opening for v in vectors
+                                          if v[1].upper.opening is not None]),
     }
     text = _artefact_yaml(slice_name=slice_name, stamp=stamp, vectors=vectors,
                           seam_rows=seam_rows, dispersion=disp,

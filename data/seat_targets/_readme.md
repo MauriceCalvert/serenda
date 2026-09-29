@@ -13,7 +13,7 @@ centres a band.
 Loaded by `src/common/seat_targets_load.py` (exact keys, typed values, each refusal with a must-reject fixture);
 resolved on the piece's formation (`SeatTargetTable.on`), and read part by part through
 `register.span_frame.seat_target`. A part no selector names (an inner part) is refused there: its target derives
-from its drawn home, which lands with the home windows (K7/T1).
+from its drawn home, which lands with the home windows (T1; nvoice_parts.md §10.6 item 68).
 
 | File | Named by | Values |
 |---|---|---|
