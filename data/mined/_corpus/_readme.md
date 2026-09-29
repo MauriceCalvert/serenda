@@ -379,6 +379,22 @@ by a `worktree remove --force` and its two numbers could not be re-derived. Rege
 `python tools/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db`; the tool's
 docstring states every definition.
 
+**OWED, 2026-09-29 -- rebuild, certify, re-mine this table AFTER the N-voice parts core's K10 lands**
+(operator, in chat: *"Fix source now, rebuild after K10"*). Two of its 78 fugues are keyed WRONG
+here: BWV 883's reads A major for F♯ minor and BWV 893's D major for B minor, so their `answers`
+rows and their share of every degree count are labelled a third off. The catalogue divides every
+WTC pair into a prelude and a fugue with no key of its own, so each movement took its source's
+key-signature byte, whose mode flag those files leave at zero. Corrected AT SOURCE in
+`docs/Tier6_Reference/bach_catalogue.yaml` (duetto D/37 lane, 2026-09-29): every movement record
+of BWV 883 and 893, and of the three other WTC pairs whose preferred reading the byte misreads the
+same way (872 D♭ for C♯ major, 879 G major for E minor, 881 A♭ major for F minor -- 879's and 881's
+fugues carry no MIDI key and read the work key, and 872's D♭ is its C♯ enharmonically, so this table's
+rows for those three are right), now carries its work's key (`tests/corpus/canonical_plan_key_test.py`).
+The stored `tMovement.key` changes only on a rebuild: delete `corpus\canonical.db`, `tools\corpus\build_canonical.cmd`, green
+`canonical_certify`, then regenerate this table and every other mined table that reads a WTC
+movement's key -- 879/1, 881/1 and 883/1 are PRELUDES, so the `preludes` slice and its side
+files move too. Not rebuilt now because the K10 session reads the live DB.
+
 **Population.** `countersubject_figures.yaml`'s P1 reader and its 78 movements (it reuses
 `read_movements` / `streams_of` / `metre_of`), but a different window: the SUBJECT is voice A's
 line over [onset(A), onset(B)) and the ANSWER voice B's over [onset(B), onset(B) + L). The two

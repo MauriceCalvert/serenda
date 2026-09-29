@@ -155,7 +155,8 @@ def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:
 
 def answer_profile(pair: GeneratedSubjectPair) -> bool:
     """True when the SECOND entry is clean AS IT SOUNDS: the countersubject transported to the answer
-    (counterpoint.answer_transposition.second_entry -- an exact transposition, accidentals included)
+    (counterpoint.answer_transposition.second_entry -- accidentals included: the answer exact, the countersubject
+    exact at the fifth and in the home key at the fourth)
     lifted ABOVE the answer by the octave exchange shift, carries no PAIR_GATE_HARD_KIND fault, realised
     and judged by the pair gate's authorities in the pair's own key.
 

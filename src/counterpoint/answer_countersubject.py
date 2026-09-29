@@ -24,13 +24,14 @@ the planner keys each note's harmony at its onset (`planner.entry_planner_answer
 fifth keeps it, and a note attacked at the fourth that takes the fifth sounds a dominant-key pitch in a home-key slot,
 diatonic there for every degree but the dominant's leading tone.
 
-What this does NOT change, measured and left for a ruling: a note wholly under a fourth run still takes the EXACT
-fourth (#0436), and an exact fourth above a major subdominant is the lowered seventh (in minor, above the sixth or
-raised seventh, the lowered second or raised third) -- outside the home key the run is answered in. Over the 24 tonal
-answers of Bach's inventions, sinfonias and WTC fugues (`tools/mine_tonal_answer.py`'s population, read 2026-09-29),
-the line against the answer sounds none of its 68 notes under a fourth run outside both keys, and it crosses the 35
-changes of the answer's step by no chromatic semitone and no tritone; the committed frames still carry such notes and
-intervals in rows no listener has named (`docs/Tier4_Specs/fingerprints_w1_form.md` 4.7c records the count).
+How a note that takes the fourth is SPELLED is `counterpoint.answer_transposition.countersubject_alterations`'s
+(operator ruling 2026-09-29, *"Stay in the home key"*): the home key's own scale step, not the exact fourth (#0436),
+which above a major subdominant is the lowered seventh (in minor, above the sixth or raised seventh, the lowered
+second or raised third) -- outside the home key the run is answered in. Over the 24 tonal answers of Bach's
+inventions, sinfonias and WTC fugues (`tools/mine_tonal_answer.py`'s population, read 2026-09-29), the line against
+the answer sounds none of its 68 notes under a fourth run outside both keys, and it crosses the 35 changes of the
+answer's step by no chromatic semitone and no tritone. A transport-made augmented or diminished interval at a run's
+edge is not addressed (`docs/Tier4_Specs/fingerprints_w1_form.md` 4.7c records the count).
 
 Onsets are measured from the answer's entry, which every exposition places on a bar line.
 """

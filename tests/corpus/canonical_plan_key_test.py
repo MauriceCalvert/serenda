@@ -11,11 +11,13 @@ a key and its authority must go together or neither is trustworthy.
 """
 from __future__ import annotations
 
+import dataclasses
 import os
 
 import pytest
 
-from corpus.tools.canonical.catalogue_parse import CatalogueMovement
+from corpus.tools.canonical.canonical_inputs import CATALOGUE_PATH
+from corpus.tools.canonical.catalogue_parse import CatalogueMovement, parse_catalogue
 from corpus.tools.canonical.decorate_key import parse_key
 from corpus.tools.canonical.file_plan import plan_file
 from corpus.tools.canonical.instrument_map import load_instrument_map
@@ -94,6 +96,41 @@ def check_a_sole_movement_inherits_the_work_key() -> None:
     file plans exactly one, the work IS that movement and its key is the movement's."""
     plan = _plan("bwv0775.mid", key_sig=None, work_key=_D_MINOR)
     assert plan.movements[0].key == KeyPlan(key=_D_MINOR, authority="catalogue")
+
+
+# ---- the WTC pairs the key-signature byte misread (2026-09-29) ---------------------
+
+# Work -> (its catalogue key, the byte its preferred sources state; canonical.db 2026-09-21).
+_WTC_MISREAD: dict[str, tuple[str, str]] = {
+    "872": ("C\u266f major", "Db"),
+    "879": ("E minor", "G"),
+    "881": ("F minor", "Ab"),
+    "883": ("F\u266f minor", "A"),
+    "893": ("B minor", "D"),
+}
+
+
+def check_a_wtc_pair_takes_its_key_from_the_catalogue_not_the_byte() -> None:
+    """Operator 2026-09-29, *"Fix source now, rebuild after K10"*. The catalogue divides every WTC pair
+    into a prelude and a fugue, so neither inherits the work key (the reject fixture above) and each
+    took its source's key-signature BYTE, whose mode flag these files leave at zero: BWV 883 read A
+    major and 893 D major -- their fugues entered `data/mined/_corpus/tonal_answer.yaml` so --, 879 G
+    major, 881 A-flat major, 872 D-flat major. Every movement record of the five now carries its work's
+    key. ACCEPT the catalogue's key over the byte; REJECT, on the same records stripped of it, the
+    byte's reading -- the correction is what decides."""
+    works = {w.catalog_number: w for w in parse_catalogue(CATALOGUE_PATH).works if w.catalog == "BWV"}
+    for number, (key, byte) in _WTC_MISREAD.items():
+        assert works[number].work_key == key, (number, works[number].work_key)
+        records = {m.ordinal: m for m in works[number].movements}
+        assert sorted(records) == [1, 2], (number, sorted(records))
+        bare = {o: dataclasses.replace(m, movement_key=None) for o, m in records.items()}
+        for ordinal, movement in records.items():
+            assert movement.movement_key == key, (number, ordinal, movement.movement_key)
+            path = f"bwv0{number}_0{ordinal}.mid"
+            assert _plan(path, key_sig=byte, work_key=key, records=records).movements[0].key == KeyPlan(
+                key=key, authority="catalogue"), (number, ordinal)
+            assert _plan(path, key_sig=byte, work_key=key, records=bare).movements[0].key == KeyPlan(
+                key=key_from_signature(byte), authority="midi"), (number, ordinal)
 
 
 # ---- the fallback and the withholding --------------------------------------------

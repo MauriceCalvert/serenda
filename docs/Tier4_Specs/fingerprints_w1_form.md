@@ -912,9 +912,10 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   note in 13 tonal rows (24 before) and a transport-made augmented or diminished interval in 50 (53 before). Two ways
   to close them were built in simulation and set aside: spelling the note as the home key's own fourth (keeps the 3rd
   a 3rd, but amends #0436's ruled exactness for rows no listener has named) and trying the fourth, then the fifth (a
-  fallback, forbidden). **Still open at 24-25:** the F#5-C5 tritone there is a different root -- the episode of bars
-  23-24 has no free tail, so its last certified arpeggio ends on the figure's top (F#5) rather than walking into the
-  countersubject's opening C5 (#0435 directs only a free tail at the next entry's first pitch).
+  fallback, forbidden). **At 24-25** [a first build STOPPED 2026-09-29, *The 24-25 seam* below; still open]**:** the
+  F#5-C5 tritone there is a different root -- the episode of bars 23-24 has no free tail, so its last certified
+  arpeggio ends on the figure's top (F#5) rather than walking into the countersubject's opening C5 (#0435 directs only
+  a free tail at the next entry's first pitch).
 - **Rulings, 2026-09-29** (operator, in chat).
   - **"Ratify all three"**: the session's three /goal decisions above are his. (1) The beat rounding reaches the
     EPISODE after a delayed entry, not only the entry (*Every span, not only entries*; the landing's screen moved 34
@@ -924,10 +925,116 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
     cost, measured*).
   - **The exact-fourth residue: *"Stay in the home key"*.** A countersubject note wholly under a fourth run shifts a
     fourth but takes the home key's own scale step -- the first of the two ways set aside above. It amends #0436's
-    exactness for countersubject notes only. Ruled, build pending: the duetto lane builds it and updates this record.
+    exactness for countersubject notes only. BUILT 2026-09-29 (*The exact fourth, built* below).
   - **The authentic-frame close gate governs the invention and the duetto only** (*"Invention + duetto"*, answering
     whether the 2-voice preludes and the praeludium should get it: they do not). Already recorded as ruled in
     cadence_redesign.md §11 "The authentic frame" (*Scope, ruled*), `unified_close.md` and `cadence_planner.md`.
+  - **The BWV 883/893 key: *"Fix source now, rebuild after K10"*** (built below, *The WTC keys*).
+- **The exact fourth, built 2026-09-29** (the ruling above). A countersubject note that takes the FOURTH against a tonal
+  answer moves a diatonic fourth and sounds the home key's own scale step there, unaltered
+  (`counterpoint.answer_transposition.countersubject_alterations`); a note at the fifth keeps the exact fifth, and the
+  answer itself keeps #0436's exact transposition. Decision, named: "the home key's own scale step" is the step with NO
+  alteration, not the note's own alteration carried over. In minor the two differ, and only the first stays in the home
+  key: the raised seventh carried over a diatonic fourth is the raised THIRD (G#-C# in A minor), which the ruling's own
+  residue names, and a raised sixth becomes a raised second (F#-B#). So the cure reaches 20 duetto-frame rows the "13
+  rows" count did not: that count was notes outside BOTH keys, and C# lies in E minor's raised sixth. Measured on the
+  committed frames: the duetto frame's second entry moves in 33 of its 366 tonal rows (11 major, 22 minor), none
+  refused; the line frame 45 of 322, none refused; the 2-bar frames 64 of 365 / 69 of 332, with 1 and 4 A-minor rows
+  newly refused as not answer-clean (a home-key C against the answer's C# a sixteenth later, or an unprepared B over A);
+  the 3-voice frames 16 of 226 and 15 of 111. After it, 0 duetto-frame rows sound a note under a fourth run outside the
+  home key (33 before) or outside both keys (13 before); transport-made altered intervals at a run's edge fall from 50
+  rows to 45 (line frame 54 to 44) -- that residue is not what the ruling addresses and stays. D/37 does not move (its
+  countersubject takes the fifth throughout since the bar-2 fix). Over duetti and inventions 1000-1019 one piece moves,
+  as predicted: invention D/1016 bar 2, the countersubject's C5 becomes C#5 (B C# D C# over the answer's D C# D, where
+  the C natural sounded a false relation with the C#3 a sixteenth before). The same seeds in D minor (a screen of its
+  own, the default affect drawing only major): invention Dm/1012 bar 2, D#4 becomes E4 (F4 E4 D4), and no piece
+  redraws its subject. #0436's record carries the amendment. **Blind Bob, 2026-09-29** (four isolated reads, runbook
+  §5, each moved piece beside its pre-change self under one prompt): D/1016 before, *"NOT FIT, narrowly"*, fault 8
+  *"Bar 2: the C natural sounds like a wrong note"*; after, the C-natural fault is GONE, bar 2 drawing only an older
+  remark (the left hand's tonal answer loses the subject's opening leap, five D3s in nine notes). Dm/1012 before and
+  after: the same top faults both times and no new one. The supervisor judged the change RELEASED (the named fault
+  gone, nothing new above the old top fault, nothing credited lost). Bob's other faults in these two pieces are
+  PRE-EXISTING, not this change's: D/1016's hands landing on the same note every beat (bars 19-26), a dead stop at
+  30, and bass-less returns at 28, 32 and 38; Dm/1012's octave-doubled sequence (21-23), idling (9-11, 29-30), the
+  stretto collision at 28 beat 4.5, and bar 2's right-hand lurch (the tritone E4-Bb3 and the augmented fifth
+  C4-G#4), named in both reads.
+- **The 24-25 seam: a first build, STOPPED 2026-09-29 on a follow-on fault, and reverted.** The root is wider than
+  D/37: since #0499 every planned episode ends in a directed free tail, and it is EMPTY when the statements fill the gap
+  exactly -- 297 of the 335 episodes of the 41-piece screen (duetti and inventions 1000-1019 plus D/37). There the last
+  repetition abuts the next stamp, and nothing looks across that seam at the melody: the arpeggio carrier's register
+  band is interpolated toward the departure pitch, not its final note, and the certified paths seat the ranker's first
+  candidate that clears their gates, none of which reads the melody into the next stamp.
+
+  *Built:* a module `episode.render_seam_melody`, read by the certified paths' shared seam gate
+  (`render_certified_exchange._clears_seams`): at the last repetition of an exactly-filled episode (read by time,
+  `rep_onset + statement_span >= episode_end`), no voice may enter the next stamp by an EXPOSED TRITONE (#0062/#0063:
+  six semitones its next note does not leave by step) or a FALLING AUGMENTED SECOND (L007; Bob's "the D# points at E
+  and is then dropped ... ugly"), each note spelled off its own degree and key; the driver handed each episode the next
+  stamp's first two SOUNDED notes per voice. The falling second was in the rule because D/37's next-ranked candidate
+  closed D#5-C5, predicted from the candidate lists (a probe over every abutting last repetition, selection untouched)
+  before the build. *Confirmed as predicted* on the screen: 4 of 41 pieces moved, each in one episode's last
+  repetition, 0 errors -- D/37 bar 24 closing B4 into C5 (was F#5), duetto C/1015 bar 22, A/1018 bar 14 (every
+  certified exchange refused, falling through to the plain arpeggio), F/1002 bar 17; afterwards the 670 episode-end
+  seams held no exposed tritone.
+
+  *The stop.* The same seeds in D minor (a reach screen of its own; the default affect draws only major) moved 9 of 35
+  pieces at one seam each, and two replacements leap a SEVENTH into the stamp: invention Dm/1019 bar 17, the upper
+  voice F4-B4-G#4 (an exposed tritone) became C4-B4-G#4 (a major seventh up, left by a leap), and duetto Dm/1000 bar
+  36, the bass C#3-Bb3 (a falling augmented second) became the upper voice C6-D5 (a minor seventh down). A fix that
+  spawns a new fault is a hard stop: the design is wrong, and the reason is its shape. A gate that REFUSES named
+  intervals hands the seam to the ranker's next candidate, and the ranker knows nothing of the seam, so it can land on
+  any other bad leap -- blacklisting the seventh next would be the whack-a-mole the method forbids. The whole build is
+  reverted, and nothing of it is on master; this record is what keeps it from being re-derived.
+
+  *The next attempt's design, not built:* a POSITIVE law at that seam, complete by construction -- each voice enters
+  the next stamp by a repeat, a step, or a consonant leap (third, fourth, fifth, sixth, octave), and by a dissonant leap
+  (tritone, seventh, beyond the octave) only where the stamp's next note resolves it by step; a falling augmented
+  second never. First measure Bach's own episode-to-entry junctions in the inventions and duetti (the interval each
+  entering voice takes, and the exceptions) so the law is the corpus's, then predict with the same probe which
+  repetitions change and which fall through to the joint path (whose seam this law does not reach), and confirm with
+  one screen in major AND minor. D/37 bars 24-25 stay as approved until then.
+- **Found and recorded, not changed: the #0008 end-seam contract is dormant.** `_RepFrame.has_free_tail` is the PLAN's
+  flag, and #0499 set it on every planned episode, so every "last repetition, no free tail" branch -- the D013 parallel
+  veto against the next stamp's opening (`render_repetition_boundary._cross_rep_boundary`), the follower's end-seam
+  knots and the pedal seam tail (`render_repetition_lines`), the underfill guard -- has not fired for a planned episode
+  since 2026-09-21, including the 297 exactly-filled ones. Restoring it is a one-line change, but it re-gates the last
+  repetition of nearly every episode of every piece composed and approved since (39 of the 41 screen pieces hold one),
+  so it is a decision with its own screen and reads, not a side-fix of this seam. **Ruled 2026-09-29: *"Fold into the
+  seam redesign"*.** The dormant parallel veto is NOT re-enabled on its own: it becomes part of ONE entry-seam rule,
+  measured on Bach, which is the next seam work (*The next attempt's design* above) -- the parallels into the next
+  stamp and the melody into it, judged together at the last repetition of an exactly-filled episode. That rule reads
+  the time itself, as the stopped build did, rather than this flag.
+- **Found while screening, recorded elsewhere:** the D-minor screen surfaced an older error class, the minor close's
+  `unwarranted_chromatic` in 14 of 35 pieces, present before this lane's close work (cadence_redesign.md §11).
+- **The WTC keys, corrected at source 2026-09-29** (not a D/37 fault; found by the bar-2 work). The catalogue divides
+  every WTC pair into a prelude and a fugue with no key of its own, so each movement took its source's key-signature
+  byte, whose mode flag those files leave at zero. `tMovement.key` reads the relative major for BWV 883 (A for F#
+  minor, both movements), 893 (D for B minor, the fugue), 879 (G for E minor, the prelude), 881 (A-flat for F minor,
+  the prelude), and 872's fugue reads D-flat for C# major. Every movement record of those five works in
+  `bach_catalogue.yaml` now carries its work's key (the #0475 precedent; must-accept and must-reject in
+  `tests/corpus/canonical_plan_key_test.py`). The DB changes only on a rebuild, owed after K10 by his ruling and
+  written into `data/mined/_corpus/_readme.md` with the re-mines it forces (`tonal_answer.yaml`; the `preludes` slice,
+  which holds the three preludes). Scoped to the five works whose preferred reading contradicts the catalogue: keying
+  all 96 WTC movements would also give a key to the ones that read none today, which moves populations at the re-mine.
+- **Left, analysed 2026-09-29, not built** (D/37's remaining Bob faults, each outside what this lane could predict and
+  build canonically):
+  - *Bars 17-24's B-minor circle (bar 22 = bar 18).* The pile's cells alternate leaders (17 v1, 18 v0, 19 v1, 22 v0),
+    so the second wave's cell has bar 18's leader, key and octave, and a mirror stretto's leader states the subject
+    itself: the top line repeats note for note. Cure candidates, each a pile-layout decision under the 2026-09-28
+    rulings: the second wave's leader in the other octave, or the surplus wave travelling out of the far point's key
+    as the capped strettos do.
+  - *Bar 35's left hand in parallel tenths by leap (F#2/A3, E2/G3, C2/E3).* Device D, the pseudo-third voice
+    (`episode.pseudo_third`) over the 10th exchange of bars 34-36: the lower line doubled a diatonic TENTH above as a
+    double-stop in its own hand. Its gates (coincidence, compass, no parallel perfect, at most 3 beats) test neither
+    the hand's span nor the line's motion, so the left hand stretches tenths while the bass leaps. The tenth is the
+    operator's registration (2026-08-24, a bare third inaudible); a stepwise gate would drop only C2/E3, and Bob named
+    all three, so the cure is a registration ruling (the double in the other hand, or no double over a leaping bass).
+  - *Bar 44's stalled stretto.* The peroration stretto (delay 5/16) hands the dominant preparation a half-bar overhang;
+    by the beat rounding the prep opens on beat 3 and the leader carries D5, so beats 1-2 sound the entry's tail D-F#-B
+    against a grid that plans the prep's V/V from the bar line (the checker's two `chord_not_stated` warnings at bar 44).
+    The grid gives an entry's overhang no chord of its own. Cure: plan the overhang span under the entry's closing
+    harmony and start the V/V where the episode opens -- harmonic-planner work that moves every piece whose stretto
+    hands the prep an overhang.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

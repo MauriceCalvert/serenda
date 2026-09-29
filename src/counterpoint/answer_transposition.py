@@ -7,10 +7,13 @@ Measured over Bach's imitative expositions (P1 of the countersubject mine, 52 wi
 45 major leading tones after the head are answered by the dominant's raised tone (F# for B in C). Answering inside the
 home key's scale -- the former rule, which dropped every alteration -- appears on 0.5%. So a note transposed by a
 diatonic FIFTH (counterpoint.answer's step 4) sounds 7 semitones higher, by a FOURTH (step 3) 5, at the octave 0, and
-the alteration against the home scale is whatever makes that exact. One rule serves the answer itself and the
-countersubject transported to sound against it (counterpoint.answer.transport_line), so the two stay in one key.
-Which step each countersubject note takes is `counterpoint.answer_countersubject`'s: the answer's step where the
-metre stresses the note (D/37, 2026-09-29).
+the alteration against the home scale is whatever makes that exact. The countersubject transported to sound against
+it (counterpoint.answer.transport_line) takes the same exact FIFTH, so the two stay in one key there; under the
+FOURTH it takes the home key's own scale step instead (`countersubject_alterations`, operator ruling 2026-09-29,
+*"Stay in the home key"*, amending #0436 for the countersubject only): the exact fourth is the lowered seventh over a
+major subdominant, a note Bach's countersubjects never sound under the fourth run. Which step each countersubject
+note takes is `counterpoint.answer_countersubject`'s: the answer's step where the metre stresses the note (D/37,
+2026-09-29).
 """
 from fractions import Fraction
 
@@ -49,6 +52,24 @@ def exact_alterations(*, degrees: list[int], pitch_levels: list[int], alteration
     return out if any(out) else None
 
 
+def countersubject_alterations(*, degrees: list[int], pitch_levels: list[int], alterations: list[int] | None,
+                               steps: list[int], key: str) -> list[int] | None:
+    """The per-note alteration (against *key*'s scale) of the COUNTERSUBJECT transported by *steps* to sound against
+    a tonal answer (operator ruling 2026-09-29, *"Stay in the home key"*, amending #0436 for the countersubject only).
+    A note taking the FIFTH is the exact fifth above its original (`exact_alterations`: the dominant's own
+    accidentals). A note taking the FOURTH moves a diatonic fourth and sounds the home key's own scale step there,
+    unaltered: the exact fourth is the lowered seventh above a major subdominant, and in minor the lowered second
+    above the sixth and the raised third above the raised seventh -- notes outside the home key the fourth run is
+    answered in (Bach's countersubjects sound none of their 68 notes under a fourth run outside both keys,
+    `answer_countersubject` records the reading). The answer's own notes keep the exact fourth
+    (`answer_alterations`). None when every note is diatonic."""
+    exact: list[int] | None = exact_alterations(degrees=degrees, pitch_levels=pitch_levels, alterations=alterations,
+                                                steps=steps, key=key)
+    per_note: list[int] = exact if exact is not None else [0] * len(steps)
+    out: list[int] = [0 if step == ANSWER_FOURTH_STEP else alteration for alteration, step in zip(per_note, steps)]
+    return out if any(out) else None
+
+
 def answer_alterations(*, subject_degrees: list[int], subject_pitch_levels: list[int],
                        subject_alteration: list[int] | None, answer_type: str,
                        head_len: int, key: str) -> list[int] | None:
@@ -72,8 +93,9 @@ def _pair_steps(pair: GeneratedSubjectPair) -> list[int] | None:
 
 def second_entry(pair: GeneratedSubjectPair) -> tuple[Line, Line]:
     """The SECOND entry as it sounds: the answer, and the countersubject transported to sound against it, each as
-    (degrees, durations, pitch_levels, alteration). The single source the exposition's counter_subject_with_answer
-    and the answer-clean gate (counterpoint.certify.answer_profile) both read."""
+    (degrees, durations, pitch_levels, alteration): the answer exact, the countersubject exact at the fifth and in the
+    home key at the fourth (`countersubject_alterations`). The single source the exposition's
+    counter_subject_with_answer and the answer-clean gate (counterpoint.certify.answer_profile) both read."""
     answer: Line = (list(pair.answer_degrees), list(pair.answer_durations),
                     answer_pitch_levels(pair.subject_degrees, pair.answer_degrees, pair.subject_pitch_levels),
                     list(pair.answer_alteration) if pair.answer_alteration is not None else None)
@@ -86,8 +108,8 @@ def second_entry(pair: GeneratedSubjectPair) -> tuple[Line, Line]:
                                                metre=tuple(pair.metre))
     t_deg, t_dur, t_pl = transport_line(list(pair.cs1_degrees), list(pair.cs1_durations),
                                         list(pair.cs1_pitch_levels), cs_steps)
-    alteration = exact_alterations(degrees=list(pair.cs1_degrees), pitch_levels=list(pair.cs1_pitch_levels),
-                                   alterations=pair.cs1_alteration, steps=cs_steps, key=pair.home_key)
+    alteration = countersubject_alterations(degrees=list(pair.cs1_degrees), pitch_levels=list(pair.cs1_pitch_levels),
+                                            alterations=pair.cs1_alteration, steps=cs_steps, key=pair.home_key)
     return answer, (t_deg, t_dur, t_pl, alteration)
 
 

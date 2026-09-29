@@ -12091,9 +12091,11 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: C♯ major
   - ordinal: 2
     title: Fugue
     genre: fugue
+    key: C♯ major
 - catalog: BWV
   number: 872a
   title: Well-Tempered Clavier II, P. & F. No. 3 (early version)
@@ -12256,9 +12258,11 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: E minor
   - ordinal: 2
     title: Fugue
     genre: fugue
+    key: E minor
 - catalog: BWV
   number: '880'
   title: Well-Tempered Clavier II, P. & F. No. 11
@@ -12294,9 +12298,11 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: F minor
   - ordinal: 2
     title: Fugue
     genre: fugue
+    key: F minor
 - catalog: BWV
   number: '882'
   title: Well-Tempered Clavier II, P. & F. No. 13
@@ -12332,9 +12338,11 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: F♯ minor
   - ordinal: 2
     title: Fugue
     genre: fugue
+    key: F♯ minor
 - catalog: BWV
   number: '884'
   title: Well-Tempered Clavier II, P. & F. No. 15
@@ -12522,9 +12530,11 @@
   - ordinal: 1
     title: Prelude
     genre: prelude
+    key: B minor
   - ordinal: 2
     title: Fugue
     genre: fugue
+    key: B minor
 - catalog: BWV
   number: '894'
   title: Prelude and Fugue

@@ -771,6 +771,19 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   confidence that it limps) and passed the same bar once (D/37 bar 46, "a correct clausula"). Not
   built, and recorded so it is not re-derived: refusing a dotted-lockstep frame (1066, 212) for the
   same Form, or re-indexing the walk over the survivors so refused seeds spread.
+
+  **Found 2026-09-29, not built (the duetto D/37 lane's minor-key screen): minor closes carry an E010 ERROR.**
+  Duetti and inventions 1000-1019 in D minor, composed on master `0eeb8d980`: 14 of the 35 that compose carry one
+  `unwarranted_chromatic` error, every one in the bar before the final at beat 2.75 -- the retrieved final's bass
+  passing C#3 through the half-bar the grid plans as iv (PD) (duetto Dm/1007 bar 46: G2 E3 D3 C#3 E3 A2 C#3 F2).
+  It is older than the authentic frame: the tree before it (`963bc5c93`) gives the same error on the same bars
+  (duetto Dm/1005 and 1007, invention Dm/1005). The root is a scope gap, not the frame: a verbatim retrieved final is
+  scoped out of the two planned-CHORD checks (`driver_pipeline`: `retrieved_spans` reach `check_chord_stated` and
+  `check_rooted_arrivals`), because the grid under a transplant is the planner's approximation and not the harmony
+  sounded -- but not out of `_check_chromatic_warrant`, which reads the same planned slots' raises. In major the
+  passing leading tone is diatonic and the gap is silent. The cure is a decision about the E010 gate, so it is left
+  to this close's owner: scope the warrant check to the same spans (the transplant's chromaticism is Bach's), or plan
+  the close's slots from the retrieved notes.
 - **Prevention.** The walk is a generator the draw and `cadence/final_coverage.final_drawable`
   share; the brief resolver offers a piece only the metres whose final can be drawn for its mode,
   surface and voice count (`brief_resolver.md` Step 3b), and

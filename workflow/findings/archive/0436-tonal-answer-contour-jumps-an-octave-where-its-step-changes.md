@@ -113,3 +113,12 @@ the answer's key too). Measurements, scripts and every prediction with its resul
   0 errors. The three weaver anchors are `.note`/`.mid` byte-identical. Blind Bob: bar 2 of the duetto "is a correct
   tonal answer"; his NOT FIT verdicts on both pieces rest on the countersubject against the subject (bar 3), the
   development and episodes (#0439, #0368), not on the answer.
+
+**Amended 2026-09-29 for the COUNTERSUBJECT only** (operator ruling, *"Stay in the home key"*;
+`docs/Tier4_Specs/fingerprints_w1_form.md` 4.7c, *The exact fourth, built*). The answer keeps the exact transposition
+above. A countersubject note transported against a tonal answer keeps the exact FIFTH, but a note that takes the FOURTH
+now sounds the home key's own scale step there, unaltered (`counterpoint.answer_transposition.countersubject_alterations`):
+the exact fourth was the lowered seventh over a major subdominant, and in minor the lowered second over the sixth and
+the raised third over the raised seventh, all outside the home key the run is answered in (Bach's countersubjects
+sound none of their 68 notes under a fourth run outside both keys). The duetto
+frame's second entry moves in 33 of 366 tonal rows, none refused; composed, invention D/1016's bar-2 C5 becomes C#5.
