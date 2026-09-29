@@ -11,7 +11,8 @@ authoring procedure.
   (`viol_treble.rpp`, `viol_tenor.rpp`, `viol_bass.rpp`). `cello.rpp` loads the generated
   Philharmonia cello, `P:/Philharmonia/Cello/cello-philharmonia.sfz` (written by
   `tools/prepare_philharmonia_cello.py` + `tools/build_philharmonia_cello_patch.py`; two bows on
-  switch keys 24/25; since 2026-09-28): it was made by repointing the VPO cello's slot (only the
+  switch keys 24/25; every region's level, start and tune from its committed calibration record in
+  `data/tuning/calibration/`; since 2026-09-28): it was made by repointing the VPO cello's slot (only the
   SFZ path differs), so it keeps that slot's saved `sw_last=84`, which is inert
   (outside the patch's switch range 23-26; `publisher/_readme.md` §4 *Moving a sample library*).
   The other strings and the viols load VPO `-KS` patches (`viol_tenor` and `viol_bass` the VPO

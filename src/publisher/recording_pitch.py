@@ -79,17 +79,50 @@ def _reference_cents(spectra: list[tuple[int, np.ndarray]], rate: int) -> float:
     return float(candidates[int(np.argmax(energy))])
 
 
-def _peak_cents(spectrum: np.ndarray, rate: int, expect_hz: float) -> float | None:
-    """Cents from *expect_hz* of the strongest interior peak in the fine band, or None."""
+def _peak(spectrum: np.ndarray, rate: int, expect_hz: float,
+          band_cents: float) -> tuple[float, float] | None:
+    """(height, cents from *expect_hz*) of the strongest interior peak within *band_cents*, or
+    None."""
     scale: float = WINDOW_SAMPLES * _PAD / rate
-    low: int = int(expect_hz * 2.0 ** (-_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale)
-    high: int = int(np.ceil(expect_hz * 2.0 ** (_FINE_BAND_CENTS / _OCTAVE_CENTS) * scale))
+    low: int = int(expect_hz * 2.0 ** (-band_cents / _OCTAVE_CENTS) * scale)
+    high: int = int(np.ceil(expect_hz * 2.0 ** (band_cents / _OCTAVE_CENTS) * scale))
     k: int = low + int(np.argmax(spectrum[low:high + 1]))
     if k in (low, high) or spectrum[k] < _MIN_PROMINENCE * spectrum.max():
-        return None   # the band's maximum is its edge, or too weak: no fundamental here
+        return None   # the band's maximum is its edge, or too weak: no partial here
     a, b, c = spectrum[k - 1], spectrum[k], spectrum[k + 1]
     frequency: float = (k + 0.5 * (a - c) / (a - 2.0 * b + c)) / scale
-    return float(_OCTAVE_CENTS * np.log2(frequency / expect_hz))
+    return float(b), float(_OCTAVE_CENTS * np.log2(frequency / expect_hz))
+
+
+def _peak_cents(spectrum: np.ndarray, rate: int, expect_hz: float) -> float | None:
+    """Cents from *expect_hz* of the fundamental's peak in the fine band, or None."""
+    found: tuple[float, float] | None = _peak(spectrum, rate, expect_hz, _FINE_BAND_CENTS)
+    return None if found is None else found[1]
+
+
+def note_cents(window: np.ndarray, rate: int, expect_hz: float, *, band_cents: float,
+               partials: int) -> float | None:
+    """How far ONE note sounds from *expect_hz*, in cents, read in *window* (``WINDOW_SAMPLES``
+    of mono, opening past the attack) on the LOWEST of its first *partials* harmonics that
+    stands out, each searched within *band_cents*; None where not one does. For a caller that
+    already knows the pitch each note should sound -- the render probe of a generated patch
+    (``tools/probe_patch_intonation.py``), which reads absolute pitch, not a found reference.
+
+    The fundamental where it stands out, exactly as a piece's notes are read; a higher partial
+    only where it does not, as on the cello's lowest fifth (measured 2026-09-29: 28 of the 40
+    regions on keys 36-40 of the Philharmonia cello have no fundamental within 5% of the
+    spectrum's peak). The LOWEST, never the strongest: vibrato swings every partial by the same
+    cents but the higher ones by more hertz, so their spectrum breaks into sidebands a peak
+    reading can land on -- read on the strongest partial, 19 of 299 regions moved 10 to 34
+    cents from their fundamental's reading."""
+    assert window.shape == (WINDOW_SAMPLES,), (
+        f"a note window is {WINDOW_SAMPLES} mono samples, not {window.shape}")
+    spectrum: np.ndarray = _magnitude(window)
+    for partial in range(1, partials + 1):
+        found: tuple[float, float] | None = _peak(spectrum, rate, expect_hz * partial, band_cents)
+        if found is not None:
+            return found[1]
+    return None
 
 
 def note_pitches(*, signal: np.ndarray, rate: int, notes: Sequence[tuple[float, int]],

@@ -441,7 +441,33 @@ genre binds it (#0421).
 `.venv\Scripts\python.exe tools\measure_temperament.py --flac <x.flac> --mid <x.human.mid>`
 still prints a per-voice reading of any piece, as a diagnostic: it cannot certify a voice whose
 samples tune themselves, and read a flute whose bends reach it at full size as EQUAL (#0409,
-#0412).
+#0412). The Philharmonia cello tunes no sample of its own (no `pitch_random`), so there its
+reading IS evidence: the Fm 1006 prelude read UNDECIDED through the patch as first landed and IN
+TEMPERAMENT (rms 2.46 cents) once every region was tuned to the pitch the render plays.
+
+**The generated cello patch** (`P:\Philharmonia\Cello\cello-philharmonia.sfz`) is built from its
+committed calibration record, `data\tuning\calibration\cello_philharmonia.yaml`
+([its readme](../data/tuning/calibration/_readme.md)). A certificate cannot see its regions'
+own tuning (each region's `tune=` sounds in both twins), so the patch has a probe of its own,
+every region played alone and read against its key's declared pitch:
+
+```
+.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello_solo
+```
+
+(exit 0 when the median region is within 3 cents and none beyond 10; about 20 s; delete
+`output\patch_intonation\` after). On a new machine, prepare the samples and build WITHOUT
+`--measure`: the builder measures them again, refuses unless they answer the record, and writes
+the patch the certificates were measured on:
+
+```
+.venv\Scripts\python.exe tools\prepare_philharmonia_cello.py --archive P:\Philharmonia\Strings.zip --out P:\Philharmonia\Cello
+.venv\Scripts\python.exe tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello --write
+```
+
+After a library change, re-measure deliberately (`--measure --write`), close the intonation loop
+(`probe_patch_intonation.py --write`, build `--write`, probe again), commit the record, and
+re-certify every consort with a cello: `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo`.
 
 **Key-to-key evenness** — how evenly each instrument of a consort sounds across its keys (a sample
 that pops, a register that sinks), rendered and read in seconds a consort:

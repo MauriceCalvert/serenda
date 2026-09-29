@@ -5,7 +5,7 @@ consort's voices sounds `reaper.yaml`'s declared temperament (Werckmeister III o
 declared reference pitch (A4 = 415) (finding #0412). Every render of a consort refuses, before
 REAPER runs, unless this directory holds that consort's certificate, current and certifying.
 
-**Status (2026-09-17):** 16 of the 17 consorts are certified, re-measured through the tuned patches (#0469): each voice loads its library patch tuned key by key, and the probe compares that with the library's own. `harp` is not: its undamped strings
+**Status (2026-09-29):** 19 of the 20 consorts are certified, re-measured through the tuned patches (#0469): each voice loads its library patch tuned key by key, and the probe compares that with the library's own. The four consorts with a cello -- `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo` -- were re-certified on 2026-09-29 on the Philharmonia cello that replaced the VPO one (its generated patch and calibration record: [`../calibration/`](../calibration/_readme.md)); its voice reads A4 414.88 Hz with slopes 0.996-1.001 and 0.02-0.03 cents of fit in every band. `harp` is not: its undamped strings
 pile up under the probe's repeated plucks and defeat the reading, and by operator ruling it stays
 uncertified -- so it does not render -- until a genre binds it (#0421, wontfix). The four
 harpsichord certificates (`harpsichord`, `harpsichord3`, `harpsichord4`, `flute_harpsichord`)
@@ -29,6 +29,13 @@ instead on a **probe**: every key of every voice's compass, in octave bands, 40 
 rendered twice through the consort's own tracks — once through each voice's patch tuned to the
 declared temperament, once through the library's own (#0469) — and each note compared with its twin, so everything the samples do on their own cancels
 (`src/publisher/temperament_probe.py`, `probe_shift.py`, `probe_reading.py`).
+
+The same cancelling is why a certificate cannot check a GENERATED patch's own corrections: each
+region's `tune=` sounds in both twins, so it cancels with the samples, and the probe sends no
+controller or switch, so it plays one layer. A patch our tools generate is checked region by
+region by its own probe instead -- every region alone, read against its key's declared pitch
+(`tools/probe_patch_intonation.py`; the Philharmonia cello's every region reads within 1 cent,
+2026-09-29) -- and its corrections are committed in [`../calibration/`](../calibration/_readme.md).
 
 ## What a file holds
 

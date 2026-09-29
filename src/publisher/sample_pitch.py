@@ -3,8 +3,10 @@
 A sample library carries its player's intonation, and a patch built from it is only as in
 tune as the measurement of each note. ``tools/prepare_philharmonia_cello.py`` reads every
 decoded sample through ``pitch_cents``: a sample that does not sound the key its file name
-gives it is dropped rather than renamed to fit, and the offset of every other one is recorded
-so the patch can cancel it region by region (``publisher.sfz_build``).
+gives it is dropped rather than renamed to fit, and the offset of every other one is recorded.
+That offset is read over the take's body, which is not what the ear gets of a short note, so it
+is only the patch's STARTING tune: the patch cancels each sample's pitch as the render plays it,
+read by ``tools/probe_patch_intonation.py`` (``publisher.patch_calibration``).
 """
 import numpy as np
 
@@ -28,8 +30,8 @@ def pitch_cents(samples: np.ndarray, sample_rate: int, expect_hz: float) -> floa
     the vibrato, which swings a partial by up to half a semitone. The window is up to two
     seconds of the note's body, which averages the vibrato out; what is left is the pitch the
     player actually held, and on the Philharmonia cello's 738 prepared takes that runs from
-    -71 to +44 cents of A440, nine in ten between -22 and +13 (2026-09-19), which is exactly
-    what the patch has to correct.
+    -71 to +44 cents of A440, nine in ten between -22 and +13 (2026-09-19): the tune the
+    patch's intonation loop starts from.
 
     It also checks the key: a sample that answers with an offset near a semitone is not the
     note its name says, and the caller drops it (four of the Philharmonia's mezzo-piano

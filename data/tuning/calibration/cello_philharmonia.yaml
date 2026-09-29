@@ -1,0 +1,970 @@
+# The calibration of cello-philharmonia.sfz: every value its regions carry.
+# GENERATED -- the builder's --measure --write writes it, the render probe's
+# --write adds `played`. A measurement, not a voicing: never edit by hand.
+patch: cello-philharmonia.sfz
+sample_name: cello-{key}-{length}-{dynamic}.wav
+low: 36
+high: 76
+window_s: 0.15
+pre_roll_s: 0.08
+slot_step_db: 2.0
+max_trim_db: 12.0
+slots: [pianissimo, mezzo-piano, forte, fortissimo]
+articulations:
+- name: short bow
+  switch: 25
+  lengths: ['025', '05']
+- name: sustained
+  switch: 24
+  lengths: ['1', '15']
+slot_levels_db: {pianissimo: -41.4785467640764, mezzo-piano: -37.319677657645265, forte: -31.1228247561246,
+  fortissimo: -26.85930048207561}
+samples:
+  cello-36-025-forte.wav: {cents: 3.0, offset: 4410, loudness_db: -36.88639644842859, sha256: ed225f68152312396620988cf7353604c9cc95adf044ac6d9e2b3c18ad99bdf8}
+  cello-36-025-fortissimo.wav: {cents: 3.0, offset: 0, loudness_db: -23.249077543002706, sha256: c348d7181abda3796d6f883800a91e287889caba5af0ac5d6aac3d23c07ed1b3}
+  cello-36-025-mezzo-piano.wav: {cents: -9.0, offset: 2646, loudness_db: -39.48859136982248, sha256: 4ee7f51278166cb02cbd5a6b409c9f36f8c87f7acc5e51377b692d970364cda2}
+  cello-36-05-pianissimo.wav: {cents: 5.0, offset: 0, loudness_db: -40.094382550752165, sha256: 9d0ee3ea5dd85580235dc0aec72f1ccfb6c059e920b0f29a2905a6ecb0e73d1d}
+  cello-36-1-forte.wav: {cents: -2.0, offset: 0, loudness_db: -24.79113422546095, sha256: a10f58a1be71fcd640b29ecae03aefee943d1cc0f5981880915e04104ec6a1c3}
+  cello-36-1-fortissimo.wav: {cents: 4.0, offset: 0, loudness_db: -22.169980279297995, sha256: 5ce12f2b1d5b75429f1d38b42240d79e76bf5ebf0ab8a5b4095a72602d1437a0}
+  cello-36-1-mezzo-piano.wav: {cents: -8.0, offset: 0, loudness_db: -32.23712013294303, sha256: 9e29c7232715ff41b3c63a610d610b79c8848a50dc2a17243d863bab02c3d3af}
+  cello-36-1-pianissimo.wav: {cents: -7.0, offset: 0, loudness_db: -37.08317453781432, sha256: eeae12e31a55b723edcd082c4593f69f07ad5ce3a28bb049e6ee033af63740d8}
+  cello-37-025-forte.wav: {cents: -8.0, offset: 3528, loudness_db: -30.544064340624352, sha256: 03d7e10acc883f6a09955c141fbaa6f39aaa18369fef02b8eec03ea9d92dcad0}
+  cello-37-025-fortissimo.wav: {cents: -71.0, offset: 0, loudness_db: -28.232700536876408, sha256: a0b1c6e0bbe27ac1c1721a4cf42be2562b9b8e52a13c0ae755a25854d6dbf429}
+  cello-37-025-mezzo-piano.wav: {cents: 2.0, offset: 1764, loudness_db: -34.834323012689346, sha256: a84c3a115924f4b911383e518231ae9798f7d20b609955384a63d5c74993e960}
+  cello-37-025-pianissimo.wav: {cents: -41.0, offset: 0, loudness_db: -34.963617909609624, sha256: 7d3b4555d8c0066a1c0bfd494cdcc67d43a76f04da4d53f14474bb5efc8925ab}
+  cello-37-1-forte.wav: {cents: 0.0, offset: 0, loudness_db: -26.08127761795579, sha256: d325c855a95d50e892801c5a5033d669294becd80b84f10aadc4b13f798954c4}
+  cello-37-1-fortissimo.wav: {cents: -5.0, offset: 0, loudness_db: -26.071065189386353, sha256: ac1d27d7a8a562b7b11f50427c3dc46678ed3a3d84ec237f4c899b2bf1f0199e}
+  cello-37-1-mezzo-piano.wav: {cents: 6.0, offset: 0, loudness_db: -34.152967773903896, sha256: f6d6d613b5e27beb55d892ee5dc4ff785df8914dcf8f5f6bd078fbe685e87831}
+  cello-37-1-pianissimo.wav: {cents: 12.0, offset: 0, loudness_db: -42.96444207409816, sha256: 8b4b51f2c7123f7a7606a34d1e76feb1f6ffd83a0fa8be3285ae86fc24b7645a}
+  cello-38-025-forte.wav: {cents: 2.0, offset: 0, loudness_db: -29.766740805649775, sha256: 8c0af32f3e09ca416a6f361779482d10a25cf1b5b2d0775d4f3d766bfc75ec98}
+  cello-38-025-fortissimo.wav: {cents: -4.0, offset: 0, loudness_db: -28.37023014258008, sha256: 711827d2054a8c6bfb737dbccb371064b81bae437393d8fdfbd1ee6412735102}
+  cello-38-025-mezzo-piano.wav: {cents: 2.0, offset: 1764, loudness_db: -39.63582342756242, sha256: da945ae1c2579748fdd9b5a9824ec9b0a843ca9f9a6e44543df080c062f2f9ae}
+  cello-38-025-pianissimo.wav: {cents: 9.0, offset: 0, loudness_db: -44.32687762848371, sha256: 49cd05381c0f54f887fc7198790a21ac43f4c817c6266aa3c65cc285abf00422}
+  cello-38-1-forte.wav: {cents: 3.0, offset: 0, loudness_db: -32.358660944106624, sha256: ffdecaed1e7988f1e64f4b84055fc7a7cab448454076aabf539d6bfa80241d61}
+  cello-38-1-fortissimo.wav: {cents: -1.0, offset: 0, loudness_db: -28.11678436153825, sha256: c7e78e69b5bb6ae7e4882d9dd4bc8f4d35575921f11060ec6a40ce4bedef57e9}
+  cello-38-1-mezzo-piano.wav: {cents: 5.0, offset: 0, loudness_db: -35.56168311802026, sha256: 287454883f6eea9333a105d93b08b55476b8d81a2a02bb3b8c8511d0f66a9030}
+  cello-38-1-pianissimo.wav: {cents: 6.0, offset: 0, loudness_db: -38.79732566862449, sha256: 03e5594fd707ba25b7502d9111f91ceb7b34a79726d1d25f577e584508660a23}
+  cello-39-025-forte.wav: {cents: 11.0, offset: 0, loudness_db: -25.89216178131077, sha256: 17e0b6783024965ea9df8a3dbd6e2943def8e95cef793e993c48efcd9a6517df}
+  cello-39-025-fortissimo.wav: {cents: -51.0, offset: 0, loudness_db: -25.670305096930228, sha256: 2897c41e559f176eae989917d1449d80b43f5d74d477e87f83b05afa4c181b80}
+  cello-39-025-mezzo-piano.wav: {cents: 1.0, offset: 0, loudness_db: -32.78761458983658, sha256: 6a9664ff335ada74788a6f58abb99b2488453d8b21a1534eb226afb97e169f1d}
+  cello-39-025-pianissimo.wav: {cents: 4.0, offset: 0, loudness_db: -36.60739974879859, sha256: 48cafd5f2adc4f05a3ce52f10486e1f1b5997c733d9b17595cf28a14765f46af}
+  cello-39-1-forte.wav: {cents: 1.0, offset: 2646, loudness_db: -30.672284926021906, sha256: 25ee23978803deb2999006fedc49e4dac19e74b548fa7fe8f812b67fdcaf44ba}
+  cello-39-1-fortissimo.wav: {cents: -5.0, offset: 0, loudness_db: -25.034271387787076, sha256: 083e974c6b0eb854459c6c3b688f47aaed351fb7b834ff2a207e2ac37c98547b}
+  cello-39-1-pianissimo.wav: {cents: -1.0, offset: 0, loudness_db: -42.258019573241384, sha256: 4d228a640cec2c2471da214b3eb519c68c555bbb2bd207cf1654a1e80d3661df}
+  cello-40-025-forte.wav: {cents: 4.0, offset: 882, loudness_db: -25.849427822856978, sha256: 242a04a9dd25e4f6d070440e5f82eba82bcff957e2b467c1f56be4bc82f29185}
+  cello-40-025-fortissimo.wav: {cents: 14.0, offset: 0, loudness_db: -14.783686524540812, sha256: 651d55d64360b8cedaa5458f71863c4153b27cd10839515d4abf5cb61ada95cc}
+  cello-40-025-pianissimo.wav: {cents: 4.0, offset: 0, loudness_db: -39.21433170420444, sha256: 6c691a16de7e0414c5fac835e241c5807dd00798f8206d14c42b25c1f865a32c}
+  cello-40-1-forte.wav: {cents: -2.0, offset: 3528, loudness_db: -25.998075218161, sha256: 36ea62be91472ac6baf050748550fa3444dfd4af21a584bca8ad666be4e1e2ef}
+  cello-40-1-fortissimo.wav: {cents: -11.0, offset: 0, loudness_db: -21.901706017391756, sha256: 05465b5ac2ac2a60e5e90b67e96d06be9c1caf1d5283702f56cd2781ff7c3379}
+  cello-40-1-pianissimo.wav: {cents: -7.0, offset: 1764, loudness_db: -35.903794276801655, sha256: 094880ece4ddc08b4cb9f77d9982c6d4cb28970b65215c3cc54f5c25eed895bb}
+  cello-41-025-forte.wav: {cents: 16.0, offset: 1764, loudness_db: -24.548576485881263, sha256: 0d34f2117078a4861b2ab955dfccd75b8571552b36aad4b710361e871d5269da}
+  cello-41-025-fortissimo.wav: {cents: 24.0, offset: 0, loudness_db: -14.71461118241535, sha256: 40c957cd1d4d33e1ff3f192580f7aec45506019500dbb882123e64c6cf0933d8}
+  cello-41-025-pianissimo.wav: {cents: 10.0, offset: 0, loudness_db: -38.66982451538979, sha256: 308c4aac6e0f78aa045b42a15d772ab001716395f7ffec377f7777301913e0c4}
+  cello-41-1-forte.wav: {cents: 10.0, offset: 0, loudness_db: -20.983230345548197, sha256: dc909645741d6b4591160dd8f70c69bd4d5d1d48b97c77449c8d170835d84263}
+  cello-41-1-fortissimo.wav: {cents: -3.0, offset: 882, loudness_db: -19.721468260702697, sha256: 1f3ec06191f9a53448966177a08d43ad22761b3b30bb975a324e847a1dd9bc7c}
+  cello-41-1-pianissimo.wav: {cents: 8.0, offset: 1764, loudness_db: -32.61330431010713, sha256: 1921b8a66e71c0d0d4733d8ed4f54d2ddba15d86cb98a41baa6edbd2803dda67}
+  cello-42-025-forte.wav: {cents: 15.0, offset: 2646, loudness_db: -26.872020239225005, sha256: 3abd0d1cfc42d83ff9bb84a35c4670bbd4438b1887eda9c12afa38c44ca72111}
+  cello-42-025-fortissimo.wav: {cents: -39.0, offset: 0, loudness_db: -21.764114939117995, sha256: 794444b825701258872a8730a66d14f1d9035c8cf1926d4d48105aadea8ecef7}
+  cello-42-025-pianissimo.wav: {cents: 1.0, offset: 0, loudness_db: -38.73266227811029, sha256: f0de8758ea39710662213961cb41ce50d52192b08b34fb4a4e70b88c07a8f242}
+  cello-42-1-forte.wav: {cents: -2.0, offset: 0, loudness_db: -24.487981416873964, sha256: ae1edfea6e6fcd201a8791aaaff8b3dc3928d8a8bac31904780db85eee570075}
+  cello-42-1-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -22.670030612809434, sha256: 21c3580c2d0d5e0702992ce2227254693bb689a77cc024f912fd87f29a262571}
+  cello-42-1-pianissimo.wav: {cents: -9.0, offset: 1764, loudness_db: -38.10069935994147, sha256: 0f3e04d63a2474b7cb03b9dd31fe7b3789bf928714109b17d22ea99e7b6f22bd}
+  cello-43-025-forte.wav: {cents: 7.0, offset: 2646, loudness_db: -27.517195164187093, sha256: 1794e92678ad9a533082004246dfed5e8355d2f8a61eb546e3276355e908ea14}
+  cello-43-025-fortissimo.wav: {cents: 4.0, offset: 0, loudness_db: -18.21813193568776, sha256: b59bf6cc6a19629a46eaab4ca2ed08665d1922aef7e22956abaf37ff85a215a2}
+  cello-43-025-mezzo-piano.wav: {cents: 2.0, offset: 882, loudness_db: -34.70221112000039, sha256: 211f9dd0131ce0069879e2731d4c1914a36168c2ada62ea4755c5203f71ca7e1}
+  cello-43-025-pianissimo.wav: {cents: 2.0, offset: 882, loudness_db: -35.95094248385789, sha256: 890aa834796334d3199419d601cfb79878f36fdaf659c4dc6b17485d7830b91b}
+  cello-43-1-forte.wav: {cents: 1.0, offset: 0, loudness_db: -23.637707605256235, sha256: a1db51db14a09f2fbb44f2aacedeba35cd47fbee17409aa230ff4ba7d55ba77f}
+  cello-43-1-fortissimo.wav: {cents: -2.0, offset: 0, loudness_db: -16.840310186922146, sha256: 48770d9c36d1666b4c44d8849f602632f05c8fbc09c80a15d6d0dca71d50f4f0}
+  cello-43-1-mezzo-piano.wav: {cents: -2.0, offset: 0, loudness_db: -29.695716790611016, sha256: a833abc68c4f65d5d30b54239c594e5cb4c759e135d7ece69f05662fe742287d}
+  cello-43-1-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -34.33495843243912, sha256: 30f8815059893bef020ba8f83bd97889d966e3aa39a6ad5989778d36375d3408}
+  cello-44-025-forte.wav: {cents: -6.0, offset: 0, loudness_db: -28.331339414389255, sha256: fabc0deeaf8048224d5d09dbf706a2c323a483880e9f74ddd14d080288a89b20}
+  cello-44-025-fortissimo.wav: {cents: -13.0, offset: 0, loudness_db: -21.7969524178252, sha256: 19f613f16291c492390ab57880a78e435688735ee4f4c37405111ea6aadcd3e2}
+  cello-44-025-mezzo-piano.wav: {cents: -36.0, offset: 882, loudness_db: -38.619101461509004, sha256: 121574a214e731d15c0ea4d447d3cd0104825c0aaaeee9f62396881011c5a127}
+  cello-44-025-pianissimo.wav: {cents: -9.0, offset: 0, loudness_db: -38.161672764422825, sha256: a2fea6be76a8a651d855331081938b650dd956f23edca33cbc3fb803e9a89c5e}
+  cello-44-1-forte.wav: {cents: 9.0, offset: 0, loudness_db: -31.061565735567566, sha256: 44d0ebeff4387194778b3d4c7c52f98cb2f188ac0c0a137b41b998f2799a54af}
+  cello-44-1-fortissimo.wav: {cents: -22.0, offset: 0, loudness_db: -22.310912602113966, sha256: 9f9235cd117bf455619b88612d19f3bf09e301cfc377b6d9bc66f4c940bb2e38}
+  cello-44-1-mezzo-piano.wav: {cents: 7.0, offset: 0, loudness_db: -35.51319972764703, sha256: 1483d54abe64c093e0a3fbb4d5507873f1dadeddf321d13ba0f8e2134191018b}
+  cello-44-1-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -41.64970873864451, sha256: 3aa079015bc557f97cbc767320367e960194f2afb2fe3c0cd6e14d77d667b0ed}
+  cello-45-025-forte.wav: {cents: -15.0, offset: 3528, loudness_db: -38.368982880948245, sha256: b7858b9b60545d3ab774d5ccb004601cf9f88b5566c3a26784151700202a68e4}
+  cello-45-025-fortissimo.wav: {cents: -5.0, offset: 0, loudness_db: -28.441172973409095, sha256: 797b4c888da1057a61ee1cd813b14512ac08cbaba75186001a0b118611095937}
+  cello-45-025-mezzo-piano.wav: {cents: -1.0, offset: 882, loudness_db: -42.10633940794206, sha256: 8fafbfeb0cbfa409159372ad51fed61a54d2bce9eb1aa2383c5e00968ca64182}
+  cello-45-025-pianissimo.wav: {cents: -19.0, offset: 0, loudness_db: -43.69393186153236, sha256: 0925d1a9d47e6ed7c5c08042232e30e1cd2ecf5efa5684cbd38ab21365f01425}
+  cello-45-1-forte.wav: {cents: 1.0, offset: 0, loudness_db: -31.595707525615573, sha256: e506a92024963c2214937508a104a098c3fb7797122986cd0db5350ff6d8bf72}
+  cello-45-1-fortissimo.wav: {cents: 10.0, offset: 0, loudness_db: -29.652320442653743, sha256: c63b001b004ee9d929275ca5dd111a2ae4a145df971f686e31cd8fcf622bac14}
+  cello-45-1-mezzo-piano.wav: {cents: -3.0, offset: 0, loudness_db: -34.19687034021669, sha256: 99439ad422a4927394c4daf8924bf07d244c1703e379196f5d9e1c73684e64fb}
+  cello-45-1-pianissimo.wav: {cents: -5.0, offset: 0, loudness_db: -43.255357913067016, sha256: ce9f07a6d45770b163ad8fbe8594c8727f80c07a14f184f1df847910a80b48e7}
+  cello-46-025-forte.wav: {cents: 5.0, offset: 4410, loudness_db: -34.019991962107014, sha256: 3fb2c1c4fdd5787e618694ea191dcd0dc731d0ab2ec7f40249670eb7cacd9197}
+  cello-46-025-fortissimo.wav: {cents: -4.0, offset: 0, loudness_db: -30.47346527483617, sha256: 8608093965b09a33b1a7d6a91ea9a2d1339191ff81a5f8a8219f8590579eff1a}
+  cello-46-025-mezzo-piano.wav: {cents: -8.0, offset: 1764, loudness_db: -36.67576418712081, sha256: b9cc8caf3d45f95f9d4927266bac2a6c8d49257b823e97fba07376dc1b2f8f12}
+  cello-46-025-pianissimo.wav: {cents: -14.0, offset: 0, loudness_db: -44.55081646055261, sha256: 82dbbd61d84ea3649d039812b6dacf94ef556f9d0639518d330e7ecc43bc20be}
+  cello-46-1-forte.wav: {cents: -2.0, offset: 0, loudness_db: -33.5339540491685, sha256: 7561ff98f479e5c206a1e16117450a1588f37aca48d3460464c733114c64ae26}
+  cello-46-1-fortissimo.wav: {cents: -8.0, offset: 0, loudness_db: -31.693205743547033, sha256: 3bbcaa49fd198e6987cb263490d3cdc595316598c67d506dde55962ba8045aae}
+  cello-46-1-mezzo-piano.wav: {cents: -12.0, offset: 0, loudness_db: -36.81795207911052, sha256: f50f70fa073041ef8a0556d4ae69a481cdb6d2fa2d88700589cc6263071ff9b8}
+  cello-46-1-pianissimo.wav: {cents: -4.0, offset: 0, loudness_db: -43.97601393043587, sha256: ea6788be4592ff513d38814cecd4f762fa38b026c749dbd6dae8fb8f42b136a5}
+  cello-47-025-forte.wav: {cents: 10.0, offset: 1764, loudness_db: -44.69628647160345, sha256: 0171b7dfe5a0ce4a2214ff01891ee05f1b2f62184de17721b5ca59611f543a4f}
+  cello-47-025-fortissimo.wav: {cents: -3.0, offset: 0, loudness_db: -26.79957219658383, sha256: d5bbc0fb9ae3eae73c1ce81e2887572d99f82b0dc9df22da0cef982088e81942}
+  cello-47-025-mezzo-piano.wav: {cents: -8.0, offset: 0, loudness_db: -35.776303756532464, sha256: 61bb346437eadb8f678a0cb81119c31e2d90aff6e7a377c18748d877387ad32f}
+  cello-47-025-pianissimo.wav: {cents: 2.0, offset: 0, loudness_db: -44.20823360423046, sha256: c58f38e18f296a23d721d74fa09e184df221c2afc5d244c5cc902350c628865a}
+  cello-47-1-forte.wav: {cents: 5.0, offset: 3528, loudness_db: -38.4014548575467, sha256: ac99da46cb5d90b9edbacfd42f781b01b3e10f650e7fab9354cb796d3e3030bc}
+  cello-47-1-fortissimo.wav: {cents: 3.0, offset: 0, loudness_db: -30.249692364480254, sha256: 67138e35b84cbf268bd126bd43b4cc48aadd0de02eeb050b19377c38bd84be28}
+  cello-47-1-pianissimo.wav: {cents: -2.0, offset: 0, loudness_db: -44.63591737120953, sha256: 589b5296550df5c3bc58812bf05012c0a2d9fa5400d62eb9a1ce0c39388843c6}
+  cello-48-025-forte.wav: {cents: 0.0, offset: 3528, loudness_db: -35.09115233170781, sha256: 866b694157c1ae40a4c3dd5efd285e618cfab97ee60470577ec0b7a0921f1c7b}
+  cello-48-025-fortissimo.wav: {cents: -3.0, offset: 0, loudness_db: -26.387672795101548, sha256: 4ac686d8207185131aca48c7a83d0b7403afd59afae6c922e869e9dd0fd94825}
+  cello-48-025-mezzo-piano.wav: {cents: -11.0, offset: 1764, loudness_db: -35.72836887372443, sha256: fe027e26523b5d6841c24355f76ec81cb8ad8de345cb2e25bc4ce995981691c6}
+  cello-48-05-pianissimo.wav: {cents: 9.0, offset: 0, loudness_db: -42.36282673388912, sha256: cb557cb2aac5122e8a2445202163034b46101890e4050ccc3544137458083c5d}
+  cello-48-1-forte.wav: {cents: -10.0, offset: 0, loudness_db: -33.45578719329476, sha256: 35c06ef82650cecbaca3bc697c2fc897c7f63a779ce8167a96dedfcc99b4d0b3}
+  cello-48-1-fortissimo.wav: {cents: -12.0, offset: 0, loudness_db: -30.485951437102557, sha256: 5f5e834b53492837885aa23f963e4ee6aff263bdc029a642ee85d2e3868652cd}
+  cello-48-1-mezzo-piano.wav: {cents: -17.0, offset: 1764, loudness_db: -40.845447710597355, sha256: bf468867e89251e2f101ae2d2fe99c4ae8801ccda5fc4d1b7a6377c3a86ba5a8}
+  cello-48-1-pianissimo.wav: {cents: -1.0, offset: 0, loudness_db: -37.10790261138227, sha256: 224f1f9a0c434438229e23e4747222ee37d41b20cbe80ccad696fb54922be4c8}
+  cello-49-025-forte.wav: {cents: -11.0, offset: 3528, loudness_db: -36.81302456006373, sha256: 7ede446f25aa0b3b5b65b5fc8f92c431f021616de1a1ef02ae8a6ec3ddd892f4}
+  cello-49-025-fortissimo.wav: {cents: -35.0, offset: 0, loudness_db: -25.381655363344148, sha256: aebabc7e9efb4c88b0abf1a707d1399adbb25ec0ba5b90f4954bd75c44125f14}
+  cello-49-025-pianissimo.wav: {cents: -3.0, offset: 0, loudness_db: -41.432323986490445, sha256: 19a7bcd976ffb69e402c93fc2308377251b53dd1455db657740df3e731935dec}
+  cello-49-1-forte.wav: {cents: -5.0, offset: 0, loudness_db: -28.724605986036593, sha256: aa8eb0007c955fd93af5811212a104857b0a00757256622733ff6366d64d0c59}
+  cello-49-1-fortissimo.wav: {cents: -6.0, offset: 0, loudness_db: -27.370260927751445, sha256: 2cdad47dbf271e8e07c82d202ae182fddfa4b08d270e9b0fd1d91bdfadcf7f72}
+  cello-49-1-pianissimo.wav: {cents: -3.0, offset: 882, loudness_db: -41.644874172946786, sha256: 3ed38d1ccc446dd079b813e9c10ab06d73b99b4009a7d0db59ff9ceae91b9b70}
+  cello-50-025-forte.wav: {cents: -1.0, offset: 2646, loudness_db: -34.098947631502185, sha256: a48c490a189221b8165a7b39d972c8132cfd4a73cd5ca58acfe55ce5be5df6cd}
+  cello-50-025-fortissimo.wav: {cents: -5.0, offset: 0, loudness_db: -24.36071810779836, sha256: 7c54daea51c71ac32625cb3bbee188a6bc6972bf21f39fddc5a9ae796a1e33e4}
+  cello-50-025-mezzo-piano.wav: {cents: 0.0, offset: 1764, loudness_db: -35.426201997792134, sha256: 47cb03b6f5bb06cd4d87715223d749b9855ce04310914363e9b0071b28d1c17b}
+  cello-50-025-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -41.75189388507559, sha256: c0582281ed052151ae3df2ac2e2753960ddbf7bcbd65f51c1c9902770cd2cbca}
+  cello-50-1-forte.wav: {cents: 9.0, offset: 0, loudness_db: -24.855028913208454, sha256: 4376ef1972f45c85e83929bab12baffc7f2b57a4188c5481c7416a2ff5c8fa9d}
+  cello-50-1-fortissimo.wav: {cents: -17.0, offset: 0, loudness_db: -24.018704744303356, sha256: b5fffcb4b6b32c05e6fbeeb882c24ac627db646a7e5b2b6c05aac6ff7f799a64}
+  cello-50-1-mezzo-piano.wav: {cents: 5.0, offset: 0, loudness_db: -33.08515109273702, sha256: 95eb326a735cbadcb396b2e35552177935582da328b7d467a69064ec95112ad1}
+  cello-50-1-pianissimo.wav: {cents: 4.0, offset: 0, loudness_db: -38.064344573857554, sha256: 04765086d27a0831c8006f79350dd9943be5e8af0926bc0a60a00ab49a0ca04c}
+  cello-51-025-fortissimo.wav: {cents: -15.0, offset: 0, loudness_db: -26.548568948286153, sha256: 6a8f0e40651edfda93850aaff508bc768b32ec1a137aa154e0512d78ee914e06}
+  cello-51-025-pianissimo.wav: {cents: -3.0, offset: 0, loudness_db: -40.46573334531342, sha256: e4bd44daa7194af6c1b75f7e6e76118b942cd31c216581035d8eb991aee7a6ae}
+  cello-51-1-forte.wav: {cents: -3.0, offset: 882, loudness_db: -28.91324286018785, sha256: 9891580d4a28f7b09446372a6a15ccaa48c5acfebbcb803b5eb3aa90118ff24a}
+  cello-51-1-fortissimo.wav: {cents: -9.0, offset: 0, loudness_db: -28.889088858981374, sha256: a798206dc57dbd624e83df8f2754b3dee4712bdacebd332ed55f668b5e14b655}
+  cello-51-1-pianissimo.wav: {cents: -1.0, offset: 1764, loudness_db: -39.16845617119468, sha256: 5dda9b224e39f8d88861b5861d489729be0519d2228063c25022aa86561c5fb4}
+  cello-52-025-forte.wav: {cents: -11.0, offset: 3528, loudness_db: -25.90038881359348, sha256: a898c6b6965bc8ce75aeaa3033f76a9bae2e0242fea2eda5671771843b7aa836}
+  cello-52-025-fortissimo.wav: {cents: -24.0, offset: 0, loudness_db: -23.514102171741712, sha256: dd530704eb31078539b3335715dfe76914ec8893a0eb870b93dcb1bddc48253c}
+  cello-52-025-pianissimo.wav: {cents: -14.0, offset: 0, loudness_db: -43.59883922279943, sha256: c4ad95693d2c1e19a6288b963836fd6694d72f4c734ea5468a010dd386b8a71f}
+  cello-52-1-forte.wav: {cents: -13.0, offset: 0, loudness_db: -28.874732365757822, sha256: 84ea6030be8bbaeca265a8b1b5760e72505a6fe549a4e1673b45dccf74fe95c1}
+  cello-52-1-fortissimo.wav: {cents: -19.0, offset: 882, loudness_db: -24.04827245583696, sha256: 5c296176d90e7e922f82756d8d4ccb294a51ef97cadf7cee2f97b620a1287739}
+  cello-52-1-pianissimo.wav: {cents: -6.0, offset: 1764, loudness_db: -37.321993666148444, sha256: ae1fc765f7613f0ec44aa0e076fe0bb92a595b269d12b573a955a560fbcc8522}
+  cello-53-025-forte.wav: {cents: -15.0, offset: 4410, loudness_db: -26.079677224888872, sha256: 5c7d779a46918c90c5fa26d5602e28d99a075402c1e64f43ef05dd7c71e794a7}
+  cello-53-025-fortissimo.wav: {cents: -21.0, offset: 0, loudness_db: -20.384535279364528, sha256: 99bf6d51c3d221501b1712ebb41153f3cd6eda6cb762f218d73aacf5a69b7f31}
+  cello-53-025-pianissimo.wav: {cents: -21.0, offset: 0, loudness_db: -39.66372122349728, sha256: fbb443fb8c26c4c3551d6b7f2a61fd365a17baaebcc12fca7146e332b551c1fe}
+  cello-53-1-forte.wav: {cents: -16.0, offset: 882, loudness_db: -27.84540846741299, sha256: a3498ae0306feb82d3688e10eb8cc183ec2327d5a544cbe1c894f3673bd8d605}
+  cello-53-1-fortissimo.wav: {cents: -9.0, offset: 0, loudness_db: -19.655436079755585, sha256: 9616fe5295bc27fd58e6aebc31a3ac8d6ccb65b8bf26e73231230d17fb9f3492}
+  cello-53-1-pianissimo.wav: {cents: -7.0, offset: 1764, loudness_db: -36.276089280109616, sha256: 2e98c79d6875bf040fb43046e568cc48da37e1005d4aa740dc44714e9e4d13df}
+  cello-54-025-forte.wav: {cents: 14.0, offset: 3528, loudness_db: -29.491589338749755, sha256: 20b277fbb6aa0cba68af6432d1733babbe4857602d4ee3c7391cce8c77b59d39}
+  cello-54-025-fortissimo.wav: {cents: -7.0, offset: 0, loudness_db: -25.97047414843972, sha256: fe515e412d43ec352447a21309c6658db49296bb494ead591e8dc64dd8457bb5}
+  cello-54-025-pianissimo.wav: {cents: -9.0, offset: 0, loudness_db: -39.74930483426534, sha256: 4b1c5af9e5e6636edaf33b32ed7079dc1428267ce41fb82d1dfeb26ceff06370}
+  cello-54-1-forte.wav: {cents: 8.0, offset: 3528, loudness_db: -33.80663343343178, sha256: cc87012436025db976e53a73a783500675410d7c194bbe389170c773034b11e1}
+  cello-54-1-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -27.120411730367614, sha256: e25fad6ce20265281f2baea4f21e50e52f54f918c01a02305092e4ef14d3093b}
+  cello-54-1-pianissimo.wav: {cents: -7.0, offset: 882, loudness_db: -40.622368369075524, sha256: 2662ec9797a10be92334dc8d76bac2e7b5d615ac2050b2aa619cc49114ab18fc}
+  cello-55-025-forte.wav: {cents: 4.0, offset: 4410, loudness_db: -34.88679962473211, sha256: 19c3388ddb9a2879d28c39995d324379b8469db84ba5970e49723284b42d952a}
+  cello-55-025-fortissimo.wav: {cents: -17.0, offset: 0, loudness_db: -26.27064228205201, sha256: 67c0aba66511bb9a8780deb938385b5bc2bc32a8440d071479381afc8b925ef2}
+  cello-55-025-pianissimo.wav: {cents: -29.0, offset: 0, loudness_db: -40.270977203915656, sha256: 1dc98ee8886754f087fa8674639951188c6005901c327be0d8ff2df05323de24}
+  cello-55-05-mezzo-piano.wav: {cents: -10.0, offset: 1764, loudness_db: -38.6870845288896, sha256: 2e817daad43067f9ee632d3abf2cecff2ecaf6bc1ca6f90e6108fec06ceaf294}
+  cello-55-1-forte.wav: {cents: -2.0, offset: 0, loudness_db: -27.221051255375134, sha256: dabdadc506c39ed431d82edc95182b854249f2fe1e51585406dd38f72918f87c}
+  cello-55-1-mezzo-piano.wav: {cents: 0.0, offset: 0, loudness_db: -38.137545101549236, sha256: f5f30e6cba0c6f8caf38ec46ce148648f7721c54b74234aa9f2317b5b9fc0a33}
+  cello-55-1-pianissimo.wav: {cents: -6.0, offset: 0, loudness_db: -40.904364771780735, sha256: 44cad47c67de07a7a62ca7afe13e225520748bebb949458ca2a6ec0186a05c6a}
+  cello-55-15-fortissimo.wav: {cents: -20.0, offset: 0, loudness_db: -33.26240970602967, sha256: 6eb8e45c8009d5d483c3341f25234d020fd74e570a9f2a81991bb48cb4e4fff9}
+  cello-56-025-forte.wav: {cents: -3.0, offset: 0, loudness_db: -27.68497156369819, sha256: 143555783eaa94788513ae5056107c8d993cca0a1fe33faafa05a527d51dbfc8}
+  cello-56-025-fortissimo.wav: {cents: -7.0, offset: 0, loudness_db: -21.103118455383406, sha256: 76d4ea6bf3f6f0dcf561267bceabed35d2ec45c7eed586bb4978028d65638fcf}
+  cello-56-025-mezzo-piano.wav: {cents: -18.0, offset: 2646, loudness_db: -28.201969798928737, sha256: c34d82aa0efb216120faf8d6c21c034e51f8b4603316135b191351b619ffe622}
+  cello-56-025-pianissimo.wav: {cents: -16.0, offset: 882, loudness_db: -33.2957988331436, sha256: e34b9205d8f1313b1ba57dd5c472861bdc5d3220e0cb6f71724085386d24b998}
+  cello-56-1-forte.wav: {cents: -8.0, offset: 0, loudness_db: -28.832462172977618, sha256: 97236c9544c46713cdacd65107f794a063acc528bac2031f240756be6a38447d}
+  cello-56-1-mezzo-piano.wav: {cents: -11.0, offset: 0, loudness_db: -31.428197156171464, sha256: 039e3f0359b63f885e7ab1ca62b7803f36cb6789b796da6550f75a03e2e822a7}
+  cello-56-1-pianissimo.wav: {cents: -8.0, offset: 882, loudness_db: -39.88680391513078, sha256: e2dcdde6532eaa3fe4d180c85808a1041c485daf90b3b090d8795c9a8e994f5c}
+  cello-56-15-fortissimo.wav: {cents: -11.0, offset: 0, loudness_db: -29.975858129182633, sha256: a9840e2d2eb6441c506feeef1476f81226d9c279b4281a1d6914390ac75e3246}
+  cello-57-025-forte.wav: {cents: -1.0, offset: 2646, loudness_db: -39.215751395367036, sha256: 825dfe66ea0dd911d3490311eea34512c3b5215ca71e8c8506236076fe5ed31c}
+  cello-57-025-fortissimo.wav: {cents: 3.0, offset: 0, loudness_db: -27.022330122849997, sha256: e33110dacdd009e079638866525792d4fec61f44560b15b7b30666d575409d6e}
+  cello-57-025-mezzo-piano.wav: {cents: -2.0, offset: 0, loudness_db: -36.452968489201616, sha256: ae40c93e98992c1ceb189b3f71fc5fa64ed3febb16c748378e0b70bfc66d1ce3}
+  cello-57-025-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -44.42981069478861, sha256: 639bbb5c0a9f93a7ba72a51dcbec1d1bb88e847b350cfcbf82b14b9b5a151913}
+  cello-57-1-forte.wav: {cents: 0.0, offset: 0, loudness_db: -32.176227000809874, sha256: f74ca60dd940912b9c415d00b52123a0775e111626294b121a79f0aee702aef7}
+  cello-57-1-fortissimo.wav: {cents: -14.0, offset: 0, loudness_db: -28.225414501428773, sha256: 4a89e83b537f87716f91bb5d9ecfe2a82c42d7e78dfc01ec9f3ff3e688a10392}
+  cello-57-1-mezzo-piano.wav: {cents: 0.0, offset: 0, loudness_db: -35.89931094777212, sha256: 4159468f84dfbf7695716ada2002f00ab6afb21146aecf153ed9a735daabb063}
+  cello-57-1-pianissimo.wav: {cents: 1.0, offset: 0, loudness_db: -43.62329479840655, sha256: d128eb5d541e393c3187c8b3a597b8929f98fb82d5c0f6e39a7bffac98499c4e}
+  cello-58-025-forte.wav: {cents: -20.0, offset: 0, loudness_db: -38.34520725512975, sha256: cc48f5ccccd713b83c63b4ff9168bb70c072048f33f999902a13c8ccccc7afb2}
+  cello-58-025-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -29.26627555458724, sha256: fb35551433a179971dd72ee2adb5f21a3a2e1be8a9327e06b4e131e1be5bc62d}
+  cello-58-025-mezzo-piano.wav: {cents: -7.0, offset: 0, loudness_db: -34.78902013052896, sha256: 4fa6eebb517227c0062442925e05c8dfd2023a8e5ff0fdc4ec239ffc2279a574}
+  cello-58-025-pianissimo.wav: {cents: -17.0, offset: 0, loudness_db: -42.156848717471156, sha256: 671f66203ee9f5b510477b63085bf12597dc723035232e6082aca874de447dad}
+  cello-58-1-forte.wav: {cents: -10.0, offset: 0, loudness_db: -37.571535667349906, sha256: 333ed4df00618fc6fc2328168cf8f4620e4e01dbe4929d22089e7054f7a0965b}
+  cello-58-1-fortissimo.wav: {cents: -12.0, offset: 0, loudness_db: -34.2223550837735, sha256: f99a037e57f5b3c0884b48532ffb1d7dba81d8b53da1a07bef66dfbdf835adc9}
+  cello-58-1-mezzo-piano.wav: {cents: -2.0, offset: 4410, loudness_db: -36.14098842982735, sha256: 1f5205cccc62ce7f2acb7de693766bb844f4946ead8de76efe8dd204d9772d41}
+  cello-58-1-pianissimo.wav: {cents: -15.0, offset: 0, loudness_db: -44.320051019826074, sha256: 3ab05cf38146d86860868a3a02df43b6e998665083c01cd5eb90bae660c7993c}
+  cello-59-025-forte.wav: {cents: -28.0, offset: 0, loudness_db: -31.93466259792407, sha256: 7c33eac443d7ebad8364559ed26f50b3a1f2dacf30ec88d2159670e4d0a800fb}
+  cello-59-025-fortissimo.wav: {cents: -23.0, offset: 0, loudness_db: -27.48259041603673, sha256: 0b72912e11d294f54d8d2b07e291549d619bda4a7bb7bc78e1a45589841a5ae4}
+  cello-59-025-pianissimo.wav: {cents: -22.0, offset: 0, loudness_db: -45.566278429851664, sha256: a76c75acd5588fa754d74456c42cb4942f32c8a4310bcf6b05c89e67fc432473}
+  cello-59-05-mezzo-piano.wav: {cents: -12.0, offset: 0, loudness_db: -46.7017224032556, sha256: 8babcedbfbeed52e5a97ed7093e946b19bc618ad5d7e90914ed168cb5bff881c}
+  cello-59-1-fortissimo.wav: {cents: -14.0, offset: 0, loudness_db: -32.00803005907657, sha256: fd5c03f4aa2fe07c26366537612ca5b7754fe54f981879a03314ddea7a578b2b}
+  cello-59-1-mezzo-piano.wav: {cents: -14.0, offset: 3528, loudness_db: -38.7278865502282, sha256: 23d97f67b2c7deb853abd96c78c9ab95ac65772fdfe76abb7d7ae5239534d768}
+  cello-59-1-pianissimo.wav: {cents: -19.0, offset: 0, loudness_db: -44.808846489771625, sha256: 31b8b69ec859b15c61940d262bd2892e37ceaf9db65d3733cc2e66c3ef3e6b01}
+  cello-59-15-forte.wav: {cents: -26.0, offset: 5292, loudness_db: -36.92116387052029, sha256: 588ecb21a63ab8a9dc17dc5832af56a1bfa16c629c7a7c33418d94897f06cf19}
+  cello-60-025-forte.wav: {cents: -14.0, offset: 0, loudness_db: -30.71840964993315, sha256: c49ad40d8d23c719e45a893c9a4c44938537177185e7a1a3700dd88f4807eb28}
+  cello-60-025-fortissimo.wav: {cents: -22.0, offset: 0, loudness_db: -28.15906486901551, sha256: f0efa10a894719b8649600faa81e554764137f96f71252d2303a616d4cbee0e3}
+  cello-60-025-mezzo-piano.wav: {cents: -30.0, offset: 2646, loudness_db: -40.10404829700566, sha256: 57e8f0e8a2f6b049204862e59d590ff329dd8eeb00d919fa417c294d26fc3b67}
+  cello-60-025-pianissimo.wav: {cents: -11.0, offset: 0, loudness_db: -39.943880705664625, sha256: 66ab0a4c24df0a51ef556b88ad7a24e722f358431e15633cc4d07b6e261a175c}
+  cello-60-1-forte.wav: {cents: -18.0, offset: 0, loudness_db: -32.03331000268307, sha256: 0767808c9c662676eb236ee2f42fbef9b2e2ce8c56c3e36b91ed18dae2353bd3}
+  cello-60-1-fortissimo.wav: {cents: -15.0, offset: 0, loudness_db: -31.95063320215583, sha256: 10c76e63be020ed56c9dbb198eb39c5b4974c6ebb78a6daa8ff253c5704e78a8}
+  cello-60-1-mezzo-piano.wav: {cents: -22.0, offset: 882, loudness_db: -33.84546794477813, sha256: 6983e88fe21a0368cab0d3ec93ee32e4f27ef005d6df00714267c56eef7f76ca}
+  cello-60-1-pianissimo.wav: {cents: -16.0, offset: 0, loudness_db: -42.27682871678265, sha256: b5425bba327fc84be943e624c7c85ce7b99bd3454400734985a49f805554fbab}
+  cello-61-025-forte.wav: {cents: -13.0, offset: 3528, loudness_db: -30.999886424457017, sha256: 3ec12a6277c050c9c941775392c2a0f66d97677f5aed50a22427fdfbe785b953}
+  cello-61-025-fortissimo.wav: {cents: -25.0, offset: 0, loudness_db: -26.919028767567394, sha256: c3294df575966dd5597d298217b5ac6a7d538829d80086b354ebbe2c9b414339}
+  cello-61-025-mezzo-piano.wav: {cents: -9.0, offset: 882, loudness_db: -30.977874247006596, sha256: d3dca5b95d5398bdf3f8c4e182a65a92a7d529d082f1ed5916a198bfaac74da8}
+  cello-61-025-pianissimo.wav: {cents: -6.0, offset: 0, loudness_db: -41.55958285097693, sha256: da3f93bfd9f9aee770eabfed42b7b9e0f9126da4ed2815b46c188cbb0ade636b}
+  cello-61-1-forte.wav: {cents: -6.0, offset: 0, loudness_db: -30.498063836339192, sha256: 8f29091f53c5a2da22ed11e997ac5829b7533e27db07b9c06ed6969171416bfc}
+  cello-61-1-fortissimo.wav: {cents: -1.0, offset: 0, loudness_db: -27.298142832039073, sha256: 781201da27ae28bf39009611485471b496ddf6928d0991ce69b29ddddc80de7f}
+  cello-61-1-mezzo-piano.wav: {cents: -19.0, offset: 2646, loudness_db: -33.739282014976254, sha256: 4c2fc3dcd84754823f762e4fd57d625df8d3cbd809bf30e8b85eb3087473a6fa}
+  cello-61-1-pianissimo.wav: {cents: 0.0, offset: 882, loudness_db: -41.51701705750699, sha256: f458993642930e5beeb6a207ad3774ccb5e2816c895d85f2ff457d827ec3685f}
+  cello-62-025-forte.wav: {cents: 1.0, offset: 0, loudness_db: -29.072207486765762, sha256: f94a68b545df00bbf3021e01bab99eef70860eae276f41efc3584d34777d2ef9}
+  cello-62-025-fortissimo.wav: {cents: -6.0, offset: 0, loudness_db: -25.26462045615853, sha256: a3eb1a6a84dfee98aa4c2a9a3e873351f561e856532bcff7b0a11ff1625e7146}
+  cello-62-025-mezzo-piano.wav: {cents: -4.0, offset: 3528, loudness_db: -32.9474361516277, sha256: fc0c10aa3fc13c53129063322d27058e5ed12a91b0e80fe5ad4582d323b24b94}
+  cello-62-025-pianissimo.wav: {cents: 6.0, offset: 0, loudness_db: -42.01383411322266, sha256: 1faf6d54e5563a84aadae5d11fcd77098b06876196967bb1346739e62887af53}
+  cello-62-1-forte.wav: {cents: -15.0, offset: 0, loudness_db: -27.90773377174262, sha256: 214f08c1ab7079148eeab70d24867b2049fa2eebbdb901aa02afb6808c08ed9c}
+  cello-62-1-fortissimo.wav: {cents: 0.0, offset: 0, loudness_db: -21.968902831156043, sha256: bcd444868feb1c290aa498518c4d15deb6b4cf9768b2b2e8a5b40d90e47caf3b}
+  cello-62-1-mezzo-piano.wav: {cents: -3.0, offset: 0, loudness_db: -32.72701037684186, sha256: 2a278b23e0ec2ab26cf597841607f8713f4a523b0b8dddf3eee92a8a00b2a0c2}
+  cello-62-1-pianissimo.wav: {cents: 8.0, offset: 882, loudness_db: -40.67110775571529, sha256: e8cb5558beaf3cf732b018d7233e517e67e803023b5cc342f8b8ee63d05b4494}
+  cello-63-025-forte.wav: {cents: -10.0, offset: 0, loudness_db: -25.600907615923177, sha256: 7d3afce682efa31e2567ee552d331fb25c0858300676bac46f627ebec43d2e5a}
+  cello-63-025-fortissimo.wav: {cents: -4.0, offset: 882, loudness_db: -19.172016915022905, sha256: 1c7f853d361220350eb2a70279d5cea9ada45e2f7726bf5e748966dc9635ab06}
+  cello-63-025-mezzo-piano.wav: {cents: -18.0, offset: 0, loudness_db: -30.959473768679672, sha256: 9998469b3effa9a0e1ff9c288523669bbb4e3053b961cf78fbb60541e9ef0cee}
+  cello-63-025-pianissimo.wav: {cents: -5.0, offset: 0, loudness_db: -39.44897657389786, sha256: 64dcf8381464aa6274744f4380f881153ec9223f5541dceeda277209f2b7ed84}
+  cello-63-1-forte.wav: {cents: -17.0, offset: 0, loudness_db: -33.09575859633562, sha256: a6401bfef1e0dec6d7168d7ace3c7c74201222cd0ba842aea3c09c61c6a45b37}
+  cello-63-1-fortissimo.wav: {cents: -12.0, offset: 0, loudness_db: -22.83708448912726, sha256: 662771502ec45a98781374984a1f63daf1fd8cb06a42fc256c065059254ce768}
+  cello-63-1-mezzo-piano.wav: {cents: -8.0, offset: 4410, loudness_db: -30.540961808381407, sha256: 325973ec2c45a88ded7a20aa722edac1508425a79d12a585c20764ec8c89db97}
+  cello-63-1-pianissimo.wav: {cents: -6.0, offset: 1764, loudness_db: -35.73346171302928, sha256: 2f1835ba89a2a919581fc708083f0543539214222d5a324aaa3d74ef88518dc4}
+  cello-64-025-forte.wav: {cents: 11.0, offset: 2646, loudness_db: -30.569054582954564, sha256: dbbecaa2359eb1e3793dc69aa17099ec8fea53ea40249a47c9a23de63b20bf6c}
+  cello-64-025-fortissimo.wav: {cents: 1.0, offset: 0, loudness_db: -26.982786196383053, sha256: 1c41e592bc43595be4d2c94fc77e2aa8f92531b5a87357298e186e9ee2b1735a}
+  cello-64-025-mezzo-piano.wav: {cents: -9.0, offset: 2646, loudness_db: -33.31492016888392, sha256: b745a51f55eec74a7e37147c51597ae6ac77ed09f6d447960f085301a8d253a2}
+  cello-64-025-pianissimo.wav: {cents: -8.0, offset: 0, loudness_db: -41.94515847676905, sha256: cce61329781da61e6c3721edb5e2244c62aae5f7b875366ae6ab16dfd4693c3a}
+  cello-64-1-forte.wav: {cents: -12.0, offset: 0, loudness_db: -30.041196150723785, sha256: dca918e68a2851e1f83987f63ef6ecc334fceea3b9101734964c4859bacfbc60}
+  cello-64-1-fortissimo.wav: {cents: -20.0, offset: 0, loudness_db: -32.02986063478927, sha256: ab77888ba56a1cf44f7ab69f5982ed53858efd7f4e7acad80b0c80aa729ae618}
+  cello-64-1-mezzo-piano.wav: {cents: -2.0, offset: 3528, loudness_db: -35.605202818359814, sha256: be32396a003c923fa5476adb40c1ce70511ba9e0ba036cf95510c5df03fb1010}
+  cello-64-1-pianissimo.wav: {cents: -11.0, offset: 0, loudness_db: -42.88002199370225, sha256: a1776f44edcbf6dc1a5c5de7ddb6d96ebc3f6d0e3b6b3d43e5dfcd4929660e74}
+  cello-65-025-forte.wav: {cents: -7.0, offset: 1764, loudness_db: -30.71265195872695, sha256: 6deeecbec7a46766c0a8e8cbbeecb846da7e5ce9ae43bea22666bfa721e27140}
+  cello-65-025-fortissimo.wav: {cents: -21.0, offset: 0, loudness_db: -25.03495885524591, sha256: bba7784938979e906750577d4cda9b1ae6c654fe163c12d494a92e09ccd1a47b}
+  cello-65-025-mezzo-piano.wav: {cents: -18.0, offset: 882, loudness_db: -34.180639162593174, sha256: 27ffadb53747f54c0764fa6f46b2a4b15aeb2fe2dd129b5de3cb36987d677896}
+  cello-65-025-pianissimo.wav: {cents: -27.0, offset: 0, loudness_db: -41.75029069850754, sha256: 856e9797faa927a07ffabc7b5d38f782d1db7bec94e6007de760d2aa0ffd6a09}
+  cello-65-1-forte.wav: {cents: -20.0, offset: 3528, loudness_db: -32.84146257351726, sha256: ae338ee1121c4e36e7f0c8aab5349cf6949ab078271f9fea5ae572be937e6ab8}
+  cello-65-1-fortissimo.wav: {cents: -17.0, offset: 0, loudness_db: -27.21624123951979, sha256: db02eb23c304dfc653f15b1098316ed59926ba6441933bd211766879f222cc43}
+  cello-65-1-mezzo-piano.wav: {cents: -11.0, offset: 2646, loudness_db: -36.924502031384904, sha256: a6b8e0151f75740599d1bcc0ecfa02bdbf0e0d5125808ba70f5200b765b4085a}
+  cello-65-1-pianissimo.wav: {cents: -17.0, offset: 0, loudness_db: -40.42429359580198, sha256: bb35f98d894f786a47f3ae1614d82319943ade71f6a9c0d63f75fb665a9c9fc5}
+  cello-66-025-forte.wav: {cents: -15.0, offset: 3528, loudness_db: -31.184083776681636, sha256: cb15c8906370937784d38f912ab9e880391c746514570ff6ba62a6d3eaf7a0ab}
+  cello-66-025-fortissimo.wav: {cents: -8.0, offset: 0, loudness_db: -29.449526953547497, sha256: 7844db473f15e3106e0b7bee408cd72b07bb5190bdc264577898bb39a140293c}
+  cello-66-025-mezzo-piano.wav: {cents: -3.0, offset: 7938, loudness_db: -34.0199115026284, sha256: b561c9433aabb8984615b1fc3ee134c4995ae1a64eaa9ff7c6f28bd286bf454b}
+  cello-66-025-pianissimo.wav: {cents: -11.0, offset: 0, loudness_db: -41.33057183647628, sha256: bf8c685611b11f69ca1862d6b8ea1f0accd7dae6db9f3b2d3a6a6c45b8d746ce}
+  cello-66-1-forte.wav: {cents: -19.0, offset: 4410, loudness_db: -30.804398175580396, sha256: 9af6bf25fd11cf44caf62b2a07ddb6bd76aa3269fc6aca4e500d862ed6fe86b4}
+  cello-66-1-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -23.038718332939077, sha256: f08a85963da4e6b31d7db74ed048098df064bd4ccd67a424c9284b435428f7cc}
+  cello-66-1-mezzo-piano.wav: {cents: -7.0, offset: 3528, loudness_db: -37.39190977996101, sha256: 73aededa41ef67e348989d7b45440dfdd2d17a466d66b35ca1f4455e3b48d6ab}
+  cello-66-1-pianissimo.wav: {cents: -11.0, offset: 882, loudness_db: -40.31821109221204, sha256: c5d9278c54255020553212ffae374e5d90f46d1f656613b5bae8ed051ea207a8}
+  cello-67-025-forte.wav: {cents: -10.0, offset: 2646, loudness_db: -40.8732693073686, sha256: f49951d64d540a4028a34ad389b83f151fb71a86aa5da1cc27e061bb48ce3d87}
+  cello-67-025-fortissimo.wav: {cents: -7.0, offset: 0, loudness_db: -27.03463365451993, sha256: b2ad05989995e8d77ea2bc30956a39036a97d2cbec567d28db446cf2d095625e}
+  cello-67-025-mezzo-piano.wav: {cents: -1.0, offset: 882, loudness_db: -41.91494375033321, sha256: 20651dccd87e6e053489c35149e0e29ad8cfb10f24c7dc9366abaf0bd8c37460}
+  cello-67-025-pianissimo.wav: {cents: -3.0, offset: 0, loudness_db: -41.74935366412892, sha256: 4e36595a1a1bfd472c1f32c72cd1339c3b8380c6eefea329dfaa286730f33bff}
+  cello-67-1-forte.wav: {cents: 4.0, offset: 4410, loudness_db: -36.91351438318137, sha256: 2f009df4bbdf5899606a5fd847eeeda9e8884f1122216264944b557f058621cc}
+  cello-67-1-fortissimo.wav: {cents: 3.0, offset: 0, loudness_db: -28.012686220038976, sha256: 1b2f2af56af674f872e110c9490104ce26c0ebb2b73b53e974aeebacf99a6b9f}
+  cello-67-1-mezzo-piano.wav: {cents: 2.0, offset: 882, loudness_db: -40.47587024668892, sha256: def48d5f972086dc8436afef317465f2f649803f8b3ee75af889e9d9b67ca71e}
+  cello-67-1-pianissimo.wav: {cents: -1.0, offset: 0, loudness_db: -41.4400764706458, sha256: 4cf3c0fcd74732025f07466629474bd18fe5df3f23c4311ef4d203666b9725c5}
+  cello-68-025-forte.wav: {cents: -13.0, offset: 3528, loudness_db: -37.51167329352378, sha256: 036d4f12e87a494f51e47bac85c713fabd48f83606395e1b1ef8e81dde85ac92}
+  cello-68-025-fortissimo.wav: {cents: -16.0, offset: 0, loudness_db: -28.356736820058757, sha256: dfa4ace561f6e375829e9540d391ac40cf1d93c633c0c19533b088994210d6ff}
+  cello-68-025-mezzo-piano.wav: {cents: -8.0, offset: 1764, loudness_db: -38.955706286398964, sha256: 4b4d52a6fdab171eeb6d486caf2f4b9dd1fb2cd2a513db5817895e7256af580f}
+  cello-68-025-pianissimo.wav: {cents: -12.0, offset: 0, loudness_db: -44.505732933086186, sha256: b8018674791a37025aa39a66c494e6a9ecde8e3fde9623f71b4b70529c95710b}
+  cello-68-1-forte.wav: {cents: -29.0, offset: 6174, loudness_db: -37.759518746514814, sha256: 73914e2954e2df55bed573e74e2d9df6ffd6fe849c35235c16ac1b2ac934f79d}
+  cello-68-1-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -31.599005908248728, sha256: 88168cb0b563c76a0887dd657849632675e897b8735d25b1b3ec8b086d52b226}
+  cello-68-1-mezzo-piano.wav: {cents: -13.0, offset: 3528, loudness_db: -42.31631160171568, sha256: 8e9bdebc9e37d3eb5070dde9aec9a217fb2eca38e333598d64b51337d041970e}
+  cello-68-1-pianissimo.wav: {cents: -13.0, offset: 0, loudness_db: -43.92101865788244, sha256: 62e454a45b8a760b8a46d0231d5424b79232a5ec16efa7f82002b3a909b6127e}
+  cello-69-025-forte.wav: {cents: -2.0, offset: 3528, loudness_db: -39.281458249258506, sha256: 589cfa7a406a57746623b03bc83d1e7505c72d362adc5abcf35e8b362ad8eab7}
+  cello-69-025-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -30.044428061868793, sha256: d46c6409d8e5f67abaa22511aee54539058188dd9e3e5654362db7e4f3fa7f99}
+  cello-69-025-mezzo-piano.wav: {cents: 2.0, offset: 2646, loudness_db: -43.69306552343797, sha256: 2a7a220475029678f7d3154ce5a62416c81d85d713d6e2f64801cd6b3d55ca5f}
+  cello-69-025-pianissimo.wav: {cents: -7.0, offset: 0, loudness_db: -44.22693904941872, sha256: d328a8a4a2aaf6c39cfed255dfced2eaeb0b498f10326b9f2df1bbed124fd67a}
+  cello-69-1-forte.wav: {cents: -10.0, offset: 0, loudness_db: -34.61744069982231, sha256: 382c6ab9c0d2e36b6a85fbcec612b8c96fc6e78f5f5b9d30966246d878c4bed6}
+  cello-69-1-fortissimo.wav: {cents: 2.0, offset: 0, loudness_db: -27.70814666169429, sha256: 62b7951fc250f845d5aecb72e69bd20e4de1f9f472de160478a57d41d2c26d01}
+  cello-69-1-mezzo-piano.wav: {cents: -17.0, offset: 0, loudness_db: -37.54095224288234, sha256: 44ef87ec4def7db54b47996a124f7d393dfef8b1ee9d16b4b45625b4ef88c115}
+  cello-69-1-pianissimo.wav: {cents: 1.0, offset: 0, loudness_db: -46.007690180966314, sha256: 0ba6eb5a47f269a34b4da19a237ab4a5909b3a22739f67da9ff3bc45c2f0d82b}
+  cello-70-025-forte.wav: {cents: 5.0, offset: 3528, loudness_db: -28.14532756435036, sha256: e66b8c98ad3e4854bf536a1407c8699a9d5df02977a0fe94332a290e24004782}
+  cello-70-025-fortissimo.wav: {cents: -17.0, offset: 0, loudness_db: -24.86417045271824, sha256: 06f4510e45c89695298eaba34ad8cf27b450b6471a1da710dd262a9b21023325}
+  cello-70-025-mezzo-piano.wav: {cents: -5.0, offset: 2646, loudness_db: -35.52684058297781, sha256: 86e529e55cb9eabab8daa0b730105007d86a55c449ae4869c8f51ff3e2054047}
+  cello-70-025-pianissimo.wav: {cents: 7.0, offset: 0, loudness_db: -40.21591186487137, sha256: 40de354a85f5f6ede72e0cb0707ee64ce212aa51cc5aa5178faedd5274f0217f}
+  cello-70-1-forte.wav: {cents: -19.0, offset: 5292, loudness_db: -32.995784629920564, sha256: f8d2f0dc5e5090f61fa27253783ba45bfc5391bb6bbb708ee704995ce1281f53}
+  cello-70-1-fortissimo.wav: {cents: -7.0, offset: 0, loudness_db: -25.287179686065034, sha256: a474498100ae014120f9f7c9bec62b5ab6519e019b488fa565f64e6af3c6bf67}
+  cello-70-1-mezzo-piano.wav: {cents: -4.0, offset: 1764, loudness_db: -36.52616348012187, sha256: be653d791f1bd86dcc9c5245f2b9b7f9ab6b4058cfc2111c9292fe4b0f909297}
+  cello-70-1-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -39.37909281360599, sha256: 601278d25807df4fda7df5f714b6f43d4e0c7f74adcfa8ce7675fdeb16fb3fd6}
+  cello-71-025-forte.wav: {cents: -2.0, offset: 3528, loudness_db: -31.65357432220372, sha256: 6195493f68459d2226d455d5bf4f0e3b525e94321148ba247ce5fc821c2a1409}
+  cello-71-025-fortissimo.wav: {cents: -10.0, offset: 0, loudness_db: -24.900880912078968, sha256: 1444e962d0cd62613364c0e815892ea35c31b24d07498c4cae05374b80e6c6ee}
+  cello-71-025-mezzo-piano.wav: {cents: -1.0, offset: 3528, loudness_db: -34.28152836546061, sha256: 6b29b5e2f3e4d23a54d3d9eb76f958f3c01bb130995b90eb7b391e141deb5d44}
+  cello-71-025-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -43.15280693754424, sha256: a2b4689876501bb7978d6eda9134ac0c1e4ff3efed0008952ce8b37896293eba}
+  cello-71-1-forte.wav: {cents: -9.0, offset: 4410, loudness_db: -32.32589986689356, sha256: 8a68ed8859cdefa85c9740610558ccbc9e0d974161d568efb5f76a5968ab3f95}
+  cello-71-1-fortissimo.wav: {cents: 0.0, offset: 0, loudness_db: -27.867677667921143, sha256: a0f78ba5259211cb24b009e2760378d04e18b6b813f0f870ffbee62880edb61a}
+  cello-71-1-mezzo-piano.wav: {cents: -2.0, offset: 4410, loudness_db: -37.54906887070688, sha256: ea26daee2556bf5e694287b72131779c4616c362489c80613534b284f8013903}
+  cello-71-1-pianissimo.wav: {cents: 0.0, offset: 0, loudness_db: -42.69170183541497, sha256: 4e0f4c8ba4aee53b904cf9c73932bf6cdb2052c687a48052ea81308be96b4065}
+  cello-72-025-forte.wav: {cents: -11.0, offset: 3528, loudness_db: -34.82440377472878, sha256: 00371a4e003be58ee08652e0fb590788b2e0ce985423d2de1ce74368264ba2aa}
+  cello-72-025-fortissimo.wav: {cents: -35.0, offset: 0, loudness_db: -25.89565234226796, sha256: ca9021fe591089569f66f1e294b1382af7315f02d92f4740e0e6c807c39fd195}
+  cello-72-025-mezzo-piano.wav: {cents: -6.0, offset: 882, loudness_db: -42.22354657245435, sha256: 3ef650d9bda7fe5c7d3c1aed6aea3d80cca54dd2902300de5b7bab079d7f54f0}
+  cello-72-025-pianissimo.wav: {cents: 3.0, offset: 0, loudness_db: -44.664688163324264, sha256: f59f23fab09c2ecb5531b6febe48f4def685bc47af0b2616276dad7b4d277d98}
+  cello-72-1-forte.wav: {cents: -16.0, offset: 5292, loudness_db: -37.72323439699083, sha256: a4873dab67c5525858c29965d69f1675663624bc4c71f50cf706e1824953628b}
+  cello-72-1-fortissimo.wav: {cents: 4.0, offset: 0, loudness_db: -33.862928527067695, sha256: 5d075132c813b5ad19c7bcd6c5962d32790cffe6f984abd1a39a5dfbfe3b5671}
+  cello-72-1-mezzo-piano.wav: {cents: 1.0, offset: 882, loudness_db: -44.10481136232718, sha256: 81b108bfc546b05a3144b915901eea0004e3721c4f5af4486688980c32607798}
+  cello-72-1-pianissimo.wav: {cents: -1.0, offset: 0, loudness_db: -45.265040901005584, sha256: 4c7e1003d0a5c51438df23f2581bd6bc9d9652d7ab35dbdd5b811a9340602dc7}
+  cello-73-025-forte.wav: {cents: -25.0, offset: 4410, loudness_db: -31.989497812758245, sha256: 29a1b178b6d25f03034044f7f55b0e6e62e1a48c4c1802b0291177219d078450}
+  cello-73-025-fortissimo.wav: {cents: -12.0, offset: 0, loudness_db: -25.50915208128984, sha256: 54455b70fe101dfdc5256bede887aeff1750b7db984f0337450a7667871a8fae}
+  cello-73-025-mezzo-piano.wav: {cents: 1.0, offset: 1764, loudness_db: -35.364091994629455, sha256: eb341c636c187df962ee1348cc0a3f15238e4e46bb6bee746ff79c4cfb1d3d6c}
+  cello-73-025-pianissimo.wav: {cents: 8.0, offset: 0, loudness_db: -40.244213727052234, sha256: b5ffd58136a8e483e5bb5c108f4f0a92d06f2cbe0d4ed0299f6308471b0f0bed}
+  cello-73-1-forte.wav: {cents: -8.0, offset: 5292, loudness_db: -34.66103792249512, sha256: 3fd0c5be6241d4be4cbf3f189b37a113e4a0873d0f8bfa0558e8343a44f8f7ce}
+  cello-73-1-fortissimo.wav: {cents: 10.0, offset: 0, loudness_db: -27.276474610280836, sha256: 9b69c02c81a1fe2dc580a76da3dc0882b0ab690137d77e45eef0263c8d8f75e0}
+  cello-73-1-mezzo-piano.wav: {cents: 5.0, offset: 882, loudness_db: -41.15595225455059, sha256: 200a756eeb108e94afefc80bb6b232851b0ff32bec76f25337c153cac12bd3db}
+  cello-73-1-pianissimo.wav: {cents: 5.0, offset: 0, loudness_db: -44.441336179308806, sha256: df6a30e2f880093cb85490769653c03aa2b0e8b031ee485f36f862006387d059}
+  cello-74-025-forte.wav: {cents: 0.0, offset: 0, loudness_db: -49.907808573054304, sha256: eb5b4765b2ee55fc9c16f8734947a74e0b23f3ad3202d5f68703e7b038a03d00}
+  cello-74-025-fortissimo.wav: {cents: -16.0, offset: 0, loudness_db: -31.11540317300271, sha256: 1eb27f2c8f496e313e89c77757977501ff3136dc09cba4c76a80125243a043cf}
+  cello-74-025-mezzo-piano.wav: {cents: 15.0, offset: 0, loudness_db: -47.83625493177099, sha256: 07ade7076ddd1e2742c3f6548c4b3defc4508f1310770db00881603eb237f799}
+  cello-74-025-pianissimo.wav: {cents: 3.0, offset: 0, loudness_db: -44.46644384876918, sha256: 0c0596e0227ea46ac2f7baaa0a1f6dd1453ad6f6f34dd391eedf21b6c88197d3}
+  cello-74-1-forte.wav: {cents: 3.0, offset: 3528, loudness_db: -41.179314951083654, sha256: 8d92453db954377a257e5a644f1fd56ea925dd06695ffa0fe2caf64c5477b7e4}
+  cello-74-1-fortissimo.wav: {cents: -3.0, offset: 0, loudness_db: -35.030395653561285, sha256: 98ab5bb19fa97eeaa9a27ed0ac484d008ec16773be8a0e118ef65a7aebb02972}
+  cello-74-1-mezzo-piano.wav: {cents: 13.0, offset: 0, loudness_db: -44.04049882637167, sha256: 0a7b22a9e35c99c9691d43fc2d21dd536ad9ce73cbd90a20dddbd4a0b690fb46}
+  cello-74-1-pianissimo.wav: {cents: 8.0, offset: 0, loudness_db: -44.335306507259126, sha256: acb5883554ee1b615913fd74c841259bb03befa05dbe8ef65fb68bd5e02f66d5}
+  cello-75-025-forte.wav: {cents: -4.0, offset: 3528, loudness_db: -30.023440564138923, sha256: d958fd1ffa35005c04862b8214f318d2dc9b11b585a440a9969f6237f406dd06}
+  cello-75-025-fortissimo.wav: {cents: -36.0, offset: 0, loudness_db: -26.67485970767448, sha256: 41e538bf9e4c988a92d3edabd3745b437864d93597efe3e04748c530576d562d}
+  cello-75-025-mezzo-piano.wav: {cents: -65.0, offset: 0, loudness_db: -45.51573604205899, sha256: 2c281be875b6e43eb1a6c293b3d3f7862540d07247abfa157b219beedae0f829}
+  cello-75-025-pianissimo.wav: {cents: -14.0, offset: 0, loudness_db: -40.83558648408938, sha256: ef705051bc45c6c0cc4602d2f18af309e4951f30c016dc391692ca8e606efcbf}
+  cello-75-1-forte.wav: {cents: 0.0, offset: 3528, loudness_db: -29.68086196263743, sha256: d944c19cf08b41c6fc0647064599dfaeb80be88282898b3bfb8055deae83d580}
+  cello-75-1-fortissimo.wav: {cents: 6.0, offset: 0, loudness_db: -26.53772234586411, sha256: 5fb65e5f346ba45536b8912cf0f7c4834d4af18782efa9dfd3447e6095b84349}
+  cello-75-1-mezzo-piano.wav: {cents: -3.0, offset: 1764, loudness_db: -37.317361649142086, sha256: 6ab3724699d5ff008f17dcc169029042d4cf64dc6d7720c0bce05690cd93b955}
+  cello-75-1-pianissimo.wav: {cents: -4.0, offset: 882, loudness_db: -40.271926997657985, sha256: bd8b22261cf6c99f794f1153a685cd31961658674dc5c85ee0cbba8836567c40}
+  cello-76-025-forte.wav: {cents: 1.0, offset: 3528, loudness_db: -40.287256569971824, sha256: 3ac0dacc31bb1c80b14ce31676448f0791671d7473768f358fbb11855849ee41}
+  cello-76-025-fortissimo.wav: {cents: -4.0, offset: 0, loudness_db: -28.192954150549316, sha256: e25c4439f4e0b8421718690e3002341f03dbbddeebfdd4222653688c2b2d810e}
+  cello-76-025-mezzo-piano.wav: {cents: 1.0, offset: 0, loudness_db: -45.5326793246041, sha256: a82b0b176e1dad8177c9079582a9bd52a86e718e8d47bc7142c37a32386b14a7}
+  cello-76-025-pianissimo.wav: {cents: 16.0, offset: 0, loudness_db: -58.62419384085655, sha256: 06449b3f25c521deff69e67a06fcafade5a4acde1d188510083a204a041b76dc}
+  cello-76-1-forte.wav: {cents: -7.0, offset: 2646, loudness_db: -39.28692241752449, sha256: a14ff42bd27b8f0f5fa02044268ccc951d303f6f77049468e4a7fe4c8d1b0412}
+  cello-76-1-fortissimo.wav: {cents: -8.0, offset: 0, loudness_db: -32.17927406564802, sha256: 48ab2a564a4716b388ffc4a3034f6b3569ed6126dcfe9895aeee33e8fb1a9070}
+  cello-76-1-mezzo-piano.wav: {cents: 0.0, offset: 882, loudness_db: -43.53963658794886, sha256: 6b27d4565bc8548c286b5d48cfe29f0200ee303023a59941b9ed683306f9d08b}
+  cello-76-1-pianissimo.wav: {cents: 4.0, offset: 0, loudness_db: -50.063714559109556, sha256: 2406d1aedf844949e0201e661dae896cef337828c2bd00242797b9b8876039a8}
+played:
+  cello-36-025-forte.wav: -10.28
+  cello-36-025-fortissimo.wav: 12.27
+  cello-36-025-mezzo-piano.wav: -7.74
+  cello-36-05-pianissimo.wav: -11.03
+  cello-36-1-forte.wav: -3.79
+  cello-36-1-fortissimo.wav: 7.72
+  cello-36-1-mezzo-piano.wav: -8.14
+  cello-36-1-pianissimo.wav: -10.31
+  cello-37-025-forte.wav: -5.26
+  cello-37-025-fortissimo.wav: -13.24
+  cello-37-025-mezzo-piano.wav: 4.93
+  cello-37-025-pianissimo.wav: -20.15
+  cello-37-1-forte.wav: -1.43
+  cello-37-1-fortissimo.wav: -12.32
+  cello-37-1-mezzo-piano.wav: 5.22
+  cello-37-1-pianissimo.wav: 12.27
+  cello-38-025-forte.wav: 11.87
+  cello-38-025-fortissimo.wav: -14.13
+  cello-38-025-mezzo-piano.wav: 3.36
+  cello-38-025-pianissimo.wav: 8.08
+  cello-38-1-forte.wav: 0.31
+  cello-38-1-fortissimo.wav: -1.36
+  cello-38-1-mezzo-piano.wav: -7.62
+  cello-38-1-pianissimo.wav: 5.41
+  cello-39-025-forte.wav: 5.29
+  cello-39-025-fortissimo.wav: -5.75
+  cello-39-025-mezzo-piano.wav: -2.07
+  cello-39-025-pianissimo.wav: 3.96
+  cello-39-1-forte.wav: -1.38
+  cello-39-1-fortissimo.wav: 0.48
+  cello-39-1-pianissimo.wav: 8.44
+  cello-40-025-forte.wav: 0.98
+  cello-40-025-fortissimo.wav: 9.9
+  cello-40-025-pianissimo.wav: -10.16
+  cello-40-1-forte.wav: -1.52
+  cello-40-1-fortissimo.wav: -1.13
+  cello-40-1-pianissimo.wav: 2.06
+  cello-41-025-forte.wav: 21.01
+  cello-41-025-fortissimo.wav: 8.46
+  cello-41-025-pianissimo.wav: 15.21
+  cello-41-1-forte.wav: 6.74
+  cello-41-1-fortissimo.wav: -7.76
+  cello-41-1-pianissimo.wav: 15.45
+  cello-42-025-forte.wav: 13.16
+  cello-42-025-fortissimo.wav: -5.73
+  cello-42-025-pianissimo.wav: 9.44
+  cello-42-1-forte.wav: 6.38
+  cello-42-1-fortissimo.wav: -1.16
+  cello-42-1-pianissimo.wav: 7.81
+  cello-43-025-forte.wav: 11.82
+  cello-43-025-fortissimo.wav: 8.75
+  cello-43-025-mezzo-piano.wav: -6.48
+  cello-43-025-pianissimo.wav: 5.82
+  cello-43-1-forte.wav: -3.54
+  cello-43-1-fortissimo.wav: -2.42
+  cello-43-1-mezzo-piano.wav: -9.74
+  cello-43-1-pianissimo.wav: -17.38
+  cello-44-025-forte.wav: -8.03
+  cello-44-025-fortissimo.wav: -9.03
+  cello-44-025-mezzo-piano.wav: -11.68
+  cello-44-025-pianissimo.wav: -15.74
+  cello-44-1-forte.wav: 2.01
+  cello-44-1-fortissimo.wav: -21.69
+  cello-44-1-mezzo-piano.wav: 1.08
+  cello-44-1-pianissimo.wav: -3.51
+  cello-45-025-forte.wav: -16.93
+  cello-45-025-fortissimo.wav: 1.99
+  cello-45-025-mezzo-piano.wav: -2.78
+  cello-45-025-pianissimo.wav: -17.64
+  cello-45-1-forte.wav: -2.38
+  cello-45-1-fortissimo.wav: -3.07
+  cello-45-1-mezzo-piano.wav: -2.53
+  cello-45-1-pianissimo.wav: -2.49
+  cello-46-025-forte.wav: -4.34
+  cello-46-025-fortissimo.wav: -6.38
+  cello-46-025-mezzo-piano.wav: -5.96
+  cello-46-025-pianissimo.wav: -18.18
+  cello-46-1-forte.wav: -8.12
+  cello-46-1-fortissimo.wav: -26.11
+  cello-46-1-mezzo-piano.wav: -18.28
+  cello-46-1-pianissimo.wav: -6.89
+  cello-47-025-forte.wav: 6.53
+  cello-47-025-fortissimo.wav: -1.86
+  cello-47-025-mezzo-piano.wav: -17.03
+  cello-47-025-pianissimo.wav: 0.6
+  cello-47-1-forte.wav: -3.56
+  cello-47-1-fortissimo.wav: -5.12
+  cello-47-1-pianissimo.wav: -1.5
+  cello-48-025-forte.wav: -1.69
+  cello-48-025-fortissimo.wav: 10.46
+  cello-48-025-mezzo-piano.wav: -9.05
+  cello-48-05-pianissimo.wav: 8.3
+  cello-48-1-forte.wav: -15.38
+  cello-48-1-fortissimo.wav: -15.76
+  cello-48-1-mezzo-piano.wav: -11.68
+  cello-48-1-pianissimo.wav: -12.16
+  cello-49-025-forte.wav: -19.47
+  cello-49-025-fortissimo.wav: -17.26
+  cello-49-025-pianissimo.wav: -1.8
+  cello-49-1-forte.wav: -2.21
+  cello-49-1-fortissimo.wav: -6.07
+  cello-49-1-pianissimo.wav: 0.09
+  cello-50-025-forte.wav: -7.18
+  cello-50-025-fortissimo.wav: 6.97
+  cello-50-025-mezzo-piano.wav: -3.82
+  cello-50-025-pianissimo.wav: 2.25
+  cello-50-1-forte.wav: -3.13
+  cello-50-1-fortissimo.wav: -13.02
+  cello-50-1-mezzo-piano.wav: -6.78
+  cello-50-1-pianissimo.wav: -0.48
+  cello-51-025-fortissimo.wav: -13.78
+  cello-51-025-pianissimo.wav: -5.34
+  cello-51-1-forte.wav: -6.68
+  cello-51-1-fortissimo.wav: -12.23
+  cello-51-1-pianissimo.wav: -2.29
+  cello-52-025-forte.wav: -14.75
+  cello-52-025-fortissimo.wav: -15.92
+  cello-52-025-pianissimo.wav: -25.7
+  cello-52-1-forte.wav: -17.32
+  cello-52-1-fortissimo.wav: -18.09
+  cello-52-1-pianissimo.wav: -9.83
+  cello-53-025-forte.wav: -13.39
+  cello-53-025-fortissimo.wav: -21.36
+  cello-53-025-pianissimo.wav: -19.68
+  cello-53-1-forte.wav: -16.78
+  cello-53-1-fortissimo.wav: -9.64
+  cello-53-1-pianissimo.wav: -9.7
+  cello-54-025-forte.wav: 14.48
+  cello-54-025-fortissimo.wav: -7.35
+  cello-54-025-pianissimo.wav: -11.86
+  cello-54-1-forte.wav: 10.08
+  cello-54-1-fortissimo.wav: -14.65
+  cello-54-1-pianissimo.wav: -6.74
+  cello-55-025-forte.wav: 5.47
+  cello-55-025-fortissimo.wav: -21.01
+  cello-55-025-pianissimo.wav: -37.01
+  cello-55-05-mezzo-piano.wav: -7.26
+  cello-55-1-forte.wav: 0.13
+  cello-55-1-mezzo-piano.wav: 7.28
+  cello-55-1-pianissimo.wav: 5.69
+  cello-55-15-fortissimo.wav: -1.91
+  cello-56-025-forte.wav: -9.65
+  cello-56-025-fortissimo.wav: -10.78
+  cello-56-025-mezzo-piano.wav: -17.79
+  cello-56-025-pianissimo.wav: -10.86
+  cello-56-1-forte.wav: -9.29
+  cello-56-1-mezzo-piano.wav: -9.75
+  cello-56-1-pianissimo.wav: -7.22
+  cello-56-15-fortissimo.wav: 1.67
+  cello-57-025-forte.wav: 5.11
+  cello-57-025-fortissimo.wav: 7.15
+  cello-57-025-mezzo-piano.wav: 5.5
+  cello-57-025-pianissimo.wav: 5.85
+  cello-57-1-forte.wav: 2.66
+  cello-57-1-fortissimo.wav: -1.19
+  cello-57-1-mezzo-piano.wav: 6.57
+  cello-57-1-pianissimo.wav: 8.6
+  cello-58-025-forte.wav: -12.03
+  cello-58-025-fortissimo.wav: -4.07
+  cello-58-025-mezzo-piano.wav: -3.32
+  cello-58-025-pianissimo.wav: -13.45
+  cello-58-1-forte.wav: -6.65
+  cello-58-1-fortissimo.wav: -5.35
+  cello-58-1-mezzo-piano.wav: 0.17
+  cello-58-1-pianissimo.wav: -10.96
+  cello-59-025-forte.wav: -16.36
+  cello-59-025-fortissimo.wav: -13.84
+  cello-59-025-pianissimo.wav: -25.5
+  cello-59-05-mezzo-piano.wav: -17.7
+  cello-59-1-fortissimo.wav: -13.77
+  cello-59-1-mezzo-piano.wav: -15.77
+  cello-59-1-pianissimo.wav: -18.77
+  cello-59-15-forte.wav: -24.79
+  cello-60-025-forte.wav: -12.94
+  cello-60-025-fortissimo.wav: -9.09
+  cello-60-025-mezzo-piano.wav: -27.9
+  cello-60-025-pianissimo.wav: -12.49
+  cello-60-1-forte.wav: -22.59
+  cello-60-1-fortissimo.wav: -15.89
+  cello-60-1-mezzo-piano.wav: -27.05
+  cello-60-1-pianissimo.wav: -14.91
+  cello-61-025-forte.wav: -17.18
+  cello-61-025-fortissimo.wav: -32.71
+  cello-61-025-mezzo-piano.wav: -11.2
+  cello-61-025-pianissimo.wav: -13.56
+  cello-61-1-forte.wav: -8.66
+  cello-61-1-fortissimo.wav: -11.04
+  cello-61-1-mezzo-piano.wav: -10.96
+  cello-61-1-pianissimo.wav: -4.06
+  cello-62-025-forte.wav: 7.29
+  cello-62-025-fortissimo.wav: -14.28
+  cello-62-025-mezzo-piano.wav: -10.87
+  cello-62-025-pianissimo.wav: 8.61
+  cello-62-1-forte.wav: 7.87
+  cello-62-1-fortissimo.wav: -2.4
+  cello-62-1-mezzo-piano.wav: 3.17
+  cello-62-1-pianissimo.wav: 10.88
+  cello-63-025-forte.wav: -16.55
+  cello-63-025-fortissimo.wav: -6.89
+  cello-63-025-mezzo-piano.wav: -17.59
+  cello-63-025-pianissimo.wav: -4.85
+  cello-63-1-forte.wav: 0.41
+  cello-63-1-fortissimo.wav: -8.08
+  cello-63-1-mezzo-piano.wav: -7.91
+  cello-63-1-pianissimo.wav: -5.8
+  cello-64-025-forte.wav: 12.02
+  cello-64-025-fortissimo.wav: -2.18
+  cello-64-025-mezzo-piano.wav: 1.14
+  cello-64-025-pianissimo.wav: -4.88
+  cello-64-1-forte.wav: 3.78
+  cello-64-1-fortissimo.wav: 12.67
+  cello-64-1-mezzo-piano.wav: 4.47
+  cello-64-1-pianissimo.wav: -3.21
+  cello-65-025-forte.wav: -9.24
+  cello-65-025-fortissimo.wav: -14.58
+  cello-65-025-mezzo-piano.wav: -17.22
+  cello-65-025-pianissimo.wav: -20.05
+  cello-65-1-forte.wav: -14.8
+  cello-65-1-fortissimo.wav: -9.03
+  cello-65-1-mezzo-piano.wav: -6.83
+  cello-65-1-pianissimo.wav: -9.27
+  cello-66-025-forte.wav: -21.27
+  cello-66-025-fortissimo.wav: -8.22
+  cello-66-025-mezzo-piano.wav: -7.96
+  cello-66-025-pianissimo.wav: -16.89
+  cello-66-1-forte.wav: -16.41
+  cello-66-1-fortissimo.wav: -5.17
+  cello-66-1-mezzo-piano.wav: -6.88
+  cello-66-1-pianissimo.wav: -11.15
+  cello-67-025-forte.wav: -11.15
+  cello-67-025-fortissimo.wav: -18.36
+  cello-67-025-mezzo-piano.wav: 0.61
+  cello-67-025-pianissimo.wav: -13.92
+  cello-67-1-forte.wav: 4.65
+  cello-67-1-fortissimo.wav: -5.62
+  cello-67-1-mezzo-piano.wav: 1.82
+  cello-67-1-pianissimo.wav: 6.05
+  cello-68-025-forte.wav: -12.22
+  cello-68-025-fortissimo.wav: -22.01
+  cello-68-025-mezzo-piano.wav: -9.81
+  cello-68-025-pianissimo.wav: -13.44
+  cello-68-1-forte.wav: -12.04
+  cello-68-1-fortissimo.wav: -14.18
+  cello-68-1-mezzo-piano.wav: -8.07
+  cello-68-1-pianissimo.wav: -11.47
+  cello-69-025-forte.wav: -4.34
+  cello-69-025-fortissimo.wav: -8.93
+  cello-69-025-mezzo-piano.wav: -4.13
+  cello-69-025-pianissimo.wav: -11.16
+  cello-69-1-forte.wav: -2.76
+  cello-69-1-fortissimo.wav: 4.15
+  cello-69-1-mezzo-piano.wav: -10.51
+  cello-69-1-pianissimo.wav: -3.02
+  cello-70-025-forte.wav: -0.2
+  cello-70-025-fortissimo.wav: 5.87
+  cello-70-025-mezzo-piano.wav: -11.1
+  cello-70-025-pianissimo.wav: 3.18
+  cello-70-1-forte.wav: -13.32
+  cello-70-1-fortissimo.wav: 7.81
+  cello-70-1-mezzo-piano.wav: -2.9
+  cello-70-1-pianissimo.wav: 2.05
+  cello-71-025-forte.wav: -1.33
+  cello-71-025-fortissimo.wav: -8.69
+  cello-71-025-mezzo-piano.wav: -5.71
+  cello-71-025-pianissimo.wav: -4.29
+  cello-71-1-forte.wav: -4.52
+  cello-71-1-fortissimo.wav: -13.74
+  cello-71-1-mezzo-piano.wav: 5.08
+  cello-71-1-pianissimo.wav: 2.05
+  cello-72-025-forte.wav: -13.18
+  cello-72-025-fortissimo.wav: -40.74
+  cello-72-025-mezzo-piano.wav: -15.43
+  cello-72-025-pianissimo.wav: -2.21
+  cello-72-1-forte.wav: -23.37
+  cello-72-1-fortissimo.wav: -24.51
+  cello-72-1-mezzo-piano.wav: 5.04
+  cello-72-1-pianissimo.wav: 1.48
+  cello-73-025-forte.wav: -26.86
+  cello-73-025-fortissimo.wav: -17.3
+  cello-73-025-mezzo-piano.wav: -1.79
+  cello-73-025-pianissimo.wav: 2.33
+  cello-73-1-forte.wav: 3.03
+  cello-73-1-fortissimo.wav: -17.55
+  cello-73-1-mezzo-piano.wav: -0.3
+  cello-73-1-pianissimo.wav: 7.38
+  cello-74-025-forte.wav: 1.76
+  cello-74-025-fortissimo.wav: 6.14
+  cello-74-025-mezzo-piano.wav: 8.88
+  cello-74-025-pianissimo.wav: -0.01
+  cello-74-1-forte.wav: -1.11
+  cello-74-1-fortissimo.wav: -3.52
+  cello-74-1-mezzo-piano.wav: 11.77
+  cello-74-1-pianissimo.wav: 8.94
+  cello-75-025-forte.wav: -1.45
+  cello-75-025-fortissimo.wav: 5.94
+  cello-75-025-mezzo-piano.wav: -89.81
+  cello-75-025-pianissimo.wav: -12.4
+  cello-75-1-forte.wav: 8.16
+  cello-75-1-fortissimo.wav: 10.59
+  cello-75-1-mezzo-piano.wav: 4.11
+  cello-75-1-pianissimo.wav: -3.82
+  cello-76-025-forte.wav: 4.23
+  cello-76-025-fortissimo.wav: 36.08
+  cello-76-025-mezzo-piano.wav: 3.97
+  cello-76-025-pianissimo.wav: 21.1
+  cello-76-1-forte.wav: 10.21
+  cello-76-1-fortissimo.wav: -28.67
+  cello-76-1-mezzo-piano.wav: 4.48
+  cello-76-1-pianissimo.wav: 5.54
+regions:
+- {switch: 25, key: 36, slot: pianissimo, sample: cello-36-05-pianissimo.wav, volume_db: -1.38, tune_cents: 11}
+- {switch: 25, key: 36, slot: mezzo-piano, sample: cello-36-025-mezzo-piano.wav, volume_db: 2.17, tune_cents: 8}
+- {switch: 25, key: 36, slot: forte, sample: cello-36-025-forte.wav, volume_db: 5.76, tune_cents: 10}
+- {switch: 25, key: 36, slot: fortissimo, sample: cello-36-025-fortissimo.wav, volume_db: -3.61, tune_cents: -12}
+- {switch: 25, key: 37, slot: pianissimo, sample: cello-37-025-pianissimo.wav, volume_db: -6.51, tune_cents: 20}
+- {switch: 25, key: 37, slot: mezzo-piano, sample: cello-37-025-mezzo-piano.wav, volume_db: -2.49, tune_cents: -5}
+- {switch: 25, key: 37, slot: forte, sample: cello-37-025-forte.wav, volume_db: -0.58, tune_cents: 5}
+- {switch: 25, key: 37, slot: fortissimo, sample: cello-37-025-fortissimo.wav, volume_db: 1.37, tune_cents: 13}
+- {switch: 25, key: 38, slot: pianissimo, sample: cello-38-025-pianissimo.wav, volume_db: 2.85, tune_cents: -8}
+- {switch: 25, key: 38, slot: mezzo-piano, sample: cello-38-025-mezzo-piano.wav, volume_db: 2.32, tune_cents: -3}
+- {switch: 25, key: 38, slot: forte, sample: cello-38-025-forte.wav, volume_db: -1.36, tune_cents: -12}
+- {switch: 25, key: 38, slot: fortissimo, sample: cello-38-025-fortissimo.wav, volume_db: 1.51, tune_cents: 14}
+- {switch: 25, key: 39, slot: pianissimo, sample: cello-39-025-pianissimo.wav, volume_db: -4.87, tune_cents: -4}
+- {switch: 25, key: 39, slot: mezzo-piano, sample: cello-39-025-mezzo-piano.wav, volume_db: -4.53, tune_cents: 2}
+- {switch: 25, key: 39, slot: forte, sample: cello-39-025-forte.wav, volume_db: -5.23, tune_cents: -5}
+- {switch: 25, key: 39, slot: fortissimo, sample: cello-39-025-fortissimo.wav, volume_db: -1.19, tune_cents: 6}
+- {switch: 25, key: 40, slot: pianissimo, sample: cello-40-025-pianissimo.wav, volume_db: -2.26, tune_cents: 10}
+- {switch: 25, key: 40, slot: mezzo-piano, sample: cello-40-025-pianissimo.wav, volume_db: 1.89, tune_cents: 10}
+- {switch: 25, key: 40, slot: forte, sample: cello-40-025-forte.wav, volume_db: -5.27, tune_cents: -1}
+- {switch: 25, key: 40, slot: fortissimo, sample: cello-40-025-fortissimo.wav, volume_db: -12.0, tune_cents: -10}
+- {switch: 25, key: 41, slot: pianissimo, sample: cello-41-025-pianissimo.wav, volume_db: -2.81, tune_cents: -15}
+- {switch: 25, key: 41, slot: mezzo-piano, sample: cello-41-025-pianissimo.wav, volume_db: 1.35, tune_cents: -15}
+- {switch: 25, key: 41, slot: forte, sample: cello-41-025-forte.wav, volume_db: -6.57, tune_cents: -21}
+- {switch: 25, key: 41, slot: fortissimo, sample: cello-41-025-fortissimo.wav, volume_db: -12.0, tune_cents: -8}
+- {switch: 25, key: 42, slot: pianissimo, sample: cello-42-025-pianissimo.wav, volume_db: -2.75, tune_cents: -9}
+- {switch: 25, key: 42, slot: mezzo-piano, sample: cello-42-025-pianissimo.wav, volume_db: 1.41, tune_cents: -9}
+- {switch: 25, key: 42, slot: forte, sample: cello-42-025-forte.wav, volume_db: -4.25, tune_cents: -13}
+- {switch: 25, key: 42, slot: fortissimo, sample: cello-42-025-fortissimo.wav, volume_db: -5.1, tune_cents: 6}
+- {switch: 25, key: 43, slot: pianissimo, sample: cello-43-025-pianissimo.wav, volume_db: -5.53, tune_cents: -6}
+- {switch: 25, key: 43, slot: mezzo-piano, sample: cello-43-025-mezzo-piano.wav, volume_db: -2.62, tune_cents: 6}
+- {switch: 25, key: 43, slot: forte, sample: cello-43-025-forte.wav, volume_db: -3.61, tune_cents: -12}
+- {switch: 25, key: 43, slot: fortissimo, sample: cello-43-025-fortissimo.wav, volume_db: -8.64, tune_cents: -9}
+- {switch: 25, key: 44, slot: pianissimo, sample: cello-44-025-pianissimo.wav, volume_db: -3.32, tune_cents: 16}
+- {switch: 25, key: 44, slot: mezzo-piano, sample: cello-44-025-mezzo-piano.wav, volume_db: 1.3, tune_cents: 12}
+- {switch: 25, key: 44, slot: forte, sample: cello-44-025-forte.wav, volume_db: -2.79, tune_cents: 8}
+- {switch: 25, key: 44, slot: fortissimo, sample: cello-44-025-fortissimo.wav, volume_db: -5.06, tune_cents: 9}
+- {switch: 25, key: 45, slot: pianissimo, sample: cello-45-025-pianissimo.wav, volume_db: 2.22, tune_cents: 18}
+- {switch: 25, key: 45, slot: mezzo-piano, sample: cello-45-025-mezzo-piano.wav, volume_db: 4.79, tune_cents: 3}
+- {switch: 25, key: 45, slot: forte, sample: cello-45-025-forte.wav, volume_db: 7.25, tune_cents: 17}
+- {switch: 25, key: 45, slot: fortissimo, sample: cello-45-025-fortissimo.wav, volume_db: 1.58, tune_cents: -2}
+- {switch: 25, key: 46, slot: pianissimo, sample: cello-46-025-pianissimo.wav, volume_db: 3.07, tune_cents: 18}
+- {switch: 25, key: 46, slot: mezzo-piano, sample: cello-46-025-mezzo-piano.wav, volume_db: -0.64, tune_cents: 6}
+- {switch: 25, key: 46, slot: forte, sample: cello-46-025-forte.wav, volume_db: 2.9, tune_cents: 4}
+- {switch: 25, key: 46, slot: fortissimo, sample: cello-46-025-fortissimo.wav, volume_db: 3.61, tune_cents: 6}
+- {switch: 25, key: 47, slot: pianissimo, sample: cello-47-025-pianissimo.wav, volume_db: 2.73, tune_cents: -1}
+- {switch: 25, key: 47, slot: mezzo-piano, sample: cello-47-025-mezzo-piano.wav, volume_db: -1.54, tune_cents: 17}
+- {switch: 25, key: 47, slot: forte, sample: cello-47-025-forte.wav, volume_db: 12.0, tune_cents: -7}
+- {switch: 25, key: 47, slot: fortissimo, sample: cello-47-025-fortissimo.wav, volume_db: -0.06, tune_cents: 2}
+- {switch: 25, key: 48, slot: pianissimo, sample: cello-48-05-pianissimo.wav, volume_db: 0.88, tune_cents: -8}
+- {switch: 25, key: 48, slot: mezzo-piano, sample: cello-48-025-mezzo-piano.wav, volume_db: -1.59, tune_cents: 9}
+- {switch: 25, key: 48, slot: forte, sample: cello-48-025-forte.wav, volume_db: 3.97, tune_cents: 2}
+- {switch: 25, key: 48, slot: fortissimo, sample: cello-48-025-fortissimo.wav, volume_db: -0.47, tune_cents: -10}
+- {switch: 25, key: 49, slot: pianissimo, sample: cello-49-025-pianissimo.wav, volume_db: -0.05, tune_cents: 2}
+- {switch: 25, key: 49, slot: mezzo-piano, sample: cello-49-025-pianissimo.wav, volume_db: 4.11, tune_cents: 2}
+- {switch: 25, key: 49, slot: forte, sample: cello-49-025-forte.wav, volume_db: 5.69, tune_cents: 19}
+- {switch: 25, key: 49, slot: fortissimo, sample: cello-49-025-fortissimo.wav, volume_db: -1.48, tune_cents: 17}
+- {switch: 25, key: 50, slot: pianissimo, sample: cello-50-025-pianissimo.wav, volume_db: 0.27, tune_cents: -2}
+- {switch: 25, key: 50, slot: mezzo-piano, sample: cello-50-025-mezzo-piano.wav, volume_db: -1.89, tune_cents: 4}
+- {switch: 25, key: 50, slot: forte, sample: cello-50-025-forte.wav, volume_db: 2.98, tune_cents: 7}
+- {switch: 25, key: 50, slot: fortissimo, sample: cello-50-025-fortissimo.wav, volume_db: -2.5, tune_cents: -7}
+- {switch: 25, key: 51, slot: pianissimo, sample: cello-51-025-pianissimo.wav, volume_db: -1.01, tune_cents: 5}
+- {switch: 25, key: 51, slot: mezzo-piano, sample: cello-51-025-pianissimo.wav, volume_db: 3.15, tune_cents: 5}
+- {switch: 25, key: 51, slot: forte, sample: cello-51-025-fortissimo.wav, volume_db: -4.57, tune_cents: 14}
+- {switch: 25, key: 51, slot: fortissimo, sample: cello-51-025-fortissimo.wav, volume_db: -0.31, tune_cents: 14}
+- {switch: 25, key: 52, slot: pianissimo, sample: cello-52-025-pianissimo.wav, volume_db: 2.12, tune_cents: 26}
+- {switch: 25, key: 52, slot: mezzo-piano, sample: cello-52-025-pianissimo.wav, volume_db: 6.28, tune_cents: 26}
+- {switch: 25, key: 52, slot: forte, sample: cello-52-025-forte.wav, volume_db: -5.22, tune_cents: 15}
+- {switch: 25, key: 52, slot: fortissimo, sample: cello-52-025-fortissimo.wav, volume_db: -3.35, tune_cents: 16}
+- {switch: 25, key: 53, slot: pianissimo, sample: cello-53-025-pianissimo.wav, volume_db: -1.81, tune_cents: 20}
+- {switch: 25, key: 53, slot: mezzo-piano, sample: cello-53-025-pianissimo.wav, volume_db: 2.34, tune_cents: 20}
+- {switch: 25, key: 53, slot: forte, sample: cello-53-025-forte.wav, volume_db: -5.04, tune_cents: 13}
+- {switch: 25, key: 53, slot: fortissimo, sample: cello-53-025-fortissimo.wav, volume_db: -6.47, tune_cents: 21}
+- {switch: 25, key: 54, slot: pianissimo, sample: cello-54-025-pianissimo.wav, volume_db: -1.73, tune_cents: 12}
+- {switch: 25, key: 54, slot: mezzo-piano, sample: cello-54-025-pianissimo.wav, volume_db: 2.43, tune_cents: 12}
+- {switch: 25, key: 54, slot: forte, sample: cello-54-025-forte.wav, volume_db: -1.63, tune_cents: -14}
+- {switch: 25, key: 54, slot: fortissimo, sample: cello-54-025-fortissimo.wav, volume_db: -0.89, tune_cents: 7}
+- {switch: 25, key: 55, slot: pianissimo, sample: cello-55-025-pianissimo.wav, volume_db: -1.21, tune_cents: 37}
+- {switch: 25, key: 55, slot: mezzo-piano, sample: cello-55-05-mezzo-piano.wav, volume_db: 1.37, tune_cents: 7}
+- {switch: 25, key: 55, slot: forte, sample: cello-55-025-forte.wav, volume_db: 3.76, tune_cents: -5}
+- {switch: 25, key: 55, slot: fortissimo, sample: cello-55-025-fortissimo.wav, volume_db: -0.59, tune_cents: 21}
+- {switch: 25, key: 56, slot: pianissimo, sample: cello-56-025-pianissimo.wav, volume_db: -8.18, tune_cents: 11}
+- {switch: 25, key: 56, slot: mezzo-piano, sample: cello-56-025-mezzo-piano.wav, volume_db: -9.12, tune_cents: 18}
+- {switch: 25, key: 56, slot: forte, sample: cello-56-025-forte.wav, volume_db: -3.44, tune_cents: 10}
+- {switch: 25, key: 56, slot: fortissimo, sample: cello-56-025-fortissimo.wav, volume_db: -5.76, tune_cents: 11}
+- {switch: 25, key: 57, slot: pianissimo, sample: cello-57-025-pianissimo.wav, volume_db: 2.95, tune_cents: -6}
+- {switch: 25, key: 57, slot: mezzo-piano, sample: cello-57-025-mezzo-piano.wav, volume_db: -0.87, tune_cents: -6}
+- {switch: 25, key: 57, slot: forte, sample: cello-57-025-forte.wav, volume_db: 8.09, tune_cents: -5}
+- {switch: 25, key: 57, slot: fortissimo, sample: cello-57-025-fortissimo.wav, volume_db: 0.16, tune_cents: -7}
+- {switch: 25, key: 58, slot: pianissimo, sample: cello-58-025-pianissimo.wav, volume_db: 0.68, tune_cents: 13}
+- {switch: 25, key: 58, slot: mezzo-piano, sample: cello-58-025-mezzo-piano.wav, volume_db: -2.53, tune_cents: 3}
+- {switch: 25, key: 58, slot: forte, sample: cello-58-025-forte.wav, volume_db: 7.22, tune_cents: 12}
+- {switch: 25, key: 58, slot: fortissimo, sample: cello-58-025-fortissimo.wav, volume_db: 2.41, tune_cents: 4}
+- {switch: 25, key: 59, slot: pianissimo, sample: cello-59-025-pianissimo.wav, volume_db: 4.09, tune_cents: 26}
+- {switch: 25, key: 59, slot: mezzo-piano, sample: cello-59-05-mezzo-piano.wav, volume_db: 9.38, tune_cents: 18}
+- {switch: 25, key: 59, slot: forte, sample: cello-59-025-forte.wav, volume_db: 0.81, tune_cents: 16}
+- {switch: 25, key: 59, slot: fortissimo, sample: cello-59-025-fortissimo.wav, volume_db: 0.62, tune_cents: 14}
+- {switch: 25, key: 60, slot: pianissimo, sample: cello-60-025-pianissimo.wav, volume_db: -1.53, tune_cents: 12}
+- {switch: 25, key: 60, slot: mezzo-piano, sample: cello-60-025-mezzo-piano.wav, volume_db: 2.78, tune_cents: 28}
+- {switch: 25, key: 60, slot: forte, sample: cello-60-025-forte.wav, volume_db: -0.4, tune_cents: 13}
+- {switch: 25, key: 60, slot: fortissimo, sample: cello-60-025-fortissimo.wav, volume_db: 1.3, tune_cents: 9}
+- {switch: 25, key: 61, slot: pianissimo, sample: cello-61-025-pianissimo.wav, volume_db: 0.08, tune_cents: 14}
+- {switch: 25, key: 61, slot: mezzo-piano, sample: cello-61-025-mezzo-piano.wav, volume_db: -6.34, tune_cents: 11}
+- {switch: 25, key: 61, slot: forte, sample: cello-61-025-forte.wav, volume_db: -0.12, tune_cents: 17}
+- {switch: 25, key: 61, slot: fortissimo, sample: cello-61-025-fortissimo.wav, volume_db: 0.06, tune_cents: 33}
+- {switch: 25, key: 62, slot: pianissimo, sample: cello-62-025-pianissimo.wav, volume_db: 0.54, tune_cents: -9}
+- {switch: 25, key: 62, slot: mezzo-piano, sample: cello-62-025-mezzo-piano.wav, volume_db: -4.37, tune_cents: 11}
+- {switch: 25, key: 62, slot: forte, sample: cello-62-025-forte.wav, volume_db: -2.05, tune_cents: -7}
+- {switch: 25, key: 62, slot: fortissimo, sample: cello-62-025-fortissimo.wav, volume_db: -1.59, tune_cents: 14}
+- {switch: 25, key: 63, slot: pianissimo, sample: cello-63-025-pianissimo.wav, volume_db: -2.03, tune_cents: 5}
+- {switch: 25, key: 63, slot: mezzo-piano, sample: cello-63-025-mezzo-piano.wav, volume_db: -6.36, tune_cents: 18}
+- {switch: 25, key: 63, slot: forte, sample: cello-63-025-forte.wav, volume_db: -5.52, tune_cents: 17}
+- {switch: 25, key: 63, slot: fortissimo, sample: cello-63-025-fortissimo.wav, volume_db: -7.69, tune_cents: 7}
+- {switch: 25, key: 64, slot: pianissimo, sample: cello-64-025-pianissimo.wav, volume_db: 0.47, tune_cents: 5}
+- {switch: 25, key: 64, slot: mezzo-piano, sample: cello-64-025-mezzo-piano.wav, volume_db: -4.0, tune_cents: -1}
+- {switch: 25, key: 64, slot: forte, sample: cello-64-025-forte.wav, volume_db: -0.55, tune_cents: -12}
+- {switch: 25, key: 64, slot: fortissimo, sample: cello-64-025-fortissimo.wav, volume_db: 0.12, tune_cents: 2}
+- {switch: 25, key: 65, slot: pianissimo, sample: cello-65-025-pianissimo.wav, volume_db: 0.27, tune_cents: 20}
+- {switch: 25, key: 65, slot: mezzo-piano, sample: cello-65-025-mezzo-piano.wav, volume_db: -3.14, tune_cents: 17}
+- {switch: 25, key: 65, slot: forte, sample: cello-65-025-forte.wav, volume_db: -0.41, tune_cents: 9}
+- {switch: 25, key: 65, slot: fortissimo, sample: cello-65-025-fortissimo.wav, volume_db: -1.82, tune_cents: 15}
+- {switch: 25, key: 66, slot: pianissimo, sample: cello-66-025-pianissimo.wav, volume_db: -0.15, tune_cents: 17}
+- {switch: 25, key: 66, slot: mezzo-piano, sample: cello-66-025-mezzo-piano.wav, volume_db: -3.3, tune_cents: 8}
+- {switch: 25, key: 66, slot: forte, sample: cello-66-025-forte.wav, volume_db: 0.06, tune_cents: 21}
+- {switch: 25, key: 66, slot: fortissimo, sample: cello-66-025-fortissimo.wav, volume_db: 2.59, tune_cents: 8}
+- {switch: 25, key: 67, slot: pianissimo, sample: cello-67-025-pianissimo.wav, volume_db: 0.27, tune_cents: 14}
+- {switch: 25, key: 67, slot: mezzo-piano, sample: cello-67-025-mezzo-piano.wav, volume_db: 4.6, tune_cents: -1}
+- {switch: 25, key: 67, slot: forte, sample: cello-67-025-forte.wav, volume_db: 9.75, tune_cents: 11}
+- {switch: 25, key: 67, slot: fortissimo, sample: cello-67-025-fortissimo.wav, volume_db: 0.18, tune_cents: 18}
+- {switch: 25, key: 68, slot: pianissimo, sample: cello-68-025-pianissimo.wav, volume_db: 3.03, tune_cents: 13}
+- {switch: 25, key: 68, slot: mezzo-piano, sample: cello-68-025-mezzo-piano.wav, volume_db: 1.64, tune_cents: 10}
+- {switch: 25, key: 68, slot: forte, sample: cello-68-025-forte.wav, volume_db: 6.39, tune_cents: 12}
+- {switch: 25, key: 68, slot: fortissimo, sample: cello-68-025-fortissimo.wav, volume_db: 1.5, tune_cents: 22}
+- {switch: 25, key: 69, slot: pianissimo, sample: cello-69-025-pianissimo.wav, volume_db: 2.75, tune_cents: 11}
+- {switch: 25, key: 69, slot: mezzo-piano, sample: cello-69-025-mezzo-piano.wav, volume_db: 6.37, tune_cents: 4}
+- {switch: 25, key: 69, slot: forte, sample: cello-69-025-forte.wav, volume_db: 8.16, tune_cents: 4}
+- {switch: 25, key: 69, slot: fortissimo, sample: cello-69-025-fortissimo.wav, volume_db: 3.19, tune_cents: 9}
+- {switch: 25, key: 70, slot: pianissimo, sample: cello-70-025-pianissimo.wav, volume_db: -1.26, tune_cents: -3}
+- {switch: 25, key: 70, slot: mezzo-piano, sample: cello-70-025-mezzo-piano.wav, volume_db: -1.79, tune_cents: 11}
+- {switch: 25, key: 70, slot: forte, sample: cello-70-025-forte.wav, volume_db: -2.98, tune_cents: 0}
+- {switch: 25, key: 70, slot: fortissimo, sample: cello-70-025-fortissimo.wav, volume_db: -2.0, tune_cents: -6}
+- {switch: 25, key: 71, slot: pianissimo, sample: cello-71-025-pianissimo.wav, volume_db: 1.67, tune_cents: 4}
+- {switch: 25, key: 71, slot: mezzo-piano, sample: cello-71-025-mezzo-piano.wav, volume_db: -3.04, tune_cents: 6}
+- {switch: 25, key: 71, slot: forte, sample: cello-71-025-forte.wav, volume_db: 0.53, tune_cents: 1}
+- {switch: 25, key: 71, slot: fortissimo, sample: cello-71-025-fortissimo.wav, volume_db: -1.96, tune_cents: 9}
+- {switch: 25, key: 72, slot: pianissimo, sample: cello-72-025-pianissimo.wav, volume_db: 3.19, tune_cents: 2}
+- {switch: 25, key: 72, slot: mezzo-piano, sample: cello-72-025-mezzo-piano.wav, volume_db: 4.9, tune_cents: 15}
+- {switch: 25, key: 72, slot: forte, sample: cello-72-025-forte.wav, volume_db: 3.7, tune_cents: 13}
+- {switch: 25, key: 72, slot: fortissimo, sample: cello-72-025-fortissimo.wav, volume_db: -0.96, tune_cents: 41}
+- {switch: 25, key: 73, slot: pianissimo, sample: cello-73-025-pianissimo.wav, volume_db: -1.23, tune_cents: -2}
+- {switch: 25, key: 73, slot: mezzo-piano, sample: cello-73-025-mezzo-piano.wav, volume_db: -1.96, tune_cents: 2}
+- {switch: 25, key: 73, slot: forte, sample: cello-73-025-forte.wav, volume_db: 0.87, tune_cents: 27}
+- {switch: 25, key: 73, slot: fortissimo, sample: cello-73-025-fortissimo.wav, volume_db: -1.35, tune_cents: 17}
+- {switch: 25, key: 74, slot: pianissimo, sample: cello-74-025-pianissimo.wav, volume_db: 2.99, tune_cents: 0}
+- {switch: 25, key: 74, slot: mezzo-piano, sample: cello-74-025-mezzo-piano.wav, volume_db: 10.52, tune_cents: -9}
+- {switch: 25, key: 74, slot: forte, sample: cello-74-025-forte.wav, volume_db: 12.0, tune_cents: -2}
+- {switch: 25, key: 74, slot: fortissimo, sample: cello-74-025-fortissimo.wav, volume_db: 4.26, tune_cents: -6}
+- {switch: 25, key: 75, slot: pianissimo, sample: cello-75-025-pianissimo.wav, volume_db: -0.64, tune_cents: 12}
+- {switch: 25, key: 75, slot: mezzo-piano, sample: cello-75-025-mezzo-piano.wav, volume_db: 8.2, tune_cents: 90}
+- {switch: 25, key: 75, slot: forte, sample: cello-75-025-forte.wav, volume_db: -1.1, tune_cents: 1}
+- {switch: 25, key: 75, slot: fortissimo, sample: cello-75-025-fortissimo.wav, volume_db: -0.18, tune_cents: -6}
+- {switch: 25, key: 76, slot: pianissimo, sample: cello-76-025-pianissimo.wav, volume_db: 12.0, tune_cents: -21}
+- {switch: 25, key: 76, slot: mezzo-piano, sample: cello-76-025-mezzo-piano.wav, volume_db: 8.21, tune_cents: -4}
+- {switch: 25, key: 76, slot: forte, sample: cello-76-025-forte.wav, volume_db: 9.16, tune_cents: -4}
+- {switch: 25, key: 76, slot: fortissimo, sample: cello-76-025-fortissimo.wav, volume_db: 1.33, tune_cents: -36}
+- {switch: 24, key: 36, slot: pianissimo, sample: cello-36-1-pianissimo.wav, volume_db: -4.4, tune_cents: 10}
+- {switch: 24, key: 36, slot: mezzo-piano, sample: cello-36-1-mezzo-piano.wav, volume_db: -5.08, tune_cents: 8}
+- {switch: 24, key: 36, slot: forte, sample: cello-36-1-forte.wav, volume_db: -6.33, tune_cents: 4}
+- {switch: 24, key: 36, slot: fortissimo, sample: cello-36-1-fortissimo.wav, volume_db: -4.69, tune_cents: -8}
+- {switch: 24, key: 37, slot: pianissimo, sample: cello-37-1-pianissimo.wav, volume_db: 1.49, tune_cents: -12}
+- {switch: 24, key: 37, slot: mezzo-piano, sample: cello-37-1-mezzo-piano.wav, volume_db: -3.17, tune_cents: -5}
+- {switch: 24, key: 37, slot: forte, sample: cello-37-1-forte.wav, volume_db: -5.04, tune_cents: 1}
+- {switch: 24, key: 37, slot: fortissimo, sample: cello-37-1-fortissimo.wav, volume_db: -0.79, tune_cents: 12}
+- {switch: 24, key: 38, slot: pianissimo, sample: cello-38-1-pianissimo.wav, volume_db: -2.68, tune_cents: -5}
+- {switch: 24, key: 38, slot: mezzo-piano, sample: cello-38-1-mezzo-piano.wav, volume_db: -1.76, tune_cents: 8}
+- {switch: 24, key: 38, slot: forte, sample: cello-38-1-forte.wav, volume_db: 1.24, tune_cents: 0}
+- {switch: 24, key: 38, slot: fortissimo, sample: cello-38-1-fortissimo.wav, volume_db: 1.26, tune_cents: 1}
+- {switch: 24, key: 39, slot: pianissimo, sample: cello-39-1-pianissimo.wav, volume_db: 0.78, tune_cents: -8}
+- {switch: 24, key: 39, slot: mezzo-piano, sample: cello-39-1-pianissimo.wav, volume_db: 4.94, tune_cents: -8}
+- {switch: 24, key: 39, slot: forte, sample: cello-39-1-forte.wav, volume_db: -0.45, tune_cents: 1}
+- {switch: 24, key: 39, slot: fortissimo, sample: cello-39-1-fortissimo.wav, volume_db: -1.83, tune_cents: 0}
+- {switch: 24, key: 40, slot: pianissimo, sample: cello-40-1-pianissimo.wav, volume_db: -5.57, tune_cents: -2}
+- {switch: 24, key: 40, slot: mezzo-piano, sample: cello-40-1-pianissimo.wav, volume_db: -1.42, tune_cents: -2}
+- {switch: 24, key: 40, slot: forte, sample: cello-40-1-forte.wav, volume_db: -5.12, tune_cents: 2}
+- {switch: 24, key: 40, slot: fortissimo, sample: cello-40-1-fortissimo.wav, volume_db: -4.96, tune_cents: 1}
+- {switch: 24, key: 41, slot: pianissimo, sample: cello-41-1-pianissimo.wav, volume_db: -8.87, tune_cents: -15}
+- {switch: 24, key: 41, slot: mezzo-piano, sample: cello-41-1-pianissimo.wav, volume_db: -4.71, tune_cents: -15}
+- {switch: 24, key: 41, slot: forte, sample: cello-41-1-forte.wav, volume_db: -10.14, tune_cents: -7}
+- {switch: 24, key: 41, slot: fortissimo, sample: cello-41-1-fortissimo.wav, volume_db: -7.14, tune_cents: 8}
+- {switch: 24, key: 42, slot: pianissimo, sample: cello-42-1-pianissimo.wav, volume_db: -3.38, tune_cents: -8}
+- {switch: 24, key: 42, slot: mezzo-piano, sample: cello-42-1-pianissimo.wav, volume_db: 0.78, tune_cents: -8}
+- {switch: 24, key: 42, slot: forte, sample: cello-42-1-forte.wav, volume_db: -6.63, tune_cents: -6}
+- {switch: 24, key: 42, slot: fortissimo, sample: cello-42-1-fortissimo.wav, volume_db: -4.19, tune_cents: 1}
+- {switch: 24, key: 43, slot: pianissimo, sample: cello-43-1-pianissimo.wav, volume_db: -7.14, tune_cents: 17}
+- {switch: 24, key: 43, slot: mezzo-piano, sample: cello-43-1-mezzo-piano.wav, volume_db: -7.62, tune_cents: 10}
+- {switch: 24, key: 43, slot: forte, sample: cello-43-1-forte.wav, volume_db: -7.49, tune_cents: 4}
+- {switch: 24, key: 43, slot: fortissimo, sample: cello-43-1-fortissimo.wav, volume_db: -10.02, tune_cents: 2}
+- {switch: 24, key: 44, slot: pianissimo, sample: cello-44-1-pianissimo.wav, volume_db: 0.17, tune_cents: 4}
+- {switch: 24, key: 44, slot: mezzo-piano, sample: cello-44-1-mezzo-piano.wav, volume_db: -1.81, tune_cents: -1}
+- {switch: 24, key: 44, slot: forte, sample: cello-44-1-forte.wav, volume_db: -0.06, tune_cents: -2}
+- {switch: 24, key: 44, slot: fortissimo, sample: cello-44-1-fortissimo.wav, volume_db: -4.55, tune_cents: 22}
+- {switch: 24, key: 45, slot: pianissimo, sample: cello-45-1-pianissimo.wav, volume_db: 1.78, tune_cents: 2}
+- {switch: 24, key: 45, slot: mezzo-piano, sample: cello-45-1-mezzo-piano.wav, volume_db: -3.12, tune_cents: 3}
+- {switch: 24, key: 45, slot: forte, sample: cello-45-1-forte.wav, volume_db: 0.47, tune_cents: 2}
+- {switch: 24, key: 45, slot: fortissimo, sample: cello-45-1-fortissimo.wav, volume_db: 2.79, tune_cents: 3}
+- {switch: 24, key: 46, slot: pianissimo, sample: cello-46-1-pianissimo.wav, volume_db: 2.5, tune_cents: 7}
+- {switch: 24, key: 46, slot: mezzo-piano, sample: cello-46-1-mezzo-piano.wav, volume_db: -0.5, tune_cents: 18}
+- {switch: 24, key: 46, slot: forte, sample: cello-46-1-forte.wav, volume_db: 2.41, tune_cents: 8}
+- {switch: 24, key: 46, slot: fortissimo, sample: cello-46-1-fortissimo.wav, volume_db: 4.83, tune_cents: 26}
+- {switch: 24, key: 47, slot: pianissimo, sample: cello-47-1-pianissimo.wav, volume_db: 3.16, tune_cents: 2}
+- {switch: 24, key: 47, slot: mezzo-piano, sample: cello-47-1-pianissimo.wav, volume_db: 7.32, tune_cents: 2}
+- {switch: 24, key: 47, slot: forte, sample: cello-47-1-forte.wav, volume_db: 7.28, tune_cents: 4}
+- {switch: 24, key: 47, slot: fortissimo, sample: cello-47-1-fortissimo.wav, volume_db: 3.39, tune_cents: 5}
+- {switch: 24, key: 48, slot: pianissimo, sample: cello-48-1-pianissimo.wav, volume_db: -4.37, tune_cents: 12}
+- {switch: 24, key: 48, slot: mezzo-piano, sample: cello-48-1-mezzo-piano.wav, volume_db: 3.53, tune_cents: 12}
+- {switch: 24, key: 48, slot: forte, sample: cello-48-1-forte.wav, volume_db: 2.33, tune_cents: 15}
+- {switch: 24, key: 48, slot: fortissimo, sample: cello-48-1-fortissimo.wav, volume_db: 3.63, tune_cents: 16}
+- {switch: 24, key: 49, slot: pianissimo, sample: cello-49-1-pianissimo.wav, volume_db: 0.17, tune_cents: 0}
+- {switch: 24, key: 49, slot: mezzo-piano, sample: cello-49-1-pianissimo.wav, volume_db: 4.33, tune_cents: 0}
+- {switch: 24, key: 49, slot: forte, sample: cello-49-1-forte.wav, volume_db: -2.4, tune_cents: 2}
+- {switch: 24, key: 49, slot: fortissimo, sample: cello-49-1-fortissimo.wav, volume_db: 0.51, tune_cents: 6}
+- {switch: 24, key: 50, slot: pianissimo, sample: cello-50-1-pianissimo.wav, volume_db: -3.41, tune_cents: 0}
+- {switch: 24, key: 50, slot: mezzo-piano, sample: cello-50-1-mezzo-piano.wav, volume_db: -4.23, tune_cents: 7}
+- {switch: 24, key: 50, slot: forte, sample: cello-50-1-forte.wav, volume_db: -6.27, tune_cents: 3}
+- {switch: 24, key: 50, slot: fortissimo, sample: cello-50-1-fortissimo.wav, volume_db: -2.84, tune_cents: 13}
+- {switch: 24, key: 51, slot: pianissimo, sample: cello-51-1-pianissimo.wav, volume_db: -2.31, tune_cents: 2}
+- {switch: 24, key: 51, slot: mezzo-piano, sample: cello-51-1-pianissimo.wav, volume_db: 1.85, tune_cents: 2}
+- {switch: 24, key: 51, slot: forte, sample: cello-51-1-forte.wav, volume_db: -2.21, tune_cents: 7}
+- {switch: 24, key: 51, slot: fortissimo, sample: cello-51-1-fortissimo.wav, volume_db: 2.03, tune_cents: 12}
+- {switch: 24, key: 52, slot: pianissimo, sample: cello-52-1-pianissimo.wav, volume_db: -4.16, tune_cents: 10}
+- {switch: 24, key: 52, slot: mezzo-piano, sample: cello-52-1-pianissimo.wav, volume_db: 0.0, tune_cents: 10}
+- {switch: 24, key: 52, slot: forte, sample: cello-52-1-forte.wav, volume_db: -2.25, tune_cents: 17}
+- {switch: 24, key: 52, slot: fortissimo, sample: cello-52-1-fortissimo.wav, volume_db: -2.81, tune_cents: 18}
+- {switch: 24, key: 53, slot: pianissimo, sample: cello-53-1-pianissimo.wav, volume_db: -5.2, tune_cents: 10}
+- {switch: 24, key: 53, slot: mezzo-piano, sample: cello-53-1-pianissimo.wav, volume_db: -1.04, tune_cents: 10}
+- {switch: 24, key: 53, slot: forte, sample: cello-53-1-forte.wav, volume_db: -3.28, tune_cents: 17}
+- {switch: 24, key: 53, slot: fortissimo, sample: cello-53-1-fortissimo.wav, volume_db: -7.2, tune_cents: 10}
+- {switch: 24, key: 54, slot: pianissimo, sample: cello-54-1-pianissimo.wav, volume_db: -0.86, tune_cents: 7}
+- {switch: 24, key: 54, slot: mezzo-piano, sample: cello-54-1-pianissimo.wav, volume_db: 3.3, tune_cents: 7}
+- {switch: 24, key: 54, slot: forte, sample: cello-54-1-forte.wav, volume_db: 2.68, tune_cents: -10}
+- {switch: 24, key: 54, slot: fortissimo, sample: cello-54-1-fortissimo.wav, volume_db: 0.26, tune_cents: 15}
+- {switch: 24, key: 55, slot: pianissimo, sample: cello-55-1-pianissimo.wav, volume_db: -0.57, tune_cents: -6}
+- {switch: 24, key: 55, slot: mezzo-piano, sample: cello-55-1-mezzo-piano.wav, volume_db: 0.82, tune_cents: -7}
+- {switch: 24, key: 55, slot: forte, sample: cello-55-1-forte.wav, volume_db: -3.9, tune_cents: 0}
+- {switch: 24, key: 55, slot: fortissimo, sample: cello-55-15-fortissimo.wav, volume_db: 6.4, tune_cents: 2}
+- {switch: 24, key: 56, slot: pianissimo, sample: cello-56-1-pianissimo.wav, volume_db: -1.59, tune_cents: 7}
+- {switch: 24, key: 56, slot: mezzo-piano, sample: cello-56-1-mezzo-piano.wav, volume_db: -5.89, tune_cents: 10}
+- {switch: 24, key: 56, slot: forte, sample: cello-56-1-forte.wav, volume_db: -2.29, tune_cents: 9}
+- {switch: 24, key: 56, slot: fortissimo, sample: cello-56-15-fortissimo.wav, volume_db: 3.12, tune_cents: -2}
+- {switch: 24, key: 57, slot: pianissimo, sample: cello-57-1-pianissimo.wav, volume_db: 2.14, tune_cents: -9}
+- {switch: 24, key: 57, slot: mezzo-piano, sample: cello-57-1-mezzo-piano.wav, volume_db: -1.42, tune_cents: -7}
+- {switch: 24, key: 57, slot: forte, sample: cello-57-1-forte.wav, volume_db: 1.05, tune_cents: -3}
+- {switch: 24, key: 57, slot: fortissimo, sample: cello-57-1-fortissimo.wav, volume_db: 1.37, tune_cents: 1}
+- {switch: 24, key: 58, slot: pianissimo, sample: cello-58-1-pianissimo.wav, volume_db: 2.84, tune_cents: 11}
+- {switch: 24, key: 58, slot: mezzo-piano, sample: cello-58-1-mezzo-piano.wav, volume_db: -1.18, tune_cents: 0}
+- {switch: 24, key: 58, slot: forte, sample: cello-58-1-forte.wav, volume_db: 6.45, tune_cents: 7}
+- {switch: 24, key: 58, slot: fortissimo, sample: cello-58-1-fortissimo.wav, volume_db: 7.36, tune_cents: 5}
+- {switch: 24, key: 59, slot: pianissimo, sample: cello-59-1-pianissimo.wav, volume_db: 3.33, tune_cents: 19}
+- {switch: 24, key: 59, slot: mezzo-piano, sample: cello-59-1-mezzo-piano.wav, volume_db: 1.41, tune_cents: 16}
+- {switch: 24, key: 59, slot: forte, sample: cello-59-15-forte.wav, volume_db: 5.8, tune_cents: 25}
+- {switch: 24, key: 59, slot: fortissimo, sample: cello-59-1-fortissimo.wav, volume_db: 5.15, tune_cents: 14}
+- {switch: 24, key: 60, slot: pianissimo, sample: cello-60-1-pianissimo.wav, volume_db: 0.8, tune_cents: 15}
+- {switch: 24, key: 60, slot: mezzo-piano, sample: cello-60-1-mezzo-piano.wav, volume_db: -3.47, tune_cents: 27}
+- {switch: 24, key: 60, slot: forte, sample: cello-60-1-forte.wav, volume_db: 0.91, tune_cents: 23}
+- {switch: 24, key: 60, slot: fortissimo, sample: cello-60-1-fortissimo.wav, volume_db: 5.09, tune_cents: 16}
+- {switch: 24, key: 61, slot: pianissimo, sample: cello-61-1-pianissimo.wav, volume_db: 0.04, tune_cents: 4}
+- {switch: 24, key: 61, slot: mezzo-piano, sample: cello-61-1-mezzo-piano.wav, volume_db: -3.58, tune_cents: 11}
+- {switch: 24, key: 61, slot: forte, sample: cello-61-1-forte.wav, volume_db: -0.62, tune_cents: 9}
+- {switch: 24, key: 61, slot: fortissimo, sample: cello-61-1-fortissimo.wav, volume_db: 0.44, tune_cents: 11}
+- {switch: 24, key: 62, slot: pianissimo, sample: cello-62-1-pianissimo.wav, volume_db: -0.81, tune_cents: -11}
+- {switch: 24, key: 62, slot: mezzo-piano, sample: cello-62-1-mezzo-piano.wav, volume_db: -4.59, tune_cents: -3}
+- {switch: 24, key: 62, slot: forte, sample: cello-62-1-forte.wav, volume_db: -3.22, tune_cents: -8}
+- {switch: 24, key: 62, slot: fortissimo, sample: cello-62-1-fortissimo.wav, volume_db: -4.89, tune_cents: 2}
+- {switch: 24, key: 63, slot: pianissimo, sample: cello-63-1-pianissimo.wav, volume_db: -5.75, tune_cents: 6}
+- {switch: 24, key: 63, slot: mezzo-piano, sample: cello-63-1-mezzo-piano.wav, volume_db: -6.78, tune_cents: 8}
+- {switch: 24, key: 63, slot: forte, sample: cello-63-1-forte.wav, volume_db: 1.97, tune_cents: 0}
+- {switch: 24, key: 63, slot: fortissimo, sample: cello-63-1-fortissimo.wav, volume_db: -4.02, tune_cents: 8}
+- {switch: 24, key: 64, slot: pianissimo, sample: cello-64-1-pianissimo.wav, volume_db: 1.4, tune_cents: 3}
+- {switch: 24, key: 64, slot: mezzo-piano, sample: cello-64-1-mezzo-piano.wav, volume_db: -1.71, tune_cents: -4}
+- {switch: 24, key: 64, slot: forte, sample: cello-64-1-forte.wav, volume_db: -1.08, tune_cents: -4}
+- {switch: 24, key: 64, slot: fortissimo, sample: cello-64-1-fortissimo.wav, volume_db: 5.17, tune_cents: -13}
+- {switch: 24, key: 65, slot: pianissimo, sample: cello-65-1-pianissimo.wav, volume_db: -1.05, tune_cents: 9}
+- {switch: 24, key: 65, slot: mezzo-piano, sample: cello-65-1-mezzo-piano.wav, volume_db: -0.4, tune_cents: 7}
+- {switch: 24, key: 65, slot: forte, sample: cello-65-1-forte.wav, volume_db: 1.72, tune_cents: 15}
+- {switch: 24, key: 65, slot: fortissimo, sample: cello-65-1-fortissimo.wav, volume_db: 0.36, tune_cents: 9}
+- {switch: 24, key: 66, slot: pianissimo, sample: cello-66-1-pianissimo.wav, volume_db: -1.16, tune_cents: 11}
+- {switch: 24, key: 66, slot: mezzo-piano, sample: cello-66-1-mezzo-piano.wav, volume_db: 0.07, tune_cents: 7}
+- {switch: 24, key: 66, slot: forte, sample: cello-66-1-forte.wav, volume_db: -0.32, tune_cents: 16}
+- {switch: 24, key: 66, slot: fortissimo, sample: cello-66-1-fortissimo.wav, volume_db: -3.82, tune_cents: 5}
+- {switch: 24, key: 67, slot: pianissimo, sample: cello-67-1-pianissimo.wav, volume_db: -0.04, tune_cents: -6}
+- {switch: 24, key: 67, slot: mezzo-piano, sample: cello-67-1-mezzo-piano.wav, volume_db: 3.16, tune_cents: -2}
+- {switch: 24, key: 67, slot: forte, sample: cello-67-1-forte.wav, volume_db: 5.79, tune_cents: -5}
+- {switch: 24, key: 67, slot: fortissimo, sample: cello-67-1-fortissimo.wav, volume_db: 1.15, tune_cents: 6}
+- {switch: 24, key: 68, slot: pianissimo, sample: cello-68-1-pianissimo.wav, volume_db: 2.44, tune_cents: 11}
+- {switch: 24, key: 68, slot: mezzo-piano, sample: cello-68-1-mezzo-piano.wav, volume_db: 5.0, tune_cents: 8}
+- {switch: 24, key: 68, slot: forte, sample: cello-68-1-forte.wav, volume_db: 6.64, tune_cents: 12}
+- {switch: 24, key: 68, slot: fortissimo, sample: cello-68-1-fortissimo.wav, volume_db: 4.74, tune_cents: 14}
+- {switch: 24, key: 69, slot: pianissimo, sample: cello-69-1-pianissimo.wav, volume_db: 4.53, tune_cents: 3}
+- {switch: 24, key: 69, slot: mezzo-piano, sample: cello-69-1-mezzo-piano.wav, volume_db: 0.22, tune_cents: 11}
+- {switch: 24, key: 69, slot: forte, sample: cello-69-1-forte.wav, volume_db: 3.49, tune_cents: 3}
+- {switch: 24, key: 69, slot: fortissimo, sample: cello-69-1-fortissimo.wav, volume_db: 0.85, tune_cents: -4}
+- {switch: 24, key: 70, slot: pianissimo, sample: cello-70-1-pianissimo.wav, volume_db: -2.1, tune_cents: -2}
+- {switch: 24, key: 70, slot: mezzo-piano, sample: cello-70-1-mezzo-piano.wav, volume_db: -0.79, tune_cents: 3}
+- {switch: 24, key: 70, slot: forte, sample: cello-70-1-forte.wav, volume_db: 1.87, tune_cents: 13}
+- {switch: 24, key: 70, slot: fortissimo, sample: cello-70-1-fortissimo.wav, volume_db: -1.57, tune_cents: -8}
+- {switch: 24, key: 71, slot: pianissimo, sample: cello-71-1-pianissimo.wav, volume_db: 1.21, tune_cents: -2}
+- {switch: 24, key: 71, slot: mezzo-piano, sample: cello-71-1-mezzo-piano.wav, volume_db: 0.23, tune_cents: -5}
+- {switch: 24, key: 71, slot: forte, sample: cello-71-1-forte.wav, volume_db: 1.2, tune_cents: 5}
+- {switch: 24, key: 71, slot: fortissimo, sample: cello-71-1-fortissimo.wav, volume_db: 1.01, tune_cents: 14}
+- {switch: 24, key: 72, slot: pianissimo, sample: cello-72-1-pianissimo.wav, volume_db: 3.79, tune_cents: -1}
+- {switch: 24, key: 72, slot: mezzo-piano, sample: cello-72-1-mezzo-piano.wav, volume_db: 6.79, tune_cents: -5}
+- {switch: 24, key: 72, slot: forte, sample: cello-72-1-forte.wav, volume_db: 6.6, tune_cents: 23}
+- {switch: 24, key: 72, slot: fortissimo, sample: cello-72-1-fortissimo.wav, volume_db: 7.0, tune_cents: 25}
+- {switch: 24, key: 73, slot: pianissimo, sample: cello-73-1-pianissimo.wav, volume_db: 2.96, tune_cents: -7}
+- {switch: 24, key: 73, slot: mezzo-piano, sample: cello-73-1-mezzo-piano.wav, volume_db: 3.84, tune_cents: 0}
+- {switch: 24, key: 73, slot: forte, sample: cello-73-1-forte.wav, volume_db: 3.54, tune_cents: -3}
+- {switch: 24, key: 73, slot: fortissimo, sample: cello-73-1-fortissimo.wav, volume_db: 0.42, tune_cents: 18}
+- {switch: 24, key: 74, slot: pianissimo, sample: cello-74-1-pianissimo.wav, volume_db: 2.86, tune_cents: -9}
+- {switch: 24, key: 74, slot: mezzo-piano, sample: cello-74-1-mezzo-piano.wav, volume_db: 6.72, tune_cents: -12}
+- {switch: 24, key: 74, slot: forte, sample: cello-74-1-forte.wav, volume_db: 10.06, tune_cents: 1}
+- {switch: 24, key: 74, slot: fortissimo, sample: cello-74-1-fortissimo.wav, volume_db: 8.17, tune_cents: 4}
+- {switch: 24, key: 75, slot: pianissimo, sample: cello-75-1-pianissimo.wav, volume_db: -1.21, tune_cents: 4}
+- {switch: 24, key: 75, slot: mezzo-piano, sample: cello-75-1-mezzo-piano.wav, volume_db: -0.0, tune_cents: -4}
+- {switch: 24, key: 75, slot: forte, sample: cello-75-1-forte.wav, volume_db: -1.44, tune_cents: -8}
+- {switch: 24, key: 75, slot: fortissimo, sample: cello-75-1-fortissimo.wav, volume_db: -0.32, tune_cents: -11}
+- {switch: 24, key: 76, slot: pianissimo, sample: cello-76-1-pianissimo.wav, volume_db: 8.59, tune_cents: -6}
+- {switch: 24, key: 76, slot: mezzo-piano, sample: cello-76-1-mezzo-piano.wav, volume_db: 6.22, tune_cents: -4}
+- {switch: 24, key: 76, slot: forte, sample: cello-76-1-forte.wav, volume_db: 8.16, tune_cents: -10}
+- {switch: 24, key: 76, slot: fortissimo, sample: cello-76-1-fortissimo.wav, volume_db: 5.32, tune_cents: 29}

@@ -1,48 +1,38 @@
 """Checks for writing a calibrated SFZ patch (`publisher.sfz_build`).
 
-The patch is generated from measurements, so the three things that must hold are: a region
-cancels its own measured pitch and level, the correction is BOUNDED (past which a sample is a
-different recording, not an outlier), and the dynamic bands cover the whole controller -- the
-last of which is not academic: bands that all began inside the span left the instrument
-silent to any caller that sends no CC, and the temperament probe read 40 of 40 notes as
-silence before it was found."""
+The values a region carries are decided by the calibration record (`publisher.patch_calibration`,
+checked in `tests/patch_calibration_test.py`); what must hold HERE is that they are written as
+decided, and that the dynamic bands cover the whole controller -- which is not academic: bands
+that all began inside the span left the instrument silent to any caller that sends no CC, and the
+temperament probe read 40 of 40 notes as silence before it was found."""
 import pytest
 
-from publisher.sfz_build import MAX_TRIM_DB, Region, bands, clamped, patch_text
+from publisher.sfz_build import Region, bands, patch_text
 
 _CC: int = 1
 
 
 def _region(**over: object) -> Region:
-    fields: dict = dict(sample="cello-60-1-forte.wav", key=60, cents=12.0,
-                        loudness_db=-30.0, fade_in=(0, 0), fade_out=None)
+    fields: dict = dict(sample="cello-60-1-forte.wav", key=60, tune_cents=-12, volume_db=4.0,
+                        fade_in=(0, 0), fade_out=None)
     fields.update(over)
     return Region(**fields)   # type: ignore[arg-type]
 
 
-def _text(region: Region, median_db: float = -30.0) -> str:
-    return patch_text(header=["probe"], groups=[(["ampeg_attack=0"], [region])],
-                      medians={region.sample: median_db}, dynamic_cc=_CC)
+def _text(region: Region) -> str:
+    return patch_text(header=["probe"], groups=[(["ampeg_attack=0"], [region])], dynamic_cc=_CC)
 
 
-def check_a_region_cancels_its_own_measured_pitch() -> None:
-    assert "tune=-12" in _text(_region(cents=12.0))
-    assert "tune=7" in _text(_region(cents=-7.0))
+def check_a_region_is_written_as_calibrated() -> None:
+    text: str = _text(_region(tune_cents=-12, volume_db=-2.26))
+    assert "tune=-12" in text and "volume=-2.26" in text
+    assert "tune=7" in _text(_region(tune_cents=7))
+    assert "volume=0\n" in _text(_region(volume_db=0.0))
 
 
-def check_a_region_is_levelled_to_its_median() -> None:
-    assert "volume=4" in _text(_region(loudness_db=-34.0), median_db=-30.0)
-    assert "volume=-4" in _text(_region(loudness_db=-26.0), median_db=-30.0)
-    assert "volume=0" in _text(_region(loudness_db=-30.0), median_db=-30.0)
-
-
-def check_the_correction_is_bounded() -> None:
-    # REJECTED by the bound rather than obeyed: a sample 25 dB under its median is a
-    # different recording (a note played as a slow swell), and a 25 dB lift would shout.
-    quiet: Region = _region(loudness_db=-55.0)
-    assert f"volume={MAX_TRIM_DB:g}" in _text(quiet, median_db=-30.0)
-    assert clamped([quiet], -30.0) == [quiet]
-    assert clamped([_region(loudness_db=-35.0)], -30.0) == []
+def check_a_region_starts_at_its_offset() -> None:
+    assert "offset=4410" in _text(_region(offset=4410))
+    assert "offset" not in _text(_region(offset=0)), "a start at the sample's own is no opcode"
 
 
 def check_the_quietest_band_arrives_at_zero() -> None:
@@ -79,11 +69,9 @@ def check_an_articulation_switch_is_written_once_per_region() -> None:
 
 def check_a_group_without_regions_is_refused() -> None:
     with pytest.raises(AssertionError):
-        patch_text(header=["probe"], groups=[([], [])], medians={}, dynamic_cc=_CC)
+        patch_text(header=["probe"], groups=[([], [])], dynamic_cc=_CC)
 
 
-def check_a_region_without_a_median_is_refused() -> None:
-    # The median is the level the region is calibrated TO; writing one without it would emit
-    # an uncalibrated region into a patch whose whole point is calibration.
+def check_a_patch_without_groups_is_refused() -> None:
     with pytest.raises(AssertionError):
-        patch_text(header=["probe"], groups=[([], [_region()])], medians={}, dynamic_cc=_CC)
+        patch_text(header=["probe"], groups=[], dynamic_cc=_CC)

@@ -1,11 +1,13 @@
 # tuning / regulation
 
-**The level trims that regulate a sampled rank, as committed data** (operator 2026-09-25:
-*"commit the trims as data too"*). A sample set carries whatever level each recording happened
-to have; regulating it moves each sample's SFZ `volume=` so the rank sounds even from key to key,
-as an organ builder regulates a rank or a harpsichord maker voices a keyboard. The trims used to
-live only inside the generated patch on the sample drive, where nobody could review them; each
-record here holds them, with the measurement they came from.
+**The level trims that regulate a LIBRARY's sampled rank, as committed data** (operator
+2026-09-25: *"commit the trims as data too"*). A sample set carries whatever level each recording
+happened to have; regulating it moves each sample's SFZ `volume=` so the rank sounds even from key
+to key, as an organ builder regulates a rank or a harpsichord maker voices a keyboard. The trims
+used to live only inside the generated patch on the sample drive, where nobody could review them;
+each record here holds them, with the measurement they came from. A patch our tools GENERATE
+from single-note recordings carries its calibration -- level, start and tune, region by region --
+in [`../calibration/`](../calibration/_readme.md) instead.
 
 - `renaissance_organ.yaml` — the house organ, VCSL "Renaissance Organ - Full" as extended to key
   96, regulated to its **median**: flat, as an organ is by design. Its 27 samples spread **6.4 dB**
@@ -20,9 +22,13 @@ record here holds them, with the measurement they came from.
   loudest in the tenor, thinner at the top, and that register is kept. Trims: Normal −2.04 to
   +4.38 dB, Lute −2.95 to +3.84, Italian −2.54 to +3.15. A keyboard's keys are independent strings
   with no register mechanism, so a step between neighbours can only be the recording or one
-  plectrum's voicing. The winds and bowed strings are NOT regulated: a recorder's register break
-  and a violin's string change are real steps, and whether to touch them is the operator's call by
-  ear.
+  plectrum's voicing. The winds and the VPO bowed strings are NOT regulated: a recorder's register
+  break and a violin's string change are real steps, and whether to touch them is the operator's
+  call by ear. The Philharmonia cello IS levelled, by its own builder and not here: flat to each
+  dynamic slot's median (not a register curve), its record in
+  [`../calibration/cello_philharmonia.yaml`](../calibration/_readme.md). The operator approved
+  the levelled patch on 2026-09-28; the per-slot correction of 19 of its regions (2026-09-29, each
+  levelled to its own slot where the builder had levelled by sample) is delivered for his veto.
 
 ## The file
 
@@ -55,7 +61,9 @@ sample set, every key and every loudness agree. A changed library is re-regulate
 Only a patch whose struck regions all answer velocity alike can be regulated — one `amp_veltrack`
 for every struck region and no velocity or controller layering — so a sample's `volume=` moves it
 equally at every dynamic. The VPO patches (a sustained layer, a cross-faded attack layer and a CC1
-dynamic) and the piano (velocity layers) are refused.
+dynamic) and the piano (velocity layers) are refused. A controller-layered patch that we GENERATE
+(the Philharmonia cello) is calibrated per layer by its builder instead
+([`../calibration/`](../calibration/_readme.md)).
 
 ## Outputs
 
