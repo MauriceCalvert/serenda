@@ -14,15 +14,15 @@ data and validated on load.
 - `playability_string_geometry.py` — bowed and plucked string-set reach geometry.
 - `playability_natural_brass.py` — the harmonic-series lock: a valveless trumpet or horn only
   has the notes it has.
-- `playability_body_reach.py` — a body's reach: `body_can_hold` (can one player's actuators hold a
-  vertical) and `voice_compasses` (the consort voices' compasses the canon's seat test reads). The
-  former vertical veto, its body reach loader and the narrowest-compass reader had no production
-  caller and were deleted at K1; K8's `body_reach` absorbs what is left.
-- `playability_inner_seat.py` — the INNER SEAT's reach: a keyboard's own reach with every hand at R8's ruled
-  span (`common.constants_texture.R8_HAND_SPAN`, 12), which a texture preset declaring `inner_seat` plans and
-  renders at; the instrument file's own span stays the general one (prelude_voices.md S9 R8). Anything but a
-  keyboard (two or more actuators, each a `span` hand) is refused by name, the harp's lone `span` actuator among
-  them.
+- `playability_body_reach.py` — a body's reach: `body_reach` (a keyboard's own reach with every hand at a
+  span the caller states -- the kept S0 census tools pass R8's ruled `common.constants_texture.R8_HAND_SPAN`,
+  12, until KB3 moves it into the keyboard formation's `hand_span`; the instrument file's own span stays the
+  general one, prelude_voices.md S9 R8; anything but a keyboard, two or more actuators each a `span` hand, is
+  refused by name, the harp's lone `span` actuator among them), `body_can_hold` (can one player's actuators
+  hold a vertical) and `voice_compasses` (the consort voices' compasses the canon's seat test reads). The
+  former vertical veto, its body reach loader and the narrowest-compass reader had no production caller and
+  were deleted at K1; `body_reach` is the reach machinery of the S2 `playability_inner_seat.py`, deleted at
+  K8 with its "inner seat" framing (nvoice_parts.md S9.1 S46).
 - `breath.py` — breath enforcement: open a rest when a wind line would overrun its breath.
 
 ## Outputs

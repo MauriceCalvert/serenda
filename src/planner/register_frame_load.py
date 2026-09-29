@@ -14,13 +14,15 @@ ruling 2026-08-27). No work may hold more than HULL_MAX_WORK_SHARE of the entrie
 gate. The planner_axes loader that also asserted it was refused and deleted 2026-09-15 (planner_authority_rejected.md
 S9).
 
-What differs with the row count is the inner rows' own data, required iff `len(rows) >= 3` (RQ14): the seam
-bounds are CORPUS-WIDE by event kind at two rows (reach is physical) and PER ROW from three, where a kind no
-movement exercised is stamped empty (n 0, null quantiles); the `floors` table, keyed by the bar set each floor was
-read on, exists only from three. `dispersion` holds `home_<row>` for every row and `apex_h`/`opening` for the
-first row. The 3-row artefact, `data/mined/preludes_3v/register_frame.yaml` (promoted from the S0 staging at S2.2,
-R7 ruled (b)), is mined by `tools/mine_register_frame_ranks.py --voices 3` and read only here: its S0 reader
-retired into this one, and the S0 census tools read it here too.
+One thing differs with the row count: the seam bounds are CORPUS-WIDE by event kind at two rows (reach is
+physical) and PER ROW from three rows (`_ROW_BOUNDS_FROM`), where a kind no movement exercised is stamped empty
+(n 0, null quantiles). `dispersion` holds `home_<row>` for every row and `apex_h`/`opening` for the first row. The 3-row
+artefact, `data/mined/preludes_3v/register_frame.yaml` (promoted from the S0 staging at S2.2, R7 ruled (b)), is
+mined by `tools/mine_register_frame_ranks.py --voices 3` and read only here, the S0 census tools with it. The S2
+fields it carried beyond this schema -- the runner-state homes and bars, phi, each row's bar-median home and reach,
+the outer gap and the rank floors -- were split out at the parts core's K8 (nvoice_parts.md S9.1 S43-S44), values
+unchanged, into the staged `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, which production never
+reads (the kept census tools read it through `tools/register_frame_ranks_load.py`).
 """
 from collections import Counter
 from collections.abc import Mapping
@@ -32,20 +34,15 @@ from common.artefact_gates import assert_population_floor, count, exact_keys, nu
 from common.constants import HULL_MAX_WORK_SHARE, MINED_DIR
 from common.domain_register import REGISTER_EVENT_KINDS
 from planner.register_rank_rows import SCHEMA_ROWS, RegisterMovement, movement, row_list
-from planner.register_rows_inner import inner
 
 _MINED_DIR: Path = MINED_DIR
 # The file every slice folder holds its register frame under, at every row count: stated here, where it is read,
 # and imported by the tools that write it (tools/mine_register_frame_ranks.py) or pin it (the S0 censuses).
 REGISTER_FRAME_FILE: str = "register_frame.yaml"
+_ROW_BOUNDS_FROM: int = 3      # the row count from which the seam bounds are stamped per row, not corpus-wide
 _TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "rows", "apex_h_log_slope",
                        "movements", "seam_bounds", "dispersion"})
-_TOP_KEYS_INNER = frozenset({"floors"})
 _BOUND_KEYS = frozenset({"p50", "p95", "p99", "n", "trusted"})
-# The bar sets a floor reading is stamped on: each floor on the bars its own definition names, and both on the
-# lone-runner bars in which every row sounds (frame_ranks_report.yaml `floor_bar_sets`).
-FLOOR_BAR_SETS: tuple[str, ...] = ("each_floor_own_bars", "all_sounding_bars")
-_FLOOR_KEYS = frozenset({"companion_companion", "companion_runner"})
 _DISPERSION_APEX_ROW = ("apex_h", "opening")      # dispersion prefixes stated for the first (apex) row only
 
 
@@ -59,13 +56,6 @@ class SeamBound:
 
 
 @dataclass(frozen=True)
-class RankFloors:
-    """The per-row floors of a 3-row artefact (the name predates the row schema; K8 deletes them)."""
-    companion_companion: Mapping[str, float]              # lone outer runner row -> A2 floor (p10)
-    companion_runner: Mapping[str, Mapping[str, float]]   # runner row -> adjacent companion -> R7(b) floor
-
-
-@dataclass(frozen=True)
 class RegisterArtefact:
     corpus: CorpusStampFields
     slice_name: str
@@ -75,8 +65,7 @@ class RegisterArtefact:
     floor_exception: str | None
     movements: tuple[RegisterMovement, ...]
     seam_bounds: dict[str, SeamBound]                       # two rows: corpus-wide by kind; else empty
-    row_seam_bounds: Mapping[str, Mapping[str, SeamBound]]  # three or more: row -> kind; else empty
-    floors: Mapping[str, RankFloors]                        # three or more: bar set -> floors; else empty
+    row_seam_bounds: Mapping[str, Mapping[str, SeamBound]]  # _ROW_BOUNDS_FROM or more: row -> kind; else empty
     dispersion: dict[str, float]
 
     @property
@@ -104,18 +93,6 @@ def _bounds(*, raw: object, source: str, measured: bool) -> dict[str, SeamBound]
     assert not measured or all(b.n > 0 for b in out.values()), (
         f"{source}: every corpus-wide seam kind is measured (n > 0); the empty kinds are {[k for k, b in out.items() if b.n == 0]}")
     return out
-
-
-def _floors(*, raw: object, rows: tuple[str, ...], source: str) -> RankFloors:
-    d = exact_keys(raw=raw, keys=_FLOOR_KEYS, source=source)
-    pairs = exact_keys(raw=d["companion_companion"], keys=frozenset((rows[0], rows[-1])),
-                       source=f"{source}.companion_companion")
-    runner = exact_keys(raw=d["companion_runner"], keys=frozenset(rows), source=f"{source}.companion_runner")
-    adjacent = {r: frozenset(rows[j] for j in (i - 1, i + 1) if 0 <= j < len(rows)) for i, r in enumerate(rows)}
-    return RankFloors(
-        companion_companion={r: number(raw=v, source=f"{source}.companion_companion.{r}") for r, v in pairs.items()},
-        companion_runner={r: {c: number(raw=v, source=f"{source}.companion_runner.{r}.{c}") for c, v in exact_keys(
-            raw=runner[r], keys=adjacent[r], source=f"{source}.companion_runner.{r}").items()} for r in rows})
 
 
 def _gates(*, movements: tuple[RegisterMovement, ...], population: int, src: str) -> None:
@@ -151,9 +128,8 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
         f"parts core's K7 (`rows:` and every table keyed top -> upper, mid -> middle, bass -> lower, values "
         f"unchanged; nvoice_parts.md S10.6 item 70)")
     rows = row_list(raw=raw.get("rows") if isinstance(raw, dict) else None, source=f"{source} rows")
-    many = inner(rows)
-    d = exact_keys(raw=raw, keys=_TOP_KEYS | (_TOP_KEYS_INNER if many else frozenset()), source=source,
-                   optional=frozenset({"floor_exception"}))
+    per_row = len(rows) >= _ROW_BOUNDS_FROM
+    d = exact_keys(raw=raw, keys=_TOP_KEYS, source=source, optional=frozenset({"floor_exception"}))
     assert d["schema"] == SCHEMA_ROWS, f"{source}: schema {d['schema']!r} is not {SCHEMA_ROWS!r}"
     assert isinstance(d["slice"], str) and d["slice"], f"{source}: slice must be named, got {d['slice']!r}"
     floor_exception = d.get("floor_exception")
@@ -163,16 +139,14 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
     movements = tuple(movement(raw=m, rows=rows, source=f"{source} movement {i}") for i, m in enumerate(d["movements"]))
     _gates(movements=movements, population=population, src=source)
     names = tuple(f"home_{r}" for r in rows) + tuple(f"{p}_{rows[0]}" for p in _DISPERSION_APEX_ROW)
-    by_row = exact_keys(raw=d["seam_bounds"], keys=frozenset(rows), source=f"{source} seam_bounds") if many else {}
+    by_row = exact_keys(raw=d["seam_bounds"], keys=frozenset(rows), source=f"{source} seam_bounds") if per_row else {}
     return RegisterArtefact(
         corpus=parse_corpus_stamp(raw=d["corpus_stamp"], source=f"{source} corpus_stamp"),
         slice_name=d["slice"], population=population, rows=rows,
         apex_h_log_slope=number(raw=d["apex_h_log_slope"], source=f"{source} apex_h_log_slope"),
         floor_exception=None if floor_exception is None else str(floor_exception), movements=movements,
-        seam_bounds={} if many else _bounds(raw=d["seam_bounds"], source=f"{source} seam_bounds", measured=True),
+        seam_bounds={} if per_row else _bounds(raw=d["seam_bounds"], source=f"{source} seam_bounds", measured=True),
         row_seam_bounds={r: _bounds(raw=v, source=f"{source} seam_bounds.{r}", measured=False)
                          for r, v in by_row.items()},
-        floors={s: _floors(raw=v, rows=rows, source=f"{source} floors.{s}") for s, v in exact_keys(
-            raw=d["floors"], keys=frozenset(FLOOR_BAR_SETS), source=f"{source} floors").items()} if many else {},
         dispersion={k: number(raw=v, source=f"{source} dispersion.{k}") for k, v in exact_keys(
             raw=d["dispersion"], keys=frozenset(names), source=f"{source} dispersion").items()})

@@ -1,0 +1,205 @@
+# regenerate: .venv\Scripts\python.exe tools\mine_register_frame_ranks.py --db <main checkout>\corpus\canonical.db --voices 3
+# The preludes_3v register frame's S2 RANK FIELDS (prelude_voices.md sec 4.3, sec 4.5, Q4), SPLIT at the parts core's K8 (nvoice_parts.md S9.1 S43-S44) out of data/mined/preludes_3v/register_frame.yaml, every value unchanged; never yaml.dump, never hand-edited: regenerate both files together. Production never reads this file: the kept S0 census tools read it through tools/register_frame_ranks_load.py, which refuses it unless its corpus stamp, slice, rows and movements (catalogue triples, in order) are the promoted file's. Keyed as that file is: the corpus ranks top, mid and bass under the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), the runner states and floors the same way. bar_median_home/reach: median of duration-weighted bar medians; bar-median p05/p95 about it. gap_q.outer: M1's first-to-last row gap. state_homes: median bar median over all-sounding bars in a runner state (R1), null under PAIRED_MIN_BARS=3 such bars -- state_homes, phi and the report's middle-dock band all move with that floor, and the band's sensitivity to it is measured in frame_ranks_report.yaml (bands[].fragility). phi = (middle - lower)/(upper - lower) of those homes. floors are Bach p10 and are keyed by the BAR SET they were read on: companion_companion (A2) under a lone outer runner, companion_runner (R7(b)) runner bar extreme to adjacent companion bar median. 'each_floor_own_bars' is the first staged reading (A2 on all-sounding bars, R7(b) on every lone-runner bar where that companion sounds); 'all_sounding_bars' reads both on the one set. Which reading a design row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 ruled (b), read on all_sounding_bars (sec 9 ruling 1). Movements are catalogue triples, never ids (#0484).
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations: ['decorate@2.0.0@2026-09-23T20:46:15', 'inputs@1.1.0@2026-09-23T20:46:15', 'load@2.0.0@2026-09-23T20:46:15', 'pin@2.0.0@2026-09-23T20:46:15', 'quantise@2.0.0@2026-09-23T20:46:15', 'select@2.0.0@2026-09-23T20:46:15']
+schema: frame_ranks
+slice: preludes_3v
+rows: [upper, middle, lower]
+movements:
+  - movement: [BWV, '821', 1]
+    metre: '4/4'
+    rows:
+      upper: {bar_median_home: 73.000, reach: [-4.250, 6.500]}
+      middle: {bar_median_home: 66.000, reach: [-4.300, 6.300]}
+      lower: {bar_median_home: 58.000, reach: [-10.300, 4.750]}
+    gap_q: {outer: [11.861, 17.932, 24.399]}
+    state_bars: {upper: 5, middle: 0, lower: 2, none: 6, multi: 3}
+    state_homes:
+      upper: {upper: 72.000, middle: null, lower: null, none: 73.000, multi: 79.000}
+      middle: {upper: 65.000, middle: null, lower: null, none: 64.000, multi: 70.000}
+      lower: {upper: 57.000, middle: null, lower: null, none: 54.000, multi: 62.000}
+    phi:
+      middle: {upper: 0.533, middle: null, lower: null, none: 0.526, multi: 0.471}
+  - movement: [BWV, '861', 1]
+    metre: '4/4'
+    rows:
+      upper: {bar_median_home: 71.000, reach: [-5.200, 10.100]}
+      middle: {bar_median_home: 63.000, reach: [-6.500, 11.100]}
+      lower: {bar_median_home: 50.000, reach: [-7.200, 6.200]}
+    gap_q: {outer: [16.650, 20.714, 27.109]}
+    state_bars: {upper: 6, middle: 2, lower: 2, none: 5, multi: 4}
+    state_homes:
+      upper: {upper: 68.500, middle: null, lower: null, none: 72.000, multi: 75.000}
+      middle: {upper: 57.500, middle: null, lower: null, none: 63.000, multi: 66.500}
+      lower: {upper: 47.000, middle: null, lower: null, none: 54.000, multi: 51.500}
+    phi:
+      middle: {upper: 0.488, middle: null, lower: null, none: 0.500, multi: 0.638}
+  - movement: [BWV, '863', 1]
+    metre: '6/8'
+    rows:
+      upper: {bar_median_home: 70.000, reach: [-5.000, 7.200]}
+      middle: {bar_median_home: 63.000, reach: [-5.000, 7.000]}
+      lower: {bar_median_home: 51.000, reach: [-8.600, 7.600]}
+    gap_q: {outer: [12.867, 19.000, 25.933]}
+    state_bars: {upper: 5, middle: 2, lower: 8, none: 2, multi: 12}
+    state_homes:
+      upper: {upper: 73.000, middle: null, lower: 72.000, none: null, multi: 70.000}
+      middle: {upper: 61.000, middle: null, lower: 67.500, none: null, multi: 63.000}
+      lower: {upper: 55.000, middle: null, lower: 53.000, none: null, multi: 50.000}
+    phi:
+      middle: {upper: 0.333, middle: null, lower: 0.763, none: null, multi: 0.650}
+  - movement: [BWV, '864', 1]
+    metre: '4/4'
+    rows:
+      upper: {bar_median_home: 78.000, reach: [-5.000, 2.850]}
+      middle: {bar_median_home: 66.500, reach: [-12.200, 8.350]}
+      lower: {bar_median_home: 54.000, reach: [-8.400, 7.000]}
+    gap_q: {outer: [18.400, 21.812, 27.986]}
+    state_bars: {upper: 6, middle: 4, lower: 5, none: 3, multi: 6}
+    state_homes:
+      upper: {upper: 76.500, middle: 78.500, lower: 74.000, none: 81.000, multi: 74.500}
+      middle: {upper: 59.000, middle: 65.000, lower: 69.000, none: 71.000, multi: 62.500}
+      lower: {upper: 52.500, middle: 57.500, lower: 57.000, none: 54.000, multi: 50.500}
+    phi:
+      middle: {upper: 0.271, middle: 0.357, lower: 0.706, none: 0.630, multi: 0.500}
+  - movement: [BWV, '868', 1]
+    metre: '4/4'
+    rows:
+      upper: {bar_median_home: 71.000, reach: [-5.100, 4.200]}
+      middle: {bar_median_home: 64.000, reach: [-5.100, 6.100]}
+      lower: {bar_median_home: 54.000, reach: [-7.500, 5.000]}
+    gap_q: {outer: [13.593, 16.633, 23.360]}
+    state_bars: {upper: 4, middle: 1, lower: 5, none: 6, multi: 3}
+    state_homes:
+      upper: {upper: 70.500, middle: null, lower: 73.000, none: 73.000, multi: 70.000}
+      middle: {upper: 60.000, middle: null, lower: 68.000, none: 66.500, multi: 64.000}
+      lower: {upper: 53.500, middle: null, lower: 54.000, none: 51.500, multi: 54.000}
+    phi:
+      middle: {upper: 0.382, middle: null, lower: 0.737, none: 0.698, multi: 0.625}
+  - movement: [BWV, '873', 1]
+    metre: '9/8'
+    rows:
+      upper: {bar_median_home: 76.000, reach: [-5.000, 4.000]}
+      middle: {bar_median_home: 68.000, reach: [-5.000, 5.000]}
+      lower: {bar_median_home: 54.000, reach: [-9.950, 7.950]}
+    gap_q: {outer: [15.179, 21.250, 29.181]}
+    state_bars: {upper: 2, middle: 0, lower: 4, none: 54, multi: 1}
+    state_homes:
+      upper: {upper: null, middle: null, lower: 77.500, none: 75.500, multi: null}
+      middle: {upper: null, middle: null, lower: 70.000, none: 68.000, multi: null}
+      lower: {upper: null, middle: null, lower: 54.000, none: 54.000, multi: null}
+    phi:
+      middle: {upper: null, middle: null, lower: 0.681, none: 0.651, multi: null}
+  - movement: [BWV, '874', 1]
+    metre: '12/8'
+    rows:
+      upper: {bar_median_home: 72.000, reach: [-8.600, 6.000]}
+      middle: {bar_median_home: 66.000, reach: [-9.000, 4.450]}
+      lower: {bar_median_home: 50.000, reach: [-10.500, 11.250]}
+    gap_q: {outer: [13.795, 19.375, 27.958]}
+    state_bars: {upper: 6, middle: 3, lower: 6, none: 35, multi: 1}
+    state_homes:
+      upper: {upper: 72.000, middle: 75.000, lower: 71.000, none: 72.000, multi: null}
+      middle: {upper: 65.500, middle: 67.000, lower: 65.500, none: 66.000, multi: null}
+      lower: {upper: 57.500, middle: 50.000, lower: 51.000, none: 50.000, multi: null}
+    phi:
+      middle: {upper: 0.552, middle: 0.680, lower: 0.725, none: 0.727, multi: null}
+  - movement: [BWV, '878', 1]
+    metre: '3/4'
+    rows:
+      upper: {bar_median_home: 73.000, reach: [-9.000, 5.000]}
+      middle: {bar_median_home: 66.000, reach: [-9.350, 7.000]}
+      lower: {bar_median_home: 54.000, reach: [-11.400, 7.000]}
+    gap_q: {outer: [11.991, 17.617, 27.067]}
+    state_bars: {upper: 16, middle: 7, lower: 14, none: 15, multi: 1}
+    state_homes:
+      upper: {upper: 73.000, middle: 75.000, lower: 73.000, none: 71.000, multi: null}
+      middle: {upper: 62.500, middle: 66.000, lower: 66.000, none: 64.000, multi: null}
+      lower: {upper: 54.000, middle: 56.000, lower: 54.000, none: 49.000, multi: null}
+    phi:
+      middle: {upper: 0.447, middle: 0.526, lower: 0.632, none: 0.682, multi: null}
+  - movement: [BWV, '881', 1]
+    metre: '2/4'
+    rows:
+      upper: {bar_median_home: 69.000, reach: [-5.000, 9.000]}
+      middle: {bar_median_home: 62.000, reach: [-11.000, 8.000]}
+      lower: {bar_median_home: 51.000, reach: [-11.600, 13.600]}
+    gap_q: {outer: [11.133, 16.833, 23.000]}
+    state_bars: {upper: 21, middle: 0, lower: 7, none: 27, multi: 0}
+    state_homes:
+      upper: {upper: 67.000, middle: null, lower: 73.000, none: 70.000, multi: null}
+      middle: {upper: 53.000, middle: null, lower: 66.000, none: 66.000, multi: null}
+      lower: {upper: 44.000, middle: null, lower: 63.000, none: 50.000, multi: null}
+    phi:
+      middle: {upper: 0.391, middle: null, lower: 0.300, none: 0.800, multi: null}
+  - movement: [BWV, '883', 1]
+    metre: '3/4'
+    rows:
+      upper: {bar_median_home: 73.000, reach: [-8.000, 5.000]}
+      middle: {bar_median_home: 57.000, reach: [-7.700, 4.900]}
+      lower: {bar_median_home: 50.000, reach: [-6.000, 5.900]}
+    gap_q: {outer: [16.808, 21.350, 27.725]}
+    state_bars: {upper: 37, middle: 1, lower: 1, none: 0, multi: 3}
+    state_homes:
+      upper: {upper: 73.000, middle: null, lower: null, none: null, multi: 73.000}
+      middle: {upper: 57.000, middle: null, lower: null, none: null, multi: 61.000}
+      lower: {upper: 50.000, middle: null, lower: null, none: null, multi: 54.000}
+    phi:
+      middle: {upper: 0.304, middle: null, lower: null, none: null, multi: 0.368}
+  - movement: [BWV, '901', 1]
+    metre: '12/8'
+    rows:
+      upper: {bar_median_home: 72.500, reach: [-7.500, 8.500]}
+      middle: {bar_median_home: 65.500, reach: [-6.550, 6.500]}
+      lower: {bar_median_home: 54.000, reach: [-10.000, 4.250]}
+    gap_q: {outer: [15.163, 19.544, 24.733]}
+    state_bars: {upper: 3, middle: 1, lower: 1, none: 9, multi: 0}
+    state_homes:
+      upper: {upper: 79.000, middle: null, lower: null, none: 72.000, multi: null}
+      middle: {upper: 69.000, middle: null, lower: null, none: 64.000, multi: null}
+      lower: {upper: 58.000, middle: null, lower: null, none: 50.000, multi: null}
+    phi:
+      middle: {upper: 0.524, middle: null, lower: null, none: 0.636, multi: null}
+  - movement: [BWV, '936', 1]
+    metre: '2/4'
+    rows:
+      upper: {bar_median_home: 76.000, reach: [-14.000, 5.000]}
+      middle: {bar_median_home: 69.000, reach: [-12.400, 5.800]}
+      lower: {bar_median_home: 54.000, reach: [-8.650, 5.000]}
+    gap_q: {outer: [11.500, 19.786, 29.125]}
+    state_bars: {upper: 6, middle: 4, lower: 2, none: 19, multi: 1}
+    state_homes:
+      upper: {upper: 78.000, middle: 76.000, lower: null, none: 75.000, multi: null}
+      middle: {upper: 71.000, middle: 71.000, lower: null, none: 66.000, multi: null}
+      lower: {upper: 55.000, middle: 51.500, lower: null, none: 54.000, multi: null}
+    phi:
+      middle: {upper: 0.696, middle: 0.796, lower: null, none: 0.571, multi: null}
+  - movement: [BWV, '966', 1]
+    metre: '4/4'
+    rows:
+      upper: {bar_median_home: 74.000, reach: [-6.000, 3.200]}
+      middle: {bar_median_home: 67.000, reach: [-6.400, 2.600]}
+      lower: {bar_median_home: 54.000, reach: [-18.000, 6.400]}
+    gap_q: {outer: [15.875, 21.205, 29.222]}
+    state_bars: {upper: 3, middle: 3, lower: 3, none: 8, multi: 0}
+    state_homes:
+      upper: {upper: 70.000, middle: 76.000, lower: 74.000, none: 73.000, multi: null}
+      middle: {upper: 65.000, middle: 69.000, lower: 67.000, none: 68.000, multi: null}
+      lower: {upper: 53.000, middle: 50.000, lower: 55.000, none: 58.000, multi: null}
+    phi:
+      middle: {upper: 0.706, middle: 0.731, lower: 0.632, none: 0.667, multi: null}
+floors:
+  each_floor_own_bars:
+    companion_companion: {upper: 3.000, lower: 3.000}
+    companion_runner:
+      upper: {middle: -1.000}
+      middle: {upper: 2.000, lower: 1.400}
+      lower: {middle: 2.000}
+  all_sounding_bars:
+    companion_companion: {upper: 3.000, lower: 3.000}
+    companion_runner:
+      upper: {middle: 0.000}
+      middle: {upper: 2.000, lower: 1.100}
+      lower: {middle: 2.000}

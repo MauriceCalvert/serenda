@@ -4,7 +4,8 @@ Normative closed sets read by the domain type that refuses anything else
 (`common.domain_owner_schedule.OwnerSchedule`), the planners that build it
 (`planner.device_schedule_owner`, `composition_model.prelude_arch`) and the census that proves it
 against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law. Beside
-them, the one ruled number an N-voice texture plans at: R8's hand span for an inner seat.
+them, one ruled number: R8's keyboard hand span, here until KB3 moves it into the keyboard formation's
+`hand_span` (nvoice_parts.md S9.1 S47).
 """
 from common.constants_figuration import (
     FIGURE_FAMILY_DIALOGUE,
@@ -134,10 +135,11 @@ PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
     FIGURE_FAMILY_PEDAL:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
 }
 
-# The HAND SPAN, in semitones, a texture preset declaring `inner_seat` plans and renders at (prelude_voices.md
-# S9 R8, (b) adopted: 12). The OPERATOR's ruling, not a measurement: an instrument file's own span stays the
-# general hand span every other genre keeps (harpsichord.yaml says 10). It is read through
-# `playability.playability_inner_seat.inner_seat_reach` -- the plan's A4 row from S2, the close filter (ruling
-# (i)) and the render from S3 -- and by the S0 census tools, which held it as `nvoice_corpus.R8_HAND_SPAN`
-# until it took this one home (L017).
+# The HAND SPAN, in semitones, a keyboard's hands are judged at when one hand holds more than one part
+# (prelude_voices.md S9 R8, (b) adopted: 12). The OPERATOR's ruling, not a measurement: an instrument file's own
+# span stays the general hand span every other genre keeps (harpsichord.yaml says 10). Today only the kept S0
+# census tools read it, passing it to `playability.playability_body_reach.body_reach` (they held it as
+# `nvoice_corpus.R8_HAND_SPAN` until it took this one home, L017). No formation carries a hand span before KB3,
+# which moves this value into `keyboard_3.yaml`'s `hand_span` with the R8 ruling as its provenance (nvoice_parts.md
+# S9.1 S46-S47); this constant is its one home until then.
 R8_HAND_SPAN: int = 12

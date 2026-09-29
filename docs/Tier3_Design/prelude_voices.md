@@ -119,7 +119,7 @@ voice_corpus is a huge hard-coded mess, this must be yaml data, not code, the fo
     - `nvoice_corpus.py` (populations, geometry, labels);
     - `mine_texture_grammar.py` + `texture_grammar_{stats,clock,roles,artic,line}.py`;
     - `mine_b3_change_beat.py`;
-    - `mine_register_frame_ranks.py` + `register_frame_ranks_load.py` (the reader retired into production's `planner/register_frame_load` at S2.2, when the artefact was promoted to `preludes_3v`);
+    - `mine_register_frame_ranks.py` + `register_frame_ranks_load.py` (the reader retired into production's `planner/register_frame_load` at S2.2, when the artefact was promoted to `preludes_3v`; reinstated at the parts core's K8 as the tools-side reader of the rank fields split back out of it, `nvoice_parts.md` S10.6 item 78);
     - `census_nvoice_seats.py`;
     - `mine_quote_class.py`;
     - `mine_sequence_trio.py`, `mine_companion_profile.py`;
@@ -141,24 +141,24 @@ it makes stale). "K", "W", "M", "T", "KB" are the core's stages.
 | §4.1 `prelude3` / `prelude4` as genre files and rank slices on `harpsichord3` / `harpsichord4` | no such genre files: the prelude genre declares `voice_counts` (the 2026-09-28 voice-count ruling; N from the chosen consort), and its N=3 / N=4 pieces bind new consorts `harpsichord3_free` / `harpsichord4_free` on the formations `keyboard_3` / `keyboard_4`; `harpsichord3` itself stays the canons' consort, restated as `keyboard_3_rh` | KB3, KB4 |
 | §4.2 rank-keyed runner binding; RootPin on "the register bass" | part-keyed; the root pin on `formation.foundation()` | K3, K6 |
 | §4.2 `draw_frame` (rank rows) | `draw_part_homes` over the formation's home sources (the keyboard's `artefact_row` = today's `_home_centre`, salted by part index) *(K7 as built: `draw_frame` itself loops the formation's parts, each on the artefact row its `artefact_row` home names, salted by part index; the artefacts are keyed by row name, `schema: rows`, values unchanged; `nvoice_parts.md` S10.6 items 69-72)* | K7 |
-| §4.2 "home(rank, runner state)"; "+ inner companion by phi(runner state)" | each part draws its OWN home; **phi retires** (design §3.2) | K7, K8 |
+| §4.2 "home(rank, runner state)"; "+ inner companion by phi(runner state)" | each part draws its OWN home; **phi retires** (design §3.2) *(K8 as built: phi, the runner-state homes and every other S2.2 rank field left the engine, staged for the kept census tools in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`; `nvoice_parts.md` S10.6 items 77-78)* | K7, K8 |
 | §4.2 "inner seat Instrument: keyboard union seat (R14)" | `keyboard_3`'s hand-free middle part (`band: body`, the union of its hands' ranges) and `hand_of` per chord window | KB3 |
 | §4.2 admissible rows "companion_runner at R7(b)'s all-sounding floors" | order rows from the body's `order_pairs()`; the floors re-derived per within-body adjacent part pair | K5, KB3 |
 | §4.2 staff home "planned rank home" | `BodySpec.staff_of` | K9 |
-| §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors *(K4 as built: `seat_targets` names a `data/seat_targets/` file holding the targets by owner selector AND the `principal_lift`; no `formation:` key -- §4.3)* | K2, K4, K8 |
+| §4.3 TexturePreset `inner_seat` | DELETED (the formation carries the hands); the preset gains `formation:`, `seat_targets`, `principal_lift`, the turn and mark policy, the producer table and the owner selectors *(K4 as built: `seat_targets` names a `data/seat_targets/` file holding the targets by owner selector AND the `principal_lift`; no `formation:` key -- §4.3)* *(K8 as built: no preset ever carried `inner_seat` -- S2.5 was never built -- and the "inner seat" framing left with `playability_inner_seat`, its reach now `playability_body_reach.body_reach`; `nvoice_parts.md` S10.6 item 80)* | K2, K4, K8 |
 | §4.3 OwnerSchedule "the runner seat rank, spelled soprano/bass until S5" | the owner PART, with `mark`, `co_owner` and `lead_by_bar()` | K2 |
-| §4.3 RegisterFrame `inner` / `InnerRank(phi, ...)` | DELETED | K8 |
+| §4.3 RegisterFrame `inner` / `InnerRank(phi, ...)` | DELETED *(K8 as built: with the outer-pair guard A22, the inner-row fields, the `outer` gap and the rank floors; the per-row seam bounds stay for KB3 -- §4.3 "As built at the parts core's K8")* | K8 |
 | §4.3 FigurationSpec `lead_role` (rank-keyed) | `lead_part`, the span's owner part | K3 |
 | §4.4 `period_pair` / `even_split` over soprano/bass | the same arithmetic over the preset's rotation list `[upper, lower]` (byte-identical); the N=3 clock is the `rotation` law with turn lengths from Bach's tenure, not a measured `period_pair` | K2, T1 |
-| §7 distinction from the rejected routes (its item 3 docks the middle "inside phi") | restated without phi: each part by its own home and the body's order rows (`nvoice_parts.md` §6.4) | K8 |
+| §7 distinction from the rejected routes (its item 3 docks the middle "inside phi") | restated without phi: each part by its own home and the body's order rows (`nvoice_parts.md` §6.4) *(K8 as built: §7 (A) item 3 and (D) restated)* | K8 |
 | §4.4 `_migrate` | migration is FORBIDDEN under `fixed_leaping_bass` (ruled 2026-09-28, §9 item 4) | M2 |
 | §4.5 R6's inner-runner homes; R7(b)'s floors; A1 and the `principal_runner` rows | each part's own home; the floors per within-body pair; the rows carry the body test *(K5 as built: the rows and the A1 hook stay on every pair class, oriented by the planned texture's side; the body test is deferred to M4, the distinct-body ruled move, `nvoice_parts.md` S10.6 items 52 and 68)* | K5, K7, M4, KB3 |
 | §4.10 `keyboard_scoring` | `scoring_from_formation` plus the keyboard formations (design §6.1); names from `PartSpec.label` | K1, K9 |
 | §6 four voices | the `keyboard_4` formation; the six binary top/bass spots are closed by the core: owner schedule (K2), runner binding (K3), figure opening (K5: `runner_is_foundation`, the foundation), the principal's side (K5: `Formation.partner_side`, stamped as `SpanTexture.runner_above`; `free` at T1), `SecondVoiceRequest.fig_is_upper` (K5: kept, set from the stamped side; a side value replaces it with `free`, T1), runner and principal homes (K4, K7) | K2-K7, T1, KB4 |
-| §9 R8 | the value moves to `BodySpec.hand_span` of `keyboard_3` / `keyboard_4`, R8 as its provenance | K8 |
+| §9 R8 | the value moves to `BodySpec.hand_span` of `keyboard_3` / `keyboard_4`, R8 as its provenance *(corrected at K8: this row said K8, against the build plan and the design; until KB3 `R8_HAND_SPAN` stays in `common.constants_texture`, handed by the kept census tools to `playability_body_reach.body_reach` as the caller's span -- `nvoice_parts.md` S10.6 items 80, 82)* | KB3, KB4 |
 | §9 R14, R18 | formation data (`band: body`; `staff_of`) | KB3, K9 |
 | §9 R5 (the middle-voice reach) | answered by the home model: every part draws its own home (ruled item 5) | — |
-| §9 "Ruled 2026-09-28" item 8 (the S2 fates) | EXECUTED by the S2 removal commit | K8 |
+| §9 "Ruled 2026-09-28" item 8 (the S2 fates) | EXECUTED by the S2 removal commit *(K8 as built, 2026-09-29: §9 item 8 marked EXECUTED; `nvoice_parts.md` S10.6 item 83)* | K8 |
 | §10 S2-S5 | superseded by the core's stages; the reusable S2 plan items are harvested there (fates: `nvoice_parts_build.md` §5) | KB3, KB4 |
 | §11-§13 | risks, blast radius and drift for N >= 3 live in the design §11 and the build plan; the N=2 record here stands | — |
 | Vocabulary | "rank" stays only where it means ORDER INSIDE THE KEYBOARD BODY (L004); "seat" in the sense of a register rank reads "part" | as each stage lands |
@@ -327,7 +327,7 @@ Lone-owner shares hold under all three: top about .63, middle .11-.13, bass .25-
 
 BWV 846 is its own texture: a broken chord over held H/H companions. It is kept out of the texture-(b) grammar and named separately (R2). Without it the figural population is 13 pieces, below the frame loader's population floor of 16 (§3.6; Q4).
 
-**S0 (fig13 = the 13, 476 bars; `texture_3v`, `frame_ranks_3v` -- its artefact promoted at S2.2 to `data/mined/preludes_3v/register_frame.yaml`, every value unchanged; fig3 = all 14 reproduces revision 2 exactly).** Where S0 moved a revision-2 number, the S0 value is given beside it below.
+**S0 (fig13 = the 13, 476 bars; `texture_3v`, `frame_ranks_3v` -- its artefact promoted at S2.2 to `data/mined/preludes_3v/register_frame.yaml`, every value unchanged, and its rank fields split back into the staged `frame_ranks_3v/register_frame_ranks.yaml` at the parts core's K8, values unchanged; fig3 = all 14 reproduces revision 2 exactly).** Where S0 moved a revision-2 number, the S0 value is given beside it below.
 - **Selection:**
   - The live base holds 43 three-stream movements, where revision 2 counted 41. The extras come from the #0461 cello preludes and the newly genre-labelled 897 and 921-923; each is listed with its verdict in `populations.yaml`, and none is accepted.
   - 23 are accepted and 14 are figural.
@@ -384,7 +384,7 @@ BWV 846 is its own texture: a broken chord over held H/H companions. It is kept 
 - Bar-median gaps p10/p50/p90: top-mid 3/8/16; mid-bass 4/10/20; outer 12/19/28.
 - The middle docks 4.75 st lower within a piece when the top runs.
 - Apex fraction: top .65, mid .54, bass .47. This is the LAST occurrence of the highest pitch. §3.5's apex is the first occurrence, and the frame artefact's `apex_frac` is M1's first attaining body bar.
-- **S0 rank frame on fig13** (staged as `frame_ranks_3v/register_frame_ranks.yaml`; since S2.2 the promoted `preludes_3v/register_frame.yaml`, loaded by `planner/register_frame_load`, `floor_exception` Q4 stamped):
+- **S0 rank frame on fig13** (staged as `frame_ranks_3v/register_frame_ranks.yaml`; since S2.2 the promoted `preludes_3v/register_frame.yaml`, loaded by `planner/register_frame_load`, `floor_exception` Q4 stamped; since the parts core's K8 its rank fields -- runner-state homes, phi, each row's bar-median home and reach, the outer gap, the floors -- are staged again in `frame_ranks_3v/register_frame_ranks.yaml`, read only by the census tools, `nvoice_parts.md` S10.6 item 78):
   - Homes, rank schema: 73.0 / 66.0 / 54.0. M1 schema: 72.38 / 64.84 / 53.09. #0405 run: 72.5 / 65.5 / 54.
   - Bar-median gaps p10/50/90: top-mid 3/8/16, mid-bass 4/11/21, outer 12/19/28.
   - apex_h p50 10.66 / 11.16 / 12.26; M1 apex_frac p50 .278 / .40 / .444.
@@ -1054,7 +1054,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - `elaborate` keeps ONLY runner elaboration (relief bars, snap, weave) from S1.1b.
 
 **RegisterFrame** (common/domain_register.py; the EXISTING type)
-- *(Revision 12: `inner` / `InnerRank` and phi are deleted at K8 -- §0.1.)*
+- *(Revision 12: `inner` / `InnerRank` and phi are deleted at K8 -- §0.1; done, "As built at the parts core's K8" below.)*
 - It gains `inner: Mapping[int, InnerRank]`, empty by default. `InnerRank` holds phi per runner state, reach and adjacent gap quantiles.
 - **S0:** the 3-rank artefact was staged (`data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, `schema`-checked by its S0 reader `tools/register_frame_ranks_load.py`, `floor_exception` Q4 stamped, population as triples, **floors keyed by bar set**). Its loader defects were fixed, so it was promoted to `preludes_3v` at S2.2 as it stood (below).
 - The canon's degenerate constructor call is unchanged (default empty).
@@ -1064,6 +1064,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - **As built at S1.0 (C9):** `InnerRank(phi, reach, adjacent_gap_q)` and `RegisterFrame.inner` (empty default; refuses an inner key that is not framed or is an outer voice). The two 2-rank artefacts are re-keyed by hand to `schema: ranks`, `ranks: [top, bass]` (every value, row order, work string, `floor_exception`, seam bound and stamp proved equal to the 2026-08-03 mine; ids kept, RQ14), and ONE loader (`planner/register_frame_load` + `register_rank_rows`) reads the rank schema at every N: the inner-rank fields (row metre, runner-state bars and homes, phi; rank `bar_median_home`, `reach`; per-rank seam bounds; `floors`) are required iff three ranks and refused below, and the staged 3-rank artefact loads through it, agreeing with its S0 reader (`tools/register_frame_ranks_load.py`, which retired into it at S2.2). A row names its movement by `id` (RQ14 provenance) or a catalogue triple. `draw_frame` maps rank i to the layout's i-th voice and salts by rank index (identical at N=2), refuses a rank count that is not the scoring's voice count, and draws two ranks until S2; the axes are named by rank (`home_top` ...), their order unchanged. The typed-value gates joined `common.artefact_gates`.
 - **As built at S2.2:** the 3-rank artefact is PROMOTED: moved (L017, a move, never a copy) to `data/mined/preludes_3v/register_frame.yaml`, where `load_register_frame(slice_name="preludes_3v")` reads it, and written there by `tools/mine_register_frame_ranks.py --voices 3`, its generated header naming `planner/register_frame_load` and "R7 ruled (b)"; its report, preregistration and provenance stay in `data/mined/nvoice/frame_ranks_3v/`, the provenance naming the promoted path (`artefact`). Re-mined on the live corpus: every value identical by catalogue triple, the header and the corpus stamp the only lines that moved. The S0 reader `tools/register_frame_ranks_load.py` is retired: the seat census, the finals census and the miner read the rank schema through this one loader, its rank-order names from `common.constants_rank`. Its checks are held against the production loader (`tests/register_frame_test.py`; its `slice` check, which the production parser lacked, now refuses an unnamed slice there too), and what only it kept -- a null `opening`/`gather` as None, which the finals census reads a rank's gather targets without -- is kept by the production row: `VoiceParams.imputed` names the fields the loader imputed to 0.0. The finals census reads it on the fig13 source only, where a null is an unmeasured Bach gather; its `stated_2rank_gather` source keeps the imputed 0.0, because that source reproduces the first run and is the gather-at-home value production's draw reads. **Measured:** Q1 byte-identical (268 of 268 files on P, A, I, X, C, S, T5 and V); the frame, seat-census and finals re-stages moved text, paths, shas, stamps and ids only, and no value.
 - **As built at the parts core's K7:** all three artefacts are keyed by ROW name (`schema: rows`, `rows: [upper, lower]`, the 3-row `[upper, middle, lower]`; every table keyed top -> upper, mid -> middle, bass -> lower, values unchanged; a leftover `ranks:` is refused), the FIRST row carrying the apex span and the quantile-drawn fields. `draw_frame` draws by PART, each part on the artefact row its formation home names (`artefact_row`), salted by part index. The inner-row fields moved to `planner/register_rows_inner`. The engine no longer reads `common.constants_rank`; the kept S0/S2 tools do, and their miners write each rank under its row (`ROW_OF_RANK`). `nvoice_parts.md` S10.6 items 69-76.
+- **As built at the parts core's K8 (2026-09-29; the S2 removal commit, §9 "Ruled 2026-09-28" item 8 EXECUTED):** the S2.2 rank machinery left the engine: `RegisterFrame.inner`, `InnerRank` and the outer-pair guard (A22); `planner/register_rows_inner` and every field it parsed (each movement's metre, runner-state bars and homes, phi; each row's bar-median home and reach); the `outer` gap, the reserved state names and the rank floors (`RankFloors`, `FLOOR_BAR_SETS`). The per-row seam bounds stay (KB3 reads them), and the draw still refuses a 3-row artefact (KB3's guard). The 3-row artefact was SPLIT mechanically, every value unchanged: `data/mined/preludes_3v/register_frame.yaml` keeps the row schema, and the removed fields are staged in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` (`schema: frame_ranks`), which production never reads. `tools/mine_register_frame_ranks.py --voices 3` writes both; the kept census tools read the rank fields through the tools-side `tools/register_frame_ranks_load.py`, and the rows, gather, imputed flag and corpus through production. Nothing moved. `nvoice_parts.md` S10.6 items 77-83.
 
 **RegisterScript** (domain_register.py)
 - Keyed (voice, bar, window). A bar with one window has w=0 only.
@@ -1186,7 +1187,7 @@ All objects are frozen plain data (A009), drawn in the planner (A005), and live 
 - **Runner, outer rank:** the trajectory mechanism, untouched (S13.7), homed on the runner's seat target (since K4, the Form's data, §4.3). **Inner rank** (N=4): the frame's rank home in seat space (R6(a); S5).
 - **Principal under an outer runner:** its seat target, the Form's target plus the `principal_lift` when it sits above the runner (`register_script_costs.walk_home_centre`, reading the planned texture's `principal_target`; `register.span_frame.seat_target`, K4 -- `walk_target` + lift before), 52 under a top runner and 76 under a bass runner (S13.8 decision 2; C5, C6).
 - **Principal during an inner-runner turn** (N=4): the frame's rank home (R6(a)).
-- **Inner companion:** lower active outer home + phi(rank, runner state) x (upper active outer home - lower active outer home). phi is drawn per piece by quantile, with a bounded feasibility redraw inside its draw. S0 phi(mid): under a top runner .307/.468/.681, under a bass runner .532/.693/.745 (8 pieces, backed off before use).
+- **Inner companion:** lower active outer home + phi(rank, runner state) x (upper active outer home - lower active outer home). phi is drawn per piece by quantile, with a bounded feasibility redraw inside its draw. S0 phi(mid): under a top runner .307/.468/.681, under a bass runner .532/.693/.745 (8 pieces, backed off before use). *(Revision 12: phi retired, leaving the engine at the parts core's K8; a keyboard middle part draws its own home, `nvoice_parts.md` §3.2 -- §0.1. The S0 phi stays staged, read only by the census tools.)*
 - **Arcs** move secondaries' homes within a turn.
 
 **Runner lane (plan data).**
@@ -1529,7 +1530,7 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 - `bar_shape_repeat` audits the planned runner seat wherever a SpanTexture exists (S1.0), where HEAD audits the highest-mean voice (piece_checker_repetition.py:68-71 before C18, `_lead_segments` since). `check_piece` takes a `runner_by_bar` map built from SpanTexture seats, never from "has figurations": canon Forms carry figurations (canon_model.py:156, canon_engine_model.py:150). Semantics (RQ5, ruled 2026-09-23): a run never crosses a runner change and reports its runner voice; bars outside every SpanTexture (the close) are not audited. At N=2 a warning is added or removed only in a bar whose runner is not HEAD's highest-mean voice, or in a run touching a runner change. This is a D012 warning, not audible.
   - **As built at S1.0 (C18):** `check_piece(..., runner_by_bar=None)` passes the map to `_check_repetition_invariant`; `driver_pipeline._runner_by_bar(plan)` builds it from every figuration span whose `texture` is set (each span's bars -> `texture.runner`), and is None where no span carries one (the imitative chain, the canons, which carry figurations but no texture). With a map the lead of a bar is its runner, one segment per maximal run of consecutive planned bars with one runner (a runner change or an unplanned bar breaks the run), and the map is refused where its runner sounds nothing in the bar or the bar lies outside the piece. The warning's text is HEAD's, so an unchanged run reads byte-identically. Without a map the highest-mean lead runs as before.
 - `interior_spacing` (decision #6; S3): adjacent INTERIOR pairs only (nvoice_checker_rules.md:109-115). A bar-median gap above the preset's mined p90 is a WARNING. There is no interior pair at N=2.
-- `hand_span` (S3): wraps `vertical_veto`, error tier where the preset carries calibration, with reject fixtures (E007). Vacuous at N=2. *(K1: `vertical_veto` was deleted, no production caller; `body_can_hold` remains until K8's `body_reach`.)*
+- `hand_span` (S3): wraps `vertical_veto`, error tier where the preset carries calibration, with reject fixtures (E007). Vacuous at N=2. *(K1: `vertical_veto` was deleted, no production caller; `body_can_hold` remains, and since K8 `body_reach(instrument=..., hand_span=...)` sits beside it in `playability_body_reach`, read by the kept census tools until KB3 -- `nvoice_parts.md` S10.6 item 80.)*
 - Max-coincident-attacks (voice_instrument_model.md:56): retired for keyboard textures (R11).
 - Tier calibration at S0: `check_piece` over Bach's figural-13 and cleaned FIG_SOLO. Any error kind firing on Bach beyond its 2-part calibration (constants_piece.py:135-169) goes to the operator before S3.
 - **S0 calibration** (`checker_calibration/`; called as the 2026-08-28 calibration calls it: spans, grid, ranges and bodies None; two length readings, ioi primary and gate):
@@ -1724,7 +1725,7 @@ Arcs and quotes do not contradict: the engine's arcs are inside Bach's shares, a
 This design turns measured properties into plan data:
 1. **Onsets.** Independent weak slots at companion density, re-weighted against the principal's expected onsets; strong positions come from a hold pattern drawn before the seat solve.
 2. **Strong-beat articulation.** Holds only on common tones, proven by DP tie rows, from Bach's N-keyed table.
-3. **Register.** Docked by runner state inside phi, solved in the same DP state as the principal, pedal windows included.
+3. **Register.** Each part by its own home and, inside the keyboard body, the body's order rows (`nvoice_parts.md` §3.2, §6.4), solved in the same DP state as the principal, pedal windows included. *(Restated at the parts core's K8, where phi left the engine; until then this item read "docked by runner state inside phi".)*
 4. **Harmony.** Distinct members, doubling the bass pc; allocated at plan, hard at render.
 5. **Line.** Step profile, approach <= an octave, a per-turn arc.
 6. **Role.** Turn-held C/H from Bach's backed-off conditional mix; the principal keeps its ear-approved family.
@@ -1745,7 +1746,7 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 **(D) Other refused mechanisms, avoided:**
 - **No bar-index modulus** (L028).
 - **No "which bars get an event" draw.** The per-piece period is a per-piece clock; role vectors are drawn only at existing turn starts; ties only where the grid's common tones make them legal; no rest draw at N=3.
-- **No whole parameter vector from one movement.** phi, arcs and density are quantile draws per axis.
+- **No whole parameter vector from one movement.** Each part's home, arcs and density are quantile draws per axis (phi, drawn so until the parts core's K8, retired there).
 - **No tuned DP weights.** Co-equal costs, hard rows, arcs as retargeted homes. `event_target` stays inert.
 - **No lead-in gather walk** (§13.10-§13.11).
 - **No realized-feedback seating.** Seats, windows and members come from the plan; threaded `prev` only ranks voice-leading.
@@ -1786,7 +1787,7 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 
 ## 9. Rulings: settled, taken on the S0 report, and what is still open
 
-*(Revision 12: every ruling below stands. R5 is answered by the home model; R8's value moves to `BodySpec.hand_span`; R14 and R18 become formation data; the S2 fates of "Ruled 2026-09-28" item 8 are executed at K8 -- §0.1.)*
+*(Revision 12: every ruling below stands. R5 is answered by the home model; R8's value moves to `BodySpec.hand_span` at KB3; R14 and R18 become formation data; the S2 fates of "Ruled 2026-09-28" item 8 were executed at K8 (2026-09-29) -- §0.1.)*
 
 | # | question | disposition | what one path changes |
 |---|---|---|---|
@@ -1797,7 +1798,7 @@ Whether (1)-(7) are AUDIBLY different is the operator's ear (target §5).
 | R5 | roles and presence | (b) adopted | no secondaries at N=2; the device table stays authored there (C7) |
 | R6 | outer homes | (a) adopted | the walk home is already a runner-state dock. The inner-runner clause (frame homes for the inner runner and for the principal during its turn) is kept and built at S5. C5/C6 by ruling |
 | R7 | runner-adjacent clearance | **(b) RULED 2026-09-17**, on the `all_sounding_bars` floors (below) | one seat geometry at every N; the N=2 principal bound stays 8 (E), hard from S1.3, and R7(b) binds secondaries only |
-| R8 | hand span | (b) 12 st adopted | vacuous at N=2. One home since S2.2: `common.constants_texture.R8_HAND_SPAN`, read through `playability.playability_inner_seat.inner_seat_reach` (the plan's A4 row; the close filter and the render from S3; both S0 censuses), which refuses anything but a keyboard (two or more `span` hands); an instrument file's own span stays the general one |
+| R8 | hand span | (b) 12 st adopted | vacuous at N=2. One home since S2.2: `common.constants_texture.R8_HAND_SPAN`, read through `playability.playability_inner_seat.inner_seat_reach` until the parts core's K8, and since then handed as the caller's span to `playability.playability_body_reach.body_reach(instrument=..., hand_span=...)`, which refuses anything but a keyboard (two or more `span` hands). Its only readers are both S0 censuses (the plan's A4 row, the close filter and the render were never built); KB3 moves the value into `keyboard_3.yaml`'s `hand_span`, R8 as its provenance (`nvoice_parts.md` S9.1 S46-S47, S10.6 item 80). An instrument file's own span stays the general one |
 | R9 | window realisation | **(a) RULED 2026-09-17** (second set) | the principal family is called once at N=2 (the HEAD call) |
 | R10 | metres | **(a) RULED 2026-09-17: prelude3 in {4/4}**, with the weak-slot profile from fig13 + trusted4 and the floor in movement bars (below) | metre rulings are written as `metre_exclude` (#0478) |
 | R11 | checker | (i)-(v) adopted; **(iv) RULED 2026-09-17: keep the tiers**, revisited only on S3's dark renders (below) | interior pairs only (none at N=2) |
@@ -1892,6 +1893,14 @@ report):
    tool ports, the renames, the slice check, the imputed flag and `R8_HAND_SPAN` as the keyboard formation's hand
    span; S2.2b stays as keyboard evidence; the uncommitted S2.3 is NOT committed -- its generic backed-off table
    type is harvested into the core, re-keyed by part and role, and its rank-keyed tables are dropped.
+   **EXECUTED at the parts core's K8 (2026-09-29; `nvoice_parts.md` S10.6 items 77-83):** the S2.2 rank machinery
+   left the engine -- the 3-row inner fields and phi, the `outer` gap, the rank floors, `RegisterFrame.inner` /
+   `InnerRank` and its outer-pair guard (A22), `planner/register_rows_inner`; the 3-row artefact was split
+   mechanically, values unchanged, its rank fields staged in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`
+   for the kept census tools (`tools/register_frame_ranks_load.py`); `playability_inner_seat` became
+   `playability_body_reach.body_reach(instrument, hand_span)`, the "inner seat" framing gone. The tool ports, the
+   renames, the slice check and the imputed flag are kept, and `R8_HAND_SPAN` stays in `common.constants_texture`
+   until KB3 moves it into `keyboard_3.yaml`'s `hand_span`. Nothing moved (§4.3 "As built at the parts core's K8").
 
 **Still open after these rulings** (none blocks S1.0; each is named where it bites):
 - **The RESET question on the `after_last_live_window_start_state` carry** in the staged articulation tables (§10 S0). The rename has LANDED (the field was staged as `window_start_persistence`, a name that claimed a previous window START it never read); what is left is the reset alone. The carry is one state per VOICE and survives an owner change, so its `after_<state>` condition is that voice's state at the last chord-WINDOW-START position at which it was live (a non-runner that is not tacet, so a held voice counts), many bars back on a return to an earlier owner. Resetting it at owner changes — as the hold exchange's `last_holders` does, that one naming a CLASS — would drop 335 of 1715 rows at N=2 (34 cells) and 412 of 3218 at N=3 (148 cells), summed over the four staged articulation runs per topic. A ruling before S2 reads the grammar; no plan object reads the field.
@@ -2152,7 +2161,7 @@ A number outside its band is a HARD STOP for interpretation, reported in `predic
 | non-trading class | N=3 846, 881, 883; N=2 848, 924, 850, 995, 997, 999 | §3.2, §3.5, §4.3 | one class for all N; the clock population excludes it |
 | secondary roles | 28 of 37 device cells back off; pooled C .568 / H .245 / T .108 / R' .079 | §3.2 | no per-device secondary table; the draw reads the backed-off rows |
 | secondary articulation | plan grain P(attack \| tie legal) .182, illegal .756 (.156 / .736 before `038f5f0c6`); read over the plan options at legal positions, C and H voices only, root attack .214 / tie .786 (n=117), and the legal-only exchange rooted there (2026-09-25) | §3.2, §4.6 | the hold-pattern draw, with the exchange state reset at owner changes |
-| register | phi by runner state; A2 floor 3.0; per-rank seam p99 9.9 / 17.6 / 12.5 | §3.2, §4.5 | `RegisterFrame.inner`, A2, the seam bound per rank |
+| register | phi by runner state; A2 floor 3.0; per-rank seam p99 9.9 / 17.6 / 12.5 | §3.2, §4.5 | `RegisterFrame.inner`, A2, the seam bound per rank *(since the parts core's K8: `RegisterFrame.inner` deleted and phi and the floors staged for the census tools only; the per-row seam bounds kept)* |
 | R7 floors | reconciled per bar set; on `all_sounding_bars` top->mid 0.0, mid->bass 1.1 | §3.2, §4.5 | **R7(b) ruled**, read on that set |
 | finals | the census replaces §3.4; ruled-metre residual and holdability rows per target source | §3.4 | **R10(a)** and the **(i)** close filter |
 | checker | no unconditional error kind beyond the 2-part rate; three cadence-scoped kinds above both references | §4.11 | **R11(iv): keep the tiers** |
@@ -2655,7 +2664,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - ~~constants_two_voice_texture.py:50-53 comment (2.27 is N=2 clock data, which the preset's `clock` references from here under RQ2; it is a different quantity from the turn ratio).~~ DONE at C21.
 - voice_instrument_model.md:56 (R11); nvoice_checker_rules.md decision #6.
 - harmonic_planner_dominant.py docstring.
-- ~~harpsichord.yaml reach header (R8)~~ DONE at S2.2: the header states that the file's 10 is the general hand span, and that texture presets declaring `inner_seat` plan and render at R8's 12 through `inner_seat_reach`. harpsichord3.yaml header (owed).
+- ~~harpsichord.yaml reach header (R8)~~ DONE at S2.2: the header states that the file's 10 is the general hand span, and that texture presets declaring `inner_seat` plan and render at R8's 12 through `inner_seat_reach`. *(Restated at the parts core's K8: R8's 12 is judged only through `playability_body_reach.body_reach`, the span its caller states, read today by the kept census tools alone until KB3.)* harpsichord3.yaml header (owed).
 - Tracer legend; humanisation.md §1.3.
 - ~~domain_plan_figuration.py:36-41 M008 comment.~~ DONE at C5.
 - unified_close.md: the 4-voice claim (:335-340), and the draw, seatability and render splits on `voice_count` or the line count (:100-101, :113-115, :123-128), which read the line-source row. prelude_break_plan.md: B3 refit (f) is kept per family (:743); A2's migration seam (:419-424) and B6's per-sub-block restart (:907-909) belong to the OwnerSchedule, not `_swap_roles`.
@@ -2677,7 +2686,7 @@ Each new module <= 80 statements and each function <= 30, measured directly.
     - domain_cadence.py:68-70: toccata_prelude declares `register_slice` too (toccata_prelude.yaml:16) and is stamped, so "today invention and prelude" is false at HEAD; from C17 the stamp needs a gather for every present voice *(done at C17)*;
     - register_script_solve.py:7-8: the edge is seam displacement only (`_edge_cost`, :64-65). The SEPARATION term it names is recorded REFUTED at :18-26, so the docstring is false at HEAD; C11 touches the module *(done at C11)*;
     - emission/bass_rhythm.py:38-40: the walk voice is the caller's `holder_voice`, not `1 - lead_voice`, once C6 wires the detector (RQ16). Until then its :8-10 claim is false: realize_span.py:220 passes `drone_holder=True`, and has since 398af4af6 (done at C6);
-    - data/genres/sinfonia.yaml:14-20: from C9 the frame is rank-rowed (`schema: ranks`, `RegisterFrame.inner`), not a 2-voice upper/lower family;
+    - data/genres/sinfonia.yaml:14-20: from C9 the frame is rank-rowed (`schema: ranks`, `RegisterFrame.inner`), not a 2-voice upper/lower family *(done: the comment states the row schema since the parts core's K7, and since K8 no `RegisterFrame.inner`, which K8 deleted)*;
     - staff_excursion.home_staff (:46-55): the home is the planned rank home where the plan states one (C20), and the median otherwise *(done at C20)*;
     - vocab.voice_full and `_VOICE_FULL` (annotation/vocab.py:24-25, :116-118): names come from the layout (C19, RQ6) *(done at C19)*.
   - Specs: render_mix.md:345-346 (the carrier's `lead_role` comes from the OwnerSchedule); notation_output.md:412-413 (the home staff is the planned rank home) *(done at C20)*; canon_engine.md:1203-1204 (`bar_shape_repeat` reads the runner seat where a SpanTexture states one, C18 and RQ5; a canon states none and keeps the highest-mean lead). unified_close.md and prelude_break_plan.md are listed above.

@@ -1,19 +1,45 @@
-"""A body's REACH: whether one player's actuators can hold a vertical (`body_can_hold`), and the
-consort voices' sounding compasses the canon's seat test reads (`voice_compasses`).
+"""A body's REACH: a keyboard's hands at a stated span (`body_reach`), whether one player's actuators can hold a
+vertical (`body_can_hold`), and the consort voices' sounding compasses the canon's seat test reads
+(`voice_compasses`).
 
 What is left of the former vertical veto after the parts core's K1 (nvoice_parts.md S9.1 S91): the veto
 itself, its body-name reach loader (a body is a formation id now, not an instrument-file stem) and the
-narrowest-compass reader had no production caller and were deleted. These two stay beside
-`playability_inner_seat.inner_seat_reach` until K8's `body_reach` absorbs them (the kept census tools and
-the canon import them).
+narrowest-compass reader had no production caller and were deleted. `body_reach` is the reach machinery of the
+S2 `playability_inner_seat.inner_seat_reach`, moved here at the parts core's K8 without its "inner seat" framing
+(S9.1 S46): it judges a keyboard's hands at a SPAN THE CALLER STATES. The kept S0 census tools pass R8's ruled
+span, `common.constants_texture.R8_HAND_SPAN`, its one home until KB3 moves it into the keyboard formation's
+`hand_span` (S47), when the reach is read off the formation's body.
 """
 from __future__ import annotations
 
+import dataclasses
 import itertools
 
 from common.constants import INSTRUMENTS_DIR
 from playability.playability_reach_model import ActuatorReach, InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
+
+_HAND_METHOD: str = "span"   # the reach method of a keyboard hand (playability_reach_model.VALID_REACH_METHODS)
+_KEYBOARD_HANDS_MIN: int = 2   # a keyboard declares two or more actuators, its hands (mix.consort_stereo.is_keyboard)
+
+
+def body_reach(*, instrument: str, hand_span: int) -> InstrumentReach:
+    """*instrument*'s reach (its file stem under data/instruments/) with every hand's span set to *hand_span*.
+
+    A hand span is a KEYBOARD hand's. A keyboard is an instrument declaring two or more actuators, its hands (the
+    test `mix.consort_stereo.is_keyboard` and the brief resolver read), and a hand reaches by `span`. Anything else
+    is refused by name, never handed a span it cannot use: a bow's string geometry or a wind's one breath has no
+    hand span, and the harp's single `span` actuator is its two hands' whole spread, not one hand's stretch."""
+    assert isinstance(hand_span, int) and not isinstance(hand_span, bool) and hand_span > 0, (
+        f"body_reach: hand_span {hand_span!r} must be a positive semitone count")
+    reach = load_instrument_reach(INSTRUMENTS_DIR / f"{instrument}.yaml")
+    others = [(a.name, a.method) for a in reach.actuators if a.method != _HAND_METHOD]
+    assert len(reach.actuators) >= _KEYBOARD_HANDS_MIN and not others, (
+        f"body_reach: {instrument} declares {[(a.name, a.method) for a in reach.actuators]}; a hand span is a "
+        f"keyboard hand's -- {_KEYBOARD_HANDS_MIN} or more actuators, each a {_HAND_METHOD!r} hand -- and only a "
+        f"keyboard hand has a span to set to {hand_span}. Judge the body on a keyboard instrument")
+    return dataclasses.replace(
+        reach, actuators=tuple(dataclasses.replace(a, span=hand_span) for a in reach.actuators))
 
 
 def body_can_hold(pitches: tuple[int, ...], reach: InstrumentReach) -> bool:

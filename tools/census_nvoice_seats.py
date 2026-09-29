@@ -40,17 +40,21 @@ in that runner state (a piece whose phi in the state is unmeasured, under 3 bars
   middle         member seats: pitch class in chord_pcs, raised pcs excluded (A3), strictly between the
                  outer seats, inside the keyboard-union compass (R14(b), Scoring.voice_compass), A2 against
                  the principal (frame companion_companion floor), A4 playability.body_can_hold at the R8(b)
-                 hand span (`playability.playability_inner_seat.inner_seat_reach`, the reach the plan's A4 row
-                 reads, its span `common.constants_texture.R8_HAND_SPAN` = 12, the ruling's one home), and (the
-                 design's candidate set) within the middle rank's reach of its phi home: lower active home +
-                 phi x (upper - lower), the runner's lane centre and the principal's home being the active
-                 outer homes.
+                 hand span (`playability.playability_body_reach.body_reach` at `common.constants_texture.
+                 R8_HAND_SPAN` = 12, the ruling's one home until KB3 moves it into the keyboard formation's
+                 `hand_span`), and (the design's candidate set) within the middle rank's reach of its phi home:
+                 lower active home + phi x (upper - lower), the runner's lane centre and the principal's home
+                 being the active outer homes.
 THE FRAME is the promoted 3-row artefact, `data/mined/preludes_3v/register_frame.yaml`, read through
 production's `planner.register_frame_load` (S2.2; the S0 reader this census was written against retired into
 it), so the census and the plan read one frame through one loader. Since the parts core's K7 the frame is keyed
 by ROW name, each corpus rank written under its row (`common.constants_rank.ROW_OF_RANK`: top -> upper, mid ->
 middle, bass -> lower); the census keeps its rank words in every cell and report key and reads the frame through
-that map (`FRAME_ROWS`), refusing a frame whose rows are not the census's ranks in register order.
+that map (`FRAME_ROWS`), refusing a frame whose rows are not the census's ranks in register order. Its S2 RANK
+FIELDS -- the runner-state homes, phi, the middle row's reach and the floors -- left the engine's row schema at the
+parts core's K8, values unchanged: the census reads them from the staged `data/mined/nvoice/frame_ranks_3v/
+register_frame_ranks.yaml` through `register_frame_ranks_load`, which refuses a file that is not the promoted
+frame's own (corpus stamp, slice, rows and movements), so every cell still reads one mine.
 NOT CENSUSED, written into the output: D.sequence.* (principal idiom unruled, R15), D.solo (tacet), the
 pedal WALK holder (its pitch is chosen at render from the previous bar), hold patterns (they need window
 sequences: S2's dark reporter), quality ownership (a ranked want the runner can meet, sec 4.8), and HEAD's
@@ -100,14 +104,12 @@ from composition_model.device_schedule_geometry import GRAMMARS_DIR, recipes
 from driver_scoring import GENRES_DIR, scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from planner.figure_register_trajectory import DEVELOP_HOME_LIFT, REGISTER_LEASH
-from planner.register_frame_load import (FLOOR_BAR_SETS, REGISTER_FRAME_FILE, RankFloors, RegisterArtefact,
-                                         load_register_frame)
+from planner.register_frame_load import REGISTER_FRAME_FILE, RegisterArtefact, load_register_frame
 from planner.register_rank_rows import RegisterMovement
 from planner.register_script_costs import voice_candidates
 from planner.texture_preset_load import texture_seat_targets
-from playability.playability_inner_seat import inner_seat_reach
 from playability.playability_reach_model import InstrumentReach
-from playability.playability_body_reach import body_can_hold
+from playability.playability_body_reach import body_can_hold, body_reach
 from realizer.realize_broken_chord import arpeggio_summit_offset
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
@@ -119,6 +121,8 @@ from theory.grid_harmony import alterations_from_chord, dominant_triad_pcs, natu
 import nvoice_corpus as nc
 from mine_register_frame_ranks import SLICE_3V, promoted_artefact
 from nvoice_code_state import REPO
+# The frame's S2 rank fields, staged beside the census tools since the parts core's K8 (read joined to the frame).
+from register_frame_ranks_load import FLOOR_BAR_SETS, FrameRanks, RankFloors, RankMovement, load_frame_ranks
 
 TOPIC = "seat_census_3v"
 CENSUS_FILE = "census.yaml"
@@ -203,7 +207,7 @@ RESTAGE_NOTE = ("2026-09-17 verifier-defect re-stage: the prediction's hard_stop
                 "artefact, data/mined/preludes_3v/register_frame.yaml (re-mined on this corpus, every value "
                 "identical by catalogue triple), read through production's planner.register_frame_load, into "
                 "which the S0 reader retired; the ruled hand span has its production home, "
-                "common.constants_texture.R8_HAND_SPAN, read through playability.playability_inner_seat."
+                "common.constants_texture.R8_HAND_SPAN, read through playability.playability_body_reach.body_reach."
                 "inner_seat_reach (the reach the plan's A4 row reads), which the census's hand_reach retired into "
                 "(`inputs.hand_span_source` says so); the +-7 leash rule is one helper, `leashed_seats`. What moved, "
                 "all text: `inputs.frame`, `inputs.hand_span_source`, the R7 caveat (R7 is ruled, no longer owed), "
@@ -273,6 +277,7 @@ class Context:
     pool: Mapping[tuple[int, int], int]  # (up, down) -> cells in HEAD's prelude pool
     pedal_degree: int
     frame: RegisterArtefact
+    ranks: FrameRanks                    # the frame's staged rank fields (K8), joined to it: homes, phi, floors
     seats: SeatTargets                   # the prelude Form's seat targets on the census formation (R6(a) homes)
 
 
@@ -295,14 +300,17 @@ def census_scoring() -> Scoring:
 
 
 def build_context(frame: RegisterArtefact) -> Context:
+    """The census's fixed context over the promoted *frame* and its staged rank fields (joined to it, K8)."""
     scoring = census_scoring()
     inner = scoring.assignments[1]
     degree = recipes().device(PEDAL_DEVICE).harmony.degree
     assert isinstance(degree, int), f"{PEDAL_DEVICE}: the recipe states no pedal degree"
-    require_one_a2_floor(frame.floors, source=FRAME_SOURCE)
+    ranks = load_frame_ranks(frame=frame)
+    require_one_a2_floor(ranks.floors, source=FRAME_SOURCE)
     return Context(scoring=scoring, middle_compass=scoring.voice_compass()[1],
-                   middle_rh_compass=(inner.sounding_low, inner.sounding_high), reach=inner_seat_reach(instrument=INSTRUMENT),
-                   pool=cell_pool(), pedal_degree=degree, frame=frame,
+                   middle_rh_compass=(inner.sounding_low, inner.sounding_high),
+                   reach=body_reach(instrument=INSTRUMENT, hand_span=R8_HAND_SPAN),
+                   pool=cell_pool(), pedal_degree=degree, frame=frame, ranks=ranks,
                    seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring))
 
 
@@ -504,16 +512,16 @@ def principal_row(roles: CensusRoles) -> str:
     return ROW_OF_RANK[principal_rank(roles)]
 
 
-def principal_home(r6: str, roles: CensusRoles, movement: RegisterMovement, seats: SeatTargets) -> float | None:
+def principal_home(r6: str, roles: CensusRoles, movement: RankMovement, seats: SeatTargets) -> float | None:
     """R6(a): the principal's seat target, lifted above a bass runner; (b): the docked frame home for a TOP
-    principal; (c): frame home."""
+    principal; (c): frame home (the movement's staged runner-state home, K8)."""
     ear = seat_target(seats=seats, part=roles.principal, above_runner=not roles.runner_above)
     if r6 == R6_EAR or (r6 == R6_EAR_DOCKED_TOP and roles.runner_above):
         return float(ear)
     return movement.state_homes[principal_row(roles)][runner_row(roles)]
 
 
-def runner_home(r6: str, roles: CensusRoles, movement: RegisterMovement, chord: Chord, scoring: Scoring,
+def runner_home(r6: str, roles: CensusRoles, movement: RankMovement, chord: Chord, scoring: Scoring,
                 up: int, down: int, develop: str, seats: SeatTargets) -> int | None:
     lift = DEVELOP_HOME_LIFT.get(develop, 0)
     if r6 != R6_FRAME:
@@ -527,19 +535,21 @@ def runner_home(r6: str, roles: CensusRoles, movement: RegisterMovement, chord: 
     return home_seat + lift
 
 
-def has_phi(movement: RegisterMovement, roles: CensusRoles) -> bool:
+def has_phi(movement: RankMovement, roles: CensusRoles) -> bool:
     """A piece enters a runner state's windows only when its phi in that state is measured (>= 3 bars)."""
     return movement.phi[MID_ROW][runner_row(roles)] is not None
 
 
-def middle_window(movement: RegisterMovement, roles: CensusRoles, runner: RunnerSeat, home_p: float) -> tuple[float, float]:
-    """The middle's candidate range: its reach about lower + phi x (upper - lower), phi in this runner state."""
+def middle_window(movement: RankMovement, roles: CensusRoles, runner: RunnerSeat, home_p: float) -> tuple[float, float]:
+    """The middle's candidate range: its reach about lower + phi x (upper - lower), phi in this runner state (both
+    the movement's staged rank fields, K8)."""
     phi = movement.phi[MID_ROW][runner_row(roles)]
-    assert phi is not None, f"{movement_key(movement).label}: no phi under a {runner_rank(roles)} runner; filter with has_phi"
+    label = nc.key_from_triple(movement.movement, source=FRAME_SOURCE).label
+    assert phi is not None, f"{label}: no phi under a {runner_rank(roles)} runner; filter with has_phi"
     centre = (runner.lane_low + runner.lane_high) / 2
     upper, lower = (centre, home_p) if roles.runner_above else (home_p, centre)
     home = lower + phi * (upper - lower)
-    lo, hi = movement.params[MID_ROW].reach
+    lo, hi = movement.rows[MID_ROW].reach
     return home + lo, home + hi
 
 
@@ -597,20 +607,20 @@ def r7_floor(ctx: Context, rank: str, r7: str) -> float:
     """The lane floor this R7 row reads. R7(a) and the lane diagnostic read none, so they get the registered
     reading's number and never look at it -- the row itself is what selects the geometry."""
     bar_set = R7_FLOOR_BAR_SET.get(r7, FLOOR_BAR_SETS[0])
-    return ctx.frame.floors[bar_set].companion_runner[ROW_OF_RANK[rank]][MID_ROW]
+    return ctx.ranks.floors[bar_set].companion_runner[ROW_OF_RANK[rank]][MID_ROW]
 
 
 def _rows(ctx: Context, roles: CensusRoles, r7: str) -> tuple[Rows, Rows]:
     rank = runner_rank(roles)
     base = Rows(fig_is_upper=roles.runner_above, r7=r7, r7_floor=r7_floor(ctx, rank, r7),
-                a2_floor=ctx.frame.floors[FLOOR_BAR_SETS[0]].companion_companion[ROW_OF_RANK[rank]],
+                a2_floor=ctx.ranks.floors[FLOOR_BAR_SETS[0]].companion_companion[ROW_OF_RANK[rank]],
                 compass=ctx.middle_compass)
     return base, dataclasses.replace(base, compass=ctx.middle_rh_compass)
 
 
 def _spun_options(ctx: Context, roles: CensusRoles, chord: Chord, up: int, down: int, weight: float,
                   develop: str, leash: bool = True) -> Iterator[Outcome]:
-    for movement in (m for m in ctx.frame.movements if has_phi(m, roles)):
+    for movement in (m for m in ctx.ranks.movements if has_phi(m, roles)):
         for r6 in R6_OPTIONS:
             home_r = runner_home(r6, roles, movement, chord, ctx.scoring, up, down, develop, ctx.seats)
             home_p = principal_home(r6, roles, movement, ctx.seats)
@@ -634,7 +644,7 @@ def pedal_outcomes(ctx: Context) -> Iterator[Outcome]:
         roles = roles_for(LEAD_TOP, ctx.scoring)
         holder = ctx.scoring.assignments[roles.principal]
         for chord in chords(key):
-            for movement in (m for m in frame.movements if has_phi(m, roles)):
+            for movement in (m for m in ctx.ranks.movements if has_phi(m, roles)):
                 for r6 in R6_OPTIONS:
                     home_r = (seat_target(seats=ctx.seats, part=roles.runner, above_runner=False)
                               if r6 != R6_FRAME else movement.state_homes[runner_row(roles)][runner_row(roles)])
@@ -847,9 +857,9 @@ def main(argv: Sequence[str]) -> int:
         "devices_sharing_the_spun_root_seat": list(SPUN_DEVICES), "not_censused": NOT_CENSUSED,
         "inputs": {"frame": promoted_artefact().relative_to(REPO).as_posix(), "frame_population": frame.population,
                    "floors_by_bar_set": {
-                       bar_set: {"companion_companion": _by_rank(frame.floors[bar_set].companion_companion),
+                       bar_set: {"companion_companion": _by_rank(ctx.ranks.floors[bar_set].companion_companion),
                                  "companion_runner": {RANK_OF_FRAME_ROW[k]: _by_rank(v)
-                                                      for k, v in frame.floors[bar_set].companion_runner.items()}}
+                                                      for k, v in ctx.ranks.floors[bar_set].companion_runner.items()}}
                        for bar_set in FLOOR_BAR_SETS},
                    "r7_floor_bar_set_by_option": dict(R7_FLOOR_BAR_SET),
                    "cell_pool_up_down_counts": {f"{u},{d}": n for (u, d), n in sorted(ctx.pool.items())},
@@ -858,12 +868,12 @@ def main(argv: Sequence[str]) -> int:
                    "hand_span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not "
                                         "harpsichord.yaml's own span of 10; stated once, in production, as "
                                         "common.constants_texture.R8_HAND_SPAN, and read through "
-                                        "playability.playability_inner_seat.inner_seat_reach -- the reach "
+                                        "playability.playability_body_reach.body_reach -- the reach "
                                         "the plan's A4 row reads, and the finals census's span too"),
                    "pedal_degree": ctx.pedal_degree, "keys": len(keys()),
                    "leash": REGISTER_LEASH, "develop_lift": dict(DEVELOP_HOME_LIFT),
                    "pieces_with_phi_by_runner": {rank: sum(m.phi[MID_ROW][ROW_OF_RANK[rank]] is not None
-                                                           for m in frame.movements)
+                                                           for m in ctx.ranks.movements)
                                                  for rank in (RANK_TOP, RANK_BASS)}},
         "caveats": [
             "windows are an enumeration (keys x diatonic chords x cell reaches x develop x leashed runner seats x pieces), "

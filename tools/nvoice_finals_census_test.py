@@ -220,43 +220,52 @@ def check_stated_target_sets_add_the_bass_offset_to_the_bass_only() -> None:
     assert record["gather"]["ranks_stated"] == 2 and record["gather"]["slice"] == "preludes"
 
 
-def _rank_params(home: float, gather: float | None) -> SimpleNamespace:
+_BY_RANK = ("upper", "middle", "lower")      # the rows the ranks top/mid/bass are written under (K7)
+_HOMES = ((74.0, 66.0, 54.0), (73.0, 66.0, 54.0), (70.0, 62.0, 50.0))   # bar_median_home per movement, top down
+
+
+def _rank_params(gather: float | None) -> SimpleNamespace:
     """A rank's parameters as production's loader returns them: an unstated (null) gather imputed to 0.0 and
     named in `imputed` (planner.register_rank_rows)."""
     unstated = frozenset({census.GATHER_FIELD}) if gather is None else frozenset()
-    return SimpleNamespace(bar_median_home=home, gather=0.0 if gather is None else gather, imputed=unstated)
+    return SimpleNamespace(gather=0.0 if gather is None else gather, imputed=unstated)
 
 
 def _rank_frame(gathers: tuple[tuple[float | None, float | None, float | None], ...],
-                rows: tuple[str, ...] = ("upper", "middle", "lower")) -> SimpleNamespace:
+                rows: tuple[str, ...] = _BY_RANK) -> SimpleNamespace:
     """The 3-row rank frame as the loader returns it since K7: the ranks top/mid/bass keyed by their rows, which
     `rows` may re-order (the loader admits any order) to prove the census refuses it."""
-    homes = ((74.0, 66.0, 54.0), (73.0, 66.0, 54.0), (70.0, 62.0, 50.0))
-    by_rank = ("upper", "middle", "lower")
-    movements = [SimpleNamespace(params={r: _rank_params(h, g) for r, h, g in zip(by_rank, row_h, row_g)})
-                 for row_h, row_g in zip(homes, gathers)]
+    movements = [SimpleNamespace(params={r: _rank_params(g) for r, g in zip(_BY_RANK, row_g)}) for row_g in gathers]
     return SimpleNamespace(rows=rows, movements=movements, slice_name="preludes_3v", population=3,
                            floor_exception="ruling", corpus=SimpleNamespace(schema="canonical", db_label="canonical.db",
                                                                             derivations=("select@1@t",)))
 
 
+def _rank_fields(homes: tuple[tuple[float, float, float], ...] = _HOMES) -> SimpleNamespace:
+    """The frame's staged rank fields as `register_frame_ranks_load` returns them (the parts core's K8): each
+    movement's `bar_median_home` by row, one to one with `_rank_frame`'s movements."""
+    return SimpleNamespace(movements=[SimpleNamespace(rows={r: SimpleNamespace(bar_median_home=h)
+                                                            for r, h in zip(_BY_RANK, row_h)}) for row_h in homes])
+
+
 def check_rank_frame_target_sets_read_each_rank_s_own_gather() -> None:
     sets, record = census.rank_frame_target_sets(
-        _rank_frame(((-4.0, -6.0, -8.0), (-2.0, -4.0, -6.0), (0.0, -2.0, -4.0))))
+        _rank_frame(((-4.0, -6.0, -8.0), (-2.0, -4.0, -6.0), (0.0, -2.0, -4.0))), _rank_fields())
     three = sets[census.PRELUDE3_VOICES]
     assert three[census.TARGET_HOME] == (73, 66, 54)          # bar_median_home p50, nearest rank
     assert three["gather_p50"] == (71, 62, 48)                 # each rank's OWN p50 offset, not the upper's
     assert record["gather"]["movements_stating_gather"] == {"top": 3, "mid": 3, "bass": 3}
     # a rank whose gather is unstated on some movement is read on the movements that state it, and counted
     thin, thin_record = census.rank_frame_target_sets(
-        _rank_frame(((-4.0, None, -8.0), (-2.0, -4.0, -6.0), (0.0, -2.0, -4.0))))
+        _rank_frame(((-4.0, None, -8.0), (-2.0, -4.0, -6.0), (0.0, -2.0, -4.0))), _rank_fields())
     assert thin_record["gather"]["movements_stating_gather"] == {"top": 3, "mid": 2, "bass": 3}
     assert thin[census.PRELUDE3_VOICES]["gather_p50"] == (71, 62, 48)
 
 
 def check_rank_frame_target_sets_refuse_a_rank_that_states_no_gather() -> None:
     with pytest.raises(AssertionError):
-        census.rank_frame_target_sets(_rank_frame(((None, -6.0, -8.0), (None, -4.0, -6.0), (None, -2.0, -4.0))))
+        census.rank_frame_target_sets(_rank_frame(((None, -6.0, -8.0), (None, -4.0, -6.0), (None, -2.0, -4.0))),
+                                      _rank_fields())
 
 
 @pytest.mark.parametrize("rows", [("lower", "middle", "upper"), ("upper", "alto", "lower"), ("top", "mid", "bass")],
@@ -266,13 +275,27 @@ def check_rank_frame_target_sets_refuse_rows_that_are_not_the_ranks_top_down(row
     census refuses every row list that is not a rank set under its rows, by name."""
     assert census.frame_ranks(_rank_frame(((-4.0, -6.0, -8.0),) * 3)) == ("top", "mid", "bass")
     with pytest.raises(AssertionError, match="not a census rank set under its rows"):
-        census.rank_frame_target_sets(_rank_frame(((-4.0, -6.0, -8.0),) * 3, rows=rows))
+        census.rank_frame_target_sets(_rank_frame(((-4.0, -6.0, -8.0),) * 3, rows=rows), _rank_fields())
+
+
+def check_the_rank_frame_homes_are_the_staged_rank_fields() -> None:
+    """Since the parts core's K8 the homes are the STAGED `bar_median_home`s, one to one with the frame's movements:
+    moving them moves the home targets and nothing else. Falsifiable against homes read anywhere but the staged
+    fields (production's parameter sets no longer carry them)."""
+    gathers = ((-4.0, -6.0, -8.0), (-2.0, -4.0, -6.0), (0.0, -2.0, -4.0))
+    lifted = tuple(tuple(h + 12.0 for h in row) for row in _HOMES)
+    base, _ = census.rank_frame_target_sets(_rank_frame(gathers), _rank_fields())
+    up, _ = census.rank_frame_target_sets(_rank_frame(gathers), _rank_fields(lifted))
+    assert up[census.PRELUDE3_VOICES][census.TARGET_HOME] == tuple(
+        h + 12 for h in base[census.PRELUDE3_VOICES][census.TARGET_HOME])
 
 
 def check_the_target_sets_read_the_real_row_keyed_frames() -> None:
-    """Both frames the census reads load through production's loader, keyed by row since K7, and each target
-    source reads them under its rank words (structure only: no mined value is compared, E008)."""
-    fig13, record = census.rank_frame_target_sets(census.load_register_frame(slice_name=census.SLICE_3V))
+    """Both frames the census reads load through production's loader, keyed by row since K7, the fig13 frame with
+    its staged rank fields joined to it (K8), and each target source reads them under its rank words (structure
+    only: no mined value is compared, E008)."""
+    rank_frame = census.load_register_frame(slice_name=census.SLICE_3V)
+    fig13, record = census.rank_frame_target_sets(rank_frame, census.load_frame_ranks(frame=rank_frame))
     assert set(record["gather"]["by_rank"]) == {"top", "mid", "bass"}                     # type: ignore[index]
     assert len(fig13[census.PRELUDE3_VOICES][census.TARGET_HOME]) == census.PRELUDE3_VOICES
     stated, _record = census.stated_target_sets(census.load_register_frame(slice_name="preludes"))

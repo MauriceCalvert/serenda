@@ -12,7 +12,7 @@ occasion:            invention
 # tools/dcp_subject_search.py --voices 3, then promote).
 form:                imitative
 # NO register_slice: the RegisterFrame artefacts are keyed by ROW name (`schema: rows`, the parts core's K7,
-# nvoice_parts.md S10.6 item 70) but drawn at two rows until KB3 draws a middle row (RegisterFrame.inner), and the
+# nvoice_parts.md S10.6 item 70) but drawn at two rows until KB3 draws a middle row (a part's own artefact_row), and the
 # frame draw refuses a formation whose parts do not name the artefact's rows one to one (trio_3's homes are
 # band_centre, drawn from T1); its output is dark/report-only for imitative genres -- it never reached the sinfonia's
 # notes, and its octave-seat DP asserts on the 3-voice trio's narrow wind compasses. The sinfonia's

@@ -320,8 +320,9 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int,
   row}`, §9.1), the stream offset its part index (the rank index it replaced, so the draw is unchanged); the
   apex span and the quantile-drawn `apex_h`/`opening` go to the part on the artefact's first row; the rung-0
   home clearance binds each `Formation.order_pairs()` pair, never two players. A scoring with no formation, a
-  home of another kind, a row the artefact lacks, or a 3-row artefact (its middle row is KB3's) is refused by
-  name.
+  home of another kind, a row the artefact lacks, or a 3-row artefact (its middle row is KB3's, drawn as the
+  middle part's own `artefact_row` home; the S2 `RegisterFrame.inner` meant for it, always empty, was deleted
+  at K8, S10.6 items 77, 81) is refused by name.
 
 ### 4.3 The event classifier — `src/planner/register_events.py`
 
@@ -725,12 +726,17 @@ apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine po
 # `rows: [upper, lower]` (the artefact's own ordered row names; the 3-row preludes_3v `[upper, middle, lower]`)
 # sit beside `slice`. Each movement's parameter sets are keyed by ROW (`rows: {upper: {...}, lower: {...}}`), the
 # names a formation's parts read their homes by (`home: {kind: artefact_row, row: upper}`); `gap_q` by adjacent
-# pair (`{upper_lower: [...]}`, plus `outer` from three rows), and `dispersion` by row (`home_upper`,
-# `home_lower`, `apex_h_upper`, `opening_upper`). The FIRST row carries the frame's apex span and its
-# quantile-drawn fields (apex_h, opening): the dispersion states those for that row alone, and the loader
-# enforces it. The inner rows' own fields (a movement's metre, runner-state bars and homes, phi; a row's
-# bar_median_home and reach; per-row seam bounds; the `floors` table) are required iff three or more rows. A file
-# still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed the rows by RANK
+# pair (`{upper_lower: [...]}`; at three rows `upper_middle` and `middle_lower`), and `dispersion` by row
+# (`home_upper`, `home_lower`, `apex_h_upper`, `opening_upper`). The FIRST row carries the frame's apex span and
+# its quantile-drawn fields (apex_h, opening): the dispersion states those for that row alone, and the loader
+# enforces it. One schema at every row count; the one thing that differs is `seam_bounds`, corpus-wide by kind at
+# two rows and per ROW from three (row -> kind). The S2 rank fields the 3-row artefact carried until the parts
+# core's K8 (a movement's metre, runner-state bars and homes, phi; a row's bar_median_home and reach; the `outer`
+# gap; the `floors` table) were split out then, values unchanged, into the staged
+# `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` (`schema: frame_ranks`), which production never
+# reads (the kept census tools read it through `tools/register_frame_ranks_load.py`; nvoice_parts.md S10.6 items
+# 77-78); here they are refused as unknown keys. The draw still refuses a 3-row artefact: its middle row is KB3's.
+# A file still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed the rows by RANK
 # (`schema: ranks`, `ranks: [top, bass]`, formerly `voices: {upper, lower}`); K7 re-keyed them by name (top ->
 # upper, mid -> middle, bass -> lower), every value unchanged. The two 2-row artefacts are a hand re-key of the
 # 2026-08-03 mine (RQ14), their ids kept as provenance.
@@ -803,8 +809,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
 | `src/planner/register_trace.py` | plan/realized trace table; R3 per chord window on a split bar (prelude_voices S1.0 C24) | trace shape check |
-| `src/planner/register_rank_rows.py` | the frame artefact's row list and movement entries, one `schema: rows` reader at every N (prelude_voices S1.0 C9; keyed by row name since nvoice_parts K7) | frame tests |
-| `src/planner/register_rows_inner.py` | the 3-row artefact's inner-row fields (metre, runner states, phi, `bar_median_home`, `reach`), split off `register_rank_rows` (M008, nvoice_parts K7; K8 deletes them) | frame tests |
+| `src/planner/register_rank_rows.py` | the frame artefact's row list and movement entries, one `schema: rows` reader at every N (prelude_voices S1.0 C9; keyed by row name since nvoice_parts K7; the 3-row inner-row fields, split off into `register_rows_inner.py` at K7, left the schema with that module at K8, staged for the census tools in `data/mined/nvoice/frame_ranks_3v/`) | frame tests |
 | `src/planner/register_later_windows.py` | `with_later_windows`: a split spun bar's derived later principal windows (S1.0 C12) | later-window tests |
 | `src/planner/register_lanes.py` | `plan_lanes` / `stamp_lanes`: the script's walk seats onto the lane door (S1.0 C14) | lane tests |
 | `src/common/domain_lane.py` | `WindowLane`, `LaneDoor` -- the lane door's types (S1.0 C14) | lane tests |

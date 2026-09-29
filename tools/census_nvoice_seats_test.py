@@ -28,7 +28,7 @@ def _rows(r7: str = "a", *, upper: bool = True, floor: float = -1.0, a2: float =
     return cs.Rows(fig_is_upper=upper, r7=r7, r7_floor=floor, a2_floor=a2, compass=compass)
 
 
-REACH = cs.inner_seat_reach(instrument=cs.INSTRUMENT)
+REACH = cs.body_reach(instrument=cs.INSTRUMENT, hand_span=cs.R8_HAND_SPAN)
 TOP_RUNNER = cs.RunnerSeat(seat=72, lane_low=68, lane_high=79)
 
 
@@ -151,13 +151,14 @@ def check_an_empty_compass_is_refused() -> None:
     assert cs.admissible_middles(TOP_RUNNER, 48, ALL_PCS, _rows(compass=(64, 64)), REACH) == (64,)
 
 
-def check_the_census_reach_is_the_inner_seat_reach_the_plan_reads() -> None:
+def check_the_census_reach_is_the_body_reach_at_r8() -> None:
     """A007 / L017: R8(b) was held twice, here and in nvoice_finals_census, then once in the S0 tools; since S2.2
-    it has its production home, and the census judges A4 on the very reach the plan's A4 row reads -- the reach
-    `build_context` hands every window, read off the context itself, never rebuilt here. The ruling must still
-    differ from the instrument file's own span, or it states nothing."""
+    it has its production home, and since the parts core's K8 the census judges A4 on production's body reach at
+    that span (`playability_body_reach.body_reach`) -- the reach `build_context` hands every window, read off the
+    context itself, never rebuilt here. The ruling must still differ from the instrument file's own span, or it
+    states nothing."""
     ctx_reach = cs.build_context(cs.load_frame()).reach
-    assert ctx_reach == cs.inner_seat_reach(instrument=cs.INSTRUMENT)
+    assert ctx_reach == cs.body_reach(instrument=cs.INSTRUMENT, hand_span=cs.R8_HAND_SPAN)
     assert {a.span for a in ctx_reach.actuators} == {cs.R8_HAND_SPAN}
     assert {a.span for a in load_instrument_reach(INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
         cs.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
@@ -172,7 +173,7 @@ def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:
     table = load_seat_target_table(name="ear_approved_2v")
     first, foundation = dict(table.targets)["first_in_order"], dict(table.targets)["foundation"]
     assert ctx.seats.by_part == (first, None, foundation)
-    movement, chord = ctx.frame.movements[0], cs.chords("C")[0]
+    movement, chord = ctx.ranks.movements[0], cs.chords("C")[0]
     homes = {}
     for lead in (cs.LEAD_TOP, cs.LEAD_BASS):
         roles = cs.roles_for(lead, ctx.scoring)
@@ -183,9 +184,10 @@ def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:
 
 
 def check_the_frame_homes_are_read_under_each_ranks_row() -> None:
-    """R6(c) reads the principal's state home off the frame, keyed by ROW since K7: under a top runner the lower
-    row's home in the `upper` state, under a bass runner the upper row's home in the `lower` state. Falsifiable
-    against a rank-keyed read (KeyError) or the principal and runner rows swapped (the other two values)."""
+    """R6(c) reads the principal's state home off the frame's staged rank fields (K8), keyed by ROW since K7: under a
+    top runner the lower row's home in the `upper` state, under a bass runner the upper row's home in the `lower`
+    state. Falsifiable against a rank-keyed read (KeyError) or the principal and runner rows swapped (the other two
+    values)."""
     ctx = cs.build_context(cs.load_frame())
 
     class _Movement:
@@ -217,8 +219,8 @@ def check_every_r7_option_is_censused_once() -> None:
 
 
 def _floors(top_mid: float, a2: float = 3.0) -> cs.RankFloors:
-    """A frame's floors as the loader returns them since K7: keyed by ROW (top -> upper, mid -> middle, bass ->
-    lower), which the census reads its rank words through."""
+    """A frame's floors as the staged reader returns them (K8), keyed by ROW since K7 (top -> upper, mid -> middle,
+    bass -> lower), which the census reads its rank words through."""
     return cs.RankFloors(companion_companion={"upper": a2, "lower": a2},
                          companion_runner={"upper": {"middle": top_mid}, "middle": {"upper": 2.0, "lower": 1.1},
                                            "lower": {"middle": 2.0}})
@@ -237,7 +239,7 @@ def _frame_floors(top_mid_own: float = -1.0, top_mid_shared: float = 0.0, a2_sha
 
 def check_each_lane_floor_option_reads_its_own_bar_set() -> None:
     class _Ctx:
-        frame = type("F", (), {"floors": _frame_floors()})()
+        ranks = type("F", (), {"floors": _frame_floors()})()
     ctx = _Ctx()
     assert cs.r7_floor(ctx, cs.RANK_TOP, cs.R7_LANE_FLOOR) == -1.0                 # type: ignore[arg-type]
     assert cs.r7_floor(ctx, cs.RANK_TOP, cs.R7_LANE_FLOOR_ALL_SOUNDING) == 0.0     # type: ignore[arg-type]
@@ -291,10 +293,8 @@ def check_the_middle_window_needs_a_measured_phi() -> None:
     scoring = cs.census_scoring()
     roles = cs.roles_for(cs.LEAD_TOP, scoring)
 
-    class _Movement:
+    class _Movement:                            # a staged rank-fields movement (K8)
         movement = ("BWV", "861", 1)
-        movement_id = None
-        work = "BWV 861"
         phi = {"middle": {"upper": None}}       # keyed by row (K7): the middle row under a lone upper runner
     assert not cs.has_phi(_Movement(), roles)  # type: ignore[arg-type]
     with pytest.raises(AssertionError, match="phi"):
@@ -341,9 +341,12 @@ def check_a_frame_whose_rows_are_not_the_census_ranks_is_refused(monkeypatch: py
 
 
 def check_the_census_reads_the_promoted_frame_through_production() -> None:
-    """The promoted artefact loads through production's loader at the census's three ranks under their rows, and
-    every entry keys by its catalogue triple (structure only: no mined value is compared, E008)."""
+    """The promoted artefact loads through production's loader at the census's three ranks under their rows, every
+    entry keys by its catalogue triple, and its staged rank fields (K8) join it one to one -- the census context
+    carries both (structure only: no mined value is compared, E008)."""
     frame = cs.load_frame()
     assert frame.rows == cs.FRAME_ROWS and len(frame.movements) == frame.population
     assert len({cs.movement_key(m) for m in frame.movements}) == frame.population
-    cs.require_one_a2_floor(frame.floors, source="promoted frame")
+    ctx = cs.build_context(frame)
+    assert ctx.frame is frame and [m.movement for m in ctx.ranks.movements] == [m.movement for m in frame.movements]
+    cs.require_one_a2_floor(ctx.ranks.floors, source="promoted frame")

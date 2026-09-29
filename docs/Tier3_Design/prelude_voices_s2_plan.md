@@ -194,6 +194,13 @@ Everything else is new modules. They are reached only when a texture seats a sec
 
 ### S2.2: S0's tools onto production homes; the frame promoted (tools and data, plus inert `src`)
 
+*(Built as `1e40445de`; its removal was EXECUTED at the parts core's K8, 2026-09-29, `nvoice_parts.md` S10.6 items
+77-83: the promoted file's rank fields -- runner-state bars and homes, phi, each row's bar-median home and reach, the
+outer gap, the rank floors -- were split mechanically back into the staged
+`data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, values unchanged, read by a reinstated tools-side
+`tools/register_frame_ranks_load.py`; `RankFloors` and `FLOOR_BAR_SETS` left production with them; and
+`playability_inner_seat.inner_seat_reach` became `playability_body_reach.body_reach(instrument, hand_span)`.)*
+
 **Files.**
 - **Port the three tools off `rl`:** `census_nvoice_seats`, `nvoice_finals_census` and `mine_register_frame_ranks` (and their tests) move onto `planner.register_frame_load` (`parse_register_frame`, `RegisterArtefact`, `RankFloors`, `FLOOR_BAR_SETS`) and `register_rank_rows` (`RegisterMovement`, `state_names`, `gap_names`, `rank_list`). The rank-order constants come from their production home. Then retire `tools/register_frame_ranks_load.py` and its test.
 - **Promote the frame:**

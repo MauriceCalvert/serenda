@@ -73,7 +73,8 @@ direction the layering law enforces.
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
-  vocabularies: why a bar has its owner; and R8's ruled inner-seat hand span, `R8_HAND_SPAN`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
+  vocabularies: why a bar has its owner; and R8's ruled keyboard hand span, `R8_HAND_SPAN`, which the kept census
+  tools hand to `playability_body_reach.body_reach` until KB3 moves it into `keyboard_3.yaml`'s `hand_span`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
   home and gap kinds, staves, tacet causes; the pair relation, shared or distinct, and the partner side,
   above or below). A constant used
   by one module lives in that

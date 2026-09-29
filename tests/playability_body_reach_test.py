@@ -1,11 +1,13 @@
-"""playability.playability_inner_seat: the inner seat's reach is the instrument's own, every hand at R8's span.
+"""playability.playability_body_reach.body_reach: a keyboard's reach is the instrument's own, every hand at the
+stated span (the reach machinery of the S2 `playability_inner_seat`, moved at the parts core's K8, S9.1 S46).
 
 Falsifiers first (E007). Every instrument file is read: a keyboard (two or more actuators, every one a `span`
 hand -- the keyboard test `mix.consort_stereo.is_keyboard` reads) gets its own reach with only the span changed --
 derived from the file, never a literal (L017) -- and every other instrument is refused by name, the harp's lone
-`span` actuator (its two hands' whole spread) among them, and a one-hand keyboard built as a fixture. The R8 span
-is shown load-bearing: a stretch R8 admits and the file's own span refuses, so a reach that kept the file's span
-(or any span but R8's) fails.
+`span` actuator (its two hands' whole spread) among them, and a one-hand keyboard built as a fixture. The span is
+shown load-bearing at R8's ruled value (`R8_HAND_SPAN`, the span the kept census tools pass): a stretch R8 admits
+and the file's own span refuses, so a reach that kept the file's span (or any span but the stated one) fails. A
+span that is not a positive semitone count is refused.
 """
 import dataclasses
 from pathlib import Path
@@ -15,8 +17,8 @@ import yaml
 
 from common.constants import INSTRUMENTS_DIR
 from common.constants_texture import R8_HAND_SPAN
-from playability import playability_inner_seat
-from playability.playability_inner_seat import inner_seat_reach
+from playability import playability_body_reach
+from playability.playability_body_reach import body_reach
 from playability.playability_schema_loader import load_instrument_reach
 
 _HAND = "span"
@@ -36,18 +38,19 @@ def check_the_data_holds_every_kind() -> None:
 
 
 @pytest.mark.parametrize("instrument", _KEYBOARDS)
-def check_a_keyboard_s_inner_seat_reach_is_its_own_at_r8(instrument: str) -> None:
+def check_a_keyboard_s_body_reach_is_its_own_at_the_stated_span(instrument: str) -> None:
     own = _REACHES[instrument]
-    inner = inner_seat_reach(instrument=instrument)
-    assert {a.span for a in inner.actuators} == {R8_HAND_SPAN}
-    assert inner == dataclasses.replace(
-        own, actuators=tuple(dataclasses.replace(a, span=R8_HAND_SPAN) for a in own.actuators))
+    for span in (R8_HAND_SPAN, R8_HAND_SPAN + 1):
+        reach = body_reach(instrument=instrument, hand_span=span)
+        assert {a.span for a in reach.actuators} == {span}
+        assert reach == dataclasses.replace(
+            own, actuators=tuple(dataclasses.replace(a, span=span) for a in own.actuators))
 
 
 @pytest.mark.parametrize("instrument", _OTHERS)
 def check_an_instrument_that_is_not_a_keyboard_is_refused(instrument: str) -> None:
     with pytest.raises(AssertionError, match="keyboard hand"):
-        inner_seat_reach(instrument=instrument)
+        body_reach(instrument=instrument, hand_span=R8_HAND_SPAN)
 
 
 def check_a_one_hand_keyboard_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -57,19 +60,26 @@ def check_a_one_hand_keyboard_is_refused(tmp_path: Path, monkeypatch: pytest.Mon
     raw["actuators"] = raw["actuators"][:1]
     raw["name"] = "one_hand"   # an instrument file's name is its stem
     (tmp_path / "one_hand.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
-    monkeypatch.setattr(playability_inner_seat, "INSTRUMENTS_DIR", tmp_path)
+    monkeypatch.setattr(playability_body_reach, "INSTRUMENTS_DIR", tmp_path)
     assert [a.method for a in load_instrument_reach(tmp_path / "one_hand.yaml").actuators] == [_HAND]
     with pytest.raises(AssertionError, match="keyboard hand"):
-        inner_seat_reach(instrument="one_hand")
+        body_reach(instrument="one_hand", hand_span=R8_HAND_SPAN)
+
+
+@pytest.mark.parametrize("span", [0, -12, 12.0, True, None], ids=["zero", "negative", "a float", "a bool", "none"])
+def check_a_span_that_is_not_a_positive_semitone_count_is_refused(span: object) -> None:
+    with pytest.raises(AssertionError, match="positive semitone count"):
+        body_reach(instrument=_KEYBOARDS[0], hand_span=span)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("instrument", _NARROWER_THAN_R8)
 def check_a_hand_holds_the_r8_stretch_its_file_span_refuses(instrument: str) -> None:
-    """Must reject: the file's own (narrower) span on the inner seat. The R8 stretch -- the hand's lowest key to
-    that key plus R8_HAND_SPAN -- is held by the inner seat's hand and refused by the file's."""
+    """Must reject: the file's own (narrower) span where R8's is stated. The R8 stretch -- the hand's lowest key to
+    that key plus R8_HAND_SPAN -- is held by the R8 body reach's hand and refused by the file's."""
     own = _REACHES[instrument]
-    for file_hand, seat_hand in zip(own.actuators, inner_seat_reach(instrument=instrument).actuators, strict=True):
+    stated = body_reach(instrument=instrument, hand_span=R8_HAND_SPAN)
+    for file_hand, r8_hand in zip(own.actuators, stated.actuators, strict=True):
         stretch = (file_hand.lo, file_hand.lo + R8_HAND_SPAN)
         assert stretch[1] <= file_hand.hi, f"{instrument} {file_hand.name}: the stretch leaves the hand's range"
-        assert seat_hand.can_hold(stretch)
+        assert r8_hand.can_hold(stretch)
         assert file_hand.span is not None and file_hand.can_hold(stretch) == (file_hand.span >= R8_HAND_SPAN)

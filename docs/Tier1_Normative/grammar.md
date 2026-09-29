@@ -134,8 +134,9 @@ RegisterFrame   ::= home: { NAT: HomeBand }               # voice -> the band it
                     apex: ApexSpan                        # the summit's bar span and pitch per voice
                     opening: { NAT: INT }                 # voice -> semitones from its home at bar 1
                     gather: GatherSpec                    # the pre-close gather target per voice
-                    home_shift: HomeShift | NULL
-                    inner: { NAT: InnerRank }             # the inner ranks (S1.0 C9); {} at two ranks
+                    home_shift: HomeShift | NULL          # (the S2 `inner: { NAT: InnerRank }` was
+                                                          # deleted at the parts core's K8: from KB3 a
+                                                          # middle part is framed by its own artefact row)
 
 OwnerSchedule   ::= turns: [OwnerTurn+]                   # contiguous, maximal (adjacent turns differ
                                                           # in owner or cause), one owner per body bar

@@ -9,9 +9,9 @@ The draw loops the scoring formation's parts in part order, each on the artefact
 {kind: artefact_row, row}`: the row is named by DATA, never "rank i on seat i"), and a part's salt is its base +
 REG_VOICE_SALT_STRIDE x its PART index (the rank index it replaced: part 0 read the top rank, so the draw is the
 same). The apex span and the quantile-drawn apex_h/opening belong to the part whose row is the artefact's first
-(`RegisterArtefact.apex_row`). A 3-row artefact's middle row is drawn from KB3. `apex_h` is de-trended: the residual
-is drawn/blended and the piece's own log-length trend added back (S11.8). `shape` comes from the max-weight
-movement (categorical). `home_shift` is None at S1 (M1 does not yet attest bimodality). Rung 0 (design S4.2): a
+(`RegisterArtefact.apex_row`). A 3-row artefact is refused: its middle row is drawn from KB3. `apex_h` is
+de-trended: the residual is drawn/blended and the piece's own log-length trend added back (S11.8). `shape` comes
+from the max-weight movement (categorical). `home_shift` is None at S1 (M1 does not yet attest bimodality). Rung 0 (design S4.2): a
 bounded conditioned redraw over a sub-seed, then a throw naming the infeasible field; the home clearance binds
 each `Formation.order_pairs()` pair (adjacent parts of one body), never two players (S10.6 item 72).
 """
@@ -31,8 +31,8 @@ from planner.register_frame_axes import marginal, register_axes
 from planner.register_frame_load import RegisterArtefact, load_register_frame
 from planner.register_frame_quantile import band_nearest_mode, quantile_draw
 from planner.register_rank_rows import RegisterMovement
-from planner.register_rows_inner import inner
 
+_DRAWN_ROWS: int = 2              # the row count the draw draws; a 3-row artefact's middle row is KB3's
 _FRAME_REDRAW_LIMIT: int = 8      # rung-0 bounded redraw budget (design S4.2)
 _REDRAW_STRIDE: int = 10_000      # sub-seed offset per redraw attempt
 
@@ -109,9 +109,10 @@ def _part_rows(*, artefact: RegisterArtefact, scoring: Scoring) -> tuple[tuple[i
         f"{where} reads rows {list(rows)} on a scoring seating {sorted(scoring.assignments)}; the artefact carries "
         f"{list(artefact.rows)} -- a frame frames every part and every row, one row per seated part, so a "
         f"{len(rows)}-part genre points register_slice at a {len(rows)}-row artefact")
-    assert not inner(artefact.rows), (
-        f"{where}: rows {list(artefact.rows)} -- the frame draw draws a 2-row artefact; a 3-row artefact's middle "
-        f"row (RegisterFrame.inner) is drawn from KB3 (nvoice_parts.md S2.4 ex. 2)")
+    assert len(artefact.rows) == _DRAWN_ROWS, (
+        f"{where}: rows {list(artefact.rows)} -- the frame draw draws a {_DRAWN_ROWS}-row artefact; a 3-row "
+        f"artefact's middle row is drawn from KB3, as the middle part's own artefact_row home (nvoice_parts.md "
+        f"S2.4 ex. 2)")
     return tuple(enumerate(rows))
 
 

@@ -2,12 +2,13 @@
 # See: docs/Tier2_Architecture/voices.md
 #
 # Reach (R8, docs/Tier3_Design/prelude_voices.md S9): each hand's `span: 10`
-# below is the GENERAL hand span, which every genre plans and renders at. A
-# texture preset declaring `inner_seat` (the keyboard 3- and 4-voice preludes)
-# plans and renders its hands at R8's ruled 12 instead, and only through
-# src/playability/playability_inner_seat.py `inner_seat_reach`, which reads
-# this file and replaces the span with common.constants_texture.R8_HAND_SPAN;
-# the 10 here is not changed for them.
+# below is the GENERAL hand span, which every genre plans and renders at. R8's
+# ruled 12 is judged only through src/playability/playability_body_reach.py
+# `body_reach`, which reads this file and replaces the span with the one its
+# caller states: today only the kept S0 census tools, passing
+# common.constants_texture.R8_HAND_SPAN, until KB3 moves that value into the
+# keyboard_3 formation's `hand_span` (docs/Tier3_Design/nvoice_parts.md S9.1
+# S46-S47, S10.6 item 80). The 10 here is not changed for them.
 
 name: harpsichord
 label: harpsichord          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)

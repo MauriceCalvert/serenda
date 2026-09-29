@@ -1,20 +1,25 @@
 # lawcheck: M008 analysis tool -- the S0 rank register frame: a flat list of single-purpose per-rank statistics (M1/M4/M5 reused) and the report that stages them
 """mine_register_frame_ranks -- the register frame measured by corpus RANK, at N=2 and N=3 (S0).
 
-The promoted artefact is WRITTEN in the engine's row schema (`schema: rows`, the parts core's K7): each rank, runner
-state, seam-bound table and floor under its row name (`common.constants_rank.ROW_OF_RANK`: top -> upper, mid ->
-middle, bass -> lower), the first row carrying the apex span (`HEADER_3V`). The staged report keeps the rank names.
+The promoted artefact is WRITTEN in the engine's row schema (`schema: rows`, the parts core's K7): each rank and
+seam-bound table under its row name (`common.constants_rank.ROW_OF_RANK`: top -> upper, mid -> middle, bass ->
+lower), the first row carrying the apex span (`HEADER_3V`). The S2 RANK FIELDS the row schema dropped at the parts
+core's K8 (nvoice_parts.md S9.1 S43-S44) -- each movement's metre, runner-state bars and homes and phi, each row's
+bar-median home and reach, the outer gap and the rank floors -- are written by the same run, keyed the same way, into
+the STAGED `register_frame_ranks.yaml` beside the report (`HEADER_RANKS_3V`; read by the kept census tools through
+`tools/register_frame_ranks_load.py`, never by production). The staged report keeps the rank names.
 
 Design: docs/Tier3_Design/prelude_voices.md revision 4 -- sec 3.2 / 3.5 (the facts this ratifies),
-sec 4.3 (RegisterFrame gains `inner`: phi per runner state, reach, adjacent gap quantiles), sec 4.5
+sec 4.3 (the 3-rank frame: phi per runner state, reach, adjacent gap quantiles), sec 4.5
 (homes by runner state, A2, R7), sec 9 (Q4: the 13 figural 3-voice preludes under a floor
 exception) and sec 10 S0 (predictions and hard stops).
 
   --voices 3  figural-13 (nvoice_corpus.FIG13) -> data/mined/preludes_3v/register_frame.yaml, the
               PROMOTED 3-row artefact (S2.2, R7 ruled (b)), read only through production's
-              planner.register_frame_load, into which its S0 reader retired; its report
-              (frame_ranks_report.yaml), preregistration and provenance stay staged in
-              data/mined/nvoice/frame_ranks_3v/, the provenance naming the promoted path.
+              planner.register_frame_load, into which its S0 reader retired; its rank fields
+              (register_frame_ranks.yaml, K8), report (frame_ranks_report.yaml), preregistration and
+              provenance stay staged in data/mined/nvoice/frame_ranks_3v/, the provenance naming the
+              promoted path. Both files read back through their readers before the run ends.
               Sensitivity: fig3 (846 kept) and fig13_no_0405 (#0405).
   --voices 2  prel2fig -> data/mined/nvoice/frame_ranks_2v/frame_ranks_report.yaml, REPORT ONLY (C11:
               the engine's N=2 rows stay the re-keyed M1 values of data/mined/preludes/
@@ -49,7 +54,7 @@ THE BAR SET IS PART OF A FLOOR (verifier finding, fixed here). Neither floor def
 bars it is read on, and the two were read on DIFFERENT sets: A2 on lone-runner bars where every rank
 sounds, R7(b) on every lone-runner bar where that ONE adjacent companion sounds -- which counts bars whose
 third rank is tacet, i.e. two-voice texture. Both floors are therefore staged TWICE, keyed by their bar set
-(`planner.register_frame_load.FLOOR_BAR_SETS`): `each_floor_own_bars` is the first staged reading, unchanged,
+(`register_frame_ranks_load.FLOOR_BAR_SETS`): `each_floor_own_bars` is the first staged reading, unchanged,
 and `all_sounding_bars` reads both on the one set. `floor_bar_sets` in the report states which reading a
 design row is entitled to and what moved between them. R7 was ruled (b), on `all_sounding_bars` (sec 9 ruling
 1, 2026-09-17), after both readings were staged; both stay staged, and the ruling is stated, not re-made, here.
@@ -107,11 +112,13 @@ from mine_register_harmony import (cadence_bars, close_bars, final_cadence, grid
                                    prevailing_root_by_bar)
 # A007: the artefact schema's names and its reader are production's (S1.0 C9; by ROW name since the parts core's
 # K7); the S0 reader retired into it (S2.2). This tool measures by corpus RANK and writes each rank under its row.
-from planner.register_frame_load import FLOOR_BAR_SETS, REGISTER_FRAME_FILE, load_register_frame
+# The rank fields' names and their reader are the staged file's (the parts core's K8).
+from planner.register_frame_load import REGISTER_FRAME_FILE, load_register_frame
 from planner.register_rank_rows import SCHEMA_ROWS, gap_names
-from planner.register_rows_inner import STATE_MULTI, STATE_NONE, state_names
+from register_frame_ranks_load import (FLOOR_BAR_SETS, OUTER_GAP, RANKS_TOPIC, SCHEMA_FRAME_RANKS, STATE_MULTI,
+                                       STATE_NONE, load_frame_ranks, ranks_artefact, state_names)
 
-TOPIC_BY_VOICES: Mapping[int, str] = {2: "frame_ranks_2v", 3: "frame_ranks_3v"}
+TOPIC_BY_VOICES: Mapping[int, str] = {2: "frame_ranks_2v", 3: RANKS_TOPIC}
 DESIGN_POPULATION: Mapping[int, nc.Population] = {2: nc.population("prel2fig"), 3: nc.population("fig13")}
 SENSITIVITY: Mapping[int, tuple[nc.Population, ...]] = {
     2: (nc.population("motion2"), nc.population("inv2fig"), nc.population("lute"), nc.population("plus850")), 3: (nc.population("fig3"), nc.population("fig13_no_0405"))}
@@ -360,12 +367,21 @@ def phi_table(homes: Mapping[str, Mapping[str, float | None]], names: Sequence[s
             for inner in names[1:-1]}
 
 
+def gap_pairs(names: Sequence[str]) -> list[tuple[str, tuple[int, int]]]:
+    """(label, (upper index, lower index)) per adjacent pair -- the row schema's gap names (`register_rank_rows
+    .gap_names`) -- then the OUTER pair when there is an inner rank (a staged rank field since the parts core's
+    K8)."""
+    pairs = list(zip(range(len(names)), range(1, len(names))))
+    labels = gap_names(tuple(names))
+    if len(names) > len(RANK_NAMES[2]):
+        return list(zip(labels + (OUTER_GAP,), pairs + [(0, len(names) - 1)]))
+    return list(zip(labels, pairs))
+
+
 def gap_quantiles(centres: Sequence[Mapping[int, float]], names: Sequence[str]) -> dict[str, tuple[float, float, float]]:
     """M1's gap_q per adjacent pair (and outer): p10/p50/p90 of the per-bar centre difference over common bars."""
-    pairs = list(zip(range(len(names)), range(1, len(names))))
-    pairs += [(0, len(names) - 1)] if len(names) > len(RANK_NAMES[2]) else []
     out = {}
-    for label, (a, b) in zip(gap_names(tuple(names)), pairs):
+    for label, (a, b) in gap_pairs(names):
         gaps = [centres[a][bar] - centres[b][bar] for bar in centres[a].keys() & centres[b].keys()]
         q = quantiles(gaps, BAND_QUANTILES)
         out[label] = (q[0], q[1], q[2])
@@ -653,10 +669,8 @@ def docks(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str, objec
 
 
 def gap_summary(frames: Sequence[PieceFrame], names: Sequence[str]) -> dict[str, object]:
-    pairs = list(zip(range(len(names)), range(1, len(names))))
-    pairs += [(0, len(names) - 1)] if len(names) > len(RANK_NAMES[2]) else []
     out: dict[str, object] = {}
-    for label, (a, b) in zip(gap_names(tuple(names)), pairs):
+    for label, (a, b) in gap_pairs(names):
         bars = [bar for f in frames for bar in f.bars]
         down = [bar.downbeat[a] - bar.downbeat[b] for bar in bars if bar.downbeat[a] is not None and bar.downbeat[b] is not None]
         by_state = {s: _q([bar.medians[a] - bar.medians[b] for bar in bars if bar.state == s])
@@ -724,10 +738,15 @@ def _flow(mapping: Mapping[str, object]) -> str:
 
 
 def _rank_line(row: RankRow) -> str:
+    """A rank's parameter set in the promoted artefact: the row schema's fields."""
     v = row.voice
     return _flow({"home": v.home, "home_sd": v.home_sd, "shape": v.shape, "apex_h": v.apex_h, "apex_frac": v.apex_frac,
-                  "opening": v.opening, "gather": row.gather, "half_delta": v.half_delta,
-                  "bar_median_home": row.bar_median_home, "reach": row.reach})
+                  "opening": v.opening, "gather": row.gather, "half_delta": v.half_delta})
+
+
+def _rank_fields_line(row: RankRow) -> str:
+    """A rank's staged rank fields (the parts core's K8): its bar-median home and reach."""
+    return _flow({"bar_median_home": row.bar_median_home, "reach": row.reach})
 
 
 def _seam_lines(tallies: Mapping[str, M4.SeamTally], names: Sequence[str], row_of: Mapping[str, str]) -> list[str]:
@@ -742,31 +761,48 @@ def _seam_lines(tallies: Mapping[str, M4.SeamTally], names: Sequence[str], row_o
 
 
 # The promoted artefact's generated header (its second line; the first names the regenerate command). The artefact
-# is keyed by ROW name since the parts core's K7: this tool measures by corpus rank and writes each rank, runner state
-# and floor under its row (`common.constants_rank.ROW_OF_RANK`).
+# is keyed by ROW name since the parts core's K7: this tool measures by corpus rank and writes each rank and seam-bound
+# table under its row (`common.constants_rank.ROW_OF_RANK`). Since the parts core's K8 it carries the row schema only.
 HEADER_3V = (
-    "# The preludes_3v register frame (prelude_voices.md sec 4.3 RegisterFrame.inner, sec 4.5, Q4), promoted at S2.2 "
+    "# The preludes_3v register frame (prelude_voices.md sec 4.3, sec 4.5, Q4), promoted at S2.2 "
     "from the S0 staging (R7 ruled (b)); never yaml.dump, never hand-edited: regenerate it. Read it only through "
     "planner/register_frame_load (with planner/register_rank_rows), the production loader its S0 reader retired into; "
     "its report, preregistration and provenance stay in data/mined/nvoice/frame_ranks_3v/. "
     "Keyed by ROW name (`schema: rows`, the parts core's K7, nvoice_parts.md S10.6 item 70): the corpus ranks top, mid "
-    "and bass are written as the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), and the runner "
-    "states, seam bounds and floors are keyed the same way. The FIRST row of `rows:` carries the frame's apex span and "
+    "and bass are written as the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), and the seam "
+    "bounds are keyed the same way. The FIRST row of `rows:` carries the frame's apex span and "
     "its quantile-drawn fields (apex_h, opening): the dispersion states apex_h and opening for that row alone, and "
     "planner/register_frame_load enforces it. "
     "Rows reuse M1 (home..half_delta, body cut by the close window "
-    "and final cadence bar) and M5 (gather = final_rel_home); bar_median_home/reach are the inner-row schema (median of "
-    "duration-weighted bar medians; bar-median p05/p95 about it). state_homes: median bar median over all-sounding bars "
+    "and final cadence bar) and M5 (gather = final_rel_home); gap_q is M1's per adjacent row pair. seam_bounds are M4 "
+    "event classes per row (entry is not classified at N rows). "
+    "apex_h_log_slope is fitted over this population's first row. Movements are catalogue triples, never ids (#0484). "
+    "SPLIT at the parts core's K8 (nvoice_parts.md S9.1 S43-S44), every value unchanged: the S2 rank fields this file "
+    "carried until then -- each movement's metre, runner-state bars and homes and phi, each row's bar_median_home and "
+    "reach, the outer gap and the rank floors -- are written by the same run into "
+    "data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml, one to one with this file by catalogue triple under "
+    "the same corpus stamp; production reads none of them.")
+
+# The staged rank fields' generated header (the parts core's K8): what they are, where they came from, and who reads
+# them. Keyed as the promoted artefact is.
+HEADER_RANKS_3V = (
+    "# The preludes_3v register frame's S2 RANK FIELDS (prelude_voices.md sec 4.3, sec 4.5, Q4), SPLIT at the parts "
+    "core's K8 (nvoice_parts.md S9.1 S43-S44) out of data/mined/preludes_3v/register_frame.yaml, every value "
+    "unchanged; never yaml.dump, never hand-edited: regenerate both files together. Production never reads this file: "
+    "the kept S0 census tools read it through tools/register_frame_ranks_load.py, which refuses it unless its corpus "
+    "stamp, slice, rows and movements (catalogue triples, in order) are the promoted file's. Keyed as that file is: the "
+    "corpus ranks top, mid and bass under the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), the "
+    "runner states and floors the same way. bar_median_home/reach: median of duration-weighted bar medians; bar-median "
+    "p05/p95 about it. gap_q.outer: M1's first-to-last row gap. state_homes: median bar median over all-sounding bars "
     "in a runner state (R1), null under PAIRED_MIN_BARS=3 such bars -- state_homes, phi and the report's middle-dock "
     "band all move with that floor, and the band's sensitivity to it is measured in frame_ranks_report.yaml "
-    "(bands[].fragility). phi = (middle - lower)/(upper - lower) of those homes. seam_bounds are M4 event classes per "
-    "row (entry is not classified at N rows). floors are Bach p10 and are keyed by the BAR SET they were read on: "
+    "(bands[].fragility). phi = (middle - lower)/(upper - lower) of those homes. floors are Bach p10 and are keyed by "
+    "the BAR SET they were read on: "
     "companion_companion (A2) under a lone outer runner, companion_runner (R7(b)) runner bar extreme to adjacent "
     "companion bar median. 'each_floor_own_bars' is the first staged reading (A2 on all-sounding bars, R7(b) on every "
     "lone-runner bar where that companion sounds); 'all_sounding_bars' reads both on the one set. Which reading a design "
     "row is entitled to, and what moved, is stated in frame_ranks_report.yaml (floor_bar_sets); R7 ruled (b), read on "
-    "all_sounding_bars (sec 9 ruling 1). "
-    "apex_h_log_slope is fitted over this population's first row. Movements are catalogue triples, never ids (#0484).")
+    "all_sounding_bars (sec 9 ruling 1). Movements are catalogue triples, never ids (#0484).")
 
 
 def _keyed(mapping: Mapping[str, object], names: Mapping[str, str]) -> dict[str, object]:
@@ -774,39 +810,38 @@ def _keyed(mapping: Mapping[str, object], names: Mapping[str, str]) -> dict[str,
     return {names[k]: v for k, v in mapping.items()}
 
 
+def _head(*, header: str, stamp: Mapping[str, object], db_label: str, voices: int) -> list[str]:
+    """Both files' first lines: the regenerate command, the file's own header, and the one corpus stamp."""
+    return [
+        f"# regenerate: .venv\\Scripts\\python.exe tools\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\{db_label} --voices {voices}",
+        header,
+        "corpus_stamp:", f"  schema: {stamp['schema']}", f"  db_label: {stamp['db_label']}",
+        f"  derivations: {list(stamp['derivations'])}"]
+
+
+def _movement_line(f: PieceFrame) -> str:
+    key = f.piece.key
+    return f"  - movement: [{key.catalog}, '{key.number}', {key.ordinal}]"
+
+
 def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: Mapping[str, object], db_label: str,
-                  tallies: Mapping[str, M4.SeamTally], readings: Sequence[FloorReading]) -> str:
+                  tallies: Mapping[str, M4.SeamTally]) -> str:
+    """The PROMOTED artefact: the row schema production's loader reads (the rank fields are `ranks_text`'s)."""
     slope, _ = _ols([math.log(f.piece.n_bars) for f in frames], [f.ranks[0].voice.apex_h for f in frames])
     rows = tuple(ROW_OF_RANK[name] for name in names)
     row_of = dict(zip(names, rows))
     gap_of = dict(zip(gap_names(tuple(names)), gap_names(rows)))
-    state_of = dict(zip(state_names(tuple(names)), state_names(rows)))
-    lines = [
-        f"# regenerate: .venv\\Scripts\\python.exe tools\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\{db_label} --voices {len(names)}",
-        HEADER_3V,
-        "corpus_stamp:", f"  schema: {stamp['schema']}", f"  db_label: {stamp['db_label']}",
-        f"  derivations: {list(stamp['derivations'])}",
+    lines = _head(header=HEADER_3V, stamp=stamp, db_label=db_label, voices=len(names)) + [
         f"schema: {SCHEMA_ROWS}", f"slice: {SLICE_3V}", f"population: {len(frames)}",
         f"rows: [{', '.join(rows)}]", f"apex_h_log_slope: {_num(slope)}"]
     lines += [f"floor_exception: {FLOOR_EXCEPTION_3V}"] if len(frames) < HULL_MIN_POPULATION else []
     lines.append("movements:")
     for f in frames:
         key = f.piece.key
-        lines += [f"  - movement: [{key.catalog}, '{key.number}', {key.ordinal}]", f"    work: '{key.catalog} {key.number}'",
-                  f"    bars: {f.piece.n_bars}", f"    metre: '{f.piece.time_num}/{f.piece.time_den}'", "    rows:"]
+        lines += [_movement_line(f), f"    work: '{key.catalog} {key.number}'", f"    bars: {f.piece.n_bars}", "    rows:"]
         lines += [f"      {row}: {_rank_line(f.ranks[r])}" for r, row in enumerate(rows)]
-        lines += ["    gap_q: " + _flow(_keyed(f.gap_q, gap_of)),
-                  "    state_bars: {" + ", ".join(f"{state_of[s]}: {n}" for s, n in f.state_bars.items()) + "}",
-                  "    state_homes:"]
-        lines += [f"      {row_of[name]}: {_flow(_keyed(f.state_homes[name], state_of))}" for name in names]
-        lines += ["    phi:" + ("" if len(names) > len(RANK_NAMES[2]) else " {}")]
-        lines += [f"      {row_of[inner]}: {_flow(_keyed(f.phi[inner], state_of))}" for inner in names[1:-1]]
+        lines += ["    gap_q: " + _flow({row_gap: f.gap_q[rank_gap] for rank_gap, row_gap in gap_of.items()})]
     lines += _seam_lines(tallies, names, row_of)
-    lines += ["floors:"]
-    for reading in readings:
-        lines += [f"  {reading.bar_set}:", f"    {A2_ROW}: " + _flow(_keyed(reading.companion_companion, row_of)),
-                  f"    {R7B_ROW}:"]
-        lines += [f"      {row_of[runner]}: {_flow(_keyed(row, row_of))}" for runner, row in reading.companion_runner.items()]
     lines += ["dispersion:"]
     for row, r in zip(rows, range(len(rows))):
         lines.append(f"  home_{row}: {_num(_nan_none(_dispersion([f.ranks[r].voice.home for f in frames])))}")
@@ -817,6 +852,33 @@ def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: 
 
 def _nan_none(x: float) -> float | None:
     return None if math.isnan(x) else x
+
+
+def ranks_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: Mapping[str, object], db_label: str,
+               readings: Sequence[FloorReading]) -> str:
+    """The STAGED rank fields (the parts core's K8), one to one with `artefact_text`'s movements by catalogue triple
+    under the same stamp, slice and rows: each movement's metre, rank fields per row, outer gap, runner-state bars
+    and homes and phi, then the floors by bar set (`register_frame_ranks_load` reads them)."""
+    rows = tuple(ROW_OF_RANK[name] for name in names)
+    row_of = dict(zip(names, rows))
+    state_of = dict(zip(state_names(tuple(names)), state_names(rows)))
+    lines = _head(header=HEADER_RANKS_3V, stamp=stamp, db_label=db_label, voices=len(names)) + [
+        f"schema: {SCHEMA_FRAME_RANKS}", f"slice: {SLICE_3V}", f"rows: [{', '.join(rows)}]", "movements:"]
+    for f in frames:
+        lines += [_movement_line(f), f"    metre: '{f.piece.time_num}/{f.piece.time_den}'", "    rows:"]
+        lines += [f"      {row}: {_rank_fields_line(f.ranks[r])}" for r, row in enumerate(rows)]
+        lines += ["    gap_q: " + _flow({OUTER_GAP: f.gap_q[OUTER_GAP]}),
+                  "    state_bars: {" + ", ".join(f"{state_of[s]}: {n}" for s, n in f.state_bars.items()) + "}",
+                  "    state_homes:"]
+        lines += [f"      {row_of[name]}: {_flow(_keyed(f.state_homes[name], state_of))}" for name in names]
+        lines += ["    phi:" + ("" if len(names) > len(RANK_NAMES[2]) else " {}")]
+        lines += [f"      {row_of[inner]}: {_flow(_keyed(f.phi[inner], state_of))}" for inner in names[1:-1]]
+    lines += ["floors:"]
+    for reading in readings:
+        lines += [f"  {reading.bar_set}:", f"    {A2_ROW}: " + _flow(_keyed(reading.companion_companion, row_of)),
+                  f"    {R7B_ROW}:"]
+        lines += [f"      {row_of[runner]}: {_flow(_keyed(row, row_of))}" for runner, row in reading.companion_runner.items()]
+    return "\n".join(lines) + "\n"
 
 
 # --- N=2: the rank schema against data/mined/preludes/register_frame.yaml --------------------------------
@@ -972,12 +1034,16 @@ def main(argv: Sequence[str]) -> int:
     if ns.voices == len(RANK_NAMES[2]):
         report["schema_vs_register_frame_yaml"] = schema_comparison(frames, names)
     else:
-        text = artefact_text(frames=frames, names=names, stamp=to_json(stamp_of(conn, ns.db)), db_label=Path(ns.db).name,
-                             tallies=tallies, readings=readings)
+        stamp, db_label = to_json(stamp_of(conn, ns.db)), Path(ns.db).name
         artefact = promoted_artefact()
         artefact.parent.mkdir(parents=True, exist_ok=True)
-        artefact.write_text(text, encoding="utf-8")
-        load_register_frame(slice_name=SLICE_3V)   # the emitted artefact reads back through production's own loader
+        artefact.write_text(artefact_text(frames=frames, names=names, stamp=stamp, db_label=db_label, tallies=tallies),
+                            encoding="utf-8")
+        ranks_artefact().write_text(ranks_text(frames=frames, names=names, stamp=stamp, db_label=db_label,
+                                               readings=readings), encoding="utf-8")
+        # Both emitted files read back: the artefact through production's own loader, the staged rank fields through
+        # their tools-side reader, joined to it (the parts core's K8).
+        load_frame_ranks(frame=load_register_frame(slice_name=SLICE_3V))
         promoted["artefact"] = artefact.relative_to(REPO).as_posix()
     (out / REPORT_FILE).write_text(yaml.safe_dump(_plain(report), sort_keys=False, width=140), encoding="utf-8")
     nc.write_provenance(out, conn=conn, db_path=ns.db, tool="tools/mine_register_frame_ranks.py",

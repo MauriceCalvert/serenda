@@ -244,6 +244,13 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   `R8_HAND_SPAN` stays in `constants_texture` until KB3 (no formation carries a hand span before it).
 - **Docs:** `prelude_voices.md` §9 item 8 marked EXECUTED; §4.3 RegisterFrame; `harpsichord.yaml`'s reach header.
 
+- **As built (2026-09-29):** the S2.2 rank machinery removed from the engine (the 3-row inner fields, phi, the
+  rank floors, `RegisterFrame.inner` / A22); the 3-row artefact split mechanically, values unchanged, into the
+  production rows and the staged `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` read by the tools-side
+  `tools/register_frame_ranks_load.py`; `playability_inner_seat` became `body_reach(instrument, hand_span)`
+  (`R8_HAND_SPAN` stays until KB3). Witness: 907 fields value-equal; 6000 frame draws and both censuses identical
+  HEAD vs new; Q1 identical. Decisions: design S10.6 items 77-83.
+
 ### K9 Output by part
 - **Tests:** the checker kinds' must-reject and must-pass fixtures (BWV 1039/2 bars 6-15 must pass); the
   `pair_default` callers' verdicts unchanged on their existing tests (`certify`, `certify_slice`,
@@ -298,7 +305,7 @@ The unbuilt items' specifications are the committed record `docs/Tier3_Design/pr
 | S2.0 `ca1b80b1b` | on master | KEEP: tools reusable; its rank-keyed data stays staged as keyboard-formation evidence (nothing reads it) |
 | S2.1 `c53037a29` | on master | KEEP: the N=3 clock measurement is keyboard evidence; the `rotation` law does not read it |
 | S2.1b `8a287f6c1` | on master | KEEP |
-| S2.2 `1e40445de` | on master | K8 REMOVES the three-rank frame's phi and rank floors and the "inner seat" framing of `playability_inner_seat`; KEEPS the tool ports, the renames, the slice check, the imputed flag; `R8_HAND_SPAN` stays in `constants_texture` until KB3 moves it into `keyboard_3.yaml`'s `hand_span` |
+| S2.2 `1e40445de` | on master (removal EXECUTED at K8) | K8 REMOVES the three-rank frame's phi and rank floors and the "inner seat" framing of `playability_inner_seat`; KEEPS the tool ports, the renames, the slice check, the imputed flag; `R8_HAND_SPAN` stays in `constants_texture` until KB3 moves it into `keyboard_3.yaml`'s `hand_span` |
 | S2.2b `dd44bf99f` | on master | KEEP as keyboard evidence |
 | S2.3 | uncommitted (`nvoice-s1`) | NOT committed. Its generic `BackedOffTable` / `GrammarLevel` type and loaders are copied into this worktree's `output/nvoice_parts/harvest/s2_3/` (with `s2_3_reports.md` beside it) and harvested at T1, re-keyed by part and role; its rank-keyed tables are dropped |
 | S2.4 (M008 splits) | unbuilt | HARVESTED at K2 (and its register splits before K5): byte-inert moves |

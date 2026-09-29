@@ -22,10 +22,10 @@ import yaml
 from common.constants_formation import HOME_ARTEFACT_ROW, HOME_BAND_CENTRE
 from common.domain import Scoring
 from common.domain_formation import HomeSource
-from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, InnerRank, RegisterEvent,
-                                     RegisterFrame, RegisterScript)
+from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterEvent, RegisterFrame,
+                                     RegisterScript)
 from common.testing.dto_builders import a_scoring
-from planner import register_frame_load, register_rank_rows, register_rows_inner
+from planner import register_frame_load, register_rank_rows
 from planner.register_frame_draw import draw_frame, _feasibility_violations
 from planner.register_frame_load import load_register_frame
 from tests.formed_scoring import formed
@@ -183,7 +183,7 @@ def check_loader_rejects_a_missing_movement_key(tmp_path, monkeypatch) -> None:
 
 
 def check_loader_rejects_an_extra_row_key(tmp_path, monkeypatch) -> None:
-    """An inner-row field on a 2-row artefact is refused: those fields exist iff len(rows) >= 3 (RQ14)."""
+    """A row field the schema does not carry is refused: `reach`, a rank field split out at the parts core's K8."""
     data = _valid()
     data["movements"][0]["rows"]["upper"]["reach"] = [-4.0, 6.0]
     _dump(tmp_path, monkeypatch, data)
@@ -204,18 +204,16 @@ def check_loader_rejects_row_names_that_disagree_with_the_entries(tmp_path, monk
     (["upper"], "must be 2 or 3 distinct names"),
     (["upper", "middle", "tenor", "lower"], "must be 2 or 3 distinct names"),
     (["upper", "upper"], "must be 2 or 3 distinct names"),
-    (["upper", "none"], "must be 2 or 3 distinct names"),
-    (["multi", "lower"], "must be 2 or 3 distinct names"),
-    (["upper", "outer"], "must be 2 or 3 distinct names"),
     (["Upper", "lower"], "rows must be a list of row names"),
     (["upper", "lower hand"], "rows must be a list of row names"),
     (["upper", ""], "rows must be a list of row names"),
     ("upper, lower", "rows must be a list of row names"),
-], ids=["one row", "four rows", "a duplicate row", "a runner state's name", "the other runner state's name",
-        "the outer gap's name", "not lowercase", "not a word", "an empty name", "not a list"])
+], ids=["one row", "four rows", "a duplicate row", "not lowercase", "not a word", "an empty name", "not a list"])
 def check_loader_rejects_a_row_list_outside_the_gate(tmp_path, monkeypatch, rows, match) -> None:
-    """The row gate (nvoice_parts.md S10.6 item 70): 2 or 3 distinct lowercase names, none a runner state (`none`,
-    `multi`) or the gap entry `outer` spells. The ORDER is data -- no ordering is refused (see the next check)."""
+    """The row gate (nvoice_parts.md S10.6 item 70): 2 or 3 distinct lowercase names. The ORDER is data -- no
+    ordering is refused (see the next check). The names a runner state or the outer gap spells (`none`, `multi`,
+    `outer`) left this gate with those fields at the parts core's K8: the staged reader refuses them
+    (tools/register_frame_ranks_load_test.py)."""
     _dump(tmp_path, monkeypatch, _valid(rows=rows))
     with pytest.raises(AssertionError, match=match):
         load_register_frame(slice_name="s")
@@ -285,13 +283,14 @@ def _three_row() -> dict:
 
 def check_the_promoted_three_row_artefact_loads_with_its_imputations_named() -> None:
     """One `schema: rows` loader at every N (RQ14): the promoted 3-row artefact (S2.2) loads by its slice, its
-    inner-row fields required and read, every entry a catalogue triple, and each `opening`/`gather` null imputed
-    to 0.0 AND named in `imputed` -- the fact its retired S0 reader kept as a None, read here off the raw file."""
+    seam bounds per row, every entry a catalogue triple, and each `opening`/`gather` null imputed to 0.0 AND named
+    in `imputed` -- the fact its retired S0 reader kept as a None, read here off the raw file. Since the parts core's
+    K8 it carries the row schema only (its rank fields are staged, tools/register_frame_ranks_load_test.py)."""
     art = load_register_frame(slice_name=_THREE_ROW_SLICE)
     raw = _three_row()
     assert art.rows == tuple(raw["rows"]) == ("upper", "middle", "lower") and art.seam_bounds == {}
     assert art.apex_row == "upper"
-    assert set(art.row_seam_bounds) == set(art.rows) and set(art.floors) == set(register_frame_load.FLOOR_BAR_SETS)
+    assert set(art.row_seam_bounds) == set(art.rows)
     for entry, raw_entry in zip(art.movements, raw["movements"], strict=True):
         assert entry.movement == tuple(raw_entry["movement"]) and entry.movement_id is None
         for row in art.rows:
@@ -302,25 +301,22 @@ def check_the_promoted_three_row_artefact_loads_with_its_imputations_named() -> 
 
 
 # ---- the row schema at three rows: the checks of the retired S0 reader (tools/register_frame_ranks_load.py,
-# retired at S2.2), each held against the production loader. Built as parsed YAML: no file, no corpus.
+# retired at S2.2), each held against the production loader -- the row schema's own since the parts core's K8, which
+# moved the rank fields' checks to the staged reader of that name. Built as parsed YAML: no file, no corpus.
 
 _ROWS3 = ["upper", "middle", "lower"]
-_STATES3 = ["upper", "middle", "lower", "none", "multi"]
 
 
 def _params3(home: float) -> dict:
     return {"home": home, "home_sd": 3.0, "shape": "mid_crest", "apex_h": 10.0, "apex_frac": 0.4, "opening": None,
-            "gather": -3.0, "half_delta": 0.5, "bar_median_home": home, "reach": [-5.0, 6.0]}
+            "gather": -3.0, "half_delta": 0.5}
 
 
 def _movement3(number: str) -> dict:
     return {
-        "movement": ["BWV", number, 1], "work": f"BWV {number}", "bars": 30, "metre": "4/4",
+        "movement": ["BWV", number, 1], "work": f"BWV {number}", "bars": 30,
         "rows": {"upper": _params3(72.0), "middle": _params3(65.0), "lower": _params3(54.0)},
-        "gap_q": {"upper_middle": [3.0, 8.0, 16.0], "middle_lower": [4.0, 10.0, 20.0], "outer": [12.0, 19.0, 28.0]},
-        "state_bars": {s: 3 for s in _STATES3},
-        "state_homes": {r: {s: 60.0 for s in _STATES3} for r in _ROWS3},
-        "phi": {"middle": {"upper": 0.4, "middle": None, "lower": 0.7, "none": 0.6, "multi": None}}}
+        "gap_q": {"upper_middle": [3.0, 8.0, 16.0], "middle_lower": [4.0, 10.0, 20.0]}}
 
 
 def _seam3(n: int) -> dict:
@@ -329,14 +325,7 @@ def _seam3(n: int) -> dict:
             "trusted": n >= 40}
 
 
-def _floors3(runner_upper_middle: float) -> dict:
-    return {"companion_companion": {"upper": 3.0, "lower": 3.0},
-            "companion_runner": {"upper": {"middle": runner_upper_middle}, "middle": {"upper": 2.0, "lower": 1.4},
-                                 "lower": {"middle": 2.0}}}
-
-
 def _frame3(population: int = 2) -> dict:
-    sets = register_frame_load.FLOOR_BAR_SETS
     return {
         "corpus_stamp": {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]},
         "schema": "rows", "slice": "preludes_3v", "population": population, "rows": list(_ROWS3),
@@ -344,7 +333,6 @@ def _frame3(population: int = 2) -> dict:
         "movements": [_movement3(str(861 + i)) for i in range(population)],
         "seam_bounds": {r: {e: _seam3(0 if e == "entry" else 50)
                             for e in ("continuation", "entry", "sequence_walk", "exchange", "gather")} for r in _ROWS3},
-        "floors": {sets[0]: _floors3(-1.0), sets[1]: _floors3(0.0)},
         "dispersion": {"home_upper": 0.57, "home_middle": 0.56, "home_lower": 0.58, "apex_h_upper": 0.57,
                        "opening_upper": 0.58}}
 
@@ -363,49 +351,27 @@ def _rejects3(mutate, fragment: str) -> None:
 def check_a_well_formed_three_row_frame_loads() -> None:
     frame = _parse3(_frame3())
     assert frame.rows == ("upper", "middle", "lower") and frame.population == 2 and frame.apex_row == "upper"
-    assert frame.movements[0].phi["middle"]["middle"] is None
-    assert frame.movements[0].params["middle"].reach == (-5.0, 6.0)
-    assert frame.floors[register_frame_load.FLOOR_BAR_SETS[0]].companion_runner["middle"] == {"upper": 2.0,
-                                                                                               "lower": 1.4}
+    assert set(frame.movements[0].gap_q) == {"upper_middle", "middle_lower"}
     assert frame.row_seam_bounds["upper"]["entry"].n == 0 and frame.row_seam_bounds["upper"]["entry"].p50 is None
     assert frame.movements[0].params["upper"].imputed == {"opening"}
     assert frame.movements[0].params["upper"].opening == 0.0
 
 
-def check_both_floor_bar_sets_are_read_back_separately() -> None:
-    frame = _parse3(_frame3())
-    sets = register_frame_load.FLOOR_BAR_SETS
-    assert set(frame.floors) == set(sets)
-    assert frame.floors[sets[0]].companion_runner["upper"]["middle"] == -1.0
-    assert frame.floors[sets[1]].companion_runner["upper"]["middle"] == 0.0
-
-
-def check_gap_and_state_names_follow_the_row_order() -> None:
-    assert register_rank_rows.gap_names(("upper", "middle", "lower")) == ("upper_middle", "middle_lower", "outer")
+def check_gap_names_follow_the_row_order() -> None:
+    """One gap entry per ADJACENT row pair at every N (the `outer` gap is a staged rank field since K8)."""
+    assert register_rank_rows.gap_names(("upper", "middle", "lower")) == ("upper_middle", "middle_lower")
     assert register_rank_rows.gap_names(("upper", "lower")) == ("upper_lower",)
     assert register_rank_rows.gap_names(("lower", "upper")) == ("lower_upper",)     # the order is data
-    assert register_rows_inner.state_names(("upper", "lower")) == ("upper", "lower", "none", "multi")
-
-
-def check_the_inner_row_fields_exist_from_three_rows() -> None:
-    """`register_rows_inner`: the inner-row fields exist iff the artefact has INNER_ROWS_FROM (3) rows or more."""
-    assert register_rows_inner.INNER_ROWS_FROM == 3
-    assert not register_rows_inner.inner(("upper", "lower"))
-    assert register_rows_inner.inner(("upper", "middle", "lower"))
-
-
-def _set_floor(bar_set: int, table: str, row: str, value: object):
-    return lambda d: d["floors"][register_frame_load.FLOOR_BAR_SETS[bar_set]][table].__setitem__(row, value)
 
 
 @pytest.mark.parametrize("mutate, fragment", [
     (lambda d: d.__setitem__("extra", 1), "keys"),
-    (lambda d: d.pop("floors"), "keys"),
+    (lambda d: d.pop("seam_bounds"), "keys"),
     (lambda d: d.__setitem__("schema", "roles"), "schema"),
     (lambda d: d.__setitem__("slice", None), "slice must be named"),
     (lambda d: d.__setitem__("slice", ""), "slice must be named"),
     (lambda d: d.__setitem__("slice", 3), "slice must be named"),
-    (lambda d: d.__setitem__("rows", ["upper", "none", "lower"]), "must be 2 or 3 distinct names"),
+    (lambda d: d.__setitem__("rows", ["upper", "middle", "middle"]), "must be 2 or 3 distinct names"),
     (lambda d: d.__setitem__("rows", ["upper", "alto", "lower"]), "alto"),
     (lambda d: d.pop("floor_exception"), "floor_exception"),
     (lambda d: d.__setitem__("population", 3), "population"),
@@ -413,22 +379,14 @@ def _set_floor(bar_set: int, table: str, row: str, value: object):
     (lambda d: d["movements"][0].__setitem__("movement", ["BWV", 861, 1]), "triple"),
     (lambda d: d["movements"][0].__setitem__("work", "BWV 999"), "work"),
     (lambda d: d["movements"][0]["rows"]["middle"].__setitem__("shape", "zigzag"), "shape"),
-    (lambda d: d["movements"][0]["rows"]["upper"].__setitem__("reach", [6.0, -5.0]), "ascend"),
     (lambda d: d["movements"][0]["rows"]["upper"].__setitem__("apex_frac", 1.2), "apex_frac"),
     (lambda d: d["movements"][0]["rows"]["lower"].__setitem__("home", float("nan")), "finite"),
     (lambda d: d["movements"][0]["rows"]["lower"].__setitem__("home_sd", True), "number"),
-    (lambda d: d["movements"][0].__setitem__("metre", "4-4"), "metre"),
-    (lambda d: d["movements"][0]["gap_q"].pop("outer"), "gap_q"),
-    (lambda d: d["movements"][0]["phi"].__setitem__("upper", {s: 0.5 for s in _STATES3}), "phi"),
-    (lambda d: d["movements"][0]["state_homes"]["middle"].__setitem__("upper+lower", 60.0), "state_homes"),
-    (lambda d: d["movements"][0]["state_bars"].__setitem__("none", -1), "count"),
+    (lambda d: d["movements"][0]["gap_q"].pop("middle_lower"), "gap_q"),
+    (lambda d: d["movements"][0]["gap_q"].__setitem__("upper_middle", [16.0, 8.0, 3.0]), "ascend"),
     (lambda d: d["seam_bounds"]["middle"]["entry"].__setitem__("p50", 1.0), "empty kind"),
     (lambda d: d["seam_bounds"]["middle"]["gather"].__setitem__("p99", None), "measured one all three"),
-    (_set_floor(0, "companion_runner", "upper", {"lower": 2.0}), "companion_runner"),
-    (_set_floor(1, "companion_companion", "middle", 3.0), "companion_companion"),
-    (lambda d: d.__setitem__("floors", _floors3(-1.0)), "floors"),
-    (lambda d: d["floors"].pop(register_frame_load.FLOOR_BAR_SETS[1]), "floors"),
-    (lambda d: d["floors"].__setitem__("some_other_bars", _floors3(1.0)), "floors"),
+    (lambda d: d["seam_bounds"].pop("middle"), "seam_bounds"),
     (lambda d: d.__setitem__("dispersion", {}), "dispersion"),
     (lambda d: d["dispersion"].__setitem__("home_alto", 0.5), "dispersion"),
     (lambda d: d["dispersion"].pop("opening_upper"), "dispersion"),
@@ -437,15 +395,13 @@ def _set_floor(bar_set: int, table: str, row: str, value: object):
     (lambda d: d["corpus_stamp"].__setitem__("db_label", ""), "db_label"),
     (lambda d: d["corpus_stamp"].__setitem__("derivations", "load@2.0.0@x"), "derivations"),
     (lambda d: d["corpus_stamp"].__setitem__("derivations", ["load@2.0.0@x", 7]), "derivations entries"),
-], ids=["unknown top key", "missing floors", "another schema", "null slice", "empty slice", "numeric slice",
-        "a reserved row name", "a row no entry carries", "under floor, no ruling",
+], ids=["unknown top key", "missing seam bounds", "another schema", "null slice", "empty slice", "numeric slice",
+        "a duplicate row name", "a row no entry carries", "under floor, no ruling",
         "population is not the entry count", "duplicated movement", "malformed triple", "work not the movement's",
-        "unknown shape", "descending reach", "apex outside the movement", "non-finite home",
-        "boolean for a number", "metre not n/d", "missing gap pair", "phi on an outer row",
-        "state outside the vocabulary", "negative bar count", "empty seam kind with quantiles",
-        "measured seam kind without quantiles", "runner floor for a non-adjacent companion",
-        "companion floor under an inner runner", "floors without their bar set", "missing floor bar set",
-        "unknown floor bar set", "empty dispersion", "unknown dispersion key", "missing dispersion key",
+        "unknown shape", "apex outside the movement", "non-finite home", "boolean for a number",
+        "missing gap pair", "descending gap", "empty seam kind with quantiles",
+        "measured seam kind without quantiles", "a row without its seam bounds", "empty dispersion",
+        "unknown dispersion key", "missing dispersion key",
         "non-numeric dispersion value", "stamp schema not a schema name", "empty stamp db_label",
         "stamp derivations not a list", "non-string derivation row"])
 def check_a_malformed_three_row_frame_is_refused_naming_the_key(mutate, fragment) -> None:
@@ -467,14 +423,34 @@ def _without(path: tuple, raw: dict) -> dict:
     return raw
 
 
-@pytest.mark.parametrize("path", [
-    ("floors",), ("movements", 0, "phi"), ("movements", 0, "metre"), ("movements", 0, "state_homes"),
-    ("movements", 0, "rows", "middle", "reach"), ("movements", 0, "rows", "upper", "bar_median_home"),
-    ("movements", 0, "gap_q", "outer"),
-], ids=lambda p: ".".join(str(k) for k in p))
-def check_a_three_row_artefact_missing_an_inner_field_is_refused(path) -> None:
+_SPLIT_FIELDS = [   # the S2 rank fields the parts core's K8 split out of the row schema, each stated back in
+    lambda d: d.update(floors={}), lambda d: d["movements"][0].update(metre="4/4"),
+    lambda d: d["movements"][0].update(phi={}), lambda d: d["movements"][0].update(state_bars={}),
+    lambda d: d["movements"][0].update(state_homes={}),
+    lambda d: d["movements"][0]["gap_q"].update(outer=[1.0, 2.0, 3.0]),
+    lambda d: d["movements"][0]["rows"]["lower"].update(bar_median_home=54.0),
+    lambda d: d["movements"][0]["rows"]["upper"].update(reach=[-5.0, 6.0]),
+]
+_SPLIT_IDS = ["floors", "entry metre", "entry phi", "entry state_bars", "entry state_homes", "outer gap",
+              "row bar_median_home", "row reach"]
+
+
+@pytest.mark.parametrize("stray", _SPLIT_FIELDS, ids=_SPLIT_IDS)
+def check_a_three_row_artefact_carrying_a_split_field_is_refused(stray) -> None:
+    """Must-reject (K8): the promoted 3-row artefact with any one of its split-off rank fields stated back in is
+    refused -- they live in the staged file, never beside the row schema."""
+    raw = _three_row()
+    register_frame_load.parse_register_frame(raw=copy.deepcopy(raw), source="3-row")
+    stray(raw)
     with pytest.raises(AssertionError, match="keys"):
-        register_frame_load.parse_register_frame(raw=_without(path, _three_row()), source="3-row")
+        register_frame_load.parse_register_frame(raw=raw, source="3-row")
+
+
+def check_a_three_row_artefact_missing_a_row_field_is_refused() -> None:
+    for path in (("movements", 0, "rows", "middle", "gather"), ("movements", 0, "gap_q", "upper_middle"),
+                 ("seam_bounds", "middle"), ("dispersion", "home_middle")):
+        with pytest.raises(AssertionError, match="keys"):
+            register_frame_load.parse_register_frame(raw=_without(path, _three_row()), source="3-row")
 
 
 def check_a_three_row_artefact_with_corpus_wide_seam_bounds_is_refused() -> None:
@@ -484,12 +460,8 @@ def check_a_three_row_artefact_with_corpus_wide_seam_bounds_is_refused() -> None
         register_frame_load.parse_register_frame(raw=raw, source="3-row, flat bounds")
 
 
-@pytest.mark.parametrize("stray", [
-    lambda d: d.update(floors={}), lambda d: d["movements"][0].update(metre="4/4"),
-    lambda d: d["movements"][0].update(phi={}), lambda d: d["movements"][0]["gap_q"].update(outer=[1.0, 2.0, 3.0]),
-    lambda d: d["movements"][0]["rows"]["lower"].update(bar_median_home=54.0),
-], ids=["floors", "entry metre", "entry phi", "outer gap", "row bar_median_home"])
-def check_a_two_row_artefact_with_an_inner_field_is_refused(tmp_path, monkeypatch, stray) -> None:
+@pytest.mark.parametrize("stray", _SPLIT_FIELDS, ids=_SPLIT_IDS)
+def check_a_two_row_artefact_with_a_split_field_is_refused(tmp_path, monkeypatch, stray) -> None:
     data = _valid()
     stray(data)
     _dump(tmp_path, monkeypatch, data)
@@ -531,19 +503,6 @@ def check_a_triple_that_disagrees_with_its_work_is_refused() -> None:
     raw["movements"][0]["work"] = "BWV 999"
     with pytest.raises(AssertionError, match="does not name movement"):
         register_frame_load.parse_register_frame(raw=raw, source="3-row, wrong work")
-
-
-def check_the_frame_refuses_an_inner_rank_that_is_not_framed_or_is_outer() -> None:
-    """RegisterFrame.inner (S1.0 C9): an inner rank is a framed, non-outer voice."""
-    inner_rank = InnerRank(phi={"top": 0.5}, reach=(-4.0, 6.0), adjacent_gap_q={"top_mid": (3.0, 6.0, 10.0)})
-    three = RegisterFrame(home={0: HomeBand(70.0, 2), 1: HomeBand(62.0, 2), 2: HomeBand(50.0, 2)},
-                          shape={0: "flat", 1: "flat", 2: "flat"}, opening={0: 0, 1: 0, 2: 0},
-                          apex=ApexSpan(bar_lo=1, bar_hi=8, midi_by_voice={0: 80, 1: 72, 2: 60}),
-                          gather=GatherSpec(bars_from_end=3, target_by_voice={0: 70, 1: 62, 2: 50}), home_shift=None)
-    assert dataclasses.replace(three, inner={1: inner_rank}).inner == {1: inner_rank}
-    for bad in ({0: inner_rank}, {2: inner_rank}, {5: inner_rank}):
-        with pytest.raises(AssertionError, match="inner ranks"):
-            dataclasses.replace(three, inner=bad)
 
 
 def check_the_contracted_axes_are_home_per_row_and_the_first_rows_apex_and_opening() -> None:

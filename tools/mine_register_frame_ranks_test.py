@@ -19,9 +19,11 @@ import mine_register_frame_ranks as mr  # noqa: E402
 import mine_register_m1 as M1  # noqa: E402
 import mine_register_m4 as M4  # noqa: E402
 import nvoice_corpus as nc  # noqa: E402
+import register_frame_ranks_load  # noqa: E402
 from planner import register_frame_load  # noqa: E402
-from planner.register_frame_load import FLOOR_BAR_SETS, REGISTER_FRAME_FILE, parse_register_frame  # noqa: E402
-from planner.register_rows_inner import STATE_MULTI, STATE_NONE  # noqa: E402
+from planner.register_frame_load import REGISTER_FRAME_FILE, parse_register_frame  # noqa: E402
+from register_frame_ranks_load import (FLOOR_BAR_SETS, STATE_MULTI, STATE_NONE, parse_frame_ranks,  # noqa: E402
+                                       require_joined)
 
 NAMES = ("top", "mid", "bass")
 ROWS = ("upper", "middle", "lower")      # the rows the promoted artefact writes each rank under (K7, ROW_OF_RANK)
@@ -204,37 +206,61 @@ def _reading(bar_set: str, runner_top_mid: float) -> mr.FloorReading:
                                              "bass": {"mid": 2.0}}, bars={})
 
 
+_STAMP = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]}
+
+
 def _text(frames: list[mr.PieceFrame]) -> str:
+    """The PROMOTED artefact's emission (the row schema)."""
     tallies = {n: M4.SeamTally() for n in NAMES}
     for n in NAMES:
         tallies[n].moves["continuation"] += [1.0, 2.0, 3.0]
+    return mr.artefact_text(frames=frames, names=NAMES, stamp=_STAMP, db_label="canonical.db", tallies=tallies)
+
+
+def _ranks_text(frames: list[mr.PieceFrame]) -> str:
+    """The STAGED rank fields' emission (the parts core's K8)."""
     readings = (_reading(FLOOR_BAR_SETS[0], -1.0), _reading(FLOOR_BAR_SETS[1], 0.0))
-    stamp = {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]}
-    return mr.artefact_text(frames=frames, names=NAMES, stamp=stamp, db_label="canonical.db", tallies=tallies,
-                            readings=readings)
+    return mr.ranks_text(frames=frames, names=NAMES, stamp=_STAMP, db_label="canonical.db", readings=readings)
 
 
 def check_the_emitted_frame_reads_back_through_the_loader() -> None:
     """The emission reads back through PRODUCTION's loader (planner.register_frame_load), the one reader of the
-    promoted artefact since the S0 reader retired into it (S2.2). It is written by ROW (K7): each rank, runner
-    state, seam-bound table and floor under its row, the first row (upper, the top rank) carrying the apex."""
+    promoted artefact since the S0 reader retired into it (S2.2). It is written by ROW (K7): each rank and seam-bound
+    table under its row, the first row (upper, the top rank) carrying the apex -- and since K8 the row schema only:
+    an adjacent gap per row pair, no rank field."""
     frame = parse_register_frame(raw=yaml.safe_load(_text(_frames())), source="emitted")
     assert frame.population == 3 and frame.floor_exception == mr.FLOOR_EXCEPTION_3V
     assert frame.slice_name == mr.SLICE_3V and frame.rows == ROWS and frame.apex_row == "upper"
     assert frame.movements[1].movement == ("BWV", "863", 1) and frame.movements[1].movement_id is None
-    assert frame.movements[0].phi["middle"]["upper"] == pytest.approx(12 / 25)   # runner bar median 73 (72/73/74 by 6/5/5), mid 60, bass 48
-    assert set(frame.movements[0].state_bars) == set(ROWS) | {STATE_NONE, STATE_MULTI}
-    assert set(frame.movements[0].gap_q) == {"upper_middle", "middle_lower", "outer"}
+    assert set(frame.movements[0].gap_q) == {"upper_middle", "middle_lower"}
     assert frame.row_seam_bounds["lower"]["entry"].n == 0
-    assert frame.floors[FLOOR_BAR_SETS[0]].companion_runner["upper"]["middle"] == -1.0
-    assert frame.floors[FLOOR_BAR_SETS[1]].companion_runner["upper"]["middle"] == 0.0
-    assert set(frame.floors[FLOOR_BAR_SETS[0]].companion_companion) == {"upper", "lower"}
+
+
+def check_the_emitted_rank_fields_read_back_joined_to_the_emitted_frame() -> None:
+    """The staged emission (K8) reads back through its tools-side reader, JOINED to the promoted emission of the same
+    run (one stamp, slice, rows and movement list), each rank field under its row, the floors by bar set."""
+    frame = parse_register_frame(raw=yaml.safe_load(_text(_frames())), source="emitted")
+    ranks = parse_frame_ranks(raw=yaml.safe_load(_ranks_text(_frames())), source="emitted ranks")
+    require_joined(ranks=ranks, frame=frame, source="emitted ranks")
+    assert ranks.movements[0].phi["middle"]["upper"] == pytest.approx(12 / 25)   # runner bar median 73 (72/73/74 by 6/5/5), mid 60, bass 48
+    assert set(ranks.movements[0].state_bars) == set(ROWS) | {STATE_NONE, STATE_MULTI}
+    assert ranks.movements[0].outer_gap_q == (12.0, 19.0, 28.0) and ranks.movements[0].metre == "4/4"
+    assert ranks.movements[0].rows["middle"].reach == (-5.0, 6.0)
+    assert ranks.floors[FLOOR_BAR_SETS[0]].companion_runner["upper"]["middle"] == -1.0
+    assert ranks.floors[FLOOR_BAR_SETS[1]].companion_runner["upper"]["middle"] == 0.0
+    assert set(ranks.floors[FLOOR_BAR_SETS[0]].companion_companion) == {"upper", "lower"}
 
 
 def check_the_emission_refuses_a_non_finite_value() -> None:
     frames = _frames()
     bad = frames[0].ranks[0]
     frames[0] = mr.PieceFrame(**{**frames[0].__dict__, "ranks": (mr.RankRow(**{**bad.__dict__, "bar_median_home": math.inf}),)
+                                 + frames[0].ranks[1:]})
+    with pytest.raises(AssertionError, match="finite"):
+        _ranks_text(frames)
+    frames = _frames()
+    bad = frames[0].ranks[0]
+    frames[0] = mr.PieceFrame(**{**frames[0].__dict__, "ranks": (mr.RankRow(**{**bad.__dict__, "gather": math.nan}),)
                                  + frames[0].ranks[1:]})
     with pytest.raises(AssertionError, match="finite"):
         _text(frames)
@@ -297,18 +323,36 @@ def check_the_emitted_frame_under_three_rows_is_refused_by_its_own_reader() -> N
 
 def check_the_emitted_header_names_the_production_reader_and_the_r7_ruling() -> None:
     """The promoted artefact's header is GENERATED (never hand-edited): it names the loader that reads it and the
-    R7 ruling its floors are read under, and no longer the retired S0 reader."""
+    R7 ruling its promotion stood under, the K8 split and where the rank fields went -- and no tools-side reader,
+    since production reads it alone."""
     header = [line for line in _text(_frames()).splitlines() if line.startswith("#")]
     assert any("planner/register_frame_load" in line and "R7 ruled (b)" in line for line in header)
+    assert any("K8" in line and "frame_ranks_3v/register_frame_ranks.yaml" in line for line in header)
     assert not any("register_frame_ranks_load" in line for line in header)
 
 
+def check_the_emitted_rank_fields_header_names_its_reader_the_split_and_the_r7_ruling() -> None:
+    """The staged file's header is GENERATED too: the K8 split it came from, the tools-side reader that is its only
+    reader (production never reads it), and the R7 ruling its floors are read under."""
+    header = [line for line in _ranks_text(_frames()).splitlines() if line.startswith("#")]
+    assert any("K8" in line and "tools/register_frame_ranks_load.py" in line and "R7 ruled (b)" in line
+               for line in header)
+    assert any("Production never reads this file" in line for line in header)
+
+
 def check_the_promoted_artefact_is_where_production_reads_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The miner writes the 3-rank artefact where `load_register_frame(slice_name=SLICE_3V)` reads it. Both anchors
-    are moved to one tmp tree, so a promoted path that is not production's own fails to load."""
+    """The miner writes the 3-rank artefact where `load_register_frame(slice_name=SLICE_3V)` reads it, and its staged
+    rank fields where `load_frame_ranks` reads them, in the 3-voice run's own topic beside its report (K8). The
+    anchors are moved to one tmp tree, so a path that is not its reader's own fails to load."""
+    assert mr.ranks_artefact().parent == nc.staged_dir(mr.TOPIC_BY_VOICES[3])
     monkeypatch.setattr(mr, "mined_dir", lambda name: tmp_path / name)
     monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
+    monkeypatch.setattr(register_frame_ranks_load, "staged_dir", lambda topic: tmp_path / "nvoice" / topic)
     path = mr.promoted_artefact()
     path.parent.mkdir(parents=True)
     path.write_text(_text(_frames()), encoding="utf-8")
-    assert register_frame_load.load_register_frame(slice_name=mr.SLICE_3V).population == 3
+    ranks = mr.ranks_artefact()
+    ranks.parent.mkdir(parents=True)
+    ranks.write_text(_ranks_text(_frames()), encoding="utf-8")
+    frame = register_frame_load.load_register_frame(slice_name=mr.SLICE_3V)
+    assert frame.population == 3 and len(register_frame_ranks_load.load_frame_ranks(frame=frame).movements) == 3

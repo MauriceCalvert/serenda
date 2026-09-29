@@ -32,9 +32,9 @@ WHAT IT CALLS (production, never restated):
     drawable cell with no seatable final at (model, tonic), where production's draw would assert;
   * `playability.playability_body_reach.body_can_hold` -- holdability, on the harpsichord's own reach model
     (`data/instruments/harpsichord.yaml`: RH [53,89] / LH [29,65], <= 3 notes a hand), its span replaced by
-    R8's 12 (`common.constants_texture.R8_HAND_SPAN`, read through production's
-    `playability.playability_inner_seat.inner_seat_reach`; the file's own 10 is reported beside it, and a
-    range-free span-12 model separates a stretch failure from a compass one);
+    R8's 12 (`common.constants_texture.R8_HAND_SPAN`, handed to production's
+    `playability.playability_body_reach.body_reach` since the parts core's K8; the file's own 10 is reported
+    beside it, and a range-free span-12 model separates a stretch failure from a compass one);
   * `tools/extract_bach_finals.movement_gesture` -- content resolution of a vocabulary entry to a live movement.
 
 WHAT IT PORTS (not in production; named): the gathered N-line whole-gesture shift of sec 4.9 --
@@ -50,10 +50,11 @@ not the 14 of fig3):
   * `fig13_ranks` (PRIMARY at three ranks): the promoted rank frame `data/mined/preludes_3v/register_frame.yaml`
     (S2.2), read through production's `planner.register_frame_load`, into which the S0 reader retired, each rank
     under its ROW since the parts core's K7 (`frame_ranks`, `common.constants_rank.ROW_OF_RANK`) -- homes
-    are its per-rank `bar_median_home` movement p50, and `gather_pNN` adds THAT RANK's own mined `gather` at
-    movement quantile NN, over the movements that STATE one (a null the loader imputes to 0.0 is named in
-    `VoiceParams.imputed` and never read as a measured 0.0). Three ranks only: no 4-rank frame is mined, so this
-    source is absent at 4 voices.
+    are its per-rank `bar_median_home` movement p50, a staged rank field since the parts core's K8 (read joined
+    to the frame through `register_frame_ranks_load`, values unchanged), and `gather_pNN` adds THAT RANK's own
+    mined `gather` at movement quantile NN, over the movements that STATE one (a null the loader imputes to 0.0
+    is named in `VoiceParams.imputed` and never read as a measured 0.0). Three ranks only: no 4-rank frame is
+    mined, so this source is absent at 4 voices.
   * `stated_2rank_gather` (the reading staged before, and the only one at four ranks): sec 3.2's per-piece homes
     72.75 / 65.75 / 54 (fig14) and sec 3.3's trusted-94 bar-median p50 73 / 66.5 / 59 / 49.5, plus the
     PRE-REBUILD 2-rank genre gather (`data/mined/<register_slice>/register_frame.yaml`, whose corpus stamp and
@@ -153,10 +154,10 @@ from common.constants_texture import R8_HAND_SPAN
 from mine_register_frame_ranks import SLICE_3V, promoted_artefact
 from planner.register_frame_load import REGISTER_FRAME_FILE, RegisterArtefact, load_register_frame
 from planner.register_rank_rows import VoiceParams
-from playability.playability_inner_seat import inner_seat_reach
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
-from playability.playability_body_reach import body_can_hold
+from playability.playability_body_reach import body_can_hold, body_reach
+from register_frame_ranks_load import FrameRanks, load_frame_ranks
 
 SCHEMA = "nvoice_finals_census/3"
 TOPIC = "finals_census"
@@ -304,7 +305,7 @@ RESTAGE_NOTES: tuple[str, ...] = (
     "triple), read through production's planner.register_frame_load, into which the S0 reader retired. That loader "
     "imputes a null gather to 0.0 and names it in VoiceParams.imputed, so the rank's gather targets are still read "
     "over the movements that state one. The ruled span is common.constants_texture.R8_HAND_SPAN, and the "
-    f"{HOLD_R8} model is production's playability_inner_seat.inner_seat_reach itself (`hands.span_source` says so). "
+    f"{HOLD_R8} model is production's playability_body_reach.body_reach itself (`hands.span_source` says so). "
     "What moved: targets.sources.fig13_ranks.artefact (path, sha256, corpus stamp), `hands.span_source`, the code "
     "state and the corpus stamps. Two pins moved for different reasons. The stated 2-rank frame "
     "(data/mined/preludes/register_frame.yaml) CHANGED CONTENT after the last finals stage (756d1b072): S1.0 C9 "
@@ -624,16 +625,17 @@ def keyboard_reach(instruments_dir: Path = INSTRUMENTS_DIR) -> InstrumentReach:
 
 
 def hold_models(reach: InstrumentReach) -> dict[str, InstrumentReach]:
-    """The three holdability models over the keyboard *reach* (`keyboard_reach`): HOLD_R8 is the inner seat's own
-    reach, read from production (`playability_inner_seat.inner_seat_reach`, the one the plan's A4 row and the seat
-    census read), never rebuilt here; HOLD_UNRANGED is that reach with every hand's range lifted to all of MIDI, which
-    separates a stretch failure from a compass one; HOLD_FILE is *reach* itself, the file's own span."""
-    inner = inner_seat_reach(instrument=DRAW_KEYBOARD)
-    assert [(a.name, a.lo, a.hi) for a in inner.actuators] == [(a.name, a.lo, a.hi) for a in reach.actuators], (
-        f"hold_models: the inner seat's {DRAW_KEYBOARD} hands {[(a.name, a.lo, a.hi) for a in inner.actuators]} "
+    """The three holdability models over the keyboard *reach* (`keyboard_reach`): HOLD_R8 is the keyboard's body
+    reach at R8's span, read from production (`playability_body_reach.body_reach` at `R8_HAND_SPAN`, the reach the
+    seat census reads too; the S2 `inner_seat_reach` until the parts core's K8), never rebuilt here; HOLD_UNRANGED
+    is that reach with every hand's range lifted to all of MIDI, which separates a stretch failure from a compass
+    one; HOLD_FILE is *reach* itself, the file's own span."""
+    r8 = body_reach(instrument=DRAW_KEYBOARD, hand_span=R8_HAND_SPAN)
+    assert [(a.name, a.lo, a.hi) for a in r8.actuators] == [(a.name, a.lo, a.hi) for a in reach.actuators], (
+        f"hold_models: the R8 body reach's {DRAW_KEYBOARD} hands {[(a.name, a.lo, a.hi) for a in r8.actuators]} "
         f"are not the census reach's {[(a.name, a.lo, a.hi) for a in reach.actuators]}; hold one keyboard")
-    unranged = tuple(dataclasses.replace(a, lo=MIDI_LO, hi=MIDI_HI) for a in inner.actuators)
-    return {HOLD_R8: inner, HOLD_UNRANGED: dataclasses.replace(inner, actuators=unranged), HOLD_FILE: reach}
+    unranged = tuple(dataclasses.replace(a, lo=MIDI_LO, hi=MIDI_HI) for a in r8.actuators)
+    return {HOLD_R8: r8, HOLD_UNRANGED: dataclasses.replace(r8, actuators=unranged), HOLD_FILE: reach}
 
 
 def rank_compasses(voices: int, reach: InstrumentReach, model: str) -> tuple[tuple[int, int], ...]:
@@ -796,12 +798,6 @@ def _states_gather(params: VoiceParams) -> bool:
     return GATHER_FIELD not in params.imputed
 
 
-def _bar_median_home(params: VoiceParams, rank: str) -> float:
-    assert params.bar_median_home is not None, (
-        f"rank {rank}: no bar_median_home -- a rank frame states one per rank from three ranks (register_rank_rows)")
-    return params.bar_median_home
-
-
 def frame_ranks(frame: RegisterArtefact) -> tuple[str, ...]:
     """The census ranks a rank frame states, top down. The frame is keyed by ROW since the parts core's K7, each rank
     written under its row (`common.constants_rank.ROW_OF_RANK`) in register order; a frame whose rows are anything
@@ -813,17 +809,19 @@ def frame_ranks(frame: RegisterArtefact) -> tuple[str, ...]:
     return ranks
 
 
-def rank_frame_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
-    """The fig13 rank frame's OWN per-rank homes (`bar_median_home` movement p50) and per-rank mined `gather`,
-    read over the movements that STATE a gather: a null the loader imputed (`VoiceParams.imputed`) is not a
-    measured 0.0. PRIMARY wherever it states the ranks: Q4's population is fig13, not fig3's 14. Each rank is read
+def rank_frame_target_sets(frame: RegisterArtefact,
+                           rank_fields: FrameRanks) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
+    """The fig13 rank frame's OWN per-rank homes (`bar_median_home` movement p50, a staged rank field since the
+    parts core's K8: *rank_fields*, `register_frame_ranks_load`'s reading joined to *frame*) and per-rank mined
+    `gather`, read over the movements that STATE a gather: a null the loader imputed (`VoiceParams.imputed`) is not
+    a measured 0.0. PRIMARY wherever it states the ranks: Q4's population is fig13, not fig3's 14. Each rank is read
     under its row (`frame_ranks`); the record keeps the rank words."""
     voices = len(frame.rows)
     assert voices in SEATED_VOICE_COUNTS, f"{frame.slice_name}: a {voices}-row frame seats no census voice count"
     ranks = frame_ranks(frame)
     params = [[m.params[ROW_OF_RANK[r]] for m in frame.movements] for r in ranks]    # [rank][movement]
-    homes = tuple(nearest_rank_quantile([(_bar_median_home(p, r), 1.0) for p in by_movement], HOME_QUANTILE)
-                  for r, by_movement in zip(ranks, params))
+    homes = tuple(nearest_rank_quantile([(m.rows[ROW_OF_RANK[r]].bar_median_home, 1.0) for m in rank_fields.movements],
+                                        HOME_QUANTILE) for r in ranks)
     gathers = [gather_quantiles([(p.gather, 1.0) for p in by_movement if _states_gather(p)],
                                 source=f"{frame.slice_name} rank {r} gather") for r, by_movement in zip(ranks, params)]
     stated = [sum(1 for p in by_movement if _states_gather(p)) for by_movement in params]
@@ -842,12 +840,12 @@ def rank_frame_target_sets(frame: RegisterArtefact) -> tuple[dict[int, dict[str,
     return {voices: out}, record
 
 
-def target_sets(*, frame: RegisterArtefact, frame_path: Path, rank_frame: RegisterArtefact,
+def target_sets(*, frame: RegisterArtefact, frame_path: Path, rank_frame: RegisterArtefact, rank_fields: FrameRanks,
                 rank_path: Path) -> tuple[dict[int, dict[str, tuple[int, ...]]], dict[str, object]]:
     """{voices: {`source:set`: per-rank target}} over both sources, and the record of where each came from --
     each source's artefact path, sha256 and own corpus stamp, so a reader can date the evidence it reads."""
     stated, stated_record = stated_target_sets(frame)
-    fig13, fig13_record = rank_frame_target_sets(rank_frame)
+    fig13, fig13_record = rank_frame_target_sets(rank_frame, rank_fields)
     stated_record["artefact"] = artefact_stamp(frame_path, frame.corpus)
     fig13_record["artefact"] = artefact_stamp(rank_path, rank_frame.corpus)
     sets = {v: {qualified(TARGET_SOURCE_STATED, k): t for k, t in stated[v].items()} for v in SEATED_VOICE_COUNTS}
@@ -1138,7 +1136,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
     rank_frame = load_register_frame(slice_name=SLICE_3V)
     models = hold_models(reach)
     targets, target_record = target_sets(frame=frame, frame_path=frame_path, rank_frame=rank_frame,
-                                         rank_path=rank_path)
+                                         rank_fields=load_frame_ranks(frame=rank_frame), rank_path=rank_path)
     sources = {v: sorted({name.split(TARGET_SOURCE_SEPARATOR)[0] for name in targets[v]}) for v in SEATED_VOICE_COUNTS}
     seatings = {d.cell: seatings_for(d, targets=targets[d.cell.voices], reach=reach, models=models)
                 for d in all_draws if d.drawable and d.cell.voices in SEATED_VOICE_COUNTS}
@@ -1171,7 +1169,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
                   "max_per_hand": MAX_PER_HAND,
                   "span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not this file's own "
                                   "span; stated once, in production, as common.constants_texture.R8_HAND_SPAN, "
-                                  "the span playability.playability_inner_seat.inner_seat_reach gives the plan's "
+                                  "the span playability.playability_body_reach.body_reach gives the plan's "
                                   f"A4 row, the N=3 seat census and this census's {HOLD_R8} model"),
                   "models": {HOLD_R8: f"ranged, span {R8_HAND_SPAN} (R8)",
                              HOLD_UNRANGED: f"span {R8_HAND_SPAN}, no range",
