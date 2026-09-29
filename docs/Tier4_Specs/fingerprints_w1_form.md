@@ -884,6 +884,33 @@ sixteenth off the beat ("the ear loses the barline"). Two further rulings follow
   drawn panel fits beside the pile. The optimistic seat is the draw's standing behaviour, older
   than this work; making it read the drawn spans would move the quotas of most pieces, so it is
   recorded here and not changed.
+- **The bar-2 countersubject, fixed 2026-09-29** (recorded here with D/37's other faults). Against the tonal answer
+  (A A D D F# F# C# C# | C# A, the subject's A A answered at the fourth) the countersubject B G F# D F# B -- a third
+  down then a step, at every subject statement -- sounded F#5 C5 C#5 A4 C#5 F#5: each note took the answer's step at
+  its ONSET, and the G, attacked on the half-beat under the mutated A but held through beat 2 against the unmutated
+  F#3, took the exact fourth, C natural (a V7/IV), reached by the tritone F#-C and left by the chromatic C-C#. Now a
+  note takes the fourth only when attacked under a fourth run AND stressed there (its metrically strongest sounding
+  point); every other note takes the fifth (`counterpoint.answer_countersubject`). Bar 2 is F#5 D5 C#5 A4 C#5 F#5.
+  The rule moves a note only OUT of the fourth: a first build that also pulled a note attacked at the fifth INTO the
+  fourth gave invention A/1013 an `unwarranted_chromatic` (D natural in an E-major slot -- the planner keys harmony at
+  the onset, #0436), and was withdrawn at that follow-on fault. Bach, read 2026-09-29 over the 24 tonal answers of the
+  inventions, sinfonias and WTC fugues: the nearest case, BWV 847 (a one-eighth mid-subject run), keeps its
+  countersubject at the fifth in both later statements; his one regular note held across a run's edge (BWV 863) takes
+  the prevailing step; under a fourth run his line sounds none of 68 notes outside both keys and crosses the 35 step
+  changes by no chromatic semitone and no tritone. Cost, measured on the committed frames (the gate unchanged): the
+  duetto frame's second entry moves in 93 of its 366 tonal rows and 7 more rows are refused as not answer-clean (the
+  line frame: 5 of 322, none refused; the 2-bar frames 200 of 365 / 15 and 22 of 332 / 1). Over duetti and inventions
+  1000-1019 and D/37, three pieces move: D/37 and duetto D/1016 one note each (both a C natural become D), and duetto
+  D/1012 redraws its subject (`prize_C_40_166` is refused), 0 errors. The operator approved D/37 with the fix
+  (2026-09-29; he stopped the blind Bob read and released it himself). **Left, measured, for a ruling:** a note wholly
+  under a fourth run still takes the EXACT fourth (#0436), which above a major subdominant is the lowered seventh (in
+  minor the lowered second or raised third), a note Bach never sounds there; the duetto frame still carries such a
+  note in 13 tonal rows (24 before) and a transport-made augmented or diminished interval in 50 (53 before). Two ways
+  to close them were built in simulation and set aside: spelling the note as the home key's own fourth (keeps the 3rd
+  a 3rd, but amends #0436's ruled exactness for rows no listener has named) and trying the fourth, then the fifth (a
+  fallback, forbidden). **Still open at 24-25:** the F#5-C5 tritone there is a different root -- the episode of bars
+  23-24 has no free tail, so its last certified arpeggio ends on the figure's top (F#5) rather than walking into the
+  countersubject's opening C5 (#0435 directs only a free tail at the next entry's first pitch).
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

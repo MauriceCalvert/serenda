@@ -151,6 +151,7 @@ Return `(degrees, durations, pitch_levels)` for the given material.
 | `subject` | pair.subject_degrees | pair.subject_durations | pair.subject_pitch_levels |
 | `answer` | pair.answer_degrees | pair.answer_durations | `answer_pitch_levels(...)` via `second_entry(pair)` (the subject's contour moved; never rebuilt from degrees) |
 | `counter_subject` | pair.cs1_degrees | pair.cs1_durations | pair.cs1_pitch_levels |
+| `counter_subject_with_answer` | `second_entry(pair)`: cs1 transposed with the answer | pair.cs1_durations | the countersubject's contour moved by its per-note step: the fifth, or the fourth where a tonal answer's fourth run holds the note at its attack and its strongest point (`counterpoint.answer_countersubject`) |
 | `subject_inverted` | `melodic_inversion(...)` degrees | pair.subject_durations | the subject's own levels negated (`melodic_inversion`) |
 | `silent` | `[]` | `[]` | `[]` |
 

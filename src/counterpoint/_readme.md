@@ -70,6 +70,8 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   `cs_build_envelope.py`, `cs_build_clash.py`, `cs_build_motion.py`, `cs_build_draw.py`,
   `cs_build_table.py`, `cs_build_line.py` and `cs_build_pairs.py`.
 - `answer.py`, `answer_transposition.py` — the tonal / real / octave answer and its accidentals.
+- `answer_countersubject.py` — the step each countersubject note takes against a tonal answer: the fourth
+  only where a fourth run holds it at its attack and its metrically strongest point, else the fifth.
 - `inversion_counter.py` — the free counter-line an inversion entry sets against the inverted
   subject (#0368).
 

@@ -151,9 +151,9 @@ def answer_steps(
 ) -> list[int]:
     """The per-note diatonic transposition the answer applies to each subject note. Real: a
     uniform fifth (_TONIC_STEP) on every note. Tonal: the fourth on the head's structural
-    dominant (`tonal_notes`), the real fifth everywhere else -- the exact shift a co-sounding
-    countersubject must be transported by to keep its verticals against the answer
-    (answer_shift_map / transport_line)."""
+    dominant (`tonal_notes`), the real fifth everywhere else -- the shift a co-sounding
+    countersubject is transported by to keep its verticals against the answer, save where that
+    breaks its line (answer_shift_map; counterpoint.answer_countersubject)."""
     if answer_type == "real":
         return [_TONIC_STEP] * len(subject_degrees)
     assert answer_type == "tonal", f"answer_steps needs real|tonal, got {answer_type!r}"
@@ -166,9 +166,10 @@ def answer_shift_map(
     subject_durations: list[Fraction], shifts_per_note: list[int],
 ) -> list[tuple[Fraction, Fraction, int]]:
     """The per-onset-window diatonic shift that forms the answer: the subject note sounding in
-    [onset_lo, onset_hi) is transposed by `shift`. A co-sounding countersubject note is
-    transported by the shift of the window its onset falls in (transport_line), so its
-    verticals against the ANSWER match its certified verticals against the subject."""
+    [onset_lo, onset_hi) is transposed by `shift`. A co-sounding countersubject note takes the
+    shift of the window its onset falls in, keeping its certified vertical against the note it is
+    attacked with, save where a fourth run's block would break its line
+    (`counterpoint.answer_countersubject.countersubject_steps`)."""
     assert len(subject_durations) == len(shifts_per_note), (
         f"subject durations ({len(subject_durations)}) and shifts ({len(shifts_per_note)}) "
         f"must be parallel")
@@ -190,34 +191,28 @@ def shift_at(onset: Fraction, shift_map: list[tuple[Fraction, Fraction, int]]) -
 
 
 def transport_line(
-    degrees: list[int], durations: list[Fraction], pitch_levels: list[int],
-    shift_map: list[tuple[Fraction, Fraction, int]],
+    degrees: list[int], durations: list[Fraction], pitch_levels: list[int], steps: list[int],
 ) -> tuple[list[int], list[Fraction], list[int]]:
     """Transport a line (the countersubject) so it sounds against the ANSWER instead of the
-    subject: each note is transposed by the diatonic shift of the subject-note window its onset
-    falls in. The transposition is carried in the PITCH LEVELS (the absolute contour the
-    renderers add to the opening anchor, theory.degrees_to_midi_with_octave: pos = anchor +
-    pl) -- NOT in the degrees, whose wrap to 1-7 would lose the octave and desync the line from
-    the answer. The OPENING degree is therefore left as the anchor and the degrees pass through
-    unchanged (the renderer reads only degrees[0] for the anchor and the pitch levels for the
-    contour); durations pass through. Under a REAL answer (a uniform fifth) this is a uniform
-    transposition that reproduces the certified verticals; a TONAL answer's head takes the
-    boundary shift, the rest the fifth.
+    subject: each note is transposed by its own diatonic step (*steps*, one per note -- which
+    step each note takes is `counterpoint.answer_countersubject.countersubject_steps`'). The
+    transposition is carried in the PITCH LEVELS (the absolute contour the renderers add to the
+    opening anchor, theory.degrees_to_midi_with_octave: pos = anchor + pl) -- NOT in the degrees,
+    whose wrap to 1-7 would lose the octave and desync the line from the answer. Durations pass
+    through. Under a REAL answer (a uniform fifth) this is a uniform transposition that
+    reproduces the certified verticals.
 
     Represented the way answer_pitch_levels represents the answer (each note's upward step in
     [0, 6], normalised to the first; #0436 made the two agree), so the two are consistent:
     the degrees WRAP 1-7 to the transposed degree (the renderer's opening anchor), and the
-    pitch levels stay RELATIVE to the first note (pl[0] = 0) but carry each note's shift MINUS
-    the first note's shift -- the octave rides in the wrapped opening degree + the renderer's
+    pitch levels stay RELATIVE to the first note (pl[0] = 0) but carry each note's step MINUS
+    the first note's step -- the octave rides in the wrapped opening degree + the renderer's
     opening octave, and degrees_to_midi_with_octave stays self-consistent (degree == position
-    mod 7). For a uniform shift the pitch-level contour is unchanged (== the original)."""
-    shift0: int = shift_at(onset=Fraction(0), shift_map=shift_map)
-    out_degrees: list[int] = []
-    out_levels: list[int] = []
-    t: Fraction = Fraction(0)
-    for deg, dur, pl in zip(degrees, durations, pitch_levels):
-        shift: int = shift_at(onset=t, shift_map=shift_map)
-        out_degrees.append(((deg - 1 + shift) % 7) + 1)
-        out_levels.append(pl + shift - shift0)
-        t += dur
+    mod 7). For a uniform step the pitch-level contour is unchanged (== the original)."""
+    assert len(degrees) == len(durations) == len(pitch_levels) == len(steps), (
+        f"a line of {len(degrees)} degrees, {len(durations)} durations, {len(pitch_levels)} levels "
+        f"and {len(steps)} steps cannot be transported")
+    out_degrees: list[int] = [((deg - 1 + step) % 7) + 1  # lawcheck: L028 diatonic-degree wrap (scale steps)
+                              for deg, step in zip(degrees, steps)]
+    out_levels: list[int] = [pl + step - steps[0] for pl, step in zip(pitch_levels, steps)]
     return out_degrees, list(durations), out_levels

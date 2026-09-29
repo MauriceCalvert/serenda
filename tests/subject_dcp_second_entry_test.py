@@ -12,7 +12,6 @@ from fractions import Fraction
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_pair
 from counterpoint.answer import (
-    answer_shift_map,
     answer_steps,
     derive_answer_type,
     generate_answer,
@@ -57,7 +56,7 @@ def check_real_answer_transport_is_uniform() -> None:
     q = [Fraction(1, 4)] * 7
     steps = answer_steps(subject, [0, 2, 4, 3, 2, 1, 0], "real", 2)
     assert steps == [4] * 7, steps
-    _deg, _dur, pl = transport_line(cs, q, [c - cs[0] for c in cs], answer_shift_map(q, steps))
+    _deg, _dur, pl = transport_line(cs, q, [c - cs[0] for c in cs], steps)
     assert pl == [c - cs[0] for c in cs], "a uniform shift leaves the contour unchanged"
 
 

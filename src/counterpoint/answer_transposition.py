@@ -9,12 +9,15 @@ home key's scale -- the former rule, which dropped every alteration -- appears o
 diatonic FIFTH (counterpoint.answer's step 4) sounds 7 semitones higher, by a FOURTH (step 3) 5, at the octave 0, and
 the alteration against the home scale is whatever makes that exact. One rule serves the answer itself and the
 countersubject transported to sound against it (counterpoint.answer.transport_line), so the two stay in one key.
+Which step each countersubject note takes is `counterpoint.answer_countersubject`'s: the answer's step where the
+metre stresses the note (D/37, 2026-09-29).
 """
 from fractions import Fraction
 
 from common.constants import ANSWER_FIFTH_STEP, ANSWER_FOURTH_STEP, ANSWER_STEP_SEMITONES
 from common.domain import GeneratedSubjectPair
-from counterpoint.answer import answer_shift_map, answer_steps, shift_at, transport_line
+from counterpoint.answer import answer_shift_map, answer_steps, transport_line
+from counterpoint.answer_countersubject import countersubject_steps
 from theory.harmony import answer_pitch_levels
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 
@@ -78,11 +81,11 @@ def second_entry(pair: GeneratedSubjectPair) -> tuple[Line, Line]:
     if steps is None:
         return answer, (list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels),
                         list(pair.cs1_alteration) if pair.cs1_alteration is not None else None)
-    shift_map = answer_shift_map(list(pair.subject_durations), steps)
+    cs_steps: list[int] = countersubject_steps(durations=list(pair.cs1_durations),
+                                               shift_map=answer_shift_map(list(pair.subject_durations), steps),
+                                               metre=tuple(pair.metre))
     t_deg, t_dur, t_pl = transport_line(list(pair.cs1_degrees), list(pair.cs1_durations),
-                                        list(pair.cs1_pitch_levels), shift_map)
-    onsets: list[Fraction] = [sum(pair.cs1_durations[:i], Fraction(0)) for i in range(len(pair.cs1_durations))]
-    cs_steps: list[int] = [shift_at(onset=onset, shift_map=shift_map) for onset in onsets]
+                                        list(pair.cs1_pitch_levels), cs_steps)
     alteration = exact_alterations(degrees=list(pair.cs1_degrees), pitch_levels=list(pair.cs1_pitch_levels),
                                    alterations=pair.cs1_alteration, steps=cs_steps, key=pair.home_key)
     return answer, (t_deg, t_dur, t_pl, alteration)
