@@ -32,11 +32,12 @@ Fail-OPEN, by construction (no try/except, L001): an empty payload passes; an
 unparseable or non-object payload, a `.git` or `commondir` it cannot read, or a path the
 OS cannot resolve makes Python exit 1, which Claude Code treats as a NON-blocking error
 surfaced to the model -- a broken guard must not brick a session. Only the hazard case
-(a readable payload naming a main-checkout path) fails closed. ONE exception lies outside
-this file: the hook command runs this script from `$CLAUDE_PROJECT_DIR`, and if that
-checkout has no such file, `python` itself exits 2, which Claude Code reads as a BLOCK
-of every edit. stderr is the hook contract (it is surfaced to the model), so the IO edge
-writes there, not via logging.
+(a readable payload naming a main-checkout path) fails closed. The hook command in
+`.claude/settings.json` keeps a MISSING script fail-open too: it runs this file from
+`$CLAUDE_PROJECT_DIR` only when the file exists, and otherwise prints "worktree-edit guard
+not run" and exits 1 (bare `python` on an absent file would exit 2, a BLOCK of every edit).
+stderr is the hook contract (it is surfaced to the model), so the IO edge writes there,
+not via logging.
 """
 import json
 import os

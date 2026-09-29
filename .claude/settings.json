@@ -8,7 +8,7 @@
             "type": "command",
             "shell": "bash",
             "statusMessage": "Guarding against shared main-checkout edits",
-            "command": "python \"$CLAUDE_PROJECT_DIR/workflow/tools/guard_worktree_edit.py\""
+            "command": "f=\"$CLAUDE_PROJECT_DIR/workflow/tools/guard_worktree_edit.py\"; [ -f \"$f\" ] || { echo \"worktree-edit guard not run: $f is missing\" >&2; exit 1; }; python \"$f\""
           }
         ]
       }
