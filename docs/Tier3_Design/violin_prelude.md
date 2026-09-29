@@ -3,8 +3,9 @@
 **Status (2026-09-24): V1 BUILT (steps 1–6) and RELEASED BY THE OPERATOR'S EAR. Bob read the four pieces
 blind: 3 of 4 FIT, and the §11.13 release rule was NOT met (24 of the 26 predicted credits; the "Bob names a
 Bach source" stop fired in 4 of 4). The operator then listened to the four renders and ruled *"all 4 are
-astounding. commit,merge,ff.prune all"*, which releases V1 over the unmet rule (§11.15). Next: V2, aimed at
-Bob's top fault (§11.15, decision (D-d)). Since 2026-09-25 the cello composes on this engine too (C1 of
+astounding. commit,merge,ff.prune all"*, which releases V1 over the unmet rule (§11.15). V1 STANDS (2026-09-29):
+V1.1, the narrow successor to a refused V2 design, was designed twice and refused by its critics, and the next violin
+work is a new design that starts from the rulings §12.3 names (§12). Since 2026-09-25 the cello composes on this engine too (C1 of
 `docs/Tier3_Design/cello_prelude_passage.md`), and the weave, its model files, the walk's device path and their tests are deleted
 (its §5.5): every mention of the weave below is the record of V1's build, not the live system (§7.2, §7.4, §8 V6,
 §11.7–§11.9 say so where they describe it).** — step 1, the line-engine
@@ -451,7 +452,8 @@ it" is read against these):
   new key never lands"*; 3 *"Bars 11-14 go hollow"*.
 
 **The operator's verdict on the same four, by ear** (2026-09-24, the renders in
-`d:\downloads\serenda\OURS_violin_v1\`): *"all 4 are astounding. commit,merge,ff.prune all"*. The four V1
+`d:\downloads\serenda\OURS_violin_v1\`, folder since cleared; recompose the six seeds on master to reproduce them,
+byte-identical): *"all 4 are astounding. commit,merge,ff.prune all"*. The four V1
 pieces are the TASTE BASELINE: a later stage must keep what he heard in them (decision (D-d)).
 
 **The operator's ear:** after V0r has certified the violin SOUND on Bach's own notes, and then every
@@ -544,7 +546,8 @@ the first need.
   design is finalised without further critique rounds and built.
 - **Still owed:** Q6 (law M011), Q8 (N-voice), Q9 (budget).
 
-**RULED 2026-09-24** (after hearing the four V1 renders, `d:\downloads\serenda\OURS_violin_v1\`): V1 is
+**RULED 2026-09-24** (after hearing the four V1 renders, `d:\downloads\serenda\OURS_violin_v1\` (folder since cleared;
+recompose the six seeds on master to reproduce them, byte-identical)): V1 is
 released — *"all 4 are astounding. commit,merge,ff.prune all"* — over Bob's 3 of 4 and the unmet §11.13 rule
 (§11.15).
 
@@ -1587,7 +1590,8 @@ items and 24 credits, and this section records those numbers.
 - **What §11.13 prescribed next:** re-analyse, with no knob turned and no second compose. Nothing was committed.
 
 **THE OPERATOR'S RELEASE** (2026-09-24). He listened to the four renders in
-`d:\downloads\serenda\OURS_violin_v1\` and ruled, verbatim:
+`d:\downloads\serenda\OURS_violin_v1\` (folder since cleared; recompose the six seeds on master to reproduce them,
+byte-identical) and ruled, verbatim:
 
 > *"all 4 are astounding. commit,merge,ff.prune all"*
 
@@ -1680,8 +1684,8 @@ decisions yourself"*.
   - The §11.12 pre-commitment does not move V3 ahead. Register and the close's leaps top none of the four reads,
     although register is named in all four (D3).
 
-**The render delivery.** The files are in `d:\downloads\serenda\OURS_violin_v1\`: four `.flac` files, their
-`.human.mid` files and a README.
+**The render delivery.** The files were in `d:\downloads\serenda\OURS_violin_v1\` (folder since cleared; recompose
+the six seeds on master to reproduce them, byte-identical): four `.flac` files, their `.human.mid` files and a README.
 - Each composed `.mid` was re-humanised with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
   --intensity 0.4` (a record: see the note below).
 - Each was rendered through `tools/reaper_render.py --consort violin_unaccompanied`, at 93 bpm.
@@ -1698,7 +1702,7 @@ decisions yourself"*.
   (render_mix.md 5.1: each note plays `min(1, fill x shaping)`, the rest read from the score): 177 of its 259 notes,
   the spiccato 0.34-0.42 of the gap by metric position, phrase end and leap instead of one 0.38, and the two closing
   notes the old pass read as rests now phrased.
-- The README was written before the release and still says V1 is "not released yet".
+- The README was written before the release and said V1 was "not released yet"; it went with the folder.
 
 **The close-out (Chaz F1-F5).** No violin note moved.
 - **F1:** every `frame.yaml` section states `timing` and `applied`, and the loader refuses one that omits either
@@ -1771,7 +1775,8 @@ the case.
 **`other: distinct` is PITCH-CLASS EXCLUSION ONLY** -- O never takes the pin's or the walker's pitch class, the
 fix direction §11.15 D2 names. It is **not** V1.1b's `distinct` (whose hold-or-step and figured beat 2 are not part
 of it). V1.1 must therefore add a NEW value name for its rule rather than redefine `distinct`: a redefinition would
-move cello notes with no cello gate.
+move cello notes with no cello gate. (Revision c named it `refit.other: step`; V1.1 was then refused, §12, and the rule
+binds the next violin design.)
 
 **C2's shared records (the cello's middle, 2026-09-25; `cello_prelude_passage.md` §11).** Two more generalisations,
 each stated by the violin with V1's value, so nothing V1 sounds moves:
@@ -1823,7 +1828,7 @@ pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
   over the home dominant, the close voicing. `solo_line_passage_ranks.FALL_REFITS` maps each value to whether it
   REMEMBERS the strands sounded, the one predicate the surface and the loader read; the rank state carries them only
   where it does, so under the violin's `least_motion` every state is V1's and the trace's `L1 Surface` is unchanged.
-- For V1.1's owner: the walk's hold rule is `pedal_holds`, and `least_motion_fresh_entry` is the cello's build of V1.1b's
+- For V1.1's owner (V1.1 refused 2026-09-29, §12; this binds the next violin design): the walk's hold rule is `pedal_holds`, and `least_motion_fresh_entry` is the cello's build of V1.1b's
   C1 law in its entry-only, strand form. V1.1's planned walk refusals and its planned `refit.fall: path` must reuse
   these values, or state why not, so there is one definition of "the close copies nothing but the return". The cello
   states `pedal_holds: {statement: never_on_root, dominant: never, close: never}` and `least_motion_fresh_entry` since
@@ -1835,5 +1840,211 @@ pedal, and stated by the violin with V1's value, so nothing V1 sounds moves:
   goes into the generator -- over a tonic pedal no rank may rise one scale step twice running, holds in between
   allowed -- a ruling, not a Bach law (1007/1 1-3 breaks it). **No committed generator implements RISE**: the journal
   records it built and measured in the V1.1b session's own tree (`src/checker/frame_laws_bars.py`, in no ref), and
-  V1.1 is paused. C3 refused E2's `lines.rise`/`lines.fall` on the ruling (`cello_prelude_passage.md` §12.1): whether
-  R3 binds the cello too is the operator's question.
+  V1.1 was refused by its critics before any build (§12). C3 refused E2's `lines.rise`/`lines.fall` on the ruling
+  (`cello_prelude_passage.md` §12.1): whether R3 binds the cello too is the operator's question.
+
+## 12. V1.1 — designed twice, refused by its critics (2026-09-29); V1 stands
+
+**Verdict: V1.1 is not built and will not land. V1 (master `d28d7e68c`, released by the operator's ear 2026-09-24)
+stands unchanged.** The operator ruled on 2026-09-29 that V1.1 is built *"only if reviewers pass"*. Three critics read
+revision c: cello-lessons NOT-BUILDABLE (2 fatals), preservation NOT-BUILDABLE (1 fatal), Chaz buildable-with-fixes
+(0 fatals, 16 fixes). No fatal is repairable inside V1.1's narrow scope: each needs a ruling whose Bach-shaped answer
+moves harmony, figures or lines he heard (§12.3). The next violin work is a new design that starts from those rulings,
+not a revision d. Nothing of V1.1 was committed; its worktree held only gitignored scratch and was deleted with this
+record, with its branch `s/violin-v11` (`git_sop.md`, *Parked work is addressed or deleted*). The evidence files went
+with it, so every number below is the record.
+
+### 12.0 What V1.1 was
+
+- **Why.** After V1's release, a V2 design (2026-09-24, never committed) failed both its critics: it replaced the
+  credited every-bar walker with a 7-6 suspension chain that reproduces 1006/1 20-24 and 70-74 (untransposed in G and
+  B minor), its law H5 failed every piece, and its harmonic-plan laws froze one plan per key. Under the delegation
+  (`goal-2026-09-23`, *"make sensible decisions yourself"*) the next stage was rescoped as V1.1, NARROW and ADDITIVE:
+  keep everything the operator heard (frame, head, every-bar walker, summit, cadence, return) and all 24 of Bob's
+  credits (§8's ledger); fix only the Bob-named faults of §11.15 (D1, D2 above all) that the corpus supports as an n/n
+  law, a two-witness pool option or a tagged door (§6.3).
+- **Revision a** (2026-09-24): laws S1 (a directed line inside held falls), S2 (no hollow figural bar), O1 (the
+  statement opens on I), C1 (the close copies nothing but the return), C2 (the last onset on a beat) and two pin laws.
+  Round 1, as the session recorded it (the critiques were lost with its scratchpad): cello-lessons NOT-BUILDABLE (G
+  5-7's new statement line was 1007/1 1-3's inner line over the G pedal, untransposed; S1's spine accepted Bob's B-minor
+  rocking and refused two credited approaches, the critic offering the return law RET, 39/39; O leapt in 10 of 10 pin
+  passages); Chaz buildable-with-fixes (C2's record shape, the trace, the pin laws renamed off D019's P1, L028, a
+  backstop reading the sounding notes).
+- **The operator's rulings of 2026-09-24** (all four recommendations, as the revise run's brief relayed them; his
+  verbatim words are not in the repo, §11.16):
+  - **R3:** drop the rising inner statement line (it reproduces 1007/1 1-3 over the G pedal); no replacement line
+    that rises over a TONIC pedal in any rank.
+  - **C2:** deferred; V1's monotone last-bar rise (credited in B and B♭, praised in G) stays.
+  - **R4:** keep A's M2 open-E5 pin he heard (the walker-law change goes instead); satisfy the pin law without losing an
+    open-string pedal he heard, or narrow the law with a Bach-witnessed partner, measured.
+  - **R6:** the cello weave's S2 bars are cello work, nothing filed (moot since the weave's deletion, §11.16).
+  - And: *"the violin preludes are very good already. be sure we don't mess things up."* Renders were to go to a new
+    `OURS_violin_v2` folder beside v1 for his cross-check; none was ever made.
+- **Revision b** (2026-09-24): the rulings applied; S1, O1 and C2 dropped, RET in S1's place; three generator changes and
+  nine laws; predicted 70 of 158 bars and 21.1% of the notes on the six. Its three critics (cello-lessons, Chaz and a new
+  preservation critic) never reported: the operator paused the lane that day, and the session's temp scratchpad, with
+  revision b's scripts, was later wiped.
+- **Revision c** (2026-09-29): revision b restated on master `7a374ab19`, which the cello rewrite had moved under it (the
+  weave deleted; `other: distinct` taken by the cello's pitch-class exclusion; `pedal_holds`, `least_motion_fresh_entry`
+  and the census's copy laws added; the anti-copy tools committed at `a8f17f9f5`). Every number was re-derived by
+  script over the real engine, the six composed through the real `tools/compose.py` with the surface patched
+  in-process (all changes off reproduced V1 byte for byte). Revision b's owed rulings were taken at their defaults under
+  the day's delegation. One change of substance: G2 narrowed (`open_tonic`, §12.1).
+
+### 12.1 Revision c in brief
+
+**Three generator changes, in the passage engine.**
+- **G1, `refit.fall: path`:** a fall section keeps V1's path (`fall_voicing` bar by bar) where it obeys SPACE, RET,
+  RISE (where the pinned bass is the home tonic) and, in the close arch, the cello's `close`; otherwise it takes the
+  lawful path of least total motion over `fall_voicings` (then least top motion, most held notes, the lower path). Bar 1
+  is V1's entry, but the close arch is searched from the summit's last three notes (the carry, R5).
+- **G2, `refit.other: step`, `other: distinct` reused:** O holds while off the walker's and pin's pitch classes, else
+  steps on the natural scale inside the far side, contrary to W first; where W, P and O leave the root or third
+  unsounded, beat 2's O slot sounds the missing member. **Narrowed by `open_tonic: {other: far, refit: hold}`**: a pin
+  that is an open string on its region's tonic keeps V1's re-fit, because there G2's line is 1006/1's own, untransposed
+  — A 16-19 = 1006/1 18-21 (G♯5 G♯5 A5 A5 over the open E5), A 8-11 = 1006/1 68-71 (C♯5 C♯5 D5 D5 over the open A4); 20
+  such sections in 8 census placements (A, C♯ minor, E late), where revision b had reported 0.
+- **G3:** the admits' condition (2) binds bar 1 only; admits, candidates and pins equal V1's in 72 of 72 placements,
+  so every walk, harmony and placement is V1's.
+
+**Nine laws, n/n on Bach first** (pure functions over bars of (onset, pitch), chords whole; the fixtures were claimed
+29/29, but their script was lost before the critics could re-run it, and Chaz re-derived 10/10):
+
+| Law | Spine; partner | Bach |
+|---|---|---|
+| S2 | no figural bar sounds ≥ 3 pitches on ≤ 2 pitch classes | 992/992 bars |
+| PIN1 | a pin bar sounds ≥ 3 pitch classes, the pin's included; partner: a free note on the pin's exact pitch (1006/1 17, 26, 27, 67, 76, 77) | 98/98 bars, 11 passages |
+| PIN2 | no pitch class newly doubled by the free notes inside a beat in two successive bars | 11/11 |
+| PIN3 | W and O never move the same way across a barline | 37/37 (1006/1 17-28, 67-78; 1009/1 45-60) |
+| PIN4 | O's first note holds or steps | 37/37 |
+| RET | no held-run bar re-sounds an earlier non-adjacent bar of its run; partner: every lowest note within a whole step of the home dominant (1009/1 57=55, 1011/1 170=167) | 39/39 runs, 160 bars |
+| SPACE | in a held run, adjacent pitches above the lowest lie < 12 apart | 160/160 (largest gap 10) |
+| C1 | from the final cadence's I no bar copies an earlier bar, but a return equals its opening | 12/12 |
+| RISE | R3 formalised: over a tonic pedal no rank rises one scale step twice running | a ruling; refuses 1007/1 1-3 |
+
+**The six** (V1 → c; walks, pins, walkers, head, approach, summit, return and last bar untouched):
+
+| Seed | Changed bars (warrant) | Notes moved |
+|---|---|---|
+| B 1004 | 5-6 (RET 5=2), 11-14 (PIN), 19-20 (C1) | 56/259 = 21.6% |
+| G 1006 | 5-7 (RET 5=3, 7=4), 8-10, 12, 17-20 (PIN), 25-26 (C1) | 76/343 = 22.2% |
+| B♭ 1000 | 3 (RET 6=3), 8-11, 16-19 (PIN), 14 (RET 14=12), 24-25 (C1) | 56/319 = 17.6% |
+| B minor 1003 | 4 (RET 6=4), 9-10 (RET 10=8), 12-15 (PIN), 20-21 (C1) | 47/283 = 16.6% |
+| D 1000 | 3-6 (RET 4=2, 5=3, 6=2), 8-11, 16-19 (PIN), 14 (RET), 24-25 (C1) | 81/319 = 25.4% |
+| A 1006 | 5-7 (RET), 25-26 (C1); pins kept (`open_tonic`) | 55/343 = 16.0% |
+
+62 of 158 bars, 371 of 1,866 notes (19.9%). 0 checker errors and 0 warnings; §6.6 0 HARD (longest exact runs 7, 9, 7,
+9, 7, 9 against 13); 0 new untransposed hits on a changed bar (R-7, adopted under the delegation). Pin passages: hollow
+bars 35 of 50 → 8 (A's, kept), similar barlines 26 of 40 → 4, O leaps 0. **Credits:** 10 of Bob's 24 in unmoved bars,
+9 measured intact in moved ones, 5 at risk, all the statement's stepwise motion (G *"slide into each other by step"*, B
+minor's two, B♭ *"chord tones … move by step"*, B *"inner lines step smoothly"*; the largest rank move 2 → 5 in G and
+B). Leaps over an octave in the six: 19 → 63.
+
+**The census** (every walk × every licensed colour of the 72 placements over the 24 tonics: 64 on candidate #1, C late
+#181, F #9, A minor #6, 402 skipped; 3,012,450 walks, 3,380,520 realisations): 0 asserts, 0 faults on the nine laws and
+V1's census laws. Moved: statements 94.8% (621,720 for RISE alone), M1 33.4%, approaches 0, arrivals 97.1%, home pins
+82.4%, M2 91.7%; 8 placements keep an `open_tonic` passage (366,212 realisations). Leaps over an octave per line 4.47 →
+11.64. Untransposed LINE copies: 0 new (V1's own surface carries 16); revision b restated gives 20 new.
+
+### 12.2 The critics (2026-09-29)
+
+Each re-composed the six (byte-identical to revision c's) and re-ran the Bach laws (identical); Chaz re-ran the census.
+
+**Cello-lessons: NOT-BUILDABLE.**
+1. **G2 writes 1006/1's device over every stopped tonic pin, transposed.** V1's walker moves every bar, so PIN3 leaves
+   O two moves, hold or rise, and G2 writes one object: O − P = +4 +4 +5 +5 +5, the held third rising to the fourth —
+   1006/1 18-21's G♯5 G♯5 A5 A5 over E5, relative to the pedal. It sounds in **B♭ 7-11**, heard, and called by Bob
+   *"the most convincing handling in the piece"*; at seed 1000 in C, F, E♭, A♭, F♯ and C♯; and in **16 of 72** census
+   placements (every major key's late draw but D and G, pinned on the dominant, and E and A, open), 693,792
+   realisation-passages that neither the census nor R-7 counts, as both look only for untransposed copies.
+   `open_tonic` treats the pitch, not the device. It is a one-witness gesture admitted through the `/goal` door in its
+   source's order (§6.3); it splits the joint object (in both side witnesses O moves 14 times, 9 while W holds, 10
+   downward, net −5; in c O never descends and rises once per passage); and O rises over the tonic pedal (R3's words).
+   Bob named BWV 1006 for B♭'s pivot bars in V1 already: a COPIED answer, a hard stop, was the likely read.
+2. **RET's cure has no witness in Bach.** In RET's population a chord returns over the same bass twice (1009/1 55=57,
+   1011/1 167=170), both EXACT; none is re-voiced. In the 12 sources every distance-2 return over a pedal is exact, 10
+   of 10, each in a two-figure ABAB unit (1006/1 3-6, the statement record's own witness, and 43-46; 1005/4 21-24,
+   69-72; 1011/1 210-213); every non-exact return crosses a held figure's boundary. Revision c makes 11 re-voiced
+   returns inside one figure (B 2/5; G 3/5, 4/7; B♭ 3/6; B minor 4/6; D 2/4, 3/5, 2/6, 4/6; A 3/5, 4/7), and over a
+   pinned bass the only other voicings are higher, so the cure rises: 6 ranks rise twice running over the tonic pedal
+   in 4 of 6 statements, against V1's 1 (B C♯4 F♯4 G♯4 and A♯4 D♯5 E5; G A3 D4 E4; D E4 F♯4 A4 and A4 C♯5 D5; A B3 E4
+   F♯4), passed by the steps-only RISE only because the first rise is a leap. Bach's cure lives in the layers V1.1
+   freezes, the walk or the figure: §2.2's root failure 2.
+- Fixes: `figures.pin.figured` is no two-witness option (Bach figures beat 2 over complete triads; in 1009/1 47-60
+  exactly where W holds inside the bar, 14/14); `other: distinct` is not PIN1 (1006/1 26-27, 76-77 put O on the pedal's
+  pitch); `open_tonic` exempts S2 and PIN1-4 where Bach obeys them (A keeps 8 hollow bars, 4 similar barlines); D's
+  arrival strikes E6 three times a tone under the apex F♯6, after the summit (D3's class; V1 0); the cello screen
+  (20/20 files) holds by construction, as the in-process surface patched only the violin slice.
+
+**Preservation: NOT-BUILDABLE.**
+- **D 1000 loses the statement glide the operator heard, and no Bob fault in D warrants it.** c rewrites 4 of D's 5
+  statement bars (3-6; 25.4% of D's notes). V1's glides: 0 of 12 rank moves larger than a step, the top D5 C♯5 D5 C♯5
+  D5. c's has 4 of 12, a fifth at the first barline (top D5 A5 A5 E5 F♯5) and 6 new bass-to-top leaps of +19 in bars
+  3-4; the glide is the property Bob credited in all four pieces he read. The only warrant is RET (V1 D 4=2, 5=3, 6=2).
+  Bob never read D or A, so §8 holds no credit or fault for either and landing conditions 2 and 3 were empty for both.
+  No all-step lawful statement path exists in any of the six under RET, RISE and SPACE with the entry fixed: the trade
+  is the laws', not the search's.
+- Fixes: 8 credits at risk, not 5 (G's *"D down to open G"*, bar 25's second note now G3 → G5; B♭'s *"harmony changes
+  under a fixed point"*, O holding a non-chord E♭5 across I-V-I in 9-11, off-chord pin beats 45 → 74 over the six; the
+  arrival cadences B 19, B minor 20, B♭ 24 opening bass then +24); new parallel fifths inside credited statements (G
+  6→7, B♭ 2→3, B minor 3→4, A 6→7; V1 none); G bar 12 changed on no fault; D and A read blind by Bob before any change
+  lands on them.
+
+**Chaz: buildable-with-fixes.** Every code reference correct on master, every number reproduced. His 16 fixes: `step`
+as a value of the per-bar `other_rank`, each section dispatched on its own re-fit through a registry (A001; the
+reference wrote path falls whatever `refit.fall` said); `refit.other` and `open_tonic` in one type (`PassageRules`),
+read once per passage; `FALL_REFITS` not gaining `path` (the census DP would read it as fresh entry); one census engine
+(the DP can carry the open section; the enumerator dropped the fifth-lower twin, M011's swap test, and the summit and
+cadence slot checks, at 4,589 CPU-s); C1 and `close` as two predicates (the strand form is 10/12 on Bach: 1006/1 136 =
+8, 1007/1 42 = 39 over another bass); honest provenance (`distinct` a provisional door, `takes: missing` ours, no record
+citing gitignored evidence); RET's partner read over the run under test (re-measured: nothing moves); the figured beat
+reading the walk's root, and the checker's predicates reused (A007); one beat group (`theory.metre.beat_length`, not an
+L028 `num % 3`); M008 (the reference G1+G2 was 279 SLOC, `_fall_path` 57 statements against 30); guards (L021's
+leading tone, `path` with `fall: six_five` refused, `figured` iff `step` under L031, the step's feasibility proven by
+the census); `motion_key`'s joint free-bass motion declared a difference from G6; the landmark rows (§12.4); E008
+(prediction equality and cello bytes are tripwires, never acceptance); the lost fixtures script restored. His ruling
+owed: **R4**, since `open_tonic` rests on anti-copy, not a Bach partner (Bach's open-tonic pins pass PIN1 98/98).
+
+### 12.3 Why it will not land, and what would have to change first
+
+The condition was every reviewer passing; two refused, and each fatal turns on a ruling whose Bach-shaped answer moves
+something he heard:
+1. **R3's scope.** The literal words (*no replacement line that rises over a TONIC pedal in any rank*) or RISE's
+   steps-only reading, which passes a rank whose first rise is a leap. Both critics' default is the literal words, which
+   remove G2 at every stopped tonic pin and RET's upward re-voicing: both of V1.1's cures. The steps-only reading also
+   refuses V1 B 4-6 (C♯4 D♯4 E4), a line he heard and Bob credited; R3 was said of a proposed replacement line.
+2. **R-7's reach.** Is a record whose output equals its one witness's line relative to the pedal refused when
+   transposed (1006/1 18-21 over every stopped tonic pin)? Default: refuse the device, as R3 did 1007/1. That ends G2.
+3. **Which layer cures Bob's literal copies (§11.15 D1).** Bach supports the WALK (no chord return inside one held
+   figure) or the FIGURE (the ABAB two-figure unit); V1.1's layer, the voicing, has no witness. Both Bach cures move
+   harmony or figures he heard, so under *"be sure we don't mess things up"* it is his call, or D1 stays where §11.15
+   put it.
+4. **R4's pins** (Chaz): accept A's open-tonic pins hollow as a reported exemption, or require a non-copying lawful O
+   for that class first; none was found.
+5. **The gate:** D 1000 and A 1006 need a blind Bob read before a change to either can be judged.
+
+**V1 stands**: the four released pieces, with D 1000 and A 1006 on the same engine. Their six `.note` lines are
+committed as the anti-copy must-accepts (`tests/fixtures/anticopy/lines/violin_prelude/`), revision c's baseline
+re-composed them byte-identical on `7a374ab19`, and the preservation critic found the nine commits since then change no
+compose path. **The next violin work is a new design that starts from rulings 1-3, not a revision d.** Not to be
+re-proposed without them: a re-voiced chord return inside one held figure as the cure for literal copies; a
+hold-then-rise other rank over a stopped tonic pin; an exemption keyed on a pin's pitch where the fault is a device.
+
+### 12.4 The ruling that governed this, and what carries over
+
+**The operator, 2026-09-29, in chat: *"Build only if reviewers pass."*** They did not, so nothing was built: no checker,
+rule file, generator change, census count or render. The lane closes on this record.
+
+Still true from §11.16, and binding on the next violin design:
+- `other: distinct` is the cello's pitch-class exclusion only; a hold-or-step O is a NEW value (revision c named it
+  `refit.other: step`), never a redefinition.
+- The walk's hold rule is `pedal_holds`, the violin's `once` on each pedal. The cello's `never` and `never_on_root`
+  would refuse the I-I arrival holds of B 19-20, G 25-26, B♭ 24-25 and A 25-26, re-walking four heard pieces.
+- `least_motion_fresh_entry`, measured on the six, moves only the arrivals (12 bars, 1.9% of the notes), leaves C1
+  broken in 4 of 6 (the second bar re-sounds the first on a hold), keeps the −19 splice and the top out of register,
+  and enters on spread voicings with in-bar leaps of ±17 to ±21.
+- R3 stands as ruled, no committed generator implements RISE, and whether R3 binds the cello is his question.
+- `data/anticopy/landmarks.yaml` holds the cello preludes' landmarks only (its readme says so), so no violin gate names
+  a 1006/1 landmark: A 1006's two pins are 1006/1 landmarks and go unreported. A design gated on landmarks adds the
+  violin rows first.
+- `--target` is retired; §11.15's render note gives the V1 recipe on master.

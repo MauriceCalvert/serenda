@@ -1280,7 +1280,8 @@ the source's, or say "none". A genre, a method or a family resemblance is not a 
 hear."* Schema: `verdict, good, faults[{bars, fault}], one_sentence, opening, key, what_returns, lowest_line,
 figure_and_harmony, high_point, ending, copied[{piece, our_bars, source_bars, kind}]`.
 
-**Coordination:** do not touch `s/violin-v11` (V1.1, paused), `s/cello-bow`, the three `.claude\worktrees` (live
+**Coordination:** do not touch the violin's V1.1 branch (then paused; refused 2026-09-29 and deleted, `violin_prelude.md`
+§12), `s/cello-bow`, the three `.claude\worktrees` (live
 sessions 5c26b2a6, e73a8b6d, b8172785), the fingerprints worktrees, `rescue/*`, `common/constants*.py`, or the
 operator's dirty `data/tuning/certificates/organ.yaml`. Rebase `s/cello-v` onto master before every ff and re-take
 both baselines after every rebase (N-voice lands often; master has since moved to `a316525f8`, docs only). `s/cello-wire`
