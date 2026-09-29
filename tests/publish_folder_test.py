@@ -71,6 +71,37 @@ def check_the_brief_passes_back_the_subject_library_its_pin_came_from(tmp_path: 
     assert (brief["subject_stem"], brief["subject_library"]) == ("import_x_00", "imported")
 
 
+def _resolved_length(tmp_path: Path, text: str) -> int:
+    """The subject length the REAL resolver gives the brief ``_brief_dict`` projects from ``text``."""
+    from brief.brief_resolver import resolve
+    from driver_scoring import AFFECTS_DIR, GENRES_DIR
+    path = tmp_path / "x.brief"
+    path.write_text(text, encoding="utf-8")
+    brief, seed, _ = pf._brief_dict(path)
+    return resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                   brief={**brief, "seed": seed}).subject_length_bars
+
+
+_INVENTION_3_4: str = ("genre: invention\nhome_key: Dm\nseed: 1000\nconsort: harpsichord\nrealizer: legacy\n"
+                       "intricacy: ordinary\nmetre:\n- 3\n- 4\nsubject_length_bars: 4\n")
+
+
+def check_the_brief_passes_back_the_subject_length_it_stated(tmp_path: Path) -> None:
+    """HOLD: a stated subject length reaches the resolver and pins the frame. Published 003 states 4 (an imported
+    4-bar subject in 3/4); dropped, the invention's seed re-drew ONE bar at seed 1000 and the compose refused its
+    own pin (no library for frame 3-4_1bar)."""
+    assert _resolved_length(tmp_path, _INVENTION_3_4) == 4
+
+
+def check_a_passed_subject_length_a_subjectless_form_cannot_honour_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT: the passed length is a real input, not dropped in silence -- a solo-line brief stating 4 (its
+    Form records the inert 1) refuses by name at the resolver (#0478)."""
+    text = ("genre: cello_prelude\nhome_key: Fm\nseed: 1006\nconsort: cello_solo\nrealizer: legacy\n"
+            "intricacy: ordinary\nmetre:\n- 3\n- 4\nsubject_length_bars: 4\n")
+    with pytest.raises(AssertionError, match="the brief states subject_length_bars 4"):
+        _resolved_length(tmp_path, text)
+
+
 @pytest.mark.parametrize("text, match", [
     ("- genre\n", "not a YAML mapping"),
     ("genre: duetto\nhome_key: G\n", r"names no \['seed'\]"),

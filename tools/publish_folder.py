@@ -6,9 +6,9 @@ publish procedure (runbook section 4) and bundle it under ``publish/NNN_Title_Ke
 
 The folder must hold exactly one ``<stem>.human.mid`` with its ``<stem>.brief`` and ``<stem>.note``
 beside it -- what a compose to ``--out`` writes. The piece is re-composed from the brief's own
-inputs (genre, home key, seed, affect, consort, title, subject pin, realizer, intricacy, borrowed
-mine, bar count) with every publish gate: E010, the duetto device attestation, the clean urtext
-score, the tagged FLAC through the consort with reverb.
+inputs (genre, home key, seed, affect, consort, title, subject pin and library, realizer, intricacy,
+borrowed mine, metre, subject length, bar count) with every publish gate: E010, the duetto device
+attestation, the clean urtext score, the tagged FLAC through the consort with reverb.
 
 Composition is deterministic, so the publish compose reproduces the folder's notes. That is
 checked, not assumed: after publishing, the bundle's ``.note`` must equal the folder's byte for
@@ -40,9 +40,15 @@ _HUMAN_MID: str = ".human.mid"
 # pins it (`brief_resolver_metre.resolve_metre`), so a re-publish reproduces the piece it published
 # rather than relying on a draw, and a metre the genre can no longer render refuses by name instead
 # of failing the byte-identity check below with a different piece in hand.
+#
+# Plus `subject_length_bars`, for the same two reasons: no flag sets it, the invention's SEED draws it
+# (#0468, `brief_resolver_subject_length`), and a brief may STATE it -- an imported subject in its own
+# frame must (runbook 6b). Dropped, published 003 (a 4-bar imported subject in 3/4) re-drew one bar and
+# refused its own pin: no subject library for frame 3-4_1bar. Passed back, an imitative Form pins the
+# recorded length; a Form that states no subject records its inert 1, which round-trips.
 _PASSED_KEYS: tuple[str, ...] = (
     "genre", "home_key", "affect", "consort", "title", "subject_stem", "subject_library", "realizer",
-    "intricacy", "borrow_mine", "metre",
+    "intricacy", "borrow_mine", "metre", "subject_length_bars",
 )
 logger: logging.Logger = logging.getLogger("publish_folder")
 

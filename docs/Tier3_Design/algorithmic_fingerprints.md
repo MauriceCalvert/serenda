@@ -2558,6 +2558,33 @@ a layout:
   - A dropped exchange (it reverses #0496 axis 1).
   - A redrawn subject or length, which would be a fallback.
 
+**Cross-reference, 2026-09-29 -- published 003 refuses in the same draw, at its extreme: a 4-bar subject**
+(the publish-audit lane, master `1f2bd51e9`; recorded for item 33, no engine code changed). Published 003
+(`scarborough_fair`, invention Dm/1000, the operator's imported subject `import_scarborough4_00`, 3/4, four bars)
+was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood between it and a republish:
+- **The first was the republish tooling, and it is fixed.** `publish_folder._brief_dict` passed back the brief's
+  metre but not its `subject_length_bars`. The invention's seed draws that length (#0468), so the recompose
+  re-drew ONE bar at seed 1000 and refused its own pin: there is no imported library for frame `3-4_1bar`. The key
+  is now passed back like the metre, and this reaches Q1's `B/003` too, which reads the same projection. The
+  screen moved no note: the other seven composing bundles are byte-identical before and after.
+- **The second is this draw, and it is certain.** The body is 41 bars (Dm-Dm-Am-F-Dm), so the development's key
+  areas are [7, 6, 6, 6], 25 tileable bars. A 4-bar subject makes `minimum` 4 + 2 = 6, so
+  `affordable_devices` = max(1, 25 // 6 - 3) = 1. Every walk therefore carries one device, but the draw needs two:
+  a ground, and the exchange@8 panel the ledger has owed since `2194e89a7` (2026-09-22, #0496 axis 1). The tally
+  shows 59 lone grounds ("too few exchange panels") and 5 lone panels ("no ground block"). A second device would
+  not seat either, because a panel needs 12 bars in one key area: the 6-bar opening ground, the 4-bar statement
+  and the shortest mined span of 2. That is twice Bach's mid-piece bound of 6 bars in one key. This is 1017's
+  case at its extreme, and `development_walk.affordable_devices` already names it (#0495).
+- **What it adds to item 33's arithmetic.** Under the present layout, an exchange panel for a 4-bar subject can
+  NEVER sit inside Bach's key-duration bound (12 > 6), however the key plan cuts the areas. The panel that departs
+  from its area's opening statement costs `entry_bars + span` = 4 + 2 = 6 bars, exactly the bound. So for this
+  subject length it is the only layout of the two named above that fits, and the key plan must provide it (or the
+  crossing exchange) before any 4-bar subject, imported ones included, can compose as an invention.
+- **Not attempted, beyond the list above.** Restating `deploy_exchange: []` in the republish brief is one: it is a
+  RECORDED key (`brief_keys.RECORDED_KEYS`), so `assert_recorded_agree` refuses a value that differs from the
+  resolution's; it is never commanded. The other is republishing 003 under another Form. The bundle stays as the
+  record of the pre-#0496 piece until item 33 lands, and republishing it then is the operator's call.
+
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
 the evidence for each, in `docs/Tier4_Specs/metric_parallels.md` §4, and on the operator's list: fifths enter a metric
