@@ -6,6 +6,9 @@ direction the layering law enforces.
 
 **Domain types**
 
+- `subject_stem.py` — `stem_names`: a pinned subject name (`--subject`, `subject_stem`) names a
+  library row's `stem` ignoring case (operator ruling 2026-09-28); the one rule the pin lookup, the
+  trace's provenance and the `.brief` dump all read.
 - `episode_transposition.py` — where an episode repetition is transposed: the per-rep drift plus a
   same-key D.sequence panel's per-unit offset (W6 section 3.1); the one function the rep frame, the
   cross-rep boundary and the checker's exchange recovery read.

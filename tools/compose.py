@@ -129,7 +129,8 @@ def _build_parser() -> argparse.ArgumentParser:
         help="pin a NAMED committed DCP subject by its `stem` (a row of "
              "data/counterpoint/subjects/<frame>/subject_prizes.yaml): DcpSubjectSource "
              "returns exactly that row instead of the "
-             "seed-indexed draw. The stem must exist in the frame the brief resolves to, and "
+             "seed-indexed draw. The stem is matched ignoring case (prize_c_42_09 names "
+             "prize_C_42_09). It must exist in the frame the brief resolves to, and "
              "must be answer-clean when the genre's exposition sounds the countersubject "
              "against the answer (refused at selection otherwise). Inline only, like --home-key.",
     )

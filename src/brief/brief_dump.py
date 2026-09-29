@@ -25,6 +25,8 @@ from pathlib import Path
 
 import yaml
 
+from common.subject_stem import stem_names
+
 _SCALAR_TYPES: tuple[type, ...] = (str, int, float, bool)
 
 
@@ -80,7 +82,8 @@ def dump_brief(brief: object, path: Path, *, drawn_subject: str | None) -> Path:
     without composing). It is written directly after ``subject_stem``, which keeps its one
     meaning, the pin the brief ASKED for: the brief is the input and cannot know which row an
     unpinned seed draws, so the choice rides beside it, not inside it. A pin names exactly one
-    row, so a pinned brief and the subject it played must agree."""
+    row (ignoring case, `stem_names`), so a pinned brief and the subject it played must agree;
+    `subject_stem` keeps the pin as typed and `drawn_subject` the row's own spelling."""
     data: dict = brief_mapping(brief)
     assert "subject_stem" in data and "drawn_subject" not in data, (
         "dump_brief writes `drawn_subject` directly after the brief's `subject_stem`; this brief "
@@ -88,7 +91,10 @@ def dump_brief(brief: object, path: Path, *, drawn_subject: str | None) -> Path:
         "renamed or collides with the provenance key, rename one of them"
     )
     pinned: object = data["subject_stem"]
-    assert pinned is None or pinned == drawn_subject, (
+    assert pinned is None or (
+        isinstance(pinned, str) and drawn_subject is not None
+        and stem_names(pin=pinned, stem=drawn_subject)
+    ), (
         f"the brief pins subject {pinned!r} but the piece played {drawn_subject!r}: a pin names "
         f"exactly one library row, so the two cannot differ -- the draw did not honour the pin"
     )

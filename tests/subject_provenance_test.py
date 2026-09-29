@@ -24,6 +24,21 @@ def check_pinned_draw_says_it_was_pinned() -> None:
         "library row prize_C_1022_24 (pinned by --subject), sounding in G")
 
 
+def check_pin_differing_only_by_case_names_the_row_spelling() -> None:
+    """A pin typed in another case names the same row (`stem_names`); the trace names the ROW."""
+    pair = dataclasses.replace(a_pair(home_key="C"), source_stem="prize_C_42_09")
+    brief = dataclasses.replace(a_brief(home_key="C"), subject_stem="prize_c_42_09")
+    assert describe_subject(pair=pair, brief=brief) == (
+        "library row prize_C_42_09 (pinned by --subject), sounding in C")
+
+
+def check_pin_with_no_drawn_row_is_refused() -> None:
+    """FALSIFIABLE: a pinned brief whose pair was composed on demand (no row) contradicts the pin."""
+    brief = dataclasses.replace(a_brief(), subject_stem="prize_C_1022_24")
+    with pytest.raises(AssertionError, match="pins subject"):
+        describe_subject(pair=a_pair(), brief=brief)
+
+
 def check_subject_composed_on_demand_names_no_row() -> None:
     assert describe_subject(pair=a_pair(home_key="C"), brief=a_brief(home_key="C")) == (
         "composed on demand (no library row), sounding in C")

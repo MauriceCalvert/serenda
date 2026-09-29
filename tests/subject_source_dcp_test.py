@@ -174,6 +174,30 @@ def check_pinned_subject_stem_overrides_the_seed_draw(tmp_path: Path) -> None:
         src.generate(brief=dataclasses.replace(base, subject_stem="no_such_stem"))
 
 
+def check_pin_names_its_row_ignoring_case(tmp_path: Path) -> None:
+    """A pin names its row ignoring case (operator ruling 2026-09-28: `prize_c_42_09` typed for the
+    committed `prize_C_42_09`); the pair carries the ROW's own spelling, not the pin's."""
+    rows: list[dict] = [dict(_MAJ_A, stem="alpha"), dict(_MAJ_B, stem="prize_C_42_09")]
+    src: DcpSubjectSource = DcpSubjectSource(library_root=_library(tmp_path, rows))
+    base = a_brief(mode="major", home_key="C", metre=(4, 4),
+                   subject_length_bars=1, harmonic_rhythm="bar", seed=0)
+    pinned: GeneratedSubjectPair = src.generate(
+        brief=dataclasses.replace(base, subject_stem="prize_c_42_09"))
+    assert pinned.subject_degrees == _MAJ_B["subject_degrees"]
+    assert pinned.source_stem == "prize_C_42_09"
+
+
+def check_pin_matching_two_rows_by_case_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE: two committed rows that differ only by case would make a case-insensitive pin
+    ambiguous, so the pin is refused with both rows named -- never the first one silently."""
+    rows: list[dict] = [dict(_MAJ_A, stem="prize_C_1"), dict(_MAJ_B, stem="prize_c_1")]
+    src: DcpSubjectSource = DcpSubjectSource(library_root=_library(tmp_path, rows))
+    base = a_brief(mode="major", home_key="C", metre=(4, 4),
+                   subject_length_bars=1, harmonic_rhythm="bar", seed=0)
+    with pytest.raises(AssertionError, match="differ only by case"):
+        src.generate(brief=dataclasses.replace(base, subject_stem="prize_C_1"))
+
+
 def check_seed_draw_carries_the_row_stem(tmp_path: Path) -> None:
     """An unpinned seed draw carries the drawn row's stem on the pair (`source_stem`), so the
     piece can name the subject it played while the brief's subject_stem stays the absent pin."""

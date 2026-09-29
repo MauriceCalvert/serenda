@@ -31,6 +31,7 @@ from common.constants import (
 )
 from common.domain import ResolvedBrief
 from common.domain_formation_binding import FormationBinding
+from common.subject_stem import stem_names
 from mix.consort import load_consort_binding
 from subject_source_admits import consort_admits
 from subject_source_register_admits import register_admits
@@ -136,18 +137,24 @@ def _select_row(
     *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
 ) -> dict:
     """The library row this brief draws, from the manifest's whole committed library
-    (`_library_rows`: both spans). A pinned `subject_stem` names one row exactly, refused only
-    when the exposition needs an answer-clean pair and that row is not one; otherwise a
-    mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
+    (`_library_rows`: both spans). A pinned `subject_stem` names one row exactly (ignoring case,
+    `stem_names`), refused only when the exposition needs an answer-clean pair and that row is not
+    one; otherwise a mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
     frame: dict = manifest["frame"]
     library: list[dict] = _library_rows(manifest=manifest, manifest_path=manifest_path)
     require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
     if brief.subject_stem is not None:
-        named: list[dict] = [r for r in library if r.get("stem") == brief.subject_stem]
+        named: list[dict] = [
+            r for r in library if stem_names(pin=brief.subject_stem, stem=str(r["stem"]))]
         assert named, (
             f"pinned subject_stem {brief.subject_stem!r} is not in committed frame "
-            f"{frame_dir!r} ({manifest_path}) -- check the stem, or re-mine/promote "
-            f"the frame so it lists that subject."
+            f"{frame_dir!r} ({manifest_path}), even ignoring case -- check the stem, or "
+            f"re-mine/promote the frame so it lists that subject."
+        )
+        assert len(named) == 1, (
+            f"pinned subject_stem {brief.subject_stem!r} names {len(named)} rows of committed "
+            f"frame {frame_dir!r} that differ only by case ({[r['stem'] for r in named]}): a pin "
+            f"must name one row. Rename all but one of them in {manifest_path}."
         )
         # The one pool gate a pin still obeys (module docstring): answer-cleanliness is not a
         # narrowing of a blind draw but a property the exposition cannot sound without.

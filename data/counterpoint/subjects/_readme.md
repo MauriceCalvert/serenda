@@ -26,7 +26,9 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 **Every manifest row is named** (operator ruling 2026-09-15). Its `stem` is `prize_`/`subject_`
 + the canonical key (C or Am) + the sweep seed + its rank `NN` (its position in the ranking). A
 compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
-and `--subject <stem>` pins any row. A name does not promise demo files: only the prizes and the
+and `--subject <stem>` pins any row, the stem matched ignoring case (`prize_c_42_09` names
+`prize_C_42_09`; two rows differing only by case would be refused as ambiguous, operator ruling
+2026-09-28). A name does not promise demo files: only the prizes and the
 top `--demos` are rendered, and `tools\dcp_render_entry.py --stem <stem>` renders any named row on
 demand (`--prizes N` / `--ranked N` the first N rows of either span).
 

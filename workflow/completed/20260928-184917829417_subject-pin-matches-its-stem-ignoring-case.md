@@ -1,0 +1,9 @@
+## 2026-09-28 (18:49) — Subject pin matches its stem ignoring case
+
+Operator 2026-09-28: --subject prize_c_42_09 was refused ('not in committed frame') though prize_C_42_09 is listed; he ruled: make the lookup case-insensitive.
+
+One rule, one home: common/subject_stem.stem_names (casefold equality), read by the three places that compared a pin to a row name exactly -- the pin lookup (subject_source_dcp_select._select_row), the trace provenance (subject_provenance.describe_subject) and the .brief dump (brief.brief_dump.dump_brief). The first confirming compose surfaced the dump's exact compare after the other two were fixed; a grep then confirmed no fourth (the remaining exact compares are manifest-internal: the finalizer, a probe's dedupe). The helper lives in common because brief sits below the subject source (A009) and domain_subject.py was at the M008 cap.
+
+A pin matching two rows that differ only by case is refused, both named (must-reject test). The .brief keeps the pin as typed (subject_stem) and the row's spelling (drawn_subject). No note moves: casefold equality equals exact equality for every pin that matched before.
+
+Gate (re-run 2026-09-29 after rebasing onto master 7a374ab19): 62 passed (subject_source_dcp, subject_provenance, publisher_bundle, brief_round_trip, 6 new checks incl. 3 must-rejects); lawcheck clean on the 8 touched .py files (M008 measured: subject_stem.py 2 statements, _select_row 30 at the function cap, was 29); validate OK; confirming compose duetto C seed 2468 --subject prize_c_42_09: 50 bars, 866 notes, 0 errors, trace 'library row prize_C_42_09 (pinned by --subject)'. (878 notes at the lane's first gate on eb1b9396a: master's 33 commits since moved them; this change selects the same row and moves none.) Docs: compose --subject help, data/counterpoint/subjects/_readme.md, src/common/_readme.md.

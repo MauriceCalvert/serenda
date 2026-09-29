@@ -72,6 +72,25 @@ def check_brief_dump_rejects_a_drawn_subject_that_contradicts_the_pin(tmp_path: 
         brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject="prize_Am_1013_08")
 
 
+def check_brief_dump_accepts_a_pin_differing_only_by_case(tmp_path: Path) -> None:
+    """A pin names its row ignoring case (`stem_names`, operator ruling 2026-09-28): the .brief
+    keeps the pin as typed and names the played row in its own spelling."""
+    rb = dataclasses.replace(
+        _resolve_prelude(a_composable_genre()), subject_stem="prize_c_42_09")
+    out = brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject="prize_C_42_09")
+    loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
+    assert loaded["subject_stem"] == "prize_c_42_09"
+    assert loaded["drawn_subject"] == "prize_C_42_09"
+
+
+def check_brief_dump_rejects_a_pin_with_no_played_row(tmp_path: Path) -> None:
+    """FALSIFIABLE: a pinned brief whose piece played no library row contradicts its pin."""
+    rb = dataclasses.replace(
+        _resolve_prelude(a_composable_genre()), subject_stem="prize_C_1022_24")
+    with pytest.raises(AssertionError, match="pins subject"):
+        brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject=None)
+
+
 def check_brief_dump_rejects_unyamlable() -> None:
     with pytest.raises(AssertionError):
         brief_dump._yamlify({"bad": {1, 2, 3}})       # a set is not YAML-safe here
