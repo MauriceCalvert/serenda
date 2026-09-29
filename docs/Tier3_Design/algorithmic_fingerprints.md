@@ -2510,6 +2510,54 @@ deleted.
     ruling, design later"* -- the key-plan redesign opens after the N-voice K10 restatement lands, in its
     own session, designed before code, with Bob judging the form.]
 
+**Cross-reference, 2026-09-29 -- the invention refusals re-measured on master `0eeb8d980`: LEFT AS FOUND
+for item 33** (the inv-refusals cleanup lane; no code changed). The screen covered seeds 1000-1039 in the
+drawn key, D and Dm. The invention refuses 1017, 1018, 1023, 1024, 1025, 1027 and 1037 in every key,
+and 1003 in Dm as well. Every one of them refuses at the conditioned development draw
+(`development_draw.draw_development`) over the exchange@8 the ledger owes (`invention.yaml`
+`deploy_exchange: [8]`, #0496 axis 1). The duetto refuses Dm/1004, 1017 and 1034 in the same draw, because
+its three owed exchanges do not fit the layout. Duetto Dm/1030 is a different case: it refuses at render
+time (`render_finalise._assert_no_episode_crossing`, bar 8), which is outside this family. The two
+seeds named in the brief refuse by construction, not by bad luck, so no number of attempts could reach
+a layout:
+- **1017** (2-bar subject `subject_C_2_76`, body 33, I-V-ii-IV-I; development areas [5, 5, 4, 5, 4]
+  tileable bars; `minimum` 4). `affordable_devices` = max(1, 23 // 4 - 4) = 1, so every walk has ONE
+  device, but the draw needs two: a ground and the owed exchange-capable panel. The tally shows 59 lone
+  grounds and 5 lone panels. No area could seat a panel anyway, because every seat is
+  (len - 4) // 4 = 0. An exchange panel needs 8 bars in one area.
+- **1018** (1-bar subject `subject_C_4_322`, body 30, I-vi-ii-IV-I; areas [4, 5, 6, 3, 5], or
+  [4, 5, 6, 4, 4] in Dm; `minimum` 3). The caps are [0, 0, 1, 0, 0]: one panel, in the 6-bar area, of at
+  most 3 bars. Only `D.modulate` at span 2 is that short, because a sequence runs 1 + 3..5. Yet no walk
+  can hold both `D.trade` and `D.modulate`:
+  - the grammar reaches `D.modulate` only from a sequence, and `D.modulate` goes only to `D.close`;
+  - a grounded walk reaches its 23-bar target at the first sequence after the ground's 20 bars.
+
+  The tally is 47 "cannot hold its slice" (the lone sequence), 14 with no exchange panel and 3 with no
+  ground. 1023 is the same case (areas [4, 4, 3, 6, 6]).
+- **The root is one contract gap.** `imitative_reservation.imitative_journey_bounds` reserves exactly
+  what the fit check demands of each key area: the opening ground, the carried cadence bar, the far
+  point's pile (O3) and the return. It does NOT reserve the exchange panel the ledger owes, although the
+  draw's second condition demands one. So on a body near its floor, with four or five areas, no area
+  seats that panel. Closing the gap in the reservation is item 22, *"reserve the room"*. It was built,
+  and blind Bob refused it 3/3 on these very seeds. Under W1's layout an exchange area holds its
+  opening ground, the panel's own full statement and a span. At 2 bars that is at least 4 + 1 + 2 + 2
+  = 9 bars in one key, where Bach holds one key for at most 6 bars mid-piece (41/41). So the refusal
+  cannot be cured without changing how the panel is laid out. Items 25-26 (the crossing, departing on
+  the head) tried that and were refused, and item 33 owns it now.
+- **What item 33's key plan must hold** (arithmetic, not a design):
+  - More, closer arrivals under the PRESENT layout make the owed exchange LESS seatable (shorter areas).
+    So the key plan cannot land without also changing how the exchange panel sits.
+  - On the present fit arithmetic, a panel that departs from its area's opening statement instead of
+    its own (LS8 item 3's second way out) costs `entry_bars + span`. At 2 bars with a 3-bar sequence
+    that is 5 bars, which 1017's present 5-bar areas already hold; at 1 bar it is 4.
+  - The only other way is an exchange that crosses an arrival (fact 7). Neither is built.
+- **Not attempted, and why.**
+  - A reserved area (item 22, refused).
+  - A relaxed cap or a raised `WALK_ATTEMPTS_MAX` (LS5 item 4). Both are also useless here, because the
+    two refusals are certain.
+  - A dropped exchange (it reverses #0496 axis 1).
+  - A redrawn subject or length, which would be a fallback.
+
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
 the evidence for each, in `docs/Tier4_Specs/metric_parallels.md` §4, and on the operator's list: fifths enter a metric
