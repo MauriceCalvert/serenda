@@ -166,7 +166,7 @@ def check_rehome_moves_deliverables_and_drops_the_rpp(tmp_path: Path) -> None:
     trace = f"{a_composable_genre()}_C_42"
     # Every artifact compose+render writes into staging, deliverables and the
     # build-intermediate .rpp alike, each trace-named.
-    for suffix in (".note", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
+    for suffix in (".note", ".formation", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
                    ".pdf", ".brief", ".rpp"):
         (staging / f"{trace}{suffix}").write_text("x", encoding="utf-8")
     publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")

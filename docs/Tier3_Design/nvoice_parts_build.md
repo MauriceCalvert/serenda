@@ -269,6 +269,10 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   "instrument/style" stays verbatim); the test builders name no instrument (M011 allow-list down to two, K10). Q1
   identical; witness 0. Decisions: design S10.6 items 97-101. **Next: K9c** (the `.formation` sidecar and
   `tools/bob_sheet.py`), **K9d** (`part_fusion`, `part_collision`, calibrated on Bach first).
+- **K9c as built (2026-09-29):** the FORMATION line has one builder (`formation_line_of_binding`); the driver writes
+  it as `<stem>.formation` beside every composed `.note`; the published bundle carries it; `tools/bob_sheet.py`
+  assembles the multi-part blind read from it. Q1: one new `.formation` per piece and no other byte; every sidecar
+  equals `print_formation_line.py` on its `.brief`. Decisions: design S10.6 items 103-106. **Next: K9d.**
 
 ### K10 Imitative path by part, restated · W Weave by part, restated
 - **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the

@@ -20,7 +20,7 @@ from publisher._paths import PUBLISH_DIR
 
 LOG_PREFIX = "_compose_"
 SHOWN_DIFF_LINES = 40
-TEXT_SUFFIXES = (".note", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
+TEXT_SUFFIXES = (".note", ".formation", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
 COMPOSE_DATE = re.compile(rb"\b\d{2}/\d{2}/\d{2}\b")
 
 

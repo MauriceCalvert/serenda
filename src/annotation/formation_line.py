@@ -2,16 +2,21 @@
 (docs/Tier3_Design/nvoice_parts.md S8.3; workflow/bob.md, the one piece of score information he is told).
 
 Derived mechanically from a piece's FORMATION BINDING -- its consort's, or the default binding of a genre that
-names none -- never written by hand, and saying nothing about goal, plan or history. Pure: the caller resolves
-each instrument's `label:` and actuator count from its data file (`tools/print_formation_line.py`).
+names none -- never written by hand, and saying nothing about goal, plan or history. `formation_line` is pure: it
+takes each instrument's `label:` and actuator count as given. `formation_line_of_binding` is the ONE place the line
+is built from a resolved binding: it reads those two facts from each instrument's data file. The driver writes its
+result beside the `.note` as the piece's `<stem>.formation` sidecar (`driver_outputs`, since the parts core's K9c);
+`tools/print_formation_line.py` prints it for a `.brief`.
 
     formation: tracks 0-1 harpsichord (one player: right hand, left hand)
     formation: track 0 flute (player 1) <dot> tracks 1-2 harpsichord (player 2: right hand, left hand)
 """
 from collections.abc import Mapping
 
+from common.constants import INSTRUMENTS_DIR
 from common.domain_formation import BodySpec
 from common.domain_formation_binding import FormationBinding
+from playability.playability_schema_loader import load_instrument_data
 
 PREFIX: str = "formation: "
 # Groups are joined by a middle dot between spaces, built from its code point (L026: code stays ASCII).
@@ -70,3 +75,16 @@ def formation_line(*, binding: FormationBinding, labels: Mapping[str, str], actu
         _group(binding=binding, body=body, player=None if len(bodies) == 1 else k, labels=labels,
                actuator_counts=actuator_counts, placeholders=placeholders)
         for k, body in enumerate(bodies, start=1))
+
+
+def formation_line_of_binding(*, binding: FormationBinding, placeholders: frozenset[int]) -> str:
+    """The FORMATION line of a resolved *binding* (S8.3): each instrument's `label:` and actuator count read from
+    its `data/instruments/<stem>.yaml` (the schema-checked loader refuses a file without a `label:`), then
+    `formation_line`. `placeholders` are the part indices the binding's consort marks `placeholder: true` (empty
+    for the default binding). The driver's `.formation` sidecar and `tools/print_formation_line.py` both call it."""
+    files = {stem: load_instrument_data(INSTRUMENTS_DIR / f"{stem}.yaml") for stem in set(binding.instruments)}
+    return formation_line(
+        binding=binding,
+        labels={stem: str(data["label"]) for stem, data in files.items()},
+        actuator_counts={stem: len(data["actuators"]) for stem, data in files.items()},
+        placeholders=placeholders)

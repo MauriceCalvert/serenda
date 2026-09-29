@@ -242,6 +242,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | file | what |
 |---|---|
 | `<stem>.note` | mechanical score, legible text (gesture analysis; the urtext opening) |
+| `<stem>.formation` | the piece's FORMATION line, one line built from its formation binding (`docs/Tier3_Design/nvoice_parts.md` §8.3) — what Bob is told beside a multi-part `.note` (§5, `tools/bob_sheet.py`) |
 | `<stem>.mid` | **mechanical** score MIDI — deterministic; sounds composed ornaments |
 | `<stem>.human.mid` | **performance** render — humanised timing/velocity (this is what REAPER renders) |
 | `<stem>.mxl` | MusicXML — **annotated** for a plain compose (MuseScore imports the analysis overlay; §2), clean urtext for `--publish` |
@@ -257,11 +258,11 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   still leaves its `.brief`, naming the subject it drew, and its `.trace` -- the plan and every
   decision up to the refusal, closed by a `Refused:` block carrying the refusal's full message (an
   episode rejection names every path it tried and why each declined) -- with no `.note` beside them
-  (#0377).
+  (#0377), and so no `.formation`: the driver writes that beside the `.note` only.
 - **Full bundle** (once a `.flac` is rendered by the `allgenres_survey` HQ audition, or any
   device-schedule HQ render): the `.flac` supersedes the `.human.mid` (its only render
   source), so the `.human.mid` is **dropped**. The delivered folder is then
-  `.note` · `.mid` · `.flac` · `.pdf` · `.brief` · `.trace`. A score-only batch (no `.flac`)
+  `.note` · `.formation` · `.mid` · `.flac` · `.pdf` · `.brief` · `.trace`. A score-only batch (no `.flac`)
   keeps the `.human.mid`. Two renders keep it: `--publish` bundles it (§4), and `--render`
   removes only the `.rpp`, so the `.human.mid` stays for a re-render without recomposing.
 - `--mechanical` disables the humanisation pass → **no `.human.mid`** (so `--render` is
@@ -276,7 +277,8 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 #### The LEAN census recipe (a before/after sweep, notes only)
 
 A population census compares `.note` surfaces. It does not need the engraving or the
-performance render, and four of the nine artefacts are neither:
+performance render, and four of the nine artefacts measured below are neither (the parts core's K9c
+has since added the `.formation` sidecar, one more file in each row):
 
 ```
 tools\compose.py --genre <g> --home-key <k> --seed <n> --out <dir> --no-pdf --no-annotate --mechanical
@@ -291,7 +293,7 @@ tools\compose.py --genre <g> --home-key <k> --seed <n> --out <dir> --no-pdf --no
 
 It drops `.ly`, `.mxl`, `.artefacts` and `.human.mid`, and **the `.note` is byte-identical** --
 `--mechanical` skips the humanisation pass, which never touched the composed notes. So the
-comparison surface is unchanged and `.note` + `.trace` + `.brief` all still ship.
+comparison surface is unchanged and `.note` + `.formation` + `.trace` + `.brief` all still ship.
 
 **Do not reach for it to buy throughput.** The saving is 44% of the FILES and BYTES and only
 **~6% of the wall clock** -- the compose itself dominates, and engraving plus humanisation are
@@ -470,14 +472,15 @@ folder's byte for byte, so it never ships a different piece under that name. The
 and FLAC are re-humanised at the publish condition (0.4).
 
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
-  a slot, refuses to overwrite). Bundle (eight files, a declared allow-list —
-  `publish._BUNDLE_SUFFIXES`): `.note`, `.mid`, `.human.mid`, `.flac`
+  a slot, refuses to overwrite). Bundle (nine files, a declared allow-list —
+  `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
+  reads beside a published multi-part `.note`, §5), `.mid`, `.human.mid`, `.flac`
   (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
   `.brief`, `.trace`. The REAPER `.rpp` is a build intermediate carrying absolute
   machine paths and is **never bundled** (unlike the manual audition path in §5, which
   drops it by hand); the `.ly` is compiled but not kept. This differs from §5's manual
-  six-file audition bundle, which renders via `reaper_render` and keeps neither
-  `.human.mid` (the `.flac` supersedes it, §1) nor `.mxl`.
+  audition bundle, which renders via `reaper_render` and keeps no `.human.mid` (the
+  `.flac` supersedes it, §1).
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.
@@ -514,7 +517,7 @@ generation/fix until all three are clean — never present a piece either person
 The delivery channel IS this folder — **not** a chat attachment / `SendUserFile`.
 An audition is not "delivered" until the files are in that folder.
 
-**The bundle (seven files):**
+**The bundle (eight files):**
 
 | file | source |
 |---|---|
@@ -524,6 +527,7 @@ An audition is not "delivered" until the files are in that folder.
 | `<stem>.pdf` | from compose (engraved score) |
 | `<stem>.mxl` | from compose — **annotated** on a plain compose (§2): the MuseScore-importable score carrying the tonal/chord/`Mod` overlay, for eyeballing the modulations (operator 2026-08-24) |
 | `<stem>.note` | from compose (mechanical score) |
+| `<stem>.formation` | from compose — the FORMATION line the multi-part blind read gives Bob (below) |
 | `<stem>.brief` | from compose — the resolved brief (every compose writes it, §1) |
 
 End-to-end (seed 1000):
@@ -531,8 +535,8 @@ End-to-end (seed 1000):
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 D=d:/downloads/serenda/prelude_C_1000
-python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D" --render   # .note .mid .human.mid .mxl .ly .pdf .trace .brief .flac
-ls "$D"   # verify flac/mid/trace/pdf/mxl/note/brief all present before saying "delivered"
+python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D" --render   # .note .formation .mid .human.mid .mxl .ly .pdf .trace .brief .flac
+ls "$D"   # verify flac/mid/trace/pdf/mxl/note/formation/brief all present before saying "delivered"
 ```
 
 `--render` plays the genre's own consort. To audition a different body, either compose with
@@ -545,21 +549,27 @@ are clean.
 **The multi-part blind read** (docs/Tier3_Design/nvoice_parts.md §8.3; `workflow/bob.md`'s FORMATION line). A
 piece in which more than one player sounds is not a read without its FORMATION line, so Bob reads it this way:
 one isolated reader per piece, given `workflow/bob.md` and ONE `piece_X.note` -- the composed `.note` copied to a
-neutral name, never the `<genre>_<key>_<seed>` stem -- and the piece's line, printed by
+neutral name, never the `<genre>_<key>_<seed>` stem -- and the piece's line, which the driver wrote beside the
+`.note` as `<stem>.formation` when it composed the piece (since the parts core's K9c; a published bundle carries it
+too, §4). `tools/bob_sheet.py` assembles the sheet from that sidecar:
 
 ```
-.venv\Scripts\python.exe tools\print_formation_line.py <dir>\<stem>.brief
+.venv\Scripts\python.exe tools\bob_sheet.py <dir>\<stem>.note <out_dir> [--name piece_X]
 ```
 
-and copied into the prompt verbatim (never written by hand). The prompt, verbatim: *"You are BOB. Read
+It copies the `.note` byte for byte to `<out_dir>\piece_A.note` (`--name` picks another neutral name, never one
+carrying the stem), writes the prompt below with the path and the line filled in to `<out_dir>\piece_A.prompt.txt`,
+and prints it. It REFUSES a piece with no `.formation` (composed before K9c: compose it again -- the line is never
+written by hand nor rebuilt from the `.brief`), a piece of ONE part (the solo protocols of §1 read those), and an
+existing file. `tools\print_formation_line.py <piece.brief>` still prints the line a `.brief` resolves to, from the
+same function; the read takes the piece's own sidecar. The prompt, verbatim: *"You are BOB. Read
 `<repo>/workflow/bob.md` first. Then read ONE piece, `<path>/piece_X.note` (CSV
 offset,midi,duration,track,bar,beat,pitch). Its score information: `<the formation line>`. Read EVERY note, bar by
 bar. Open no other file and do not search the disk. Answer bob.md's questions, faults most serious first, each
 with its 1-based bars."* The line in the prompt is the one piece of information beyond the notes. At a stage's
 gate a moved piece and its pre-stage piece are read under the SAME prompt (a fault in both is inherited). The
 SOLO protocols of the violin and cello preludes (§1) are NOT this one and are unchanged: for one part the line adds
-nothing to "unaccompanied <instrument>". (A committed `tools/bob_sheet.py` assembling the neutral copy and the
-line arrives at the parts core's K9.)
+nothing to "unaccompanied <instrument>".
 
 ---
 

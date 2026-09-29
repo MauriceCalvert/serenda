@@ -235,8 +235,9 @@ def compose(
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     # The binding resolution also DERIVES the effective humanise profile from its rows'
     # `profile:` (operator ruling 2026-08-24; the default binding's too since K9b), so
-    # `--consort organ` humanises as organ with no matching --humanise.
-    scoring, consort_mix, humanise_spec = _resolve_scoring(
+    # `--consort organ` humanises as organ with no matching --humanise. The binding and its
+    # placeholder parts ride to the writer, which builds the `.formation` sidecar from them (K9c).
+    scoring, consort_mix, humanise_spec, binding, placeholders = _resolve_scoring(
         brief=brief, humanise_profile=humanise_profile,
     )
 
@@ -375,7 +376,8 @@ def compose(
             output_dir=output_dir, trace_name=trace_name, all_notes=all_notes,
             model=model, plan=plan, spans=spans, phrase_grid=phrase_grid,
             bl=bl, brief=brief, tempo=tempo, scoring=scoring,
-            consort_mix=consort_mix, humanise_profile=humanise_spec,
+            consort_mix=consort_mix, binding=binding, placeholders=placeholders,
+            humanise_profile=humanise_spec,
             target=target, notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
             scores=scores, annotate=annotate, write_sidecar=write_sidecar,

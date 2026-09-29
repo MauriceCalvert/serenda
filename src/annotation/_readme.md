@@ -12,7 +12,10 @@ the composition it describes.
   figuration genre's Thematic spans sit on the first span's owner part (`lead_part`, else the
   formation's first part) -- nvoice_parts.md S10.6 items 87-88, since the parts core's K9a.
 - `formation_line.py` — Bob's FORMATION line (which instrument plays each track, which tracks one
-  player plays), derived from the formation binding (nvoice_parts.md S8.3).
+  player plays), derived from the formation binding (nvoice_parts.md S8.3). `formation_line_of_binding`
+  is the one place it is built from a resolved binding (each instrument's `label:` read from its data
+  file): the driver writes it beside every composed `.note` as `<stem>.formation` (since the parts
+  core's K9c), and `tools/print_formation_line.py` prints it for a `.brief`.
 - `tonal.py` — the tonal-plan derivations the header, marks and validator share.
 - `tonal_bands.py` — the two piece-anchored band lines (S5a): the key journey with its
   extent, and one chord label per `HarmonicGrid` slot. Both folded from the grid.
@@ -25,4 +28,5 @@ the composition it describes.
 ## Outputs
 
 The annotation IR, rendered as ASCII text or emitted into the engraved score through the
-LilyPond annotation sink in `output/annotation_ly.py`.
+LilyPond annotation sink in `output/annotation_ly.py`; and the FORMATION line, which the driver
+writes as the `<stem>.formation` sidecar (`driver_outputs._write_formation`).

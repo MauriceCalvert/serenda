@@ -19,10 +19,12 @@ Two consumers read this folder, and each reads a different subset:
   `tessitura_low` -- to build the `Instrument` compass the subject generator's clamp and the scoring
   pass see. The breath fields flow through `_capability_fields` there. `src/mix/consort_actuators.py`
   reads the actuator names to refuse a consort row binding an actuator the file does not declare.
-- `tools/print_formation_line.py` (`annotation.formation_line`) reads `label` for Bob's FORMATION line.
+- `src/annotation/formation_line.py` (`formation_line_of_binding`) reads `label` for Bob's FORMATION line,
+  which the driver writes beside every composed `.note` as `<stem>.formation` and
+  `tools/print_formation_line.py` prints for a `.brief`.
 
 Every reader -- the reach loader, `driver_capability`, the consort actuator check,
-`brief_resolver_instrument`'s keyboard test and `exordium_octave`'s register ceiling -- reads the file
+`brief_resolver_instrument`'s keyboard test, `exordium_octave`'s register ceiling and the FORMATION line -- reads the file
 through `playability_schema_loader.load_instrument_data`, which validates it first.
 
 A keyboard names two actuators (`right_hand` + `left_hand`) and its parts are ONE body, each

@@ -67,6 +67,9 @@ def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
         f"the plain batch wrote no .brief to {tmp_path}: "
         f"{sorted(p.name for p in tmp_path.iterdir())}")
     assert briefs[0].with_suffix(".note").exists(), "the .brief must sit beside its .note"
+    # ...and so does the piece's FORMATION line, one line (nvoice_parts.md S8.3, the parts core's K9c).
+    formation: list[str] = briefs[0].with_suffix(".formation").read_text(encoding="utf-8").splitlines()
+    assert len(formation) == 1 and formation[0].startswith("formation: track"), formation
     data = yaml.safe_load(briefs[0].read_text(encoding="utf-8"))
     assert isinstance(data, dict) and data.get("genre") == brief_dict["genre"], data
     # the genre states no subject, so the piece played no library row
@@ -117,6 +120,7 @@ def check_a_compose_the_body_refuses_still_names_its_drawn_subject(tmp_path: Pat
             model=_BodyRefusingModel(),
         )
     assert not list(tmp_path.glob("*.note")), "the body refused the piece, so no .note may exist"
+    assert not list(tmp_path.glob("*.formation")), "no .note, so no .formation beside it (nvoice_parts.md S8.3)"
     briefs: list[Path] = list(tmp_path.glob("*.brief"))
     assert len(briefs) == 1, (
         f"a compose the body refused must still leave one .brief naming its draw; found "

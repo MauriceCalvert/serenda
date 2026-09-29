@@ -1425,6 +1425,11 @@ The same functions, different data. No function branches on N, except the justif
   literal lines of this section from a DATA fixture (never by scraping this document) and runs the tool on every
   shipped consort. The DRIVER writes the line as a sidecar `<stem>.formation` beside the `.note` from K9. Not
   inside the `.note` (a header line would change every `.note`); not inside the `.brief` (a republishing input).
+  *(Built at K9c: `annotation.formation_line.formation_line_of_binding` builds the line from a resolved binding,
+  for the tool and the driver alike; `driver_outputs._write_formation` writes it beside every composed `.note`,
+  one-part pieces included, from the binding and placeholders `driver_resolve._resolve_scoring` resolved, never on
+  the early `.brief` write; the published bundle carries it (`publish._BUNDLE_SUFFIXES`); `tools/bob_sheet.py`
+  reads it, refusing a piece without one or of one part.)*
 - **The interim, P0 to K1:** `bob.md` makes a read of a piece in which more than one player sounds "not a read"
   without the line, and the line may not be hand-written. Checked at P0 (2026-09-28): no active lane reads such a
   piece before K1 (the sinfonia on `wind_trio`, the canons on `violin_cello` and the wind trio: the canons are
@@ -1886,6 +1891,10 @@ or left for him because only his ear or his ruling can settle it.
 | 100 | The default humanise profile (item 22) | **From data**: `_defaults.yaml`'s rows state `profile:` as a consort's rows do; the constants became style defaults (`HUMANISATION_DEFAULT_STYLE`, `PANEL_HUMANISE_STYLE`) and the CLI default is built from the rows. With NO consort, an explicit "instrument/style" stays the caller's VERBATIM (S2.1, S9.3) -- the builder's first cut read only its style, which would have humanised `--humanise organ/x` as harpsichord; restored before the gate, with a must-pass. |
 | 101 | The test builders (S9.3) | **Name no instrument literally** (`a_instrument`'s stem read from `_defaults.yaml`, a neutral body); the M011 allow-list is down to `annotation/build_header.py` and `exordium/exordium_octave.py` (K10). `a_scoring()` keeps no formation (item 66's per-test `formed(...)`). |
 | 102 | K9c re-cut; the plan-versus-surface kinds | **K9c** (the `.formation` sidecar, `tools/bob_sheet.py`: new files only) and **K9d** (`part_fusion`, `part_collision`, calibrated on Bach first: declared warnings), one Q1 read each. **`unmarked_handoff` and `part_never_leads` move to T1** (revising item 92's "built with fixtures at K9c"): they check a PLANNED mark and a `turns.every_part: hard` policy, and neither exists before T1 (S4.3: marks are "planned from T1"; every composing formation is `report`, S4.2). Built now, they would invent the plan-mark type ahead of the design that plans it and run on no piece; T1 builds them with their inputs. |
+| 103 | One builder of the FORMATION line (S8.3) | **`annotation.formation_line.formation_line_of_binding(binding, placeholders)`**: each instrument's `label:` and actuator count read from its file, then the pure `formation_line`. The driver's sidecar and `tools/print_formation_line.py` both call it, so a sidecar and a brief's printed line cannot drift. |
+| 104 | The `.formation` sidecar | **Written beside every composed `.note`**, solo pieces included (`formation: track 0 cello`), one line plus a newline, written as the `.trace` is; never on the early `.brief` write, so a refused piece has none. The binding and its placeholder parts come from `driver_resolve._resolve_scoring`; the placeholders are read by the consort's name (`consort_placeholders`), not added to `ConsortMix`: a placeholder is a fact Bob reads, not a render field. |
+| 105 | The published bundle | **Carries `.formation`** (`publish._BUNDLE_SUFFIXES`): a published multi-part piece is read by Bob with its line, from the bundle. |
+| 106 | `tools/bob_sheet.py` | **Reads the sidecar only**: a piece with none is refused (compose it again), never rebuilt from its `.brief`, since the line Bob is told is the one the piece was composed with. A one-part piece is refused, naming the solo protocols (runbook S1), which S8.3 leaves untouched. The neutral name may not carry the piece's stem or a path separator; nothing is overwritten. It writes `<name>.note` and `<name>.prompt.txt` (the runbook's prompt, one constant, filled in). `print_formation_line.py` stays, to print a brief's line. |
 
 ---
 

@@ -1,8 +1,10 @@
 """Publish one piece: compose it, then bundle every artifact under
 ``publish/NNN_Title_Key_Mode/``.
 
-The bundle carries the generator output verbatim (``.note``, ``.mid``,
-``.human.mid``, ``.trace``), the resolved ``.brief``, the Werckmeister-III /
+The bundle carries the generator output verbatim (``.note``, ``.formation``,
+``.mid``, ``.human.mid``, ``.trace``; the ``.formation`` is the piece's FORMATION
+line, which ``tools/bob_sheet.py`` gives Bob beside a published multi-part piece),
+the resolved ``.brief``, the Werckmeister-III /
 A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
@@ -46,7 +48,7 @@ _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCI
 # present or future -- out of the bundle by construction (finding 0303). Kept in
 # sync with this module's docstring; the runbook's publish section mirrors it.
 _BUNDLE_SUFFIXES: frozenset[str] = frozenset({
-    ".brief", ".note", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
+    ".brief", ".note", ".formation", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
 })
 
 

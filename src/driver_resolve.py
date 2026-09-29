@@ -3,8 +3,9 @@
 Split out of ``driver_pipeline`` (M008 size; nvoice_parts_build.md K1). A consort's FORMATION BINDING, or the
 default binding of a genre that names none (``data/formations/_defaults.yaml``), is scored by
 ``driver_scoring.scoring_from_formation`` (docs/Tier3_Design/nvoice_parts.md S2.1, S2.3); the consort's render
-half (``ConsortMix``) and the binding's humanise instruments (its rows' `profile:`) ride beside it. ``driver``
-imports these.
+half (``ConsortMix``) and the binding's humanise instruments (its rows' `profile:`) ride beside it, and so do the
+binding itself and its placeholder parts, which the writer builds the piece's `.formation` sidecar from
+(nvoice_parts.md S8.3, the parts core's K9c). ``driver`` imports these.
 """
 from common.domain import (
     Instrument,
@@ -14,7 +15,7 @@ from common.domain import (
 from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding, load_default_profiles
 from composition_model import get_model
-from mix.consort import ConsortMix, load_consort
+from mix.consort import ConsortMix, consort_placeholders, load_consort
 
 from driver_scoring import (
     HumaniseSpec,
@@ -27,9 +28,11 @@ def _resolve_scoring(
     *,
     brief: ResolvedBrief,
     humanise_profile: str | None,
-) -> tuple[Scoring, ConsortMix | None, HumaniseSpec | None]:
-    """Resolve the piece's Scoring, the optional render mix, and the EFFECTIVE humanise
-    profile. A consort's planner-facing FORMATION BINDING drives the Scoring, while its
+) -> tuple[Scoring, ConsortMix | None, HumaniseSpec | None, FormationBinding, frozenset[int]]:
+    """Resolve the piece's Scoring, the optional render mix, the EFFECTIVE humanise
+    profile, and the binding with the part indices its consort marks `placeholder: true` (none
+    without a consort) -- the two inputs of the `.formation` sidecar (nvoice_parts.md S8.3), carried
+    to the writer so it re-loads nothing. A consort's planner-facing FORMATION BINDING drives the Scoring, while its
     render-facing ConsortMix is carried to the writer. A genre that names no consort composes on
     the DEFAULT binding (nvoice_parts.md S2.1): the planner half only, so it carries no mix
     (None) and the render path is unchanged. Its fixed voice count must be the default
@@ -44,10 +47,12 @@ def _resolve_scoring(
     no consort an explicit "instrument/style" stays the caller's, verbatim (design S2.1, S9.3); only a bare style
     takes the default rows' instrument."""
     consort_mix: ConsortMix | None = None
+    placeholders: frozenset[int] = frozenset()
     if brief.consort is not None:
         binding, consort_mix = load_consort(
             brief.consort, voice_count=brief.voice_count)
         profiles: tuple[str, ...] = consort_mix.profiles
+        placeholders = consort_placeholders(brief.consort)
     else:
         binding = _default_binding(brief=brief)
         profiles = load_default_profiles()
@@ -59,7 +64,7 @@ def _resolve_scoring(
     verbatim: bool = brief.consort is None and humanise_profile is not None and "/" in humanise_profile
     effective_profile: HumaniseSpec | None = (humanise_profile if verbatim else
                                               _effective_humanise_profile(profiles=profiles, profile=humanise_profile))
-    return scoring, consort_mix, effective_profile
+    return scoring, consort_mix, effective_profile, binding, placeholders
 
 
 def _default_binding(*, brief: ResolvedBrief) -> FormationBinding:

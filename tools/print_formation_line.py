@@ -2,12 +2,13 @@
 than one player sounds (workflow/bob.md; docs/Tier3_Design/nvoice_parts.md S8.3).
 
 Usage:
-    .venv\\Scripts\\python.exe tools\\formation_line.py <piece.brief>
+    .venv\\Scripts\\python.exe tools\\print_formation_line.py <piece.brief>
 
 The line is derived from the piece's formation binding: the consort its `.brief` names, or the default binding
-(`data/formations/_defaults.yaml`) of a genre that names none. Each instrument's words are its file's `label:`.
-Never hand-write the line; the multi-part blind-read protocol (workflow/runbook.md) copies it beside the neutral
-`.note`.
+(`data/formations/_defaults.yaml`) of a genre that names none, built by `annotation.formation_line`'s
+`formation_line_of_binding` -- the same function the driver writes each composed piece's `<stem>.formation` sidecar
+with. Never hand-write the line. The multi-part blind-read protocol (workflow/runbook.md S5) reads the piece's
+sidecar through `tools/bob_sheet.py`; this tool prints the line a `.brief` resolves to.
 """
 from __future__ import annotations
 
@@ -17,12 +18,10 @@ from typing import Sequence
 
 import yaml
 
-from annotation.formation_line import formation_line
-from common.constants import INSTRUMENTS_DIR
+from annotation.formation_line import formation_line_of_binding
 from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding
 from mix.consort import consort_placeholders, load_consort_binding
-from playability.playability_schema_loader import load_instrument_data
 
 
 def line_for(*, consort: str | None, voice_count: int) -> str:
@@ -30,12 +29,8 @@ def line_for(*, consort: str | None, voice_count: int) -> str:
     binding: FormationBinding = (
         load_default_binding(voice_count=voice_count) if consort is None
         else load_consort_binding(consort, voice_count=voice_count))
-    files = {stem: load_instrument_data(INSTRUMENTS_DIR / f"{stem}.yaml") for stem in set(binding.instruments)}
-    return formation_line(
-        binding=binding,
-        labels={stem: str(data["label"]) for stem, data in files.items()},
-        actuator_counts={stem: len(data["actuators"]) for stem, data in files.items()},
-        placeholders=frozenset() if consort is None else consort_placeholders(consort))
+    return formation_line_of_binding(
+        binding=binding, placeholders=frozenset() if consort is None else consort_placeholders(consort))
 
 
 def line_of_brief(path: Path) -> str:

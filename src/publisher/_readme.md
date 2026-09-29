@@ -307,8 +307,9 @@ Reverb is **on by default**; render `--no-reverb` for a dry mix.
 python tools/compose.py --genre bwv1054 --home-key G --seed 1000 --publish
 ```
 
-Publishes to `publish/NNN_Title_Key_Mode_Consort/` a full bundle: the `.note`,
-`.mid`, `.human.mid`, `.trace`, the resolved `.brief`, the **Werckmeister-III /
+Publishes to `publish/NNN_Title_Key_Mode_Consort/` a full bundle: the `.note`, its
+`.formation` (the FORMATION line `tools/bob_sheet.py` gives Bob beside a multi-part
+piece), the `.mid`, `.human.mid`, `.trace`, the resolved `.brief`, the **Werckmeister-III /
 A4=415 `.flac`** (rendered at 0.4 humanisation through the genre's consort), the
 engraved `.mxl`, and a branded LilyPond `.pdf`. `--no-pdf` skips the PDF (the
 `.mxl` still ships); `--no-reverb` publishes a dry render; `--index N` targets an
