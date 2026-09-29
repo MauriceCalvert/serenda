@@ -355,8 +355,8 @@ stage needing a second count; the `cross` mechanism -> T1's design; published 00
 ## 7. Decisions, and what is left for the operator
 
 The design's §10.6 lists every owed question with its disposition under the operator's 2026-09-28 delegation.
-Left for him: the recorder bass floor (R4, with Bob's read), and his ratification of three texts now in effect under
-the delegation -- M011's wording (with its `src/` lint scope and the swap test's scope, the keyboards exempted by
-name), the perceptual target's [proposed 2026-09-28] readings, and `bob.md`'s multi-voice rewrite. Kept under his
+Left for him: the recorder bass floor (R4, with Bob's read). The three texts adopted under the delegation -- M011's
+wording (with its `src/` lint scope and the swap test's scope, the keyboards exempted by name), the perceptual
+target's 2026-09-28 readings, and `bob.md`'s multi-voice rewrite -- he RATIFIED on 2026-09-29. Kept under his
 own ruling, with the conflict stated: fig13 (Q4) holds two doubtful or arranged movements. Everything he may overrule is marked "decided" there, with its
 reason.

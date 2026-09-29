@@ -11,9 +11,9 @@ keyboards. in a 4-recorder consort, each recorder gets a crack of the whip as th
 voice-crossing is not only permitted but often desirable."* §1.1's strict order now holds only between
 voices that share ONE BODY (one player); between separate players, crossing is part of the texture. §1.2
 gains the part's turn. The ruling's own lines are marked **[ratified 2026-09-28]**. This document's READING of
-them is marked **[proposed 2026-09-28]**: in effect under the operator's delegation of 2026-09-28, with his
-ratification owed (`nvoice_parts.md` §10.6), as the 2026-08-28 readings were ratified at a gate. Every other
-line stands.
+them is marked **[proposed 2026-09-28 → RATIFIED 2026-09-29]**: in effect under the operator's delegation of
+2026-09-28, then ratified by him on 2026-09-29 (`nvoice_parts.md` §10.6 item 14), as the 2026-08-28 readings were
+ratified at a gate. Every other line stands.
 
 > ## ⚠ THE CRITICAL CORE — §1 and §2 are make-or-break (operator, 2026-08-28)
 >
@@ -32,9 +32,9 @@ Nothing here is a new taste claim: the **substance** is the operator's four alre
 June-2026 requirements (quoted below) and his 2026-09-28 parts ruling, which amends §1.1. Every
 operationalization is marked **[ratified]** (his original words), **[proposed → RATIFIED
 2026-08-28]** (this document's reading, then approved), **[ratified 2026-09-28]** (the parts ruling's
-words) or **[proposed 2026-09-28]** (this document's reading of that ruling, in effect under his delegation,
-ratification owed). Every "Who judges" line and the §5 "Bob is the gate" paragraph are [proposed
-2026-09-28].
+words) or **[proposed 2026-09-28 → RATIFIED 2026-09-29]** (this document's reading of that ruling, then
+approved). Every "Who judges" line and the §5 "Bob is the gate" paragraph are [proposed 2026-09-28 →
+RATIFIED 2026-09-29].
 
 It is deliberately **entry-agnostic**: it states what ANY N-voice texture must achieve, in whichever
 FORMATION — keyboard, obbligato, trio sonata, consort — all of them data on one path (R1.4's single
@@ -84,15 +84,15 @@ texture and often desirable.
 **[proposed] Within one body.** Each voice owns a register **band** for the span it holds, and the
 bands do not swap or collapse into one another within that span. In the player's ORDER, the upper
 part sits clear above the middle and the middle clear above the lower, WHICHEVER of them leads
-(**[proposed 2026-09-28]**, replacing "the lead above the inner, the inner above the bass", which
+(**[proposed 2026-09-28 → RATIFIED 2026-09-29]**, replacing "the lead above the inner, the inner above the bass", which
 assumed the lead on top); the spacing between adjacent voices stays roughly steady (no bar where two voices fuse into the same octave and the ear loses which is which). A voice
 may *cross* another only as a **deliberate, marked event** -- invertible counterpoint, a
 `crossing_exempt` span (L004) -- never as an incidental by-product of independent lines wandering; a
-hand-off inside one body changes the lead without crossing (**[proposed 2026-09-28]**). This is the
+hand-off inside one body changes the lead without crossing (**[proposed 2026-09-28 → RATIFIED 2026-09-29]**). This is the
 register-authority campaign's own frame, lifted to N voices (§13.7 governs the walk/support voice; the
 figure keeps its trajectory).
 
-**[proposed 2026-09-28] Between separate players.** Each PART keeps its identity, not its rank. Two
+**[proposed 2026-09-28 → RATIFIED 2026-09-29] Between separate players.** Each PART keeps its identity, not its rank. Two
 parts may share a register and pass THROUGH each other: a crossing is two lines heard crossing, as
 texture. What is forbidden is **fusion** — two lines collapsing into one sound for bars on end
 (moving together, in step, the same way, within an octave) — and **collision** — two lines parked on
@@ -138,7 +138,7 @@ to another voice — a hand-off is an event they hear, not a thing they'd need t
 **Who judges:** Bob, from the notes.
 
 **[ratified 2026-09-28] Every part gets its turn** — *"each recorder gets a crack of the whip as the
-piece evolves."* **[proposed 2026-09-28]** Over a piece, EVERY part holds at least one marked lead turn, in its
+piece evolves."* **[proposed 2026-09-28 → RATIFIED 2026-09-29]** Over a piece, EVERY part holds at least one marked lead turn, in its
 own instrument's idiom: no part is a permanent accompanist, and the middle of three is no filler.
 The turn is a turn by §1.2's standard (long enough to be "the line", entered and left as an event), not
 a token bar. Bach, measured (the parts census, lead read as the part with the most notes in the bar):
@@ -156,7 +156,7 @@ the moment it does. **Who judges:** Bob, from the notes, told which part is whic
 active, higher-arching, or rhythmically foremost; the supports are quieter in profile (steadier,
 lower-relief; within one body, it keeps its own place in the player's order and never climbs into
 the lead's octave, and it may lie ABOVE a lead in a lower part, as the top does when the bass runs
-(**[proposed 2026-09-28]**, replacing "register-subordinate", which assumed the lead on top) — between
+(**[proposed 2026-09-28 → RATIFIED 2026-09-29]**, replacing "register-subordinate", which assumed the lead on top) — between
 separate players a support may sit above the lead, as a trio sonata's second treble often does). It is **not** carried by
 loudness/velocity (a keyboard has none, and a consort's dynamics belong to the performance, never the
 plan) nor by any per-voice "importance label" — **labels are a refuted mechanism** (#0113, below). The support recedes by *behaving* like support (walking, sustaining, answering), not by
@@ -192,7 +192,7 @@ not dialogue. This is the property that is **genuinely new at ≥3** and cannot 
 equals it becomes *who answers whom, and when*, which the 2-voice base has never had to solve.
 
 *Ear test:* the listener hears statements and answers as a back-and-forth, placeable in time — not a
-wall of simultaneous equal motion. **Who judges:** Bob, from the notes. **[proposed 2026-09-28]** Two parts
+wall of simultaneous equal motion. **Who judges:** Bob, from the notes. **[proposed 2026-09-28 → RATIFIED 2026-09-29]** Two parts
 running together at a PLANNED event (a swell's second running voice, a stretto) is not "no one leading"
 when it is entered and left as an event and one line stays recognizably foremost through it.
 
@@ -266,7 +266,7 @@ and `[proposed]` alike, now stands, and §1/§2 are the critical make-or-break c
 at the top). This document is the yardstick every downstream stage is held to. **Amended by the
 operator 2026-09-28** (the parts ruling): §1.1's order binds within one body only, and §1.2 gains every
 part's turn (marked [ratified 2026-09-28]). **This document's readings of that ruling**, added the same day by the
-N-voice parts lane, are marked [proposed 2026-09-28]: §1.1's body-order and between-players paragraphs, §1.2's
-every-part operationalization, §1.3's order clause, §1.4's planned co-run, the "Who judges" lines and §5's
-"Bob is the gate" paragraph. They are in effect under his delegation of 2026-09-28, ratification owed
-(`nvoice_parts.md` §10.6 item 14).*
+N-voice parts lane, are marked [proposed 2026-09-28 → RATIFIED 2026-09-29]: §1.1's body-order and
+between-players paragraphs, §1.2's every-part operationalization, §1.3's order clause, §1.4's planned co-run, the
+"Who judges" lines and §5's "Bob is the gate" paragraph. In effect under his delegation of 2026-09-28; RATIFIED by
+him 2026-09-29 (`nvoice_parts.md` §10.6 item 14).*
