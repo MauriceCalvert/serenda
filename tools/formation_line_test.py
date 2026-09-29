@@ -18,8 +18,9 @@ from annotation.formation_line import SEPARATOR, formation_line  # noqa: E402
 from common.constants import CONSORTS_DIR  # noqa: E402
 from common.constants_formation import PART_BAND_BODY, PART_FUNCTION_FOUNDATION, PART_FUNCTION_LINE, STAVES_ONE  # noqa: E402
 from common.domain_formation import (  # noqa: E402
-    BodySpec, Formation, FormationBinding, HomeSource, PartBinding, PartSpec, PresenceSpec,
+    BodySpec, Formation, HomeSource, PartSpec, PresenceSpec,
 )
+from common.domain_formation_binding import FormationBinding, PartBinding  # noqa: E402
 from mix.consort import consort_voice_count  # noqa: E402
 
 _CASES: dict = yaml.safe_load((Path(__file__).resolve().parent / "formation_line_cases.yaml").read_text(encoding="utf-8"))

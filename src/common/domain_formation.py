@@ -3,7 +3,7 @@
 A formation names its PARTS (the engine's voices: part index = track), the BODY of each (the performer, L004:
 equal ids are one player), each body's own constraints (its parts' order top to bottom, a ruled hand span, its
 staves), which players share a home, and presence and veto bounds. It names no instrument (M011): a consort
-binds each part to an instrument and actuator (`FormationBinding`, below). Frozen, hashable plain data (A009:
+binds each part to an instrument and actuator (`common.domain_formation_binding.FormationBinding`). Frozen, hashable plain data (A009:
 tuples, never dicts, so a binding can key a cache), loaded and checked by `common.formation_load`; the queries
 below are the one statement of pair topology in the tree.
 
@@ -113,6 +113,25 @@ class Formation:
         never on a runner, so it is well-defined on a formation of many players (nvoice_parts.md S4.1)."""
         return 0
 
+    def principal_of(self, runner: int) -> int:
+        """The PRINCIPAL beside *runner* (nvoice_parts.md S4.5): the foundation, if it is not the runner; else the
+        part at the OTHER end of the runner's body order, if that body seats two or more; else the first other part
+        in part order (data order, never a pitch read). Until the home WINDOWS resolve (K7), every other part is a
+        candidate: the disjointness test that drops a part sharing the runner's band, and the refusal when none is
+        left, arrive with them."""
+        assert 0 <= runner < len(self.parts) and len(self.parts) >= 2, (
+            f"formation {self.name!r} (parts 0..{len(self.parts) - 1}): runner {runner} has no principal beside it")
+        if self.foundation() != runner:
+            return self.foundation()
+        order = self.body(self.parts[runner].body).order
+        if len(order) < 2:
+            return next(i for i in range(len(self.parts)) if i != runner)
+        name = self.parts[runner].name
+        assert name in (order[0], order[-1]), (
+            f"formation {self.name!r}: the foundation {name!r} runs from the middle of its body's order {order}, "
+            f"which has no one other end; state the principal's rule for it (nvoice_parts.md S4.5)")
+        return self.index(order[0] if name == order[-1] else order[-1])
+
     def label_of(self, part: int) -> str:
         """The formation's word for *part* (its `label:`): what a trace prints for a part."""
         assert 0 <= part < len(self.parts), (
@@ -126,32 +145,3 @@ class Formation:
             f"formation {self.name!r}: owner selector {selector!r} is not one of {sorted(by_selector)}")
         return by_selector[selector]()
 
-
-@dataclass(frozen=True)
-class PartBinding:
-    """One consort row, planner-facing: the part it binds, the instrument stem (`data/instruments/<stem>.yaml`)
-    and the actuators the part is seated on -- empty when the instrument has one actuator, one name for a held or
-    seated hand (nvoice_parts.md S2.3). A list of two or more is a hand-free keyboard part (KB3); refused before."""
-    part: str
-    instrument: str
-    actuators: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class FormationBinding:
-    """The ONLY thing the planner receives from a consort (A005, render_mix spec S2.1): the formation and each
-    part's row, row i = part i. The render-facing half is `mix.consort.ConsortMix`; no render field is here."""
-    formation: Formation
-    rows: tuple[PartBinding, ...]
-
-    def __post_init__(self) -> None:
-        parts = tuple(p.name for p in self.formation.parts)
-        bound = tuple(r.part for r in self.rows)
-        assert bound == parts, (
-            f"formation {self.formation.name!r}: the rows bind {list(bound)}, but row i must bind part i of "
-            f"{list(parts)}; reorder the rows or fix their `part:`")
-
-    @property
-    def instruments(self) -> tuple[str, ...]:
-        """Each part's instrument stem, in part order (the compose-side instrument map)."""
-        return tuple(r.instrument for r in self.rows)

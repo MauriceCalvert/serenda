@@ -68,10 +68,10 @@ def _w(target: int) -> BarWindow:
 
 def _span(*, start: int, runner: int, principal: int, tacet: bool = False, spun: bool = False) -> FigurationSpec:
     """A two-bar span: *runner* on the figure, *principal* the peer -- or, *tacet*, resting as a D.solo's does."""
-    seats_ = (SeatRole(voice=runner, role="R", klass="runner", material="figure", cause="solo" if tacet else "spin"),
-              SeatRole(voice=principal, role="T" if tacet else "C", klass="principal",
+    seats_ = (SeatRole(part=runner, role="R", klass="runner", material="figure", cause="solo" if tacet else "spin"),
+              SeatRole(part=principal, role="T" if tacet else "C", klass="principal",
                        material=SEAT_MATERIAL_REST if tacet else "peer", cause="solo" if tacet else "spin"))
-    texture = SpanTexture(seats=tuple(sorted(seats_, key=lambda seat: seat.voice)),
+    texture = SpanTexture(seats=tuple(sorted(seats_, key=lambda seat: seat.part)),
                           principal_family=FIGURE_FAMILY_DIALOGUE,
                           strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])
     return dataclasses.replace(a_figuration_spec(start_bar=start, bars=2), figure_family=FIGURE_FAMILY_DIALOGUE,

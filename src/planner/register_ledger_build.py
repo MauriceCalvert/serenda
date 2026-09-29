@@ -20,10 +20,9 @@ from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register import (RegisterEvent, RegisterScript, event_bar)
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
-from common.voice_layout import from_scoring
 from planner.register_frame_load import RegisterArtefact, SeamBound
 from planner.register_principal_clearance import runner_roots
-from register.span_frame import span_roles
+from register.span_frame import texture_roles
 
 
 def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
@@ -114,10 +113,9 @@ def _principal_runner_rows(*, script: RegisterScript, figurations: list[Figurati
     assert grid is not None or not spun, (
         f"build_seam_ledger: spun spans at bars {[fg.start_bar for fg in spun]} and no harmonic grid -- a runner's "
         f"root is the chord window's, so the ledger of a figuration plan is built after its grid")
-    layout = from_scoring(scoring=scoring)
     out: list[SeamRow] = []
     for fg in spun:
-        roles = span_roles(spec=fg, layout=layout)
+        roles = texture_roles(spec=fg)
         walk, runner = roles.walk_voice, roles.fig_voice
         for (bar, w), root in sorted(runner_roots(spec=fg, roles=roles, scoring=scoring, grid=grid,
                                                   bar_length=bar_length).items()):

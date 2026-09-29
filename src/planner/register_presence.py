@@ -44,7 +44,7 @@ def presence_faults(*, script: RegisterScript, figurations: Sequence[FigurationS
         assert fg.texture is not None, (
             f"register plan presence: the span at bar {fg.start_bar} carries no planned texture -- planner.texture_plan "
             f"stamps every span of a spun-path Form before the register plan (L021)")
-        seated = [seat.voice for seat in fg.texture.seats]
+        seated = [seat.part for seat in fg.texture.seats]
         for bar in range(fg.start_bar, fg.start_bar + fg.bars):
             assert all(voice in script.bars and 1 <= bar <= len(script.bars[voice]) for voice in seated), (
                 f"register plan presence: the span at bar {fg.start_bar} seats voices {seated} at bar {bar}, outside "
@@ -60,11 +60,11 @@ def _bar_faults(*, script: RegisterScript, texture: SpanTexture, bar: int) -> li
                              why="the runner is scripted -- its figure keeps its own trajectory")]
               if script.bars[texture.runner][bar - 1] is not None else [])
     return runner + [
-        PresenceFault(voice=seat.voice, bar=bar,
+        PresenceFault(voice=seat.part, bar=bar,
                       why=(f"seat {seat.role} is scripted -- a tacet seat is None in the script" if scripted
                            else f"seat {seat.role} sounds but is None in the script (= T)"))
         for seat in texture.seats if seat.klass != SEAT_CLASS_RUNNER
-        for scripted in (script.bars[seat.voice][bar - 1] is not None,)
+        for scripted in (script.bars[seat.part][bar - 1] is not None,)
         if scripted == (seat.role == SEAT_ROLE_TACET)]
 
 

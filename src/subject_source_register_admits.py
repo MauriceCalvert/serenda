@@ -32,7 +32,7 @@ line is arch-unplaceable everywhere.
 from fractions import Fraction
 from functools import lru_cache
 
-from common.domain_formation import FormationBinding
+from common.domain_formation_binding import FormationBinding
 from driver_scoring import scoring_from_formation
 from planner.arc_planner import voice_register_apex
 from weave.weave_complex import Band, WeaveComplex

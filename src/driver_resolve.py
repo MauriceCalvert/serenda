@@ -10,7 +10,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common.domain_formation import FormationBinding
+from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding
 from composition_model import get_model
 from mix.consort import ConsortMix, load_consort

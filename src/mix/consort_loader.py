@@ -15,7 +15,8 @@ from typing import Any
 import yaml
 
 from common.constants import INSTRUMENTS_DIR, _ROOT
-from common.domain_formation import Formation, FormationBinding, PartBinding
+from common.domain_formation import Formation
+from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 from mix.consort_accompaniment import DerivedBalance, derive_balance
 from mix.consort_actuators import validate_consort_actuators

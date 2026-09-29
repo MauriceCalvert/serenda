@@ -153,7 +153,7 @@ and stay unauthorable per consort.
 object:
 
 ```
-FormationBinding = frozen dataclass:      # the ONLY thing the planner receives (common.domain_formation)
+FormationBinding = frozen dataclass:      # the ONLY thing the planner receives (common.domain_formation_binding)
     formation: Formation                   # the formation the consort names
     rows:      tuple[PartBinding, ...]     # row i = part i: PartBinding(part, instrument, actuators)
     # .instruments: each part's instrument stem, in part order

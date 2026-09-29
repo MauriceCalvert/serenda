@@ -7,9 +7,9 @@ sounds re-enters after its tacet -- one entry per such voice, carrying its seat'
 validator's `_reentry` finds the window after the tacet covered (the falsifier pair: the same script
 reports the re-entry without the event and nothing with it). Must-rejects (E007): no re-entry where the
 voice sounded through, none where it is seated T again and rests on, none across a gap, and a span with
-an adjacent predecessor and no planned texture is refused (L021). Every span meeting another carries a
-planned texture shaped as the planner's (`a_textured`), since the classifier reads it at every adjacent
-boundary.
+an adjacent predecessor and no planned texture is refused (L021). Every span a row reads carries a
+planned texture shaped as the planner's (`a_textured`): the classifier reads it at every adjacent boundary,
+and A1/A2 read the runner off it (`span_frame.texture_roles`).
 """
 from fractions import Fraction
 
@@ -50,8 +50,9 @@ def _classify(**over):
 
 
 def check_a_rosalia_figuration_is_a_sequence_walk() -> None:
-    events = _classify(figurations=[_fig(spun_develop="descend")])
-    assert [e.kind for e in events] == ["sequence_walk"]
+    """The walk rides the planned texture's runner (A1 reads the texture, `span_frame.texture_roles`)."""
+    events = _classify(figurations=[_planned(spun_develop="descend")])
+    assert [(e.kind, tuple(e.carriage)) for e in events] == [("sequence_walk", (0,))]
     assert all(b == a for b, a in events[0].carriage.values())     # non-exchange: before == after
 
 

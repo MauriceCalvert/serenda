@@ -33,11 +33,11 @@ from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
 from common.domain_span_texture import SpanTexture, seated_texture
+from common.domain_formation import Formation
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.voice_layout import VoiceLayout
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
-from register.span_frame import SpanRoles, span_roles
 
 
 def plan_texture(
@@ -52,11 +52,14 @@ def plan_texture(
         f"once; not so at bars {sorted(b for b in set(owned) | set(covered) if covered.count(b) != (b in owned))}")
     layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
     indices: dict[int, int] = phrase_indices(figurations=figurations)
+    assert scoring.formation is not None, (
+        "a spun Form's texture seats the formation's parts, but this scoring carries none; score the piece from its "
+        "formation binding (driver_scoring.scoring_from_formation)")
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
-        spec=spec, owners=owners, layout=layout, phrase_index=indices[spec.start_bar],
-        base_subdivision=base_subdivision)) for spec in figurations]
+        spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
+        formation=scoring.formation)) for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
-                           if sorted(s.voice for s in f.texture.seats) != list(layout.present)]
+                           if sorted(s.part for s in f.texture.seats) != list(layout.present)]
     assert not unseated, (
         f"the spans at bars {unseated} seat voices other than the layout's {layout.present}: a texture seats "
         f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
@@ -64,9 +67,10 @@ def plan_texture(
 
 
 def span_texture(
-    *, spec: FigurationSpec, owners: OwnerSchedule, layout: VoiceLayout, phrase_index: int, base_subdivision: int,
+    *, spec: FigurationSpec, owners: OwnerSchedule, phrase_index: int, base_subdivision: int, formation: Formation,
 ) -> SpanTexture:
-    """One span's texture: the runner and the principal seated through the span's rank roles; a pedal span
+    """One span's texture over the formation's parts (nvoice_parts.md S26): the runner is the span's owner part and
+    the principal the formation's principal beside it (`Formation.principal_of`, S4.5); a pedal span
     also its holder per bar, drawn by the render's own pick at the span's phrase index (C6); a span starting
     in a `solo` owner turn its principal seated tacet, `(T, rest)` (C7, C21; S1.4 B1)."""
     assert spec.figure_family is not None, (
@@ -80,14 +84,12 @@ def span_texture(
     assert owned == (spec.lead_part,) * spec.bars, (
         f"the span at bar {spec.start_bar} is led by part {spec.lead_part}, but the owner schedule says parts "
         f"{owned}: the span and the schedule must be one statement")
-    roles: SpanRoles = span_roles(spec=spec, layout=layout)
-    assert roles.fig_voice == owned[0], (
-        f"the span at bar {spec.start_bar} runs its figure in voice {roles.fig_voice}, but its owner is part "
-        f"{owned[0]}: the owner part IS the runner (nvoice_parts.md S4.1)")
+    runner: int = owned[0]
+    principal: int = formation.principal_of(runner)
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     cause: str = owners.turn_at(bar=spec.start_bar).cause
     return seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
+        runner=runner, principal=principal, family=family,
         cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)

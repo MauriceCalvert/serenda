@@ -30,7 +30,7 @@ from common.constants import (
     INTRICACY_TOUR_DE_FORCE,
 )
 from common.domain import ResolvedBrief
-from common.domain_formation import FormationBinding
+from common.domain_formation_binding import FormationBinding
 from mix.consort import load_consort_binding
 from subject_source_admits import consort_admits
 from subject_source_register_admits import register_admits

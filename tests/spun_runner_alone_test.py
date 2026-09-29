@@ -100,7 +100,7 @@ def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DO
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
     return replace(pinned, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
+        runner=roles.fig_voice, principal=roles.walk_voice, family=family,
         cause="solo" if tacet else "spin", principal_tacet=tacet))
 
 

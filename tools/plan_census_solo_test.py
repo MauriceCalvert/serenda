@@ -136,7 +136,7 @@ def check_a_spun_neighbour_with_no_walk_seat_is_refused() -> None:
 
 def check_a_block_whose_spans_rest_two_voices_is_refused() -> None:
     """Must-reject: the bass-led solo at bar 8 rests v0, the soprano-led one at 9-10 rests v1 -- one passage rests
-    one voice (the one-voice assert over the covering spans' `tacet_voices`)."""
+    one voice (the one-voice assert over the covering spans' `tacet_parts`)."""
     with pytest.raises(AssertionError, match=r"bars 8-10 rests voices \[0, 1\]"):
         _row(named={8, 9, 10}, device={8, 9, 10})
 

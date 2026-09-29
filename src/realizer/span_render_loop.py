@@ -20,7 +20,7 @@ production caller -- hands every span the EMPTY state, so every seed is NONE and
 unseeded, HEAD's own per-span `prev` reset (inside the family); only S1.5a's dark reporter passes True.
 
 **Solo presence.** A T seat is never rendered (prelude_voices.md S10 S1.4 B1): the texture planner seats a
-`D.solo` span's non-runner T (`SpanTexture.tacet_voices`), keyed on the span's START bar (a span starting in a
+`D.solo` span's non-runner T (`SpanTexture.tacet_parts`), keyed on the span's START bar (a span starting in a
 `solo` owner turn, a block being its spans, so a span that merely OVERLAPS a solo bar sounds whole), and the
 render renders such a span's runner alone (`realizer.realize_spun_delegate`), the runner carrying the FIGURE
 whichever register leads (#0359). The loop ASSERTS that no rendered note lies in a tacet voice; it drops
@@ -73,7 +73,7 @@ def render_spans(
 ) -> tuple[list[Note], dict[int, SpanTally]]:
     """Render every figuration span of *plan* in bar order; return the notes and, per span start
     bar, its tally (`SpanTally`): the per-voice note counts of what it rendered -- nothing in the voices
-    its planned texture seats T (`tacet_voices`, asserted: a solo renders its runner alone) -- and the
+    its planned texture seats T (`tacet_parts`, asserted: a solo renders its runner alone) -- and the
     companion seed it was handed.
 
     *thread_companions* is REQUIRED (L031) and exists only until S1.5a's thread is wired: True hands each
@@ -96,6 +96,10 @@ def render_spans(
         assert fg.texture is not None, (
             f"the span at bar {fg.start_bar} carries no planned texture: every span of a spun-path Form "
             f"is stamped by planner.texture_plan, and the render reads its tacet seats")
+        assert not fg.texture.sounding_secondaries, (
+            f"the span at bar {fg.start_bar} seats sounding secondaries {sorted(fg.texture.sounding_secondaries)}: "
+            f"secondaries are planned from T1 and rendered from S3a, so no render voices one yet (nvoice_parts.md, "
+            f"the harvested S2.14)")
         seed: CompanionSeed = companion_seed(state=companion, spec=fg, scoring=scoring)
         label: str = companion_label(seed=seed, voice=fg.texture.principal)
         if seed.decision != NONE:
@@ -104,9 +108,9 @@ def render_spans(
             spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=plan.harmonic_grid, carry=carry, seed=seed, tracer=tracer,
         )
-        assert not {n.voice for n in span_notes} & fg.texture.tacet_voices, (
+        assert not {n.voice for n in span_notes} & fg.texture.tacet_parts, (
             f"the span at bar {fg.start_bar} rendered notes in voices "
-            f"{sorted({n.voice for n in span_notes} & fg.texture.tacet_voices)} its texture seats T: a T seat is never "
+            f"{sorted({n.voice for n in span_notes} & fg.texture.tacet_parts)} its texture seats T: a T seat is never "
             f"rendered -- a solo renders its runner alone (realizer.realize_spun_delegate), never render-and-drop "
             f"(prelude_voices.md S10 S1.4)")
         carry = span_close(notes=span_notes, spec=fg, voice_count=plan.voice_count)

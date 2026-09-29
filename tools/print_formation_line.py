@@ -19,7 +19,7 @@ import yaml
 
 from annotation.formation_line import formation_line
 from common.constants import INSTRUMENTS_DIR
-from common.domain_formation import FormationBinding
+from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding
 from mix.consort import consort_placeholders, load_consort_binding
 from playability.playability_schema_loader import load_instrument_data

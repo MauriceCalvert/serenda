@@ -288,7 +288,7 @@ model** — they are Texture/Instrumentation points over the existing spines:
 
 - `common/domain.py` — `Instrument` (with `body`, `stem`, `planning_body`), `Scoring`
   (`assignments`, `preferences`, `voice_compass()`).
-- `common/domain_formation.py` — `FormationBinding` (the formation plus one
+- `common/domain_formation_binding.py` — `FormationBinding` (the formation plus one
   `PartBinding(part, instrument, actuators)` per part); `common/formation_binding.py` —
   `load_default_binding` (the no-consort duet); `mix/consort.py` — `load_consort_binding`.
 - `driver_scoring.py` — `scoring_from_formation()`, the one scoring builder (A003);

@@ -9,7 +9,7 @@ import dataclasses
 import pytest
 
 from common.domain import Scoring
-from common.domain_formation import FormationBinding, PartBinding
+from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 from common.testing.scoring_builders import a_consort_scoring, a_keyboard_scoring
 from mix.consort import (

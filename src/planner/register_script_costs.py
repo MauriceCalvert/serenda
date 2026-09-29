@@ -27,14 +27,13 @@ from common.constants import (BASS_LED_SUPPORT_LIFT, CHROMATIC_RAISE_SEMITONES,
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Instrument, Scoring)
 from common.domain_register import RegisterFrame
-from common.voice_layout import from_scoring
 from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
 from planner.entry_material_line import entry_line
 from planner.episode_band_seats import episode_bands
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from register.seat_window import fig_seat_window
 from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, texture_roles
 from theory.grid_harmony import slot_at
 
 _SEMITONES_PER_OCTAVE: int = 12
@@ -129,7 +128,7 @@ def seat_windows(*, candidates: tuple[int, ...], reach: tuple[int, int],
     return {seat: (max(seat - down_st, inst.sounding_low), min(seat + up_st, ceiling)) for seat in candidates}
 
 
-def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring, layout,
+def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring,
                      grid: HarmonicGrid, bar_length: Fraction) -> list[DPSpan]:
     """One DPSpan PER BAR for the WALK voice ONLY (S2 S13.7): the figure keeps its trajectory, so
     only the walk/support voice is scripted. Placing ONLY the walk is load-bearing -- the DP's
@@ -148,19 +147,13 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     S10 S1.3: seat clearance is plan-hard, where the render used to re-octave the seat after the fact); a pedal
     span seats no runner against its walk and keeps the apex row alone.
 
-    The walk is the span's planned texture's PRINCIPAL (`planner.texture_plan`, L021), asserted to be the rank
-    roles' walk voice. A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
+    The walk is the span's planned texture's PRINCIPAL (`planner.texture_plan`, L021), read with its runner
+    off the texture (`span_frame.texture_roles`). A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
     `tacet_nodes` node per bar -- no candidate, no apex hook, no A1 hook -- so the script leaves its walk None
     there and `register_presence` holds it to the texture. The T decision is the texture's own one test of a solo
     span (`SpanTexture.runner_alone`: the principal is T), never the owner cause's."""
-    roles = span_roles(spec=fg, layout=layout)
-    assert fg.texture is not None and fg.texture.principal == roles.walk_voice, (
-        f"span at bar {fg.start_bar}: " + ("no planned texture" if fg.texture is None else
-                                           f"its texture's principal v{fg.texture.principal} is not its walk voice "
-                                           f"v{roles.walk_voice}")
-        + " -- the register plan scripts the texture's principal (prelude_voices.md S4.5), stamped by "
-          "planner.texture_plan before the register plan (L021)")
-    walk = fg.texture.principal
+    roles = texture_roles(spec=fg)
+    walk = roles.walk_voice
     if fg.texture.runner_alone:
         return tacet_nodes(fg=fg)
     walk_home = walk_home_centre(roles=roles)
@@ -292,9 +285,8 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
     sound, so a seat that waited for it could never be a seat input."""
     if figurations:
         assert grid is not None, "build_dp_spans: a figuration chain seats off the bar's chord root"
-        layout = from_scoring(scoring=scoring)
         spans = [dps for fg in figurations
-                 for dps in _figuration_bars(fg=fg, frame=frame, scoring=scoring, layout=layout,
+                 for dps in _figuration_bars(fg=fg, frame=frame, scoring=scoring,
                                               grid=grid, bar_length=bar_length)]
     else:
         assert pair is not None or not entries, (

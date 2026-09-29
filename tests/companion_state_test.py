@@ -15,8 +15,9 @@ them, every expected value by hand:
   bar with its last natural pitch, a same-class seam seeds the next span (which renders seeded), a swap does not.
 
 Must-reject (E007): `companion_after` on a runner-alone render closing its principal; a state holding one voice twice
-or out of order; a seed carrying a position unless SEEDED (and SEEDED without one); a texture whose principal is not
-the rank roles' walk voice (L021); a seeded start with no lane for its first window.
+or out of order; a seed carrying a position unless SEEDED (and SEEDED without one); a seeded start with no lane for
+its first window. The seed threads the TEXTURE's principal, never the rank roles' walk (L021, K3b): a texture seating
+its principal off the rank roles threads that principal.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -75,7 +76,7 @@ def _span(*, start: int, lead_part: int = 0, key: str = "C", lane: tuple[int, in
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
     return replace(pinned, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_dialogue",
+        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_dialogue",
         cause="solo" if tacet else "spin", principal_tacet=tacet))
 
 
@@ -186,14 +187,18 @@ def check_a_seed_carrying_a_position_unless_seeded_is_refused(decision: str, pos
         CompanionSeed(decision=decision, pos=pos)
 
 
-def check_a_texture_whose_principal_is_not_the_walk_is_refused() -> None:
-    """L021: the render's second voice is the rank roles' walk; a texture seating the figure's voice as principal
-    would thread the wrong voice."""
-    spec = _span(start=3)
-    flipped = replace(spec, texture=seated_texture(runner_voice=1, principal_voice=0, family="spun_dialogue",
-                                                   cause="spin", principal_tacet=False))
-    with pytest.raises(AssertionError, match="seats its principal v0 but its rank roles walk v1"):
-        _seed(state=_closed(), spec=flipped)
+def check_the_seed_threads_the_textures_principal_not_the_rank_roles_walk() -> None:
+    """L021, K3b (the harvested S2.14): the seed threads the voice the planned TEXTURE seats principal, read off it
+    (`span_frame.texture_roles`), never the rank roles' walk. A span led by part 0 -- whose rank roles would walk
+    v1 -- carrying a texture that seats v0 principal (runner v1) threads v0's principal close, laned on v0.
+    Falsifiable against a seed that still read the rank roles: v1's close is a runner's, so it would not seed."""
+    state = CompanionState(closes=(CompanionClose(voice=0, klass=SEAT_CLASS_PRINCIPAL, bar=2, midi=72),
+                                   CompanionClose(voice=1, klass=SEAT_CLASS_RUNNER, bar=2, midi=48)))
+    spec = _span(start=3, laned=False)
+    lanes = {0: {(bar, 0): WindowLane(target=72, lo=_WIDE_LO, hi=_WIDE_HI, derived=False) for bar in (3, 4)}}
+    flipped = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes), texture=seated_texture(
+        runner=1, principal=0, family="spun_dialogue", cause="spin", principal_tacet=False))
+    assert _seed(state=state, spec=flipped) == CompanionSeed(decision=SEEDED, pos=key_midi_pos(key="C")(72))
 
 
 def check_a_seeded_start_with_no_first_lane_is_refused() -> None:

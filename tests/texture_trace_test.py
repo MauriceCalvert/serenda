@@ -64,8 +64,8 @@ def _textured(*, start: int, bars: int, lead: int, family: str, cause: str) -> F
     per bar at phrase index 0 (the holders are not what a turn line states)."""
     role, material, strike = PRINCIPAL_BY_FAMILY[family]
     runner_voice, principal_voice = _N2_RUNNER_PRINCIPAL[lead]
-    runner = SeatRole(voice=runner_voice, role="R", klass="runner", material="figure", cause=cause)
-    principal = SeatRole(voice=principal_voice, role=role, klass="principal", material=material, cause=cause)
+    runner = SeatRole(part=runner_voice, role="R", klass="runner", material="figure", cause=cause)
+    principal = SeatRole(part=principal_voice, role=role, klass="principal", material=material, cause=cause)
     seats = (runner, principal) if lead == _S else (principal, runner)
     return _span(start=start, bars=bars, lead=lead, family=family,
                  texture=SpanTexture(seats=seats, principal_family=family, strike_rule=strike,
@@ -291,7 +291,7 @@ def _material_runs(plan: FormalPlan, turn: OwnerTurn) -> list[tuple[int, int, st
         assert len(covering) == 1, (bar, [f.start_bar for f in covering])
         texture = covering[0].texture
         assert texture is not None, (bar, covering[0].start_bar)
-        material = (_REST if texture.tacet_voices else _MATERIAL_OF_FAMILY[str(covering[0].figure_family)])
+        material = (_REST if texture.tacet_parts else _MATERIAL_OF_FAMILY[str(covering[0].figure_family)])
         if runs and runs[-1][2] == material:
             runs[-1] = (runs[-1][0], bar, material)
             continue

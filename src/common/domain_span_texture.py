@@ -25,6 +25,7 @@ from common.constants_texture import (
     PRINCIPAL_BY_FAMILY,
     SEAT_CLASS_PRINCIPAL,
     SEAT_CLASS_RUNNER,
+    SEAT_CLASS_SECONDARY,
     SEAT_CLASSES,
     SEAT_MATERIALS,
     SEAT_MATERIAL_FIGURE,
@@ -37,9 +38,9 @@ from common.constants_texture import (
 
 @dataclass(frozen=True)
 class SeatRole:
-    """One voice's part in a span: role, class, material (constants_texture) and the owner cause of the
-    turn the span starts in."""
-    voice: int
+    """One PART's seat in a span (the part index is its voice, nvoice_parts.md S27): role, class, material
+    (constants_texture) and the owner cause of the turn the span starts in."""
+    part: int
     role: str
     klass: str
     material: str
@@ -58,7 +59,7 @@ class SeatRole:
 
 @dataclass(frozen=True)
 class SpanTexture:
-    """A span's seats in voice order -- exactly one runner and one principal, secondaries from S2 -- with
+    """A span's seats in part order -- exactly one runner and one principal, secondaries from S2 -- with
     the principal's family and the id of the strike rule that family runs (`PRINCIPAL_BY_FAMILY`)."""
     seats: tuple[SeatRole, ...]
     principal_family: str
@@ -78,8 +79,8 @@ class SpanTexture:
             f"a PEDAL span texture carries its holder per bar and the phrase index and start bar they were "
             f"drawn at, and no other does: family {self.principal_family!r}, holder_by_bar {self.holder_by_bar}, "
             f"phrase_index {self.phrase_index}, drawn_at_bar {self.drawn_at_bar}")
-        voices: list[int] = [s.voice for s in self.seats]
-        assert voices == sorted(set(voices)), f"span texture seats {voices} are not distinct voices in order"
+        parts: list[int] = [s.part for s in self.seats]
+        assert parts == sorted(set(parts)), f"span texture seats {parts} are not distinct parts in order"
         classes: list[str] = [s.klass for s in self.seats]
         assert classes.count(SEAT_CLASS_RUNNER) == 1 and classes.count(SEAT_CLASS_PRINCIPAL) == 1, (
             f"a span texture seats exactly one runner and one principal, got {classes}")
@@ -100,26 +101,32 @@ class SpanTexture:
                 f"a {FIGURE_FAMILY_PEDAL} span's principal holds its pedal bar by bar (holder_by_bar), so a solo never "
                 f"rests it -- and the runner alone is the spun path's render (realizer.realize_spun_delegate)"
                 if self.principal_family == FIGURE_FAMILY_PEDAL else
-                f"a non-runner sounds beside the T principal v{principal_seat.voice}: seats "
-                f"{[(s.voice, s.role) for s in self.seats]} with runner v{runner.voice}"))
+                f"a non-runner sounds beside the T principal v{principal_seat.part}: seats "
+                f"{[(s.part, s.role) for s in self.seats]} with runner v{runner.part}"))
         assert self.strike_rule == PRINCIPAL_BY_FAMILY[self.principal_family][2], (
             f"span texture family {self.principal_family!r} runs strike rule "
             f"{PRINCIPAL_BY_FAMILY[self.principal_family][2]!r}, not {self.strike_rule!r}")
 
     @property
     def runner(self) -> int:
-        return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_RUNNER)
+        return next(s.part for s in self.seats if s.klass == SEAT_CLASS_RUNNER)
 
     @property
     def principal(self) -> int:
-        return next(s.voice for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
+        return next(s.part for s in self.seats if s.klass == SEAT_CLASS_PRINCIPAL)
 
     @property
-    def tacet_voices(self) -> frozenset[int]:
-        """The voices the span seats T (a D.solo span's non-runners, S1.0 C7): none is rendered -- the solo
+    def tacet_parts(self) -> frozenset[int]:
+        """The parts the span seats T (a D.solo span's non-runners, S1.0 C7): none is rendered -- the solo
         renders its runner alone (`realizer.realize_spun_delegate`, S1.4 B1) -- and, since S1.4 B3, none is
         scripted (`planner.register_script_costs.tacet_nodes`)."""
-        return frozenset(s.voice for s in self.seats if s.role == SEAT_ROLE_TACET)
+        return frozenset(s.part for s in self.seats if s.role == SEAT_ROLE_TACET)
+
+    @property
+    def sounding_secondaries(self) -> frozenset[int]:
+        """The SECONDARY parts the span seats sounding (not T): planned from T1, voiced by no render before S3a,
+        which is why the render refuses a span that seats one (`realizer.span_render_loop`, the harvested S2.14)."""
+        return frozenset(s.part for s in self.seats if s.klass == SEAT_CLASS_SECONDARY and s.role != SEAT_ROLE_TACET)
 
     @property
     def runner_alone(self) -> bool:
@@ -129,11 +136,11 @@ class SpanTexture:
         builder to script the walk as tacet nodes (`planner.register_script_costs._figuration_bars`, S1.4 B3),
         and the solo trace line and the census read it too. A T SECONDARY beside a sounding principal, a
         structural rest, is no solo: the type admits one and no planner seats it yet."""
-        return self.principal in self.tacet_voices
+        return self.principal in self.tacet_parts
 
 
 def seated_texture(
-    *, runner_voice: int, principal_voice: int, family: str, cause: str, principal_tacet: bool,
+    *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool,
     holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None, drawn_at_bar: int | None = None,
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
@@ -146,11 +153,11 @@ def seated_texture(
         f"constants_texture.PRINCIPAL_BY_FAMILY with its strike rule")
     role, material, strike = PRINCIPAL_BY_FAMILY[family]
     seats: tuple[SeatRole, ...] = (
-        SeatRole(voice=runner_voice, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
+        SeatRole(part=runner, role=SEAT_ROLE_RUNNER, klass=SEAT_CLASS_RUNNER,
                  material=SEAT_MATERIAL_FIGURE, cause=cause),
-        SeatRole(voice=principal_voice, role=SEAT_ROLE_TACET if principal_tacet else role,
+        SeatRole(part=principal, role=SEAT_ROLE_TACET if principal_tacet else role,
                  klass=SEAT_CLASS_PRINCIPAL, material=SEAT_MATERIAL_REST if principal_tacet else material,
                  cause=cause))
-    return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.voice)), principal_family=family,
+    return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.part)), principal_family=family,
                        strike_rule=strike, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
                        drawn_at_bar=drawn_at_bar)

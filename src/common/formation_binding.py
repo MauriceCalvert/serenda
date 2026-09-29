@@ -10,7 +10,7 @@ from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
 from common.constants_formation import FORMATION_DEFAULTS_STEM, FORMATIONS_DIR
-from common.domain_formation import FormationBinding, PartBinding
+from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 
 

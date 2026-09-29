@@ -10,7 +10,8 @@ What the loop owns, each pinned so breaking it fails here (E005):
   alone -- the recorder stands in for `realize_spun_delegate` and renders a T span's runner only -- so a solo
   span sounds its FIGURE's voice whichever register leads, and a span seating no voice T sounds whole (the
   planner keys the T seat on the span's START bar -- texture_plan_test);
-- refusals: a span with no VM SpanRecipe, a span with no planned texture, a span that renders a note in a
+- refusals: a span with no VM SpanRecipe, a span with no planned texture, a span whose texture seats a sounding
+  SECONDARY (no render voices one before S3a; refused before its render), a span that renders a note in a
   voice its texture seats T (never render-and-drop), and a brief without `realizer: vm`;
 - the companion thread (S10 S1.5a, R): the loop computes each span's seed from the state the span before it left
   and hands THAT seed to `realize_span` (the recorder captures it); `thread_companions=True` hands span k the state
@@ -23,6 +24,7 @@ companion_state_test's).
 """
 import ast
 import inspect
+import re
 from dataclasses import replace
 from fractions import Fraction
 
@@ -33,7 +35,7 @@ import composition_model.prelude_arch as prelude_arch
 import realizer.span_render_loop as loop
 from common import voice_layout
 from common.domain import FigurationSpec, GestureCell
-from common.domain_span_texture import seated_texture
+from common.domain_span_texture import SeatRole, SpanTexture, seated_texture
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_note, a_plan, a_scoring
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, OUT_OF_LANE, CompanionClose, CompanionSeed,
@@ -98,7 +100,7 @@ class _Recorder:
         self.rendered.append(spec.start_bar)
         self.carry_in[spec.start_bar] = carry
         self.seed_in[spec.start_bar] = seed
-        resting = frozenset() if self.leaky else spec.texture.tacet_voices
+        resting = frozenset() if self.leaky else spec.texture.tacet_parts
         notes = [a_note(pitch=pitch, onset=(bar - 1) * _BAR, voice=voice)
                  for bar in range(spec.start_bar, spec.start_bar + spec.bars)
                  for voice, pitch in ((0, 72), (1, 48)) if voice not in resting]
@@ -132,7 +134,7 @@ def _span(*, start: int, bars: int, lead_part: int = 0, solo: bool = False) -> F
                    spun_cell=_CELL)
     roles = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=a_scoring()))
     return replace(spec, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_dialogue",
+        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_dialogue",
         cause="solo" if solo else "spin", principal_tacet=solo))
 
 
@@ -216,6 +218,35 @@ def check_a_span_with_no_planned_texture_is_refused(monkeypatch) -> None:
     with pytest.raises(AssertionError, match="span at bar 3 carries no planned texture"):
         loop.render_spans(plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR,
                           metre=(4, 4), tracer=NULL_TRACER, thread_companions=False)
+
+
+def _with_secondary(*, start: int, role: str, material: str) -> FigurationSpec:
+    """A three-part dialogue span: the runner v0, a secondary v1 seated *role* / *material*, the principal v2."""
+    seats = (SeatRole(part=0, role="R", klass="runner", material="figure", cause="spin"),
+             SeatRole(part=1, role=role, klass="secondary", material=material, cause="spin"),
+             SeatRole(part=2, role="C", klass="principal", material="peer", cause="spin"))
+    return replace(_span(start=start, bars=2), texture=SpanTexture(
+        seats=seats, principal_family="spun_dialogue", strike_rule="runner_strong_onsets_and_drawn_slots"))
+
+
+def check_a_span_seating_a_sounding_secondary_is_refused_before_it_renders(monkeypatch) -> None:
+    """Must-reject (nvoice_parts.md, the harvested S2.14): secondaries are planned from T1 and voiced by no render
+    before S3a, so a span whose texture seats one sounding (H, held) is refused by name BEFORE its render -- the span
+    before it rendered, it did not. The accept half: a T secondary (a structural rest) renders."""
+    figurations = [_span(start=1, bars=2), _with_secondary(start=3, role="H", material="held")]
+    rec = _Recorder()
+    monkeypatch.setattr(loop, "realize_span", rec.realize_span)
+    monkeypatch.setattr(loop, "span_close", rec.span_close)
+    monkeypatch.setattr(loop, "companion_seed", rec.companion_seed)
+    with pytest.raises(AssertionError, match=re.escape(
+            "the span at bar 3 seats sounding secondaries [1]: secondaries are planned from T1 and rendered from S3a")):
+        loop.render_spans(plan=a_plan(figurations=figurations, total_bars=10, voice_count=3),
+                          resolved=ResolvedPlan(span_recipes={1: None, 3: None}, recipes={}), scoring=a_scoring(),
+                          bar_length=_BAR, metre=(4, 4), tracer=NULL_TRACER, thread_companions=False)
+    assert rec.rendered == [1] and 3 not in rec.state_in, "the refused span reached neither its seed nor its render"
+    resting = [_span(start=1, bars=2), _with_secondary(start=3, role="T", material="rest")]
+    accepted, _notes, _counts = _render(monkeypatch, figurations=resting, voice_count=3)
+    assert accepted.rendered == [1, 3]
 
 
 @pytest.mark.parametrize("thread", [True, False])

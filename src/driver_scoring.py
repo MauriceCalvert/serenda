@@ -12,7 +12,8 @@ from brief.brief_resolver_affect import load_affect_data
 from common.constants import _ROOT
 from common.constants_formation import PART_BAND_OWN
 from common.domain import Scoring
-from common.domain_formation import FormationBinding, PartSpec
+from common.domain_formation import PartSpec
+from common.domain_formation_binding import FormationBinding
 from common import voice_layout
 from mix.consort import ConsortMix
 from driver_capability import part_instrument

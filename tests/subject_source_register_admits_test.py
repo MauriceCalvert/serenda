@@ -10,7 +10,7 @@ shift is not a whole number of octaves, so the same row can perforate in one key
 """
 from __future__ import annotations
 
-from common.domain_formation import FormationBinding
+from common.domain_formation_binding import FormationBinding
 from mix.consort import load_consort_binding
 from subject_source_register_admits import register_admits
 

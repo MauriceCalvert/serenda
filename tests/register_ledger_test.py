@@ -16,7 +16,7 @@ from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand,
                                     RegisterFrame, RegisterScript)
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
-from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_textured, a_variant
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_ledger_build import build_seam_ledger
 
@@ -249,9 +249,11 @@ _SPLIT = HarmonicGrid(slots=(replace(_TONIC, end=Fraction(1, 2)), a_slot(
 
 
 def _spun(fig_target: int) -> FigurationSpec:
-    """One soprano-led spun bar (the figure on v0, the walk on v1), the figure planned at *fig_target*."""
-    return replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(register_targets=(fig_target,))),
-                   spun_cell=_CELL, figure_family="spun_gesture")
+    """One soprano-led spun bar (the figure on v0, the walk on v1), the figure planned at *fig_target*, seated as the
+    texture planner stamps it: the ledger reads the runner and the walk off the planned texture (texture_roles)."""
+    return a_textured(spec=replace(
+        a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(register_targets=(fig_target,))),
+        spun_cell=_CELL, figure_family="spun_gesture"), scoring=a_scoring())
 
 
 def _runner_ledger(script: RegisterScript, grid: HarmonicGrid, fig_target: int) -> tuple[SeamRow, ...]:

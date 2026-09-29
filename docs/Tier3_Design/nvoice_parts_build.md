@@ -192,6 +192,13 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   S10.6 items 34-40. **K3b next:** `SpanTexture` over parts, the render, events and lanes reading it (S2.14's
   guard and fixture); `texture_plan`'s runner-voice assert is unreachable since K3a and goes with it.
   `partner_side` (S13-S18, S76) moved to K5/K7.
+- **As built, K3b (2026-09-29):** `Formation.principal_of` (S4.5 before the home windows); the texture keyed by
+  part (`SeatRole.part`, `tacet_parts`, `sounding_secondaries`) and planned as the owner part plus the formation's
+  principal; `span_frame.texture_roles` read by the render and the post-texture planner (the four pre-texture
+  readers keep `span_roles` on `lead_part`); S2.14's render guard and fixture; A9's key per seated part; the
+  binding types split to `common/domain_formation_binding.py` (M008). Witness over the plan mirror (82 plans),
+  the Q1 compose and the chromatic probe: 0 firings. Q1 identical. Decisions: design S10.6 items 41-44. K3 is
+  complete; K4 next.
 
 ### K4 Seat targets by part · K5 Pair policy by class · K6 Foundation and closes by part
 - **K4 tests:** `figure_register_trajectory` tests, the preset loader (the `seat_targets` key refused for a part

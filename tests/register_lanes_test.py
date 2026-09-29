@@ -196,13 +196,18 @@ def check_a_moving_peer_with_no_lane_for_its_window_is_refused(lanes: dict[tuple
 
 
 def _dialogue_spec(*, lanes: dict[int, dict[tuple[int, int], WindowLane]] | None) -> FigurationSpec:
-    return FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
-                          gait_variant=replace(a_variant(), lanes=lanes))
+    """A soprano-led dialogue bar seated as the texture planner stamps it: `_walk_lanes` reads its walk off the
+    planned texture (`span_frame.texture_roles`), the principal v1."""
+    return a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+                                          spun_cell=_CELL, gait_variant=replace(a_variant(), lanes=lanes)),
+                      scoring=a_scoring())
 
 
 def check_a_dialogue_span_reads_its_walk_voices_lanes() -> None:
-    """The peer IS the walk voice: `_walk_lanes` hands it that voice's lanes, never the figure's."""
-    walk = span_roles(spec=_dialogue_spec(lanes=None), layout=from_scoring(scoring=a_scoring())).walk_voice
+    """The peer IS the walk voice, the texture's principal: `_walk_lanes` hands it that voice's lanes, never the
+    figure's."""
+    walk = _dialogue_spec(lanes=None).texture.principal
+    assert walk == 1
     mine = {(1, 0): WindowLane(target=48, lo=43, hi=55, derived=False)}
     other = {(1, 0): WindowLane(target=72, lo=67, hi=79, derived=False)}
     spec = _dialogue_spec(lanes={walk: mine, 1 - walk: other})

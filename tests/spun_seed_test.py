@@ -47,7 +47,7 @@ def _span(*, family: str) -> FigurationSpec:
     lanes = {roles.walk_voice: {(bar, 0): WindowLane(target=_C3, lo=29, hi=89, derived=False) for bar in (1, 2)}}
     (pinned,) = stamp_root_pins(figurations=[replace(spec, gait_variant=replace(variant, lanes=lanes))],
                                 scoring=_SCORING)
-    return replace(pinned, texture=seated_texture(runner_voice=roles.fig_voice, principal_voice=roles.walk_voice,
+    return replace(pinned, texture=seated_texture(runner=roles.fig_voice, principal=roles.walk_voice,
                                                   family=family, cause="spin", principal_tacet=False))
 
 

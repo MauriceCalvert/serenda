@@ -20,7 +20,7 @@ from common.constants_texture import SEAT_CLASS_RUNNER, SEAT_ROLE_TACET
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring)
 from common.domain_register import RegisterEvent
 from common.voice_layout import VoiceLayout, from_scoring
-from register.span_frame import carrier_changes, span_roles
+from register.span_frame import carrier_changes, texture_roles
 
 _ROSALIA_KINDS: frozenset[str] = frozenset({"descend", "ascend"})
 
@@ -43,12 +43,12 @@ def _figuration_events(*, figurations: list[FigurationSpec], scoring: Scoring,
     out: list[RegisterEvent] = []
     for fg in figurations:                                   # A1: a rosalia span walks
         if fg.spun_develop in _ROSALIA_KINDS:
-            roles = span_roles(spec=fg, layout=layout)
+            roles = texture_roles(spec=fg)
             mat = f"fig:{fg.figure_family or 'figure'}"
             out.append(RegisterEvent(kind="sequence_walk", onset=(fg.start_bar - 1) * bar_length,
                                      carriage={roles.fig_voice: (mat, mat)}))
     for incoming in _carrier_changes(figurations=figurations, by_start=by_start, layout=layout):
-        roles = span_roles(spec=incoming, layout=layout)     # A2: carrier swap = an entry
+        roles = texture_roles(spec=incoming)     # A2: carrier swap = an entry
         mat = f"fig:{incoming.figure_family or 'figure'}"
         out.append(RegisterEvent(kind="entry", onset=(incoming.start_bar - 1) * bar_length,
                                  carriage={roles.fig_voice: (mat, mat)}))
@@ -91,9 +91,9 @@ def tacet_reentries(*, figurations: list[FigurationSpec]) -> list[tuple[int, int
             f"the span at bar {prev.start_bar if prev.texture is None else fg.start_bar} carries no planned texture: "
             f"a voice back from a tacet is read off adjacent spans' seats (prelude_voices.md S4.5, S1.4) -- every "
             f"span of a spun-path Form is stamped by planner.texture_plan before the register plan (L021)")
-        out.extend((fg.start_bar, s.voice, s.material) for s in fg.texture.seats
+        out.extend((fg.start_bar, s.part, s.material) for s in fg.texture.seats
                    if s.klass != SEAT_CLASS_RUNNER and s.role != SEAT_ROLE_TACET
-                   and s.voice in prev.texture.tacet_voices)
+                   and s.part in prev.texture.tacet_parts)
     return out
 
 

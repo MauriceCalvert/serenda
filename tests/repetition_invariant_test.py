@@ -247,7 +247,7 @@ def check_a_runner_map_the_notes_cannot_bear_is_refused(runner_by_bar: dict[int,
 
 def _textured(*, start: int, runner: int):
     return replace(a_figuration_spec(start_bar=start, bars=2), figure_family="spun_gesture", texture=seated_texture(
-        runner_voice=runner, principal_voice=1 - runner, family="spun_gesture", cause="spin", principal_tacet=False))
+        runner=runner, principal=1 - runner, family="spun_gesture", cause="spin", principal_tacet=False))
 
 
 def check_the_driver_keys_the_map_on_the_briefs_texture_not_figurations() -> None:

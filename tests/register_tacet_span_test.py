@@ -1,11 +1,12 @@
 """The walk span builder reads the planned texture (prelude_voices.md S4.3 DPSpan, S4.5 "Script and presence"; S10 S1.4
-B3): `register_script_costs._figuration_bars` scripts the span's texture PRINCIPAL, asserted to be the rank roles'
-walk voice, and a span whose principal the texture seats T (a D.solo's) is production's voiceless `tacet_nodes` --
-exactly, no apex hook and no A1 hook -- so the script leaves that walk None and `register_presence` holds it.
+B3): `register_script_costs._figuration_bars` scripts the span's texture PRINCIPAL, read with its runner off the
+texture (`span_frame.texture_roles`, K3b), and a span whose principal the texture seats T (a D.solo's) is production's
+voiceless `tacet_nodes` -- exactly, no apex hook and no A1 hook -- so the script leaves that walk None and
+`register_presence` holds it.
 
 A sounding span's nodes are the texture principal's, one per bar with the hooks, and a T span beside it does not
-touch them. Must-reject (E007, L021): a span with no planned texture, and one whose texture's principal is not its
-walk voice, are each refused by name.
+touch them; a texture seating its principal off the rank roles is scripted on that principal. Must-reject (E007,
+L021): a span with no planned texture is refused by name.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -75,13 +76,16 @@ def check_a_sounding_span_scripts_its_principal_and_a_tacet_neighbour_leaves_it_
 
 
 def check_a_span_with_no_planned_texture_is_refused() -> None:
-    with pytest.raises(AssertionError, match=r"span at bar 1: no planned texture .*planner.texture_plan"):
+    with pytest.raises(AssertionError, match=r"span at bar 1 carries no planned texture: .*planner.texture_plan"):
         _spans(figurations=[_spec(start_bar=1)])
 
 
-def check_a_texture_whose_principal_is_not_the_walk_voice_is_refused() -> None:
-    swapped = seated_texture(runner_voice=_WALK, principal_voice=_FIG, family=FIGURE_FAMILY_DIALOGUE,
+def check_the_walk_scripted_is_the_textures_principal_not_the_rank_roles_walk() -> None:
+    """L021, K3b (the harvested S2.14): the builder scripts the voice the planned TEXTURE seats principal, read off
+    it (`span_frame.texture_roles`), never the rank roles' walk. A span the rank roles would lead from v0 (walk v1)
+    carrying a texture that seats v1 runner and v0 principal scripts v0, one node per bar. Falsifiable against a
+    builder that still read the rank roles: it scripts v1."""
+    swapped = seated_texture(runner=_WALK, principal=_FIG, family=FIGURE_FAMILY_DIALOGUE,
                              cause=OWNER_CAUSE_SPIN, principal_tacet=False)
     spec = replace(_spec(start_bar=1), figure_family=FIGURE_FAMILY_DIALOGUE, texture=swapped)
-    with pytest.raises(AssertionError, match=r"its texture's principal v0 is not its walk voice v1"):
-        _spans(figurations=[spec])
+    assert [(span.bars, span.voices) for span in _spans(figurations=[spec])] == [((1,), (_FIG,)), ((2,), (_FIG,))]

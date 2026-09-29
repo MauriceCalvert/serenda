@@ -60,7 +60,7 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
                                    for key, t in (later or {}).items()}}} if walk_seats else None
     spec = replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
     return replace(spec, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family="spun_gesture",
+        runner=roles.fig_voice, principal=roles.walk_voice, family="spun_gesture",
         cause="solo" if solo else "spin", principal_tacet=solo))
 
 

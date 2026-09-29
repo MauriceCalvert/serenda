@@ -31,7 +31,7 @@ RUNNER_SCRIPTED = "the runner is scripted -- its figure keeps its own trajectory
 
 def _texture(*, principal: SeatRole) -> SpanTexture:
     """Runner v0 on the figure; *principal* on v1."""
-    runner = SeatRole(voice=0, role="R", klass="runner", material="figure", cause=principal.cause)
+    runner = SeatRole(part=0, role="R", klass="runner", material="figure", cause=principal.cause)
     return SpanTexture(seats=(runner, principal), principal_family=FIGURE_FAMILY_DIALOGUE,
                        strike_rule=PRINCIPAL_BY_FAMILY[FIGURE_FAMILY_DIALOGUE][2])
 
@@ -41,9 +41,9 @@ def _span(*, start: int, principal: SeatRole, spun: bool) -> FigurationSpec:
                    texture=_texture(principal=principal), spun_cell=CELL if spun else None)
 
 
-SOUNDING = _span(start=1, principal=SeatRole(voice=1, role="C", klass="principal", material="peer", cause="spin"),
+SOUNDING = _span(start=1, principal=SeatRole(part=1, role="C", klass="principal", material="peer", cause="spin"),
                  spun=True)
-SOLO = _span(start=3, principal=SeatRole(voice=1, role="T", klass="principal", material=SEAT_MATERIAL_REST,
+SOLO = _span(start=3, principal=SeatRole(part=1, role="T", klass="principal", material=SEAT_MATERIAL_REST,
                                          cause="solo"), spun=True)
 
 

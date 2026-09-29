@@ -30,13 +30,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from common import voice_layout
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_ROLE_TACET
 from common.domain import FigurationSpec, Scoring
 from common.domain_lane import WindowLane
 from realizer.spun_request import SpunSpanRender
 from register.skeleton import key_midi_pos
-from register.span_frame import span_roles
+from register.span_frame import texture_roles
 
 # A span start's seed decision: nothing threads (no close for its principal from the adjacent spun span, or a class
 # change); seeded; declined, the close outside the principal's first planned lane; declined, the close no degree of
@@ -95,11 +94,7 @@ def companion_seed(*, state: CompanionState, spec: FigurationSpec, scoring: Scor
         f"(prelude_voices.md S10 S1.5a) -- every span of a spun-path Form is stamped by planner.texture_plan (L021)")
     if spec.spun_cell is None or texture.runner_alone:
         return NO_SEED
-    walk: int = span_roles(spec=spec, layout=voice_layout.from_scoring(scoring=scoring)).walk_voice
-    assert texture.principal == walk, (
-        f"the span at bar {spec.start_bar} seats its principal v{texture.principal} but its rank roles walk "
-        f"v{walk}: the render's second voice is the walk, so the seed would thread the wrong voice (L021) -- the "
-        f"texture planner seats the principal on the walk")
+    walk: int = texture_roles(spec=spec).walk_voice
     close = next((c for c in state.closes if c.voice == walk), None)
     if close is None or close.bar != spec.start_bar - 1 or close.klass != SEAT_CLASS_PRINCIPAL:
         return NO_SEED
@@ -136,11 +131,11 @@ def companion_after(*, spec: FigurationSpec, render: SpunSpanRender) -> Companio
             f"render sounds its runner only (S1.4 B1), so a principal close is a render defect")
         return EMPTY_COMPANION_STATE
     sounding = [s for s in texture.seats if s.role != SEAT_ROLE_TACET]
-    assert sorted(render.closes) == [s.voice for s in sounding], (
+    assert sorted(render.closes) == [s.part for s in sounding], (
         f"the span at bar {spec.start_bar} closes voices {sorted(render.closes)} but seats "
-        f"{[s.voice for s in sounding]} sounding: every sounding seat closes, and no other voice does")
+        f"{[s.part for s in sounding]} sounding: every sounding seat closes, and no other voice does")
     return CompanionState(closes=tuple(CompanionClose(
-        voice=s.voice, klass=s.klass, bar=spec.start_bar + spec.bars - 1, midi=render.closes[s.voice])
+        voice=s.part, klass=s.klass, bar=spec.start_bar + spec.bars - 1, midi=render.closes[s.part])
         for s in sounding))
 
 

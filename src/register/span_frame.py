@@ -78,6 +78,24 @@ def span_roles(*, spec: FigurationSpec, layout: VoiceLayout) -> SpanRoles:
     )
 
 
+def texture_roles(*, spec: FigurationSpec) -> SpanRoles:
+    """The span's role binding read off its PLANNED texture (nvoice_parts.md S03, S79; the harvested S2.14): the
+    figure on the texture's runner, the walk on its principal, the runner on the TOP rank when it sits above the
+    principal (the lower part index, L004) and on the BASS rank otherwise. The render and the planner steps after
+    `planner.texture_plan` read this; the ones before it (the hand-over bars, the figure register trajectory, the
+    cell seats) read `span_roles` off the lead part, the same part."""
+    texture = spec.texture
+    assert texture is not None, (
+        f"the span at bar {spec.start_bar} carries no planned texture: every span of a spun-path Form is stamped by "
+        f"planner.texture_plan before the register plan and the render read it (L021)")
+    fig_rank: str = FIGURATION_RANK_TOP if texture.runner < texture.principal else FIGURATION_RANK_BASS
+    walk_rank: str = FIGURATION_RANK_BASS if fig_rank == FIGURATION_RANK_TOP else FIGURATION_RANK_TOP
+    roles = SpanRoles(
+        fig_voice=texture.runner, walk_voice=texture.principal, fig_target=FIGURATION_RANK_TARGET_MIDI[fig_rank],
+        walk_target=FIGURATION_RANK_TARGET_MIDI[walk_rank], fig_is_upper=fig_rank == FIGURATION_RANK_TOP)
+    return roles
+
+
 def handover_bars(*, figurations: list[FigurationSpec], scoring: Scoring) -> frozenset[int]:
     """1-based bars whose NEXT bar is a SAME-voice figure ENTRY after a carrier swap: the LAST bar
     of a spun span immediately followed by a spun span whose figure rides the OTHER voice. The peer

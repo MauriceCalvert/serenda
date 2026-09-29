@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from common.domain_formation import FormationBinding, PartBinding
+from common.domain_formation_binding import FormationBinding, PartBinding
 from mix.consort import (
     ConsortMix,
     ConsortVoice,

@@ -23,7 +23,9 @@ so the planner reads the same rules the renderer seats by (A007), never a restat
   splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).
 - `span_frame.py` — the per-span register-role frame (`span_roles`, `SpanRoles`: the span's
   `lead_part` names the outer rank its figure rides by the seat it sits on, the TOP seat when it
-  names none; an inner part is refused, nvoice_parts.md K3), the figure's per-bar register target (`fig_register_target`), and the one carrier comparison
+  names none; an inner part is refused, nvoice_parts.md K3; the readers that run before the texture is planned),
+  `texture_roles` (the same binding read off the span's PLANNED texture, runner and principal: the render and the
+  register plan's post-texture steps, K3b), the figure's per-bar register target (`fig_register_target`), and the one carrier comparison
   (`carrier_changes`) that the spun hand-over bars (`handover_bars`) and the register events' entry
   seam (`planner.register_events`) both read.
 - `chord_ladder_pos.py` — the chord-tone ladder in diatonic-position space (D4).

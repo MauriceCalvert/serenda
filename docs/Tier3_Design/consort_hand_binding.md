@@ -22,7 +22,7 @@ on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it l
 - **Data.** Every consort names its `formation:` and every row its `part:`; a row on a multi-actuator
   instrument names its `actuator:` -- one hand (`{index: 1, part: rh, instrument: harpsichord, actuator:
   right_hand, ...}`). `ConsortVoice.actuator` carries it and the `FormationBinding` (`PartBinding.actuators`,
-  `common.domain_formation`) hands it to the planner. It is compose data (which hand = which compass), so the
+  `common.domain_formation_binding`) hands it to the planner. It is compose data (which hand = which compass), so the
   A005 split still holds: the binding carries no render field.
 - **Refused at load** (`mix.consort_actuators.validate_consort_actuators`), each naming the fix: an actuator
   the instrument does not declare; a single-actuator instrument given an `actuator`; a multi-actuator

@@ -43,7 +43,8 @@ direction the layering law enforces.
   exact-key and population-floor gates every loaded artefact passes, and its typed-value gates (a finite number, an optional one, a count, an ascending row).
   `domain_formation.py` holds the FORMATION, the ensemble class read as players (parts, bodies, home groups,
   presence; docs/Tier3_Design/nvoice_parts.md S2), loaded from `data/formations/` by `formation_load.py`,
-  its structural rules in `formation_rules.py`; its `FormationBinding` (the formation and each part's
+  its structural rules in `formation_rules.py`, its principal rule `Formation.principal_of` (S4.5, the K3 texture
+  planner's); its `FormationBinding` (`domain_formation_binding.py`: the formation and each part's
   instrument and actuator) is what the planner receives from a consort (`mix.consort_loader`), or from
   `formation_binding.py`'s default binding for a genre that names none, and the scoring reads it
   (`driver_scoring.scoring_from_formation`, from the parts core's K1).

@@ -26,7 +26,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicSlot
 from common.domain_lane import WindowLane
 from common.domain_plan import GaitVariant
 from common.domain_register import BarWindow, RegisterScript
-from common.testing.dto_builders import a_scoring
+from common.testing.dto_builders import a_scoring, a_textured
 from common.voice_layout import from_scoring
 from planner.register_lanes import plan_lanes, stamp_lanes
 from register.support_seat import pair_seats
@@ -51,9 +51,9 @@ def check_plan_lanes_reads_the_script_per_spun_bar_and_lanes_nothing_else() -> N
     Falsifiable: a reader that forward-fills the last window, or that seats a TACET bar, lanes bar 3;
     one that ignores the span lanes bars 5..8."""
     scoring = a_scoring()
-    layout = from_scoring(scoring=scoring)
-    fig = _spun_fig(1)                                   # a lone spun span over bars 1..4
-    walk = span_roles(spec=fig, layout=layout).walk_voice
+    # a lone spun span over bars 1..4, seated as the texture planner stamps it: the walk is its principal
+    fig = a_textured(spec=_spun_fig(1), scoring=scoring)
+    walk = fig.texture.principal
     seated = {1: BarWindow(target=55, lo=50, hi=70),
               2: BarWindow(target=56, lo=51, hi=71),
               4: BarWindow(target=58, lo=53, hi=73)}

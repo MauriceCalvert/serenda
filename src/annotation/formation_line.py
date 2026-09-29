@@ -10,7 +10,8 @@ each instrument's `label:` and actuator count from its data file (`tools/print_f
 """
 from collections.abc import Mapping
 
-from common.domain_formation import BodySpec, FormationBinding
+from common.domain_formation import BodySpec
+from common.domain_formation_binding import FormationBinding
 
 PREFIX: str = "formation: "
 # Groups are joined by a middle dot between spaces, built from its code point (L026: code stays ASCII).

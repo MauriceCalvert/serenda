@@ -2,15 +2,18 @@
 
 On a hand-built plan fragment (specs led by formation PARTS, an owner schedule of the same parts, a two-voice
 scoring carrying its formation; K2, K3) every expected texture is
-written by hand: the runner and the principal seated by the span's lead part, the principal's role,
+written by hand: the runner the span's lead (owner) part and the principal the formation's principal beside it
+(`Formation.principal_of`, K3b), the principal's role,
 material and strike rule by its family, the family COPIED from the span's `figure_family`, the cause the
 owner turn at the span's START. The stamped spans are then stated per owner turn (`turn_line`, whose own
 unit fixtures are texture_trace_test's), every line pinned by hand. Each refusal has a fixture it must
-REJECT, matched on its message (E007) -- among them spans that do not cover the owned bars exactly once.
+REJECT, matched on its message (E007) -- among them spans that do not cover the owned bars exactly once, and a
+scoring carrying no formation.
 
 On REAL plans of every spun-path Form (chosen by `requires_texture`, never by genre name -- M010), built by
 compose's own plan prefix (`common.testing.spun_plans`) and stopped before the render: every figuration span
-carries a texture that agrees with its family, its rank roles and the plan's owner schedule, and every owner
+carries a texture that agrees with its family, its owner part and the formation's principal beside it, and the
+plan's owner schedule, and every owner
 turn's line names exactly the principal materials of the spans it covers. The plans reach hand-written
 coverage floors, and the checks are shown doctored plans they must reject.
 """
@@ -23,16 +26,15 @@ import pytest
 from common import voice_layout
 from common.constants_texture import PRINCIPAL_BY_FAMILY
 from common.domain import FigurationSpec, FormalPlan, Scoring
+from common.domain_formation import Formation
 from common.domain_span_texture import SeatRole, SpanTexture
 from common.domain_owner_schedule import OwnerSchedule, of_bars
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring
 from common.testing.spun_plans import spun_path_forms, spun_plans
-from common.voice_layout import VoiceLayout
-from planner.texture_plan import plan_texture, turn_line
+from planner.texture_plan import plan_texture, span_texture, turn_line
 from realizer.realize_companion_draw import draw_companion
 from realizer.realize_context import Locus
-from register.span_frame import span_roles
 
 # The lead / owner PARTS on keyboard_2 (K3: a span's lead IS its bars' owner part).
 _S: int = 0   # the first part, the soprano
@@ -60,8 +62,8 @@ _ROWS: dict[str, tuple[str, str, str]] = {
 
 
 def _scoring() -> Scoring:
-    """The two-voice harpsichord fixture carrying its formation (keyboard_2), as a real scoring does. Since K3
-    the texture planner reads no formation: a span's lead and its owner are one part."""
+    """The two-voice harpsichord fixture carrying its formation (keyboard_2), as a real scoring does: the texture
+    planner seats the owner part as the runner and the formation's principal beside it (K3b, S4.5)."""
     return dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
 
 
@@ -85,7 +87,7 @@ def _fragment() -> list[FigurationSpec]:
 
 
 def _seat(voice: int, role: str, klass: str, material: str, cause: str) -> SeatRole:
-    return SeatRole(voice=voice, role=role, klass=klass, material=material, cause=cause)
+    return SeatRole(part=voice, role=role, klass=klass, material=material, cause=cause)
 
 
 def _drawn(*, phrase_index: int, start: int, bars: int) -> tuple[str, ...]:
@@ -179,8 +181,8 @@ def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "T", "principal", _REST, _SOLO), _seat(1, "R", "runner", "figure", _SOLO)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
-    assert stamped[1].texture.tacet_voices == frozenset({0})
-    assert [s.texture.tacet_voices for s in (stamped[0], stamped[2])] == [frozenset(), frozenset()]
+    assert stamped[1].texture.tacet_parts == frozenset({0})
+    assert [s.texture.tacet_parts for s in (stamped[0], stamped[2])] == [frozenset(), frozenset()]
 
 
 def check_a_span_that_only_overlaps_a_solo_turn_is_kept_whole() -> None:
@@ -188,7 +190,7 @@ def check_a_span_that_only_overlaps_a_solo_turn_is_kept_whole() -> None:
     swap turn and running into a b5-6 solo turn, seats no voice T."""
     stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=5, pedal_lead=_S),
                            scoring=_scoring(), base_subdivision=_SUBDIVISION)
-    assert all(s.texture.tacet_voices == frozenset() for s in stamped)
+    assert all(s.texture.tacet_parts == frozenset() for s in stamped)
 
 
 def _soprano_solo(*, after: int) -> tuple[list[FigurationSpec], OwnerSchedule]:
@@ -205,8 +207,8 @@ def check_a_voice_resting_through_a_solo_re_enters_as_a_companion() -> None:
     the figure through the solo, so the resting voice comes back beside it (S1.4 B2)."""
     spans, owners = _soprano_solo(after=_S)
     stamped = plan_texture(figurations=spans, owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION)
-    assert stamped[1].texture.tacet_voices == frozenset({1})
-    assert (stamped[2].texture.runner, stamped[2].texture.principal, stamped[2].texture.tacet_voices) == (
+    assert stamped[1].texture.tacet_parts == frozenset({1})
+    assert (stamped[2].texture.runner, stamped[2].texture.principal, stamped[2].texture.tacet_parts) == (
         0, 1, frozenset()), stamped[2].texture
 
 
@@ -221,7 +223,7 @@ def check_a_tacet_seat_may_run_the_next_span() -> None:
                                base_subdivision=_SUBDIVISION)
         (before,) = [s for s in stamped if s.start_bar + s.bars == bar]
         (after,) = [s for s in stamped if s.start_bar == bar]
-        assert after.texture.runner in before.texture.tacet_voices, (before.texture, after.texture)
+        assert after.texture.runner in before.texture.tacet_parts, (before.texture, after.texture)
 
 
 # ---- the stamped spans, stated per owner turn (turn_line) ---------------------------------------
@@ -308,32 +310,45 @@ def check_a_texture_leaving_a_seated_voice_unplanned_is_refused() -> None:
                      owners=_spin_owners(2), scoring=three, base_subdivision=_SUBDIVISION)
 
 
-def check_the_texture_is_planned_on_parts_and_reads_no_formation() -> None:
-    """K3 (nvoice_parts.md): a span's lead and its owner are one PART, so the texture planner no longer maps an
-    owner part to a role through the formation -- the K2 refusal of a scoring carrying none is retired with the
-    bridge. Falsifiable against a planner that still read one: the same fragment on a hand-built scoring with no
-    formation plans exactly the textures it plans on the formation-carrying one."""
-    bare = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(),
-                        base_subdivision=_SUBDIVISION)
-    assert bare == plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=_scoring(),
-                                base_subdivision=_SUBDIVISION)
+def check_a_scoring_with_no_formation_is_refused() -> None:
+    """Must-reject (K3b, nvoice_parts.md S4.5): the texture seats the formation's PARTS -- the runner the owner
+    part, the principal the formation's principal beside it -- so a hand-built scoring carrying no formation is
+    refused by name, never planned off a guessed one. The accept half is every fragment check above, on
+    `_scoring()`."""
+    with pytest.raises(AssertionError, match=re.escape(
+            "a spun Form's texture seats the formation's parts, but this scoring carries none")):
+        plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(),
+                     base_subdivision=_SUBDIVISION)
 
 
-def check_an_owner_part_on_no_outer_seat_is_refused() -> None:
-    """Must-reject (K2, nvoice_parts.md S4.1): the owner part IS the runner. A keyboard_2 formation on a
-    three-voice scoring names the bass span's owner part 1 (its foundation), which the three-voice layout seats
-    INNER: the part cannot run its figure there, so the span's rank roles refuse it before any seat is planned.
-    (Before K3 the span named the bass ROLE, whose rank ran the figure in v2, and the planner refused the
-    disagreement with part 1; a lead part IS its voice now, so the refusal is the rank roles'.)"""
+def check_a_formation_of_fewer_parts_than_the_scoring_voices_is_refused() -> None:
+    """Must-reject (S1.0 C21; K3b): a keyboard_2 formation on a three-voice scoring seats its two parts -- the bass
+    owner part 1 runs, the formation's principal beside it, part 0, walks -- and leaves the scoring's v2 unplanned,
+    so the planner refuses it rather than let a voice pass unseated. (Before K3b the span's rank roles refused the
+    owner part as an inner seat of the three-voice layout; the texture reads the formation's parts now, not the
+    scoring's layout.)"""
     three = dataclasses.replace(
         a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
                   preferences={0: "high", 1: "mid", 2: "low"}),
         formation=load_formation("keyboard_2"))
-    with pytest.raises(AssertionError, match=re.escape(
-            "span at bar 1 is led by part 1, which sits on neither outer seat of (0, 1, 2)")):
+    with pytest.raises(AssertionError, match=re.escape("the spans at bars [1] seat voices other than the layout's "
+                                                       "(0, 1, 2)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_B, family=_DIALOGUE)],
                      owners=of_bars(first_bar=1, owners=[_B, _B], causes=[_SPIN, _SPIN]), scoring=three,
                      base_subdivision=_SUBDIVISION)
+
+
+def check_an_inner_owner_part_runs_beside_the_foundation() -> None:
+    """K3b (nvoice_parts.md S4.5): the runner is the span's OWNER part wherever it sits, and the principal is the
+    formation's principal beside it (`Formation.principal_of`) -- on keyboard_3_rh the middle part (1) runs over
+    the foundation (2), which the rank roles could never seat (an inner part names no rank). Falsifiable against
+    a planner that still seated through the rank roles: they refuse part 1."""
+    spec = _span(start=1, bars=2, lead=1, family=_DIALOGUE)
+    texture = span_texture(spec=spec, owners=of_bars(first_bar=1, owners=[1, 1], causes=[_SPIN, _SPIN]),
+                           phrase_index=0, base_subdivision=_SUBDIVISION, formation=load_formation("keyboard_3_rh"))
+    assert texture == SpanTexture(
+        seats=(_seat(1, "R", "runner", "figure", _SPIN), _seat(2, "C", "principal", "peer", _SPIN)),
+        principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), texture
 
 
 def check_a_span_whose_lead_disagrees_with_the_schedule_is_refused() -> None:
@@ -369,10 +384,11 @@ _MIN_FAMILIES: int = 2
 _MIN_CAUSES: int = 3
 
 
-def _texture_faults(plan: FormalPlan, layout: VoiceLayout) -> list[str]:
+def _texture_faults(plan: FormalPlan, formation: Formation) -> list[str]:
     """Where a span's planned texture disagrees with the plan: no texture, a principal family that is not
-    the span's `figure_family`, a runner/principal that are not its rank roles' figure/walk voices, or a
-    seat whose cause is not the owner turn at the span's start."""
+    the span's `figure_family`, a runner that is not its lead (owner) part or a principal that is not the
+    formation's principal beside it (K3b, S4.5), or a seat whose cause is not the owner turn at the span's
+    start."""
     schedule = plan.owner_schedule
     if schedule is None:
         return ["the plan carries no owner schedule"]
@@ -382,14 +398,17 @@ def _texture_faults(plan: FormalPlan, layout: VoiceLayout) -> list[str]:
         if texture is None:
             faults.append(f"span b{fg.start_bar}+{fg.bars} carries no texture")
             continue
-        roles = span_roles(spec=fg, layout=layout)
+        if fg.lead_part is None:
+            faults.append(f"span b{fg.start_bar}+{fg.bars} names no lead part")
+            continue
         cause = schedule.turn_at(bar=fg.start_bar).cause
         if texture.principal_family != fg.figure_family:
             faults.append(f"span b{fg.start_bar}: texture family {texture.principal_family!r}, "
                           f"span family {fg.figure_family!r}")
-        if (texture.runner, texture.principal) != (roles.fig_voice, roles.walk_voice):
+        principal = formation.principal_of(fg.lead_part)
+        if (texture.runner, texture.principal) != (fg.lead_part, principal):
             faults.append(f"span b{fg.start_bar}: runner/principal v{texture.runner}/v{texture.principal}, "
-                          f"rank roles v{roles.fig_voice}/v{roles.walk_voice}")
+                          f"owner part {fg.lead_part} and its principal {principal}")
         if {s.cause for s in texture.seats} != {cause}:
             faults.append(f"span b{fg.start_bar}: seat causes {sorted({s.cause for s in texture.seats})}, "
                           f"turn cause {cause!r}")
@@ -411,7 +430,7 @@ def _turn_faults(plan: FormalPlan) -> list[str]:
     faults: list[str] = []
     for t in plan.owner_schedule.turns:
         covered = [f for f in plan.figurations if f.start_bar < t.start + t.bars and t.start < f.start_bar + f.bars]
-        expected = {_REST if f.texture.tacet_voices else _ROWS[str(f.figure_family)][1] for f in covered}
+        expected = {_REST if f.texture.tacet_parts else _ROWS[str(f.figure_family)][1] for f in covered}
         line = turn_line(turn=t, spans=plan.figurations)
         if _materials_named(line) != expected:
             faults.append(f"{line!r} names {sorted(_materials_named(line))}, its spans hold {sorted(expected)}")
@@ -439,7 +458,8 @@ def _reseated(texture: SpanTexture, family: str) -> SpanTexture:
 
 def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     """On real plans of every spun-path Form: every figuration span's texture agrees with its family, its
-    rank roles and the owner schedule, and every owner turn's line names exactly the principal materials of
+    owner part and the formation's principal beside it, and the owner schedule, and every owner turn's line
+    names exactly the principal materials of
     the spans it covers; the plans reach the hand-written coverage floors. Then the checks must REJECT a plan
     with the first span's texture stripped, its lead flipped or its cause changed, and a turn line whose span's
     principal holds another family's material; the TYPE refuses a family rewritten after the stamp and a
@@ -448,9 +468,8 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     assert {p.brief.composition_model for p in plans} == set(spun_path_forms())
     for p in plans:
         where = (p.brief.genre, p.brief.seed)
-        layout = voice_layout.from_scoring(scoring=p.scoring)
-        assert p.plan.figurations, where
-        assert _texture_faults(p.plan, layout) == [], (where, _texture_faults(p.plan, layout))
+        assert p.plan.figurations and p.scoring.formation is not None, where
+        assert _texture_faults(p.plan, p.scoring.formation) == [], (where, _texture_faults(p.plan, p.scoring.formation))
         assert _turn_faults(p.plan) == [], (where, _turn_faults(p.plan))
     spans = [f for p in plans for f in p.plan.figurations]
     assert {f.lead_part for f in spans} == _LEADS, sorted({f.lead_part for f in spans})
@@ -473,7 +492,7 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     for doctored in (dataclasses.replace(first, texture=None),
                      dataclasses.replace(first, lead_part=layout.bass if first.lead_part == layout.top else layout.top),
                      dataclasses.replace(first, texture=recaused)):
-        assert _texture_faults(_doctored(plan, doctored), layout), doctored
+        assert _texture_faults(_doctored(plan, doctored), plans[0].scoring.formation), doctored
     # A span and its texture stating two families is now refused by the TYPE (S1.0 C21), before any check runs:
     # the span re-familied under its texture, and the texture re-seated as another family's under its span.
     with pytest.raises(AssertionError, match="but its planned texture records"):

@@ -230,7 +230,7 @@ def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False) -
         FIGURE_FAMILY_DIALOGUE if spec.spun_cell is not None else FIGURE_FAMILY_PEDAL)
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     return replace(spec, figure_family=family, texture=seated_texture(
-        runner_voice=roles.fig_voice, principal_voice=roles.walk_voice, family=family,
+        runner=roles.fig_voice, principal=roles.walk_voice, family=family,
         cause=OWNER_CAUSE_SOLO if tacet else OWNER_CAUSE_SPIN, principal_tacet=tacet,
         holder_by_bar=(HOLDER_WALK,) * spec.bars if pedal else (), phrase_index=0 if pedal else None,
         drawn_at_bar=spec.start_bar if pedal else None))

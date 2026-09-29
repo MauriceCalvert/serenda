@@ -25,7 +25,7 @@ own independent re-walk of the tiling:
 part), one draw per piece
 whether or not its walk reached a D.solo. A block is a contiguous run of heard bars. Its dropped voice (the
 registration's R4 key: the voice the block RESTS) is the one voice its covering spans' textures seat T
-(`SpanTexture.tacet_voices`, asserted one: at N=2 the solo span's walk voice). Since S1.4 B3 the register plan
+(`SpanTexture.tacet_parts`, asserted one: at N=2 the solo span's walk voice). Since S1.4 B3 the register plan
 scripts that voice no window there, so `attach_register_plan` stamps it no lane in the span's door, which is asserted
 (the door present, the lane absent): a lane on a T bar is a register-plan defect, and a missing door is never read as
 no lane. (Until B3 the walk was scripted through the solo and the block staged `seats_inside`, its DP
@@ -118,7 +118,7 @@ def block_row(*, first: int, last: int, plan: FormalPlan, covering: Mapping[int,
         f"a missing door as no lane")
     # The two `is not None` filters below only narrow the types: both are asserted above.
     voices = sorted({voice for bar in range(first, last + 1) for texture in (covering[bar].texture,)
-                     if texture is not None for voice in texture.tacet_voices})
+                     if texture is not None for voice in texture.tacet_parts})
     assert len(voices) == 1, (
         f"plan_census_solo: the solo block at bars {first}-{last} rests voices {voices}; one passage rests one "
         f"voice (#0359: every solo block commits to the piece's one drawn carrier)")

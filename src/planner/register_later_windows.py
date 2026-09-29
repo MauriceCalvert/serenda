@@ -14,11 +14,10 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register import BarWindow, RegisterScript
-from common.voice_layout import from_scoring
 from register.chord_window import bar_windows
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, texture_roles
 from register.support_seat import pair_seats_at
 
 
@@ -29,12 +28,11 @@ def with_later_windows(*, script: RegisterScript, figurations: list[FigurationSp
     seat (register-authority S4/W5), which will solve before its grid exists and has no spun bars."""
     if grid is None:
         return script
-    layout = from_scoring(scoring=scoring)
     later: dict[tuple[int, int, int], BarWindow] = {}
     for spec in figurations:
         if spec.spun_cell is None:
             continue
-        later.update(_span_later(script=script, spec=spec, roles=span_roles(spec=spec, layout=layout),
+        later.update(_span_later(script=script, spec=spec, roles=texture_roles(spec=spec),
                                  grid=grid, scoring=scoring, bar_length=bar_length))
     return replace(script, later=later)
 

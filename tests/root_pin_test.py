@@ -23,13 +23,11 @@ from common.constants import (
 from common.domain import GestureCell, RootPin, RootPinRule
 from common.domain_harmony import HarmonicGrid
 from common.domain_lane import WindowLane
-from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
-from common.voice_layout import from_scoring
 from planner.root_pin import _FAMILY_WINDOW_RULE, plan_root_pins, stamp_root_pins
 from realizer.seam_carry import empty_carry
 from realizer.spun_gesture import _render_spun_gesture_span
-from register.span_frame import span_roles
 
 
 def check_low_voice_carries_the_root() -> None:
@@ -149,13 +147,14 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     `_FAMILY_WINDOW_RULE` fails on the first compose rather than quietly thinning the harmony.
 
     Falsifiable both ways: the same span renders once it is stamped. The span carries its walk voice's
-    lane, as every spun span does since S1.1a, so the only thing the stamp adds is the root-pin rule. The
-    scoring carries its formation (the two-part keyboard), which a rendered spun span names its figure's
-    part by."""
+    lane, as every spun span does since S1.1a, and its planned texture (the render reads its runner and walk
+    off it, `span_frame.texture_roles`), so the only thing the stamp adds is the root-pin rule. The scoring
+    carries its formation (the two-part keyboard), which a rendered spun span names its figure's part by."""
     scoring = a_keyboard_scoring()
     cell = GestureCell(intervals=(1, 1, -1), durations=(Fraction(1, 8),) * 4)
-    bare = replace(a_figuration_spec(bars=1), figure_family="spun_gesture", spun_cell=cell)
-    walk = span_roles(spec=bare, layout=from_scoring(scoring=scoring)).walk_voice
+    bare = a_textured(spec=replace(a_figuration_spec(bars=1), figure_family="spun_gesture", spun_cell=cell),
+                      scoring=scoring)
+    walk = bare.texture.principal
     lanes = {walk: {(1, 0): WindowLane(target=48, lo=29, hi=65, derived=False)}}
     spec = replace(bare, gait_variant=replace(a_variant(), lanes=lanes))
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))

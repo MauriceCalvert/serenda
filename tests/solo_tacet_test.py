@@ -54,10 +54,10 @@ def check_the_tacet_spans_are_exactly_the_solo_turns() -> None:
         for spec in p.plan.figurations:
             texture = spec.texture
             assert texture is not None, where
-            if not texture.tacet_voices:
+            if not texture.tacet_parts:
                 continue
             roles = span_roles(spec=spec, layout=layout)
-            assert (texture.tacet_voices, texture.runner) == (frozenset({roles.walk_voice}), roles.fig_voice), (
+            assert (texture.tacet_parts, texture.runner) == (frozenset({roles.walk_voice}), roles.fig_voice), (
                 where, spec.start_bar, texture)
             tacet |= set(range(spec.start_bar, spec.start_bar + spec.bars))
             tacet_spans += 1
@@ -75,11 +75,11 @@ def check_a_tacet_walk_is_none_in_the_script_and_stamped_no_lane() -> None:
         for spec in planned.figurations:
             texture = spec.texture
             assert texture is not None, where
-            if not texture.tacet_voices:
+            if not texture.tacet_parts:
                 continue
             assert script is not None and spec.gait_variant is not None and spec.gait_variant.lanes is not None, (
                 where, spec.start_bar, "a T span on a plan with no register script or no lane door")
-            for voice in texture.tacet_voices:
+            for voice in texture.tacet_parts:
                 door = spec.gait_variant.lanes.get(voice, {})
                 for bar in range(spec.start_bar, spec.start_bar + spec.bars):
                     assert script.bars[voice][bar - 1] is None, (where, voice, bar, "a T walk is scripted")

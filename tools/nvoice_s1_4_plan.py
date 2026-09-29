@@ -3,7 +3,7 @@
 per plan and per scripted window, before any src reads it (prelude_voices.md sec 10 S1.4; the S1.4 build plan's
 commit R).
 
-THE T BARS (`tacet_bars`): bar -> T voice, read off each span's planned texture (`SpanTexture.tacet_voices`, its seats
+THE T BARS (`tacet_bars`): bar -> T voice, read off each span's planned texture (`SpanTexture.tacet_parts`, its seats
 with role T; at N=2 the one principal, which is the span's walk), asserted to be the bars of the owner schedule's
 `solo` turns -- the one statement of which bars are solo (S1.0 C21). A BLOCK is a maximal run of T bars resting one
 voice.
@@ -122,11 +122,11 @@ class Solves:
 # -- the T bars ------------------------------------------------------------------------------------------------------
 
 def tacet_voices(*, spec: FigurationSpec) -> tuple[int, ...]:
-    """The voices *spec*'s planned texture seats T, ascending -- the texture's own `tacet_voices`, never restated."""
+    """The voices *spec*'s planned texture seats T, ascending -- the texture's own `tacet_parts`, never restated."""
     assert spec.texture is not None, (
         f"S1.4 reporter: the span at bar {spec.start_bar} carries no planned texture -- every span of a spun-path "
         f"Form is stamped by planner.texture_plan (L021)")
-    return tuple(sorted(spec.texture.tacet_voices))
+    return tuple(sorted(spec.texture.tacet_parts))
 
 
 def tacet_bars(*, plan: FormalPlan) -> dict[int, int]:

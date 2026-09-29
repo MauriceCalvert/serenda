@@ -37,7 +37,7 @@ from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
 from register.skeleton import key_pos_midi
 from common import voice_layout
-from register.span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, texture_roles
 from realizer.spun_bar import _bar_fig_notes
 from realizer.seam_carry import SeamCarry, window_close
 from register.chord_window import ChordWindow, bar_windows
@@ -149,14 +149,17 @@ def render_spun_span(
     assert len(carry.voices) == layout.voice_count, (
         f"{label} span at bar {spec.start_bar} was handed a seam carry of {len(carry.voices)} voices for a "
         f"{layout.voice_count}-voice scoring: build it for the piece's voices (realizer.seam_carry)")
-    roles: SpanRoles = span_roles(spec=spec, layout=layout)
+    roles: SpanRoles = texture_roles(spec=spec)
     up, down = cell_reach(spec.spun_cell.intervals)
     frame: _SpanFrame = _SpanFrame(
         spec=spec, cell=spec.spun_cell, roles=roles, pos_midi=key_pos_midi(spec.from_key),
         up=up, down=down, fig_inst=scoring.assignments[roles.fig_voice],
         sup_inst=scoring.assignments[roles.walk_voice], metre=metre,
         opens_on_root=opens_on_root, second_voice=second_voice)
-    raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
+    # A key per SEATED part (nvoice_parts.md A9), the runner's and the principal's first; a part the render does
+    # not yet voice (a secondary, from T1) keeps an empty line.
+    raw: dict[int, list[RawNote]] = {part: [] for part in dict.fromkeys(
+        (roles.fig_voice, roles.walk_voice, *(s.part for s in spec.texture.seats)))}
     prev_sup_pos: int | None = seed_pos
     # The seam context handed to each window's second voice: the previous SPAN's close at the first
     # window, then this span's own previous WINDOW (finding 0177).

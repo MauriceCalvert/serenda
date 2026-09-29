@@ -165,7 +165,7 @@ and header, and turn on the render mix (`driver_outputs.py:226-227` runs `resolv
 - No `.brief`, header or render changes. The canon's compass read of the same default
   (`canon/canon_compass.py:82`) reads this datum too; canons stay closed.
 
-### 2.2 The types (new module `common/domain_formation.py`, frozen, A009)
+### 2.2 The types (new module `common/domain_formation.py`, frozen, A009; the binding types moved to `common/domain_formation_binding.py` at K3, M008)
 
 ```python
 @dataclass(frozen=True)
@@ -1434,7 +1434,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | S16, S28-S33 side clearance in the spun families | K5 (restated), T1 (`free` for secondaries in a home group) | side contract from `partner_side` |
 | S19 figure trajectory `fig_target`; S20 64/52, lift, rank map; S21 walk home keyed on `fig_is_upper` | K4 | `seat_target(part, role, frame)` from the Form's `seat_targets` (§3.3); constants and rank map deleted |
 | S22 the scoring builders; S23 `body or name`; S24 monophonic `body=name` (`driver_scoring.py:128`); S93 `RIGHT_HAND`/`LEFT_HAND` gate | K1 | `scoring_from_formation`; body from `PartSpec.body`; hand names only in data |
-| S26 texture plan two seats; S27 `SpanTexture` one runner + one principal | K3 (keyed by part), A3b (co-runner live), T1 (secondaries live) | seats over all parts |
+| S26 texture plan two seats; S27 `SpanTexture` one runner + one principal | K3 (keyed by part), A3b (co-runner live), T1 (secondaries live) | seats over all parts (built at K3b: keyed by part, the principal by `Formation.principal_of`; S10.6 items 41, 43) |
 | S34 A1 principal clearance; S36 `_pair_rows` index order; S37 order row a<b | K5 | `order_pairs()` only |
 | S35 `principal_runner` rows with no body test | K5 | gated on `pair_class == shared`; a distinct principal is proven by geometry (§4.5) |
 | S38 root pin = register bass; S39 close floor; S50 final floor on the last compass | K6 | `formation.foundation()` |
@@ -1479,7 +1479,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A6 `_couple_adjacent_registers`, `_separate_overlapping_registers` by index | K10 | over `order_pairs()` |
 | A7 `voice_exchange_viable` register[0] upper | K10 | the exchange's two parts, from the plan |
 | A8 plan follower (`planner/register_events.py:113`, the lowest non-lead index) vs render follower (`other_outer`): a latent disagreement at N=3 | K10 | one statement: the entry plan's named follower, read by both |
-| A9 spun render emits exactly two voice keys | K3 (type), A3b / T1 (live) | a key per seated part |
+| A9 spun render emits exactly two voice keys | K3 (type), A3b / T1 (live) | a key per seated part (built at K3b) |
 | A10 `entry_renderer` one counter voice | K10 | the entry's planned companion parts; the one-counter assert becomes "the parts the entry plan seats" |
 | A11 attest and recover follower = lowest non-lead | K10 | the planned follower |
 | A12 template cadences assert two lines | stays | §7 branch 7 |
@@ -1778,6 +1778,10 @@ or left for him because only his ear or his ruling can settle it.
 | 38 | The pedal guard over parts (item 31's) | One owner, never the FOUNDATION (the part that holds the pedal): `realise_device` is handed the formation's foundation. At N=2 the same refusal as soprano-led. |
 | 39 | The mix's lead record (S80, A26) | **The owner schedule for the spun Forms** (`mix_resolve_carrier.owner_timeline`); entries for the imitative Forms; the spans' carriers for the figuration Forms with no owner schedule. A plan with entries AND an owner schedule is refused until a Form plans both (the invention at K10 decides which leads). `lead_timeline` with no entries is refused: no Form reaches it, and its voice-0 default was A26's. Identical on every shipped piece. |
 | 40 | `FigurationSpec.anchor_bar` | **Deleted** with A33's derivation chain, its only writer; `spun_bar` keys the relief on the bar. |
+| 41 | The principal before the home windows (S4.5 at K3b) | **`Formation.principal_of(runner)`**: the foundation if it is not the runner; else the other end of the runner's body order (two or more parts); else the first other part in part order. Every other part is a candidate until K7 resolves the windows, whose disjointness test (and its refusal) tightens candidacy then. A foundation running from the middle of its body order is refused (no one other end). Identical to the rank walk on every shipped formation. |
+| 42 | How the render and the post-texture planner read the texture (S03, S78, S79; S2.14) | **`span_frame.texture_roles(spec)`**: the SpanRoles binding built from `texture.runner` / `principal` (the runner on the TOP rank iff it has the lower part index, L004), so the K4 targets and K5 side readers keep their fields. Read by the register events, lanes, later windows, seam ledger and script costs, the companion seed, and the pedal, spun and dialogue renders. The four readers that run before `plan_texture` (the hand-over bars, the figure register trajectory, the cell seats, the arch's phase trace) keep `span_roles` on `lead_part`, the same part. |
+| 43 | The texture's words (S27) | **Keyed by part**: `SeatRole.part`, `SpanTexture.tacet_parts`, `seated_texture(runner=, principal=)`; `sounding_secondaries` names the seats the render guard refuses (S2.14: secondaries are planned from T1 and rendered from S3a). The spun render keys its lines by every seated part (A9), runner and principal first. |
+| 44 | `domain_formation.py` at its M008 cap | **Split**: `PartBinding` / `FormationBinding` moved to `common/domain_formation_binding.py` (no re-export), so the formation's pair queries (`principal_of` now, `partner_side` at K5/K7) stay on `Formation` as S4.5 places them. |
 
 ---
 

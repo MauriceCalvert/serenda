@@ -5,7 +5,7 @@ pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar 
 holder in the low voice (`texture.holder_by_bar`: a walk or a drone per bar); both voices are spelled ONCE
 per span (A007) and the opening is seam-checked against the prior pedal span's close -- LOGGED, never
 vetoed (`realizer.seam_carry.seam_faults`, prelude_voices.md S4.7). It drives the correct law-checked
-layers verbatim (span_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit,
+layers verbatim (texture_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit,
 find_pair_parallels) and makes ONLY the middle: which notes, at which values, in which shape.
 """
 from __future__ import annotations
@@ -17,8 +17,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
 from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi
-from common import voice_layout
-from register.span_frame import SpanRoles, _bar_base_positions, span_roles
+from register.span_frame import SpanRoles, _bar_base_positions, texture_roles
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
@@ -78,8 +77,7 @@ def _build_span_ctx(
         f"phrase index {sr.phrase_index} and start bar {spec.start_bar}: texture {texture!r}. A span list that "
         f"changed between plan and render (a span inserted, split, moved or reordered after plan_texture) "
         f"re-indexes every later span")
-    roles = span_roles(
-        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
+    roles = texture_roles(spec=spec)
     runner_inst = scoring.assignments[roles.fig_voice]
     holder_inst = scoring.assignments[roles.walk_voice]
     realize_roles = RealizeRoles(
