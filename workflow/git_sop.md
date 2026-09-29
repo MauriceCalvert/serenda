@@ -30,7 +30,12 @@ destination. A pure read-only investigation that truly cannot write is the only 
 
 `workflow/tools/guard_worktree_edit.py` (PreToolUse, wired in `.claude/settings.json`)
 refuses any Edit/Write targeting the main checkout, so the rule holds mechanically rather
-than by memory.
+than by memory. It finds the main checkout by IDENTITY -- the working tree whose `.git` is a
+directory, read from its own checkout's gitfile and `commondir` -- never by a folder name, and
+compares the target as a resolved path: `d:\downloads\serenda\` and every `serenda-wt` worktree
+pass, while any spelling of a main-checkout path (case, `..`, relative, `/d/...`, `\\?\`) and a
+worktree nested inside the repo are refused. A checkout picks the guard up from its OWN copy, so
+a change to it reaches the main checkout only when `maurice` is rebased onto `master`.
 
 ## Why each checkout has its own `.venv`
 

@@ -271,14 +271,6 @@ around it by humanising each voice first in its own file order. The fix is to co
 from the note's POSITION, once per position, shared by every voice; it changes every multi-voice
 `.human.mid` and FLAC, never a `.note`.
 
-## The worktree edit guard refuses writes outside any checkout (found 2026-09-28, a todo for later)
-
-`workflow/tools/guard_worktree_edit.py` (the PreToolUse hook) refused a Write to
-`d:\downloads\serenda\BACH_reference_nvoice_parts\README.md` as "the SHARED main checkout
-(serenda/)". The path lies in no checkout, so the refusal is a false positive; delivering a render's
-README to `d:\downloads\serenda\` needs a copy through a shell instead. Whatever decides "the main
-checkout" is matching too widely (probably the path component `serenda`).
-
 ## Performer hints are COMPOSED, not engraved (operator ruling 2026-07-03)
 
 The engraved pages read sterile next to a real Bach urtext because the
