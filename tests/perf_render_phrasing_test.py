@@ -10,9 +10,10 @@ shipped BFO wind-trio consort so they cannot drift."""
 import dataclasses
 from fractions import Fraction
 
-from exordium.exordium_writer import _Event, _apply_played_length
+from common.constants import MIDI_DATA_MAX, MIN_PLAYED_VELOCITY
+from exordium.exordium_writer import _Event, _apply_played_length, _ks_velocity
 from humanisation.target import VoiceCurves
-from mix.consort import load_consort
+from mix.consort import DuckTreatment, load_consort
 from mix.resolve import static_mix_plan
 
 _, _CONSORT_MIX = load_consort("recorder_duo", voice_count=2)
@@ -187,3 +188,16 @@ def check_the_ring_releases_at_its_own_re_attack() -> None:
     played = _played(_line([(Fraction(0), 53), (_STEP, 60), (third, 53)]))
     assert played[0].onset + played[0].duration == third, (
         "a pitch may never be re-attacked while it is still sounding")
+
+
+def check_a_ducked_note_never_trims_to_the_arm_velocity() -> None:
+    """MUST-REJECT: a duck's `velocity_trim` subtracts from a soft attack; floored at 1 it would
+    write a played note at the keyswitch arm's reserved velocity, which every reader of the render
+    takes for an arm. It floors at MIN_PLAYED_VELOCITY. The HOLD half: a lead note is not trimmed,
+    only lifted by its label's boost."""
+    instrument = _SOLO.instrument_for(0)
+    assert instrument is not None
+    duck = DuckTreatment(velocity_trim=6)
+    assert _ks_velocity(3, None, False, instrument, duck) == MIN_PLAYED_VELOCITY
+    assert _ks_velocity(80, "staccato", True, instrument, duck) == min(
+        MIDI_DATA_MAX, 80 + instrument.boost_for("staccato"))

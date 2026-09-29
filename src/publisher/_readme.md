@@ -284,7 +284,9 @@ model: `transpose`, `pitch_keytrack`, `note_offset`, `octave_offset`, `pitch`, `
 ```
 
 remains as a **diagnostic**: a per-voice reading of one piece's audio (the mix for context, then
-every voice; `--voice N` for a stem). It is not the gate, and on a voice whose samples tune
+every voice; `--voice N` for a stem). A keyswitch arm is not read as a note: the writer reserves
+its velocity (`midi.midi_played`), so an arm on another voice's pitch cannot put that voice's
+fundamental into this one's reading. It is not the gate, and on a voice whose samples tune
 themselves its verdict is not evidence. The Philharmonia cello sets no `pitch_random`, so on the
 cello its reading IS evidence: the Fm 1006 prelude read UNDECIDED through the patch as first
 landed (rms 7.25 cents against a 3.35 separation, E-flat 16 cents sharp) and IN TEMPERAMENT (rms

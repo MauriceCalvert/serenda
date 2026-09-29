@@ -9,6 +9,7 @@ import mido
 
 from common.constants import (
     DEFAULT_CC_RESOLUTION_PER_WHOLE,
+    KEYSWITCH_VELOCITY,
     MIDI_DATA_MAX,
     MIDI_DATA_MIN,
 )
@@ -24,10 +25,6 @@ from midi.subject_writer import _to_ticks
 # CC/keyswitch path of `_write_mid`; the keyboard byte-identity path never
 # reaches it.
 _EXPRESSION_TRIM_VALUE: int = 100
-
-# A keyswitch note carries no audible velocity of its own (it only selects a
-# sample); the spec fixes it at 1 so it is never mistaken for a played note.
-_KEYSWITCH_VELOCITY: int = 1
 
 
 def _dynamic_cc_points(
@@ -66,8 +63,10 @@ def _append_keyswitch(
     keyswitch: dict[str, int],
 ) -> None:
     """Arm the note's articulation keyswitch a tick before its onset (spec
-    3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
-    channel. `keyswitch` is the effective label -> switch-note map for THIS
+    3.2): an out-of-range note_on/note_off pair on the same channel, at
+    `KEYSWITCH_VELOCITY` -- the velocity the writer reserves for the arm, its only
+    mark in the file (`midi.midi_played` reads it back). `keyswitch` is the
+    effective label -> switch-note map for THIS
     voice (the voice's instrument map in an consort, else the target's). An
     unmapped label (e.g. a gm soundfont's empty map) is a silent no-op -- an
     unsupported feature does nothing, it does not throw."""
@@ -78,7 +77,7 @@ def _append_keyswitch(
         return
     ks_on: int = max(0, onset_tick - 1)
     raw.append((ks_on, 0, mido.Message(
-        "note_on", channel=ch, note=ks_note, velocity=_KEYSWITCH_VELOCITY, time=0,
+        "note_on", channel=ch, note=ks_note, velocity=KEYSWITCH_VELOCITY, time=0,
     )))
     raw.append((onset_tick, 0, mido.Message(
         "note_off", channel=ch, note=ks_note, velocity=0, time=0,

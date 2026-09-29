@@ -20,7 +20,8 @@ docs/Tier4_Specs/performance_render.md.
 from dataclasses import dataclass, field
 from typing import Literal
 
-from common.constants import MIDI_DATA_MAX, MIDI_DATA_MIN
+from common.constants import (
+    KEYSWITCH_VELOCITY, MIDI_DATA_MAX, MIDI_DATA_MIN, MIN_PLAYED_VELOCITY)
 from humanisation.curve import ControlCurve
 
 DynamicMode = Literal["velocity", "cc"]
@@ -91,9 +92,10 @@ class RenderTarget:
                 f"pinned); remove it or switch to mode 'cc'"
             )
         assert self.attack_velocity is None or (
-            1 <= self.attack_velocity <= MIDI_DATA_MAX), (
+            MIN_PLAYED_VELOCITY <= self.attack_velocity <= MIDI_DATA_MAX), (
             f"render target {n!r}: attack_velocity {self.attack_velocity} must be "
-            f"in 1..{MIDI_DATA_MAX} (a MIDI note-on velocity) or null"
+            f"in {MIN_PLAYED_VELOCITY}..{MIDI_DATA_MAX} (a played note-on velocity; "
+            f"{KEYSWITCH_VELOCITY} is reserved for the keyswitch arm) or null"
         )
         assert self.artic_mode in _VALID_ARTIC_MODES, (
             f"render target {n!r}: artic_mode {self.artic_mode!r} is not one "

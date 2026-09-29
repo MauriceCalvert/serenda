@@ -82,8 +82,12 @@ def load_midi(path: Path) -> tuple[list[Note], tuple[int, int]]:
     render step can gate exactly the bytes it just wrote. Durations are kept in
     raw ticks (as exact Fractions of a whole note, 4/4 as the render assumes) --
     no quantisation is needed to detect a literal loop, whose copies carry
-    identical ticks. `mido` is imported lazily so a .note-only run needs it not."""
+    identical ticks. `mido` is imported lazily so a .note-only run needs it not.
+    A keyswitch arm (the writer's reserved velocity, `midi.midi_played`) selects a
+    sample and never sounds, so it is not read as a note."""
     from mido import MidiFile
+
+    from midi.midi_played import is_played_note_on
 
     mid: MidiFile = MidiFile(str(path))
     ticks_per_whole: int = mid.ticks_per_beat * DEFAULT_METRE[0]
@@ -94,7 +98,7 @@ def load_midi(path: Path) -> tuple[list[Note], tuple[int, int]]:
         onset_of: dict[int, int] = {}
         for msg in track:
             now += msg.time
-            if msg.type == "note_on" and msg.velocity > 0:
+            if is_played_note_on(msg):
                 onset_of[msg.note] = now
                 continue
             if msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):

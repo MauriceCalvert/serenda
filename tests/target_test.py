@@ -180,3 +180,18 @@ def check_voice_curves_defaults_are_empty() -> None:
     assert vc.dynamic is None
     assert vc.vibrato is None
     assert vc.articulation == {}
+
+
+def check_rejects_attack_velocity_at_the_arm_velocity() -> None:
+    """MUST-REJECT: a pinned attack is written on EVERY played note-on, so a pin at 1 -- the
+    keyswitch arm's reserved velocity -- would make every note read back as an arm. HOLD: 2, the
+    softest played velocity, is accepted."""
+    with pytest.raises(AssertionError, match="keyswitch arm"):
+        build_target(
+            data={"dynamic": {"mode": "cc", "dynamic_cc": 1, "attack_velocity": 1}},
+            name="arm_pin",
+        )
+    assert build_target(
+        data={"dynamic": {"mode": "cc", "dynamic_cc": 1, "attack_velocity": 2}},
+        name="softest_pin",
+    ).attack_velocity == 2

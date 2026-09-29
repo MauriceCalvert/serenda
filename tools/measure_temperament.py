@@ -4,9 +4,10 @@ r"""Read the temperament of a rendered FLAC against the MIDI it played (findings
 
 A DIAGNOSTIC reading of one piece's audio, per voice: exit 0 when every voice reads decisively
 in reaper.yaml's declared temperament, 1 otherwise. Measure against the .human.mid the FLAC was
-rendered from, so the onsets match the audio. The mix is printed for context only: read on the
-mix alone, a consort whose flute and left hand looked equal-tempered passed, the one clean voice
-carrying the average (#0409).
+rendered from, so the onsets match the audio. A keyswitch arm in it (velocity 1, reserved by the
+writer) is not read as a note: it selects a sample and never sounds (`midi.midi_played`). The mix
+is printed for context only: read on the mix alone, a consort whose flute and left hand looked
+equal-tempered passed, the one clean voice carrying the average (#0409).
 
 It is NOT the render gate, and its verdict is not evidence for a voice whose samples carry
 tuning of their own. A VPO patch's random detune (pitch_random=12) and a harpsichord's

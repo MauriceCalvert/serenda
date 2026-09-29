@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from common.constants import MIN_PLAYED_VELOCITY
 from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER
 from common.domain import Note
 from humanisation import humanise, load_profile
@@ -55,7 +56,7 @@ def _dynamics_only_profile(**dynamics_overrides: object) -> HumanisationProfile:
     articulation off, envelope flat, every additive term zero unless
     overridden."""
     fields: dict[str, object] = dict(
-        velocity_min=1,
+        velocity_min=MIN_PLAYED_VELOCITY,
         velocity_max=127,
         phrase_envelope_strength=0.0,
         metric_weight_range=0,
@@ -103,6 +104,20 @@ def check_style_overrides_instrument_in_merge() -> None:
         profile.articulation.notes_inegales_ratio
         == bq["articulation"]["notes_inegales_ratio"]
     )
+
+
+def check_profile_rejects_velocity_min_at_the_arm_velocity() -> None:
+    """MUST-REJECT: a velocity floor of 1 lets the dynamics write a played note at the keyswitch
+    arm's reserved velocity. HOLD: MIN_PLAYED_VELOCITY is a legal floor."""
+    def _profile(velocity_min: int) -> HumanisationProfile:
+        return HumanisationProfile(
+            name="floor", timing=_DEFAULT_TIMING,
+            dynamics=dataclasses.replace(_DEFAULT_DYNAMICS, velocity_min=velocity_min),
+            articulation=_DEFAULT_ARTICULATION, enabled_models=("dynamics",),
+            melody=OWNER_SELECTOR_FIRST_IN_ORDER)
+    with pytest.raises(AssertionError, match="keyswitch arm"):
+        _profile(1)
+    assert _profile(MIN_PLAYED_VELOCITY).dynamics.velocity_min == MIN_PLAYED_VELOCITY
 
 
 def check_profile_rejects_inverted_velocity_window() -> None:

@@ -100,6 +100,17 @@ articulation: dict[note_onset_tick, label]}`.
   `note_on`(ks)/`note_off`(ks) one tick before/at the note's onset on the same
   channel, velocity 1. `artic_mode == "duration"` → emit nothing (duration
   already carries it).
+- Velocity 1 (`KEYSWITCH_VELOCITY`, `common/constants_piece.py`) is **RESERVED** for the
+  arm: it is the arm's only mark in the `.human.mid`, so no played note is ever written at
+  it, nor at 0 (a release). The floor is `MIN_PLAYED_VELOCITY = 2`, enforced where the
+  velocity is made or last touched: `exordium_shape.shape_for_render` refuses a played
+  note below it (the last pass before the writer), `RenderTarget` refuses an
+  `attack_velocity` below it (the pin is set later, in `_build_channel_track`), the
+  profile refuses a `velocity_min` below it, and a duck's `velocity_trim` floors at it.
+  Readers of this MIDI tell arm from note by velocity alone, through
+  `midi.midi_played` (`is_switch_arm`, `is_played_note_on`) -- never `velocity > 0`.
+  The contract is the writer's, not MIDI's: foreign MIDI plays real notes at velocity 1
+  (601 in the Bach corpus), so readers of source MIDI keep `velocity > 0`.
 
 ### 3.3 Resolution & ordering
 - Curves densify to `cc_resolution_per_whole` points per whole-note within each

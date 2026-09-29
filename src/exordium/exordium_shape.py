@@ -12,10 +12,17 @@ silenced the note that had just started.
 
 Both passes are no-ops without a target / consort mix, so the bare keyboard corpus
 path is byte-identical and the guard simply confirms it.
+
+The guard also keeps the keyswitch arm's velocity RESERVED: no played note leaves
+here below `MIN_PLAYED_VELOCITY`, because velocity 0 is a release and
+`KEYSWITCH_VELOCITY` is the arm's only mark in the file (`midi.midi_played`). This
+is the last pass before the writer; the one velocity set later -- a cc target's
+pinned `attack_velocity` -- is held to the same floor by `RenderTarget`.
 """
 import dataclasses
 from fractions import Fraction
 
+from common.constants import KEYSWITCH_VELOCITY, MIN_PLAYED_VELOCITY
 from common.note_event import NoteEvent as _Event
 from humanisation.performable import assert_no_stolen_note
 from humanisation.target import RenderTarget, VoiceCurves
@@ -47,7 +54,9 @@ def shape_for_render(
     """Chord roll, then consort played length, then refuse a result no instrument
     could sound: a voice may never re-attack a pitch it is still sounding
     (`assert_no_stolen_note`). Overlap ACROSS a pitch change is left alone -- that
-    is the consort fill's connection, working as designed."""
+    is the consort fill's connection, working as designed. Then refuse a played
+    note below `MIN_PLAYED_VELOCITY`: a reader would take it for a release or a
+    keyswitch arm."""
     events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
     events = _apply_played_length(events=events, curves=curves, mix=mix)
     assert_no_stolen_note(
@@ -55,4 +64,11 @@ def shape_for_render(
                  voice=e.channel) for e in events],
         bar_length=_bar_length(metre=metre), metre=metre, stage="render",
     )
+    assert all(e.velocity >= MIN_PLAYED_VELOCITY for e in events), (
+        f"a played note would be written below velocity {MIN_PLAYED_VELOCITY}: "
+        f"{next(e for e in events if e.velocity < MIN_PLAYED_VELOCITY)}. Velocity 0 is a "
+        f"release and {KEYSWITCH_VELOCITY} is reserved "
+        f"for the keyswitch arm, so a reader would never hear it as a note. Fix whatever "
+        f"produced its velocity (the base velocity, a sidecar's base_velocity, the profile's "
+        f"velocity_min, the consort duck's velocity_trim); never clamp it here")
     return events

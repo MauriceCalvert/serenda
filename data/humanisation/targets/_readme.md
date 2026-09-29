@@ -31,7 +31,8 @@ The top level is a mapping of sub-spans; every span and field is optional with a
   carries the loudness curve in `cc` mode (`1` for VPO/SINE, `11` for a GM soundfont).
 - `dynamic.expression_cc` -- int CC or null (default null): a secondary expression/trim CC (e.g.
   CC11 trimming a CC1 dynamic on SINE). Only meaningful in `cc` mode.
-- `dynamic.attack_velocity` -- int in `1..MIDI_DATA_MAX` or null (default null): pins EVERY played
+- `dynamic.attack_velocity` -- int in `MIN_PLAYED_VELOCITY..MIDI_DATA_MAX` (2..127; 1 is the
+  keyswitch arm's reserved velocity) or null (default null): pins EVERY played
   note-on to one fixed attack weight so the CC owns loudness and the phrase dynamic does not
   double-count through the engine's `amp_veltrack`. Forbidden in `velocity` mode. Used by
   `vpo_ks` (`74`).

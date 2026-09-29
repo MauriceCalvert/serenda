@@ -10,8 +10,9 @@ from fractions import Fraction
 from pathlib import Path
 
 import mido
+import pytest
 
-from exordium.exordium_writer import _Event, _write_mid
+from exordium.exordium_writer import _Event, _build_mid, _write_mid
 from humanisation.curve import Breakpoint, ControlCurve, constant_curve
 from humanisation.target import VoiceCurves, build_target, load_target
 
@@ -311,3 +312,20 @@ def check_non_ks_voice_in_ks_consort_arms_nothing(tmp_path: Path) -> None:
     assert not switch_notes, (
         f"a non-KS voice must arm no switch notes; got {switch_notes}"
     )
+
+
+def check_a_played_note_at_the_arm_velocity_is_refused() -> None:
+    """MUST-REJECT: velocity 1 is the keyswitch arm's, reserved by the writer, and 0 is a release --
+    a played note written at either would be read back as an arm or a release and never heard as a
+    note. The writer refuses it (`exordium_shape.shape_for_render`). The HOLD half: velocity 2, the
+    softest played note, builds."""
+    def _one(velocity: int) -> list[_Event]:
+        return [_Event(onset=Fraction(0), duration=Fraction(1, 4), pitch=60,
+                       channel=0, velocity=velocity)]
+    for velocity in (0, 1):
+        with pytest.raises(AssertionError, match="keyswitch arm"):
+            _build_mid(events=_one(velocity), metre=(4, 4), home_key="C", tempo_bpm=60,
+                       programs=_PROGRAMS)
+    built = _build_mid(events=_one(2), metre=(4, 4), home_key="C", tempo_bpm=60,
+                       programs=_PROGRAMS)
+    assert [m.velocity for t in built.tracks for m in t if m.type == "note_on"] == [2]

@@ -52,6 +52,7 @@ from pathlib import Path
 
 import mido
 
+from midi.midi_played import is_played_note_on
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reaper_hidden_desktop import run_on_hidden_desktop
@@ -281,7 +282,7 @@ def _volenv_node(level_points: list[tuple[int, int]], ppq: int,
     hand at a time (`--voice`) and reading the per-bar levels, which did not move."""
     if not level_points:
         return None
-    sec_per_tick: float = (60.0 / bpm) / ppq
+    sec_per_tick: float = (60.0 / bpm) / ppq  # lawcheck: L028 ticks to seconds through the tempo -- a unit conversion, not musical arithmetic
     pts: list[str] = []
     for tick, value in level_points:
         time_s: float = tick * sec_per_tick
@@ -318,13 +319,15 @@ _DYNAMICS_CHECK_NOTES: int = 100    # the span each voice must carry dynamics ov
 
 def _voice_has_dynamics(track: "mido.MidiTrack") -> bool:
     """True if the voice carries a MOVING dynamic-CC (`_DYNAMIC_CC`) stream over its
-    first `_DYNAMICS_CHECK_NOTES` sounding notes. A constant CC (or none) is flat."""
+    first `_DYNAMICS_CHECK_NOTES` sounding notes. A constant CC (or none) is flat.
+    A keyswitch arm is not a sounding note (`midi.midi_played`): counted as one, every
+    arm would halve the window the stream is judged over."""
     notes: int = 0
     cc_values: list[int] = []
     for msg in track:
         if msg.type == "control_change" and msg.control == _DYNAMIC_CC:
             cc_values.append(msg.value)
-        elif msg.type == "note_on" and msg.velocity > 0:
+        elif is_played_note_on(msg):
             notes += 1
             if notes >= _DYNAMICS_CHECK_NOTES:
                 break
@@ -556,7 +559,7 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
     track_nodes: list[Node] = [
         _voice_track_node(
             spec=spec, ppq=ppq,
-            length_s=spec.voice.end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0,
+            length_s=spec.voice.end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0,  # lawcheck: L028 ticks to seconds through the tempo -- a unit conversion
             bpm=bpm)
         for spec in specs
     ]

@@ -9,6 +9,7 @@ unchanged.
 """
 from dataclasses import dataclass
 
+from common.constants import KEYSWITCH_VELOCITY, MIDI_DATA_MAX, MIN_PLAYED_VELOCITY
 from common.constants_texture import OWNER_SELECTORS
 
 
@@ -99,10 +100,11 @@ class HumanisationProfile:
             f"{sorted(OWNER_SELECTORS)}; the style's `melody:` names the tune's part by selector, "
             f"never by number -- fix data/humanisation/styles/")
         d: DynamicsProfile = self.dynamics
-        assert 1 <= d.velocity_min <= d.velocity_max <= 127, (
+        assert MIN_PLAYED_VELOCITY <= d.velocity_min <= d.velocity_max <= MIDI_DATA_MAX, (
             f"profile {self.name!r}: velocity range "
             f"[{d.velocity_min}, {d.velocity_max}] must satisfy "
-            f"1 <= min <= max <= 127; fix data/humanisation"
+            f"{MIN_PLAYED_VELOCITY} <= min <= max <= {MIDI_DATA_MAX} (velocity "
+            f"{KEYSWITCH_VELOCITY} is the keyswitch arm's, reserved); fix data/humanisation"
         )
         a: ArticulationProfile = self.articulation
         assert a.default_gate > 0.0, (

@@ -41,7 +41,8 @@ kopfmotiv engine at 128812bf.)
   through. Its listening-demo CLI (`exordium_writer_cli.py`) was deleted at 128812bf.
 - `exordium_perf.py` — performance passes on the raw event list (chord roll, consort spread).
 - `exordium_shape.py` — those passes applied in order, then the playability guard on the
-  result: no voice may re-attack a pitch it is still sounding.
+  result: no voice may re-attack a pitch it is still sounding, and no played note may sit below
+  `MIN_PLAYED_VELOCITY` (velocity 1 is the keyswitch arm's reserved mark, `midi.midi_played`).
 - `exordium_ccrender.py` — the target-agnostic performance channel: dynamic CC and friends.
 - `exordium_buildmid.py` — the MIDI and `.note` writers.
 The runnable piece moved out under A010: `tools/exordium/exordium_checker.py`, an automated

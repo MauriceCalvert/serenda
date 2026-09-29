@@ -505,7 +505,9 @@ The three attenuators are disentangled — each owns exactly one thing:
 - **`depth_db` owns balance** — the mix-level ride of §4.3 is the *whole* loudness
   relief. Nothing else attenuates for balance.
 - **`velocity_trim` owns attack bite** — a DUCK note's `note_on` velocity is
-  `max(1, velocity - velocity_trim)`; kept small, never a second fader.
+  `max(MIN_PLAYED_VELOCITY, velocity - velocity_trim)` -- floored at 2, not 1, because
+  velocity 1 is the keyswitch arm's reserved mark (performance_render.md §3.2); kept
+  small, never a second fader.
 - **the `dynamic` (CC1) curve owns shape** — the resolver never writes it.
 
 ---

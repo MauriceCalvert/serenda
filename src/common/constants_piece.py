@@ -2,8 +2,9 @@
 
 Re-exported by `common.constants`; import from there, not from this module
 directly. Grouped verbatim from the original single constants module: the
-piece-checker vocabulary (docs/Tier4_Specs/piece_checker.md), the two shared
-MIDI constants, and the render-mix bounds (docs/Tier4_Specs/render_mix.md).
+piece-checker vocabulary (docs/Tier4_Specs/piece_checker.md), the shared MIDI
+constants (the data-byte bounds and the keyswitch arm's reserved velocity), and the
+render-mix bounds (docs/Tier4_Specs/render_mix.md).
 """
 from fractions import Fraction
 
@@ -417,6 +418,20 @@ MIDI_PROGRAM_HARPSICHORD: int = 6
 # re-stated per module (A007 / tiered-constants ruling).
 MIDI_DATA_MIN: int = 0
 MIDI_DATA_MAX: int = 127
+
+# The keyswitch ARM's velocity in MIDI Serenda writes (docs/Tier4_Specs/performance_render.md
+# S3.2): a switch note carries no audible velocity of its own -- it only selects a sample -- so
+# the emitter (exordium_ccrender._append_keyswitch) writes it at 1, and that byte is the arm's ONLY
+# mark in a `.human.mid`. The value is therefore RESERVED: no played note is ever written at it
+# (exordium_shape.shape_for_render refuses one; the target and profile validators refuse a source
+# that could produce one), and the readers of Serenda's own MIDI tell arm from note by velocity
+# alone through `midi.midi_played`. 0 is not available: a note_on at 0 IS a release in MIDI.
+# Foreign MIDI makes no such promise (the Bach corpus plays 601 notes at velocity 1), so readers of
+# source MIDI keep `velocity > 0`.
+KEYSWITCH_VELOCITY: int = 1
+# The lowest velocity a PLAYED note may carry in MIDI Serenda writes: above the release (0) and
+# the reserved arm (KEYSWITCH_VELOCITY).
+MIN_PLAYED_VELOCITY: int = KEYSWITCH_VELOCITY + 1
 
 # The whole MIDI note range as one (low, high) compass -- NO range constraint. Declared per
 # voice by the register-ABSTRACT certifications (counterpoint.certify, the DCP statement gate,

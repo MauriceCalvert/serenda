@@ -47,6 +47,10 @@ _SINGLE_HOME_CONSTANTS: tuple[str, ...] = (
     "MIDI_DATA_MIN",
     "MIDI_DATA_MAX",
     "FULL_MIDI_RANGE",
+    # The keyswitch arm's reserved velocity and the played floor above it: the writer, the
+    # validators and every reader of Serenda's MIDI must agree on ONE value.
+    "KEYSWITCH_VELOCITY",
+    "MIN_PLAYED_VELOCITY",
 )
 
 # An annotated module-level definition: NAME at column 0 followed by ': <type> ='.

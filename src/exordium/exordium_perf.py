@@ -5,7 +5,7 @@ perf-render tests resolve them unchanged. Every pass is byte-neutral for the key
 corpus path (no consort mix / no target)."""
 from fractions import Fraction
 
-from common.constants import MIDI_DATA_MAX
+from common.constants import MIDI_DATA_MAX, MIN_PLAYED_VELOCITY
 from common.note_event import NoteEvent as _Event
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.instrument_mix import InstrumentMix
@@ -96,9 +96,10 @@ def _ks_velocity(
     """The note-on velocity for a keyswitch note (spec section 4.4, the ownership
     rule): a LEAD note lifts by the instrument's per-label boost (a staccato bite);
     a DUCKed note trims by the consort's `velocity_trim` (attack bite only -- its
-    loudness still rides the dynamic CC). Neither does the other's job."""
+    loudness still rides the dynamic CC). Neither does the other's job. The trim
+    floors at `MIN_PLAYED_VELOCITY`, never at 1: velocity 1 is the keyswitch arm's."""
     if not is_lead:
-        return max(1, velocity - duck.velocity_trim)
+        return max(MIN_PLAYED_VELOCITY, velocity - duck.velocity_trim)
     return min(MIDI_DATA_MAX, velocity + instrument.boost_for(label))
 
 

@@ -45,7 +45,8 @@ selector of the part that sings, `styles/_readme.md`): an instrument file that s
 ## dynamics (velocity window and shaping)
 
 - `velocity_min` -- int, default `40`: floor of the velocity window. The merged profile asserts
-  `1 <= velocity_min <= velocity_max <= 127`.
+  `MIN_PLAYED_VELOCITY (2) <= velocity_min <= velocity_max <= 127` (velocity 1 is the keyswitch
+  arm's, reserved).
 - `velocity_max` -- int, default `110`: ceiling of the velocity window.
 - `phrase_envelope_strength` -- float, default `1.0`: how strongly the phrase arch swells and
   relaxes the dynamic.

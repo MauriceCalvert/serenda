@@ -188,7 +188,9 @@ gap was target *data*. The chain:
 - The render target declares `artic_mode: keyswitch` and a `label → MIDI note`
   map ([`../../src/humanisation/target.py`](../../src/humanisation/target.py),
   `RenderTarget`).
-- The emitter arms the switch **a tick before onset, at velocity 1**, on the
+- The emitter arms the switch **a tick before onset, at velocity 1** (`KEYSWITCH_VELOCITY`,
+  a velocity no played note may take; readers tell the two apart through
+  [`../../src/midi/midi_played.py`](../../src/midi/midi_played.py)), on the
   voice's own channel ([`../../src/exordium/exordium_ccrender.py`](../../src/exordium/exordium_ccrender.py),
   `_append_keyswitch`); the SFZ's `sw_lokey/hikey` layer consumes it, so it selects
   the articulation and never sounds. An unmapped label is a silent no-op.
@@ -252,7 +254,8 @@ the phrase dynamic into *both* the CC1 curve **and** the note velocity; on VPO's
 Fix: [`RenderTarget.attack_velocity`](../../src/humanisation/target.py). When set
 (cc-mode only — it is forbidden in velocity mode, where velocity *is* the
 dynamic), **every played note-on is pinned to that fixed attack weight**; the CC
-owns loudness. The keyswitch arming note keeps its own velocity 1. The pin is
+owns loudness. The keyswitch arming note keeps its own velocity 1, which is why the pin
+may not be 1 (`RenderTarget` refuses an `attack_velocity` below `MIN_PLAYED_VELOCITY` = 2). The pin is
 applied at emission in [`../../src/exordium/exordium_buildmid.py`](../../src/exordium/exordium_buildmid.py)
 (`_build_channel_track`).
 

@@ -39,6 +39,7 @@ from itertools import accumulate
 import mido
 import numpy as np
 
+from midi.midi_played import is_played_note_on
 from publisher.recording_pitch import NotePitches, a4_frequency, note_pitches
 from publisher.temperament import Temperament
 
@@ -91,11 +92,16 @@ class TemperamentReading:
 
 def sounding_notes(mid: mido.MidiFile) -> list[tuple[float, int]]:
     """(onset seconds, MIDI note) for every sounding note of *mid*, the tempo map applied by
-    mido -- the notes a recording of *mid* is measured against."""
+    mido -- the notes a recording of *mid* is measured against.
+
+    A keyswitch arm is not one: it selects a sample and never sounds, and in the MIDI Serenda
+    writes it is told from a played note by its reserved velocity (`midi.midi_played`). Read
+    as a note, an arm on another voice's sounding pitch would put that voice's fundamental into
+    this voice's reading."""
     messages: list[mido.Message] = list(mid)
     return [(seconds, msg.note) for seconds, msg in zip(accumulate(m.time for m in messages),
                                                          messages)
-            if msg.type == "note_on" and msg.velocity > 0]
+            if is_played_note_on(msg)]
 
 
 def _sounds(track: mido.MidiTrack) -> bool:

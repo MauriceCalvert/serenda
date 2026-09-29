@@ -19,7 +19,7 @@ beside 4% of a neighbour's crossfade power read the neighbour's pitch whenever t
 fundamental was the stronger: a peak reading takes the peak, not an average, and moving the
 probe one CC step swung a reading by up to 40 cents (measured 2026-09-29). Each region is
 probed at the lowest CC value of its crossfade peak; before the note, its articulation's switch
-is armed a tick early (velocity 1, as the performance arms it) and the CC set.
+is armed a tick early (at `KEYSWITCH_VELOCITY`, as the performance arms it) and the CC set.
 
 Each note is then read against the pitch its key is declared to sound
 (``publisher.patch_intonation_reading``).
@@ -28,6 +28,7 @@ from dataclasses import dataclass
 
 import mido
 
+from common.constants import KEYSWITCH_VELOCITY
 from publisher.sfz_blocks import sfz_blocks, sfz_text
 from publisher.sfz_regions import sfz_key
 
@@ -36,7 +37,6 @@ _TEMPO_US: int = 500_000          # 120 bpm: a beat is half a second
 _SECONDS_PER_TICK: float = _TEMPO_US / 1e6 / _PPQ
 _NOTE_TICKS: int = 240            # a quarter second: a short stroke of the music
 _SPACING_TICKS: int = 960         # a second apart, so each release (0.4 s) is gone
-_ARM_VELOCITY: int = 1
 _VELOCITY: int = 80
 _CC_VALUES: int = 128
 
@@ -113,7 +113,7 @@ def probe_midi(probes: list[ProbeRegion], *, passes: int,
     for index, probe in enumerate(p for p in probes for _ in range(passes)):
         tick: int = (index + 1) * _SPACING_TICKS
         arm: list[tuple[int, mido.Message]] = [] if probe.switch is None else [
-            (tick - 1, mido.Message("note_on", note=probe.switch, velocity=_ARM_VELOCITY)),
+            (tick - 1, mido.Message("note_on", note=probe.switch, velocity=KEYSWITCH_VELOCITY)),
             (tick, mido.Message("note_off", note=probe.switch))]
         events += [*arm, (tick - 1, mido.Message("control_change", control=cc, value=probe.cc)),
                    (tick, mido.Message("note_on", note=probe.key, velocity=_VELOCITY)),

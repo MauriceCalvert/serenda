@@ -168,6 +168,75 @@ def check_sounding_notes_follow_the_tempo_map() -> None:
     assert sounding_notes(mid) == [(0.0, 60), (1.0, 67)]
 
 
+def check_a_switch_arm_is_not_a_sounding_note() -> None:
+    """MUST-REJECT: a keyswitch arm -- velocity 1, a tick before the note it conditions, as the
+    writer arms it -- selects a sample and never sounds, so a recording is not measured against it.
+    `velocity > 0` read every arm as a note. The HOLD half: velocity 2, the softest note the writer
+    may play, IS one."""
+    mid = mido.MidiFile(type=1, ticks_per_beat=480)
+    mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=1_000_000)]))
+    mid.tracks.append(mido.MidiTrack([
+        mido.Message("note_on", note=24, velocity=1, time=0),
+        mido.Message("note_off", note=24, velocity=0, time=1),
+        mido.Message("note_on", note=60, velocity=80, time=0),
+        mido.Message("note_off", note=60, velocity=0, time=479),
+        mido.Message("note_on", note=25, velocity=1, time=0),
+        mido.Message("note_off", note=25, velocity=0, time=1),
+        mido.Message("note_on", note=67, velocity=2, time=0),
+        mido.Message("note_off", note=67, velocity=0, time=480),
+    ]))
+    for notes in (sounding_notes(mid), voice_notes(mid)[0]):
+        assert [note for _, note in notes] == [60, 67]
+        assert [seconds for seconds, _ in notes] == pytest.approx([1 / 480, 481 / 480])
+
+
+def _writer_track(events: list[tuple[int, int, mido.Message]]) -> mido.MidiTrack:
+    """A track from absolute (tick, kind, message) triples, ordered as the writer orders them:
+    by tick, then kind (a release or an arm 0 before a note_on 1), else as appended."""
+    track = mido.MidiTrack()
+    before: int = 0
+    for tick, _kind, msg in sorted(events, key=lambda e: (e[0], e[1])):
+        track.append(msg.copy(time=tick - before))
+        before = tick
+    return track
+
+
+def check_arms_on_another_voices_pitch_are_not_read_as_this_voice() -> None:
+    """MUST-REJECT: in a mixed consort one voice's switch keys can sit on another voice's sounding
+    pitch -- a violin's or a flute's arms at C2/E2 over a cello, a bassoon's at C6/E6 under a
+    flute. Read as notes, every arm would measure the OTHER voice's fundamental into this voice's
+    reading. Here the lead is armed on each of the bass's onsets at that bass note's own pitch; its
+    notes must be exactly the notes of the same lead unarmed."""
+    lead: list[tuple[int, int, mido.Message]] = []
+    arms: list[tuple[int, int, mido.Message]] = []
+    bass: list[tuple[int, int, mido.Message]] = []
+    for slot in range(2 * len(_PITCHES)):
+        on: int = slot * _TICKS
+        pitch: int = _PITCHES[slot % len(_PITCHES)]
+        lead += [(on, 1, mido.Message("note_on", note=pitch, velocity=80)),
+                 (on + _TICKS, 0, mido.Message("note_off", note=pitch, velocity=0))]
+        if slot % 2:
+            continue
+        low: int = _BASS_PITCHES[(slot // 2) % len(_BASS_PITCHES)]
+        bass += [(on, 1, mido.Message("note_on", note=low, velocity=80)),
+                 (on + _TICKS, 0, mido.Message("note_off", note=low, velocity=0))]
+        arms += [(max(0, on - 1), 0, mido.Message("note_on", note=low, velocity=1)),
+                 (on, 0, mido.Message("note_off", note=low, velocity=0))]
+
+    def _file(lead_events: list[tuple[int, int, mido.Message]]) -> mido.MidiFile:
+        mid = mido.MidiFile(type=1, ticks_per_beat=_TICKS)
+        mid.tracks += [mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=_TEMPO_US)]),
+                       _writer_track(lead_events), _writer_track(bass)]
+        return mid
+
+    armed: list[list[tuple[float, int]]] = voice_notes(_file(lead + arms))
+    plain: list[tuple[float, int]] = voice_notes(_file(lead))[0]
+    assert len(armed) == 2
+    assert [note for _, note in armed[0]] == [note for _, note in plain]
+    assert [seconds for seconds, _ in armed[0]] == pytest.approx([s for s, _ in plain])
+    assert not set(_BASS_PITCHES) & {note for _, note in armed[0]}
+
+
 def check_a_truncated_recording_is_refused() -> None:
     _signal, notes = _recording(offsets=(0.0,) * 12, a4_hz=415.0)
     with pytest.raises(AssertionError, match="truncated"):

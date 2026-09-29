@@ -190,7 +190,8 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   The retired `level_db` -- an absolute level the seat was added to, until 2026-09-18 -- is refused
   by name.
 - `velocity_trim` -- int in `[0, MAX_TRIM]`, default `0`: velocity subtracted from a ducked
-  note's attack (softens the onset bite only).
+  note's attack (softens the onset bite only), floored at `MIN_PLAYED_VELOCITY` (2); velocity 1
+  is the keyswitch arm's.
 - `default_fill` -- optional fill as a number or `"p/q"` string (parsed to an EXACT Fraction,
   `> 0`, `<= MAX_FILL` = 2): the played-length fill a ducked note takes when its label is not in
   the `articulation` override. REPLACES the instrument mix's own default for ducked notes (the

@@ -22,6 +22,7 @@ import mido
 from common.constants import _ROOT
 from driver import compose
 from humanisation.target import RenderTarget, load_target
+from midi.midi_played import is_played_note_on, is_switch_arm
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -72,12 +73,10 @@ def _describe(path: Path, target: RenderTarget) -> list[str]:
     ks_notes: set[int] = set(target.keyswitch.values())
     for ch in sorted(by_chan):
         msgs: list[tuple[int, mido.Message]] = by_chan[ch]
-        # a keyswitch fires as a velocity-1 note_on on an out-of-range note
-        ks_fires: int = sum(
-            1 for _t, m in msgs
-            if m.type == "note_on" and m.velocity == 1 and m.note in ks_notes)
-        notes: int = sum(
-            1 for _t, m in msgs if m.type == "note_on" and m.note not in ks_notes)
+        # a keyswitch fires at the writer's reserved arm velocity (midi.midi_played), on
+        # whichever switch key the voice's own map names -- a consort's, not the target's
+        ks_fires: int = sum(1 for _t, m in msgs if is_switch_arm(m))
+        notes: int = sum(1 for _t, m in msgs if is_played_note_on(m))
         cc_values: list[int] = [
             m.value for _t, m in msgs
             if m.type == "control_change" and dyn_cc is not None
@@ -106,7 +105,7 @@ def _chord_roll_evidence(path: Path, target: RenderTarget) -> str:
     spreads: int = 0
     for ch, msgs in by_chan.items():
         ons: list[int] = sorted(
-            t for t, m in msgs if m.type == "note_on" and m.velocity > 1)
+            t for t, m in msgs if is_played_note_on(m))
         # a chord spread shows up as >=3 onsets within one roll window
         i: int = 0
         while i < len(ons):
@@ -138,7 +137,7 @@ def _held_note_cc_shape(path: Path, target: RenderTarget) -> str:
     for ch, msgs in by_chan.items():
         open_on: dict[int, int] = {}
         for t, m in msgs:
-            if m.type == "note_on" and m.velocity > 1:
+            if is_played_note_on(m):
                 open_on[m.note] = t
             elif m.type in ("note_off",) or (m.type == "note_on" and m.velocity == 0):
                 start: int | None = open_on.pop(m.note, None)

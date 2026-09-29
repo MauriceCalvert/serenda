@@ -8,6 +8,7 @@ by 40 cents (2026-09-29)."""
 import mido
 import pytest
 
+from midi.midi_played import is_played_note_on, is_switch_arm
 from publisher.patch_intonation import ProbeRegion, probe_midi, probe_regions, solo_patch_text
 from publisher.sfz_build import Region, bands, patch_text
 from publisher.sfz_regions import sfz_regions
@@ -67,12 +68,12 @@ def check_each_region_gets_its_arm_and_cc_before_its_note() -> None:
         tick += message.time
         timeline.append((tick, message))
     notes: list[int] = [i for i, (_, m) in enumerate(timeline)
-                        if m.type == "note_on" and m.velocity > 1]
+                        if is_played_note_on(m)]
     assert len(notes) == len(onsets) == 4, "one note per pass per region"
     for number, index in enumerate(notes):
         at, note = timeline[index]
         before: list[mido.Message] = [m for t, m in timeline if t == at - 1]
-        assert any(m.type == "note_on" and m.note == 25 and m.velocity == 1 for m in before)
+        assert any(is_switch_arm(m) and m.note == 25 for m in before)
         assert [m.value for m in before if m.type == "control_change"] == [
             probes[number // 2].cc], "the CC the region is probed at, a tick early"
         assert note.note == probes[number // 2].key

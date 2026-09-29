@@ -12,6 +12,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import mido
 import pytest
 
 from common.domain import Note
@@ -21,6 +22,7 @@ from checker.repetition import RepetitionWarning, find_loops, find_loops_in_note
 # Alias off the `check_` prefix so pytest does not collect it as a test.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from repetition_cli import check_file as run_gate  # noqa: E402
+from repetition_load import load_midi  # noqa: E402
 
 _FIXTURES: Path = Path(__file__).parent / "fixtures" / "repetition"
 # The real-Bach calibration corpus: the per-piece `.note` openings under `corpus/samples/bach`
@@ -232,6 +234,26 @@ def check_midi_loader_flags_the_looping_render() -> None:
     warnings = run_gate(path=_FIXTURES / "reject" / "full_prelude_suspend_C.mid")
     spans = {(w.start_bar, w.end_bar) for w in warnings}
     assert (28, 31) in spans, spans
+
+
+def check_midi_loader_skips_switch_arms(tmp_path: Path) -> None:
+    """MUST-REJECT: a keyswitch arm (velocity 1, a tick before the note it conditions, as the
+    writer arms it) selects a sample and never sounds, so the gate must not read it as a note --
+    read as notes, eight armed notes are sixteen, and every armed passage a loop of 1-tick
+    switch-key notes. The first note starts after tick 1, so its arm is a whole tick long."""
+    played: list[int] = [60, 62, 64, 65, 67, 69, 71, 72]
+    track = mido.MidiTrack()
+    for index, pitch in enumerate(played):
+        track.append(mido.Message("note_on", note=24, velocity=1, time=3 if index == 0 else 0))
+        track.append(mido.Message("note_off", note=24, velocity=0, time=1))
+        track.append(mido.Message("note_on", note=pitch, velocity=74, time=0))
+        track.append(mido.Message("note_off", note=pitch, velocity=0, time=239))
+    mid = mido.MidiFile(type=1, ticks_per_beat=480)
+    mid.tracks.append(track)
+    path: Path = tmp_path / "armed.mid"
+    mid.save(str(path))
+    notes, _metre = load_midi(path=path)
+    assert [n.pitch for n in sorted(notes, key=lambda n: n.onset)] == played
 
 
 def check_pass_fixtures_all_clean() -> None:

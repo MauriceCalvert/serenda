@@ -44,3 +44,34 @@ def check_no_cc_dynamics_hard_fails() -> None:
 def check_constant_cc_dynamics_hard_fails() -> None:
     with pytest.raises(AssertionError, match="dynamic stream"):
         rr.assert_dynamics_present(_mid([64, 64, 64]))  # a CC1 that never moves: flat
+
+
+def _armed_mid(*, moves_at: int | None) -> mido.MidiFile:
+    """One voice of `_DYNAMICS_CHECK_NOTES` played notes, each armed a tick early at switch key 24,
+    velocity 1, as the keyswitch writer arms it. CC1 sits at 64 and, when *moves_at* is given,
+    rises to 80 just before that played note."""
+    mid = mido.MidiFile()
+    track = mido.MidiTrack([mido.Message("control_change", control=1, value=64, time=0)])
+    mid.tracks.append(track)
+    for index in range(rr._DYNAMICS_CHECK_NOTES):
+        if index == moves_at:
+            track.append(mido.Message("control_change", control=1, value=80, time=0))
+        track.append(mido.Message("note_on", note=24, velocity=1, time=0))
+        track.append(mido.Message("note_off", note=24, velocity=0, time=1))
+        track.append(mido.Message("note_on", note=60, velocity=74, time=0))
+        track.append(mido.Message("note_off", note=60, velocity=0, time=239))
+    return mid
+
+
+def check_switch_arms_do_not_shorten_the_dynamics_window() -> None:
+    """FALSIFYING: the stream moves only after 60% of the window's PLAYED notes. Counted as notes,
+    the arms would end the window after half of them, before the move, and a living render would
+    be refused as flat."""
+    rr.assert_dynamics_present(_armed_mid(moves_at=int(0.6 * rr._DYNAMICS_CHECK_NOTES)))
+
+
+def check_armed_flat_dynamics_still_fail() -> None:
+    """MUST-REJECT: arms must not make a flat render pass -- the same armed voice on a CC1 that
+    never moves is dead-flat."""
+    with pytest.raises(AssertionError, match="dynamic stream"):
+        rr.assert_dynamics_present(_armed_mid(moves_at=None))
