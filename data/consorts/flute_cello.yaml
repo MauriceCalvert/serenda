@@ -4,7 +4,8 @@
 # see flute_harpsichord, docs/Tier3_Design/consort_hand_binding.md -- so this duo is
 # a timbre choice, not a scoring workaround.)
 # Voice 0 = flute_concert (treble), voice 1 = cello (the bass line). Rendered
-# through their fx_sources (reaper.yaml): VPO flute + VPO cello, Werckmeister III /
+# through their fx_sources (reaper.yaml): VPO flute + the Philharmonia cello (the generated
+# patch every cello plays since 2026-09-28; the VPO cello before), Werckmeister III /
 # A4=415. pan (derived, render_mix.md section 5.3): the flute left -0.5, the cello right +0.5; send: the flute
 # forward (drier), the bass a touch back. level_db unity -- ear-tune at audition.
 # profile: both voices name `flute_concert` (the flute lead's own sustained profile) --

@@ -102,18 +102,54 @@ def _ks_velocity(
     return min(MIDI_DATA_MAX, velocity + instrument.boost_for(label))
 
 
-def _connection_fill(fill: Fraction, ev: _Event, nxt: _Event) -> Fraction:
-    """The played-length fill with the ceiling a repeated pitch imposes. A
-    connection fill (> 1) is a slur into the NEXT note; a pitch cannot be slurred
-    into itself, so the key is released at the re-attack (`_REPEAT_MAX_FILL`)."""
-    if nxt.pitch != ev.pitch:
-        return fill
-    return min(fill, _REPEAT_MAX_FILL)
+def _connection_fill(fill: Fraction, ev: _Event, later: list[_Event]) -> Fraction:
+    """The played-length fill with the ceiling THIS PITCH's own re-attack imposes.
+
+    A connection fill (> 1) holds the note past the next onset; a pitch cannot be
+    slurred into itself -- one key, one string, one finger -- so the note is released
+    exactly when the voice takes that pitch again, however many notes later that is
+    (the writer orders `note_off` before `note_on` at one tick, so touching
+    re-articulates cleanly). With the ADJACENT note repeating the pitch this is
+    `_REPEAT_MAX_FILL` -- the 2026-08-15 rule, whose reasons stand above -- and every
+    fill at or below 1 is untouched, which is every one authored outside a ring."""
+    inter: Fraction = later[0].onset - ev.onset
+    for nxt in later:
+        if nxt.pitch != ev.pitch:
+            continue
+        # The fill that releases exactly AT that re-attack, whatever its distance.
+        return min(fill, _REPEAT_MAX_FILL * (nxt.onset - ev.onset) / inter)
+    return fill
+
+
+def _voice_fill(
+    label: str | None,
+    ev: _Event,
+    nxt: _Event,
+    is_lead: bool,
+    instrument: InstrumentMix,
+    mix: MixPlan,
+) -> Fraction:
+    """The played-length fill for this note before its own re-attack caps it
+    (`_connection_fill`).
+
+    A DUCKed voice takes the consort's cushioning override, which REPLACES the
+    instrument's table entire (spec section 5.1) -- a follower's length is the mix's
+    business. A LEAD voice plays its instrument's per-label fill, except where the bow
+    crosses to another string: there the string it leaves goes on vibrating and the
+    note is held by the instrument's `string_ring` (`mix.mix_string_ring`). A pair that
+    stays on one string is no crossing -- the finger simply stops the string already
+    sounding -- and keeps its label's fill."""
+    if not is_lead:
+        return mix.duck.fill_for(label, instrument)
+    if instrument.string_ring is None:
+        return instrument.fill_for(label)
+    return instrument.string_ring.fill_into(
+        first=ev.pitch, second=nxt.pitch, otherwise=instrument.fill_for(label))
 
 
 def _phrased_note(
     ev: _Event,
-    nxt: _Event,
+    later: list[_Event],
     ch: int,
     labels: dict[int, str],
     instrument: InstrumentMix,
@@ -121,14 +157,16 @@ def _phrased_note(
 ) -> _Event | None:
     """The re-phrased note for an consort render, or None to keep *ev* as-is.
 
+    *later* is the rest of this voice, in onset order, its first entry the next note.
+
     None means "leave the natural re-attack": a simultaneous onset (a chord
     member, inter <= 0), or a real rest already following (gap beyond the
     instrument's rest_threshold fraction of the inter-onset gap). Otherwise the
-    played length is a `fill` fraction of the gap to the next onset -- the
-    instrument's per-label fill when this voice leads, the duck's cushioning
-    override when it ducks, capped at the gap itself when the next note repeats
-    this pitch (`_connection_fill`) -- and the velocity follows the same
-    lead/duck role."""
+    played length is a `fill` fraction of the gap to the next onset (`_voice_fill`:
+    the lead's per-label fill or its string ring, the duck's cushioning override),
+    released at this pitch's own re-attack (`_connection_fill`) -- and the velocity
+    follows the same lead/duck role."""
+    nxt: _Event = later[0]
     inter: Fraction = nxt.onset - ev.onset
     if inter <= 0:
         return None   # simultaneous onset (a chord member): leave it
@@ -138,8 +176,8 @@ def _phrased_note(
     label: str | None = labels.get(_to_ticks(ev.onset))
     is_lead: bool = mix.is_lead(ch, ev.onset)
     fill: Fraction = _connection_fill(
-        instrument.fill_for(label) if is_lead
-        else mix.duck.fill_for(label, instrument), ev, nxt)
+        _voice_fill(label=label, ev=ev, nxt=nxt, is_lead=is_lead,
+                    instrument=instrument, mix=mix), ev, later)
     return _Event(
         onset=ev.onset, duration=inter * fill, pitch=ev.pitch,
         channel=ev.channel,
@@ -181,11 +219,12 @@ def _apply_played_length(
             continue   # this voice has no mix entry: leave its lengths
         labels: dict[int, str] = voice_curves.articulation
         ordered: list[int] = sorted(indices, key=lambda i: events[i].onset)
+        voice_events: list[_Event] = [events[i] for i in ordered]
         for pos, i in enumerate(ordered):
             if pos + 1 >= len(ordered):
                 continue   # last note in the voice keeps its length
             phrased: _Event | None = _phrased_note(
-                ev=events[i], nxt=events[ordered[pos + 1]], ch=ch,
+                ev=events[i], later=voice_events[pos + 1:], ch=ch,
                 labels=labels, instrument=instrument, mix=mix)
             if phrased is not None:
                 out[i] = phrased

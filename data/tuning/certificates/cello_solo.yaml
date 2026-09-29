@@ -14,15 +14,15 @@ key:
     mix: cello
     compass: [36, 74]
     fx_source: src/publisher/fx_sources/cello.rpp
-    fx_source_sha256: b86673b9f39aea0494e61d01e3558efbe476eacfabff64041a4aead9d0cb9ac9
+    fx_source_sha256: 7be5918749acd1169da518556f31bb0e26b4b0214b8f89ba80c21b7b628a98f3
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/cello-SOLO-PERF-KS-C6 (werck3 on C).sfz', sha256: b4c44ba75966cb9777759b8374ed705c829ac58f87c153f6eda63c7313c0cba7}
+    - {file: 'P:/Philharmonia/Cello/cello-philharmonia (werck3 on C).sfz', sha256: b89a5298fbef3c6880360d4cc2117795f5b4c69ecf2152b0391e50f9c67931fe}
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 416.322
+  a4_hz: 415.424
   bands:
-  - {low: 36, slope: 1.04488, slope_se: 0.04108, fit_rms_cents: 0.7896, pairs: 480}
-  - {low: 48, slope: 1.01388, slope_se: 0.03823, fit_rms_cents: 0.7472, pairs: 480}
-  - {low: 60, slope: 1.00479, slope_se: 0.03799, fit_rms_cents: 0.647, pairs: 480}
-  - {low: 63, slope: 0.9553, slope_se: 0.03542, fit_rms_cents: 0.8095, pairs: 480}
+  - {low: 36, slope: 0.99754, slope_se: 5.0e-05, fit_rms_cents: 0.0362, pairs: 480}
+  - {low: 48, slope: 1.00116, slope_se: 6.0e-05, fit_rms_cents: 0.0468, pairs: 480}
+  - {low: 60, slope: 0.99824, slope_se: 4.0e-05, fit_rms_cents: 0.027, pairs: 480}
+  - {low: 63, slope: 0.99724, slope_se: 3.0e-05, fit_rms_cents: 0.0241, pairs: 480}

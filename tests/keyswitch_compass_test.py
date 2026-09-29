@@ -4,17 +4,20 @@ compass. A switch key that falls inside the range is swallowed by the sampler's
 
 2026-07-12: the VPO french-horn ``-KS-C6`` patch reserves c6..e6 (84..88) as
 switches, which collided with an over-idealised horn ceiling of d6 (86); the
-ceiling was capped to f5 (77). This guard would have caught it. The shipped VPO
-data must all clear (acceptance); the synthetic fixture proves the guard bites
-(CLAUDE.md testing rule -- a validator that never fails proves nothing).
+ceiling was capped to f5 (77). This guard would have caught it. The shipped
+keyswitch data must all clear (acceptance) -- the VPO instruments', and the cello's,
+whose generated Philharmonia patch (not VPO since 2026-09-28) switches on 24/25, below
+its compass; the synthetic fixture proves the guard bites (CLAUDE.md testing rule -- a
+validator that never fails proves nothing).
 """
 import yaml
 
 from common.constants import INSTRUMENTS_DIR
 from mix.instrument_mix import load_instrument_mix
 
-# Every VPO instrument that carries a keyswitch map (the VCSL keyboards / harp /
-# recorders have none, so they never emit a switch and cannot collide).
+# Every instrument that carries a keyswitch map: the VPO ones, and the cello, whose
+# Philharmonia patch is not VPO since 2026-09-28 but switches all the same (the VCSL
+# keyboards / harp / recorders have none, so they never emit a switch and cannot collide).
 _VPO_KS: tuple[str, ...] = (
     "violin", "viola", "viol_treble", "flute_concert", "oboe", "trumpet_natural",
     "cello", "viol_tenor", "viol_bass", "bassoon", "horn_natural", "violone",

@@ -18,6 +18,8 @@ render.
 - `consort_accompaniment.py` — the global balance rule: a keyboard accompanying solo instruments
   (its lighter registration, 6 dB under, the solo never ducks).
 - `instrument_mix.py` — how one instrument articulates.
+- `mix_string_ring.py` — the string set a bowed instrument's render reads: where the bow
+  crosses UP, so the lower string it leaves can ring under the next note.
 
 **Resolution**
 

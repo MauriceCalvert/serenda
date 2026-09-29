@@ -86,6 +86,7 @@ instrument compass chart:
 | `key_evenness.py` | how evenly an instrument sounds from key to key, read from one loudness per key (`tools/measure_key_evenness.py` renders and reads them): its spread, its neighbour JUMPS net of the register trend (a recording artefact at a sample boundary) and the TREND itself in dB per octave (maybe the instrument's character) -- see [§5.1](#51-key-to-key-evenness). |
 | `rpp_sforzando.py`, `rpp_sforzando_cegp.py`, `reaper_hidden_desktop.py` | the fx_sources' Sforzando state: repointing the SFZ path baked into an `.rpp` (`tools/fix_rpp_sample_paths.py`), the byte codec of that plugin state, and running REAPER on a desktop no one sees. |
 | `reverb_ir.py`, `wet_ir.py` | the reverb buses' rooms: the impulse response a bus convolves with, pointed at the repo's copy for each render (#0240, #0470), and the wet-only copy of an IR with its direct sound removed (`tools/derive_wet_ir.py`). |
+| `sample_note_name.py`, `sample_pitch.py`, `sfz_build.py` | building an instrument from single-note recordings: the MIDI key a sample file's name gives it, how far each sample sounds from that key (a harmonic fit; `prepare_philharmonia_cello.py` drops a sample it reads as a semitone off its name and records every other one's offset), and writing the SFZ -- one region per key per dynamic band per articulation, every one level- and pitch-corrected from measurement, the dynamics crossfaded on the dynamic CC and the articulations on switch keys. Drives two tools: `prepare_philharmonia_cello.py` + `build_philharmonia_cello_patch.py` (the cello every cello-bearing consort plays since it landed 2026-09-28 -- built 2026-09-19; master played the VPO `cello-SOLO-PERF-KS-C6` until then -- from the only free source that recorded each pitch at several LENGTHS, so a short note plays a short bow). |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
@@ -144,16 +145,28 @@ hashes the fx_source it was measured through, so a re-saved `.rpp` refuses to re
 
 ### Which SFZ per instrument
 
-The sample libraries are **VPO3** (`P:/Virtual-Playing-Orchestra3/`, orchestral)
-and **VCSL** (`P:/VCSL-1.2.2-RC/`, baroque-specific). The exact patch each
+The sample libraries are **VPO3** (`P:/Virtual-Playing-Orchestra3/`, orchestral),
+**VCSL** (`P:/VCSL-1.2.2-RC/`, baroque-specific) and, for the cello alone, the
+**Philharmonia Orchestra** samples (`P:/Philharmonia/`). The exact patch each
 `fx_source` loads is noted inline in [`../../reaper.yaml`](../../reaper.yaml). The VPO
 fx_sources load the `-SOLO-PERF-KS-*` patches (flute, oboe, violin, viola, trumpet `-KS-C2`;
-violone `-KS-C5`; cello, bassoon, horn `-KS-C6`) — not `-SEC` (section) or `-staccato`. An
+violone `-KS-C5`; bassoon, horn, and the VPO cello patch that `viol_tenor` and `viol_bass` load as
+stand-ins `-KS-C6`) — not `-SEC` (section) or `-staccato`. An
 earlier note here said "the plain `-SOLO-PERF`, not `-KS`"; the committed projects have loaded
-the `-KS` variants all along (listed by `tools/fix_rpp_sample_paths.py --list`, 2026-09-15). With
-no switch key sent each plays its `sw_default` layer; a switch is armed only through a
-keyswitch-mode target, from each instrument mix's `keyswitch` map. None carries a legato trigger,
-so an overlapping note selects no glide (finding #0382).
+the `-KS` variants all along (listed by `tools/fix_rpp_sample_paths.py --list`, 2026-09-15).
+**The cello is not VPO since 2026-09-28** (the operator's ruling on hearing it: *"VERY convincing, land
+it"*; until then `cello.rpp` loaded VPO `cello-SOLO-PERF-KS-C6`, switches c6-f6). `cello.rpp`
+loads `P:/Philharmonia/Cello/cello-philharmonia.sfz`, GENERATED from the library's MP3s by
+`tools/prepare_philharmonia_cello.py` + `tools/build_philharmonia_cello_patch.py`: 328 regions,
+two bows on switch keys (25 the short bow, 24 the sustained, `sw_default=24`) chosen per note by
+the articulation label, four recorded dynamics crossfaded on CC1, `amp_veltrack=0` (velocity
+sets no level), no `pitch_random`, every region levelled and tuned from measurement. With
+no switch key sent each patch plays its `sw_default` layer; a switch is armed only through a
+keyswitch-mode target, from each instrument mix's `keyswitch` map when the render carries a
+consort mix plan (the compose route), else from the target's own fallback map (`tools/humanise_midi.py`,
+which must not render a cello until it takes a consort: its 36/40 are full-level notes on the
+Philharmonia patch). None carries a legato trigger, so an overlapping note selects no glide
+(finding #0382).
 
 ### Moving a sample library
 
@@ -164,6 +177,17 @@ repoint them with [`tools/fix_rpp_sample_paths.py`](../../tools/fix_rpp_sample_p
 header's declared state length included — and is render-proven (finding #0367). A repoint
 changes the `.rpp` and the patch path every temperament certificate using it was keyed on, so
 re-certify those consorts afterwards ([§5](#5-tuning-werckmeister-iii--a4415)).
+
+A repoint rewrites ONLY the slot's SFZ path. Every other saved Sforzando slot state crosses over
+unchanged: the reference pitch (`globalTuning`), the polyphony (`poly`), the effect slot and the
+switch memory (`sw_last`). So repointing ACROSS patches, not only across drives, is sanctioned
+practice: `harpsichord_lute.rpp` was repointed from `harpsichord.rpp` (2026-09-16) and `organ.rpp`
+from one organ patch to another (2026-09-21). `cello.rpp` was made the same way from the VPO
+cello's slot, so it still carries that slot's saved `sw_last=84`. That is inert: 84 lies outside
+the Philharmonia patch's `sw_lokey`/`sw_hikey` 23-26, and the 2026-09-19 certificate probe
+sounded 480 pairs a band through exactly this state with no switch sent (the sustained group's
+`sw_default=24` answering) — and a render through the consort mix arms 24 or 25 before every
+note anyway.
 
 ---
 
@@ -228,7 +252,9 @@ never reaches the audio ([`probe_reading.py`](probe_reading.py)).
 its keys sit on that line to within a quarter of the offsets' RMS; a voice certifies when every
 band does and its declared render sounds A4 within half a semitone of `reaper.yaml`
 `tuning.reference_hz` — the reference check nothing made before. Sized from VPO's noise, a band's
-slope comes out good to ±0.037-0.042 on the patches that randomise (flute, violin, cello, bass);
+slope comes out good to ±0.037-0.042 on the patches that randomise (the VPO flute, violin and
+bass, and the VPO cello it was sized on -- the Philharmonia cello that replaced it 2026-09-28 sets
+no `pitch_random`);
 those that do not (VCSL; the VPO bassoon and oboe, whose default layers have `pitch_random`
 removed) read to ±0.0004. Every consort but `harp` is certified: its undamped strings pile up under
 the probe's repeated plucks, and by operator ruling it stays uncertified -- so it does not render --
@@ -400,6 +426,7 @@ tessitura docs in sync when the instrument set changes.
 | render refuses: "… names no consort" | a `--mid` given no `--consort`, or a genre whose YAML binds no `consort:` (invention, hornpipe, prelude_arch, sarabande) | pass `--consort <name>` -- on `reaper_render.py`, or on `compose.py --render` / `--publish`, which then also composes for that consort |
 | an organ note above key 89 is silent, or the render refuses the organ's patch as missing | the generated `(up to key 96) (regulated)` copy of the VCSL Renaissance Organ patch (samples stop at key 89) is not written -- typically a new machine | write it with `tools\extend_sfz_compass.py --source <the library's .sfz> --highest-key 96 --write`, then `tools\regulate_sfz.py --source <that copy> --record data\tuning\regulation\renaissance_organ.yaml --write` (the committed trims) |
 | a harpsichord note at F1-A1 (keys 29-33) is silent, or the render refuses a harpsichord or clavichord patch as missing | the generated `(down to key 29) (regulated)` copies of the VCSL English patches (samples start at A#1), or the Italian harpsichord's `(regulated)` copy, are not written -- typically a new machine | write each with `tools\extend_sfz_compass.py --source <the library's .sfz> --lowest-key 29 --write` (Normal and Lute), then `tools\regulate_sfz.py --source <that copy, or the Italian library patch> --record data\tuning\regulation\<its record>.yaml --write` (the committed trims) |
+| the cello is silent, or the render refuses `P:/Philharmonia/Cello/cello-philharmonia.sfz` as missing | the generated Philharmonia cello patch is not on this disk -- typically a new machine (it is built from the library, never committed) | from the Philharmonia Orchestra's `Strings.zip` at `P:\Philharmonia\`: `tools\prepare_philharmonia_cello.py --archive P:\Philharmonia\Strings.zip --out P:\Philharmonia\Cello` (decodes and measures the samples, writes `pitch.yaml`), then `tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello` (writes `cello-philharmonia.sfz` there); if the render then calls a cello consort's certificate stale, re-certify it as the refusal names |
 | render refuses: "passes ReaVerb's DRY signal" (a discrete slap on attacks) | ReaVerb's dry leaks into the bus (the chamber bus did until 2026-09-25) | `publisher.reverb_ir.with_reaverb_gains(..., dry=0.0)` on the bus, or ReaVerb Dry = −inf in REAPER; reverb_setup.md §3.5, §7 |
 | `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |
 

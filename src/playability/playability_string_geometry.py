@@ -101,3 +101,42 @@ def multistop_reachable(pitches: tuple[int, ...], geometry: StringGeometry) -> b
         if _string_assignments_combinable(chosen=assignment, geometry=geometry):
             return True
     return False
+
+
+def string_index(pitch: int, geometry: StringGeometry) -> int:
+    """Which string *pitch* is stopped on: the HIGHEST string it lies at or above, indexed
+    low->high. That is the default hand -- the lowest position on the highest string that
+    reaches -- and it is exact in the low register, where the strings are a fifth apart and
+    the choice is forced. High up a player may take the same note on a lower string in a
+    higher position; nothing in the data can settle that, and the one caller (the render's
+    ring, `string_left_ringing`) asks only about the low register, where it is decided.
+    A pitch below the bottom string is not playable at all and answers the bottom string."""
+    reachable: list[int] = [
+        index for index, (_name, open_midi) in enumerate(geometry.strings) if pitch >= open_midi]
+    if not reachable:
+        return 0
+    return max(reachable)
+
+
+def string_left_ringing(first: int, second: int, geometry: StringGeometry) -> bool:
+    """Does the note at *first* go on sounding UNDER the note at *second*?
+
+    True when the bow crosses UP -- *first* is stopped on a lower string than *second* -- so
+    the string it leaves vibrates beneath the line that moves on. This is the ring that makes
+    a broken chord on a cello read as two voices: a bass note held under the figure above it.
+
+    Three cases answer False, and the last two are the operator's ear (2026-09-18, on a render
+    that rang across EVERY crossing: *"mushy... the other strings sound like an electronic
+    synthesiser"*).
+      - SAME string: the finger simply stops the string the bow is already sounding, and a
+        string cannot ring under itself.
+      - Crossing DOWN. The higher string does go on vibrating on a real instrument, but that
+        ring sits ON TOP of the line rather than under it, it is the shortest and most quickly
+        damped (the finger lifts as the hand moves), and on a sampled instrument two sustained
+        upper notes a few cents apart beat against each other -- the chorus the operator heard
+        as electronic. Measured on the solo prelude of the deleted weave engine (2026-09-18):
+        ringing every crossing put 307 of 440 rings on the top two strings; ringing only
+        upward leaves 197, none above G3. On the passage engine's C3 preludes (2026-09-28)
+        every upward ring starts on the C, G or D string.
+      - A leap along ONE string (a hand shift): the bow never left it."""
+    return string_index(first, geometry) < string_index(second, geometry)

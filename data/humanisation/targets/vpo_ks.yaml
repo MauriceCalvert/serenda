@@ -18,7 +18,8 @@
 #
 # THE MAP BELOW IS A FALLBACK, not the whole story. Each VPO instrument's `-KS`
 # patch places its switch keys at a DIFFERENT octave to clear that instrument's
-# range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 = 84/88),
+# range (violin/viola/winds at c2/e2 = 36/40; bassoon/horn and the viol_tenor/viol_bass
+# stand-ins, which load the VPO cello patch, at c6/e6 = 84/88),
 # so the switch notes are PER-INSTRUMENT, carried in each
 # data/humanisation/mix/<stem>.yaml `keyswitch:` block. In an consort render the
 # emitter uses the voice's instrument map -- and a non-KS voice's EMPTY map arms
@@ -26,6 +27,12 @@
 # target map applies only when there is NO consort mix (the single-instrument
 # audition path); it holds the common c2/e2 layout. See
 # docs/Tier5_Guides/bowed_string_dynamics.md §5.
+# The CELLO is not VPO since 2026-09-28 but renders through this target too: the
+# generated Philharmonia patch crossfades four recorded dynamics on CC1 (so this cc
+# dialect drives it), its two bows sit on switch keys 24/25 in
+# data/humanisation/mix/cello.yaml, and its amp_veltrack=0 makes attack_velocity inert
+# on it. It must render through a consort mix: on that patch the fallback 36/40 below
+# are full-level C2/E2 notes, and the short bow is never selected.
 # attack_velocity pins every played note-on to a fixed attack weight (74): the
 # dynamic rides CC1, so a varying velocity would double-count loudness through the
 # patch's amp_veltrack=60 (operator ear 2026-07-12 -- "volume varies wildly" was

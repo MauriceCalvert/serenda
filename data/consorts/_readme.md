@@ -27,7 +27,11 @@ A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument t
 one polyphonic player -- and seats each part on a hand: the foundation on `left_hand`, every other
 part on `right_hand` (its formation's parts are `band: body`, so the hands wander and plan in the
 keyboard's union band). A duo/consort (`violin_cello`, `florence`) binds one instrument per part,
-each its own player in its own compass. A MIXED consort (`flute_harpsichord`) binds a keyboard HAND
+each its own player in its own compass. The sound a part plays is its row's `mix` stem's fx_source
+(`reaper.yaml` `fx_sources`), so every row with `mix: cello` -- `cello_solo`, the duos
+`violin_cello` (bound by `canon_fifth` and `canon_third`) and `flute_cello`, and `violin_solo`'s
+placeholder -- plays the one generated Philharmonia cello since 2026-09-28 (the VPO cello before).
+A MIXED consort (`flute_harpsichord`) binds a keyboard HAND
 per keyboard part beside single-line instruments: the flute on part 0, the harpsichord's `right_hand`
 and `left_hand` held for the whole piece by parts 1 and 2 (`band: own`), the two hands still one
 player (docs/Tier3_Design/consort_hand_binding.md). The planner receives the consort as a FORMATION
@@ -191,7 +195,8 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   `> 0`, `<= MAX_FILL` = 2): the played-length fill a ducked note takes when its label is not in
   the `articulation` override. REPLACES the instrument mix's own default for ducked notes (the
   duck cushions). `1.0` = release exactly as the next note sounds; above 1 CONNECTS into the next
-  note across a pitch change (a repeated pitch still releases at its re-attack). From 2026-09-15
+  note across a pitch change (a note still releases by the voice's next re-attack of its own
+  pitch, however many notes later that comes -- `exordium_perf._connection_fill`). From 2026-09-15
   to 2026-09-17 a fill above 1 was refused (finding #0382: one temperament bend per voice channel
   could not tune two sounding notes); the temperament is tuned into the patch since #0469 and the
   operator lifted the cap. The sustained consorts sat at 1.02 (florence 1.15) until 2026-09-15

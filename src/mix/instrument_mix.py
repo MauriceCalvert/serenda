@@ -8,8 +8,10 @@ consort tuned by hand on 2026-06-26 lives here as data (A003), not as a constant
 in the writer.
 
 A fill above 1 CONNECTS into the next note: it holds the note past the next onset
-in its own voice (applied only across a pitch change; a repeated pitch releases at
-its re-attack, ``exordium_perf._connection_fill``). A fill above ``MAX_FILL`` (2) is
+in its own voice, and is released when the voice takes THIS PITCH again, however many
+notes later (``exordium_perf._connection_fill``) -- one key, one string, one finger. A
+bowed instrument's ``string_ring`` is such a fill, applied where the bow crosses to
+another string (``mix.mix_string_ring``). A fill above ``MAX_FILL`` (2) is
 refused (``assert_fill``) on every fill the render reads -- an instrument's per-label
 and default fill, and a consort duck's -- so a faulty descriptor fails at load, not
 inside a render. (From 2026-09-15 to 2026-09-17 the ceiling was 1, finding #0382:
@@ -37,6 +39,7 @@ import yaml
 from common.constants import MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.articulation import ARTICULATION_LABELS
 from mix.balance_house import assert_duck_depth
+from mix.mix_string_ring import StringRing, build_string_ring
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 
@@ -115,13 +118,14 @@ class InstrumentMix:
     default_fill: Fraction = Fraction(2, 5)
     rest_threshold: Fraction = Fraction(3, 10)
     # The instrument's OWN keyswitch layout: abstract label -> MIDI switch note,
-    # matching whichever `-KS` sample patch its fx_source loaded. Empty for an
+    # matching the switch keys of the sample patch its fx_source loads. Empty for an
     # instrument with no keyswitch patch (a VCSL recorder/keyboard, or a plain
     # -SOLO-PERF VPO patch) -- that voice then articulates by note-length (`fill`)
-    # only. The map is per-INSTRUMENT, not per-target, because the VPO KS patches
-    # place their switch keys at different octaves to clear each instrument's
-    # range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 =
-    # 84/88), so one piece-global target map cannot serve a mixed consort.
+    # only. The map is per-INSTRUMENT, not per-target, because the patches place
+    # their switch keys at different keys to clear each instrument's range (the VPO
+    # `-KS` patches: violin/viola/winds at c2/e2 = 36/40, bassoon/horn at c6/e6 =
+    # 84/88; the generated Philharmonia cello at 24/25, below its compass), so one
+    # piece-global target map cannot serve a mixed consort.
     keyswitch: dict[str, int] = field(default_factory=dict)
     # The mix stem of this instrument's LIGHTER registration, played when it accompanies solo
     # instruments (the harpsichord's lute stop; the balance rule, mix.consort_accompaniment), or
@@ -133,6 +137,11 @@ class InstrumentMix:
     # authors one (mix.balance_house.duck_depth_for). An instrument that speaks through the
     # texture rather than over it wants a shallower depth than one that masks its partners.
     duck_depth_db: float | None = None
+    # The ring of the string the bow LEAVES: how long a note the line crosses away from goes
+    # on sounding under the next one, with the string set that says which pairs cross
+    # (`mix.mix_string_ring`). None on every plucked, struck and blown instrument -- nothing
+    # rings behind them -- and every note then plays its own label's fill.
+    string_ring: StringRing | None = None
 
     def __post_init__(self) -> None:
         n: str = self.name
@@ -233,6 +242,7 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         f"switch note, got {type(ks_raw).__name__}"
     )
     keyswitch: dict[str, int] = {str(label): note for label, note in ks_raw.items()}
+    ring_raw: Any = data.get("string_ring")
     return InstrumentMix(
         name=name,
         by_label=by_label,
@@ -241,6 +251,9 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         keyswitch=keyswitch,
         accompanying_registration=data.get("accompanying_registration"),
         duck_depth_db=_optional_depth(data.get("duck_depth_db"), name),
+        string_ring=build_string_ring(
+            fill_field(ring_raw, f"instrument mix {name!r} string_ring")
+            if ring_raw is not None else None, instrument=name),
     )
 
 

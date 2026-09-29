@@ -253,7 +253,7 @@ Deleting a clause to fit the build would tailor the target to the gate.
 | F3 | Population layered (supersedes R1) | §4.1 | Adopted |
 | F4 | Violin byte-identity screen on every step touching shared code or data; generalisations enter as records the violin states with V1's value | §5.4, §7.11 | Adopted. Every generalisation is an explicit, MANDATORY record (an absent key is refused, L031), except (a) the clock invariant (a loader invariant V1's cycle satisfies) and (b) the free-bass hold fix (G6, a correctness fix: it differs from V1 only where V1 would have asserted, which V1's 24-tonic census never does; measured 0 bytes on the six pieces and the 24-tonic census exact on the prototype). No optional key is left absent: every section states `anchor`, with an explicit `none` where V1 had no key (§7.0) |
 | F5 | The cello proceeds now on master; V1.1 rebases later; a later violin change that moves cello notes re-gates the cello with Bob | §6.1, §9 | Adopted; `violin_prelude.md` §11.16 tells V1.1's owner how the records were restated, and that V1.1 must add a NEW value name rather than redefine `distinct` |
-| F6 | Render on master's `cello_solo` chain (VPO, certified); tempo from the affect (3/4 at 59 was *"tempo is perfect"*); `s/cello-bow` not landed | §7.7 | Adopted; 4/4 at 59 bpm (a 4.07 s bar) has no ear verdict and stays the operator's asynchronous veto |
+| F6 | Render on master's `cello_solo` chain (VPO, certified); tempo from the affect (3/4 at 59 was *"tempo is perfect"*); `s/cello-bow` not landed | §7.7 | Adopted; 4/4 at 59 bpm (a 4.07 s bar) has no ear verdict and stays the operator's asynchronous veto. **The sound is superseded 2026-09-28:** `s/cello-bow`'s Philharmonia cello landed on his ruling after one C3 prelude (*"VERY convincing, land it"*), so `cello_solo` renders the generated Philharmonia patch, certified at A4 415.424 (§7.7, §8) |
 | F7 | Minor is in the first gate (supersedes R5) | §7.13 | Two of four gate pieces are minor |
 | F8 | The violin's gate: prediction → one compose per registered pair → checker 0 errors → blind Bob with the COPIED question (D-b) → Chaz; Bob is the gate; renders to `d:\downloads\serenda\OURS_cello_v1\`, never an A/B | §6.2 | Adopted, with the COPIED adjudication fixed before the read (§7.14) |
 | F9 | C1 keeps V1's crude-first-piece scale and frame structure | §7.2 | 22–27 bars |
@@ -960,6 +960,19 @@ both instruments −7 (A's D-A5): F minor on the cello ↔ B♭ minor on a compa
 `cantabile`, not A's `baroque`:** the runbook names `cello/cantabile` as the cello's sustained publish condition
 (`workflow/runbook.md:426-433`), and it is the style for *"the bowed & blown singing line"*; timbre is outside Bob and
 the operator vetoes asynchronously. `s/cello-bow` is not landed.
+
+**The sound since 2026-09-28 (this paragraph above is the record of C1-C3's VPO renders).** The
+Philharmonia cello LANDED on his ruling after hearing the C3 F minor seed 1006 through it (*"VERY
+convincing, land it"*), for every cello-bearing consort. `cello_solo` loads the generated
+`P:/Philharmonia/Cello/cello-philharmonia.sfz` (`tools/prepare_philharmonia_cello.py` +
+`tools/build_philharmonia_cello_patch.py`: 328 regions; two bows on switch keys, 25 the short bow
+and 24 the sustained, chosen per note by the articulation label; four dynamic layers crossfaded on
+CC1; `amp_veltrack=0`; no `pitch_random`), certified at a4 415.424, compass [36, 74]. The
+`humanise_midi.py` recipe above no longer serves the cello: it builds no consort mix, so it arms
+`vpo_ks`'s fallback 36/40 -- full-level C2/E2 notes on this patch -- and never the short bow. Render
+through the compose instead: `tools/compose.py --genre cello_prelude --home-key <K> --seed <N>
+--target vpo_ks --humanise cello/cantabile` (0.4 from the genre), then `tools/reaper_render.py --mid
+<stem>.human.mid --consort cello_solo --out <stem>.flac` (or `--render` on the compose); the runbook carries it.
 
 **Engraving:** one bass clef for the part (`staff_clef.solo_assignment`). The gate's highest note is A4 (F♯ minor),
 above the third ledger line over the bass staff, inside `_LEDGER_ASSERT_MAX = 5` (Chaz engraved a 4/4 cello piece:
@@ -2414,8 +2427,10 @@ opens on "nothing pulls" from §7.17's diagnosis when he asks for it.
 ## 8. What the goal requires that this plan does not address
 
 - **Taste:** whether C1 is good is the operator's; Bob stands in by delegation.
-- **Sound:** timbre (the Philharmonia patch on `s/cello-bow`, unheard, cannot land as-is: its findings collide with
-  master's #0486–#0488 and three certificates would go stale), felt tempo (4/4 at 59 is unheard), bowing. Outside Bob.
+- **Sound:** timbre, felt tempo (4/4 at 59 is unheard), bowing. Outside Bob. The timbre question this item held --
+  the Philharmonia patch on `s/cello-bow`, unheard and unable to land as it stood -- is CLOSED: he heard one C3
+  prelude through it on 2026-09-28 and ruled *"VERY convincing, land it"*, and it landed for every cello-bearing
+  consort (§7.7).
 - **Compound melody's soprano:** the texture goal's other half (*"2 melodies, a soprano and a bass"*). C1's top rank
   moves by least motion; a directed soprano is a new object (C2+), additive and violin-neutral.
 - **The bass as a line:** C1's bass is a pedal in the falls, a walker in the pins and a free bass in M1. The floor
@@ -2509,7 +2524,9 @@ superseded; Q14 not binding; the reference piece not recomposed; the violin's Q9
    - **Tell him the watch item:** F♯ minor bars 2–5 share 1007/1 1–4's harmonic frame, in minor, over a tonic pedal.
      Bob named it and called the schema *"common property"*; Chaz adjudicated it RESEMBLANCE, not COPIED. It sits
      on the operator's own *"very close to plagiarism of bwv1007"* line (L1).
-6. **`s/cello-bow`** stays his: it cannot land as-is (§8).
+6. **`s/cello-bow`** stayed his, unable to land as it stood (§8) -- RESOLVED 2026-09-28: he heard one C3 prelude
+   through its Philharmonia cello, ruled *"VERY convincing, land it"*, and it landed for every cello-bearing
+   consort (§7.7).
 7. **Violin Q6 (law M011) and Q8** remain owed from the violin plan; C1 does not assume them.
 8. **The Bach-through-checker counts** in `laws.md` D019, `piece_checker.md` and `violin_prelude.md` were stale since the
    2026-09-23 DB rebuild; commit 4 corrects them.

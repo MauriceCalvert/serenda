@@ -23,6 +23,18 @@ sound, just an empty track. There is no other place the path is declared; fixing
 by hand is impractical because **the path is not plain text** in the `.rpp` (see
 below). This tool is the reliable, repeatable, verifiable way to move it.
 
+A repoint rewrites **only the slot's `.sfz` path**. Every other saved Sforzando slot state
+crosses over unchanged — the reference pitch (`globalTuning`), the polyphony (`poly`), the effect
+slot, the switch memory (`sw_last`) — so the tool also moves a slot ACROSS patches, not only
+across drives, and that is sanctioned practice: `harpsichord_lute.rpp` was repointed from
+`harpsichord.rpp` (2026-09-16), `organ.rpp` from one organ patch to another (2026-09-21), and
+`cello.rpp` from the VPO cello onto the generated Philharmonia patch (landed 2026-09-28). The
+carried state is the new patch's to read: `cello.rpp` still holds the VPO slot's `sw_last=84`,
+which is inert because it lies outside the Philharmonia patch's `sw_lokey`/`sw_hikey` 23-26 (the
+2026-09-19 certificate probe sounded 480 pairs a band through exactly this state with no switch
+sent). Check that for any cross-patch repoint: a saved switch INSIDE the new patch's switch range
+would select that layer until a render sends a switch.
+
 It was written for the `Recorder_CE` move (that library once sat inside the repo tree,
 at `src/publisher/Recorder_CE/`), but **that move never went through it**: the four
 recorder `.rpp` were re-authored in REAPER onto the VCSL recorders

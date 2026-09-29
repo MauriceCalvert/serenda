@@ -53,4 +53,12 @@ scope:               medium
 # Zaertlichkeit (tenderness): the calm, tender broken-chord flow of the G major prelude; 59 bpm in both metres,
 # the 3/4 rate the operator called "tempo is perfect" (S7.7).
 default_affect:      Zaertlichkeit
+# HELD at the house 0.4, and not because 0.4 is right: above ~0.45 the humanisation's own
+# articulation gate drops below `rest_threshold` and the consort played-length pass reads an
+# ordinary shortened note as "a rest follows" and skips it (`exordium_perf._phrased_note` reads
+# the gap after the HUMANISED length, not the written one). Until that is fixed
+# this genre cannot buy more dynamic relief here -- the lever that works today is the STYLE
+# (`--humanise cello/cantabile`, 4.0 -> 8.3 dB of realised CC1 ride, measured 2026-09-18 on the
+# deleted weave engine through the VPO cello, whose CC1 was volume; the Philharmonia cello's CC1
+# crossfades recorded dynamics instead).
 humanisation_intensity: 0.4

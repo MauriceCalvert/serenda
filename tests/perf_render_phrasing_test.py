@@ -137,3 +137,53 @@ def check_a_ducked_pitch_change_still_overlaps_for_the_connection() -> None:
     assert first.onset + first.duration > Fraction(1, 4), (
         "the duck's connection fill (>1) still overlaps across a pitch change"
     )
+
+
+# ---------------------------------------------------------------------------
+# The bow changes strings (operator ear 2026-09-18). A note the line crosses AWAY
+# FROM is held past the next onset by the instrument's `string_ring`: the string it
+# left goes on vibrating under the next note. A pair on ONE string keeps its label's
+# fill, and a note is always released when its own pitch is re-attacked.
+# ---------------------------------------------------------------------------
+
+_, _SOLO_CONSORT = load_consort("cello_solo", voice_count=1)
+_SOLO = static_mix_plan(_SOLO_CONSORT, lead_voice=0, total=Fraction(4))
+_STEP: Fraction = Fraction(1, 16)
+
+
+def _line(pitches: list[tuple[Fraction, int]]) -> list[_Event]:
+    return [_Event(onset=onset, duration=_STEP, pitch=pitch, channel=0, velocity=80)
+            for onset, pitch in pitches]
+
+
+def _played(events: list[_Event]) -> list[_Event]:
+    curves = {0: VoiceCurves(
+        articulation={_tick(e.onset): "non_legato" for e in events})}
+    out = _apply_played_length(events=events, curves=curves, mix=_SOLO)
+    return sorted(out, key=lambda e: e.onset)
+
+
+def check_a_string_crossing_rings_under_the_next_note() -> None:
+    # F3 -> C4: a fifth, so the bow leaves the D string and it goes on sounding.
+    played = _played(_line([(Fraction(0), 53), (_STEP, 60)]))
+    assert played[0].onset + played[0].duration > played[1].onset, (
+        "the string the bow left must still be sounding under the next note")
+
+
+def check_a_step_on_one_string_does_not_ring() -> None:
+    # REJECTED fixture: a step is no crossing -- the finger stops the string already
+    # sounding, so the note releases before the next attack exactly as it always did.
+    played = _played(_line([(Fraction(0), 53), (_STEP, 55)]))
+    assert played[0].onset + played[0].duration < played[1].onset, (
+        "a step along one string must not ring: the string cannot ring under itself")
+
+
+def check_the_ring_releases_at_its_own_re_attack() -> None:
+    # The ring would reach past the third note, which re-takes the first note's pitch --
+    # one string, one finger. The note is released exactly at that re-attack. The re-attack
+    # sits INSIDE the ring (1.5 x 1/16 = 6/64), so a cap that looks only at the adjacent
+    # note would let the ring run on to 6/64 and fail this.
+    third: Fraction = Fraction(5, 64)
+    played = _played(_line([(Fraction(0), 53), (_STEP, 60), (third, 53)]))
+    assert played[0].onset + played[0].duration == third, (
+        "a pitch may never be re-attacked while it is still sounding")

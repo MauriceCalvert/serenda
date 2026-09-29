@@ -512,7 +512,8 @@ fault surviving two landings; E011 on a gap no listener named; the budget.
 - **Work owned elsewhere** — N-voice S1.0 and the `RegisterFrame` merge, harmony changing within a bar
   (S3c), engraving of multi-stops.
 - **Plagiarism** is gated, not proven absent.
-- **Cello debts** — the rescue's own Bob refusal, #0492, `[1009-F]`, the cello-bow patch, #0513.
+- **Cello debts** — the rescue's own Bob refusal, #0492, `[1009-F]`, #0513. (The cello-bow patch is cleared:
+  the Philharmonia cello landed 2026-09-28 on the operator's *"VERY convincing, land it"*.)
 - **Keyboard numbers that move when 1006 leaves those slices** — their owners judge them.
 
 ## 10. Rulings owed

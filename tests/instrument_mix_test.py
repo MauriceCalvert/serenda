@@ -141,3 +141,39 @@ def check_rejects_keyswitch_unknown_label() -> None:
 def check_rejects_keyswitch_note_out_of_range() -> None:
     with pytest.raises(AssertionError):
         _build({"keyswitch": {"staccato": 200}})   # outside 0..127
+
+
+# ---------------------------------------------------------------------------
+# The ring of the string the bow leaves (`string_ring`, spec section 1).
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_a_string_ring_that_rings_nothing() -> None:
+    # FALSIFIABLE: a ring sounds INTO the next note by definition. At or below 1 the note
+    # stops at the next onset, so the key is a mis-authored fill, not a ring.
+    with pytest.raises(AssertionError, match="rings nothing"):
+        build_instrument_mix(data={**_GOOD, "string_ring": 0.9}, name="cello")
+    with pytest.raises(AssertionError, match="rings nothing"):
+        build_instrument_mix(data={**_GOOD, "string_ring": 1}, name="cello")
+
+
+def check_rejects_a_string_ring_on_an_instrument_with_no_strings() -> None:
+    # FALSIFIABLE: the pairs that cross are read from the instrument's own string set, so a
+    # ring on a stem that names no such instrument would silently ring nothing -- whether the
+    # stem has no instrument file at all, or its instrument declares no string set.
+    with pytest.raises(AssertionError, match="no instrument file"):
+        build_instrument_mix(data={**_GOOD, "string_ring": 1.5}, name="probe")
+    with pytest.raises(AssertionError, match="declares 0 actuator"):
+        build_instrument_mix(data={**_GOOD, "string_ring": 1.5}, name="flute_concert")
+
+
+def check_a_bowed_mix_rings_only_across_a_crossing() -> None:
+    mix = build_instrument_mix(data={**_GOOD, "string_ring": 1.5}, name="cello")
+    assert mix.string_ring is not None and mix.string_ring.fill == Fraction(3, 2)
+    label: Fraction = mix.fill_for("legato")
+    # F3 -> C4 crosses UP (the D string rings under the A string); the step F3 -> G3 stays on
+    # one string, and C4 -> F3 crosses DOWN -- neither rings.
+    assert mix.string_ring.fill_into(first=53, second=60, otherwise=label) == Fraction(3, 2)
+    assert mix.string_ring.fill_into(first=53, second=55, otherwise=label) == label
+    assert mix.string_ring.fill_into(first=60, second=53, otherwise=label) == label
+    assert build_instrument_mix(data=_GOOD, name="probe").string_ring is None

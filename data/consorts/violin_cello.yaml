@@ -3,7 +3,8 @@
 # for a violin + keyboard continuo. (A consort CAN now bind a keyboard hand as a line --
 # docs/Tier3_Design/consort_hand_binding.md -- so this duo is a timbre choice, not a
 # scoring workaround.) Voice 0 = violin (treble), voice 1 = cello (the bass line).
-# Rendered through their fx_sources (reaper.yaml): VPO violin + VPO cello,
+# Rendered through their fx_sources (reaper.yaml): VPO violin + the Philharmonia cello (the
+# generated patch every cello plays since 2026-09-28; the VPO cello before),
 # Werckmeister III / A4=415. pan (derived, render_mix.md section 5.3): the violin left -0.5, the cello right +0.5;
 # send: the violin forward (drier), the bass a touch back. level_db unity --
 # ear-tune at audition.

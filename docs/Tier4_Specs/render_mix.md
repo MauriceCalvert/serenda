@@ -36,7 +36,42 @@ InstrumentMix = frozen dataclass:
     by_label:       dict[str, ArticFill]   # label -> fill; labels ⊆ ARTIC_LABELS
     default_fill:   Fraction          # unlabelled / unknown label
     rest_threshold: Fraction          # in (0, 1)
+    string_ring:    StringRing | None # the ring on a string CROSSING; None = rings nothing
+
+StringRing = frozen dataclass (mix.mix_string_ring):
+    instrument:     str               # the mix stem, whose instrument file holds the strings
+    fill:           Fraction          # > 1 and <= MAX_FILL; the fill on an UPWARD crossing
+    geometry:       StringGeometry    # the instrument's own string set
 ```
+
+**The ring of the string the bow leaves** (`string_ring`, operator ear 2026-09-18: *"i
+don't hear the bow changing strings when playing broken chords"*). A bowed note does not
+stop when the bow leaves it: the string goes on vibrating until the hand takes it again,
+so a broken chord — bowed UP across the strings — leaves its bass note sounding under
+the figure above. That ring is why one line on a cello reads as two voices; without it an
+arpeggio is a chain of separate dabs. A note the bow crosses UP away from therefore plays
+`string_ring` (a connection fill, > 1) instead of its label's fill.
+
+**Upward only** (the same ear, same day, on a render that rang across every crossing:
+*"mushy... the other strings sound like an electronic synthesiser"*). A ring left on a
+HIGHER string sits on top of the line instead of under it, is the shortest and most
+quickly damped, and on a sampled instrument beats against the note above it — chorus, the
+synthetic tell. Measured on the solo prelude of the deleted weave engine (2026-09-18, the
+record the rule was chosen on): every crossing gave 440 rings, 307 of them on the top two
+strings; upward only rang 197, 2.3 a bar, none above G3. On the passage engine's C3
+preludes (2026-09-28) upward only is 3.4–5.1 crossings a bar, every one starting on the C,
+G or D string; the F minor seed 1006 the operator heard and landed rings 89 of its 295 notes.
+Three pairs
+therefore keep their label's fill — one string (the finger stops what the bow is already
+sounding), a hand shift along one string (the bow never left it), and a crossing down.
+
+Which string a note is stopped on is **not** a render opinion: `mix.mix_string_ring` reads
+the instrument's own authored string set (`data/instruments/<stem>.yaml`,
+`reach.method: strings`) and `playability_string_geometry.string_left_ringing` answers from
+it — the highest string a pitch lies at or above, which is forced in the low register where
+the ring lives. The string set travels inside the `StringRing`, so it is present exactly
+when the ring is. Absent on
+every plucked, struck and blown instrument: nothing rings behind them.
 
 `ARTIC_LABELS = {legato, tenuto, staccato, non_legato}` — the set the performance
 layer already chooses (`articulation_label`). The shipped `bfo_solo_flute.yaml`
@@ -57,6 +92,11 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 - every key in `by_label` ∈ `ARTIC_LABELS`; an unknown label throws naming it and
   listing the legal set (A003 drift guard).
 - `default_fill` > 0 and `<= MAX_FILL`; `rest_threshold` strictly in `(0, 1)`.
+- `string_ring`, when authored, is `> 1` and `<= MAX_FILL`: at or below 1 the note stops
+  at the next onset and rings nothing, which is not a ring but a mis-authored fill. It is
+  loaded as one `StringRing` that carries its string set, and a `string_ring` on a mix stem whose instrument
+  declares no `strings` actuator throws naming the file it looked for (it would ring
+  nothing, silently).
 - a missing `by_label` entry for a label ⇒ `default_fill` (not an error — the
   instrument simply does not distinguish that label).
 
@@ -483,6 +523,13 @@ velocity/duration audition path included, not only keyswitch targets (operator
 
 - fill table = `instrument.by_label`, overlaid by `duck.articulation_override`
   and `default_fill_override` when the role is DUCK;
+- **LEAD, where the bow crosses UP: `instrument.string_ring` instead of the label's fill**
+  (§1). The bow leaves a lower string and it goes on vibrating UNDER the next note — a
+  physical fact of the instrument, so it is read from the instrument's own string set
+  (`mix.mix_string_ring`), not from the label. A DUCKed voice does not take it: the
+  duck's override REPLACES the instrument's table entire (below), because a follower's
+  length is the mix's business. One string, a hand shift and a crossing down keep the
+  label's fill;
 - LEAD: a `staccato` note adds `velocity_boost`; DUCK: every note trims
   `velocity_trim` (§4.4);
 - `rest_threshold` and the "leave a note already followed by a real rest" rule are
@@ -491,10 +538,15 @@ velocity/duration audition path included, not only keyswitch targets (operator
   (the cap is lifted, operator 2026-09-17, after #0469 moved the temperament into the
   patch). `fill: 1.0` releases exactly on the next onset's tick (the writer orders
   `note_off` before `note_on` at one tick); a fill above 1 holds the note past it, but
-  a REPEATED pitch is released at its re-attack (`exordium_perf._connection_fill`), and
+  it is released when the voice takes THAT PITCH again, however many notes later
+  (`exordium_perf._connection_fill`) — one key, one string, one finger — and
   `humanisation.performable.assert_no_stolen_note` refuses any re-attack of a pitch still
-  sounding. Every shipped consort duck and the `harp` mix sit at 1.0 today; restoring a
-  connection (1.02, florence 1.15, harp 1.15) is an ear call.
+  sounding. With the adjacent note repeating the pitch this is the 2026-08-15 rule
+  unchanged (released exactly at the re-attack); the general form is what a ring reaching
+  past the next onset needs, and every fill at or below 1 is untouched by it. Every
+  shipped consort duck and the `harp` mix sit at 1.0 today; restoring a connection (1.02,
+  florence 1.15, harp 1.15) is an ear call. The `cello` mix's `string_ring` (1.5) is the
+  only fill above 1 shipped today.
 - **history: the connection fill, 2026-06-26 → 2026-09-15, capped to 2026-09-17.** A `fill > 1` was a
   CONNECTION into the next note, overlapping so a sustained library would glide
   instead of re-attacking (SINE era). Two refinements followed on 2026-08-15:
@@ -684,10 +736,12 @@ past the engraving boundary like the rest of the performance layer (design §7).
 
 ## 7. Test matrix (each row ships a fixture it must reject/accept)
 
-1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; a label `fill: 1.02`
-   and a `default_fill: 1.02` (#0382); `velocity_boost: 200`; an unknown label key;
-   `rest_threshold: 0`; `rest_threshold: 1`. Accepts a fill of exactly `1.0`, and
-   every shipped `data/humanisation/mix/*.yaml`.
+1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; `velocity_boost: 200`; an
+   unknown label key; `rest_threshold: 0`; `rest_threshold: 1`; a `string_ring: 0.9` (at
+   or below 1 it rings nothing) and a `string_ring` on a stem whose instrument file
+   declares no `strings` actuator. Accepts a fill of exactly `1.0`, a connection fill
+   above it (the #0382 cap was lifted 2026-09-17), and every shipped
+   `data/humanisation/mix/*.yaml`.
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
    duplicate/missing `index`; an authored `pan` or `duck`; a `send: -0.1`; a `duck.level_db`
    at all (the key retired 2026-09-18); a NEGATIVE `duck.depth_db` or voice `duck_depth_db`;

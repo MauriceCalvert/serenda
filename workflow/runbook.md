@@ -167,9 +167,16 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   - **Cello.** C1's gate is four pre-registered pieces (§7.13), each composed ONCE and read blind, landing on
     Bob's verdict (§7.14): `--home-key Fm --seed 1006` (3/4, 24 bars), `F#m --seed 1002` (4/4, 22),
     `E --seed 1002` (4/4, 27), `Eb --seed 1012` (3/4, 22). **Read 2026-09-25 (§7.16): 1 of 4 FIT (F minor), 30
-    of 31 credits, so C1 has not landed**; the next stage is §6.5's one redesign round. They are rendered with
-    `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks --intensity 0.4`, then
-    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. **C2** (§11) is built on
+    of 31 credits, so C1 has not landed**; the next stage is §6.5's one redesign round. They were rendered, on the
+    VPO cello, with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks --intensity 0.4`, then
+    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\`. **Since the
+    Philharmonia cello landed (2026-09-28) that route must NOT render a cello** until `humanise_midi.py` takes a
+    consort: it builds no consort mix, so it arms the `vpo_ks` target's fallback switch keys 36/40 -- full-level
+    C2/E2 notes on the Philharmonia patch -- and never presses the short bow (25). Render a cello through the
+    compose, which carries the consort mix (keys 24/25, the fills, the string ring):
+    `.venv\Scripts\python.exe tools\compose.py --genre cello_prelude --home-key <K> --seed <N> --target vpo_ks
+    --humanise cello/cantabile` (the genre sets intensity 0.4), then `.venv\Scripts\python.exe tools\reaper_render.py
+    --mid <stem>.human.mid --consort cello_solo --out <stem>.flac` -- or add `--render` to the compose. **C2** (§11) is built on
     `s/cello-c2`, NOT registered or composed: the same four seeds now draw 25, 25, 30 and 25 bars (F minor one key
     after the pin; F♯ minor, E and E♭ two). Every tonic places but **B major, which refuses** at
     the coordinates (the apex D♯5 lies above the cello's compass top D5). C, C minor, G and G minor place, but

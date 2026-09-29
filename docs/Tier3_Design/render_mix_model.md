@@ -106,15 +106,20 @@ releases exactly on the next onset. This is where every number tuned by hand
 lives.
 
 A `fill > 1` is a CONNECTION into the next note, overlapping it across a pitch
-change (spec §1.1, §5.1). A repeated pitch is ceilinged at 1, because an overlap on
-one key makes the writer's `note_on` precede the previous `note_off` and the release
-silences the new note (`exordium_perf._connection_fill`, guarded by
+change (spec §1.1, §5.1). A note is released no later than the voice's next
+re-attack of its own pitch, however many notes later that comes (so an adjacent
+repeat is ceilinged at 1), because an overlap on one key makes the writer's
+`note_on` precede the previous `note_off` and the release silences the new note
+(`exordium_perf._connection_fill`, guarded by
 `humanisation.performable.assert_no_stolen_note`). From 2026-09-15 to 2026-09-17 no
 fill could exceed 1 (operator ruling, #0382): the patches loaded then had no legato
 trigger to glide with, and the render tempered each voice channel with one
 pitch-wheel bend, which could not tune two sounding notes. The temperament moved
-into the patch (#0469) and the operator lifted the cap; the shipped fills stay at
-1.0 until the ear asks for a connection.
+into the patch (#0469) and the operator lifted the cap. Every shipped label fill
+stays at or below 1; the one shipped connection is the cello's `string_ring: 1.5`,
+which holds a note the bow crosses UP away from under the next one (the ear asked
+for it 2026-09-18, *"i don't hear the bow changing strings when playing broken
+chords"*; it landed with the Philharmonia cello 2026-09-28).
 
 ```yaml
 # data/humanisation/mix/bfo_solo_flute.yaml

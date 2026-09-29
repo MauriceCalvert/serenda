@@ -10,7 +10,9 @@ Loaded by `src/mix/instrument_mix.py` (`load_instrument_mix` -> `build_instrumen
 `InstrumentMix`; a consort references it per voice via its `mix:` stem. `fill` is the played
 length as a fraction of the gap to the next onset in the same voice: `< 1` leaves a re-attack
 gap, `1` releases exactly on the next onset, above 1 connects into the next note across a pitch
-change (a repeated pitch releases at its re-attack). Above `MAX_FILL` = 2 is refused at load as an
+change. A note is never held past the voice's next re-attack of its own pitch, however many notes
+later that comes (`exordium_perf._connection_fill`; an adjacent repeat therefore caps the fill at
+1). Above `MAX_FILL` = 2 is refused at load as an
 authoring slip. (From 2026-09-15 to 2026-09-17 a fill above 1 was refused, finding #0382: the
 render's one-bend-per-channel temperament could not tune two sounding notes. The temperament is
 tuned into the patch since #0469, and the operator lifted the cap.) Every fill / threshold is parsed as an EXACT `Fraction` via
@@ -40,14 +42,31 @@ All keys are optional; each has a default. The top level is a mapping.
   already followed by a real rest longer than this fraction of its inter-onset gap keeps its
   natural attack (no fill applied). Must be strictly in `(0, 1)`.
 - `keyswitch` -- optional map `{label: MIDI switch note}`, default `{}`: THIS instrument's own
-  keyswitch layout, matching whichever `-KS` sample patch its fx_source loaded. Each label is
+  keyswitch layout, matching the switch keys of the sample patch its fx_source loads. Each label is
   validated against `ARTICULATION_LABELS`; each note is an int in `0..MIDI_DATA_MAX`. Empty for
   an instrument with no keyswitch patch (a VCSL recorder / keyboard, or a plain `-SOLO-PERF` VPO
   patch) -- that voice then articulates by note-length (`fill`) only. The map is PER-INSTRUMENT
-  (not per-target), because the VPO KS patches place their switch keys at different octaves to
-  clear each instrument's range (violin/viola/winds at 36/40; cello/bassoon/horn at 84/88), so no
-  one piece-global target map can serve a mixed consort. INERT unless rendered through a
-  keyswitch-mode target (e.g. `vpo_ks`).
+  (not per-target), because the patches place their switch keys at different keys to clear each
+  instrument's range (the VPO `-KS` patches: violin/viola/winds at 36/40, bassoon/horn at 84/88;
+  the generated Philharmonia cello at 24/25, below its compass, since 2026-09-28), so no one
+  piece-global target map can serve a mixed consort. INERT unless rendered through a
+  keyswitch-mode target (e.g. `vpo_ks`) AND a consort mix plan (the compose route): without a
+  mix plan (`tools/humanise_midi.py`) the writer arms the TARGET's fallback map instead.
+- `string_ring` -- optional fill (number or `"p/q"` string), default absent: the played length of
+  a note the bow CROSSES AWAY FROM, as a fraction of the gap to the next onset. Must be `> 1`
+  (a ring by definition sounds INTO the next note) and `<= MAX_FILL` (= 2). A bowed note does not
+  stop when the bow leaves it -- the string goes on vibrating until the hand takes it again -- so
+  a broken chord bowed UP across the strings leaves its bass note sounding under the figure
+  above. That ring is why one line on a cello reads as two voices (operator ear 2026-09-18, "i
+  don't hear the bow changing strings when playing broken chords"). Which string a note is
+  stopped on is read from the instrument's OWN authored string set
+  (`data/instruments/<stem>.yaml`, `reach.method: strings`, via `src/mix/mix_string_ring.py`),
+  so the key requires a mix stem that names such an instrument and never re-declares an
+  open-string map. Only an UPWARD crossing rings (same ear, same day: ringing every crossing was
+  "mushy ... like an electronic synthesiser" -- a ring left above the line covers it and beats
+  against it). One string, a hand shift along one string, and a crossing down all keep the
+  label's fill. Absent on every plucked, struck and blown instrument -- nothing rings behind
+  them. `cello` carries `1.5`.
 - `accompanying_registration` -- optional mix stem, default absent: this instrument's LIGHTER
   registration, which it plays wherever it is a keyboard accompanying solo instruments (the global
   balance rule, `src/mix/consort_accompaniment.py`, render_mix.md S5.3). `harpsichord` names
