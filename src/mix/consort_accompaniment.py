@@ -3,7 +3,8 @@ Global stereo/balance rules", generalising the flute_harpsichord ear A/B, choice
 docs/Tier4_Specs/render_mix.md section 5.3.
 
 It applies wherever one keyboard body (an instrument with two or more actuators, ``mix.consort_stereo``)
-sounds beside one or more solo bodies (one actuator each):
+sounds beside one or more solo bodies (one actuator each); a body is the formation's ``PartSpec.body``, read by
+``mix.consort_stereo.consort_bodies`` (the parts core's K9b), never the instrument:
 
 - B1, the keyboard plays its lighter registration when its mix declares one
   (``accompanying_registration``, ``data/humanisation/mix/``): the harpsichord's is its lute stop;

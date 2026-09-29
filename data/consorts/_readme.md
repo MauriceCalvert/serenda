@@ -62,17 +62,20 @@ The rules count SOUNDING voices only. A voice marked `placeholder: true` -- a co
 consort is not auditioned with, `violin_solo`'s cello -- belongs to no body and sits centre. It changes
 nothing composed or rendered: a render still sounds it unless `--voice` leaves it out.
 
-- **Stereo** (`src/mix/consort_stereo.py`). A body is one instrument stem. One body with two or more
-  actuators (a keyboard) spreads by register seat: treble +0.35, bass -0.35, inner voices evenly
-  between. One single-actuator body: centre. Two bodies: upper -0.5, lower +0.5. Three: the two upper
-  -0.5 / +0.5, the bass body 0.0. Four or more: refused. A body's voices share its position.
+- **Stereo** (`src/mix/consort_stereo.py`). A body is the formation's body (`PartSpec.body`, the
+  performer), never the instrument (the parts core's K9b): two flutes would be two bodies. Bodies are
+  read in formation order, each body's parts in its `order`. One body with two or more actuators (a
+  keyboard) spreads by that order: the first part +0.35, the last (the foundation) -0.35, the parts
+  between evenly spaced. One single-actuator body: centre. Two bodies: the first -0.5, the second +0.5.
+  Three: the first two -0.5 / +0.5, the third (the foundation's body) 0.0. Four or more: refused. A
+  body's parts share its position.
 - **Balance** (`src/mix/consort_accompaniment.py`). Where one keyboard accompanies solo instruments, the
   keyboard plays its mix's `accompanying_registration` if it declares one (harpsichord -> harpsichord_lute),
   every keyboard voice sits 6 dB under its seat, and the solo voices never duck. A hand seated that far
   back takes no further duck (below): 6 dB is already past the house depth.
 - **Left-hand seat** (`src/mix/consort_keyboard_seat.py`). A keyboard body of two or more voices (the class
-  the register spread applies to) seats its bass -- its lowest register seat, the part the consort
-  seats on the left hand -- `keyboard_bass_seat_db` under its other voices. That value is UNITY since
+  the keyboard spread applies to) seats its bass -- the last sounding part of its body's order, the part
+  the consort seats on the left hand -- `keyboard_bass_seat_db` under its other voices. That value is UNITY since
   2026-09-18 (operator's ear), so every hand of a keyboard body seats at 0 dB and the DUCK carries
   the hand balance: whichever hand leads sits at unity, the other `depth_db` under. The
   rule owns those seats, so a
@@ -88,7 +91,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
 | every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
-| `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -9 | hands `harpsichord_lute`; flute never ducks |
+| `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys
 

@@ -18,6 +18,7 @@ from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PE
 from common.constants_texture import OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain_seat_targets import SeatTargets
+from common.formation_binding import default_instrument
 from common.domain_span_texture import seated_texture
 from common.seat_targets_load import load_seat_target_table
 from common.voice_layout import from_scoring
@@ -45,6 +46,9 @@ from common.domain import (
 )
 
 _Q: Fraction = Fraction(1, 4)
+# The one body a hand-built keyboard's hands share: a neutral performer id (the formations' keyboard body is
+# named so too), never an instrument (M011).
+_KEYBOARD_BODY: str = "keyboard"
 
 
 def a_note(
@@ -65,16 +69,18 @@ def a_instrument(
     written_low: int | None = None, written_high: int | None = None,
     transposition: int = 0, monophonic: bool = True,
     tessitura_high: int | None = None, tessitura_low: int | None = None,
-    body: str = "harpsichord", stem: str = "harpsichord", gm_program: int = MIDI_PROGRAM_HARPSICHORD,
+    body: str = _KEYBOARD_BODY, stem: str | None = None, gm_program: int = MIDI_PROGRAM_HARPSICHORD,
 ) -> Instrument:
-    """One keyboard hand (harpsichord RH compass), body-grouped by default."""
+    """One hand of the default binding's keyboard (its right-hand compass), body-grouped by default. The
+    instrument is not named here (M011): `stem` defaults to the default binding's instrument
+    (data/formations/_defaults.yaml), the file an engraved instrument line reads."""
     return Instrument(
         name=name, sounding_low=sounding_low, sounding_high=sounding_high,
         written_low=sounding_low if written_low is None else written_low,
         written_high=sounding_high if written_high is None else written_high,
         transposition=transposition, monophonic=monophonic,
         tessitura_high=tessitura_high, tessitura_low=tessitura_low, body=body,
-        stem=stem, gm_program=gm_program,
+        stem=default_instrument() if stem is None else stem, gm_program=gm_program,
     )
 
 
@@ -82,7 +88,7 @@ def a_scoring(
     *, assignments: dict[int, Instrument] | None = None,
     preferences: dict[int, str] | None = None,
 ) -> Scoring:
-    """A two-voice harpsichord (RH 53-89, LH 29-65) sharing one body."""
+    """The default binding's two-hand keyboard (RH 53-89, LH 29-65) sharing one body."""
     return Scoring(
         assignments=assignments if assignments is not None else {
             0: a_instrument(name="rh", sounding_low=53, sounding_high=89),

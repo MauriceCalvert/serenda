@@ -10,14 +10,17 @@ keyswitch). All three coexist per instrument; do not conflate them.
 Loaded by `src/humanisation/profile.py` (`load_profile(instrument, style)`), which MERGES this
 instrument file with a `data/humanisation/styles/` file -- style values override the instrument
 where both set a key -- into one `HumanisationProfile` (schema in
-`src/humanisation/profile_model.py`). External YAML is treated as faulty: EVERY key falls back
+`src/humanisation/profile_model.py`). External YAML is treated as faulty: EVERY shaping key falls back
 to a defined default, so a file may set only the fields that differ from the built-in default;
 the two files may be written either as nested mappings or as inline flow maps
 (`timing: {melodic_lead_ms: 24.0, ...}`). At least one of the instrument or style file must
-exist, or the load fails loudly rather than humanising with pure defaults under a misleading name.
+exist, or the load fails loudly rather than humanising with pure defaults under a misleading name;
+and since the parts core's K9b the STYLE file must in fact exist, because it carries the one key with no
+default (`melody:`, below). A missing instrument file still contributes nothing.
 
 The three model spans below (`timing`, `dynamics`, `articulation`) share ONE schema across this
-folder and `styles/`; this documents it once. Defaults shown are the built-in fallbacks
+folder and `styles/`; this documents it once. The one exception is the style's required `melody:` (the owner
+selector of the part that sings, `styles/_readme.md`): an instrument file that states it is refused. Defaults shown are the built-in fallbacks
 (`_DEFAULT_TIMING` / `_DEFAULT_DYNAMICS` / `_DEFAULT_ARTICULATION`).
 
 ## timing (expressive time shaping, ms unless noted)

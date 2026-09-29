@@ -51,6 +51,18 @@ def profile_groups(profile: ProfileBinding, voices: set[int]) -> list[_Group]:
     return [(p, frozenset(members)) for p, members in groups]
 
 
+def melody_selector(profile: ProfileBinding) -> str:
+    """The owner selector of the part that sings (the style's `melody:`): one for the ensemble, so a per-voice
+    mapping's profiles must agree on it (they share the piece's one style). The caller resolves it on the piece's
+    formation (`Formation.select`); the analysis reads the resolved part, never a voice number."""
+    selectors: set[str] = (
+        {profile.melody} if isinstance(profile, HumanisationProfile) else {p.melody for p in profile.values()})
+    assert len(selectors) == 1, (
+        f"the voices' humanise profiles name the melody by {sorted(selectors)}; one part sings for the whole "
+        f"ensemble, so every profile must carry its style's one `melody:` -- humanise every voice in one style")
+    return next(iter(selectors))
+
+
 def _assert_one_tempo(profiles: list[HumanisationProfile]) -> None:
     """Refuse profiles that would put one ensemble on two tempo arches (module docstring)."""
     tempi: dict[str, tuple[object, ...]] = {

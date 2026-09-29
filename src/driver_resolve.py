@@ -3,7 +3,8 @@
 Split out of ``driver_pipeline`` (M008 size; nvoice_parts_build.md K1). A consort's FORMATION BINDING, or the
 default binding of a genre that names none (``data/formations/_defaults.yaml``), is scored by
 ``driver_scoring.scoring_from_formation`` (docs/Tier3_Design/nvoice_parts.md S2.1, S2.3); the consort's render
-half (``ConsortMix``) and its humanise instruments ride beside it. ``driver`` imports these.
+half (``ConsortMix``) and the binding's humanise instruments (its rows' `profile:`) ride beside it. ``driver``
+imports these.
 """
 from common.domain import (
     Instrument,
@@ -11,7 +12,7 @@ from common.domain import (
     Scoring,
 )
 from common.domain_formation_binding import FormationBinding
-from common.formation_binding import load_default_binding
+from common.formation_binding import load_default_binding, load_default_profiles
 from composition_model import get_model
 from mix.consort import ConsortMix, load_consort
 
@@ -34,22 +35,30 @@ def _resolve_scoring(
     (None) and the render path is unchanged. Its fixed voice count must be the default
     formation's part count (the voice-count ruling, S2.5).
 
-    The consort also DERIVES the humanise instrument (operator ruling 2026-08-24): its
-    per-voice `profile` is who plays, so the effective humanise profile is
-    `<consort profile>/<style>` -- the caller's `humanise_profile` supplies only the style --
-    and, for a consort of different instruments, one such spec per voice (ruling 2026-09-15).
-    A non-consort piece keeps the caller's `humanise_profile` verbatim."""
+    The binding also DERIVES the humanise instrument (operator ruling 2026-08-24; the default
+    binding too since the parts core's K9b): each row's `profile` is who plays, so the effective
+    humanise profile is `<row profile>/<style>` -- the caller's `humanise_profile` supplies only
+    the style -- and, for a binding of different instruments, one such spec per voice (ruling
+    2026-09-15). A consort's rows are its `ConsortMix.profiles`; the default binding's are its
+    `_defaults.yaml` rows' (`common.formation_binding.load_default_profiles`), read the same way -- except that with
+    no consort an explicit "instrument/style" stays the caller's, verbatim (design S2.1, S9.3); only a bare style
+    takes the default rows' instrument."""
     consort_mix: ConsortMix | None = None
-    effective_profile: HumaniseSpec | None = humanise_profile
     if brief.consort is not None:
         binding, consort_mix = load_consort(
             brief.consort, voice_count=brief.voice_count)
-        effective_profile = _effective_humanise_profile(
-            consort_mix=consort_mix, profile=humanise_profile)
+        profiles: tuple[str, ...] = consort_mix.profiles
     else:
         binding = _default_binding(brief=brief)
+        profiles = load_default_profiles()
     scoring: Scoring = scoring_from_formation(binding)
     _assert_compass_overlap(brief=brief, scoring=scoring)
+    # With no consort, an explicit "instrument/style" is the caller's, taken VERBATIM (design S2.1, S9.3: the
+    # no-consort profile stays the caller's); a bare style -- the default since K9b -- takes its instrument from the
+    # default binding's rows, as a consort's rows give theirs.
+    verbatim: bool = brief.consort is None and humanise_profile is not None and "/" in humanise_profile
+    effective_profile: HumaniseSpec | None = (humanise_profile if verbatim else
+                                              _effective_humanise_profile(profiles=profiles, profile=humanise_profile))
     return scoring, consort_mix, effective_profile
 
 

@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from common.constants import INSTRUMENTS_DIR, _ROOT
+from common.constants import HUMANISATION_PROFILES_DIR, INSTRUMENTS_DIR, _ROOT
 from common.domain_formation import Formation
 from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
@@ -28,7 +28,6 @@ from mix.consort_descriptor import (
 from mix.consort_stereo import consort_bodies, derive_pans
 
 _CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
-_PROFILES_DIR: Path = _ROOT / "data" / "humanisation" / "instruments"
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 
 
@@ -48,7 +47,7 @@ def validate_consort_libraries(consort: Consort) -> None:
     consort file on disk to exercise the rejection."""
     for v in consort.voices:
         _assert_file(v.instrument, INSTRUMENTS_DIR, "instrument", consort.name)
-        _assert_file(v.profile, _PROFILES_DIR, "profile", consort.name)
+        _assert_file(v.profile, HUMANISATION_PROFILES_DIR, "profile", consort.name)
         _assert_file(v.mix, _MIX_DIR, "mix", consort.name)
 
 
@@ -67,13 +66,14 @@ def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, Cons
     The global rules are applied HERE, once, so the humanisation and the REAPER project read
     the same values: every pan by the stereo rule (``mix.consort_stereo``), a keyboard's level seats by
     the left-hand rule (``mix.consort_keyboard_seat``), and every mix, level and duck by the
-    accompaniment rule (``mix.consort_accompaniment``), which stacks on those seats."""
+    accompaniment rule (``mix.consort_accompaniment``), which stacks on those seats. Each rule reads
+    the BODIES of the formation the consort binds (``PartSpec.body``), never its instruments."""
     consort, formation = _load_consort_object(name, voice_count=voice_count)
-    balance: DerivedBalance = derive_balance(consort, consort_bodies(consort))
+    balance: DerivedBalance = derive_balance(consort, consort_bodies(consort, formation))
     mix: ConsortMix = ConsortMix(
         profiles=tuple(v.profile for v in consort.voices),
         mixes=balance.mixes,
-        pans=derive_pans(consort),
+        pans=derive_pans(consort, formation),
         sends=tuple(v.send for v in consort.voices),
         levels=balance.levels,
         ducks=balance.ducks,

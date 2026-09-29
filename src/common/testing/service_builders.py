@@ -14,7 +14,8 @@ from fractions import Fraction
 
 from cadence.cadence_policy import CadencePolicy, load_policy
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH
+from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE
+from common.formation_binding import load_default_profiles
 from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult, load_solver_config
 from playability.playability import ActuatorReach, InstrumentReach, StringGeometry
@@ -72,11 +73,13 @@ def a_cadence_template(
 
 
 def a_profile(
-    *, instrument: str = "harpsichord", style: str = "baroque",
+    *, instrument: str | None = None, style: str = HUMANISATION_DEFAULT_STYLE,
     **overrides: object,
 ) -> HumanisationProfile:
-    """The merged instrument+style humanisation profile, with field overrides."""
-    return dataclasses.replace(load_profile(instrument, style), **overrides)
+    """The merged instrument+style humanisation profile, with field overrides. `instrument` defaults to the
+    default binding's first row profile (data/formations/_defaults.yaml): no instrument is named here (M011)."""
+    chosen: str = load_default_profiles()[0] if instrument is None else instrument
+    return dataclasses.replace(load_profile(chosen, style), **overrides)
 
 
 def a_target(*, name: str = "pianoteq_harpsichord", **overrides: object) -> RenderTarget:
@@ -118,9 +121,9 @@ def a_actuator(
 
 
 def a_reach(
-    *, name: str = "harpsichord", actuators: tuple[ActuatorReach, ...] | None = None,
+    *, name: str = "test_keyboard", actuators: tuple[ActuatorReach, ...] | None = None,
 ) -> InstrumentReach:
-    """A single-actuator instrument reach (the keyboard default)."""
+    """A single-actuator instrument reach under a neutral test name (the name only labels messages)."""
     return InstrumentReach(
         name=name,
         actuators=actuators if actuators is not None else (a_actuator(),),

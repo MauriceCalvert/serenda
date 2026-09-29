@@ -2,7 +2,8 @@
 
 Melodic analysis walks each voice in onset order to derive the interval from
 the previous note, leap and peak/trough flags, and contour direction. Voice
-analysis marks the melody voice, carries the caller-resolved thematic flag,
+analysis marks the melody part (resolved by the caller on the piece's formation
+from the style's `melody:` selector), carries the caller-resolved thematic flag,
 and scores each voice's activity relative to the busiest voice.
 """
 from humanisation.analysis_context_types import (
@@ -58,14 +59,14 @@ def analyze_melodic(notes: list[PerfNote]) -> list[MelodicContext]:
 # ---------------------------------------------------------------------------
 
 
-def analyze_voice(notes: list[PerfNote]) -> list[VoiceContext]:
+def analyze_voice(notes: list[PerfNote], melody: int) -> list[VoiceContext]:
     counts: dict[int, int] = {}
     for n in notes:
         counts[n.voice] = counts.get(n.voice, 0) + 1
     busiest: int = max(counts.values()) if counts else 1
     return [
         VoiceContext(
-            is_melody=n.voice == 0,
+            is_melody=n.voice == melody,
             is_thematic=n.is_thematic,
             activity_ratio=counts.get(n.voice, 0) / busiest,
             voice_id=n.voice,

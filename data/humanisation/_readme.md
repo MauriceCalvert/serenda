@@ -16,10 +16,11 @@ section 5.3 apply to EVERY consort, kept as data rather than as constants in the
 (operator ruling 2026-09-18: *"ducking must be data in a yaml, adjustable for each instrument and
 voice, not hard-coded"*). Three keys, all required:
 
-- `duck_depth_db` -- how far below the LEADING voice a following voice sits (positive; 3.0). The
-  default a consort, an instrument mix or a single voice may override, most specific first
-  (`mix/balance_house.py`).
-- `keyboard_bass_seat_db` -- the global left-hand seat (-3.0).
+- `duck_depth_db` -- how far below the LEADING voice a following voice sits (positive; 2.0 since the
+  operator's ear of 2026-09-18). The default a consort, an instrument mix or a single voice may override,
+  most specific first (`mix/balance_house.py`).
+- `keyboard_bass_seat_db` -- the global left-hand seat: how far the last part of a keyboard body's order
+  (its foundation, K9b) sits under its other parts (0.0 since 2026-09-18; it was -3.0).
 - `accompanying_keyboard_db` -- the step a keyboard takes under the soloists it accompanies (-6.0).
 
 Loaded by `src/mix/balance_house.py`, its only reader. A missing file, a missing key or an unknown
@@ -69,7 +70,8 @@ instead of rendering flat. Each metre value is a mapping:
   `instruments/`.
 - `styles/` -- **shared humanisation STYLE profiles** (`baroque`, `cantabile`): the manners a
   whole performance takes on (rubato shape, notes inegales, metric articulation), merged OVER the
-  instrument profile (style wins on a shared key).
+  instrument profile (style wins on a shared key). A style also names the part that sings (`melody:`, an
+  owner selector; required, the style's alone; the parts core's K9b).
 - `targets/` -- **per render-engine calibration** (`vpo`, `gm_soundfont`, ...): how the abstract
   performance curve is emitted as MIDI for one synth -- velocity vs CC dynamics, keyswitch vs
   duration articulation, vibrato/pedal CC, chord roll.

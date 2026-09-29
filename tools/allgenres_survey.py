@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.constants import HUMANISATION_DEFAULT_STYLE
 from driver import compose
 from publisher.render import render_flac
 
@@ -89,7 +89,7 @@ def run_genre(task: Task) -> Outcome:
         brief["home_key"] = task.home_key
     result = compose(
         brief_dict=brief, output_dir=out_dir, total_bars=task.bars,
-        humanise_profile=HUMANISATION_DEFAULT_PROFILE,
+        humanise_profile=HUMANISATION_DEFAULT_STYLE,
         notation=True, annotate=task.annotate, pdf=True,
     )
     assert result.note_path is not None and result.human_mid_path is not None, (

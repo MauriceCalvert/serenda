@@ -20,7 +20,7 @@ from pathlib import Path
 
 import chromatic
 from common.domain import Scoring
-from common.formation_binding import load_default_binding
+from common.formation_binding import default_humanise_profile, load_default_binding
 from driver import scoring_from_formation
 
 from chromatic.compose import plan_chromatic_panel
@@ -28,11 +28,11 @@ from chromatic.constants import (
     CHROMATIC_CANDIDATE_DRAWS,
     PANEL_BAR_LENGTH,
     PANEL_HUMANISE_INTENSITY,
-    PANEL_HUMANISE_PROFILE,
+    PANEL_HUMANISE_STYLE,
     PANEL_METRE,
     PANEL_TEMPO_BPM,
 )
-from chromatic.cp_types import PanelResult, PanelSpec, PlannedArc
+from chromatic.cp_types import PanelResult, PanelSpec
 from chromatic.arc import planned_arc
 from chromatic.panel_render import write_panel
 
@@ -69,6 +69,8 @@ _BATCH: tuple[_PanelJob, ...] = (
 def produce_panels(out_dir: Path, draws: int = CHROMATIC_CANDIDATE_DRAWS) -> list[Path]:
     """Plan and render the batch; return the written .mid paths."""
     scoring: Scoring = scoring_from_formation(load_default_binding(voice_count=2))
+    # The probe composes on the default binding, so it is humanised as that binding's rows' profile.
+    humanise: str = default_humanise_profile(style=PANEL_HUMANISE_STYLE)
     written: list[Path] = []
     for job in _BATCH:
         spec: PanelSpec = PanelSpec(home_key=job.home_key, budget=job.budget)
@@ -84,7 +86,7 @@ def produce_panels(out_dir: Path, draws: int = CHROMATIC_CANDIDATE_DRAWS) -> lis
             output_dir=out_dir, name=name, bar_length=PANEL_BAR_LENGTH,
             metre=PANEL_METRE, tempo_bpm=PANEL_TEMPO_BPM,
             figure_family=job.figure_family,
-            humanise_profile=PANEL_HUMANISE_PROFILE,
+            humanise_profile=humanise,
             humanise_intensity=PANEL_HUMANISE_INTENSITY,
         )
         regions: str = " ".join(

@@ -22,6 +22,7 @@ from common.domain import (
     Scoring,
     FormalPlan,
 )
+from common.domain_formation import Formation
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.consort import ConsortMix
@@ -181,6 +182,7 @@ def _write_performance_render(
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     mid_writer: MidiWriter,
     write_sidecar: bool,
+    formation: Formation,
 ) -> Path:
     """X.human.mid = the PERFORMANCE render: humanised timing/velocity (one profile, or one
     per voice for a consort of different instruments), target
@@ -189,7 +191,7 @@ def _write_performance_render(
     when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
     intensity without recomposing, but the default compose/publish output omits it
     (operator 2026-07-09). The dynamic curve / articulation labels are recomputed
-    per intensity, not stored."""
+    per intensity, not stored. The melody part is resolved on *formation*, the piece's."""
     sidecar: dict = build_humanise_sidecar(
         notes=events.performed_notes,
         plan=plan,
@@ -207,7 +209,7 @@ def _write_performance_render(
         )
     human_events, labels_by_voice = (
         humanise_events_and_labels_from_sidecar(
-            sidecar, brief.humanisation_intensity, humaniser=humaniser,
+            sidecar, brief.humanisation_intensity, formation=formation, humaniser=humaniser,
         )
     )
     human_events = _expand_reprises(
@@ -331,7 +333,7 @@ def _write_outputs(
             plan=plan, spans=spans, bl=bl, brief=brief, tempo=tempo,
             humanise_profile=humanise_profile, humaniser=humaniser,
             target=target, consort_mix=consort_mix, phrase_grid=phrase_grid,
-            mid_writer=mid_writer, write_sidecar=write_sidecar,
+            mid_writer=mid_writer, write_sidecar=write_sidecar, formation=scoring.formation,
         )
     _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)
     return _OutputPaths(

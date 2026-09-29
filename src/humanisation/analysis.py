@@ -54,12 +54,16 @@ def build_contexts(
     metre: str,
     bar_whole: float,
     spans: list[PhraseSpan],
+    melody: int,
 ) -> list[NoteContext]:
-    phrase: list[PhraseContext] = analyze_phrases(notes, spans)
+    """One NoteContext per note. *melody* is the part that sings, resolved by the caller on the piece's
+    formation (the style's `melody:` selector; the parts core's K9b): the phrase peak prefers it and the
+    voice analysis marks it."""
+    phrase: list[PhraseContext] = analyze_phrases(notes, spans, melody)
     metric: list[MetricContext] = analyze_metric(notes, metre, bar_whole)
     melodic: list[MelodicContext] = analyze_melodic(notes)
     harmonic: list[HarmonicContext] = analyze_harmonic(notes)
-    voice: list[VoiceContext] = analyze_voice(notes)
+    voice: list[VoiceContext] = analyze_voice(notes, melody)
     return [
         NoteContext(
             phrase=phrase[i],

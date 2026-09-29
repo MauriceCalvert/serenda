@@ -162,6 +162,11 @@ and header, and turn on the render mix (`driver_outputs.py:226-227` runs `resolv
   fixed count equals the binding's part count, and refuses a consort-less genre that declares a LIST of counts
   (a list takes N from the chosen consort, so it needs one).
 - It builds the planner binding only. `ConsortMix` stays `None`. The humanise profile stays the caller's.
+  *(Built at K9b (§9.3, §10.6 item 22): each row also states `profile: harpsichord`, the humanise instrument,
+  read apart as the binding's render half (`common.formation_binding.load_default_profiles`); `ConsortMix` still
+  stays `None`. An explicit "instrument/style" stays the caller's, VERBATIM; only a bare style -- the Python
+  callers' default since K9b, `HUMANISATION_DEFAULT_STYLE` -- takes the rows' instrument, as a consort's rows
+  give theirs. The tools' `--humanise` default is built from the rows, still `harpsichord/baroque`. Nothing moves.)*
 - No `.brief`, header or render changes. The canon's compass read of the same default
   (`canon/canon_compass.py:82`) reads this datum too; canons stay closed.
 
@@ -1070,6 +1075,8 @@ only labelled (the #0113 loop closed on the surface):
 - `unmarked_handoff`: a planned hand-off whose planned mark is not found on the surface by the NPC §5 mark tests;
 - `part_never_leads`: an eligible part with no tenure on the surface by the onset proxy.
 
+*(These two are built at T1, with the planned marks and the `turns.every_part: hard` policy they read; §10.6 item 102.)*
+
 Tiers and fixtures:
 - All four are WARNINGS at first (the W4 `beat_octaves` precedent, `metric_parallels.md`). `unmarked_handoff` and
   `part_never_leads` stay warnings for good: the proxy is blind to long-note subjects (NPC §5).
@@ -1307,24 +1314,32 @@ The same functions, different data. No function branches on N, except the justif
 
 - **Bodies from the formation, never the name.** `consort_bodies` groups by `consort.voices[seat].instrument`
   (`mix/consort_stereo.py:44`). It groups by `PartSpec.body`. Two flutes are two bodies and two pans. `violin_duo`
-  stays one body, centred (the keyboard test stays on the instrument, §6.1).
+  stays one body, centred (the keyboard test stays on the instrument, §6.1). *(Built at K9b:
+  `consort_bodies(consort, formation)` / `derive_pans(consort, formation)` read the bodies in formation order,
+  each body's parts in `BodySpec.order`, placeholders skipped; every shipped consort's bodies and pans are
+  unchanged.)*
 - **Adjacency.** The "a body's voices must be adjacent in register" assert (`:48-53`) becomes the formation
-  loader's contiguity check (§2.2). Contiguity is in PART order, so two crossing flutes never trip it.
+  loader's contiguity check (§2.2). Contiguity is in PART order, so two crossing flutes never trip it. *(Built at
+  K9b: the stereo rule's assert deleted; `common.formation_rules` holds it.)*
 - **Positions, by body count, in FORMATION order** (never from drawn homes, so the render never depends on a
   per-piece plan draw):
   - 1 body: the keyboard spread by `BodySpec.order` (today by register seat, `:81-88`): the same values; a
     non-keyboard single body (`one_player_2`, `solo_1`) centred, as today.
   - 2 bodies: the first left, the second right (today's S2, `_BODY_POSITIONS`, `:31-34`).
   - 3 bodies: the two non-foundation bodies left and right in formation order, the foundation's body centre.
-    Identical for every shipped three-body consort, whose last voice is the foundation (today's S3).
+    Identical for every shipped three-body consort, whose last voice is the foundation (today's S3). *(Built at
+    K9b as the third body in formation order centre: the loader makes the foundation the last part, so its body
+    is always the third.)*
   - **4 or more bodies:** alternate sides in formation order, outside in: -0.6, +0.6, -0.2, +0.2, so in the
     recorder quartet every adjacent (crossing) pair sits on opposite sides. Pan is a render measurement Bob cannot
     take, so it is decided under the operator's delegation (§10.6 item 5) and delivered at R4 for his asynchronous
-    veto. `derive_pans`' refusal ("Ask the operator", `:70-75`) is replaced at R4.
+    veto. `derive_pans`' refusal ("Ask the operator", `:70-75`) is replaced at R4. *(Still the refusal after
+    K9b.)*
 - **Placeholder parts** (`violin_solo`'s cello) are skipped by the render, as `consort_bodies` skips them today
   (`:41-43`).
 - **The keyboard's left-hand seat** (`mix/consort_keyboard_seat.py:21-33`) is "the body's last seat". It becomes
-  the last part of `BodySpec.order`: the same voice at every keyboard.
+  the last part of `BodySpec.order`: the same voice at every keyboard. *(Built at K9b: the last SOUNDING part of
+  the body's order, as `consort_bodies` hands it.)*
 - **The mix's lead/duck timeline keeps each Form's source** (`mix/resolve.py:118-122`): the spun Forms read
   `lead_by_bar()` (their owner IS the old `fig_voice`, so the render is unchanged) [S80], not a rank layout
   (`mix/mix_resolve_carrier.py:36-45`); the imitative and woven Forms keep `lead_timeline`
@@ -1335,7 +1350,11 @@ The same functions, different data. No function branches on N, except the justif
 - **The humaniser's melody** is voice 0 today (`humanisation/analysis_melodic_voice.py:68`, `is_melody = n.voice
   == 0`) [S81]. It becomes a selector in data, `melody: first_in_order`: the same voice, so `.human.mid` is
   unchanged. Making it follow the lead would move `.human.mid` on approved pieces with no ruling. It is not built
-  here; the humaniser's work is on his todo list.
+  here; the humaniser's work is on his todo list. *(Built at K9b: `melody: first_in_order` is a required key of
+  each STYLE file (`data/humanisation/styles/baroque.yaml`, `cantabile.yaml`), refused if missing, if not an owner
+  selector, or if stated in an instrument file; the caller resolves it on the piece's formation
+  (`Formation.select`) -- the sidecar replay, the chromatic panels, and `tools/humanise_midi.py` on the default
+  binding's formation -- and passes the part index to `humanise`.)*
 - **Engraving.** `staff_layout.config_for` (`output/staff_layout.py:27-35`) and `body_runs` (`:37-59`) read the
   formation's bodies. Two flutes engrave on two staves with their own labels [S89]. **The engraved instrument
   line and the brace-group name read the INSTRUMENT, never the body id**, from K1: today `instrument_label()`
@@ -1477,9 +1496,9 @@ the M011 list and the site master added after `eb1b9396a`.
 | S76 pedal-span render `is_upper = holder < fig_voice`; dead `lead_is_upper` | K3 | order from the body; the dead field deleted |
 | S77 `realize_roles` / `realize_dialogue` (test-only) | K3 | deleted with their test-only callers (address or delete, 2026-09-28) |
 | S80 mix carrier timeline | K3 | `lead_by_bar()` for the spun Forms (their owner schedule); `lead_timeline` kept for the imitative and woven Forms, `carrier_timeline` for the periodic Form (§8.1) (render identical) |
-| S81 humanised melody = voice 0 | K9 | `melody: first_in_order` selector (identical) |
+| S81 humanised melody = voice 0 | K9 | `melody: first_in_order` selector (identical) (built at K9b: the STYLE files' required `melody:`, resolved on the piece's formation by the caller; §8.1, S10.6 item 99) |
 | S82-S86 crossing order and names by rank; vocab; fault/header/trace names; thematic lead 0 and inner fill; false-relation "upper" = lower index | K9 | order from the body; text from labels; the thematic lead = the first span's owner part; the false relation names the sounding upper part at the event (built at K9a: `check_piece`'s REQUIRED pair input, `checker/pair_scope.py` -- the final gate's `formation_scope` visits every same-body pair oriented by `BodySpec.order` and names parts by `Formation.label_of`, while the scoring-free callers' `PAIR_DEFAULT` keeps index order and the rank words; the console and `.trace` faults, the header gloss and the D.solo leaf read the labels; the trace legend is generated from the labels and part count; the thematic lead reads `lead_part`; the inner fill kept byte-identical, named as the parts after the first two; the false relation (S86) keeps index order, since a library pair is certified scoring-free on `PAIR_DEFAULT`, line 0 over line 1 (A31); S10.6 items 85-89, 94) |
-| S87 `consort_stereo`; S88 keyboard last seat, accompaniment classes | K9 | §8.1 |
+| S87 `consort_stereo`; S88 keyboard last seat, accompaniment classes | K9 | §8.1 (built at K9b: bodies by `PartSpec.body` in formation order, each in `BodySpec.order`; the seat is the body order's last sounding part; the accompaniment rule reads the same bodies; pans, seats and balance unchanged; S10.6 items 97, 98) |
 | S89 staff layout by body-by-name; S90 staff home from rank preferences | K9 | formation bodies; `staff_of` (built at K9a: the layout reads the formation's bodies through `Scoring.voice_bodies()` (the body is `PartSpec.body` since K1), `BodySpec.staves` UNREAD, and the duplicate adjacency check left `body_runs` for the loader's; a median or planned centre exactly on the split, and a rest-only voice, take the staff the body seats the part on, `output/part_staff.py` -- its first part upper, every other part lower while `staff_of` is empty; a non-empty `staff_of` is KB4's and refused; S10.6 item 90) |
 | S91 `playability_vertical_veto` (no production caller except `voice_compasses`) | K1 | the veto deleted; `voice_compasses` kept (the canon imports it) and `body_can_hold` kept (the kept census tools import it: `census_nvoice_seats.py:102`, `nvoice_finals_census.py:156`), both moved beside `inner_seat_reach` until K8's `body_reach` absorbs them |
 | S92 `brief_resolver_canon` keyboard body id | stays | canons are closed. `_canon_voice_bodies` does NOT read `voice_bodies()`: it returns `{v: 'keyboard'}` with no instrumentation, else the body by instrument NAME (`brief/brief_resolver_canon.py:22-33`). That is a second body convention (an L004/A007 residual) kept under the canon closure, correct today only because no canon consort repeats an instrument. Recorded; not converted while canons are closed |
@@ -1528,7 +1547,13 @@ the M011 list and the site master added after `eb1b9396a`.
 - `KEYBOARD_DEFAULT_INSTRUMENT` (`common/constants_cadence.py:29`; read at `driver_pipeline.py:87` and by
   `canon/canon_compass.py:82`): K1. The default binding in data (§2.1); the canon reads the same datum.
 - `HUMANISATION_DEFAULT_PROFILE`, `PANEL_HUMANISE_PROFILE`: K9 (moved from K1, §10.6 item 22). The profile comes from the instrument or consort
-  row; the no-consort path keeps the caller's profile verbatim, as today.
+  row; the no-consort path keeps the caller's profile verbatim, as today. *(Built at K9b: the constants became
+  `HUMANISATION_DEFAULT_STYLE = "baroque"` and `PANEL_HUMANISE_STYLE`, the bare style; the instrument is the
+  binding row's `profile:`, a consort's or `data/formations/_defaults.yaml`'s, whose rows now state it. With no
+  consort an explicit "instrument/style" is still the caller's, verbatim, and only a bare style takes the default
+  rows' instrument; the tools' `--humanise` default and the chromatic probe's profile are built from the rows
+  (`common.formation_binding.default_humanise_profile()`, still `harpsichord/baroque`). Nothing moves. §10.6
+  item 100.)*
 - `MIDI_PROGRAM_HARPSICHORD` as the default GM program: K1. `gm_program` becomes REQUIRED in every instrument file
   and its four default sites are deleted (`driver_capability.py:66`, `driver_scoring.py:124`,
   `domain_instrument.py:51`, `exordium_buildmid.py:49`). The twelve files that declare none (clavichord, harp,
@@ -1678,7 +1703,7 @@ Read at P1 (§10.1); the rescan may find more.
 | **K6** Foundation and closes by part | root pin (both sites, §9.4 included), close floor, finals, template closes | all sets | none |
 | **K7** Frame homes by part | `draw_part_homes` (= `_home_centre` on the part index, `draw_frame`'s redraw loop kept); `preludes` and `inventions` artefacts and their writer re-keyed, values unchanged; the engine stops reading `constants_rank` | all sets | artefact values proved equal |
 | **K8** THE S2 REMOVAL COMMIT (ruled item 8) | deletes phi and the rank floors of the 3-rank frame data, `InnerRank` / `RegisterFrame.inner`, and the "inner seat" framing of `playability_inner_seat`; `R8_HAND_SPAN` STAYS in `constants_texture` (its one home) until KB3 writes `keyboard_3.yaml`, whose `hand_span` then becomes its home (no formation carries it before KB3). KEEPS what item 8 keeps, and keeps the kept tools running (§9.1 S43) | all sets | none; nothing in production reads what goes (`register_frame_draw.py:112-114` refuses a 3-row artefact); the kept tools' tests green |
-| **K9** Output by part | names, header, checker names from labels (the trace legend keeps its bytes at keyboard_2); crossing order by body; the four §5.4 kinds (warnings, calibrated first); `pair_default` for the scoring-free callers; stereo, keyboard seat and staff layout by body; humaniser `melody: first_in_order`; the `.formation` sidecar; `tools/bob_sheet.py`; M011 output literals | all sets, performed pass | a `.formation` sidecar per piece; the new warnings over all sets (keyboards: none expected; X's sinfonia and 010 may warn: reported) |
+| **K9** Output by part | names, header, checker names from labels (the trace legend keeps its bytes at keyboard_2); crossing order by body; the four §5.4 kinds (warnings, calibrated first; `unmarked_handoff` and `part_never_leads` moved to T1, §10.6 item 102); `pair_default` for the scoring-free callers; stereo, keyboard seat and staff layout by body; humaniser `melody: first_in_order`; the `.formation` sidecar; `tools/bob_sheet.py`; M011 output literals | all sets, performed pass | a `.formation` sidecar per piece; the new warnings over all sets (keyboards: none expected; X's sinfonia and 010 may warn: reported) |
 | **K10** Imitative path by part, restated | `entry_rotation` emits owner turns from the `LeadSchedule`; the `lead:` genre block; entry, episode, exordium, seam and solver ORDER by part; follower one statement (A8); `is_woven`, its sibling and `plan_entries` off `voice_count`; `assert_voice_coverage` folded | all sets (I, X, R, CN, N2's invention) | none. A move on any set is a stop: the conversion was not faithful |
 | **K11** The periodic Form by part, restated | gait, periodic, melody skeleton; gait `seat_targets` | no compose (shelved) | the five machinery tests, the witness inside them |
 | **W** Weave by part, restated | weave positions -> parts; the rest pass's position targets by part; station leads emit owner turns; stretto lead, follow and dwell read the schedule | all sets; X's sinfonia and 010 against the P1 baseline | none |
@@ -1855,6 +1880,12 @@ or left for him because only his ear or his ruling can settle it.
 | 94 | The trace legend's part line | Generated from the part COUNT and order (`v0 / v1 = upper / lower voice` at two parts; the middle parts of three or more read "mid" / "inner", reached by no shipped formation) -- the labels alone cannot restate its bytes. The legend travels with the trace tree (`trace_tree(root, legend)`). |
 | 95 | S86's false relation ("upper" = the lower index) | **Kept in index order on the `PAIR_DEFAULT` path**: its readers are the scoring-free certify library (line 0 over line 1, A31) and the offline statement gate, so the S9.1 row's "the sounding upper part at the event" is not built; no composed piece reaches it. It is restated when a Form certifies with a formation. |
 | 96 | `Scoring.preferences` after K9a | **No production reader is left** (the staff home reads the body order, item 90); only the test builders set it. It is deleted with the rank vocabulary at K12 (S01). |
+| 97 | S87 stereo | **By `PartSpec.body` in formation order** (each body's parts in `BodySpec.order`, placeholders skipped), not by instrument stem: two players of one instrument are two bodies. Pans unchanged on every shipped consort. |
+| 98 | S88 the keyboard's seat | **The last sounding part of the body's order** (the foundation, item 62). |
+| 99 | S81 the humaniser's melody | **A selector in the STYLE files** (`melody: first_in_order`, `data/humanisation/styles/`), refused if missing or not an owner selector, resolved on the formation (the sidecar replay, the chromatic panels; `tools/humanise_midi.py` on the default formation). The same voice at every formation: `.human.mid` unchanged. |
+| 100 | The default humanise profile (item 22) | **From data**: `_defaults.yaml`'s rows state `profile:` as a consort's rows do; the constants became style defaults (`HUMANISATION_DEFAULT_STYLE`, `PANEL_HUMANISE_STYLE`) and the CLI default is built from the rows. With NO consort, an explicit "instrument/style" stays the caller's VERBATIM (S2.1, S9.3) -- the builder's first cut read only its style, which would have humanised `--humanise organ/x` as harpsichord; restored before the gate, with a must-pass. |
+| 101 | The test builders (S9.3) | **Name no instrument literally** (`a_instrument`'s stem read from `_defaults.yaml`, a neutral body); the M011 allow-list is down to `annotation/build_header.py` and `exordium/exordium_octave.py` (K10). `a_scoring()` keeps no formation (item 66's per-test `formed(...)`). |
+| 102 | K9c re-cut; the plan-versus-surface kinds | **K9c** (the `.formation` sidecar, `tools/bob_sheet.py`: new files only) and **K9d** (`part_fusion`, `part_collision`, calibrated on Bach first: declared warnings), one Q1 read each. **`unmarked_handoff` and `part_never_leads` move to T1** (revising item 92's "built with fixtures at K9c"): they check a PLANNED mark and a `turns.every_part: hard` policy, and neither exists before T1 (S4.3: marks are "planned from T1"; every composing formation is `report`, S4.2). Built now, they would invent the plan-mark type ahead of the design that plans it and run on no piece; T1 builds them with their inputs. |
 
 ---
 

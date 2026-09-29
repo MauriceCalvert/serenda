@@ -135,8 +135,8 @@ def check_humanise_with_labels_matches_humanise() -> None:
                   tempo_bpm=96, bar_length=Fraction(1),
                   phrases=[PhraseSpan(start=0.0, end=1.0, is_cadential=True)],
                   intensity=0.35)
-    plain = humanise(notes=notes, **kwargs)
-    labelled, labels = humanise_with_labels(notes=notes, **kwargs)
+    plain = humanise(melody=0, notes=notes, **kwargs)
+    labelled, labels = humanise_with_labels(notes=notes, melody=0, **kwargs)
     assert plain == labelled, "humanise_with_labels must not change the notes"
     assert labels, "labels must be produced"
     assert all(isinstance(tick, int) for voice in labels.values() for tick in voice), (

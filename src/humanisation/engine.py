@@ -70,6 +70,8 @@ def humanise(
     phrases: Sequence[PhraseSpan],
     thematic_spans: Sequence[tuple[float, float]] = (),
     intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+    *,
+    melody: int,
 ) -> list[HumanisedNote]:
     if not notes:
         return []
@@ -90,6 +92,7 @@ def humanise(
         phrases=phrases,
         thematic_spans=thematic_spans,
         intensity=intensity,
+        melody=melody,
     )
     return performed
 
@@ -124,6 +127,8 @@ def humanise_with_labels(
     phrases: Sequence[PhraseSpan],
     thematic_spans: Sequence[tuple[float, float]] = (),
     intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+    *,
+    melody: int,
 ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
     """As `humanise`, plus the per-voice abstract articulation labels keyed by
     HUMANISED onset tick (perf-render P3), for a keyswitch-mode render target.
@@ -131,7 +136,11 @@ def humanise_with_labels(
     extra output a velocity/duration target ignores.
 
     `profile` is one profile for every voice, or a voice -> profile mapping: each voice
-    is then shaped by its own instrument's profile (`humanisation.voice_profiles`)."""
+    is then shaped by its own instrument's profile (`humanisation.voice_profiles`).
+    `melody` is the PART that sings: the caller resolves the style's `melody:` selector on
+    the piece's formation (`Formation.select`); this layer never reads a formation (A006)."""
+    assert isinstance(melody, int) and not isinstance(melody, bool) and melody >= 0, (
+        f"melody must be a part index resolved on the formation, got {melody!r}")
     if not notes:
         return [], {}
     assert tempo_bpm > 0, f"tempo_bpm must be positive, got {tempo_bpm}"
@@ -164,7 +173,7 @@ def humanise_with_labels(
 
     metre_str: str = f"{metre[0]}/{metre[1]}"
     bar_whole: float = float(bar_length)
-    contexts = build_contexts(base_perf, metre_str, bar_whole, list(phrases))
+    contexts = build_contexts(base_perf, metre_str, bar_whole, list(phrases), melody)
 
     # Timing, then the chord-onset snap (a double-stop, Device D S3.3a, is one struck gesture:
     # its members' onsets are re-united BEFORE articulation reads the gap to the next attack),
@@ -210,6 +219,8 @@ class Humaniser(Protocol):
         phrases: Sequence[PhraseSpan],
         thematic_spans: Sequence[tuple[float, float]] = (),
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+        *,
+        melody: int,
     ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]: ...
 
 
@@ -230,11 +241,14 @@ class _RealHumaniser:
         phrases: Sequence[PhraseSpan],
         thematic_spans: Sequence[tuple[float, float]] = (),
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+        *,
+        melody: int,
     ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
         return humanise_with_labels(
             notes=notes, base_velocity=base_velocity, profile=profile,
             metre=metre, tempo_bpm=tempo_bpm, bar_length=bar_length,
             phrases=phrases, thematic_spans=thematic_spans, intensity=intensity,
+            melody=melody,
         )
 
 
@@ -247,7 +261,7 @@ class IdentityHumaniser:
     velocity, on the tick grid, with EMPTY articulation labels -- the render
     path's identity element (analogous to NullTracer). Lets the `.mid` write
     path be exercised with no performance modelling: no timing/dynamics/
-    articulation, no profile use, no render-time RNG. Onset/duration are
+    articulation, no profile or melody use, no render-time RNG. Onset/duration are
     quantised to the same tick grid the real engine and the writer expect, so
     the events are writer-valid; only the expressive shaping is dropped."""
 
@@ -262,6 +276,8 @@ class IdentityHumaniser:
         phrases: Sequence[PhraseSpan],
         thematic_spans: Sequence[tuple[float, float]] = (),
         intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+        *,
+        melody: int,
     ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
         performed: list[HumanisedNote] = []
         for note in notes:

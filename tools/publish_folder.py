@@ -23,7 +23,8 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.constants import HUMANISATION_DEFAULT_STYLE
+from common.formation_binding import default_humanise_profile
 from publisher.publish import Published, publish_piece
 
 _HUMAN_MID: str = ".human.mid"
@@ -75,7 +76,7 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     return brief, seed, bars
 
 
-def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_PROFILE,
+def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
                    target: str | None = None) -> int:
     """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` and
     ``target`` are the PERFORMANCE pair (#0488): a ``.brief`` records neither -- they live
@@ -106,10 +107,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path,
                         help="the folder holding the composed piece's .human.mid, .brief and .note")
-    parser.add_argument("--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
+    parser.add_argument("--humanise", type=str, default=default_humanise_profile(),
                         metavar="INSTRUMENT/STYLE",
                         help=f"humanisation profile for the bundled performance (default "
-                             f"{HUMANISATION_DEFAULT_PROFILE}); the .note stays mechanical")
+                             f"{default_humanise_profile()}, built from the default binding's rows. With "
+                             f"a consort only its STYLE is read, the instrument being each part's consort "
+                             f"row profile; with none an explicit INSTRUMENT/STYLE is taken verbatim); the "
+                             f".note stays mechanical")
     parser.add_argument("--target", type=str, default=None, metavar="NAME",
                         help="render-engine target (data/humanisation/targets/<name>.yaml). A "
                              "SUSTAINED consort needs its cc-mode target (vpo, vpo_ks, sine) or "

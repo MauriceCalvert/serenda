@@ -9,6 +9,8 @@ unchanged.
 """
 from dataclasses import dataclass
 
+from common.constants_texture import OWNER_SELECTORS
+
 
 @dataclass(frozen=True)
 class TimingProfile:
@@ -85,8 +87,17 @@ class HumanisationProfile:
     dynamics: DynamicsProfile
     articulation: ArticulationProfile
     enabled_models: tuple[str, ...]
+    # The MELODY: the owner selector (`constants_texture.OWNER_SELECTORS`) naming the part the analysis treats
+    # as the tune (sings legato, leads, is brought forward). The STYLE's `melody:` key, one for the ensemble,
+    # resolved on the piece's formation by the caller (`Formation.select`), never a voice number here
+    # (docs/Tier3_Design/nvoice_parts.md S8.1, the parts core's K9b).
+    melody: str
 
     def __post_init__(self) -> None:
+        assert self.melody in OWNER_SELECTORS, (
+            f"profile {self.name!r}: melody {self.melody!r} is not an owner selector "
+            f"{sorted(OWNER_SELECTORS)}; the style's `melody:` names the tune's part by selector, "
+            f"never by number -- fix data/humanisation/styles/")
         d: DynamicsProfile = self.dynamics
         assert 1 <= d.velocity_min <= d.velocity_max <= 127, (
             f"profile {self.name!r}: velocity range "

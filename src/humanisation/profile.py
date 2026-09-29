@@ -4,8 +4,11 @@ data/humanisation/*.yaml.
 A profile is a merge of an instrument file (e.g. harpsichord.yaml) and a
 style file (e.g. baroque.yaml); style values override the instrument
 where both specify a key. External YAML is treated as faulty until
-proven otherwise: every field falls back to a defined default, and the
-merged result is validated for internal consistency before use.
+proven otherwise: every shaping field falls back to a defined default, and the
+merged result is validated for internal consistency before use. The one key with
+no default is the STYLE's `melody:` -- the owner selector of the part that sings
+(the parts core's K9b): it lives in the style file only, one for the ensemble, and
+is refused when absent there or stated in an instrument file.
 
 Split for M008 into a cohesive sibling, re-exported here so importers are
 unchanged:
@@ -18,6 +21,7 @@ from typing import Any
 import yaml
 
 from common.constants import _ROOT
+from common.constants_texture import OWNER_SELECTORS
 from humanisation.profile_model import (  # noqa: F401  (re-exported for callers)
     ArticulationProfile,
     DynamicsProfile,
@@ -150,19 +154,24 @@ def _enabled(merged: dict[str, Any]) -> tuple[str, ...]:
 def load_profile(instrument: str, style: str) -> HumanisationProfile:
     """Load and merge the named instrument and style profiles.
 
-    A missing file contributes nothing (its keys fall back to defaults);
-    at least one of the two must exist, or the call fails loudly rather
-    than silently humanising with pure defaults under a misleading name.
+    The STYLE file must exist: it alone states `melody:`, the part that sings
+    (the parts core's K9b). A missing INSTRUMENT file contributes nothing (its
+    keys fall back to defaults).
     """
     instrument_path: Path = _DATA_DIR / "instruments" / f"{instrument}.yaml"
     style_path: Path = _DATA_DIR / "styles" / f"{style}.yaml"
+    assert style_path.is_file(), (
+        f"no humanisation style {style!r}: {style_path} does not exist; a style file states `melody:` "
+        f"(the part that sings), so it cannot be absent -- name a file in {style_path.parent}")
     instrument_data: dict[str, Any] = _load_yaml(instrument_path)
     style_data: dict[str, Any] = _load_yaml(style_path)
-    assert instrument_data or style_data, (
-        f"no humanisation profile found: neither {instrument_path} nor "
-        f"{style_path} exists"
-    )
 
+    assert "melody" not in instrument_data, (
+        f"{instrument_path}: `melody:` is the STYLE's (one part sings for the whole ensemble, whatever "
+        f"instrument each part plays); delete it here and state it in {style_path}")
+    assert "melody" in style_data, (
+        f"{style_path}: a style must state `melody:`, the owner selector of the part the humaniser treats "
+        f"as the melody (one of {sorted(OWNER_SELECTORS)}, resolved on the piece's formation); add it")
     merged: dict[str, Any] = _merge(instrument_data, style_data)
     return HumanisationProfile(
         name=f"{instrument}_{style}",
@@ -170,4 +179,5 @@ def load_profile(instrument: str, style: str) -> HumanisationProfile:
         dynamics=_dynamics(_span(merged, "dynamics")),
         articulation=_articulation(_span(merged, "articulation")),
         enabled_models=_enabled(merged),
+        melody=style_data["melody"],
     )

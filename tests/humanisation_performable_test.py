@@ -162,7 +162,7 @@ def _repeated_pitch_figure() -> list[Note]:
 
 
 def check_shaping_never_leaves_a_note_sounding_past_its_successor() -> None:
-    out = humanise(
+    out = humanise(melody=0, 
         notes=_repeated_pitch_figure(), base_velocity={0: 76, 1: 80},
         profile=load_profile(instrument="harpsichord", style="baroque"),
         metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
@@ -188,7 +188,7 @@ def check_a_note_followed_by_a_rest_keeps_its_written_length() -> None:
         _note(60, Fraction(0), Fraction(1, 8), voice=0),
         _note(62, Fraction(1, 2), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 80}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=[PhraseSpan(start=0.0, end=1.0, is_cadential=True)],
                    intensity=1.0)

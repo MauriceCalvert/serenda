@@ -63,7 +63,9 @@ direction the layering law enforces.
   order pairs, K5); its `FormationBinding` (`domain_formation_binding.py`: the formation and each part's
   instrument and actuator) is what the planner receives from a consort (`mix.consort_loader`), or from
   `formation_binding.py`'s default binding for a genre that names none, and the scoring reads it
-  (`driver_scoring.scoring_from_formation`, from the parts core's K1).
+  (`driver_scoring.scoring_from_formation`, from the parts core's K1). `formation_binding.py` also reads the
+  default rows' humanise `profile:` apart, as a consort's render half is read (`load_default_profiles`), and
+  builds the tools' `--humanise` default from them (`default_humanise_profile`; K9b).
 
 **Constants**
 

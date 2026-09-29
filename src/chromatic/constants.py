@@ -143,8 +143,10 @@ PANEL_BAR_LENGTH: Fraction = Fraction(1)
 # Tempo for the rendered .mid (BPM).
 PANEL_TEMPO_BPM: int = 80
 
-# Humanisation profile and intensity for the rendered .mid (the shipped
+# Humanisation STYLE and intensity for the rendered .mid (the shipped
 # performance layer; the planner's notes stay mechanical, only the .mid is
-# shaped). None on either disables humanisation (mechanical render).
-PANEL_HUMANISE_PROFILE: str = "harpsichord/baroque"
+# shaped). The instrument is not the probe's: it composes on the default binding,
+# whose rows' `profile:` it is humanised as (data/formations/_defaults.yaml;
+# `common.formation_binding.default_humanise_profile`, the parts core's K9b).
+PANEL_HUMANISE_STYLE: str = "baroque"
 PANEL_HUMANISE_INTENSITY: float = 0.35

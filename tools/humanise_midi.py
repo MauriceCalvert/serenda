@@ -7,7 +7,11 @@ phrases, and writes a humanised .mid through the project's own writer.
 
 Usage:
     python tools/humanise_midi.py IN.mid OUT.mid
-        [--profile harpsichord/baroque] [--bars-per-phrase 4] [--target vpo_ks]
+        [--profile INSTRUMENT/STYLE] [--bars-per-phrase 4] [--target vpo_ks]
+
+`--profile` defaults to the default binding's (data/formations/_defaults.yaml: its rows' `profile:` under the
+default style). A standalone .mid has no formation, so the style's `melody:` selector is resolved on the default
+binding's formation (docs/Tier3_Design/nvoice_parts.md S8.1; `first_in_order` is part 0 by construction).
 
 `--target` writes the render target's dialect exactly as a compose does (the dynamic CC
 curve for a cc-mode target, the articulation labels a keyswitch target arms): a sustained
@@ -21,6 +25,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import HUMANISATION_DEFAULT_INTENSITY, INSTRUMENTS_DIR
+from common.formation_binding import default_humanise_profile, load_default_formation
 from driver_sidecar import _build_render_curves
 from exordium.exordium_writer import _Event, _write_mid
 from humanisation import load_profile
@@ -49,7 +54,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Humanise a standalone .mid")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--profile", type=str, default="harpsichord/baroque",
+    parser.add_argument("--profile", type=str, default=default_humanise_profile(),
                         metavar="INSTRUMENT/STYLE")
     parser.add_argument("--bars-per-phrase", type=int, default=4)
     parser.add_argument(
@@ -87,6 +92,7 @@ def main() -> int:
         bar_length=bar_whole,
         phrases=phrases,
         intensity=args.intensity,
+        melody=load_default_formation().select(profile.melody),
     )
     events: list[_Event] = [
         _Event(onset=p.onset, duration=p.duration, pitch=p.pitch,

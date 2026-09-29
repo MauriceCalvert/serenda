@@ -61,18 +61,19 @@ def _phrase_of(onset: float, spans: list[PhraseSpan]) -> int:
 def analyze_phrases(
     notes: list[PerfNote],
     spans: list[PhraseSpan],
+    melody: int,
 ) -> list[PhraseContext]:
     assert spans, "analyze_phrases requires at least one phrase span"
 
-    # Melodic peak (highest melody pitch; any-voice fallback) per phrase,
-    # and the latest onset per phrase (its boundary note).
+    # Melodic peak (highest pitch of the *melody* part, resolved on the formation;
+    # any-voice fallback) per phrase, and the latest onset per phrase (its boundary note).
     peak_onset: dict[int, float] = {}
     peak_pitch: dict[int, int] = {}
     last_onset: dict[int, float] = {}
     note_phrase: list[int] = [_phrase_of(n.onset, spans) for n in notes]
 
     for n, pid in zip(notes, note_phrase):
-        prefer_melody: bool = n.voice == 0
+        prefer_melody: bool = n.voice == melody
         have: bool = pid in peak_pitch
         # Prefer a melody-voice peak; otherwise take the highest of anything.
         better: bool = (not have) or (n.pitch > peak_pitch[pid])

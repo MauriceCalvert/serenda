@@ -7,6 +7,11 @@
 #    weak envelope instead;
 #  - CRISP detache default (0.66) + metric lift + notes inegales = the bounce;
 #  - the melody SINGS legato (melody_legato) above the crisp accompaniment.
+# The part that sings: an owner selector (first_in_order | foundation), resolved on the piece's formation --
+# never a voice number. The style's alone (one part sings for the whole ensemble); the loader refuses it absent
+# here or stated in an instrument file (docs/Tier3_Design/nvoice_parts.md S8.1, the parts core's K9b).
+melody: first_in_order
+
 timing:
   rubato_max_accel: 1.10
   rubato_max_decel: 0.80

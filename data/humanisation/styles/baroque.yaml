@@ -1,6 +1,11 @@
 # Baroque style humanisation profile
 # Restrained rubato, clear metric hierarchy, Notes Inegales enabled
 
+# The part that sings: an owner selector (first_in_order | foundation), resolved on the piece's formation --
+# never a voice number. The style's alone (one part sings for the whole ensemble); the loader refuses it absent
+# here or stated in an instrument file (docs/Tier3_Design/nvoice_parts.md S8.1, the parts core's K9b).
+melody: first_in_order
+
 timing:
   # The phrase tempo arch (see timing._tempo_multiplier): a push toward the
   # phrase peak then a relaxation into its end. This is the knob that gave the

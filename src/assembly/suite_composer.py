@@ -25,7 +25,7 @@ from pathlib import Path
 import yaml
 
 from assembly.assembly_presets import assert_movements_composable
-from common.constants import HUMANISATION_DEFAULT_PROFILE, TAXONOMY_DIR
+from common.constants import HUMANISATION_DEFAULT_STYLE, TAXONOMY_DIR
 from driver import ComposeResult, compose
 from driver_scoring import GENRES_DIR
 
@@ -167,7 +167,7 @@ def compose_suite(
     seed: int = 42,
     output_dir: Path | None = None,
     tempo_bpm: int | None = None,
-    humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
+    humanise_profile: str | None = HUMANISATION_DEFAULT_STYLE,
     trace: bool = True,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each

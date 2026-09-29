@@ -10,7 +10,9 @@ renders of it may differ, exactly as two performances would.
 - `analysis_metric.py` — metric weight, downbeats, hierarchy.
 - `analysis_phrase.py` — where a note sits within its phrase and how far into it.
 - `analysis_harmonic.py` — vertical dissonance tension per simultaneity.
-- `analysis_melodic_voice.py` — melodic and per-voice context.
+- `analysis_melodic_voice.py` — melodic and per-voice context; the melody is the part index the caller
+  passes, resolved on the piece's formation from the style's `melody:` selector (the parts core's K9b),
+  never a fixed voice number.
 
 **Expression**
 
@@ -24,11 +26,12 @@ renders of it may differ, exactly as two performances would.
   sound. Run by this layer on its own input and output, and by the `.mid` writer on the
   final event list.
 - `voice_profiles.py` — per-voice humanisation: each voice shaped by its own instrument's
-  profile over one shared ensemble tempo.
+  profile over one shared ensemble tempo and one melody selector (`melody_selector`).
 
 **Configuration and target**
 
-- `profile.py`, `profile_model.py` — instrument and style parameter sets, loaded from data.
+- `profile.py`, `profile_model.py` — instrument and style parameter sets, loaded from data; the
+  style's required `melody:` rides on the profile.
 - `target.py`, `target_loader.py` — the data-driven render-engine descriptor.
 - `engine.py` — the layer's public entry point.
 

@@ -42,7 +42,7 @@ import sys
 from pathlib import Path
 
 from brief.legality_matrix import Legality, load_legality
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.formation_binding import default_humanise_profile
 
 from compose_brief_args import _assert_home_key   # single home for the entry-point key guard (#0305)
 from genresamples_combo import Combo, ComboTask, Outcome, partition, slug, valid_combos
@@ -86,10 +86,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="parallel compose workers (0 = one per combo, capped at cpu count)",
     )
     parser.add_argument(
-        "--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
+        "--humanise", type=str, default=default_humanise_profile(),
         metavar="INSTRUMENT/STYLE",
         help=f"humanisation profile for the rendered .mid (default "
-             f"{HUMANISATION_DEFAULT_PROFILE}); the .note stays mechanical",
+             f"{default_humanise_profile()}, built from the default binding's rows. With a consort only "
+             f"its STYLE is read, the instrument being each part's consort row profile; with none an "
+             f"explicit INSTRUMENT/STYLE is taken verbatim); the .note stays mechanical",
     )
     parser.add_argument(
         "--mechanical", action="store_true",

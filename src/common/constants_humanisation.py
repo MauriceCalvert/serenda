@@ -47,10 +47,15 @@ DEFAULT_TEMPO_BPM: int = 96
 # ``None`` is not a word: it is the first-class "leave the score unmarked" case, handled outside it.
 TEMPO_TERMS_PATH: Path = _ROOT / "data" / "rhetoric" / "tempo_terms.yaml"
 
-# The default performance profile: humanisation is the standard renderer,
-# applied to every composed .mid unless a caller opts out (the .note
-# artifact and the checker/scorer always see the mechanical notes).
-HUMANISATION_DEFAULT_PROFILE: str = "harpsichord/baroque"
+# The default performance STYLE (`data/humanisation/styles/<style>.yaml`): humanisation is the standard
+# renderer, applied to every composed .mid unless a caller opts out (the .note artifact and the
+# checker/scorer always see the mechanical notes). Only the style is the caller's: the INSTRUMENT a part
+# is humanised as is its binding row's `profile:` (a consort's, or the default binding's in
+# data/formations/_defaults.yaml; nvoice_parts.md S9.3, the parts core's K9b), so no instrument is named here.
+HUMANISATION_DEFAULT_STYLE: str = "baroque"
+
+# The humanisation INSTRUMENT profiles, one `<stem>.yaml` each: what a binding row's `profile:` names.
+HUMANISATION_PROFILES_DIR: Path = _ROOT / "data" / "humanisation" / "instruments"
 
 # Whole-note units per second scale with tempo: one whole note spans
 # 240/bpm seconds, so seconds * bpm / 240 = whole notes. The models emit

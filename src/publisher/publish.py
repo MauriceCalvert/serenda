@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 
 from checker.audition_gate import assert_audition_clean, error_faults
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
 from driver_pipeline import output_stem
@@ -115,7 +115,7 @@ def publish_piece(
     pdf: bool = True,
     annotate: bool = False,
     index: int | None = None,
-    humanise_profile: str = HUMANISATION_DEFAULT_PROFILE,
+    humanise_profile: str = HUMANISATION_DEFAULT_STYLE,
     target: str | None = None,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,

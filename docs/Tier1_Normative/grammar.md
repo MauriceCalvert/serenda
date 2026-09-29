@@ -646,8 +646,9 @@ TACET_CAUSE     ::= "solo" | "entry" | "breath"           # grows with its stage
 ```
 
 `data/formations/_defaults.yaml` (`schema: formation_defaults`) is the default binding of a genre
-that names no consort: `no_consort: {instrument: STEM, formation: STEM, rows: [{part, actuator}+]}`,
-rows in part order (`src/common/formation_binding.py`).
+that names no consort: `no_consort: {instrument: STEM, formation: STEM, rows: [{part, actuator, profile}+]}`,
+rows in part order (`src/common/formation_binding.py`). A row's `profile` is a `data/humanisation/instruments/`
+STEM, the humanise instrument the part is performed as, stated as a consort row states it (the parts core's K9b).
 
 ### data/consorts/*.yaml -- the formation binding
 

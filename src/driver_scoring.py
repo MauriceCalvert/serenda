@@ -3,7 +3,7 @@
 Split out of ``driver`` (M008 size). Holds the genre/affect data-dir constants, THE scoring
 builder -- `scoring_from_formation`, one Instrument per part of a formation binding (a
 consort's, or the default binding of a genre that names none; docs/Tier3_Design/nvoice_parts.md
-S2.3) -- and the derivation of the humanise profile from the consort. ``driver`` re-imports
+S2.3) -- and the derivation of the humanise profile from the binding's rows. ``driver`` re-imports
 every public name below so external callers resolve them unchanged.
 """
 from pathlib import Path
@@ -15,14 +15,13 @@ from common.domain import Scoring
 from common.domain_formation import PartSpec
 from common.domain_formation_binding import FormationBinding
 from common import voice_layout
-from mix.consort import ConsortMix
 from driver_capability import part_instrument
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
 
 # The effective humanisation (render_mix spec section 2): one "instrument/style" for every
-# voice, or -- when a consort's voices are different instruments -- one per voice, index-ordered.
+# voice, or -- when a binding's voices are different instruments -- one per voice, index-ordered.
 HumaniseSpec = str | tuple[str, ...]
 
 
@@ -78,15 +77,17 @@ def _planning_key(*, binding: FormationBinding, part: PartSpec, actuators: tuple
 
 
 def _effective_humanise_profile(
-    *, consort_mix: ConsortMix, profile: str | None
+    *, profiles: tuple[str, ...], profile: str | None
 ) -> HumaniseSpec | None:
-    """The humanisation the consort actually renders through (operator ruling
-    2026-08-24). The consort's per-voice `profile` (render_mix spec section 2) IS the
-    humanise INSTRUMENT -- who plays determines how it is humanised -- so the instrument
-    is DERIVED from the consort and only the STYLE ('baroque', 'cantabile', ...) is kept
-    from the caller's `profile`. So `--consort organ` humanises as organ automatically,
-    with no matching `--humanise`: the consort is the single source of who plays, and the
-    two can no longer disagree (this REPLACES the former mismatch assertion).
+    """The humanisation the binding actually renders through (operator ruling
+    2026-08-24; the no-consort path since the parts core's K9b). Each binding row's
+    `profile` (a consort's, render_mix spec section 2, or the default binding's,
+    `data/formations/_defaults.yaml`) IS the humanise INSTRUMENT -- who plays determines
+    how it is humanised -- so the instrument is DERIVED from *profiles* (the rows', in part
+    order) and only the STYLE ('baroque', 'cantabile', ...) is the caller's: *profile* is a
+    style, or an "instrument/style" whose instrument half is never read. So `--consort organ`
+    humanises as organ automatically, with no matching `--humanise`: the binding is the
+    single source of who plays, and the two can never disagree.
 
     A None `profile` is a mechanical render -- nothing to humanise, nothing to derive. When
     every voice shares one profile the result is that one "instrument/style", exactly as
@@ -96,8 +97,11 @@ def _effective_humanise_profile(
     more different specs -- the single-profile case only ever travels as the string."""
     if profile is None:
         return None
-    _, _, style = profile.partition("/")
-    specs: tuple[str, ...] = tuple(f"{instrument}/{style}" for instrument in consort_mix.profiles)
+    style: str = profile.rpartition("/")[2]
+    assert style, (
+        f"humanise profile {profile!r} names no style; give a style ('baroque') or 'instrument/style' "
+        f"(the instrument is the binding's row profile either way)")
+    specs: tuple[str, ...] = tuple(f"{instrument}/{style}" for instrument in profiles)
     if len(set(specs)) == 1:
         return specs[0]
     return specs

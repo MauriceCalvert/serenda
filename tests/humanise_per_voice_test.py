@@ -7,10 +7,10 @@ voice, and a per-voice spec that is not in normal form are refused.
 """
 from dataclasses import replace
 from fractions import Fraction
-from types import SimpleNamespace
 
 import pytest
 
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_note
 from common.testing.service_builders import a_profile
 from driver import humanise_events_and_labels_from_sidecar
@@ -37,12 +37,14 @@ _NOTES = [
 ]
 _BASE: dict[int, int] = {0: 84, 1: 72}
 _PHRASES: list[PhraseSpan] = [PhraseSpan(start=0.0, end=2.0, is_cadential=True)]
+# The two players the fixture's voices sit on (the replay resolves the style's melody on the piece's formation).
+_DUO = load_formation("duo_2")
 
 
 def _run(profile: object) -> tuple[list[HumanisedNote], dict]:
     return humanise_with_labels(
         notes=_NOTES, base_velocity=_BASE, profile=profile, metre=(4, 4), tempo_bpm=96,
-        bar_length=Fraction(1), phrases=_PHRASES, intensity=1.0)
+        bar_length=Fraction(1), phrases=_PHRASES, intensity=1.0, melody=0)
 
 
 def _velocities(performed: list[HumanisedNote], voice: int) -> list[int]:
@@ -94,8 +96,8 @@ def check_flute_and_harpsichord_share_one_tempo(style: str) -> None:
 
 
 def check_a_consort_of_different_instruments_derives_one_spec_per_voice() -> None:
-    mix = SimpleNamespace(profiles=("flute_concert", "harpsichord", "harpsichord"))
-    got = _effective_humanise_profile(consort_mix=mix, profile="harpsichord/cantabile")
+    got = _effective_humanise_profile(profiles=("flute_concert", "harpsichord", "harpsichord"),
+                                      profile="harpsichord/cantabile")
     assert got == ("flute_concert/cantabile", "harpsichord/cantabile", "harpsichord/cantabile")
 
 
@@ -112,7 +114,7 @@ def _sidecar(profile: object) -> dict:
 
 def check_the_sidecar_replays_a_per_voice_profile() -> None:
     events, _labels = humanise_events_and_labels_from_sidecar(
-        _sidecar(["flute_concert/baroque", "harpsichord/baroque"]), 1.0)
+        _sidecar(["flute_concert/baroque", "harpsichord/baroque"]), 1.0, formation=_DUO)
     direct, _ = _run({0: _FLUTE, 1: _HARPSICHORD})
     assert [(e.pitch, e.onset, e.duration, e.channel, e.velocity) for e in events] == [
         (n.pitch, n.onset, n.duration, n.voice, n.velocity) for n in direct]
@@ -121,10 +123,10 @@ def check_the_sidecar_replays_a_per_voice_profile() -> None:
 def check_a_per_voice_spec_naming_one_profile_is_refused() -> None:
     with pytest.raises(AssertionError, match="at least two different profiles"):
         humanise_events_and_labels_from_sidecar(
-            _sidecar(["harpsichord/baroque", "harpsichord/baroque"]), 1.0)
+            _sidecar(["harpsichord/baroque", "harpsichord/baroque"]), 1.0, formation=_DUO)
 
 
 def check_a_per_voice_spec_mixing_styles_is_refused() -> None:
     with pytest.raises(AssertionError, match="mixes styles"):
         humanise_events_and_labels_from_sidecar(
-            _sidecar(["flute_concert/baroque", "harpsichord/cantabile"]), 1.0)
+            _sidecar(["flute_concert/baroque", "harpsichord/cantabile"]), 1.0, formation=_DUO)

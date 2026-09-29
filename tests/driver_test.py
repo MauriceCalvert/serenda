@@ -11,6 +11,7 @@ from common.domain import GeneratedSubjectPair, SubjectZones
 from driver import (
     resolve_tension_curve,
 )
+from common.formation_binding import load_default_formation
 from common.testing.scoring_builders import a_keyboard_scoring
 # The pair-gate statement helpers relocated to the keep side in the SG retirement (Phase 2).
 from subject_generator.subject_dcp_statement_gate import (
@@ -112,12 +113,12 @@ def check_humanisation_is_the_default_renderer() -> None:
     # to None fails here.)
     import inspect
 
-    from common.constants import HUMANISATION_DEFAULT_PROFILE
+    from common.constants import HUMANISATION_DEFAULT_STYLE
     from driver import compose
 
     default = inspect.signature(compose).parameters["humanise_profile"].default
     assert default is not None
-    assert default == HUMANISATION_DEFAULT_PROFILE
+    assert default == HUMANISATION_DEFAULT_STYLE
 
 
 def _sidecar() -> dict:
@@ -147,7 +148,7 @@ def check_sidecar_replay_zero_intensity_is_mechanical() -> None:
     # back the mechanical base (the no-op the slider's left end promises).
     from driver import humanise_events_from_sidecar
 
-    events = humanise_events_from_sidecar(_sidecar(), 0.0)
+    events = humanise_events_from_sidecar(_sidecar(), 0.0, formation=load_default_formation())
     base = {0: 72, 1: 64}   # matches _sidecar's in-window base_velocity
     for e in events:
         assert e.velocity == base[e.channel]
@@ -157,6 +158,6 @@ def check_sidecar_replay_intensity_changes_the_render() -> None:
     # Higher intensity must shape the performance (else the slider is dead).
     from driver import humanise_events_from_sidecar
 
-    gentle = humanise_events_from_sidecar(_sidecar(), 0.0)
-    strong = humanise_events_from_sidecar(_sidecar(), 0.8)
+    gentle = humanise_events_from_sidecar(_sidecar(), 0.0, formation=load_default_formation())
+    strong = humanise_events_from_sidecar(_sidecar(), 0.8, formation=load_default_formation())
     assert [e.velocity for e in strong] != [e.velocity for e in gentle]

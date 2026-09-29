@@ -4,9 +4,17 @@
 
 A deterministic implementation lives in `src/humanisation/` and is the
 **default renderer**: `driver.compose` shapes every rendered `.mid`
-through it (`humanise_profile` defaults to `HUMANISATION_DEFAULT_PROFILE`
-= `harpsichord/baroque`; pass `None`, or `tools/compose.py
---mechanical`, to opt out). It runs as a **performance pass after
+through it (`humanise_profile` defaults to the STYLE
+`HUMANISATION_DEFAULT_STYLE` = `baroque`; pass `None`, or `tools/compose.py
+--mechanical`, to opt out). The INSTRUMENT a part is humanised as is its
+binding row's `profile:` -- a consort's, or, for a genre with no consort, the
+default binding's (`data/formations/_defaults.yaml`, `harpsichord` on both
+rows) -- so a bare style takes its instrument from the rows; an explicit
+`instrument/style` has its instrument half ignored under a consort and is taken
+verbatim with none. The tools' `--humanise` default is built from those rows
+(`common.formation_binding.default_humanise_profile()` = `harpsichord/baroque`).
+(The parts core's K9b, `nvoice_parts.md` §9.3; before it the default was the
+one constant `HUMANISATION_DEFAULT_PROFILE` = `harpsichord/baroque`.) It runs as a **performance pass after
 composition**: the checker, scorer, returned notes and the `.note` file
 all keep the mechanical timing; only the rendered `.mid` is shaped.
 
@@ -54,6 +62,16 @@ Scope of the port versus this plan:
   terms, so the profiles must agree on every `rubato_*` field and on whether timing is enabled —
   one ensemble plays one tempo — or the pass throws naming them. One profile for every voice runs
   exactly the historic stages.
+- **Implemented — the melody part is data** (the parts core's K9b, `nvoice_parts.md` §8.1). The
+  part the analysis treats as the tune (`VoiceContext.is_melody`: the melodic lead, the melody
+  legato, the voice-balance lift, the phrase peak's preferred line) is the STYLE's required
+  `melody:` key, an owner selector (`first_in_order` | `foundation`) that both shipped styles set to
+  `first_in_order`, the part it has always been (voice 0). It is resolved on the piece's formation by
+  the caller (`Formation.select`) and passed to `humanise` as a part index; the layer itself reads no
+  formation. The sidecar replay resolves it on the piece's formation, the chromatic panels on their
+  scoring's, and `tools/humanise_midi.py` (a standalone `.mid` has none) on the default binding's.
+  `load_profile` refuses a style without it, a value outside the selectors, and an instrument file
+  that states it (one part sings for the whole ensemble, so a per-voice map must agree on it).
 - **Implemented — sustained-instrument continuous control** (the 2026-06-21
   Addendum's "open problem", built since this status was first written).
   `src/humanisation/curve.py` emits a per-voice continuous **dynamic curve**:
@@ -687,7 +705,8 @@ articulation:
 enabled_models: [timing, dynamics, articulation]
 ```
 
-The shipped **default** profile is `harpsichord/baroque`: this instrument
+The shipped **default** profile is `harpsichord/baroque` (the default
+binding's rows' `profile:` under the default style `baroque`, K9b): this instrument
 file merged under `data/humanisation/styles/baroque.yaml`, which overrides it
 with a stronger tempo arch (`rubato_max_decel: 0.74`), a crisper detached
 default (`default_gate: 0.68`) offset by a singing melody
@@ -697,6 +716,9 @@ notes-inégales swing (`notes_inegales_ratio: 1.5`,
 file omits entirely — `metric_articulation` and `melody_legato` are
 articulation-profile fields (defaulting to 0.0 and 1.0), so the audible
 default gate, singing line and dance lift all come from the *style* layer.
+The style also carries the one key with no default, which an instrument file
+may not state: `melody: first_in_order`, the part that sings (status block
+above; `data/humanisation/styles/_readme.md`).
 
 The `piano` and `clavichord` instrument files follow the same schema. Piano
 has the widest dynamic window (40–110) and the most rubato; the clavichord's

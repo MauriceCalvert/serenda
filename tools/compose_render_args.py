@@ -12,18 +12,22 @@ and returns None; it is called last in _build_parser, so these flags close the
 
 import argparse
 
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.formation_binding import default_humanise_profile
 
 
 def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
     """Add the render/publish/notation flags to `parser` in place (the M008 split
     of compose._build_parser)."""
+    humanise: str = default_humanise_profile()
     parser.add_argument(
-        "--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
+        "--humanise", type=str, default=humanise,
         metavar="INSTRUMENT/STYLE",
         help="humanisation profile for the rendered .mid "
-             f"(default {HUMANISATION_DEFAULT_PROFILE}); the .note stays "
-             "mechanical",
+             f"(default {humanise}, built from the default binding's rows). With a "
+             "consort only its STYLE is read -- each part is humanised as its "
+             "consort row's profile; with none an explicit INSTRUMENT/STYLE is "
+             "taken verbatim and a bare STYLE takes the default binding's rows; "
+             "the .note stays mechanical",
     )
     parser.add_argument(
         "--mechanical", action="store_true",

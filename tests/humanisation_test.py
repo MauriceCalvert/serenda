@@ -9,9 +9,11 @@ window, onsets non-negative and on the tick grid.
 """
 import dataclasses
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
+from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER
 from common.domain import Note
 from humanisation import humanise, load_profile
 from humanisation.analysis import (
@@ -70,6 +72,7 @@ def _dynamics_only_profile(**dynamics_overrides: object) -> HumanisationProfile:
         dynamics=dynamics,
         articulation=_DEFAULT_ARTICULATION,
         enabled_models=("dynamics",),
+        melody=OWNER_SELECTOR_FIRST_IN_ORDER,
     )
 
 
@@ -108,7 +111,8 @@ def check_profile_rejects_inverted_velocity_window() -> None:
     with pytest.raises(AssertionError):
         HumanisationProfile(
             name="bad", timing=_DEFAULT_TIMING, dynamics=bad,
-            articulation=_DEFAULT_ARTICULATION, enabled_models=("dynamics",))
+            articulation=_DEFAULT_ARTICULATION, enabled_models=("dynamics",),
+            melody=OWNER_SELECTOR_FIRST_IN_ORDER)
 
 
 # --- humanise guards (must reject) ------------------------------------------
@@ -117,7 +121,7 @@ def check_profile_rejects_inverted_velocity_window() -> None:
 def check_humanise_rejects_missing_base_velocity() -> None:
     notes = [_note(60, Fraction(0), Fraction(1, 4), voice=0)]
     with pytest.raises(AssertionError):
-        humanise(notes=notes, base_velocity={1: 80},
+        humanise(melody=0, notes=notes, base_velocity={1: 80},
                  profile=load_profile("harpsichord", "baroque"),
                  metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                  phrases=_one_phrase(1.0))
@@ -126,7 +130,7 @@ def check_humanise_rejects_missing_base_velocity() -> None:
 def check_humanise_rejects_non_positive_tempo() -> None:
     notes = [_note(60, Fraction(0), Fraction(1, 4), voice=0)]
     with pytest.raises(AssertionError):
-        humanise(notes=notes, base_velocity={0: 80},
+        humanise(melody=0, notes=notes, base_velocity={0: 80},
                  profile=load_profile("harpsichord", "baroque"),
                  metre=_METRE, tempo_bpm=0, bar_length=_BAR,
                  phrases=_one_phrase(1.0))
@@ -141,7 +145,7 @@ def check_metric_weight_makes_the_downbeat_louder() -> None:
         _note(60, Fraction(0), Fraction(1, 4), voice=0),      # downbeat
         _note(60, Fraction(1, 4), Fraction(1, 4), voice=0),   # weak beat 2
     ]
-    out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 80}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.5), intensity=1.0)
     by_onset = {n.onset: n.velocity for n in out}
@@ -159,7 +163,7 @@ def check_overflowing_dynamics_keep_their_order_not_flat_topped() -> None:
         _note(72, Fraction(1, 4), Fraction(1, 4), voice=0),
         _note(84, Fraction(1, 2), Fraction(1, 4), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity={0: 84}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 84}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.75), intensity=1.0)
     by_pitch = {n.pitch: n.velocity for n in out}
@@ -173,7 +177,7 @@ def check_notes_inegales_swings_paired_eighths_long_short() -> None:
         _note(60, Fraction(0), Fraction(1, 8), voice=0),
         _note(62, Fraction(1, 8), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 80}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.25), intensity=1.0)
     first = next(n for n in out if n.pitch == 60)
@@ -192,8 +196,8 @@ def check_humanise_is_deterministic() -> None:
     ]
     kwargs = dict(base_velocity={0: 84, 1: 72}, profile=profile, metre=_METRE,
                   tempo_bpm=_TEMPO, bar_length=_BAR, phrases=_one_phrase(0.25))
-    first = humanise(notes=notes, **kwargs)
-    second = humanise(notes=notes, **kwargs)
+    first = humanise(melody=0, notes=notes, **kwargs)
+    second = humanise(melody=0, notes=notes, **kwargs)
     assert first == second
 
 
@@ -204,7 +208,7 @@ def check_velocities_stay_inside_the_profile_window() -> None:
         _note(36, Fraction(0), Fraction(1, 2), voice=1),    # very low
         _note(86, Fraction(1, 8), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.5))
     for n in out:
@@ -219,7 +223,7 @@ def check_onsets_are_non_negative_and_on_the_tick_grid() -> None:
         _note(60, Fraction(0), Fraction(1, 4), voice=1),
         _note(71, Fraction(1, 8), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.25))
     for n in out:
@@ -238,7 +242,7 @@ def check_humanised_performance_differs_from_mechanical() -> None:
         _note(74, Fraction(1, 8), Fraction(1, 8), voice=0),
         _note(76, Fraction(1, 4), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity=base, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity=base, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.5))
     # Velocity is no longer the flat per-voice constant.
@@ -259,7 +263,7 @@ def check_zero_intensity_leaves_the_notes_mechanical() -> None:
         _note(60, Fraction(0), Fraction(1, 4), voice=1),
         _note(74, Fraction(1, 8), Fraction(1, 8), voice=0),
     ]
-    out = humanise(notes=notes, base_velocity=base, profile=profile,
+    out = humanise(melody=0, notes=notes, base_velocity=base, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
                    phrases=_one_phrase(0.25), intensity=0.0)
     mechanical = {(n.pitch, n.voice): n for n in notes}
@@ -280,8 +284,8 @@ def check_higher_intensity_shifts_onsets_further() -> None:
     ]
     kwargs = dict(base_velocity=base, profile=profile, metre=_METRE,
                   tempo_bpm=_TEMPO, bar_length=_BAR, phrases=_one_phrase(0.5))
-    gentle = humanise(notes=notes, intensity=0.2, **kwargs)
-    strong = humanise(notes=notes, intensity=1.0, **kwargs)
+    gentle = humanise(melody=0, notes=notes, intensity=0.2, **kwargs)
+    strong = humanise(melody=0, notes=notes, intensity=1.0, **kwargs)
     mechanical = {(n.pitch, n.voice): n.onset for n in notes}
 
     def total_shift(performed: list) -> Fraction:

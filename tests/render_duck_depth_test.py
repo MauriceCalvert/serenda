@@ -54,17 +54,17 @@ def check_an_instrument_authors_its_own_depth() -> None:
 
 
 def check_a_voice_authors_its_own_depth() -> None:
-    voice: dict = {"index": 0, "instrument": "recorder_alto", "profile": "harpsichord",
+    voice: dict = {"index": 0, "part": "solo", "instrument": "recorder_alto", "profile": "harpsichord",
                    "mix": "flute_concert", "duck_depth_db": 1.5}
-    consort = build_consort(data={"voices": [voice]}, name="probe")
+    consort = build_consort(data={"formation": "solo_1", "voices": [voice]}, name="probe")
     assert consort.voices[0].duck_depth_db == 1.5
 
 
 def check_rejects_a_voice_depth_that_is_a_level() -> None:
-    voice: dict = {"index": 0, "instrument": "recorder_alto", "profile": "harpsichord",
+    voice: dict = {"index": 0, "part": "solo", "instrument": "recorder_alto", "profile": "harpsichord",
                    "mix": "flute_concert", "duck_depth_db": -3.0}
     with pytest.raises(AssertionError, match="DEPTH below the leading voice"):
-        build_consort(data={"voices": [voice]}, name="probe")
+        build_consort(data={"formation": "solo_1", "voices": [voice]}, name="probe")
 
 
 # --- the ride is a contrast against the leader -------------------------------------------------

@@ -175,7 +175,8 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
 - `FormationBinding` feeds `driver_scoring.scoring_from_formation`, the one scoring builder
   (one `driver_capability.part_instrument` per part) → `Scoring.assignments` → the #0074
   compass clamp. A genre naming no consort composes on the default binding
-  (`data/formations/_defaults.yaml`, `common.formation_binding.load_default_binding`). The subject
+  (`data/formations/_defaults.yaml`, `common.formation_binding.load_default_binding`; its rows' humanise
+  `profile:` is read apart, as the render half, by `load_default_profiles` -- the parts core's K9b). The subject
   draw's register gate (`subject_source_register_admits`) scores the same binding, so a hand-bound
   part is its hand there too.
 
@@ -199,8 +200,9 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
 - an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3), as does a `level_db`
   on a hand of a keyboard body of two or more voices, and a consort whose every voice is a
   `placeholder`; so do four or
-  more instrument bodies (no stereo rule), a body whose voices are not adjacent seats, two keyboards
-  beside a solo instrument, and an accompanying seat pushed below `DUCK_DB_MIN`.
+  more sounding bodies (no stereo rule), two keyboards beside a solo instrument, and an accompanying seat
+  pushed below `DUCK_DB_MIN`. (A body whose parts are not contiguous in part order is the formation
+  loader's refusal, `common.formation_rules`; the stereo rule no longer re-checks it, K9b.)
 - `balance.duck.depth_db` in `[0, -DUCK_DB_MIN]` (absent = the house depth); `lead.level_db` in
   `[0, LEAD_DB_MAX]`; `velocity_trim` in `[0, MAX_TRIM]`; `ramp_ms` in
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
@@ -566,13 +568,16 @@ global rules, applied everywhere", scope "Stereo and balance"; the keyboard's le
 are applied once, in `load_consort`, from instrument data; no consort authors a pan, a duck, or a
 keyboard hand's level.
 
-A **body** here is one physical instrument: every voice naming the same `instrument` stem (a keyboard's
-hands; the one violin of `violin_duo`) -- for every shipped consort the same grouping its formation's
-bodies give the scoring (`Instrument.body`, the formation's body id). A **keyboard** is a body whose
-instrument file declares two or more actuators. Register order is the canonical seat
-(`common.voice_layout`: voice 0 highest, the last voice the bass, the foundation part every keyboard
-consort's row seats on `left_hand`); a body ranks by its
-highest voice and its voices must be adjacent seats. Only SOUNDING voices form bodies: a voice declaring
+A **body** here is one performer: the formation's `PartSpec.body` (L004), never the instrument
+(`nvoice_parts.md` §8.1, built at the parts core's K9b) -- a keyboard's hands are one body, the one violin of
+`violin_duo` one body, and two flutes would be two bodies and two pans. `consort_bodies(consort, formation)`
+reads the bodies in FORMATION order (the order their parts first appear; part index = track) and each body's
+parts in its `BodySpec.order` (top to bottom); the formation loader already holds a body's parts contiguous in
+part order (`common.formation_rules`), so the rules re-check no adjacency. A **keyboard** is a body whose
+instrument file declares two or more actuators (the keyboard test stays on the instrument, `nvoice_parts.md`
+§6.1). The foundation (the part a keyboard consort's row seats on `left_hand`) is always the formation's last
+part and the last of its body's order -- the formation loader refuses anything else -- so a keyboard body's
+last part is its bass. Only SOUNDING parts form bodies: a voice declaring
 `placeholder: true` (a compose-time partner the consort is not auditioned with, `violin_solo`'s cello)
 belongs to none and sits `0.0`, so `violin_solo` is one violin body, centred. The declaration silences
 nothing -- a render without `--voice` still sounds the placeholder.
@@ -581,18 +586,22 @@ nothing -- a render without `--voice` still sounds the placeholder.
 
 | bodies | pans |
 |---|---|
-| S1, one body with 2+ actuators | by register: treble `+0.35` (right) ... bass `-0.35` (left), inner voices evenly spaced (3 voices: `+0.35 / 0.0 / -0.35`) |
+| S1, one body with 2+ actuators | by the body's order: the first `+0.35` (right) ... the last, the foundation, `-0.35` (left), the parts between evenly spaced (3 parts: `+0.35 / 0.0 / -0.35`) |
 | S1, one body with one actuator | every voice `0.0` |
-| S2, two | upper body `-0.5` (left), lower `+0.5` (right) |
-| S3, three | the two upper `-0.5` / `+0.5` (the higher left), the lowest (the bass) `0.0` |
-| four or more | refused: no rule defined yet |
+| S2, two | the first body in formation order `-0.5` (left), the second `+0.5` (right) |
+| S3, three | the first two `-0.5` / `+0.5`, the third -- the last part's body, the foundation's -- `0.0` |
+| four or more | refused: no rule defined yet (`nvoice_parts.md` §8.1 designs one, owed at R4) |
+
+The pans are the same values the pre-K9b register-and-instrument grouping gave every shipped consort: a
+keyboard body's order is its register order, and each shipped consort's bodies run top to bottom in formation
+order with the foundation's last.
 
 In a consort of several bodies every voice of a body takes the body's position (the hands of
 `flute_harpsichord` both sit at `+0.5`).
 
 **Left-hand seat** (`src/mix/consort_keyboard_seat.py`), rule **K**: a keyboard body of two or more voices
-(the class S1's register spread applies to) seats its bass -- the body's lowest register seat, the
-foundation part its consort row puts on the left hand -- `keyboard_bass_seat_db` under its other voices. That value is
+(the class S1's spread applies to) seats its bass -- the LAST sounding part of the body's order (K9b), the
+foundation part its consort row puts on the left hand, never a register read -- `keyboard_bass_seat_db` under its other voices. That value is
 **`0.0` since 2026-09-18** (operator's ear), so the rule seats every hand of a keyboard body at
 `0 dB` and the DUCK carries the whole hand balance: whichever hand leads sits at unity, the other
 `depth_db` under (§4.3). It held `-3 dB` until then, which double-counted the duck once the duck
@@ -609,7 +618,7 @@ solo (single-actuator) bodies:
   a mix declaring none keeps its mix. The declaration is render data, beside the mix it lightens, not in
   the compose-side instrument file (A005).
 - **B2** every keyboard voice's level is its seat (rule K) plus `accompanying_keyboard_db` (data,
-  **-6 dB**): right hand `0 -> -6`, left hand `-3 -> -9`. Since 2026-09-18 that seat is the WHOLE
+  **-6 dB**): both hands `0 -> -6` (the left hand went `-3 -> -9` while rule K's seat was `-3`). Since 2026-09-18 that seat is the WHOLE
   relief while a soloist leads — §4.3's `min` sees the hand is already further back than the duck
   depth and leaves its ride flat, where it used to stack a second `-3` to `-9 / -12`.
 - **B3** every solo voice's duck is false (§4.1).

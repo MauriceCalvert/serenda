@@ -256,12 +256,19 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   `pair_default` callers' verdicts unchanged on their existing tests (`certify`, `certify_slice`,
   `episode_exchange`, `entry_planner`, `weave_gate`, the subject statement gate); `tools/bob_sheet_test.py`; the
   staff layout and stereo tests; the five periodic machinery tests.
-- **Calibration first:** the four new kinds on Bach through the census part map (design §5.4), before their tier.
+- **Calibration first:** the new kinds on Bach through the census part map (design §5.4), before their tier (the two
+  note-read kinds at K9d; the plan-versus-surface pair moved to T1, design §10.6 item 102).
 
 - **K9a as built (2026-09-29):** the required `check_piece` pair input (`checker/pair_scope`: the formation's scope at the
   final gate, `PAIR_DEFAULT` for the scoring-free callers); the crossing order by body order; names and the legend from
   labels; the thematic lead from `lead_part`; staff homes by body order (`output/part_staff.py`); A27 deleted. Q1
   identical; witness 0. Decisions: design S10.6 items 84-96. **Next: K9b** (performance), **K9c** (new outputs).
+- **K9b as built (2026-09-29):** stereo, the keyboard seat and the balance by `PartSpec.body` in formation order;
+  the humaniser's melody a STYLE selector (`melody: first_in_order`) resolved on the formation by the caller; the
+  default humanise profile from `_defaults.yaml`'s rows (`HUMANISATION_DEFAULT_STYLE`; with no consort an explicit
+  "instrument/style" stays verbatim); the test builders name no instrument (M011 allow-list down to two, K10). Q1
+  identical; witness 0. Decisions: design S10.6 items 97-101. **Next: K9c** (the `.formation` sidecar and
+  `tools/bob_sheet.py`), **K9d** (`part_fusion`, `part_collision`, calibrated on Bach first).
 
 ### K10 Imitative path by part, restated · W Weave by part, restated
 - **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the
@@ -287,7 +294,9 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 ### T1 · T2 · T3 · KB3 · O · R4 · KB4
 - As the design's rows. **T1 is designed at its start** (the `cross` mechanism under design §12 item 16's three
   constraints, the per-station role plan, the woven homes' draw before the subject draw and the arch gate's
-  two-end rule, the `PresenceRest`); its dark census over trio seeds 1-24 comes before any trio compose. **KB3**
+  two-end rule, the `PresenceRest`); its dark census over trio seeds 1-24 comes before any trio compose. T1 also
+  builds design §5.4's two plan-versus-surface checker kinds, `unmarked_handoff` and `part_never_leads`, with the
+  planned marks and the `turns.every_part: hard` policy they read (moved from K9, design §10.6 item 102). **KB3**
   writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
   `keyboard_3.yaml`. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
   at its strict 79, preregistration and topic) before promoting `keyboard_4v`.

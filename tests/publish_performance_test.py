@@ -95,7 +95,7 @@ def check_publish_composes_with_no_target_by_default(monkeypatch: pytest.MonkeyP
     """The default is the pre-#0488 path unchanged: no target, the default profile."""
     seen: dict = _composed_kwargs(monkeypatch)
     assert seen["target"] is None
-    assert seen["humanise_profile"] == publish.HUMANISATION_DEFAULT_PROFILE
+    assert seen["humanise_profile"] == publish.HUMANISATION_DEFAULT_STYLE
 
 
 def check_publish_composes_through_the_named_target(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -59,8 +59,8 @@
    },
    {
     "name": "--humanise INSTRUMENT/STYLE",
-    "gloss": "Humanisation profile for the performance .human.mid (default harpsichord/baroque); the .note stays mechanical. With a consort bound, the INSTRUMENT is derived from the consort and only the STYLE is read.",
-    "detail": "Must be 'instrument/style'; loaded via humanisation.load_profile; mutually exclusive with --mechanical."
+    "gloss": "Humanisation profile for the performance .human.mid (default harpsichord/baroque, built from the default binding's rows); the .note stays mechanical. With a consort bound, the INSTRUMENT is derived from the consort and only the STYLE is read. With none, an explicit instrument/style is taken verbatim and a bare style takes the default binding's instrument.",
+    "detail": "'instrument/style' or a bare 'style'; each part's instrument is its binding row's profile (a consort's, or the default binding's in data/formations/_defaults.yaml, the parts core's K9b); the default is common.formation_binding.default_humanise_profile(); loaded via humanisation.load_profile; mutually exclusive with --mechanical."
    },
    {
     "name": "--idiom",

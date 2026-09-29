@@ -4,7 +4,10 @@ One **humanisation style** per file: `<style>.yaml` is the shared MANNERS of a p
 the expressive shaping and articulation every instrument in that style takes on, independent of
 any one instrument's own dynamic window. Two exist: `baroque` (restrained rubato, clear metric
 hierarchy, crisp detache, notes inegales) and `cantabile` (a strong phrase envelope and singing
-melody for the bowed & blown lines). A render names one with `--humanise <instrument>/<style>`.
+melody for the bowed & blown lines). A render names one with `--humanise <instrument>/<style>` (or a
+bare `<style>`): the instrument each part is humanised as is its binding row's `profile:`, a consort's or the
+default binding's (`data/formations/_defaults.yaml`); only with no consort is an explicit instrument taken
+verbatim (the parts core's K9b).
 
 Loaded by `src/humanisation/profile.py` (`load_profile(instrument, style)`), which MERGES the
 `data/humanisation/instruments/<instrument>.yaml` physical profile with this style file: **style
@@ -13,7 +16,7 @@ carries only the keys it wants to impose on top of the instrument -- the manners
 performance shares (rubato arc, metric accent, gate character) -- and leaves the instrument's own
 dynamic window / timing untouched by omitting those keys.
 
-The schema is EXACTLY the same as `data/humanisation/instruments/` -- the same `timing`,
+Apart from `melody:` (below), the schema is EXACTLY the same as `data/humanisation/instruments/` -- the same `timing`,
 `dynamics`, `articulation` spans and `enabled_models`, with the same types and the same built-in
 defaults. **See `../instruments/_readme.md` for the full key-by-key reference.** A style simply
 sets a subset. In practice a style leans on:
@@ -28,3 +31,11 @@ sets a subset. In practice a style leans on:
 
 Any key a style omits keeps the merged-in instrument value (or, if neither sets it, the built-in
 default). A style may also set `enabled_models`, but neither current style does.
+
+**One key is the style's alone and REQUIRED: `melody:`**, the part the analysis treats as the tune (it sings
+legato, leads, is brought forward in the balance). It is an OWNER SELECTOR -- `first_in_order` (the formation's
+first part) or `foundation` -- resolved on the piece's formation by the caller, never a voice number
+(docs/Tier3_Design/nvoice_parts.md S8.1; the parts core's K9b). Both shipped styles state `first_in_order`, the
+part the humaniser has always sung (voice 0). One part sings for the whole ensemble, so the key lives here and
+nowhere else: `load_profile` refuses a style that omits it, a value outside the selectors, and an instrument file
+that states it.

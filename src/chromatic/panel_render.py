@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
+from common.domain_formation import Formation
 from realizer.realize_authored import render_authored_arpeggio_span
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
@@ -153,6 +154,7 @@ def _humanised_events(
     profile_spec: str,
     intensity: float,
     total: Fraction,
+    formation: Formation,
 ) -> list[_Event]:
     instrument, _, style = profile_spec.partition("/")
     assert instrument and style, f"profile must be 'instrument/style', got {profile_spec!r}"
@@ -172,6 +174,7 @@ def _humanised_events(
         phrases=_phrases(specs=specs, total=total, bl=bar_length),
         thematic_spans=(),
         intensity=intensity,
+        melody=formation.select(profile.melody),
     )
     return [
         _Event(onset=p.onset, duration=p.duration, pitch=p.pitch,
@@ -253,7 +256,7 @@ def write_panel(
         mid_events = _humanised_events(
             notes=notes, specs=specs, bar_length=bar_length, metre=metre,
             tempo_bpm=tempo_bpm, profile_spec=humanise_profile,
-            intensity=humanise_intensity, total=total,
+            intensity=humanise_intensity, total=total, formation=scoring.formation,
         )
 
     output_dir.mkdir(parents=True, exist_ok=True)

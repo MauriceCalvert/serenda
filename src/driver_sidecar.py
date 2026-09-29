@@ -12,12 +12,14 @@ from fractions import Fraction
 
 from checker.piece_checker import PieceSpan
 from common.domain import FormalPlan, Note
+from common.domain_formation import Formation
 from driver_scoring import HumaniseSpec
 from humanisation import HumanisationProfile, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
+from humanisation.voice_profiles import melody_selector
 from exordium.exordium_writer import _Event
 from midi.subject_writer import VOICE_VELOCITIES
 from driver_spans import _phrase_bounds
@@ -169,6 +171,7 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int]:
 def humanise_events_and_labels_from_sidecar(
     sidecar: dict, intensity: float,
     *,
+    formation: Formation,
     humaniser: Humaniser = REAL_HUMANISER,
 ) -> tuple[list[_Event], dict[int, dict[int, str]]]:
     """Re-run the humanisation pass from a persisted sidecar at the given
@@ -179,7 +182,13 @@ def humanise_events_and_labels_from_sidecar(
     The labels (and, in compose, the dynamic curve) are recomputed here rather
     than stored in the sidecar JSON, because they depend on the replay
     intensity -- a statically stored curve would be wrong at any other slider
-    position. A per-voice "profile" humanises each voice through its own instrument."""
+    position. A per-voice "profile" humanises each voice through its own instrument.
+    The part that sings is the style's `melody:` selector resolved on *formation*, the
+    piece's (docs/Tier3_Design/nvoice_parts.md S8.1; the parts core's K9b): the sidecar
+    records the performance, the formation who plays it."""
+    assert isinstance(formation, Formation), (
+        f"the humanise replay resolves the melody part on the piece's formation, got {formation!r}; "
+        f"pass the scoring's formation (a scoring built by `scoring_from_formation` carries one)")
     profile: HumanisationProfile | dict[int, HumanisationProfile] = _sidecar_profile(
         sidecar["profile"])
     notes: list[_SidecarNote] = [
@@ -207,6 +216,7 @@ def humanise_events_and_labels_from_sidecar(
         phrases=phrases,
         thematic_spans=thematic,
         intensity=intensity,
+        melody=formation.select(melody_selector(profile)),
     )
     events: list[_Event] = [
         _Event(
@@ -221,12 +231,13 @@ def humanise_events_and_labels_from_sidecar(
 def humanise_events_from_sidecar(
     sidecar: dict, intensity: float,
     *,
+    formation: Formation,
     humaniser: Humaniser = REAL_HUMANISER,
 ) -> list[_Event]:
     """The events-only sidecar replay (back-compat for the lab and tests). See
     `humanise_events_and_labels_from_sidecar`."""
     events, _labels = humanise_events_and_labels_from_sidecar(
-        sidecar=sidecar, intensity=intensity, humaniser=humaniser)
+        sidecar=sidecar, intensity=intensity, formation=formation, humaniser=humaniser)
     return events
 
 

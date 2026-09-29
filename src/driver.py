@@ -25,7 +25,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from common.constants import CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
+from common.constants import CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS
 from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
@@ -167,7 +167,7 @@ def compose(
     tempo_bpm: int | None = None,
     total_bars: int | None = None,
     trace: bool = True,
-    humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
+    humanise_profile: str | None = HUMANISATION_DEFAULT_STYLE,
     target: RenderTarget | None = None,
     *,
     note_writer: NoteWriter = NOTE_WRITER,
@@ -189,8 +189,10 @@ def compose(
     render -- mechanical timing, the engraved surface with its composed
     ornament signs sounded (deterministic trill realisation), no
     performance shaping. `X.human.mid` is the PERFORMANCE render --
-    `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
-    shapes it, and the target dialect and consort mix ride it. The
+    `humanise_profile` (a style, e.g. "baroque", or an "instrument/style" whose
+    instrument half is not read: each part is humanised as its binding row's
+    `profile:`, a consort's or the default binding's) shapes it, and the
+    target dialect and consort mix ride it. The
     composition notes, the .note file, the checker and the scorer all keep
     the mechanical, SIGNED surface. Pass `humanise_profile=None` to skip
     the performance render.
@@ -231,9 +233,9 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    # The consort resolution also DERIVES the effective humanise profile from the consort's
-    # own instrument (operator ruling 2026-08-24), so `--consort organ` humanises as organ
-    # with no matching --humanise; a non-consort piece keeps humanise_profile verbatim.
+    # The binding resolution also DERIVES the effective humanise profile from its rows'
+    # `profile:` (operator ruling 2026-08-24; the default binding's too since K9b), so
+    # `--consort organ` humanises as organ with no matching --humanise.
     scoring, consort_mix, humanise_spec = _resolve_scoring(
         brief=brief, humanise_profile=humanise_profile,
     )

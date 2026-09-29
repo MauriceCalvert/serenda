@@ -41,7 +41,14 @@ parts, the organ trio, the four-recorder consort) arrive with their stages. The 
 the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the
 header gloss, the D.solo trace leaf and the generated trace legend; nvoice_parts.md §10.6 items 87, 94).
 
-`_defaults.yaml` is the default binding of a genre that names no consort (§2.1).
+`_defaults.yaml` is the default binding of a genre that names no consort (§2.1): `no_consort: {instrument,
+formation, rows}`, each row exactly `{part, actuator, profile}`. `profile` is the humanise INSTRUMENT the part is
+performed as (a `data/humanisation/instruments/` stem, refused if no file), stated as a consort row states it
+(the parts core's K9b, nvoice_parts.md §9.3). It is the binding's render half, read apart from the planner half
+(`common.formation_binding.load_default_profiles` vs `load_default_binding`, A005): a bare `--humanise` style
+takes its instrument from these rows, the tools' `--humanise` default is built from them
+(`default_humanise_profile`), and an explicit `instrument/style` stays the caller's, verbatim. A single "instrument/style"
+spec names one instrument, so `default_humanise_profile` refuses rows that name different profiles.
 
 **Keys** (every one required unless marked): `schema: formation`, `name` (= the file stem), `why`, `parts`
 (each `{name, body, function: line | foundation, band: body | own, label, home}`), `bodies` (each `{order,

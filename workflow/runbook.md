@@ -208,7 +208,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   on a different instrument body (`organ`, `recorder_duo`, …). It supersedes
   instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
   humanisation follows automatically: the consort is who plays, so the humanise **instrument**
-  is derived from it (operator ruling 2026-08-24) — `--humanise`, if given, only picks the
+  is derived from its rows' `profile:` (operator ruling 2026-08-24) — `--humanise`, if given, only picks the
   **style** (`baroque`/`cantabile`); no `--humanise` is needed. A consort whose voices name
   different profiles humanises each voice through its own (per-voice humanisation, 2026-09-15);
   their tempo terms must agree, or the compose throws naming them. A consort may also bind a
@@ -266,7 +266,11 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   removes only the `.rpp`, so the `.human.mid` stays for a re-render without recomposing.
 - `--mechanical` disables the humanisation pass → **no `.human.mid`** (so `--render` is
   refused beside it).
-- `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`).
+- `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`, built from the
+  default binding's rows' `profile:` in `data/formations/_defaults.yaml` under the style `baroque`;
+  the parts core's K9b). Under a consort only its STYLE is read (above). With no consort an explicit
+  `INSTRUMENT/STYLE` is taken verbatim, and a bare `STYLE` takes its instrument from the default
+  binding's rows.
 - Exit code is a STATUS, never the fault count — see the bullet above (#0287).
 
 #### The LEAN census recipe (a before/after sweep, notes only)

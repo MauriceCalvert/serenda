@@ -35,7 +35,7 @@ def _run(humaniser: object, intensity: float = 0.8) -> tuple[list[HumanisedNote]
     return humaniser.humanise_with_labels(
         notes=_NOTES, base_velocity=_BASE, profile=a_profile(), metre=(4, 4),
         tempo_bpm=100, bar_length=Fraction(1), phrases=_PHRASES,
-        intensity=intensity,
+        intensity=intensity, melody=0,
     )
 
 
@@ -75,7 +75,7 @@ class _MisWiredHumaniser:
 
     def humanise_with_labels(
         self, notes, base_velocity, profile, metre, tempo_bpm, bar_length,
-        phrases, thematic_spans=(), intensity=0.5,
+        phrases, thematic_spans=(), intensity=0.5, *, melody,
     ) -> tuple[list[HumanisedNote], dict]:
         performed: list[HumanisedNote] = [
             HumanisedNote(
