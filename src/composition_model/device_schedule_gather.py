@@ -78,12 +78,14 @@ def deploy_pre_cadence_gather(*, devices: list[str], brief: ResolvedBrief) -> li
     *devices* unchanged when the gather does not apply (returns a new list, never mutates).
 
     Declined when: the texture does not close on the gather; there is no terminal ``D.close`` to gather
-    into (the walk must end on the cadence); the device immediately before the close is
+    into (the walk must end on the cadence); the body before the close is ONE device, which the gather
+    would replace whole and leave the piece no running figure (a walk of ``D.trade, D.close``:
+    toccata_prelude A/64 refused "no spun span"); the device immediately before the close is
     unreplaceable (a key step, an existing pedal, or the close itself -- a one-device walk); or the
     per-seed ~14% deploy draw does not select this piece (the gather is deployable, not mandatory)."""
     if not _gathers(brief=brief):
         return devices
-    if len(devices) < 2 or devices[-1] != _CLOSE:
+    if len(devices) < 3 or devices[-1] != _CLOSE:
         return devices
     if devices[-2] in _GATHER_UNREPLACEABLE:
         return devices

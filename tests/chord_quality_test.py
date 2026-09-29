@@ -81,13 +81,39 @@ def _slot(*, start: int, root_pc: int, quality: str, function: str,
 
 # --- Q3: no two adjacent slots share a quality --------------------------------------
 
+def _all_drawn(grid: HarmonicGrid) -> frozenset[int]:
+    """Every slot drew its quality -- Q3's full scope, the reading every hand-built grid below is judged in."""
+    return frozenset(range(len(grid.slots)))
+
+
+def check_q3_ignores_a_pair_neither_slot_drew() -> None:
+    """Two AUTHORED majors across a key seam -- V of A minor (E major) then V of D (A major), both forced
+    dominants -- are no draw collision: Q3 governs the draw (toccata_prelude A/38, G/54 refused on it)."""
+    grid = HarmonicGrid(slots=(
+        _slot(start=0, root_pc=4, quality="major", function="D", numeral="V"),
+        _slot(start=1, root_pc=9, quality="major", function="D", numeral="V"),
+    ))
+    assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=frozenset()) == []
+
+
+def check_q3_authored_exemption_needs_both_slots_authored() -> None:
+    """THE REJECT FIXTURE for the authored-pair exemption: the same two majors where EITHER slot drew are a
+    repeat the draw should have avoided, and still refused."""
+    grid = HarmonicGrid(slots=(
+        _slot(start=0, root_pc=4, quality="major", function="D", numeral="V"),
+        _slot(start=1, root_pc=9, quality="major", function="D", numeral="V"),
+    ))
+    for drawn in (frozenset({0}), frozenset({1}), frozenset({0, 1})):
+        assert len(quality_invariants.check_no_repeated_quality(grid=grid, drawn=drawn)) == 1, drawn
+
+
 def check_q3_rejects_a_repeated_quality() -> None:
     """THE REJECT FIXTURE: a hand-built grid with dom7 -> dom7, which it must refuse."""
     grid = HarmonicGrid(slots=(
         _slot(start=0, root_pc=7, quality="dom7", function="D"),
         _slot(start=1, root_pc=2, quality="dom7", function="D"),
     ))
-    violations = quality_invariants.check_no_repeated_quality(grid=grid)
+    violations = quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid))
     assert len(violations) == 1, f"dom7 -> dom7 must be refused, got {violations}"
     assert "dom7" in violations[0]
 
@@ -100,7 +126,7 @@ def check_q3_passes_an_alternating_grid() -> None:
         _slot(start=1, root_pc=0, quality="major", function="T"),
         _slot(start=2, root_pc=2, quality="minor7", function="PD"),
     ))
-    assert quality_invariants.check_no_repeated_quality(grid=grid) == []
+    assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid)) == []
 
 
 def check_q3_ignores_a_chord_matching_no_template() -> None:
@@ -111,7 +137,7 @@ def check_q3_ignores_a_chord_matching_no_template() -> None:
         raised_natural_pcs=frozenset(), is_dominant_prep=False,
     )
     grid = HarmonicGrid(slots=(odd, odd))
-    assert quality_invariants.check_no_repeated_quality(grid=grid) == []
+    assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid)) == []
 
 
 # --- Q2: no minor-flavoured quality under dominant function -------------------------
@@ -396,7 +422,7 @@ def check_q3_ignores_a_prolongation() -> None:
         held,
         _slot(start=1, root_pc=7, quality="major", function="D"),
     ))
-    assert quality_invariants.check_no_repeated_quality(grid=grid) == []
+    assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid)) == []
 
 
 def check_q3_still_rejects_a_repeat_on_a_CHANGED_chord() -> None:
@@ -407,7 +433,7 @@ def check_q3_still_rejects_a_repeat_on_a_CHANGED_chord() -> None:
         _slot(start=0, root_pc=7, quality="major", function="D"),
         _slot(start=1, root_pc=0, quality="major", function="T"),
     ))
-    assert len(quality_invariants.check_no_repeated_quality(grid=grid)) == 1
+    assert len(quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid))) == 1
 
 
 def check_q3_ignores_an_applied_dominant_resolution() -> None:
@@ -420,7 +446,7 @@ def check_q3_ignores_an_applied_dominant_resolution() -> None:
         _slot(start=0, root_pc=2, quality="major", function="D", numeral="V/V"),
         _slot(start=1, root_pc=7, quality="major", function="D", numeral="V"),
     ))
-    assert quality_invariants.check_no_repeated_quality(grid=grid) == []
+    assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid)) == []
 
 
 def check_q3_applied_exemption_is_not_a_loophole() -> None:
@@ -431,4 +457,4 @@ def check_q3_applied_exemption_is_not_a_loophole() -> None:
         _slot(start=0, root_pc=7, quality="major", function="D", numeral="V"),
         _slot(start=1, root_pc=0, quality="major", function="T", numeral="I"),
     ))
-    assert len(quality_invariants.check_no_repeated_quality(grid=grid)) == 1
+    assert len(quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid))) == 1

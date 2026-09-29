@@ -91,6 +91,7 @@ from planner.harmonic_planner_windows import entry_protos
 from planner.harmonic_planner_proto import Proto, _bar_window
 from planner.harmonic_planner_resolve import QualityContext, resolve_protos
 from planner.seam_grade_draw import SeamGrades
+from planner.quality_drawn_slots import drawn_slots
 from planner.quality_invariants import validate_quality_invariants
 from planner.key_planner import key_at_bar
 from theory.metre import bar_length
@@ -359,6 +360,6 @@ def plan_harmonic_grid(
         # Only a DRAWN grid: an undrawn one takes each degree's single diatonic triad, so
         # consecutive tonic slots legitimately repeat `major` and Q3 would fail on every
         # genre that has not adopted S18 (quality_invariants' own docstring).
-        validate_quality_invariants(grid=grid)
+        validate_quality_invariants(grid=grid, drawn=drawn_slots(protos=protos))
     _logger.debug("harmonic grid: %d slots over %d bars", len(slots), total_bars)
     return grid

@@ -22,7 +22,7 @@ import random
 from common.domain import HarmonicSlot
 from planner.harmonic_planner_functions import _load_function_table
 from planner.harmonic_planner_proto import Proto
-from planner.quality_draw import draw_quality
+from planner.quality_draw import draw_quality, draws_quality
 from planner.quality_table import QualityTable
 from theory.chord_spelling import quality_pcs
 from theory.locally_complete import unstatable_members
@@ -295,16 +295,16 @@ def resolve_protos(
         )
         # The two dominant branches keep their B2 major triad and do not draw; they still
         # set `previous`, so Q3 alternates ACROSS them rather than resetting at each one.
-        is_diatonic: bool = p.secondary_target is None and not force
         # The Picardy tonic is a FIXED major triad (like the forced dominant): it does
         # not draw its quality, so the raised third survives the S18 draw.
-        if quality is not None and is_diatonic and not p.picardy_third:
+        draws: bool = draws_quality(proto=p, force=force)
+        if quality is not None and draws:
             chord, previous, root_pc = _drawn_chord(
                 proto=p, root_pc=root_pc, function=function, previous=previous,
                 forbid=_next_authored_quality(protos=protos, i=i, table=table),
                 quality=quality,
             )
-        if quality is not None and (not is_diatonic or p.picardy_third):
+        if quality is not None and not draws:
             previous = _DOMINANT_BRANCH_QUALITY
         # WHICH naturals this chord raises. ONE reader for every branch (#0360): internal
         # spelling is sharp-only, so a non-diatonic pc is a raised natural and the direction

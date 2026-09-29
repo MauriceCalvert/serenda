@@ -168,10 +168,19 @@ def _is_applied_dominant_pair(before: HarmonicSlot, after: HarmonicSlot) -> bool
     return "/" in before.numeral or "/" in after.numeral
 
 
-def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
+def _is_authored_pair(*, index: int, drawn: frozenset[int]) -> bool:
+    """True when NEITHER slot of the pair at *index* drew its quality (`quality_drawn_slots.drawn_slots`): two
+    authored majors -- the forced dominant of one key beside the forced dominant of the next across a key seam, V of
+    A minor then V of D -- that no draw chose, so the draw's no-repeat preference has nothing to govern
+    (toccata_prelude A/38, G/54). The applied-dominant pair is the case whose numerals show it."""
+    return index not in drawn and index + 1 not in drawn
+
+
+def check_no_repeated_quality(*, grid: HarmonicGrid, drawn: frozenset[int]) -> list[str]:
     """Q3: no two adjacent slots share a quality ACROSS A CHORD CHANGE.
 
-    Three exclusions, all of which are the rule being stated precisely rather than
+    *drawn* is the set of slot indices whose quality the S18 draw chose (`quality_drawn_slots.drawn_slots`).
+    Five exclusions, all of which are the rule being stated precisely rather than
     loopholes in it:
 
       * a slot whose chord matches no template -- an unnameable chord has no quality to
@@ -186,6 +195,7 @@ def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
       * an LC-FORCED repeat (`_is_lc_forced`) -- a slot whose locally-complete palette leaves
         no non-repeating quality, so Q3 yields rather than dead-ends (quality_layering.md
         Phase A). The mirror of the applied-dominant case: a repeat the draw could not avoid.
+      * an AUTHORED pair (`_is_authored_pair`) -- neither slot drew, so no draw collided.
     """
     slots: tuple[HarmonicSlot, ...] = grid.slots
     return [
@@ -200,13 +210,14 @@ def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
         and not _is_prolongation(slots[i], slots[i + 1])
         and not _is_applied_dominant_pair(slots[i], slots[i + 1])
         and not _is_lc_forced(slots, i)
+        and not _is_authored_pair(index=i, drawn=drawn)
     ]
 
 
-def validate_quality_invariants(*, grid: HarmonicGrid) -> None:
-    """Both rules over a DRAWN grid; throws naming every violation at once."""
+def validate_quality_invariants(*, grid: HarmonicGrid, drawn: frozenset[int]) -> None:
+    """Both rules over a DRAWN grid (*drawn*: the slots that drew, Q3's scope); throws naming every violation."""
     violations: list[str] = (
-        check_dominant_quality(grid=grid) + check_no_repeated_quality(grid=grid)
+        check_dominant_quality(grid=grid) + check_no_repeated_quality(grid=grid, drawn=drawn)
     )
     assert not violations, (
         f"{len(violations)} chord-quality invariant violation(s) in the drawn grid:\n  "

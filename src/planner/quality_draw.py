@@ -32,6 +32,7 @@ from common.constants_planner_axes import (
     HULL_BLEND_K, SEED_AXIS_QUALITY_PROFILE_SALT,
 )
 from axis_draw.axis_streams import axis_rng
+from planner.harmonic_planner_proto import Proto
 from planner.quality_table import MovementProfile, QualityTable
 from theory.chord_spelling import SEVENTH_QUALITIES
 from theory.locally_complete import locally_complete_qualities
@@ -110,6 +111,14 @@ def _tilted_weights(*, row: dict[str, float], profile: dict[str, float],
         for quality in table.qualities
         if table.marginal[quality] > 0.0
     }
+
+
+def draws_quality(*, proto: Proto, force: bool) -> bool:
+    """Whether a slot DRAWS its quality (S18): the diatonic branch alone. A forced dominant (*force*,
+    `harmonic_planner_resolve._should_force_dominant`) and a secondary dominant keep the B2 major triad and a
+    Picardy tonic its raised third -- authored, never drawn -- so Q3, which governs the draw, never governs a
+    pair of them (`quality_invariants.check_no_repeated_quality`)."""
+    return proto.secondary_target is None and not force and not proto.picardy_third
 
 
 def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
