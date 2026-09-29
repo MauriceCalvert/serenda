@@ -544,7 +544,7 @@ the first need.
   outline) but a sharp key touching no 1006/1 landmark; **Q16** the close's leaps are built and predicted
   (V3 owns them; the witnessed repair is a run from the pedal note, 1007/1 37–39, 1008/1 43–44); the
   design is finalised without further critique rounds and built.
-- **Still owed:** Q6 (law M011), Q8 (N-voice), Q9 (budget).
+- **Ruled since (the 2026-09-28 owed-questions sweep):** Q6 -- *"yes, add M011"*, law M011 in `laws.md` (text ratified 2026-09-29); Q8 (N-voice) and Q9 (budget) recorded MOOT. Nothing from §10 is owed.
 
 **RULED 2026-09-24** (after hearing the four V1 renders, `d:\downloads\serenda\OURS_violin_v1\` (folder since cleared;
 recompose the six seeds on master to reproduce them, byte-identical)): V1 is
@@ -616,7 +616,7 @@ Changes since revision 3:
 | **goal-2026-09-23** (the `/goal` delegation) | *"make sensible decisions yourself"*: the records the build extended past Q15's three quoted values -- `anchors.pin_opening`, `pin.degrees`, `pin.near` (with the departure's free-bass entry), `other`, `refit.other` -- each `door: provisional, ruled: goal-2026-09-23`, retired at V2 by the passage tables (decision (D-c), §11.15). Since the cello rewrite's commit 5 it also tags the records restated there with V1's values -- `dominant`, `spacing`, `departure_bass` -- and `lengths.departure` (§11.16) | §11.4, §11.7, §11.16 |
 | **V1 release** (2026-09-24) | *"all 4 are astounding. commit,merge,ff.prune all"*: the operator's ear releases V1 over the unmet §11.13 rule; it ratifies the sound of the four pieces, not the rule files' records | §11.15 |
 
-Q6–Q9 are owed and are not assumed.
+Q7 is ruled (2026-09-23, above); Q6 was ruled 2026-09-28 (M011, `laws.md`); Q8 and Q9 were recorded MOOT 2026-09-28.
 
 **The loader refuses:**
 - a one-witness value without `door:` and `ruled: <id>`;
