@@ -149,8 +149,10 @@ set `answer_key_path = None`.
 2. **The close.** When the Form closes on a retrieved Bach final --
    `model.final_running_subdivision(rhythmic_archetype, continuous_flow, base_subdivision)` is not
    None -- only the metres whose final can be drawn remain:
-   `cadence.final_coverage.final_drawable(mode, metre, subdivision, voice_count)`, which reads the
-   draw's own walk. The mode is the home key's (`key_planner.is_major`), the voice count the genre's.
+   `cadence.final_coverage.final_drawable(mode, metre, subdivision, voice_count, authentic_frame)`,
+   which reads the draw's own walk. The mode is the home key's (`key_planner.is_major`), the voice count
+   the genre's, and `authentic_frame` the Form's (`model.final_frame_authentic()`: whether a two-voice
+   close must be a V-I in its own two lines, true for the imitative Form alone).
    These are exactly the inputs `CompositionModel.final_cadence_request` later gives the draw.
 
 An empty palette throws, naming what emptied it -- a declared metre with no final is refused here,

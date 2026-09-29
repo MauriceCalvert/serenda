@@ -389,7 +389,7 @@ def check_draw_never_returns_a_non_arrival_final() -> None:
             try:
                 final = cr.draw_retrieved_final(
                     mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
             except AssertionError:
                 continue  # no landing fit for this slice -- a throw, not a non-arrival draw
             end = bar_length(metre=metre) * final.bars
@@ -401,7 +401,7 @@ def check_draws_a_rooted_octave_major_final() -> None:
     """POSITIVE: a 4/4 major two-voice running draw ends BOTH voices on the tonic."""
     final = cr.draw_retrieved_final(
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
     assert final.bars in (2, 3)
     assert final.hi[-1][2] % 12 == final.source_tonic_pc
     assert final.lo[-1][2] % 12 == final.source_tonic_pc
@@ -411,10 +411,10 @@ def check_draw_is_deterministic() -> None:
     """Same brief + variant -> same final (A005)."""
     a = cr.draw_retrieved_final(
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
     b = cr.draw_retrieved_final(
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
     assert a.bwv == b.bwv and a.lines == b.lines
 
 
@@ -423,7 +423,7 @@ def check_no_fitting_final_throws() -> None:
     with pytest.raises(AssertionError):
         cr.draw_retrieved_final(
             mode="major", metre=(5, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
 
 
 def check_draw_never_returns_offgrid_final() -> None:
@@ -433,7 +433,7 @@ def check_draw_never_returns_offgrid_final() -> None:
     for variant in range(40):
         final = cr.draw_retrieved_final(
             mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
-            tonic_pc=_TONIC_PC, compasses=_compasses(2))
+            tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
         for onset, dur, _m in (*final.hi, *final.lo):
             assert (onset / LEGAL_GRID).denominator == 1, (onset, variant)
             assert (dur / LEGAL_GRID).denominator == 1, (dur, variant)
@@ -508,7 +508,7 @@ def check_three_voice_draw_is_a_real_rooted_full_close() -> None:
     lines whose bass resolves to the tonic with every voice sounding at the close."""
     final = cr.draw_retrieved_final(
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=3,
-            tonic_pc=_TONIC_PC, compasses=_compasses(3))
+            tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     assert len(final.lines) == 3
     assert crv._closes_rooted_triad(final.lines, mode="major", tonic_pc=final.source_tonic_pc)
 
@@ -516,8 +516,8 @@ def check_three_voice_draw_is_a_real_rooted_full_close() -> None:
 def check_three_voice_draw_is_deterministic() -> None:
     a = cr.draw_retrieved_final(
         mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
-            tonic_pc=_TONIC_PC, compasses=_compasses(3))
+            tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     b = cr.draw_retrieved_final(
         mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
-            tonic_pc=_TONIC_PC, compasses=_compasses(3))
+            tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     assert a.bwv == b.bwv and a.lines == b.lines

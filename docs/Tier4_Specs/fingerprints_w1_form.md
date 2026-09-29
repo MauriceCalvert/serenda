@@ -859,6 +859,20 @@ sixteenth off the beat ("the ear loses the barline"). Two further rulings follow
   leaps at bars 4, 8 and 43. The pile fell from his first fault ("twelve bars go nowhere") to a
   medium one (the second wave restates the first's shape in B minor), the lost pulse at 34-36 is
   gone, and he named the travelling and piled strettos among what the notes earn.
+- **The close, fixed 2026-09-29** (not this section's work; recorded here because D/37's fault list
+  lives here). D/37 and A/1005 closed on BWV 604's two-voice reduction, a chorale tune over a pedal
+  with no V-I in its two lines; the imitative Form's close now refuses such a frame
+  (`cadence/finals_clausula.py`, cadence_redesign.md §11 "The authentic frame"), and D/37 closes on
+  BWV 1066's frame: V7-V6-I-IV-V over A2-D2, tonic on the downbeat of bar 47. Blind Bob, fourth read:
+  still NOT FIT, the close now among what the notes earn ("a correct clausula"). His remaining faults,
+  all in bars the close did not move: the tapping episodes (5-12, 21, 28-32, 38-39, a third of the
+  piece), bar 2's countersubject C natural, the B-minor circle (bar 22 = bar 18), and two he named
+  for the first time -- bar 35's left hand leaping in parallel tenths (F#2/A3, E2/G3, C2/E3), and
+  the peroration stretto stalling at bar 44 beats 1-3 on an unprepared B-minor sonority. The same
+  screen's other reads name, in their own bodies: A/1017, both hands syncopating a sixteenth off the
+  beat together at bars 7, 13-14, 22, 33-34 and 37-38 (a delayed module with no voice keeping the
+  beat); A/1005, bar 8's follower doubling the leader at the octave one sixteenth late, and a hollow
+  octave-doubled summit at bars 14 and 38.
 - **The cost, measured**: the eight 1-bar duetto prizes that owe a surplus (`prize_C_42_09`,
   `_C_10_20`, `_C_21_16`, `_Am_2_31`, `_Am_2_53`, `_Am_42_57`, `_Am_70_82`, `_Am_82_02`; 8 of 306)
   already refuse many seeds -- seeds 1005 and 1007 refuse on the old tree and the new alike. Over

@@ -253,6 +253,7 @@ def resolve(
             rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
             base_subdivision=base_subdivision),
         voice_count=genre.voice_count,
+        authentic_frame=genre.model.final_frame_authentic(),
     )
 
     engrave_metre, engrave_solo = _resolve_engrave(merged)

@@ -36,7 +36,7 @@ from planner.peer_rhythm_source import profiled_metres
 
 
 def metre_palette(
-    *, merged: dict, mode: str, final_surface: Fraction | None, voice_count: int,
+    *, merged: dict, mode: str, final_surface: Fraction | None, voice_count: int, authentic_frame: bool,
 ) -> tuple[tuple[int, int], ...]:
     """The metres a piece of this genre, mode and voice count may be drawn in, in pool order.
 
@@ -47,8 +47,9 @@ def metre_palette(
     floor). A genre with no figure pool (a dance) offers its declared metre alone.
 
     Then the CLOSE (module docstring): with a `final_surface`, only metres whose final can be drawn
-    for `mode` at that running note value and `voice_count` remain. Never empty -- an empty palette
-    throws, naming what emptied it."""
+    for `mode` at that running note value and `voice_count` remain -- under the Form's
+    `authentic_frame` (`CompositionModel.final_frame_authentic`), the close's own walk. Never empty
+    -- an empty palette throws, naming what emptied it."""
     declared = merged.get("metre")
     assert (
         isinstance(declared, list)
@@ -80,7 +81,8 @@ def metre_palette(
     closable: tuple[tuple[int, int], ...] = tuple(
         m for m in renderable
         if final_surface is None
-        or final_drawable(mode=mode, metre=m, subdivision=final_surface, voice_count=voice_count))
+        or final_drawable(mode=mode, metre=m, subdivision=final_surface, voice_count=voice_count,
+                          authentic_frame=authentic_frame))
     assert closable, (
         f"no metre this genre can render ({sorted(renderable)}) has a Bach final a {mode} "
         f"{voice_count}-voice piece running at {final_surface} can close on: the close would throw "
@@ -92,7 +94,7 @@ def metre_palette(
 
 def resolve_metre(
     *, merged: dict, brief: dict, seed: int, mode: str, final_surface: Fraction | None,
-    voice_count: int,
+    voice_count: int, authentic_frame: bool,
 ) -> tuple[int, int]:
     """The piece's composing metre: the BRIEF's own metre when it states one, else the seed's
     pick from `metre_palette`.
@@ -113,7 +115,8 @@ def resolve_metre(
     here naming the gap -- never silently replaced by a draw (L021). The CLI's inline
     `--genre` path states no metre, so it keeps the draw untouched."""
     choices: tuple[tuple[int, int], ...] = metre_palette(
-        merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count)
+        merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count,
+        authentic_frame=authentic_frame)
     stated: object = brief.get("metre")
     if stated is None:
         return random.Random(seed + SEED_FORM_METRE_SALT).choice(choices)

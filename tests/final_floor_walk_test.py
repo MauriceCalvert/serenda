@@ -11,6 +11,7 @@ from fractions import Fraction
 import pytest
 
 from cadence.cadence_retrieval import seatable_in
+from cadence.finals_clausula import states_authentic_bass
 from cadence.final_seat import floored_compasses
 from common.constants import CLOSE_ROW_ACTUATOR_VOICES
 from planner.cadence_final_draw import (
@@ -19,10 +20,12 @@ from common.constants_cadence import CADENCE_TEMPLATES_PATH
 
 # The keyboard's two hands, top to bottom, as the checker gates on them (their one body's union).
 _COMPASSES: tuple[tuple[int, int], ...] = ((29, 89), (29, 89))
-# Invention C/1006 under the parked LS11 plan: its body floor 43 left the drawn final no seat.
+# Invention C/1006 under the parked LS11 plan: its body floor 43 left the drawn final no seat. Drawn on the
+# PLAIN frame it drew then (the invention's authentic frame came later, 2026-09-29): these checks are the walk's
+# mechanics, and `check_the_floor_walk_keeps_the_authentic_frame` below holds the walk to the gate.
 _REQUEST: FinalCadenceRequest = FinalCadenceRequest(
     local_key="C", metre=(4, 4), voice_count=2, final_family="authentic",
-    running_subdivision=Fraction(1, 16), seed=1006, compasses=_COMPASSES)
+    running_subdivision=Fraction(1, 16), seed=1006, authentic_frame=False, compasses=_COMPASSES)
 
 
 def _drawn():
@@ -63,3 +66,19 @@ def check_an_n_voice_draw_is_not_floored() -> None:
     drawn = _drawn()
     three = replace(drawn, lines=(*drawn.lines, drawn.lines[-1]), line_source=CLOSE_ROW_ACTUATOR_VOICES)
     assert refloor_final(request=_REQUEST, drawn=three, body_floor=82) is three
+
+
+def check_the_floor_walk_keeps_the_authentic_frame() -> None:
+    """MUST REJECT a floor walk that forgets the Form's gate (`cadence.finals_clausula`): C/1034 draws the
+    same final with the plain frame and the authentic one (BWV 205); above a body floor of 56 the plain
+    walk re-draws BWV 604, which is no V-I in its own two lines, and the authentic walk passes it by."""
+    plain = replace(_REQUEST, seed=1034)
+    gated = replace(plain, authentic_frame=True)
+    drawn = draw_final_cadence(request=gated, templates_path=CADENCE_TEMPLATES_PATH).retrieved
+    assert drawn is not None and drawn == draw_final_cadence(
+        request=plain, templates_path=CADENCE_TEMPLATES_PATH).retrieved
+    forgot = refloor_final(request=plain, drawn=drawn, body_floor=56)
+    assert forgot is not drawn and not states_authentic_bass(
+        forgot.lines[1], tonic_pc=forgot.source_tonic_pc, mode="major"), "the fixture no longer walks onto a non-V-I frame"
+    walked = refloor_final(request=gated, drawn=drawn, body_floor=56)
+    assert walked is not drawn and states_authentic_bass(walked.lines[1], tonic_pc=walked.source_tonic_pc, mode="major")

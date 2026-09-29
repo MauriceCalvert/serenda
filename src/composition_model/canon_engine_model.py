@@ -108,6 +108,11 @@ class CanonEngineModel(ImitativeModel):
         assert brief.canon_spec is not None, "canon_engine genre declares no canon: spec"
         return body_bars_for(brief=brief, spec=brief.canon_spec)
 
+    def final_frame_authentic(self) -> bool:
+        """False: the canons are closed (operator 2026-09-14), and the 2026-09-29 ruling scoped the
+        authentic-frame gate to the invention and the duetto; a canon's close is drawn as before."""
+        return False
+
     def generate_pair(
         self, *, brief, tracer: Tracer, subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
     ) -> GeneratedSubjectPair | None:

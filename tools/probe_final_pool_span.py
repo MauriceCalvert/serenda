@@ -79,7 +79,8 @@ def main(argv: list[str]) -> int:
     print(f"  DREW BWV {drawn.bwv if drawn is not None else '(template)'}, "
           f"body compass width {request.compasses[0][1] - request.compasses[-1][0]}")
     pool = list(outer_frame_finals(mode=mode, metre=request.metre,
-                                   subdivision=request.running_subdivision, variant=0))
+                                   subdivision=request.running_subdivision, variant=0,
+                                   authentic_frame=request.authentic_frame))
     for final in pool:
         print(_row(final=final, request=request, tonic_pc=tonic_pc))
     seatable = [f for f in pool

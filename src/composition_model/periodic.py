@@ -169,6 +169,10 @@ class PeriodicModel(CompositionModel):
         the gait is not a running surface the close must keep, so it never retrieves a gesture."""
         return None
 
+    def final_frame_authentic(self) -> bool:
+        """False: a dance never retrieves a Bach final (above), so no landing frame is drawn to ask."""
+        return False
+
     # --- Seam 2a: spine (binary I->V || V->I, the override) ---------------------
 
     def plan_spine(

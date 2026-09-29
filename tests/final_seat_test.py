@@ -170,7 +170,7 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scor
         for variant in range(0, 24, 5):
             final = cr.draw_retrieved_final(
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
-                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses)
+                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             for note in render_retrieved(
                     spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
                 lo, hi = gate[note.voice]
@@ -202,7 +202,7 @@ def check_every_walk_start_renders(genre: str, scoring) -> None:
         for variant in range(_WALK_STARTS):
             final = cr.draw_retrieved_final(
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
-                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses)
+                voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             if (key, final.bwv) in seen:
                 continue
             seen.add((key, final.bwv))
@@ -222,7 +222,7 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)
         for final in cr.outer_frame_finals(
-                mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0):
+                mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0, authentic_frame=False):
             if not cr.seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses):
                 unseatable.append((key, final.bwv))
     assert unseatable, (
@@ -233,6 +233,6 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
         for variant in range(0, 40, 3):
             drawn = cr.draw_retrieved_final(
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
-                tonic_pc=tonic_pc, compasses=compasses)
+                tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             assert drawn.bwv != bwv or cr.seatable_in(
                 final=drawn, tonic_pc=tonic_pc, compasses=compasses), (key, bwv)

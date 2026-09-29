@@ -324,6 +324,11 @@ class PreludeArchModel(CompositionModel):
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
         return None
 
+    def final_frame_authentic(self) -> bool:
+        """False: a prelude may close over a tonic pedal, and the 2026-09-29 ruling scoped the
+        authentic-frame gate to the invention and the duetto (`cadence.finals_clausula`)."""
+        return False
+
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:

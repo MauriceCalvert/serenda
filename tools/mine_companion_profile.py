@@ -53,6 +53,7 @@ import yaml
 
 from analysis.device.peer_currency_profile import MIN_PROFILE_BARS as PROFILE_FLOOR_BARS  # the one floor, sec 4.6
 from brief.brief_resolver_metre import metre_palette
+from composition_model import get_model
 from driver_scoring import GENRES_DIR
 from planner.peer_rhythm_source import PEER_RHYTHM_REFUSALS_PATH, PEER_RHYTHM_TABLE_PATH
 from planner.peer_rhythm_table import load_peer_rhythm_table
@@ -689,7 +690,8 @@ def main(argv: Sequence[str]) -> int:
     refs = {m: Reference(metre=m, bars=p.bars, rates=tuple(p.rates)) for m, p in table.profiles.items()}
     genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
     palette = {metre_text(n, d)
-               for n, d in metre_palette(merged=genre, mode=PALETTE_MODE, final_surface=None, voice_count=3)}
+               for n, d in metre_palette(merged=genre, mode=PALETTE_MODE, final_surface=None, voice_count=3,
+                                         authentic_frame=get_model(str(genre["form"])).final_frame_authentic())}
     pops = (nc.population("fig13"), nc.population("fig4_solo_clean"), nc.population("prel2fig"), nc.population("trusted4"))
     pieces = {pop.name: nc.load_population(conn, pop) for pop in pops}
     reads = {name: [r for p in ps for r in read_piece(p)] for name, ps in pieces.items()}

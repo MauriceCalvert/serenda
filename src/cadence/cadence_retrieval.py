@@ -66,6 +66,13 @@ a landing voice silent for most of the window leaves a monophonic slice the vert
 final the strata never splice both equal what `_appropriate` already judged, so its verdict and the
 seed->final map cannot move.
 
+AUTHENTIC FRAME (also draw-time, asked by the Form: `authentic_frame`). The pair is a cadence only
+if the cadence did not live in the voices the reduction drops; a Form whose two-voice close must be
+a root-position V-I in its own two lines (the imitative Form's, operator ruling 2026-09-29) walks
+past a frame whose bass never steps from the dominant root to the tonic
+(`finals_clausula.states_authentic_bass`: BWV 604's chorale-prelude close, the organ tonic pedals).
+Like LANDING it leaves the seed->final map stable: only a would-be non-cadence draw is redirected.
+
 No fallback (L030): the skip chooses a different real, appropriate final, never a
 degrade; if NO survivor is stampable and landing (a gap in the vocabulary or the brief),
 that is surfaced by a throw -- never a silent quantise or a stamped-clausula fallback.
@@ -93,6 +100,7 @@ from common.constants import (
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
 from cadence.cadence_line_sources import line_source, row_source
+from cadence.finals_clausula import states_authentic_bass, tonic_triad_pcs
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
 from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
@@ -150,18 +158,6 @@ def _composable_on_grid(lines: tuple) -> bool:
         (onset / LEGAL_GRID).denominator == 1 and (dur / LEGAL_GRID).denominator == 1
         for line in lines for onset, dur, _midi in line
     )
-
-
-# The tonic-triad pitch classes a close may land on, relative to the tonic: root, third and fifth.
-# Minor admits BOTH the natural third (3) and the raised Picardy third (4). The bass is required to
-# be the ROOT separately (a root-position authentic close), so these gate the UPPER voices.
-_MAJOR_TRIAD_PCS: frozenset[int] = frozenset({0, 4, 7})
-_MINOR_TRIAD_PCS: frozenset[int] = frozenset({0, 3, 4, 7})
-
-
-def _triad_pcs(mode: str) -> frozenset[int]:
-    """The tonic-triad pitch classes (relative to the tonic) an upper voice may close on."""
-    return _MAJOR_TRIAD_PCS if mode == "major" else _MINOR_TRIAD_PCS
 
 
 def _appropriate(
@@ -260,7 +256,7 @@ def _closes_on_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
     `_appropriate` already gates the bass (root) and soprano from the stored outer frame; this adds
     the INNER voices, whose finals are known only once the strata are drawn. A no-op for a two-voice
     draw (its two lines are the gated outer frame, both already on the tonic)."""
-    triad: frozenset[int] = _triad_pcs(mode)
+    triad: frozenset[int] = tonic_triad_pcs(mode)
     return all((line[-1][2] - tonic_pc) % 12 in triad for line in lines)  # lawcheck: L028 pc rel tonic
 
 
@@ -289,7 +285,7 @@ def _lands(lines: tuple, *, metre: tuple[int, int], subdivision: Fraction, bars:
 
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool,
 ) -> RetrievedFinal:
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
@@ -299,6 +295,8 @@ def draw_retrieved_final(
     draw, the actuator voices, takes the true per-actuator VOICES of a final, reducing Bach's richer
     closes to the essential N by register (`cadence_retrieval_voices`, a split for M008). Both start at the seeded
     index and walk to the first STAMPABLE, FIT, LANDING, SEATABLE survivor (no fallback, L030).
+    ``authentic_frame`` is the Form's (`CompositionModel.final_frame_authentic`): the landing frame then
+    also walks past a pair that is no V-I in its own two lines (AUTHENTIC FRAME, module docstring).
 
     SEATABLE is the piece-dependent one (#0481): the gesture moves by whole octaves only, so one
     narrower than the compass can still have no placement that fits, and the renderer then has no
@@ -308,7 +306,8 @@ def draw_retrieved_final(
     rather than at the render where it cannot."""
     from cadence.cadence_line_walks import draw_row_final  # function-level: breaks the import cycle
     return draw_row_final(source=line_source(voice_count=voice_count), mode=mode, metre=metre, subdivision=subdivision,
-                      variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses)
+                      variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses,
+                      authentic_frame=authentic_frame)
 
 
 def seatable_in(
@@ -326,18 +325,19 @@ def seatable_in(
 
 def draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool,
 ) -> RetrievedFinal:
     """The two-voice outer-frame draw: the first SEATABLE final of the seeded walk
     (`outer_frame_finals`). The frame moves as ONE body, so its two lines must fit their compasses
     under a SHARED shift (#0481)."""
     drawn: RetrievedFinal | None = next(
         (f for f in outer_frame_finals(
-            mode=mode, metre=metre, subdivision=subdivision, variant=variant)
+            mode=mode, metre=metre, subdivision=subdivision, variant=variant, authentic_frame=authentic_frame)
          if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses)), None)
     assert drawn is not None, (
         f"no appropriate, STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} "
-        f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface: none closes a body in that "
+        f"metre={metre[0]}/{metre[1]} at a running {subdivision} surface"
+        f"{' whose own two lines state a V-I (authentic_frame)' if authentic_frame else ''}: none closes a body in that "
         f"currency with the motion reaching its close, or every one carries sub-1/32 ornament detail, "
         f"collapses to a unison run / an unplayable leap, runs through the barline, or has no distinct "
         f"landing pair. The brief resolver offers only metres final_coverage.final_drawable admits, so "
@@ -359,13 +359,14 @@ def _outer_frame_pool(*, mode: str, metre: tuple[int, int], subdivision: Fractio
 
 
 def outer_frame_finals(
-    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, authentic_frame: bool,
 ) -> Iterator[RetrievedFinal]:
     """Every STAMPABLE, FIT, LANDING two-voice final -- the landing voices (soprano, bass) of an
     appropriate final (#0394) -- in the seeded walk order: from the pool index ``variant`` selects,
     round the whole pool once. The walk passes over a final with no two-voice pair to read (A
-    TWO-VOICE PAIR, module docstring). Empty when nothing survives; since the walk visits every
-    member from any start, whether it is empty does not depend on ``variant``."""
+    TWO-VOICE PAIR, module docstring) and, when ``authentic_frame``, over a pair whose bass never
+    steps from the dominant root to the tonic (AUTHENTIC FRAME). Empty when nothing survives; since
+    the walk visits every member from any start, whether it is empty does not depend on ``variant``."""
     pool: tuple[dict, ...] = _outer_frame_pool(mode=mode, metre=metre, subdivision=subdivision)
     count: int = len(pool)
     for step in range(count):
@@ -378,7 +379,9 @@ def outer_frame_finals(
                 and _lines_fit(lines)
                 and _no_unwarranted_chromatic(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
-                and keeps_running(lines, subdivision=subdivision)):
+                and keeps_running(lines, subdivision=subdivision)
+                and (not authentic_frame
+                     or states_authentic_bass(lines[1], tonic_pc=cand["tonic_pc"], mode=cand["mode"]))):
             yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
                                  line_source=CLOSE_ROW_LANDING_FRAME)
 

@@ -213,7 +213,8 @@ def check_a_retrieved_final_keeps_its_half_bar_annotation() -> None:
     """A retrieved Bach final has no template: its slots stay the functional annotation at every half
     bar, and the template path is never reached."""
     retrieved = draw_retrieved_final(mode="major", metre=(4, 4), subdivision=Fraction(1, 16),
-                                     variant=0, voice_count=2, tonic_pc=0, compasses=((29, 89), (29, 89)))
+                                     variant=0, voice_count=2, tonic_pc=0, compasses=((29, 89), (29, 89)),
+                                     authentic_frame=False)
     spec = CadenceSpec(bar=retrieved.bars, cadence_type="PAC", local_key="C", suspension=None,
                        bars=retrieved.bars, octaves={}, template=None, retrieved=retrieved)
     protos: list[Proto] = [p for b in range(1, retrieved.bars + 1)

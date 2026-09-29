@@ -96,6 +96,10 @@ class SoloLineModel(CompositionModel):
     ) -> Fraction | None:
         return None
 
+    def final_frame_authentic(self) -> bool:
+        """False: the solo line draws no retrieved final (its close is its own music, below)."""
+        return False
+
     def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> None:
         """The close is the model's own music (section 8.5), never an appended stamp."""
         return None

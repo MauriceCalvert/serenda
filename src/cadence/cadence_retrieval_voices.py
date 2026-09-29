@@ -9,9 +9,11 @@ consort, where a strata reduction jumps between voices. It requires a FULL, root
 resolves to the tonic, every voice is still sounding there, and together they root a tonic triad.
 
 The shared low-level filters (`_library`, `_voices_frac`, `_composable_on_grid`, `_lines_fit`,
-`_lands`, `_triad_pcs`) live in `cadence_retrieval`; `draw_retrieved_final` there reaches this walk
-through the close's line-source row (`cadence_line_sources`, S1.0 C15: the actuator voices, at three and
-four lines), imported at function level so this module can read those helpers without a cycle.
+`_lands`) live in `cadence_retrieval`, and the tonic triad in `finals_clausula`; `draw_retrieved_final`
+reaches this walk through the close's line-source row (`cadence_line_sources`, S1.0 C15: the actuator
+voices, at three and four lines), imported at function level so this module can read those helpers
+without a cycle. The landing frame's AUTHENTIC FRAME gate is not asked here: these lines keep Bach's
+inner voices, whose loss is what that gate guards against.
 """
 from collections.abc import Iterator
 from fractions import Fraction
@@ -24,13 +26,13 @@ from common.constants import (
 )
 from common.domain import RetrievedFinal
 
+from cadence.finals_clausula import tonic_triad_pcs
 from cadence.finals_surface import closes_a_matching_body, keeps_running
 from cadence.cadence_retrieval import (
     _composable_on_grid,
     _lands,
     _library,
     _lines_fit,
-    _triad_pcs,
     _voices_frac,
     seatable_in,
 )
@@ -108,7 +110,7 @@ def _closes_rooted_triad(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
         sounding.append(note)
     if min(sounding) % 12 != tonic_pc % 12:            # lawcheck: L028 the bass is the lowest, rooted
         return False
-    triad: frozenset[int] = _triad_pcs(mode)
+    triad: frozenset[int] = tonic_triad_pcs(mode)
     return all((m - tonic_pc) % 12 in triad for m in sounding)  # lawcheck: L028 pc relative to tonic
 
 

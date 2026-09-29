@@ -104,7 +104,11 @@ ACTUATOR VOICES row, which takes finals with **≥ n monophonic voices**, reduce
 rooted close** — the bass resolves to the tonic and **every** voice is still sounding at that
 resolution, together a tonic triad (`_closes_rooted_triad`, anchored on the bass's own last note so
 a bass-dropout junk close is rejected, and requiring all voices present so no upper voice vanishes).
-Plus STAMPABILITY, FIT (leap / parallel-unison run), LANDING. No fallback (L030).
+Plus STAMPABILITY, FIT (leap / parallel-unison run), LANDING, and -- where the Form asks it
+(`CompositionModel.final_frame_authentic`: the imitative Form, operator ruling 2026-09-29) -- the landing
+frame's AUTHENTIC FRAME: the pair's bass steps from the dominant root to the tonic, since a reduction that
+dropped the voices carrying the cadence is no cadence (BWV 604 in duetto D/37; `cadence/finals_clausula.py`,
+cadence_redesign.md S11). No fallback (L030).
 
 **SEATABILITY** (#0481, 2026-09-20) is the piece-dependent filter beside those. The gesture moves by
 WHOLE OCTAVES, so one narrower than the compass can still have no legal placement -- every octave

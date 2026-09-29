@@ -180,6 +180,11 @@ class DeviceScheduleModel(CompositionModel):
         metres whose final can be drawn (`cadence.final_coverage`), so none is ever reached."""
         return Fraction(1, base_subdivision)
 
+    def final_frame_authentic(self) -> bool:
+        """False: a prelude may close over a tonic pedal, and the 2026-09-29 ruling scoped the
+        authentic-frame gate to the invention and the duetto (`cadence.finals_clausula`)."""
+        return False
+
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
     def plan_spine(

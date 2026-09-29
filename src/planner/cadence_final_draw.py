@@ -63,6 +63,10 @@ class FinalCadenceRequest:
     final_family: str
     running_subdivision: Fraction | None
     seed: int
+    # The Form's (`CompositionModel.final_frame_authentic`): a two-voice retrieved final must then be a
+    # root-position V-I in its own two lines (`cadence.finals_clausula`). Part of the IDENTITY: the same
+    # seed draws a different final with it, and the span routes must see that too.
+    authentic_frame: bool
     # The voices' compasses in CLOSE ORDER (common.close_order: the top line first, the foundation last), as
     # the CHECKER gates on them (`Scoring.voice_compass()`,
     # which unions a keyboard's two hands into their one body). A retrieved gesture shifts by whole
@@ -136,7 +140,8 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
         retrieved: RetrievedFinal = draw_retrieved_final(
             mode=mode, metre=request.metre, subdivision=request.running_subdivision,
             variant=variant, voice_count=request.voice_count,
-            tonic_pc=key_tonic_pc(key=request.local_key), compasses=request.compasses)
+            tonic_pc=key_tonic_pc(key=request.local_key), compasses=request.compasses,
+            authentic_frame=request.authentic_frame)
         assert retrieved.bars in _RETRIEVED_SPANS, f"retrieved final spans {retrieved.bars} bars"
         return FinalCadence(bars=retrieved.bars, retrieved=retrieved, draw=None)
     draw: CadenceDraw = _template_draw(
@@ -182,7 +187,7 @@ def refloor_final(
         f for f in walk_finals(
             source=source, mode="major" if is_major(key=request.local_key) else "minor", metre=request.metre,
             subdivision=request.running_subdivision, variant=final_variant(seed=request.seed),
-            voice_count=len(drawn.lines))
+            voice_count=len(drawn.lines), authentic_frame=request.authentic_frame)
         if f.bars == drawn.bars
         and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses)
         and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window)), None)

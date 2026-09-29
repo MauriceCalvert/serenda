@@ -739,6 +739,38 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   8th body or a toccata's 32nds is out; mined as `body_currency`), and the lines the piece will
   STAMP run at least that fast (judged in the walk on the drawn lines: a chorale prelude's 16ths
   can sit in the inner voices a two-voice reduction drops). The arrival may broaden as Bach's do.
+- **The authentic frame (operator ruling 2026-09-29, the imitative Form).** A two-voice piece
+  stamps the LANDING FRAME, the two voices sounding the top and bottom of the final sonority, and
+  the vocabulary's premise is that this pair IS the clausula. It is not where the cadence lived in
+  the voices the reduction drops. Duetto D/37 and A/1005 drew BWV 604 (Orgelbuechlein, *Gelobet
+  seist du*): the chorale tune's tonic held seven beats over a pedal climbing vi-vii-I, its plagal
+  close gone with the alto and tenor, which blind Bob named the piece's worst fault ("no
+  root-position V-I ... the tonic bass arrives on beat 2 by B-C#-D"). The organ tonic pedals
+  (BWV 531, 535, 536, 541) reduce to one held bass under a soprano scale. Corpus: of Bach's 19
+  two-voice inventions and duetti (BWV 772-786, 802-805), 18 step the bass from the dominant root
+  to the tonic (BWV 777 arpeggiates the tonic through its last bar), all on a main beat, 14 on the
+  downbeat. So a Form whose two-voice close must be that (`CompositionModel.final_frame_authentic`,
+  carried as `FinalCadenceRequest.authentic_frame`) walks past a frame whose bass never makes the
+  step inside its closing tonic-triad run (`cadence/finals_clausula.states_authentic_bass`) --
+  a draw-time skip like LANDING, so the seed->final map stays stable and only a would-be non-cadence
+  is redirected. It refuses 30 of the 179 two-line finals; at the imitative request (4/4, 16th) the
+  pools fall from 28 to 22 (major) and 7 to 6 (minor), every survivor a root-position V-I read note
+  by note. **Scope, ruled:** the invention and the duetto. The preludes (a prelude may close over a
+  pedal) and the canons (closed) state `False`; the actuator-voices row never asks, since it keeps
+  Bach's inner voices.
+
+  **Measured, and the cost the operator accepted ("land as is", 2026-09-29).** Seeds 1000-1039 on
+  the same checkout: 16 of 40 duetti and 12 of 33 inventions move, each only in its last two to
+  four bars (the close and, through the free tail's walk into the next statement (#0435), the
+  preparation's last bar); errors unchanged, warnings down one or two in eleven pieces. Blind Bob
+  (D/37, A/1005, A/1017) calls every new close a sound root-position V-I and names no fault in the
+  moved bars of D/37 or A/1017. The walk hands a refused final's seeds to the next one in walk
+  order, so BWV 1066 (an overture's close) now closes 12 of 40 of each genre, against 3 before --
+  and its two lines move in the dotted overture snap, which `keeps_running` admits because any
+  16th counts. Bob named that once (A/1005 bar 48, "appears nowhere else in the piece", medium-low
+  confidence that it limps) and passed the same bar once (D/37 bar 46, "a correct clausula"). Not
+  built, and recorded so it is not re-derived: refusing a dotted-lockstep frame (1066, 212) for the
+  same Form, or re-indexing the walk over the survivors so refused seeds spread.
 - **Prevention.** The walk is a generator the draw and `cadence/final_coverage.final_drawable`
   share; the brief resolver offers a piece only the metres whose final can be drawn for its mode,
   surface and voice count (`brief_resolver.md` Step 3b), and

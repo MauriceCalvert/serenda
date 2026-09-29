@@ -20,9 +20,13 @@ already-fitting set. No fallback (L030). The MODEL decides the motion
 `dotted` yet runs an unbroken 16th surface to one authentic close, so a stamped
 bare-octave there was a silent fallback the operator ruled out, 2026-08-24, "we use
 Bach's actual cadences"); `device_schedule_model` always gives it; the periodic model
-and the canon never do. Interior cadences and non-running genres are unchanged. The draw is
+and the canon never do. The MODEL also decides whether a two-voice final must be a root-position
+V-I in its own two lines (`CompositionModel.final_frame_authentic`, carried as
+`FinalCadenceRequest.authentic_frame`): true for the imitative Form alone (operator ruling
+2026-09-29), whose landing frame then walks past a pair that dropped its cadence with the inner
+voices (`cadence/finals_clausula.py`). Interior cadences and non-running genres are unchanged. The draw is
 never asked for a final that does not exist: the brief resolver offers only metres
-`cadence.final_coverage.final_drawable` admits for the piece's mode, surface and voice count
+`cadence.final_coverage.final_drawable` admits for the piece's mode, surface, voice count and frame
 (`brief_resolver.md` Step 3b), and the draw's own throw stays as the guard for a caller that
 bypasses it.
 

@@ -109,6 +109,10 @@ class CanonModel(ImitativeModel):
         narrowed by one (`brief_resolver_metre`). The same answer `final_cadence_request` gives."""
         return None
 
+    def final_frame_authentic(self) -> bool:
+        """False: a canon draws no final (below) -- stated, not inherited from the imitative Form."""
+        return False
+
     def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> None:
         """No final: a canon stamps no cadence (`plan_spine` returns none), so it appends no close
         and a length request has nothing to narrow by (#0346)."""

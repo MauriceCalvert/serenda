@@ -69,7 +69,7 @@ def _arc(body_bars: int) -> DramaturgicArc:
 def _request(*, key: str, metre: tuple[int, int], subdivision: Fraction | None,
              seed: int) -> FinalCadenceRequest:
     return FinalCadenceRequest(local_key=key, metre=metre, voice_count=2, final_family="authentic",
-                               running_subdivision=subdivision, seed=seed,
+                               running_subdivision=subdivision, seed=seed, authentic_frame=False,
                                # #0481: the final is filtered for a legal seat, so the request
                                # states the compasses -- _scoring()'s own, in close order (K6).
                                compasses=close_compasses(scoring=_scoring()))

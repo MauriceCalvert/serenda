@@ -59,12 +59,13 @@ _ALL_PRELUDE_METRES = ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
 def _draw(merged: dict, seed: int, *, mode: str = "major", surface: Fraction | None = _SIXTEENTH,
           voices: int = 2, brief: dict | None = None) -> tuple[int, int]:
     return resolve_metre(merged=merged, brief=brief or {}, seed=seed, mode=mode,
-                         final_surface=surface, voice_count=voices)
+                         final_surface=surface, voice_count=voices, authentic_frame=False)
 
 
 def _palette(merged: dict, *, mode: str, surface: Fraction | None = _SIXTEENTH,
              voices: int = 2) -> tuple[tuple[int, int], ...]:
-    return metre_palette(merged=merged, mode=mode, final_surface=surface, voice_count=voices)
+    return metre_palette(merged=merged, mode=mode, final_surface=surface, voice_count=voices,
+                         authentic_frame=False)
 
 
 def check_mined_metres_are_the_pools_attested_metres() -> None:

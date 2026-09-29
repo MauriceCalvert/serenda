@@ -38,6 +38,11 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   core's K6: line k to the k-th part, the foundation last), and `floored_compasses` floors the last
   one, the foundation's, at the body floor (#0417).
 - `finals_geometry.py` — the voice lines, landing pair and strata a stored window is read as.
+- `finals_clausula.py` — whether a landing pair is a CADENCE in its own two lines: the tonic triad the
+  walks close on, and `states_authentic_bass`, the bass stepping from the dominant root to the tonic. The
+  landing-frame walk asks it where the Form does (`CompositionModel.final_frame_authentic`, the imitative
+  Form's, operator ruling 2026-09-29): BWV 604's reduction, a chorale tune over a pedal climbing onto the
+  tonic, closed duetto D/37 with no V-I at all.
 - `finals_surface.py` — the surface filter: the source body's currency and the stamped lines'
   running motion.
 - `final_coverage.py` — `final_drawable`, whether a (mode, metre, surface, voice count) request has

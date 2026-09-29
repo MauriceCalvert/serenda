@@ -116,6 +116,13 @@ the vocabulary offered in 3/4.
   voices (`finals_geometry.landing_voice_lines`, #0394); a **three-or-more-voice** close is the actuator
   voices, reduced to the piece's voice count by register (`cadence_retrieval_voices._reduce_to_n_voices`).
 
+**A two-line close is not always a cadence.** The landing voices keep the top and bottom of the final
+sonority and drop the rest; where the cadence lived in the dropped voices (a chorale prelude's inner
+voices, BWV 604; an organ tonic pedal, BWV 531/535/536/541) the pair states no V-I. A Form that must close
+on one (`CompositionModel.final_frame_authentic`, the imitative Form, operator ruling 2026-09-29) walks
+past such a frame at the draw (`src/cadence/finals_clausula.py`; 30 of the 179 two-line finals). The file
+is unchanged: this is a property of the pair a piece draws, not of the stored window.
+
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`: line k, top line first,
 sounds in the k-th part of the piece's CLOSE ORDER, `src/common/close_order.py`, the foundation last). Rebuild:

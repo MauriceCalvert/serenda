@@ -228,6 +228,16 @@ class CompositionModel(ABC):
         running: bool = rhythmic_archetype == _RHYTHMIC_RUNNING or continuous_flow
         return Fraction(1, base_subdivision) if running else None
 
+    @abstractmethod
+    def final_frame_authentic(self) -> bool:
+        """Whether this Form's TWO-voice retrieved final must be a root-position V-I in its own two
+        lines (`cadence.finals_clausula`): the landing frame drops Bach's inner voices, and where the
+        cadence lived there the stamped pair is no cadence at all (BWV 604 in duetto D/37).
+
+        Stated by every Form, never defaulted (L031): "nobody said" must not read as "off". Asked
+        TWICE like `final_running_subdivision` -- by `final_cadence_request` and by the brief resolver
+        before the brief exists (`brief_resolver_metre`) -- so the metre draw and the close agree."""
+
     def final_cadence_request(
         self, *, brief: ResolvedBrief, scoring: Scoring,
     ) -> FinalCadenceRequest | None:
@@ -251,6 +261,7 @@ class CompositionModel(ABC):
                 rhythmic_archetype=brief.rhythmic_archetype, continuous_flow=brief.continuous_flow,
                 base_subdivision=brief.base_subdivision),
             seed=brief.seed,
+            authentic_frame=self.final_frame_authentic(),
             # In CLOSE ORDER (common.close_order, S02: the order the render maps the gesture's lines onto the
             # parts), and the compass the CHECKER gates on -- a retrieved final that cannot be seated inside it is
             # rejected at the draw rather than rendered out of range (#0481).

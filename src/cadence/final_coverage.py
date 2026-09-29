@@ -11,7 +11,9 @@ It reads the draw's OWN walk -- the close's line-source row's (`cadence_line_sou
 `outer_frame_finals` for the landing frame, `voice_finals` for the actuator voices) -- never a restatement
 of its filters, so the two cannot disagree: a request is drawable exactly when that walk yields a final.
 The walk visits the whole pool from any start, so the answer holds for every seed. The throw in the
-draw stays, as the guard for a caller that bypasses the resolver.
+draw stays, as the guard for a caller that bypasses the resolver. `authentic_frame` is the Form's
+(`CompositionModel.final_frame_authentic`), so a Form whose two-voice close must be a V-I in its own
+two lines is offered only the metres such a close exists in.
 """
 from fractions import Fraction
 from functools import lru_cache
@@ -25,7 +27,7 @@ _MODES: frozenset[str] = frozenset({"major", "minor"})
 
 @lru_cache(maxsize=None)
 def final_drawable(
-    *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int, authentic_frame: bool,
 ) -> bool:
     """True when a running final can be drawn for this request, for every seed."""
     assert mode in _MODES, f"final_drawable: mode must be one of {sorted(_MODES)}, got {mode!r}"
@@ -33,4 +35,5 @@ def final_drawable(
         f"final_drawable: a close needs at least {CLOSE_MIN_LINES} lines, got {voice_count}")
     assert subdivision > 0, f"final_drawable: the running note value must be positive, got {subdivision}"
     return next(walk_finals(source=line_source(voice_count=voice_count), mode=mode, metre=metre,
-                            subdivision=subdivision, variant=0, voice_count=voice_count), None) is not None
+                            subdivision=subdivision, variant=0, voice_count=voice_count,
+                            authentic_frame=authentic_frame), None) is not None

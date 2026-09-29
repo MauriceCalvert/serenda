@@ -99,7 +99,8 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
             base_subdivision=base_subdivision)
         for mode in _KEY_OF_MODE:
             palette = metre_palette(
-                merged=merged, mode=mode, final_surface=surface, voice_count=genre.voice_count)
+                merged=merged, mode=mode, final_surface=surface, voice_count=genre.voice_count,
+                authentic_frame=genre.model.final_frame_authentic())
             assert palette, (genre_file.stem, affect_name, mode)
             if surface is None:
                 continue  # a template close or none: no retrieved final to draw
@@ -109,7 +110,8 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
                         request=FinalCadenceRequest(
                             local_key=key, metre=metre, voice_count=genre.voice_count,
                             final_family=str(merged.get("final_family", "authentic")),
-                            running_subdivision=surface, seed=seed, compasses=compasses),
+                            running_subdivision=surface, seed=seed,
+                            authentic_frame=genre.model.final_frame_authentic(), compasses=compasses),
                         templates_path=CADENCE_TEMPLATES_PATH)
                     assert final.retrieved is not None, (genre_file.stem, affect_name, mode, metre)
                     # #0481: the drawn final must be SEATABLE in those compasses, which is what

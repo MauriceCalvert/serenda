@@ -141,6 +141,7 @@ from common.constants import CLOSE_ROW_LANDING_FRAME
 from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac, draw_retrieved_final, seatable_in
 from cadence.cadence_retrieval_voices import _voice_pool
 from cadence.final_coverage import final_drawable
+from composition_model import get_model
 from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
 from corpus.tools.canonical.canonical_inputs import text_digest_of
 from common.domain import RetrievedFinal
@@ -171,6 +172,9 @@ DRAW_PATH_DATA = ("data/cadences", "data/genres", "data/instruments")
 CODE_SCAN_ROOTS = ("src", "tools")   # scanned, then intersected with the real import closure (`code_state`)
 
 SUBDIVISION = Fraction(1, 16)
+# The census draws the PRELUDE's close (the device-schedule Form, `--genre prelude`), so it asks what that Form
+# asks of a two-voice close (`CompositionModel.final_frame_authentic`) rather than restating it.
+AUTHENTIC_FRAME: bool = get_model("device_schedule").final_frame_authentic()
 VOICE_COUNTS = (2, 3, 4)
 PRELUDE3_VOICES, PRELUDE4_VOICES = 3, 4   # sec 4.10's two N-voice preludes; also the ranks each rank frame states
 SEATED_VOICE_COUNTS = (PRELUDE3_VOICES, PRELUDE4_VOICES)
@@ -404,7 +408,8 @@ def genre_inputs(genre: str, *, genres_dir: Path = GENRES_DIR) -> dict[str, Any]
 def renderable_palette(merged: Mapping[str, Any], expected: Sequence[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
     """The genre's renderable metres (no close filter), asserted equal to the stated palette: a difference means
     the census would describe another palette than the one it was asked about -- a hard stop, never adopted."""
-    palette = metre_palette(merged=dict(merged), mode=MODES[0], final_surface=None, voice_count=VOICE_COUNTS[0])
+    palette = metre_palette(merged=dict(merged), mode=MODES[0], final_surface=None, voice_count=VOICE_COUNTS[0],
+                            authentic_frame=AUTHENTIC_FRAME)
     assert set(palette) == set(expected), (
         f"HARD STOP: the genre's renderable palette is {[metre_text(m) for m in palette]}, not the stated "
         f"{[metre_text(m) for m in expected]}; re-read the brief resolver before re-running")
@@ -481,7 +486,8 @@ def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
     seatable final exactly when `draw_voices` finds one in either tier. The walk visits the whole pool from any
     start, so variant 0 decides it for every seed."""
     return row_walk_finals(source=line_source(voice_count=cell.voices), mode=cell.mode, metre=cell.metre,
-                           subdivision=SUBDIVISION, variant=0, voice_count=cell.voices)
+                           subdivision=SUBDIVISION, variant=0, voice_count=cell.voices,
+                           authentic_frame=AUTHENTIC_FRAME)
 
 
 def draw_compasses(voices: int) -> Compasses:
@@ -509,7 +515,8 @@ def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]],
     (every 2-voice cell) are drawn once: the draw is a function of (cell, key, compasses) alone."""
     assert set(compasses_by_model) == set(COMPASS_MODELS), (
         f"{cell.label}: compasses for {sorted(compasses_by_model)}, the census draws under {list(COMPASS_MODELS)}")
-    drawable = final_drawable(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices)
+    drawable = final_drawable(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices,
+                              authentic_frame=AUTHENTIC_FRAME)
     pool = pool_size(cell)
     if not drawable:
         return CellDraws(cell=cell, drawable=False, pool=pool, keys={m: {} for m in COMPASS_MODELS}, finals={})
@@ -517,7 +524,8 @@ def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]],
 
     def draw(variant: int, tonic: int, compasses: Compasses) -> int:
         final = draw_retrieved_final(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=variant,
-                                     voice_count=cell.voices, tonic_pc=tonic, compasses=compasses)
+                                     voice_count=cell.voices, tonic_pc=tonic, compasses=compasses,
+                                     authentic_frame=AUTHENTIC_FRAME)
         if final not in index_of:
             index_of[final] = match_entry(final, library, cell)
         return index_of[final]
@@ -1127,7 +1135,8 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
         for mode in MODES:
             drawable = tuple(d.cell.metre for d in all_draws if d.cell.voices == v and d.cell.mode == mode and d.drawable)
             if drawable:
-                closable = metre_palette(merged=dict(merged), mode=mode, final_surface=SUBDIVISION, voice_count=v)
+                closable = metre_palette(merged=dict(merged), mode=mode, final_surface=SUBDIVISION, voice_count=v,
+                                         authentic_frame=AUTHENTIC_FRAME)
                 assert set(closable) == set(drawable), f"{v}v {mode}: resolver palette {closable} != drawable {drawable}"
     slice_name = str(merged["register_slice"])
     frame = load_register_frame(slice_name=slice_name)

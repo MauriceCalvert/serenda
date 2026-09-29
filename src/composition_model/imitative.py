@@ -187,6 +187,13 @@ class ImitativeModel(CompositionModel):
         if list(merged["inversion_distances"]) == [9, 11] and stretto == "required":
             _logger.warning(TRIPLE_INVERSION_WARNING)
 
+    def final_frame_authentic(self) -> bool:
+        """True: an invention or duetto closes on a root-position V-I in its own two lines, as 18 of
+        Bach's 19 two-voice inventions and duetti do (`cadence.finals_clausula`; operator ruling
+        2026-09-29 scoped the gate to them). The sinfonia's three-line close keeps Bach's inner voices
+        and is not asked (`cadence_line_walks`)."""
+        return True
+
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
