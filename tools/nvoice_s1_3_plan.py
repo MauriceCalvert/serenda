@@ -248,7 +248,7 @@ def solves(read: PlanRead) -> Solves:
         f"script -- the population is the S0 census's, every plan of which carries a register plan")
     chain = dict(figurations=plan.figurations, entries=plan.entries, episodes=plan.episodes, grid=plan.harmonic_grid,
                  scoring=scoring, bar_length=plan.bar_length)
-    events = classify_events(total_bars=plan.total_bars, **chain)
+    events = classify_events(total_bars=plan.total_bars, **{k: v for k, v in chain.items() if k != "scoring"})
     head = build_dp_spans(frame=plan.register_frame, pair=read.pair, **chain)
     walks = walk_bars(plan, scoring)
     assert_not_landed()

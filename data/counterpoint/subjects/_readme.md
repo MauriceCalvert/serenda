@@ -55,7 +55,10 @@ to make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% movi
 span 5.8 and move one way 14% of the time), so a line frame's countersubject is CONSTRUCTED from Bach's
 countersubject figures (§4.7, landed 2026-09-16 by operator ruling; its clash rules are the gate's own detectors
 since #0418), and `--invertible false` sweeps it. The manifest `frame:` header records `invertible`. The invention
-draws the line frame (`invertible: false`); every other shipped genre draws the invertible frame.
+draws the line frame (`invertible: false`); every other shipped genre draws the invertible frame. The header's
+`voice_count` is the frame's own LINE count, and the compose-side draw reads it: an imitative draw on a consort
+applies the register-arch gate exactly when the frame is a three-line (`3v`) frame (`WEAVE_LINE_COUNT`,
+`subject_source_dcp_select._frame_lines`, the parts core's K10), so a header without it is refused by name.
 
 **The whole file is the reachable library** (#0497, operator ruling 2026-09-21). A compose draws from
 the UNION of the two spans -- the `subjects:` span in its ranked order, then the prizes that span does not

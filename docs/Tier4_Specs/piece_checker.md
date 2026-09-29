@@ -137,11 +137,15 @@ exchange lift, the corpus path, the entry planner, the weave gate, the
 subject statement gate, and the tools) passes `PAIR_DEFAULT`: one body,
 every pair, the lower index upper -- the historic all-pairs behaviour the
 retired `voice_bodies=None` gave them. There is no silent default. The
-episode crossing gates keep a body-id form (`_check_voice_crossing` /
-`_check_voice_unison` over `pair_scope.bodies_scope`) until K10 converts
-them. A fault names its voices by the pair input's words: the parts'
-labels (`Formation.label_of`) at the final gate, the rank words on
-`PAIR_DEFAULT`.
+episode crossing gates (`episode.render_certified_context.clears_crossing`
+/ `clears_unison`, `episode.render_finalise`'s emit gate) call
+`voice_crossing_faults` / `voice_unison_faults` directly on their
+formation's `pair_scope.episode_scope`, built once per episode: the same
+same-body pairs as `formation_scope`, oriented by `BodySpec.order`, but
+named by rank, with no range and no veto bounds (the parts core's K10,
+nvoice_parts.md S10.6 item 126). A fault names its voices by the pair
+input's words: the parts' labels (`Formation.label_of`) at the final gate,
+the rank words on `PAIR_DEFAULT` and at the episode gates.
 
 ### `part_fusion` / `part_collision` (the parts core's K9d; warnings)
 

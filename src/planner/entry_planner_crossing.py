@@ -7,10 +7,16 @@ third-or-wider gap AND a clean octave+ crossing (the idiomatic octave stretto) a
 both excluded. `_search_anchor_grid` uses the count as the final tiebreaker after
 errors and warnings, so the gate prefers clean register separation without ever
 penalising invertible counterpoint (register-collision report 2026-07-18).
+
+Which of the two is the UPPER-role voice is the formation's (`_upper_lower`: the part
+`Formation.partner_side` seats above the other -- a body's declared order within a body, the part
+order across bodies; nvoice_parts.md S10.6 item 121), never the lower voice index.
 """
 
 from checker.piece_checker_applicator import _verticals_for_pair
+from common.constants_formation import SIDE_ABOVE
 from common.domain import Note
+from common.domain_formation import Formation
 
 # A minor third: at a narrower vertical the two lines smear into one voice.
 MUDDY_MIN_SEPARATION: int = 3
@@ -18,16 +24,23 @@ MUDDY_MIN_SEPARATION: int = 3
 MUDDY_INVERSION_LIMIT: int = 12
 
 
+def _upper_lower(formation: Formation, lead: int, cs: int) -> tuple[int, int]:
+    """The entry's (upper-role, lower-role) voices: the one the formation seats above the other
+    (`Formation.partner_side`), whichever of the two leads."""
+    upper: int = lead if formation.partner_side(runner=cs, partner=lead) == SIDE_ABOVE else cs
+    lower: int = cs if upper == lead else lead
+    return upper, lower
+
+
 def muddy_crossing_count(
-    *, notes: list[Note], lead_voice: int, cs_voice: int,
+    *, notes: list[Note], lead_voice: int, cs_voice: int, formation: Formation,
 ) -> int:
     """Common offsets where the two voices collide in register -- the tiebreaker
     for 'bass rises into soprano' / 'soprano wanders into bass'. Upper-role voice is
-    the lower index; a vertical is muddy iff its interval is inside the open band
-    (-octave, minor-third): a smear or a sub-octave inversion, never a clean third
-    or a clean octave crossing."""
-    upper: int = min(lead_voice, cs_voice)
-    lower: int = max(lead_voice, cs_voice)
+    the one the formation seats above (`_upper_lower`); a vertical is muddy iff its
+    interval is inside the open band (-octave, minor-third): a smear or a sub-octave
+    inversion, never a clean third or a clean octave crossing."""
+    upper, lower = _upper_lower(formation, lead_voice, cs_voice)
     verticals = _verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],
@@ -47,7 +60,7 @@ DEEP_INVERSION_SEMITONES: int = 4
 
 
 def deep_inversion_count(
-    *, notes: list[Note], lead_voice: int, cs_voice: int,
+    *, notes: list[Note], lead_voice: int, cs_voice: int, formation: Formation,
 ) -> int:
     """Common offsets where the upper-role voice sounds MORE than a major third below the
     lower-role one -- the two parts swapping places, not crossing.
@@ -66,8 +79,7 @@ def deep_inversion_count(
     This term prices exactly that and nothing else. It is NOT exempt for a device -- a canon may
     cross, it may not turn upside down -- and Bach's own inventions score 0 on it by construction, so
     it cannot penalise idiomatic writing."""
-    upper: int = min(lead_voice, cs_voice)
-    lower: int = max(lead_voice, cs_voice)
+    upper, lower = _upper_lower(formation, lead_voice, cs_voice)
     verticals = _verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],
@@ -78,9 +90,9 @@ def deep_inversion_count(
 
 
 def crossing_vertical_count(
-    *, notes: list[Note], lead_voice: int, cs_voice: int,
+    *, notes: list[Note], lead_voice: int, cs_voice: int, formation: Formation,
 ) -> int:
-    """Common offsets where the upper-role voice (lower index) sounds strictly BELOW the
+    """Common offsets where the upper-role voice (`_upper_lower`) sounds strictly BELOW the
     lower-role voice -- a true voice crossing of ANY width, including a clean octave. The
     entry-selection crossing-SEVERITY tiebreaker (0318): since VOICE_CROSSING_MIN_BAR_FRACTION
     became 0 an unplanned crossing is a binary check_piece ERROR (one fault per run), which
@@ -89,8 +101,7 @@ def crossing_vertical_count(
     the gradient: prefer the register that crosses LEAST. Unlike `muddy_crossing_count` it does
     NOT excuse a clean octave crossing -- for a NON-exempt entry (its caller's guard) an octave
     crossing is still an unplanned crossing the ruling forbids."""
-    upper: int = min(lead_voice, cs_voice)
-    lower: int = max(lead_voice, cs_voice)
+    upper, lower = _upper_lower(formation, lead_voice, cs_voice)
     verticals = _verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],

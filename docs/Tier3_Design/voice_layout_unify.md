@@ -37,6 +37,13 @@
 > in the close order of `common/close_order.py` (the foundation last). Step 12's `from_present(spec.octaves)`
 > stays: its min and max ARE the first part and the foundation while the loader keeps the foundation last
 > (nvoice_parts.md S10.6 items 61-65). Step 11 is the record.
+> **The episode's pair is PLANNED (K10 of the parts core).** `VoiceLayout.other_outer` is deleted with its
+> last reader. The episode's lead and follower are the imitative Form's part rules
+> (`common/imitative_parts.py`: `episode_lead`, `companion`), planned once as `EpisodeSpec.lead_voice` /
+> `follower_voice`; steps 13-16's readers (the render context's `is_above` / `bottom_voice` / `pair_other` --
+> its `top_voice`, which no production code read, was deleted -- the octaves, the emit path) read that pair, `EpisodeSpec.pair_other` and the formation (`partner_side`,
+> `foundation()`), not the layout (nvoice_parts.md S10.6 items 122, 127, 129). Identical while the loader
+> keeps the foundation last. Steps 13-16 are the record.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE

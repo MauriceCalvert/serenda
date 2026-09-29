@@ -66,9 +66,13 @@ def entry_raw(
     # (#0526). Zero off both, so every other treatment's window is unchanged to the tick.
     end: Fraction = claimed + spec.entry_bars * bar_length + spec.overhang
     lead: int = spec.lead_voice
-    other_voices: list[int] = [v for v in spec.octaves if v != lead]
-    assert len(other_voices) <= 1, "v1 renders at most one counter voice"
-    cs_voice: int | None = other_voices[0] if other_voices else None
+    # The counter voice is the part the entry plan seats besides the lead: `spec.octaves`' keys in insertion
+    # order, the lead then its companion (common.imitative_parts.companion; nvoice_parts.md S10.6 item 122).
+    seated_besides: list[int] = [v for v in spec.octaves if v != lead]
+    assert len(seated_besides) <= 1, (
+        f"the entry plan seats at most one companion part beside the lead; entry at bar {spec.bar} seats "
+        f"{seated_besides} beside lead {lead}")
+    cs_voice: int | None = seated_besides[0] if seated_besides else None
 
     raw_by_voice: RawByVoice = _emit_treatment(
         spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,

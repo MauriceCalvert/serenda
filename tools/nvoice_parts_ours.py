@@ -9,7 +9,8 @@ else forced), and proved to be the composed plan: its owner turns must be the `.
 runner and cause. The owner schedule is read as PART RUNS (a maximal run of one owner part, whatever its cause), and
 every planned HAND-OFF (an owner change) is measured on the composed notes with the census's own ruler
 (`nvoice_parts_lead.handoff_marks`: entry, yield, cross, echo). A Form that plans no owner schedule (the imitative
-and woven Forms, until K10 and W) is reported as such.
+and woven Forms, until T1 and W: the imitative owner turns moved to T1, nvoice_parts.md S10.6 item 117) is reported
+as such.
 
 Per piece: each part's TENURE runs (at least the census's tenure bars, NPC S5) and whether one of them is ENTERED by
 a marked hand-off: the `every_part_turn` guarantee of S4.2, `report` at the pre-core genres -- measured here, never
@@ -101,7 +102,7 @@ def measure(note: Path, p: CensusParams) -> dict[str, object]:
     read = _plan(note, brief)
     schedule = read.plan.owner_schedule
     if schedule is None:
-        return {"piece": note.stem, "owner_schedule": "none: the Form plans no owner schedule before K10 / W"}
+        return {"piece": note.stem, "owner_schedule": "none: the Form plans no owner schedule before T1 / W"}
     planned = [(t.start, t.start + t.bars - 1, t.owner, t.cause) for t in schedule.turns]
     assert planned == traced_turns(note.with_suffix(".trace").read_text(encoding="utf-8")), (
         f"{note.name}: the plan mirror's owner turns are not the composed .trace's; the report would measure "

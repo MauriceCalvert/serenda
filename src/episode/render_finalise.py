@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from checker.piece_checker_crossing import _check_voice_crossing
+from checker.pair_scope import PairScope, episode_scope
+from checker.piece_checker_crossing import voice_crossing_faults
 from checker.piece_checker_faults import PieceFault
 from common.domain import (
     EpisodeSpec,
@@ -20,8 +21,6 @@ from common.domain import (
     Note,
     Scoring,
 )
-from common import voice_layout
-from common.voice_layout import VoiceLayout
 from episode import pseudo_third
 from episode.render_grids import _pl_to_midi
 from episode.render_types import RepetitionResult
@@ -84,10 +83,16 @@ def _assert_no_episode_crossing(
     cover for the post-seat pedal reps that no by-construction gate sees. Judge the
     natural-scale MIDI (`nat`): the invariant is diatonic, and
     an enharmonic raise (<=1 st) must not split a diatonic unison into a throw.
-    Body-scoped via `voice_bodies` (a distinct-body consort is inert); `spans=None`
-    because no episode simultaneity is crossing_exempt (planned crossings are
-    entries, a separate render path). A breach is a producing-seat defect, never
-    repaired here."""
+    Scoped by the scoring's formation (`pair_scope.episode_scope`: every same-body
+    pair, the upper by its body's declared order; a distinct-body consort is inert);
+    `spans=None` because no episode simultaneity is crossing_exempt (planned
+    crossings are entries, a separate render path). A breach is a producing-seat
+    defect, never repaired here."""
+    assert scoring.formation is not None, (
+        "the episode emit gate scopes its crossing check by the scoring's FORMATION "
+        "(pair_scope.episode_scope), and this scoring carries none; score it with "
+        "driver_scoring.scoring_from_formation (a test: tests/formed_scoring.formed)")
+    pairs: PairScope = episode_scope(scoring.formation)
     natural_by_voice: dict[int, list[Note]] = {
         voice: [
             Note(pitch=nat, onset=onset, duration=dur, voice=voice, degree=deg)
@@ -95,9 +100,8 @@ def _assert_no_episode_crossing(
         ]
         for voice, items in ordered
     }
-    crossings: list[PieceFault] = _check_voice_crossing(
-        by_voice=natural_by_voice, metre=metre, spans=None,
-        voice_bodies=scoring.voice_bodies(),
+    crossings: list[PieceFault] = voice_crossing_faults(
+        by_voice=natural_by_voice, metre=metre, spans=None, pairs=pairs,
     )
     assert not crossings, (
         f"episode voice crossing survived the by-construction gates: {crossings} "
@@ -138,13 +142,13 @@ def _degrees_to_notes(
 
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
-    # The skeleton's two lines ride the outer pair the planner recorded in
-    # opening_octave; the follower is its opposite OUTER member -- the canonical
-    # `other_outer`, not a re-spelled `1 - leader` (#0156).
-    pair_layout: VoiceLayout = voice_layout.from_present(indices=spec.opening_octave)
+    # The skeleton's two lines ride the episode's PLANNED pair (`spec.lead_voice`,
+    # `spec.follower_voice`); a rep's follower is the other member of it
+    # (`EpisodeSpec.pair_other`, the exchange swapping the two), not a re-spelled
+    # `1 - leader` (#0156; nvoice_parts.md S10.6 item 122).
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
-        follower_v: int = pair_layout.other_outer(voice=leader_v)
+        follower_v: int = spec.pair_other(leader_v)
 
         lines: list[tuple[int, tuple[tuple[Fraction, Fraction], ...],
                           tuple[int, ...], int, int]] = [
@@ -221,9 +225,9 @@ def _finalise_notes(
     # before the zone is known. The reps that seated one carry the zone they hold, so the
     # merge is exact -- only the pedal voice, only inside its own zone, only at the pitch it
     # holds. Empty unless this episode seated a pedal, so every other episode is untouched.
-    layout: VoiceLayout = voice_layout.from_present(indices=spec.opening_octave)
+    # The pedal is the rep's LOWER line, sounded by its follower (`EpisodeSpec.pair_other`).
     notes = hold_pedals(notes=notes, zones=frozenset(
-        (layout.other_outer(voice=leader_voices[i]), *rep.lower_pedal_zone)
+        (spec.pair_other(leader_voices[i]), *rep.lower_pedal_zone)
         for i, rep in enumerate(results) if rep.lower_pedal_zone is not None
     ))
 

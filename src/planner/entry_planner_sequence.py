@@ -22,6 +22,7 @@ from common.domain import (
     LeadSchedule,
     Scoring,
 )
+from common.imitative_parts import lead_cycle
 from planner.entry_planner_spans import (
     _append_development_entries,
     _append_exposition_entries,
@@ -35,7 +36,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 def plan_lead_schedule(
     *,
-    voice_count: int,
     entry_voice_order: list[int],
     strategy: str,
     rng: "RngSource | None",
@@ -44,7 +44,8 @@ def plan_lead_schedule(
     (development/peroration) entries.
 
     `round_robin` reproduces the historical fixed alternation exactly -- the
-    lead cycles through `entry_voice_order` by entry index -- so a genre on
+    lead cycles through `entry_voice_order` (the formation's lead cycle,
+    `common.imitative_parts.lead_cycle`) by entry index -- so a genre on
     the default is byte-identical. `woven` draws a seed-varied lead order
     (A005: from the planner's rng), a permutation of the voices so every
     voice still leads its fair share but not in a fixed ascending cycle, so
@@ -90,7 +91,6 @@ def plan_entries(
     scoring: Scoring,
     development: DevelopmentPlan,
     ledger: ExhibitionLedger,
-    entry_voice_order: list[int] | None = None,
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
     lead_rng: "RngSource | None" = None,
     schedule: DeviceSchedule | None = None,
@@ -107,27 +107,26 @@ def plan_entries(
     carries the duetto's device knobs for the realisation gate's wording (bicinium_genre.md S3);
     None for every other genre. `answer_voices` are the voices the exordium recipe states the
     answer in (keyed to the dominant), and `answer_runs` where the answer's step changes
-    (counterpoint.answer_transposition.answer_step_runs)."""
-    # Two-voice keyboard or three-voice consort (three_voice_texture.md,
-    # TV-1/TV-3). The exposition, development and peroration layout below is
-    # written over entry_voice_order / range(voice_count), so it carries N
-    # voices; brief_resolver already pins voice_count to {2, 3}.
-    assert voice_count in (2, 3), (
-        f"voice_count must be 2 or 3, got {voice_count}"
-    )
-    if entry_voice_order is None:
-        entry_voice_order = list(range(voice_count))
-    if sorted(entry_voice_order) != list(range(voice_count)):
-        raise ValueError(
-            f"entry_voice_order {entry_voice_order} is not a permutation of "
-            f"range({voice_count})"
-        )
+    (counterpoint.answer_transposition.answer_step_runs).
+
+    The exposition states the formation's LEAD CYCLE once, in order (`common.imitative_parts.lead_cycle`:
+    its `eligible` parts in part order), and the rotating entries cycle it (nvoice_parts.md S10.6 item 124)."""
+    assert scoring.formation is not None, (
+        "the imitative entries rotate through the formation's lead cycle (common.imitative_parts.lead_cycle), "
+        "but this scoring carries no formation; score the piece from its formation binding "
+        "(driver_scoring.scoring_from_formation)")
+    cycle: tuple[int, ...] = lead_cycle(scoring.formation)
+    # The exposition seats a complex LINE in each rotating part: two or more parts, and a line for each.
+    assert len(cycle) >= 2 and pair.line_count >= len(cycle), (
+        f"formation {scoring.formation.name!r}: the imitative lead cycles through {len(cycle)} part(s) and the "
+        f"pair carries {pair.line_count} line(s); the exposition needs two or more parts and a complex line for "
+        f"each (the subject and CS1, plus CS2 for a third part): an N=4 imitative waits for a 4-line library")
+    entry_voice_order: list[int] = list(cycle)
 
     # The lead-rotation schedule (Phase 4): which voice leads each rotating
     # (development/peroration) entry. round_robin reproduces the old fixed
     # alternation exactly; woven is seed-varied.
     lead_schedule: LeadSchedule = plan_lead_schedule(
-        voice_count=voice_count,
         entry_voice_order=entry_voice_order,
         strategy=lead_strategy,
         rng=lead_rng,

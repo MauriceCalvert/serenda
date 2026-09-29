@@ -40,9 +40,12 @@ def check_a_trace_that_is_not_the_rebuilt_plan_is_refused(tmp_path: Path, monkey
 
 
 def check_a_plan_with_no_owner_schedule_is_reported_as_such(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The imitative and woven Forms plan no owner schedule until T1 and W (the imitative owner turns moved to T1 at
+    the parts core's K10, nvoice_parts.md S10.6 item 117), and the row says so, naming those stages."""
     monkeypatch.setattr(ours, "_plan", lambda note, brief: SimpleNamespace(plan=SimpleNamespace(owner_schedule=None)))
     row = ours.measure(_piece_files(tmp_path, ""), SimpleNamespace(tenure_bars=2, echo_intervals=3))
     assert "parts" not in row and "none" in str(row["owner_schedule"])
+    assert "before T1 / W" in str(row["owner_schedule"]), row
 
 
 def check_part_runs_merge_turns_of_one_owner_whatever_their_cause() -> None:

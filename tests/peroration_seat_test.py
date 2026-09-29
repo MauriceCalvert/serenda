@@ -13,6 +13,7 @@ from common.testing.dto_builders import a_entry_spec, a_instrument, a_pair, a_sc
 from planner.entry_planner_lines import _fit_and_assign
 from planner.entry_planner_octaves import _degree_octave_midi
 from planner.peroration_seat import PinnedSeat, peroration_seat
+from tests.formed_scoring import formed
 
 _PAIR = a_pair()           # subject [1, 2, 3, 1] in C: its first note is the key's tonic
 
@@ -64,9 +65,12 @@ def check_a_lead_voice_that_led_no_subject_entry_is_refused() -> None:
 
 
 def _fit(*, register: dict[int, tuple[int, int]], lead_target: int | None, scoring=None) -> dict[int, int]:
+    """The seat `_fit_and_assign` gives lead 0 and follower 1 on keyboard_2 (the follower's side is the
+    formation's, `Formation.partner_side`: below the upper part), the scoring's hand-built instruments and
+    pinned bands kept."""
     _fitted, octaves = _fit_and_assign(
         treatment="stretto", pair=_PAIR, key="C", register=register, lead_voice=0, cs_voice=1,
-        scoring=scoring if scoring is not None else a_scoring(), bar=1,
+        scoring=formed(scoring if scoring is not None else a_scoring(), formation="keyboard_2"), bar=1,
         cs_anchor=24 if lead_target is not None else 9, lead_target=lead_target)
     return {v: _first_midi(octaves=octaves, voice=v) for v in (0, 1)}
 

@@ -110,6 +110,10 @@ class EpisodeSpec:
     transposition_per_bar: int                         # signed diatonic steps per bar
     imitation_offset:      Fraction                    # in beats
     lead_voice:            int
+    follower_voice:        int                         # the lead's companion (common.imitative_parts.companion,
+                                                       # nvoice_parts.md S10.6 item 122); != lead_voice
+                                                       # (__post_init__); the exchange swaps the two;
+                                                       # pair_other(v) is the other member (asserts v in the pair)
     register:              dict[int, tuple[int, int]]  # voice_index -> (min_midi, max_midi)
                                                        # register zone targets at start_bar; retained for zone
                                                        # documentation; not used for pitch computation under L025
@@ -403,7 +407,10 @@ sum(km.durations)`; subject_architecture.md §15).
 
 The listing above shows the core fields; several optional fields default at the
 tail of the dataclass (e.g. `figure_family`, `forces`, `simultaneity`,
-`lead_strategy`). Four tail fields were deleted 2026-09-15 with consumers that had
+`lead_strategy`). `lead_strategy` is resolved by `brief/brief_resolver_lead.py` (the parts core's K10,
+nvoice_parts.md §10.6 item 119): a brief's `lead_strategy` commands it, else the genre's optional
+`lead: {strategy}` block, else `round_robin`; the field's name, position, default and value are unchanged, and a
+genre FILE setting `lead_strategy` is refused, naming the block. Four tail fields were deleted 2026-09-15 with consumers that had
 already gone: `archetype_pinned` (the retired kopfmotiv archetype steer, #0101),
 `figure_trading` and `harmonic_shape` (the excised figuration Form, T10) and `da_capo`
 (the excised sectional Form, D3). The resolver refuses the three that were genre/brief

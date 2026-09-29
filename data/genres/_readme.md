@@ -174,6 +174,13 @@ genre may omit them.
 - `exordium` — the exposition recipe stem in `data/exordia/` (default `standard_exposition`).
   Never loaded on a Form that opens cold.
 - `subject_modulates` — `true` builds a reversed answer key-path. Default `false`.
+- `lead` — optional: the imitative lead policy's home (`docs/Tier3_Design/nvoice_parts.md` S4.1, S10.6 item
+  119), the mapping `{strategy: round_robin | woven}`, exactly that key (`brief/brief_resolver_lead.py`):
+  how the lead hands off across the rotating entries (`round_robin`: the lead cycle in order; `woven`: a
+  seed-drawn order). Every imitative genre states `lead: {strategy: round_robin}`. The block is legal and
+  validated on EVERY genre, never required on one Form or refused on another (the legality matrix composes a
+  preset on another Form); absent, the strategy is `round_robin`. A brief's `lead_strategy` overrides it. The
+  law, `turns.every_part`, the marks and the rest of the lead policy join the block at T1, with their readers.
 
 ### Key journey
 
@@ -197,7 +204,11 @@ genre may omit them.
 
 Refused (retired at the parts core's K1): `instrumentation` -- name a `consort` instead.
 
-Legal and read, but set by no shipped preset: `lead_strategy`, `bass_drone`,
+Refused in a genre FILE (a brief key since the parts core's K10): `lead_strategy` -- state the genre's lead
+policy as `lead: {strategy: ...}`. A brief may still set `lead_strategy` (every written `.brief` records it),
+and it overrides the genre's block (`brief/brief_resolver_lead.py`).
+
+Legal and read, but set by no shipped preset: `bass_drone`,
 `final_family`, `tempo_term`, `title`, `figure_family` (an inert label since T10),
 `engrave_metre`, `surface`, the `schedule_r` / `schedule_lambda` / `schedule_mold`
 fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its chord qualities from the

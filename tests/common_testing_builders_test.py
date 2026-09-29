@@ -2,8 +2,6 @@
 relax a DTO invariant -- a deliberately invalid override is rejected by the
 dataclass `__post_init__`, the falsifier (component_refactor_plan.md Phase 0).
 """
-from fractions import Fraction
-
 import pytest
 
 from common.domain import (
@@ -109,6 +107,14 @@ def check_invalid_figuration_lead_part_is_rejected() -> None:
         db.a_figuration_spec(lead_part=-1)
     with pytest.raises(AssertionError, match="must be a part index"):
         db.a_figuration_spec(lead_part="soprano")  # type: ignore[arg-type]
+
+
+def check_an_episode_following_its_own_lead_is_rejected() -> None:
+    """An episode's follower is its lead's companion, another part (nvoice_parts.md S10.6 item 122): a
+    follower equal to the lead trips the EpisodeSpec assert; the builder's default follower is the other part."""
+    assert (db.a_episode_spec().follower_voice, db.a_episode_spec(lead_voice=1).follower_voice) == (1, 0)
+    with pytest.raises(AssertionError, match="its follower is its lead's companion, another part"):
+        db.a_episode_spec(lead_voice=1, follower_voice=1)
 
 
 def check_invalid_figure_degrees_are_rejected() -> None:

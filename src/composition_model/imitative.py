@@ -20,8 +20,6 @@ from pathlib import Path
 from common.constants import (
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_LEAD_SALT,
-    SEED_FORM_TIER2_SALT,
-    SEED_FORM_VARIES_VOICE_ORDER,
     TRIPLE_INVERSION_WARNING,
     VALID_ARCHETYPES,
     VALID_INVERSION_STEPS,
@@ -46,6 +44,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.imitative_reservation import imitative_journey_bounds
 from composition_model.imitative_sounding import entries_sounding, split_exposition
 from composition_model.woven import is_woven
+from common.imitative_parts import lead_cycle
 from episode.episode_planner import plan_episodes
 from counterpoint.answer_transposition import answer_step_runs
 from exordium.exordium_recipe import answer_voices, load_recipe
@@ -250,12 +249,15 @@ class ImitativeModel(CompositionModel):
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         assert pair is not None, "the imitative model needs a subject pair"
-        entry_voice_order: list[int] | None = None
-        if SEED_FORM_VARIES_VOICE_ORDER:
-            # Tier-2 seed knob (OD-1: wired but frozen at default False).
-            entry_voice_order = random.Random(
-                brief.seed + SEED_FORM_TIER2_SALT,
-            ).choice([[0, 1], [1, 0]])
+        # The exposition states the formation's lead cycle once (plan_entries), while its LENGTH readers --
+        # `dev_start` below, the journey reservation, the draw, the sounding split -- read `brief.voice_count`:
+        # the reservation is inherited by both canon Forms, so it stays keyed on the brief (nvoice_parts.md S10.6
+        # item 124). The two must agree.
+        assert scoring.formation is not None and len(lead_cycle(scoring.formation)) == brief.voice_count, (
+            f"the imitative exposition states the formation's lead cycle once, and its length readers read the "
+            f"brief's voice_count {brief.voice_count}, but the scoring's formation "
+            f"({None if scoring.formation is None else scoring.formation.name}) cycles a different number of "
+            f"parts; score the piece from a formation binding whose eligible parts number the brief's voices")
 
         # The EXHIBITION LEDGER (fingerprints W2) is built here, before anything reads it: the
         # development's pile draws its size against the ledger's own floor, the entries mark each
@@ -298,7 +300,6 @@ class ImitativeModel(CompositionModel):
             scoring=scoring,
             development=development,
             ledger=ledger,
-            entry_voice_order=entry_voice_order,
             lead_strategy=brief.lead_strategy,
             # The woven lead schedule is seed-varied (A005: drawn in the
             # planner, replayed in the executor). round_robin ignores it.

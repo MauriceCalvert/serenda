@@ -70,7 +70,7 @@ def _setup(*, lead_part: int = 0) -> Setup:
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,
                                            gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
-    events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
+    events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(),
                              total_bars=_TOTAL, bar_length=_BL)
     return scoring, figs, frame, events
 

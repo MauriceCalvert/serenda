@@ -2,15 +2,16 @@
 
 Two steps lifted out of render_exordium (M008): choose_octave picks the opening
 octave for a voice's first event (the first voice opens at the exposition's one register
-decision, #0464; later voices stack one octave below, a consort line anchoring that stack into its own band),
-and dodge_octave prices the collision avoidance against the already-rendered
+decision, #0464; later voices stack below it, one octave per step of part order, a consort line anchoring that
+stack into its own band), and dodge_octave prices the collision avoidance against the already-rendered
 events, among the octaves that keep the event on its instrument and in its
-register order against the voices sharing its body (#0408).
+register order against the voices sharing its body (their side from the body's declared order,
+`Formation.partner_side`; #0408).
 """
 
 from fractions import Fraction
 
-from common import voice_layout
+from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.domain import ExordiumEvent, Scoring
 from common.note_event import NoteEvent as _Event
 from exordium.exordium_safe_octave import _find_safe_octave
@@ -31,7 +32,8 @@ def choose_octave(
     """The opening octave for *rev* before collision avoidance. A voice that
     already has an octave keeps it. The first voice opens at *first_octave*, the
     exposition's one register decision (`exordium_span.seat_exposition`, #0464);
-    a later voice stacks one octave below the first, and *stack_drop* octaves
+    a later voice stacks below the first seated voice (the part first in part order)
+    by one octave per step of part order between them, and *stack_drop* octaves
     further down when that decision drops the stack -- a shared-body keyboard
     hand takes that blind stack unchanged (historic, byte-identical), while a
     consort line uses the stack only as a PREFERENCE and anchors it into its
@@ -41,6 +43,8 @@ def choose_octave(
         return voice_octaves[rev.voice]
     if not voice_octaves:
         return first_octave
+    # The index distance is the part-order distance: the stack runs down the parts in part order, which every
+    # shipped formation's body order agrees with (`imitative_parts.vertical_order`'s interim, item 121).
     first_voice: int = min(voice_octaves)
     stacked: int = (
         voice_octaves[first_voice] - (rev.voice - first_voice) - stack_drop
@@ -76,9 +80,9 @@ def dodge_octave(
 
     The overlap is also the exposition's REGISTER RELATION, and *scoring* is where
     the caller knows it (#0408): a voice sharing *rev*'s body (`voice_bodies`, the
-    L004 topology) and seated above it in the canonical layout
-    (`voice_layout.from_scoring`, index 0 the highest seat -- the order
-    `choose_octave` stacks) must stay above it, one seated below must stay below,
+    L004 topology) and seated above it in that body's declared order (the scoring's
+    formation, `Formation.partner_side`; part order at every shipped formation, the
+    order `choose_octave` stacks) must stay above it, one seated below must stay below,
     and the line must stay inside its own playable compass (`voice_compass`, the
     bound the checker gates with). A voice on another body is free to cross it:
     register inversion between instruments is idiomatic (L004)."""
@@ -90,9 +94,15 @@ def dodge_octave(
     overlapping: list[_Event] = [e for evs in overlapping_by_voice.values() for e in evs]
     if not overlapping:
         return octave
+    formation = scoring.formation
+    assert formation is not None, (
+        f"dodge_octave: voice {rev.voice}'s scoring carries no formation, so no body order seats the voices "
+        f"sharing its body above or below it; score the piece through `scoring_from_formation` (a test: "
+        f"`tests.formed_scoring.formed`)")
     bodies: dict[int, str] = scoring.voice_bodies()
-    seats: tuple[int, ...] = voice_layout.from_scoring(scoring=scoring).present
     same_body: list[int] = [v for v in overlapping_by_voice if bodies[v] == bodies[rev.voice]]
+    above: list[int] = [v for v in same_body if formation.partner_side(runner=rev.voice, partner=v) == SIDE_ABOVE]
+    below: list[int] = [v for v in same_body if formation.partner_side(runner=rev.voice, partner=v) == SIDE_BELOW]
     return _find_safe_octave(
         degrees=rev.degrees,
         pitch_levels=rev.pitch_levels,
@@ -101,14 +111,8 @@ def dodge_octave(
         home_key=key,
         default_octave=octave,
         compass=scoring.voice_compass()[rev.voice],
-        events_above=[
-            e for v in same_body if seats.index(v) < seats.index(rev.voice)
-            for e in overlapping_by_voice[v]
-        ],
-        events_below=[
-            e for v in same_body if seats.index(v) > seats.index(rev.voice)
-            for e in overlapping_by_voice[v]
-        ],
+        events_above=[e for v in above for e in overlapping_by_voice[v]],
+        events_below=[e for v in below for e in overlapping_by_voice[v]],
         start=rev.onset,
         floor=floor,
         ceiling=ceiling,

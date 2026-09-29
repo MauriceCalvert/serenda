@@ -61,6 +61,13 @@ performed as (a `data/humanisation/instruments/` stem, refused if no file), stat
 takes its instrument from these rows, the tools' `--humanise` default is built from them
 (`default_humanise_profile`), and an explicit `instrument/style` stays the caller's, verbatim. A single "instrument/style"
 spec names one instrument, so `default_humanise_profile` refuses rows that name different profiles.
+Two more readers since the parts core's K10 (nvoice_parts.md §10.6 items 120, 128): the EXORDIUM seats every voice
+that shares a body in the planning band of the FIRST part's row (its instrument and actuator, built as the scoring
+builds the part: `common.formation_binding.default_first_part`, `exordium.exordium_octave.shared_body_frame`), the
+historic keyboard frame, on EVERY shared body: every keyboard AND the one-player pairs, two parts on one body (the
+`harp` and `violin_duo` consorts on `one_player_2`) -- D018 debt for both, named as the swap test's keyboard
+exemption is; and the plan header names `instrument` as a consort-less piece's instrument (`default_instrument`).
+Changing the first row's instrument or actuator therefore moves every keyboard and one-player-pair exposition.
 
 **Keys** (every one required unless marked): `schema: formation`, `name` (= the file stem), `why`, `parts`
 (each `{name, body, function: line | foundation, band: body | own, label, home}`), `bodies` (each `{order,

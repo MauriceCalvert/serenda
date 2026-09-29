@@ -12,6 +12,6 @@ schema: nvoice_plan_population
 version: 1
 plans:
 - {genre: prelude,         seeds: {first: 1,    last: 24},   home_key: null}
-- {genre: toccata_prelude, seeds: {first: 1,    last: 8},    home_key: null}
+- {genre: praeludium,      seeds: {first: 1,    last: 8},    home_key: null}
 - {genre: prelude_arch,    seeds: {first: 1000, last: 1024}, home_key: null}
 - {genre: invention,       seeds: {first: 1000, last: 1024}, home_key: null}

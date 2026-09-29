@@ -154,11 +154,13 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # Form-axis lead-rotation strategy (voice_instrument_model.md S2, Phase 4):
 # which voice carries the lead at each rotating (development/peroration)
 # entry, and where primacy hands off. "round_robin" is the historical fixed
-# alternation (entry_voice_order cycled by entry index); "woven" draws a
+# alternation (the formation's lead cycle, common.imitative_parts.lead_cycle,
+# cycled by entry index); "woven" draws a
 # seed-varied lead order so turn-taking reads as conversation, not a
-# metronome. A declarative per-genre knob (A003) drawn in the planner and
-# replayed in the executor (A005), defaulting to round_robin so every
-# existing genre is byte-identical.
+# metronome. A declarative knob (A003) -- the genre's optional `lead: {strategy}`
+# block, which a brief's `lead_strategy` overrides (brief.brief_resolver_lead,
+# the parts core's K10) -- drawn in the planner and replayed in the executor
+# (A005), defaulting to round_robin so every existing genre is byte-identical.
 VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven"})
 LEAD_STRATEGY_DEFAULT: str = "round_robin"
 

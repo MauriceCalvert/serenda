@@ -578,15 +578,37 @@ def check_m011_rejects_an_instrument_name_in_engine_code() -> None:
     assert sorted(v.scope for v in vs) == ["right_hand", "violin"] and {v.law for v in vs} == {"M011"}, vs
 
 
-def check_m011_admits_a_known_site_and_exempts_tests_and_tools() -> None:
-    """The known sites pass until their stage converts them; a test's fixture and a tool may name one."""
-    assert check_m011.check(path="src/exordium/exordium_octave.py", source='A = "right_hand"\n') == []
-    assert check_m011.check(path="src/exordium/exordium_octave.py", source='B = "left_hand"\n') != []
-    assert check_m011.check(path="src/exordium/exordium_octave.py", source='C = "violin"\n') != []
+def check_m011_admits_a_known_site_and_exempts_tests_and_tools(monkeypatch) -> None:
+    """A known site passes for its own literals only, read from a FIXTURE list (the live list is empty since the
+    parts core's K10); a module the list does not name is refused; a test's fixture and a tool may name one."""
+    monkeypatch.setitem(check_m011._KNOWN, "known", {"src/fixture/known_site.py": frozenset({"right_hand"})})
+    assert check_m011.check(path="src/fixture/known_site.py", source='A = "right_hand"\n') == []
+    assert check_m011.check(path="src/fixture/known_site.py", source='B = "left_hand"\n') != []
+    assert check_m011.check(path="src/fixture/known_site.py", source='C = "violin"\n') != []
     # A converted site leaves the list (K1 converted driver_capability's hands): it is refused from then on.
     assert check_m011.check(path="src/driver_capability.py", source='A = "right_hand"\n') != []
     assert check_m011.check(path="tests/scoring_test.py", source='X = "harpsichord"\n') == []
     assert check_m011.check(path="tools/report.py", source='X = "harpsichord"\n') == []
+
+
+def check_m011_known_sites_are_empty_since_k10() -> None:
+    """The live list is EMPTY -- the parts core's K10 converted its last two sites (nvoice_parts.md S10.6 items 120,
+    128) -- and only ever shrinks, so the two modules it named are refused like any other."""
+    assert check_m011._known() == {}, check_m011._known()
+    assert check_m011.check(path="src/exordium/exordium_octave.py", source='A = "right_hand"\n') != []
+    assert check_m011.check(path="src/annotation/build_header.py", source='A = "harpsichord"\n') != []
+
+
+def check_m011_refuses_a_bare_sites_key(monkeypatch, tmp_path: Path) -> None:
+    """An empty list is written `sites: {}`: a bare `sites:` parses as None, and the loader refuses it by name
+    rather than reading it as no sites."""
+    (tmp_path / "data" / "lawcheck").mkdir(parents=True)
+    (tmp_path / "data" / "lawcheck" / "m011_known_sites.yaml").write_text("schema_version: 1\nsites:\n",
+                                                                          encoding="utf-8")
+    monkeypatch.setattr(check_m011, "_ROOT", tmp_path)
+    monkeypatch.setattr(check_m011, "_KNOWN", {})
+    with pytest.raises(AssertionError, match="a `sites` mapping"):
+        check_m011._known()
 
 
 def check_m011_does_not_flag_a_word_that_is_no_instrument() -> None:

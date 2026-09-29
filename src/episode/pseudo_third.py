@@ -35,7 +35,6 @@ from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker_parallels import find_pair_parallels
-from common import voice_layout
 from common.domain import EpisodeSpec, HarmonicGrid, Note
 from episode.render_grids_pitch import _pl_to_midi
 from episode.render_types import RepetitionResult
@@ -174,8 +173,9 @@ def _fauxbourdon_seeds(
     comes into play) and lasts at most `max_span` (3 beats, Kirnberger II.6), then the texture recedes
     to two lines. The lower voice is what a tenth-doubling adds a third part TO (Fux; S3.3a) -- NOT
     the leader, which the exchange may seat either high or low. Each line is read the same way
-    render_finalise seats it: opening octave as the register frame, R016 truncation at episode_end."""
-    layout = voice_layout.from_present(indices=spec.opening_octave)
+    render_finalise seats it: opening octave as the register frame, R016 truncation at episode_end,
+    the lower line sounded by the rep's follower (the planned pair's other member,
+    `EpisodeSpec.pair_other`)."""
     raw: list[SubjectSeed] = []
     for rep_idx, rep in enumerate(results):
         if rep_idx < spec.exchange_at:
@@ -185,7 +185,7 @@ def _fauxbourdon_seeds(
         lower_base: int = rep.lower_opening_octave * 7 + (rep.lower_opening_degree - 1)
         if lower_base <= upper_base:
             voice, grid, pls, base = (
-                layout.other_outer(voice=leader_voice),
+                spec.pair_other(leader_voice),
                 rep.lower_grid, rep.lower_pitch_levels, lower_base)
         else:
             voice, grid, pls, base = (

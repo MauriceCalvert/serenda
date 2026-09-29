@@ -51,7 +51,7 @@ the exhibition ledger owes there as well -- so the jitter can only place arrival
 (D008: nothing downstream repairs a musical decision). The journey's KEY SEQUENCE (L017, from the
 brief) was untouched by the snap and is untouched by this.
 
-### `plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, *, development: DevelopmentPlan, ledger: ExhibitionLedger, entry_voice_order=None, ...) -> tuple[list[EntrySpec], ExhibitionLedger]`
+### `plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, *, development: DevelopmentPlan, ledger: ExhibitionLedger, ...) -> tuple[list[EntrySpec], ExhibitionLedger]`
 
 Returns the EntrySpecs covering the exposition, development and peroration, AND the exhibition
 ledger with every combination this span placed MARKED. `development` is where each development
@@ -60,19 +60,23 @@ each station exhibits (`planner.exhibition_ledger`). Both are built once, in
 `imitative.build_spans`, because the pile's size reads the ledger's floor and the episodes' voice
 exchanges read it after this call.
 
-**Exposition:** One entry per voice. Entry `i` is assigned to
-`entry_voice_order[i]`. If `entry_voice_order` is None, defaults to
-`[0, 1, ..., voice_count-1]` (ascending). `entry_voice_order` must be
-a permutation of `range(voice_count)`; raises `ValueError` otherwise.
+**Exposition:** One entry per part of the formation's LEAD CYCLE, stated once in order: entry `i` is
+led by `lead_cycle(scoring.formation)[i]` (`common.imitative_parts`: the formation's `eligible` parts
+in part order; the parts core's K10, nvoice_parts.md S10.6 item 124), and the rotating entries cycle
+the same parts. A scoring with no formation is refused by name, and so is a cycle of fewer than two
+parts or one longer than the pair's lines (`GeneratedSubjectPair.line_count`: the subject and CS1,
+plus CS2) -- an N=4 imitative waits for a 4-line library. Each entry after the first seats its lead's
+COMPANION beside it (`common.imitative_parts.companion`: the foundation beside the first part, the
+first part beside every other lead); the first sounds alone.
 First entry at bar 1. Successive entries separated by
 `ceil(subject_bars)` bars where
 `subject_bars = sum(pair.subject_durations) / pair.bar_length`.
 All exposition entries use treatment `"statement"`.
 
 Note: for 3–5 voice fugues the opening voice is musically significant
-(bass-first = learned/solemn; soprano-first = bright/dance-like).
-The caller should derive `entry_voice_order` from the affect or pass
-None to accept the default.
+(bass-first = learned/solemn; soprano-first = bright/dance-like). It is
+the formation's first eligible part; the seed-drawn voice order that
+once sat behind a frozen flag was deleted at the parts core's K10.
 
 **Development:** Every entry has a CAUSE, and `planner.development_placer` assigns them before
 this module runs (fingerprints W1, `docs/Tier4_Specs/fingerprints_w1_form.md`). The walk over the
@@ -167,9 +171,10 @@ on `EntrySpec.register`.
 
 **Register separation check (S10):** After deriving registers for all
 active voices in this entry, assert that for every pair of voices
-(voice i, voice j) where voice i is higher-pitched than voice j by
-instrument assignment — i.e. `scoring.preferences[i]` ranks higher
-than `scoring.preferences[j]` — the minimum MIDI pitch of voice i's
+(voice i, voice j) adjacent top to bottom in the formation's vertical order
+(`common.imitative_parts.vertical_order`: part order under `Formation.partner_side`'s
+interim, across bodies as within one; nvoice_parts.md S10.6 item 121), voice i above,
+the minimum MIDI pitch of voice i's
 register exceeds the minimum MIDI pitch of voice j's register by at
 least 3 semitones. If not, raise `ValueError` naming the two voices
 and their computed register bounds. The arc_planner and scoring are
@@ -298,8 +303,9 @@ Retained for `register_fits` compatibility.
 
 **Vertical placement is role-aware (register-collision fix, 2026-07-18).**
 `_fit_and_assign` anchors the counter voice a clean interval from the lead's realised
-opening pitch, on the side its ROLE demands: a higher-role CS (lower voice index) rides
-ABOVE the lead, a lower-role CS below. Anchoring below unconditionally collapsed the upper
+opening pitch, on the side the FORMATION seats it (`Formation.partner_side`; the parts core's K10):
+a CS whose part sits above the lead's rides ABOVE the lead, one below it below. Anchoring below
+unconditionally collapsed the upper
 voice into the lower's octave whenever the LOWER voice led the subject (the answer's soprano
 CS over a bass-led subject must ride above it, invertible counterpoint). The development
 realisation gate (`_search_anchor_grid`) then adds a **register-collision tiebreaker**

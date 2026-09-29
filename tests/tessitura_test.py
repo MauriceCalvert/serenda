@@ -7,12 +7,13 @@ import pytest
 
 from common.domain import Instrument, Scoring
 from episode.episode_planner import _compute_register
+from exordium.exordium_octave import shared_body_frame
 from exordium.exordium_writer import (
-    SUBJECT_MIDI_CEILING,
     _Event,
     _find_safe_octave,
 )
 from planner.arc_planner import plan_arc, register_target
+from tests.formed_scoring import formed
 from theory.harmony import degrees_to_midi_or_none, degrees_to_midi_with_octave
 
 # The fixtures below price register and MIDI, not the compass or the register order (#0408's own
@@ -36,13 +37,15 @@ def _inst(
 def _scoring(
     tessitura: int | None, floor: int | None = None,
 ) -> Scoring:
-    return Scoring(
+    """Two single-line players, each its own body -- so the scoring carries `duo_2`, whose two bodies partition
+    the parts as the instruments do (the episode register reads the formation's order, the parts core's K10)."""
+    return formed(Scoring(
         assignments={
             0: _inst(name="rh", lo=53, hi=89, tessitura=tessitura),
             1: _inst(name="lh", lo=29, hi=65, tessitura=None, floor=floor),
         },
         preferences={0: "high", 1: "low"},
-    )
+    ), formation="duo_2")
 
 
 class CheckInstrumentTessitura:
@@ -138,13 +141,14 @@ class CheckExordiumPickerPrefersTessitura:
             degrees=degrees, pitch_levels=pls, durations=durations,
             other_events=events, home_key="C", default_octave=4,
             compass=_MIDI_COMPASS, events_above=[], events_below=[],
+            floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
         )
         assert isinstance(chosen, int), chosen
         midi: list[int] = degrees_to_midi_with_octave(
             degrees=degrees, pitch_levels=pls, home_key="C",
             opening_degree=1, opening_octave=chosen,
         )
-        assert max(midi) <= SUBJECT_MIDI_CEILING + 3, (
+        assert max(midi) <= shared_body_frame()[1] + 3, (
             f"picker still camps above the tessitura: octave {chosen}, "
             f"max midi {max(midi)}"
         )
@@ -202,6 +206,7 @@ def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
         degrees=degrees, pitch_levels=pls, durations=durations,
         other_events=events, home_key="C", default_octave=4,
         compass=_MIDI_COMPASS, events_above=[], events_below=[],
+        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
     )
     assert isinstance(chosen, int), chosen
     assert degrees_to_midi_or_none(
@@ -221,6 +226,7 @@ def check_octave_dodge_refuses_when_no_octave_seats_the_line() -> None:
         durations=[Fraction(1, 4), Fraction(1, 4)],
         other_events=[], home_key="C", default_octave=4,
         compass=_MIDI_COMPASS, events_above=[], events_below=[],
+        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
     )
     assert isinstance(refusal, str) and "no opening octave" in refusal, refusal
 

@@ -16,7 +16,9 @@ direction the layering law enforces.
   `domain_form.py` and `domain_plan.py` (the formal plan and its span specs — entries,
   episodes, gait, figuration; `domain_skeleton.py` holds the episode's `PairedSkeleton`),
   `domain_harmony.py` (the functional grid),
-  `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
+  `domain_subject.py` (the subject material: the pair, whose `line_count` is the complex's own line count, and
+  the product-A subject) with the scorer's report `domain_subject_score.py` (`SubjectScore`, split out by M008 at
+  the parts core's K10), `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
   `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
   recipe), `domain_arioso.py`, `domain_walk_plan.py` (`WalkPlan`, the Protocol of exactly the ten plan
   fields the solo line's harmonic walk reads) with the plan parts it reads in `domain_model_parts.py` (arch,
@@ -69,7 +71,10 @@ direction the layering law enforces.
   `formation_binding.py`'s default binding for a genre that names none, and the scoring reads it
   (`driver_scoring.scoring_from_formation`, from the parts core's K1). `formation_binding.py` also reads the
   default rows' humanise `profile:` apart, as a consort's render half is read (`load_default_profiles`), and
-  builds the tools' `--humanise` default from them (`default_humanise_profile`; K9b).
+  builds the tools' `--humanise` default from them (`default_humanise_profile`; K9b), and from K10 hands the
+  plan header a consort-less piece's instrument (`default_instrument`) and the exordium the row and body of the
+  default formation's first part (`default_first_part`), whose planning band is the shared-body frame
+  (`exordium.exordium_octave.shared_body_frame`; nvoice_parts.md S10.6 items 120, 128).
 
 **Constants**
 
@@ -103,6 +108,15 @@ direction the layering law enforces.
   `close_compasses` (their checker compasses, `Scoring.voice_compass()`) the draw's seat filter
   (`FinalCadenceRequest.compasses`): one order for both (L017). The last compass is the foundation's, which
   `cadence.final_seat.floored_compasses` floors.
+- `imitative_parts.py` — the imitative Form's PART RULES (docs/Tier3_Design/nvoice_parts.md S10.6 items 121-122,
+  the parts core's K10), read off the formation's topology alone (`first_in_order`, `foundation`, `eligible`,
+  `partner_side`; never `principal_of`): `lead_cycle` (the `eligible` parts in part order, the lead schedule's
+  input; the exposition takes its first pass), `companion` (the part an entry seats beside its lead, and an
+  episode's follower: the foundation for the first part, else the first part), `episode_lead` (the foundation,
+  unless it led the entry before, then the first part) and `vertical_order` (parts top to bottom in part order,
+  refusing a formation whose body order contradicts it, which is T1's). Read by the imitative model, the entry
+  planner, the episode planner (which plans `EpisodeSpec.follower_voice` from it) and the compass-overlap guard,
+  so it sits in `common/` (A009).
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

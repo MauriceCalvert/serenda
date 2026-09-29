@@ -87,18 +87,19 @@ def _end_midis(
     return first, last
 
 
-def _seam_parallel(a: _Vertical, b: _Vertical, hi: int, lo: int) -> bool:
-    """True when the vertical a -> b is a parallel perfect: both verticals the same
-    perfect class (unison/octave or fifth) reached in similar motion."""
-    if not all(v in a and v in b for v in (hi, lo)):
+def _seam_parallel(a: _Vertical, b: _Vertical, u: int, v: int) -> bool:
+    """True when the vertical a -> b of voices *u* and *v* (in either order: the predicate
+    is symmetric) is a parallel perfect: both verticals the same perfect class
+    (unison/octave or fifth) reached in similar motion."""
+    if not all(w in a and w in b for w in (u, v)):
         return False
-    iv_a: int = abs(a[hi] - a[lo]) % 12
-    iv_b: int = abs(b[hi] - b[lo]) % 12
+    iv_a: int = abs(a[u] - a[v]) % 12
+    iv_b: int = abs(b[u] - b[v]) % 12
     if iv_a != iv_b or iv_a not in _PERFECT:
         return False
-    d_hi: int = b[hi] - a[hi]
-    d_lo: int = b[lo] - a[lo]
-    return d_hi != 0 and d_lo != 0 and (d_hi > 0) == (d_lo > 0)
+    d_u: int = b[u] - a[u]
+    d_v: int = b[v] - a[v]
+    return d_u != 0 and d_v != 0 and (d_u > 0) == (d_v > 0)
 
 
 def closing_vertical(
@@ -141,8 +142,9 @@ def _clears_seams(
     *, result: RepetitionResult, ctx: _EpisodeContext, frame: _RepFrame,
     sl: _RepSlice, prev_close: _Vertical | None,
 ) -> bool:
-    """The placed rep completes no parallel into either rep seam."""
-    hi, lo = ctx.top_voice, ctx.bottom_voice
+    """The placed rep completes no parallel into either rep seam, read on the rep's PLANNED pair (its
+    leader and follower: the predicate is symmetric in the two; nvoice_parts.md S10.6 item 127, A31)."""
+    lead_v, foll_v = frame.leader_voice, frame.follower_voice
     lead_first, _ = _end_midis(
         open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
         pls=result.upper_pitch_levels, ctx=ctx)
@@ -150,14 +152,14 @@ def _clears_seams(
         open_oct=result.lower_opening_octave, open_deg=result.lower_opening_degree,
         pls=result.lower_pitch_levels, ctx=ctx)
     opening: _Vertical = {frame.leader_voice: lead_first, frame.follower_voice: foll_first}
-    if prev_close is not None and _seam_parallel(prev_close, opening, hi, lo):
+    if prev_close is not None and _seam_parallel(prev_close, opening, lead_v, foll_v):
         return False
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     if boundary is not None:
         closing = closing_vertical(result=result, leader_voice=frame.leader_voice, ctx=ctx)
         forward = {frame.leader_voice: boundary.next_leader_midi,
                    frame.follower_voice: boundary.next_follower_midi}
-        if _seam_parallel(closing, forward, hi, lo):
+        if _seam_parallel(closing, forward, lead_v, foll_v):
             return False
     return True
 

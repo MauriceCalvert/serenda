@@ -118,9 +118,9 @@ def _register_frame(*, ctx: _EpisodeContext, voice: int, frame: _RepFrame) -> tu
     inside one band, BWV 772 b3-4 walks the band with the sequence. A voice absent from one seam
     holds the other end (a static band); absent from both -- no adjacent material in that voice --
     the planned register centre (`spec.register`) is the authority. The endpoints are the voice's
-    OWN notes, not the outer pair's common seam vertical (`prev_seam`/`next_seam`, the D013 walk's
-    frame): at a stretto seam the bass's first note is a beat before the first common attack, an
-    octave below it. Endpoint-pinned, so drift-free: nothing is threaded from the previous figure.
+    OWN notes, not the episode's planned pair's (lead and follower) common seam vertical
+    (`prev_seam`/`next_seam`, the D013 walk's frame): at a stretto seam the bass's first note is a
+    beat before the first common attack, an octave below it. Endpoint-pinned, so drift-free: nothing is threaded from the previous figure.
     The centre is held inside the voice's compass by the band's reach, so the band is playable by
     construction and no octave is re-decided after this (the former `_fit_octave` is gone).
 
@@ -151,8 +151,8 @@ def _voice_near(
 ) -> int | None:
     """*voice*'s previous close as a pitch level in *voice_frame*: the previous rep's closing pitch
     in the voice (its own last note, `closing_vertical`) after the first rep, the voice's own arrival
-    pitch at the first rep -- the same endpoint the frame reads, never the outer pair's common seam
-    vertical that `prev_close` holds at r == 0. None when the voice has sounded nothing yet. The
+    pitch at the first rep -- the same endpoint the frame reads, never the episode's planned pair's
+    (lead and follower) common seam vertical that `prev_close` holds at r == 0. None when the voice has sounded nothing yet. The
     continuity the carrier's member voicing and the support cell's octave choice read."""
     midi: int | None = (
         prev_close[voice] if r > 0 and prev_close is not None and voice in prev_close

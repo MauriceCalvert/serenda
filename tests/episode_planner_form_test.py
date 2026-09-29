@@ -80,7 +80,6 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
     """#0033: an unviable kopfmotiv zone must NOT abort skeleton extraction
     when another zone is viable, and selection must still return a skeleton.
     Falsifiable: the old `assert "kopfmotiv" in skeletons` raised here."""
-    from common.voice_layout import dense
     from common.domain import LINK_DEVICE, PREP_DEVICE
     from episode.episode_planner import extract_all_skeletons, preference_for, skeleton_for
     from episode.episode_planner_material import GapSeams
@@ -112,7 +111,6 @@ def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
             assert preference_for(device=device, seams=seams)
         assert skeleton_for(
             device=device, skeletons=skels, previous_entry=None, next_entry=None,
-            layout=dense(voice_count=2),
         ) is not None
 
 

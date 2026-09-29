@@ -1,0 +1,88 @@
+"""The imitative Form's PART RULES (docs/Tier3_Design/nvoice_parts.md S10.6 item 122; the parts core's K10).
+
+Which parts the imitative lead cycles through, which part an entry seats beside its lead (the COMPANION), which
+part leads an episode and which follows it (the episode's follower is its lead's companion), and the top-to-bottom
+order of a set of parts before T1's home windows. Read by the imitative model and the entry planner (the lead
+schedule, the companions, the entry registers), the episode planner (executor layer: the episode's lead and its
+planned follower, `EpisodeSpec.follower_voice`, which the register events and the render then read) and the
+compass-overlap guard, so it lives in `common/` (A009: the executor and the checker may not import `planner/`;
+`common/close_order.py` is the precedent).
+
+It reads only the formation's topology -- `Formation.first_in_order()`, `foundation()`, `eligible`, `index()` and
+`partner_side()` -- never `principal_of` (trio_3 led by its middle part and obbligato_1 led by its foundation name
+another part) and never an index literal. On every shipped formation the rules equal the old dense-layout reads
+(the loader keeps the foundation the LAST part, item 62).
+"""
+from collections.abc import Iterable
+
+from common.constants_formation import SIDE_ABOVE
+from common.domain_formation import Formation
+
+
+def _assert_imitative(formation: Formation | None) -> Formation:
+    """*formation*, narrowed and checked: a scoring's formation is stated (a scoring built without one reaches the
+    part rules as None and is refused by name, never by an AttributeError downstream), an imitative formation has
+    two or more parts, and its foundation is not its first part."""
+    assert formation is not None, (
+        "the imitative part rules read the parts from the scoring's formation, and this scoring carries no "
+        "formation; score the piece from its formation binding (driver_scoring.scoring_from_formation)")
+    assert len(formation.parts) >= 2, (
+        f"formation {formation.name!r} has {len(formation.parts)} part(s); the imitative Form's part rules need "
+        f"two or more (a lead and a companion): score the piece on a formation of two or more parts")
+    assert formation.foundation() != formation.first_in_order(), (
+        f"formation {formation.name!r}: its foundation is its first part; the imitative part rules pair the first "
+        f"part with the foundation, which the loader keeps the LAST part (nvoice_parts.md S10.6 item 62)")
+    return formation
+
+
+def _assert_part(formation: Formation, part: int, what: str) -> None:
+    assert 0 <= part < len(formation.parts), (
+        f"formation {formation.name!r} has parts 0..{len(formation.parts) - 1}; {what} {part} is none of them")
+
+
+def lead_cycle(formation: Formation | None) -> tuple[int, ...]:
+    """The parts the imitative lead cycles through (the input of `LeadSchedule`): the formation's `eligible`
+    parts, in part order. The exposition takes its first pass."""
+    formation = _assert_imitative(formation)
+    return tuple(sorted(formation.index(name) for name in formation.eligible))
+
+
+def companion(formation: Formation | None, lead: int) -> int:
+    """The part an entry led by *lead* seats beside it, and an episode led by *lead* is followed by: the
+    foundation when *lead* is the formation's first part, else the first part. (Whether an entry seats one is its
+    caller's: the first exposition entry seats none.)"""
+    formation = _assert_imitative(formation)
+    _assert_part(formation, lead, "lead")
+    first: int = formation.first_in_order()
+    seated: int = formation.foundation() if lead == first else first
+    assert seated != lead, f"formation {formation.name!r}: lead {lead} cannot be its own companion"
+    return seated
+
+
+def episode_lead(formation: Formation | None, previous_lead: int | None) -> int:
+    """The part that leads an episode -- the one that did not lead the entry before it: the foundation, unless
+    the previous entry was led by the foundation, then the first part; the foundation with no previous entry.
+    An INPUT to T1's owner turns (item 122), never read back from them."""
+    formation = _assert_imitative(formation)
+    if previous_lead is None:
+        return formation.foundation()
+    _assert_part(formation, previous_lead, "previous lead")
+    return formation.first_in_order() if previous_lead == formation.foundation() else formation.foundation()
+
+
+def vertical_order(formation: Formation | None, parts: Iterable[int]) -> tuple[int, ...]:
+    """*parts* top to bottom before T1's home windows: part order, which every pair of them must agree with under
+    `Formation.partner_side`'s interim (a body's declared order within a body, part order across bodies). A
+    formation whose body order contradicts its part order has no such interim order and is refused, naming T1."""
+    formation = _assert_imitative(formation)
+    ordered: tuple[int, ...] = tuple(sorted(parts))
+    for part in ordered:
+        _assert_part(formation, part, "part")
+    assert len(set(ordered)) == len(ordered), f"formation {formation.name!r}: parts {list(ordered)} repeat a part"
+    for i, upper in enumerate(ordered):
+        for lower in ordered[i + 1:]:
+            assert formation.partner_side(runner=lower, partner=upper) == SIDE_ABOVE, (
+                f"formation {formation.name!r}: part {upper} precedes part {lower} in part order but its body's "
+                f"declared order seats it below; the vertical order of parts whose body order contradicts their "
+                f"part order is T1's (the home windows decide it, nvoice_parts.md S10.6 item 121)")
+    return ordered

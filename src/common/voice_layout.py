@@ -10,8 +10,10 @@ slot). Design + migration plan: docs/Tier3_Design/voice_layout_unify.md.
 This module owns ONE layer -- REGISTER. It deliberately does NOT know about roles
 (figure/walk, lead/follower): conflating register with role IS the defect, so the
 ROLE layer lives elsewhere -- a spun span's runner and principal are its planned texture
-(``common.domain_span_texture.SpanTexture``, planned from the formation by ``planner.texture_plan``)
--- and "the non-lead outer voice" is ``other_outer``, never "the bass".
+(``common.domain_span_texture.SpanTexture``, planned from the formation by ``planner.texture_plan``),
+and an imitative entry's companion and an episode's lead and follower are the imitative Form's
+part rules (``common.imitative_parts``; the follower planned once as ``EpisodeSpec.follower_voice``),
+never "the bass".
 
 A layout is a SEAT, not the sounding truth: index 0 is the highest-seated voice and
 index n-1 the lowest, which is exactly what ``driver_scoring.scoring_from_formation``
@@ -75,17 +77,6 @@ class VoiceLayout:
     def inner(self) -> tuple[int, ...]:
         """The seats strictly between top and bass, ascending; empty for a duet."""
         return self.present[1:-1]
-
-    def other_outer(self, *, voice: int) -> int:
-        """The OTHER member of the outer pair -- episode's ``pair_other`` and the
-        imitation follower-of-a-lead. It never collapses to ``bass``: a bass-led
-        span's non-lead outer voice is the TOP."""
-        assert voice in (self.top, self.bass), (
-            f"other_outer is the outer-PAIR complement, but voice {voice} is not "
-            f"an outer voice of {self.present!r} (outer = {self.top}, {self.bass}). "
-            f"An inner voice has no outer partner -- ask for top or bass directly"
-        )
-        return self.top + self.bass - voice
 
     def preferences(self) -> dict[int, str]:
         """The scorer's per-voice register preference: high on top, low at the

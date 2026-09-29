@@ -12,8 +12,9 @@ Two verticals-over-a-pair detectors that share ONE persistent-run engine
 
 Both visit the pairs the PAIR INPUT names (`checker.pair_scope`, nvoice_parts.md S8.2;
 S10.6 item 86): at the final gate every pair of parts on one body (#0103), the upper
-one first by the body's order (`BodySpec.order`); for a scoring-free caller
-(`PAIR_DEFAULT`) every pair, the lower index upper. A fault names its voices by the
+one first by the body's order (`BodySpec.order`), and the same pairs at the episode
+crossing gates (`pair_scope.episode_scope`, item 126), which call the two detectors
+directly; for a scoring-free caller (`PAIR_DEFAULT`) every pair, the lower index upper. A fault names its voices by the
 pair input's words (a formation's labels; the rank words on PAIR_DEFAULT). Both fold
 at the same zero-tolerance threshold. Both are a WARNING (D012 tier, `PIECE_WARNING_KINDS`:
 demoted from error by the operator ruling of 2026-08-28,
@@ -33,7 +34,7 @@ from fractions import Fraction
 from common.domain import Note
 from theory.metre import bar_length
 
-from checker.pair_scope import PairScope, VoiceNames, bodies_scope
+from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import for_simultaneous_pairs
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_render import at
@@ -172,28 +173,6 @@ def voice_unison_faults(
         span_is_exempt=lambda s: (
             s.crossing_exempt or s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)),
     )
-
-
-def _check_voice_crossing(
-    by_voice: dict[int, list[Note]],
-    metre: tuple[int, int],
-    spans: list[PieceSpan] | None,
-    voice_bodies: dict[int, str],
-) -> list[PieceFault]:
-    """The episode crossing gates' form (`episode.render_finalise`, `episode.render_certified_context`; K10's
-    modules, converted there): `voice_crossing_faults` scoped by the scoring's body ids (`pair_scope.bodies_scope`)."""
-    return voice_crossing_faults(by_voice=by_voice, metre=metre, spans=spans, pairs=bodies_scope(voice_bodies))
-
-
-def _check_voice_unison(
-    by_voice: dict[int, list[Note]],
-    metre: tuple[int, int],
-    spans: list[PieceSpan] | None,
-    voice_bodies: dict[int, str],
-) -> list[PieceFault]:
-    """The episode unison gate's form (`episode.render_certified_context`; K10's): `voice_unison_faults` scoped by
-    the scoring's body ids."""
-    return voice_unison_faults(by_voice=by_voice, metre=metre, spans=spans, pairs=bodies_scope(voice_bodies))
 
 
 def _crossing_fault(

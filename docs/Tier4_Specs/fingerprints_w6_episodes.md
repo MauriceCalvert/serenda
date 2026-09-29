@@ -59,7 +59,10 @@ suspension-chain release carrier, placed per piece at the corpus rate, seated in
 §3.6 reading 2 homes a diatonic matcher on W6 ('a diatonic matcher is W6's to specify': T6 matches
 exact semitone intervals, so its `free` share is an upper bound); this spec does not yet carry it.]
 
-**Prerequisites:** W1 (`EpisodeSpec.device`, `skeleton_for`, `lead_for_gap`, the causes and stations),
+**Prerequisites:** W1 (`EpisodeSpec.device`, `skeleton_for`, `lead_for_gap`, the causes and stations;
+*as built 2026-09-29, the N-voice parts core's K10, nvoice_parts.md S10.6 item 122: `lead_for_gap` is
+deleted -- the episode's pair is `episode_planner_material.planned_pair` over `common.imitative_parts`
+`episode_lead` / `companion`, planned as `EpisodeSpec.lead_voice` / `follower_voice`*),
 W2 (the ledger), W7 (2-bar subjects reach the duetto; the tail zones are viable), S0 T5/T6 promoted,
 the corpus frozen. W4 landed (the carrier's seat ranking reads `find_pair_beat_octaves`).
 [2026-09-22: W1/W2 are on `master` (`d757106fb`, `68437bdce`). Zone poverty is per ROW, not
@@ -124,6 +127,11 @@ and `layout` as this hook): a LINK gap after a `statement` entry whose
 "kadenz", "fortspinnung")` — the countersubject answers where the subject just led; a panel
 (`D.sequence.*`): `("kadenz", "fortspinnung", "cs_fortspinnung", "kopfmotiv", "inverted_kopfmotiv")`.
 The other lists are W1's. The preference is by device and previous entry; no index, no parity.
+*(As built 2026-09-29, the N-voice parts core's K10, nvoice_parts.md S10.6 items 122, 129: `layout` is no
+longer a hook -- `skeleton_for(*, device, skeletons, previous_entry, next_entry)`; nothing read it, so it was
+deleted, and a CS-led source adds its own formation argument when it is built. `layout.top` reads as the UPPER
+member of the episode's planned pair (`EpisodeSpec.lead_voice` / `follower_voice`) by `Formation.partner_side`,
+which is `Formation.first_in_order()` on every shipped formation.)*
 
 **Session S2b (2026-09-19) moved the CONDITION, not the lists.** `preference_for` now takes
 `GapSeams` and selects a list by the gap's two SEAMS in four ordered rules (W1 §4.8): an inversion
@@ -582,7 +590,9 @@ share for the genre's slice (`episode_material.yaml`: `held` episodes / episodes
 per-episode flag, the rate at which one of Bach's episodes carries a held voice; the per-beat
 `held_beats / beats_counted` share is NOT the rate of a per-piece draw). When drawn, the release
 episode's `release` field (§4) is `"suspension_chain"` (else `"plain"`), its lead voice is
-`layout.top` (the suspending voice is the upper; a bass suspension is not this carrier), and its
+`layout.top` (the suspending voice is the upper; a bass suspension is not this carrier; *as built
+2026-09-29, the parts core's K10: the upper member of the planned pair by `Formation.partner_side`,
+`first_in_order()` on every shipped formation -- `voice_layout` no longer reaches the episode path*), and its
 progression is the chain's own: a STEPWISE root line whose direction is drawn from T6's pooled
 `held_bass_steps` histogram (the bass's motion under a held voice, in SIGNED SEMITONES — not
 diatonic steps, since the core is not given the local key: the artefact's own caveat and
@@ -682,7 +692,9 @@ before the code.
 
 - `OneRelease`: exactly one episode has `release != ""` and it is the last before the peroration.
 - `ChainProgression`: a `suspension_chain` release's progression is stepwise (each consecutive root
-  differs by one diatonic step in one direction) and its lead voice is `layout.top`.
+  differs by one diatonic step in one direction) and its lead voice is `layout.top` (*as built
+  2026-09-29, the parts core's K10: the upper member of the planned pair by `Formation.partner_side`,
+  `first_in_order()` on every shipped formation*).
 - `SequencePanelDrifts`: a `D.sequence.*` episode has `transposition_interval != 0` and
   `|interval| * (repetition_count - 1) <= EPISODE_DRIFT_CAP_DIATONIC`.
 - `AugmentOnlyOnRelease`: no `augment` in a non-release episode's schedules; the fill's

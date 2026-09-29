@@ -96,8 +96,9 @@ ARRIVAL pitch (the voice's own last note before the episode) to its DEPARTURE pi
 note in the next stamp), both threaded by the driver (`driver_spans._voice_pitches_before/
 _within` → `render_episode(arrival=, departure=)` → `_EpisodeContext`). A voice absent from one
 seam holds the other end; absent from both, the planned register centre (`spec.register`) is the
-authority. The endpoints are the voice's OWN notes, not the outer pair's common seam vertical
-(`prev_seam`/`next_seam`, the D013 walk's frame): at a stretto seam the bass's first note is a beat
+authority. The endpoints are the voice's OWN notes, not the planned pair's common seam vertical
+(`prev_seam`/`next_seam`, the D013 walk's frame, anchored on the episode's lead and follower since
+the parts core's K10): at a stretto seam the bass's first note is a beat
 before the first common attack and an octave below it. Endpoint-pinned, so drift-free. The centre
 is held inside the voice's compass by the band's half-octave reach (`_interpolated_centre`), so
 the band is playable by construction and no octave is re-decided after it: the former post-hoc

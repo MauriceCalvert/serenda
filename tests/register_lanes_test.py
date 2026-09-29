@@ -64,7 +64,7 @@ def _solved(*, lead_part: int) -> tuple[list[FigurationSpec], RegisterScript]:
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,
                                            gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
-    events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(), scoring=scoring,
+    events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(),
                              total_bars=_TOTAL, bar_length=_BL)
     return figs, solve_register_script(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                                        grid=_grid(), scoring=scoring, total_bars=_TOTAL, bar_length=_BL)

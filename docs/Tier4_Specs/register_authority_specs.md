@@ -334,17 +334,21 @@ this file BEFORE code:
 ```python
 def classify_events(*, figurations: Sequence[FigurationSpec],
                     entries: Sequence[EntrySpec], episodes: Sequence[EpisodeSpec],
-                    grid: HarmonicGrid, scoring: Scoring,
+                    grid: HarmonicGrid,
                     total_bars: int, bar_length: Fraction) -> tuple[RegisterEvent, ...]
 ```
 
-Fixed derivations (design §4.2): carriage from `lead_voice`/`treatment`/`exchange_at`, a figuration
+*(As built (K10, `nvoice_parts.md` S10.6 item 122): `scoring` left the signature at the N-voice parts core's
+K10. It was read only to name an episode's follower as the voice left over beside the lead; the follower is now
+planned once, `EpisodeSpec.follower_voice`, and the classifier reads that field.)*
+
+Fixed derivations (design §4.2): carriage from `lead_voice`/`follower_voice`/`treatment`/`exchange_at`, a figuration
 span's planned runner (`span_frame.texture_of`; `SpanRoles` until the parts core's K5), and (A7,
 prelude_voices.md S1.4 B2) from the adjacent spans' planned-texture seats
 (`FigurationSpec.texture`, stamped by `planner.texture_plan`); dominant-prep swap from the GRID's
 prep stamps (never `harmonic_progression`); a `span_frame.handover_bars` carrier swap = `entry`,
 never `exchange`; a voice back from a tacet = `entry` (A7, `tacet_reentries`); gather = the close's
-lead-in (S5). No new spec fields.
+lead-in (S5). No new spec fields of its own (`EpisodeSpec.follower_voice` is the episode planner's, K10).
 
 ### 4.4 The DP — `src/planner/register_script_solve.py`
 
@@ -600,6 +604,11 @@ rule. *(As built: `span_frame`'s read went at the N-voice parts core's K4, with
 `FIGURATION_UPPER_TARGET_MIDI`, the rank map and `BASS_LED_SUPPORT_LIFT`; the values did not join the
 frame but became the Form's seat-target data, `data/seat_targets/` -- `nvoice_parts.md` §3.3.
 `FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` stay for the gait until the core's K11.)*
+*(As built (K10, `nvoice_parts.md` item 120): the floor, the ceiling and the YAML re-read left `src/` at the
+N-voice parts core's K10, ahead of S4 and without it: `SUBJECT_MIDI_FLOOR`, `SUBJECT_MIDI_CEILING` and
+`_load_tessitura_ceiling` became `exordium.exordium_octave.shared_body_frame()`, the planning band of the
+DEFAULT binding's first part (`data/formations/_defaults.yaml`), read through the scoring's one Instrument
+builder, for every exordium voice that shares a body.)*
 
 ### 5.4 Gate
 
@@ -684,7 +693,10 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
   render-ahead search (trailing) **+ `SUBJECT_MIDI_FLOOR` and the exordium YAML re-read**
   (their last consumers migrate here); the deletion commit also edits
   `docs/Tier4_Specs/entry_planner.md`'s realisation-gate section (doc-drift). One canon
-  compose in the gate.
+  compose in the gate. *(As built (K10, `nvoice_parts.md` item 120): `SUBJECT_MIDI_FLOOR`, its ceiling and the
+  exordium YAML re-read already left `src/` at the N-voice parts core's K10 -- the shared-body frame is
+  `exordium_octave.shared_body_frame()`, the default binding's first part's planning band -- so S4 has no
+  deletion of them left.)*
 - **S6 obligations**: bass-function line (per-slot `HarmonicSlot` field), arrival pins wire
   `plan_root_pins` — still unwired after #0381, which carried the spun families' OWN onset
   rule as a `RootPinRule` instead; the every-slot policy moves notes and is what S6 adopts
@@ -927,12 +939,13 @@ same commit — done inline where cheap, flagged where structural).
 ### 12.1 · Paper design A — the event classifier (§4.3 derivation table)
 
 ```
-classify_events(*, figurations, entries, episodes, grid, scoring,
+classify_events(*, figurations, entries, episodes, grid,
                 total_bars, bar_length) -> tuple[RegisterEvent, ...]
 ```
 
 Pure, plan-side, RNG-free; reads only existing spec fields + `grid` (no new fields — design
-§4.2). It emits ONE `RegisterEvent` per **motivated** register move. `continuation` is the
+§4.2; `scoring` left the signature at the N-voice parts core's K10, when the episode follower became the
+planned `EpisodeSpec.follower_voice`, `nvoice_parts.md` S10.6 item 122). It emits ONE `RegisterEvent` per **motivated** register move. `continuation` is the
 stationary default and is NOT emitted as an object — a span boundary carrying no event is a
 continuation seam, typed so by the ledger (§4.5); this keeps "between events register is
 stationary" (design §4.2) in the object model. So the emitted `kind` is in
@@ -961,7 +974,8 @@ Fixed derivations (design §4.2, verified against the domain map):
   stamped by `planner.texture_plan` from the span's `FigurationSpec.lead_part`, the owner part; `lead_role` until
   the parts core's K3, `SpanRoles.fig_voice`/`walk_voice` over `span_roles` until its K5), the carrier comparison
   over the spans' `lead_part`s; `EntrySpec.lead_voice`/`treatment`;
-  `EpisodeSpec.lead_voice`/`exchange_at`; A7 reads the adjacent spans' `FigurationSpec.texture` seats
+  `EpisodeSpec.lead_voice`/`follower_voice`/`exchange_at` (the planned follower since the parts core's K10);
+  A7 reads the adjacent spans' `FigurationSpec.texture` seats
   (S1.4 B2). No `harmonic_progression` read.
 - **dominant-prep leader swap** reads `slot.is_dominant_prep` via `slot_at(grid, onset)` (NOT
   `EpisodeSpec.harmonic_progression`, which does not encode prep). At a figuration boundary that
@@ -1917,6 +1931,9 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
   buys beyond register") is still owed and now frames the whole stage: S4 is a **subject/entry-placement**
   stage, with register contributing only the walk-voice seam bound. Exordium migration + the trailing
   deletions (`SUBJECT_MIDI_FLOOR`, exordium YAML re-read, entry reseat) are unaffected by the split.
+  *(As built (K10, `nvoice_parts.md` item 120): the first two left `src/` at the N-voice parts core's K10 --
+  `exordium_octave.shared_body_frame()`, the default binding's first part's planning band -- so only the entry
+  reseat is left to this deletion.)*
 
 **S6 — obligations (§8).** Aligned; minor re-scope.
 - The **bass-function line** (per-slot `HarmonicSlot` field, §4.3) IS the authority/support voice's

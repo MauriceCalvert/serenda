@@ -314,7 +314,12 @@ the module-local constants `FIGURATION_UPPER/LOWER_TARGET_MIDI` 64/52, `GAIT_MEL
 re-read. *(As built, 2026-09-29: the frame did not absorb the seat targets. 64/52 and the bass-led lift
 12 left the constants at the N-voice parts core's K4 as FORM data, `data/seat_targets/ear_approved_2v.yaml`,
 read by part through `register.span_frame.seat_target` -- `nvoice_parts.md` §3.3; the gait's 67/52 stay
-constants until its K11. The home-space note below is why they are not frame homes.)* The frame is *where the ear's
+constants until its K11. The home-space note below is why they are not frame homes.)* *(As built (K10,
+`nvoice_parts.md` item 120): the frame did not absorb the exordium's either. `SUBJECT_MIDI_FLOOR`, its ceiling
+`SUBJECT_MIDI_CEILING` and the exordium's YAML re-read of the harpsichord file left `src/` at the N-voice parts
+core's K10: a voice sharing a body is seated in `exordium.exordium_octave.shared_body_frame()`, the planning band
+of the DEFAULT binding's first part (`data/formations/_defaults.yaml`, 53-84 today), read through the scoring's
+one Instrument builder; keyboard D018 debt, named as the swap test's keyboard exemption is.)* The frame is *where the ear's
 standing rulings live*: a bass-led carrier lives IN THE BASS (#0244 — the home centres encode
 it); the apex happens once and late (Bob; climax_placement); the close has a floor (Bob Q4).
 

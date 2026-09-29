@@ -72,8 +72,11 @@ def recover_delayed_imitation(
     start: Fraction = (entry.bar - 1) * bar_length
     end: Fraction = start + entry.entry_bars * bar_length
     lead: list[Note] = _voice_notes(notes, entry.lead_voice, start, end)
+    # The follower is the part the plan SEATED beside the lead (the `octaves` key that is not the lead,
+    # nvoice_parts.md S10.6 item 122), when it sounds over the entry span.
     follower_voice: int | None = next(
-        (v for v in {n.voice for n in notes if start <= n.onset < end} if v != entry.lead_voice),
+        (v for v in entry.octaves if v != entry.lead_voice
+         and any(n.voice == v and start <= n.onset < end for n in notes)),
         None,
     )
     if not lead or follower_voice is None:
@@ -129,7 +132,8 @@ def _leader_line_traded(
     """Did the OTHER voice take the leader's line at an exchange repetition? The signature of an
     exchange at the OCTAVE, where there is no lift to find.
 
-    The renderer hands the skeleton's upper line to `pair_other(lead_voice)` at every repetition
+    The renderer hands the skeleton's upper line to the episode's planned follower
+    (`EpisodeSpec.follower_voice`, the render context's `pair_other(lead_voice)`) at every repetition
     from `exchange_at` (`render_repetition_frame._build_rep_frame`) and keeps both voices in their
     OWN registers, never crossing (`clears_crossing`) -- so the top voice never changes, and a test
     of WHICH voice is on top (the first repair, 2026-09-22) can never pass. What does change is who
@@ -142,10 +146,10 @@ def _leader_line_traded(
     except that a generic repetition under an `augment` transform may advance two, so each earlier
     augment widens the candidate onsets by one span. Held when ANY exchange repetition trades, as
     the lifted intervals are held when their class sounds anywhere in the episode."""
-    others: set[int] = {n.voice for n in notes if n.voice != episode.lead_voice}
-    if episode.exchange_at is None or len(others) != 1:
+    follower: int = episode.follower_voice
+    if episode.exchange_at is None:
         return False
-    line: list[Note] = sorted((n for n in notes if n.voice in others), key=lambda n: n.onset)
+    line: list[Note] = sorted((n for n in notes if n.voice == follower), key=lambda n: n.onset)
     span: Fraction = statement_span(total_duration=episode.skeleton.total_duration, metre=metre)
     opening: Fraction = (episode.start_bar - 1) * bar_length + episode.start_offset
     end: Fraction = (episode.start_bar - 1 + episode.bars) * bar_length

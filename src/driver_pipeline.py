@@ -175,10 +175,14 @@ def _render_episodes(
             bar_length=bl,
             metre=brief.metre,
             harmonic_grid=plan.harmonic_grid,
-            prev_seam=_last_vertical_before(notes=all_notes, boundary=ep_start),
+            # The seam verticals are anchored on the episode's PLANNED pair (#0008; S72).
+            prev_seam=_last_vertical_before(
+                notes=all_notes, boundary=ep_start, lead=ep.lead_voice, follower=ep.follower_voice,
+            ),
             next_seam=(
                 _first_vertical_within(
                     notes=all_notes, start=next_stamp.start, end=next_stamp.end,
+                    lead=ep.lead_voice, follower=ep.follower_voice,
                 )
                 if next_stamp is not None else None
             ),

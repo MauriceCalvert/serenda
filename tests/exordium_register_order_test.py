@@ -13,21 +13,23 @@ passing the relation, and the crossed seat wins again.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
+import exordium.exordium_span_octave as span_octave
 from common.domain import ExordiumEvent, Instrument, Scoring
 from common.note_event import NoteEvent
 from common.testing.scoring_builders import a_keyboard_scoring
 from exordium.exordium_octave import (
-    SUBJECT_MIDI_CEILING,
-    SUBJECT_MIDI_FLOOR,
     _breaks_register_order,
     _build_onsets,
+    shared_body_frame,
 )
 from exordium.exordium_safe_octave import _find_safe_octave, _score_octave_penalty
 from exordium.exordium_span_octave import dodge_octave
+from tests.formed_scoring import formed, with_bodies_reversed
 from theory.harmony import degrees_to_midi_with_octave
 
 _KEY: str = "G"
@@ -48,9 +50,10 @@ def _line(event: ExordiumEvent, octave: int) -> list[int]:
 
 def _price(event: ExordiumEvent, octave: int, answer: list[NoteEvent]) -> float:
     onsets: list[Fraction] = [event.onset + o for o in _build_onsets(durations=event.durations)]
+    floor, ceiling = shared_body_frame()
     return _score_octave_penalty(
         my_midi=_line(event, octave), durations=event.durations, other_events=answer,
-        my_onsets=onsets, floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING)
+        my_onsets=onsets, floor=floor, ceiling=ceiling)
 
 
 # duetto G/1005, bar 2: the tonal answer (voice 1) as the exordium seats it, and the counter-subject
@@ -83,13 +86,22 @@ _CS_1004: ExordiumEvent = ExordiumEvent(
 
 
 def _consort(low: int, high: int) -> Scoring:
-    """Two single-line instruments, each its own body, sharing one wide compass."""
-    def inst(name: str) -> Instrument:
+    """Two single-line instruments, each its own body, sharing one wide compass: on `duo_2`, whose two
+    bodies are the instruments' (the dodge reads the formation's body order, the parts core's K10)."""
+    def inst(name: str, body: str) -> Instrument:
         return Instrument(name=name, sounding_low=low, sounding_high=high, written_low=low,
-                          written_high=high, transposition=0, monophonic=True, body=name, stem=name,
+                          written_high=high, transposition=0, monophonic=True, body=body, stem=name,
                           gm_program=6)
-    return Scoring(assignments={0: inst("upper"), 1: inst("lower")},
-                   preferences={0: "high", 1: "low"})
+    return formed(Scoring(assignments={0: inst("upper", "player_1"), 1: inst("lower", "player_2")},
+                          preferences={0: "high", 1: "low"}), formation="duo_2")
+
+
+def _dodge(event: ExordiumEvent, answer: list[NoteEvent], scoring: Scoring) -> int | str:
+    """The keyboard dodge of *event* (voice 0) against *answer* (voice 1), in the shared-body frame."""
+    floor, ceiling = shared_body_frame()
+    return dodge_octave(
+        rev=event, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: answer},
+        floor=floor, ceiling=ceiling, is_own_body=False, scoring=scoring)
 
 
 def check_order_predicate_rejects_a_crossing_and_a_unison_against_either_side() -> None:
@@ -122,10 +134,7 @@ def check_shared_body_counter_subject_is_seated_above_the_answer() -> None:
     assert _line(_CS_1005, 2) == [52, 62, 69, 74] and _line(_CS_1005, 3) == [64, 74, 81, 86]
     assert _price(_CS_1005, 2, _ANSWER_1005) < _price(_CS_1005, 3, _ANSWER_1005), (
         "precondition: the inverted seat must be the cheaper price, or this fixture has no teeth")
-    chosen: int | str = dodge_octave(
-        rev=_CS_1005, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1005},
-        floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
-        scoring=a_keyboard_scoring(voice_count=2))
+    chosen: int | str = _dodge(_CS_1005, _ANSWER_1005, a_keyboard_scoring(voice_count=2))
     assert chosen == 3, f"the counter-subject was seated at octave {chosen}, not above the answer"
 
 
@@ -149,16 +158,14 @@ def check_no_seat_refuses_by_name() -> None:
     assert _breaks_register_order(
         my_midi=_line(_CS_1004, 2), my_onsets=onsets, my_durations=_CS_1004.durations,
         events_above=[], events_below=_ANSWER_1004), "precondition: the old seat inverts the pair"
-    refusal: int | str = dodge_octave(
-        rev=_CS_1004, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1004},
-        floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False,
-        scoring=a_keyboard_scoring(voice_count=2))
+    refusal: int | str = _dodge(_CS_1004, _ANSWER_1004, a_keyboard_scoring(voice_count=2))
     assert isinstance(refusal, str) and "no opening octave seats this line" in refusal, refusal
 
 
 def check_the_register_relation_cannot_be_omitted() -> None:
     """The defect was a relation defaulted OFF and never passed. The compass and both order lists are
     required (L031), so a caller that forgets them fails at the call instead of seating blind."""
+    floor, ceiling = shared_body_frame()
     with pytest.raises(TypeError):
         _find_safe_octave(  # type: ignore[call-arg]
             degrees=[1, 1], pitch_levels=[0, 7], durations=[Fraction(1, 4), Fraction(1, 4)],
@@ -166,4 +173,52 @@ def check_the_register_relation_cannot_be_omitted() -> None:
     with pytest.raises(TypeError):
         dodge_octave(  # type: ignore[call-arg]
             rev=_CS_1005, key=_KEY, octave=_DEFAULT_OCTAVE, voice_events={1: _ANSWER_1005},
-            floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING, is_own_body=False)
+            floor=floor, ceiling=ceiling, is_own_body=False)
+
+
+def check_the_band_cannot_be_omitted() -> None:
+    """The band is REQUIRED (nvoice_parts.md S10.6 item 120: a default band is a fallback): a caller that
+    passes the compass and both order lists but no floor or ceiling fails at the call."""
+    floor, ceiling = shared_body_frame()
+    common: dict = dict(
+        degrees=[1, 1], pitch_levels=[0, 7], durations=[Fraction(1, 4), Fraction(1, 4)], other_events=[],
+        home_key="C", default_octave=4, compass=(0, 127), events_above=[], events_below=[])
+    assert isinstance(_find_safe_octave(**common, floor=floor, ceiling=ceiling), int), "precondition: a seat"
+    with pytest.raises(TypeError):
+        _find_safe_octave(**common, ceiling=ceiling)  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        _find_safe_octave(**common, floor=floor)  # type: ignore[call-arg]
+
+
+def _sides(monkeypatch: pytest.MonkeyPatch, scoring: Scoring) -> tuple[list[NoteEvent], list[NoteEvent]]:
+    """The (events_above, events_below) the dodge hands the octave search for the counter-subject (voice 0)
+    against the answer (voice 1) on *scoring*: the side each same-body voice is seated on."""
+    seen: dict[str, list[NoteEvent]] = {}
+
+    def capture(**kwargs: object) -> int:
+        seen["above"], seen["below"] = kwargs["events_above"], kwargs["events_below"]  # type: ignore[assignment]
+        return _DEFAULT_OCTAVE
+
+    monkeypatch.setattr(span_octave, "_find_safe_octave", capture)
+    _dodge(_CS_1005, _ANSWER_1005, scoring)
+    return seen["above"], seen["below"]
+
+
+def check_the_side_comes_from_the_body_order_not_the_voice_index(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S69 (the parts core's K10): a voice sharing the line's body sits ABOVE it when the body's declared
+    order seats it higher (`Formation.partner_side`), never because its index is lower. On keyboard_2 the
+    answer (voice 1) is below the counter-subject; read bottom to top, the same body seats it above.
+    Falsifiable: the index rule gives the reversed body the keyboard's sides."""
+    keyboard: Scoring = a_keyboard_scoring(voice_count=2)
+    assert _sides(monkeypatch, keyboard) == ([], _ANSWER_1005)
+    assert keyboard.formation is not None
+    reversed_body: Scoring = replace(keyboard, formation=with_bodies_reversed(keyboard.formation))
+    assert _sides(monkeypatch, reversed_body) == (_ANSWER_1005, [])
+
+
+def check_a_formation_less_scoring_is_refused_where_bodies_are_read() -> None:
+    """The side comes from the scoring's formation, so a scoring with none is refused by name once the
+    line overlaps another voice, never read by index."""
+    bare: Scoring = replace(a_keyboard_scoring(voice_count=2), formation=None)
+    with pytest.raises(AssertionError, match="carries no formation"):
+        _dodge(_CS_1005, _ANSWER_1005, bare)

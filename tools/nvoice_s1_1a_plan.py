@@ -154,7 +154,8 @@ def solved(overlay: PlanRead) -> _Solved:
     by_bar = {span.bars[0]: span for span in spans}
     assert all(len(span.bars) == 1 for span in spans) and len(by_bar) == len(spans), (
         "S1.1a reporter: a figuration chain's DP spans are one per bar (register_script_costs._figuration_bars)")
-    raw = solve_register_script(frame=plan.register_frame, events=classify_events(total_bars=plan.total_bars, **chain),
+    raw = solve_register_script(frame=plan.register_frame, events=classify_events(
+        total_bars=plan.total_bars, **{k: v for k, v in chain.items() if k != "scoring"}),
                                 total_bars=plan.total_bars, **chain)
     return _Solved(plan=plan, scoring=scoring, spans=by_bar, raw=raw, script=plan.register_script, brief=brief)
 

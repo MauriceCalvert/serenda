@@ -14,24 +14,14 @@ from pathlib import Path
 
 import pytest
 
-import tracer as tracer_mod
 from common.constants import _ROOT
 from common.domain import (
-    CadenceSpec,
     FormalPlan,
     GeneratedSubjectPair,
-    Instrument,
-    ResolvedBrief,
-    Scoring,
-    SubjectZones,
 )
 from tests.entry_plan_fixture import entry_args, planned
-from tests.formal_planner_fixtures import TEMPLATES, make_brief, make_pair, make_scoring
-from tests.genre_fixture import form_field
+from tests.formal_planner_fixtures import make_brief, make_pair, make_scoring
 from planner import arc_planner, cadence_planner, cadence_planner_octaves, entry_planner, formal_planner
-from planner.development_placer import plan_development
-from planner.entry_planner_spans import _entry_bars, _recap_bar
-from planner.exhibition_ledger import build_ledger
 from planner import entry_planner_build
 from planner.key_planner import (
     allocate_key_bars,
@@ -251,7 +241,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     pinned_spec = entry_planner._build_entry(
         bar=10, local_key="C", lead_voice=1, treatment="stretto",
         entry_bars=2, pair=pair, arc=arc, scoring=scoring,
-        total_bars=total_bars, voice_count=2,
+        total_bars=total_bars,
     )
     assert pinned_spec.treatment == "stretto", (
         "the entry was substituted to another treatment -- the retired fallback"
@@ -267,7 +257,7 @@ def check_irreducible_stretto_parallel_redelays_or_surfaces(monkeypatch) -> None
     spec = entry_planner._build_entry(
         bar=10, local_key="C", lead_voice=1, treatment="stretto",
         entry_bars=2, pair=pair, arc=arc, scoring=scoring,
-        total_bars=total_bars, voice_count=2,
+        total_bars=total_bars,
     )
     assert spec.treatment == "stretto", (
         "a clean re-delayed stretto exists; the gate dropped the device anyway"

@@ -1,4 +1,8 @@
-"""WHICH material an episode spins, and WHICH voice leads it -- chosen by the gap's SEAMS.
+"""WHICH material an episode spins -- chosen by the gap's SEAMS -- and WHICH parts carry it.
+
+The parts are the imitative Form's part rules (`planned_pair` over `common.imitative_parts`; nvoice_parts.md
+S10.6 item 122): the lead, the part that did not lead the entry before it, and its follower, the lead's
+companion -- read off the formation, no longer off the rank layout.
 
 Two index clocks lived here until fingerprints W1: the skeleton source cycled by episode index
 (`_SKELETON_CYCLE`, #0033) and the lead alternated on `gap_idx % 2`. Both produced a rotation
@@ -32,7 +36,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from common.domain import EntrySpec, PANEL_DEVICES, PairedSkeleton
-from common.voice_layout import VoiceLayout
+from common.domain_formation import Formation
+from common.imitative_parts import companion, episode_lead
 
 _HEAD_FIRST: tuple[str, ...] = ("kopfmotiv", "inverted_kopfmotiv", "kadenz", "fortspinnung")
 _TAIL_FIRST: tuple[str, ...] = ("kadenz", "fortspinnung", "kopfmotiv", "inverted_kopfmotiv")
@@ -85,13 +90,11 @@ def skeleton_for(
     skeletons: dict[str, PairedSkeleton],
     previous_entry: EntrySpec | None,
     next_entry: EntrySpec | None,
-    layout: VoiceLayout,
 ) -> PairedSkeleton:
     """The first VIABLE source of this gap's preference list.
 
-    `previous_entry`, `next_entry` and `layout` are the hook W6's countersubject-led sources
-    condition on; only the two seams' treatments and causes are read today."""
-    _ = layout
+    `previous_entry` and `next_entry` are the hook W6's countersubject-led sources condition on;
+    only the two seams' treatments and causes are read today."""
     seams: GapSeams = seams_of(previous_entry=previous_entry, next_entry=next_entry)
     order: tuple[str, ...] = preference_for(device=device, seams=seams)
     for source in order:
@@ -103,15 +106,15 @@ def skeleton_for(
         f"list for device {device!r} is missing a source name")
 
 
-def lead_for_gap(*, previous_entry: EntrySpec | None, layout: VoiceLayout) -> int:
-    """The voice that leads this episode: the one that did NOT lead the entry before it.
-
-    The hand-off is what makes an episode answer its statement instead of continuing it. With no
-    preceding entry (the opening gap of a plan whose exposition has not been placed -- a test DTO)
-    the bass leads, as the old clock's even index did."""
-    if previous_entry is None:
-        return layout.bass
-    return layout.top if previous_entry.lead_voice == layout.bass else layout.bass
+def planned_pair(*, formation: Formation, previous_entry: EntrySpec | None) -> tuple[int, int]:
+    """The episode's (lead, follower), by the imitative Form's part rules (`common.imitative_parts`,
+    nvoice_parts.md S10.6 item 122). The lead is the HAND-OFF -- the part that did NOT lead the entry
+    before it (`episode_lead`: the foundation, unless the foundation led it, then the first part; the
+    foundation with no entry before it) -- which is what makes an episode answer its statement instead of
+    continuing it. The follower is the lead's companion (`companion`), planned once as
+    `EpisodeSpec.follower_voice`."""
+    lead: int = episode_lead(formation, None if previous_entry is None else previous_entry.lead_voice)
+    return lead, companion(formation, lead)
 
 
 def previous_entry_before(*, entries: list[EntrySpec], bar: int) -> EntrySpec | None:

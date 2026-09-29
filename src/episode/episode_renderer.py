@@ -23,7 +23,7 @@ from common.domain import (
     Note,
     Scoring,
 )
-from common import voice_layout
+from checker.pair_scope import episode_scope
 from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
 from episode.solver_types import SolverConfig
@@ -93,9 +93,14 @@ def _build_episode_context(
     solver: CounterpointSolver,
 ) -> _EpisodeContext:
     """The episode-invariant context every repetition and the free tail read (M002): the
-    keys/scale, transforms, the once-loaded SolverConfig, statement span, exchange point and
-    register layout, bundled once so the phase bodies take a single frozen argument. Extracted
+    keys/scale, transforms, the once-loaded SolverConfig, statement span, exchange point, the
+    scoring's formation (which orients the spec's planned pair) and the crossing gates' pair
+    input, bundled once so the phase bodies take a single frozen argument. Extracted
     from `render_episode` (M008); a pure value transform of its former preamble."""
+    assert scoring.formation is not None, (
+        f"episode at bar {spec.start_bar}: the render orients its planned pair (lead {spec.lead_voice}, follower "
+        f"{spec.follower_voice}) by the scoring's FORMATION, and this scoring carries none; score it with "
+        f"driver_scoring.scoring_from_formation (a test: tests/formed_scoring.formed)")
     # The episode is ENTERED at its bar plus whatever a preceding delayed entry still sounds
     # into it (#0500); its END is unchanged, because it still owns its bars. So a
     # start_offset shortens the episode rather than displacing it.
@@ -106,8 +111,9 @@ def _build_episode_context(
     # Load the SolverConfig ONCE and thread it (via ctx) to every solve, so no site lazy-loads
     # solver_config.yaml. The figure-selection cadence zone matches the solver's own.
     config: SolverConfig = load_solver_config()
-    # The two outer voices carry the skeleton's two lines (#0156); exchange_at defaults to the
-    # rep count (no rep reaches it) when the episode has no viable voice exchange.
+    # The planned pair carries the skeleton's two lines (its lead and follower, oriented by the
+    # formation); exchange_at defaults to the rep count (no rep reaches it) when the episode has
+    # no viable voice exchange.
     return _EpisodeContext(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
@@ -118,7 +124,7 @@ def _build_episode_context(
         exchange_at=spec.exchange_at if spec.exchange_at is not None else spec.repetition_count,
         episode_onset=episode_onset,
         episode_end=(spec.start_bar - 1) * bar_length + spec.bars * bar_length,
-        layout=voice_layout.from_scoring(scoring=scoring),
+        pairs=episode_scope(scoring.formation),
         solver=solver, config=config,
     )
 

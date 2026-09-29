@@ -33,6 +33,7 @@ from common.domain import (
     LeadSchedule,
     Scoring,
 )
+from common.imitative_parts import companion
 from counterpoint.stretto_tail import slide_chain_admissible
 from planner.entry_planner_build import _build_entry
 from planner.entry_seat_ledger import seats_taken
@@ -100,10 +101,9 @@ def _append_exposition_entries(
         register: dict[int, tuple[int, int]] = _registers_for_entry(
             voices=active, bar=bar, arc=arc, scoring=scoring, total_bars=total_bars,
         )
-        cs_voice: int | None = None
-        if i > 0:
-            others: list[int] = [v for v in active if v != voice]
-            cs_voice = others[0]
+        # The first entry sounds alone; each later one seats its lead's COMPANION beside it
+        # (common.imitative_parts.companion, nvoice_parts.md S10.6 item 122).
+        cs_voice: int | None = None if i == 0 else companion(scoring.formation, voice)
         register, octaves = _fit_and_assign(
             treatment="statement",
             pair=pair,
@@ -271,7 +271,6 @@ def _append_development_entries(
             arc=arc,
             scoring=scoring,
             total_bars=total_bars,
-            voice_count=voice_count,
             context_notes=_adjacent_context_notes(
                 bar=cause_entry.bar, entry_bars=entry_bars, cadences=cadences,
                 planned_entries=entries, exposition_count=voice_count,
@@ -378,7 +377,6 @@ def _append_peroration_entry(
         arc=arc,
         scoring=scoring,
         total_bars=total_bars,
-        voice_count=voice_count,
         context_notes=_adjacent_context_notes(
             bar=pero_bar, entry_bars=entry_bars, cadences=cadences,
             planned_entries=entries, exposition_count=voice_count,

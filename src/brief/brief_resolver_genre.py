@@ -12,13 +12,10 @@ import yaml
 
 from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
+from brief.brief_resolver_lead import resolve_lead_strategy
 
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from composition_model.base import CompositionModel, ModelKnobs
-from common.constants import (
-    LEAD_STRATEGY_DEFAULT,
-    VALID_LEAD_STRATEGIES,
-)
 from theory.metre import has_half_bar
 
 # The figuration Form is EXCISED (T10), and with it the figure-family vocabulary
@@ -102,8 +99,9 @@ class GenreResolution:
 
 def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     """Load the genre YAML and overlay the brief's keys onto it. Refuses, in order, a borrow
-    declared in the file, a retired knob, the retired `composition_model:` field (each with its
-    own reason), then any key no reader reads (brief_keys, #0380)."""
+    declared in the file, a retired knob, the retired `composition_model:` field, a `lead_strategy`
+    in the genre FILE (a brief key since the parts core's K10: the file states `lead: {strategy}`)
+    -- each with its own reason -- then any key no reader reads (brief_keys, #0380)."""
     # Step 1 -- Load genre file and overlay brief.
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
@@ -133,6 +131,13 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
         "genre YAML/brief uses the retired field `composition_model:`; rename it "
         "to `form:` (genre_taxonomy.md S9.1 -- the Form axis field was renamed)."
     )
+    # The lead strategy is a BRIEF key (every written `.brief` records it); a genre file states its lead policy
+    # in the `lead:` block (nvoice_parts.md S10.6 item 119). Checked on the FILE, never `merged`, which a brief
+    # legitimately overlays it onto.
+    assert "lead_strategy" not in genre_file, (
+        f"{genre_path.name} sets `lead_strategy:`, which is a brief key since the parts core's K10; a genre file "
+        f"states its lead policy in the block `lead: {{strategy: {genre_file['lead_strategy']}}}` -- move it there"
+    )
     assert_known_keys(genre_file=genre_file, genre_path_name=genre_path.name, brief=brief)
     return merged
 
@@ -156,8 +161,9 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
     # chordal keyboard (3) plus 4 -- a keyboard texture with inner fill voices (the
     # harpsichord4 consort). No shipped preset declares 4 since the fortspinnung genre
     # that did (its two lines over the full Vordersatz triad) was culled at ca21c0b0.
-    # The imitative planners self-limit to {2,3} (entry_planner_sequence), so only a
-    # bar-emergent Form could reach 4.
+    # The imitative planners' old {2,3} self-limit is gone (the parts core's K10, nvoice_parts.md
+    # S10.6 item 124): plan_entries (entry_planner_sequence) refuses a lead cycle under two parts
+    # or longer than the pair's line count, so an imitative 4 waits for a 4-line library.
     # 1 joined them 2026-09-18 with the `solo_line` Form (cello_prelude.md S8.1): ONE sounding
     # line that carries its own harmony -- the texture of Bach's cello preludes, which is neither
     # merged voices nor a voice-dropped duet. Every pair-scoped rule downstream no-ops at one voice
@@ -184,21 +190,15 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
 
 
 def _resolve_form_knobs(
-    *, merged: dict, model: CompositionModel, voice_count: int,
+    *, merged: dict, brief: dict, model: CompositionModel, voice_count: int,
 ) -> tuple[str, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
     figure_family = _resolve_figure_family(merged=merged)
 
-    # Form-axis lead-rotation strategy (Phase 4): the declarative knob for
-    # how the lead hands off across rotating entries. round_robin (default)
-    # is byte-identical to the historical fixed alternation; woven is
-    # seed-varied. Validated against the closed set.
-    lead_strategy = str(merged.get("lead_strategy", LEAD_STRATEGY_DEFAULT))
-    if lead_strategy not in VALID_LEAD_STRATEGIES:
-        raise ValueError(
-            f"lead_strategy must be in {sorted(VALID_LEAD_STRATEGIES)}, "
-            f"got {lead_strategy!r}"
-        )
+    # Form-axis lead-rotation strategy (Phase 4): how the lead hands off across rotating entries --
+    # a brief's `lead_strategy`, else the genre's optional `lead: {strategy}` block, else round_robin
+    # (brief_resolver_lead, the parts core's K10).
+    lead_strategy = resolve_lead_strategy(merged=merged, brief=brief)
 
     # The Form-axis grammar owns the subject/answer geometry knobs: the
     # imitative model validates them from the genre YAML; non-imitative
@@ -222,7 +222,7 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
     (figure_family, lead_strategy, knobs,
      harmonic_rhythm, scope) = _resolve_form_knobs(
-        merged=merged, model=model, voice_count=voice_count)
+        merged=merged, brief=brief, model=model, voice_count=voice_count)
     return GenreResolution(
         merged=merged,
         metre=metre,

@@ -66,11 +66,16 @@ CADENCE_BUDGET_BARS_PER: int = 14
 # fifth past the instrument's bottom key.)
 EPISODE_DRIFT_CAP_DIATONIC: int = 4
 
-# Tier-2 seed knobs (OD-1: wired but FROZEN at defaults; flip to True
-# to audition in the lab -- each draw appears in the L1 SeedForm trace
-# line when live).
-SEED_FORM_VARIES_VOICE_ORDER: bool = False
+# Tier-2 seed knob (OD-1: wired but FROZEN at its default; flip to True
+# to audition in the lab -- the draw appears in the L1 SeedForm trace
+# line when live). Its sibling, the entry voice-order draw, was deleted
+# at the parts core's K10 (nvoice_parts.md S10.6 item 124): the imitative
+# exposition's order is the formation's lead cycle (common.imitative_parts).
 SEED_FORM_VARIES_EXORDIUM: bool = False
+# The weave realises a three-line complex (the subject, CS1 and CS2): `composition_model.woven.is_woven`
+# weaves a pair carrying that many lines, and the DCP draw's arch gate (`subject_source_dcp_select`) keys on
+# a frame manifest's own line count against it (nvoice_parts.md S10.6 item 124; the parts core's K10).
+WEAVE_LINE_COUNT: int = 3
 
 # The melody-core, fortspinnung-treatment and circle-of-fifths gates stood here:
 # three env-gated periodic surfaces, all defaulting OFF. Their engines were deleted
@@ -103,9 +108,10 @@ MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "src" / "corpus" / "vocab"
 #
 # ONE STREAM PER AXIS, and the rule bites WITHIN a piece: two axes sharing a salt draw
 # from the identical sequence, so a single piece's two decisions move together. That is
-# audible. SEED_FORM_TIER2_SALT used to be shared by the exordium choice and the entry
-# voice order -- inert only because both sit behind frozen-False flags -- and the
-# exordium now has its own (operator ruling 2026-08-05).
+# audible. A TIER2 salt was once shared by the exordium choice and the entry voice
+# order -- inert only because both sat behind frozen-False flags -- so the exordium got
+# its own (operator ruling 2026-08-05); the voice-order draw and its salt were deleted
+# at the parts core's K10 (nvoice_parts.md S10.6 item 124).
 #
 # ACROSS pieces the salts alias and that is fine, so do not re-derive the alarm: a
 # collision needs seed1 + salt1 == seed2 + salt2, so if the salts are equal the seeds
@@ -117,8 +123,7 @@ MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "src" / "corpus" / "vocab"
 # resonance -- see CARRIER_SWAP_COPRIME_BARS -- and does nothing here.)
 SEED_FORM_BARS_SALT: int = 101
 SEED_FORM_JITTER_SALT: int = 211
-SEED_FORM_TIER2_SALT: int = 307      # now the ENTRY VOICE ORDER draw alone
-SEED_FORM_EXORDIUM_SALT: int = 313   # split out of TIER2 so the two axes cannot correlate
+SEED_FORM_EXORDIUM_SALT: int = 313   # its own stream, never shared with another axis
 SEED_FORM_JOURNEY_SALT: int = 2
 SEED_FORM_LEAD_SALT: int = 409  # the woven lead-rotation draw (Phase 4)
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the

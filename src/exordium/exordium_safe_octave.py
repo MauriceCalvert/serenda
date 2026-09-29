@@ -4,9 +4,9 @@ Split out of ``exordium_writer`` (M008 size). ``_find_safe_octave`` walks the ca
 octaves, keeps only the SEATS (``_seat_line``: the line sounds on its instrument and keeps
 its register order against the voices sharing its body), prices each seat with
 ``_score_octave_penalty`` (a pure per-octave cost) and keeps the cheapest;
-``exordium_writer`` re-imports ``_find_safe_octave`` so callers resolve unchanged. The band
-constants and the collision/order primitives live in ``exordium_octave`` and are imported
-here."""
+``exordium_writer`` re-imports ``_find_safe_octave`` so callers resolve unchanged. The
+pricing constants and the collision/order primitives live in ``exordium_octave`` and are
+imported here; the band is always the caller's (a required argument)."""
 from fractions import Fraction
 
 from common.note_event import NoteEvent as _Event
@@ -15,8 +15,6 @@ from exordium.exordium_octave import (
     CEILING_EXCESS_LINEAR,
     CEILING_EXCESS_QUADRATIC,
     FLOOR_DEFICIT_LINEAR,
-    SUBJECT_MIDI_CEILING,
-    SUBJECT_MIDI_FLOOR,
     _breaks_register_order,
     _build_onsets,
     _has_collision_with_events,
@@ -137,8 +135,8 @@ def _find_safe_octave(
     events_above: list[_Event],
     events_below: list[_Event],
     start: Fraction = Fraction(0),
-    floor: int = SUBJECT_MIDI_FLOOR,
-    ceiling: int = SUBJECT_MIDI_CEILING,
+    floor: int,
+    ceiling: int,
     band_is_hard: bool = False,
 ) -> int | str:
     """The opening octave that avoids collisions with already-rendered events, or -- when no
@@ -152,8 +150,10 @@ def _find_safe_octave(
     relation this search once took as a defaulted-off `voice_below` flag was never passed,
     and the exposition seated its counter-subject a third under the answer (duetto G/1005).
 
-    *floor* / *ceiling* are the candidate voice's compass band, defaulting to
-    the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
+    *floor* / *ceiling* are the candidate voice's register band, REQUIRED (a default band is a
+    fallback, nvoice_parts.md S10.6 item 120): the shared-body frame for a voice sharing its body
+    (`exordium_octave.shared_body_frame`), its own instrument's band for a consort line
+    (`exordium_span_register.band`). When *band_is_hard* (a consort voice
     rides its own instrument, so the band IS its hard compass, #0079/R014),
     any octave whose line leaves [floor, ceiling] is excluded outright as
     long as some octave keeps the line in band -- the collision dodge may

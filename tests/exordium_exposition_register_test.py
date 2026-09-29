@@ -19,9 +19,8 @@ from fractions import Fraction
 from common.domain import ExordiumEvent, Scoring
 from common.testing.scoring_builders import a_keyboard_scoring
 from exordium.exordium_octave import (
-    SUBJECT_MIDI_CEILING,
-    SUBJECT_MIDI_FLOOR,
     _exposition_octaves,
+    shared_body_frame,
 )
 from exordium.exordium_span import _seat_at_octave, seat_exposition
 from exordium.exordium_span_register import shares_body
@@ -53,10 +52,11 @@ def _scoring() -> Scoring:
 
 
 def _band_octave() -> int:
-    """The octave the first voice took on its own: its band's nearest."""
+    """The octave the first voice took on its own: its band's nearest (the shared-body frame)."""
+    floor, ceiling = shared_body_frame()
     return _exposition_octaves(
         degrees=_SUBJECT.degrees, pitch_levels=_SUBJECT.pitch_levels, home_key=_KEY,
-        default_octave=_DEFAULT_OCTAVE, floor=SUBJECT_MIDI_FLOOR, ceiling=SUBJECT_MIDI_CEILING,
+        default_octave=_DEFAULT_OCTAVE, floor=floor, ceiling=ceiling,
         compass=_scoring().voice_compass()[0],
     )[0]
 

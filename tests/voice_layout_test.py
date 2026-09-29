@@ -2,10 +2,11 @@
 
 The layout is the ONE place the register layer is computed, so these pin the two
 things the finding is about: (a) the register names mean what they say -- top is
-the highest SEAT, bass the lowest, inner strictly between, and `other_outer` is the
-outer-PAIR complement rather than "the bass"; and (b) the layout refuses the inputs
-that would let a role silently land on the wrong index. Every accessor ships a
-REJECT fixture, so a checker that never fails proves nothing.
+the highest SEAT, bass the lowest, inner strictly between; and (b) the layout refuses
+the inputs that would let a role silently land on the wrong index. Every accessor
+ships a REJECT fixture, so a checker that never fails proves nothing. (The episode's
+"other member of the pair" left this module at the parts core's K10: it is the
+planned pair's, `EpisodeSpec.pair_other`, tested in tests/episode_planned_pair_test.py.)
 """
 
 import pytest
@@ -45,21 +46,6 @@ def check_from_scoring_agrees_with_the_keyboard_seat() -> None:
         scoring=a_keyboard_scoring(voice_count=3))
     assert layout.bass == 2
     assert layout.top == 0
-
-
-def check_other_outer_is_the_pair_complement_not_the_bass() -> None:
-    """The non-lead outer voice of a BASS-led span is the TOP, never the bass."""
-    layout: VoiceLayout = voice_layout.dense(voice_count=3)
-    assert layout.other_outer(voice=layout.bass) == 0
-    assert layout.other_outer(voice=layout.top) == 2
-
-
-def check_other_outer_rejects_an_inner_voice() -> None:
-    """REJECT: an inner voice has no outer partner -- silently returning `top +
-    bass - v` there is exactly how a role lands on the wrong index."""
-    layout: VoiceLayout = voice_layout.dense(voice_count=3)
-    with pytest.raises(AssertionError):
-        layout.other_outer(voice=1)
 
 
 def check_unsorted_present_is_rejected() -> None:

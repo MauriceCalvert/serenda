@@ -112,7 +112,9 @@ class CompositionModel(ABC):
     name: str
 
     #: Minimum semitone overlap the grammar needs between ADJACENT voices'
-    #: instrument compass. 0 (the default) means no requirement: a melody +
+    #: instrument compass (consecutive parts of the formation's vertical order,
+    #: across bodies: `common.imitative_parts.vertical_order`, the parts core's
+    #: K10). 0 (the default) means no requirement: a melody +
     #: accompaniment or keyboard grammar does not interweave, so its voices may
     #: sit in wholly separate registers. A POSITIVE value means the voices must
     #: SHARE register to fulfil the grammar (interweaving counterpoint) -- checked

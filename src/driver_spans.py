@@ -134,19 +134,22 @@ def _by_voice_sorted(notes: list[Note]) -> dict[int, list[Note]]:
 def _seam_vertical_at(
     by_voice: dict[int, list[Note]],
     pick: int,
+    lead: int,
+    follower: int,
 ) -> dict[int, int] | None:
     """The sounded vertical of EVERY present voice at the common offset
-    *pick* selects from the OUTER pair's shared offsets (#0008 seam
-    contract). pick=-1 = the last such offset, 0 = the first. The outer
-    pair anchors the offset (it is the widest, always-present frame the
-    D013 walk compares across the boundary); interior voices are sampled
-    too when they sound there. For the two-voice texture the outer pair is
-    {0, 1} and the result is byte-identical to the old pair-only form."""
+    *pick* selects from the shared offsets of the episode's PLANNED pair,
+    its *lead* and *follower* (#0008 seam contract; nvoice_parts.md S10.6
+    item 127, S72). pick=-1 = the last such offset, 0 = the first. The
+    planned pair anchors the offset (the two lines the episode realises,
+    the frame the D013 walk compares across the boundary); every other
+    voice is sampled too when it sounds there. None when either anchor does
+    not sound in the window, or the two share no offset."""
     voices: list[int] = sorted(by_voice)
-    if len(voices) < 2:
+    if lead not in by_voice or follower not in by_voice:
         return None
-    a: list[Note] = by_voice[voices[0]]
-    b: list[Note] = by_voice[voices[-1]]
+    a: list[Note] = by_voice[lead]
+    b: list[Note] = by_voice[follower]
     if not a or not b:
         return None
     offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
@@ -158,21 +161,24 @@ def _seam_vertical_at(
         nv: Note | None = _note_sounding_at(vnotes=by_voice[v], position=t)
         if nv is not None:
             seam[v] = nv.pitch
-    # The outer pair sounds at a shared offset by construction.
-    assert voices[0] in seam and voices[-1] in seam
+    # The planned pair sounds at a shared offset by construction.
+    assert lead in seam and follower in seam
     return seam
 
 
 def _last_vertical_before(
     notes: list[Note],
     boundary: Fraction,
+    lead: int,
+    follower: int,
 ) -> dict[int, int] | None:
-    """The sounded vertical at the LAST common offset before *boundary*
-    (#0008 seam contract): the frame the D013 walk compares with the next
-    span's opening."""
+    """The sounded vertical at the LAST common offset of the episode's
+    planned pair (*lead*, *follower*) before *boundary* (#0008 seam
+    contract): the frame the D013 walk compares with the next span's
+    opening."""
     return _seam_vertical_at(
         by_voice=_by_voice_sorted([n for n in notes if n.onset < boundary]),
-        pick=-1,
+        pick=-1, lead=lead, follower=follower,
     )
 
 
@@ -227,8 +233,8 @@ def planned_pitches_before(
     stamped: tuple[tuple[int, Fraction, int], ...], boundary: Fraction,
 ) -> dict[int, int]:
     """Each voice's OWN last PLANNED pitch before *boundary* -- the register the voice arrives at
-    the boundary with, as the ear tracks it per line (not the outer pair's last common vertical,
-    which at an offset attack reads the other voice's later note). Voices with no planned note
+    the boundary with, as the ear tracks it per line (not the episode's planned pair's (lead and
+    follower) last common seam vertical, which at an offset attack reads the other voice's later note). Voices with no planned note
     before the boundary are absent."""
     out: dict[int, int] = {}
     for voice, onset, pitch in stamped:
@@ -254,11 +260,13 @@ def _first_vertical_within(
     notes: list[Note],
     start: Fraction,
     end: Fraction,
+    lead: int,
+    follower: int,
 ) -> dict[int, int] | None:
-    """The sounded vertical at the FIRST common offset inside [start, end)
-    -- the adjacent stamp's opening as the D013 walk sees it (#0008 seam
-    contract)."""
+    """The sounded vertical at the FIRST common offset of the episode's
+    planned pair (*lead*, *follower*) inside [start, end) -- the adjacent
+    stamp's opening as the D013 walk sees it (#0008 seam contract)."""
     return _seam_vertical_at(
         by_voice=_by_voice_sorted([n for n in notes if start <= n.onset < end]),
-        pick=0,
+        pick=0, lead=lead, follower=follower,
     )

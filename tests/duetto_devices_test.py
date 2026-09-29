@@ -381,6 +381,35 @@ def check_attestation_holds_on_a_placed_self_stretto_that_sounds() -> None:
     assert verdict.holds, [v.reason for v in verdict.failures]
 
 
+def _delayed_entry_notes(*, follower: int) -> list:
+    """A bar-1 leader (part 0) that RISES and, one certified delay later, a follower in part *follower* that FALLS:
+    a true imitation at the delay, and a true inversion, whichever part sounds it."""
+    return [
+        a_note(pitch=72, onset=Fraction(0), duration=_Q, voice=0),
+        a_note(pitch=76, onset=_Q, duration=_Q, voice=0),
+        a_note(pitch=60, onset=_Q, duration=_Q, voice=follower),
+        a_note(pitch=55, onset=Fraction(1, 2), duration=_Q, voice=follower),
+    ]
+
+
+@pytest.mark.parametrize("mirror", [False, True], ids=["self_stretto", "mirror_stretto"])
+def check_a_delayed_entry_follower_outside_its_seated_parts_is_refused(mirror: bool) -> None:
+    """MUST-REJECT (nvoice_parts.md S10.6 item 122): the follower is the part the plan SEATED beside the lead (the
+    entry's `octaves` keys), never whichever other part sounds. An entry seating parts {0, 1} over which only parts
+    0 and 2 sound is refused as one voice sounding -- reading any other sounding part would accept part 2. The
+    control: the same notes in the seated part 1 hold."""
+    from checker.device_attest_recover import recover_delayed_imitation
+    entry = a_entry_spec(bar=1, treatment="mirror_stretto" if mirror else "stretto", delay=_Q, entry_bars=1,
+                         lead_voice=0, octaves={0: [0], 1: [0]})
+    outside = recover_delayed_imitation(entry=entry, notes=_delayed_entry_notes(follower=2), bar_length=_BAR,
+                                        mirror=mirror)
+    assert not outside.holds, "a follower in an unseated part was taken for the entry's follower"
+    assert "only one voice sounds" in outside.reason
+    seated = recover_delayed_imitation(entry=entry, notes=_delayed_entry_notes(follower=1), bar_length=_BAR,
+                                       mirror=mirror)
+    assert seated.holds, seated.reason
+
+
 def check_attestation_does_not_owe_a_self_stretto_the_brief_leaves_optional() -> None:
     """HOLD: `stretto: optional` does not exhibit stretto, so a certified offset with no stretto entry
     is not owed -- only `required` owes it."""

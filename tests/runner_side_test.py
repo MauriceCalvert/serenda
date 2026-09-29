@@ -46,8 +46,8 @@ def _seats(voices: int) -> SeatTargets:
     (4, 0, 3, SIDE_BELOW),
     (4, 3, 0, SIDE_ABOVE),
 ])
-def check_the_outer_runners_take_the_other_outer_part_on_the_other_side(voices: int, runner: int, principal: int,
-                                                                         side: str) -> None:
+def check_the_outer_runners_take_the_far_end_part_on_the_other_side(voices: int, runner: int, principal: int,
+                                                                     side: str) -> None:
     formation = a_keyboard_scoring(voice_count=voices).formation
     assert (formation.principal_of(runner), formation.partner_side(runner, principal)) == (principal, side)
 

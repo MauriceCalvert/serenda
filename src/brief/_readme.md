@@ -22,6 +22,10 @@ and external YAML is treated as faulty until validated.
 - `brief_resolver_texture.py` — the genre's `texture:` preset: required on a Form that runs a tenure
   law (the spun-path Forms), refused elsewhere, and checked against the brief's voice count and
   contract and the Form's law (prelude_voices.md S4.3).
+- `brief_resolver_lead.py` — the imitative lead strategy: a brief's `lead_strategy`, else the genre's
+  optional, exact-keyed `lead: {strategy}` block (legal on every genre, stated by every imitative one, and
+  validated whenever stated, even where a brief's `lead_strategy` overrides it), else `round_robin` (nvoice_parts.md S10.6 item 119, the parts core's K10). A genre FILE setting
+  `lead_strategy` is refused in `brief_resolver_genre._load_and_overlay`, naming the block.
 - `vector_resolver.py` — the Occasion / Form / Idiom vector triple from the genre taxonomy.
 - `legality_matrix.py` — `data/taxonomy/legality.yaml` loaded, validated and queried. What the
   matrix *says*; `vector_resolver.py` decides what a given brief *resolves to* against it.

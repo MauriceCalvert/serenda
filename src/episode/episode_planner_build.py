@@ -26,8 +26,7 @@ from common.domain import (
     PairedSkeleton,
     Scoring,
 )
-from common import voice_layout
-from common.voice_layout import VoiceLayout
+from common.domain_formation import Formation
 from episode.episode_planner_gaps import _key_at_bar
 from episode.episode_planner_octaves import _compute_octaves
 from episode.episode_planner_register import _compute_register
@@ -38,7 +37,7 @@ from episode.episode_planner_schedule import (
     admitted_transforms,
     statement_rhythm,
 )
-from episode.episode_planner_material import lead_for_gap, skeleton_for
+from episode.episode_planner_material import planned_pair, skeleton_for
 from episode.episode_planner_skeleton import voice_exchange_viable
 from episode.episode_planner_transposition import transposition_for
 from episode.rhythm_transform import TransformSpec, select_transform
@@ -274,6 +273,8 @@ def _exchange_and_compound(
     n_reps: int,
     skeleton: PairedSkeleton,
     register: dict[int, tuple[int, int]],
+    formation: Formation,
+    pair: tuple[int, int],
 ) -> tuple[int | None, int | None, bool]:
     """(exchange_interval, exchange_at, compound_episode) for one gap, chosen by its DEVICE.
 
@@ -289,7 +290,8 @@ def _exchange_and_compound(
         clean);
       * the COMPOUND carrier (Device E) takes a LINK gap of at least COMPOUND_LINK_MIN_BARS -- the
         relief between two trades, where the two-band texture has room to read as two voices;
-      * a genre with no device schedule keeps the generic ambitus-chosen exchange, on panels only.
+      * a genre with no device schedule keeps the generic ambitus-chosen exchange, on panels only: the
+        planned *pair* (lead, follower) must fit its bands swapped, ordered by *formation*.
 
     No episode is ever both, because a link is never a panel."""
     if (schedule is not None and schedule.implied_polyphony
@@ -302,7 +304,8 @@ def _exchange_and_compound(
     exchange: int | None = (
         n_reps // 2
         if device in PANEL_DEVICES and n_reps >= 3
-        and voice_exchange_viable(skeleton=skeleton, register=register)
+        and voice_exchange_viable(skeleton=skeleton, register=register, formation=formation,
+                                  lead=pair[0], follower=pair[1])
         else None
     )
     return None, exchange, False
@@ -359,6 +362,10 @@ def _plan_one_episode(
     other genre."""
     if gap_bars <= 0:
         return None
+    assert scoring.formation is not None, (
+        f"episode at bar {gap_start}: the episode names its lead and follower from the scoring's FORMATION "
+        f"(common.imitative_parts), and this scoring carries none; score it with "
+        f"driver_scoring.scoring_from_formation (a test: tests/formed_scoring.formed)")
 
     # The gap's own bars, LESS whatever a preceding DELAYED entry still sounds into the first
     # of them (#0500): the episode owns the bars but may not open until the overhanging
@@ -391,10 +398,9 @@ def _plan_one_episode(
 
     # 2. Select skeleton -- by what this gap DOES: the two seams it touches (the statement it
     # answers and the statement it delivers) and, failing both, the walked device. Never its index.
-    layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
     skeleton: PairedSkeleton = skeleton_for(
         device=device, skeletons=skeletons, previous_entry=previous_entry,
-        next_entry=next_entry, layout=layout,
+        next_entry=next_entry,
     )
 
     # 3. Transposition interval
@@ -423,14 +429,14 @@ def _plan_one_episode(
         metre=pair.metre, device=device, gap_start=gap_start, gap_bars=gap_bars,
     )
 
-    # 7. Lead of the skeleton's outer pair: the HAND-OFF -- whichever outer voice did not lead
-    # the entry this episode answers. For two voices that is {1, 0}; for a three-voice consort
-    # {2, 0} (the middle voice is layered, not a skeleton line -- three_voice_texture.md T1b).
-    # Both are the layout's OUTER seats, named rather than re-derived as `voice_count - 1`
-    # (#0156); the lead may be the LOW voice, so it is never collapsed to the top. The retired
-    # `gap_idx % 2` alternation rotated on a position in the gap list, which is exactly the clock
-    # L028 forbids -- and a listener cannot hear a gap index.
-    lead_voice: int = lead_for_gap(previous_entry=previous_entry, layout=layout)
+    # 7. The skeleton's two parts, by the imitative Form's part rules (common.imitative_parts,
+    # nvoice_parts.md S10.6 item 122): the LEAD is the HAND-OFF -- the part that did not lead the
+    # entry this episode answers (the foundation, unless the foundation led it, then the first
+    # part) -- and the FOLLOWER is the lead's companion, planned once here as
+    # `EpisodeSpec.follower_voice` for every later reader. The lead may be the foundation, so it is
+    # never collapsed to the top. The retired `gap_idx % 2` alternation rotated on a position in the
+    # gap list, which is exactly the clock L028 forbids -- and a listener cannot hear a gap index.
+    lead_voice, follower_voice = planned_pair(formation=scoring.formation, previous_entry=previous_entry)
 
     # 8. Register and octaves
     register: dict[int, tuple[int, int]] = _compute_register(
@@ -439,7 +445,7 @@ def _plan_one_episode(
     )
     octaves: dict[int, list[int]] = _compute_octaves(
         skeleton=skeleton, key=from_key, register=register,
-        voice_count=voice_count, lead_voice=lead_voice,
+        follower=follower_voice, lead_voice=lead_voice,
     )
 
     # Follower schedule: mirrors the leader. Kept deliberately (operator ruling 2026-09-15): revisit
@@ -449,6 +455,7 @@ def _plan_one_episode(
     exchange_interval, exchange, compound_episode = _exchange_and_compound(
         schedule=schedule, ledger=ledger, device=device, panel_ordinal=panel_ordinal,
         gap_bars=gap_bars, n_reps=n_reps, skeleton=skeleton, register=register,
+        formation=scoring.formation, pair=(lead_voice, follower_voice),
     )
 
     opening_oct: dict[int, int] = {
@@ -462,6 +469,7 @@ def _plan_one_episode(
         from_key=from_key,
         to_key=to_key,
         lead_voice=lead_voice,
+        follower_voice=follower_voice,
         skeleton=skeleton,
         transposition_interval=trans_interval,
         repetition_count=n_reps,

@@ -100,6 +100,7 @@ EpisodeSpec     ::= start_bar: POS_INT
                     transposition_per_bar: INT
                     imitation_offset: FRACTION
                     lead_voice: NAT
+                    follower_voice: NAT               # != lead_voice: the lead's companion
                     register: { NAT: (INT, INT) }
                     octaves: { NAT: [INT+] }
 
@@ -229,6 +230,8 @@ defined in definitions.md.
                     # `name:` is RETIRED (#0380, operator 2026-09-15) and refused by name:
                     # the preset file's stem is the genre's identity. `codetta:` is RETIRED
                     # too (#0375) and refused by name: nothing read it after 128812bf.
+                    # `lead_strategy:` is a BRIEF key since the parts core's K10 and refused
+                    # by name in a genre FILE, naming the fix (`lead: {strategy: ...}`).
 genre           ::= form: STRING                          # the retired `composition_model:` is refused
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
@@ -329,9 +332,19 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # deploy_mirror_stretto: true -- operator
                                                           # ruling 2026-09-22, #0496 axis 1)
                     surface: surface_block                # optional: a surface-algebra recipe
+                    lead: lead_block                      # optional: the imitative lead policy's
+                                                          # home (nvoice_parts.md S4.1, S10.6 item
+                                                          # 119). Legal and validated on EVERY genre,
+                                                          # never required or refused by Form; every
+                                                          # imitative genre states it. Absent =
+                                                          # round_robin. A brief's `lead_strategy`
+                                                          # overrides it
 
                     # The nested blocks are CLOSED too (#0397): each reader refuses a key it does
                     # not read, naming the file, the block, the key and the legal set.
+lead_block      ::= strategy: "round_robin" | "woven"     # REQUIRED; exactly this key until T1 adds
+                                                          # the law, turns and marks with their readers;
+                                                          # read by brief/brief_resolver_lead.py
 duetto_block    ::= deploy_exchange: [(8 | 10 | 12)*]     # optional; default []
                     deploy_mirror_stretto: BOOL           # optional; default false
                     pseudo_third_voice: BOOL              # optional; default false

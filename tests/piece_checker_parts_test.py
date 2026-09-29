@@ -10,7 +10,7 @@ from fractions import Fraction
 
 import pytest
 
-from checker.pair_scope import PAIR_DEFAULT, bodies_scope, formation_scope
+from checker.pair_scope import PAIR_DEFAULT, episode_scope, formation_scope
 from checker.part_collision_attacks import joint_attacks
 from checker.part_fusion_ruler import FUSION_DOUBLED, FUSION_FUSED, fusion_hits, fusion_rows
 from checker.part_slices import slice_table
@@ -210,9 +210,11 @@ def check_a_formation_scope_carries_the_formations_bounds_and_no_other_does() ->
     scope = formation_scope(formation)
     assert (scope.fusion_max_bars, scope.collision_max_beats) == (formation.fusion_max_bars, formation.collision_max_beats)
     assert (PAIR_DEFAULT.fusion_max_bars, PAIR_DEFAULT.collision_max_beats) == (None, None)
-    assert bodies_scope({0: "a", 1: "b"}).collision_max_beats is None
+    assert (episode_scope(formation).fusion_max_bars, episode_scope(formation).collision_max_beats) == (None, None)
 
 
 def check_a_distinct_pair_with_no_bounds_is_refused_naming_formation_scope() -> None:
+    """MUST REJECT: the episode gates' scope has duo_2's distinct pair but no veto bounds, so the part kinds
+    refuse it, naming the scope that carries them."""
     with pytest.raises(AssertionError, match="formation_scope"):
-        part_faults(notes=_lockstep_thirds(), metre=_METRE, pairs=bodies_scope({0: "a", 1: "b"}), spans=None)
+        part_faults(notes=_lockstep_thirds(), metre=_METRE, pairs=episode_scope(load_formation("duo_2")), spans=None)

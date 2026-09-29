@@ -10,6 +10,8 @@ occasion:            invention
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
 form:                imitative
+# The imitative Form's lead-policy home (nvoice_parts.md S4.1; a brief's `lead_strategy` overrides it); the law, turns and marks join at T1.
+lead:                {strategy: round_robin}
 # The register authority draws its mined hull from the `inventions` slice
 # (data/mined/inventions/register_frame.yaml, the 15 two-part inventions -- floor_exception
 # ruling 2026-08-27). Declared here so no genre name lives in the driver (M010, finding #0339).

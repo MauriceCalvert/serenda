@@ -15,6 +15,7 @@ from common.domain import LINK_DEVICE
 from common.testing.dto_builders import a_arc, a_entry_spec, a_pair, a_scoring
 from counterpoint.stretto_tail import cs1_tail, entry_overhang, slide_chain_admissible
 from episode.episode_planner_build import _plan_one_episode
+from tests.formed_scoring import formed
 
 _Q = Fraction(1, 4)
 
@@ -186,13 +187,14 @@ def _episode_after_slid_entry(*, overhang: Fraction, gap_bars: int) -> None:
     """Plan the episode that follows the LAST entry of a slid pile at bar 23. The entry was
     entered two whole bars late and carries a half-bar delay, so it sounds `overhang` past its
     claimed bar -- the shape of duetto D/37 --subject prize_C_42_09. Nothing past the room
-    check is read, so the remaining arguments are inert."""
+    check is read, so the remaining arguments are inert; the scoring still carries the
+    formation its one-body hands match (`keyboard_2`), as an episode past that check reads it."""
     slid = replace(
         a_entry_spec(bar=23, treatment="stretto", delay=Fraction(1, 2), entry_bars=1),
         start_offset=Fraction(2), overhang=overhang)
     _plan_one_episode(
         gap_idx=0, gap_start=24, gap_bars=gap_bars, key_journey=[(1, "D")], skeletons={},
-        pair=_pair(), voice_count=2, total_bars=47, arc=a_arc(), scoring=a_scoring(),
+        pair=_pair(), voice_count=2, total_bars=47, arc=a_arc(), scoring=formed(a_scoring(), formation="keyboard_2"),
         scope="extended", bl=Fraction(1), transforms=[], device=LINK_DEVICE,
         previous_entry=slid, next_entry=None)
 

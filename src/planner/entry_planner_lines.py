@@ -8,7 +8,9 @@ treatment itself is chosen in entry_planner_treatment.
 
 from fractions import Fraction
 
+from common.constants_formation import SIDE_ABOVE
 from common.domain import GeneratedSubjectPair, Scoring
+from common.domain_formation import Formation
 from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
 from counterpoint.inversion_counter import CounterLine, inversion_counter
 from planner.entry_planner_octaves import (
@@ -114,21 +116,23 @@ def _line_for_voice(
 
 
 def _first_target(
-    *, voice: int, lead_voice: int, is_lead: bool, lead_first_pitch: int | None, cs_anchor: int,
-    lead_drop: int, lead_target: int | None, register: tuple[int, int],
+    *, formation: Formation, voice: int, lead_voice: int, is_lead: bool, lead_first_pitch: int | None,
+    cs_anchor: int, lead_drop: int, lead_target: int | None, register: tuple[int, int],
 ) -> int | None:
     """Where one voice's OPENING pitch aims, or None for its register centre.
 
     The counter voice anchors a clean interval from the lead's actual opening pitch (not its own
-    register centre), on the side its ROLE demands: a higher-role CS (lower voice index) rides ABOVE
-    the lead, a lower-role CS below. Anchoring below unconditionally collapsed the upper voice into
-    the lower's octave whenever the LOWER voice led the subject -- the answer's soprano CS must ride
-    above a bass-led subject (invertible counterpoint), not under it (register-collision report
-    2026-07-18). Computed here once, explicitly -- not render-time proximity (L025). The lead aims at
-    a pinned `lead_target` when one is given (the peroration stretto, ruling (a)), else a
-    `lead_drop` below its register centre, else nowhere in particular."""
+    register centre), on the side the FORMATION seats it: a CS whose part sits above the lead's
+    (`Formation.partner_side`: its body's declared order within a body, the part order across bodies,
+    nvoice_parts.md S10.6 item 121) rides ABOVE the lead, one below it below. Anchoring below
+    unconditionally collapsed the upper voice into the lower's octave whenever the LOWER voice led the
+    subject -- the answer's soprano CS must ride above a bass-led subject (invertible counterpoint), not
+    under it (register-collision report 2026-07-18). Computed here once, explicitly -- not render-time
+    proximity (L025). The lead aims at a pinned `lead_target` when one is given (the peroration
+    stretto, ruling (a)), else a `lead_drop` below its register centre, else nowhere in particular."""
     if not is_lead and lead_first_pitch is not None:
-        return lead_first_pitch + cs_anchor if voice < lead_voice else lead_first_pitch - cs_anchor
+        above: bool = formation.partner_side(runner=lead_voice, partner=voice) == SIDE_ABOVE
+        return lead_first_pitch + cs_anchor if above else lead_first_pitch - cs_anchor
     if is_lead and lead_target is not None:
         return lead_target
     if is_lead and lead_drop:
@@ -164,6 +168,10 @@ def _fit_and_assign(
     aim is the piece's own measured seat and not the arc's, so the arc's window must not clamp it.
     The planning band still outranks the aim (`pl_anchored_octaves`). None leaves every other entry
     exactly as before."""
+    assert scoring.formation is not None, (
+        "an entry's countersubject anchors on the side the formation seats it (Formation.partner_side), but this "
+        "scoring carries no formation; score the piece from its formation binding "
+        "(driver_scoring.scoring_from_formation)")
     fitted: dict[int, tuple[int, int]] = dict(register)
     octaves: dict[int, list[int]] = {}
     voices: list[tuple[int, bool]] = [(lead_voice, True)]
@@ -186,7 +194,7 @@ def _fit_and_assign(
             )
         else:
             target: int | None = _first_target(
-                voice=voice, lead_voice=lead_voice, is_lead=is_lead,
+                formation=scoring.formation, voice=voice, lead_voice=lead_voice, is_lead=is_lead,
                 lead_first_pitch=lead_first_pitch, cs_anchor=cs_anchor, lead_drop=lead_drop,
                 lead_target=lead_target, register=fitted[voice])
             if lead_target is not None and target is not None:

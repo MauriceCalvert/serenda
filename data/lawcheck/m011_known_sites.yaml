@@ -1,10 +1,11 @@
-# M011's KNOWN SITES (laws.md M011; docs/Tier3_Design/nvoice_parts.md S9.3): every src module that names an
+# M011's KNOWN SITES (laws.md M011; docs/Tier3_Design/nvoice_parts.md S9.3): every src module that named an
 # instrument or a keyboard hand as a string literal on the day the lint landed (the parts core's K0), with the
-# literals it names. The lint (workflow/tools/lawcheck/check_m011.py) admits exactly these and refuses any
-# other. The list SHRINKS as each build stage converts its sites and is EMPTY at K12 (nvoice_parts_build.md);
-# a stage that converts a site deletes its line here in the same commit. Never add to it: a new instrument
-# name in engine code is the violation, read the instrument from data instead.
+# literals it named. The lint (workflow/tools/lawcheck/check_m011.py) admits exactly these and refuses any
+# other. The list only SHRANK as each build stage converted its sites; the parts core's K10 converted the last two
+# (annotation/build_header.py's default instrument, now the default binding's; exordium/exordium_octave.py's
+# harpsichord right hand, now the default binding's first part: nvoice_parts.md S10.6 items 120, 128), so it is
+# EMPTY and stays empty (K12 lands the swap test). Write `sites: {}`, never a bare `sites:` (that parses as None
+# and the lint refuses it). Never add to it: a new instrument name in engine code is the violation, read the
+# instrument from data instead.
 schema_version: 1
-sites:
-  src/annotation/build_header.py: [harpsichord]
-  src/exordium/exordium_octave.py: [right_hand]
+sites: {}

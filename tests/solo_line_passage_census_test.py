@@ -37,11 +37,12 @@ import pytest
 from functools import partial
 
 from checker import piece_checker
-from checker.pair_scope import PAIR_DEFAULT, bodies_scope
+from checker.pair_scope import PAIR_DEFAULT, formation_scope
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
 _check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from common.domain import FramePlan
+from common.formation_load import load_formation
 from composition_model.solo_line_frame_keys import ONCE
 from composition_model.solo_line_passage import bar_parts, surface
 from composition_model.solo_line_passage_ranks import LEAST_MOTION
@@ -89,11 +90,11 @@ def check_sampled_lines_through_the_engine_are_error_clean(genre: PassageGenre, 
         line = engine_line(genre, draw=draw, home_key=key, content=content)
         grid, metre = line.spans.harmonic_grid, draw.metre
         faults = _check_piece(notes=line.notes, metre=metre, voice_ranges=scoring.voice_compass(), harmonic_grid=grid,
-                             pairs=bodies_scope(scoring.voice_bodies()), open_strings=scoring.voice_open_strings(),
+                             pairs=formation_scope(load_formation("solo_1")), open_strings=scoring.voice_open_strings(),
                              cadence_onsets=())
         assert not [f for f in faults if f.severity == "error"], f"{key} stream {content}: {faults}"
         today = _check_piece(notes=line.notes, metre=metre, voice_ranges=scoring.voice_compass(), harmonic_grid=grid,
-                            pairs=bodies_scope(scoring.voice_bodies()), open_strings=None, cadence_onsets=())
+                            pairs=formation_scope(load_formation("solo_1")), open_strings=None, cadence_onsets=())
         assert any(f.kind == "literal_repeat" for f in today) == (key in genre.expected.pedal_keys), (
             f"{key} stream {content}: literal_repeat without P1 is {[f for f in today if f.kind == 'literal_repeat']}")
         _holds_the_census_chords(plan=plan, grid=grid)

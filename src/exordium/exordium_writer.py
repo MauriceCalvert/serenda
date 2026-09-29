@@ -19,13 +19,10 @@ from common.constants import _ROOT
 # Public surface re-exported from the siblings (byte-for-byte API stability).
 from common.note_event import NoteEvent as _Event
 from exordium.exordium_octave import (
-    SUBJECT_MIDI_CEILING,
-    SUBJECT_MIDI_FLOOR,
     MIN_VOICE_SEPARATION_ST,
     _anchor_octave_in_band,
     _build_onsets,
     _has_collision_with_events,
-    _load_tessitura_ceiling,
     _octaves_in_band,
     _exposition_octaves,
 )

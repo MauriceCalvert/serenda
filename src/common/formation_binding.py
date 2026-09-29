@@ -6,7 +6,9 @@
 the performance humanises each part through its row's profile exactly as a consort's does (the parts core's K9b,
 S9.3). A consort's own binding is built from the one consort parse, in `mix.consort_loader` (A007). Read from K1 by
 `driver_resolve` (the consort-less branch of `_resolve_scoring`) and the canon's compass; the profiles from K9b by
-the same branch, the tools' `--humanise` default and the chromatic probe.
+the same branch, the tools' `--humanise` default and the chromatic probe; from K10 by the exordium (its shared-body
+frame is the planning band of the first part's row, `default_first_part`, item 120) and the plan header (a
+consort-less piece's instrument, `default_instrument`, item 128).
 
 The planner half (`load_default_binding`) and the render half (`load_default_profiles`) are read apart, as a
 consort's are (A005: no render field reaches the planner).
@@ -56,8 +58,19 @@ def load_default_binding(*, voice_count: int, formations_dir: Path = FORMATIONS_
 
 
 def default_instrument(*, formations_dir: Path = FORMATIONS_DIR) -> str:
-    """The default binding's one instrument stem (`no_consort.instrument`, a `data/instruments/` file)."""
+    """The default binding's one instrument stem (`no_consort.instrument`, a `data/instruments/` file): the plan
+    header's instrument of a piece with no consort (`annotation.build_header`, the parts core's K10)."""
     return str(_no_consort(formations_dir)[1]["instrument"])
+
+
+def default_first_part(*, formations_dir: Path = FORMATIONS_DIR) -> tuple[PartBinding, str]:
+    """The default binding's row for its formation's FIRST part (`first_in_order`) and the body that part rides:
+    the instrument, actuator and performer the exordium's shared-body frame is built from
+    (`exordium.exordium_octave.shared_body_frame`, nvoice_parts.md S10.6 item 120)."""
+    formation = load_default_formation(formations_dir=formations_dir)
+    first = formation.first_in_order()
+    binding = load_default_binding(voice_count=len(formation.parts), formations_dir=formations_dir)
+    return binding.rows[first], formation.parts[first].body
 
 
 def load_default_profiles(*, formations_dir: Path = FORMATIONS_DIR) -> tuple[str, ...]:

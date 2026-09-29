@@ -141,8 +141,8 @@ class LeadSchedule:
     """The Form-axis lead-rotation schedule (Phase 4,
     voice_instrument_model.md S2): which voice is melodically primary at
     each *rotating* entry (the development/peroration entries -- the
-    exposition states each voice once in `entry_voice_order` and is not
-    rotated). `order` is the cycle of lead voices; `lead_for` indexes it by
+    exposition states each part once in the formation's lead cycle,
+    `common.imitative_parts.lead_cycle`, and is not rotated). `order` is the cycle of lead voices; `lead_for` indexes it by
     the rotating-entry index (D009: phrase_index-driven). Drawn once in the
     planner from the seed (A005) and replayed in the executor, so the
     schedule is deterministic per piece.
@@ -171,6 +171,10 @@ class EpisodeSpec:
     from_key:               str
     to_key:                 str
     lead_voice:             int
+    # The episode's planned FOLLOWER: its lead's companion (`common.imitative_parts.companion`, nvoice_parts.md
+    # S10.6 item 122), planned once here and read by the register events, the episode render (`pair_other`)
+    # and the device recovery. The exchange swaps the two.
+    follower_voice:         int
     skeleton:               PairedSkeleton
     transposition_interval: int                          # signed diatonic steps per repetition
     repetition_count:       int
@@ -234,6 +238,20 @@ class EpisodeSpec:
     # its root). None
     # only on a bare test DTO, which owes no root and renders as before.
     root_pin:               "RootPinRule | None" = None
+
+    def __post_init__(self) -> None:
+        assert self.follower_voice != self.lead_voice, (
+            f"episode at bar {self.start_bar}: its follower is its lead's companion, another part, but both are "
+            f"part {self.lead_voice}; plan the follower with common.imitative_parts.companion")
+
+    def pair_other(self, voice: int) -> int:
+        """The other member of the episode's PLANNED pair (`lead_voice`, `follower_voice`): whom a repetition led
+        by *voice* is followed by, the exchange swapping the two (nvoice_parts.md S10.6 item 122). The render
+        context, the emit path and the pseudo-third read it."""
+        assert voice in (self.lead_voice, self.follower_voice), (
+            f"episode at bar {self.start_bar}: voice {voice} is not in its planned pair (lead {self.lead_voice}, "
+            f"follower {self.follower_voice}); only the pair's two parts carry the skeleton's two lines")
+        return self.follower_voice if voice == self.lead_voice else self.lead_voice
 
 @dataclass(frozen=True)
 class GaitVariant:

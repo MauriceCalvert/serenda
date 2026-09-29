@@ -51,7 +51,6 @@ from episode.episode_planner_offset import (  # noqa: F401
     _onset_list,
 )
 from episode.episode_planner_material import (  # noqa: F401
-    lead_for_gap,
     next_entry_after,
     preference_for,
     previous_entry_before,

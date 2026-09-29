@@ -281,8 +281,36 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   Decisions: design S10.6 items 107-116. **K9 is complete. Next: K10.**
 
 ### K10 Imitative path by part, restated · W Weave by part, restated
-- **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` folded), the
+- **K10 decided before building (design S10.6 items 117-131; site map `wf_9ae7d8ad-e67`, 4 mappers + a critic):**
+  the owner-turn EMISSION, its causes, item 39's mix precedence, the report tool's imitative proof and the
+  `assert_voice_coverage` fold MOVE TO T1 (no consumer before it; the fold would weaken a hard check); K10 keeps
+  the ORDER conversions, the `lead:` block (`strategy` only, onto the unchanged `lead_strategy` field), the
+  N-branches, the one companion / episode lead / follower (`common/imitative_parts.py`,
+  `EpisodeSpec.follower_voice`), the episode crossing gates by formation, and M011's last two sites (the list
+  empty). Five design rows were not faithful as written (S65-S68/A36 "within a body", S59-S63/A6
+  "`order_pairs()`", S73 "home-group and order pairs", S71 "the part's own actuator band"): each is restated
+  over part order across bodies, or the default binding's first row, and the within-body restriction joins M4.
+  One declared PLAN-level difference: A7 at N=3 (the sinfonia's unread `exchange_at`).
+- **K10 tests:** `entry_planner` tests, `plan_invariants_checks` tests (`assert_voice_coverage` unchanged), the
   `lead:` block's loader refusals, `brief_resolver` tests for the block.
+- **K10 as built (2026-09-29):** `common/imitative_parts.py` (infra, A009: the episode planner is executor-layer) --
+  `lead_cycle`, `companion`, `episode_lead`, `vertical_order`; `EpisodeSpec.follower_voice` (and `pair_other`),
+  planned once and read by the register events, the episode render and the recover; the entry planner, the
+  episode plan and render, the exordium and the compass overlap by part (ACROSS bodies: the within-body
+  restriction is M4's); the episode crossing gates on `pair_scope.episode_scope`, built once per episode;
+  `is_woven` and the arch gate on the complex's own line count (`GeneratedSubjectPair.line_count`,
+  `WEAVE_LINE_COUNT`); the exordium's shared-body frame from the default binding (`shared_body_frame`, 53-84); the
+  M011 allow-list EMPTY; the `lead:` block (`brief/brief_resolver_lead.py`: optional on every genre, validated
+  whenever stated, a brief's `lead_strategy` overriding it, `lead_strategy` refused in a genre FILE by name); dead
+  code deleted (`SEED_FORM_VARIES_VOICE_ORDER` and its salt, `other_outer`, `lead_for_gap`, `bodies_scope` and the
+  `_check_voice_*` wrappers, `WOVEN_VOICE_COUNT`, the `_WEAVE_VOICE_FLOOR` duplicates, the `SUBJECT_MIDI_*` frame, the
+  dead parameters). Spec reviewed adversarially before any code (`wf_0c2f531e-fe4`: 9 material findings stood,
+  folded) and the built diff reviewed for what the byte gate cannot see (`wf_031d3aac-876`; its fixes applied).
+  Master moved during the build (the Philharmonia cello landing, `0b52a7ca0`): the tree was patch-rebased and the
+  gate re-taken on the new master. Witness: 39 sites, 0 firings over the Q1 compose, the plan mirror and the
+  chromatic probe; Q1 1622 files identical (performed pass, exit lines identical) before and after the strip;
+  the declared A7 plan-level difference did not occur; 171 targeted test files green. Decisions: design S10.6
+  items 117-131. **K10 is complete. Next: K11** (the periodic Form by part: tests only).
 - **W tests:** the weave's tests (`weave_*_test.py`); the rest pass's targets by part.
 
 ### K11 The periodic Form by part, restated (the dances, shelved)

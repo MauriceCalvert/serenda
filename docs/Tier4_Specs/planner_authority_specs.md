@@ -2465,7 +2465,9 @@ adds one (`check_every_axis_salt_is_distinct`), and it covers the **eight** exis
 enumerated seven and omitted 313, which was split out of `TIER2` so the two axes cannot correlate
 (`constants_form.py:160`) — no material gap, since every axis salt is `>= 601` and the fixture's range
 assertion covers the whole span, but an enumeration that is wrong about the tree is a defect whatever
-it fails to catch. **The fixture asserts against the tree, never against this list.**
+it fails to catch. **The fixture asserts against the tree, never against this list.** (As built at the
+parts core's K10, nvoice_parts.md S10.6 item 124: `SEED_FORM_TIER2_SALT` 307 was deleted with the entry
+voice-order draw it alone served, `SEED_FORM_VARIES_VOICE_ORDER`; the fixture reads the tree, so it followed.)
 
 ### 6.4 The hull blend (R5, R4e)
 
@@ -4444,7 +4446,9 @@ where.
    choice, make it larger?" -- and larger is the wrong axis.** S17a below has the arithmetic: what
    matters is the SPACING between salts, not their magnitude, and no spacing is robust while the seed
    range is open-ended. The fix that works is a hash of `(seed, axis name)`, which re-rolls every
-   existing stream. Needs a further ruling.
+   existing stream. Needs a further ruling. (The TIER2 half is gone: the salt was split below, and at the
+   parts core's K10 the voice-order draw and `SEED_FORM_TIER2_SALT` were deleted outright, nvoice_parts.md
+   S10.6 item 124.)
 8. **`docs/Tier2_Architecture/compose_pipeline.md:150` documents `seed XOR SEED_FORM_FUNCTION_SALT`.**
    No such constant exists and nothing in the tree derives a stream by XOR; every real construction is
    integer addition. Live doc drift. **RULED "delete" and DONE:**
@@ -4655,7 +4659,10 @@ exordium choice and the entry voice order, inert only because both sit behind fl
 unfreeze either without splitting and it wakes. **DONE:** `SEED_FORM_EXORDIUM_SALT = 313` is split out,
 `SEED_FORM_TIER2_SALT` is now the voice-order draw alone, and `constants_form.py` carries the whole
 argument above it. The change is **provably inert**: neither consumer runs while its flag is `False`,
-so no stream is consumed and no output can move — no audition required.
+so no stream is consumed and no output can move — no audition required. (Later, at the parts core's K10,
+nvoice_parts.md S10.6 item 124: the voice-order draw, its flag `SEED_FORM_VARIES_VOICE_ORDER` and
+`SEED_FORM_TIER2_SALT` were deleted -- the imitative exposition states the formation's lead cycle,
+`common.imitative_parts.lead_cycle` -- again inert, the flag having been frozen `False`.)
 
 **The six salts this spec adds are unchanged.**
 

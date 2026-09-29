@@ -78,10 +78,14 @@ def _line_onsets(*, start: Fraction, durations: list[Fraction]) -> list[Fraction
 
 
 def _follower_voice(spec: EntrySpec) -> int | None:
-    """The voice the PLAN seated the delayed copy in -- the entry's non-lead voice, read from
-    `spec.octaves` (which names every voice the entry seats), never guessed from whichever voice
-    happens to sound (as `device_attest_recover` does)."""
-    others: list[int] = sorted(v for v in spec.octaves if v != spec.lead_voice)
+    """The part the PLAN seated the delayed copy in -- the entry's seated COMPANION: the one
+    `spec.octaves` key that is not the lead, in insertion order (the plan seats the lead, then its
+    companion; nvoice_parts.md S10.6 item 122), never guessed from whichever voice happens to sound
+    (`device_attest_recover` reads the same seated companion, and only asks whether it sounds)."""
+    others: list[int] = [v for v in spec.octaves if v != spec.lead_voice]
+    assert len(others) <= 1, (
+        f"entry at bar {spec.bar}: the plan seats at most one companion beside lead {spec.lead_voice}, "
+        f"got {others}")
     return others[0] if others else None
 
 

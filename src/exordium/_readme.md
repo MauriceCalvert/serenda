@@ -16,7 +16,10 @@ kopfmotiv engine at 128812bf.)
   the first voice keeps its band octave while the lower voices try the key-octave stack and then
   one octave below it (Bach's answer seats), and only then does the first voice move, so a
   counter-subject that cannot clear the answer is seated over a lower answer, never refused and
-  never in a tenor subject.
+  never in a tenor subject. A voice sharing its body (`Scoring.voice_bodies`, the formation's
+  performer) is seated in the shared-body frame and keeps the side its body's declared order gives it
+  against the voices sharing that body (`Formation.partner_side`); a voice alone on its body is seated
+  in its own instrument's band (the parts core's K10).
 
 **Recipes**
 
@@ -27,8 +30,10 @@ kopfmotiv engine at 128812bf.)
 
 **Octave and register math**
 
-- `exordium_octave.py` — tessitura band arithmetic, and the collision and register-order
-  primitives the dodge reads.
+- `exordium_octave.py` — tessitura band arithmetic, the shared-body frame (`shared_body_frame`: the
+  planning band of the default binding's first part, built through the scoring's one Instrument
+  builder; no instrument is named in code, M011, nvoice_parts.md S10.6 item 120), and the collision
+  and register-order primitives the dodge reads.
 - `exordium_safe_octave.py` — collision-dodging opening-octave search. Only a SEAT is priced: a
   line inside MIDI and its instrument's compass that keeps its register order against every voice
   sharing its body, so the counter-subject is never seated on or under the answer (#0408). No

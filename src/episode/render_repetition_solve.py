@@ -164,15 +164,17 @@ def _pedal_clears_leader(
     pedal_octave: int,
 ) -> bool:
     """True iff the held pedal never crosses the solo-solved leader, in the exact
-    shared-body sense the piece checker enforces (piece_checker_crossing._check_voice
-    _crossing: the lower-index voice must not sound below the higher-index voice).
+    shared-body sense the episode emit gate enforces (`render_finalise`, over
+    `pair_scope.episode_scope`: the upper part of a same-body pair, by its body's
+    declared order, must not sound below the lower).
 
     A distinct-body pair (a consort) may invert register freely -- crossing is
     idiomatic there, not a fault -- so the pedal always clears. Otherwise the leader's
     realised natural MIDI is read off the SAME seated anchor the emit path stores
     (render_repetition_store: opening_octave + seat), and the constant pedal off its
-    own (degree, octave); the pedal clears iff the lower-index voice stays at or above
-    the higher-index voice across the whole line (`>=`; a unison is not a crossing)."""
+    own (degree, octave); the pedal clears iff the upper of the two (the leader when it
+    sits above the pedal's part, `ctx.is_above`) stays at or above the lower across the
+    whole line (`>=`; a unison is not a crossing)."""
     assert lead.result is not None
     bodies: dict[int, str] = ctx.scoring.voice_bodies()
     if bodies.get(frame.leader_voice) != bodies.get(frame.follower_voice):
@@ -193,7 +195,7 @@ def _pedal_clears_leader(
     )[2]
     return line_clears_constant(
         leader_midis=leader_midis, pedal_midi=pedal_midi,
-        leader_voice=frame.leader_voice, follower_voice=frame.follower_voice,
+        leader_above=ctx.is_above(frame.leader_voice),
     )
 
 
@@ -231,7 +233,7 @@ def _joint_solve(
                 rhythm_grid=list(lead.grid.positions), knots=lead.knots,
                 pl_low=sl.pl_low_upper, pl_high=sl.pl_high_upper,
                 opening_degree=sl.upper_opening,
-                is_above=(frame.leader_voice == ctx.top_voice),
+                is_above=ctx.is_above(frame.leader_voice),
                 base_pos=sl.leader_base_pos,
                 chord_tones_per_beat=lead.chord,
                 leading_tone_per_beat=lead.lead_tone, figure_targets=lead.figure,
@@ -242,7 +244,7 @@ def _joint_solve(
                 rhythm_grid=list(f_grid.positions), knots=f_knots,
                 pl_low=sl.pl_low_lower, pl_high=sl.pl_high_lower,
                 opening_degree=sl.lower_opening,
-                is_above=(frame.follower_voice == ctx.top_voice),
+                is_above=ctx.is_above(frame.follower_voice),
                 base_pos=sl.follower_base_pos,
                 chord_tones_per_beat=f_chord, figure_targets=f_fig,
                 anti_planing_targets=f_anti,

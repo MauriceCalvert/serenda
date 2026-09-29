@@ -19,6 +19,7 @@ from collections import Counter
 from fractions import Fraction
 
 from common.constants import PIECE_ENDING_SCOPED_KINDS, STRETTO_MIN_OVERLAP_FRACTION
+from common.imitative_parts import companion
 from common.domain import (
     DeviceSchedule,
     DramaturgicArc,
@@ -50,8 +51,8 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 # Candidate CS anchor intervals, in SEMITONES from the lead's opening pitch, in preference order
 # (major sixth, octave, major tenth, fifth, major ninth, twelfth, major thirteenth, double
-# octave, fourth). Applied ABOVE or BELOW the lead per the CS's role
-# (entry_planner_lines._fit_and_assign): a higher-role CS rides above, a lower-role CS below.
+# octave, fourth). Applied ABOVE or BELOW the lead on the side the formation seats the CS
+# (entry_planner_lines._first_target, `Formation.partner_side`): above when its part sits above the lead's.
 # The CS's opening degree is the pair's, so each candidate only chooses the octave nearest it --
 # and measured from the lead's first note, not its line, it seats a bass-led subject's partner on
 # the subject's peak when the subject climbs from that note (#0414, 2026-09-23).
@@ -68,7 +69,6 @@ def _build_entry(
     arc: DramaturgicArc,
     scoring: Scoring,
     total_bars: int,
-    voice_count: int,
     context_notes: list[Note] | None = None,
     may_overhang: bool = False,
     start_offset: Fraction = Fraction(0),
@@ -342,7 +342,8 @@ def _search_anchor_grid(
                 # crossing: although the crossing itself is exempt, it is a proxy for register
                 # OVERLAP, and too much overlap risks REAL faults (parallels / masked resolutions)
                 # in the surrounding bars -- so prefer the least-overlapping seat (the one that keeps
-                # voice 0 above voice 1). This per-vertical count restores the gradient the now-binary
+                # the upper part above the lower, the formation's sides: `entry_planner_crossing
+                # ._upper_lower`). This per-vertical count restores the gradient the now-binary
                 # voice_crossing error lost (#0318). muddy (report 2026-07-18): among candidates equal
                 # on faults prefer the one whose voices do not smear. STRETTO is exempt from both: its
                 # vertical is the canon's DEVICE, not a free register choice, so optimising its
@@ -357,11 +358,13 @@ def _search_anchor_grid(
                     0 if treatment in GRAIL_DEVICE_TREATMENTS
                     else crossing_vertical_count(
                         notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                        formation=scoring.formation,
                     )
                 )
                 muddy: int = (
                     muddy_crossing_count(
                         notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                        formation=scoring.formation,
                     )
                     if treatment not in GRAIL_DEVICE_TREATMENTS else 0
                 )
@@ -378,6 +381,7 @@ def _search_anchor_grid(
                 # shared attacks and never beyond 4 semitones, so they score 0 on this term.
                 inverted: int = deep_inversion_count(
                     notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                    formation=scoring.formation,
                 )
                 # SEAT REUSE -- the last tiebreaker, below every quality term: two entries
                 # alike in (key, treatment, lead) render identical bars at the same seat, and
@@ -424,14 +428,11 @@ def _best_candidate_for_treatment(
     this entry that certified combination and no other (W2). An entry that renders no fault-free
     candidate at it keeps its treatment and surfaces the residual fault for E010 -- never another
     offset, never another treatment."""
-    # The CS rides the opposite OUTER voice; when the lead is itself an
-    # interior voice (a development entry can lead from the middle) the CS
-    # falls to the top voice instead so it never collides with the lead.
-    # For two voices this is 1 - lead_voice (provisional for three voices:
-    # full interior counterpoint is the layered-middle work, T1b step 3).
-    _present: list[int] = sorted(scoring.assignments)
-    _opposite: int = _present[0] + _present[-1] - lead_voice
-    cs_voice: int = _opposite if _opposite != lead_voice else _present[0]
+    # The CS is the lead's COMPANION (common.imitative_parts.companion, nvoice_parts.md S10.6 item 122):
+    # the foundation beside the formation's first part, the first part beside every other lead -- an
+    # interior lead (a development entry can lead from the middle) included, so the CS never collides
+    # with it. Full interior counterpoint is the layered-middle work (T1b step 3).
+    cs_voice: int = companion(scoring.formation, lead_voice)
     base_register: dict[int, tuple[int, int]] = _registers_for_entry(
         voices=sorted([lead_voice, cs_voice]),
         bar=bar,

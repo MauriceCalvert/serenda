@@ -2,7 +2,8 @@
 
 """voice_crossing as a realised-grid hard constraint (design S4).
 
-`_check_voice_crossing`: the lower-index voice sounding below the higher. Since the operator
+`checker.piece_checker_crossing.voice_crossing_faults` as a subject's scoring-free check reads it
+(`pair_scope.PAIR_DEFAULT`, line 0 over line 1): the lower-index voice sounding below the higher. Since the operator
 ruling of 2026-08-22 (VOICE_CROSSING_MIN_BAR_FRACTION = 0) ANY unplanned crossing is a fault,
 so the subject solve forbids ANY crossed cell (crossing_run_threshold floors at 1). On the
 gapless grid a run's length in whole-note units equals (#consecutive crossed cells) * unit --

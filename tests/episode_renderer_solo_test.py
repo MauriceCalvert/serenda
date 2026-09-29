@@ -56,6 +56,7 @@ def check_free_tail_keeps_both_voices_to_the_boundary() -> None:
         from_key="C",
         to_key="C",
         lead_voice=0,
+        follower_voice=1,
         skeleton=_skeleton(),
         transposition_interval=-1,
         repetition_count=2,
@@ -100,6 +101,7 @@ def check_underfilled_episode_is_rejected_loudly() -> None:
         from_key="C",
         to_key="C",
         lead_voice=0,
+        follower_voice=1,
         skeleton=_skeleton(),            # total_duration = 1 bar
         transposition_interval=0,
         repetition_count=1,              # ONE statement -- deliberately short

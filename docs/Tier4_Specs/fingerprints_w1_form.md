@@ -119,7 +119,9 @@ corpus frozen.
 `composition_model.device_schedule_geometry.grammar_for`, `.tile`, `.recipes`,
 `axis_draw.axis_hull.simplex_weights`, `planner.key_planner` (`allocate_key_bars`, `key_at_bar`),
 `planner.climax_placement.fifths_distance`, `common.domain_plan` (`EntrySpec`, `EpisodeSpec`,
-`LeadSchedule`, `DeviceSchedule`), `common.voice_layout.dense`, `common.constants`.
+`LeadSchedule`, `DeviceSchedule`), `common.voice_layout.dense`, `common.constants`. *(As built, 2026-09-29:
+`common.voice_layout.dense` was retired for the episode lead at the N-voice parts core's K10, replaced by
+`common.imitative_parts` `episode_lead` / `companion` -- nvoice_parts.md S10.6 item 122.)*
 
 ---
 
@@ -939,8 +941,11 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
   `EpisodeSpec.device` (`PREP_DEVICE` for the dominant-prep gap after the peroration — outside the
   span, 1 or 2 bars as today (`DOMINANT_PREP_BARS_INTERMEDIATE` / `_FINAL`); `LINK_DEVICE` inside a
   ground block; else the panel's device). `EveryEntryCaused` (§7) covers the prep gap too.
-- **Skeleton** (`episode_planner_material.skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, next_entry: EntrySpec | None, layout: VoiceLayout) -> PairedSkeleton`;
-  `previous_entry`/`next_entry`/`layout` are the hook W6's CS-led sources condition on): the first
+- **Skeleton** (`episode_planner_material.skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, next_entry: EntrySpec | None) -> PairedSkeleton`;
+  `previous_entry`/`next_entry` are the hook W6's CS-led sources condition on. *As built (2026-09-29, the
+  N-voice parts core's K10, nvoice_parts.md S10.6 item 129): the signature carried `layout: VoiceLayout`
+  as a third hook; nothing read it, and it was deleted at K10 -- a CS-led source adds its own formation
+  argument when it is built.*): the first
   VIABLE source of a preference list. **CORRECTED, session S2b 2026-09-19 — the device alone is a
   CONSTANT, not a condition.** Most gaps in a development are links and every link has the same
   device, so the rule below gave every link `_HEAD_FIRST` and consecutive episodes spun the same
@@ -966,10 +971,12 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
   falls through — a capability, not a clock; W7's frame decision unlocks the tail).
   `_select_skeleton` and `_SKELETON_CYCLE` are deleted. Fixtures:
   `tests/episode_material_seams_test.py`, each falsifiable against the constant.
-- **Lead voice** (`episode_planner_material.lead_for_gap(*, previous_entry: EntrySpec, layout: VoiceLayout) -> int`):
-  the voice that did not lead the preceding entry — the hand-off (`layout.top` if the previous lead
-  was `layout.bass`, else `layout.bass`; for three voices the next in `layout` order). The `gap_idx % 2`
-  line is deleted.
+- **Lead voice** (built here in `episode_planner_material`, off the dense layout; since the parts core's
+  K10 `common.imitative_parts.episode_lead(formation, previous_lead) -> int`, nvoice_parts.md S10.6
+  item 122): the voice that did not lead the preceding entry — the hand-off (the formation's first
+  part if the previous lead was its foundation, else the foundation; the layout's `top` / `bass` until
+  K10). Its follower is the lead's companion, planned as `EpisodeSpec.follower_voice`. The
+  `gap_idx % 2` line is deleted.
 - **Exchange** (`_exchange_and_compound` rewritten; W2 owns the interval order): an exchange fires on
   a PANEL gap whose device is a sequence or modulation, at the interval W2's ledger assigns to that
   panel's ordinal (`ledger.exchange_for_panel(ordinal)`; `None` beyond the certified list → a plain

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from common.constants import FULL_MIDI_RANGE, MIDDLE_VOICE_ANCHOR_DEGREE
 from common.domain import PairedSkeleton
-from common import voice_layout
 from theory.harmony import parse_key
 from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
@@ -112,17 +111,15 @@ def _compute_octaves(
     skeleton: PairedSkeleton,
     key: str,
     register: dict[int, tuple[int, int]],
-    voice_count: int,
+    follower: int,
     lead_voice: int,
 ) -> dict[int, list[int]]:
     """Assign octaves for both voices of the skeleton."""
     octaves: dict[int, list[int]] = {}
-    # The skeleton's two lines ride the OUTER pair: lead and its opposite outer
-    # voice (three_voice_texture.md T1b). This is the renderer's `pair_other` --
-    # the SAME canonical operation, no longer a second spelling of it (#0156); it
-    # asserts the lead really is an outer voice instead of assuming it.
-    follower: int = voice_layout.dense(voice_count=voice_count).other_outer(
-        voice=lead_voice)
+    # The skeleton's two lines ride the episode's PLANNED pair: the lead and its
+    # *follower*, the lead's companion (`common.imitative_parts.companion`, planned
+    # once as `EpisodeSpec.follower_voice`; nvoice_parts.md S10.6 item 122) -- the
+    # pair the renderer's `pair_other` reads back, so the two cannot disagree.
 
     if lead_voice in register:
         octaves[lead_voice] = _assign_octaves(
@@ -138,12 +135,11 @@ def _compute_octaves(
             register=register[follower],
         )
 
-    # Interior (middle) voices have no skeleton line -- they are layered as a
-    # computed free line against the frozen outer pair (three_voice_texture.md
-    # T1b sub-step 3, D005). They still need an anchor octave for the layering
-    # solve's pl-zero reference; anchor each on the tonic (degree 1) inside its
-    # own register. For two voices this loop is empty (lead + follower already
-    # cover {0, 1}), so two-voice octaves are unchanged.
+    # A part outside the planned pair has no skeleton line (the interior-voice
+    # layering that once read it is gone, `solver_path.py`'s 2026-06-28 note); it
+    # takes an anchor octave on the tonic (degree 1) inside its own register, so
+    # `opening_octave` still names every seated part. For two voices this loop is
+    # empty (lead + follower already cover {0, 1}), so two-voice octaves are unchanged.
     for voice in sorted(register):
         if voice in octaves:
             continue

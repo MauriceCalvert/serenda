@@ -16,15 +16,18 @@ by, and the range of a voice the caller's `voice_ranges` does not bound. Three s
   `voice_bodies=None` and the retired `PIECE_DEFAULT_RANGE` gave them. Their verdicts decide which episodes and
   exchanges seat, so they stay semantically unchanged; the entry planner subtracts its baseline by
   (kind, onset, voices, detail), so the default keeps today's naming and orientation exactly.
-- **`bodies_scope`**, the episode crossing gates' (`episode.render_finalise`, `episode.render_certified_context`;
-  K10 converts them to their formation): the scoring's bodies by id, index orientation, rank names.
+- **An episode's** (`episode_scope`), the episode crossing gates' (`episode.render_finalise`,
+  `episode.render_certified_context`; the parts core's K10, S10.6 item 126): the formation's same-body pairs, each
+  body in its declared order, as `formation_scope` builds them -- but named by RANK, as the gates' refusals read,
+  with no default range and no veto bounds (the gates visit no distinct pair), and no `_pair_relations.yaml` read,
+  since the gates run once per candidate. Built once per episode.
 
 The two PART kinds (`part_fusion`, `part_collision`; `checker.piece_checker_parts`, the parts core's K9d) visit the
 other half: every pair of sounding voices on DIFFERENT bodies (`distinct_pairs`), held to the formation's two veto
-bounds, which only `formation_scope` carries (`fusion_max_bars`, `collision_max_beats`; None on the other two, where
-PAIR_DEFAULT has no distinct pair and every `bodies_scope` that reaches `check_piece` is one body). Where it builds a
-formation's scope it also ties the census's "sustained" fusion to the formation's veto
-(`pair_relations_load.assert_fusion_coupled`).
+bounds, which only `formation_scope` carries (`fusion_max_bars`, `collision_max_beats`; None on the other two:
+PAIR_DEFAULT has no distinct pair, and an episode's scope never reaches `check_piece`, whose part kinds refuse a
+distinct pair with no bounds). Where it builds a formation's scope it also ties the census's "sustained" fusion to the
+formation's veto (`pair_relations_load.assert_fusion_coupled`).
 """
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -84,12 +87,12 @@ class PairScope:
         pairs. Empty on PAIR_DEFAULT, whose one body holds every voice."""
         if self.bodies is None:
             return []
-        body_of = {v: i for i, body in enumerate(self.bodies) for v in body}
-        assert set(voices) <= set(body_of), (
-            f"pair scope {self.name!r}: voices {sorted(set(voices) - set(body_of))} ride no body of {self.bodies}; the "
-            f"part kinds are scoped by body, so every sounding voice must be one of the scoring's parts")
+        body_index = {v: i for i, body in enumerate(self.bodies) for v in body}
+        assert set(voices) <= set(body_index), (
+            f"pair scope {self.name!r}: voices {sorted(set(voices) - set(body_index))} ride no body of {self.bodies}; "
+            f"the part kinds are scoped by body, so every sounding voice must be one of the scoring's parts")
         present = sorted(set(voices))
-        return [(a, b) for i, a in enumerate(present) for b in present[i + 1:] if body_of[a] != body_of[b]]
+        return [(a, b) for i, a in enumerate(present) for b in present[i + 1:] if body_index[a] != body_index[b]]
 
     def names(self, present: Iterable[int]) -> VoiceNames:
         """How a report names the *present* voices."""
@@ -124,7 +127,7 @@ def formation_scope(formation: Formation | None) -> PairScope:
     assert_fusion_coupled(relations=load_pair_relations(), formation=formation)
     return PairScope(
         name=formation.name,
-        bodies=tuple(tuple(formation.index(part) for part in body.order) for body in formation.bodies),
+        bodies=_formation_bodies(formation),
         labels=tuple(formation.label_of(i) for i in range(len(formation.parts))),
         default_range=None,
         fusion_max_bars=formation.fusion_max_bars,
@@ -132,9 +135,13 @@ def formation_scope(formation: Formation | None) -> PairScope:
     )
 
 
-def bodies_scope(voice_bodies: dict[int, str]) -> PairScope:
-    """The episode crossing gates' pair input (module docstring): the voices of each body id, in index order."""
-    voices = sorted(voice_bodies)
-    ids = list(dict.fromkeys(voice_bodies[v] for v in voices))
-    return PairScope(name="voice_bodies", bodies=tuple(tuple(v for v in voices if voice_bodies[v] == b) for b in ids),
-                     labels=None, default_range=None, fusion_max_bars=None, collision_max_beats=None)
+def episode_scope(formation: Formation) -> PairScope:
+    """The episode crossing gates' pair input (module docstring): the formation's bodies, each in its declared order,
+    rank-named, with no default range, no veto bounds and no pair-relations read."""
+    return PairScope(name=f"episode:{formation.name}", bodies=_formation_bodies(formation), labels=None,
+                     default_range=None, fusion_max_bars=None, collision_max_beats=None)
+
+
+def _formation_bodies(formation: Formation) -> tuple[tuple[int, ...], ...]:
+    """Each body's parts top to bottom by its declared order (`BodySpec.order`), the bodies in formation order."""
+    return tuple(tuple(formation.index(part) for part in body.order) for body in formation.bodies)

@@ -1,7 +1,7 @@
 """Shared frozen dataclasses for the episode renderer phases.
 
 These types are read across the split renderer modules (the rep/free-tail
-phase functions, the middle-voice layering, the emit path) and by the
+phase functions, the certified carriers, the emit path) and by the
 white-box tests. They live in this leaf module so the phase modules never
 need to import one another (the DAG that keeps the split cycle-free).
 """
@@ -10,12 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from checker.pair_scope import PairScope
+from common.constants_formation import SIDE_ABOVE
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
     Scoring,
 )
-from common.voice_layout import VoiceLayout
+from common.domain_formation import Formation
 from counterpoint_solver import CounterpointSolver
 from episode.rhythm_transform import TransformSpec
 from episode.solver_types import SolverConfig
@@ -89,10 +91,9 @@ class _EpisodeContext:
     exchange_at: int
     episode_onset: Fraction
     episode_end: Fraction
-    # The canonical register layout over the voices this episode was scored for
-    # (#0156): the ONE source for which index is the top and which the bass, so no
-    # phase re-derives it as `1 - v` or `(vc - 1) - lead`.
-    layout: VoiceLayout
+    # The episode crossing gates' pair input (`checker.pair_scope.episode_scope`), built once
+    # per episode: every same-body pair in its body's declared order (item 126).
+    pairs: PairScope
     # The injected counterpoint solver + its (once-loaded) config: every solve in
     # the rep/tail bodies routes through `solver.solve_voice/solve_pair(config=...)`
     # so the engine is swappable and no site lazy-loads solver_config.yaml.
@@ -100,19 +101,35 @@ class _EpisodeContext:
     config: SolverConfig
 
     @property
-    def top_voice(self) -> int:
-        """The highest-seated voice of the structural pair."""
-        return self.layout.top
+    def formation(self) -> Formation:
+        """The scoring's formation (nvoice_parts.md S10.6 items 122, 127), read off `scoring` -- never a
+        second field beside it (M001(c)): with the spec's PLANNED pair (`spec.lead_voice`,
+        `spec.follower_voice`) the ONE source for which part sits above which (`Formation.partner_side`),
+        which is the foundation, and who follows whom -- so no phase re-derives it from an index as
+        `1 - v` or `(vc - 1) - lead`."""
+        assert self.scoring.formation is not None, (
+            f"episode at bar {self.spec.start_bar}: the render orients its planned pair by the scoring's "
+            f"FORMATION, and this scoring carries none; score it with driver_scoring.scoring_from_formation "
+            f"(a test: tests/formed_scoring.formed)")
+        return self.scoring.formation
+
+    def is_above(self, v: int) -> bool:
+        """Whether *v*, a member of the planned pair, sits ABOVE the other member (the
+        orientation rule: `Formation.partner_side`, a body's declared order within a body,
+        part order across bodies)."""
+        return self.formation.partner_side(runner=self.pair_other(v), partner=v) == SIDE_ABOVE
 
     @property
     def bottom_voice(self) -> int:
-        """The lowest-seated voice of the structural pair."""
-        return self.layout.bass
+        """The formation's FOUNDATION: the part the prep pedal holds and the figures' bass."""
+        bottom: int = self.formation.foundation()
+        return bottom
 
     def pair_other(self, v: int) -> int:
-        """The opposite member of the structural (outer) pair. For {0, 1}
-        this is 1 - v."""
-        return self.layout.other_outer(voice=v)
+        """The other member of the planned pair (`EpisodeSpec.pair_other`, which asserts *v*
+        is in it): the follower of a repetition *v* leads."""
+        other: int = self.spec.pair_other(v)
+        return other
 
 
 @dataclass(frozen=True)

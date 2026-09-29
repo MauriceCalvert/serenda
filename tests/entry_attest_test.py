@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+import pytest
+
 from checker.entry_attest import attest_entries, missing_onsets, span_shortfalls
 from common.testing.dto_builders import a_entry_spec, a_note, a_pair, a_plan
 
@@ -142,3 +144,27 @@ def check_a_woven_surface_is_not_attested() -> None:
     plan = _stretto_plan(delay=Fraction(1, 2))
     assert attest_entries(plan=plan, pair=_pair(), notes=[], woven=True) == []
     assert attest_entries(plan=plan, pair=_pair(), notes=[], woven=False) != []
+
+
+# ---- the follower is the plan's seated companion (nvoice_parts.md S10.6 item 122) --------------
+
+def check_the_follower_is_the_part_the_plan_seated_beside_the_lead() -> None:
+    """ACCEPT: the follower line is read in the one part the entry plan seats besides its lead (the
+    `octaves` key that is not the lead), whichever index it has: a lead-0 stretto owes its follower in
+    part 1, a lead-1 stretto in part 0."""
+    notes = _line(voice=0, start=Fraction(0), count=4) + _line(voice=1, start=Fraction(1, 2), count=2)
+    plan = a_plan(entries=[a_entry_spec(
+        treatment="stretto", lead_voice=0, delay=Fraction(1, 2), entry_bars=2,
+        octaves={0: [0] * 4, 1: [0] * 4})])
+    breaches = missing_onsets(plan=plan, pair=_pair(), notes=notes)
+    assert [(b.role, b.voice) for b in breaches] == [("follower", 1)], breaches
+
+
+def check_an_entry_seating_two_parts_beside_its_lead_is_refused() -> None:
+    """REJECT: the entry plan seats at most one companion beside a lead; an entry naming two has no one
+    follower to attest, and is refused by name rather than read as its lower-numbered part."""
+    plan = a_plan(entries=[a_entry_spec(
+        treatment="stretto", lead_voice=1, delay=Fraction(1, 2), entry_bars=2,
+        octaves={1: [0] * 4, 0: [0] * 4, 2: [0] * 4})])
+    with pytest.raises(AssertionError, match=r"seats at most one companion beside lead 1, got \[0, 2\]"):
+        missing_onsets(plan=plan, pair=_pair(), notes=[])

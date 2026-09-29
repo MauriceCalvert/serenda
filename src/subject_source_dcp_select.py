@@ -28,6 +28,7 @@ from common.constants import (
     INTRICACY_RICH,
     INTRICACY_SOLO,
     INTRICACY_TOUR_DE_FORCE,
+    WEAVE_LINE_COUNT,
 )
 from common.domain import ResolvedBrief
 from common.domain_formation_binding import FormationBinding
@@ -38,8 +39,6 @@ from subject_source_register_admits import register_admits
 
 # Double counterpoint at BOTH the tenth and the twelfth -- the `rich` rung's requirement.
 _RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
-# The voice count at which the imitative path seats to an apex and the register arch applies.
-_WEAVE_VOICE_FLOOR: int = 3
 
 
 def _meets_intricacy(*, row: dict, level: str) -> bool:
@@ -133,6 +132,21 @@ def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
     return subjects + [row for row in prizes if str(row["stem"]) not in listed]
 
 
+def _frame_lines(frame: dict, manifest_path: Path) -> int:
+    """The committed frame's own line count: its manifest header's `voice_count` (a `3v` frame's rows carry
+    the CS2 triple), which the register-arch gate compares with `WEAVE_LINE_COUNT` (nvoice_parts.md S10.6
+    item 124). External data: a header without it, or with a non-integer, is refused naming the fix."""
+    assert "voice_count" in frame, (
+        f"{manifest_path}: the frame header {frame} states no `voice_count`, the frame's own line count the "
+        f"register-arch draw gate keys on; re-promote the frame (tools/dcp_promote_subjects.py) so its header "
+        f"states it, then compose again.")
+    lines: object = frame["voice_count"]
+    assert isinstance(lines, int) and not isinstance(lines, bool), (
+        f"{manifest_path}: the frame header's `voice_count` must be an integer line count, got {lines!r}; "
+        f"re-promote the frame (tools/dcp_promote_subjects.py)")
+    return lines
+
+
 def _select_row(
     *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
 ) -> dict:
@@ -198,13 +212,16 @@ def _select_row(
         )
         pool = playable
         # Register-arch admissibility (operator ruling 2026-08-31): the apex-seating weave
-        # path (the N-voice imitative sinfonia) screeches a subject whose line perforates the
-        # register arch in EVERY voice -- its head seats under the apex nowhere, so it sounds
-        # above the register plan wherever the imitative scheme deploys it. Drop those rows
-        # BEFORE the seed index so a blind seed never lands on one; a PINNED subject bypasses
-        # (this filter narrows only the random draw). The 2-voice block path neither seats to
-        # apex nor perforates, so it keeps the byte-identical draw.
-        if brief.composition_model == "imitative" and brief.voice_count >= _WEAVE_VOICE_FLOOR:
+        # path (an imitative piece on a three-line complex) screeches a subject whose line
+        # perforates the register arch in EVERY voice -- its head seats under the apex nowhere, so
+        # it sounds above the register plan wherever the imitative scheme deploys it. Drop those
+        # rows BEFORE the seed index so a blind seed never lands on one; a PINNED subject bypasses
+        # (this filter narrows only the random draw). The gate keys on the FRAME's own line count
+        # (its manifest header, `_frame_lines`), the complex the weave realises, not the brief's
+        # voice count (nvoice_parts.md S10.6 item 124); the imitative clause keeps the canon's
+        # frames out. A two-line frame's block path neither seats to apex nor perforates, so it
+        # keeps the byte-identical draw.
+        if brief.composition_model == "imitative" and _frame_lines(frame, manifest_path) >= WEAVE_LINE_COUNT:
             binding: FormationBinding = _draw_binding(brief)
             under_arch: list[dict] = [
                 row for row in pool

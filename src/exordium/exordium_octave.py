@@ -1,39 +1,35 @@
 """Octave / tessitura band math for the exordium writer.
 
-Split out of ``exordium_writer`` (M008 size). Holds the register-band constants and
-the pure octave-choosing / collision helpers; ``exordium_writer`` re-imports the
-public names so external callers resolve unchanged. The collision-dodging octave
-search (``_find_safe_octave``) lives in its own sibling and imports from here."""
+Split out of ``exordium_writer`` (M008 size). Holds the shared-body register frame
+(``shared_body_frame``), the pricing constants and the pure octave-choosing / collision
+helpers; ``exordium_writer`` re-imports the public names so external callers resolve
+unchanged. The collision-dodging octave search (``_find_safe_octave``) lives in its own
+sibling and imports from here."""
 from fractions import Fraction
-from pathlib import Path
+from functools import lru_cache
 
-from common.constants import _ROOT
+from common.formation_binding import default_first_part
 from common.note_event import NoteEvent as _Event
-from playability.playability_schema_loader import load_instrument_data
+from driver_capability import part_instrument
 from theory.harmony import degrees_to_midi_or_none
 
 
-def _load_tessitura_ceiling() -> int:
-    """The planning ceiling from the instrument data (#0018, L017).
+@lru_cache(maxsize=1)
+def shared_body_frame() -> tuple[int, int]:
+    """The register frame of every exordium voice that SHARES a body (docs/Tier3_Design/nvoice_parts.md S10.6
+    item 120): the planning band (`Instrument.planning_low()`, `planning_high()`) of the DEFAULT binding's first
+    part (`data/formations/_defaults.yaml`, `common.formation_binding.default_first_part`), built through the one
+    Instrument builder the scoring uses (`driver_capability.part_instrument`). The frame is the exposition's
+    historic keyboard frame, and it seats EVERY voice that shares a body, whatever that body is: every keyboard
+    (pieces on the organ, piano and clavichord consorts compose on it) AND the one-player pairs, two parts on one
+    body (the harp and violin_duo consorts, on the one_player_2 formation). Both are D018 debt, stated by name as
+    the swap test's keyboard exemption is (item 3). A voice alone on its body keeps its own instrument's band
+    (`exordium_span_register.band`)."""
+    row, body = default_first_part()
+    instrument = part_instrument(stem=row.instrument, actuators=row.actuators, body=body, planning_body="")
+    frame: tuple[int, int] = (instrument.planning_low(), instrument.planning_high())
+    return frame
 
-    The driver hardwires the harpsichord (v1_plan ruling 2); the
-    right hand's tessitura_high is the single source of truth for
-    the exordium's register budget. Read through the validated loader (#0380)."""
-    path: Path = _ROOT / "data" / "instruments" / "harpsichord.yaml"
-    data: dict = load_instrument_data(path)
-    actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
-    rh: dict = actuators["right_hand"]
-    assert "tessitura_high" in rh, (
-        "harpsichord.yaml right_hand needs tessitura_high (#0018); "
-        "the exordium register budget reads it"
-    )
-    return int(rh["tessitura_high"])
-
-
-# Target MIDI range for all voices. The ceiling is the instrument's
-# tessitura (C6 per OD-4), NOT its last key.
-SUBJECT_MIDI_FLOOR: int = 53   # F3
-SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
 
 # Minimum vertical separation between simultaneous voices (semitones).
 MIN_VOICE_SEPARATION_ST: int = 3

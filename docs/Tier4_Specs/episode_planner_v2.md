@@ -244,21 +244,31 @@ Zero-bar gaps produce no episode. One-bar gaps produce
 `repetition_count=1`, `fragmentation_schedule=(len_km,)`,
 `transform_schedule=("original",)`.
 
-### 3.2 skeleton_for / lead_for_gap (`episode_planner_material`)
+### 3.2 skeleton_for (`episode_planner_material`); the lead and follower (`common.imitative_parts`)
 
 ```python
-def preference_for(*, device: str, previous_treatment: str) -> tuple[str, ...]
-def skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, layout) -> PairedSkeleton
-def lead_for_gap(*, previous_entry: EntrySpec | None, layout: VoiceLayout) -> int
+def preference_for(*, device: str, seams: GapSeams) -> tuple[str, ...]
+def skeleton_for(*, device, skeletons, previous_entry: EntrySpec | None, next_entry: EntrySpec | None) -> PairedSkeleton
+def planned_pair(*, formation: Formation, previous_entry: EntrySpec | None) -> tuple[int, int]   # (lead, follower)
+def episode_lead(formation: Formation, previous_lead: int | None) -> int      # common.imitative_parts
+def companion(formation: Formation, lead: int) -> int                           # common.imitative_parts
 ```
 
 `skeleton_for` returns the first VIABLE source of the gap's preference list (S3.1 step 2) --
 chosen by the gap's two SEAMS since S2b (2026-09-19), the walked device deciding only when
-neither seam is marked (`fingerprints_w1_form.md` S4.8).
-`lead_for_gap` returns the voice that did NOT lead the entry this episode answers -- the hand-off,
-which is what makes an episode answer its statement instead of continuing it. It replaces
-`layout.bass if gap_idx % 2 == 0 else layout.top`, a parity on the gap's position in a list. Both
-`previous_entry` and `layout` are the hook W6's countersubject-led sources will condition on.
+neither seam is marked (`fingerprints_w1_form.md` S4.8). `previous_entry` and `next_entry` are the
+hook W6's countersubject-led sources will condition on.
+The LEAD is the part that did NOT lead the entry this episode answers -- the hand-off, which is what
+makes an episode answer its statement instead of continuing it: the formation's foundation, unless
+the foundation led that entry, then its first part (the foundation with no preceding entry). It
+replaced `layout.bass if gap_idx % 2 == 0 else layout.top`, a parity on the gap's position in a
+list (W1's hand-off, rank-read off the dense layout until the parts core's K10). The FOLLOWER is the
+lead's companion (the foundation beside the first part, else the first part); `planned_pair` reads
+both off the scoring's formation (a scoring with none is refused by name), planned once as
+`EpisodeSpec.follower_voice`: the register events, the render and the device recovery read it
+(nvoice_parts.md S10.6 item 122). The exchange's ambitus check (`voice_exchange_viable`) orders the
+planned pair by `Formation.partner_side` -- the key motive to the lower member's band, the
+countersubject to the upper's (item 123).
 
 ### 3.3 compute_fragmentation_schedule
 

@@ -14,6 +14,7 @@ from common.domain import (
 )
 from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding, load_default_profiles
+from common.imitative_parts import vertical_order
 from composition_model import get_model
 from mix.consort import ConsortMix, consort_placeholders, load_consort
 
@@ -78,23 +79,30 @@ def _default_binding(*, brief: ResolvedBrief) -> FormationBinding:
 
 
 def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
-    """An interweaving grammar (imitative counterpoint -- invention / ricercar;
-    the three-voice sinfonia was excised 2026-06-28) needs its ADJACENT voices'
-    instrument compass to overlap: the voices
+    """An interweaving grammar (the imitative Form's counterpoint) needs each pair of ADJACENT
+    parts' instrument compass to overlap: the parts
     state the subject, trade it and cross, which is impossible if their registers do
-    not share a band. Without overlap the voices are pinned into separate octaves
+    not share a band. Without overlap the parts are pinned into separate octaves
     and the generator is forced into parallel perfects (D013). Fail fast HERE,
     before generation, naming the offending pair -- rather than emit a piece the
     checker then rejects (and which no seed can rescue, because the compass, not the
     seed, is the constraint). A grammar that does not interweave declares
-    `min_voice_overlap_semitones = 0` (the default) and is skipped."""
+    `min_voice_overlap_semitones = 0` (the default) and is skipped.
+
+    Adjacent = consecutive in the formation's vertical order (`imitative_parts.vertical_order`: part
+    order ACROSS bodies, which every body's declared order must agree with until T1's home windows;
+    docs/Tier3_Design/nvoice_parts.md S10.6 item 121), so two players' compasses are compared as a
+    keyboard's two hands are."""
     need: int = get_model(brief.composition_model).min_voice_overlap_semitones
     if need <= 0:
         return
-    voices: list[Instrument] = [
-        scoring.assignments[v] for v in sorted(scoring.assignments)
-    ]
-    for hi_voice, lo_voice in zip(voices, voices[1:]):
+    assert scoring.formation is not None, (
+        f"In genre {brief.genre}, the compass-overlap guard reads the parts' vertical order from the scoring's "
+        f"formation, but the scoring carries none; score the piece through `scoring_from_formation`")
+    order: tuple[int, ...] = vertical_order(scoring.formation, scoring.assignments)
+    for hi, lo in zip(order, order[1:]):
+        hi_voice: Instrument = scoring.assignments[hi]
+        lo_voice: Instrument = scoring.assignments[lo]
         overlap: int = (
             min(hi_voice.sounding_high, lo_voice.sounding_high)
             - max(hi_voice.sounding_low, lo_voice.sounding_low)

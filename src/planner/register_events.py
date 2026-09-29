@@ -1,8 +1,10 @@
 """Classify the span chain's motivated register moves (register_authority_specs.md S4.3 /
 S12.1 paper design A).
 
-Pure, plan-side, RNG-free. Reads the spec fields + the grid (no new fields, design S4.2), and --
-since prelude_voices.md S1.4 B2 -- each figuration span's planned texture (`planner.texture_plan`),
+Pure, plan-side, RNG-free. Reads the spec fields + the grid (design S4.2 added no field of its
+own); the imitative half reads each episode's PLANNED follower, `EpisodeSpec.follower_voice`
+(nvoice_parts.md S10.6 item 122 -- no longer the part left over beside the lead), and -- since
+prelude_voices.md S1.4 B2 -- each figuration span's planned texture (`planner.texture_plan`),
 where a voice the adjacent span before seats T sounds again: that voice re-enters after its tacet
 and gets an `entry` (A7), as the validator's `_reentry` requires. Emits ONE RegisterEvent per
 motivated move -- entry, sequence_walk, exchange, gather;
@@ -17,7 +19,7 @@ from fractions import Fraction
 
 from common.constants import CLOSE_LEAD_IN_BARS
 from common.constants_texture import SEAT_CLASS_RUNNER, SEAT_ROLE_TACET
-from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid, Scoring)
+from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, HarmonicGrid)
 from common.domain_register import RegisterEvent
 from register.span_frame import carrier_changes, texture_of
 
@@ -25,12 +27,11 @@ _ROSALIA_KINDS: frozenset[str] = frozenset({"descend", "ascend"})
 
 
 def classify_events(*, figurations: list[FigurationSpec], entries: list[EntrySpec],
-                    episodes: list[EpisodeSpec], grid: HarmonicGrid, scoring: Scoring,
+                    episodes: list[EpisodeSpec], grid: HarmonicGrid,
                     total_bars: int, bar_length: Fraction) -> tuple[RegisterEvent, ...]:
     body = (_figuration_events(figurations=figurations, bar_length=bar_length)
             if figurations
-            else _imitative_events(entries=entries, episodes=episodes, scoring=scoring,
-                                   bar_length=bar_length))
+            else _imitative_events(entries=entries, episodes=episodes, bar_length=bar_length))
     gather = _gather_events(grid=grid, total_bars=total_bars, bar_length=bar_length)
     return tuple(sorted(body + gather, key=lambda e: e.onset))
 
@@ -98,15 +99,14 @@ def _span_ending_at(*, by_start: dict[int, FigurationSpec], bar: int) -> Figurat
 
 
 def _imitative_events(*, entries: list[EntrySpec], episodes: list[EpisodeSpec],
-                      scoring: Scoring, bar_length: Fraction) -> list[RegisterEvent]:
-    voices = sorted(scoring.assignments)
+                      bar_length: Fraction) -> list[RegisterEvent]:
     out: list[RegisterEvent] = []
     for entry in entries:                                    # A3: every entry is an entry
         onset = (entry.bar - 1) * bar_length + (entry.delay or Fraction(0))
         out.append(RegisterEvent(kind="entry", onset=onset,
                                  carriage={entry.lead_voice: ("subject", "subject")}))
     for episode in episodes:
-        follower = next(v for v in voices if v != episode.lead_voice)
+        follower = episode.follower_voice                   # the planned follower (nvoice_parts.md S10.6 item 122)
         base = (episode.start_bar - 1) * bar_length
         if episode.exchange_at is None:                      # A4: a rep-wise walk
             out.append(RegisterEvent(kind="sequence_walk", onset=base,

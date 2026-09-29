@@ -46,17 +46,6 @@ from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST, frame_dirname, library_root)
 from subject_source_dcp_select import _select_row
 
-# The smallest voice count the apex-seating weave realizer drives (mirrors
-# composition_model.woven.WOVEN_VOICE_COUNT): at/above it the N-voice imitative sinfonia seats to the
-# register arch and warns on a perforation, so the register-arch draw gate engages; below
-# it the 2-voice block path neither seats to apex nor perforates, so its draw is untouched.
-_WEAVE_VOICE_FLOOR: int = 3
-
-# The tenth AND twelfth (interval numbers) -- the valuable, voice-generating
-# invertibilities a rich/tour-de-force draw requires. The octave (8) is a measured
-# capability, never a requirement (settled 2026-08-19).
-_RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
-
 # On-demand SOLO (product-A) composition: one subject drawn per seed, no committed library
 # (operator ruling 2026-09-03). The head class is the archetype's corpus-prior schedule
 # (gesture_class.schedule) indexed at the seed; the composer is tried down the schedule until one

@@ -11,6 +11,8 @@ occasion:            invention
 # third invertible line onto the 2-voice invention frame; sweep it with
 # tools/dcp_subject_search.py --voices 3, then promote).
 form:                imitative
+# The imitative Form's lead-policy home (nvoice_parts.md S4.1; a brief's `lead_strategy` overrides it); the law, turns and marks join at T1.
+lead:                {strategy: round_robin}
 # NO register_slice: the RegisterFrame artefacts are keyed by ROW name (`schema: rows`, the parts core's K7,
 # nvoice_parts.md S10.6 item 70) but drawn at two rows until KB3 draws a middle row (a part's own artefact_row), and the
 # frame draw refuses a formation whose parts do not name the artefact's rows one to one (trio_3's homes are

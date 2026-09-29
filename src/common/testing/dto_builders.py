@@ -175,7 +175,7 @@ def a_skeleton(
 
 def a_episode_spec(
     *, start_bar: int = 1, bars: int = 2, from_key: str = "C", to_key: str = "G",
-    lead_voice: int = 0, skeleton: PairedSkeleton | None = None,
+    lead_voice: int = 0, follower_voice: int | None = None, skeleton: PairedSkeleton | None = None,
     transposition_interval: int = -1, repetition_count: int = 2,
     fragmentation_schedule: tuple[int, ...] = (3, 3),
     transform_schedule: tuple[str, ...] = ("original", "original"),
@@ -186,7 +186,8 @@ def a_episode_spec(
     target_pitch_level: tuple[int, int] | None = None,
     harmonic_progression: tuple[int, ...] | None = None,
 ) -> EpisodeSpec:
-    """A two-bar sequential episode C->G over the default skeleton."""
+    """A two-bar sequential episode C->G over the default skeleton. *follower_voice* defaults to the
+    lead's companion on a two-part formation (part 1 beside part 0, part 0 beside any other lead)."""
     # A valid moving half-bar progression (one root per half-bar, 2 per bar): the grid
     # builder asserts len == 2 * bars and never falls back to a held chord, so a test spec
     # must carry one. A non-repeating cycle stands in for the mined walk.
@@ -197,6 +198,7 @@ def a_episode_spec(
     return EpisodeSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, to_key=to_key,
         lead_voice=lead_voice,
+        follower_voice=follower_voice if follower_voice is not None else (1 if lead_voice == 0 else 0),
         skeleton=skeleton if skeleton is not None else a_skeleton(),
         transposition_interval=transposition_interval,
         repetition_count=repetition_count,

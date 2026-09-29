@@ -15,6 +15,7 @@ at `4680697a4` it still refused `invention C/1001` and newly refused the octave 
 duetto. What an octave exchange changes is WHO SOUNDS THE LINE: from `exchange_at` the other voice
 opens the leader's line. The fixtures below are the notes of those real pieces.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 from checker.device_attest_recover import recover_exchange
@@ -77,7 +78,7 @@ def _c1001_episode(*, exchange_at: int = 2, transforms: tuple[str, ...] = ("orig
         total_duration=Fraction(1, 2), source="inverted_kopfmotiv",
         lower_onset_offset=Fraction(1, 8))
     return EpisodeSpec(
-        start_bar=11, bars=2, from_key="C", to_key="C", lead_voice=0, skeleton=skeleton,
+        start_bar=11, bars=2, from_key="C", to_key="C", lead_voice=0, follower_voice=1, skeleton=skeleton,
         transposition_interval=0, repetition_count=repetition_count,
         fragmentation_schedule=(4, 4, 2, 2)[:repetition_count],
         transform_schedule=transforms[:repetition_count],
@@ -97,7 +98,7 @@ def _d1000_episode(*, repetition_count: int) -> EpisodeSpec:
         total_duration=Fraction(1, 2), source="kopfmotiv", lower_onset_offset=_Q)
     frag: tuple[int, ...] = (6, 6, 3)[:repetition_count]
     return EpisodeSpec(
-        start_bar=8, bars=2, from_key="C", to_key="C", lead_voice=0, skeleton=skeleton,
+        start_bar=8, bars=2, from_key="C", to_key="C", lead_voice=0, follower_voice=1, skeleton=skeleton,
         transposition_interval=0, repetition_count=repetition_count, fragmentation_schedule=frag,
         transform_schedule=("original",) * repetition_count,
         follower_transform_schedule=("original",) * repetition_count,
@@ -171,6 +172,20 @@ def check_an_augment_before_the_exchange_widens_the_windows_it_searches() -> Non
     assert recover_exchange(episode=augmented, notes=late, bar_length=_BL, metre=_METRE).holds
 
 
+def check_a_trade_by_a_part_outside_the_planned_pair_is_refused() -> None:
+    """REJECT (nvoice_parts.md S10.6 item 122). The trade is read from the episode's PLANNED follower
+    (`EpisodeSpec.follower_voice`), never from whichever other part sounds: C/1001's notes, where part 1 trades
+    the line, under a three-part plan whose pair is lead 0 and follower 2 -- the planned follower never opens the
+    line, so the exchange does not hold (reading the other sounding part would have accepted part 1). The control:
+    the same notes with part 1's line sounded by part 2 hold."""
+    planned_0_2 = replace(_c1001_episode(), follower_voice=2)
+    outside = recover_exchange(episode=planned_0_2, notes=_notes(_C1001), bar_length=_BL, metre=_METRE)
+    assert not outside.holds, "a trade by a part outside the planned pair was taken for the exchange"
+    assert "never trades" in outside.reason
+    in_pair = _notes([(o, m, d, 2 if v == 1 else v) for o, m, d, v in _C1001])
+    assert recover_exchange(episode=planned_0_2, notes=in_pair, bar_length=_BL, metre=_METRE).holds
+
+
 # ---------------------------------------------------------------------------
 # The tenth and twelfth: the vertical CLASS is the signature, unchanged
 # ---------------------------------------------------------------------------
@@ -183,7 +198,7 @@ def _episode(*, interval: int) -> EpisodeSpec:
         lower_degrees=(1,), lower_durations=(_Q,), lower_pitch_levels=(0,),
         total_duration=_Q, source="kopfmotiv", lower_onset_offset=Fraction(0))
     return EpisodeSpec(
-        start_bar=1, bars=2, from_key="C", to_key="C", lead_voice=0, skeleton=skeleton,
+        start_bar=1, bars=2, from_key="C", to_key="C", lead_voice=0, follower_voice=1, skeleton=skeleton,
         transposition_interval=-1, repetition_count=2, fragmentation_schedule=(1, 1),
         transform_schedule=("id", "id"), follower_transform_schedule=("id", "id"),
         register={0: (60, 84), 1: (40, 64)}, opening_octave={0: 5, 1: 3},

@@ -21,7 +21,7 @@ def _entry(*, bar: int, seats):
         pair=make_pair(),
         arc=arc_planner.plan_arc(
             total_bars=_TOTAL_BARS, curve_name="arch", scoring=scoring),
-        scoring=scoring, total_bars=_TOTAL_BARS, voice_count=2, seats=seats,
+        scoring=scoring, total_bars=_TOTAL_BARS, seats=seats,
     )
 
 

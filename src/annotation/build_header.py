@@ -14,6 +14,7 @@ from annotation.model import PlanHeader, ScoreLine
 from annotation.provenance import Provenance
 from common.domain import FormalPlan, Note, ResolvedBrief
 from common.domain_formation import Formation
+from common.formation_binding import default_instrument
 from scorer.evaluation_scorer import PieceScores
 
 
@@ -27,21 +28,25 @@ def _force(brief: ResolvedBrief) -> str:
 
 def _instrument(brief: ResolvedBrief) -> str:
     """The sounding instrument(s) (S4): the consort name when one is bound, else
-    the per-voice instrumentation consort (distinct instruments joined), else the keyboard
-    default. Sourced from the actual binding -- replaces the retired scalar
-    instrument_profile.name, which labelled every consort a `harpsichord`."""
+    the per-voice instrumentation consort (distinct instruments joined), else the default
+    binding's instrument (`data/formations/_defaults.yaml`, the scoring a consort-less piece
+    composes on; read from data, never named here, M011). Sourced from the actual binding --
+    replaces the retired scalar instrument_profile.name, which labelled every consort a
+    `harpsichord`."""
     if brief.consort is not None:
         return brief.consort
     if brief.instrumentation is not None:
         return " + ".join(dict.fromkeys(brief.instrumentation))   # order-preserving unique
-    return "harpsichord"
+    instrument: str = default_instrument()
+    return instrument
 
 
 def _opening_register(notes: list[Note]) -> str:
-    """The first note of the TOP voice -- the top rank of the sounding voices' layout, as the smoothness
-    gloss names them (S1.0 C22) -- as a scientific pitch name (S7)."""
+    """The first note of the TOP voice -- the first sounding part in part order (the highest seat before T1's home
+    windows, as the smoothness gloss names them, S1.0 C22) -- as a scientific pitch name (S7)."""
     assert notes, "no notes -- cannot state the opening register"
-    top: int = voice_layout.from_present(indices=sorted({n.voice for n in notes})).top
+    sounding: set[int] = {n.voice for n in notes}
+    top: int = min(sounding)
     first: Note = min((n for n in notes if n.voice == top), key=lambda n: (n.onset, n.pitch))
     return vocab.pitch_name(first.pitch)
 

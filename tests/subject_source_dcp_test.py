@@ -4,9 +4,13 @@ Selection is by frame -> mode -> seed against a committed manifest, then the
 chosen row realises to the brief's key. The tests build a tiny committed library
 on disk and assert: the right row is picked (seed modulo the mode pool), the key
 is relabelled to the brief's, mode filtering is honoured, and the two coverage
-gaps (no frame folder / no row in the brief's mode) are FALSIFIABLY refused.
+gaps (no frame folder / no row in the brief's mode) are FALSIFIABLY refused. The
+register-arch gate keys on the FRAME's own line count (its header's `voice_count`,
+nvoice_parts.md S10.6 item 124), so a header that omits it, or states a non-integer, is
+refused naming the manifest on the imitative consort path that reads it.
 """
 import dataclasses
+import re
 from pathlib import Path
 
 import pytest
@@ -19,7 +23,8 @@ from subject_source import SubjectSource
 from subject_source_dcp import DcpSubjectSource
 from theory.harmony_degrees import compute_pitch_levels
 
-_FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
+# Every committed frame header states its own line count (`voice_count`), which the register-arch draw gate reads.
+_FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "voice_count": 2}
 
 
 # The countersubject's diatonic offset from the subject: a THIRD above makes a trivially legal
@@ -450,3 +455,39 @@ def check_pin_on_non_answer_clean_row_deploys_for_a_subject_recipe(tmp_path: Pat
         brief=dataclasses.replace(
             _exp_brief(seed=0, exordium="stretto_exposition"), subject_stem="dirty"))
     assert not out.answer_clean, "a subject-entry exposition must not refuse a non-clean pin"
+
+
+# --- the register-arch gate reads the frame's own line count (nvoice_parts.md S10.6 item 124) ------
+
+# A three-player consort of single-line instruments: the brief shape the register-arch gate runs for.
+_TRIO_CONSORT: str = "wind_trio"
+_TRIO_INSTRUMENTS: tuple[str, ...] = ("flute_concert", "recorder_bass", "bassoon")
+
+
+def _headed_three_line_library(tmp_path: Path, frame: dict) -> Path:
+    """A committed `_3v` frame (the folder a voice_count=3 brief resolves to) whose header is *frame*."""
+    root: Path = tmp_path / "subjects"
+    (root / "4-4_1bar_bar_3v").mkdir(parents=True)
+    rows: list[dict] = [_triple_row(seed=0, home_mode="major", degrees=[1, 4, 2, 3])]
+    (root / "4-4_1bar_bar_3v" / "subject_prizes.yaml").write_text(
+        yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize("frame, refusal", [
+    ({"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}, "states no `voice_count`"),
+    ({"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "voice_count": "3"}, "must be an integer line count"),
+], ids=["omitted", "not_an_integer"])
+def check_a_frame_header_without_its_line_count_is_refused_naming_the_manifest(
+        tmp_path: Path, frame: dict, refusal: str) -> None:
+    """REJECT: an imitative three-part consort brief reaches the register-arch gate, which reads the FRAME's own
+    line count; a header that omits it (or states a non-integer) is refused naming the manifest path and the
+    re-promote fix, never read as a default."""
+    root: Path = _headed_three_line_library(tmp_path, frame)
+    brief = dataclasses.replace(
+        a_brief(mode="major", home_key="C", metre=(4, 4), subject_length_bars=1, harmonic_rhythm="bar", seed=0,
+                voice_count=3, composition_model="imitative"),
+        instrumentation=_TRIO_INSTRUMENTS, consort=_TRIO_CONSORT)
+    manifest: str = re.escape(str(root / "4-4_1bar_bar_3v" / "subject_prizes.yaml"))
+    with pytest.raises(AssertionError, match=f"{manifest}.*{re.escape(refusal)}.*dcp_promote_subjects"):
+        DcpSubjectSource(library_root=root).generate(brief=brief)

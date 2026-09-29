@@ -1,7 +1,7 @@
 """The piece checker's PAIR INPUT (docs/Tier3_Design/nvoice_parts.md S8.2; S10.6 items 85-87; the parts core's K9a).
 
 `check_piece` takes it by name: the scoring's formation at the final gate (`formation_scope`), `PAIR_DEFAULT` for
-every scoring-free caller. The must-rejects are a missing input and a stand-in for one (the old `voice_bodies`
+every scoring-free caller; the episode crossing gates call the detectors on their formation's `episode_scope`. The must-rejects are a missing input and a stand-in for one (the old `voice_bodies`
 dict, None); a formation's scope refuses a voice it has no range or no body for. The formation fixtures are built
 PAST the loader where the point is a value no shipped formation has (a reversed body order, other labels), so each
 test proves the checker reads the formation rather than the voice index.
@@ -14,7 +14,7 @@ import pytest
 
 from checker import piece_checker
 from checker import piece_checker_render as render
-from checker.pair_scope import PAIR_DEFAULT, bodies_scope, formation_scope
+from checker.pair_scope import PAIR_DEFAULT, episode_scope, formation_scope
 from checker.piece_checker_faults import PieceFault
 from common.domain import Note
 from common.domain_formation import Formation
@@ -174,10 +174,34 @@ def check_a_scoring_with_no_formation_has_no_formation_scope() -> None:
         formation_scope(None)
 
 
-# --- the episode gates' scope (K10 converts them) --------------------------------------------------------------------
+# --- the episode gates' scope (the parts core's K10, S10.6 item 126) --------------------------------------------------
 
 
-def check_the_episode_gates_scope_pairs_the_voices_of_one_body_id() -> None:
-    scope = bodies_scope({0: "keyboard", 1: "flute", 2: "keyboard"})
-    assert scope.pairs([0, 1, 2]) == [(0, 2)]
+def check_the_episode_gates_scope_pairs_the_parts_of_one_body() -> None:
+    """obbligato_1: the solo is its own player, the two hands one keyboard -- so the only pair the episode gates
+    visit is the keyboard's (1, 2); the solo against a hand is between players, and is never gated. Voices are
+    named by RANK, as the gates' refusals read."""
+    scope = episode_scope(load_formation("obbligato_1"))
+    assert scope.pairs([0, 1, 2]) == [(1, 2)]
     assert scope.names(present=(0, 1, 2)).of(1) == "alto"
+
+
+def check_the_episode_gates_scope_carries_no_range_and_no_bounds() -> None:
+    """The gates visit no distinct pair and pass every voice's range, so the scope has neither (and reads no
+    pair-relations file)."""
+    scope = episode_scope(load_formation("duo_2"))
+    assert (scope.default_range, scope.fusion_max_bars, scope.collision_max_beats, scope.labels) == (None,) * 4
+    assert scope.pairs([0, 1]) == []
+
+
+def check_the_episode_gates_scope_orients_a_pair_by_its_bodys_declared_order() -> None:
+    """FALSIFIER: keyboard_2 with its body order read bottom to top seats part 1 above part 0, so the pair is
+    visited as (1, 0) -- the upper first. An index-ordered scope would visit (0, 1) and flag the wrong crossing."""
+    assert episode_scope(with_bodies_reversed(load_formation("keyboard_2"))).pairs([0, 1]) == [(1, 0)]
+    assert episode_scope(load_formation("keyboard_2")).pairs([0, 1]) == [(0, 1)]
+
+
+def check_the_episode_gates_scope_refuses_a_voice_on_no_body() -> None:
+    """MUST REJECT: a sounding voice the formation has no part for."""
+    with pytest.raises(AssertionError, match="ride no body"):
+        episode_scope(load_formation("keyboard_2")).pairs([0, 1, 2])

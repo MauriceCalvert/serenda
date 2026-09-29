@@ -16,7 +16,7 @@ def check_round_robin_reproduces_the_old_fixed_alternation() -> None:
     # round_robin must match it index-for-index, or the corpus shifts.
     order = [0, 1, 2]
     sched = plan_lead_schedule(
-        voice_count=3, entry_voice_order=order,
+        entry_voice_order=order,
         strategy="round_robin", rng=None,
     )
     for i in range(12):
@@ -25,7 +25,7 @@ def check_round_robin_reproduces_the_old_fixed_alternation() -> None:
 
 def check_woven_is_a_balanced_permutation_of_the_voices() -> None:
     sched = plan_lead_schedule(
-        voice_count=3, entry_voice_order=[0, 1, 2],
+        entry_voice_order=[0, 1, 2],
         strategy="woven", rng=random.Random(42),
     )
     # Every voice leads exactly once per cycle — balanced, not biased.
@@ -34,11 +34,11 @@ def check_woven_is_a_balanced_permutation_of_the_voices() -> None:
 
 def check_woven_is_deterministic_per_seed() -> None:
     a = plan_lead_schedule(
-        voice_count=3, entry_voice_order=[0, 1, 2],
+        entry_voice_order=[0, 1, 2],
         strategy="woven", rng=random.Random(7),
     )
     b = plan_lead_schedule(
-        voice_count=3, entry_voice_order=[0, 1, 2],
+        entry_voice_order=[0, 1, 2],
         strategy="woven", rng=random.Random(7),
     )
     assert a.order == b.order
@@ -51,7 +51,7 @@ def check_woven_actually_varies_from_the_fixed_cycle() -> None:
     fixed = (0, 1, 2)
     varied = {
         plan_lead_schedule(
-            voice_count=3, entry_voice_order=[0, 1, 2],
+            entry_voice_order=[0, 1, 2],
             strategy="woven", rng=random.Random(s),
         ).order
         for s in range(20)

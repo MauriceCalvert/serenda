@@ -15,7 +15,9 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants_formation import SIDE_ABOVE
 from common.domain import GeneratedSubjectPair, PairedSkeleton
+from common.domain_formation import Formation
 from episode.episode_planner_offset import _best_rhythmic_offset
 from episode.episode_planner_zone import (
     _extract_zone_cs,
@@ -30,18 +32,26 @@ from episode.episode_planner_zone import (
 
 
 def voice_exchange_viable(
+    *,
     skeleton: PairedSkeleton,
     register: dict[int, tuple[int, int]],
+    formation: Formation,
+    lead: int,
+    follower: int,
 ) -> bool:
     """Check whether voice exchange is feasible for this skeleton and register.
 
-    After exchange KM material goes to voice 1 (lower register) and CS
-    material goes to voice 0 (upper register).  Both must fit.
+    The exchange swaps the episode's PLANNED pair (*lead* and its *follower*, nvoice_parts.md S10.6 item 123):
+    after it the KM material goes to the pair's LOWER member and the CS material to its UPPER one, the pair
+    ordered by `Formation.partner_side` (a body's declared order within a body, part order across bodies).
+    Both must fit their member's register band.
     """
+    upper: int = lead if formation.partner_side(runner=follower, partner=lead) == SIDE_ABOVE else follower
+    lower: int = follower if upper == lead else lead
     km_ambitus: int = max(skeleton.upper_pitch_levels) - min(skeleton.upper_pitch_levels)
     cs_ambitus: int = max(skeleton.lower_pitch_levels) - min(skeleton.lower_pitch_levels)
-    upper_width: int = (register[0][1] - register[0][0]) * 7 // 12
-    lower_width: int = (register[1][1] - register[1][0]) * 7 // 12
+    upper_width: int = (register[upper][1] - register[upper][0]) * 7 // 12
+    lower_width: int = (register[lower][1] - register[lower][0]) * 7 // 12
     return km_ambitus <= lower_width and cs_ambitus <= upper_width
 
 

@@ -331,9 +331,8 @@ def _free_tail_pair_voices(
     follower: _FreeTailFollowerFrame,
     leader_free_grid: TransformedGrid,
     follower_free_grid: TransformedGrid,
-    leader_voice: int,
-    follower_voice: int,
-    top_voice: int,
+    leader_is_above: bool,
+    follower_is_above: bool,
     key: str,
     mode: str,
     metre: tuple[int, int],
@@ -357,7 +356,9 @@ def _free_tail_pair_voices(
 
     `enforce_no_cross` (False for a distinct-body consort) hands the pair solve
     its temporal non-crossing veto so the directed tail is steered around a
-    crossing rather than realised crossed."""
+    crossing rather than realised crossed. `leader_is_above` / `follower_is_above`
+    are each line's side of the other, which the caller reads off the planned pair's
+    orientation (`_EpisodeContext.is_above`, `Formation.partner_side`)."""
     # Each window tried, with the deaths the solver reported at it -- read only on a rejection.
     attempts: list[tuple[int, list[SolveDeath]]] = []
 
@@ -372,7 +373,7 @@ def _free_tail_pair_voices(
                 rhythm_grid=list(leader_free_grid.positions),
                 knots=leader.ft_l_knots, pl_low=pl_lo_u, pl_high=pl_hi_u,
                 opening_degree=upper_open,
-                is_above=(leader_voice == top_voice),
+                is_above=leader_is_above,
                 base_pos=leader.ft_leader_base_pos,
                 leading_tone_per_beat=leader.ft_l_lt,
                 figure_targets=leader.ft_l_fig,
@@ -383,7 +384,7 @@ def _free_tail_pair_voices(
                 rhythm_grid=list(follower_free_grid.positions),
                 knots=follower.ft_f_knots, pl_low=pl_lo_l, pl_high=pl_hi_l,
                 opening_degree=lower_open,
-                is_above=(follower_voice == top_voice),
+                is_above=follower_is_above,
                 base_pos=follower.ft_follower_base_pos,
                 figure_targets=follower.ft_f_fig,
                 anti_planing_targets=follower.ft_f_anti,

@@ -5,6 +5,10 @@
 # Each row's `profile:` is the humanise INSTRUMENT the part is performed as (a data/humanisation/instruments/
 # stem), stated exactly as a consort row states it: the no-consort path humanises through it the way a consort's
 # path does, the caller's `--humanise` choosing only the style (the parts core's K9b, nvoice_parts.md S9.3).
+# Since the parts core's K10 (nvoice_parts.md S10.6 items 120, 128) the exordium seats every voice sharing a body in
+# the planning band of the FIRST row's instrument and actuator (exordium_octave.shared_body_frame: on every
+# keyboard AND on the one-player pairs, the harp and violin_duo consorts on one_player_2 -- D018 debt for both),
+# and the plan header names `instrument` for a consort-less piece: changing the first row moves both.
 schema: formation_defaults
 no_consort:
   instrument: harpsichord

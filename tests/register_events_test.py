@@ -12,6 +12,7 @@ planned texture shaped as the planner's (`a_textured`): the classifier reads it 
 and A1/A2 read the runner off it (`span_frame.texture_of`). The carrier comparison at a boundary is the spans' lead
 parts (`span_frame.carrier_changes`, the parts core's K5), so two adjacent spans naming none are refused.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -45,7 +46,7 @@ def _planned(*, tacet: bool = False, **over) -> FigurationSpec:
 
 def _classify(**over):
     kwargs = dict(figurations=[], entries=[], episodes=[], grid=HarmonicGrid(slots=()),
-                  scoring=a_scoring(), total_bars=8, bar_length=_BL)
+                  total_bars=8, bar_length=_BL)
     kwargs.update(over)
     return classify_events(**kwargs)
 
@@ -172,6 +173,19 @@ def check_an_episode_exchange_carries_the_permutation() -> None:
     assert after0 == before1 and after1 == before0 and before0 != after0
 
 
+def check_the_episode_follower_is_the_planned_one_not_the_lowest_other_voice() -> None:
+    """A8 (nvoice_parts.md S10.6 item 122): the carriage names the episode's PLANNED follower (its lead's
+    companion, `EpisodeSpec.follower_voice`), never the lowest other voice -- a lead-0 episode planned to be
+    followed by the foundation (part 2) carries parts 0 and 2, and its exchange swaps those two."""
+    walk = replace(_episode(exchange_at=None), follower_voice=2)
+    events = _classify(episodes=[walk], entries=[_entry()], figurations=[])
+    assert [sorted(e.carriage) for e in events if e.kind == "sequence_walk"] == [[0, 2]]
+    swap = replace(_episode(exchange_at=2), follower_voice=2)
+    exchange = next(e for e in _classify(episodes=[swap], entries=[_entry()], figurations=[])
+                    if e.kind == "exchange")
+    assert exchange.carriage == {0: ("epi_lead", "epi_follow"), 2: ("epi_follow", "epi_lead")}
+
+
 def check_a_prep_slot_in_the_lead_in_is_a_gather() -> None:
     grid = HarmonicGrid(slots=(
         HarmonicSlot(start=Fraction(0), end=Fraction(6, 2), local_key="C", function="T",
@@ -207,7 +221,7 @@ def _episode(*, exchange_at):
         upper_degrees=(1,), upper_durations=(_Q,), upper_pitch_levels=(0,),
         lower_degrees=(1,), lower_durations=(_Q,), lower_pitch_levels=(0,),
         total_duration=_Q, source="kopfmotiv", lower_onset_offset=Fraction(0))
-    return EpisodeSpec(start_bar=3, bars=4, from_key="C", to_key="C", lead_voice=0,
+    return EpisodeSpec(start_bar=3, bars=4, from_key="C", to_key="C", lead_voice=0, follower_voice=1,
                        skeleton=skeleton, transposition_interval=-1, repetition_count=4,
                        fragmentation_schedule=(1, 1, 1, 1), transform_schedule=("id",) * 4,
                        follower_transform_schedule=("id",) * 4, register={0: (60, 84), 1: (40, 64)},

@@ -121,7 +121,7 @@ with the refused rhythm plan), but that is just a cheap way to hand-pick distinc
    resolver's unsalted `Random(seed)` / `Random(seed + 1)` base streams or with the existing
    salts"* ([`constants_planner_axes.py:12`](../../src/common/constants_planner_axes.py)).
 2. **Banded by subsystem, for legibility.** Form draws live at 100–450 (bars 101, jitter 211,
-   tier2 307, exordium 313, lead 409, metre 421, episode-harmony 433), cadence/content at
+   exordium 313, lead 409, metre 421, episode-harmony 433), cadence/content at
    419 / 523, axes at 617–653, idiom off alone at 90210. The bands are documentation — read a
    salt, know which subsystem drew it — not maths.
 
@@ -138,7 +138,10 @@ others:
   shows reseeding noise rather than the trajectory. A separate salt keeps the existing draw
   byte-identical ([`constants_planner_axes.py:34`](../../src/common/constants_planner_axes.py)).
 - **Exordium (313) split out of tier2 (307)** *"so the two axes cannot correlate"* — a shared
-  salt, harmless only because both draws are frozen off, was separated defensively anyway.
+  salt, harmless only because both draws are frozen off, was separated defensively anyway. The
+  tier2 salt and its entry voice-order draw were then deleted at the parts core's K10
+  (nvoice_parts.md S10.6 item 124): the imitative exposition's order is the formation's lead
+  cycle (`common.imitative_parts.lead_cycle`), never a seed draw.
 
 **The per-occurrence extension.** Where one decision recurs, the salt gains a running index
 rather than a new salt: `seed + 433 + i` (per episode), `seed + _DEVELOP_RNG_SALT + start`
@@ -169,7 +172,7 @@ beats the draw (A005: an explicit pin is not a draw).
 | **Composing metre** | `seed + 421` | genre's mined vocabulary attests **several** metres (today: prelude) | a different metre per seed instead of always 4/4; a single-metre genre is a **no-op** ([`brief_resolver_metre.py:24`](../../src/brief/brief_resolver_metre.py)) |
 | **Journey archetype** | `Random(seed + 1)` | `archetype:` absent, model gives a bias | the modulation-plan shape drawn from the model's bias |
 | **DCP subject** | `seed % len(pool)` | imitative/DCP genres, no `--subject` | which committed subject row is realised; `--intricacy` then consort admissibility (`consort_admits`, #0345) narrow the pool first ([`subject_source_dcp.py:105`](../../src/subject_source_dcp.py)) |
-| **Exordium / entry voice order** | `seed + 313` / `seed + 307` | **inert** — behind `SEED_FORM_VARIES_*=False` | would vary the opening gesture / which voice enters first, once un-frozen ([`constants_form.py:56`](../../src/common/constants_form.py)) |
+| **Exordium** | `seed + 313` | **inert** — behind `SEED_FORM_VARIES_EXORDIUM=False` | would vary the opening gesture, once un-frozen ([`constants_form.py`](../../src/common/constants_form.py)); which part enters first is not a seed draw: the formation's lead cycle orders the exposition (the voice-order draw and its salt 307 were deleted at the parts core's K10) |
 
 ### B. Form and length
 
@@ -243,8 +246,9 @@ fixed by the genre.
   slot inert while leaving the rest of the seed's reach intact.
 - **Single-metre genres** (every non-prelude genre today) resolve the metre draw to the sole
   metre for every seed — a no-op ([`brief_resolver_metre.py:35`](../../src/brief/brief_resolver_metre.py)).
-- **Frozen tier-2 knobs** (`SEED_FORM_VARIES_VOICE_ORDER`, `SEED_FORM_VARIES_EXORDIUM`) keep
-  the exordium and entry-voice-order draws inert until flipped in the lab.
+- **The frozen tier-2 knob** (`SEED_FORM_VARIES_EXORDIUM`) keeps the exordium draw inert until
+  flipped in the lab. (Its sibling, `SEED_FORM_VARIES_VOICE_ORDER`, was deleted at the parts core's
+  K10 with its salt: the exposition's order is the formation's lead cycle.)
 - **Emergent-length genres** (fortspinnung's self-sizing spun tour) ignore `--bars`; their
   length is not a seed slot at all. Bar-planned genres draw length from `seed + 101` unless
   `--bars` pins it ([`compose.py:165`](../../tools/compose.py)).

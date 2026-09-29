@@ -86,7 +86,7 @@ def _setup(seed, total_bars):
     figs = _figs(grid=grid, scoring=scoring, total_bars=total_bars)
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=total_bars, seed=seed)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=grid,
-                             scoring=scoring, total_bars=total_bars, bar_length=_BL)
+                             total_bars=total_bars, bar_length=_BL)
     m4 = reach_bounds(artefact=load_register_frame(slice_name="preludes"))
     return scoring, figs, frame, events, m4, grid
 

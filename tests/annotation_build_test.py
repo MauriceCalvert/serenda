@@ -111,9 +111,9 @@ class CheckHeader:
         # voice-0 opens on MIDI 72 = C5 (L025: C4 = 60).
         assert dict(_annotation().header.fields)["Opening register"] == "C5"
 
-    def check_opening_register_reads_the_top_rank_of_the_sounding_voices(self) -> None:
-        """S1.0 C22: the top RANK, not voice 0 -- a piece whose voice 0 never sounds opens on voice 1's first
-        note (HEAD refused it: "no voice-0 notes")."""
+    def check_opening_register_reads_the_first_sounding_part_in_part_order(self) -> None:
+        """S1.0 C22: the first SOUNDING part in part order, not voice 0 -- a piece whose voice 0 never sounds
+        opens on voice 1's first note (HEAD refused it: "no voice-0 notes")."""
         notes = [a_note(pitch=67, onset=Fraction(1, 4), voice=1), a_note(pitch=64, onset=Fraction(0), voice=1),
                  a_note(pitch=48, onset=Fraction(0), voice=2)]
         assert _opening_register(notes) == "E4"

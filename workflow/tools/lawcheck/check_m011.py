@@ -6,9 +6,10 @@ code reasons over parts, bodies, actuators and compasses. The candidate set is m
 actuators: `right_hand`, `left_hand`). A string literal equal to one of them in a `src/` module is the violation.
 
 Scope: `src/` only (M011's text): a test builds a concrete instrument fixture by name, and a tool reads corpus
-instruments, a different namespace. NOT retroactive: the known sites are listed, per module and literal, in
-`data/lawcheck/m011_known_sites.yaml`, converted inside the builds that touch them, and EMPTY at the parts
-core's K12 (nvoice_parts_build.md). An instrument PITCH literal (a range written as MIDI numbers) is not
+instruments, a different namespace. NOT retroactive: the known sites were listed, per module and literal, in
+`data/lawcheck/m011_known_sites.yaml` and converted inside the builds that touched them; the list is EMPTY since
+the parts core's K10 (nvoice_parts.md S10.6 item 128), and a test states its own fixture list (monkeypatching
+`_KNOWN`) rather than reading the live file. An instrument PITCH literal (a range written as MIDI numbers) is not
 machine-detectable -- a number is a number -- so that half is the swap test's (K12) and a named review-gate (E007).
 """
 import ast

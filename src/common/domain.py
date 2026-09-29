@@ -3,7 +3,7 @@
 # Key string convention: uppercase root = major, lowercase root + "m" = minor
 
 # Facade (M008 split): the domain dataclasses live in cohesive sibling modules
-# (domain_note / domain_subject / domain_instrument / domain_scoring /
+# (domain_note / domain_subject / domain_subject_score / domain_instrument / domain_scoring /
 # domain_harmony / domain_exordium / domain_brief / domain_plan /
 # domain_cadence / domain_form) and are re-exported here so
 # `from common.domain import <name>` resolves unchanged for every caller.
@@ -19,9 +19,9 @@ from common.domain_subject import (
     GeneratedSubjectPair,
     GestureCell,
     Subject,
-    SubjectScore,
     SubjectZones,
 )
+from common.domain_subject_score import SubjectScore
 from common.domain_instrument import (
     Instrument,
     VoiceCapability,

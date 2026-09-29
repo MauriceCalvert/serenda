@@ -1,8 +1,8 @@
 """The directed free-tail phase of the episode renderer.
 
-`_render_free_tail` decorates the outer pair toward the target register after
-the sequential repetitions, applies the end-seam contract, and layers the
-interior voice against the directed tail (#0081). It orchestrates the leaf
+`_render_free_tail` decorates the episode's planned pair (its lead and follower)
+toward the target register after the sequential repetitions and applies the
+end-seam contract. It orchestrates the leaf
 helpers in the sibling render_free_tail_* modules (setup / seam / voices) and
 every render_* module; the cohesive blocks were extracted for M008, so this
 module is a thin facade and the extracted helpers hold the logic.
@@ -41,9 +41,9 @@ def _render_free_tail(
 ) -> RepetitionResult | None:
     """Render the directed free tail to one `RepetitionResult`, or None when
     the episode has no free tail (no `target_pitch_level`, no remaining time,
-    or no prior repetition to extend). The tail decorates the outer pair and
+    or no prior repetition to extend). The tail decorates the planned pair and
     directs it at the pitch each voice OPENS ON in the next stamp (`ctx.departure`,
-    #0435), then layers the interior voice against it (#0081). Reads `results[-1]` / `leader_voices[-1]` for the
+    #0435). Reads `results[-1]` / `leader_voices[-1]` for the
     handoff state and the `figure_history` Rule-of-Three accumulator (mutated
     in place); appends nothing -- the caller folds the returned result and the
     carried-forward leader voice into the episode accumulators."""
@@ -161,8 +161,8 @@ def _render_free_tail(
             leader=leader, follower=follower,
             leader_free_grid=grids.leader_free_grid,
             follower_free_grid=grids.follower_free_grid,
-            leader_voice=leader_voice, follower_voice=follower_voice,
-            top_voice=ctx.top_voice, key=ctx.key, mode=ctx.mode,
+            leader_is_above=ctx.is_above(leader_voice),
+            follower_is_above=ctx.is_above(follower_voice), key=ctx.key, mode=ctx.mode,
             metre=ctx.metre, upper_open=openings.upper_open,
             lower_open=openings.lower_open,
             pl_lo_u=openings.pl_lo_u, pl_hi_u=openings.pl_hi_u,

@@ -9,6 +9,7 @@ fits on the instrument.
 import logging
 
 from common.domain import DramaturgicArc, Scoring
+from common.imitative_parts import vertical_order
 from planner import arc_planner
 from planner.entry_planner_octaves import register_fits
 
@@ -27,14 +28,16 @@ def _registers_for_entry(
     total_bars: int,
 ) -> dict[int, tuple[int, int]]:
     """Arc-derived registers for the active voices, with the S10
-    separation check and S11 proximity compression."""
+    separation check and S11 proximity compression over each pair of voices adjacent top to bottom --
+    the formation's vertical order (`common.imitative_parts.vertical_order`: part order under
+    `Formation.partner_side`'s interim), across bodies as within one (nvoice_parts.md S10.6 item 121)."""
     register: dict[int, tuple[int, int]] = {
         v: arc_planner.register_target(
             arc=arc, voice=v, bar=bar, scoring=scoring, total_bars=total_bars,
         )
         for v in voices
     }
-    ordered: list[int] = sorted(register)  # voice 0 = highest by convention
+    ordered: list[int] = list(vertical_order(scoring.formation, register))
     for hi_v, lo_v in zip(ordered, ordered[1:]):
         # S10: non-overlap.
         if register[hi_v][0] - register[lo_v][0] < S10_MIN_SEPARATION:

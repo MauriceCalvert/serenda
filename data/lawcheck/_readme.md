@@ -65,8 +65,12 @@ Loaded by **`workflow/tools/lawcheck/check_m011.py`**. M011 forbids engine code 
 an instrument: a string literal equal to a `data/instruments/` stem or a keyboard's actuator name
 (`right_hand`, `left_hand`) is the violation. The law is not retroactive, so this file lists, per
 module, the literals it named on the day the lint landed (the parts core's K0); the lint admits
-exactly those. It only SHRINKS: a build stage that converts a site deletes its line in the same
-commit, and it is empty at K12 (`docs/Tier3_Design/nvoice_parts_build.md`). Never add to it.
+exactly those. It only shrank: each build stage that converted a site deleted its line in the same
+commit, and the parts core's K10 converted the last two (`annotation/build_header.py`,
+`exordium/exordium_octave.py`; `docs/Tier3_Design/nvoice_parts.md` S10.6 items 120, 128), so it is
+EMPTY and stays empty. Never add to it.
 
 - `schema_version` -- an int (currently `1`).
-- `sites` -- a mapping of repo-relative module path to the list of literals it may still name.
+- `sites` -- a mapping of repo-relative module path to the list of literals it may still name:
+  `{}` now. An empty mapping is written `sites: {}`; a bare `sites:` parses as None and the lint
+  refuses it.

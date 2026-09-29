@@ -58,7 +58,7 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
         f"{brief.genre} declares register_slice {slice_dir!r} but its plan carries no register frame: "
         f"formal_planner.plan draws it before the spans (S1.0 C8) -- a plan built without it cannot be scripted")
     events = classify_events(figurations=plan.figurations, entries=plan.entries,
-                             episodes=plan.episodes, grid=plan.harmonic_grid, scoring=scoring,
+                             episodes=plan.episodes, grid=plan.harmonic_grid,
                              total_bars=plan.total_bars, bar_length=plan.bar_length)
     script = solve_register_script(frame=frame, events=events, figurations=plan.figurations,
                                    entries=plan.entries, episodes=plan.episodes,

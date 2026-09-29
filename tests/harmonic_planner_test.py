@@ -151,7 +151,7 @@ def _episode(
     )
     return EpisodeSpec(
         start_bar=start_bar, bars=bars, from_key=key, to_key=key,
-        lead_voice=0, skeleton=_skeleton(), transposition_interval=-1,
+        lead_voice=0, follower_voice=1, skeleton=_skeleton(), transposition_interval=-1,
         repetition_count=reps,
         fragmentation_schedule=tuple([2] * reps),
         transform_schedule=tuple(["original"] * reps),

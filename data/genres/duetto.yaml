@@ -9,6 +9,8 @@ occasion:            duetto
 # are entry treatments and episode seats the imitative Form already schedules (bicinium_genre.md S1.1).
 form:                imitative
 idiom:               dialogue
+# The imitative Form's lead-policy home (nvoice_parts.md S4.1; a brief's `lead_strategy` overrides it); the law, turns and marks join at T1.
+lead:                {strategy: round_robin}
 
 voice_count:         2
 # The promoted DEVICE GRAMMAR the DEVELOPMENT walks. An EXPLICIT PROXY (ruling 2026-09-18): no

@@ -66,20 +66,21 @@ def line_clears_constant(
     *,
     leader_midis: list[int],
     pedal_midi: int,
-    leader_voice: int,
-    follower_voice: int,
+    leader_above: bool,
 ) -> bool:
-    """True iff a VARYING line and a CONSTANT one never cross, in the piece checker's
-    index sense (`piece_checker_crossing`: the LOWER-index voice sounding below the
-    higher-index voice is the fault; `<` fires it, so `>=` everywhere clears).
+    """True iff a VARYING line and a CONSTANT one never cross, in the crossing check's
+    sense (`piece_checker_crossing`: the UPPER voice of the pair sounding below the
+    lower is the fault; `<` fires it, so `>=` everywhere clears). *leader_above* says
+    which of the two is the upper: the caller orients the pair (the episode reads its
+    formation, `Formation.partner_side`), so this leaf stays standard-library only.
 
     The sibling of `is_crossed` for the case where one voice does not move -- a held
     pedal -- so the whole line can be judged against one pitch instead of vertical by
-    vertical. When the line is the lower index it must stay at or above the constant
-    (min >= it); when the constant is the lower index the line must stay at or below it
+    vertical. When the line is the upper voice it must stay at or above the constant
+    (min >= it); when the constant is the upper voice the line must stay at or below it
     (max <= it). A unison (`==`) is not a crossing, so the bound is inclusive, exactly
     as in `is_crossed`."""
-    if leader_voice < follower_voice:
+    if leader_above:
         return min(leader_midis) >= pedal_midi
     return max(leader_midis) <= pedal_midi
 

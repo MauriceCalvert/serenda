@@ -11,15 +11,17 @@ dict. A BRIEF overlays onto that dict, so it may carry those too, plus the keys 
 dict alone -- the per-run choices (seed, home_key, affect, ...) that a genre file would set unread.
 
 The dedicated refusals run first and keep their own message: `borrow_mine` in a genre file
-(brief_mined_gate), the retired knobs (brief_resolver_genre._RETIRED_KNOBS) and the retired
-`composition_model:` field.
+(brief_mined_gate), the retired knobs (brief_resolver_genre._RETIRED_KNOBS), the retired
+`composition_model:` field, and `lead_strategy` in a genre file (a brief key since the parts core's
+K10; the file states the `lead:` block, brief_resolver_genre._load_and_overlay).
 """
 
-# brief_resolver_genre (_validate_core, _resolve_form_knobs, resolve_genre) and vector_resolver (the
-# preset file's own occasion/form/idiom).
+# brief_resolver_genre (_validate_core, _resolve_form_knobs, resolve_genre), vector_resolver (the
+# preset file's own occasion/form/idiom) and brief_resolver_lead (the optional `lead:` block, the
+# imitative lead policy's home, nvoice_parts.md S10.6 item 119).
 _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
     "form", "occasion", "idiom", "metre", "voice_count", "harmonic_rhythm", "scope",
-    "lead_strategy", "figure_family",
+    "lead", "figure_family",
 })
 # brief_resolver.resolve and its helpers (_resolve_flow_knobs, _resolve_duetto_schedule,
 # _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible,
@@ -57,10 +59,12 @@ GENRE_FILE_KEYS: frozenset[str] = (
 
 # Read off the brief dict alone, never off the merged genre: vector_resolver (genre, seed),
 # brief_resolver_journey (home_key, key_journey, archetype, seed), brief_resolver (affect,
-# borrow_mine, subject_stem) and the driver (driver_scoring.resolve_tension_curve: tension_curve).
+# borrow_mine, subject_stem), brief_resolver_lead (lead_strategy: a brief commands the lead strategy,
+# overriding the genre's `lead:` block; every written `.brief` records it) and the driver
+# (driver_scoring.resolve_tension_curve: tension_curve).
 BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
-    "subject_stem", "subject_library", "tension_curve",
+    "subject_stem", "subject_library", "tension_curve", "lead_strategy",
 })
 # RECORDED, not commanded (#0506). `brief_dump` writes every ResolvedBrief field into the `.brief`,
 # because that file is also the piece's provenance record (D003/#0377: a refused compose still names

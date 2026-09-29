@@ -28,8 +28,8 @@ from common import constants_cadence, constants_form
 # against a doc's enumeration -- a fixture that reads a list inherits that list's staleness.
 # The non-axis salts, IMPORTED rather than re-typed: a hand list drifts (it already omitted 421,
 # 431, 433 and 443 before fingerprints W1 added 457/461/463/479 to the same module). `type(v) is
-# int`, never isinstance: the SEED_FORM_VARIES_* knobs are bools, isinstance(False, int) is True,
-# and two False knobs would read as two salts of 0.
+# int`, never isinstance: a SEED_FORM_VARIES_* knob is a bool, isinstance(False, int) is True,
+# and a False knob would read as a salt of 0 (two of them as a collision).
 _EXISTING_SALTS: tuple[int, ...] = tuple(
     value for name, value in sorted(vars(constants_form).items()) + sorted(vars(constants_cadence).items())
     if name.startswith("SEED_") and type(value) is int)

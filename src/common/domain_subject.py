@@ -129,6 +129,14 @@ class GeneratedSubjectPair:
     # played; no realiser reads it, so the notes are untouched.
     source_stem:      str | None = None
 
+    @property
+    def line_count(self) -> int:
+        """The complex's own line count: the subject and its first countersubject, plus the second when
+        `cs2_degrees` is set (nvoice_parts.md S10.6 item 124). A property, not a field: `asdict` and the `.brief`
+        never see it."""
+        pair_base_lines: int = 2    # every complex carries the subject and its first countersubject
+        return pair_base_lines + (1 if self.cs2_degrees is not None else 0)
+
 @dataclass(frozen=True)
 class Subject:
     """Product A (subject_gesture_first.md / sg_engaging_subjects_solution.md sec 4.1): a SOLO
@@ -164,18 +172,4 @@ class Subject:
             f"interval before the next attack, nor for no time at all")
 
 
-@dataclass(frozen=True)
-class SubjectScore:
-    inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all distances
-    tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
-    cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
-    melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
-    cell_sequenceability:       float  # [0, 1]; nothing weights it -- the affect's
-    #                                  sequenceability_weight was retired (#0440)
-    overall:                    float  # weighted sum using per-genre priority table
-    genre_type:                 str    # "fugue" | "invention"
-    cs_rhythmic_complementarity: float = 0.0  # fraction of CS onsets between subject onsets
-    cs_melodic_quality:          float = 0.0  # solo melodic quality of CS voice
-    pair_sequenceability:        float = 0.0  # clean transposition levels for full pair
-    fragment_yield:              float = 0.0  # validated two-voice fragment count
-    cs_stretto_compatibility:    float = 0.0  # CS vs incoming subject at stretto offsets
+# `SubjectScore` (the scorer's report) lives in `common.domain_subject_score` (M008 split).

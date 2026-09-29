@@ -7,13 +7,18 @@ realised by a constraint solver rather than by a template.
 **Planning**
 
 - `episode_planner.py` — fill every gap between entries and cadences; `episode_planner_gaps.py`
-  finds those gaps and their keys, `episode_planner_build.py` builds one `EpisodeSpec`.
-- `episode_planner_material.py` — WHICH material a gap spins and WHICH voice leads it, chosen by
-  the gap's two SEAMS: the statement it ANSWERS and the statement it DELIVERS (fingerprints W1,
-  corrected S2b). It replaces two index clocks: the skeleton source cycled by episode index
-  (`_SKELETON_CYCLE`) and the lead alternating on `gap_idx % 2` — and then the CONSTANT that
-  replaced the first of them, since every link carries the same walked device, so conditioning on
-  the device alone gave every link the same list.
+  finds those gaps and their keys, `episode_planner_build.py` builds one `EpisodeSpec`, naming
+  its PLANNED pair once: the lead (the part that did not lead the entry before it) and its
+  follower (the lead's companion), both the imitative Form's part rules
+  (`common/imitative_parts.py`, read by `episode_planner_material.planned_pair`; the parts core's
+  K10). Every later reader takes the pair from the spec (`EpisodeSpec.follower_voice`,
+  `EpisodeSpec.pair_other`), oriented by the formation.
+- `episode_planner_material.py` — WHICH material a gap spins, chosen by the gap's two SEAMS: the
+  statement it ANSWERS and the statement it DELIVERS (fingerprints W1, corrected S2b), and which
+  parts carry it (`planned_pair`). It replaces two index clocks: the skeleton source cycled by
+  episode index (`_SKELETON_CYCLE`) and the lead alternating on `gap_idx % 2` — and then the
+  CONSTANT that replaced the first of them, since every link carries the same walked device, so
+  conditioning on the device alone gave every link the same list.
 - `episode_planner_skeleton.py`, `episode_planner_zone.py` — paired-skeleton extraction and
   subject-zone / concurrent-countersubject indexing.
 - `episode_planner_schedule.py`, `episode_planner_transposition.py` — the fragmentation
@@ -27,7 +32,11 @@ realised by a constraint solver rather than by a template.
 
 **Rendering**
 
-- `episode_renderer.py` — the driver; `render_types.py` its shared frozen records.
+- `episode_renderer.py` — the driver; `render_types.py` its shared frozen records. The render
+  context carries the scoring (its `formation` property reads the scoring's formation, refusing a
+  scoring with none) and the crossing gates' pair input (`checker.pair_scope.episode_scope`), and
+  orients the planned pair from them (`is_above`, whether a member sits above the other;
+  `bottom_voice`, the foundation; `pair_other`).
 - `render_grids*.py` — grid construction, extension, resampling, tiling, and the
   pitch-level / degree / register arithmetic underneath. A transposition moves a voice's
   DEGREES only: its pitch levels are relative to the opening degree, so shifting them too

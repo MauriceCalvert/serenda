@@ -318,6 +318,8 @@ recomputed, and `--stem` was built instead (the note above).]
 - `_RICH_DISTANCES` and `_WEAVE_VOICE_FLOOR` are defined twice: `subject_source_dcp.py` defines both
   and reads NEITHER (their only readers are in `subject_source_dcp_select.py`, which has its own
   definitions) — the two dead definitions and their comments are DELETED; nothing is imported.
+  [Done at the parts core's K10 (nvoice_parts.md S10.6 item 124), where `subject_source_dcp_select.py`'s own
+  `_WEAVE_VOICE_FLOOR` also went: its arch gate keys on the frame manifest's line count, `WEAVE_LINE_COUNT`.]
 - `tools/dcp_frames.yaml` header ("the invention's subject frame") corrected: the invention draws
   the line frame.
 - `domain_brief.py` `invertible` comment ("No line frame is built yet") and `grammar.md:241-245`
