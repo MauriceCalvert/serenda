@@ -578,6 +578,17 @@ def check_m011_rejects_an_instrument_name_in_engine_code() -> None:
     assert sorted(v.scope for v in vs) == ["right_hand", "violin"] and {v.law for v in vs} == {"M011"}, vs
 
 
+def check_m011_rejects_an_instrument_file_name_in_engine_code() -> None:
+    """Naming an instrument's FILE is naming the instrument: `<stem>.yaml` alone, or ending a path in either
+    separator, is refused (the exordium's `"harpsichord.yaml"` read passed the equality test until the lint was
+    widened, 2026-09-29). A yaml that is not an instrument file, and a stem only CONTAINED in a longer name, pass."""
+    source = ('A = "harpsichord.yaml"\nB = "data/instruments/organ.yaml"\nC = "data\\\\instruments\\\\violin.yaml"\n'
+              'D = "q1_sets.yaml"\nE = "harpsichord_rh"\nF = "organ.yml"\n')
+    vs = check_m011.check(path="src/planner/new_voicing.py", source=source)
+    assert sorted(v.scope for v in vs) == [
+        "data/instruments/organ.yaml", "data\\instruments\\violin.yaml", "harpsichord.yaml"], vs
+
+
 def check_m011_admits_a_known_site_and_exempts_tests_and_tools(monkeypatch) -> None:
     """A known site passes for its own literals only, read from a FIXTURE list (the live list is empty since the
     parts core's K10); a module the list does not name is refused; a test's fixture and a tool may name one."""

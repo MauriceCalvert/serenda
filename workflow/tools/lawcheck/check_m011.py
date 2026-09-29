@@ -3,7 +3,9 @@
 An instrument is data -- one file in `data/instruments/` -- reached only through the scoring and the formation;
 code reasons over parts, bodies, actuators and compasses. The candidate set is mechanical: the stems of
 `data/instruments/*.yaml`, and the actuator names of every KEYBOARD (an instrument declaring two or more
-actuators: `right_hand`, `left_hand`). A string literal equal to one of them in a `src/` module is the violation.
+actuators: `right_hand`, `left_hand`). A string literal equal to one of them in a `src/` module is the violation,
+and so is one naming an instrument's FILE: `<stem>.yaml`, alone or as the last component of a path (operator
+2026-09-29: the exordium's `"harpsichord.yaml"` read had passed the equality test).
 
 Scope: `src/` only (M011's text): a test builds a concrete instrument fixture by name, and a tool reads corpus
 instruments, a different namespace. NOT retroactive: the known sites were listed, per module and literal, in
@@ -13,7 +15,7 @@ the parts core's K10 (nvoice_parts.md S10.6 item 128), and a test states its own
 machine-detectable -- a number is a number -- so that half is the swap test's (K12) and a named review-gate (E007).
 """
 import ast
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pathroot
 import yaml
@@ -36,8 +38,18 @@ def _names() -> frozenset[str]:
     """The instrument stems and the keyboard actuator names: what engine code may not spell."""
     if "names" not in _NAMES:
         files = list((_ROOT / "data" / "instruments").glob("*.yaml"))
-        _NAMES["names"] = frozenset({p.stem for p in files}.union(*(_keyboard_hands(p) for p in files)))
+        _NAMES["stems"] = frozenset(p.stem for p in files)
+        _NAMES["names"] = _NAMES["stems"].union(*(_keyboard_hands(p) for p in files))
     return _NAMES["names"]
+
+
+def _names_an_instrument(value: str) -> bool:
+    """*value* is an instrument stem, a keyboard actuator name, or an instrument's file (`<stem>.yaml`, alone or
+    ending a path in either separator)."""
+    if value in _names():
+        return True
+    file = PurePosixPath(value.replace(chr(92), "/"))
+    return file.suffix == ".yaml" and file.stem in _NAMES["stems"]
 
 
 def _known() -> dict[str, frozenset[str]]:
@@ -52,10 +64,10 @@ def _known() -> dict[str, frozenset[str]]:
 
 
 def literals(*, source: str) -> list[tuple[int, str]]:
-    """(line, literal) for every string constant in *source* that names an instrument or a keyboard hand."""
-    names = _names()
+    """(line, literal) for every string constant in *source* that names an instrument, its file or a keyboard
+    hand."""
     return [(node.lineno, node.value) for node in ast.walk(ast.parse(source))
-            if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value in names]
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and _names_an_instrument(node.value)]
 
 
 def check(*, path: str, source: str) -> list[Violation]:

@@ -63,7 +63,8 @@ correctly is a named review-gate (E007); the file's own header states the criter
 
 Loaded by **`workflow/tools/lawcheck/check_m011.py`**. M011 forbids engine code (`src/`) naming
 an instrument: a string literal equal to a `data/instruments/` stem or a keyboard's actuator name
-(`right_hand`, `left_hand`) is the violation. The law is not retroactive, so this file lists, per
+(`right_hand`, `left_hand`), or naming an instrument's file (`<stem>.yaml`, alone or ending a path;
+operator 2026-09-29), is the violation. The law is not retroactive, so this file lists, per
 module, the literals it named on the day the lint landed (the parts core's K0); the lint admits
 exactly those. It only shrank: each build stage that converted a site deleted its line in the same
 commit, and the parts core's K10 converted the last two (`annotation/build_header.py`,
