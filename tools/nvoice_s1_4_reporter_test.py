@@ -50,7 +50,8 @@ from common.domain import FigurationSpec, FormalPlan, GestureCell  # noqa: E402
 from common.domain_cadence import RetrievedFinal  # noqa: E402
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterEvent,  # noqa: E402
                                     RegisterFrame, RegisterScript)
-from common.domain_span_texture import SeatRole, SpanTexture, of_bars  # noqa: E402
+from common.domain_span_texture import SeatRole, SpanTexture  # noqa: E402
+from common.domain_owner_schedule import of_bars  # noqa: E402
 from common.testing.dto_builders import a_brief, a_cadence_spec, a_figuration_spec, a_plan, a_scoring  # noqa: E402
 from planner.register_presence import PresenceFault, presence_faults  # noqa: E402
 from planner.register_script_costs import DPSpan, tacet_nodes  # noqa: E402
@@ -101,7 +102,7 @@ def _plan(*, causes: list[str] = CAUSES, body_floor: int | None = None,
     plan = a_plan(genre=GENRE, total_bars=8, body_bars=6, entries=[], figurations=[A, B, SOLO],
                   cadences=[dataclasses.replace(a_cadence_spec(bar=8), body_floor=body_floor, retrieved=retrieved)])
     return dataclasses.replace(plan, register_frame=_frame(), register_script=HEAD_SCRIPT,
-                               owner_schedule=of_bars(first_bar=1, owners=["soprano"] * 6, causes=causes))
+                               owner_schedule=of_bars(first_bar=1, owners=[0] * 6, causes=causes))  # part 0 (K2)
 
 
 def _read(*, plan: FormalPlan | None = None, stage: str = DONE, register_slice: str = "") -> PlanRead:

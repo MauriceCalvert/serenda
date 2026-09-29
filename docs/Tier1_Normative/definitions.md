@@ -818,8 +818,8 @@ Each Form runs exactly one and asserts its preset names it (`planner.texture_pre
 
 | Value | Form | Rule | Status |
 |---|---|---|---|
-| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates soprano- and bass-led turns, the bass turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap: every trade is one soprano run, the migration run apart | [live] |
-| `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, alternating soprano / bass from the soprano (`device_schedule_owner.even_split`). Draws nothing | [live] |
+| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap: every trade is one run of the rotation's first part, the migration run apart | [live] |
+| `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, cycling the preset rotation's parts from its first (`device_schedule_owner.even_split`). Draws nothing | [live] |
 | `drawn_tenure` | device_schedule, prelude_arch (N=4) | Tenure draws plus an owner-transition draw over the ranks (`prelude_voices.md` §6); joins `TENURE_LAWS` with its producer, and until then is refused | [planned] (S5) |
 
 ### Population References
@@ -851,23 +851,48 @@ exactly one (`LAW_POPULATION_REFERENCE`); any other pairing is refused. S2's N=3
 |---|---|---|
 | `realize_companion_draw` | The drone / walk pick of `realizer/realize_companion_draw.py` | [live] |
 
-Only `clock.law` is read today (the resolver and each Form check it). `clock.population`, `devices`
-and `holders` are validated and read by nothing yet: the N=2 laws read their homes directly
-(`two_voice_clock` the device vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan
-(S1.0 C5) reads the device table. The `.brief` records only the preset's name.
+### Owner Selectors
+
+`owners`: WHO leads, by selector over the formation's data, never a part name (`OWNER_SELECTORS`,
+`nvoice_parts.md` §4.1; resolved by `planner.owner_clock.owner_parts`).
+
+| Value | The part it names | Status |
+|---|---|---|
+| `first_in_order` | The first part of the formation's part order (`upper` at a keyboard) | [live] |
+| `foundation` | The formation's one foundation part | [live] |
+
+`owners.rotation` is the ordered list a tenure law alternates (distinct, two or more); `pedal`,
+`develop`, `spin` and `migration` name the part each of those devices seats.
+
+### Pre-Cadence Gather
+
+`pre_cadence_gather`: whether the texture closes on the held-foundation gather (`PRE_CADENCE_GATHERS`,
+read by `composition_model.device_schedule_gather`).
+
+| Value | Meaning | Status |
+|---|---|---|
+| `held_foundation` | A D.pedal gather before the close, drawn per piece at its rate | [live] |
+| `none` | No pre-cadence gather | [live] |
+
+Read today: `clock.law` (the resolver and each Form check it), `owners` (the owner planner; the arch
+reads `rotation` and `pedal` only) and `pre_cadence_gather` (the device walk's gather; the arch never
+reaches it). `clock.population`, `devices`, `holders`, and the arch's unread owner and gather keys, are
+validated and read by nothing yet: the N=2 laws read their homes directly (`two_voice_clock` the device
+vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan (S1.0 C5) reads the device table.
+The `.brief` records only the preset's name.
 
 ### Owner Causes
 
 WHY a body bar has its owner: `OwnerTurn.cause` in the planned `OwnerSchedule`
-(`common.domain_span_texture`), one cause per bar; a turn is a maximal run of one (owner, cause).
+(`common.domain_owner_schedule`), one cause per bar; a turn is a maximal run of one (owner, cause).
 Closed set `OWNER_CAUSES` (`common/constants_texture.py`).
 
 | Value | Cause | Status |
 |---|---|---|
 | `swap_turn` | A carrier-swap turn (`period_pair`) | [live] |
-| `migration` | The break plan's migration run sinks the figure to the bass | [live] |
-| `solo` | A D.solo block, on the per-piece solo register (#0359) | [live] |
-| `develop` | A develop rosalia, soprano-led by definition | [live] |
+| `migration` | The break plan's migration run sinks the figure to the preset's `migration` part (the foundation) | [live] |
+| `solo` | A D.solo block, on the per-piece solo part (#0359) | [live] |
+| `develop` | A develop rosalia, on the preset's `develop` part | [live] |
 | `spin` | A plain state spin, one carrier for the whole device; also a trade whose contract zeroes the swap (`fixed_leaping_bass`) | [live] |
 | `pedal` | A pedal device: the figure arpeggiates above the held degree | [live] |
 | `phase` | A `prelude_arch` phase (`even_split`) | [live] |

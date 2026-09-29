@@ -9,19 +9,24 @@ together: the ISA seats the figure on the drawn register, and the solo sounds th
 runner alone, S1.4 B1) rather than a constant voice.
 
 The drawn register now reaches the ISA as the device's slice of the planner's owner schedule
-(planner.device_schedule_owner, prelude_voices.md S4.4), one lead role per bar. The ISA computes
-no owner of its own, so the refusals are of a slice it cannot honour: the wrong length, a role
-outside the set, a varying slice on a one-carrier device, a bass on a soprano-led one.
+(planner.device_schedule_owner, prelude_voices.md S4.4), one lead role per bar (the owner PARTS mapped to
+roles by the model, K2). The ISA computes no owner of its own, so the refusals are of a slice it cannot
+honour: the wrong length, a role outside the set, a varying slice on a one-carrier device, a bass on the
+pedal (which holds its degree in the bass). A develop rosalia is no longer soprano-led by definition: the
+preset's `develop` selector names its part (nvoice_parts.md S4.1), so a bass slice is accepted there.
 """
+import dataclasses
 from fractions import Fraction
 
 import pytest
 
 from common.constants_two_voice_texture import SOLO_LOWER_VOICE_PIECE_SHARE
-from common.domain import GestureCell
-from common.domain_span_texture import of_bars
-from common.testing.dto_builders import a_scoring
+from common.domain import GestureCell, Scoring
+from common.domain_owner_schedule import of_bars
+from common.formation_load import load_formation
+from common.testing.dto_builders import a_brief, a_scoring
 from common.voice_layout import VoiceLayout
+from composition_model.device_schedule_solo import solo_lead_part
 from device_schedule.device_schedule_device_isa import _spin, realise_device
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from device_schedule.device_schedule_plan_tree_op import op_line
@@ -33,6 +38,8 @@ _WALK: tuple[int, ...] = (1, 4)
 _TWO_VOICE = VoiceLayout(present=(0, 1))
 _BASS_SLICE: tuple[str, ...] = ("bass", "bass")
 _SOPRANO_SLICE: tuple[str, ...] = ("soprano", "soprano")
+# The owner PART each lead role is on keyboard_2 (K2): the schedule states parts, the ISA reads roles.
+_PART_OF_ROLE: dict[str, int] = {"soprano": 0, "bass": 1}
 
 
 def _device(name: str) -> DeviceRecipe:
@@ -91,19 +98,21 @@ def check_a_VARYING_slice_on_a_plain_spin_is_refused() -> None:
                        progression=_WALK, owners=("soprano", "bass"))
 
 
-def check_a_DEVELOP_ROSALIA_REFUSES_a_bass_owner() -> None:
-    """REJECT FIXTURE. A develop rosalia is soprano-led by definition; a constant bass slice passes
-    the one-carrier gate and must still be refused rather than dropped."""
-    with pytest.raises(AssertionError, match="soprano-led by definition"):
-        realise_device(recipe=_device("D.sequence.down"), start_bar=1, bars=2, key="C",
-                       cell=_CELL, progression=_WALK, owners=_BASS_SLICE)
+def check_a_DEVELOP_ROSALIA_runs_the_bass_owner_it_is_handed() -> None:
+    """The retired "soprano-led by definition" refusal is now a must-PASS (K2): the texture preset's `develop`
+    selector decides which part a rosalia seats and the ISA reads it, so a constant bass slice seats the develop
+    figure on the bass rather than being refused or dropped back onto the soprano."""
+    specs = realise_device(recipe=_device("D.sequence.down"), start_bar=1, bars=2, key="C",
+                           cell=_CELL, progression=_WALK, owners=_BASS_SLICE)
+    assert [(s.lead_role, s.spun_develop) for s in specs] == [("bass", "descend")], specs
+    assert span_roles(spec=specs[0], layout=_TWO_VOICE).fig_voice == _TWO_VOICE.bass
 
 
 def check_a_PEDAL_REFUSES_a_bass_owner() -> None:
     """REJECT FIXTURE. A pedal's registers are its own (bass holds, arpeggio moves above). Both an
     all-bass slice and a MIXED one are refused: a check of the first bar alone would pass the second."""
     for owners in (("bass",) * 3, ("soprano", "bass", "soprano")):
-        with pytest.raises(AssertionError, match="soprano-led by definition"):
+        with pytest.raises(AssertionError, match="holds its degree in the bass"):
             realise_device(recipe=_device("D.pedal"), start_bar=1, bars=3, key="C",
                            cell=_CELL, progression=(5, 5, 5), owners=owners)
 
@@ -124,12 +133,17 @@ def check_an_UNKNOWN_role_is_refused() -> None:
                        progression=_WALK, owners=("tenor", "tenor"))
 
 
+def _scoring() -> Scoring:
+    """The two-voice fixture scoring carrying its formation (keyboard_2), as the texture planner requires."""
+    return dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
+
+
 def _planned(owners: tuple[str, ...]) -> tuple:
     """The solo device's spans with the texture the planner stamps over a `solo` owner turn (S1.0 C7, C21)."""
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL, progression=_WALK,
                   owners=owners, develop_plan=None)
-    schedule = of_bars(first_bar=1, owners=list(owners), causes=["solo"] * len(owners))
-    return tuple(plan_texture(figurations=specs, owners=schedule, scoring=a_scoring(), base_subdivision=4))
+    schedule = of_bars(first_bar=1, owners=[_PART_OF_ROLE[o] for o in owners], causes=["solo"] * len(owners))
+    return tuple(plan_texture(figurations=specs, owners=schedule, scoring=_scoring(), base_subdivision=4))
 
 
 def check_the_trace_names_the_voice_that_actually_RESTS() -> None:
@@ -149,10 +163,28 @@ def check_a_solo_span_with_no_planned_tacet_seat_is_refused_by_the_trace() -> No
                        owners=_BASS_SLICE, develop_plan=None))
     with pytest.raises(AssertionError, match="seats no voice tacet"):
         op_line(recipe=_solo_recipe(), specs=bare, from_key="C", to_key="C")
-    sounding = tuple(plan_texture(figurations=list(bare), scoring=a_scoring(), base_subdivision=4,
-                                  owners=of_bars(first_bar=1, owners=list(_BASS_SLICE), causes=["spin"] * 2)))
+    sounding = tuple(plan_texture(figurations=list(bare), scoring=_scoring(), base_subdivision=4,
+                                  owners=of_bars(first_bar=1, owners=[_PART_OF_ROLE[o] for o in _BASS_SLICE],
+                                                 causes=["spin"] * 2)))
     with pytest.raises(AssertionError, match="seats no voice tacet"):
         op_line(recipe=_solo_recipe(), specs=sounding, from_key="C", to_key="C")
+
+
+_SOLO_SEEDS: range = range(1, 201)
+
+
+def check_the_solo_part_is_the_formations_foundation_or_its_first_part() -> None:
+    """`solo_lead_part` answers a PART of the formation it is handed (K2): the foundation or the first part,
+    never an index read off the voice count. On keyboard_3_rh the foundation is part 2, so the lower draw lands
+    there and never on the middle part; the per-seed draw is the formation's alone (the same seed picks the
+    foundation on keyboard_2 exactly when it does on keyboard_3_rh). Both answers occur over the seeds, the
+    lower one at a minority share, so neither half is passed vacuously."""
+    two, three = load_formation("keyboard_2"), load_formation("keyboard_3_rh")
+    picks_two = [solo_lead_part(brief=a_brief(seed=s), formation=two) for s in _SOLO_SEEDS]
+    picks_three = [solo_lead_part(brief=a_brief(seed=s), formation=three) for s in _SOLO_SEEDS]
+    assert set(picks_two) == {0, 1} and set(picks_three) == {0, 2}, (set(picks_two), set(picks_three))
+    assert [p == two.foundation() for p in picks_two] == [p == three.foundation() for p in picks_three]
+    assert 0 < picks_two.count(1) < len(_SOLO_SEEDS) // 2, picks_two.count(1)
 
 
 def check_the_drawn_share_is_a_MOVEMENT_rate_in_the_measured_band() -> None:

@@ -44,22 +44,29 @@ from dataclasses import dataclass
 from itertools import zip_longest
 from typing import Mapping, Sequence
 
-from common.constants import FIGURATION_LEAD_BASS, FIGURATION_LEAD_SOPRANO, SEED_CONTENT_VARIANT_SALT
+from common.constants import SEED_CONTENT_VARIANT_SALT
 from common.domain import FigurationSpec
-from common.domain_span_texture import OwnerSchedule
+from common.domain_owner_schedule import OwnerSchedule, lead_role_of
+from common.formation_binding import load_default_binding
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_geometry import recipes, tiled_blocks
 from composition_model.device_schedule_model import _CELL_RNG_SALT, DeviceScheduleModel
-from composition_model.device_schedule_solo import solo_lead_role
+from composition_model.device_schedule_solo import solo_lead_part
 from composition_model.device_schedule_sounding_roots import plan_body_roots
 from composition_model.device_schedule_spine import has_journey_spine, spine_required_boundaries
 from device_schedule.device_schedule_contract import swap_period
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from nvoice_plan_read import DONE, PlanRead
 from planner.break_plan import BreakPlan
-from planner.device_schedule_owner import migrated, plan_owner_schedule, press_bar, swap_roles, two_voice_clock
+from planner.device_schedule_owner import migrated, plan_owner_schedule, press_bar, swap_roles
+from planner.owner_clock import owner_parts, two_voice_clock
 
 Block = tuple[int, int, str]   # (start_bar, bars, device), as tiled_blocks and plan_break state it
+# The census's two-part view: the default binding's rotation (first part, foundation) and each part's lead role
+# (`domain_owner_schedule.lead_role_of`), the vocabulary HEAD's N=2 spans and this census speak.
+_FORMATION = load_default_binding(voice_count=2).formation
+_ROTATION: tuple[int, int] = (_FORMATION.first_in_order(), _FORMATION.foundation())
+_LABELS: dict[int, str] = {part: lead_role_of(part=part, formation=_FORMATION) for part in _ROTATION}
 
 
 @dataclass(frozen=True)
@@ -137,7 +144,8 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
         body.blocks, body.roots, body.climax, body.liquidation, body.break_plan)
     schedule = plan_owner_schedule(
         blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=plan.total_bars,
-        migration=break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)
+        migration=break_plan.migration, seed=brief.seed, parts=owner_parts(texture=brief.texture, scoring=read.scoring),
+        solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation))
     checked = verify_blocks(blocks=blocks, figurations=plan.figurations, planned=owner_roles(schedule))
     by_cause = verify_schedule(derived=schedule, carried=plan.owner_schedule, blocks=blocks)
     return DeviceBlocks(blocks=tuple(blocks), climax=climax, liquidation=liquidation, break_plan=break_plan,
@@ -145,8 +153,8 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
 
 
 def owner_roles(schedule: OwnerSchedule) -> dict[int, str]:
-    """bar -> the schedule's owner (a lead role), for every bar it owns."""
-    return {bar: t.owner for t in schedule.turns for bar in range(t.start, t.start + t.bars)}
+    """bar -> the schedule's owner as its lead role, for every bar it owns."""
+    return {bar: _LABELS[t.owner] for t in schedule.turns for bar in range(t.start, t.start + t.bars)}
 
 
 def block_roles(*, start: int, bars: int, swap: int | None, halve_from: int | None,
@@ -157,10 +165,11 @@ def block_roles(*, start: int, bars: int, swap: int | None, halve_from: int | No
     None = the pre-migrate roles), as `plan_owner_schedule` composes them for a trade block. *halve_from* is the
     press bar the caller placed from the clock's halving, or None where it rolls without one."""
     assert bars > 0, f"block_roles: a block at bar {start} of {bars} bars is empty"
-    roles = [FIGURATION_LEAD_SOPRANO] * bars if swap is None else swap_roles(
-        bars=bars, swap=swap, start_bar=start, halve_from=halve_from, ratio=clock.ratio, coprime=clock.coprime)
-    return [FIGURATION_LEAD_BASS if migrated(bar=start + i, migration=migration) else role
-            for i, role in enumerate(roles)]
+    parts = [_ROTATION[0]] * bars if swap is None else swap_roles(
+        bars=bars, swap=swap, start_bar=start, halve_from=halve_from, ratio=clock.ratio, coprime=clock.coprime,
+        rotation=_ROTATION)
+    return [_LABELS[_ROTATION[1]] if migrated(bar=start + i, migration=migration) else _LABELS[part]
+            for i, part in enumerate(parts)]
 
 
 def planned_roles(*, blocks: Sequence[Block], contract: str, total_bars: int,

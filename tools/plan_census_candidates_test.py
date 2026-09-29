@@ -20,7 +20,8 @@ import plan_census_candidates as cand  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.constants import FIGURE_FAMILY_PEDAL, SPUN_FIGURE_FAMILIES  # noqa: E402
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
-from common.domain_span_texture import of_bars  # noqa: E402
+from common.domain_owner_schedule import of_bars  # noqa: E402
+from common.formation_load import load_formation  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_scoring  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.device_schedule_texture import SEQUENCE_APPLIED_FAMILY, SEQUENCE_DEFAULT_FAMILY  # noqa: E402
@@ -29,6 +30,7 @@ from realizer.realize_context import Locus  # noqa: E402
 from planner.texture_plan import plan_texture  # noqa: E402
 
 S, B = "soprano", "bass"
+_PART_OF_ROLE: dict[str, int] = {S: 0, B: 1}   # the owner part each lead role is on keyboard_2 (K2)
 _E = Fraction(1, 8)
 CELL = GestureCell(intervals=(1, 1), durations=(_E, _E, _E))
 OTHER_CELL = GestureCell(intervals=(-1, 2), durations=(_E, _E, _E))
@@ -47,10 +49,12 @@ def _pedal(start: int, bars: int) -> FigurationSpec:
 
 
 def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:
-    """*figs* with their textures planned by production's `plan_texture`, every bar owned by its span's lead."""
-    leads = [f.lead_role for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
+    """*figs* with their textures planned by production's `plan_texture`, every bar owned by its span's lead's
+    PART (K2: part 0 soprano-led, part 1 bass-led on keyboard_2, the formation the scoring carries)."""
+    leads = [_PART_OF_ROLE[f.lead_role] for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
     owners = of_bars(first_bar=min(f.start_bar for f in figs), owners=leads, causes=[_SPIN] * len(leads))
-    return plan_texture(figurations=figs, owners=owners, scoring=a_scoring(), base_subdivision=SUBDIVISION)
+    scoring = dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
+    return plan_texture(figurations=figs, owners=owners, scoring=scoring, base_subdivision=SUBDIVISION)
 
 
 def _holders(figs: list[FigurationSpec]) -> list[dict]:

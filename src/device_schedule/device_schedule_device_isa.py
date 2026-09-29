@@ -169,9 +169,8 @@ def _spin(
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
                            progression=progression, role=owners[0], develop=None, family=family)]
-    assert owners[0] == FIGURATION_LEAD_SOPRANO, (
-        f"develop rosalia {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
-        f"schedule handed it {owners[0]!r}")
+    # A develop rosalia runs on the part the texture preset's `develop` selector names (nvoice_parts.md S4.1,
+    # K2): the plan decides, the device reads.
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
                           progression=progression, develop=develop, family=family, role=owners[0])
 
@@ -274,11 +273,12 @@ def _pedal(
 
     ``develop_plan`` and ``contract`` are taken for the shared policy contract and not consumed:
     a pedal's figure is the arpeggio, not the spun cell, so it has no develop mode and no swap.
-    Its owners are the soprano by definition (the bass holds the degree, the arpeggio moves
-    above it), and a slice that says otherwise is refused rather than let look effective."""
+    The pedal HOLDS its degree in the bass, so the part running the arpeggio above it is the upper one:
+    its owners are soprano-led (the preset's `pedal` selector names the formation's first part), and a slice
+    that says otherwise is refused rather than let look effective."""
     assert all(o == FIGURATION_LEAD_SOPRANO for o in owners), (
-        f"pedal {recipe.name!r} at bar {start_bar} is soprano-led by definition; the owner "
-        f"schedule handed it {owners}")
+        f"pedal {recipe.name!r} at bar {start_bar} holds its degree in the bass, so it is soprano-led; the "
+        f"owner schedule handed it {owners}")
     assert recipe.harmony.degree is not None, (
         f"pedal {recipe.name!r} at bar {start_bar} states no degree to hold; the recipe loader refuses such a "
         f"pedal (device_schedule_recipe_device_parse), so this recipe was built past it")
@@ -286,7 +286,7 @@ def _pedal(
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
         progression=progression, figure_family=FIGURE_FAMILY_PEDAL,
-        lead_role=FIGURATION_LEAD_SOPRANO, pedal_degree=degree)]
+        lead_role=owners[0], pedal_degree=degree)]
 
 
 _POLICY_REALISE = {POLICY_SPIN: _spin, POLICY_PEDAL: _pedal}

@@ -12,6 +12,7 @@ Read from K1 by the scoring (`driver_scoring.scoring_from_formation`): each part
 from dataclasses import dataclass
 
 from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION
+from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION
 
 
 @dataclass(frozen=True)
@@ -106,6 +107,18 @@ class Formation:
     def foundation(self) -> int:
         """The one part whose function is the foundation (the loader guarantees exactly one)."""
         return next(i for i, p in enumerate(self.parts) if p.function == PART_FUNCTION_FOUNDATION)
+
+    def first_in_order(self) -> int:
+        """The first part of the formation's part order (`upper` at a keyboard): defined on the formation,
+        never on a runner, so it is well-defined on a formation of many players (nvoice_parts.md S4.1)."""
+        return 0
+
+    def select(self, selector: str) -> int:
+        """The part an OWNER SELECTOR names (`constants_texture.OWNER_SELECTORS`)."""
+        by_selector = {OWNER_SELECTOR_FIRST_IN_ORDER: self.first_in_order, OWNER_SELECTOR_FOUNDATION: self.foundation}
+        assert selector in by_selector, (
+            f"formation {self.name!r}: owner selector {selector!r} is not one of {sorted(by_selector)}")
+        return by_selector[selector]()
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,12 @@ inside swap blocks only; a D.solo block takes the per-piece solo register; a dev
 plain spin and a pedal keep the soprano. `even_split` (the phase bank): the SPIN cut into near-equal
 turns alternating from the soprano, drawing nothing.
 
+Since K2 (docs/Tier3_Design/nvoice_parts.md S4.1) the owners are PARTS of the formation, named by the
+texture preset's selectors (`planner.owner_clock.owner_parts`): at N=2 on any two-part formation the
+soprano is part 0 (the first part) and the bass part 1 (the foundation), so the maps below spell S / B
+for parts 0 / 1 and plan with `OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)`.
+A few checks move a part to show the planner reads the parts it is handed, not the soprano literal.
+
 Every owner map below is WORKED BY HAND from those rules and written out bar by bar -- none is
 derived through the code under test. They read the real device vocabulary (base_recipes.yaml:
 D.trade swaps every 2 bars and halves at 0.65 of the piece) and the real clock constants (the corpus
@@ -27,7 +33,9 @@ from close.close_length import inverse_cdf
 from common.constants_phase_bank_arch import SPIN_SWAP_BARS
 from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE
 from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS, TWO_VOICE_UPPER_LOWER_RATIO
-from common.domain_span_texture import OwnerSchedule, OwnerTurn
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
+from common.testing.dto_builders import a_scoring
+from common.testing.scoring_builders import a_consort_scoring, a_keyboard_scoring
 from composition_model.device_schedule_geometry import recipes
 from planner.device_schedule_owner import (
     bass_led_bars,
@@ -36,11 +44,14 @@ from planner.device_schedule_owner import (
     plan_owner_schedule,
     press_bar,
     swap_roles,
-    two_voice_clock,
 )
+from planner.owner_clock import OwnerParts, PeriodClock, owner_parts, two_voice_clock
 
-_S: str = "soprano"
-_B: str = "bass"
+_S: int = 0   # the first part (formation part order): the soprano-led upper part at N=2
+_B: int = 1   # the foundation: the bass-led part at N=2
+_ROTATION: tuple[int, int] = (_S, _B)
+# The N=2 owner parts every shipped preset resolves to on a two-part formation (K2).
+_N2_PARTS: OwnerParts = OwnerParts(rotation=_ROTATION, pedal=_S, develop=_S, spin=_S, migration=_B)
 _SWAP: str = "swap_turn"
 _MIGRATION: str = "migration"
 _SOLO: str = "solo"
@@ -48,7 +59,7 @@ _DEVELOP: str = "develop"
 _SPIN: str = "spin"
 _PEDAL: str = "pedal"
 _PHASE: str = "phase"
-_LETTER: dict[str, str] = {_S: "S", _B: "B"}
+_LETTER: dict[int, str] = {_S: "S", _B: "B"}
 
 _TRADE: str = "D.trade"
 _IMITATE: str = "D.imitate"
@@ -78,12 +89,12 @@ def _vocabulary_as_worked() -> None:
 def _plan(
     blocks: list[tuple[int, int, str]], *, total_bars: int = _FAR_PRESS_TOTAL,
     contract: str = CONTRACT_SWAP_DIALOGUE, migration: tuple[int, int] | None = None,
-    solo_role: str = _S, seed: int = 1,
+    solo_part: int = _S, seed: int = 1, parts: OwnerParts = _N2_PARTS,
 ) -> OwnerSchedule:
     _vocabulary_as_worked()
     return plan_owner_schedule(blocks=blocks, devices=recipes().devices, contract=contract,
-                               total_bars=total_bars, migration=migration, solo_role=solo_role,
-                               seed=seed)
+                               total_bars=total_bars, migration=migration, solo_part=solo_part,
+                               parts=parts, seed=seed)
 
 
 def _owners(schedule: OwnerSchedule) -> str:
@@ -96,9 +107,10 @@ def _causes(schedule: OwnerSchedule) -> list[str]:
 
 
 def _roles(**kwargs: object) -> str:
-    """`swap_roles` on the real clock's ratio and key, spelled as the hand maps are."""
+    """`swap_roles` on the real clock's ratio and key and the N=2 rotation, spelled as the hand maps are."""
     return " ".join(_LETTER[r] for r in swap_roles(ratio=TWO_VOICE_UPPER_LOWER_RATIO,
-                                                   coprime=CARRIER_SWAP_COPRIME_BARS, **kwargs))
+                                                   coprime=CARRIER_SWAP_COPRIME_BARS, rotation=_ROTATION,
+                                                   **kwargs))
 
 
 # ---- period_pair: hand-worked owner maps ------------------------------------------------------
@@ -177,26 +189,45 @@ def check_fixed_leaping_bass_never_swaps_but_still_migrates() -> None:
 def check_a_solo_block_takes_the_drawn_solo_register_for_every_bar() -> None:
     """D.solo on a bass-drawn piece is bass in EVERY bar, cause `solo`; a migration run over it is
     not a swap block's and changes nothing. The trade after it restarts on the soprano."""
-    alone = _plan([(1, 6, _SOLO_DEVICE)], solo_role=_B)
+    alone = _plan([(1, 6, _SOLO_DEVICE)], solo_part=_B)
     assert alone.turns == (OwnerTurn(start=1, bars=6, owner=_B, cause=_SOLO),), alone.turns
-    s = _plan([(1, 4, _IMITATE), (5, 6, _SOLO_DEVICE), (11, 4, _TRADE)], solo_role=_B, migration=(5, 4))
+    s = _plan([(1, 4, _IMITATE), (5, 6, _SOLO_DEVICE), (11, 4, _TRADE)], solo_part=_B, migration=(5, 4))
     assert _owners(s) == "S S S S B B B B B B S S B S", _owners(s)
     assert _causes(s) == [_SPIN] * 4 + [_SOLO] * 6 + [_SWAP] * 4
-    soprano = _plan([(1, 4, _IMITATE), (5, 6, _SOLO_DEVICE)], solo_role=_S)
+    soprano = _plan([(1, 4, _IMITATE), (5, 6, _SOLO_DEVICE)], solo_part=_S)
     assert soprano.turns == (OwnerTurn(start=1, bars=4, owner=_S, cause=_SPIN),
                              OwnerTurn(start=5, bars=6, owner=_S, cause=_SOLO)), soprano.turns
 
 
 def check_develop_pedal_and_imitate_keep_the_soprano() -> None:
-    """A develop rosalia, a pedal and a plain spin are soprano-led by definition, each under its
-    own cause -- and a migration run over all of them, and a bass solo register, move none of them
-    (no swap block, no solo block)."""
+    """A develop rosalia, a pedal and a plain spin seat the parts the N=2 presets name for them -- the
+    first part, soprano-led -- each under its own cause; a migration run over all of them, and a bass
+    solo part, move none of them (no swap block, no solo block)."""
     blocks = [(1, 6, _SEQUENCE_DOWN), (7, 3, _PEDAL_DEVICE), (10, 4, _IMITATE)]
     expected = (OwnerTurn(start=1, bars=6, owner=_S, cause=_DEVELOP),
                 OwnerTurn(start=7, bars=3, owner=_S, cause=_PEDAL),
                 OwnerTurn(start=10, bars=4, owner=_S, cause=_SPIN))
     assert _plan(blocks).turns == expected
-    assert _plan(blocks, migration=(1, 13), solo_role=_B).turns == expected
+    assert _plan(blocks, migration=(1, 13), solo_part=_B).turns == expected
+
+
+def check_each_device_seats_the_part_its_preset_selector_names() -> None:
+    """The planner reads the parts it is handed (K2), never a soprano literal: with the develop, pedal and spin
+    parts moved to the foundation and the rotation led by it, the same blocks as above are all bass-owned, the
+    trade opens on the bass, and the migration run sinks the figure into part 0. Falsifiable against a planner
+    that still wrote `soprano` for any of the four."""
+    moved = OwnerParts(rotation=(_B, _S), pedal=_B, develop=_B, spin=_B, migration=_S)
+    blocks = [(1, 6, _SEQUENCE_DOWN), (7, 3, _PEDAL_DEVICE), (10, 4, _IMITATE)]
+    assert _plan(blocks, parts=moved).turns == (OwnerTurn(start=1, bars=6, owner=_B, cause=_DEVELOP),
+                                                OwnerTurn(start=7, bars=3, owner=_B, cause=_PEDAL),
+                                                OwnerTurn(start=10, bars=4, owner=_B, cause=_SPIN))
+    # The rotation led by the foundation: B B S B on four trade bars (the first part's turn is P = 2, the
+    # second's bass_led_bars(2) = 1 whichever part leads).
+    assert _owners(_plan([(1, 4, _TRADE)], parts=moved)) == "B B S B"
+    # The migration run over a 12-bar trade lands on the migration part (here part 0).
+    s = _plan([(1, 12, _TRADE)], migration=(5, 4), parts=moved)
+    assert _owners(s) == "B B S B S S S S S B B S", _owners(s)
+    assert _causes(s) == [_SWAP] * 4 + [_MIGRATION] * 4 + [_SWAP] * 4
 
 
 def check_two_abutting_trade_blocks_each_restart_on_the_soprano() -> None:
@@ -233,12 +264,27 @@ def check_the_planner_reads_P_the_ratio_and_the_key_from_its_clock(monkeypatch: 
     bass_led_bars(4, 4.0, 1) = 1, so on 12 bars far from the press: S S S S B S S S S B S S. The real
     clock (P 2, ratio 2.27, key 7) would give S S B S S B ..., and P 4 on the real ratio S S S S B B ..."""
     import planner.device_schedule_owner as owner_law
-    from planner.device_schedule_owner import PeriodClock
     monkeypatch.setattr(owner_law, "two_voice_clock",
                         lambda devices: PeriodClock(periods=((4, 1.0),), ratio=4.0, coprime=1))
     s = plan_owner_schedule(blocks=[(1, 12, _TRADE)], devices=recipes().devices, contract=CONTRACT_SWAP_DIALOGUE,
-                            total_bars=_FAR_PRESS_TOTAL, migration=None, solo_role=_S, seed=1)
+                            total_bars=_FAR_PRESS_TOTAL, migration=None, solo_part=_S, parts=_N2_PARTS, seed=1)
     assert _owners(s) == "S S S S B S S S S B S S", _owners(s)
+
+
+def check_swap_roles_alternates_the_rotation_it_is_handed() -> None:
+    """The law alternates rotation[0] and rotation[1] from the first: parts 2 and 0 of a three-part formation
+    alternate exactly as the soprano and the bass do (P = 2, the second turn 1)."""
+    parts = swap_roles(bars=4, swap=2, start_bar=1, halve_from=None, ratio=TWO_VOICE_UPPER_LOWER_RATIO,
+                       coprime=CARRIER_SWAP_COPRIME_BARS, rotation=(2, 0))
+    assert parts == [2, 2, 0, 2], parts
+
+
+@pytest.mark.parametrize("rotation", [(0,), (0, 1, 2), ()])
+def check_swap_roles_refuses_a_rotation_that_is_not_a_pair(rotation: tuple[int, ...]) -> None:
+    """MUST-REJECT: `period_pair` is a two-part law; one part cannot trade and a third has no turn length."""
+    with pytest.raises(AssertionError, match="period_pair alternates a rotation of two parts"):
+        swap_roles(bars=4, swap=2, start_bar=1, halve_from=None, ratio=TWO_VOICE_UPPER_LOWER_RATIO,
+                   coprime=CARRIER_SWAP_COPRIME_BARS, rotation=rotation)
 
 
 # ---- bass_led_bars, press_bar ------------------------------------------------------------------
@@ -299,33 +345,63 @@ def check_even_split_hand_values() -> None:
     """The phase bank's SPIN at the arch's turn length 3: max(2, round(total / 3)) turns, the LATER
     turns taking the remainder, alternating from the soprano, every cause `phase`."""
     assert SPIN_SWAP_BARS == 3, f"these splits were worked for turns of 3, the arch now says {SPIN_SWAP_BARS}"
-    assert even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS) == (
+    assert even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS, rotation=_ROTATION) == (
         OwnerTurn(start=5, bars=3, owner=_S, cause=_PHASE),
         OwnerTurn(start=8, bars=3, owner=_B, cause=_PHASE),
         OwnerTurn(start=11, bars=3, owner=_S, cause=_PHASE),
         OwnerTurn(start=14, bars=4, owner=_B, cause=_PHASE))
-    assert even_split(start_bar=1, total=4, turn_bars=SPIN_SWAP_BARS) == (
+    assert even_split(start_bar=1, total=4, turn_bars=SPIN_SWAP_BARS, rotation=_ROTATION) == (
         OwnerTurn(start=1, bars=2, owner=_S, cause=_PHASE),
         OwnerTurn(start=3, bars=2, owner=_B, cause=_PHASE))
-    assert even_split(start_bar=1, total=8, turn_bars=SPIN_SWAP_BARS) == (
+    assert even_split(start_bar=1, total=8, turn_bars=SPIN_SWAP_BARS, rotation=_ROTATION) == (
         OwnerTurn(start=1, bars=2, owner=_S, cause=_PHASE),
         OwnerTurn(start=3, bars=3, owner=_B, cause=_PHASE),
         OwnerTurn(start=6, bars=3, owner=_S, cause=_PHASE))
     # Alternating owners, contiguous: the turns are a valid schedule as they stand.
-    OwnerSchedule(turns=even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS))
+    OwnerSchedule(turns=even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS, rotation=_ROTATION))
+
+
+def check_even_split_cycles_the_rotation_it_is_handed() -> None:
+    """The turns cycle the rotation's parts by index from its first (K2): led by the foundation the same 13 bars
+    open on part 1, and a three-part rotation (2, 0, 1) cycles all three, wrapping on the fourth turn."""
+    assert [t.owner for t in even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS, rotation=(_B, _S))] == [
+        _B, _S, _B, _S]
+    assert [t.owner for t in even_split(start_bar=5, total=13, turn_bars=SPIN_SWAP_BARS, rotation=(2, 0, 1))] == [
+        2, 0, 1, 2]
 
 
 def check_even_split_draws_nothing() -> None:
-    """It is a pure function of the bar count: its signature takes no rng and no seed."""
-    assert set(inspect.signature(even_split).parameters) == {"start_bar", "total", "turn_bars"}
+    """It is a pure function of the bar count and the rotation: its signature takes no rng and no seed."""
+    assert set(inspect.signature(even_split).parameters) == {"start_bar", "total", "turn_bars", "rotation"}
 
 
 def check_even_split_refuses_a_spin_that_cannot_trade_hands() -> None:
     """MUST-REJECT: one bar cannot be cut into two turns, and a turn length of 0 is no turn."""
     with pytest.raises(AssertionError, match="cannot trade hands"):
-        even_split(start_bar=1, total=1, turn_bars=SPIN_SWAP_BARS)
+        even_split(start_bar=1, total=1, turn_bars=SPIN_SWAP_BARS, rotation=_ROTATION)
     with pytest.raises(AssertionError, match="cannot trade hands"):
-        even_split(start_bar=1, total=8, turn_bars=0)
+        even_split(start_bar=1, total=8, turn_bars=0, rotation=_ROTATION)
+
+
+# ---- owner_parts: a preset's selectors resolved on the piece's formation -------------------------------
+
+_SHIPPED_PRESETS: tuple[str, ...] = ("arch_2v", "leaping_bass_2v", "runner_companions_2v")
+
+
+@pytest.mark.parametrize("texture", _SHIPPED_PRESETS)
+@pytest.mark.parametrize("consort", ["harpsichord", "violin_cello"])
+def check_owner_parts_at_N2_are_the_first_part_and_the_foundation(texture: str, consort: str) -> None:
+    """On a keyboard (keyboard_2) and a duo (duo_2) every shipped preset resolves to the N=2 parts the maps above
+    are worked with -- so K2 moved no owner (byte-identical output)."""
+    scoring = a_keyboard_scoring() if consort == "harpsichord" else a_consort_scoring(consort=consort)
+    assert scoring.formation is not None, consort
+    assert owner_parts(texture=texture, scoring=scoring) == _N2_PARTS, (texture, consort)
+
+
+def check_owner_parts_refuses_a_scoring_that_carries_no_formation() -> None:
+    """MUST-REJECT: a hand-built scoring with no formation cannot resolve a selector, and says how to fix it."""
+    with pytest.raises(AssertionError, match="this scoring carries none"):
+        owner_parts(texture="runner_companions_2v", scoring=a_scoring())
 
 
 # ---- the one-point clock -----------------------------------------------------------------------

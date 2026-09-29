@@ -30,7 +30,7 @@ notes (they are read by `spun_dialogue`), and its seam behaviour is ear-approved
 from __future__ import annotations
 
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
-from common.domain_span_texture import OwnerSchedule
+from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
 from planner.break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register

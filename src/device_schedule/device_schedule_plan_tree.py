@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
-from common.domain_span_texture import OwnerSchedule
+from common.domain_owner_schedule import OwnerSchedule
 from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
 from device_schedule.device_schedule_plan_tree_block import block_node
 from device_schedule.device_schedule_plan_tree_break import break_node, clock_node, figure_node

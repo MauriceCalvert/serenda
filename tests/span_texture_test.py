@@ -19,10 +19,11 @@ from common.constants_texture import (
     SEAT_MATERIALS,
     SEAT_ROLES,
 )
-from common.domain_span_texture import OwnerSchedule, OwnerTurn, SeatRole, SpanTexture, of_bars, seated_texture
+from common.domain_span_texture import SeatRole, SpanTexture, seated_texture
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 
-_S: str = "soprano"
-_B: str = "bass"
+_S: int = 0   # owner parts (formation part order, K2): the first part, the foundation at N=2
+_B: int = 1
 _SWAP: str = "swap_turn"
 _MIGRATION: str = "migration"
 _PEER_STRIKE: str = "runner_strong_onsets_and_drawn_slots"

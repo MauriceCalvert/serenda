@@ -27,8 +27,10 @@ direction the layering law enforces.
   metre -- holding the figure invariants, the fall's bass clock among them). The weave's plan types -- its
   model plan, bass, top, clock, weave and figure, and the rules layer's archetypes, form rules, devices and
   synthesised spans, ten modules -- were deleted with it (`docs/Tier3_Design/cello_prelude_passage.md` §5.5).
-  `domain_span_texture.py` holds a spun-path Form's planned texture: the `OwnerSchedule` (who owns
-  the figure in every body bar, and why -- `FormalPlan.owner_schedule`) and each span's `SpanTexture`
+  `domain_owner_schedule.py` holds the `OwnerSchedule`: which PART owns the figure in every body bar, and
+  why (`FormalPlan.owner_schedule`; its turns' co-owner and hand-off marks, `lead_by_bar()`), and
+  `lead_role_of`, the one bridge from an owner part to a span's lead role until K3 (nvoice_parts.md S4.1).
+  `domain_span_texture.py` holds a spun-path Form's planned texture: each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
   span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4
   B1, nor scripted, S1.4 B3 (`planner.register_script_costs.tacet_nodes`); `runner_alone`, a T principal,

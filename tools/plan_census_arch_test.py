@@ -29,14 +29,19 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E40
 from common.domain_lane import WindowLane  # noqa: E402
 from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_spec, a_grid, a_plan,  # noqa: E402
                                          a_scoring, a_slot, a_variant)
+from common.formation_load import load_formation  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
+from planner.owner_clock import OwnerParts  # noqa: E402
 from register.seat_window import cell_reach  # noqa: E402
 from register.skeleton import key_pos_midi  # noqa: E402
 from register.span_frame import span_roles  # noqa: E402
 from register.support_seat import pair_seats  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
+# The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it.
+FORMATION = load_formation("keyboard_2")
+PARTS = OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)
 CELL = GestureCell(intervals=(1, -1), durations=(Fraction(1, 8),) * 3)
 C_MAJOR = (0, frozenset({0, 4, 7}))
 CHORDS = {5: (11, frozenset({11, 2, 5})),       # vii-diminished triad (soprano-led SPIN bar)
@@ -53,7 +58,8 @@ def _grid(chords: dict[int, tuple[int, frozenset[int]]]) -> HarmonicGrid:
 
 def _figurations() -> list[FigurationSpec]:
     return [replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg
-            for label, fg in _phase_spans(home_key="C", body_end=BODY_END, turns=_phase_turns(body_end=BODY_END))]
+            for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
+                                          turns=_phase_turns(body_end=BODY_END, parts=PARTS), formation=FORMATION)]
 
 
 def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid | None = None,
@@ -61,9 +67,13 @@ def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid
     plan = a_plan(genre="prelude_arch", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=14, bars=2)],
                   harmonic_grid=_grid(CHORDS) if grid is None else grid,
                   figurations=_figurations() if figurations is None else figurations)
+    # The arch's own texture preset and the scoring's formation (K2): what the phase layout's owner parts are
+    # resolved from, as `PreludeArchModel.build_spans` resolves them.
     return PlanRead(genre="prelude_arch", seed=seed, home_key=None, stage_reached=stage, refusal=None,
-                    brief=a_brief(genre="prelude_arch", home_key="C", seed=seed, composition_model="prelude_arch"),
-                    scoring=a_scoring(), model=get_model(model), pair=None, plan=plan, trace=())
+                    brief=replace(a_brief(genre="prelude_arch", home_key="C", seed=seed,
+                                          composition_model="prelude_arch"), texture="arch_2v"),
+                    scoring=replace(a_scoring(), formation=FORMATION), model=get_model(model), pair=None, plan=plan,
+                    trace=())
 
 
 def check_the_straddling_bar_moves_and_the_plain_one_does_not() -> None:

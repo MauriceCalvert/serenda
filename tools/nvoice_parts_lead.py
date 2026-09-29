@@ -71,7 +71,9 @@ def _entry(stream: Stream, start: float, beat: float) -> bool:
     return not before or first - max(before) >= beat - EPS
 
 
-def _marks(piece: PartsPiece, x: Turn, y: Turn, p: CensusParams) -> tuple[str, ...]:
+def handoff_marks(piece: PartsPiece, x: Turn, y: Turn, p: CensusParams) -> tuple[str, ...]:
+    """The marks of the hand-off from turn *x* to turn *y* (module docstring): also the ruler
+    tools/nvoice_parts_ours.py lays on OUR plans' hand-offs."""
     start = piece.bar_start(y.first_bar)
     sx, sy = piece.streams[x.part], piece.streams[y.part]
     marks = [MARK_ENTRY] if _entry(sy, start, piece.bar_beats[y.first_bar]) else []
@@ -104,6 +106,6 @@ def lead_stats(piece: PartsPiece, p: CensusParams) -> LeadStats:
             runs[-1] = Turn(lead, runs[-1].first_bar, bar)
         else:
             runs.append(Turn(lead, bar, bar))
-    handoffs = tuple(HandOff(y.first_bar, piece.parts[x.part].name, piece.parts[y.part].name, _marks(piece, x, y, p))
+    handoffs = tuple(HandOff(y.first_bar, piece.parts[x.part].name, piece.parts[y.part].name, handoff_marks(piece, x, y, p))
                      for x, y in zip(runs, runs[1:]))
     return LeadStats(principal, tuple(leads), tuple(runs), handoffs)

@@ -10,7 +10,7 @@ from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
-from common.domain_span_texture import OwnerSchedule
+from common.domain_owner_schedule import OwnerSchedule
 from common.domain_plan import (
     EntrySpec,
     EpisodeSpec,

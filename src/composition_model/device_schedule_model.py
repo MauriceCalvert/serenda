@@ -61,11 +61,13 @@ from composition_model.device_schedule_gather import apply_gather
 from composition_model.device_schedule_sounding_guard import assert_body_sounds_as_planned
 from composition_model.device_schedule_sounding_roots import plan_body_roots
 from composition_model.device_schedule_seat import seat_spun_cell
-from composition_model.device_schedule_solo import solo_lead_role
+from composition_model.device_schedule_solo import solo_lead_part
+from common.domain_owner_schedule import lead_role_of
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
+from planner.owner_clock import owner_parts
 from planner.texture_preset_load import assert_tenure_law
 from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
 from common.constants import FIGURE_FAMILY_DIALOGUE
@@ -251,15 +253,18 @@ class DeviceScheduleModel(CompositionModel):
         _trace_phrases(phrases=body.phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []
         spent: int = 0
-        # WHO carries the figure in every body bar, planned before any span exists
+        # WHICH PART carries the figure in every body bar, planned before any span exists
         # (planner.device_schedule_owner, the period_pair law) over plan_break's OUTPUT blocks: the
-        # carrier swap, its halving at the piece's press bar, the break plan's migration and the
-        # per-piece D.solo register (#0359, one draw per PIECE, so every solo block commits
-        # together). The devices read their slice; none computes a role.
+        # carrier swap over the preset's rotation, its halving at the piece's press bar, the break plan's
+        # migration and the per-piece D.solo part (#0359, one draw per PIECE, so every solo block commits
+        # together), each named by the texture preset's selectors on the piece's formation (nvoice_parts.md
+        # S4.1). The devices read their slice, as lead roles until K3 (lead_role_of); none computes one.
         assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         owners = plan_owner_schedule(
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
-            migration=body.break_plan.migration, solo_role=solo_lead_role(brief=brief), seed=brief.seed)
+            migration=body.break_plan.migration, seed=brief.seed,
+            parts=owner_parts(texture=brief.texture, scoring=scoring),
+            solo_part=solo_lead_part(brief=brief, formation=scoring.formation))
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)
@@ -291,7 +296,8 @@ class DeviceScheduleModel(CompositionModel):
             figurations.extend(realise_device(
                 recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
-                owners=owners.owners(start=start, bars=bars), develop_plan=develop_plan,
+                owners=tuple(lead_role_of(part=p, formation=scoring.formation)
+                             for p in owners.owners(start=start, bars=bars)), develop_plan=develop_plan,
                 # The piece's two-voice CONTRACT (prelude_break_plan.md B1, a genre preset):
                 # the swap dialogue leaves every device byte-identical.
                 contract=brief.contract,

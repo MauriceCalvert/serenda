@@ -14,6 +14,8 @@ from common.constants_texture import (
     DEVICE_TABLE_REFERENCES,
     HOLDER_REFERENCES,
     LAW_POPULATION_REFERENCE,
+    OWNER_SELECTORS,
+    PRE_CADENCE_GATHERS,
     TENURE_LAWS,
 )
 from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS_BUILT
@@ -48,6 +50,27 @@ class TextureClock:
 
 
 @dataclass(frozen=True)
+class OwnerSelectors:
+    """WHO leads, by SELECTOR over the formation's data, never a part name (nvoice_parts.md S4.1): the
+    `rotation` a tenure law alternates (first entry first), and the part a pedal, a develop rosalia, a plain
+    spin and the break plan's migration run each seat. Resolved against a formation by
+    `planner.owner_clock.owner_parts`."""
+    rotation: tuple[str, ...]
+    pedal: str
+    develop: str
+    spin: str
+    migration: str
+    source: str
+
+    def __post_init__(self) -> None:
+        named = (*self.rotation, self.pedal, self.develop, self.spin, self.migration)
+        assert set(named) <= OWNER_SELECTORS, (
+            f"{self.source}: owner selectors {sorted(set(named) - OWNER_SELECTORS)} are not in {sorted(OWNER_SELECTORS)}")
+        assert len(self.rotation) >= 2 and len(set(self.rotation)) == len(self.rotation), (
+            f"{self.source}: a rotation names two or more distinct selectors, got {list(self.rotation)}")
+
+
+@dataclass(frozen=True)
 class TexturePreset:
     """A genre's texture at one voice count (prelude_voices.md S4.3). The resolver asserts its
     `voice_count` and `contract` against the brief's; each Form asserts it can run `clock.law`."""
@@ -57,6 +80,8 @@ class TexturePreset:
     clock: TextureClock
     devices: str            # where the device table lives (DEVICE_TABLE_REFERENCES)
     holders: str            # where the pedal holder's weights live (HOLDER_REFERENCES)
+    owners: OwnerSelectors  # who leads, by selector (S4.1)
+    pre_cadence_gather: str  # does the texture close on the held-foundation gather (PRE_CADENCE_GATHERS)
     provenance: str
 
     def __post_init__(self) -> None:
@@ -73,3 +98,6 @@ class TexturePreset:
         assert self.holders in HOLDER_REFERENCES, (
             f"texture preset {self.name!r}: holder weights {self.holders!r} name no home in "
             f"{sorted(HOLDER_REFERENCES)}")
+        assert self.pre_cadence_gather in PRE_CADENCE_GATHERS, (
+            f"texture preset {self.name!r}: pre_cadence_gather {self.pre_cadence_gather!r} is not one of "
+            f"{sorted(PRE_CADENCE_GATHERS)}")

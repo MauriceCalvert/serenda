@@ -4,12 +4,22 @@ widen, and the compass-headroom mark (#0207 arc).
 The gather replaces the walk's pre-cadence device with a ``D.pedal`` so the arpeggio can state a
 chromatic 4 -> #4 -> 5 apex over a held dominant. These check WHERE it deploys and refuses, that it
 is a DEPLOYABLE (not mandatory) device, and that the widen keeps the re-derived tilings valid. The
-reject cases -- a non-prelude slice, a walk with no terminal close, an unreplaceable pre-cadence
-device, a seed the draw does not select -- must leave the chain UNCHANGED, or a dance/invention (or
-every prelude) would grow a gather it should not.
+reject cases -- a texture that does not gather, a walk with no terminal close, an unreplaceable
+pre-cadence device, a seed the draw does not select -- must leave the chain UNCHANGED, or a
+dance/invention (or every prelude) would grow a gather it should not.
+
+Whether a piece gathers at all is its texture preset's `pre_cadence_gather` (K2; it was a list of
+prelude slice names in code, M010). Every shipped preset gathers, so the non-gathering texture is a
+synthetic preset -- the shipped `runner_companions_2v` restated with `pre_cadence_gather: none` -- which the
+real loader reads from a tmp textures dir.
 """
 import dataclasses
+from pathlib import Path
 
+import pytest
+import yaml
+
+from common.domain import ResolvedBrief
 from common.testing.dto_builders import a_brief, a_figuration_spec
 from composition_model.device_schedule_gather import (
     _GATHER_RATE,
@@ -19,6 +29,8 @@ from composition_model.device_schedule_gather import (
     mark_gather_headroom,
     widen_gather_backward,
 )
+from planner import texture_preset_load
+from planner.texture_preset_load import load_texture_preset
 
 # Seeds 1000/1001 under the shipped salt: 1000 IS selected by the ~14% draw (it is the canonical
 # audition seed, pinned to stay reproducible), 1001 is NOT -- so one exercises the deploy and the
@@ -26,10 +38,30 @@ from composition_model.device_schedule_gather import (
 _FIRING_SEED: int = 1000
 _QUIET_SEED: int = 1001
 _PRELUDE_CHAIN: list[str] = ["D.trade", "D.sequence.up", "D.solo", "D.close"]
+# The prelude's texture, which closes on the held-foundation gather, and the synthetic one that does not.
+_GATHERING: str = "runner_companions_2v"
+_QUIET: str = "probe_no_gather_2v"
+_REAL_TEXTURES: Path = texture_preset_load._TEXTURES_DIR
+_SHIPPED: list[str] = sorted(p.stem for p in _REAL_TEXTURES.glob("*.yaml"))
 
 
-def _brief(*, schedule_type: str = "motion_preludes", seed: int = _FIRING_SEED):
-    return dataclasses.replace(a_brief(seed=seed), schedule_type=schedule_type)
+def _brief(*, texture: str = _GATHERING, seed: int = _FIRING_SEED) -> ResolvedBrief:
+    return dataclasses.replace(a_brief(seed=seed), schedule_type="motion_preludes", texture=texture)
+
+
+@pytest.fixture
+def quiet_texture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The loader re-anchored on a tmp textures dir holding the gathering preset as shipped and its restatement
+    that gathers nothing (`none`), with a fresh cache; returns the quiet preset's name."""
+    directory: Path = tmp_path / "textures"
+    directory.mkdir()
+    shipped: str = (_REAL_TEXTURES / f"{_GATHERING}.yaml").read_text(encoding="utf-8")
+    (directory / f"{_GATHERING}.yaml").write_text(shipped, encoding="utf-8")
+    quiet: dict = {**yaml.safe_load(shipped), "name": _QUIET, "pre_cadence_gather": "none"}
+    (directory / f"{_QUIET}.yaml").write_text(yaml.safe_dump(quiet, sort_keys=False), encoding="utf-8")
+    monkeypatch.setattr(texture_preset_load, "_TEXTURES_DIR", directory)
+    monkeypatch.setattr(texture_preset_load, "_CACHE", {})
+    return _QUIET
 
 
 def check_deploy_replaces_the_pre_cadence_device_with_a_pedal():
@@ -45,12 +77,22 @@ def check_deploy_is_a_deployable_draw_not_every_prelude():
     assert out == _PRELUDE_CHAIN, "an unselected seed must not grow a gather"
 
 
-def check_deploy_declines_off_the_prelude_family():
-    """A dance or invention slice realises its arc differently; the gather is prelude-scoped."""
-    for slice_ in ("inventions", "minuet", "sarabande"):
-        out = deploy_pre_cadence_gather(
-            devices=_PRELUDE_CHAIN, brief=_brief(schedule_type=slice_))
-        assert out == _PRELUDE_CHAIN, f"{slice_} is not a gather slice"
+def check_deploy_declines_a_texture_that_does_not_gather(quiet_texture: str):
+    """A texture whose preset says `pre_cadence_gather: none` realises its arc differently: the chain is left
+    unchanged at the very seed that deploys the gather in the prelude's texture."""
+    assert load_texture_preset(name=quiet_texture).pre_cadence_gather == "none"
+    assert deploy_pre_cadence_gather(devices=_PRELUDE_CHAIN, brief=_brief(texture=quiet_texture)) == _PRELUDE_CHAIN
+    assert deploy_pre_cadence_gather(devices=_PRELUDE_CHAIN, brief=_brief())[-2] == "D.pedal", (
+        "the gathering texture must deploy at the same seed, so the decline is the preset's alone")
+
+
+@pytest.mark.parametrize("texture", _SHIPPED)
+def check_whether_a_shipped_texture_gathers_is_its_presets_word(texture: str):
+    """Asserted via the preset, never a list of names: at the firing seed a shipped texture deploys the gather
+    exactly when its preset says `held_foundation`."""
+    gathers: bool = load_texture_preset(name=texture).pre_cadence_gather == "held_foundation"
+    deployed: bool = deploy_pre_cadence_gather(devices=_PRELUDE_CHAIN, brief=_brief(texture=texture))[-2] == "D.pedal"
+    assert deployed == gathers, (texture, gathers, deployed)
 
 
 def check_deploy_declines_without_a_terminal_close():
@@ -97,11 +139,10 @@ def check_widen_leaves_a_non_gather_tiling_untouched():
     assert widen_gather_backward(blocks=blocks, brief=_brief()) == blocks
 
 
-def check_gather_block_range_finds_the_last_pedal_block():
+def check_gather_block_range_finds_the_last_pedal_block(quiet_texture: str):
     blocks = [(1, 15, "D.trade"), (16, 2, "D.sequence.up"), (18, 3, "D.pedal")]
     assert gather_block_range(blocks=blocks, brief=_brief()) == (18, 3)
-    assert gather_block_range(
-        blocks=blocks, brief=_brief(schedule_type="inventions")) is None
+    assert gather_block_range(blocks=blocks, brief=_brief(texture=quiet_texture)) is None
     no_pedal = [(1, 15, "D.trade"), (16, 5, "D.sequence.up")]
     assert gather_block_range(blocks=no_pedal, brief=_brief()) is None
 

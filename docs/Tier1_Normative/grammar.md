@@ -140,8 +140,11 @@ RegisterFrame   ::= home: { NAT: HomeBand }               # voice -> the band it
 OwnerSchedule   ::= turns: [OwnerTurn+]                   # contiguous, maximal (adjacent turns differ
                                                           # in owner or cause), one owner per body bar
 OwnerTurn       ::= start: POS_INT  bars: POS_INT
-                    owner: "soprano" | "bass"             # a lead role until S5 adds inner ranks
+                    owner: NAT                            # a PART index, formation part order (K2)
                     cause: "swap_turn" | "migration" | "solo" | "develop" | "spin" | "pedal" | "phase"
+                    co_owner: NAT | NULL                  # a co-run turn's second part (none before A3b)
+                    mark: { "entry" | "yield" | "echo" }  # the hand-off INTO the turn; only where the
+                                                          # owner changes (planned from T1)
 
 ResolvedBrief   ::= genre: STRING
                     affect: STRING
@@ -359,7 +362,13 @@ texture_preset  ::= schema: "texture_preset"
                     clock: clock_block
                     devices: "base_recipes" | "phase_bank"             # the device table's home
                     holders: "realize_companion_draw"     # the pedal holder's weights' home
+                    owners: owners_block                  # who leads, by selector (K2)
+                    pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
                     provenance: STRING                    # non-empty
+
+owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure law alternates them
+                    pedal: SELECTOR  develop: SELECTOR  spin: SELECTOR  migration: SELECTOR
+SELECTOR        ::= "first_in_order" | "foundation"      # over the formation, never a part name
 
 clock_block     ::= law: "period_pair" | "even_split"    # the tenure law; each Form asserts its own
                                                           # (device_schedule period_pair, prelude_arch

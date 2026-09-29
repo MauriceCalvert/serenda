@@ -18,6 +18,23 @@ clock:
 devices: phase_bank
 # The pedal holder's per-bar class: the drone/walk pick of realizer/realize_companion_draw.py.
 holders: realize_companion_draw
+# WHO leads, by SELECTOR over the formation's data, never a part name (nvoice_parts.md S4.1; the parts core's
+# K2): the rotation the tenure law alternates (its first entry leads first), and the part a pedal, a develop
+# rosalia, a plain spin and the break plan's migration run each seat -- today's literals restated (the upper
+# part, the foundation for the migration), so every piece keeps its owners.
+# The arch reads `rotation` (the HEAD and the even_split SPIN) and `pedal` (GATHER and PEDAL); it walks
+# no develop, spin or migration device, so those three are validated and unread (definitions.md S Texture
+# Presets: validated-but-unread preset keys).
+owners:
+  rotation: [first_in_order, foundation]
+  pedal: first_in_order
+  develop: first_in_order
+  spin: first_in_order
+  migration: foundation
+# The held-foundation pre-cadence GATHER (composition_model.device_schedule_gather): the prelude family's
+# idiom, drawn per piece at its rate. A texture fact (S95: it was a list of schedule-type names in code).
+# The arch never reaches the gather (it walks no devices), so this key is validated and unread.
+pre_cadence_gather: held_foundation
 provenance: >-
   S1.0 C4 (2026-09-23). The arch restored at S5.6b and ear-approved (P4 baseline 2026-09-18,
   prelude_arch 1004/1007/1000/1021). Every value is referenced from its home.

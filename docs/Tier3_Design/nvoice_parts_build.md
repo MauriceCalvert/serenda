@@ -167,11 +167,22 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   every-part and mark REPORT over N2, to the stage log (Chaz and the operator; never Bob).
 - **Coordination:** #0527 must have landed (or been dropped) first (design §10.5).
 
+- **As built (2026-09-29):** the S2.4 splits (`common/domain_owner_schedule.py`, `planner/owner_clock.py`);
+  `OwnerTurn.owner` a part index with `co_owner` and `mark`, `lead_by_bar()`; the owner laws over the
+  preset's rotation of SELECTORS; the device, pedal, develop, spin, migration and solo owners by selector
+  (`Formation.first_in_order` / `select`); `Scoring.formation` carries the formation; the gather's
+  genre list became the preset key `pre_cadence_gather` (S95); `tools/nvoice_parts_ours.py` and its test.
+  S58/A35 (`lead_part`) moved to K3. A new Q1 set, SD, composes the spun Forms on duo_2. Decisions: design
+  §10.6 items 28-33.
+
 ### K3 Roles from the texture plan
 - **Tests:** `texture_plan_test`, `solo_tacet_test`, `span_render_loop` tests, the mix resolve tests; the harvested
   S2.14 fixture (a texture whose runner differs from what `span_roles` would derive renders on the texture's); the
   five periodic machinery tests (the mix module they run).
 - **Docs:** `prelude_voices.md` §2 (its §0.1 row); `render_mix.md` §4.1 (the lead source).
+- **Carried from K2 (design §10.6 item 29):** S58/A35 -- the span's owner part (`lead_part`) replaces
+  `FigurationSpec.lead_role` as the spans become parts, and `lead_role_of` (the K2 bridge) is deleted with it;
+  `lead_voice` and `annotation/build_running.py` still wait for K9 (S85).
 
 ### K4 Seat targets by part · K5 Pair policy by class · K6 Foundation and closes by part
 - **K4 tests:** `figure_register_trajectory` tests, the preset loader (the `seat_targets` key refused for a part

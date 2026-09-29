@@ -31,12 +31,18 @@ _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 # A planned slice standing in for whatever the piece-level grammar produced. Deliberately NOT a
 # fifths cycle: the ISA is indifferent to what the harmony says, it only SPENDS its slice.
 _WALK: tuple[int, ...] = (1, 2, 6, 4, 5, 1)
+# The owner planner swaps PARTS (K2); the ISA still reads lead ROLES. At N=2 the rotation is (0, 1), the first
+# part soprano-led and the foundation bass-led, written by hand (the model maps them with `lead_role_of`).
+_ROTATION: tuple[int, int] = (0, 1)
+_ROLE_OF_PART: dict[int, str] = {0: "soprano", 1: "bass"}
 
 
 def _two_voice_roles(*, bars: int, swap: int, halve_from: int | None) -> list[str]:
-    """The owner planner's swap roles for a block from bar 1, under the N=2 ratio and key."""
-    return swap_roles(bars=bars, swap=swap, start_bar=1, halve_from=halve_from,
-                      ratio=TWO_VOICE_UPPER_LOWER_RATIO, coprime=CARRIER_SWAP_COPRIME_BARS)
+    """The owner planner's swap parts for a block from bar 1, under the N=2 ratio and key, as the lead roles
+    the ISA reads."""
+    return [_ROLE_OF_PART[p] for p in swap_roles(bars=bars, swap=swap, start_bar=1, halve_from=halve_from,
+                                                 ratio=TWO_VOICE_UPPER_LOWER_RATIO,
+                                                 coprime=CARRIER_SWAP_COPRIME_BARS, rotation=_ROTATION)]
 
 
 def check_a_develop_span_is_ONE_unbroken_run() -> None:

@@ -60,6 +60,7 @@ def scoring_from_formation(binding: FormationBinding) -> Scoring:
                                planning_body=_planning_key(binding=binding, part=part, actuators=row.actuators))
             for i, (part, row) in enumerate(zip(formation.parts, binding.rows))},
         preferences=voice_layout.dense(voice_count=len(formation.parts)).preferences(),
+        formation=formation,
     )
 
 

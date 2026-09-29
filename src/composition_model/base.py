@@ -42,7 +42,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common.domain_span_texture import OwnerSchedule
+from common.domain_owner_schedule import OwnerSchedule
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.journey_station_shape import journey_shape_for

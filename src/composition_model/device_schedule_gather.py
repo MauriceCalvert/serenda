@@ -30,13 +30,11 @@ import random
 from dataclasses import replace
 
 from common.constants import FIGURE_FAMILY_PEDAL
+from common.constants_texture import PRE_CADENCE_GATHER_HELD_FOUNDATION
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief
 from composition_model.device_schedule_gather_harmony import apply_gather_arc_harmony
+from planner.texture_preset_load import load_texture_preset
 from theory.metre import bar_length
-
-# The prelude-family slices the gather is idiomatic to (see the module docstring for the corpus
-# incidence by genre). A dance or invention slice is left untouched.
-_GATHER_SLICES: frozenset[str] = frozenset({"motion_preludes", "preludes"})
 # A pre-cadence body device the gather must NOT overwrite: a ``D.modulate`` carries a key step
 # (its start bar is a journey seam the tiling re-derives, so eating it would silently re-key), and
 # a device that is already a pedal or the terminal close is not a candidate to replace.
@@ -68,15 +66,22 @@ _GATHER_RATE: float = 0.14
 _GATHER_SALT: int = 0x6A7E
 
 
+def _gathers(*, brief: ResolvedBrief) -> bool:
+    """Whether the piece's texture closes on the held-foundation gather: its texture preset's
+    `pre_cadence_gather` (the prelude family's idiom; see the module docstring for the corpus incidence by
+    genre). A texture fact of the preset, never a list of genre or slice names in code (M010, S95)."""
+    return load_texture_preset(name=brief.texture).pre_cadence_gather == PRE_CADENCE_GATHER_HELD_FOUNDATION
+
+
 def deploy_pre_cadence_gather(*, devices: list[str], brief: ResolvedBrief) -> list[str]:
     """The device chain with its pre-cadence body device replaced by a ``D.pedal`` gather, or
     *devices* unchanged when the gather does not apply (returns a new list, never mutates).
 
-    Declined when: the slice is not a prelude family; there is no terminal ``D.close`` to gather
+    Declined when: the texture does not close on the gather; there is no terminal ``D.close`` to gather
     into (the walk must end on the cadence); the device immediately before the close is
     unreplaceable (a key step, an existing pedal, or the close itself -- a one-device walk); or the
     per-seed ~14% deploy draw does not select this piece (the gather is deployable, not mandatory)."""
-    if brief.schedule_type not in _GATHER_SLICES:
+    if not _gathers(brief=brief):
         return devices
     if len(devices) < 2 or devices[-1] != _CLOSE:
         return devices
@@ -96,10 +101,10 @@ def gather_block_range(
     carries no gather.
 
     The gather is the LAST body block (``blocks[-1]``: the tiling reserves the cadence bars at the
-    back, so the last block abuts the close) when it is a ``D.pedal`` on a prelude slice -- which is
+    back, so the last block abuts the close) when it is a ``D.pedal`` in a gathering texture -- which is
     exactly what ``deploy_pre_cadence_gather`` places. A walk that ends on a natural ``D.pedal`` is
     treated the same: it is the same held-dominant approach into the close, so it takes the arc too."""
-    if brief.schedule_type not in _GATHER_SLICES:
+    if not _gathers(brief=brief):
         return None
     if not blocks or blocks[-1][2] != _PEDAL:
         return None

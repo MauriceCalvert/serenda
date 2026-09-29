@@ -18,6 +18,19 @@ clock:
 devices: base_recipes
 # The pedal holder's per-bar class: the drone/walk pick of realizer/realize_companion_draw.py.
 holders: realize_companion_draw
+# WHO leads, by SELECTOR over the formation's data, never a part name (nvoice_parts.md S4.1; the parts core's
+# K2): the rotation the tenure law alternates (its first entry leads first), and the part a pedal, a develop
+# rosalia, a plain spin and the break plan's migration run each seat -- today's literals restated (the upper
+# part, the foundation for the migration), so every piece keeps its owners.
+owners:
+  rotation: [first_in_order, foundation]
+  pedal: first_in_order
+  develop: first_in_order
+  spin: first_in_order
+  migration: foundation
+# The held-foundation pre-cadence GATHER (composition_model.device_schedule_gather): the prelude family's
+# idiom, drawn per piece at its rate. A texture fact (S95: it was a list of schedule-type names in code).
+pre_cadence_gather: held_foundation
 provenance: >-
   S1.0 C4 (2026-09-23). The fixed-division contract (prelude_break_plan.md B1a), ear-approved as
   toccata_prelude (P4 baseline 2026-09-18). Every value is referenced from its home.

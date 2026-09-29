@@ -1,6 +1,7 @@
 """planner.texture_plan: each figuration span's PLANNED TEXTURE (prelude_voices.md S4.3-S4.6, S10 S1.0 C5).
 
-On a hand-built plan fragment (specs, an owner schedule, a two-voice scoring) every expected texture is
+On a hand-built plan fragment (specs, an owner schedule of formation PARTS, a two-voice scoring carrying its
+formation, K2) every expected texture is
 written by hand: the runner and the principal seated by the span's lead role, the principal's role,
 material and strike rule by its family, the family COPIED from the span's `figure_family`, the cause the
 owner turn at the span's START. The stamped spans are then stated per owner turn (`turn_line`, whose own
@@ -21,8 +22,10 @@ import pytest
 
 from common import voice_layout
 from common.constants_texture import PRINCIPAL_BY_FAMILY
-from common.domain import FigurationSpec, FormalPlan
-from common.domain_span_texture import OwnerSchedule, SeatRole, SpanTexture, of_bars
+from common.domain import FigurationSpec, FormalPlan, Scoring
+from common.domain_span_texture import SeatRole, SpanTexture
+from common.domain_owner_schedule import OwnerSchedule, of_bars
+from common.formation_load import load_formation
 from common.testing.dto_builders import a_figuration_spec, a_instrument, a_scoring
 from common.testing.spun_plans import spun_path_forms, spun_plans
 from common.voice_layout import VoiceLayout
@@ -31,8 +34,11 @@ from realizer.realize_companion_draw import draw_companion
 from realizer.realize_context import Locus
 from register.span_frame import span_roles
 
-_S: str = "soprano"
+_S: str = "soprano"   # a span's lead ROLE (FigurationSpec.lead_role stays a role until K3)
 _B: str = "bass"
+_PART: dict[str, int] = {_S: 0, _B: 1}   # the owner PART each lead role is on keyboard_2 (K2)
+_PS: int = _PART[_S]
+_PB: int = _PART[_B]
 _SWAP: str = "swap_turn"
 _MIGRATION: str = "migration"
 _PEDAL: str = "pedal"
@@ -55,6 +61,12 @@ _ROWS: dict[str, tuple[str, str, str]] = {
 }
 
 
+def _scoring() -> Scoring:
+    """The two-voice harpsichord fixture carrying its formation (keyboard_2): the texture planner reads the
+    owner parts' lead roles off it and refuses a scoring that carries none."""
+    return dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
+
+
 def _span(*, start: int, bars: int, lead: str, family: str | None) -> FigurationSpec:
     return dataclasses.replace(
         a_figuration_spec(start_bar=start, bars=bars, lead_role=lead), figure_family=family)
@@ -63,7 +75,7 @@ def _span(*, start: int, bars: int, lead: str, family: str | None) -> Figuration
 def _fragment_owners() -> OwnerSchedule:
     """Bars 1-8: soprano swap 1-2; bass swap 3-4 running into a bass migration 5-6 (one owner, a cause
     change); a soprano pedal 7-8."""
-    return of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, _S, _S],
+    return of_bars(first_bar=1, owners=[_PS, _PS, _PB, _PB, _PB, _PB, _PS, _PS],
                    causes=[_SWAP, _SWAP, _SWAP, _SWAP, _MIGRATION, _MIGRATION, _PEDAL, _PEDAL])
 
 
@@ -90,7 +102,7 @@ def _drawn(*, phrase_index: int, start: int, bars: int) -> tuple[str, ...]:
 def check_a_soprano_led_dialogue_runs_v0_over_a_v1_peer() -> None:
     """Only `texture` changes on the span: the stamp is a replace, in span order."""
     specs = _fragment()
-    stamped = plan_texture(figurations=specs, owners=_fragment_owners(), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=specs, owners=_fragment_owners(), scoring=_scoring(), base_subdivision=_SUBDIVISION)
     expected = SpanTexture(
         seats=(_seat(0, "R", "runner", "figure", _SWAP), _seat(1, "C", "principal", "peer", _SWAP)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE)
@@ -98,14 +110,14 @@ def check_a_soprano_led_dialogue_runs_v0_over_a_v1_peer() -> None:
 
 
 def check_a_bass_led_dialogue_runs_v1_under_a_v0_peer() -> None:
-    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "C", "principal", "peer", _SWAP), _seat(1, "R", "runner", "figure", _SWAP)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
 
 
 def check_a_pedal_span_holds_its_principal() -> None:
-    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[2].texture == SpanTexture(
         seats=(_seat(0, "R", "runner", "figure", _PEDAL), _seat(1, "H", "principal", "pedal_holder", _PEDAL)),
         principal_family="pedal", strike_rule="holder_class_per_bar",
@@ -115,11 +127,11 @@ def check_a_pedal_span_holds_its_principal() -> None:
 def check_a_span_straddling_a_cause_change_takes_the_turn_at_its_start() -> None:
     """Bars 3-6 are all bass-owned, a swap turn then a migration: the b3-6 span starts in the swap turn.
     Split at bar 5, the b5-6 span starts in the migration."""
-    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert {s.cause for s in stamped[1].texture.seats} == {_SWAP}, stamped[1].texture
     split = [_span(start=1, bars=2, lead=_S, family=_DIALOGUE), _span(start=3, bars=2, lead=_B, family=_DIALOGUE),
              _span(start=5, bars=2, lead=_B, family=_DIALOGUE), _span(start=7, bars=2, lead=_S, family="pedal")]
-    late = plan_texture(figurations=split, owners=_fragment_owners(), scoring=a_scoring(), base_subdivision=_SUBDIVISION)[2]
+    late = plan_texture(figurations=split, owners=_fragment_owners(), scoring=_scoring(), base_subdivision=_SUBDIVISION)[2]
     assert late.start_bar == 5 and {s.cause for s in late.texture.seats} == {_MIGRATION}, late.texture
 
 
@@ -127,10 +139,10 @@ def check_each_family_seats_its_own_principal_row() -> None:
     """The family is COPIED from the span; its row gives the principal's role, material and strike rule.
     The hand table must cover every family the constants name."""
     assert set(_ROWS) == set(PRINCIPAL_BY_FAMILY), sorted(set(_ROWS) ^ set(PRINCIPAL_BY_FAMILY))
-    owners = of_bars(first_bar=1, owners=[_S, _S], causes=[_SPIN, _SPIN])
+    owners = of_bars(first_bar=1, owners=[_PS, _PS], causes=[_SPIN, _SPIN])
     for family, (role, material, strike) in _ROWS.items():
         spec = _span(start=1, bars=2, lead=_S, family=family)
-        texture = plan_texture(figurations=[spec], owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)[0].texture
+        texture = plan_texture(figurations=[spec], owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION)[0].texture
         pedal = family == "pedal"
         assert texture == SpanTexture(
             seats=(_seat(0, "R", "runner", "figure", _SPIN), _seat(1, role, "principal", material, _SPIN)),
@@ -151,7 +163,8 @@ def _solo_owners(*, solo_from: int, pedal_lead: str) -> OwnerSchedule:
     """The fragment's owners with a bass `solo` turn from *solo_from* to bar 6 (the per-piece solo register
     drawn bass), the swap turn before it, and the b7-8 pedal turn owned by *pedal_lead*."""
     causes = [_SWAP] * (solo_from - 1) + [_SOLO] * (7 - solo_from) + [_PEDAL, _PEDAL]
-    return of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, pedal_lead, pedal_lead], causes=causes)
+    pedal_part = _PART[pedal_lead]
+    return of_bars(first_bar=1, owners=[_PS, _PS, _PB, _PB, _PB, _PB, pedal_part, pedal_part], causes=causes)
 
 
 def _bass_pedal_fragment() -> list[FigurationSpec]:
@@ -165,7 +178,7 @@ def check_a_span_starting_in_a_solo_turn_rests_its_non_runner() -> None:
     strike rule kept (recorded, not run); the runner is untouched, and so is every other span (S1.0 C7, C21;
     S1.4 B1)."""
     stamped = plan_texture(figurations=_bass_pedal_fragment(), owners=_solo_owners(solo_from=3, pedal_lead=_B),
-                           scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                           scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[1].texture == SpanTexture(
         seats=(_seat(0, "T", "principal", _REST, _SOLO), _seat(1, "R", "runner", "figure", _SOLO)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE), stamped[1].texture
@@ -177,7 +190,7 @@ def check_a_span_that_only_overlaps_a_solo_turn_is_kept_whole() -> None:
     """The T seat is keyed on the span's START bar (a solo block is its spans): the b3-6 span, starting in the
     swap turn and running into a b5-6 solo turn, seats no voice T."""
     stamped = plan_texture(figurations=_fragment(), owners=_solo_owners(solo_from=5, pedal_lead=_S),
-                           scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                           scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert all(s.texture.tacet_voices == frozenset() for s in stamped)
 
 
@@ -186,14 +199,15 @@ def _soprano_solo(*, after: str) -> tuple[list[FigurationSpec], OwnerSchedule]:
     and an *after*-led spin b5-6 straight after it."""
     spans = [_span(start=1, bars=2, lead=_S, family=_DIALOGUE), _span(start=3, bars=2, lead=_S, family=_DIALOGUE),
              _span(start=5, bars=2, lead=after, family=_DIALOGUE)]
-    return spans, of_bars(first_bar=1, owners=[_S] * 4 + [after] * 2, causes=[_SPIN] * 2 + [_SOLO] * 2 + [_SPIN] * 2)
+    return spans, of_bars(first_bar=1, owners=[_PS] * 4 + [_PART[after]] * 2,
+                          causes=[_SPIN] * 2 + [_SOLO] * 2 + [_SPIN] * 2)
 
 
 def check_a_voice_resting_through_a_solo_re_enters_as_a_companion() -> None:
     """The soprano solo's T voice (v1) sounds again at b5 as the principal of a soprano-led span: the runner kept
     the figure through the solo, so the resting voice comes back beside it (S1.4 B2)."""
     spans, owners = _soprano_solo(after=_S)
-    stamped = plan_texture(figurations=spans, owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=spans, owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert stamped[1].texture.tacet_voices == frozenset({1})
     assert (stamped[2].texture.runner, stamped[2].texture.principal, stamped[2].texture.tacet_voices) == (
         0, 1, frozenset()), stamped[2].texture
@@ -206,7 +220,7 @@ def check_a_tacet_seat_may_run_the_next_span() -> None:
     stamped; so is the fragment's bass solo handing on to its soprano pedal (v0 rested, v0 runs)."""
     spans, owners = _soprano_solo(after=_B)
     for figurations, schedule, bar in ((spans, owners, 5), (_fragment(), _solo_owners(solo_from=3, pedal_lead=_S), 7)):
-        stamped = plan_texture(figurations=figurations, owners=schedule, scoring=a_scoring(),
+        stamped = plan_texture(figurations=figurations, owners=schedule, scoring=_scoring(),
                                base_subdivision=_SUBDIVISION)
         (before,) = [s for s in stamped if s.start_bar + s.bars == bar]
         (after,) = [s for s in stamped if s.start_bar == bar]
@@ -219,7 +233,7 @@ def check_every_turn_of_the_fragment_is_stated_off_its_stamped_spans() -> None:
     """Four turns over three spans: the b3-6 span states both bass turns, each with ITS cause and bars (the
     b5-6 turn starts mid-span); one material holds in every turn, so no turn names bars."""
     owners = _fragment_owners()
-    stamped = plan_texture(figurations=_fragment(), owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+    stamped = plan_texture(figurations=_fragment(), owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert [turn_line(turn=t, spans=stamped) for t in owners.turns] == [
         "turn b1-2  runner v0 (swap_turn) | v1 peer principal",
         "turn b3-4  runner v1 (swap_turn) | v0 peer principal",
@@ -230,10 +244,10 @@ def check_every_turn_of_the_fragment_is_stated_off_its_stamped_spans() -> None:
 
 def check_a_develop_turn_crossing_two_families_states_each_spans_principal() -> None:
     """One soprano develop turn over a held span then a shadow span: the principal is stated span by span."""
-    owners = of_bars(first_bar=1, owners=[_S] * 4, causes=[_DEVELOP] * 4)
+    owners = of_bars(first_bar=1, owners=[_PS] * 4, causes=[_DEVELOP] * 4)
     stamped = plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family="spun_gesture"),
                                         _span(start=3, bars=2, lead=_S, family="spun_parallel")],
-                           owners=owners, scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                           owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION)
     assert turn_line(turn=owners.turns[0], spans=stamped) == (
         "turn b1-4  runner v0 (develop) | v1 held b1-2, shadow b3-4 principal")
 
@@ -243,7 +257,7 @@ def check_a_develop_turn_crossing_two_families_states_each_spans_principal() -> 
 def _spin_owners(bars: int) -> OwnerSchedule:
     """Bars 1..*bars*, one soprano spin turn: every soprano-led span is its bars' owner, so a coverage fault
     is the only fault a fixture over it carries."""
-    return of_bars(first_bar=1, owners=[_S] * bars, causes=[_SPIN] * bars)
+    return of_bars(first_bar=1, owners=[_PS] * bars, causes=[_SPIN] * bars)
 
 
 def check_spans_leaving_a_gap_in_the_owned_bars_are_refused() -> None:
@@ -252,7 +266,7 @@ def check_spans_leaving_a_gap_in_the_owned_bars_are_refused() -> None:
             "must cover the owned bars 1..8 exactly once; not so at bars [3, 4]")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE),
                                   _span(start=5, bars=4, lead=_S, family=_DIALOGUE)],
-                     owners=_spin_owners(8), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(8), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_overlapping_spans_are_refused() -> None:
@@ -261,7 +275,7 @@ def check_overlapping_spans_are_refused() -> None:
             "must cover the owned bars 1..8 exactly once; not so at bars [3, 4]")):
         plan_texture(figurations=[_span(start=1, bars=4, lead=_S, family=_DIALOGUE),
                                   _span(start=3, bars=6, lead=_S, family=_DIALOGUE)],
-                     owners=_spin_owners(8), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(8), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_a_span_past_the_owned_bars_is_refused_and_named() -> None:
@@ -270,48 +284,74 @@ def check_a_span_past_the_owned_bars_is_refused_and_named() -> None:
             "must cover the owned bars 1..8 exactly once; not so at bars [9, 10]")):
         plan_texture(figurations=[_span(start=1, bars=8, lead=_S, family=_DIALOGUE),
                                   _span(start=9, bars=2, lead=_S, family=_DIALOGUE)],
-                     owners=_spin_owners(8), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(8), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_a_family_with_no_row_is_refused_by_name() -> None:
     with pytest.raises(AssertionError, match="runs figure family 'spun_arpeggio', which has no principal row"):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family="spun_arpeggio")],
-                     owners=_spin_owners(2), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(2), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_a_span_with_no_family_is_refused() -> None:
     with pytest.raises(AssertionError, match="the span at bar 1 carries no figure family"):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=None)],
-                     owners=_spin_owners(2), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(2), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_a_texture_leaving_a_seated_voice_unplanned_is_refused() -> None:
     """Must-reject (S1.0 C21): at three voices a span seats its runner and its principal on the outer ranks, and
     nothing plans the inner voice until S2's secondaries -- so the planner refuses rather than let it pass."""
-    three = a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
-                      preferences={0: "high", 1: "mid", 2: "low"})
+    three = dataclasses.replace(
+        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
+                  preferences={0: "high", 1: "mid", 2: "low"}),
+        formation=load_formation("keyboard_3_rh"))
     with pytest.raises(AssertionError, match=re.escape("seat voices other than the layout's (0, 1, 2)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)],
                      owners=_spin_owners(2), scoring=three, base_subdivision=_SUBDIVISION)
 
 
+def check_a_scoring_carrying_no_formation_is_refused() -> None:
+    """Must-reject (K2): the owner parts are read against the piece's formation, and a hand-built scoring with
+    none is refused by name rather than guessed at."""
+    with pytest.raises(AssertionError, match="this scoring carries none"):
+        plan_texture(figurations=_fragment(), owners=_fragment_owners(), scoring=a_scoring(),
+                     base_subdivision=_SUBDIVISION)
+
+
+def check_an_owner_part_that_is_not_the_runner_is_refused() -> None:
+    """Must-reject (K2, nvoice_parts.md S4.1): the owner part IS the runner. A keyboard_2 formation on a
+    three-voice scoring names the bass-led span's owner part 1 (its foundation) while the span's rank roles run
+    the figure in v2: the two statements disagree, so the span is refused before any seat is planned."""
+    three = dataclasses.replace(
+        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
+                  preferences={0: "high", 1: "mid", 2: "low"}),
+        formation=load_formation("keyboard_2"))
+    with pytest.raises(AssertionError, match=re.escape(
+            "runs its figure in voice 2, but its owner is part 1: the owner part IS the runner")):
+        plan_texture(figurations=[_span(start=1, bars=2, lead=_B, family=_DIALOGUE)],
+                     owners=of_bars(first_bar=1, owners=[_PB, _PB], causes=[_SPIN, _SPIN]), scoring=three,
+                     base_subdivision=_SUBDIVISION)
+
+
 def check_a_span_whose_lead_disagrees_with_the_schedule_is_refused() -> None:
     with pytest.raises(AssertionError, match=re.escape(
-            "the span at bar 1 is bass-led, but the owner schedule says ('soprano', 'soprano')")):
+            "the span at bar 1 is bass-led, but the owner schedule says parts (0, 0)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_B, family=_DIALOGUE)],
-                     owners=_spin_owners(2), scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=_spin_owners(2), scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 def check_a_span_straddling_an_owner_change_is_refused() -> None:
     """Bars 2-3 are soprano then bass: one lead cannot be both bars' owner. The spans tile b1-8, so the
     coverage holds and only the straddle is refused."""
     with pytest.raises(AssertionError, match=re.escape(
-            "the span at bar 2 is soprano-led, but the owner schedule says ('soprano', 'bass')")):
+            "the span at bar 2 is soprano-led, but the owner schedule says parts (0, 1)")):
         plan_texture(figurations=[_span(start=1, bars=1, lead=_S, family=_DIALOGUE),
                                   _span(start=2, bars=2, lead=_S, family=_DIALOGUE),
                                   _span(start=4, bars=5, lead=_B, family=_DIALOGUE)],
-                     owners=of_bars(first_bar=1, owners=[_S, _S, _B, _B, _B, _B, _B, _B], causes=[_SWAP] * 8),
-                     scoring=a_scoring(), base_subdivision=_SUBDIVISION)
+                     owners=of_bars(first_bar=1, owners=[_PS, _PS, _PB, _PB, _PB, _PB, _PB, _PB],
+                                    causes=[_SWAP] * 8),
+                     scoring=_scoring(), base_subdivision=_SUBDIVISION)
 
 
 # ---- REAL plans of every spun-path Form -------------------------------------------------------

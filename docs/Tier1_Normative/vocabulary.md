@@ -103,10 +103,14 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   `docs/Tier4_Specs/metric_parallels.md`). The checker kind `metric_parallels` names the members
   that neither `parallel_perfect` (D013's note-to-note walk) nor `beat_octaves` (W4) already names.
 - **Runner · owner · turn** — the *runner* is the voice running the running figure in a bar, the
-  busier line of a spun texture. The planner's **owner schedule** (`prelude_voices.md` §4.4) names,
-  for every body bar, the voice that is runner there -- the bar's *owner* -- and why (its *cause*:
-  swap turn, migration, solo, develop, spin, pedal, phase). A **turn** is a maximal run of bars with
-  one owner and one cause. *Carrier* is the same idea under its older names -- the "carrier swap"
+  busier line of a spun texture. The planner's **owner schedule** (`prelude_voices.md` §4.4,
+  `nvoice_parts.md` §4.1) names, for every body bar, the PART that is runner there -- the bar's
+  *owner*, a part index, never a rank -- and why (its *cause*: swap turn, migration, solo, develop,
+  spin, pedal, phase). A **turn** is a maximal run of bars with one owner and one cause. A
+  **hand-off** is an owner change; its **marks** (`entry`, `yield`, `echo`) are what the ear hears
+  change hands. A **co-owner** is the second part running in a co-run turn. The **rotation** is the
+  preset's ordered owner selectors a tenure law alternates; an **owner selector** (`first_in_order`,
+  `foundation`) names a part through the formation, never by name. *Carrier* is the same idea under its older names -- the "carrier swap"
   (`D.trade`, `CARRIER_SWAP_COPRIME_BARS`) and the W6 episode texture's `carriers` -- and those names
   stand; a plan object says **owner** (settled 2026-09-23, S1.0).
 - **Tenure law** — the rule that builds an owner schedule: `period_pair` (a per-piece swap period,

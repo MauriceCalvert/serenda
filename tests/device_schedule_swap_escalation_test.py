@@ -25,7 +25,12 @@ from device_schedule.device_schedule_device_isa import realise_device
 from device_schedule.device_schedule_grammar_recipes import load_recipes
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from planner.device_schedule_owner import plan_owner_schedule
+from planner.owner_clock import OwnerParts
 
+# The N=2 owner parts (K2): the schedule swaps PARTS, part 0 (the first part) and part 1 (the foundation);
+# the ISA reads them as the lead roles the model hands it, written here by hand.
+_PARTS: OwnerParts = OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)
+_ROLE_OF_PART: dict[int, str] = {0: "soprano", 1: "bass"}
 # A piece frame wide enough for a long ground block. The shipped 0.65 puts the press at b26.
 _TOTAL: int = 40
 # The block under test: b2-33, so the press falls well inside it.
@@ -48,14 +53,14 @@ def _trade(*, devices: Mapping[str, DeviceRecipe]) -> list[FigurationSpec]:
     """The owner schedule over one D.trade block of the piece, and the spans the ISA cuts from it."""
     schedule = plan_owner_schedule(
         blocks=((_START, _BARS, "D.trade"),), devices=devices, contract=CONTRACT_SWAP_DIALOGUE,
-        total_bars=_TOTAL, migration=None, solo_role="soprano", seed=_SEED)
+        total_bars=_TOTAL, migration=None, solo_part=0, parts=_PARTS, seed=_SEED)
     specs = realise_device(recipe=devices["D.trade"], start_bar=_START, bars=_BARS, key="C",
                            cell=_cell(), progression=_progression(_BARS),
-                           owners=schedule.owners(start=_START, bars=_BARS))
+                           owners=tuple(_ROLE_OF_PART[p] for p in schedule.owners(start=_START, bars=_BARS)))
     # A flat develop (no plan) makes the ISA's (owner, develop) runs exactly the schedule's turns:
     # it cuts one span per owner turn and computes no role of its own.
     assert [(s.start_bar, s.bars, s.lead_role) for s in specs] == [
-        (t.start, t.bars, t.owner) for t in schedule.turns], (
+        (t.start, t.bars, _ROLE_OF_PART[t.owner]) for t in schedule.turns], (
         f"the ISA must cut one span per owner turn, got {[(s.start_bar, s.bars, s.lead_role) for s in specs]} "
         f"for the schedule {schedule.turns}")
     assert {t.cause for t in schedule.turns} == {OWNER_CAUSE_SWAP_TURN}, (

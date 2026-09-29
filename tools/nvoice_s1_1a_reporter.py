@@ -71,8 +71,7 @@ def measure_seed(*, genre: str, seed: int, slice_name: str) -> tuple[dict[str, o
     assert legacy.brief is not None and legacy.plan is not None
     head = {"seed": seed, "key": legacy.brief.home_key, "metre": f"{legacy.brief.metre[0]}/{legacy.brief.metre[1]}"}
     body_end = legacy.plan.total_bars - legacy.plan.cadences[-1].bars
-    summary = {**head, "plan": plan_layer.seed_plan(overlay, plan_layer.phase_map(home_key=legacy.brief.home_key,
-                                                                                    plan=legacy.plan))}
+    summary = {**head, "plan": plan_layer.seed_plan(overlay, plan_layer.phase_map(read=legacy, plan=legacy.plan))}
     if overlay.stage_reached != DONE:
         return {**summary, "counts": None, "render": None}, []
     plans = plan_layer.bar_rows(legacy=legacy, overlay=overlay)

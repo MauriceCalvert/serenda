@@ -16,6 +16,7 @@ from device_schedule.device_schedule_grammar_recipes import load_recipes, parse_
 from device_schedule.device_schedule_figure_isa import PRIMITIVES, bind_figure
 from device_schedule.device_schedule_figure_schedule import bar_figures, draw_figure
 from planner.device_schedule_owner import plan_owner_schedule
+from planner.owner_clock import OwnerParts
 import random
 
 
@@ -120,8 +121,10 @@ def _cell() -> GestureCell:
 #
 # A device is also HANDED its owners, one lead role per bar (planner.device_schedule_owner): which
 # register carries the figure is the owner schedule's, not the ISA's. The sequence devices are
-# develop rosalias and the pedal holds its degree under the arpeggio, so each is soprano-led by
-# definition and its fixture hands it an all-soprano slice. Only the trade's owners are PLANNED.
+# develop rosalias, seated on the part the texture preset's `develop` selector names (the first part in
+# every shipped preset, K2), and the pedal holds its degree in the bass under the arpeggio, so it is
+# soprano-led; each fixture hands an all-soprano slice. Only the trade's owners are PLANNED -- as PARTS
+# (K2), handed to the ISA as the lead roles the model maps them to (part 0 soprano, part 1 bass at N=2).
 #
 # A piece frame the trade fixture sits comfortably inside. The owner planner needs it for one
 # thing: placing the piece's intensification, where the carrier-swap period halves. At 40 bars
@@ -149,9 +152,11 @@ def check_trade_swaps_lead_role():
     # The swap is PLANNED (the owner schedule over this one trade block) and the ISA runs it: the
     # trade must cut its spans on the planned owners, so a planner or an ISA that stops swapping
     # fails here alike.
-    owners = plan_owner_schedule(
+    parts = plan_owner_schedule(
         blocks=((1, 4, "D.trade"),), devices=r.devices, contract=CONTRACT_SWAP_DIALOGUE,
-        total_bars=_TOTAL, migration=None, solo_role="soprano", seed=1).owners(start=1, bars=4)
+        total_bars=_TOTAL, migration=None, solo_part=0, seed=1,
+        parts=OwnerParts(rotation=(0, 1), pedal=0, develop=0, spin=0, migration=1)).owners(start=1, bars=4)
+    owners = tuple({0: "soprano", 1: "bass"}[p] for p in parts)
     specs = realise_device(recipe=r.device("D.trade"), start_bar=1, bars=4, key="C",
                            cell=_cell(), progression=_progression(4), owners=owners)
     roles = [s.lead_role for s in specs]

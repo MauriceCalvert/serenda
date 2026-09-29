@@ -19,7 +19,8 @@ import pytest
 
 from common.constants_texture import PRINCIPAL_BY_FAMILY
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief
-from common.domain_span_texture import OwnerSchedule, OwnerTurn, SeatRole, SpanTexture
+from common.domain_span_texture import SeatRole, SpanTexture
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.testing.spun_plans import genres_on, plan_prefix
 from composition_model import MODELS
 from composition_model.device_schedule_model import DeviceScheduleModel
@@ -32,12 +33,16 @@ from realizer.span_render_loop import SpanTally
 from tracer import NullTracer
 from tracer_tree import TraceNode
 
-_S: str = "soprano"
+_S: str = "soprano"   # a span's lead ROLE (FigurationSpec.lead_role stays a role until K3)
 _B: str = "bass"
+_PS: int = 0          # an owner turn's PART (formation part order, K2): the first part, the foundation at N=2
+_PB: int = 1
 
 # At N=2 the owner's register IS the runner's voice: soprano runs v0 over a v1 principal, bass runs v1
 # under a v0 principal (v0 is the upper voice, L004).
 _N2_RUNNER_PRINCIPAL: dict[str, tuple[int, int]] = {_S: (0, 1), _B: (1, 0)}
+# The same seats keyed by the owner PART a turn names (K2): the part IS the runner voice.
+_N2_RUNNER_PRINCIPAL_OF_PART: dict[int, tuple[int, int]] = {_PS: (0, 1), _PB: (1, 0)}
 # A D.solo span's principal (S1.0 C7): T, resting -- not rendered (S1.4 B1).
 _REST: str = "rest"
 # The principal's material per span family (S4.6), written out by hand.
@@ -88,14 +93,14 @@ class _Recorder(NullTracer):
 
 def check_turn_line_states_a_soprano_led_turn() -> None:
     """Soprano-led: the runner is v0, the principal v1 with its material, the turn's bars and cause."""
-    turn = OwnerTurn(start=9, bars=2, owner=_S, cause="swap_turn")
+    turn = OwnerTurn(start=9, bars=2, owner=_PS, cause="swap_turn")
     spans = [_textured(start=9, bars=2, lead=_S, family="spun_dialogue", cause="swap_turn")]
     assert turn_line(turn=turn, spans=spans) == "turn b9-10  runner v0 (swap_turn) | v1 peer principal"
 
 
 def check_turn_line_states_a_bass_led_turn() -> None:
     """Bass-led: the runner is v1 and the principal v0 -- the seats are read, not assumed from voice 0."""
-    turn = OwnerTurn(start=12, bars=4, owner=_B, cause="migration")
+    turn = OwnerTurn(start=12, bars=4, owner=_PB, cause="migration")
     spans = [_textured(start=12, bars=4, lead=_B, family="spun_suspension", cause="migration")]
     assert turn_line(turn=turn, spans=spans) == "turn b12-15  runner v1 (migration) | v0 suspension principal"
 
@@ -103,14 +108,14 @@ def check_turn_line_states_a_bass_led_turn() -> None:
 def check_turn_line_states_the_turns_cause_and_bars_not_the_spans() -> None:
     """A turn that starts inside a span prints ITS cause and bars; the seats keep the cause of the turn the
     span starts in."""
-    turn = OwnerTurn(start=7, bars=2, owner=_S, cause="develop")
+    turn = OwnerTurn(start=7, bars=2, owner=_PS, cause="develop")
     spans = [_textured(start=5, bars=4, lead=_S, family="spun_dialogue", cause="spin")]
     assert turn_line(turn=turn, spans=spans) == "turn b7-8  runner v0 (develop) | v1 peer principal"
 
 
 def check_turn_line_states_one_material_once_over_several_spans() -> None:
     """Two dialogue spans under one turn: one material holds throughout, so it is stated once, with no bars."""
-    turn = OwnerTurn(start=1, bars=4, owner=_S, cause="spin")
+    turn = OwnerTurn(start=1, bars=4, owner=_PS, cause="spin")
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin"),
              _textured(start=3, bars=2, lead=_S, family="spun_dialogue", cause="spin")]
     assert turn_line(turn=turn, spans=spans) == "turn b1-4  runner v0 (spin) | v1 peer principal"
@@ -120,7 +125,7 @@ def check_turn_line_states_each_family_of_a_crossing_turn_clipped_to_the_turn() 
     """A soprano develop turn b2-5 over held b1-2, shadow b3-4 and suspension b5-6: each span's material with
     its bars CLIPPED to the turn, a one-bar part stated by its one bar. The spans come unsorted, and a bass
     span b7-8 outside the turn is not read."""
-    turn = OwnerTurn(start=2, bars=4, owner=_S, cause="develop")
+    turn = OwnerTurn(start=2, bars=4, owner=_PS, cause="develop")
     spans = [_textured(start=7, bars=2, lead=_B, family="spun_dialogue", cause="swap_turn"),
              _textured(start=3, bars=2, lead=_S, family="spun_parallel", cause="develop"),
              _textured(start=1, bars=2, lead=_S, family="spun_gesture", cause="spin"),
@@ -131,7 +136,7 @@ def check_turn_line_states_each_family_of_a_crossing_turn_clipped_to_the_turn() 
 
 def check_turn_line_states_adjacent_spans_of_one_material_as_one_part() -> None:
     """Held b1-2 and held b3-4, then shadow b5-6: the two held spans are one part, b1-4."""
-    turn = OwnerTurn(start=1, bars=6, owner=_S, cause="develop")
+    turn = OwnerTurn(start=1, bars=6, owner=_PS, cause="develop")
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_gesture", cause="develop"),
              _textured(start=3, bars=2, lead=_S, family="spun_gesture", cause="develop"),
              _textured(start=5, bars=2, lead=_S, family="spun_parallel", cause="develop")]
@@ -141,7 +146,7 @@ def check_turn_line_states_adjacent_spans_of_one_material_as_one_part() -> None:
 
 def check_turn_line_restates_a_recurring_material_span_by_span() -> None:
     """Held, shadow, held again: the held spans are not adjacent, so every span is stated -- held twice."""
-    turn = OwnerTurn(start=1, bars=6, owner=_S, cause="develop")
+    turn = OwnerTurn(start=1, bars=6, owner=_PS, cause="develop")
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_gesture", cause="develop"),
              _textured(start=3, bars=2, lead=_S, family="spun_parallel", cause="develop"),
              _textured(start=5, bars=2, lead=_S, family="spun_gesture", cause="develop")]
@@ -151,7 +156,7 @@ def check_turn_line_restates_a_recurring_material_span_by_span() -> None:
 
 def check_turn_line_does_not_read_a_bare_span_outside_the_turn() -> None:
     """Only a COVERED span must carry a texture: an untextured span after the turn is never read."""
-    turn = OwnerTurn(start=1, bars=2, owner=_S, cause="spin")
+    turn = OwnerTurn(start=1, bars=2, owner=_PS, cause="spin")
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin"),
              _span(start=3, bars=2, lead=_S, family="spun_dialogue", texture=None)]
     assert turn_line(turn=turn, spans=spans) == "turn b1-2  runner v0 (spin) | v1 peer principal"
@@ -160,20 +165,20 @@ def check_turn_line_does_not_read_a_bare_span_outside_the_turn() -> None:
 def check_turn_line_refuses_a_covered_span_with_no_texture() -> None:
     bare = _span(start=3, bars=2, lead=_S, family="spun_dialogue", texture=None)
     with pytest.raises(AssertionError, match="the span at bar 3 carries no planned texture to trace"):
-        turn_line(turn=OwnerTurn(start=3, bars=2, owner=_S, cause="spin"), spans=[bare])
+        turn_line(turn=OwnerTurn(start=3, bars=2, owner=_PS, cause="spin"), spans=[bare])
 
 
 def check_turn_line_refuses_a_turn_with_an_uncovered_bar() -> None:
     """The turn owns b1-4; the one span covers b1-2."""
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin")]
     with pytest.raises(AssertionError, match=re.escape("the owner turn b1-4 is not covered by the spans it states")):
-        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_S, cause="spin"), spans=spans)
+        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_PS, cause="spin"), spans=spans)
 
 
 def check_turn_line_refuses_a_turn_no_span_covers() -> None:
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin")]
     with pytest.raises(AssertionError, match=re.escape("the owner turn b5-6 is not covered by the spans it states")):
-        turn_line(turn=OwnerTurn(start=5, bars=2, owner=_S, cause="spin"), spans=spans)
+        turn_line(turn=OwnerTurn(start=5, bars=2, owner=_PS, cause="spin"), spans=spans)
 
 
 def check_turn_line_refuses_a_turn_its_spans_cover_twice() -> None:
@@ -181,7 +186,7 @@ def check_turn_line_refuses_a_turn_its_spans_cover_twice() -> None:
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin"),
              _textured(start=2, bars=3, lead=_S, family="spun_dialogue", cause="spin")]
     with pytest.raises(AssertionError, match=re.escape("the owner turn b1-4 is not covered by the spans it states")):
-        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_S, cause="spin"), spans=spans)
+        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_PS, cause="spin"), spans=spans)
 
 
 def check_turn_line_refuses_an_overlap_that_hides_a_gap() -> None:
@@ -190,7 +195,7 @@ def check_turn_line_refuses_an_overlap_that_hides_a_gap() -> None:
     spans = [_textured(start=1, bars=2, lead=_S, family="spun_dialogue", cause="spin"),
              _textured(start=2, bars=2, lead=_S, family="spun_dialogue", cause="spin")]
     with pytest.raises(AssertionError, match=re.escape("the owner turn b1-4 is not covered by the spans it states")):
-        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_S, cause="spin"), spans=spans)
+        turn_line(turn=OwnerTurn(start=1, bars=4, owner=_PS, cause="spin"), spans=spans)
 
 
 # ---- the TEXTURE tree node ----------------------------------------------------------------------
@@ -199,9 +204,9 @@ def _schedule() -> OwnerSchedule:
     """Bars 1-6: a spin, then a develop turn that starts MID-span (b3, inside the b1-4 span), then a
     bass-led migration run over its own span."""
     return OwnerSchedule(turns=(
-        OwnerTurn(start=1, bars=2, owner=_S, cause="spin"),
-        OwnerTurn(start=3, bars=2, owner=_S, cause="develop"),
-        OwnerTurn(start=5, bars=2, owner=_B, cause="migration"),
+        OwnerTurn(start=1, bars=2, owner=_PS, cause="spin"),
+        OwnerTurn(start=3, bars=2, owner=_PS, cause="develop"),
+        OwnerTurn(start=5, bars=2, owner=_PB, cause="migration"),
     ))
 
 
@@ -246,10 +251,10 @@ def check_the_arch_traces_one_texture_line_per_owner_turn_in_order() -> None:
              _textured(start=7, bars=2, lead=_S, family="pedal", cause="phase"),
              _textured(start=9, bars=2, lead=_S, family="spun_gesture", cause="phase")]
     owners = OwnerSchedule(turns=(
-        OwnerTurn(start=1, bars=2, owner=_S, cause="phase"),
-        OwnerTurn(start=3, bars=2, owner=_B, cause="phase"),
-        OwnerTurn(start=5, bars=2, owner=_B, cause="develop"),
-        OwnerTurn(start=7, bars=4, owner=_S, cause="phase"),
+        OwnerTurn(start=1, bars=2, owner=_PS, cause="phase"),
+        OwnerTurn(start=3, bars=2, owner=_PB, cause="phase"),
+        OwnerTurn(start=5, bars=2, owner=_PB, cause="develop"),
+        OwnerTurn(start=7, bars=4, owner=_PS, cause="phase"),
     ))
     tracer = _Recorder()
     _trace_turns(spans=spans, owners=owners, tracer=tracer)
@@ -299,7 +304,7 @@ def _expected_lines(plan: FormalPlan) -> list[str]:
     material and bars (`b<first>` for a one-bar run)."""
     lines: list[str] = []
     for t in plan.owner_schedule.turns:
-        runner, principal = _N2_RUNNER_PRINCIPAL[t.owner]
+        runner, principal = _N2_RUNNER_PRINCIPAL_OF_PART[t.owner]
         runs = _material_runs(plan, t)
         materials = (runs[0][2] if len(runs) == 1
                      else ", ".join(f"{m} b{a}" + (f"-{z}" if z > a else "") for a, z, m in runs))

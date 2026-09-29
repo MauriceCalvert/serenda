@@ -1,7 +1,7 @@
 """The texture plan's closed vocabularies (prelude_voices.md S4.3-S4.4).
 
 Normative closed sets read by the domain type that refuses anything else
-(`common.domain_span_texture.OwnerSchedule`), the planners that build it
+(`common.domain_owner_schedule.OwnerSchedule`), the planners that build it
 (`planner.device_schedule_owner`, `composition_model.prelude_arch`) and the census that proves it
 against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law. Beside
 them, the one ruled number an N-voice texture plans at: R8's hand span for an inner seat.
@@ -24,9 +24,9 @@ from common.constants_figuration import (
 # GATHER and HEAD are phases, and the device walk has no opening device -- so they are not in the
 # set, and a planner that needs one adds it here with its producer.
 OWNER_CAUSE_SWAP_TURN: str = "swap_turn"   # a carrier-swap turn (period_pair)
-OWNER_CAUSE_MIGRATION: str = "migration"   # the break plan's migration run sinks the figure to the bass
-OWNER_CAUSE_SOLO: str = "solo"             # a D.solo block, on the per-piece solo register (#0359)
-OWNER_CAUSE_DEVELOP: str = "develop"       # a develop rosalia, soprano-led by definition
+OWNER_CAUSE_MIGRATION: str = "migration"   # the break plan's migration run sinks the figure to the preset's part
+OWNER_CAUSE_SOLO: str = "solo"             # a D.solo block, on the per-piece solo part (#0359)
+OWNER_CAUSE_DEVELOP: str = "develop"       # a develop rosalia, on the preset's develop part
 OWNER_CAUSE_SPIN: str = "spin"             # a plain state spin (or a trade with no swap)
 OWNER_CAUSE_PEDAL: str = "pedal"           # a pedal device: the figure arpeggiates above the held degree
 OWNER_CAUSE_PHASE: str = "phase"           # a prelude_arch phase (even_split)
@@ -42,6 +42,28 @@ OWNER_CAUSES: frozenset[str] = frozenset({
 TENURE_LAW_PERIOD_PAIR: str = "period_pair"
 TENURE_LAW_EVEN_SPLIT: str = "even_split"
 TENURE_LAWS: frozenset[str] = frozenset({TENURE_LAW_PERIOD_PAIR, TENURE_LAW_EVEN_SPLIT})
+
+# The OWNER SELECTORS a texture preset names a turn's owner PART by (nvoice_parts.md S4.1), over the
+# formation's own data and never a part name, so one preset serves every formation: `first_in_order` is the
+# first part of the formation's part order (`upper` at a keyboard), `foundation` its one foundation part.
+OWNER_SELECTOR_FIRST_IN_ORDER: str = "first_in_order"
+OWNER_SELECTOR_FOUNDATION: str = "foundation"
+OWNER_SELECTORS: frozenset[str] = frozenset({OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION})
+
+# The MARKS a planned hand-off carries into its turn (nvoice_parts.md S4.3): the incoming part rests first
+# (`entry`), the outgoing one holds or rests (`yield`), the incoming restates the outgoing's last cell (`echo`).
+# Planned from T1 on the new formations; at the pre-core genres they are measured and reported, never planned.
+HANDOFF_MARK_ENTRY: str = "entry"
+HANDOFF_MARK_YIELD: str = "yield"
+HANDOFF_MARK_ECHO: str = "echo"
+HANDOFF_MARKS: frozenset[str] = frozenset({HANDOFF_MARK_ENTRY, HANDOFF_MARK_YIELD, HANDOFF_MARK_ECHO})
+
+# Whether a preset's texture closes on the held-foundation pre-cadence GATHER (a D.pedal before the close,
+# composition_model.device_schedule_gather): the idiom of the prelude family, a texture fact of the preset
+# (S95: it was a list of schedule-type names in code, M010).
+PRE_CADENCE_GATHER_HELD_FOUNDATION: str = "held_foundation"
+PRE_CADENCE_GATHER_NONE: str = "none"
+PRE_CADENCE_GATHERS: frozenset[str] = frozenset({PRE_CADENCE_GATHER_HELD_FOUNDATION, PRE_CADENCE_GATHER_NONE})
 
 # What a preset REFERENCES instead of restating (RQ2, ruled 2026-09-23; L017: one home per number).
 # At N=2 every value a preset needs already has a home the engine reads, so the preset names the home

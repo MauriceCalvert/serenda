@@ -43,9 +43,10 @@ from typing import Mapping, Sequence
 
 from common import voice_layout
 from common.constants import BASS_LED_SUPPORT_LIFT
-from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
+from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, ResolvedBrief, Scoring
 from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phase_turns
 from nvoice_plan_read import DONE, Item, PlanRead
+from planner.owner_clock import owner_parts
 from nvoice_preregistration import integer
 from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
 from register.chord_window import bar_windows
@@ -75,12 +76,14 @@ def phase_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
     return [(label, planned[(fg.start_bar, fg.bars, fg.lead_role)]) for label, fg in phases]
 
 
-def plan_phases(*, home_key: str, plan: FormalPlan) -> list[tuple[str, FigurationSpec]]:
+def plan_phases(*, brief: ResolvedBrief, scoring: Scoring, plan: FormalPlan) -> list[tuple[str, FigurationSpec]]:
     """The plan's specs labelled by HEAD's own phase layout, `_phase_spans` called as `build_spans` calls it:
-    the home key, and the body ending where the final cadence starts."""
+    the home key, the body ending where the final cadence starts, and the owner parts of the brief's texture on
+    the scored formation."""
     body_end = plan.total_bars - plan.cadences[-1].bars
-    return phase_segments(phases=_phase_spans(home_key=home_key, body_end=body_end,
-                                              turns=_phase_turns(body_end=body_end)),
+    turns = _phase_turns(body_end=body_end, parts=owner_parts(texture=brief.texture, scoring=scoring))
+    return phase_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end, turns=turns,
+                                              formation=scoring.formation),
                           figurations=plan.figurations)
 
 
@@ -140,7 +143,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
     assert brief is not None and plan is not None and scoring is not None and plan.cadences, (
         f"plan_census_arch: {read.genre} seed {read.seed} reached {DONE} without a brief, a plan with its final "
         f"cadence (the phases end where it starts) and a scoring")
-    spin = [spec for label, spec in plan_phases(home_key=brief.home_key, plan=plan) if label == SPIN]
+    spin = [spec for label, spec in plan_phases(brief=brief, scoring=scoring, plan=plan) if label == SPIN]
     layout = voice_layout.from_scoring(scoring=scoring)
     bass = [spec for spec in spin if not span_roles(spec=spec, layout=layout).fig_is_upper]
     seats = [bass_seat_row(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar), scoring=scoring)

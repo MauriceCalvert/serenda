@@ -14,11 +14,13 @@ import math
 from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
-from common.domain_texture_preset import TextureClock, TexturePreset
+from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
 _SCHEMA: str = "texture_preset"
-_TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "provenance"})
+_TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners",
+                       "pre_cadence_gather", "provenance"})
+_OWNER_KEYS = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _CLOCK_KEYS = frozenset({"law", "population"})
 _REFERENCE_KEYS = frozenset({"reference"})
 _ROWS_KEYS = frozenset({"rows"})
@@ -58,8 +60,20 @@ def _load(*, name: str) -> TexturePreset:
     return TexturePreset(
         name=name, voice_count=raw["voice_count"], contract=_text(raw=raw, key="contract", source=src),
         clock=_clock(raw=raw["clock"], source=f"{src} clock"), devices=_text(raw=raw, key="devices", source=src),
-        holders=_text(raw=raw, key="holders", source=src),
+        holders=_text(raw=raw, key="holders", source=src), owners=_owners(raw=raw["owners"], source=f"{src} owners"),
+        pre_cadence_gather=_text(raw=raw, key="pre_cadence_gather", source=src),
         provenance=_text(raw=raw, key="provenance", source=src).strip())
+
+
+def _owners(*, raw: object, source: str) -> OwnerSelectors:
+    owners: dict = exact_keys(raw=raw, keys=_OWNER_KEYS, source=source)
+    rotation: object = owners["rotation"]
+    assert isinstance(rotation, list) and all(isinstance(s, str) for s in rotation), (
+        f"{source}: `rotation` must be a list of owner selectors, got {rotation!r}")
+    return OwnerSelectors(rotation=tuple(rotation), pedal=_text(raw=owners, key="pedal", source=source),
+                          develop=_text(raw=owners, key="develop", source=source),
+                          spin=_text(raw=owners, key="spin", source=source),
+                          migration=_text(raw=owners, key="migration", source=source), source=source)
 
 
 def _text(*, raw: dict, key: str, source: str) -> str:

@@ -33,7 +33,11 @@ Journey = list[tuple[int, str]]
 _SPIN: str = "D.sequence.down"      # spun_parallel: can spin the raised leading tone
 _TRADE: str = "D.trade"             # spun_dialogue under the swap dialogue: cannot
 _PEDAL: str = "D.pedal"             # the gather
-_SLICE: str = "motion_preludes"     # a gather slice with a break grammar
+_SLICE: str = "motion_preludes"     # a prelude slice with a break grammar
+# The texture preset of each contract, both of which close on the held-foundation GATHER (`pre_cadence_gather`,
+# K2: whether a piece gathers is its preset's, no longer a list of slices).
+_TEXTURE_OF_CONTRACT: dict[str, str] = {CONTRACT_SWAP_DIALOGUE: "runner_companions_2v",
+                                        CONTRACT_FIXED_LEAPING_BASS: "leaping_bass_2v"}
 _SELF_PREPARED: str = "cadenza_composta"
 _FINAL_BARS: int = 2                # the final that takes the prep
 _LONG_FINAL_BARS: int = 3           # a final that does not
@@ -48,7 +52,8 @@ _PROBE: GestureCell = GestureCell(intervals=(2, -1, 2, -1), durations=(Fraction(
 
 def _brief(*, home: str, seed: int = 1, contract: str = CONTRACT_SWAP_DIALOGUE) -> ResolvedBrief:
     return dataclasses.replace(a_brief(home_key=home, seed=seed, contract=contract),
-                               schedule_type=_SLICE, body_max_root_run=_MAX_ROOT_RUN)
+                               schedule_type=_SLICE, texture=_TEXTURE_OF_CONTRACT[contract],
+                               body_max_root_run=_MAX_ROOT_RUN)
 
 
 def _final(*, body_last: int, key: str, bars: int = _FINAL_BARS, template: str | None = None) -> CadenceSpec:

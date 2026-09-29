@@ -1,18 +1,22 @@
 """OwnerSchedule: the ONE statement of who carries the running figure in every body bar, and why
-(prelude_voices.md S4.3-S4.4). A per-bar owner is only a law if the type refuses every way two
-bars can disagree about it -- so each refusal `__post_init__` states has a fixture here it must
-REJECT (E007), beside the valid schedule it must round-trip.
+(prelude_voices.md S4.3-S4.4; docs/Tier3_Design/nvoice_parts.md S4.1). A per-bar owner is only a law if the
+type refuses every way two bars can disagree about it -- so each refusal `__post_init__` states has a fixture
+here it must REJECT (E007), beside the valid schedule it must round-trip.
 
-The owners are spelled by lead role (`soprano` / `bass`) until S5 adds inner ranks (RQ4), and the
-causes are the closed set `constants_texture.OWNER_CAUSES`.
+The owners are PART indices in the formation's part order (K2): 0 is the first part (the soprano-led upper
+part at N=2), 1 the foundation (bass-led). The causes are the closed set `constants_texture.OWNER_CAUSES`,
+the hand-off marks the closed set `constants_texture.HANDOFF_MARKS`. `lead_role_of` is the one bridge from an
+owner part to the lead ROLE a span still names until K3.
 """
 import pytest
 
-from common.constants_texture import OWNER_CAUSES
-from common.domain_span_texture import OwnerSchedule, OwnerTurn, of_bars
+from common.constants_figuration import FIGURATION_LEAD_BASS, FIGURATION_LEAD_SOPRANO
+from common.constants_texture import HANDOFF_MARKS, OWNER_CAUSES
+from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, lead_role_of, of_bars
+from common.formation_load import load_formation
 
-_S: str = "soprano"
-_B: str = "bass"
+_S: int = 0   # the first part (formation part order)
+_B: int = 1   # the foundation at N=2
 _SWAP: str = "swap_turn"
 _MIGRATION: str = "migration"
 _SPIN: str = "spin"
@@ -36,6 +40,11 @@ def check_the_cause_vocabulary_is_the_closed_set_the_design_names() -> None:
         {"swap_turn", "migration", "solo", "develop", "spin", "pedal", "phase"}), sorted(OWNER_CAUSES)
 
 
+def check_the_mark_vocabulary_is_the_closed_set_the_design_names() -> None:
+    """The three hand-off marks of nvoice_parts.md S4.3."""
+    assert HANDOFF_MARKS == frozenset({"entry", "yield", "echo"}), sorted(HANDOFF_MARKS)
+
+
 def check_a_valid_schedule_round_trips_bar_by_bar() -> None:
     """Every bar reads back its one owner, the span bounds are the turns' own, and any sub-range
     reads the same bars as the whole."""
@@ -45,6 +54,34 @@ def check_a_valid_schedule_round_trips_bar_by_bar() -> None:
     assert s.owners(start=5, bars=2) == (_B, _B), "a slice straddling a cause change is still bass"
     assert s.owners(start=10, bars=1) == (_S,), "the last owned bar"
     assert s.owners(start=3, bars=1) == (_S,), "the first owned bar"
+
+
+def check_lead_by_bar_reads_every_owned_bar_first_bar_first() -> None:
+    """The one accessor of who leads: every body bar's owner part, in order, exactly `owners` over the whole
+    schedule -- and its length is the schedule's bar count, so no bar is dropped or doubled."""
+    s = _schedule()
+    assert s.lead_by_bar() == (_S, _S, _B, _B, _B, _B, _S, _S), s.lead_by_bar()
+    assert len(s.lead_by_bar()) == s.end_bar - s.first_bar
+    single = OwnerSchedule(turns=(OwnerTurn(start=7, bars=1, owner=_B, cause=_SPIN),))
+    assert single.lead_by_bar() == (_B,), single.lead_by_bar()
+
+
+def check_a_turn_carries_no_co_owner_and_no_mark_by_default() -> None:
+    """The two K2 fields default empty: a turn built without them is a single-runner turn with no planned
+    hand-off marks, and its repr names both."""
+    t = OwnerTurn(start=5, bars=2, owner=_S, cause=_SPIN)
+    assert (t.co_owner, t.mark) == (None, frozenset()), (t.co_owner, t.mark)
+    assert repr(t) == "OwnerTurn(start=5, bars=2, owner=0, cause='spin', co_owner=None, mark=frozenset())", repr(t)
+
+
+def check_a_co_owner_and_marks_on_a_handing_over_turn_are_accepted() -> None:
+    """A co-run turn names a second part, and a turn that takes over from another owner may carry any of the
+    marks: the must-pass beside the refusals below."""
+    s = OwnerSchedule(turns=(
+        OwnerTurn(start=1, bars=2, owner=_S, cause=_SWAP),
+        OwnerTurn(start=3, bars=2, owner=_B, cause=_SWAP, co_owner=_S, mark=HANDOFF_MARKS),
+    ))
+    assert s.turns[1].co_owner == _S and s.turns[1].mark == HANDOFF_MARKS, s.turns[1]
 
 
 def check_of_bars_compresses_runs_into_maximal_turns() -> None:
@@ -67,6 +104,28 @@ def check_of_bars_keeps_a_change_of_cause_as_a_new_turn_under_the_same_owner() -
     same_soprano = of_bars(first_bar=7, owners=[_S, _S, _S], causes=[_SPIN, _SPIN, _SWAP])
     assert same_soprano.turns == (OwnerTurn(start=7, bars=2, owner=_S, cause=_SPIN),
                                   OwnerTurn(start=9, bars=1, owner=_S, cause=_SWAP)), same_soprano.turns
+
+
+# ---- lead_role_of: the owner part -> the span's lead role, by the part's place in the formation ----------
+
+@pytest.mark.parametrize("formation", ["keyboard_2", "duo_2"])
+def check_lead_role_of_names_the_first_part_soprano_and_the_foundation_bass(formation: str) -> None:
+    """On a two-part formation the first part leads the soprano-led figure and the foundation the bass-led
+    one -- read off the formation (`first_in_order`, `foundation`), never off the index alone."""
+    f = load_formation(formation)
+    assert (f.first_in_order(), f.foundation()) == (0, 1), (f.first_in_order(), f.foundation())
+    assert lead_role_of(part=0, formation=f) == FIGURATION_LEAD_SOPRANO
+    assert lead_role_of(part=1, formation=f) == FIGURATION_LEAD_BASS
+
+
+def check_lead_role_of_refuses_a_part_that_is_neither_first_nor_foundation() -> None:
+    """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2): it has no lead role
+    until K3's part-keyed spans, so it is refused by name rather than guessed."""
+    f = load_formation("keyboard_3_rh")
+    assert (f.first_in_order(), f.foundation()) == (0, 2), (f.first_in_order(), f.foundation())
+    assert lead_role_of(part=2, formation=f) == FIGURATION_LEAD_BASS, "the foundation still maps"
+    with pytest.raises(AssertionError, match="has no lead role"):
+        lead_role_of(part=1, formation=f)
 
 
 # ---- the refusals (E007): each a schedule whose bars disagree about their owner -----------------
@@ -95,10 +154,12 @@ def check_an_overlap_giving_a_bar_two_owners_is_refused() -> None:
                              OwnerTurn(start=3, bars=2, owner=_B, cause=_SWAP)))
 
 
-def check_an_owner_outside_the_lead_roles_is_refused() -> None:
-    """`tenor` is an inner rank S5 has not added (RQ4): no lead role, no owner."""
-    with pytest.raises(AssertionError, match="owner outside"):
-        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner="tenor", cause=_SPIN),))
+@pytest.mark.parametrize("owner", ["soprano", "tenor", -1, True, 1.0, None])
+def check_an_owner_that_is_not_a_part_index_is_refused(owner: object) -> None:
+    """An owner is a non-negative int part index: a role name (the pre-K2 spelling), a negative index, a bool
+    (an int subclass), a float and None are all refused."""
+    with pytest.raises(AssertionError, match="an owner is a part index"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=owner, cause=_SPIN),))  # type: ignore[arg-type]
 
 
 def check_a_cause_outside_the_closed_set_is_refused() -> None:
@@ -106,6 +167,27 @@ def check_a_cause_outside_the_closed_set_is_refused() -> None:
     above), so a schedule claiming it is refused."""
     with pytest.raises(AssertionError, match="cause outside"):
         OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_S, cause="gather"),))
+
+
+def check_a_co_owner_equal_to_its_owner_is_refused() -> None:
+    """A co-owner is a SECOND running part: the owner running beside itself is one part named twice."""
+    with pytest.raises(AssertionError, match="a co-owner is a second part"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_S, cause=_SPIN, co_owner=_S),))
+
+
+def check_a_mark_outside_the_closed_set_is_refused() -> None:
+    """`cadence` is no hand-off mark (S4.3)."""
+    with pytest.raises(AssertionError, match="a mark is one of"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_S, cause=_SWAP),
+                             OwnerTurn(start=3, bars=2, owner=_B, cause=_SWAP, mark=frozenset({"cadence"}))))
+
+
+def check_a_mark_on_a_turn_that_hands_nothing_over_is_refused() -> None:
+    """A soprano swap turn after a soprano spin changes the cause but not the owner: there is no hand-off for
+    an `entry` mark to describe."""
+    with pytest.raises(AssertionError, match="hands nothing over"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_S, cause=_SPIN),
+                             OwnerTurn(start=3, bars=2, owner=_S, cause=_SWAP, mark=frozenset({"entry"}))))
 
 
 def check_two_adjacent_turns_with_one_owner_and_cause_are_refused() -> None:
@@ -129,3 +211,9 @@ def check_of_bars_refuses_lists_that_do_not_pair_bar_for_bar() -> None:
         of_bars(first_bar=1, owners=[_S, _S, _B], causes=[_SWAP, _SWAP])
     with pytest.raises(AssertionError, match="one owner and one cause per bar"):
         of_bars(first_bar=1, owners=[], causes=[])
+
+
+def check_of_bars_refuses_a_role_name_for_an_owner() -> None:
+    """The pre-K2 spelling (`soprano`) is refused on the per-bar path too."""
+    with pytest.raises(AssertionError, match="an owner is a part index"):
+        of_bars(first_bar=1, owners=["soprano", "soprano"], causes=[_SPIN, _SPIN])  # type: ignore[list-item]

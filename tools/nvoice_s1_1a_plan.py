@@ -97,9 +97,10 @@ def assert_one_plan(*, legacy: FormalPlan, overlay: FormalPlan) -> None:
         "the register slice moved the plan itself, so a per-bar seat comparison would read two pieces")
 
 
-def phase_map(*, home_key: str, plan: FormalPlan) -> dict[int, str]:
-    """Every bar's phase: its span's label, or FINAL past the body."""
-    labelled = {bar: label for label, spec in arch.plan_phases(home_key=home_key, plan=plan)
+def phase_map(*, read: PlanRead, plan: FormalPlan) -> dict[int, str]:
+    """Every bar's phase in *plan*, laid out as *read*'s piece is (its brief and scored formation): its span's
+    label, or FINAL past the body."""
+    labelled = {bar: label for label, spec in arch.plan_phases(brief=read.brief, scoring=read.scoring, plan=plan)
                 for bar in range(spec.start_bar, spec.start_bar + spec.bars)}
     return {bar: labelled.get(bar, FINAL) for bar in range(1, plan.total_bars + 1)}
 
@@ -209,5 +210,5 @@ def bar_rows(*, legacy: PlanRead, overlay: PlanRead) -> list[dict[str, object]]:
         "solve here is not run_register_plan's")
     old = {(fg.start_bar, fg.bars, fg.lead_role): fg for fg in legacy.plan.figurations}
     return [bar_row(dp, label=label, legacy=old[(spec.start_bar, spec.bars, spec.lead_role)], spec=spec, bar=bar)
-            for label, spec in arch.plan_phases(home_key=legacy.brief.home_key, plan=dp.plan)
+            for label, spec in arch.plan_phases(brief=legacy.brief, scoring=legacy.scoring, plan=dp.plan)
             for bar in range(spec.start_bar, spec.start_bar + spec.bars)]

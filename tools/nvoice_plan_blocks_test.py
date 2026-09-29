@@ -27,13 +27,16 @@ from nvoice_plan_read import DONE, PlanRead  # noqa: E402
 from common.constants_texture import OWNER_CAUSE_PEDAL, OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN  # noqa: E402
 from common.constants_texture import OWNER_CAUSE_SWAP_TURN  # noqa: E402
 from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE  # noqa: E402
-from common.domain_span_texture import OwnerSchedule, of_bars  # noqa: E402
+from common.domain_owner_schedule import OwnerSchedule, of_bars  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
-from planner.device_schedule_owner import plan_owner_schedule, two_voice_clock  # noqa: E402
+from planner.device_schedule_owner import plan_owner_schedule  # noqa: E402
+from planner.owner_clock import OwnerParts, two_voice_clock  # noqa: E402
 
-S, B = "soprano", "bass"
+S, B = "soprano", "bass"   # the census's role LABELS (spans' lead roles, `owner_roles`, `block_roles`)
+PS, PB = 0, 1              # the schedule's owner PARTS on the default two-part binding (K2)
+N2_PARTS = OwnerParts(rotation=(PS, PB), pedal=PS, develop=PS, spin=PS, migration=PB)
 BLOCKS = [(1, 4, "D.trade"), (5, 2, "D.pedal")]
 HEAD = blk.head_clock(devices=recipes().devices)
 
@@ -45,7 +48,9 @@ def _spans(*runs: tuple[int, int, str]) -> list:
 GOOD_SPANS = _spans((1, 2, S), (3, 1, B), (4, 1, S), (5, 2, S))
 GOOD_PLANNED = {1: S, 2: S, 3: B, 4: S}
 T, P = OWNER_CAUSE_SWAP_TURN, OWNER_CAUSE_PEDAL
-GOOD_SCHEDULE = of_bars(first_bar=1, owners=[S, S, B, S, S, S], causes=[T, T, T, T, P, P])
+GOOD_SCHEDULE = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PS, PS], causes=[T, T, T, T, P, P])
+# An OwnerTurn's repr since K2 closes on its two defaulted fields, empty on every census turn.
+_TURN_TAIL: str = r", co_owner=None, mark=frozenset\(\)\)"
 
 
 def _read(model_name: str, stage: str = DONE) -> PlanRead:
@@ -71,32 +76,35 @@ def check_a_role_list_that_disagrees_with_the_plan_is_refused() -> None:
 def check_a_plan_whose_roles_disagree_off_the_swap_blocks_is_refused() -> None:
     """(c) is every cause now: a D.solo block the schedule gives the bass, which the plan leads from the top."""
     solo = [(1, 4, "D.trade"), (5, 2, "D.solo")]
-    derived = of_bars(first_bar=1, owners=[S, S, B, S, B, B], causes=[T, T, T, T, OWNER_CAUSE_SOLO, OWNER_CAUSE_SOLO])
+    derived = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PB, PB],
+                      causes=[T, T, T, T, OWNER_CAUSE_SOLO, OWNER_CAUSE_SOLO])
     with pytest.raises(AssertionError, match=r"\(c\).*\{5: \('bass', 'soprano'\), 6: \('bass', 'soprano'\)\}"):
         blk.verify_blocks(blocks=solo, figurations=GOOD_SPANS, planned=blk.owner_roles(derived))
 
 
 def check_a_schedule_that_is_not_the_plans_turn_for_turn_is_refused() -> None:
     """The same owner on every bar for a different REASON is still a different schedule."""
-    spun = of_bars(first_bar=1, owners=[S, S, B, S, S, S], causes=[T, T, T, T, OWNER_CAUSE_SPIN, OWNER_CAUSE_SPIN])
-    with pytest.raises(AssertionError, match=r"\(c\): turn index -> .*\(3, OwnerTurn\(start=5, .*cause='spin'\), "
-                                             r"OwnerTurn\(start=5, .*cause='pedal'\)\)"):
+    spun = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PS, PS],
+                   causes=[T, T, T, T, OWNER_CAUSE_SPIN, OWNER_CAUSE_SPIN])
+    with pytest.raises(AssertionError, match=r"\(c\): turn index -> .*\(3, OwnerTurn\(start=5, .*cause='spin'"
+                                             + _TURN_TAIL + r", OwnerTurn\(start=5, .*cause='pedal'"
+                                             + _TURN_TAIL + r"\)"):
         blk.verify_schedule(derived=spun, carried=GOOD_SCHEDULE, blocks=BLOCKS)
-    short = of_bars(first_bar=1, owners=[S, S, B, S, S], causes=[T, T, T, T, P])
+    short = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PS], causes=[T, T, T, T, P])
     with pytest.raises(AssertionError, match=r"\(c\): turn index -> .*\(3, OwnerTurn\(start=5, bars=1"):
         blk.verify_schedule(derived=short, carried=GOOD_SCHEDULE, blocks=BLOCKS)
 
 
 def check_a_carried_schedule_with_an_extra_trailing_turn_is_refused() -> None:
     """The turn-for-turn comparison must see a turn the derived schedule does not have at all."""
-    extra = of_bars(first_bar=1, owners=[S, S, B, S, S, S, B],
+    extra = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PS, PS, PB],
                     causes=[T, T, T, T, P, P, T])
     with pytest.raises(AssertionError, match=r"\(c\): turn index -> .*\(4, None, OwnerTurn\(start=7"):
         blk.verify_schedule(derived=GOOD_SCHEDULE, carried=extra, blocks=BLOCKS)
 
 
 def check_a_schedule_that_owns_other_bars_than_the_blocks_is_refused() -> None:
-    short = of_bars(first_bar=1, owners=[S, S, B, S, S], causes=[T, T, T, T, P])
+    short = of_bars(first_bar=1, owners=[PS, PS, PB, PS, PS], causes=[T, T, T, T, P])
     with pytest.raises(AssertionError, match=r"\(c\): the schedule owns bars \[6\]"):
         blk.verify_schedule(derived=short, carried=short, blocks=BLOCKS)
 
@@ -159,7 +167,8 @@ def check_the_trade_view_is_productions_schedule_on_the_swap_bars(contract: str,
     press bar inside the second (round(16 * .65) = 10, in b7-12), a migration inside, across a seam and clipped."""
     blocks = [(1, 6, "D.trade"), (7, 6, "D.trade"), (13, 3, "D.pedal")]
     schedule: OwnerSchedule = plan_owner_schedule(blocks=blocks, devices=recipes().devices, contract=contract,
-                                                  total_bars=16, migration=migration, solo_role=S, seed=1)
+                                                  total_bars=16, migration=migration, solo_part=PS, parts=N2_PARTS,
+                                                  seed=1)
     trade = {bar: owner for bar, owner in blk.owner_roles(schedule).items() if bar <= 12}
     assert blk.planned_roles(blocks=blocks, contract=contract, total_bars=16, migration=migration,
                              clock=HEAD) == trade
@@ -227,7 +236,8 @@ def check_device_blocks_proves_real_plans_every_bar_and_every_cause() -> None:
     """`build_spans` makes ONE `plan_owner_schedule` call that both the spans and the carried schedule
     read, so only an INDEPENDENT re-derivation can catch wrong arguments in it (pre-break blocks, no
     migration, a literal solo register, a wrong piece length). `device_blocks` re-derives from
-    plan_break's own output, the break plan's migration, `solo_lead_role` and the plan's length, and
+    plan_break's own output, the break plan's migration, `solo_lead_part` and the preset's `owner_parts` on the
+    scored formation, and the plan's length, and
     asserts it equals the carried schedule turn for turn and every span's lead role bar for bar."""
     import yaml
     from common.constants_taxonomy import SHELVED_PRESETS

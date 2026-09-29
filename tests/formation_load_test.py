@@ -7,6 +7,7 @@ queries answer as the design says (the one body test; order only within a body).
 from __future__ import annotations
 
 import copy
+import re
 from pathlib import Path
 
 import pytest
@@ -131,3 +132,29 @@ def check_the_keyboard_orders_its_hands_and_the_trio_does_not() -> None:
     keyboard, trio = load_formation("keyboard_3_rh"), load_formation("trio_3")
     assert keyboard.order_pairs() == ((0, 1), (1, 2)) and keyboard.pair_class(0, 2) == PAIR_SHARED
     assert trio.order_pairs() == () and trio.pair_class(0, 1) == PAIR_DISTINCT and trio.foundation() == 2
+
+
+# ---- the owner selectors (nvoice_parts.md S4.1, K2): a texture preset names a part by selector ----------------
+
+def check_the_first_part_in_order_is_part_zero_whatever_the_foundation(tmp_path: Path) -> None:
+    """`first_in_order` is the formation's part order, never a runner or a register: part 0 on the fixture (whose
+    foundation is part 1) and on the trio (whose foundation is part 2)."""
+    fixture, trio = load_formation("fx", _write(tmp_path, _BASE)), load_formation("trio_3")
+    assert (fixture.first_in_order(), fixture.foundation()) == (0, 1)
+    assert (trio.first_in_order(), trio.foundation()) == (0, 2)
+
+
+@pytest.mark.parametrize("stem, first, foundation", [("keyboard_2", 0, 1), ("duo_2", 0, 1), ("keyboard_3_rh", 0, 2),
+                                                     ("trio_3", 0, 2)])
+def check_select_resolves_each_selector_on_the_formations_own_data(stem: str, first: int, foundation: int) -> None:
+    """Each selector names the part its query does: `first_in_order` the first part, `foundation` the one
+    foundation -- the expected indices written by hand from the formation files."""
+    f = load_formation(stem)
+    assert (f.select("first_in_order"), f.select("foundation")) == (first, foundation), stem
+
+
+@pytest.mark.parametrize("selector", ["upper", "soprano", "bass", "middle", "", "First_In_Order"])
+def check_select_refuses_a_selector_outside_the_closed_set(selector: str) -> None:
+    """A part NAME, a role and a near-miss spelling are not selectors: refused by name, never guessed."""
+    with pytest.raises(AssertionError, match=re.escape(f"owner selector {selector!r} is not one of")):
+        load_formation("keyboard_2").select(selector)

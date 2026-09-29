@@ -16,9 +16,9 @@ import pytest
 import yaml
 
 from common.constants import HULL_MIN_POPULATION
-from common.constants_texture import LAW_POPULATION_REFERENCE, TENURE_LAWS
+from common.constants_texture import LAW_POPULATION_REFERENCE, OWNER_SELECTORS, PRE_CADENCE_GATHERS, TENURE_LAWS
 from common.constants_two_voice_contract import TWO_VOICE_CONTRACTS, TWO_VOICE_CONTRACTS_BUILT
-from common.domain_texture_preset import TextureClock, TexturePreset
+from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from planner import texture_preset_load
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 
@@ -26,8 +26,18 @@ _NAME: str = "probe_2v"
 _FORM: str = "probe"
 _RULING: str = "operator ruling: under-floor rows accepted for this texture"
 _TOP_KEYS: frozenset[str] = frozenset(
-    {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "provenance"})
+    {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners", "pre_cadence_gather",
+     "provenance"})
+_OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
+
+
+def _owners() -> dict:
+    """The owner selectors every shipped N=2 preset states (nvoice_parts.md S4.1, K2): the first part leads
+    first, the foundation second; every device seats the first part but the migration, the foundation."""
+    return {"rotation": ["first_in_order", "foundation"], "pedal": "first_in_order", "develop": "first_in_order",
+            "spin": "first_in_order", "migration": "foundation"}
+
 
 def _preset(*, name: str = _NAME) -> dict:
     """A valid N=2 preset referencing its population's home (the shape every shipped preset has)."""
@@ -39,8 +49,16 @@ def _preset(*, name: str = _NAME) -> dict:
         "clock": {"law": "period_pair", "population": {"reference": "device_vocabulary"}},
         "devices": "base_recipes",
         "holders": "realize_companion_draw",
+        "owners": _owners(),
+        "pre_cadence_gather": "held_foundation",
         "provenance": "a synthetic fixture",
     }
+
+
+def _selectors() -> OwnerSelectors:
+    """The fixture's owner selectors as the domain type, for the checks that build a TexturePreset directly."""
+    return OwnerSelectors(rotation=("first_in_order", "foundation"), pedal="first_in_order",
+                          develop="first_in_order", spin="first_in_order", migration="foundation", source="probe")
 
 
 def _rows(count: int) -> list[float]:
@@ -77,6 +95,9 @@ def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
     assert preset.name == path.stem and preset.provenance
     assert preset.clock.population_reference == LAW_POPULATION_REFERENCE[preset.clock.law]
     assert preset.clock.population_rows == () and preset.clock.floor_exception is None
+    owners: OwnerSelectors = preset.owners
+    assert {*owners.rotation, owners.pedal, owners.develop, owners.spin, owners.migration} <= OWNER_SELECTORS
+    assert len(owners.rotation) >= 2 and preset.pre_cadence_gather in PRE_CADENCE_GATHERS, preset
 
 
 @pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
@@ -97,6 +118,26 @@ def check_the_base_fixture_loads(textures: Path) -> None:
     preset: TexturePreset = load_texture_preset(name=_NAME)
     assert (preset.voice_count, preset.clock.law, preset.clock.population_reference) == (
         2, "period_pair", "device_vocabulary")
+    assert (preset.owners.rotation, preset.owners.pedal, preset.owners.develop, preset.owners.spin,
+            preset.owners.migration) == (("first_in_order", "foundation"), "first_in_order", "first_in_order",
+                                         "first_in_order", "foundation"), preset.owners
+    assert preset.pre_cadence_gather == "held_foundation"
+
+
+def check_a_preset_that_gathers_nothing_loads(textures: Path) -> None:
+    """`none` is the other pre-cadence gather: a texture that never closes on the held foundation."""
+    raw: dict = _preset()
+    raw["pre_cadence_gather"] = "none"
+    _write(directory=textures, raw=raw)
+    assert load_texture_preset(name=_NAME).pre_cadence_gather == "none"
+
+
+def check_a_rotation_led_by_the_foundation_loads(textures: Path) -> None:
+    """The rotation's order is the preset's: the foundation may lead first, and the selectors keep that order."""
+    raw: dict = _preset()
+    raw["owners"]["rotation"] = ["foundation", "first_in_order"]
+    _write(directory=textures, raw=raw)
+    assert load_texture_preset(name=_NAME).owners.rotation == ("foundation", "first_in_order")
 
 
 def check_rows_at_the_floor_load_without_a_ruling(textures: Path) -> None:
@@ -156,6 +197,24 @@ def _set_clock(key: str, value: object) -> Callable[[dict], None]:
 def _drop_clock(key: str) -> Callable[[dict], None]:
     def mutate(raw: dict) -> None:
         del raw["clock"][key]
+    return mutate
+
+
+def _drop(key: str) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        del raw[key]
+    return mutate
+
+
+def _set_owner(key: str, value: object) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        raw["owners"][key] = value
+    return mutate
+
+
+def _drop_owner(key: str) -> Callable[[dict], None]:
+    def mutate(raw: dict) -> None:
+        del raw["owners"][key]
     return mutate
 
 
@@ -230,6 +289,34 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
      "`floor_exception` must be text, got True"),
     ("rows holding NaN", _population({"rows": _rows(HULL_MIN_POPULATION - 1) + [float("nan")]}), _NOT_NUMBERS),
     ("rows holding infinity", _population({"rows": _rows(HULL_MIN_POPULATION - 1) + [float("inf")]}), _NOT_NUMBERS),
+    # The owner selectors (nvoice_parts.md S4.1, K2): a closed key set, each value a selector over the formation's
+    # data, the rotation two or more distinct selectors.
+    ("missing owners", _drop("owners"),
+     f"keys {sorted(_TOP_KEYS - {'owners'})} != required {sorted(_TOP_KEYS)}"),
+    ("owners not a mapping", _set("owners", "first_in_order"), "owners: expected a mapping, got str"),
+    ("owners missing a device", _drop_owner("migration"),
+     f"owners: keys {sorted(_OWNER_KEYS - {'migration'})} != required {sorted(_OWNER_KEYS)}"),
+    ("owners extra key", _set_owner("gather", "foundation"),
+     f"owners: keys {sorted(_OWNER_KEYS | {'gather'})} != required {sorted(_OWNER_KEYS)}"),
+    ("unknown selector in the rotation", _set_owner("rotation", ["first_in_order", "upper"]),
+     f"owner selectors ['upper'] are not in {sorted(OWNER_SELECTORS)}"),
+    ("unknown selector for a device", _set_owner("pedal", "soprano"),
+     f"owner selectors ['soprano'] are not in {sorted(OWNER_SELECTORS)}"),
+    ("rotation of one entry", _set_owner("rotation", ["first_in_order"]),
+     "a rotation names two or more distinct selectors, got ['first_in_order']"),
+    ("rotation repeating a selector", _set_owner("rotation", ["foundation", "foundation"]),
+     "a rotation names two or more distinct selectors, got ['foundation', 'foundation']"),
+    ("rotation a bare string", _set_owner("rotation", "first_in_order"),
+     "`rotation` must be a list of owner selectors, got 'first_in_order'"),
+    ("rotation holding a number", _set_owner("rotation", ["first_in_order", 1]),
+     "`rotation` must be a list of owner selectors, got ['first_in_order', 1]"),
+    ("selector a number", _set_owner("spin", 0), "`spin` must be text, got 0"),
+    # Whether the texture closes on the held-foundation gather: a closed set, and text.
+    ("missing pre_cadence_gather", _drop("pre_cadence_gather"),
+     f"keys {sorted(_TOP_KEYS - {'pre_cadence_gather'})} != required {sorted(_TOP_KEYS)}"),
+    ("unknown pre_cadence_gather", _set("pre_cadence_gather", "held_dominant"),
+     f"pre_cadence_gather 'held_dominant' is not one of {sorted(PRE_CADENCE_GATHERS)}"),
+    ("pre_cadence_gather a bool", _set("pre_cadence_gather", False), "`pre_cadence_gather` must be text, got False"),
 ]
 
 
@@ -302,7 +389,8 @@ def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str)
                                        population_rows=(), floor_exception=None, source="probe")
     with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
         TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
-                      holders="realize_companion_draw", provenance="a synthetic fixture")
+                      holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
+                      provenance="a synthetic fixture")
 
 
 def check_preset_rejects_an_empty_name() -> None:
@@ -311,4 +399,5 @@ def check_preset_rejects_an_empty_name() -> None:
                                        population_rows=(), floor_exception=None, source="probe")
     with pytest.raises(AssertionError, match=re.escape("a preset names itself and states its provenance")):
         TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
-                      holders="realize_companion_draw", provenance="a synthetic fixture")
+                      holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
+                      provenance="a synthetic fixture")
