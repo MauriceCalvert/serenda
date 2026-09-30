@@ -20,14 +20,18 @@ from weave.weave_note import Placed
 from weave.weave_support import SupportShares, load_support_shares, support_order
 
 # A pure content-keyed memo of the deterministic sequence-model table (its O(cells^2) gate probe is
-# the search's hot path, recomputed identically per candidate). Keyed by the complex's own material,
-# so it never returns another complex's table (L025: memoisation, not state).
+# the search's hot path, recomputed identically per candidate). Keyed on the complex's own material
+# AND the seats the table reads -- the parts' order, their bands and centres (nvoice_parts.md S10.6
+# item 146) -- so it never returns another complex's table (L025: memoisation, not state). The orbit,
+# displacement and repair memos key on `certified_seating` because they read `certify_complex`'s
+# cleared bands; this table reads the real ones.
 _MODEL_MEMO: dict[tuple, list[Model]] = {}
 
 
 def _models(cx: WeaveComplex, copies: int) -> list[Model]:
     key: tuple = (cx.key, cx.metre, copies,
-                  tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
+                  tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines),
+                  cx.parts.order, tuple(sorted(cx.bands.items())), tuple(sorted(cx.centres.items())))
     if key not in _MODEL_MEMO:
         _MODEL_MEMO[key] = sequence_models(cx, copies=copies)
     return _MODEL_MEMO[key]
@@ -61,17 +65,21 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     restarting at the lane's floor (#0430). An empty ``last`` is the lowest-first order.
 
     WHICH voice supports is not fixed. Each copy offers the role in the mined preference order
-    (``weave_support.support_order`` over `support_role_identity`: treble 30.1 / inner 47.5 / bass
-    22.4), keyed by the copy's own half-bar position, so the hold ROTATES across the three voices
-    instead of the middle voice holding every copy of every episode (#0411)."""
+    over the three tessitura roles (``weave_support.support_order`` over `support_role_identity`,
+    ``weave_parts.TESSITURA_ROLES``: treble 30.1 / inner 47.5 / bass 22.4), each role taken by its
+    part in the vertical order (``WeaveParts.tessitura``), keyed by the copy's own half-bar
+    position, so the hold ROTATES across the three voices instead of the middle voice holding every
+    copy of every episode (#0411)."""
     n: int = len(cx.lines)
     assert n == 3, (
         f"episode weave built for the 3-voice certified primitive (2 weave + 1 dwell); {n}-voice "
         "folds in later (2-voice both-weave, 4-voice two-dwell per weave_example_b)")
     half: Fraction = Fraction(cx.metre[0], cx.metre[1]) / 2   # a copy's stride: a half-bar cell
     shares: SupportShares = load_support_shares()
+    role_parts: tuple[int, ...] = cx.parts.tessitura()   # the part taking each tessitura role
     orders: tuple[tuple[int, ...], ...] = tuple(
-        support_order(shares=shares, index=int(onset / half) + c) for c in range(copies))
+        tuple(role_parts[r] for r in support_order(shares=shares, index=int(onset / half) + c))
+        for c in range(copies))
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
             ordered: list[Model] = ordered_models(cx, copies, d)

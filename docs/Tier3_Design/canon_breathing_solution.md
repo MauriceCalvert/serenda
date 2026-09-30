@@ -274,7 +274,7 @@ the images inherit it a lag later, the invariant re-derives it.
 **Where the rest lives — the design decision (operator fork F1, recommendation below).** The pitch
 model has no rest. The honest representation is a per-note SOUNDING length beside the IOI:
 `WeaveLine.sounding: tuple[Fraction, ...] | None = None` (None = legato, today's meaning; else
-0 < sounding[i] ≤ durations[i]), carried by `sliced` / `transposed` / `inverted`. This is an additive
+0 < sounding[i] ≤ durations[i]), carried by `sliced` / `transposed` / `inverted` (`weave_line.transposed` deleted at the parts core's W, 2026-09-30: no caller). This is an additive
 optional field on the weaver's geometry — every existing caller passes nothing and is byte-unchanged
 (`canon_engine.md` §4.6's "nothing in `src/weave/` changes" was a statement about the weaver's
 behaviour, which this keeps). The alternative — a canon-private parallel structure keyed to line indices

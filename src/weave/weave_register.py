@@ -1,12 +1,14 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The register adapter: a resolved ``Scoring`` -> the weave's per-voice (compass, band, centre).
+"""The register adapter: a resolved ``Scoring`` -> the weave's per-part (compass, band, centre).
 
 The weave is a register CONSUMER (design nvoice_weave_realizer, weave_realizer_wiring S4.1): it
-reads register only as the three per-voice dicts on ``WeaveComplex`` (``compass``/``bands``/
-``centres``) consumed by ``seat_octave_for``. This module is the one seam that fills them from the
-resolved consort ``Scoring`` -- for the sinfonia, the stepped wind trio's instrument compasses,
-NOT a register authority (``src/weave/*`` imports neither ``arc_planner`` nor ``RegisterFrame``).
+reads register as the per-part dicts on ``WeaveComplex`` (``compass``/``bands``/``centres``; the
+``apex`` added by the weaver). This module is the one seam that fills them from the resolved
+consort ``Scoring`` -- for the sinfonia, the stepped wind trio's instrument compasses, NOT a
+register authority (``src/weave/*`` imports neither ``arc_planner`` nor ``RegisterFrame``) -- and
+``complex_from_scoring`` resolves the parts' vertical order (``weave_parts``) onto
+``WeaveComplex.parts``, which every side and stretto read takes.
 
 The accessor is a per-bar ``window(scoring, voice, bar)`` so a future per-bar ``RegisterFrame``
 (register_authority.md S4.4 render contract) drops in by editing this one function: today the
@@ -14,6 +16,7 @@ register is a fixed instrument compass, constant per bar; a frame would vary it 
 """
 from common.domain import GeneratedSubjectPair, Scoring
 from weave.weave_complex import Band, WeaveComplex, from_pair
+from weave.weave_parts import WeaveParts, weave_parts
 
 
 def window(*, scoring: Scoring, voice: int, bar: int) -> tuple[Band, Band, int]:
@@ -34,7 +37,7 @@ def register_dicts(
     *, scoring: Scoring, voices: tuple[int, ...],
 ) -> tuple[dict[int, Band], dict[int, Band], dict[int, int]]:
     """The bar-0 snapshot of ``window`` over ``voices`` as the three dicts ``from_pair`` takes.
-    Voice 0 is the top (treble) register position, matching ``Scoring`` and ``WeaveComplex``."""
+    The voices are PART indices; which is on top is ``weave_parts``'s."""
     compass: dict[int, Band] = {}
     bands: dict[int, Band] = {}
     centres: dict[int, int] = {}
@@ -53,8 +56,9 @@ def planned_apex(*, cx: WeaveComplex, register_apex: dict[int, int]) -> dict[int
 
 def complex_from_scoring(*, pair: GeneratedSubjectPair, scoring: Scoring) -> WeaveComplex:
     """Build the ``WeaveComplex`` for a cs2-bearing triple ``pair`` (design S8 dep-a) seated in
-    ``scoring``'s consort register (S4.1 adapter). The voice set is the scoring's assignment keys,
-    ascending (0 = top)."""
+    ``scoring``'s consort register (S4.1 adapter). The voices are the scoring's parts;
+    ``weave_parts`` places them top to bottom (``WeaveComplex.parts``)."""
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass, bands, centres = register_dicts(scoring=scoring, voices=voices)
-    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres)
+    parts: WeaveParts = weave_parts(scoring)
+    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts)

@@ -14,10 +14,13 @@ import pytest
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.scoring_builders import a_lines_scoring
+from tests.formed_scoring import formed
 from weave.weave_complex import WeaveComplex
+from weave.weave_parts import WeaveParts
 from weave.weave_register import complex_from_scoring, register_dicts, window
 
-# The sinfonia stepped wind trio (data/consorts/wind_trio.yaml), voice 0 = top.
+# The sinfonia stepped wind trio (data/consorts/wind_trio.yaml), part 0 = the flute, the top part in
+# trio_3's order.
 _TRIO: tuple[str, ...] = ("flute_concert", "recorder_bass", "bassoon")
 _VOICES: tuple[int, ...] = (0, 1, 2)
 
@@ -82,12 +85,14 @@ def check_window_rejects_negative_bar() -> None:
 
 
 def check_complex_builds_from_scoring() -> None:
-    """The from_pair wiring (S4.2): a cs2-bearing triple plus the trio scoring assembles a
-    ``WeaveComplex`` with the three named lines and the trio register plan."""
-    scoring = a_lines_scoring(stems=_TRIO)
+    """The from_pair wiring (S4.2): a cs2-bearing triple plus the trio scoring (carrying its formation,
+    trio_3, which the parts are read from) assembles a ``WeaveComplex`` with the three named lines, the
+    trio register plan and the trio's parts top to bottom (the foundation last)."""
+    scoring = formed(a_lines_scoring(stems=_TRIO), formation="trio_3")
     cx = complex_from_scoring(pair=_triple(), scoring=scoring)
     assert isinstance(cx, WeaveComplex)
     assert cx.roles == ("S", "CS1", "CS2"), cx.roles
     assert cx.key == "Am" and cx.metre == (4, 4), (cx.key, cx.metre)
     compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
     assert cx.compass == compass and cx.bands == bands and cx.centres == centres
+    assert cx.parts == WeaveParts(order=(0, 1, 2), first=0, foundation=2), cx.parts

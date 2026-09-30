@@ -7,18 +7,15 @@ transposed) line at a chosen octave and onset, with optional cadential ficta and
 subset (a breath that rests notes off the ends, leaving silence). Pitch is the L025
 ``diatonic_pos_to_midi`` path (natural minor; ficta is a post-hoc +/-1 colour, the corpus
 alteration pattern), so a level-0 placement is byte-identical to ``realise_statement_voices``.
-``place_stack`` seats a full-complex entry through ``theory.stack_seat`` (the certified geometry
-the demo renders); ``seat_octave_for`` is the deterministic register search (the prototype's
-``seat_line``).
+``seat_octave_for`` is the deterministic register search (the prototype's ``seat_line``).
 """
 from fractions import Fraction
 
 from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key)
-from theory.stack_seat import seat_triple
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_line import WeaveLine, transposed
+from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 
 Band = tuple[int, int]
@@ -131,7 +128,7 @@ def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, 
 
 
 def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> int:
-    """The register-plan seat for ``line`` in register position ``voice``: to the arc APEX when the
+    """The register-plan seat for ``line`` in part ``voice``: to the arc APEX when the
     complex carries one (weaver deployment), else nearest the tessitura centre (the tables' unbounded
     certification and the episode primitive)."""
     if cx.apex is not None:
@@ -145,23 +142,3 @@ def can_seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> bo
     """Whether ``line`` seats in ``voice`` -- inside the hard compass (apex path) or the soft band."""
     band: Band = cx.compass[voice] if cx.apex is not None else cx.bands[voice]
     return seatable(line=line, key=cx.key, level=level, band=band)
-
-
-def place_stack(
-    *, lines: tuple[WeaveLine, ...], order: tuple[int, ...], level: int, key: str,
-    metre: tuple[int, int], onset: Fraction, prov: str, roles: tuple[str, ...],
-) -> list[Placed]:
-    """A full-complex entry: the lines transposed ``level`` steps, seated in ``order`` (line ids
-    top-to-bottom) by the certified per-clef geometry ``seat_triple``, shifted to ``onset``.
-    ``roles[line_id]`` names each line so the measure can read the subject-bearer."""
-    tl: list[WeaveLine] = [transposed(lines[i], level) for i in range(len(lines))]
-    triple = [(list(t.degrees), list(t.durations), list(t.pitch_levels)) for t in tl]
-    notes = seat_triple(lines=triple, order=order, key=key, metre=metre)
-    out: list[Placed] = []
-    for note in notes:
-        line_id: int = order[note.voice]
-        out.append(Placed(
-            pitch=note.pitch, onset=note.onset + onset, duration=note.duration,
-            voice=note.voice, degree=note.degree, role=roles[line_id],
-            prov=f"{prov}/v{note.voice}:{roles[line_id]}@{level:+d}", local_key=key))
-    return out

@@ -125,7 +125,9 @@ Consequences the implementer must internalise:
   interval. If a line has a composed downward tenth (a `-7` step in `pitch_levels`), that tenth is
   in the material forever; no seat can compact it. (This is the source of the "muddy bass" pitfall
   in §9.)
-- **Diatonic transposition rotates degrees mod 7 and keeps the contour** (`weave_line.transposed`);
+- **Diatonic transposition rotates degrees mod 7 and keeps the contour** (the `level` a placement
+  takes, `weave_place.realize_line`; the standalone `weave_line.transposed` was deleted at the parts
+  core's W, 2026-09-30: no caller);
   **inversion negates every pitch-level and mirrors degrees about an axis** (`weave_line.inverted`);
   **a cell is a contiguous slice re-based to `pl=0`** (`weave_line.sliced`).
 
@@ -182,13 +184,18 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
     So the support role **rotates per copy**, apportioned from those three shares by the copy's own
     half-bar position (`weave_support.support_order`, a highest-averages sequence -- deterministic,
     no RNG, and interleaving, so no voice takes two consecutive postures while another is owed one).
+    The order is over the grammar's three tessitura ROLES (`weave_parts.TESSITURA_ROLES`: treble,
+    inner, bass), and each role is taken by its part in the vertical order (`WeaveParts.tessitura`),
+    since the parts core's W (2026-09-30, `nvoice_parts.md` S10.6 item 142); before it the role
+    index was read as the voice index (`weave_support._ROLE_BY_POSITION`, deleted).
     A copy offers the role down that order and takes the **first voice whose dwell is lawful and
     gate-clean**, exactly as `dwell_candidates` takes the first lawful tone: a candidate walk, not a
     sec 9.10 fallback, since the mined premise is that one voice supports while two weave and the
     shares RANK which. Two consequences:
     - `march_notes` refuses **strictly less often** than the fixed-role `episode_notes`: a copy the
-      middle voice cannot hold may still be held by an outer one, and the old (0, 2) pairing is
-      always among the three offered, so nothing previously placeable becomes unplaceable.
+      middle voice cannot hold may still be held by an outer one, and the old (0, 2) pairing (since
+      W, the top and bottom parts of `cx.parts.order`) is always among the three offered, so nothing
+      previously placeable becomes unplaceable.
     - A weaving voice must be able to **seat** the cell it is handed (`weave_place.seatable` at the
       pairing's own bands). On the rotating path an unseatable pairing is simply one the copy does
       not offer; on the fixed-role path it stays an ASSERT, because there a band too narrow for the
@@ -434,23 +441,52 @@ pitch_levels: tuple[int, ...]        # cumulative diatonic contour, pl[0] == 0
 name:         str                    # 'S', 'CS1', 'CS2', or a cell name like 'S[3:8]'
 ```
 Invariant (`__post_init__`): equal lengths, `pl[0]==0`, and `(degrees[i]-degrees[0]) % 7 == pl[i] % 7`.
-Operators: `transposed(line, level)`, `sliced(line, start, stop)`, `inverted(line, axis)`,
-`breathe_tail(line, delta)` (see §5).
+Operators: `sliced(line, start, stop)`, `inverted(line, axis)`, `breathe_tail(line, delta)` (see §5).
+(`transposed` deleted at the parts core's W, 2026-09-30: no caller.)
 
 **`WeaveComplex`** (`weave_complex.py`) — the material plus its register plan.
 ```
 lines:   tuple[WeaveLine, ...]       # line id 0 = S, rising id = a countersubject
 key:     str                         # 'Am', 'C', …  (uppercase root = major, +'m' = minor)
 metre:   tuple[int, int]             # (num, den)
-compass: dict[int, (int,int)]        # HARD per-voice MIDI range (the gate reads it)
-bands:   dict[int, (int,int)]        # SOFT per-voice seating window
-centres: dict[int, int]              # per-voice seating target (tessitura median)
-apex:    dict[int, int] | None       # per-voice dramaturgic APEX; None = seat to centre
+compass: dict[int, (int,int)]        # HARD per-part MIDI range (the gate reads it)
+bands:   dict[int, (int,int)]        # SOFT per-part seating window
+centres: dict[int, int]              # per-part seating target (tessitura median)
+parts:   WeaveParts                  # REQUIRED: the parts top to bottom, the first part, the foundation
+apex:    dict[int, int] | None       # per-part dramaturgic APEX; None = seat to centre
 ```
-`__post_init__` asserts ≥2 lines and equal `total` across lines. Register position 0 = top.
+`__post_init__` asserts ≥2 lines, equal `total` across lines, and that `parts` names exactly the
+complex's voices (its compass keys). **A voice key is a PART index** (= its track), and a *register
+position* in this document is that index: `parts.order` places the parts top to bottom, which is part
+order until T1 reads the drawn home windows, so on every shipped formation position 0 is still the top.
+Which part sounds above which, which lie between two others, and which lead and follow a stretto are
+read from `parts`, never from an index save the declared **home order** (`nvoice_parts.md` S10.6 item
+142; T1 converts it): part i holds line i, S over CS1 over CS2 top to bottom, the orientation the
+level, repair and displacement tables certify (§4.2, §4.3), identical to `parts.order` while that is
+part order. (Since the parts core's W, 2026-09-30, `nvoice_parts.md` S10.6 items 141-142; the
+sentence read "Register position 0 = top".)
 Built for the sinfonia by `weave_register.complex_from_scoring(pair, scoring)` (adapts a
-`GeneratedSubjectPair` + a resolved consort `Scoring`); the concrete `example_a()/b()/c()` literals are
-the demonstration complexes and the test fixtures.
+`GeneratedSubjectPair` + a resolved consort `Scoring`, its parts resolved by `weave_parts(scoring)`);
+the concrete `example_a()/b()/c()` literals are the demonstration complexes and the test fixtures, each
+stating its parts as data beside its register plan (there is no default).
+
+**`WeaveParts`** (`weave_parts.py`, frozen) — where the parts sit and what they do.
+```
+order:      tuple[int, ...]          # the parts top to bottom (common.imitative_parts.vertical_order)
+first:      int                      # the formation's first part (Formation.first_in_order)
+foundation: int                      # the formation's foundation (Formation.foundation)
+```
+`__post_init__` asserts ≥2 parts, none repeated, and `first` ≠ `foundation`, both in `order`. Reads:
+`above(upper, lower)`, `between(a, b)` (the parts strictly between two, top first), `others(part)` (top
+first) and `tessitura()` — the part taking each of `TESSITURA_ROLES = ("treble", "inner", "bass")`, the
+mined grammar's roles top to bottom (it asserts three parts: the mined roles name three tessituras).
+`weave_parts(scoring)` resolves it once per piece from the scoring's formation and refuses a scoring
+with none; a formation whose body order contradicts part order is refused by `vertical_order`, naming
+T1. The WHO reads (the stretto's lead and follower, §4.4) take the FUNCTIONS `foundation` and `first`;
+every WHERE read (above, below, between, the tessitura roles) takes `order`, save the declared home
+order (above; T1's). On every shipped formation
+`order` is the part order, `first` part 0 and `foundation` the last part, so each read equals the index
+read it replaced (`nvoice_parts.md` S10.6 items 141-142).
 
 **`Placed`** (`weave_note.py`) — the realizer's working note (pitch + provenance).
 ```
@@ -496,15 +532,19 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
   └─ grammar_rest_pass                   register-graded fragmentation (Step 4)
   └─ gate_faults @ cx.compass            final full-surface gate (refuse on any hard fault)
 
+parts:    weave_parts (WeaveParts, weave_parts, TESSITURA_ROLES — the parts top to bottom, the first
+          part and the foundation, resolved once by complex_from_scoring onto cx.parts; since W)
 keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid;
           station_at_key — the ENTRY's own key, which the exposition takes instead, sec 2.5)
 colour:   weave_alteration (sounded — the slot's raised_natural_pcs, through the one raise component)
 tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal-answer)
-          weave_displace (displacement) · weave_stretto (stretto) · weave_episode (sequence models)
+          weave_displace (displacement) · weave_stretto (stretto; stretto_parts — WHO leads, follows,
+          dwells, by function) · weave_episode (sequence models)
 deploy:   weave_march (copy_notes, episode_notes, march_notes — a model marched into notes, and WHO holds)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)
 keys:     weaver_key (level_for_key, entry_orders, entry_breaths)
-support:  weave_dwell (dwell_candidates, dwell_lane, support_side) · weave_support (support_order — WHICH voice holds)
+support:  weave_dwell (dwell_candidates, dwell_lane, support_side — its side by cx.parts)
+          weave_support (support_order — WHICH tessitura role holds; the march maps it onto its part)
           weave_note (last_pitches — each voice's reach into its own line)
 ```
 
@@ -532,6 +572,12 @@ reached it there (finding #0379).
 The compass and the apex are **not** in the key, and may not be: the band-clear removes them. Before
 #0379 the key was the material alone, so one process weaving the same lines under two consorts reused
 the first consort's answer.
+
+The **episode table** (§4.5) is the exception to the band-clear: it seats its cells in the complex's
+REAL bands and centres, so its memo (`weaver_episode._models`) keys on the material, key and metre AND
+the seats it reads — the parts' order and every part's band and centre (since the parts core's W,
+2026-09-30, `nvoice_parts.md` S10.6 item 146; before it the key held the material, key and metre only,
+so two scorings in one process would have shared one table).
 
 ### 4.1 Orbit — the register-permutation table
 
@@ -588,12 +634,25 @@ The dwell is part of the entry, not an afterthought: a delay whose inner voice h
 dwell *at that question*; the deployment adds the #0430 reach into the dwell voice's own line, which
 is strictly narrower, and a delay it excludes is simply not a stretto there (§2.4).
 
+Since the parts core's W (2026-09-30, `nvoice_parts.md` S10.6 items 140 and 142) the device is stated
+by FUNCTION, once, in `weave_stretto.stretto_parts(cx.parts)`: **the foundation leads, the first part
+follows, and the one part between them in the vertical order dwells** — on every shipped formation the
+same bass, treble and inner voice. The table and the deployment (`weaver_station.stretto_candidates`)
+both read it, where they used to state it twice on indices, `(2, 0, 1)` and `(n - 1, 0, n - 2)`;
+`stretto_parts` asserts exactly ONE part between the foundation and the first part (a three-part
+weave, §10). `stretto_notes` reads which subject sounds upper, and asserts that the dwell lies between
+the pair, from `cx.parts` (was the index comparison). Which parts a PLANNED stretto takes (the plan's
+`lead_voice`) is not read: that is T1's per-station role plan (item 140).
+
 ### 4.5 Sequence models — the episode table
 
 `weave_episode.sequence_models(cx, copies=3)` → the `(top cell, bottom cell, direction)` triples that
 march clean. `half_bar_cells(cx)` first extracts every contiguous cell of the complex whose duration is
 exactly half a bar (the beat-portable currency). Then for each ordered pair of cells from *different*
-lines, seat the top to the treble centre and the bottom to the bass centre, and march `copies` diatonic
+lines, seat the top cell in the top part's band and centre and the bottom cell in the bottom part's
+(`cx.parts.order[0]` and `cx.parts.order[-1]`: the treble and the bass on every shipped formation; by
+the vertical order since the parts core's W, 2026-09-30, `nvoice_parts.md` S10.6 item 142, where it
+read voices 0 and 2), and march `copies` diatonic
 copies stepping the `level` by `direction` each copy (`_march`); keep the pair+direction if the whole
 march gates clean under unbounded ranges. A complex typically admits 15–40 models per direction — the
 variety pool the episodes draw from.
@@ -748,7 +807,11 @@ within an octave of the previous dwell, nearest it first — and the FIRST copy'
 same way from that voice's own last sounding pitch on the surface in front of the chunk, #0430), each
 dwell gate-checked before it is kept. WHICH voice holds ROTATES per copy over the mined support shares
 (§2.4 *Who holds*, #0411): `march_candidates` builds one `support_order` per copy from the copy's
-half-bar position, and the copy takes the first voice in it that holds. A model some copy of which no
+half-bar position, each tessitura role mapped onto its part (`cx.parts.tessitura()`), and the copy
+takes the first part in it that holds. The other two parts weave, the higher in `cx.parts.order` on
+top (`cx.parts.others`), and `support_side` reads the holder's side of that pair from `cx.parts` (all
+by the vertical order since the parts core's W, 2026-09-30, `nvoice_parts.md` S10.6 item 142; before it
+by index, a lower index higher). A model some copy of which no
 voice can support at this chunk is **refused** (`march_notes` returns `None`) and `march_candidates`
 never yields it. `episode_notes` is the same copy loop with the roles GIVEN — the certification
 tables' and the demonstrations' path, unchanged.
@@ -852,13 +915,18 @@ block path's draw is byte-identical): it drops a committed row whose S/CS1/CS2 l
 in every voice, BEFORE the `seed % len(pool)` index, exactly as the `consort_admits` compass gate (#0345)
 drops a physically unplayable row. It reuses the deployed pieces — the resolved consort `Scoring`, the
 shared `arc_planner.voice_register_apex` (clamped by `planned_apex`), and `apex_perforations` — so the
-gate and the warning can never disagree. A **pinned** `subject_stem` bypasses the pool filter, so the
+gate and the warning can never disagree. Its compass, bands and centres come through the weave's own
+`weave_register.register_dicts` and its complex's parts through `weave_parts` since the parts core's W
+(2026-09-30, `nvoice_parts.md` S10.6 item 145); before it the gate restated the band-midpoint rule
+itself. A **pinned** `subject_stem` bypasses the pool filter, so the
 reference anchors (deliberate wide countersubjects) still deploy, warned.
 
 Then `weave_realise.realise_notes` runs **Step 4** — `grammar_rest_pass` (register-graded fragmentation:
 clip short rests off long tails, bass first, keeping only clips the gate accepts, until per-voice
 cell-length medians meet the mined targets — the rests are scheduled by the cell grammar, the gate only
-filters) — and the **final full-surface gate** at `cx.compass`, asserting zero hard faults (refuse, not
+filters; the targets are keyed by tessitura role and each part takes its role's by its place in
+`cx.parts.order`, the bottom part first, since the parts core's W, 2026-09-30, where they were keyed
+by index) — and the **final full-surface gate** at `cx.compass`, asserting zero hard faults (refuse, not
 clamp; L030). The result is the woven BODY as `common.domain.Note`s. The driver appends the cadence,
 humanises, and engraves downstream.
 
@@ -935,6 +1003,11 @@ within a piece. The geometry is `voice_count`-general in principle:
   fold (two dwell, or two independent weaving pairs — the Example-B texture) are the declared extension
   points. When implementing N≠3, the episode engine is what changes; the assembler, tables, seating and
   exposition are already general.
+- **Since the parts core's W** (2026-09-30, `nvoice_parts.md` S10.6 item 142) three more reads name the
+  three-part case by assert, because the facts they read do: the stretto's lead, follower and ONE dwell
+  between them (`stretto_parts`, §4.4), and the support rotation's and the rest pass's tessitura roles
+  (`WeaveParts.tessitura`: the mined grammar names three roles, so a weave of another part count has no
+  mined role for every part). Every woven piece weaves three today.
 
 The reference complexes cover the range: Example A (3-voice sinfonia grammar), Example C (asymmetric
 3-voice trio grammar — same operators, different mined grammar in, different genre out), Example B
@@ -1172,12 +1245,13 @@ weave_itinerary(cx, entries, body_bars)  weaver_search.py  the backtracking asse
 _assemble / _try / _clean_with / _next_chunk / _end / Unplaceable     weaver_search.py
 _demud / _register_planned(cx, plan)     weaver.py         de-mud; attach the apex
 _weave_body_substituting                 driver_weave.py   substitute-on-refuse (skips refused material)
-pair_material / from_pair                weave_complex.py  the pair fields the weave reads
+pair_material / from_pair                weave_complex.py  the pair fields the weave reads (from_pair takes parts)
+WeaveParts / weave_parts / TESSITURA_ROLES                 weave_parts.py    the parts: top to bottom, first, foundation (W)
 orbit / orbit_for_lead / admissible      weaver_tables.py  register-permutation table + Step-0
 transposition_levels / _answer_repair / tonal_answer_ficta / level_feasible / entry_notes   weave_entry.py
 displacements                            weave_displace.py the dovetail table
 certify_complex / certified_seating      weave_complex.py  the band-clear every table certifies under
-stretto_entries / stretto_notes          weave_stretto.py  self-overlap table
+stretto_entries / stretto_notes / stretto_parts            weave_stretto.py  self-overlap table; who leads, follows, dwells (W)
 half_bar_cells / sequence_models          weave_episode.py  the episode TABLE
 cell_seat / copy_notes / episode_notes / march_notes       weave_march.py    the DEPLOYMENT
 load_support_shares / support_order / SupportShares         weave_support.py  the mined support shares
@@ -1186,10 +1260,10 @@ exposition_candidates / _exp_step / _exp_breaths           weaver_exposition.py
 entry_candidates / statement_candidates / stretto_candidates / inversion_candidates / _seat_candidates   weaver_station.py
 level_for_key / entry_orders / entry_breaths               weaver_key.py
 realized_midis / realize_line / seat_octave_for / seat_to_apex / min_apex_excursion / seat / can_seat / seatable   weave_place.py
-breathe_tail / transposed / sliced / inverted              weave_line.py
-dwell_lane / support_side / dwell_candidates / dwell_note / degree_of   weave_dwell.py  the dwell law
+breathe_tail / sliced / inverted         weave_line.py
+dwell_lane / support_side(support, weave_voices, parts) / dwell_candidates / dwell_note / degree_of   weave_dwell.py  the dwell law
 Placed / to_notes / surface_sorted / last_pitches          weave_note.py   the working note + surface reads
-planned_apex / complex_from_scoring / window               weave_register.py
+planned_apex / complex_from_scoring / window / register_dicts   weave_register.py
 apex_perforations / Perforation          weave_register_check.py   the perforation diagnostic
 realise_notes / _warn_perforations       weave_realise.py  driver entry + Step 4 + final gate
 gate_faults                              weave_gate.py     the sole authority

@@ -10,6 +10,7 @@ from fractions import Fraction as F
 
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
+from weave.weave_parts import WeaveParts
 from weave.weave_place import min_apex_excursion
 from weave.weave_register_check import MIN_APEX_PERFORATION, apex_perforations
 
@@ -32,7 +33,8 @@ def _complex(apex_lo: int) -> tuple[WeaveComplex, dict[int, int]]:
     line cannot fit under the arch (span > apex - floor) while the compact one can."""
     compass = {0: (40, 90), 1: (40, 90)}
     cx = WeaveComplex(lines=(_compact(), _wide()), key="C", metre=(4, 4),
-                      compass=compass, bands=compass, centres={0: 60, 1: 60})
+                      compass=compass, bands=compass, centres={0: 60, 1: 60},
+                      parts=WeaveParts(order=(0, 1), first=0, foundation=1))
     return cx, {0: apex_lo, 1: apex_lo}
 
 

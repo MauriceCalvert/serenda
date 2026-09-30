@@ -337,7 +337,7 @@ mode:   tonal  -- p' is a staff position in the SHARED local key; accidentals ar
                   at the second or the sixth) is REFUSED at load (L021): no such canon is attested.
 ```
 
-`WeaveLine` already has `transposed(line, level)`, `inverted(line, axis)` and `sliced`; the map
+`WeaveLine` already has `transposed(line, level)` (`weave_line.transposed` deleted at the parts core's W, 2026-09-30: no caller), `inverted(line, axis)` and `sliced`; the map
 adds `time_scaled`, `reversed` and `delayed` (spec §3, `canon_map`). Composition of maps is a map, so a canon
 "per augmentationem contrario motu" is one map `{scale: 2, inversion: true, level: k}`.
 

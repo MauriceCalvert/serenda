@@ -71,7 +71,7 @@ Everything below §1 remains accurate as the settled design.
 (`tests/weave_realizer_test.py`):
 
 - **`weave_line.py`** -- `WeaveLine(degrees, durations, pitch_levels, name)` + `transposed(line,
-  level)` (rotate degrees mod 7) + `sliced(line, i0, i1)` (cell, pl re-based to 0). Correct.
+  level)` (rotate degrees mod 7; `weave_line.transposed` deleted at the parts core's W, 2026-09-30: no caller) + `sliced(line, i0, i1)` (cell, pl re-based to 0). Correct.
 - **`weave_note.py`** -- `Placed(pitch, onset, duration, voice, degree, role, prov)` +
   `to_notes(placed, key)` (-> `common.domain.Note`) + `surface_sorted` (asserts a voice is
   monophonic). Correct.
@@ -79,12 +79,17 @@ Everything below §1 remains accurate as the settled design.
   ficta, drop_head, drop_tail)`. **VERIFIED byte-identical** to
   `theory.harmony_realise.realise_statement_voices` (pitch parity test passes). This is the
   placement primitive the reproduction rides. Also `seat_octave_for` (seat search -- only for the
-  future derived path) and `place_stack` (seat_triple wrapper).
+  future derived path) and `place_stack` (seat_triple wrapper). (`place_stack` was deleted at the
+  parts core's W, 2026-09-30, `nvoice_parts.md` S10.6 item 143: it had no production caller, and its
+  one calibration check reads `theory.stack_seat.seat_triple` directly.)
 - **`weave_gate.py`** -- `gate_faults` / `is_clean` = `checker.piece_checker.check_piece` filtered
   to `PAIR_GATE_HARD_KINDS`. The authoritative gate (do not modify check_piece).
 - **`weave_complex.py`** -- `WeaveComplex(lines, key, metre, compass, bands, centres)` +
   `example_a()` (the Example-A literal complex, invariant-verified) + `from_pair(pair, ...)` (adapts
-  a dep-a `GeneratedSubjectPair` via `counterpoint.certify.triple_lines`).
+  a dep-a `GeneratedSubjectPair` via `counterpoint.certify.triple_lines`). (Since the parts core's W,
+  2026-09-30, `nvoice_parts.md` S10.6 item 141: the complex also carries a REQUIRED
+  `parts: WeaveParts`, which `from_pair` takes, and its voice keys are PART indices placed top to
+  bottom by `parts.order`, never ranked by the index itself.)
 
 The tables/search machinery (`weave_entry` transposition_levels / tonal_answer, `weave_episode`
 sequence_models / episode_notes, `weave_dwell`, `weave_cadence`, `weave_stretto`, `weave_rest_pass`,

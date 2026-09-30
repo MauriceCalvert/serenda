@@ -18,9 +18,14 @@ from fractions import Fraction
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_parts import TESSITURA_ROLES, WeaveParts
 
-# Mined cell-length medians in beats, register-graded (bass shortest) -- the fragmentation target.
-_TARGET_BEATS: dict[int, float] = {0: 6.75, 1: 5.75, 2: 2.75}
+# Mined cell-length medians in beats, register-graded (bass shortest) -- the fragmentation target,
+# keyed by the mined weave grammar's tessitura roles, top to bottom (`weave_parts.TESSITURA_ROLES`).
+_TARGET_BEATS: dict[str, float] = {"treble": 6.75, "inner": 5.75, "bass": 2.75}
+assert tuple(_TARGET_BEATS) == TESSITURA_ROLES, (
+    f"the rest pass's targets are keyed by the tessitura roles {TESSITURA_ROLES} top to bottom, "
+    f"got {tuple(_TARGET_BEATS)}")
 _CLIPS: tuple[Fraction, ...] = (Fraction(1, 8), Fraction(1, 16))
 _MIN_TAIL: Fraction = Fraction(1, 16)
 _BEAT: Fraction = Fraction(1, 4)
@@ -71,11 +76,18 @@ def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) ->
     return surface
 
 
+def _graded(parts: WeaveParts) -> tuple[tuple[int, Fraction], ...]:
+    """Each part with its cell-length target in whole notes, the BOTTOM part first: the part taking
+    each tessitura role in the vertical order (``WeaveParts.tessitura``, which refuses a weave of
+    another part count -- the targets name three roles)."""
+    return tuple((part, Fraction(int(round(_TARGET_BEATS[role] * 4)), 4) * _BEAT)
+                 for part, role in reversed(tuple(zip(parts.tessitura(), TESSITURA_ROLES))))
+
+
 def grammar_rest_pass(*, cx: WeaveComplex, placed: list[Placed]) -> list[Placed]:
     """Grade ``placed`` toward the mined register-graded cell lengths with clean, even breaths."""
     surface: list[Placed] = list(placed)
-    for voice in sorted(_TARGET_BEATS, reverse=True):  # bass (highest index) first
-        target_wn: Fraction = Fraction(int(round(_TARGET_BEATS[voice] * 4)), 4) * _BEAT
+    for voice, target_wn in _graded(cx.parts):  # the bottom part first
         for key in _division_keys(surface, voice, target_wn):
             surface = _clip(cx, surface, key)
     return surface_sorted(surface)

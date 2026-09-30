@@ -27,6 +27,7 @@ from checker.pair_scope import PAIR_DEFAULT
 # pytest collects check_* names.
 run_piece_check = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from common.constants import FULL_MIDI_RANGE
+from common.domain import Note
 from weave.weave_complex import example_a, example_b, example_c
 from weave.weave_entry import entry_notes, transposition_levels
 from weave.weave_episode import sequence_models
@@ -36,7 +37,7 @@ from weave.weave_example_b import example_b_woven
 from weave.weave_example_c import example_c_woven
 from weave.weave_frame import Clip, Frame, Statement, Tone, realize_frame, resolve_line
 from weave.weave_gate import gate_faults, is_clean
-from weave.weave_line import WeaveLine, inverted, sliced, transposed
+from weave.weave_line import WeaveLine, inverted, sliced
 from weave.weave_measure import measure
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, realized_midis, seat_octave_for
@@ -52,13 +53,6 @@ def _notes(placed):
 
 
 # --- line transport (technical: positive + negative) ------------------------------------
-
-def check_transposed_preserves_the_diatonic_invariant():
-    line = _CX.lines[0]
-    for level in (-3, -1, 2, 4):
-        moved = transposed(line, level)  # __post_init__ re-asserts the invariant, so this is the check
-        assert len(moved.degrees) == len(line.degrees)
-
 
 def check_sliced_rebases_pitch_levels_to_zero():
     cell = sliced(_CX.lines[0], 3, 8)
@@ -113,15 +107,19 @@ def check_gate_rejects_parallel_octaves():
 # --- tables (positive) ------------------------------------------------------------------
 
 def check_orbit_is_fully_clean_under_the_certified_seating():
-    # The calibration premise: under the certifier's per-clef stack seating every register
-    # ordering of the complex is counterpoint-clean (the complex is fully octave-invertible).
+    # The calibration premise: under the certifier's per-clef stack seating (theory.stack_seat,
+    # the certifier's own geometry) every register ordering of the complex is counterpoint-clean
+    # (the complex is fully octave-invertible). The notes are read in the surface's canonical order
+    # (onset, voice, pitch: weave_note.surface_sorted's).
     from itertools import permutations
-    from weave.weave_place import place_stack
+    from theory.stack_seat import seat_triple
+    triple = [(list(ln.degrees), list(ln.durations), list(ln.pitch_levels)) for ln in _CX.lines]
+
+    def stacked(order: tuple[int, ...]) -> list[Note]:
+        notes = seat_triple(lines=triple, order=order, key=_CX.key, metre=_CX.metre)
+        return sorted(notes, key=lambda n: (n.onset, n.voice, n.pitch))
     clean = [o for o in permutations((0, 1, 2))
-             if is_clean(notes=_notes(place_stack(lines=_CX.lines, order=o, level=0, key=_CX.key,
-                                                  metre=_CX.metre, onset=Fraction(0), prov="o",
-                                                  roles=_CX.roles)),
-                         metre=_CX.metre, compass=_UNBOUNDED)]
+             if is_clean(notes=stacked(o), metre=_CX.metre, compass=_UNBOUNDED)]
     assert len(clean) == 6
 
 

@@ -11,6 +11,7 @@ from fractions import Fraction as F
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
+from weave.weave_parts import WeaveParts
 from weave.weaver import _MUDDY_FLOOR_MIDI, _demud
 
 
@@ -21,7 +22,8 @@ def _cx(bass_ceiling: int = 69) -> WeaveComplex:
     return WeaveComplex(
         lines=(ln, ln), key="C", metre=(4, 4),
         compass={0: (48, 84), 2: (34, bass_ceiling)},
-        bands={0: (48, 84), 2: (34, bass_ceiling)}, centres={0: 66, 2: 51})
+        bands={0: (48, 84), 2: (34, bass_ceiling)}, centres={0: 66, 2: 51},
+        parts=WeaveParts(order=(0, 2), first=0, foundation=2))
 
 
 def _note(pitch: int, voice: int, degree: int) -> Placed:

@@ -60,7 +60,8 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, int, int], c
         lane=dwell_lane(band=cx.bands[v_sup],
                         apex=None if cx.apex is None else cx.apex[v_sup],
                         upper=hi[0].pitch, lower=lo[0].pitch,
-                        side=support_side(support=v_sup, weave_voices=(v_hi, v_lo))),
+                        side=support_side(support=v_sup, weave_voices=(v_hi, v_lo),
+                                          parts=cx.parts)),
         onset=base, duration=top.total, voice=v_sup, prov=f"{prov}.c{c}.dwell")
     return None if dwell is None else hi + lo + [dwell]
 
@@ -76,7 +77,8 @@ def episode_notes(
     the FIRST copy's dwell is drawn nearest the voice's own line and within an octave of it too,
     instead of at the lane's floor next to the lower voice (#0430); None where no surface precedes
     it. With ``exchange`` the two voices trade the top and bottom cells on alternate
-    copies (voice-exchange -- roles rotate continuously) while the register positions hold.
+    copies (voice-exchange -- roles rotate continuously) while each part keeps its place in the
+    vertical order (``cx.parts``).
     None when any copy holds no lawful dwell: the model is not certified at this chunk.
 
     This is the certification-table and demonstration path, where the roles are given. The COMPOSE
@@ -107,11 +109,12 @@ def march_notes(
     prov: str, last: dict[int, int],
 ) -> list[Placed] | None:
     """Realise ``len(orders)`` copies of ``model`` with the SUPPORT ROLE ROTATING (#0411): at copy
-    ``c`` the first register position in ``orders[c]`` -- the mined preference order from
-    ``weave_support.support_order`` -- whose dwell is lawful and gate-clean supports, and the other
-    two weave, higher position on top. The cells are always voice-exchanged on alternate copies, so
-    each voice cycles through the top cell, the bottom cell and the hold instead of one voice
-    holding for the whole piece.
+    ``c`` the first part in ``orders[c]`` -- the mined preference order from
+    ``weave_support.support_order``, its tessitura roles mapped onto the parts that take them
+    (``WeaveParts.tessitura``) -- whose dwell is lawful and gate-clean supports, and the other two
+    weave, the higher part (``cx.parts``) on top. The cells are always voice-exchanged on
+    alternate copies, so each voice cycles through the top cell, the bottom cell and the hold
+    instead of one voice holding for the whole piece.
 
     ``last`` is each voice's last sounding pitch on the surface in front of this chunk
     (``weave_note.last_pitches``): the dwell law's reach is measured from the SUPPORTING voice's own
@@ -130,7 +133,7 @@ def march_notes(
     for c, order in enumerate(orders):
         got: list[Placed] | None = None
         for v_sup in order:
-            v_hi, v_lo = [v for v in range(len(cx.lines)) if v != v_sup]
+            v_hi, v_lo = cx.parts.others(v_sup)
             got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, v_sup), c=c, onset=onset,
                         exchange=True, prev=prev.get(v_sup), surface=out, prov=prov)
             if got is not None:

@@ -18,9 +18,10 @@ narrows the RANDOM draw.
 
 Shares ONE definition with the deployed warning so the two can never disagree: it builds the
 SAME ``Scoring`` the driver resolves for the consort (``scoring_from_formation`` over the consort's
-formation binding, so a part on one keyboard hand scores as that hand), the SAME
-per-voice apex (``arc_planner.voice_register_apex`` clamped by ``weave_register.planned_apex``) and
-the SAME perforation reader (``apex_perforations``). Key-exact: the excursion is absolute-MIDI and
+formation binding, so a part on one keyboard hand scores as that hand), the SAME register
+(``weave_register.register_dicts``) and parts (``weave_parts``), the SAME per-voice apex
+(``arc_planner.voice_register_apex`` clamped by ``weave_register.planned_apex``) and the SAME
+perforation reader (``apex_perforations``). Key-exact: the excursion is absolute-MIDI and
 octave-grid dependent (a key shift is not a whole number of octaves), so the row is realised in the
 brief's HOME KEY -- the key ``weave_realise`` computes the warning in -- never a mode tonic.
 
@@ -37,7 +38,8 @@ from driver_scoring import scoring_from_formation
 from planner.arc_planner import voice_register_apex
 from weave.weave_complex import Band, WeaveComplex
 from weave.weave_line import WeaveLine
-from weave.weave_register import planned_apex
+from weave.weave_parts import WeaveParts, weave_parts
+from weave.weave_register import planned_apex, register_dicts
 from weave.weave_register_check import apex_perforations
 
 # The subject/counter-subject lines a row carries, as
@@ -54,21 +56,21 @@ _LINES: tuple[tuple[str, str, str, str], ...] = (
 @lru_cache(maxsize=None)
 def _register_frame(
     binding: FormationBinding,
-) -> tuple[dict[int, Band], dict[int, Band], dict[int, int], dict[int, int]]:
-    """The consort's per-voice ``(compass, bands, centres, register_apex)`` -- the register
-    plan the arch gate reads. Built from the SAME ``Scoring`` the driver resolves for this
-    binding and the SAME ``voice_register_apex`` the arc planner uses, so the gate's
-    apex equals the deployed apex. Memoised (the binding is frozen, hashable data): the pool
-    filter reads the same consort for every row of a draw."""
+) -> tuple[dict[int, Band], dict[int, Band], dict[int, int], dict[int, int], WeaveParts]:
+    """The consort's per-voice ``(compass, bands, centres, register_apex)`` and its ``parts`` --
+    the register plan the arch gate reads. Built from the SAME ``Scoring`` the driver resolves for
+    this binding: the register through ``weave_register.register_dicts`` (the one definition the
+    weave seats by), the parts through ``weave_parts``, and the SAME ``voice_register_apex`` the
+    arc planner uses, so the gate's apex equals the deployed apex. Memoised (the binding is frozen,
+    hashable data): the pool filter reads the same consort for every row of a draw."""
     scoring = scoring_from_formation(binding)
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
-    compass: dict[int, Band] = scoring.voice_compass()
-    bands: dict[int, Band] = scoring.voice_planning_band()
-    centres: dict[int, int] = {v: (bands[v][0] + bands[v][1]) // 2 for v in voices}
+    compass, bands, centres = register_dicts(scoring=scoring, voices=voices)
     register_apex: dict[int, int] = {
         v: voice_register_apex(scoring.assignments[v]) for v in voices
     }
-    return compass, bands, centres, register_apex
+    parts: WeaveParts = weave_parts(scoring)
+    return compass, bands, centres, register_apex, parts
 
 
 def _lines_of(row: dict) -> tuple[WeaveLine, ...]:
@@ -95,10 +97,10 @@ def register_admits(
     per-voice apex, and report every line whose best seat pokes above the apex in EVERY voice
     (``apex_perforations``) -- the arch-unplaceable lines a blind draw must skip."""
     assert binding.instruments, "register_admits needs a consort binding naming its voices"
-    compass, bands, centres, register_apex = _register_frame(binding)
+    compass, bands, centres, register_apex, parts = _register_frame(binding)
     cx = WeaveComplex(
         lines=_lines_of(row), key=key, metre=metre,
-        compass=compass, bands=bands, centres=centres,
+        compass=compass, bands=bands, centres=centres, parts=parts,
     )
     apex: dict[int, int] = planned_apex(cx=cx, register_apex=register_apex)
     return [

@@ -152,7 +152,7 @@ sounding: tuple[Fraction, ...] | None = None    # per-note sounding length; None
 ```
 
 - `__post_init__`: when present, `len(sounding) == len(durations)` and `0 < sounding[i] <= durations[i]`.
-- `sliced` / `transposed` / `inverted` carry the field; `total` is unchanged (IOIs).
+- `sliced` / `transposed` / `inverted` carry the field (`weave_line.transposed` deleted at the parts core's W, 2026-09-30: no caller); `total` is unchanged (IOIs).
 - Fixtures: a legato line round-trips with `sounding is None`; a slice of a sounding line keeps the
   slice's sounding values; a sounding longer than its duration refuses.
 
@@ -311,7 +311,7 @@ def cell_vocabulary(*, subject, extras=(), min_notes=2, run_cap=0,
 ```
 
 - `sequenced`: restatement `r ∈ 0..reps−1` of `cell` with every pitch level shifted by `−step·r` and the
-  degrees rotated to match (`weave_line.transposed`), durations and `sounding` kept, concatenated; name
+  degrees rotated to match (`weave_line.transposed`, since deleted at the parts core's W; the rotation a placement's `level` makes), durations and `sounding` kept, concatenated; name
   `f"{cell.name}~seq({-step:+d}x{reps})"`. Asserts `step >= 1`, `reps >= 2`.
 - `cell_vocabulary` appends, for every HEAD cell (slice `[0:k]`, `2 <= k <= 5` notes) and every
   `(step, reps)` in `sequences`, the sequenced line — after the run-cap filter on the concatenation.

@@ -22,13 +22,19 @@ assigned once in code.
 
 The rotation is a deterministic APPORTIONMENT, never a draw (L025: no RNG through the engraved
 music). `support_order` walks the highest-averages (D'Hondt) sequence of the mined shares: at step
-i the position taken is the one maximising `share / (already_taken + 1)`, which both reproduces the
-shares in the limit and interleaves them, so no voice takes two consecutive postures while another
+i the role taken is the one maximising `share / (already_taken + 1)`, which both reproduces the
+shares in the limit and interleaves them, so no role takes two consecutive postures while another
 is still owed one. The step index is the copy's own half-bar position on the surface, so the
 sequence is a pure function of WHERE a copy sits -- the same property `weaver_episode`'s
 position-seeded model walk already relies on.
 
-The order is a PREFERENCE, not an assignment: `weave_march.march_notes` takes the first voice in
+The mined roles are named by TESSITURA, and the shares are read and ranked in the one statement of
+them, `weave_parts.TESSITURA_ROLES` (treble, inner, bass, top to bottom), which
+`weave_rest_pass`'s cell-length targets are keyed by too. So `support_order` ranks ROLE indices,
+never parts: `weaver_episode.march_candidates` maps each role onto the part that takes it in the
+vertical order (`WeaveParts.tessitura`).
+
+The order is a PREFERENCE, not an assignment: `weave_march.march_notes` takes the first part in
 it whose dwell is lawful and gate-clean at that copy, exactly as `weave_dwell.dwell_candidates`
 takes the first lawful tone. That is a candidate walk, not a sec 9.10 fallback -- the mined premise
 is "one voice supports (holds or rests) while two weave", and which one is precisely what the
@@ -41,28 +47,25 @@ from pathlib import Path
 import yaml
 
 from common.constants import MINED_DIR
+from weave.weave_parts import TESSITURA_ROLES
 
 GRAMMAR_PATH: Path = MINED_DIR / "sinfonias" / "weave_grammar.yaml"
-
-# The mined roles are named by tessitura. A `WeaveComplex`'s register position 0 is the TOP voice
-# and a rising index is a lower one (`weave_complex.WeaveComplex`), so the three role names index
-# the three register positions in order -- the same mapping `weave_rest_pass._TARGET_BEATS` uses.
-_ROLE_BY_POSITION: tuple[str, ...] = ("treble", "inner", "bass")
 
 
 @dataclass(frozen=True)
 class SupportShares:
-    """The mined share of supporting postures each register position takes, position 0 (top)
-    first, and the corpus population it was measured over."""
+    """The mined share of supporting postures each tessitura role takes, in `TESSITURA_ROLES`
+    order, top to bottom, and the corpus population it was measured over."""
 
     share: tuple[float, ...]
     population: int
 
     def __post_init__(self) -> None:
-        assert len(self.share) == len(_ROLE_BY_POSITION), (
-            f"support shares cover the three register positions, got {self.share}")
+        assert len(self.share) == len(TESSITURA_ROLES), (
+            f"support shares cover the three tessitura roles, one share per role "
+            f"{TESSITURA_ROLES} top to bottom, got {self.share}")
         assert all(s > 0 for s in self.share), (
-            f"every position takes some support in Bach; a zero share cannot rotate: {self.share}")
+            f"every role takes some support in Bach; a zero share cannot rotate: {self.share}")
         assert self.population > 0, f"support shares need a corpus population, got {self.population}"
 
 
@@ -94,15 +97,15 @@ def load_support_shares(path: Path = GRAMMAR_PATH) -> SupportShares:
     assert isinstance(population, int), f"{path}: population must be an integer, got {population!r}"
     identity: object = weave.get("support_role_identity")
     return SupportShares(
-        share=tuple(_share_of(identity, role=role, source=path) for role in _ROLE_BY_POSITION),
+        share=tuple(_share_of(identity, role=role, source=path) for role in TESSITURA_ROLES),
         population=population)
 
 
 @lru_cache(maxsize=None)
 def _sequence(share: tuple[float, ...], count: int) -> tuple[int, ...]:
-    """The first ``count`` register positions of the highest-averages sequence over ``share``:
-    at each step the position maximising `share / (taken + 1)`, ties to the higher voice. Pure in
-    its arguments -- memoisation, not state (L025)."""
+    """The first ``count`` role indices of the highest-averages sequence over ``share``: at each
+    step the role maximising `share / (taken + 1)`, ties to the earlier role. Pure in its
+    arguments -- memoisation, not state (L025)."""
     taken: list[int] = [0] * len(share)
     out: list[int] = []
     for _step in range(count):
@@ -113,9 +116,10 @@ def _sequence(share: tuple[float, ...], count: int) -> tuple[int, ...]:
 
 
 def support_order(*, shares: SupportShares, index: int) -> tuple[int, ...]:
-    """The register positions a copy at step ``index`` offers the support role to, most-preferred
-    first: the apportioned position, then the rest by share descending (the order a copy falls back
-    through when the apportioned voice holds no lawful dwell there)."""
+    """The tessitura ROLE indices (into `TESSITURA_ROLES`) a copy at step ``index`` offers the
+    support role to, most preferred first: the apportioned role, then the rest by share descending
+    (the order a copy falls back through when the apportioned role's part holds no lawful dwell
+    there); the march maps each onto its part (`WeaveParts.tessitura`)."""
     assert index >= 0, f"a support step index counts from the start of the piece, got {index}"
     first: int = _sequence(shares.share, index + 1)[index]
     rest: list[int] = sorted((v for v in range(len(shares.share)) if v != first),

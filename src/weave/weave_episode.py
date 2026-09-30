@@ -23,7 +23,6 @@ from weave.weave_line import WeaveLine, sliced
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat_octave_for
 
-_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
 Model = tuple[WeaveLine, WeaveLine, int]  # (top cell, bottom cell, direction)
 
 
@@ -49,36 +48,48 @@ def half_bar_cells(cx: WeaveComplex) -> list[WeaveLine]:
     return cells
 
 
+def _outer_parts(cx: WeaveComplex) -> tuple[int, int]:
+    """The top and bottom parts in the vertical order (``cx.parts``): where the model's top and
+    bottom cells seat and sound."""
+    return cx.parts.order[0], cx.parts.order[-1]
+
+
 def _march(cx: WeaveComplex, top: WeaveLine, bot: WeaveLine, direction: int,
            copies: int, seat_top: int, seat_bot: int, onset: Fraction) -> list[Placed]:
+    top_part, bottom_part = _outer_parts(cx)
     stride: Fraction = top.total
     out: list[Placed] = []
     for c in range(copies):
         level: int = direction * c
         base: Fraction = onset + c * stride
-        out += realize_line(line=top, key=cx.key, seat_octave=seat_top, level=level, voice=0,
+        out += realize_line(line=top, key=cx.key, seat_octave=seat_top, level=level, voice=top_part,
                             onset=base, role=top.name, prov=f"seq.c{c}.top")
-        out += realize_line(line=bot, key=cx.key, seat_octave=seat_bot, level=level, voice=2,
-                            onset=base, role=bot.name, prov=f"seq.c{c}.bot")
+        out += realize_line(line=bot, key=cx.key, seat_octave=seat_bot, level=level,
+                            voice=bottom_part, onset=base, role=bot.name, prov=f"seq.c{c}.bot")
     return out
 
 
 def sequence_models(cx: WeaveComplex, copies: int = 3) -> list[Model]:
     """The (top cell, bottom cell, direction) triples that march clean over ``copies`` stepped
-    copies (unbounded ranges -- counterpoint only). Top seats to the treble centre, bottom to the
-    bass centre; the level steps each copy so the figure travels."""
+    copies (every part of the complex unbounded -- counterpoint only). The top cell seats in the top
+    part's band and centre, the bottom cell in the bottom part's (the parts' vertical order,
+    ``cx.parts``); the level steps each copy so the figure travels."""
+    top_part, bottom_part = _outer_parts(cx)
+    unbounded: dict[int, tuple[int, int]] = dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)
     cells: list[WeaveLine] = half_bar_cells(cx)
     out: list[Model] = []
     for top in cells:
         for bot in cells:
             if _base_name(top) == _base_name(bot):
                 continue
-            st: int = seat_octave_for(line=top, key=cx.key, level=0, band=cx.bands[0], centre=cx.centres[0])
-            sb: int = seat_octave_for(line=bot, key=cx.key, level=0, band=cx.bands[2], centre=cx.centres[2])
+            st: int = seat_octave_for(line=top, key=cx.key, level=0, band=cx.bands[top_part],
+                                      centre=cx.centres[top_part])
+            sb: int = seat_octave_for(line=bot, key=cx.key, level=0, band=cx.bands[bottom_part],
+                                      centre=cx.centres[bottom_part])
             for direction in (-1, 1):
                 placed = _march(cx, top, bot, direction, copies, st, sb, Fraction(0))
                 if not gate_faults(notes=to_notes(surface_sorted(placed), cx.key),
-                                   metre=cx.metre, compass=_UNBOUNDED):
+                                   metre=cx.metre, compass=unbounded):
                     out.append((top, bot, direction))
     return out
 

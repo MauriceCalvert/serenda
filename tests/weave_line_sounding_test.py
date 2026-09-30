@@ -2,7 +2,7 @@
 
 `durations` is the inter-onset interval, so a line carrying only it can never rest. `sounding` is
 how long each note is HELD; the difference is silence. These fixtures pin what must travel with it
-(the slice, the transpositions, the generator, the image mint, the link note) and what must refuse.
+(the slice, the inversion, the generator, the image mint, the link note) and what must refuse.
 """
 
 from fractions import Fraction
@@ -16,7 +16,7 @@ from canon.canon_solution import CanonSolution
 from canon.canon_span_domain import linked
 from common.domain_canon import CanonSpec, GeneratorSpec, TimeStructure, TransportMap, VoiceSpec
 from common.domain_canon import SolverWeights
-from weave.weave_line import WeaveLine, inverted, sliced, transposed
+from weave.weave_line import WeaveLine, inverted, sliced
 from weave.weave_note import to_notes
 
 _Q = Fraction(1, 4)
@@ -53,9 +53,8 @@ def check_a_slice_keeps_its_own_sounding_values() -> None:
     assert cell.durations == (_Q, _Q)
 
 
-def check_the_transports_carry_the_sounding() -> None:
+def check_the_inversion_carries_the_sounding() -> None:
     line = _breathing()
-    assert transposed(line, 2).sounding == line.sounding
     assert inverted(line, 1).sounding == line.sounding
 
 

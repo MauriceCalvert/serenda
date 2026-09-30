@@ -31,7 +31,8 @@ def sequenced(*, cell: WeaveLine, step: int, reps: int) -> WeaveLine:
 
     Rhythm (and the breath a note may take, Stage A2) is kept verbatim: a sequence restates the
     motif, it does not re-time it. The degrees follow the shifted pitch levels from the cell's own
-    opening degree, which is exactly what `weave_line.transposed` computes for the same shift."""
+    opening degree: the degree rotation a placement's `level` makes (`weave_place.realize_line`) for the
+    same shift (the standalone `weave_line.transposed` it used to cite was deleted at the parts core's W)."""
     assert step >= 1, f"a sequence descends by at least one diatonic step, got step={step}"
     assert reps >= 2, f"a sequence is at least two statements, got reps={reps}"
     levels: tuple[int, ...] = tuple(

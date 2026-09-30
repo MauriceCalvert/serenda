@@ -12,6 +12,7 @@ import driver_weave
 from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair, Note, SubjectZones
 from weave.weave_complex import from_pair, pair_material
+from weave.weave_parts import WeaveParts
 
 _METRE: tuple[int, int] = (4, 4)
 
@@ -63,7 +64,8 @@ def check_from_pair_builds_the_complex_from_the_material() -> None:
     pair = _triple()
     lines, key, metre = pair_material(pair)
     band = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
-    cx = from_pair(pair=pair, compass=band, bands=band, centres={0: 72, 1: 60, 2: 48})
+    cx = from_pair(pair=pair, compass=band, bands=band, centres={0: 72, 1: 60, 2: 48},
+                   parts=WeaveParts(order=(0, 1, 2), first=0, foundation=2))
     assert [(ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines] == list(lines)
     assert (cx.key, cx.metre) == (key, metre)
 

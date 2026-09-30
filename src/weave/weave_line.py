@@ -5,8 +5,9 @@
 A weave line is the register-free material the realizer transports: 1-based scale degrees,
 whole-note-unit durations, and cumulative diatonic pitch-levels (pl[0] = 0, the octave-unwrapped
 contour). It is exactly the (degrees, durations, pitch_levels) triple the cs2 source and
-``theory.harmony_realise`` already speak, wrapped so the transport operators -- diatonic
-transposition and cell slicing -- have a typed home. Placement into pitch is ``weave_place`` (via
+``theory.harmony_realise`` already speak, wrapped so the transport operators -- cell slicing and
+diatonic inversion -- have a typed home (a transposition level is applied at placement, never as
+a line). Placement into pitch is ``weave_place`` (via
 the L025 ``diatonic_pos_to_midi`` path); this module never touches MIDI.
 """
 from dataclasses import dataclass
@@ -49,14 +50,6 @@ class WeaveLine:
     @property
     def total(self) -> Fraction:
         return sum(self.durations, Fraction(0))
-
-
-def transposed(line: WeaveLine, level: int) -> WeaveLine:
-    """The line moved ``level`` diatonic steps: degrees rotate mod 7, the contour is kept (the
-    register is chosen at placement). ``level`` 0 returns an equal line under a new name."""
-    degrees: tuple[int, ...] = tuple(((d - 1 + level) % 7) + 1 for d in line.degrees)
-    return WeaveLine(degrees, line.durations, line.pitch_levels, f"{line.name}@{level:+d}",
-                     line.sounding)
 
 
 def sliced(line: WeaveLine, start: int, stop: int) -> WeaveLine:

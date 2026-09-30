@@ -106,6 +106,6 @@ def check_a_grammar_missing_its_population_is_refused(tmp_path: Path) -> None:
             "weave:\n  support_role_identity: {treble: 30.1, inner: 47.5, bass: 22.4}\n"))
 
 
-def check_a_share_set_that_does_not_cover_every_position_is_refused() -> None:
-    with pytest.raises(AssertionError, match="three register positions"):
+def check_a_share_set_that_does_not_cover_every_role_is_refused() -> None:
+    with pytest.raises(AssertionError, match="three tessitura roles"):
         SupportShares(share=(50.0, 50.0), population=15)

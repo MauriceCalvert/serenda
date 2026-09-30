@@ -82,12 +82,15 @@ def check_a_lane_with_no_room_on_its_own_side_is_empty() -> None:
     assert dwell_candidates(key="C", lane=above, harmony=[80, 57], prev=None) == []
 
 
-def check_the_support_side_follows_the_register_positions() -> None:
-    assert support_side(support=0, weave_voices=(1, 2)) == "above"
-    assert support_side(support=1, weave_voices=(0, 2)) == "between"
-    assert support_side(support=2, weave_voices=(0, 1)) == "below"
-    with pytest.raises(AssertionError):   # REJECT: a voice cannot both weave and support
-        support_side(support=1, weave_voices=(1, 2))
+def check_the_support_side_on_example_a_parts() -> None:
+    # Example A's parts are in part order (part 0 on top); a bottom-first order is
+    # tests/weave_support_parts_test.py's.
+    parts = example_a().parts
+    assert support_side(support=0, weave_voices=(1, 2), parts=parts) == "above"
+    assert support_side(support=1, weave_voices=(0, 2), parts=parts) == "between"
+    assert support_side(support=2, weave_voices=(0, 1), parts=parts) == "below"
+    with pytest.raises(AssertionError, match="cannot also be weaving"):   # REJECT: weave and support
+        support_side(support=1, weave_voices=(1, 2), parts=parts)
 
 
 def check_no_dwell_rises_above_the_upper_weaving_voice() -> None:
@@ -254,7 +257,8 @@ def check_a_march_rotates_the_support_and_holds_it_on_its_own_side() -> None:
                        if p.voice != d.voice and p.onset == d.onset), reverse=True)
         side = support_side(support=d.voice,
                             weave_voices=tuple(p.voice for p in block
-                                               if p.voice != d.voice and p.onset == d.onset))
+                                               if p.voice != d.voice and p.onset == d.onset),
+                            parts=cx.parts)
         expected = {"above": d.pitch >= pair[0], "between": pair[1] <= d.pitch <= pair[0],
                     "below": d.pitch <= pair[1]}
         assert expected[side], (d.prov, side, d.pitch, pair)
@@ -278,6 +282,6 @@ def check_a_stretto_with_no_lawful_dwell_is_refused_and_untabled() -> None:
 
 
 def check_a_stretto_dwell_voice_outside_the_pair_is_rejected() -> None:
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="in the vertical order"):
         stretto_notes(cx=example_a(), delta=Fraction(1, 2), lead_voice=2, follow_voice=1,
                       dwell_voice=0, level=0, onset=Fraction(0), prov="st")

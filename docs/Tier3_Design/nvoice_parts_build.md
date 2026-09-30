@@ -280,7 +280,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   100 bars; the BWV 1039/2 hard check passes. Q1: exactly the three predicted CS pieces moved (`.trace` and logs only).
   Decisions: design S10.6 items 107-116. **K9 is complete. Next: K10.**
 
-### K10 Imitative path by part, restated · W Weave by part, restated
+### K10 Imitative path by part, restated
 - **K10 decided before building (design S10.6 items 117-131; site map `wf_9ae7d8ad-e67`, 4 mappers + a critic):**
   the owner-turn EMISSION, its causes, item 39's mix precedence, the report tool's imitative proof and the
   `assert_voice_coverage` fold MOVE TO T1 (no consumer before it; the fold would weaken a hard check); K10 keeps
@@ -311,7 +311,6 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   chromatic probe; Q1 1622 files identical (performed pass, exit lines identical) before and after the strip;
   the declared A7 plan-level difference did not occur; 171 targeted test files green. Decisions: design S10.6
   items 117-131. **K10 is complete. Next: K11** (the periodic Form by part: tests only).
-- **W tests:** the weave's tests (`weave_*_test.py`); the rest pass's targets by part.
 
 ### K11 The periodic Form by part, restated (the dances, shelved)
 - **K11 decided before building (design S10.6 items 132-139; site map `wf_396dcec7-065`, 4 mappers + a critic):**
@@ -350,6 +349,68 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   lawcheck clean; targeted tests green. `_emit_gait_bars` 16 -> 14 parameters. **K11 is complete. Next: W** (the
   weave by part).
 
+### W The weave by part, restated (the sinfonia; the woven path)
+- **W decided before building (design S10.6 items 140-147; site map read inline, no agent, under his 2026-09-30
+  ruling "parallelise means parallelise cpu"):** the owner-turn half of the W row (station leads emitting owner
+  turns; the stretto's parts read from the schedule) MOVES TO T1 -- the woven plan has no owner schedule before
+  T1 (item 117), and reading the planned stretto lead would move published 010, whose bar-20 stretto is planned on
+  part 1 but has always sounded on the foundation and the first part over part 1's dwell (reported to him). What W
+  keeps: ONE parts resolver, `weave/weave_parts.py` (`WeaveParts(order, first, foundation)`, `weave_parts(scoring)`
+  over `imitative_parts.vertical_order`), carried as the REQUIRED `WeaveComplex.parts`; the stretto's parts by
+  function in one rule for the station and the probe (`weave_stretto.stretto_parts`: the foundation leads, the
+  first part follows, the part between them dwells); every side (`support_side`, the march's pair, the stretto's
+  upper subject), the episode table's two seats, the support rotation's tessitura roles
+  (`weave_parts.TESSITURA_ROLES`) and the rest pass's targets by the parts' vertical order; the test-only
+  `place_stack` deleted (S75); the arch gate routed through `weave_register.register_dicts` (§3.4's K1 promise, never
+  built); the episode-model memo keyed on the seats it reads (a latent #0379-class defect, fixed). The gather seats
+  (S48) and the home group (S74) are T1's: no woven formation draws homes or groups before it. Not converted: the
+  reads of `range(n)` as the SET of parts (the orbit's permutations, the displacement table's voice loop, the band-clear),
+  `weave_plan.compose_example_a`'s authored roles and `weave_measure_roles`; and one kept REGISTER read, the home order (part i holds
+  line i, the orientation the level, repair and displacement tables certify), identical while the order is part order,
+  T1's (item 142).
+- **Gate:** the `# W-WITNESS` sites (each conditional on the dense parts, so the new tests with a past-the-resolver
+  `WeaveParts` run beside them; unconditional at the seam, `weave_register.complex_from_scoring`, and at the arch
+  gate): the station's and the probe's stretto parts, `stretto_notes`' upper subject and dwell-between assert, the
+  episode table's two seats, `support_side`, the march's weaving pair, the support rotation's parts and the rest
+  pass's targets; `weave_parts` and `stretto_parts` carry none (K11's lesson). The witnessed smoke: the weave's
+  tests (`tests/weave_*_test.py`, `tests/weaver_search_test.py`, `tests/driver_weave_test.py`,
+  `tests/subject_source_register_admits_test.py`); `weave_parts`' own
+  tests (trio_3 and obbligato_1 consorts; `formed_scoring.with_foundation`; must-reject: no formation,
+  `with_bodies_reversed`, a complex whose parts are not its voices); the pure site rules (`stretto_parts`,
+  `support_side`, the rest pass's targets, the march's pair) on a `WeaveParts` ordered bottom part first. PLUS one
+  Q1 read (all sets, performed pass; X's sinfonia, 010 and the two CS sinfonias are the woven pieces) with the plan
+  mirror and the chromatic probe beside it, predicted identical. Working notes: `output/nvoice_parts/w/`
+  (`prediction.md`, `spec.md`).
+- **W as built (2026-09-30):** as decided (items 140-147), with his two rulings mid-stage (items 148-149: the
+  WS stage for 010's stretto mix; more agents in this lane). Site map read inline; ONE spec reviewer
+  (`wf_e5e2df9a-531`: 3 material -- two witnesses compared a tuple with a list and would have refused every woven
+  compose, `transposed` left imported, the T1 row lacking W's handoff -- and 8 minor, all folded into spec v2);
+  built by three parallel code writers and a docs writer on disjoint files (`wf_e4ec112e-7e2`); the built diff
+  reviewed (`wf_8ebccad2-29c`: 3 material -- the kept home order undeclared, the wiring spec's invariant
+  contradicting its own correction, four converted sites untested on an out-of-order `WeaveParts` -- and 11 minor,
+  all folded by two writers, `wf_51e55004-900`, and the session: `tests/weave_site_parts_test.py` proves each site
+  reads the order; `weave_line.transposed`, left with no caller by `place_stack`'s deletion, deleted too). Master
+  moved once before the build (`5951f3389`, no Q1 file moved); baselines on `18a3f9824`. Witness: 12 lines at 10
+  sites, 0 firings over 18 weave test files (170 passed) and the Q1 compose. Q1 1633 identical + 3 files differing
+  only by the checkout path inside 007's pre-existing refusal (exit lines identical), then 1636 of 1636 identical
+  after the strip and again after the review's fixes; the published reads unchanged (010 IDENTICAL); the plan
+  mirror and the chromatic probe identical; pyflakes 0 new; the deleted-name grep empty; M008 within caps
+  (`weave_place` 80 -> 71); lawcheck `--new-only` clean; targeted tests 40 files, 550 passed. Master moved again before the commit (`84b1672fe`, the entry seam, no shared file): the tree was patch-rebased and the before/after Q1 re-taken side by side there (1633 identical + the same 3 path-only files; mirror, probe and published reads identical; targeted tests 550 passed). **W is complete.
+  Next: WS** (010's stretto mix), then K12.
+
+### WS The stretto's sounding parts in the mix (his ruling 2026-09-30: "Fix mix after W")
+- **Why:** published 010's bar-20 stretto sounds on the bassoon (lead) and the flute (answer) over the bass
+  recorder's one held note, but its plan names the bass recorder as the entry's lead, and the mix reads the plan
+  (`lead_timeline`, `entry_lead_intervals`): the recorder stays forward and the two parts stating the subject are
+  ducked (design S10.6 items 140, 148).
+- **What:** designed at WS's start. The weave decides at placement whether a planned stretto deploys (on
+  `weave_stretto.stretto_parts`) or substitutes a statement (on the planned lead), so the plan alone cannot name the
+  sounding parts; the mix must read what the weave realised. Notes unchanged.
+- **Gate:** Q1 all sets, performed pass: every `.note` identical; 010's `.human.mid` mix and its stretto `.trace`
+  line are the DECLARED moves (plus any other woven piece whose realised stretto parts differ from its planned lead,
+  named in the prediction). Bob cannot read a mix: the render goes to him in the audition folder (asynchronous
+  veto). Republishing 010 is his call.
+
 ### K12 Close-out
 - **Tests:** the lint over `src/` with an empty allow-list; the swap test and its must-reject fixture (a literal
   apex), the keyboards exempt by name; the kept tools re-pointed off `voice_layout`'s rank API (a tools-side rank
@@ -376,7 +437,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   constraints, the per-station role plan, the woven homes' draw before the subject draw and the arch gate's
   two-end rule, the `PresenceRest`); its dark census over trio seeds 1-24 comes before any trio compose. T1 also
   builds design §5.4's two plan-versus-surface checker kinds, `unmarked_handoff` and `part_never_leads`, with the
-  planned marks and the `turns.every_part: hard` policy they read (moved from K9, design §10.6 item 102). **KB3**
+  planned marks and the `turns.every_part: hard` policy they read (moved from K9, design §10.6 item 102). From W
+  (items 140, 144): the station leads' owner turns; a stretto's lead, follower and dwell from the per-station role
+  plan, so a planned stretto led by a part other than the foundation is realised on its planned parts (a ruled
+  move, the one named exception to T1's revert clause: published 010's bar 20 at W's reading); S48's gather seats
+  and S74's home group with the drawn homes. **KB3**
   writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
   `keyboard_3.yaml`. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
   at its strict 79, preregistration and topic) before promoting `keyboard_4v`.

@@ -102,7 +102,9 @@ grid on the woven path; (7) the repro, the finding, the docs.
 reach `plan.entries`, `plan.episodes`, `plan.harmonic_grid`); S0's tools; the corpus frozen. W4
 landed or not (§7 is independent).
 
-**Depends on:** `weave.weaver_key`, `weave.weave_place` (80/80: NO statement added; a new sibling),
+**Depends on:** `weave.weaver_key`, `weave.weave_place` (80/80: NO statement added; a new sibling.
+[2026-09-30: below the cap since the parts core's W deleted `place_stack`, `nvoice_parts.md` S10.6
+item 143; re-measure before relying on the headroom.]),
 `weave.weave_note`, `weave.weaver_search` (75/80), `weave.weaver_station`, `weave.weaver_exposition`,
 `weave.weaver_episode`, `weave.weave_episode`, `weave.weave_entry` (`entry_notes` — the minting site
 of statements and inversions), `weave.weave_stretto` (`stretto_notes` — the minting site of
@@ -128,7 +130,10 @@ the mined data reader; the four measurements; the E008 doc fix; the repro; tests
   plan field; it is filed as its own finding from W8's numbers, not built.
 - The stretto voice rule (`stretto_candidates` fixes bass-leads/treble-follows/inner-dwells
   regardless of `entry.lead_voice`): the reference's choice; changing it is an ear question, named
-  in the finding.
+  in the finding. [2026-09-30, the parts core's W: the rule is stated once, by FUNCTION,
+  `weave_stretto.stretto_parts` — the foundation leads, the first part follows, the part between
+  them in the vertical order dwells — no longer on indices; still regardless of `entry.lead_voice`,
+  which is T1's per-station role plan (`nvoice_parts.md` S10.6 items 140, 142, 148).]
 - The weave's register (a consumer; W5 and the register campaign).
 - The checker's 3-voice rules (`nvoice_checker_rules.md`, spec-only).
 - The close (the shared appended close, design point 6).
@@ -158,8 +163,11 @@ through; both new fields on `BeatCensus`, must-rejects on a 3-voice authored bar
   per-role cell-length medians, `chop.cell_length_beats`) and `reach_semitones: int` (the `dwell:`
   section); it REFUSES a file lacking `chop`, `rest_grammar` or `dwell`, naming the regenerate lines.
   `weave_rest_pass._TARGET_BEATS` and `weave_dwell._REACH_SEMITONES` become reads of it (the index's
-  "thresholds are data" clause). The slice name is an argument of the tools and a constant of the
-  sinfonia's genre YAML (`weave_grammar: sinfonias`, registered in `brief_keys.py`), never a python
+  "thresholds are data" clause). [2026-09-30, the parts core's W: `_TARGET_BEATS` is keyed by the
+  tessitura ROLE (`weave_parts.TESSITURA_ROLES`: treble, inner, bass, the file's own keys), and each
+  part takes its role's target by its place in the vertical order (`WeaveParts.tessitura`), so
+  `target_beats` is keyed by role, not by voice index (`nvoice_parts.md` S10.6 item 142).] The
+  slice name is an argument of the tools and a constant of the sinfonia's genre YAML (`weave_grammar: sinfonias`, registered in `brief_keys.py`), never a python
   literal (M010).
 
 The numbers into the campaign doc §3 (a new item 12: the sinfonias' departures, run lengths,
@@ -189,7 +197,8 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
     interval); the KEY is the slot's."""
 ```
 - `Placed` gains `local_key: str = ""` (a DEFAULT: `Placed` is frozen with no defaults and four
-  constructor sites — `realize_line`, `place_stack`, `dwell_note`, `weave_frame._tone_placed` — and
+  constructor sites — `realize_line`, `place_stack` (deleted at the parts core's W, 2026-09-30,
+  `nvoice_parts.md` S10.6 item 143), `dwell_note`, `weave_frame._tone_placed` — and
   §12 forbids a statement in `weave_place.py`; a keyword added to an existing multi-line `Placed(...)`
   call is not a statement, and the E008 carve-out compares the `Note` surface, not `Placed`);
   `weave_note.to_notes(placed, key)` stamps `placed.local_key or key` (the `key` parameter is then

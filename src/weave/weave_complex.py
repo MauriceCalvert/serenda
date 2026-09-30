@@ -2,9 +2,9 @@
 
 """The weave complex -- the realizer's input -- with the Example-A literal and a cs2-source adapter.
 
-A ``WeaveComplex`` bundles the certified lines with their register plan (per-register-position
-hard compass, soft seating band, seating centre). ``certify_complex`` is the band-cleared,
-apex-cleared reading of it every certified TABLE is built on, and ``certified_seating`` is what
+A ``WeaveComplex`` bundles the certified lines with their register plan (per-part hard compass,
+soft seating band, seating centre) and their parts' vertical order (``parts``). ``certify_complex``
+is the band-cleared, apex-cleared reading of it every certified TABLE is built on, and ``certified_seating`` is what
 remains of the register in that reading -- the pair a table memo keys on beside the material
 (weaver_algorithm.md sec 4, finding #0379). ``example_a`` is the concrete certified complex
 of weave_problem_for_fable.md Example A (the demonstration input this session); ``from_pair``
@@ -18,6 +18,7 @@ from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair
 from counterpoint.certify import triple_lines
 from weave.weave_line import WeaveLine
+from weave.weave_parts import WeaveParts
 
 Band = tuple[int, int]
 _NAMES: tuple[str, ...] = ("S", "CS1", "CS2")
@@ -25,14 +26,17 @@ _NAMES: tuple[str, ...] = ("S", "CS1", "CS2")
 
 @dataclass(frozen=True)
 class WeaveComplex:
-    """Register position 0 = top (treble), rising index = lower voice, matching ``seat_triple``."""
+    """Each voice key is a PART index (= its track); ``parts`` places the parts top to bottom and names
+    the first part and the foundation (``weave_parts``). A "register position" in the weave's docstrings
+    is that part index, placed by ``parts.order`` (part order until T1)."""
     lines: tuple[WeaveLine, ...]      # line id 0 = S, 1 = CS1, 2 = CS2
     key: str
     metre: tuple[int, int]
-    compass: dict[int, Band]          # hard per-register-position MIDI band (the gate reads it)
-    bands: dict[int, Band]            # soft seating window per register position
-    centres: dict[int, int]           # seating target median per register position
-    # The plan's per-voice dramaturgic APEX (arc.register_apex): when set, an entry/exposition line
+    compass: dict[int, Band]          # hard MIDI band per part (the gate reads it)
+    bands: dict[int, Band]            # soft seating window per part
+    centres: dict[int, int]           # seating target median per part
+    parts: WeaveParts                 # the parts top to bottom, the first part and the foundation
+    # The plan's per-part dramaturgic APEX (arc.register_apex): when set, an entry/exposition line
     # seats to the apex (top <= apex within the compass) instead of the tessitura centre -- the
     # register plan (None = the tables' unbounded certification, seated nearest the centre).
     apex: dict[int, int] | None = None
@@ -42,6 +46,9 @@ class WeaveComplex:
         total: F = self.lines[0].total
         for ln in self.lines:
             assert ln.total == total, f"{ln.name}: length {ln.total} != {total}"
+        assert set(self.parts.order) == set(self.compass), (
+            f"the complex's parts {self.parts.order} must be its voices (its compass keys "
+            f"{sorted(self.compass)}): resolve them from the scoring that seats those voices (weave_parts)")
 
     @property
     def roles(self) -> tuple[str, ...]:
@@ -50,8 +57,8 @@ class WeaveComplex:
 
 def certify_complex(cx: WeaveComplex) -> WeaveComplex:
     """``cx`` as every CERTIFIED TABLE must read it: UNBOUNDED seating bands and NO register apex,
-    the seating CENTRES kept so the voices still seat spread top/mid/bass (weaver_algorithm.md
-    sec 4). Every Step-1 table certifies COUNTERPOINT alone -- register fit is a DEPLOYMENT concern,
+    the seating CENTRES kept so the voices still seat spread at the parts' own centres
+    (weaver_algorithm.md sec 4). Every Step-1 table certifies COUNTERPOINT alone -- register fit is a DEPLOYMENT concern,
     screened later on the assembled surface -- so a wide line never asserts on a narrow consort band
     while the table is being computed, and the table never biases toward the register plan.
 
@@ -72,10 +79,11 @@ def certified_seating(cx: WeaveComplex) -> tuple:
     return tuple(sorted(cx.centres.items()))
 
 
-# Example-A register plan (voice 0 = treble, 1 = inner, 2 = bass), from the problem doc.
+# Example-A register plan (part 0 = treble, 1 = inner, 2 = bass, top to bottom), from the problem doc.
 _A_COMPASS: dict[int, Band] = {0: (57, 84), 1: (50, 77), 2: (36, 67)}
 _A_BANDS: dict[int, Band] = {0: (60, 84), 1: (52, 76), 2: (38, 64)}
 _A_CENTRES: dict[int, int] = {0: 71, 1: 64, 2: 52}
+_A_PARTS: WeaveParts = WeaveParts(order=(0, 1, 2), first=0, foundation=2)
 
 
 def example_a() -> WeaveComplex:
@@ -91,18 +99,22 @@ def example_a() -> WeaveComplex:
     cs2 = WeaveLine((3, 7, 1, 2), (F(1, 2), F(1, 4), F(1, 8), F(1, 8)), (0, -3, -2, -1), "CS2")
     return WeaveComplex(
         lines=(s, cs1, cs2), key="Am", metre=(4, 4),
-        compass=_A_COMPASS, bands=_A_BANDS, centres=_A_CENTRES)
+        compass=_A_COMPASS, bands=_A_BANDS, centres=_A_CENTRES, parts=_A_PARTS)
 
 
-# Example-B register plan (4 voices: soprano/alto/tenor/bass), from exb_data.
+# Example-B register plan (4 parts: part 0 = soprano, 1 = alto, 2 = tenor, 3 = bass, top to bottom),
+# from exb_data.
 _B_COMPASS: dict[int, Band] = {0: (57, 84), 1: (52, 81), 2: (45, 74), 3: (33, 67)}
 _B_BANDS: dict[int, Band] = {0: (60, 84), 1: (55, 79), 2: (48, 72), 3: (36, 64)}
 _B_CENTRES: dict[int, int] = {0: 72, 1: 65, 2: 58, 3: 50}
+_B_PARTS: WeaveParts = WeaveParts(order=(0, 1, 2, 3), first=0, foundation=3)
 
-# Example-C register plan (trio: 2 fast uppers + slow continuo bass), from exc_data.
+# Example-C register plan (trio: part 0 and 1 = the two fast uppers, 2 = the slow continuo bass, top
+# to bottom), from exc_data.
 _C_COMPASS: dict[int, Band] = {0: (57, 86), 1: (52, 81), 2: (33, 64)}
 _C_BANDS: dict[int, Band] = {0: (60, 84), 1: (55, 79), 2: (36, 62)}
 _C_CENTRES: dict[int, int] = {0: 74, 1: 65, 2: 48}
+_C_PARTS: WeaveParts = WeaveParts(order=(0, 1, 2), first=0, foundation=2)
 
 
 def example_b() -> WeaveComplex:
@@ -118,7 +130,7 @@ def example_b() -> WeaveComplex:
     cs3 = WeaveLine((3, 5, 3), (F(1, 4),) * 3, (0, 2, 0), "CS3")
     return WeaveComplex(
         lines=(s, cs1, cs2, cs3), key="C", metre=(3, 4),
-        compass=_B_COMPASS, bands=_B_BANDS, centres=_B_CENTRES)
+        compass=_B_COMPASS, bands=_B_BANDS, centres=_B_CENTRES, parts=_B_PARTS)
 
 
 def example_c() -> WeaveComplex:
@@ -135,7 +147,7 @@ def example_c() -> WeaveComplex:
         (1, 7, 1, 5), (F(3, 8), F(1, 8), F(1, 8), F(1, 8)), (0, -1, 0, -3), "CS2")
     return WeaveComplex(
         lines=(s, cs1, cs2), key="Am", metre=(6, 8),
-        compass=_C_COMPASS, bands=_C_BANDS, centres=_C_CENTRES)
+        compass=_C_COMPASS, bands=_C_BANDS, centres=_C_CENTRES, parts=_C_PARTS)
 
 
 def pair_material(pair: GeneratedSubjectPair) -> tuple:
@@ -149,11 +161,11 @@ def pair_material(pair: GeneratedSubjectPair) -> tuple:
 
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
-    centres: dict[int, int],
+    centres: dict[int, int], parts: WeaveParts,
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
-    weave material (``pair_material``) and nothing else."""
+    weave material (``pair_material``) and its parts, and nothing else."""
     lines, key, metre = pair_material(pair)
     return WeaveComplex(
         lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
-        key=key, metre=metre, compass=compass, bands=bands, centres=centres)
+        key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts)

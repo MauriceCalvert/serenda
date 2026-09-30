@@ -36,12 +36,13 @@ from theory.harmony_scale import (
     MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key)
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_parts import WeaveParts
 
 Band = tuple[int, int]
-# Where the supporting voice sits relative to the weaving pair, by REGISTER POSITION (a
-# `WeaveComplex`'s position 0 is the top voice, a rising index a lower one). "between" is the
-# inner-voice dwell the law was measured on; the other two are the same law read from a treble or
-# a bass support, which the support rotation (`weave_support`, #0411) makes reachable.
+# Where the supporting voice sits relative to the weaving pair, by the parts' vertical order
+# (`WeaveComplex.parts`). "between" is the inner-voice dwell the law was measured on; the other two
+# are the same law read from a treble or a bass support, which the support rotation
+# (`weave_support`, #0411) makes reachable.
 SupportSide = Literal["below", "between", "above"]
 # Consonant interval classes above a sounding voice (semitones mod 12): unison, m3/M3, P5, m6/M6.
 # P4 (5) and the tritone (6) are excluded, so a tone consonant with every sounding voice
@@ -74,15 +75,15 @@ def degree_of(key: str, midi: int) -> int:
     return scale.index(pc) + 1
 
 
-def support_side(*, support: int, weave_voices: tuple[int, int]) -> SupportSide:
-    """Where register position ``support`` sits relative to the weaving pair. Position 0 is the
-    top voice and a rising index a lower one, so a support INDEX below the pair's is ABOVE it in
-    pitch."""
+def support_side(*, support: int, weave_voices: tuple[int, int], parts: WeaveParts) -> SupportSide:
+    """Where part ``support`` sits relative to the weaving pair, by the parts' vertical order
+    (``parts``): ABOVE when it sounds above both weaving parts, BELOW when it sounds under both,
+    BETWEEN otherwise."""
     assert support not in weave_voices, (
         f"the supporting voice {support} cannot also be weaving {weave_voices}")
-    if support < min(weave_voices):
+    if all(parts.above(support, v) for v in weave_voices):
         return "above"
-    if support > max(weave_voices):
+    if all(parts.above(v, support) for v in weave_voices):
         return "below"
     return "between"
 

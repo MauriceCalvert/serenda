@@ -21,7 +21,7 @@ from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
 from weave.weave_line import inverted
 from weave.weave_note import Placed
 from weave.weave_place import can_seat, seatable
-from weave.weave_stretto import stretto_entries, stretto_notes
+from weave.weave_stretto import stretto_entries, stretto_notes, stretto_parts
 from weave.weaver_key import entry_breaths, level_for_key
 from weave.weaver_tables import orbit_for_lead
 
@@ -92,8 +92,9 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                        last: dict[int, int]):
     """The stretto device at the key-journey level: every certified follower delay (the Stretto
-    table), bass leading, treble following, inner dwelling -- deployed if the complex strettos, else
-    nothing (the caller substitutes a statement, design point 2).
+    table), the foundation leading, the first part following, the part between them dwelling
+    (``weave_stretto.stretto_parts``) -- deployed if the complex strettos, else nothing (the caller
+    substitutes a statement, design point 2).
 
     ``last`` is each voice's last sounding pitch on the surface in front of the entry: the dwell is
     drawn nearest the dwell voice's own previous note and within an octave of it (#0430). The table
@@ -102,8 +103,7 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
     the line is simply not a stretto HERE -- skipped, and the statement progression below is its
     substitute. With no ``last`` the two questions coincide, and a tabled delay that then fails to
     deploy is a real disagreement the assert names."""
-    n: int = len(cx.lines)
-    lead_v, follow_v, dwell_v = n - 1, 0, n - 2
+    lead_v, follow_v, dwell_v = stretto_parts(cx.parts)
     prev: int | None = last.get(dwell_v)
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
         if not (seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[lead_v])
