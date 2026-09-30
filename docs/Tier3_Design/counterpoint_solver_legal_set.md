@@ -1365,6 +1365,17 @@ Operator chose *fix the exchange first*. Both root causes closed at source:
    the transform loop that realises that rep instead seats the same F#4, because the joint solve's
    compass bound is the natural pitch too. That residue is outside this gate: a hand-compass
    breach by a raise, in the joint solve and unjudged by the checker.]
+   [2026-09-30, later: the EXPOSITION had the same hole. Its register (`exordium_span.seat_exposition`) is
+   decided before the harmonic grid exists (#0462: the planner chooses the exposition's chords from exactly
+   the pitches it sounds), so the exchange's grid gate cannot be copied there. But the answer and its
+   transported countersubject carry the answer key's accidentals as their OWN alteration (#0436), and every
+   octave sweep of the seat read the natural line: a countersubject whose F sat on F6 sounded F#6 over the
+   answer (inventions C/1008, Am/1001 on the subject-quality library). Each sweep now judges the line as it
+   SOUNDS -- `degrees_to_midi_or_none(..., alterations=...)` in `exordium_octave` and `_seat_line`, the
+   event's alteration threaded as a required argument -- the same in the planner's sounding read and the
+   render, so #0462 holds. Residue, recorded: a raise the GRID adds inside the exposition (a secondary
+   dominant, not the answer's key) is still unseen by the seat. Must-reject:
+   `tests/exordium_seat_sounding_test.py`.]
 2. **Certify AT THE SEATED REGISTER (`certify_slice.seat_faults` + `episode_exchange.rank_seated`).**
    The abstract-anchor cert judged only register-invariant classes; the seat cert judges the
    concrete MIDI, adding the register-DEPENDENT kinds `range` / `physical_leap` / `literal_repeat`

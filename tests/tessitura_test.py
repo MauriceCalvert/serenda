@@ -140,7 +140,7 @@ class CheckExordiumPickerPrefersTessitura:
             degrees=degrees, pitch_levels=pls, durations=durations,
             other_events=events, home_key="C", default_octave=4,
             compass=_MIDI_COMPASS, events_above=[], events_below=[],
-            floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
+            floor=shared_body_frame()[0], ceiling=shared_body_frame()[1], alteration=None,
         )
         assert isinstance(chosen, int), chosen
         midi: list[int] = degrees_to_midi_with_octave(
@@ -205,7 +205,7 @@ def check_octave_dodge_skips_a_candidate_whose_line_leaves_midi() -> None:
         degrees=degrees, pitch_levels=pls, durations=durations,
         other_events=events, home_key="C", default_octave=4,
         compass=_MIDI_COMPASS, events_above=[], events_below=[],
-        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
+        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1], alteration=None,
     )
     assert isinstance(chosen, int), chosen
     assert degrees_to_midi_or_none(
@@ -225,7 +225,7 @@ def check_octave_dodge_refuses_when_no_octave_seats_the_line() -> None:
         durations=[Fraction(1, 4), Fraction(1, 4)],
         other_events=[], home_key="C", default_octave=4,
         compass=_MIDI_COMPASS, events_above=[], events_below=[],
-        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1],
+        floor=shared_body_frame()[0], ceiling=shared_body_frame()[1], alteration=None,
     )
     assert isinstance(refusal, str) and "no opening octave" in refusal, refusal
 

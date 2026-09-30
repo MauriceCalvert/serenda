@@ -57,7 +57,7 @@ def _band_octave() -> int:
     return _exposition_octaves(
         degrees=_SUBJECT.degrees, pitch_levels=_SUBJECT.pitch_levels, home_key=_KEY,
         default_octave=_DEFAULT_OCTAVE, floor=floor, ceiling=ceiling,
-        compass=_scoring().voice_compass()[0],
+        compass=_scoring().voice_compass()[0], alteration=None,
     )[0]
 
 

@@ -95,7 +95,7 @@ def seat_exposition(
     for first_octave in _exposition_octaves(
         degrees=first.degrees, pitch_levels=first.pitch_levels, home_key=key,
         default_octave=default_octave, floor=first_floor, ceiling=first_ceiling,
-        compass=scoring.voice_compass()[first.voice],
+        compass=scoring.voice_compass()[first.voice], alteration=first.alteration,
     ):
         for stack_drop in _STACK_DROPS:
             seated: dict[int, list[tuple[Fraction, Fraction, int, int]]] | str = _seat_at_octave(

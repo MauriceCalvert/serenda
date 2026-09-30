@@ -56,10 +56,15 @@ def _ranked_octaves(
     floor: int,
     ceiling: int,
     preferred: int,
+    *,
+    alteration: list[int] | None,
 ) -> list[int]:
     """Every opening octave in [1, 7] whose line sounds in valid MIDI, best first: least total
     out-of-band [*floor*, *ceiling*] excess, then nearest *preferred*, then the lower octave
-    (deterministic, A005). The in-band octaves of a line are contiguous, so the head is the
+    (deterministic, A005). The line is judged as it SOUNDS, its own *alteration* added (None: diatonic):
+    the answer and its transported countersubject carry the answer key's accidentals (#0436), so a line
+    whose natural top sits on the ceiling may sound a semitone over it. The in-band octaves of a line
+    are contiguous, so the head is the
     nearest in-band octave whenever one exists. A probe octave whose line leaves valid MIDI (a
     low consort line at octave 1) is not a viable seat and is skipped, never crashing the strict
     converter (#0079)."""
@@ -67,7 +72,7 @@ def _ranked_octaves(
     for octave in range(1, 8):
         line: list[int] | None = degrees_to_midi_or_none(
             degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
-            opening_degree=opening_degree, opening_octave=octave,
+            opening_degree=opening_degree, opening_octave=octave, alterations=alteration,
         )
         if line is None:
             continue
@@ -88,12 +93,15 @@ def _least_breach_octave(
     floor: int,
     ceiling: int,
     preferred: int,
+    *,
+    alteration: list[int] | None,
 ) -> int:
     """The opening octave whose line has the least total out-of-band [*floor*, *ceiling*]
-    excess: the head of `_ranked_octaves`."""
+    excess, as it sounds: the head of `_ranked_octaves`."""
     return _ranked_octaves(
         degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
         opening_degree=opening_degree, floor=floor, ceiling=ceiling, preferred=preferred,
+        alteration=alteration,
     )[0]
 
 
@@ -105,6 +113,8 @@ def _exposition_octaves(
     floor: int,
     ceiling: int,
     compass: tuple[int, int],
+    *,
+    alteration: list[int] | None,
 ) -> list[int]:
     """The octaves the exposition's first voice may open at, best first (#0464): the nearest
     octave to *default_octave* that seats the whole line in its band [*floor*, *ceiling*], then
@@ -122,12 +132,13 @@ def _exposition_octaves(
     ranked: list[int] = _ranked_octaves(
         degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
         opening_degree=degrees[0], floor=floor, ceiling=ceiling, preferred=default_octave,
+        alteration=alteration,
     )
     inside: list[int] = []
     for octave in ranked:
         line: list[int] | None = degrees_to_midi_or_none(
             degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
-            opening_degree=degrees[0], opening_octave=octave,
+            opening_degree=degrees[0], opening_octave=octave, alterations=alteration,
         )
         assert line is not None, "_ranked_octaves keeps only lines in valid MIDI"
         if compass[0] <= min(line) and max(line) <= compass[1]:
@@ -147,8 +158,10 @@ def _anchor_octave_in_band(
     preferred_octave: int,
     floor: int,
     ceiling: int,
+    *,
+    alteration: list[int] | None,
 ) -> int:
-    """The opening octave that seats a voice's line inside its compass band
+    """The opening octave that seats a voice's line, as it sounds (its own *alteration*), inside its compass band
     [*floor*, *ceiling*], preferring *preferred_octave* (the keyboard's
     octave-per-voice stack) when it already fits.
 
@@ -170,7 +183,7 @@ def _anchor_octave_in_band(
     return _least_breach_octave(
         degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
         opening_degree=degrees[0], floor=floor, ceiling=ceiling,
-        preferred=preferred_octave,
+        preferred=preferred_octave, alteration=alteration,
     )
 
 
@@ -180,8 +193,11 @@ def _octaves_in_band(
     home_key: str,
     floor: int,
     ceiling: int,
+    *,
+    alteration: list[int] | None,
 ) -> set[int]:
-    """The opening octaves whose whole line lies within [*floor*, *ceiling*].
+    """The opening octaves whose whole line, as it sounds (its own *alteration*), lies within
+    [*floor*, *ceiling*].
     Used by the hard-band collision dodge (#0079): the set of octaves that
     keep a consort voice on its instrument."""
     in_band: set[int] = set()
@@ -192,6 +208,7 @@ def _octaves_in_band(
             home_key=home_key,
             opening_degree=degrees[0],
             opening_octave=octave,
+            alterations=alteration,
         )
         if line is not None and all(floor <= p <= ceiling for p in line):
             in_band.add(octave)

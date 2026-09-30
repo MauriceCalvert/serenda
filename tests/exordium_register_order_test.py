@@ -182,7 +182,7 @@ def check_the_band_cannot_be_omitted() -> None:
     floor, ceiling = shared_body_frame()
     common: dict = dict(
         degrees=[1, 1], pitch_levels=[0, 7], durations=[Fraction(1, 4), Fraction(1, 4)], other_events=[],
-        home_key="C", default_octave=4, compass=(0, 127), events_above=[], events_below=[])
+        home_key="C", default_octave=4, compass=(0, 127), events_above=[], events_below=[], alteration=None)
     assert isinstance(_find_safe_octave(**common, floor=floor, ceiling=ceiling), int), "precondition: a seat"
     with pytest.raises(TypeError):
         _find_safe_octave(**common, ceiling=ceiling)  # type: ignore[call-arg]

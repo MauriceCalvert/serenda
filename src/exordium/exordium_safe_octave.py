@@ -41,6 +41,7 @@ def _seat_line(
     oct: int,
     degrees: list[int],
     pitch_levels: list[int],
+    alteration: list[int] | None,
     durations: list[Fraction],
     home_key: str,
     my_onsets: list[Fraction],
@@ -50,7 +51,10 @@ def _seat_line(
 ) -> list[int] | str:
     """The line opened at *oct* when it is a SEAT, else the reason it is not.
 
-    Not a seat when a note leaves valid MIDI [0, 127] (#0395) or the voice's playable
+    The line is judged as it SOUNDS, its own *alteration* added: the answer and its transported
+    countersubject carry the answer key's accidentals (#0436), and a countersubject whose natural F
+    sat on the harpsichord's F6 sounded F-sharp 6 over the answer (inventions C/1008 and Am/1001,
+    2026-09-30). Not a seat when a note leaves valid MIDI [0, 127] (#0395) or the voice's playable
     *compass* -- a physical bound EXCLUDES an octave, it is never priced (L003) -- or when
     the line leaves its register order against a voice sharing its body
     (`_breaks_register_order`, L004, #0408). The conversion reads the SCREENING
@@ -61,6 +65,7 @@ def _seat_line(
         home_key=home_key,
         opening_degree=degrees[0],
         opening_octave=oct,
+        alterations=alteration,
     )
     if line is None:
         return "leaves MIDI [0, 127]"
@@ -131,6 +136,7 @@ def _find_safe_octave(
     home_key: str,
     default_octave: int,
     *,
+    alteration: list[int] | None,
     compass: tuple[int, int],
     events_above: list[_Event],
     events_below: list[_Event],
@@ -172,7 +178,7 @@ def _find_safe_octave(
     in_band_octaves: set[int] = (
         _octaves_in_band(
             degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
-            floor=floor, ceiling=ceiling,
+            floor=floor, ceiling=ceiling, alteration=alteration,
         )
         if band_is_hard else set()
     )
@@ -195,7 +201,8 @@ def _find_safe_octave(
                 # bound (R014) while a compliant octave exists.
                 continue
             seat: list[int] | str = _seat_line(
-                oct=oct, degrees=degrees, pitch_levels=pitch_levels, durations=durations,
+                oct=oct, degrees=degrees, pitch_levels=pitch_levels, alteration=alteration,
+                durations=durations,
                 home_key=home_key, my_onsets=my_onsets, compass=compass,
                 events_above=events_above, events_below=events_below,
             )

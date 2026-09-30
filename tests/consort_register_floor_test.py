@@ -76,7 +76,7 @@ class CheckConsortFloorPrevention:
         # inside [65, 88], reached through the scored instrument's band.
         octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO, alteration=None,
         )[0]
         line: list[int] = _line(opening_octave=octave)
         assert all(_ALTO[0] <= p <= _ALTO[1] for p in line), (
@@ -92,7 +92,7 @@ class CheckConsortFloorPrevention:
             octave: int = _anchor_octave_in_band(
                 degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
                 preferred_octave=stacked_below_floor,
-                floor=band[0], ceiling=band[1],
+                floor=band[0], ceiling=band[1], alteration=None,
             )
             line: list[int] = _line(opening_octave=octave)
             assert all(band[0] <= p <= band[1] for p in line), (
@@ -144,7 +144,7 @@ class CheckFalsifiability:
         scoring: Scoring = _consort_scoring()
         first_octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO, alteration=None,
         )[0]
         below_floor_found: bool = False
         for voice in (1, 2):
@@ -164,14 +164,14 @@ class CheckFalsifiability:
         # where the blind stack did not -- the fix, demonstrated.
         first_octave: int = _exposition_octaves(
             degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
-            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO,
+            default_octave=4, floor=_ALTO[0], ceiling=_ALTO[1], compass=_ALTO, alteration=None,
         )[0]
         for band, voice in ((_TENOR, 1), (_BASS, 2)):
             blind_octave: int = first_octave - voice
             anchored: int = _anchor_octave_in_band(
                 degrees=_DEGREES, pitch_levels=_PITCH_LEVELS, home_key=_KEY,
                 preferred_octave=blind_octave,
-                floor=band[0], ceiling=band[1],
+                floor=band[0], ceiling=band[1], alteration=None,
             )
             anchored_line: list[int] = _line(opening_octave=anchored)
             assert all(band[0] <= p <= band[1] for p in anchored_line), (

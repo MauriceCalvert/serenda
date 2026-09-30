@@ -58,6 +58,7 @@ def choose_octave(
         preferred_octave=stacked,
         floor=floor,
         ceiling=ceiling,
+        alteration=rev.alteration,
     )
 
 
@@ -106,6 +107,7 @@ def dodge_octave(
     return _find_safe_octave(
         degrees=rev.degrees,
         pitch_levels=rev.pitch_levels,
+        alteration=rev.alteration,
         durations=rev.durations,
         other_events=overlapping,
         home_key=key,
