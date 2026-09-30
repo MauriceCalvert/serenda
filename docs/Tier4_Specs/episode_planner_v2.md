@@ -128,14 +128,49 @@ from the levels). Duetto Dm/1030's inverted head-motif reads degrees (5, 5, 6, 7
 degree to the nearest chord degree and moves the LEVEL by the same step, so the tail sounds a
 different degree than the chord tone it chose -- duetto Dm/1003 bar 6: it chose degree 1 and
 sounds degree 4), `render_knots_complete.complete_understated_slots` (a follower knot's degree
-decides whether the slot's root/third is already covered) and the refusal messages
-(`render_refusal`). Measured on duetti and inventions, seeds 1000-1039 in D minor, the drawn key
-and F (master `1f2bd51e9`), every transform attempt counted: 281 tail-knot choices, in 122 of the
-240 pieces, take a different target with the true degree. The cure is at this step -- derive the
-inverted lines' degrees from their negated levels (`wrap(degree_0 + pl)`), and assert the invariant
-on `PairedSkeleton` -- and its reach (half the population) makes it its own change, with its own
-screen and blind reads, not a rider on a refusal fix. The supervisor queues it as its own lane,
-after the entry-seam lane lands.
+decides whether the slot's root/third is already covered), the figure selector's chord snap and
+anti-planing mirror (`figure_select_geometry._degree_of_pl` from a knot's degree) and the refusal
+messages (`render_refusal`). The upright zones never have the fault: all 7069 subject and
+countersubject lines of the committed subject library satisfy the invariant. No other skeleton
+transform breaks it either: the rhythm transforms (original, diminish, augment) change durations
+only, fragmentation and the lower line's slice keep a prefix, a transposition moves degrees and
+keeps levels, and the octave shifts move levels by whole octaves. This path has no retrograde.
+Measured on duetti and inventions, seeds 1000-1039 in D minor, the drawn key and F (master
+`1f2bd51e9`), every transform attempt counted: 281 tail-knot choices, in 122 of the 240 pieces,
+take a different target with the true degree. Measured again on duetti and inventions, seeds
+1000-1019 in D, D minor, A minor and C (master `84b1672fe`, 146 composed pieces): 190 tail choices,
+in 77 pieces, aim at the wrong note, and the stale choices sound a chord tone of their slot only 24
+times in 190.
+
+**The cure was built and screened, and it is REFUSED under E011 (2026-09-30, the tail-degrees
+lane).** The cure is at step 6: read the inverted lines' degrees from their negated levels
+(`wrap(degree_0 + level)`) and assert the invariant in `PairedSkeleton`. It corrects every tail
+(each then sounds a chord tone of its slot). On the second screen population it moved 128 pieces
+and 12.5% of all notes, with no new checker error and the same 14 seeds refused before and after.
+That figure is not the cure's reach. The certified carriers (the exchange, the plain arpeggio, the
+compound carrier) read a skeleton's degrees only for the first one and for the HASH TOKEN that
+seeds their rhythm draw (`render_certified_exchange._slice_token` hashes the whole degree tuple).
+So correcting the degrees re-draws the carriers' rhythm, neither better nor worse, and it would
+re-draw approved pieces too. 85% of the moved notes lie in inverted repetitions a carrier realises
+both before and after. A further 13% lie in 211 repetitions whose realising path flipped between
+carrier and solver because of that re-draw. No upright repetition moved at all. The cure's own
+reach, the repetitions the solver realises in both runs, is 110 notes (0.1%), and 1.76% at most
+even if every flipped repetition is counted. Most of the 190 stale targets fall in back-off attempts
+the renderer discards, or in the flipped repetitions. The fault was measured, not heard, so E011's
+2% bar applies and the defect stays recorded, NOT fixed.
+
+**Reopen it** when a listener names a tail that aims at a chord tone and lands off it. Until then, a
+new reader of a skeleton degree past the first must read `wrap(degree_0 + level)`, never the stored
+degree. **Design note for whoever reopens it:** in the SAME change as the degree fix, decouple the
+carriers' rhythm seed from the skeleton degrees. The token should hash what the draw is FOR, not
+the degree tuple. Then the re-draw happens once, on purpose, and Bob judges it. A degree fix alone
+re-draws every inverted carrier repetition as a side effect. Keeping the old token by hashing the
+stale degrees would carry the wrong representation just to preserve bytes. Both are forbidden
+routes. The screen's measuring harness (tail choices given versus true, and the attribution of moved
+notes to realising paths) is described here so it can be rebuilt. It wraps
+`render_repetition_lines._leader_tail_knot` and `_prepare_follower`. It attributes each moved note
+through the `.trace`'s `L2e Episode bar ... (rep r, <source> skeleton, ..., span a-b): realised by
+<path>` lines.
 
 **Duetto Dm/1030, composed since the dm1030-crossing fix (2026-09-30), and NOT fit for audition.**
 The fix (`episode_renderer_v2.md` section 4.4, the planned seed) turned its refusal into a piece.
