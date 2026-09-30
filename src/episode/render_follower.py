@@ -51,8 +51,9 @@ def _prepare_follower(
     build knots from the sliced skeleton, register-shift them, then
     decouple contour-locked knots (#0017), excluding first-knot
     candidates that complete a seam parallel when a start_seam is
-    given (#0008). Shared by the repetition and free-tail follower
-    paths -- the lock pathology is the same in both (M005)."""
+    given (#0008). Its one caller is the repetition's follower
+    (`render_repetition_lines._follower_knots`); the directed free tail
+    builds its follower on its own path (`render_free_tail_voices`)."""
     # An extended follower grid needs a directional tail knot (the solver anchors both endpoints).
     # A genuine sequence continues it; a same-key extension RESOLVES onto a chord tone -- never the
     # illegal repeat-fallback _build_knots used to pad with (fallback is a sin, L030).
@@ -71,9 +72,11 @@ def _prepare_follower(
         degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
         final_degree=f_tail_deg, final_pl=f_tail_pl,
     )
+    # No planned seed: the follower is seated against the REALISED leader afterwards
+    # (`_uncrossed_span_knots`), a stronger test than the leader's planned opening.
     _, f_knots = _octave_shift_if_needed(
         pitch_levels=lower_pls_t, knots=f_knots,
-        pl_low=pl_low, pl_high=pl_high,
+        pl_low=pl_low, pl_high=pl_high, seed=None,
     )
     resampled_degs, resampled_pls = _resample_to_grid(
         result=leader_result,

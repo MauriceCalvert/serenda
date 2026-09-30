@@ -16,6 +16,7 @@ callers of `episode.render_knots.<name>` resolve unchanged.
 from __future__ import annotations
 
 from episode.render_knots_build import (  # noqa: F401
+    PlannedSeed,
     _build_knots,
     _octave_shift_if_needed,
     _uncrossed_span_knots,

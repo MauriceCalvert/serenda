@@ -118,6 +118,33 @@ Algorithm:
 6. For "inverted_kopfmotiv": negate all pitch levels in both voices.
 7. Return PairedSkeleton.
 
+**Known defect, measured 2026-09-29, NOT fixed (the dm1030-crossing lane; root cause here).** Step 6
+negates the pitch levels and leaves the DEGREES as the uninverted line's, so an inverted skeleton
+breaks the invariant every reader assumes: degree `i` is `wrap(degree_0 + pl_i)` (a transposition
+moves degrees and keeps levels, `render_grids_pitch._transpose_voice`; the realised pitch is read
+from the levels). Duetto Dm/1030's inverted head-motif reads degrees (5, 5, 6, 7) against levels
+(0, -7, -8, -9), which sound degrees 5, 5, 4, 3. The readers that take the degree as the pitch's:
+`render_knots_context.chord_resolving_tail` (an extended grid's tail knot steps from the stale last
+degree to the nearest chord degree and moves the LEVEL by the same step, so the tail sounds a
+different degree than the chord tone it chose -- duetto Dm/1003 bar 6: it chose degree 1 and
+sounds degree 4), `render_knots_complete.complete_understated_slots` (a follower knot's degree
+decides whether the slot's root/third is already covered) and the refusal messages
+(`render_refusal`). Measured on duetti and inventions, seeds 1000-1039 in D minor, the drawn key
+and F (master `1f2bd51e9`), every transform attempt counted: 281 tail-knot choices, in 122 of the
+240 pieces, take a different target with the true degree. The cure is at this step -- derive the
+inverted lines' degrees from their negated levels (`wrap(degree_0 + pl)`), and assert the invariant
+on `PairedSkeleton` -- and its reach (half the population) makes it its own change, with its own
+screen and blind reads, not a rider on a refusal fix. The supervisor queues it as its own lane,
+after the entry-seam lane lands.
+
+**Duetto Dm/1030, composed since the dm1030-crossing fix (2026-09-30), and NOT fit for audition.**
+The fix (`episode_renderer_v2.md` section 4.4, the planned seed) turned its refusal into a piece.
+Bob's blind read refused it, and every fault he named belongs to a class that other pieces already
+show, not to the fix. Episodes fuse both hands into one chord. The hands collide at bars 43-44.
+Parallel octaves at the final cadence, bar 45. Bars 30 = 26 and 34 = 3. The same reads released the
+fix itself: in duetto Dm/1018 bar 5 the left hand no longer leaps F2 to A4 into the right hand's
+octave, and no new fault outranks the old top one. Dm/1030 is not delivered.
+
 Asserts:
 - `len(upper_degrees) >= 2`
 - `len(lower_degrees) >= 2`

@@ -2,13 +2,15 @@
 
 Split out of `episode.render_knots` for M008. Builds solver knots from a
 sliced/transposed skeleton (`_build_knots`), shifts a whole line into range by a
-diatonic seventh (`_octave_shift_if_needed`), and octave-relocates a follower so
+diatonic seventh (`_octave_shift_if_needed`, never across the pair's planned seed,
+`PlannedSeed`), and octave-relocates a follower so
 its realised line sits on the correct side of the leader across the whole rep
 span (#0060/#0144, `_uncrossed_span_knots`). `render_knots` re-imports every name
 here, so external importers of `episode.render_knots.<name>` resolve unchanged.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from episode.episode_solver import EpisodeKnot
@@ -101,28 +103,60 @@ def _build_knots(
     return knots
 
 
+@dataclass(frozen=True)
+class PlannedSeed:
+    """The pair's planned SEED vertical, in one diatonic frame: where the placed line's pitch level
+    0 sits (`base_pos`), where its partner's first note is planned (`partner_pos`, the partner's
+    seated anchor plus its first skeleton level) and whether the partner sits ABOVE the line
+    (`Formation.partner_side`, read through `ctx.is_above`)."""
+    base_pos: int
+    partner_pos: int
+    partner_above: bool
+
+    def crossed_at(self, pl: int) -> bool:
+        """True when a line opening at *pl* sounds on the wrong side of the partner's planned
+        opening (`is_crossed`: a unison is not a crossing)."""
+        return is_crossed(
+            pos=self.base_pos + pl, other_pos=self.partner_pos, pos_is_above=not self.partner_above)
+
+
 def _octave_shift_if_needed(
     pitch_levels: tuple[int, ...],
     knots: list[EpisodeKnot],
     pl_low: int,
     pl_high: int,
+    seed: PlannedSeed | None,
 ) -> tuple[tuple[int, ...], list[EpisodeKnot]]:
     """Shift all pitch levels by +/-7 if any exceed the range.
 
     Tries shift=0 first.  If out of range, tries -7 then +7.
     Uses the shift with fewest out-of-range notes.
+
+    The shift fits ONE line to its band, and it must not invert the pair's planned SEED vertical
+    doing so: the seed is the one vertical both lines pin hard (each line's first knot), so no
+    solve can route around a crossing there (`solver_pair._crossed_seed_death` refuses one). Given
+    the *seed*, a placement whose first knot crosses the partner's planned opening ranks after
+    every one that does not, and the count decides among the rest. Blind to it, the count once
+    lifted a bass leader's inverted head-motif (a tenth, in a band of a seventh) an octave, its
+    opening A4 over the soprano's planned F4, rather than leave three notes below the band -- and
+    the soprano, too high to be lifted an octave over it, crossed (duetto Dm/1030 bar 8, refused at
+    the emit gate). The unshifted placement is the plan's own (both openings on their seated
+    anchors, in ordered bands), so the rule withholds a shift rather than imposing one. *seed* is
+    None where nothing needs it: a distinct-body pair, which may cross (L004 is body-scoped), and
+    the follower, which is seated against the REALISED leader afterwards (`_uncrossed_span_knots`).
     """
-    def out_of_range(shift: int) -> int:
-        return sum(
+    def out_of_range(shift: int) -> tuple[bool, int]:
+        crossed: bool = seed is not None and seed.crossed_at(pl=knots[0].pitch_level + shift)
+        return crossed, sum(
             1 for pl in pitch_levels
             if not (pl_low <= pl + shift <= pl_high)
         )
 
     best_shift: int = 0
-    best_oor: int = out_of_range(shift=0)
+    best_oor: tuple[bool, int] = out_of_range(shift=0)
 
     for candidate in (-7, 7):
-        oor: int = out_of_range(shift=candidate)
+        oor: tuple[bool, int] = out_of_range(shift=candidate)
         if oor < best_oor:
             best_oor = oor
             best_shift = candidate

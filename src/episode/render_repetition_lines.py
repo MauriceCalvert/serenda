@@ -21,6 +21,7 @@ from episode.render_grids import (
     seat_voice,
 )
 from episode.render_knots import (
+    PlannedSeed,
     _build_knots,
     _figure_targets,
     _grid_chord_context,
@@ -214,9 +215,16 @@ def _leader_line(
         degrees=sl.upper_deg_t, pitch_levels=sl.upper_pls_t, grid=l_grid,
         final_degree=tail_deg, final_pl=tail_pl,
     )
+    # The leader's knots are pinned hard and the follower is then seated against THEM, so its
+    # octave shift may not carry its opening across the follower's planned one -- on a shared
+    # body, where a crossing is refused (a consort may cross, L004).
     _, l_knots = _octave_shift_if_needed(
         pitch_levels=sl.upper_pls_t, knots=l_knots,
         pl_low=sl.pl_low_upper, pl_high=sl.pl_high_upper,
+        seed=None if sl.is_consort else PlannedSeed(
+            base_pos=sl.leader_base_pos, partner_pos=sl.follower_base_pos + sl.lower_pls_t[0],
+            partner_above=ctx.is_above(frame.follower_voice),
+        ),
     )
     l_seat, l_comp_lo, l_comp_hi, l_allowed = seat_voice(
         base_pos=sl.leader_base_pos, knots=l_knots, capability=sl.leader_cap,

@@ -13,6 +13,7 @@ from episode.episode_renderer import (
     _uncrossed_span_knots,
 )
 from episode.episode_solver import EpisodeKnot
+from episode.render_knots_build import PlannedSeed, _octave_shift_if_needed
 from episode.rhythm_transform import (
     TransformSpec,
     TransformedGrid,
@@ -542,6 +543,88 @@ class CheckUncrossedOpeningKnots:
         assert shift == -7, shift
         assert [k.pitch_level for k in knots] == [-7, 1]
         assert 20 + knots[1].pitch_level <= 22, "the mid-span knot must uncross"
+
+
+class CheckLeaderShiftKeepsThePlannedSeed:
+    """The leader's whole-octave placement (`_octave_shift_if_needed`) with the pair's planned seed:
+    a shift that fits the line to its band may not carry its opening across its partner's planned
+    opening -- the one vertical both lines pin hard.
+
+    The geometry is duetto Dm/1030 bar 8's, where the refusal was found: D minor, a bass leader
+    anchored on A3 (base_pos 25), band pl [-5, 1] (C3-Bb3), carrying the inverted head-motif
+    (0, -7, -8, -9) -- a tenth; the soprano's opening is planned on F4 (base_pos 30), above it."""
+
+    _PLS: tuple[int, ...] = (0, -7, -8, -9)
+
+    @staticmethod
+    def _knots(pls: tuple[int, ...]) -> list[EpisodeKnot]:
+        return [EpisodeKnot(onset=Fraction(i, 16), degree=1, pitch_level=pl) for i, pl in enumerate(pls)]
+
+    @staticmethod
+    def _soprano_on_f4() -> PlannedSeed:
+        return PlannedSeed(base_pos=25, partner_pos=30, partner_above=True)
+
+    def check_blind_count_crosses_the_planned_seed(self) -> None:
+        """The refused placement, kept as the reference the fix is measured against: blind to the
+        seed, the fewest-out-of-band count lifts the line an octave (one knot out, A4) rather than
+        leave three below the band -- and A4 opens over the soprano's F4."""
+        pls, knots = _octave_shift_if_needed(
+            pitch_levels=self._PLS, knots=self._knots(self._PLS), pl_low=-5, pl_high=1, seed=None)
+        assert pls == (7, 0, -1, -2), pls
+        assert self._soprano_on_f4().crossed_at(pl=knots[0].pitch_level)
+
+    def check_shift_across_the_planned_seed_is_withheld(self) -> None:
+        """FALSIFIES the fix: with the planned seed given, the +7 shift that opens the bass over the
+        soprano's F4 is withheld, so the line stays where the plan put it (A3 A2 G2 F2) and spills
+        below its band, toward nothing but the compass. Drop the seed term and this returns the +7
+        placement above."""
+        seed = self._soprano_on_f4()
+        pls, knots = _octave_shift_if_needed(
+            pitch_levels=self._PLS, knots=self._knots(self._PLS), pl_low=-5, pl_high=1, seed=seed)
+        assert pls == self._PLS, pls
+        assert not seed.crossed_at(pl=knots[0].pitch_level)
+
+    def check_upper_line_is_not_sunk_below_a_partner_opening(self) -> None:
+        """The mirror: an upper line whose band is too narrow for it, with its partner BELOW. D
+        minor, the line anchored on D5 (base_pos 35), band pl [-1, 4] (C5-A5), climbing a tenth
+        (0, 7, 8, 9); the partner's opening planned on F4 (base_pos 30). The blind count sinks it an
+        octave, opening on D4 under the F4; with the seed given it stays and spills upward."""
+        pls_up: tuple[int, ...] = (0, 7, 8, 9)
+        below = PlannedSeed(base_pos=35, partner_pos=30, partner_above=False)
+        blind, _ = _octave_shift_if_needed(
+            pitch_levels=pls_up, knots=self._knots(pls_up), pl_low=-1, pl_high=4, seed=None)
+        assert blind == (-7, 0, 1, 2), blind
+        assert below.crossed_at(pl=-7)
+        placed, _ = _octave_shift_if_needed(
+            pitch_levels=pls_up, knots=self._knots(pls_up), pl_low=-1, pl_high=4, seed=below)
+        assert placed == pls_up, placed
+
+    def check_a_shift_that_keeps_its_side_is_still_taken(self) -> None:
+        """MUST ACCEPT: the seed withholds only a shift that crosses it. A bass line (0, -2, -4)
+        anchored on A3 with its band pl [-1, 5] fits better an octave up (one knot out, not two),
+        and with the soprano's opening planned high enough (D5, base_pos 35) the lifted opening A4
+        stays below it -- so the count's +7 stands, exactly as without the seed."""
+        line: tuple[int, ...] = (0, -2, -4)
+        high = PlannedSeed(base_pos=25, partner_pos=35, partner_above=True)
+        pls, _ = _octave_shift_if_needed(
+            pitch_levels=line, knots=self._knots(line), pl_low=-1, pl_high=5, seed=high)
+        assert pls == (7, 5, 3), pls
+
+    def check_a_line_that_fits_is_unchanged(self) -> None:
+        """A line that fits its band is not shifted, seed or no seed: the same knots come back."""
+        fits: tuple[int, ...] = (0, -2, -4, -1)
+        knots = self._knots(fits)
+        pls, out = _octave_shift_if_needed(
+            pitch_levels=fits, knots=knots, pl_low=-5, pl_high=1, seed=self._soprano_on_f4())
+        assert pls == fits
+        assert out is knots
+
+    def check_a_unison_opening_is_not_a_crossing(self) -> None:
+        """The seed's boundary is `is_crossed`'s: opening ON the partner's planned pitch is not a
+        crossing, one step past it is."""
+        seed = self._soprano_on_f4()
+        assert not seed.crossed_at(pl=5)
+        assert seed.crossed_at(pl=6)
 
 
 class CheckTiledTailGrid:

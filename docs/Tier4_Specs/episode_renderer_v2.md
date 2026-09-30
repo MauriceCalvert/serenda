@@ -362,6 +362,22 @@ def _octave_shift_if_needed(
     """
 ```
 
+**The planned seed (2026-09-29, duetto Dm/1030).** The live signature carries a fifth argument,
+`seed: PlannedSeed | None`. The LEADER passes its pair's planned seed vertical -- its own base
+position and the follower's planned opening (`follower_base_pos + lower_pls_t[0]`), oriented by
+`ctx.is_above` -- and a placement whose first knot crosses that opening ranks after every one that
+does not (`(crossed, out_of_range)`, lexicographic). The seed is the one vertical both lines pin
+hard, so no solve can route around a crossing there. Blind to it, the count lifted a bass
+leader's inverted head-motif (a tenth, band a seventh) an octave, its A4 over the soprano's
+planned F4; the soprano could not be lifted an octave over it inside its tessitura, the seed
+stayed crossed and the emit gate refused the piece. The follower and a distinct-body pair pass
+None: the follower is seated against the realised leader (`_uncrossed_span_knots`), a consort
+may cross. Screened on duetti and inventions, seeds 1000-1039 in D minor, the drawn key and F
+(master `de4eef35e`, 240 pieces): Dm/1030 composes (0 errors), one composing piece moved --
+duetto Dm/1018 bar 5, 13 of 706 notes, the same geometry: its bass had opened on A4 over the
+soprano's F#4 and pushed the soprano to C6 -- and the other 238 are byte-identical. The pair
+solve's veto covers the seed too (`solver_pair._crossed_seed_death`).
+
 ### 4.5 _grid_chord_context
 
 ```python

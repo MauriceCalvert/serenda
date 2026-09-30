@@ -204,7 +204,9 @@ def solve_episode_pair(
 
     `enforce_no_cross` (default True, keyboard) prunes every crossed vertical
     as an infeasible DP state, so the co-solve routes to a non-crossing path
-    when one exists -- steering, not repair (L030). It is threaded False from a
+    when one exists -- steering, not repair (L030). The SEED vertical, both
+    lines' pinned first knots, has no path to steer to, so a crossed seed
+    refuses the solve outright (`_crossed_seed_death`). It is threaded False from a
     distinct-body consort caller, where register inversion between independent
     instruments is idiomatic and must not be vetoed.
     """
@@ -355,6 +357,14 @@ def solve_episode_pair(
     f_seed: int = f_grid_pos[0].knot_pl
     assert l_seed is not None and f_seed is not None
     seed: PairState = (l_seed, l_seed, f_seed, f_seed)
+    seed_death: SolveDeath | None = _crossed_seed_death(
+        leader=leader, l_seed=l_seed, f_seed=f_seed, reg_off=reg_off,
+        onset=merged[0], beat=beat[0], enforce_no_cross=enforce_no_cross,
+    )
+    if seed_death is not None and infeasible_out is not None:
+        infeasible_out.append(seed_death)
+    if seed_death is not None:
+        return None
 
     # `_pl_to_degree` is a hot modular one-liner the inner DP walk calls per
     # state and per candidate (millions of times). The opening degree is fixed
@@ -832,6 +842,42 @@ def solve_episode_pair(
     )
 
     return (leader_result, follower_result)
+
+
+def _crossed_seed_death(
+    *,
+    leader: PairVoiceInput,
+    l_seed: int,
+    f_seed: int,
+    reg_off: int,
+    onset: Fraction,
+    beat: str,
+    enforce_no_cross: bool,
+) -> SolveDeath | None:
+    """The death of a solve whose SEED vertical is crossed, or None when it is not.
+
+    The walk's non-crossing veto prunes a crossed TRANSITION, so it starts at the second merged
+    onset: the seed -- both lines' first knot, each a hard pin -- was never tested, and a crossed
+    seed was realised as it stood, although the follower's pre-seat
+    (`render_repetition_lines._seed_uncross`) leaves exactly such a residual crossing to this veto;
+    the emit gate caught the result (`render_finalise._assert_no_episode_crossing`, duetto Dm/1030
+    bar 8) and refused the whole piece. A seed has
+    no alternative candidate to steer to, so the veto here is a refusal of this solve -- the
+    transform back-off then tries its other pair, and a rep no pair realises is rejected naming
+    this death. Crossing only: a seed UNISON is not a crossing (`is_crossed`), the emit gate
+    passes it, and the checker grades it a warning (#0325); refusing it here would refuse pieces
+    that compose, a different contract from the steering unison veto of the walk."""
+    crossed: bool = enforce_no_cross and is_crossed(
+        pos=l_seed, other_pos=f_seed + reg_off, pos_is_above=leader.is_above,
+    )
+    if not crossed:
+        return None
+    return solve_death(
+        onset=onset, beat=beat, states=0,
+        voices=(VoiceAtDeath(attacks=True, candidates=(l_seed,), sounding=()),
+                VoiceAtDeath(attacks=True, candidates=(f_seed,), sounding=())),
+        crossing=1,
+    )
 
 
 def _voice_melodic_cost(

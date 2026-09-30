@@ -42,7 +42,10 @@ realised by a constraint solver rather than by a template.
   DEGREES only: its pitch levels are relative to the opening degree, so shifting them too
   sounded every note twice the step (fixed with W6 section 3.1).
 - `render_knots*.py` — knot construction, register placement, harmonic context, and the
-  follower re-derivation that keeps the follower off the leader's contour.
+  follower re-derivation that keeps the follower off the leader's contour. The leader's
+  whole-octave placement (`_octave_shift_if_needed`) fits its line to its band but never carries
+  its opening across the follower's planned one (`PlannedSeed`): the seed is the one vertical both
+  lines pin hard, so no solve can route around a crossing there (duetto Dm/1030 bar 8).
 - `render_repetition*.py`, `render_rep_reseat.py` — the per-repetition phase: frame, lines,
   transform back-off, seam vetoes, register-continuity reseat, storage.
 - `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
@@ -63,7 +66,9 @@ realised by a constraint solver rather than by a template.
 **The solver**
 
 - `episode_solver.py` — the facade over a diatonic second-order pathfinder.
-- `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve).
+- `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve). The pair solve's
+  non-crossing veto covers the SEED too (`_crossed_seed_death`): a crossed seed has no path to
+  steer to, so it refuses the solve and the transform back-off carries on.
 - `solver_pinning.py` — where a voice's skeleton pins a re-strike (two adjacent hard knots on one
   pitch level): the one place the anti-stasis vetoes (HC1 / leader repeat, and the R015 step-down
   after a repeat) yield, since the voice has no alternative candidate there (#0377).

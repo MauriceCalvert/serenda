@@ -21,6 +21,7 @@ from episode.episode_solver import (
     PairVoiceInput,
     solve_episode_pair,
 )
+from episode.solver_infeasibility import SolveDeath
 from episode.voice_leading import is_crossed
 
 
@@ -76,6 +77,67 @@ class CheckTemporalNonCrossVeto:
             f"consort crossing must be kept: leader {lr.pitch_levels} "
             f"follower {fr.pitch_levels}"
         )
+
+    @staticmethod
+    def _crossed_seed_pair(
+        follower_seed_pl: int, follower_next_pl: int,
+    ) -> tuple[PairVoiceInput, PairVoiceInput]:
+        """Leader (declared ABOVE) opens on pl 0 and rises to pl 4; the follower opens on
+        *follower_seed_pl* and falls to *follower_next_pl* -- contrary motion into a consonance, so
+        the SECOND vertical is clean and only the seed can be refused. (2, 0) opens the follower a
+        third ABOVE the leader, a crossed seed, into an open fifth; (0, -5) opens it on the
+        leader's own pitch, a unison, into a tenth."""
+        grid = _quarter_grid(2)
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=5, pitch_level=4)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1 + follower_seed_pl,
+                               pitch_level=follower_seed_pl),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=1 + (follower_next_pl % 7),
+                               pitch_level=follower_next_pl)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
+        )
+        return leader, follower
+
+    def check_crossed_seed_is_refused(self) -> None:
+        """FALSIFIES the seed veto (duetto Dm/1030 bar 8): both first knots are hard pins, and the
+        walk's veto starts at the second onset, so a crossed SEED used to be realised as it stood
+        and reached the emit gate. It must refuse the solve, and say so: one death at the seed's
+        onset naming the crossing. Delete `_crossed_seed_death` and this returns the crossed pair."""
+        leader, follower = self._crossed_seed_pair(follower_seed_pl=2, follower_next_pl=0)
+        deaths: list[SolveDeath] = []
+        out = solve_episode_pair(
+            leader=leader, follower=follower, metre=(4, 4), mode="major", infeasible_out=deaths,
+        )
+        assert out is None, f"a crossed seed must refuse the solve, got {out}"
+        assert len(deaths) == 1 and deaths[0].onset == Fraction(0), deaths
+        assert deaths[0].vetoes == (("crossing", 1),), deaths[0].vetoes
+
+    def check_crossed_seed_survives_for_a_consort(self) -> None:
+        """A distinct-body consort may cross (enforce_no_cross=False): the same crossed seed
+        solves, and the follower opens above the leader declared above it."""
+        leader, follower = self._crossed_seed_pair(follower_seed_pl=2, follower_next_pl=0)
+        out = solve_episode_pair(
+            leader=leader, follower=follower, metre=(4, 4), mode="major", enforce_no_cross=False,
+        )
+        assert out is not None, "consort inversion at the seed must remain feasible"
+        assert out[0].pitch_levels[0] < out[1].pitch_levels[0]
+
+    def check_unison_seed_is_not_refused(self) -> None:
+        """The seed veto is the CROSSING contract only: a seed unison is not a crossing (the emit
+        gate passes it; the checker grades it a warning, #0325), so the same pair opening on one
+        pitch still solves."""
+        leader, follower = self._crossed_seed_pair(follower_seed_pl=0, follower_next_pl=-5)
+        out = solve_episode_pair(
+            leader=leader, follower=follower, metre=(4, 4), mode="major",
+        )
+        assert out is not None, "a unison seed is not a crossing and must not refuse the solve"
+        assert out[0].pitch_levels[0] == out[1].pitch_levels[0] == 0
 
     def check_is_crossed_unison_is_not_a_crossing(self) -> None:
         """The veto's boundary: two voices on the SAME realised position have not
