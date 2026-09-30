@@ -47,6 +47,21 @@ sets:
       - {genre: sinfonia, key: C, seeds: [1000]}
       - {genre: canon_third_accompanied, seeds: [1]}
       - {genre: duetto, key: G, seeds: [1000]}
+  SQ:
+    why: >-
+      The E010 gate of subjects quality first (subject_quality_first.md Verification 6): every genre that draws the
+      DCP library, composed on the re-swept library, must report 0 checker errors before Bob hears any of it.
+    composes:
+      - {genre: invention, key: C, seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]}
+      - {genre: invention, key: G, seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]}
+      - {genre: invention, key: Am, seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]}
+      - {genre: invention, key: Dm, seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]}
+      - {genre: duetto, key: C, seeds: [1000, 1001, 1002, 1003, 1004]}
+      - {genre: duetto, key: G, seeds: [1000, 1001, 1002, 1003, 1004]}
+      - {genre: duetto, key: Am, seeds: [1000, 1001, 1002, 1003, 1004]}
+      - {genre: duetto, key: Dm, seeds: [1000, 1001, 1002, 1003, 1004]}
+      - {genre: sinfonia, key: C, seeds: [1000, 1001, 1002, 1003, 1004]}
+      - {genre: sinfonia, key: Am, seeds: [1000, 1001, 1002, 1003, 1004]}
   CN:
     why: >-
       One seed of every canon genre (nvoice_parts.md S10.0). Canons are CLOSED (operator 2026-09-14), so a moved
