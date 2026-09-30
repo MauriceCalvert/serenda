@@ -88,12 +88,14 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
   them. `cello` carries `1.5`. The one exception is a string nothing damps, behind `open_strings`
   (below), switched on per instrument.
 - `open_strings` -- optional block, default absent; requires `string_ring` (2026-09-29,
-  `docs/Tier5_Guides/bowed_string_dynamics.md` 8.2, via `src/mix/mix_open_strings.py`). Exactly
-  three keys, all required: `enabled` (true/false -- THE PER-INSTRUMENT SWITCH, off until the
+  `docs/Tier5_Guides/bowed_string_dynamics.md` 8.2-8.4, via `src/mix/mix_open_strings.py`). Exactly
+  four keys, all required: `enabled` (true/false -- THE PER-INSTRUMENT SWITCH, off until the
   operator has heard that instrument with it); `ring_either_way` (`open_strings`: a note on an
-  OPEN string rings, at `string_ring`, whichever way the bow crosses away from it -- the violin
-  family's value, an unfretted fingerboard; `every_note`: any note does -- a fretted viol's, the fret
-  terminating the string as the nut does); and `resonance`, the sympathetic resonator bank the
+  OPEN string rings whichever way the bow crosses away from it -- the violin family's value, an
+  unfretted fingerboard; `every_note`: any note does -- a fretted viol's, the fret terminating the
+  string as the nut does); `ring_either_way_fill` (2026-09-30), the fill such a note rings at when
+  the bow crosses DOWN off it -- above 1 and never longer than `string_ring`, which it keeps crossing
+  up (a downward ring sounds over the line); and `resonance`, the sympathetic resonator bank the
   render adds on the voice's track, tuned to the instrument's open strings as the render plays them
   (`src/publisher/sympathetic_strings.py`), with exactly `decay_s` (T60 at a string's
   fundamental), `decay_high_s` at `decay_high_hz` (the upper partials; never longer than
@@ -102,7 +104,9 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
   rather than clamped by REAPER; an instrument with more than 6 strings is refused. Switched off,
   the block changes nothing anywhere. Switched on, it stales the temperament certificate of every
   consort holding the instrument (the bank sits in the chain the probe measures): re-certify them.
-  `cello` carries one, OFF: `open_strings`, T60 1.0 s / 0.25 s at 2 kHz, -24 dB.
+  `cello` carries one, ON since 2026-09-30 (the operator: *"good but needs to be more subtle"* on
+  1.5, 1.0 s / 0.25 s and -24 dB, then *"approved"*): `open_strings`, downward rings 1.25, T60 0.7 s /
+  0.175 s at 2 kHz, -30 dB. Every other instrument authors none.
 - `accompanying_registration` -- optional mix stem, default absent: this instrument's LIGHTER
   registration, which it plays wherever it is a keyboard accompanying solo instruments (the global
   balance rule, `src/mix/consort_accompaniment.py`, render_mix.md S5.3). `harpsichord` names

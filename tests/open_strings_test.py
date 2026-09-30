@@ -26,7 +26,8 @@ from publisher.temperament import load_temperament
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "data" / "tuning" / "werck3.scl"
 _RESONANCE: dict = {"decay_s": 1.0, "decay_high_s": 0.25, "decay_high_hz": 2000, "level_db": -24}
-_BLOCK: dict = {"enabled": True, "ring_either_way": "open_strings", "resonance": _RESONANCE}
+_BLOCK: dict = {"enabled": True, "ring_either_way": "open_strings", "ring_either_way_fill": 1.25,
+                "resonance": _RESONANCE}
 _BASE: dict = {"target": "vcsl", "default_fill": 0.85, "string_ring": 1.5}
 _LABEL: Fraction = Fraction(17, 20)
 
@@ -53,7 +54,8 @@ def check_rejects_open_strings_with_no_string_ring() -> None:
 
 
 def check_rejects_a_block_missing_or_adding_a_key() -> None:
-    for bad in ({k: v for k, v in _BLOCK.items() if k != "enabled"}, {**_BLOCK, "extra": 1}):
+    for bad in ({k: v for k, v in _BLOCK.items() if k != "enabled"}, {**_BLOCK, "extra": 1},
+                {k: v for k, v in _BLOCK.items() if k != "ring_either_way_fill"}):
         with pytest.raises(AssertionError, match="must be a mapping of exactly"):
             _mix(bad)
     for bad_res in ({k: v for k, v in _RESONANCE.items() if k != "level_db"}, {**_RESONANCE, "q": 3}):
@@ -71,6 +73,27 @@ def check_rejects_an_unknown_ring_either_way() -> None:
     for bad in ("stopped", ["open_strings"], None):
         with pytest.raises(AssertionError, match="ring_either_way"):
             _mix({**_BLOCK, "ring_either_way": bad})
+
+
+def check_rejects_a_ring_either_way_fill_that_is_no_ring_or_outlasts_the_upward_ring() -> None:
+    """MUST-REJECT (2026-09-30): the downward ring is a fill above 1, a number, within MAX_FILL, and
+    never longer than the instrument's string_ring (1.5 here) -- it sounds over the line."""
+    for bad in (True, None, [1.25]):
+        with pytest.raises(AssertionError, match="must be a number"):
+            _mix({**_BLOCK, "ring_either_way_fill": bad})
+    for bad in (1, 0.95, "1/2"):
+        with pytest.raises(AssertionError, match="must be a fill above 1"):
+            _mix({**_BLOCK, "ring_either_way_fill": bad})
+    for bad in (0, -1.25):
+        with pytest.raises(AssertionError, match="must be > 0"):
+            _mix({**_BLOCK, "ring_either_way_fill": bad})
+    with pytest.raises(AssertionError, match="exceeds 2"):
+        _mix({**_BLOCK, "ring_either_way_fill": 2.5})
+    for bad in (1.75, "8/5"):
+        with pytest.raises(AssertionError, match="exceeds string_ring 3/2"):
+            _mix({**_BLOCK, "ring_either_way_fill": bad})
+    assert _ring({**_BLOCK, "ring_either_way_fill": 1.5}).open_strings.ring_either_way_fill == Fraction(3, 2)
+    assert _ring({**_BLOCK, "ring_either_way_fill": "5/4"}).open_strings.ring_either_way_fill == Fraction(5, 4)
 
 
 def check_rejects_resonance_numbers_out_of_their_range() -> None:
@@ -98,10 +121,12 @@ def check_rejects_more_strings_than_the_bank_tunes() -> None:
 
 
 def check_the_shipped_cello_block_loads() -> None:
-    """HOLD: the cello authors its block, and it has a bank exactly when its switch is on."""
+    """HOLD: the cello authors its block, and it has a bank exactly when its switch is on; its
+    downward ring is a ring no longer than the upward one."""
     ring = load_instrument_mix("cello").string_ring
     assert ring is not None and isinstance(ring.open_strings, OpenStrings)
     assert (ring.resonance() is not None) is ring.open_strings.enabled
+    assert 1 < ring.open_strings.ring_either_way_fill <= ring.fill
 
 
 # --- The ring either way -------------------------------------------------------------------
@@ -112,21 +137,24 @@ def check_switched_off_an_open_string_keeps_the_upward_only_ring() -> None:
     ring = _ring({**_BLOCK, "enabled": False})
     assert ring.fill_into(first=57, second=53, otherwise=_LABEL) == _LABEL
     assert ring.fill_into(first=53, second=60, otherwise=_LABEL) == Fraction(3, 2)
+    assert ring.fill_into(first=50, second=60, otherwise=_LABEL) == Fraction(3, 2)
 
 
 def check_an_open_string_rings_either_way_and_a_stopped_note_does_not() -> None:
     ring = _ring(_BLOCK)
-    assert ring.fill_into(first=57, second=53, otherwise=_LABEL) == Fraction(3, 2)   # open A down
-    assert ring.fill_into(first=50, second=45, otherwise=_LABEL) == Fraction(3, 2)   # open D down
+    assert ring.fill_into(first=57, second=53, otherwise=_LABEL) == Fraction(5, 4)   # open A down
+    assert ring.fill_into(first=50, second=45, otherwise=_LABEL) == Fraction(5, 4)   # open D down
     assert ring.fill_into(first=60, second=53, otherwise=_LABEL) == _LABEL           # stopped C4 down
     assert ring.fill_into(first=57, second=59, otherwise=_LABEL) == _LABEL           # along the A string
     assert ring.fill_into(first=53, second=60, otherwise=_LABEL) == Fraction(3, 2)   # upward, as before
+    assert ring.fill_into(first=50, second=60, otherwise=_LABEL) == Fraction(3, 2)   # open D UP: 1.5
     assert ring.resonance() == SympatheticResonance(1.0, 0.25, 2000.0, -24.0)
 
 
 def check_a_fretted_instrument_rings_every_note_either_way() -> None:
     ring = _ring({**_BLOCK, "ring_either_way": "every_note"})
-    assert ring.fill_into(first=60, second=53, otherwise=_LABEL) == Fraction(3, 2)
+    assert ring.fill_into(first=60, second=53, otherwise=_LABEL) == Fraction(5, 4)   # stopped, down
+    assert ring.fill_into(first=53, second=60, otherwise=_LABEL) == Fraction(3, 2)   # up
     assert ring.fill_into(first=58, second=60, otherwise=_LABEL) == _LABEL           # one string
 
 
@@ -219,7 +247,8 @@ def check_a_performed_line_rings_off_an_open_string_only_when_switched_on() -> N
     """The played-length pass (render_mix.md 5.1) on a descending cello line: C4 -> F3 (stopped,
     down), F3 -> D3 (one string), D3 -> A2 (open, down), A2 -> G2 (one string), G2 -> E2 (open,
     down). Switched off nothing rings -- every crossing is downward; on, exactly the two notes
-    leaving an open string do."""
+    leaving an open string do, each for the block's ring_either_way_fill of its gap (not the
+    upward string_ring)."""
     from exordium.exordium_writer import _Event, _apply_played_length
     from humanisation.target import NoteArticulation, VoiceCurves
     from mix.consort import load_consort
@@ -227,8 +256,11 @@ def check_a_performed_line_rings_off_an_open_string_only_when_switched_on() -> N
     _, consort = load_consort("cello_solo", voice_count=1)
     ring = consort.mixes[0].string_ring
     assert ring is not None and ring.open_strings is not None
-    on_mix = dataclasses.replace(consort.mixes[0], string_ring=dataclasses.replace(
-        ring, open_strings=dataclasses.replace(ring.open_strings, enabled=True)))
+
+    def switched(enabled: bool):
+        return dataclasses.replace(consort, mixes=(dataclasses.replace(
+            consort.mixes[0], string_ring=dataclasses.replace(
+                ring, open_strings=dataclasses.replace(ring.open_strings, enabled=enabled))),))
     step = Fraction(1, 16)
     events = [_Event(onset=i * step, duration=step, pitch=p, channel=0, velocity=80)
               for i, p in enumerate([60, 53, 50, 45, 43, 40])]
@@ -236,10 +268,13 @@ def check_a_performed_line_rings_off_an_open_string_only_when_switched_on() -> N
         int(e.onset * 1920): NoteArticulation(label="staccato", shaping=Fraction(1),
                                               rest_follows=e is events[-1]) for e in events})
 
-    def rings(consort_mix) -> list[int]:
+    def rings(consort_mix) -> list[tuple[int, Fraction]]:
         played = sorted(_apply_played_length(
             events=events, curves={0: curves},
             mix=static_mix_plan(consort_mix, lead_voice=0, total=Fraction(4))), key=lambda e: e.onset)
-        return [a.pitch for a, b in zip(played, played[1:]) if a.onset + a.duration > b.onset]
-    assert rings(consort) == []
-    assert rings(dataclasses.replace(consort, mixes=(on_mix,))) == [50, 43]
+        return [(a.pitch, a.duration / step) for a, b in zip(played, played[1:])
+                if a.onset + a.duration > b.onset]
+    assert rings(switched(False)) == []
+    held = ring.open_strings.ring_either_way_fill
+    assert held < ring.fill
+    assert rings(switched(True)) == [(50, held), (43, held)]

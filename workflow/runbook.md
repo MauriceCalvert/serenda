@@ -443,14 +443,17 @@ changes, or when `reaper.yaml` `tuning:` does — the render detects all of thes
 (operator ruling 2026-09-16). Those are not keyed, so nothing detects the change: run the command
 above once per consort in `data\consorts\`.
 
-**The open strings** (`docs/Tier5_Guides/bowed_string_dynamics.md` §8.2, 2026-09-29): a bowed
+**The open strings** (`docs/Tier5_Guides/bowed_string_dynamics.md` §8.2-8.4, 2026-09-29): a bowed
 instrument's mix may carry an `open_strings` block -- a note on an open string ringing either way,
 and a sympathetic resonator bank on its track. Its `enabled:` in
-`data\humanisation\mix\<instrument>.yaml` is THE SWITCH, one per instrument, and every instrument
-lands OFF (the cello's block is authored, off). Turning one on is a data edit and nothing else,
-but the bank sits in the chain the probe measures, so it stales the certificate of every consort
-holding that instrument -- for the cello `cello_solo`, `flute_cello`, `violin_cello`,
-`violin_solo` -- and the render refuses, naming the command above, until each is re-certified.
+`data\humanisation\mix\<instrument>.yaml` is THE SWITCH, one per instrument. **The cello renders
+with its open strings ON** (the operator's *"approved"*, 2026-09-30): every cello render carries the
+downward open-string rings and the bank, and the certificates of the four consorts holding a cello
+-- `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo` -- were measured with it. Every other
+instrument is OFF. Turning another one on (or changing a number in the cello's block) is a data
+edit and nothing else, but the bank sits in the chain the probe measures, so it stales the
+certificate of every consort holding that instrument, and the render refuses, naming the command
+above, until each is re-certified.
 The first render with a bank installs `serenda\sympathetic_strings.jsfx` into REAPER's own
 `Effects` folder (`%APPDATA%\REAPER\Effects`), from the committed copy.
 

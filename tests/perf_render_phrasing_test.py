@@ -27,7 +27,7 @@ from humanisation.engine import humanise_with_articulation
 from humanisation.target import NoteArticulation, VoiceCurves
 from mix.consort import DuckTreatment, load_consort
 from mix.resolve import static_mix_plan
-from playability.playability_string_geometry import string_left_ringing
+from playability.playability_string_geometry import on_open_string, string_left_ringing
 
 _, _CONSORT_MIX = load_consort("recorder_duo", voice_count=2)
 # voice 0 leads, voice 1 ducks -- the M1/M2 static role.
@@ -221,7 +221,8 @@ def check_the_shaping_leaves_a_connection_fill_alone() -> None:
 
 def check_a_bowed_line_overlaps_only_where_the_string_rings() -> None:
     """A 12-note cello line under mixed shapings: every note sounding past the next onset is a pair the
-    bow leaves ringing (an upward crossing), and no pitch is re-attacked while it sounds."""
+    bow leaves ringing (an upward crossing -- or, with the cello's open strings switched on, a downward
+    one off an open string: A3 -> F3 here), and no pitch is re-attacked while it sounds."""
     pitches: list[int] = [41, 48, 55, 62, 60, 57, 53, 48, 55, 57, 62, 41]
     shapings: list[Fraction] = [Fraction(n, 8) for n in (9, 7, 8, 10, 6, 8, 9, 7, 10, 8, 6, 8)]
     events = _line([(i * _STEP, p) for i, p in enumerate(pitches)])
@@ -235,7 +236,8 @@ def check_a_bowed_line_overlaps_only_where_the_string_rings() -> None:
     for a, b in zip(played, played[1:]):
         if a.onset + a.duration > b.onset:
             overlaps += 1
-            assert string_left_ringing(first=a.pitch, second=b.pitch, geometry=ring.geometry), (a, b)
+            assert string_left_ringing(first=a.pitch, second=b.pitch, geometry=ring.geometry) or (
+                ring.resonance() is not None and on_open_string(a.pitch, ring.geometry)), (a, b)
     assert overlaps, "the line crosses up at least once, so something must ring"
     for i, a in enumerate(played):
         for b in played[i + 1:]:

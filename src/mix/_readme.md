@@ -23,8 +23,12 @@ render.
   crosses UP, so the lower string it leaves can ring under the next note -- and, with the
   instrument's open strings switched on, where it leaves a string nothing damps either way.
 - `mix_open_strings.py` — an instrument mix's `open_strings` block (2026-09-29): the
-  per-instrument switch, which notes ring either way (`open_strings` / `every_note`), and the
-  sympathetic resonator bank's decay and level.
+  per-instrument switch, which notes ring either way (`open_strings` / `every_note`), how long they
+  ring crossing down (`ring_either_way_fill`, 2026-09-30), and the sympathetic resonator bank's decay
+  and level.
+- `mix_fill.py` — a played-length fill as the render reads it from YAML: parsed exactly
+  (`Fraction(str(x))`) and refused outside `(0, MAX_FILL]` -- every fill the mix layer reads
+  (split out of `instrument_mix.py` 2026-09-30, so the open strings parse theirs by the same rule).
 
 **Resolution**
 

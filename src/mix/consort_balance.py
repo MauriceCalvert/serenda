@@ -15,13 +15,8 @@ from common.constants import (
     MAX_TRIM,
 )
 from mix.balance_house import assert_duck_depth
-from mix.instrument_mix import (
-    ArticFill,
-    InstrumentMix,
-    assert_fill,
-    fill_field,
-    parse_artic_fills,
-)
+from mix.instrument_mix import ArticFill, InstrumentMix, parse_artic_fills
+from mix.mix_fill import assert_fill, fill_field
 
 
 @dataclass(frozen=True)

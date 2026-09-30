@@ -16,8 +16,8 @@ in its own voice, and is released when the voice takes THIS PITCH again, however
 notes later (``exordium_played_length._connection_fill``) -- one key, one string, one finger. A
 bowed instrument's ``string_ring`` is such a fill, applied where the bow crosses to
 another string (``mix.mix_string_ring``). A fill above ``MAX_FILL`` (2) is
-refused (``assert_fill``) on every fill the render reads -- an instrument's per-label
-and default fill, and a consort duck's -- so a faulty descriptor fails at load, not
+refused (``mix.mix_fill.assert_fill``) on every fill the render reads -- an instrument's
+per-label and default fill, its ring, and a consort duck's -- so a faulty descriptor fails at load, not
 inside a render. (From 2026-09-15 to 2026-09-17 the ceiling was 1, finding #0382:
 the render's per-channel temperament bend could not tune two sounding notes. The
 temperament is tuned into the patch since #0469, and the operator lifted the cap.)
@@ -50,10 +50,11 @@ from typing import Any
 
 import yaml
 
-from common.constants import ARTICULATION_LABELS, MAX_FILL, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
+from common.constants import ARTICULATION_LABELS, MIDI_DATA_MAX, MIDI_DATA_MIN, _ROOT
 from humanisation.target import RenderTarget
 from humanisation.target_loader import load_target
 from mix.balance_house import assert_duck_depth
+from mix.mix_fill import assert_fill, fill_field
 from mix.mix_open_strings import build_open_strings
 from mix.mix_string_ring import StringRing, build_string_ring
 
@@ -62,44 +63,6 @@ _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 _MIX_KEYS: frozenset[str] = frozenset({
     "target", "articulation", "default_fill", "keyswitch", "string_ring", "open_strings",
     "accompanying_registration", "duck_depth_db"})
-
-
-def fraction_field(value: Any, where: str) -> Fraction:
-    """Coerce a fill field to an EXACT Fraction. ``Fraction(str(x))``
-    reads ``0.60`` as 3/5 and the int ``1`` as 1 and the string ``"3/5"`` as 3/5
-    -- the authored decimal, never the binary-float approximation a raw
-    ``Fraction(0.60)`` would give (which would break the byte-identity move out of
-    the writer's ``Fraction(60, 100)`` constants)."""
-    assert isinstance(value, (int, float, str)) and not isinstance(value, bool), (
-        f"{where} must be a number or a 'p/q' string, got {value!r}"
-    )
-    return Fraction(str(value))
-
-
-def assert_fill(fill: Fraction, where: str) -> None:
-    """Refuse a played-length fill outside ``(0, MAX_FILL]``. Shared by every fill the
-    render reads (an articulation entry, an instrument's default, a consort duck's
-    default), so each construction path refuses with the same fix-obvious message."""
-    assert isinstance(fill, Fraction), (
-        f"{where} must be a Fraction, got {type(fill).__name__}"
-    )
-    assert fill > 0, (
-        f"{where} {fill} must be > 0; a zero-length note is never intended (a written "
-        f"rest is the performance's rest_follows, not fill 0)"
-    )
-    assert fill <= MAX_FILL, (
-        f"{where} {fill} exceeds {MAX_FILL}: a fill that large is an authoring slip, "
-        f"not an overlap (1.0 releases exactly on the next onset's tick; a connection "
-        f"into the next note sits just above 1, e.g. 1.02)."
-    )
-
-
-def fill_field(value: Any, where: str) -> Fraction:
-    """Parse a YAML fill (``fraction_field``) and refuse it outside ``(0, MAX_FILL]``,
-    naming the file and key it came from."""
-    fill: Fraction = fraction_field(value, where)
-    assert_fill(fill, where)
-    return fill
 
 
 @dataclass(frozen=True)

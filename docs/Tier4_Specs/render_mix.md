@@ -55,6 +55,8 @@ StringRing = frozen dataclass (mix.mix_string_ring):
 OpenStrings = frozen dataclass (mix.mix_open_strings, 2026-09-29):
     enabled:         bool             # THE PER-INSTRUMENT SWITCH; off = the block changes nothing
     ring_either_way: str              # open_strings (unfretted) | every_note (fretted)
+    ring_either_way_fill: Fraction    # > 1 and <= the StringRing's fill; the ring on a DOWNWARD
+                                      # crossing off such a string (2026-09-30)
     resonance:       SympatheticResonance
 
 SympatheticResonance = frozen dataclass (mix.mix_open_strings):
@@ -67,14 +69,18 @@ SympatheticResonance = frozen dataclass (mix.mix_open_strings):
 
 **The open strings** (`open_strings`, the operator's queue of 2026-09-28, built 2026-09-29;
 `docs/Tier5_Guides/bowed_string_dynamics.md` §8.2 holds the measurements). Switched on, two
-things change, both from the instrument's own string set: a note on a string NOTHING DAMPS rings at
-`string_ring` whichever way the bow crosses away from it (`ring_either_way: open_strings` -- an open
-string on an unfretted fingerboard, the fingertip damping a stopped note, which keeps the upward-only
-rule; `every_note` -- any note of a fretted instrument, the fret terminating the string as the nut
-does), and the render adds a sympathetic resonator bank on the voice's track (§5.7). Every
+things change, both from the instrument's own string set: a note on a string NOTHING DAMPS rings
+whichever way the bow crosses away from it (`ring_either_way: open_strings` -- an open string on an
+unfretted fingerboard, the fingertip damping a stopped note, which keeps the upward-only rule;
+`every_note` -- any note of a fretted instrument, the fret terminating the string as the nut does),
+at `string_ring` crossing up and at the block's own `ring_either_way_fill` crossing down (2026-09-30,
+the operator's *"more subtle"*: a downward ring sounds over the line, so it is never the longer; the
+cello's is 1.25 against its 1.5), and the render adds a sympathetic resonator bank on the voice's
+track (§5.7). Every
 instrument's switch lands OFF and is turned on only after the operator has heard that instrument
-with it (the cello first; the violin later, with special care); a switched-off block changes no
-byte of any render.
+with it: the cello's is ON since 2026-09-30 (his *"approved"*, bowed_string_dynamics.md §8.4), every
+other instrument's is off (the violin later, with special care). A switched-off block changes no
+byte of any render; a switched-on one changes no `.note` -- only the played lengths and the sound.
 
 **The ring of the string the bow leaves** (`string_ring`, operator ear 2026-09-18: *"i
 don't hear the bow changing strings when playing broken chords"*). A bowed note does not
@@ -117,7 +123,7 @@ mixes carry its legato, staccato and default numbers.
 - every `fill` > 0; a `fill <= 0` throws naming the label (a zero-length note is
   never intended — a written rest is the performance's `rest_follows` (§5.1), not `fill: 0`).
 - `fill` MUST be `<= MAX_FILL` (= 2.0): above that a fill is an authoring slip, not an
-  overlap. One refusal (`instrument_mix.assert_fill`) guards every fill the render reads.
+  overlap. One refusal (`mix.mix_fill.assert_fill`) guards every fill the render reads.
   (The ceiling was 1.0 from 2026-09-15 to 2026-09-17, #0382: the render's per-channel
   temperament bend could not tune a note held into the next. The temperament is tuned
   into the patch since #0469, and the operator lifted the cap.)
@@ -136,8 +142,10 @@ mixes carry its legato, staccato and default numbers.
   declares no `strings` actuator throws naming the file it looked for (it would ring
   nothing, silently).
 - (2026-09-29) `open_strings`, when authored, requires `string_ring` (the open strings ring for the
-  string's own length) and holds exactly `enabled`, `ring_either_way`, `resonance`; `enabled` is a
-  bool (the switch is never a default), `ring_either_way` one of `open_strings` / `every_note`,
+  string's own length) and holds exactly `enabled`, `ring_either_way`, `ring_either_way_fill`,
+  `resonance`; `enabled` is a bool (the switch is never a default), `ring_either_way` one of
+  `open_strings` / `every_note`, `ring_either_way_fill` a fill (`mix.mix_fill`) above 1 and no longer
+  than `string_ring` (2026-09-30),
   `resonance` exactly its four numbers inside the resonator's slider ranges above (REAPER would
   clamp a value outside them without a word) with `decay_high_s <= decay_s` and `level_db < 0`,
   and the instrument has at most `SYMPATHETIC_STRING_SLOTS` (6) strings. Fixtures:
@@ -875,7 +883,8 @@ past the engraving boundary like the rest of the performance layer (design §7).
    `fill_for` / `boost_for` label outside `ARTICULATION_LABELS`; a `string_ring: 0.9` (at
    or below 1 it rings nothing) and a `string_ring` on a stem whose instrument file
    declares no `strings` actuator; an `open_strings` block with no `string_ring`, a missing or
-   extra key, a non-bool switch, an unknown `ring_either_way`, a resonance number that is not a
+   extra key, a non-bool switch, an unknown `ring_either_way`, a `ring_either_way_fill` that is not a
+   number, at or below 1, above `MAX_FILL` or above `string_ring`, a resonance number that is not a
    number or lies outside its slider range, `decay_high_s > decay_s`, `level_db >= 0`, and more
    than six strings (`tests/open_strings_test.py`). Accepts a fill of exactly `1.0`, a connection fill
    above it (the #0382 cap was lifted 2026-09-17), and every shipped

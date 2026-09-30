@@ -6,7 +6,10 @@ operator's queue of 2026-09-28, measured and built 2026-09-29):
 - **the ring either way.** A note on a string nothing damps goes on sounding whichever way the bow
   leaves it -- on an unfretted fingerboard only an OPEN string (the fingertip damps a stopped
   one), on a fretted viol EVERY note (the fret terminates the string as the nut does). A stopped
-  note on a fingerboard keeps the upward-only ring (`playability_string_geometry`).
+  note on a fingerboard keeps the upward-only ring (`playability_string_geometry`). The rings this
+  adds -- the bow crossing DOWN off such a string -- hold for their own `ring_either_way_fill`
+  (2026-09-30, the operator on the first render: *"good but needs to be more subtle"*): a downward
+  ring sounds OVER the line, so it never outlasts the upward ring (`string_ring`) under it.
 - **the sympathetic strings.** The strings nobody is bowing answer the ones that are: a resonator
   bank tuned to the open strings, on the voice's track (`publisher.sympathetic_strings`).
 
@@ -16,12 +19,15 @@ string set is the instrument's own (`data/instruments/<name>.yaml`, `reach.metho
 carried by the `mix.mix_string_ring.StringRing` this block belongs to.
 """
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
+
+from mix.mix_fill import fill_field
 
 RING_OPEN_STRINGS: str = "open_strings"
 RING_EVERY_NOTE: str = "every_note"
 _RINGS: frozenset[str] = frozenset({RING_OPEN_STRINGS, RING_EVERY_NOTE})
-_KEYS: frozenset[str] = frozenset({"enabled", "ring_either_way", "resonance"})
+_KEYS: frozenset[str] = frozenset({"enabled", "ring_either_way", "ring_either_way_fill", "resonance"})
 _RESONANCE_KEYS: frozenset[str] = frozenset({"decay_s", "decay_high_s", "decay_high_hz", "level_db"})
 # The resonator's slider ranges (src/publisher/fx_sources/jsfx/sympathetic_strings.jsfx): REAPER
 # clamps a value outside them without a word, so they are refused here instead.
@@ -62,9 +68,11 @@ class SympatheticResonance:
 
 @dataclass(frozen=True)
 class OpenStrings:
-    """One instrument's open-string block: the switch, which notes ring either way, the bank."""
+    """One instrument's open-string block: the switch, which notes ring either way and for how long
+    when the bow crosses DOWN off them (a fill of the gap, like `string_ring`), the bank."""
     enabled: bool
     ring_either_way: str
+    ring_either_way_fill: Fraction
     resonance: SympatheticResonance
 
     def __post_init__(self) -> None:
@@ -75,6 +83,9 @@ class OpenStrings:
             f"open_strings: ring_either_way {self.ring_either_way!r} must be one of "
             f"{sorted(_RINGS)} -- {RING_OPEN_STRINGS} on an unfretted fingerboard, "
             f"{RING_EVERY_NOTE} on a fretted instrument")
+        assert isinstance(self.ring_either_way_fill, Fraction) and self.ring_either_way_fill > 1, (
+            f"open_strings: ring_either_way_fill {self.ring_either_way_fill!r} must be a fill above 1 "
+            f"-- the ring sounds INTO the next note; at or below 1 it rings nothing")
 
 
 def build_open_strings(raw: Any, where: str) -> OpenStrings | None:
@@ -89,4 +100,5 @@ def build_open_strings(raw: Any, where: str) -> OpenStrings | None:
         f"{where} resonance must be a mapping of exactly {sorted(_RESONANCE_KEYS)}, got {res!r}")
     return OpenStrings(
         enabled=raw["enabled"], ring_either_way=raw["ring_either_way"],
+        ring_either_way_fill=fill_field(raw["ring_either_way_fill"], f"{where} ring_either_way_fill"),
         resonance=SympatheticResonance(**{k: _number(res, k, f"{where} resonance") for k in sorted(res)}))

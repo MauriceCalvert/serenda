@@ -69,21 +69,30 @@ keyswitch: {legato: 24, tenuto: 24, non_legato: 24, staccato: 25}
 
 # THE OPEN STRINGS (the operator's queue of 2026-09-28, "yes, queue it with cello bow", amended
 # "yes, amend it"; measured and built 2026-09-29 -- docs/Tier5_Guides/bowed_string_dynamics.md
-# 8.2). `enabled` is THE SWITCH, one per instrument: OFF until he has heard this instrument with it,
-# so every cello sounds as it did. Turning it on changes two things, both from the cello's own
-# string set (data/instruments/cello.yaml: C2 G2 D3 A3):
-#  - a note ON an open string rings (string_ring, above) whichever way the bow crosses away from
-#    it; a stopped note keeps the upward-only ring. `open_strings` is the violin family's value
-#    (an unfretted fingerboard: the fingertip damps a stopped note); a fretted viol's is
-#    `every_note`. Measured on these samples: open strings decay at 63 dB/s, stopped at 104.
+# 8.2-8.4). `enabled` is THE SWITCH, one per instrument, off until he has heard that instrument with
+# it. The cello's is ON since 2026-09-30, on his ear. It changes two things, both from the cello's
+# own string set (data/instruments/cello.yaml: C2 G2 D3 A3):
+#  - a note ON an open string rings whichever way the bow crosses away from it; a stopped note
+#    keeps the upward-only ring. `open_strings` is the violin family's value (an unfretted
+#    fingerboard: the fingertip damps a stopped note); a fretted viol's is `every_note`. Measured
+#    on these samples: open strings decay at 63 dB/s, stopped at 104. Crossing UP it rings at
+#    string_ring (1.5, above: his ear-approved ring, untouched); crossing DOWN -- the rings this adds,
+#    39 in the D minor 1006 -- at `ring_either_way_fill`, never longer than string_ring.
 #  - the strings nobody bows answer: a resonator bank on the cello's track, one string per open
-#    string, tuned to the key as the render plays it (Werckmeister III, A4 = 415). T60 1.0 s at a
-#    string's fundamental (the open strings' measured free decay, 0.95 s), 0.25 s at 2 kHz; a
-#    steady partial exactly on a string's fundamental answered 24 dB under itself -- so in every
-#    half second of the 1006 preludes the answer stays 20.3-20.9 dB or more under the note.
-# Turning it on stales the temperament certificate of every consort with a cello (the bank sits in
-# the chain the probe measures): re-certify cello_solo, flute_cello, violin_cello and violin_solo.
+#    string, tuned to the key as the render plays it (Werckmeister III, A4 = 415).
+# His ear on the first render (2026-09-30, the D minor 1006, rings at 1.5, the bank at T60 1.0 s /
+# 0.25 s at 2 kHz, -24 dB): "good but needs to be more subtle" (bowed_string_dynamics.md 8.4). So
+# the downward rings hold 1.25 of the gap, not 1.5, and the bank answers 6 dB quieter and dies
+# sooner: T60 0.7 s at a string's fundamental (under the open strings' measured free decay, 0.95 s),
+# 0.175 s at 2 kHz (the same quarter of it); a steady partial exactly on a string's fundamental is
+# answered 30 dB under itself. Measured on the D minor 1006: the answer >= 25.97 dB under the note in
+# every half second (median 32.2), gone within 0.7 s; the downward rings sound ~64 ms into the next
+# note. His ear on that render (2026-09-30): "approved" -- switched ON.
+# The bank sits in the chain the temperament probe measures, so the certificate of every consort
+# with a cello keys it: cello_solo, flute_cello, violin_cello and violin_solo were re-certified with
+# it on 2026-09-30. Changing any number in this block, or the switch, stales all four: re-certify.
 open_strings:
-  enabled: false
+  enabled: true
   ring_either_way: open_strings
-  resonance: {decay_s: 1.0, decay_high_s: 0.25, decay_high_hz: 2000, level_db: -24}
+  ring_either_way_fill: 1.25
+  resonance: {decay_s: 0.7, decay_high_s: 0.175, decay_high_hz: 2000, level_db: -30}

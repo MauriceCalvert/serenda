@@ -490,8 +490,9 @@ ceiling for "subtle", not the target.
 **The design.**
 
 (1) *The ring either way.* A note on an open string holds for the instrument's `string_ring`
-(1.5, unchanged) when the next note is on ANY other string; a stopped note keeps the upward-only
-rule; a note followed along its own string keeps its label's fill. No longer fill for an open
+(1.5, unchanged) when the next note is on ANY other string -- crossing DOWN, 1.25 since 2026-09-30
+(`ring_either_way_fill`, §8.4); a stopped note keeps the upward-only rule; a note followed along
+its own string keeps its label's fill. No longer fill for an open
 string: the ring holds the sample, and the Philharmonia take's own recording carries the open
 string's longer tail (above), so the extra length comes from the recording, not a number. Why a
 downward ring, vetoed on 2026-09-18, is right here: an open string is the one string no finger
@@ -517,7 +518,8 @@ only from its own `Effects` folder — an absolute path hangs a headless render 
 measured 2026-09-29 — so the render installs the committed file at `<REAPER resource>\Effects\
 serenda\` and refuses if the copy there differs). Up to six strings (the viols have six).
 
-Three numbers, all per instrument in its mix, and what **subtle and short** means as numbers:
+Three numbers, all per instrument in its mix, and what **subtle and short** means as numbers
+(the cello as built 2026-09-29; since 2026-09-30 **0.7 s, 0.175 s at 2 kHz, −30 dB**, §8.4):
 
 | | cello | why |
 |---|---|---|
@@ -539,7 +541,8 @@ that string's harmonics only at high order, where the answer is tens of dB lower
 **The switch.** `open_strings.enabled` in `data/humanisation/mix/<instrument>.yaml`, one per
 instrument, beside the parameters. It lands **off for every instrument**, the cello included, so
 master sounds as it did until the operator has heard it; the render for his ear was made with the
-cello's switch on. The resonator is part of what a certificate measures (it sits after the
+cello's switch on. (The cello's has been ON since 2026-09-30, on his ear, with the numbers of §8.4;
+every other instrument's is still off.) The resonator is part of what a certificate measures (it sits after the
 sampler), so the temperament certificate keys it when it is on: turning an instrument on stales
 the certificate of every consort holding it, and the render refuses naming
 `tools\certify_temperament.py --consort <name>` until it is re-measured.
@@ -582,12 +585,100 @@ Every prediction held; nothing surprised.
   slopes 0.9931, 0.9988, 0.9952, 0.9982 against 1.0008, 0.9993, 0.9984, 0.9964 without it — the
   largest move 0.0077, in the band holding the C and G strings. That certificate is not kept:
   master's cello is off, so its certificates are the bank-free ones, and turning the cello on means
-  re-certifying (runbook §3).
+  re-certifying (runbook §3) -- done on 2026-09-30 with §8.4's numbers.
 
 The render for his ear, with the cello switched on: the D minor seed 1006, the piece published as
 009, same notes, delivered alone to `d:\downloads\serenda\OURS_cello_open_strings_Dm_1006\`. Bob
 reads notes, and no note moved: whether the rings and the answer are subtle enough is the
 operator's ear, and it stays off on master until he says yes.
+
+### 8.4 More subtle (2026-09-30)
+
+His verdict on that render (in chat, 2026-09-30): *"good but needs to be more subtle"*. The
+decision (the supervising session's, named in the log): make BOTH parts quieter and shorter without
+touching what he approved before it -- the upward ring's 1.5, the Philharmonia landing's
+ear-approved value, stays for every stopped note and every upward crossing.
+
+- **The rings the either-way rule adds** -- an open string the bow leaves for a LOWER string, 39 in
+  the D minor 1006, 2 in the F minor -- hold **1.25** of the gap instead of 1.5:
+  `open_strings.ring_either_way_fill`, a fill of its own in the block (never an instrument name in
+  code, M011), bounded `1 < fill <= string_ring` -- a downward ring sounds OVER the line, the side
+  the 2026-09-18 veto was about, so it may never outlast the ring under it. Over a 59 bpm sixteenth
+  (254 ms) the open string now sounds ~64 ms into the next note instead of ~127: half the overlap.
+- **The bank** answers **6 dB quieter** (`level_db` −24 → **−30**) and dies sooner: T60 at a
+  string's fundamental 1.0 → **0.7 s**, and at 2 kHz 0.25 → **0.175 s**, the same quarter of it.
+  The shorter decay alone is LOUDER, not softer (§8.2: a string with less time to ring must be fed
+  harder to answer a steady partial at the same level), so the −6 dB buys about 4.7 dB of RMS, not 6.
+
+**Predictions, written before the render,** on dry renders of the same two `.human.mid` without
+the bank (the 1.25 rings in them), simulated with the JSFX's difference equation as in §8.2
+(the same simulation at the old numbers gives §8.3's −22.6 / −20.9 / 0.96 s):
+
+- Q1. Switch off: the F minor 1006 `.note`, `.mid` and `.human.mid` byte-identical to master's
+  (a `git archive` baseline run in the same checkout), the render project identical but for the
+  room's IR path, and every cello consort's certificate (`cello_solo`, `flute_cello`,
+  `violin_cello`, `violin_solo`) current.
+- Q2. Switch on: the `.note` and `.mid` byte-identical to the render he heard; still 137 rings in the
+  D minor and 95 in the F minor; every ring leaving an open string downward (39 and 2) held 1.25 of
+  its performed gap, and every other ring 1.5 as before, short only where the note's own pitch
+  returns first (`_connection_fill`).
+- Q3. The bank on the D minor: RMS **−32.1 dB** under the note (was −27.4 on this input); half-second
+  windows median **−32.2**, 95th percentile **−27.6**, loudest **−26.0** (−25.97, at 77 s: the
+  final D sounding its own string); after the last note it falls 60 dB in **0.62 s**. The F minor:
+  −33.5 / −36.1 / −28.1 / −25.8 (at 51.5 s, the C and G strings), 0.66 s. So the halo sits about
+  26 dB or more under the cello in every half second -- one window in each piece just short of
+  26.0, by 0.03 and 0.21 dB -- and dies within 0.7 s.
+- Q4. The rendered bank equals that simulation to float precision, and `cello_solo`, re-certified
+  with it in its chain for the render (not kept: master stays off), still certifies.
+
+**What the render showed.** Every number held; one measure of the tail reads shorter, and why.
+
+- **Q1 held.** Switched off, the F minor 1006 composed from this checkout and from a `git archive`
+  of master gave the same `.note`, `.mid`, `.human.mid`, `.brief` and `.formation` byte for byte
+  (the `.human.mid` is the published 009's), and render projects differing only in the output path
+  and the room's IR path; `cello_solo`, `flute_cello`, `violin_cello` and `violin_solo` are current
+  (and the same check refuses `cello_solo` with the switch on: stale, the bank keyed).
+- **Q2 held.** Switched on, the D minor `.note` and `.mid` are byte-identical to the render he
+  heard. The D minor rings 137 notes: the 39 leaving an open string downward at 1.243-1.250 of their
+  performed gap (tick rounding of the humanised onsets), sounding a median **64 ms** into the next
+  note (57-74); the 8 open-string upward rings and 90 stopped upward rings at 1.495-1.500, a median
+  129 ms (117-150). The F minor rings 95: its 2 downward open rings at 1.244 and 1.246 (61 and 70
+  ms), the other 93 at 1.495-1.500.
+- **Q3 held.** Rendered dry with and without the bank, the difference is the simulated filter to
+  −81 dB (D minor) and −79 dB (F minor). D minor: RMS **−32.05 dB** under the note; half-second
+  windows median **−32.2**, 95th percentile **−27.6**, loudest **−25.97** (one window louder than
+  −26, the last). F minor: −33.50 / −36.1 / −28.1 / −25.79. Each string's tail peaks within 2
+  cents of its pitch.
+- **The tail.** In the simulation the answer falls 60 dB in 0.62 s (D minor) and 0.66 s (F minor)
+  after the last note. The 24-bit render cannot show the last of that: the bank's output drops
+  below the file's least significant bit -- about 115 dB under the loudest note -- 0.60 s and
+  0.50 s after it, and the difference of the two renders is exactly zero from there. §8.3's F minor
+  0.76 s, read off the render, is most likely the same floor: the old bank simulated on this input
+  takes 0.90 s. Either way the answer is gone within 0.7 s.
+- **Q4 held.** `cello_solo` re-certified with the bank at the new numbers: CERTIFIED, slopes 0.9975,
+  0.9990, 0.9974, 0.9971 against the bank-free 1.0008, 0.9993, 0.9984, 0.9964 -- the largest move
+  0.0033, in the band holding the C and G strings (the −24 dB bank moved it 0.0077).
+
+The render for his ear, with the cello switched on: the same D minor seed 1006, delivered alone to
+`d:\downloads\serenda\OURS_cello_open_strings_Dm_1006\` in place of the render he heard. No note
+moved, so Bob had nothing to read: timbre is the operator's ear.
+
+**His verdict (in chat, 2026-09-30): *"OURS_cello_open_strings_Dm_1006 approved"*. The cello's
+switch is ON on master since then** -- the cello only; the violin and every other bowed instrument
+stay off (the violin later, *"with special care"*, §10). What that changed:
+
+- Every cello render now plays the downward open-string rings at 1.25 and the bank at 0.7 s /
+  0.175 s / −30 dB. The `.note` of every cello piece is byte-identical to what it was -- the ring
+  is a played length and the bank is audio -- so only the rendered sound moves, by his ruling: the
+  F minor 1006 composed on master before and after has the same `.note` and `.mid`, and its
+  `.human.mid` differs in exactly two note-offs -- its 2 downward open rings, the G2s -- and one
+  breakpoint of the unchanged dynamic curve, sampled over the longer span (§8.3 P2).
+- The bank sits in every cello voice's chain, so the four consorts holding a cello were
+  re-certified with it and their certificates key it: `cello_solo`, `flute_cello`,
+  `violin_cello`, `violin_solo` (runbook §3). A change to any number in the cello's block stales
+  all four again.
+- The published cello bundles (009 in D minor and in F minor) were rendered with it off. They are
+  candidates for a republish, which is his call; nothing was republished with this change.
 
 ---
 
@@ -652,7 +743,7 @@ Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads
   render-time RNG draw is sanctioned here — the A005 exception) are all available
   and untried.
 - **The open strings of the other bowed instruments** (§8.2) — the machinery is general, and only
-  the cello's block is authored (off, awaiting his ear). The violin is next, *"with special
+  the cello's block is authored (ON since 2026-09-30, §8.4). The violin is next, *"with special
   care"*: its V1 preludes were released by his ear, so its numbers are measured on its own samples
   (VPO, whose `pitch_random` the §8.1 veto was about) before anything is switched on. Then the
   viola and the viols (`ring_either_way: every_note`, fretted).

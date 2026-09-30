@@ -239,7 +239,7 @@ Stated up front (CLAUDE.md "Designing"):
    no live consort used a connecting `fill > 1`, was wrong: every sustained consort's duck sat at
    1.02, and the concurrent-bend refusal fired on all of them (#0382). Since 2026-09-15 (operator
    ruling) every instrument-mix and consort fill is refused above 1 at load
-   (`mix.instrument_mix.assert_fill`), so each voice channel sounds one note at a time on every
+   (`mix.mix_fill.assert_fill`, in `mix.instrument_mix` until 2026-09-30), so each voice channel sounds one note at a time on every
    consort. What per-voice channels
    do not cover: a released note's tail still sounding when the next note's bend arrives is
    retuned by the difference (at most ~12 ¢ in Werckmeister III). Per-note channels (MPE)

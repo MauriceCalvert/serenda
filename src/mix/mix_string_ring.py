@@ -10,9 +10,11 @@ electronic (`playability_string_geometry.string_left_ringing` holds the reasons)
 
 The one exception is a string NOTHING DAMPS (2026-09-29, the operator's queue of 2026-09-28): an
 open string -- or any note of a fretted instrument -- rings whichever way the bow leaves it, when
-the instrument's `open_strings` block is switched on (`mix.mix_open_strings`; switched off for
-every instrument until the operator has heard it). The same block carries the sympathetic
-resonance of the strings nobody bows, which the render adds on the voice's track.
+the instrument's `open_strings` block is switched on (`mix.mix_open_strings`; switched on per
+instrument once the operator has heard it -- the cello since 2026-09-30). Crossing up it rings at this ring; crossing
+DOWN -- the rings the exception adds, over the line -- at the block's own `ring_either_way_fill`,
+never longer (2026-09-30). The same block carries the sympathetic resonance of the strings nobody
+bows, which the render adds on the voice's track.
 
 The render says so with a played-length `fill` above 1 on a crossing
 (`exordium_played_length._voice_fill`, render_mix.md section 5.1). The ring is the one fill the
@@ -56,20 +58,25 @@ class StringRing:
             f"instrument mix {self.instrument!r}: open_strings needs at most "
             f"{SYMPATHETIC_STRING_SLOTS} strings (the resonator bank's), but the instrument has "
             f"{len(self.geometry.strings)}")
+        assert self.open_strings is None or self.open_strings.ring_either_way_fill <= self.fill, (
+            f"instrument mix {self.instrument!r}: open_strings ring_either_way_fill "
+            f"{self.open_strings.ring_either_way_fill} exceeds string_ring {self.fill}. The ring either "
+            f"way sounds OVER the line when the bow crosses down, so it never outlasts the ring under it")
 
     def _switched_on(self) -> OpenStrings | None:
         return self.open_strings if self.open_strings is not None and self.open_strings.enabled else None
 
     def fill_into(self, *, first: int, second: int, otherwise: Fraction) -> Fraction:
         """The played-length fill for a note at pitch *first* whose successor is *second*:
-        this ring where the bow crosses UP and leaves that string sounding UNDER the line -- or,
-        with the open strings switched on, where it leaves a string nothing damps in either
-        direction -- else *otherwise* (the note's own label fill)."""
-        on: OpenStrings | None = self._switched_on()
-        if string_left_ringing(first=first, second=second, geometry=self.geometry) or (
-                on is not None and string_left_ringing_either_way(
-                    first, second, self.geometry, every_note=on.ring_either_way == RING_EVERY_NOTE)):
+        this ring where the bow crosses UP and leaves that string sounding UNDER the line; with the
+        open strings switched on, the block's `ring_either_way_fill` where it leaves a string
+        nothing damps any other way (down); else *otherwise* (the note's own label fill)."""
+        if string_left_ringing(first=first, second=second, geometry=self.geometry):
             return self.fill
+        on: OpenStrings | None = self._switched_on()
+        if on is not None and string_left_ringing_either_way(
+                first, second, self.geometry, every_note=on.ring_either_way == RING_EVERY_NOTE):
+            return on.ring_either_way_fill
         return otherwise
 
     def resonance(self) -> SympatheticResonance | None:
