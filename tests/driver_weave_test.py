@@ -4,14 +4,24 @@ The pool's answer-clean walk can hand several draw offsets the same subject, and
 deterministic (A005): a subject whose weave MATERIAL already refused must not be woven again.
 REJECT halves (E007): a draw with DIFFERENT material after a refusal IS woven, and two pairs that
 differ in a line have different material.
+
+The deployed-stretto record (nvoice_parts.md S10.6 item 150): the loop returns the strettos the weave
+deployed and traces one ``L2w Stretto`` line each, and ``sounded_strettos`` writes each one's parts onto
+its planned stretto entry for the mix. REJECT halves: a record at a bar the plan did not schedule as a
+stretto, and a second record for one entry, are refused.
 """
 import dataclasses
 from fractions import Fraction
 
+import pytest
+
 import driver_weave
 from common.constants import FULL_MIDI_RANGE
-from common.domain import GeneratedSubjectPair, Note, SubjectZones
+from common.domain import (
+    DramaturgicArc, EntrySpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid, Note, SubjectZones,
+)
 from weave.weave_complex import from_pair, pair_material
+from weave.weave_deployed import DeployedStretto
 from weave.weave_parts import WeaveParts
 
 _METRE: tuple[int, int] = (4, 4)
@@ -85,12 +95,13 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
 
     def realise(*, pair, scoring, plan):
         woven.append(pair)
-        return [Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)] \
+        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], ()) \
             if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
-    played = driver_weave._weave_body_substituting(
+    played, strettos = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=None, pair=draws[0], scoring=None, model=None, all_notes=[],
         tracer=None)
+    assert strettos == (), strettos
     return played, woven
 
 
@@ -107,3 +118,81 @@ def check_a_different_subject_after_a_refusal_is_woven(monkeypatch) -> None:
     played, woven = _substitute(monkeypatch, [first, second, plays], plays)
     assert played is plays
     assert len(woven) == 3, woven
+
+
+# --- the deployed-stretto record (design item 150) ------------------------------------------------
+
+_STRETTO_5: DeployedStretto = DeployedStretto(bar=5, lead=2, follower=0, delay=Fraction(1, 2))
+
+
+class _Lines:
+    """A tracer that keeps its decision lines."""
+
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+
+    def trace_decision(self, line: str) -> None:
+        self.lines.append(line)
+
+
+def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The weave's record rides out of the loop with the pair that played, one L2w line per stretto.
+    pair = _triple()
+    note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
+    deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
+    monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
+                        lambda *, pair, scoring, plan: ([note], deployed))
+    tracer: _Lines = _Lines()
+    all_notes: list[Note] = []
+    played, strettos = driver_weave._weave_body_substituting(
+        brief=_Brief(seed=7), plan=None, pair=pair, scoring=None, model=None, all_notes=all_notes,
+        tracer=tracer)
+    assert played is pair and strettos == deployed and all_notes == [note]
+    assert tracer.lines == [
+        "L2w Stretto bar 5: the subject sounded in v2 and, 1/2 later, in v0",
+        "L2w Stretto bar 9: the subject sounded in v2 and, 1/4 later, in v0"], tracer.lines
+
+
+def _entry(bar: int, treatment: str, lead_voice: int = 0) -> EntrySpec:
+    return EntrySpec(bar=bar, local_key="C", lead_voice=lead_voice, treatment=treatment, register={},
+                     delay=None, entry_bars=1, octaves={})
+
+
+def _plan(entries: list[EntrySpec]) -> FormalPlan:
+    return FormalPlan(
+        genre="test", voice_count=3, total_bars=12, body_bars=10, bar_length=Fraction(1),
+        entries=entries, episodes=[], cadences=[],
+        arc=DramaturgicArc(climax_bar=1, tension_curve=[0.5] * 12, register_apex={}),
+        harmonic_grid=HarmonicGrid(slots=()), coverage_validated=True)
+
+
+def check_sounded_strettos_writes_the_parts_onto_the_planned_stretto_entry() -> None:
+    # The planned lead is part 1; the deployed stretto sounded part 2 then part 0 -- the entry carries
+    # (2, 0), keeps its planned lead_voice, and every other entry is the plan's own object.
+    plan = _plan([_entry(1, "statement"), _entry(5, "stretto", lead_voice=1), _entry(9, "statement")])
+    out = driver_weave.sounded_strettos(plan, (_STRETTO_5,))
+    assert out.entries[1] == dataclasses.replace(plan.entries[1], sounding_parts=(2, 0))
+    assert out.entries[1].lead_voice == 1
+    assert out.entries[0] is plan.entries[0] and out.entries[2] is plan.entries[2]
+    assert plan.entries[1].sounding_parts is None, "the plan handed in is not mutated"
+
+
+def check_sounded_strettos_without_a_record_returns_the_plan_itself() -> None:
+    plan = _plan([_entry(5, "stretto")])
+    assert driver_weave.sounded_strettos(plan, ()) is plan
+
+
+@pytest.mark.parametrize("entries", [
+    [_entry(5, "statement")],                       # the entry at the bar is not a stretto
+    [_entry(1, "stretto"), _entry(9, "stretto")],   # no entry at the bar at all
+])
+def check_a_recorded_stretto_the_plan_did_not_schedule_is_refused(entries: list[EntrySpec]) -> None:
+    # MUST-REJECT: the weave never deploys a stretto the plan did not schedule.
+    with pytest.raises(AssertionError, match="recorded a stretto at bar 5"):
+        driver_weave.sounded_strettos(_plan(entries), (_STRETTO_5,))
+
+
+def check_a_second_record_for_one_stretto_entry_is_refused() -> None:
+    # MUST-REJECT: each planned stretto deploys at most once.
+    with pytest.raises(AssertionError, match="already carries sounding parts"):
+        driver_weave.sounded_strettos(_plan([_entry(5, "stretto")]), (_STRETTO_5, _STRETTO_5))

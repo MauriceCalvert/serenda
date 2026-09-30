@@ -497,6 +497,19 @@ pitch, onset, duration, voice, degree, role, prov, local_key   # role = material
 `to_notes(placed, key)` drops provenance to the gate/writer's `common.domain.Note`; `surface_sorted`
 canonicalises `(onset, voice, pitch)` and asserts each voice is monophonic.
 
+**`WovenBody`** / **`DeployedStretto`** (`weave_deployed.py`, frozen) — what the search returns.
+```
+WovenBody:        surface: list[Placed]
+                  strettos: tuple[DeployedStretto, ...]   # every stretto the search DEPLOYED, one per entry, bar order
+DeployedStretto:  bar (the planned entry's, 1-based), lead, follower (parts), delay (whole notes)
+```
+`DeployedStretto.__post_init__` asserts `bar >= 1`, two distinct parts `>= 0` and `delay > 0`. Why the
+record exists: only the search knows whether a planned stretto station deployed (on `stretto_parts`,
+§4.4) or was substituted by a statement on the planned lead (§6.2), and the notes carry no role
+(`to_notes`). The driver writes it onto the plan (`EntrySpec.sounding_parts`), which only the mix
+reads. (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items 150-151; the search
+returned the bare surface.)
+
 **`FormalPlan`** / **`EntrySpec`** / **`DramaturgicArc`** (`common/domain_*.py`) — the FORM the weaver
 consumes (produced upstream by `planner.formal_planner`):
 ```
@@ -516,12 +529,15 @@ direction ∈ {−1,+1}). **`Perforation`** (`weave_register_check.py`) — a di
 
 ```
 weave_realise.realise_notes            driver entry: cx = complex_from_scoring; warn perforations;
-  └─ weaver.weave                       raw surface = the plan-driven itinerary + de-mud
+                                       returns (notes, the deployed strettos) | None (since WS)
+  └─ weaver.weave                       raw body = the plan-driven itinerary + de-mud (a WovenBody)
        ├─ weaver._register_planned      attach the per-voice apex to cx (planned_apex)
        ├─ weaver_search.weave_itinerary the Step-3 backtracking assembler (an unplaceable fixed station refuses at once)
        │    ├─ weave_station_key.station_complex  cx re-keyed to the STATION (sec 2.5), per block
        │    ├─ weave_station_key.station_at_key    ...and to the ENTRY's own key in the exposition
        │    ├─ weave_alteration.sounded          a drawn block RAISED per the slot warrant (sec 2.5a), per note, before the gate
+       │    ├─ weaver_search_steps._end / _next_chunk   the march gap, end-anchored (sec 7)
+       │    ├─ weaver_search_steps.recorded      an ACCEPTED stretto onto WovenBody.strettos, on the successful path (sec 7)
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
        │    └─ weaver_station.entry_candidates           development entries (device-or-substitute)
@@ -534,6 +550,10 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
 
 parts:    weave_parts (WeaveParts, weave_parts, TESSITURA_ROLES — the parts top to bottom, the first
           part and the foundation, resolved once by complex_from_scoring onto cx.parts; since W)
+record:   weave_deployed (WovenBody — the surface and the strettos the search deployed; DeployedStretto
+          — bar, lead, follower, delay; since WS, nvoice_parts.md S10.6 item 150)
+steps:    weaver_search_steps (Unplaceable, _end, _next_chunk, _MAX_MARCH_COPIES, recorded — split from
+          weaver_search at WS for M008, S10.6 item 153)
 keys:     weave_station_key (station_key, station_complex — the block's key from the plan's grid;
           station_at_key — the ENTRY's own key, which the exposition takes instead, sec 2.5)
 colour:   weave_alteration (sounded — the slot's raised_natural_pcs, through the one raise component)
@@ -643,6 +663,12 @@ both read it, where they used to state it twice on indices, `(2, 0, 1)` and `(n 
 weave, §10). `stretto_notes` reads which subject sounds upper, and asserts that the dwell lies between
 the pair, from `cx.parts` (was the index comparison). Which parts a PLANNED stretto takes (the plan's
 `lead_voice`) is not read: that is T1's per-station role plan (item 140).
+
+Which parts a DEPLOYED stretto took is recorded. Since the parts core's WS (2026-09-30,
+`nvoice_parts.md` S10.6 items 150-151) the deployment's coordinate carries them, `("stretto", level,
+delta, lead, follower)` (it was `("stretto", level, delta)`; both parts are fixed per complex, so the
+novelty set's membership is unchanged), and the search records each stretto it deploys on the
+`WovenBody` (§3, §7), which the mix reads through the plan (`EntrySpec.sounding_parts`).
 
 ### 4.5 Sequence models — the episode table
 
@@ -773,7 +799,8 @@ other block (the reference's bar-8 "v2 breathes then enters" lives exactly here)
 its substitute** — never refusing the piece for a device (deploy-or-substitute, design point 2):
 
 - If `treatment == 'stretto'`: `stretto_candidates` — every certified follower delay from the stretto
-  table, at the key-journey level, else nothing.
+  table, at the key-journey level, else nothing. The coordinate is `("stretto", level, delta, lead,
+  follower)`, carrying the parts `stretto_parts` names (since WS, §4.4).
 - If `treatment == 'inversion'`: `inversion_candidates` — the subject mirrored about each certified axis
   (`_INVERSION_AXES = 0..6`), seated against the plain countersubjects, else nothing.
 - Then always `statement_candidates` — the plain full-complex statement, the default and every device's
@@ -829,7 +856,12 @@ exhaustion it backtracks to an earlier block. It never edits a note in place and
 runs `weave_itinerary`, then `_demud`. `weave_itinerary(cx, entries, body_bars)` asserts
 `len(entries) >= n` (an exposition needs at least `n` entries) and calls `_assemble` with a fresh node
 budget; when no gate-clean assembly exists in budget the complex does not admit this itinerary, and
-`weave` / `realise_notes` return **`None`** — the **honest refuse**. Since 2026-08-31 the driver
+`weave` / `realise_notes` return **`None`** — the **honest refuse**. Otherwise `weave_itinerary`
+returns a **`WovenBody`** (§3): its surface in onset order (`surface_sorted`) and the strettos the
+search deployed, in bar order; `weave` de-muds the body's surface, and `realise_notes` returns the
+gated notes with the strettos, `(notes, strettos)`. (Since the parts core's WS, 2026-09-30,
+`nvoice_parts.md` S10.6 items 150-151; the three returned the bare surface, `realise_notes` its notes.)
+Since 2026-08-31 the driver
 answers that None by **substituting the next pool subject** (`driver_weave._weave_body_substituting`):
 the plan is FORM (pair-invariant across the frame), so it is reused, and only the drawn MATERIAL
 advances (the brief's `draw_offset`), until one assembles or the whole pool refuses (the automated
@@ -853,11 +885,23 @@ place. The phases:
    and any sub-half-bar remainder is a breath at the *start*; `None` when under a half-bar-pair remains.
    If a chunk exists, place a march (`march_candidates`, direction alternating by chunk parity) and stay
    at `k`. Else if entries remain, place entry `k` (`entry_candidates`) and advance to `k+1`. Else return
-   `prefix` (the tail is done).
+   `WovenBody(prefix, ())` (the tail is done; its strettos are recorded on the way back, below). (`_end`
+   and `_next_chunk` live in `weaver_search_steps` since the parts core's WS, 2026-09-30, split out
+   byte-inert for M008, `nvoice_parts.md` S10.6 item 153; the leaf returned `prefix`.)
 
 **`_try(...)`** takes the first `(block, coord)` from the stream that (a) keeps the surface clean
 (`_clean_with`) and (b) lets the rest assemble (recursive `_assemble` with `used | {coord}`); else it
 advances. The node budget (`_NODE_CAP = 20000`) decrements per candidate and refuses on exhaustion.
+
+**The stretto record (`weaver_search_steps.recorded`, since WS, S10.6 item 150).** A non-`None` result
+from the deeper `_assemble` returns through `recorded(done, coord, entries, next_k)`: when `done` is a
+`WovenBody` and the accepted `coord` is a stretto's, a `weaver_station.StrettoCoord(kind, level, delay, lead, follower)` (a NamedTuple: it compares and hashes as the plain tuple, so the novelty set is unchanged) (§6.2),
+a `DeployedStretto(bar=entries[next_k - 1].bar, lead, follower, delay=delta)` is prepended to its
+strettos, so they stay in bar order; anything else passes unchanged. Only the entry branch draws a
+stretto, calling `_try` with `k + 1`, so `entries[next_k - 1]` is its entry (asserted a planned
+stretto). The record is made only on the way back from a SUCCESSFUL assembly: a stretto the search drew
+and then backtracked out of is never recorded, and a planned stretto substituted by a statement records
+nothing.
 
 **The proven refusal (`Unplaceable`, finding #0376).** An exposition step or a development entry is a
 **fixed station**: it is placed at its plan bar, and its candidates do not depend on the blocks before
@@ -884,7 +928,9 @@ final authority; the window is an optimisation, not a weakening.
 or a plan literal. Re-runs are byte-identical.
 
 `_MAX_MARCH_COPIES = 4` caps a single stepped march (a march leaves the register beyond this — the
-reference's ceiling); the assembler chains marches to fill a longer gap.
+reference's ceiling); the assembler chains marches to fill a longer gap. (It lives in
+`weaver_search_steps` beside its one reader, `_next_chunk`, since WS; so does `Unplaceable`, which
+`weaver_search` imports back.)
 
 ---
 
@@ -927,8 +973,12 @@ cell-length medians meet the mined targets — the rests are scheduled by the ce
 filters; the targets are keyed by tessitura role and each part takes its role's by its place in
 `cx.parts.order`, the bottom part first, since the parts core's W, 2026-09-30, where they were keyed
 by index) — and the **final full-surface gate** at `cx.compass`, asserting zero hard faults (refuse, not
-clamp; L030). The result is the woven BODY as `common.domain.Note`s. The driver appends the cadence,
-humanises, and engraves downstream.
+clamp; L030). The result is the woven BODY as `common.domain.Note`s, returned with the body's deployed
+strettos (neither the de-mud nor the rest pass moves a part's role, so the record stands). The driver
+traces one `L2w Stretto` line per stretto, writes each onto its planned entry's
+`EntrySpec.sounding_parts` for the mix (`driver_weave.sounded_strettos`, since the parts core's WS,
+2026-09-30, `nvoice_parts.md` S10.6 items 150-151), appends the cadence, humanises, and engraves
+downstream.
 
 ---
 
@@ -1240,11 +1290,14 @@ targeted weave tests plus a seed census read on the committed frame.
 ## 13 · Function index (quick reference)
 
 ```
-weave(cx, plan)                          weaver.py         entry: plan → woven body (de-mudded)
-weave_itinerary(cx, entries, body_bars)  weaver_search.py  the backtracking assembler
-_assemble / _try / _clean_with / _next_chunk / _end / Unplaceable     weaver_search.py
+weave(cx, plan)                          weaver.py         entry: plan → WovenBody (surface de-mudded)
+weave_itinerary(cx, entries, body_bars)  weaver_search.py  the backtracking assembler → WovenBody | None
+_assemble / _try / _clean_with           weaver_search.py
+_next_chunk / _end / Unplaceable / recorded                weaver_search_steps.py  the march gap; the refusal; the stretto record (WS)
+WovenBody / DeployedStretto              weave_deployed.py the woven body and the strettos it deployed (WS)
 _demud / _register_planned(cx, plan)     weaver.py         de-mud; attach the apex
-_weave_body_substituting                 driver_weave.py   substitute-on-refuse (skips refused material)
+_weave_body_substituting                 driver_weave.py   substitute-on-refuse (skips refused material) → (pair, strettos)
+sounded_strettos(plan, strettos)         driver_weave.py   a deployed stretto's parts onto its entry's sounding_parts (WS)
 pair_material / from_pair                weave_complex.py  the pair fields the weave reads (from_pair takes parts)
 WeaveParts / weave_parts / TESSITURA_ROLES                 weave_parts.py    the parts: top to bottom, first, foundation (W)
 orbit / orbit_for_lead / admissible      weaver_tables.py  register-permutation table + Step-0
@@ -1265,8 +1318,6 @@ dwell_lane / support_side(support, weave_voices, parts) / dwell_candidates / dwe
 Placed / to_notes / surface_sorted / last_pitches          weave_note.py   the working note + surface reads
 planned_apex / complex_from_scoring / window / register_dicts   weave_register.py
 apex_perforations / Perforation          weave_register_check.py   the perforation diagnostic
-realise_notes / _warn_perforations       weave_realise.py  driver entry + Step 4 + final gate
+realise_notes / _warn_perforations       weave_realise.py  driver entry + Step 4 + final gate → (notes, strettos) | None
 gate_faults                              weave_gate.py     the sole authority
-```
-```
 ```

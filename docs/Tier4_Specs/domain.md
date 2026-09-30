@@ -79,13 +79,16 @@ distance.
 class EntrySpec:
     bar:          int                          # 1-based
     local_key:    str                          # key string, e.g. "C", "Am"
-    lead_voice:   int                          # 0-based voice index carrying the subject
+    lead_voice:   int                          # 0-based: the PLANNED lead part (a deployed woven stretto
+                                               # may sound elsewhere: sounding_parts)
     treatment:    str                          # see Treatment Vocabulary below
     register:     dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
                                                # keys == {lead_voice} | {active CS voice indices}
                                                # exactly the voices that produce notes in this entry
-    delay:        Fraction | None              # stretto/imitation offset in beats; None for all other treatments
-    entry_bars:   int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
+    delay:        Fraction | None              # stretto/imitation offset in WHOLE-NOTE units (added to the
+                                               # entry's onset); None for all other treatments
+    entry_bars:   int                          # bars CLAIMED: ceil(sum(pair.subject_durations) / pair.bar_length)
+                                               # never counts `delay` (its extra time is `overhang`, #0500)
                                                # set by entry_planner at plan time; used by note_writer
     octaves:      dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
                                                # lead voice: one octave per degree in pair.subject_degrees
@@ -94,7 +97,30 @@ class EntrySpec:
                                                # (for stretto CS: one octave per degree in pair.subject_degrees)
                                                # assigned by entry_planner at plan time
                                                # keys == register.keys()
+    key_windows:  tuple[tuple[Fraction, str], ...] = ()
+                                               # (offset from the entry's start, key) at 0 and at each key
+                                               # change INSIDE the entry; empty when the whole entry sounds in
+                                               # local_key; set only on the exposition's tonal answer (#0436)
+    cause:        str = ""                     # WHY this entry is here (common.domain_development.ENTRY_CAUSES);
+                                               # empty only on a bare test DTO (fingerprints W1)
+    combination:  int | None = None            # the ExhibitionLedger ordinal this entry EXHIBITS; None = a plain
+                                               # statement (fingerprints W2)
+    overhang:     Fraction = Fraction(0)       # whole notes this entry's material sounds PAST its claimed bars
+                                               # (#0500); includes `carry`; 0 on every undelayed entry
+    start_offset: Fraction = Fraction(0)       # whole notes INTO `bar` where this entry begins (#0526): non-zero
+                                               # only where the preceding delayed entry overhangs this bar
+    carry:        Fraction = Fraction(0)       # the part of `overhang` the LEADER alone sounds, so the next span
+                                               # opens on a beat (rulings 2026-09-28); under one beat
+    sounding_parts: tuple[int, ...] | None = None
+                                               # a deployed woven stretto's (lead, follower), written after the
+                                               # weave by driver_weave.sounded_strettos, read ONLY by the mix
+                                               # (mix_resolve_timeline); None = lead_voice alone
 ```
+
+The block mirrors `src/common/domain_plan.py`'s `EntrySpec` (brought up to the class 2026-09-30 at
+the parts core's WS, `nvoice_parts.md` S10.6 items 150-151: `lead_voice` is the PLANNED lead,
+`delay` is in whole notes -- it read "voice index carrying the subject" and "in beats" -- and
+`sounding_parts` is new; `key_windows` through `carry` were missing).
 
 ### EpisodeSpec
 
@@ -286,6 +312,8 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 - `EntrySpec.entry_bars == ceil(sum(pair.subject_durations) / pair.bar_length)`
   (set by entry_planner at plan time; same value for all EntrySpecs in a plan)
 - `EntrySpec.octaves.keys() == EntrySpec.register.keys()` (octaves assigned for exactly the active voices)
+- `EntrySpec.sounding_parts`, when set, names two or more distinct parts (asserted where it is read,
+  `mix_resolve_timeline._subject_parts`; added 2026-09-30 at the parts core's WS)
 - `len(EpisodeSpec.octaves[voice]) == len(EpisodeSpec.fragment_degrees)` for each voice in `EpisodeSpec.octaves`
 - `EpisodeSpec.octaves.keys() == EpisodeSpec.register.keys()`
 - `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC"}

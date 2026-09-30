@@ -100,6 +100,25 @@ L2 Episode bars <start_bar>-<end_bar> <from_key> -> <to_key>
 L2 Cadence bar <bar> <local_key> <cadence_type>
 ```
 
+`voice=` is the PLANNED `lead_voice`; where a woven stretto deployed on other parts, L2w below
+names the parts that sounded it.
+
+### L2w — Deployed woven stretto
+
+One line per stretto the weave's search DEPLOYED, in bar order, written by
+`driver_weave._weave_body_substituting` once the weave has assembled the body -- NOT after
+`Planner.plan`, since only the search knows whether a planned stretto deployed or was substituted
+by a plain statement on its planned lead (which writes no line). Only the woven path writes it.
+`<lead>` and `<follower>` are the parts that sounded the subject (`weave_deployed.DeployedStretto`),
+the pair the mix then reads as `EntrySpec.sounding_parts`. `<delay>` is the follower's offset in
+WHOLE NOTES, printed as a bare fraction (`1/2` = a half note later).
+
+```
+L2w Stretto bar <bar>: the subject sounded in v<lead> and, <delay> later, in v<follower>
+```
+
+(Added 2026-09-30 at the parts core's WS, `nvoice_parts.md` S10.6 items 150-151.)
+
 ### L3 — Render dispatch
 
 One line per section, written by `Renderer.render` after each section

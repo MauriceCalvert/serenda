@@ -3,16 +3,21 @@
 The woven 3-voice sinfonia (``weave.weave_realise``) honestly refuses a subject whose complex does not
 admit the seed's itinerary; the loop then substitutes the next pool subject against the same plan
 (operator ruling 2026-08-31).
+
+The weave also returns the strettos its search DEPLOYED (``weave.weave_deployed``, nvoice_parts.md S10.6
+item 150): only the search knows whether a planned stretto sounded or was substituted plainly, so the
+loop traces them and ``sounded_strettos`` writes their parts onto the plan's entries for the mix.
 """
 import dataclasses
 import logging
 
-from common.domain import FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
+from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair
 from tracer import Tracer
 from weave import weave_realise
 from weave.weave_complex import pair_material
+from weave.weave_deployed import DeployedStretto
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -27,7 +32,7 @@ _WEAVE_SUBSTITUTION_CAP: int = 256
 def _weave_body_substituting(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair,
     scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer,
-) -> GeneratedSubjectPair:
+) -> tuple[GeneratedSubjectPair, tuple[DeployedStretto, ...]]:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
     itinerary). The plan is FORM -- the entry schedule, key journey and arc -- so it is REUSED across
@@ -44,7 +49,10 @@ def _weave_body_substituting(
 
     Returns the pair that PLAYED -- the substitute when one was drawn -- and traces each substitution,
     so the piece names the subject it actually sounds (the ``L1 Subject`` line, the .brief's
-    ``drawn_subject``).
+    ``drawn_subject``). With it, the strettos the weave DEPLOYED, in bar order (``weave.weave_deployed``,
+    design item 150), each traced as one ``L2w Stretto`` line: the notes carry no role, so this record
+    is the only word on which parts sounded a planned stretto, and the mix reads it
+    (``sounded_strettos`` writes it onto the plan's ``EntrySpec.sounding_parts``).
 
     THE REUSE IS NOT "PAIR-INVARIANT", WHICH THIS DOCSTRING USED TO CLAIM (measured 2026-09-22).
     What the FRAME fixes is narrower than that, and it is what makes the reuse sound. Over the real
@@ -84,20 +92,53 @@ def _weave_body_substituting(
             _logger.info(
                 "weave: the subject at draw_offset %d repeats one that already refused the "
                 "itinerary; not woven again (the weave is deterministic)", attempt)
-        notes: list[Note] | None = None if repeat else weave_realise.realise_notes(
-            pair=pair, scoring=scoring, plan=plan)
-        if notes is not None:
-            if attempt:
-                _logger.info(
-                    "weave: the draw-offset-0 subject refused the itinerary; substituted the subject "
-                    "at draw_offset %d (form reused, material advanced)", attempt)
-            all_notes.extend(notes)
-            return pair
-        refused.add(material)
-        pair = _draw_pair(
-            model=model, brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)
-        assert pair is not None, "the imitative model always draws a pair on the woven path"
+        woven: tuple[list[Note], tuple[DeployedStretto, ...]] | None = (
+            None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan))
+        if woven is None:
+            refused.add(material)
+            pair = _draw_pair(
+                model=model, brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)
+            assert pair is not None, "the imitative model always draws a pair on the woven path"
+            continue
+        if attempt:
+            _logger.info(
+                "weave: the draw-offset-0 subject refused the itinerary; substituted the subject "
+                "at draw_offset %d (form reused, material advanced)", attempt)
+        notes, strettos = woven
+        all_notes.extend(notes)
+        for s in strettos:
+            tracer.trace_decision(
+                f"L2w Stretto bar {s.bar}: the subject sounded in v{s.lead} and, {s.delay} later, in "
+                f"v{s.follower}")
+        return pair, strettos
     assert False, (
         f"weave: no subject in the frame's pool admits the itinerary for seed {brief.seed} within "
         f"{_WEAVE_SUBSTITUTION_CAP} substitutions -- the frame needs weave-admissible subjects, or "
         f"choose another seed")
+
+
+def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) -> FormalPlan:
+    """The plan with each DEPLOYED woven stretto's parts written onto its planned entry (design item 150):
+    that entry's ``sounding_parts`` becomes ``(lead, follower)``, the parts that actually sounded the subject,
+    which the mix's lead timeline and subject-statement exemption read in place of the PLANNED
+    ``lead_voice``. Every other entry is unchanged, and no stretto returns ``plan`` itself.
+
+    A recorded stretto must land on exactly one entry the plan scheduled as a stretto at its bar: the weave
+    substitutes a planned device it cannot deploy, but it never deploys one the plan did not schedule, so a
+    record without its entry is a defect of the search's record, not a plan to amend."""
+    if not strettos:
+        return plan
+    entries: list[EntrySpec] = list(plan.entries)
+    for s in strettos:
+        at: list[int] = [i for i, e in enumerate(entries) if e.bar == s.bar and e.treatment == "stretto"]
+        assert len(at) == 1, (
+            f"weave: the search recorded a stretto at bar {s.bar}, but the plan schedules {len(at)} stretto "
+            f"entries there (treatments at bar {s.bar}: {[e.treatment for e in entries if e.bar == s.bar]}); "
+            f"a recorded stretto the plan did not schedule is a defect of the weaver's record "
+            f"(weaver_search_steps.recorded)")
+        assert entries[at[0]].sounding_parts is None, (
+            f"weave: the stretto entry at bar {s.bar} already carries sounding parts "
+            f"{entries[at[0]].sounding_parts}; each planned stretto deploys at most once, so a second record "
+            f"for it is a defect of the weaver's record")
+        entries[at[0]] = dataclasses.replace(entries[at[0]], sounding_parts=(s.lead, s.follower))
+    return dataclasses.replace(plan, entries=entries)

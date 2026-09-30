@@ -87,10 +87,11 @@ class DeviceSchedule:
 class EntrySpec:
     bar:        int                          # 1-based
     local_key:  str                          # key string, e.g. "C", "Am"
-    lead_voice: int                          # 0-based voice index carrying the subject
+    lead_voice: int                          # 0-based: the PLANNED lead part (a deployed woven stretto may sound elsewhere: `sounding_parts`)
     treatment:  str                          # see TREATMENT_VOCABULARY
     register:   dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
-    delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
+    delay:      Fraction | None              # stretto/imitation offset in WHOLE-NOTE units (added to the entry's onset:
+                                             # entry_renderer_treatments / _mirror); None for all other treatments
     entry_bars: int                          # bars CLAIMED: ceil(sum(pair.subject_durations) / pair.bar_length). It does NOT count `delay` -- OWNERSHIP is in bars and stays so; the delay's extra time is `overhang` below (#0500)
     octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
     # (offset from the entry's start, key) at 0 and at each key change INSIDE the entry; empty when the whole
@@ -135,6 +136,12 @@ class EntrySpec:
     # has finished, so that the span after it -- an entry or an episode -- opens on a beat
     # (rulings 2026-09-28; `pile_waves.entry_handoff`). Under one beat; 0 on every undelayed entry.
     carry:       Fraction = Fraction(0)
+    # The parts that SOUNDED the subject at this entry when that differs from `lead_voice` alone -- a woven
+    # stretto that deployed: its lead, then its follower. Written after the weave by
+    # `driver_weave.sounded_strettos` (nvoice_parts.md S10.6 item 150: only the weaver's search knows whether a
+    # planned stretto deployed or was substituted plainly); read ONLY by the mix (`mix_resolve_timeline`,
+    # which asserts its shape). None = `lead_voice` alone.
+    sounding_parts: tuple[int, ...] | None = None
 
 @dataclass(frozen=True)
 class LeadSchedule:

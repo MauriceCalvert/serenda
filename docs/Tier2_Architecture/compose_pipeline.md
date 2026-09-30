@@ -205,11 +205,12 @@ texture-function schedule (voice roles per phrase via a constrained DP).
 > `function_schedule.py`, the `FunctionSchedule` class, the `FUNCTIONS` vocabulary
 > constants, `data/texture/*.yaml`, the plan's `function_schedule` field and the driver's
 > build/wire, plus the three-voice consort ensembles. Nothing replaced it INSIDE the plan —
-> `FormalPlan` (`src/common/domain_form.py:18`) carries no role schedule. The one surviving
+> `FormalPlan` (`src/common/domain_form.py:21`) carries no role schedule. The one surviving
 > consumer was the render-mix lead, rewired to the subject/entry rotation (`lead_timeline`,
-> `src/mix/mix_resolve_timeline.py:15`, stage 8 — the #0108 fix: the duck now tracks the
+> `src/mix/mix_resolve_timeline.py:34`, stage 8 — the #0108 fix: the duck now tracks the
 > active material). The kept planner-side lead source is `LeadSchedule`
-> (`src/common/domain_plan.py:85`), drawn at `src/planner/entry_planner_sequence.py:39`.
+> (`src/common/domain_plan.py:147`), drawn at `src/planner/entry_planner_sequence.py:37`.
+> (Line cites re-pointed 2026-09-30 at the parts core's WS.)
 >
 > What `plan` really does, in order: `_resolve_body_length` (genre bounds + the conditional
 > close draw) → `arc_planner.plan_arc` → `model.plan_spine` (key journey + cadences, owned
@@ -338,7 +339,8 @@ performed `.mid`.
   **Corrected 2026-09-14:** the `function_schedule` parameter was dropped at
   `86f059ca` together with the function model itself. The lead timeline now
   foregrounds the most-recent subject ENTRY per phrase via `lead_timeline`
-  (`src/mix/mix_resolve_timeline.py:15`, chosen by `resolve._timeline`). That
+  (`src/mix/mix_resolve_timeline.py:34`, re-pointed 2026-09-30 at the parts core's WS; chosen
+  by `resolve._timeline`). That
   was the #0108 fix: the duck tracks the active material. The subject-statement
   exemption is unchanged. Since the parts core's K3 (nvoice_parts.md S80, A26) a
   plan with no entries reads its owner schedule (`owner_timeline`, the spun Forms)

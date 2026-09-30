@@ -226,7 +226,12 @@ Within one body the parts are listed upper hand first, so a keyboard's
 voice 0 is its right hand; between separate players the index names the
 part and says nothing about which sounds higher at any moment (two flutes
 cross). Voice 0 does not mean "the subject voice"; the lead voice is
-identified by `EntrySpec.lead_voice`.
+identified by `EntrySpec.lead_voice`. At a woven stretto the weave
+deployed, the parts that sounded the subject are
+`EntrySpec.sounding_parts` (its lead, then its follower; read only by
+the mix), and `lead_voice` stays the PLANNED lead; making the stretto
+honour it is T1's (item 140, unbuilt) (the parts core's WS, 2026-09-30,
+`nvoice_parts.md` S10.6 items 150-151).
 
 **Until the parts core lands the engine still reads index as rank** — voice 0
 the highest, N-1 the lowest — at the sites `nvoice_parts.md` lists; each is

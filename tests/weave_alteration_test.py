@@ -125,9 +125,9 @@ _BODY_BARS: int = 9
 
 
 def _woven(grid: HarmonicGrid | None) -> list[Placed]:
-    surface = weave_itinerary(cx=example_a(), entries=_ITINERARY, body_bars=_BODY_BARS, grid=grid)
-    assert surface is not None, "Example A's itinerary must assemble"
-    return surface
+    body = weave_itinerary(cx=example_a(), entries=_ITINERARY, body_bars=_BODY_BARS, grid=grid)
+    assert body is not None, "Example A's itinerary must assemble"
+    return body.surface
 
 
 def check_the_woven_surface_is_unchanged_when_the_plan_warrants_nothing() -> None:

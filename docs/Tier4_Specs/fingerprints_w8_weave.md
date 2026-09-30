@@ -35,9 +35,11 @@ grammar (`598292435`, `weave_support.py`).
 
 §2, §4's gate, §5, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new
 test files. **Both conditions §12's fourth hard stop names are present on `master` today:** the march's parity
-clocks survive — direction by half-bar parity (`weaver_search.py:130`), exchange by copy parity
-(`weave_march.py:49`) — beside the copy ceiling `_MAX_MARCH_COPIES = 4` (`weaver_search.py:37`) that
-§5 retires with them; and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
+clocks survive — direction by half-bar parity (`weaver_search.py:108`, in `_assemble`), exchange by
+copy parity (`weave_march.py:49`) — beside the copy ceiling `_MAX_MARCH_COPIES = 4`
+(`weaver_search_steps.py:16`, beside `_next_chunk`, its one reader) that §5 retires with them (both
+still live; re-pointed 2026-09-30 at the parts core's WS, `nvoice_parts.md` S10.6 item 153, which
+moved the ceiling out of `weaver_search.py`); and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
 (`weave_grammar.yaml` `chop.cell_length_beats`: 6.75 / 5.75 / 2.75), which §2's reader replaces.
 Prerequisites: W1/W2 are on `master` (`d757106fb`, `68437bdce`); W3's seam grades are not (§4's gate
 keys on them; no `seam_grade` in `src/`); the corpus freeze was granted 2026-09-21 (#0405) and the
@@ -81,7 +83,9 @@ piece for a device" (deploy-or-substitute); the sinfonia anchors are read fresh,
    (`weaver_search.py:111`), voice exchange by copy parity (`weave_episode.py:111`); plus
    `_MAX_MARCH_COPIES = 4` and the seeded model rotation. [2026-09-22: now `weaver_search.py:130`
    and `weave_march.py:49` — the copy parity moved into `weave_march.py` with `598292435`; both
-   still live.]
+   still live.] [2026-09-30, the parts core's WS (`nvoice_parts.md` S10.6 item 153): the direction
+   parity is in `weaver_search._assemble`; `_MAX_MARCH_COPIES` moved to `weaver_search_steps` with
+   `_next_chunk`, its one reader.]
 7. The literal recapitulation has a code cause: exposition coordinates `("exp", k, breaths)` and
    development `("stmt", level, order, ...)` never meet in the novelty set, and level-0
    `statement_candidates` walks the orbit in the exposition's order.
@@ -105,7 +109,10 @@ landed or not (§7 is independent).
 **Depends on:** `weave.weaver_key`, `weave.weave_place` (80/80: NO statement added; a new sibling.
 [2026-09-30: below the cap since the parts core's W deleted `place_stack`, `nvoice_parts.md` S10.6
 item 143; re-measure before relying on the headroom.]),
-`weave.weave_note`, `weave.weaver_search` (75/80), `weave.weaver_station`, `weave.weaver_exposition`,
+`weave.weave_note`, `weave.weaver_search` (75/80. [2026-09-30: 79/80 at the parts core's W; well
+below since its WS moved `Unplaceable`, `_end`, `_next_chunk` and `_MAX_MARCH_COPIES` to
+`weave.weaver_search_steps`, `nvoice_parts.md` S10.6 item 153; re-measure before relying on the
+headroom.]), `weave.weaver_station`, `weave.weaver_exposition`,
 `weave.weaver_episode`, `weave.weave_episode`, `weave.weave_entry` (`entry_notes` — the minting site
 of statements and inversions), `weave.weave_stretto` (`stretto_notes` — the minting site of
 strettos), `weave.weaver_tables` (`admissible`), `weave.weave_dwell`, `weave.weave_rest_pass`,
@@ -441,7 +448,8 @@ Repro (unpinned):
 ## 11 · Gate and docs
 
 The index matrix (sinfonia cells); the tests above; lawcheck `--new-only`; M008 measured directly on
-`weave_place.py` (no growth), `weaver_search.py` (the direction/chunk logic moved out), the new
+`weave_place.py` (no growth), `weaver_search.py` (the direction/chunk logic moved out; the chunk
+arithmetic, `_next_chunk`, is already in `weaver_search_steps` since the parts core's WS, 2026-09-30), the new
 modules; Bob blind on C/1000 and Am/1000 whole pieces; Chaz reads `L3 Weave` against the grid; **the
 operator's ear on whole pieces before merge** (a wind-trio render per `weaver_algorithm.md` §12's
 consort recipe and the harpsichord condition). Docs: `weaver_algorithm.md` §3 (form AND harmony from

@@ -8,16 +8,29 @@ enumeration was a sinfonia compose's tens of minutes).
 REJECT halves (E007): a march that yields nothing, a fixed station whose candidates exist but fail
 the gate, and a fixed station that is empty only because the novelty set skipped its coordinates are
 ordinary dead ends -- the search must keep backtracking through them.
+
+The search returns a ``WovenBody`` and records, where ``_try`` accepts it, every stretto it DEPLOYED
+(WS, docs/Tier3_Design/nvoice_parts.md S10.6 item 150). The backtracking pair: a stretto drawn and
+then backtracked out of is NOT recorded (the reject half), and one whose deeper assembly succeeds is
+recorded exactly once, at its entry's bar. The stretto station itself (``stretto_candidates``) yields
+the coordinate that record reads: its lead and follower are ``stretto_parts``', its delay a tabled
+one, and the novelty set it checks is the coordinate it yields (the reject half: a used coordinate is
+not yielded again).
 """
 from dataclasses import replace
 from fractions import Fraction
 
+import pytest
+
 from common.domain import EntrySpec, HarmonicGrid, HarmonicSlot
 from weave import weaver_search
-from weave.weave_complex import example_a
-from weave.weave_note import Placed
+from weave.weave_complex import WeaveComplex, example_a
+from weave.weave_deployed import DeployedStretto, WovenBody
+from weave.weave_note import Placed, surface_sorted
 from weave.weave_station_key import station_key
+from weave.weave_stretto import stretto_entries, stretto_parts
 from weave.weaver_search import Unplaceable, _try, weave_itinerary
+from weave.weaver_station import StrettoCoord, stretto_candidates
 
 _CX = example_a()
 _BLOCK: list[Placed] = [Placed(pitch=69, onset=Fraction(0), duration=Fraction(1, 4), voice=0,
@@ -35,7 +48,7 @@ _BODY_BARS: int = 9
 _EMPTY_BAR: int = 7
 
 
-def _try_station(stream: list, fixed) -> list[Placed] | Unplaceable | None:
+def _try_station(stream: list, fixed) -> WovenBody | Unplaceable | None:
     return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], iter(stream), fixed, None)
 
 
@@ -111,6 +124,112 @@ def check_an_entry_empty_only_under_the_novelty_set_keeps_the_search_going(monke
     monkeypatch.setattr(weaver_search, "_NODE_CAP", 60)
     assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None
     assert calls[0] == 60, f"the node budget should end this search, not a proof: {calls[0]} gated"
+
+
+# --- The woven body and its record of the DEPLOYED strettos (WS) ------------------------
+
+def check_the_search_returns_a_woven_body_in_onset_order() -> None:
+    """Example A's itinerary plans statements only: the search returns a ``WovenBody`` whose
+    surface is in onset order and which records no stretto."""
+    body = weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS)
+    assert isinstance(body, WovenBody), body
+    assert body.surface and body.surface == surface_sorted(body.surface)
+    assert body.strettos == (), body.strettos
+
+
+# The bar-4 development entry planned as a stretto; `_try` places it with `next_k` = its index + 1.
+_STRETTO_BAR: int = 4
+_STRETTO_ITINERARY: list[EntrySpec] = [
+    replace(e, treatment="stretto") if e.bar == _STRETTO_BAR else e for e in _ITINERARY]
+_STRETTO_NEXT_K: int = 4
+_STRETTO_DELAY: Fraction = Fraction(1, 2)
+_STRETTO_COORD: StrettoCoord = StrettoCoord(kind="stretto", level=0, delay=_STRETTO_DELAY, lead=2,
+                                            follower=0)
+_STATEMENT_COORD: tuple = ("stmt", 0, (0, 1, 2), (), ())
+
+
+def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_deeper: bool
+                            ) -> tuple[WovenBody | Unplaceable | None, list[bool]]:
+    """``_try`` at the bar-4 stretto station over a stream yielding a stretto candidate, then a
+    statement, every block gate-clean and ``_assemble`` stubbed: the deeper assembly after the
+    stretto fails when ``stretto_fails_deeper``, every other succeeds. Returns the result and, per
+    deeper call, whether the stretto was among the coordinates it was handed."""
+    calls: list[bool] = []
+
+    def deeper(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
+               k: int, used: frozenset, budget: list[int],
+               grid: HarmonicGrid | None) -> WovenBody | None:
+        calls.append(_STRETTO_COORD in used)
+        if calls[-1] and stretto_fails_deeper:
+            return None
+        return WovenBody(surface=prefix, strettos=())
+    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block: True)
+    monkeypatch.setattr(weaver_search, "_assemble", deeper)
+    stream = iter([(_BLOCK, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
+    got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), [100], stream,
+               None, None)
+    return got, calls
+
+
+def check_a_stretto_backtracked_out_of_is_not_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    """REJECT half: the stretto was drawn, its deeper assembly failed and the search took the
+    statement -- the surface sounds no stretto at bar 4, so none may be recorded."""
+    got, calls = _stretto_then_statement(monkeypatch, stretto_fails_deeper=True)
+    assert calls == [True, False], calls
+    assert isinstance(got, WovenBody), got
+    assert got.strettos == (), got.strettos
+
+
+def check_a_stretto_whose_deeper_assembly_succeeds_is_recorded_once(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """The mirror: the stretto's deeper assembly succeeds, so it is the candidate the surface
+    sounds -- recorded exactly once, at its entry's bar, with the parts and delay its coordinate
+    carries, and the statement behind it is never drawn."""
+    got, calls = _stretto_then_statement(monkeypatch, stretto_fails_deeper=False)
+    assert calls == [True], calls
+    assert isinstance(got, WovenBody), got
+    assert got.strettos == (DeployedStretto(bar=_STRETTO_ITINERARY[_STRETTO_NEXT_K - 1].bar, lead=2,
+                                            follower=0, delay=_STRETTO_DELAY),), got.strettos
+    assert got.strettos[0].bar == _STRETTO_BAR
+
+
+# The stretto STATION: Example A's bar-4 entry (onset 3 whole notes) planned as a stretto, drawn with
+# no prefix (``last`` empty, so every tabled delay deploys).
+_STRETTO_ENTRY: EntrySpec = replace(_ITINERARY[3], treatment="stretto")
+_STRETTO_ONSET: Fraction = Fraction(3)
+
+
+def _stretto_station(used: frozenset) -> list[tuple[list[Placed], StrettoCoord]]:
+    return list(stretto_candidates(cx=_CX, entry=_STRETTO_ENTRY, onset=_STRETTO_ONSET, used=used,
+                                   last={}))
+
+
+def check_a_stretto_candidate_carries_the_stretto_parts_and_a_tabled_delay() -> None:
+    """Every candidate's coordinate is a ``StrettoCoord`` whose lead and follower are
+    ``stretto_parts``' -- the foundation leads, the first part answers -- and whose delay the
+    stretto table certifies at its level; and the block it rides with sounds exactly that: the
+    subject's head in the lead at the onset, in the follower ``delay`` later. A swapped lead and
+    follower, or a delay the table does not hold, fails here."""
+    got = _stretto_station(frozenset())
+    assert got, "Example A strettos at no feasible level from bar 4: the fixture proves nothing"
+    lead, follower, _dwell = stretto_parts(_CX.parts)
+    for block, c in got:
+        assert isinstance(c, StrettoCoord) and c.kind == "stretto", c
+        assert (c.lead, c.follower) == (lead, follower), c
+        assert c.delay in stretto_entries(_CX, c.level), c
+        heads = {v: min(p.onset for p in block if p.voice == v and p.role == "S")
+                 for v in (c.lead, c.follower)}
+        assert heads == {c.lead: _STRETTO_ONSET, c.follower: _STRETTO_ONSET + c.delay}, (c, heads)
+
+
+def check_a_used_stretto_coordinate_is_not_yielded_again() -> None:
+    """MUST-REJECT half: with the first coordinate in the novelty set, the station never yields it
+    again and yields every other one -- the novelty check reads the very coordinate it yields."""
+    got = [c for _b, c in _stretto_station(frozenset())]
+    assert got, "Example A strettos at no feasible level from bar 4: the fixture proves nothing"
+    again = [c for _b, c in _stretto_station(frozenset({got[0]}))]
+    assert got[0] not in again, again
+    assert again == got[1:], (got, again)
 
 
 # --- The exposition entry's key is the ENTRY's, not the grid's ------------------------

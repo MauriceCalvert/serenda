@@ -233,7 +233,8 @@ consort, per instrument and house-wide); the *timing* is the composition's.
 > contrapuntal-function model was excised at `86f059ca` (2026-06-28): `FunctionSchedule`, the
 > plan's `function_schedule` field and `data/texture/*.yaml` are gone, and its design doc
 > `contrapuntal_function_model.md` (cited below) was retired at `6d27e2b8`. The lead timeline is
-> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:15`, chosen by `src/mix/resolve.py`'s `_timeline`):
+> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:34`, re-pointed 2026-09-30 at the parts core's WS;
+> chosen by `src/mix/resolve.py`'s `_timeline`):
 > a phrase's leader is the lead voice of the most recent subject entry. A plan with no entries reads
 > its owner schedule (`owner_timeline`) or else its figuration carriers (`carrier_timeline`) instead;
 > the old "voice 0 when the plan has no entries" default is refused since the parts core's K3
@@ -269,7 +270,13 @@ layers an **exemption mask** over the timeline: any voice inside an entry span
 (`FormalPlan.entries[*]`, keyed by its `lead_voice`) is held at `lead` regardless
 of its function-schedule role. This is the one real, non-redundant job left for
 the entries source — and it requires widening `driver._thematic_spans` to carry
-the per-span `lead_voice` it currently drops.
+the per-span `lead_voice` it currently drops. (As built, the mask reads the plan's
+entries directly, `mix_resolve_timeline.entry_lead_intervals`, not
+`driver._thematic_spans`: render_mix.md §4.2. Since the parts core's WS, 2026-09-30,
+`nvoice_parts.md` S10.6 items 150-151, an entry is keyed by its `EntrySpec.sounding_parts`
+when set, else its `lead_voice`: a woven stretto the weave deployed names both parts that
+sounded its subject, its lead then its follower, and both stay un-ducked, which keying on the
+planned `lead_voice` alone had not done.)
 
 Handoffs land on **phrase boundaries** (the function layer's unit); a subject
 entering mid-phrase waits for the boundary. Accepted, not fixed — the phrase is

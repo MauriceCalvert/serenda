@@ -5,11 +5,30 @@ The foreground follows whoever last took the subject (the lead timeline), and a
 voice STATING the subject is never ducked (the exemption). ``_voice_lead_spans``
 combines the two into a voice's merged LEAD spans, with a subject statement
 winning the foreground outright over a non-subject function-lead.
+
+Which parts stated an entry's subject is ``_subject_parts``: the entry's
+``sounding_parts`` when the weave recorded them (a deployed woven stretto: its
+lead, then its follower -- nvoice_parts.md S10.6 item 150), else its planned
+``lead_voice`` alone.
 """
 from fractions import Fraction
 
 from common.domain import EntrySpec
 from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
+
+
+def _subject_parts(e: EntrySpec) -> tuple[int, ...]:
+    """The parts that SOUNDED the subject at entry *e*, the first its leader: the entry's
+    ``sounding_parts`` when set (a deployed woven stretto, written by
+    ``driver_weave.sounded_strettos``), else its planned ``lead_voice`` alone. A recorded set
+    names two or more distinct parts -- a stretto is a subject against itself in another part."""
+    if e.sounding_parts is None:
+        return (e.lead_voice,)
+    assert len(e.sounding_parts) >= 2 and len(set(e.sounding_parts)) == len(e.sounding_parts), (
+        f"the entry at bar {e.bar} records sounding parts {e.sounding_parts}: a recorded set names two "
+        f"or more distinct parts (a deployed stretto's lead, then its follower); None means lead_voice "
+        f"alone -- fix the writer (driver_weave.sounded_strettos)")
+    return e.sounding_parts
 
 
 def lead_timeline(
@@ -20,7 +39,9 @@ def lead_timeline(
     """The lead timeline (spec section 4.1): ``(span_lo, span_hi, leader)`` per
     phrase. The leader of a phrase is the lead voice of the most recent subject
     ENTRY -- the foreground follows whoever last took the subject (#0108: track
-    the active material, not a fixed function-lead). A plan with no entries is
+    the active material, not a fixed function-lead). An entry's lead voice is the
+    first part that SOUNDED its subject (``_subject_parts``): a deployed woven
+    stretto's recorded lead, else the planned ``lead_voice``. A plan with no entries is
     refused: a figure's leader is read from the owner schedule or the spans' carriers
     (``mix_resolve_carrier``), never defaulted to voice 0 (nvoice_parts.md A26). The
     outright subject-statement exemption is added on top in ``resolve_mix_plan``
@@ -30,7 +51,7 @@ def lead_timeline(
         "reads it (mix_resolve_carrier.owner_timeline), one with figurations their carriers (carrier_timeline); "
         "no Form's leader defaults to voice 0 (nvoice_parts.md A26)")
     starts: list[tuple[Fraction, int]] = sorted(
-        ((e.bar - 1) * bar_length, e.lead_voice) for e in entries
+        ((e.bar - 1) * bar_length, _subject_parts(e)[0]) for e in entries
     )
     out: list[tuple[Fraction, Fraction, int]] = []
     for lo, hi, _cad in phrase_grid:
@@ -51,12 +72,15 @@ def entry_lead_intervals(
     STATING the subject is never ducked, even where the function schedule marks it
     non-lead (the stretto ruling -- the stretto is the point, so both subject
     voices stay un-ducked). Per entry, the span ``[(bar-1)*bl, (bar-1+entry_bars)*
-    bl)`` is exempt for that entry's ``lead_voice``."""
+    bl)`` is exempt for EVERY part that sounded its subject (``_subject_parts``):
+    the planned ``lead_voice`` alone, or both parts of a deployed woven stretto, so
+    the stretto ruling holds for the woven stretto too."""
     by_voice: dict[int, list[tuple[Fraction, Fraction]]] = {}
     for e in entries:
         start: Fraction = (e.bar - 1) * bar_length
         end: Fraction = (e.bar - 1 + e.entry_bars) * bar_length
-        by_voice.setdefault(e.lead_voice, []).append((start, end))
+        for part in _subject_parts(e):
+            by_voice.setdefault(part, []).append((start, end))
     return {v: _merge_intervals(spans) for v, spans in by_voice.items()}
 
 

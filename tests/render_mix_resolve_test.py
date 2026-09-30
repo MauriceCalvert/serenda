@@ -4,7 +4,9 @@ phrase (total + gapless, #0108), the subject-statement exemption holds a non-lea
 subject voice un-ducked, the ramp clamp keeps every span a plateau with no
 overlap, and the ownership rule keeps the duck on level + a small bite (never
 the dynamic CC). A plan that publishes no subject entries leads from its owner
-schedule (nvoice_parts.md S80), never from a voice-0 default (A26)."""
+schedule (nvoice_parts.md S80), never from a voice-0 default (A26). A deployed woven
+stretto's recorded sounding parts lead and are exempt in place of the planned lead
+(nvoice_parts.md S10.6 item 150)."""
 from fractions import Fraction
 
 import pytest
@@ -12,6 +14,7 @@ import pytest
 from common.domain import EntrySpec
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from mix.consort import load_consort
+from mix.mix_resolve_timeline import _subject_parts
 from mix.resolve import (
     _build_ride,
     _ramp_whole,
@@ -34,10 +37,11 @@ def _turns(*turns: tuple[int, int, int]) -> OwnerSchedule:
                                      for s, b, o in turns))
 
 
-def _entry(bar: int, lead_voice: int, entry_bars: int) -> EntrySpec:
+def _entry(bar: int, lead_voice: int, entry_bars: int,
+           sounding_parts: tuple[int, ...] | None = None) -> EntrySpec:
     return EntrySpec(bar=bar, local_key="C", lead_voice=lead_voice,
                      treatment="exposition", register={}, delay=None,
-                     entry_bars=entry_bars, octaves={})
+                     entry_bars=entry_bars, octaves={}, sounding_parts=sounding_parts)
 
 
 # --- row 6: the lead timeline ----------------------------------------------
@@ -152,6 +156,36 @@ def check_entry_lead_intervals_merge_per_voice() -> None:
                _entry(bar=4, lead_voice=1, entry_bars=1)]
     intervals = entry_lead_intervals(entries, bar_length=Fraction(1))
     assert intervals[1] == ((Fraction(0), Fraction(2)), (Fraction(3), Fraction(4)))
+
+
+# --- row 7b: a deployed woven stretto's sounding parts (nvoice_parts.md S10.6 item 150) ----------
+
+
+def check_a_deployed_woven_stretto_leads_with_its_lead_and_exempts_both_parts() -> None:
+    # The plan named part 1; the weave's stretto SOUNDED part 2, then part 0. The foreground follows
+    # part 2 from the stretto's bar, and both subject parts -- not the planned one -- are exempt over
+    # the entry. Falsifiable against a reader of lead_voice (leader 1, only part 1 exempt).
+    entries = [_entry(bar=1, lead_voice=0, entry_bars=1),
+               _entry(bar=2, lead_voice=1, entry_bars=2, sounding_parts=(2, 0))]
+    tl = lead_timeline(entries, _grid(3), bar_length=Fraction(1))
+    assert [leader for _lo, _hi, leader in tl] == [0, 2, 2], tl
+    intervals = entry_lead_intervals(entries, bar_length=Fraction(1))
+    assert intervals == {0: ((Fraction(0), Fraction(3)),), 2: ((Fraction(1), Fraction(3)),)}, intervals
+
+
+def check_an_entry_without_sounding_parts_is_its_lead_voice_alone() -> None:
+    entries = [_entry(bar=1, lead_voice=1, entry_bars=2)]
+    assert _subject_parts(entries[0]) == (1,)
+    assert [leader for _lo, _hi, leader in lead_timeline(entries, _grid(2), bar_length=Fraction(1))] == [1, 1]
+    assert entry_lead_intervals(entries, bar_length=Fraction(1)) == {1: ((Fraction(0), Fraction(2)),)}
+
+
+@pytest.mark.parametrize("parts", [(1,), (1, 1)])
+def check_a_recorded_subject_part_set_must_name_two_distinct_parts(parts: tuple[int, ...]) -> None:
+    # MUST-REJECT: a recorded set is a stretto's lead then its follower; one part is lead_voice's job
+    # (None), and a part twice is no stretto.
+    with pytest.raises(AssertionError, match="the entry at bar 4 records sounding parts"):
+        _subject_parts(_entry(bar=4, lead_voice=1, entry_bars=1, sounding_parts=parts))
 
 
 # --- row 8: the ramp clamp -------------------------------------------------

@@ -23,6 +23,7 @@ from dataclasses import replace
 
 from common.domain import FormalPlan
 from weave.weave_complex import WeaveComplex
+from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
@@ -59,22 +60,24 @@ def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
     return replace(cx, apex=planned_apex(cx=cx, register_apex=plan.arc.register_apex))
 
 
-def weave(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed] | None:
-    """The woven body surface for ``plan`` against ``cx``: the staggered exposition, the development
+def weave(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
+    """The woven body for ``plan`` against ``cx``: the staggered exposition, the development
     entries at their key-journey STATIONS, the gaps woven by alternating voice-exchanged episodes, no
-    final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes it
-    (``grammar_rest_pass``) and gates it at the real compass. Returns ``None`` on the honest refuse
-    (no gate-clean assembly in budget -- the complex does not admit this itinerary), which the driver
-    answers by substituting the next pool subject.
+    final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes its
+    surface (``grammar_rest_pass``) and gates it at the real compass. The body also carries every
+    planned stretto the search DEPLOYED (``weave_deployed``; the demud moves pitches only, never a
+    part's role). Returns ``None`` on the honest refuse (no gate-clean assembly in budget -- the
+    complex does not admit this itinerary), which the driver answers by substituting the next pool
+    subject.
 
     The plan's HARMONIC GRID goes with the itinerary: it carries the key journey, and each block is
     realised in the key the grid sounds at its onset -- a real transposition to the station, so the
     journey the plan states is heard (#0411, ``weave_station_key``)."""
     assert plan.voice_count == len(cx.lines), (
         f"plan voice_count {plan.voice_count} != complex {len(cx.lines)} lines")
-    surface: list[Placed] | None = weave_itinerary(
+    body: WovenBody | None = weave_itinerary(
         cx=_register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
         grid=plan.harmonic_grid)
-    if surface is None:
+    if body is None:
         return None
-    return _demud(surface, cx)
+    return replace(body, surface=_demud(body.surface, cx))

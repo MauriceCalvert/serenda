@@ -84,12 +84,26 @@ GeneratedSubjectPair ::= subject_degrees: [DEGREE+]
 
 EntrySpec       ::= bar: POS_INT
                     local_key: KEY_STRING
-                    lead_voice: NAT
+                    lead_voice: NAT                       # the PLANNED lead part
                     treatment: TREATMENT
                     register: { NAT: (INT, INT) }
                     delay: FRACTION | NULL
-                    entry_bars: POS_INT
+                    entry_bars: POS_INT                   # bars CLAIMED; never counts `delay` (#0500)
                     octaves: { NAT: [INT+] }
+                    key_windows: [(FRACTION, KEY_STRING)*]  # default []; only the exposition's tonal
+                                                          # answer (#0436)
+                    cause: STRING                         # default ""; ENTRY_CAUSES
+                                                          # (common.domain_development)
+                    combination: NAT | NULL               # default NULL; the ExhibitionLedger ordinal
+                    overhang: FRACTION                    # default 0; whole notes sounded past the
+                                                          # claimed bars (#0500)
+                    start_offset: FRACTION                # default 0; whole notes into `bar` (#0526)
+                    carry: FRACTION                       # default 0; the overhang the leader alone sounds
+                    sounding_parts: [NAT, NAT+] | NULL    # default NULL (= lead_voice alone); distinct;
+                                                          # a deployed woven stretto's lead, then its
+                                                          # follower, written after the weave, read only
+                                                          # by the mix (WS, 2026-09-30, nvoice_parts.md
+                                                          # S10.6 items 150-151)
 
 EpisodeSpec     ::= start_bar: POS_INT
                     bars: POS_INT
@@ -119,8 +133,9 @@ FormalPlan      ::= genre: STRING
                     voice_count: POS_INT
                     total_bars: POS_INT
                     bar_length: FRACTION
-                    entries: [EntrySpec+]
-                    episodes: [EpisodeSpec+]
+                    entries: [EntrySpec*]                 # empty on a Form that states no subject entry
+                    episodes: [EpisodeSpec*]              # empty on every Form that plans none: the
+                                                          # spun, periodic, canon and solo_line Forms
                     cadences: [CadenceSpec+]
                     arc: DramaturgicArc
                     coverage_validated: BOOL
@@ -779,11 +794,19 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
 
 ## Structural Constraints
 
-- `FormalPlan.entries` must be non-empty
+- `FormalPlan.entries` is non-empty on the imitative Form (its exposition states the subject in every part); it is
+  EMPTY on the Forms that state no subject entry -- the spun, periodic and canon Forms (`canon/canon_spans.py`,
+  `composition_model/canon_model.py`, `canon_engine_model.py`) and the solo_line Form
+  (`composition_model/solo_line_passage_engine.py`, `solo_line_walk_grid.py`) -- whose mix leader comes from the
+  owner schedule or the figurations' carriers (`render_mix.md` S4.1). (Corrected 2026-09-30 at the parts core's WS:
+  it read "must be non-empty". `FormalPlan.episodes` is empty on the same Forms, which plan no episode either; it
+  read `[EpisodeSpec+]`.)
 - `SubjectPair.subject_degrees` and `subject_durations` must have same length
 - `SubjectPair.cs_degrees` and `cs_durations` must have same length
 - Duration sums must equal `bars × bar_length`
 - `EntrySpec.bar` must be ≥ 1
+- `EntrySpec.sounding_parts`, when set, must name two or more distinct parts (asserted where it is
+  read, `mix_resolve_timeline._subject_parts`)
 - `CadenceSpec.bar` must be ≥ 1
 - All MIDI pitches must be valid concert-pitch MIDI integers per definitions.md §8.
 - All degrees must follow the diatonic degree convention in definitions.md §6.

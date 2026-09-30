@@ -37,7 +37,9 @@ render.
   figuration spans' carriers; a plan with entries AND an owner schedule is refused
   (render_mix.md §4.1, nvoice_parts.md S80).
 - `mix_resolve_timeline.py` — the lead timeline from subject entries (a plan with none is refused:
-  no voice-0 default, nvoice_parts.md A26) and the subject-statement exemption.
+  no voice-0 default, nvoice_parts.md A26) and the subject-statement exemption. Both read an entry's
+  SOUNDING parts: `EntrySpec.sounding_parts` when set (a deployed woven stretto: its lead, then its
+  follower, both exempt; nvoice_parts.md S10.6 item 150), else its planned `lead_voice`.
 - `mix_resolve_carrier.py` — who leads a figure: `owner_timeline` (each owner turn's part, the spun
   Forms) and `carrier_timeline` (each span's figure seat, the Forms with no owner schedule); both
   total and gapless.

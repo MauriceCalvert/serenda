@@ -22,8 +22,9 @@ import logging
 
 from common.domain import FormalPlan, GeneratedSubjectPair, Note, Scoring
 from weave.weave_complex import WeaveComplex
+from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults
-from weave.weave_note import Placed, to_notes
+from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
 from weave.weave_register_check import apex_perforations
 from weave.weave_rest_pass import grammar_rest_pass
@@ -32,11 +33,11 @@ from weave.weaver import weave
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
-def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> list[Placed] | None:
-    """Lay the raw (pre-fragmentation) woven surface for ``plan`` against ``cx``: the plan-driven
-    ``weaver.weave`` itinerary (weaver_implementation_plan.md). The fragmentation and gate below
-    then breathe and certify it. ``None`` on the honest refuse (the complex does not admit the
-    itinerary)."""
+def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
+    """Lay the raw (pre-fragmentation) woven body for ``plan`` against ``cx``: the plan-driven
+    ``weaver.weave`` itinerary (weaver_implementation_plan.md) -- its surface, and the strettos the
+    search deployed in it. The fragmentation and gate below then breathe and certify the surface.
+    ``None`` on the honest refuse (the complex does not admit the itinerary)."""
     return weave(cx=cx, plan=plan)
 
 
@@ -54,19 +55,22 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
 
 def realise_notes(
     *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan,
-) -> list[Note] | None:
+) -> tuple[list[Note], tuple[DeployedStretto, ...]] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
-    grammar-rest pass, gated at the trio's compass, refused on any hard fault. Returns ``None`` when
-    the weaver honestly refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does
-    not admit the itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against
-    the same plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL)."""
+    grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
+    planned strettos the weave DEPLOYED (``weave_deployed``: which parts sounded the subject, the
+    record the mix reads through the plan, docs/Tier3_Design/nvoice_parts.md S10.6 item 150; the
+    rest pass breathes notes and moves no part's role). Returns ``None`` when the weaver honestly
+    refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
+    itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
+    plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL)."""
     cx = complex_from_scoring(pair=pair, scoring=scoring)
     _warn_perforations(cx=cx, plan=plan)
-    raw: list[Placed] | None = _raw_surface(cx=cx, plan=plan)
-    if raw is None:
+    body: WovenBody | None = _raw_surface(cx=cx, plan=plan)
+    if body is None:
         return None
-    woven = grammar_rest_pass(cx=cx, placed=raw)
+    woven = grammar_rest_pass(cx=cx, placed=body.surface)
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
-    return to_notes(woven, cx.key)
+    return to_notes(woven, cx.key), body.strettos

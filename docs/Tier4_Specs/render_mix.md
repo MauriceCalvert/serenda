@@ -443,14 +443,27 @@ took the subject). Corrected 2026-09-15 to the code: this section used to specif
 consulted; the resolver has read the entries since #0108.
 
 ```
+subject_parts(e) = e.sounding_parts if e.sounding_parts is not None else (e.lead_voice,)
 lead_timeline: list[(span_lo, span_hi, leader)]
-  = [ (phrase.start, phrase.end, lead_voice of the latest entry starting at or before phrase.start)
+  = [ (phrase.start, phrase.end, subject_parts(latest entry starting at or before phrase.start)[0])
       for phrase in phrase_grid ]
 ```
 
 - `phrase_grid` is `driver._phrase_bounds` (exact `Fraction` spans, contiguous
   over `[0, total)`).
-- A phrase before the first entry takes the first entry's lead voice. The timeline is
+- **An entry's subject parts** (`mix_resolve_timeline._subject_parts`) are its
+  `EntrySpec.sounding_parts` when set, else its `lead_voice` alone. `sounding_parts` is set only
+  on a planned stretto entry the WEAVE DEPLOYED: its lead, then its follower (on
+  `weave_stretto.stretto_parts`, the foundation then the first part), written after the weave by
+  `driver_weave.sounded_strettos` from the strettos the weave's search recorded
+  (`weave.weave_deployed`), because only the search knows whether a planned stretto deployed or was
+  substituted by a statement on the planned lead. `lead_voice` stays the PLANNED lead.
+  `_subject_parts` asserts two or more distinct parts where `sounding_parts` is set. (Since the parts
+  core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items 150-151, on his ruling item 148, "Fix mix
+  after W". Until then the leader was the entry's `lead_voice`, so from published 010's bar 20 the
+  bass recorder, the planned lead holding one note, stayed forward while the bassoon and the flute
+  sounded the stretto.)
+- A phrase before the first entry takes the first entry's leader. The timeline is
   **total and gapless**. A plan with **no** entries is **refused** here: the old default, "a
   subject-free genre names no entries, so voice 0 (the figural top) leads", is gone
   (nvoice_parts.md A26, K3) — an entry-less plan reads one of the two records below.
@@ -492,12 +505,16 @@ A voice **stating the subject is never ducked**, even where the function schedul
 marks it non-lead (operator ruling 2026-06-26). The mask is the entry spans:
 
 ```
-exempt(voice, t) = any(e.lead_voice == voice and span_of(e) contains t
-                       for e in FormalPlan.entries)
+exempt(voice, t) = any(voice in subject_parts(e) and span_of(e) contains t
+                       for e in FormalPlan.entries)            # subject_parts: §4.1
 ```
 
-The exemption is realised from `FormalPlan.entries[*].lead_voice` + their spans
-(`entry_lead_intervals`), independent of `driver._thematic_spans`. The effective
+The exemption is realised from each entry's subject parts (`sounding_parts` when set, else
+`lead_voice`; §4.1) + their spans (`entry_lead_intervals`), independent of
+`driver._thematic_spans`. (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items
+150-151; it read `FormalPlan.entries[*].lead_voice` alone, so a deployed woven stretto's subject
+parts other than its planned lead ducked, both of them at published 010's bar 20, unless the consort
+never ducks that part (§4.1), against the stretto ruling below.) The effective
 role at `(voice, t)` — a subject statement wins the foreground **outright**
 (#0105, from Bob's M3 audition: a subject voice must be heard *over*, not merely
 *beside*, the lead):
@@ -514,6 +531,12 @@ When TWO voices state the subject at once (a real stretto), both are `exempt` an
 both `LEAD` (the operator's stretto ruling: the stretto is the point). A
 non-subject function-lead is suppressed only *while* a subject is sounding
 elsewhere; outside subject statements it leads normally.
+
+A deployed WOVEN stretto is one entry, not two: its two subject parts are both `exempt` over the
+entry's span (`sounding_parts`, since WS). The duetto's and the invention's strettos (the entry
+renderer) still exempt only the planned `lead_voice` (their answering part is named only as an
+`octaves` key), so on a consort that part ducks the same way; measured at WS, not changed, and put
+to him (`nvoice_parts.md` S10.6 item 151).
 
 ### 4.3 The mix-level ride + ramp clamp
 
@@ -909,9 +932,12 @@ past the engraving boundary like the rest of the performance layer (design §7).
    union of spans is `[0, total)` with no gap and no overlap. Rejects: `lead_timeline` with no
    entries (A26, never a voice-0 default) and a plan with entries AND an owner schedule (S80);
    an owner schedule's timeline leads each turn's part, a gap before the first turn taking its owner.
+   Since WS: an entry with `sounding_parts=(2, 0)` leads with part 2, one with `None` with its
+   `lead_voice`; `_subject_parts` rejects `sounding_parts` of one part or a repeated part.
 7. **Stretto exemption**: a stretto fixture (two entries overlapping) — the
    non-lead subject-voice's role is LEAD over its entry span (it is **not**
    ducked); falsifiable against a resolver that consults only the function lead.
+   Since WS: one entry with `sounding_parts=(2, 0)` exempts parts 2 and 0 over its span.
 8. **Ramp clamp**: a handoff between two spans each shorter than `ramp_whole`
    yields `h_eff = min(dA, dB)/2`; two adjacent handoffs produce no overlapping
    ramp and a non-empty plateau in any span longer than its bounding ramps.

@@ -11,8 +11,10 @@ substituted by the next feasible option (never refusing the piece for a device).
 gate-certified image of the complex, carries a coordinate for the novelty rule, and is yielded lazily
 so the backtracking takes the first that keeps the whole surface clean.
 """
+from collections.abc import Iterator
 from dataclasses import replace
 from fractions import Fraction
+from typing import NamedTuple
 
 from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
@@ -31,6 +33,19 @@ Ficta = dict[int, dict[int, int]]
 Displace = dict[int, Fraction]
 
 
+class StrettoCoord(NamedTuple):
+    """A deployed stretto's novelty coordinate, and the one record of which parts it sounded: the
+    contract between ``stretto_candidates``, which yields it, and ``weaver_search_steps.recorded``,
+    which reads it by name (docs/Tier3_Design/nvoice_parts.md S10.6 item 150). A NamedTuple compares
+    and hashes as the plain ``("stretto", level, delay, lead, follower)`` tuple, so the novelty set's
+    membership is the tuple's."""
+    kind: str        # "stretto": keeps the coordinate distinct from every other station's in the set
+    level: int       # the transposition level (the table entry)
+    delay: Fraction  # the follower's delay, whole notes
+    lead: int        # the part that sounds the subject first
+    follower: int    # the part that answers it ``delay`` later
+
+
 def _seatable_order(cx: WeaveComplex, order: tuple[int, ...], level: int) -> bool:
     return all(can_seat(cx=cx, line=cx.lines[order[v]], voice=v, level=level)
                for v in range(len(order)))
@@ -44,7 +59,8 @@ def _bkey(breaths: dict) -> tuple:
     return tuple(sorted((v, h, t) for v, (h, t) in breaths.items()))
 
 
-def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int):
+def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int
+                     ) -> Iterator[tuple[tuple[int, ...], Displace | None]]:
     """The SEAT coordinates for a lead voice at ``level``, fixed order: each certified orbit
     permutation plain first, then each dovetailed by a Displacement-table single-voice shift. Only
     orderings that seat in the consort bands are yielded.
@@ -70,7 +86,8 @@ def _levels(cx: WeaveComplex, want: int) -> list[int]:
     return [want + d for d in _SUBSTITUTE_DELTAS if level_feasible(cx, want + d)]
 
 
-def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset
+                         ) -> Iterator[tuple[list[Placed], tuple]]:
     """The plain full-complex statement in the Step-3 fixed order (seat -> breath -> table entry) with
     the tonal-answer ficta per level -- the default treatment and every device's substitute."""
     lead: int = entry.lead_voice
@@ -90,7 +107,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 
 
 def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
-                       last: dict[int, int]):
+                       last: dict[int, int]) -> Iterator[tuple[list[Placed], StrettoCoord]]:
     """The stretto device at the key-journey level: every certified follower delay (the Stretto
     table), the foundation leading, the first part following, the part between them dwelling
     (``weave_stretto.stretto_parts``) -- deployed if the complex strettos, else nothing (the caller
@@ -102,7 +119,12 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
     asks the strictly narrower question and a tabled delay whose lane holds no tone within reach of
     the line is simply not a stretto HERE -- skipped, and the statement progression below is its
     substitute. With no ``last`` the two questions coincide, and a tabled delay that then fails to
-    deploy is a real disagreement the assert names."""
+    deploy is a real disagreement the assert names.
+
+    The coordinate CARRIES the parts, a ``StrettoCoord("stretto", level, delay, lead, follower)``, so
+    the search records what it deployed from the candidate it accepted (``weaver_search_steps.recorded``,
+    docs/Tier3_Design/nvoice_parts.md S10.6 item 150). The lead and follower are fixed per complex,
+    so the novelty set's membership is exactly the three-part coordinate's."""
     lead_v, follow_v, dwell_v = stretto_parts(cx.parts)
     prev: int | None = last.get(dwell_v)
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
@@ -110,7 +132,7 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
                 and seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[follow_v])):
             continue
         for delta in stretto_entries(cx, level):
-            coord: tuple = ("stretto", level, delta)
+            coord: StrettoCoord = StrettoCoord("stretto", level, delta, lead_v, follow_v)
             if coord in used:
                 continue
             block = stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
@@ -124,7 +146,8 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
             yield block, coord
 
 
-def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset):
+def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset
+                         ) -> Iterator[tuple[list[Placed], tuple]]:
     """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
     seated in its lead position against the plain countersubjects -- deployed if an axis seats and
     certifies, else nothing (the caller substitutes a statement)."""
@@ -141,7 +164,7 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
-                     last: dict[int, int]):
+                     last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The full ordered candidate stream for a development station: the plan's DEVICE first (stretto /
     inversion, deploy-or-substitute), then the plain statement progression as the device's substitute
     and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean.

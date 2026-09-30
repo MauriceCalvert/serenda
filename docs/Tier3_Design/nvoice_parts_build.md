@@ -406,10 +406,25 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **What:** designed at WS's start. The weave decides at placement whether a planned stretto deploys (on
   `weave_stretto.stretto_parts`) or substitutes a statement (on the planned lead), so the plan alone cannot name the
   sounding parts; the mix must read what the weave realised. Notes unchanged.
-- **Gate:** Q1 all sets, performed pass: every `.note` identical; 010's `.human.mid` mix and its stretto `.trace`
-  line are the DECLARED moves (plus any other woven piece whose realised stretto parts differ from its planned lead,
-  named in the prediction). Bob cannot read a mix: the render goes to him in the audition folder (asynchronous
+- **Decided (design S10.6 items 150-153):** the search records each deployed stretto (`DeployedStretto` in `weave/weave_deployed.py`,
+  returned in a `WovenBody`); the driver writes it onto the planned entry as `EntrySpec.sounding_parts` (lead, follower), read
+  only by the mix (the phrase leader and both parts exempt from the duck); one `L2w Stretto` trace line each;
+  `weaver_search` split first for M008. The duetto/invention stretto duck is put to him, not changed.
+- **Gate:** Q1 all sets, performed pass: every `.note` identical; the DECLARED moves are the four woven pieces'
+  `.trace` (one `L2w Stretto` line each) and the `.human.mid` of 010, X's sinfonia and CS `recorder_trio` (every
+  deployed woven stretto ducked its answering part; CS `flute_harpsichord`'s flute never ducks, so its mix stays). Bob cannot read a mix: the render goes to him in the audition folder (asynchronous
   veto). Republishing 010 is his call.
+- **WS as built (2026-09-30, under his /goal):** as decided (items 150-153). Spec reviewed first
+  (`wf_a8d654aa-861`: `common/domain_plan.py` sits at M008's 80, so `EntrySpec` takes the field only and its shape
+  is asserted in the mix's reader; the declared moves reconciled across the records; the stretto coordinate carries
+  its parts; `_try` tested on backtracking; the module named `weave_deployed`); built by three parallel writers
+  (`wf_3bc5f05b-c79`); the built diff reviewed (`wf_951aacb5-f31`). Master moved twice (`53e05f81f`, the WTC-II-keys
+  canonical swap with every N-voice artefact re-stamped; `97ee94c72`, docs): patch-rebased, baseline composed at
+  `53e05f81f`. Q1: exactly the declared files moved (3 `.human.mid`, 4 `.trace` by one line each); every `.note` and
+  `.mid` identical; mirror and probe identical; 23 weave/mix/driver test files 249 passed, targeted 54 files 746
+  passed; M008 within caps (`weaver_search` 79 -> 65). His ear APPROVED the render (2026-09-30, "WS_010_stretto_mix approved"); republishing 010 stays his call. The render of 010 at `d:\downloads\serenda\WS_010_stretto_mix\`.
+  Pre-existing drift fixed: `grammar.md`'s non-empty entries rule, `EntrySpec.delay`'s unit (whole notes). **WS is
+  complete. Next: K12.**
 
 ### K12 Close-out
 - **Tests:** the lint over `src/` with an empty allow-list; the swap test and its must-reject fixture (a literal

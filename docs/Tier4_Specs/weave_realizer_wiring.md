@@ -162,7 +162,11 @@ building-block calls:
   `level` param), NOT a MIDI octave (octave is `seat_octave_for`'s job).
 - The itinerary is DETERMINISTIC per plan (no RNG through the surface, L025/humanisation
   exception aside).
-- The result is `surface_sorted(out)` then gated (§4.4).
+- The result is `surface_sorted(out)` then gated (§4.4). (Since the parts core's WS, 2026-09-30,
+  `nvoice_parts.md` S10.6 items 150-151: `weaver_search.weave_itinerary` and `weaver.weave` return a
+  `WovenBody` (`weave/weave_deployed.py`), the sorted surface plus a `DeployedStretto(bar, lead,
+  follower, delay)` for every planned stretto the search DEPLOYED, in bar order, or `None` on the
+  honest refuse; a planned stretto the search substituted by a statement is not among them.)
 
 ### 4.4 The driver splice + gate/refuse + output adapter
 
@@ -174,7 +178,13 @@ building-block calls:
   clamp. This IS #0345's leap-avoidance for the weave path.
 - **Output adapter.** Map the weave's `Placed` to the driver's `Note` (`weave_note.to_notes`
   already yields the note surface) into `all_notes`, so cadence finalisation, engraving,
-  humanisation and render consume it unchanged.
+  humanisation and render consume it unchanged. (Since the parts core's WS, 2026-09-30,
+  `nvoice_parts.md` S10.6 items 150-151: `weave_realise.realise_notes` returns `(notes, strettos)`,
+  or `None` on the honest refuse; `driver_weave._weave_body_substituting` extends `all_notes` with
+  the notes, traces one `L2w Stretto` line per deployed stretto and returns `(pair, strettos)`, and
+  `driver._render_body_stages` writes them onto the plan with `driver_weave.sounded_strettos`, the
+  planned stretto entry at each bar gaining `EntrySpec.sounding_parts = (lead, follower)`, which
+  only the mix reads. The notes are unchanged.)
 
 ---
 

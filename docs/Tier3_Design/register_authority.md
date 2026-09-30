@@ -526,7 +526,8 @@ scarce resource). §11's prediction 4 gains a **home-spread bound** (per-voice |
 sd within the corpus's ~3.4-3.9 band) so seam-smoothness pressure cannot re-enter the #0244
 zone; seed-23's rosalia stays a regression fixture (prev-domination lock). **Event-bar
 keying:** a bar containing an event boundary is keyed to the event's side — the entry's seat
-governs from the event ONSET (entries land mid-bar today: `EntrySpec.delay` is in beats), the
+governs from the event ONSET (entries land mid-bar today: `EntrySpec.delay` is in whole notes -- it read "in beats"
+until the parts core's WS, 2026-09-30), the
 predecessor's window closes there, and the ledger row anchors at the event onset, not the
 barline; the script accessor takes (bar, onset-within-bar) at event bars. This
 subsumes the greedy left-to-right `prev_by_voice` walk and removes its one structural blindness

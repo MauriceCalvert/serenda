@@ -14,48 +14,39 @@ anything placed before it -- has no candidate at all: every complete assembly mu
 earlier choice can help, and the search stops at its first arrival (``Unplaceable``) instead of
 re-enumerating every block in front of it (finding #0376: that enumeration was the tens-of-minutes
 refusal). A march is never fixed -- its onset and length follow the real end of the block before it.
+
+It returns a ``WovenBody``: the surface, and every stretto the search DEPLOYED in it, recorded where
+the stretto candidate is accepted (``weaver_search_steps.recorded``, docs/Tier3_Design/nvoice_parts.md
+S10.6 item 150) -- only the search knows whether a planned stretto deployed or was substituted.
+The refusal and the march-gap steps live in ``weaver_search_steps`` (M008).
 """
 import logging
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import replace
 from fractions import Fraction
 from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
+from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
+from weave.weaver_search_steps import Unplaceable, _end, _next_chunk, recorded
 from weave.weaver_station import entry_candidates
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _NODE_CAP: int = 20000            # backtracking-search node budget; exhaustion refuses the piece
-_MAX_MARCH_COPIES: int = 4        # a stepped march leaves the register beyond this (the reference's ceiling)
 _GATE_WINDOW_BARS: int = 6   # every hard fault is local (parallels/masked/range within a bar or two;
 #                              literal-repeat over <=4 consecutive bars), so a block can only fault
 #                              against the last few bars -- the full surface is gated once at the end.
 
 Candidates = Iterator[tuple[list[Placed], tuple]]
 Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its NOVELTY-BLIND stream
-
-
-@dataclass(frozen=True)
-class Unplaceable:
-    """The search's proven refusal: the fixed ``station`` has no candidate under any prefix, so the
-    itinerary has no assembly at all. It is not ``None``, so it returns through every ``_try`` at
-    once, drawing no further candidate."""
-    station: str
-
-
-def _end(placed: list[Placed]) -> Fraction:
-    """The latest note-off in ``placed`` -- the real end of the material, which drives the next gap
-    (a stretto/delayed treatment occupies MORE than one bar, a breath LESS, so the plan's bar count
-    cannot be trusted for episode placement)."""
-    return max((p.off for p in placed), default=Fraction(0))
 
 
 def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> bool:
@@ -72,31 +63,18 @@ def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> 
                            compass=cx.compass)
 
 
-def _next_chunk(cursor: Fraction, target: Fraction, half: Fraction) -> tuple[Fraction, int] | None:
-    """The next march chunk ``(onset, copies)`` filling toward ``target``, END-ANCHORED so the last
-    chunk abuts ``target`` and any sub-half-bar remainder is a breath at the START (after the previous
-    block), never a dead gap before the entry. ``None`` when under a half-bar-pair remains -- too
-    small to march, so the caller places the entry (a breath at most a minim, absorbed by its seat)."""
-    total: int = int((target - cursor) / half)
-    if total < 2:
-        return None
-    onset: Fraction = target - total * half
-    copies: int = min(_MAX_MARCH_COPIES, total)
-    if total - copies == 1:
-        copies -= 1
-    return onset, copies
-
-
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
               k: int, used: frozenset, budget: list[int],
-              grid: HarmonicGrid | None) -> list[Placed] | Unplaceable | None:
+              grid: HarmonicGrid | None) -> WovenBody | Unplaceable | None:
     """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
     place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
     with a MARCH (its whole certified model table, novelty-guarded), else place the ENTRY (its whole
     certified candidate progression). Keep the first candidate that leaves the surface clean AND lets
     the rest assemble; else advance it, and on exhaustion backtrack to the offending earlier block.
-    ``None`` when no clean assembly exists within the node budget -- the honest refuse; ``Unplaceable``
-    when a fixed station (an exposition step, an entry) proves that none exists at all.
+    The complete assembly is a ``WovenBody`` with no stretto yet: each ``_try`` on the way back
+    records the stretto it accepted (``recorded``). ``None`` when no clean assembly exists within the
+    node budget -- the honest refuse; ``Unplaceable`` when a fixed station (an exposition step, an
+    entry) proves that none exists at all.
 
     Every block's candidates are drawn against its STATION complex (``weave_station_key``): ``cx``
     read in the key the plan sounds at that block's onset, so the block is a REAL transposition to
@@ -133,7 +111,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
                                   used=used, last=last)
         return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid)
     if k >= len(entries):
-        return prefix
+        return WovenBody(surface=prefix, strettos=())
     entry: EntrySpec = entries[k]
     at = station_complex(cx=cx, grid=grid, onset=target)
     stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last)
@@ -145,10 +123,12 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
          next_k: int, used: frozenset, budget: list[int], stream: Candidates,
-         fixed: Fixed | None, grid: HarmonicGrid | None) -> list[Placed] | Unplaceable | None:
+         fixed: Fixed | None, grid: HarmonicGrid | None) -> WovenBody | Unplaceable | None:
     """Take the first candidate ``(block, coord)`` from ``stream`` that keeps the surface clean and
     lets the rest assemble; else advance. Records the coordinate so the novelty rule holds. A result
-    that is not ``None`` -- the surface, or an ``Unplaceable`` from deeper in -- returns at once.
+    that is not ``None`` -- the woven body, or an ``Unplaceable`` from deeper in -- returns at once,
+    the accepted candidate's stretto (if it is one) recorded on the body (``recorded``): only this
+    successful path records, so a stretto drawn and then backtracked out of never is.
 
     A drawn block is first SOUNDED (``weave_alteration.sounded``): the raise the plan's own slots
     warrant, applied before the gate sees it, so the search certifies the pitches that sound rather
@@ -173,7 +153,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
                          grid)
         if done is not None:
-            return done
+            return recorded(done, coord, entries=entries, next_k=next_k)
     if drawn or fixed is None:
         return None
     station, blind = fixed
@@ -183,9 +163,11 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
 def weave_itinerary(
     *, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int,
     grid: HarmonicGrid | None = None,
-) -> list[Placed] | None:
-    """The woven body surface for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
-    assembled by the Step-3 global gate-repair. The engine core: ``weaver.weave`` adapts a
+) -> WovenBody | None:
+    """The woven body for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
+    assembled by the Step-3 global gate-repair: a ``WovenBody`` whose surface is in onset order and
+    whose ``strettos`` are the planned strettos the search DEPLOYED (a planned stretto it substituted
+    by a statement is not among them), in bar order. The engine core: ``weaver.weave`` adapts a
     ``FormalPlan`` onto it, and a concocted reference plan drives it directly. Returns ``None`` -- the
     HONEST REFUSE -- when no gate-clean assembly exists in budget, or when a fixed station has no
     candidate at all (logged, naming the station): the complex does not admit this itinerary. The
@@ -197,13 +179,14 @@ def weave_itinerary(
     pre-station behaviour the grid-free frame/prototype path keeps."""
     n: int = len(cx.lines)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
-    surface = _assemble(cx, entries, body_bars, [], 0, frozenset(), [_NODE_CAP], grid)
-    if isinstance(surface, Unplaceable):
+    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(),
+                                                     [_NODE_CAP], grid)
+    if isinstance(body, Unplaceable):
         _logger.info(
             "weave: %s has no candidate for this complex (%s) under any earlier choice -- the "
             "itinerary cannot be assembled; refused without re-searching the blocks before it",
-            surface.station, cx.key)
+            body.station, cx.key)
         return None
-    if surface is None:
+    if body is None:
         return None
-    return surface_sorted(surface)
+    return replace(body, surface=surface_sorted(body.surface))
