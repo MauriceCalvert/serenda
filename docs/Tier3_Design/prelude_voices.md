@@ -1364,7 +1364,7 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
      - `body_can_hold` at the R8 span;
      - approach <= an octave.
    - **Ranked keys:** arc direction, distance to the planned seat, step tier, persist, contrary. No ranking key reads another companion's rendered pcs.
-   - **Conflict-directed re-request.** Secondaries backtrack among themselves first. When a secondary exhausts at onset o, the failed filters name a conflict class against the principal's note at o (pitch class, register side, interval class), and the principal family is re-called with that Exclusion.
+   - **Conflict-directed re-request.** (SUPERSEDED for a PLANNED principal by `figure_memory.md` S4.5, M1's layering contract, 2026-10-01: once the principal is planned at plan time no layer re-plans an earlier one; a secondary with no admissible line refuses (L030), and what a secondary needs of the principal is stated as a constraint before the principal is planned, at KB3's design stop. The text below is the unbuilt design it replaces.) Secondaries backtrack among themselves first. When a secondary exhausts at onset o, the failed filters name a conflict class against the principal's note at o (pitch class, register side, interval class), and the principal family is re-called with that Exclusion.
      - Exclusions apply after every family fallback, and an excluded fallback asserts.
      - They grow monotonically over a finite candidate set, so the search terminates.
      - Exhaustion asserts (L030, #0278). Every re-request is traced.

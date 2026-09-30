@@ -217,6 +217,12 @@ re-proposed needs new evidence, not a new argument.
   were read out of `all_notes` and now come from `driver_spans.planned_stamp_pitches` -- what the
   adjacent entry and cadence specs themselves state. Six pieces byte-identical, so the seating the
   ear approved is reproduced exactly; only the provenance moved.
+  **One ruled exception stands:** the pedal walk's holder threads its seat from its own last rendered
+  note inside a pedal span (`realizer/realize_span.py`, `low_seat`). The operator's 2026-09-28 ruling
+  item 2 ("at a planned pedal's parallels nothing gives way", `prelude_voices.md` S9) freezes the pedal
+  path, and figure memory (M1, `figure_memory.md` S4.4) keeps pedal notes out of the line plan's view.
+  The spun renderers still read realised notes today (`prev_pos`, the window and span seams); M1, as
+  designed, removes those reads.
 * **The cadence adopting the body's register.** Produces the unfloored ending ("no listener
   forgives it"); the close's lead-in walks TO the cadence register, never the reverse.
   **Not to be confused with FLOORING the close at the body's floor** (#0417, 2026-09-21), which is

@@ -206,7 +206,11 @@ preserves the intervals and rhythm, so it never stops being the theme. **Never**
 or snap individual notes to chord tones — that destroys the theme (this is why the
 current spun engine flattens a subject). When a cell cannot transpose cleanly onto a
 slot, fix it **upstream** (co-select the cell and the harmony, D004), never by bending
-notes.
+notes. **Two standing exceptions on the spun figure**, both ear-approved: the strong-beat
+snap on `elaborate` spans (a note on a strong beat and at least a sixteenth long is snapped
+to the chord; the one clause of the passing-tone rule the operator kept on 2026-07-13,
+`realizer/spun_cell.py`), and the quality-tone weave, which states an owed quality tone on
+a weak onset (`realizer/spun_weave.py`).
 
 **"verb" is DROPPED** — do not reintroduce it as a term. The action that makes notes is
 a **figure** (from harmony) or a **transform** (on material). A **treatment** is a

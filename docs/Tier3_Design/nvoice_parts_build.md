@@ -66,9 +66,13 @@ and removed before the stage's commit. A witness firing on any keyboard formatio
    fault present in both is inherited -- reported, never ending the stage; only a fault the stage introduced
    refuses it. Bob is asked the rubric's standing questions, in the same words, of every piece read (design §8.3).
    Then Chaz. The operator hears renders only for what Bob cannot read (timbre, pan, same-family following), as
-   an asynchronous veto. E011's 2% screen binds no ruled or listener-named move (design §10.2, §10.6).
+   an asynchronous veto. E011's 2% screen binds no ruled or listener-named move (design §10.2, §10.6). **The M1
+   exception (ruling item 3, 2026-09-28):** after Bob and Chaz, the operator RE-AUDITIONS figure memory's moved N2
+   pieces and 006 himself (B alone, the WIP condition), an asynchronous veto; so do M1h and M1p.
 7. **Log** (`.venv\Scripts\python.exe workflow\tools\log.py "title"`, body on stdin).
-8. **Commit on the operator's approval**, then ff master per `git_sop.md`.
+8. **Commit, then ff master per `git_sop.md`.** Since 2026-09-30 the operator delegates this for every remaining
+   stage of the lane ("Build, commit and ff each stage"; /goal "unlimited permissions, including to commit, merge,
+   ff, prune"); he still runs Q1 himself (§1.2), and rulings only he can make still stop the stage.
 
 ### 1.5 Doc drift
 
@@ -544,7 +548,36 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   identical, 007's 3 refusal logs differing only by the checkout path, as predicted; the published `.note`s
   identical. **K12c is complete.**
 
-### M1 · M2 · M3 · A3b · M4 (the ruled note-moves)
+### M1 Figure memory (ruled note-move; designed in `figure_memory.md`, critiqued twice)
+- **Design:** `docs/Tier3_Design/figure_memory.md` (FM), decisions design S10.6 items 169-196, FM Appendix A. The
+  design commit carries FM, this card, the design's M1/M1h/M1p rows and items, and two drift fixes that describe
+  today's behaviour (`vocabulary.md`'s snap and weave exceptions; `planner_authority_rejected.md`'s pedal
+  `low_seat` exception).
+- **M1.0 -- Bach, measured and committed** (FM S2.1; its own commit, no `src/` change, no compose):
+  `tools/mine_figure_memory.py` (+ one module per item, `# lawcheck: M008` analysis marker) and
+  `data/mined/nvoice/figure_memory/` (`preregistration.yaml` first, one artefact per item, `provenance.json`
+  last); the `m1_pilot` population added to `data/selection/populations.yaml`. Items F1-F8. Gate: the tool's
+  must-reject tests, lawcheck, M008 measured, `validate.py`; F1 reproduces the pilot's 11 rows and F4 the archive's
+  weak-attack report exactly (else a stop). Only then may M1.2 delete `serenda-wt\_archive\beat-parallels\`.
+- **M1.1 -- the planners and the dark reporter, NEVER committed** (FM S3-S7): fill 1 (`planner/spun_runner_plan.py`
+  with LINE and CHORALE), the door (`common/domain_line_plan.py`, `planner/spun_line_door.py`), fill 2
+  (`planner/spun_lines.py`), the kernel (`planner/line_kernel.py`, `line_kernel_solve.py`), the per-onset family
+  factoring, and `tools/figure_memory_report.py`. The old render path stays beside them until M1.2. In order:
+  the 55 baseline compose times (FM R23); (a) equals `D:\q1\k12c`; (a0) reproduces every spun window; (a'1)-(a'3)
+  one declared change each; the forward pass on the deepest histories; (b0) equals (a0) on every praeludium; (b)
+  with its registered predictions and stops written to `output/nvoice_parts/m1/prediction.md` first; (b') equals
+  (b); (c). Any miss, surprise or stop ends the attempt (FM S11).
+- **M1.2 -- the ruled move, the stage's one commit** (FM S6, S8): the render conversion and every deletion; his Q1
+  read (the command in FM S8.2); the diff and `published`; the plan mirror (its new `lines` line) and the chromatic
+  probe; targeted tests; lawcheck with M008 on the M1.2 tree; `validate.py`; E010; Bob, 13 pieces and 28 reads
+  (FM S8.5); Chaz by the layers; his re-audition (§1.4 step 6); log; commit; ff.
+- **M1h -- the held support's quality want** (item 188), its own stage right after M1: its prediction is made at its
+  start from the plan mirror; its own Q1 read (BEFORE = M1's AFTER); Bob beside M1's pieces; commit.
+- **M1p -- the one-statement preludes read as a shape** (item 191, his D1), its own stage after M1h: designed at its
+  start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's `perfect_fifth` are asked
+  there); gated like M1.
+
+### M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter
   first. The design's rows carry the declared moves, published pieces included; each moved piece goes through §1.4
   step 6. **M2's instrument** is set T5 plus the plan census re-read at M2's start.
