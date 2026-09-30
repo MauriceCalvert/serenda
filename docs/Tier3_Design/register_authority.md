@@ -817,7 +817,7 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    the enabling move — the disease it removes (N blind deciders, O(N²) unplanned boundaries)
    grows *quadratically* with voice count, and the tree below the register layer is already
    N-voice-shaped (`voice_count ∈ {2,3,4}` validated, per-voice `VoiceCapability` dicts,
-   all-pairs checker battery, `VoiceLayout` inner seats, `SpunCarry` per-voice tails — `SeamCarry` since
+   all-pairs checker battery, per-part inner seats, `SpunCarry` per-voice tails — `SeamCarry` since
    `prelude_voices.md` §10 S1.5b R0). The
    event vocabulary is *fugue-native*: entries ARE how a fugue asserts register, every
    re-entry is pre-breathed by its rest, inner voices are the most stationary lines in the

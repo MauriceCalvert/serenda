@@ -12,7 +12,7 @@ _CELL = GestureCell(intervals=(2, -1, 2, -1), durations=(Fraction(1, 8),) * 5)
 
 def _dialogue(bars: int) -> FigurationSpec:
     return FigurationSpec(
-        start_bar=1, bars=bars, from_key="C", lead_voice=0, progression=(1,) * bars,
+        start_bar=1, bars=bars, from_key="C", progression=(1,) * bars,
         figure_family="spun_dialogue", lead_part=0, spun_cell=_CELL, elaborate=True)
 
 

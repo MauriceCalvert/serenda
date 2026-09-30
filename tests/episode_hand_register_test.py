@@ -45,7 +45,7 @@ def _consort_scoring() -> Scoring:
         body="cello", stem="cello", gm_program=6,
     )
     return formed(Scoring(
-        assignments={0: flute, 1: cello}, preferences={0: "high", 1: "low"},
+        assignments={0: flute, 1: cello},
     ), formation="duo_2")
 
 

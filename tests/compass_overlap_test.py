@@ -33,13 +33,12 @@ def _player(name: str, low: int, high: int, part: int) -> Instrument:
 
 
 def _pairing(hi: tuple[str, int, int], lo: tuple[str, int, int]) -> Scoring:
-    return formed(a_scoring(assignments={0: _player(*hi, part=0), 1: _player(*lo, part=1)},
-                            preferences={0: "high", 1: "low"}), formation="duo_2")
+    return formed(a_scoring(assignments={0: _player(*hi, part=0), 1: _player(*lo, part=1)}), formation="duo_2")
 
 
 def _trio(*lines: tuple[str, int, int]) -> Scoring:
-    return formed(a_scoring(assignments={i: _player(*line, part=i) for i, line in enumerate(lines)},
-                            preferences={0: "high", 1: "mid", 2: "low"}), formation="trio_3")
+    return formed(a_scoring(assignments={i: _player(*line, part=i) for i, line in enumerate(lines)}),
+                  formation="trio_3")
 
 
 def check_imitative_rejects_non_overlapping_compass() -> None:

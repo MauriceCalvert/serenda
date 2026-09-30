@@ -255,7 +255,7 @@ class CompositionModel(ABC):
         assert len(scoring.assignments) == brief.voice_count, (
             f"the scoring seats {len(scoring.assignments)} voices but the brief resolved "
             f"{brief.voice_count}: the metre was filtered for a close at the brief's voice count, so "
-            f"the two must agree -- fix the consort/instrumentation binding")
+            f"the two must agree -- fix the consort binding")
         return FinalCadenceRequest(
             local_key=brief.home_key, metre=brief.metre, voice_count=len(scoring.assignments),
             final_family=brief.final_family,

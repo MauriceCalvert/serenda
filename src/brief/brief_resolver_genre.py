@@ -64,6 +64,11 @@ _RETIRED_KNOBS: dict[str, str] = {
                            "principal figure, #0513) was deleted when the cello moved onto the passage "
                            "engine (cello_prelude_passage.md S5.5); the passage engine holds each "
                            "passage's figure by its own records",
+    "instrumentation": "retired at the N-voice parts core's K1 and deleted with its ResolvedBrief field at its "
+                       "K12 (nvoice_parts.md S10.6 item 158): who plays is a consort -- name the players with "
+                       "`consort: <data/consorts/ stem>`. A `.brief` written before K12 carries "
+                       "`instrumentation: null`: delete that line, or compose from the keys "
+                       "publish_folder._PASSED_KEYS projects (never publish.cmd, which publishes a new bundle)",
 }
 
 

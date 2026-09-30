@@ -20,7 +20,7 @@ _EIGHTHS = GestureCell(intervals=(2, -1, 2), durations=(_E,) * 4)
 
 def _span(*, start: int, bars: int, cell: GestureCell,
           family: str = "spun_dialogue") -> FigurationSpec:
-    return FigurationSpec(start_bar=start, bars=bars, from_key="C", lead_voice=0,
+    return FigurationSpec(start_bar=start, bars=bars, from_key="C",
                           progression=(1,) * bars, figure_family=family, lead_part=0,
                           spun_cell=cell, elaborate=True)
 
@@ -60,7 +60,7 @@ def check_a_served_three_eight_dialogue_stamps() -> None:
 
 
 def check_a_dialogue_span_without_a_figure_throws() -> None:
-    bare = FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 1),
+    bare = FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(1, 1),
                           figure_family="spun_dialogue", spun_cell=None, elaborate=True)
     with pytest.raises(AssertionError, match="carries no spun_cell"):
         stamp_peer_grammar(spans=[bare], seed=5, metre=(4, 4), total_bars=2)

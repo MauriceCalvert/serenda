@@ -111,7 +111,6 @@ def _three_voices() -> Scoring:
             1: a_instrument(name="mid", sounding_low=41, sounding_high=77),
             2: a_instrument(name="lh", sounding_low=29, sounding_high=65),
         },
-        preferences={0: "high", 1: "mid", 2: "low"},
     )
 
 

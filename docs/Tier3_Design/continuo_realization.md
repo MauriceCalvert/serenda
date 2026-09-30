@@ -170,7 +170,8 @@ field.
    texture is a data edit (A003); no new brief field, no `bass_idiom` edit, no `periodic.py` branch.
 
 `keyboard_scoring(voice_count=3)` (K1: `scoring_from_formation` over a 3-part keyboard binding, §2.1)
-registers voices 0/1/2 with `preferences {0:"high",1:"mid", 2:"low"}`. `render_surface` does the rest: deploy lead → producer makes companion+bass →
+registers voices 0/1/2 in the formation's part order, the foundation last (the rank `preferences` it
+carried were deleted at the parts core's K12). `render_surface` does the rest: deploy lead → producer makes companion+bass →
 `assert_lead_in_band` + `assert_accompaniment_chord_tones` → one `spell_and_emit` →
 `assert_in_range`.
 

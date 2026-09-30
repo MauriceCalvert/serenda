@@ -608,8 +608,7 @@ def _lower_part_first() -> Scoring:
     swapped = dataclasses.replace(keyboard, parts=(keyboard.parts[1], keyboard.parts[0]))
     assert [p.home.row for p in swapped.parts] == ["lower", "upper"]
     hands = a_scoring().assignments
-    return dataclasses.replace(a_scoring(assignments={0: hands[1], 1: hands[0]}, preferences={0: "low", 1: "high"}),
-                               formation=swapped)
+    return dataclasses.replace(a_scoring(assignments={0: hands[1], 1: hands[0]}), formation=swapped)
 
 
 def _summary(frame: RegisterFrame) -> dict:
@@ -683,8 +682,7 @@ def check_the_draw_refuses_a_three_row_artefact(tmp_path, monkeypatch) -> None:
     (slice_dir / register_frame_load.REGISTER_FRAME_FILE).write_text(yaml.safe_dump(raw), encoding="utf-8")
     monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
     hands = a_scoring().assignments
-    three = formed(a_scoring(assignments={0: hands[0], 1: hands[0], 2: hands[1]},
-                             preferences={0: "high", 1: "mid", 2: "low"}), formation="keyboard_3_rh")
+    three = formed(a_scoring(assignments={0: hands[0], 1: hands[0], 2: hands[1]}), formation="keyboard_3_rh")
     with pytest.raises(AssertionError, match="a 3-row artefact's middle row"):
         draw_frame(scoring=three, slice_name="s3", total_bars=_DRAW_BARS, seed=1)
 

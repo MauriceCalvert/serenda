@@ -11,7 +11,6 @@ from common.domain_instrument import Instrument, VoiceCapability
 @dataclass(frozen=True)
 class Scoring:
     assignments: dict[int, Instrument]  # voice_index -> Instrument
-    preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
     # The FORMATION the piece was scored from (driver_scoring.scoring_from_formation; nvoice_parts.md S2.3):
     # the one carrier of part facts the Instruments do not hold (a part's function, the formation's order),
     # read by the spun Forms' owner selectors (K2). None only for a scoring a test builds by hand; a reader

@@ -26,7 +26,6 @@ from common.domain import GestureCell, Scoring
 from common.domain_owner_schedule import of_bars
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_brief, a_scoring, a_seat_targets
-from common.voice_layout import VoiceLayout
 from composition_model.device_schedule_solo import solo_lead_part
 from device_schedule.device_schedule_device_isa import _spin, realise_device
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
@@ -36,7 +35,6 @@ from register.span_frame import texture_of
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 _WALK: tuple[int, ...] = (1, 4)
-_TWO_VOICE = VoiceLayout(present=(0, 1))
 # keyboard_2's parts (K2): the first part 0 (the soprano) and the foundation 1 (the bass); the ISA runs them.
 _FORMATION = load_formation("keyboard_2")
 _FOUNDATION: int = _FORMATION.foundation()
@@ -57,15 +55,15 @@ def _solo_recipe() -> DeviceRecipe:
 
 def check_a_bass_led_solo_seats_the_figure_on_the_LOWER_voice() -> None:
     """The whole point: a bass owner slice must move the FIGURE, not merely relabel the span. The planned
-    texture must seat its runner on the layout's bass and below its principal (`runner_above` False)."""
+    texture must seat its runner on the foundation and below its principal (`runner_above` False)."""
     specs = _spin(recipe=_solo_recipe(), start_bar=1, bars=2, key="C", cell=_CELL,
                   progression=_WALK, owners=_BASS_SLICE, foundation=_FOUNDATION, develop_plan=None)
     assert len(specs) == 1, f"a plain state spin is one span, got {len(specs)}"
     assert specs[0].lead_part == _FOUNDATION
     texture = texture_of(spec=_planned(_BASS_SLICE)[0])
-    assert texture.runner == _TWO_VOICE.bass, (
-        f"a bass-led solo must carry the figure on the layout's bass voice "
-        f"({_TWO_VOICE.bass}), got {texture.runner} -- the solo keeps the runner, so a figure "
+    assert texture.runner == _FORMATION.foundation(), (
+        f"a bass-led solo must carry the figure on the foundation "
+        f"({_FORMATION.foundation()}), got {texture.runner} -- the solo keeps the runner, so a figure "
         f"left on the top voice would strand the WALK alone")
     assert texture.runner_above is False
 
@@ -78,7 +76,7 @@ def check_a_SOPRANO_slice_stays_soprano_led() -> None:
                   progression=_WALK, owners=_SOPRANO_SLICE, foundation=_FOUNDATION, develop_plan=None)
     assert specs[0].lead_part == _FORMATION.first_in_order()
     texture = texture_of(spec=_planned(_SOPRANO_SLICE)[0])
-    assert (texture.runner, texture.runner_above) == (_TWO_VOICE.top, True)
+    assert (texture.runner, texture.runner_above) == (_FORMATION.first_in_order(), True)
 
 
 def check_a_CARRIER_SWAP_runs_the_owners_it_is_handed() -> None:
@@ -111,7 +109,7 @@ def check_a_DEVELOP_ROSALIA_runs_the_bass_owner_it_is_handed() -> None:
     (planned,) = plan_texture(figurations=specs, owners=of_bars(first_bar=1, owners=list(_BASS_SLICE),
                                                                causes=["spin"] * 2),
                               scoring=_scoring(), base_subdivision=4, seat_targets=a_seat_targets())
-    assert texture_of(spec=planned).runner == _TWO_VOICE.bass
+    assert texture_of(spec=planned).runner == _FORMATION.foundation()
 
 
 def check_a_PEDAL_REFUSES_its_foundation_as_owner() -> None:

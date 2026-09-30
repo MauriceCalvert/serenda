@@ -1,7 +1,7 @@
 """`--consort` overrides the genre's `consort:` for one run (compose.py).
 
-The consort binding is who-plays-what: it SUPERSEDES instrumentation and feeds the scoring
-compass (`brief_resolver_instrument._resolve_consort` reads `merged.get("consort")`), so it
+The consort binding is who-plays-what: the retired `instrumentation:` key's successor, it feeds the
+scoring compass (`brief_resolver_instrument._resolve_consort` reads `merged.get("consort")`), so it
 changes the ENGRAVED piece, not just the render -- a per-run audition of a genre on a different
 instrument body without a genre file per pairing.
 

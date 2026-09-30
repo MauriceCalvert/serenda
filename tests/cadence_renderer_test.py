@@ -128,6 +128,27 @@ def check_render_pac_passes_piece_checker() -> None:
     assert faults == [], f"PAC stamp must be clean, got {faults}"
 
 
+def check_render_reads_the_close_s_lines_in_the_order_the_octaves_are_keyed() -> None:
+    """The template close reads `spec.octaves` in INSERTION order (nvoice_parts.md S10.6 item 155): the first key is
+    the soprano line, the second the bass, whatever their indices. Keyed BASS-FIRST (voice 1, then voice 0), the
+    notes on voice 1 carry the template's soprano degrees and those on voice 0 its bass degrees; a min/max reader
+    would seat the soprano on voice 0."""
+    name: str = "cadenza_composta"
+    template: CadenceTemplate = load_cadence_template(templates_path=TEMPLATES, name=name, metre=METRE)
+    spec: CadenceSpec = CadenceSpec(
+        bar=template.bars, cadence_type="PAC", local_key="C", suspension=None, bars=template.bars,
+        octaves={1: [5] * len(template.soprano.degrees), 0: [3] * len(template.bass.degrees)}, template=name,
+    )
+    assert list(spec.octaves) == [1, 0], "fixture: the octaves must be keyed bass-first (voice 1 before voice 0)"
+    notes: list[Note] = render_cadence(spec=spec, metre=METRE, templates_path=TEMPLATES)
+    on_1: list[int] = [n.degree for n in sorted((n for n in notes if n.voice == 1), key=lambda n: n.onset)]
+    on_0: list[int] = [n.degree for n in sorted((n for n in notes if n.voice == 0), key=lambda n: n.onset)]
+    assert on_1 == list(template.soprano.degrees), (
+        f"the first key (voice 1) carries the soprano line {list(template.soprano.degrees)}, got {on_1}")
+    assert on_0 == list(template.bass.degrees), (
+        f"the second key (voice 0) carries the bass line {list(template.bass.degrees)}, got {on_0}")
+
+
 # ---------------------------------------------------------------------------
 # HC / IAC / DC
 # ---------------------------------------------------------------------------

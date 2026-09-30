@@ -39,17 +39,16 @@ def _rest(*, voice: int, bar: int) -> NotatedNote:
                        letter="", alter=0, octave=0, tie_start=False, tie_stop=False, degree=0)
 
 
-@pytest.mark.parametrize("formation, preferences, staff", [
-    (load_formation("keyboard_2"), {0: "high", 1: "low"}, 2),
-    (with_bodies_reversed(load_formation("keyboard_2")), {0: "low", 1: "high"}, 1),
+@pytest.mark.parametrize("formation, staff", [
+    (load_formation("keyboard_2"), 2),
+    (with_bodies_reversed(load_formation("keyboard_2")), 1),
 ], ids=["the lower part", "the body's first part"])
-def check_a_voice_that_only_rests_is_homed_on_its_body_staff(formation: Formation, preferences: dict[int, str],
-                                                           staff: int) -> None:
+def check_a_voice_that_only_rests_is_homed_on_its_body_staff(formation: Formation, staff: int) -> None:
     """Voice 1 rests throughout: A1 homes it where its rests sit, on the staff its body seats it on (the body's
     first part upper, every other part lower; nvoice_parts.md S10.6 item 90) -- so every voice of the stream has a
     home and no writer invents one. Falsifiable: reverse the body's order and the silent part is its top."""
     notes = (_n(voice=0, midi=72, bar=1), _rest(voice=1, bar=1))
-    scoring = replace(a_scoring(preferences=preferences), formation=formation)
+    scoring = replace(a_scoring(), formation=formation)
     assignment = assign_staves(notes=notes, scoring=scoring,
                                policy="grand_staff", split=_CONFIG.split_point, hysteresis=_CONFIG.hysteresis,
                                min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit, geometry=_GEOMETRY,

@@ -26,8 +26,7 @@ from common.domain import ResolvedBrief
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 
 # One per Form family the dump has to survive: imitative, the device_schedule prelude, a periodic
-# dance, the canon engine, a CONSORT-scored trio (whose consort resolves an instrumentation the
-# dump must not also write) and the solo line.
+# dance, the canon engine, a CONSORT-scored trio and the solo line.
 _GENRES: tuple[str, ...] = (
     "invention", "prelude", "minuet", "canon", "sinfonia", "cello_prelude",
 )
@@ -65,14 +64,6 @@ def check_the_written_brief_is_a_fixpoint(genre: str, tmp_path: Path) -> None:
     number of round trips -- a record that drifts each time it is read is not a record."""
     first, loaded = _written(genre, tmp_path)
     assert brief_mapping(_resolved(loaded)) == brief_mapping(first)
-
-
-def check_a_consort_brief_does_not_also_write_its_instrumentation(tmp_path: Path) -> None:
-    """A consort NAMES the scoring and `instrumentation` is what it resolved to; the resolver
-    refuses a brief carrying both, so a consort piece's own `.brief` was unloadable on that alone."""
-    _first, loaded = _written("sinfonia", tmp_path)
-    assert loaded.get("consort"), "the fixture needs a consort-scored genre"
-    assert "instrumentation" not in loaded
 
 
 def check_a_hand_edited_derived_field_is_refused(tmp_path: Path) -> None:

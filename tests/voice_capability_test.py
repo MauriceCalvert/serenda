@@ -77,9 +77,7 @@ def check_harmonics_fundamental_flows_into_playable_pitches() -> None:
         if p not in series
     ]
     assert off_series, "a natural trumpet must have gaps in its compass"
-    cap = Scoring(
-        assignments={0: trumpet}, preferences={0: "high"}
-    ).voice_capability(0)
+    cap = Scoring(assignments={0: trumpet}).voice_capability(0)
     assert not cap.allows(off_series[0])
 
 

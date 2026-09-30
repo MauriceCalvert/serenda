@@ -42,7 +42,7 @@ def _full_coverage_figs(total_bars: int, cads: list[CadenceSpec]) -> list[Figura
 
     def _span(start_bar: int, bars: int) -> FigurationSpec:
         return FigurationSpec(
-            start_bar=start_bar, bars=bars, from_key="C", lead_voice=0,
+            start_bar=start_bar, bars=bars, from_key="C",
             progression=plan_figuration_progression(span_bars=bars),
         )
 

@@ -3,9 +3,9 @@ sit together (render_mix spec section 2).
 
 One ``data/consorts/<name>.yaml`` binds an instrument to each voice and defines
 the treatment of the two structural roles -- *lead* (the voice carrying the
-material in a span) and *duck* (everyone else). It **supersedes** a genre's
-inline ``instrumentation:`` (operator ruling 2026-06-26): a genre names ``consort:
-<name>`` and this file is the source of truth for the binding.
+material in a span) and *duck* (everyone else). It **replaced** a genre's
+inline ``instrumentation:`` list (operator ruling 2026-06-26; that key retired at the parts core's K1, deleted at
+K12): a genre names ``consort: <name>`` and this file is the source of truth for the binding.
 
 The pivotal contract is the **loader split** (section 2.1): ``load_consort``
 returns TWO distinct surfaces, never one blended object --

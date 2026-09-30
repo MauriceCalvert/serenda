@@ -4,7 +4,7 @@
 # other. The list only SHRANK as each build stage converted its sites; the parts core's K10 converted the last two
 # (annotation/build_header.py's default instrument, now the default binding's; exordium/exordium_octave.py's
 # harpsichord right hand, now the default binding's first part: nvoice_parts.md S10.6 items 120, 128), so it is
-# EMPTY and stays empty (K12 lands the swap test). Write `sites: {}`, never a bare `sites:` (that parses as None
+# EMPTY and stays empty (the swap test lands at T1: nvoice_parts.md S10.6 item 162). Write `sites: {}`, never a bare `sites:` (that parses as None
 # and the lint refuses it). Never add to it: a new instrument name in engine code is the violation, read the
 # instrument from data instead.
 schema_version: 1

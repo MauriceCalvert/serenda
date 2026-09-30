@@ -56,7 +56,7 @@ _MATERIAL_OF_FAMILY: dict[str, str] = {
 # ---- fixtures -----------------------------------------------------------------------------------
 
 def _span(*, start: int, bars: int, lead: int, family: str, texture: SpanTexture | None) -> FigurationSpec:
-    return FigurationSpec(start_bar=start, bars=bars, from_key="C", lead_voice=0, progression=(1,) * bars,
+    return FigurationSpec(start_bar=start, bars=bars, from_key="C", progression=(1,) * bars,
                           lead_part=lead, figure_family=family, texture=texture)
 
 

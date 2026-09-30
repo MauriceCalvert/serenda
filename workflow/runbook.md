@@ -218,8 +218,8 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     `SERENDA_CORPUS` set to the main checkout's corpus (PowerShell: `$env:SERENDA_CORPUS = 'D:\projects\serenda\corpus'`;
     `tests/analysis/conftest.py`) and record that they RAN. A skip at a gate is not a green.
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
-  on a different instrument body (`organ`, `recorder_duo`, …). It supersedes
-  instrumentation and feeds the scoring/compass, so it **changes the engraved piece**. The
+  on a different instrument body (`organ`, `recorder_duo`, …). It is the retired
+  `instrumentation:` key's successor and feeds the scoring/compass, so it **changes the engraved piece**. The
   humanisation follows automatically: the consort is who plays, so the humanise **instrument**
   is derived from its rows' `profile:` (operator ruling 2026-08-24) — `--humanise`, if given, only picks the
   **style** (`baroque`/`cantabile`); no `--humanise` is needed. A consort whose voices name
@@ -263,7 +263,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
 | `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
 | `<stem>.trace` | the run's own explanation (Chaz reads this) |
-| `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run; `drawn_subject` names the library subject the piece played (§6) |
+| `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run (but a `.brief` written before the parts core's K12 by a consort-less compose carries `instrumentation: null`, now a retired knob, refused as input: delete the `instrumentation: null` line, or compose from the keys `publish_folder._PASSED_KEYS` projects); `drawn_subject` names the library subject the piece played (§6) |
 | `batch_summary.txt` | the per-seed dashboard |
 
 - **NOT written by a plain compose:** `.flac` (§3) — `--render` adds it. The `.brief` **is**
@@ -637,11 +637,11 @@ A plain compose **does** write a `.brief` beside the `.note` -- §1's table is
 correct and this section's old "only `--publish` writes a `.brief`" was wrong
 (verified 2026-08-15: a plain `--out` compose emitted one). Use the recipe below
 only to resolve a brief WITHOUT composing -- to inspect what a genre/seed would
-produce, or to rebuild a `.brief` missing from a delivery folder. Copy-paste
-recipe (run from the worktree root; adjust genre/key/seed/bars):
+produce, or to rebuild a `.brief` missing from a delivery folder. Save the recipe as a file (a session: its
+scratchpad; never a heredoc, operator 2026-09-30) and run it from the worktree root with the checkout's own python,
+`.venv\Scripts\python.exe resolve_brief.py` (adjust genre/key/seed/bars):
 
-```bash
-python - <<'PY'
+```python
 import sys, dataclasses
 from pathlib import Path
 sys.path.insert(0, "src"); sys.path.insert(0, ".")
@@ -657,7 +657,6 @@ if BARS is not None:
 out = Path(f"d:/downloads/serenda/{GENRE}_{KEY}_{SEED}/{GENRE}_{KEY}_{SEED}.brief")
 dump_brief(brief, out, drawn_subject=None)   # nothing composed, so no subject was drawn
 print("wrote", out)
-PY
 ```
 
 `dump_brief(brief, path, drawn_subject=...)` serialises the resolved `ResolvedBrief`

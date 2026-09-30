@@ -39,7 +39,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
 })
 # The split resolvers: brief_resolver_journey, _instrument, _tempo, _metre, _canon.
 _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({
-    "exordium", "scope", "answer_interval", "instrumentation", "consort", "humanisation_intensity",
+    "exordium", "scope", "answer_interval", "consort", "humanisation_intensity",
     "tempo", "base_subdivision", "metre", "metre_exclude", "schedule_type", "canon", "ground",
 })
 # The Forms: ImitativeModel.resolve_knobs / emit_warnings (inherited by CanonModel and

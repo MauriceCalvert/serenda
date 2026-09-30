@@ -152,8 +152,8 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
     # knob (--realizer, legacy|vm, D016), a pinned committed DCP subject stem (--subject, one
     # exact row instead of the seed draw), the intricacy rung the subject draw filters to
     # (--intricacy, one of INTRICACY_LEVELS), the engraved --title, and the --consort
-    # binding (who plays what; supersedes instrumentation, so it feeds the scoring/compass and
-    # changes the engraved piece). Each overrides its genre-YAML counterpart, and each is in
+    # binding (who plays what; the retired `instrumentation:` key's successor, so it feeds the
+    # scoring/compass and changes the engraved piece). Each overrides its genre-YAML counterpart, and each is in
     # INLINE_ONLY_FLAGS: a brief file returns above, so beside one it would do nothing.
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"),

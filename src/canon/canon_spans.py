@@ -18,8 +18,6 @@ from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid
 from planner.harmonic_planner import plan_harmonic_grid
 from tracer import NULL_TRACER, Tracer
 
-_LEAD_VOICE: int = 0
-
 # The CODA is the last CODA_BARS bars: a free V->I the dux re-enters for, so the
 # canon ARRIVES rather than the comes trailing off alone. It is NOT a ground cycle
 # (its progression is the cadence, not the repeated ground), so it lives outside the
@@ -44,13 +42,13 @@ def canon_cycles(
     cycles: list[FigurationSpec] = [
         FigurationSpec(
             start_bar=bar, bars=len(ground), from_key=home_key,
-            lead_voice=_LEAD_VOICE, progression=ground,
+            progression=ground,
         )
         for bar in range(1, body_bars + 1, len(ground))
     ]
     coda: FigurationSpec = FigurationSpec(
         start_bar=body_bars + 1, bars=CODA_BARS, from_key=home_key,
-        lead_voice=_LEAD_VOICE, progression=_CODA_PROGRESSION,
+        progression=_CODA_PROGRESSION,
     )
     return cycles + [coda]
 

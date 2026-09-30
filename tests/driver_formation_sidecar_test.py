@@ -31,7 +31,7 @@ def _resolved(*, consort: str | None, voice_count: int) -> tuple[FormationBindin
     binding) -- `_resolve_scoring`'s own, the values the driver threads to the writer."""
     brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                     brief={"genre": a_composable_genre(), "home_key": "C", "seed": 1})
-    brief = dataclasses.replace(brief, consort=consort, instrumentation=None, voice_count=voice_count)
+    brief = dataclasses.replace(brief, consort=consort, voice_count=voice_count)
     _scoring, _mix, _profile, binding, placeholders = _resolve_scoring(brief=brief, humanise_profile=None)
     return binding, placeholders
 

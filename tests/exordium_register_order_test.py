@@ -92,8 +92,8 @@ def _consort(low: int, high: int) -> Scoring:
         return Instrument(name=name, sounding_low=low, sounding_high=high, written_low=low,
                           written_high=high, transposition=0, monophonic=True, body=body, stem=name,
                           gm_program=6)
-    return formed(Scoring(assignments={0: inst("upper", "player_1"), 1: inst("lower", "player_2")},
-                          preferences={0: "high", 1: "low"}), formation="duo_2")
+    return formed(Scoring(assignments={0: inst("upper", "player_1"), 1: inst("lower", "player_2")}),
+                  formation="duo_2")
 
 
 def _dodge(event: ExordiumEvent, answer: list[NoteEvent], scoring: Scoring) -> int | str:

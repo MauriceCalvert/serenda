@@ -66,7 +66,7 @@ def _planned(lead_part: int) -> GaitVariant:
 def _setup(*, lead_part: int = 0) -> Setup:
     scoring = a_keyboard_scoring()      # the formation states the ledger's order pair (keyboard_2's one)
     # S1.4 B3: the walk is the texture's principal.
-    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
+    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C",
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,
                                            gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)

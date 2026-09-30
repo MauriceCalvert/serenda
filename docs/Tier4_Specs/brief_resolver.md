@@ -95,8 +95,9 @@ After overlay, the following fields are available:
 The former scalar `instrument_profile` parse was retired (2026-07-10): a genre no
 longer authors an instrument profile. The per-voice physical facts (leap, breath)
 come from the instrument YAML via `Scoring`/`VoiceCapability`; the resolver only
-threads the `instrumentation` / `consort` bindings (`resolve_instrument`), and the consort
-binding's single-line stems (`InstrumentResolution.line_stems`, `FormationBinding.single_line_stems`;
+threads the consort binding (`resolve_instrument`; the retired `instrumentation:` key is refused
+even null in `brief_resolver_genre._RETIRED_KNOBS` since K12), and the consort binding's
+single-line stems (`InstrumentResolution.line_stems`, `FormationBinding.single_line_stems`;
 None with no consort or every part on a keyboard's hand), which the canon's voice bodies read
 (since the parts core's K12, nvoice_parts.md S10.6 item 158).
 

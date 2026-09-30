@@ -256,7 +256,7 @@ def _spun_spec(
     assert len(progression) == bars, (
         f"spun span at bar {start_bar} got {len(progression)} degrees for {bars} bars")
     return FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        start_bar=start_bar, bars=bars, from_key=key,
         progression=progression, figure_family=family,
         lead_part=part, spun_cell=cell, spun_develop=develop, elaborate=True)
 
@@ -283,7 +283,7 @@ def _pedal(
         f"pedal (device_schedule_recipe_device_parse), so this recipe was built past it")
     degree: int = recipe.harmony.degree
     return [FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        start_bar=start_bar, bars=bars, from_key=key,
         progression=progression, figure_family=FIGURE_FAMILY_PEDAL,
         lead_part=owners[0], pedal_degree=degree)]
 

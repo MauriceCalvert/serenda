@@ -229,8 +229,14 @@ per-instrument leap ceiling was excised — operator ruling 2026-08-31.)
 @dataclass(frozen=True)
 class Scoring:
     assignments:  dict[int, Instrument]  # voice_index -> Instrument
-    preferences:  dict[int, str]         # voice_index -> "high" | "mid" | "low"
+    formation:    Formation | None = None  # the Formation scored from; None only for a hand-built test scoring
 ```
+
+`driver_scoring.scoring_from_formation` builds every production scoring and sets
+`formation`; a reader that needs it refuses a formation-less scoring by name. `preferences`
+(the register layout by part count) was RETIRED at the parts core's K12 (nvoice_parts.md
+S10.6 item 157): no reader; the engraving tie-break it served reads the formation's body
+order since K9a.
 
 ### Note
 

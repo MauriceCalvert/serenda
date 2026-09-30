@@ -70,11 +70,7 @@ def _resolve_scoring(
 
 def _default_binding(*, brief: ResolvedBrief) -> FormationBinding:
     """The binding of a genre that names no consort: the default, whose part count must be the
-    genre's fixed voice count (hornpipe, invention, prelude_arch, sarabande all fix 2). Such a brief
-    carries no instrumentation: the `instrumentation:` key is refused where the brief resolves."""
-    assert brief.instrumentation is None, (
-        f"genre {brief.genre}: a brief without a consort carries no instrumentation, got "
-        f"{list(brief.instrumentation)}; name the players with `consort:` (nvoice_parts.md S9.5)")
+    genre's fixed voice count (hornpipe, invention, prelude_arch, sarabande all fix 2)."""
     return load_default_binding(voice_count=brief.voice_count)
 
 

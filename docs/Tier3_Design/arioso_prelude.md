@@ -118,7 +118,7 @@ Each parked item carries an escalation reference.
   │   arioso = draw_arioso_plan(content_rng, spans) → AriosoPlan per span (rhythm classes +   │
   │            appoggiatura seats + accompaniment voicing rank)                                │
   │   stamp each FigurationSpec: gait_variant(head_*, register_targets, contour),             │
-  │            arioso_plan=AriosoPlan, lead_voice=0, progression=lingering slow cycle          │
+  │            arioso_plan=AriosoPlan, progression=lingering slow cycle                        │
   │   validate_periodic_continuous_invariants(...) ; plan_harmonic_grid(tonicise_key_seams=T) │
   └───────────────────────────────────────────────────────────────────────────────────────┘
         │ frozen plan (no seed downstream)

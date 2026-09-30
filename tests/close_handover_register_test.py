@@ -303,8 +303,7 @@ _THREE_VOICES = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
                  1: a_instrument(name="mid", sounding_low=41, sounding_high=77),
                  2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
 # The three hands on the three-part keyboard formation (foundation last, on the left hand).
-_THREE = formed(a_scoring(assignments=_THREE_VOICES, preferences={0: "high", 1: "mid", 2: "low"}),
-                formation="keyboard_3_rh")
+_THREE = formed(a_scoring(assignments=_THREE_VOICES), formation="keyboard_3_rh")
 
 
 def _render_three(*, monkeypatch: pytest.MonkeyPatch, gather: dict[int, int] | None) -> list[object]:

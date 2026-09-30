@@ -24,7 +24,7 @@ from common.testing.dto_builders import a_grid, a_slot
 from realizer.realize_emit import _keyed
 
 _SPEC = FigurationSpec(
-    start_bar=1, bars=2, from_key="G", lead_voice=0, progression=(1, 5),
+    start_bar=1, bars=2, from_key="G", progression=(1, 5),
     figure_family="pedal", lead_part=0, pedal_degree=5,
 )
 

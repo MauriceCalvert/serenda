@@ -29,8 +29,7 @@ def _two_voice_scoring() -> Scoring:
             name=name, sounding_low=29, sounding_high=89, written_low=29, written_high=89,
             transposition=0, monophonic=False, body="harpsichord", stem="harpsichord", gm_program=6,
         )
-    return Scoring(assignments={0: inst("hi"), 1: inst("lo")},
-                   preferences={0: "high", 1: "low"})
+    return Scoring(assignments={0: inst("hi"), 1: inst("lo")})
 
 
 def _seats(*midis: int) -> tuple[tuple[int, int], ...]:
@@ -88,7 +87,7 @@ _BASS: int = 1
 def _spun(start: int, part: int) -> FigurationSpec:
     """One single-bar spun span led by *part*, cell tiny so the seat window is wide."""
     return FigurationSpec(
-        start_bar=start, bars=1, from_key="Am", lead_voice=0, progression=(1,),
+        start_bar=start, bars=1, from_key="Am", progression=(1,),
         lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
         spun_develop=None,
     )
@@ -97,7 +96,7 @@ def _spun(start: int, part: int) -> FigurationSpec:
 def _spun_dev(start: int, part: int, develop: str, bars: int = 1) -> FigurationSpec:
     """A *bars*-long spun DEVELOP span (rosalia) led by *part*."""
     return FigurationSpec(
-        start_bar=start, bars=bars, from_key="Am", lead_voice=0, progression=(1,) * bars,
+        start_bar=start, bars=bars, from_key="Am", progression=(1,) * bars,
         lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3),
         spun_develop=develop,
     )

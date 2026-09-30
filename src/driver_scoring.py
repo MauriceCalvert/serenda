@@ -14,7 +14,6 @@ from common.constants_formation import PART_BAND_OWN
 from common.domain import Scoring
 from common.domain_formation import PartSpec
 from common.domain_formation_binding import FormationBinding
-from common import voice_layout
 from driver_capability import part_instrument
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
@@ -43,9 +42,7 @@ def scoring_from_formation(binding: FormationBinding) -> Scoring:
     body's union band (`band: body`: a keyboard's wandering hands) or its own (`band: own` on
     a multi-part body: a hand held for the piece, #0400). Every keyboard formation seats the
     foundation on the left hand and every other part on the right, as its consort rows name
-    them. The preferences are the register layout by part count (#0156), kept computed (nvoice_parts.md
-    S9.1 S01): the engraving tie-break they served reads the formation's body order since the
-    parts core's K9a (`output.part_staff`).
+    them.
 
     The `isinstance` gate is the machine-enforced A005 boundary: a render-bearing
     `ConsortMix` can never reach the scoring pass (render_mix spec S2.1, row 3)."""
@@ -60,7 +57,6 @@ def scoring_from_formation(binding: FormationBinding) -> Scoring:
             i: part_instrument(stem=row.instrument, actuators=row.actuators, body=part.body,
                                planning_body=_planning_key(binding=binding, part=part, actuators=row.actuators))
             for i, (part, row) in enumerate(zip(formation.parts, binding.rows))},
-        preferences=voice_layout.dense(voice_count=len(formation.parts)).preferences(),
         formation=formation,
     )
 

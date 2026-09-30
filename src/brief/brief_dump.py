@@ -14,7 +14,7 @@ which imports the engine (A009, one import direction).
 
 ``dataclasses.asdict`` recurses into the nested frozen dataclasses, but leaves
 YAML-hostile leaves: ``Fraction`` (e.g. breath_unit) and tuples (metre,
-notes_per_bar, instrumentation). A recursive pass converts Fraction->str and
+ground_degrees, deploy_exchange). A recursive pass converts Fraction->str and
 tuple->list, and asserts on any unexpected leaf type -- a defensive tripwire, so
 a new non-YAML field surfaces loudly instead of crashing yaml.safe_dump.
 """
@@ -64,12 +64,6 @@ def brief_mapping(brief: object) -> dict:
         "under that name without colliding -- rename one of them")
     out: dict = {
         ("form" if key == "composition_model" else key): value for key, value in data.items()}
-    # A CONSORT names the scoring and `instrumentation` is what it resolved to, so writing both
-    # makes the file contradict the resolver's own rule ("a genre/brief names BOTH consort X and
-    # instrumentation Y") and every consort piece's `.brief` was unloadable on that alone. The
-    # consort IS the record of the scoring; a piece that named no consort keeps its own list.
-    if out.get("consort"):
-        out.pop("instrumentation", None)
     return out
 
 

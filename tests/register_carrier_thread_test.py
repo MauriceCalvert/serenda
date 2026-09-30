@@ -39,7 +39,7 @@ _TOTAL_BARS = 8
 
 
 def _spun_fig(start_bar: int) -> FigurationSpec:
-    return FigurationSpec(start_bar=start_bar, bars=4, from_key="C", lead_voice=0,
+    return FigurationSpec(start_bar=start_bar, bars=4, from_key="C",
                           progression=(1, 4, 5, 1), spun_cell=_CELL)
 
 
@@ -70,7 +70,7 @@ def check_plan_lanes_skips_a_non_spun_span_entirely() -> None:
     planned texture, as every span of a spun-path Form does, so the skip alone keeps it unlaned.
     Falsifiable: dropping the skip lanes them."""
     scoring = a_scoring()
-    non_spun = a_textured(spec=FigurationSpec(start_bar=1, bars=4, from_key="C", lead_voice=0,
+    non_spun = a_textured(spec=FigurationSpec(start_bar=1, bars=4, from_key="C",
                                               progression=(1, 4, 5, 1)),     # spun_cell defaults None
                           scoring=scoring)
     walk = non_spun.texture.principal
@@ -124,7 +124,7 @@ def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
     the SUPPORT can respond to the walk seat -- the point under test."""
     scoring = a_scoring()
     bare = a_textured(spec=FigurationSpec(
-        start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,), spun_cell=_CELL,
+        start_bar=1, bars=1, from_key="C", progression=(1,), spun_cell=_CELL,
         gait_variant=GaitVariant(motif_rank=0, secondary_rank=0, rhythm_plan_rank=0, cadence_rank=0,
                                  peak_fraction=Fraction(1, 2), peak_steps=1)), scoring=scoring)
     runner, walk = bare.texture.runner, bare.texture.principal      # the planned texture's (K5)

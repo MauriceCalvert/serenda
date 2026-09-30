@@ -3,14 +3,16 @@
 One **consort** per file: `<name>.yaml` binds a genre's voices to real instruments and to their
 render treatment -- which player sounds each voice, how it is seated in the mix (pan, reverb
 depth, static level), and the dynamic lead/duck balance between voices. A genre names one with
-`consort: <stem>` (`data/genres/`), and it supersedes the flat `instrumentation:` list.
+`consort: <stem>` (`data/genres/`); the consort replaced the flat `instrumentation:` list (retired at
+the N-voice parts core's K1, deleted at its K12).
 
 The loader (`src/mix/consort_loader.py`, `load_consort`) SPLITS the file into two objects that
 share no data -- the machine-enforced A005 boundary (render fields can never reach the planner):
 
-- the planner-facing `ConsortBinding` -- just `instruments[i]` per voice, feeding the compass
-  clamp exactly as `instrumentation:` does (byte-identical engraving). `brief_resolver_instrument.py`
-  reads this via `load_consort_binding`.
+- the planner-facing `FormationBinding` -- the consort's formation and each part's instrument row,
+  scored by `driver_scoring.scoring_from_formation` into the compass clamp (it fed the clamp exactly as
+  the retired `instrumentation:` list had, byte-identical engraving). `brief_resolver_instrument.py`
+  reads the binding's single-line stems (`FormationBinding.single_line_stems`) via `load_consort_binding`.
 - the render-facing `ConsortMix` -- the per-voice profiles / mixes / pans / sends / level seats /
   ducks and the balance, consumed by `reaper_render` and the mix resolver. Its pans, and its mixes,
   levels and ducks, are DERIVED there by the global rules below, once, so the humanisation and the

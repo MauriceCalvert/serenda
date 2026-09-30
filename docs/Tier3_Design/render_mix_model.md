@@ -64,7 +64,9 @@ The operator's `--target` flag, one dialect for every voice, is retired.)
 
 The **Consort** is the one descriptor that crosses the A005 engraving line. It
 carries the **instrument binding** (which voice rides which instrument — the role
-the genre's inline `instrumentation:` list once played, which the consort **supersedes** — the key is refused since K1:
+the genre's inline `instrumentation:` list once played, which the consort **supersedes** — the key is refused since K1,
+and was deleted with its brief field (`ResolvedBrief.instrumentation`) at K12, a retired knob: a `.brief` carrying
+`instrumentation: null` is refused as input;
 a genre names `consort: <name>` and the consort is the single source of truth
 for who plays what) *and* the render-time mix (duck/pan). The loader **splits** it
 (§4): the binding facet feeds the planner's `Scoring` / compass clamp
@@ -196,7 +198,8 @@ balance:
   `balance` reach only the render layer, so they can never perturb the engraved
   notes. The split is enforced at the loader, not by convention.
 - **The binding supersedes `instrumentation:`** (operator ruling 2026-06-26; since K1 of
-  the parts core the key is refused at brief resolution, and a genre naming no consort
+  the parts core the key is refused at brief resolution -- since K12 a retired knob, refused even
+  null, its brief field deleted -- and a genre naming no consort
   composes on the default binding, `data/formations/_defaults.yaml`). The genre
   selects `consort: <name>`; the consort's voice order is top-to-bottom, the
   same ordering `instrumentation[i]` meant. The genre still owns **Texture** (`voice_count`,

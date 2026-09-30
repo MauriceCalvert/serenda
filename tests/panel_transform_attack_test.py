@@ -34,7 +34,7 @@ def _grid(*, bars: int, split: bool) -> HarmonicGrid:
 
 
 def _panel(cell: GestureCell) -> FigurationSpec:
-    return FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 4),
+    return FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(1, 4),
                           spun_cell=cell, elaborate=True)
 
 
@@ -94,7 +94,7 @@ def _grid_38(*, bars: int) -> HarmonicGrid:
 
 
 def _dialogue_panel(cell: GestureCell) -> FigurationSpec:
-    return FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 1),
+    return FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(1, 1),
                           spun_cell=cell, elaborate=True, figure_family="spun_dialogue")
 
 

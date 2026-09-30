@@ -26,8 +26,7 @@ _THREE = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
           2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
 # The three hands on the three-part keyboard formation: the render maps the lines onto its parts in close order
 # (the foundation last, K6), which is part order here.
-_SCORING = formed(a_scoring(assignments=_THREE, preferences={0: "high", 1: "mid", 2: "low"}),
-                  formation="keyboard_3_rh")
+_SCORING = formed(a_scoring(assignments=_THREE), formation="keyboard_3_rh")
 
 
 def _final(*midis: int) -> RetrievedFinal:

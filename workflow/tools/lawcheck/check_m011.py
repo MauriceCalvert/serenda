@@ -12,7 +12,8 @@ instruments, a different namespace. NOT retroactive: the known sites were listed
 `data/lawcheck/m011_known_sites.yaml` and converted inside the builds that touched them; the list is EMPTY since
 the parts core's K10 (nvoice_parts.md S10.6 item 128), and a test states its own fixture list (monkeypatching
 `_KNOWN`) rather than reading the live file. An instrument PITCH literal (a range written as MIDI numbers) is not
-machine-detectable -- a number is a number -- so that half is the swap test's (K12) and a named review-gate (E007).
+machine-detectable -- a number is a number -- so that half is the swap test's (T1: nvoice_parts.md S10.6 item 162)
+and a named review-gate (E007).
 """
 import ast
 from pathlib import Path, PurePosixPath

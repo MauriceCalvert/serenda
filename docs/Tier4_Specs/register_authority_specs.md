@@ -35,7 +35,7 @@ governance — binding), §12 (risk register); `way_of_working.md`; this file's 
 
 **Depends on (existing, verified):** `common.domain` (`Scoring`, `VoiceCapability`,
 `FigurationSpec`, `EntrySpec`, `EpisodeSpec`, `GaitVariant`, `HarmonicGrid`, `HarmonicSlot`,
-`DramaturgicArc`), `common.voice_layout.VoiceLayout`, `register.seat_window`
+`DramaturgicArc`), `register.seat_window`
 (`cell_reach`, `fig_seat_window`), `register.skeleton.octave_seats`,
 `register.span_frame` (`SpanRoles`, `span_roles`, `fig_register_target`, `handover_bars`),
 `planner.climax_placement`, `planner.plan_invariants`, `axis_draw` (`axis_hull.blend_vectors`,
@@ -1542,12 +1542,12 @@ INSTRUMENT COMPASS alone (`cadence_gesture_render._octave_shift` grounded the to
 `top_floor`), blind to the body and to `frame.gather`. Phase 1 seats it toward the frame's gather
 register instead:
 - `CadenceSpec.gather_target: dict[int,int] | None` (new field, default None) carries the frame's
-  per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys).
+  per-voice gather target (SOUNDING-CENTRE MIDI, part-index keys).
 - `register_driver_step._stamp_close_handover` (planner) stamps it onto the final RETRIEVED cadence
   from the plan's frame (`plan.register_frame.gather.target_by_voice`, drawn in formal_planner since
   prelude_voices.md S1.0 C8), before the lane stamp and before the figuration-path gate -- the invention,
   which scripts no figuration, gets it too. A
-  no-op on a template final or when the frame omits an outer voice (any `layout.present` voice since
+  no-op on a template final or when the frame omits an outer voice (any seated part, `scoring.assignments`, since
   prelude_voices.md S1.0 C17, where the shift also became the MEAN over every line); byte-inert on every
   other genre.
 - `_octave_shift`, given a gather target, chooses the whole-gesture octave that centres the resolving

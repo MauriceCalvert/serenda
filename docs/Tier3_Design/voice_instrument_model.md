@@ -70,8 +70,8 @@ distinction:
 
 This is the load-bearing exception to OD-1 (§4): the joint solve runs
 over co-equal *contenders*, and a continuo bass is not one. It is
-already latent in the models — `FigurationSpec` reads as *"lead_voice =
-the figuring upper voice; the other supports the bass"*, and
+already latent in the models — a figuration span names its figure's part
+(`FigurationSpec.lead_part`), and the other supports the bass; and
 variation/ground fixes the bass as the given substrate.
 
 ### Instrumentation — the timbre carriage
@@ -116,7 +116,8 @@ instrument with no `data/instruments/<name>.yaml` is an authoring error, caught 
 load with a message that names the missing file. A genre naming no consort
 composes on the default binding (`data/formations/_defaults.yaml`: the
 harpsichord pair, formation `keyboard_2`, the duet). The former `instrumentation:`
-list is refused at brief resolution (K1).
+list is refused at brief resolution (K1); since K12 a retired knob, refused even null, its
+brief field deleted.
 
 > **Superseded at M2 by `consort:`** (render-mix model, RATIFIED 2026-06-26,
 > `render_mix_model.md` §4 / `Tier4_Specs/render_mix.md` §2). A genre will name
@@ -287,7 +288,7 @@ model** — they are Texture/Instrumentation points over the existing spines:
 ## 7. Where it lives (code map)
 
 - `common/domain.py` — `Instrument` (with `body`, `stem`, `planning_body`), `Scoring`
-  (`assignments`, `preferences`, `voice_compass()`).
+  (`assignments`, `formation`, `voice_compass()`; `preferences` was deleted at the parts core's K12).
 - `common/domain_formation_binding.py` — `FormationBinding` (the formation plus one
   `PartBinding(part, instrument, actuators)` per part); `common/formation_binding.py` —
   `load_default_binding` (the no-consort duet); `mix/consort.py` — `load_consort_binding`.

@@ -150,7 +150,7 @@ _BARS: int = 5
 
 
 def _spun(start: int, bars: int, part: int) -> FigurationSpec:
-    return FigurationSpec(start_bar=start, bars=bars, from_key="Am", lead_voice=0, progression=(1,) * bars,
+    return FigurationSpec(start_bar=start, bars=bars, from_key="Am", progression=(1,) * bars,
                           lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3))
 
 

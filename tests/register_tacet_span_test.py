@@ -50,7 +50,7 @@ def _spec(*, start_bar: int, runner: int = _FIG) -> FigurationSpec:
     """A two-bar spun span, its figure register trajectory stamped flat at *runner*'s seat target (the plan seats
     the runner's roots off it, `runner_roots` -> `figure_seat`, which refuses a span with none since K4)."""
     target = seat_target(seats=a_seat_targets(), part=runner, above_runner=False)
-    return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", lead_voice=0, progression=(1, 4),
+    return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", progression=(1, 4),
                           spun_cell=_CELL, gait_variant=a_variant(register_targets=(target,) * _BARS))
 
 

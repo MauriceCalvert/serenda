@@ -35,7 +35,8 @@ on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it l
   `driver_capability.part_instrument(stem, actuators, body, planning_body)`: the actuator its row names (name
   `<stem>_rh`/`_lh`, or the stem for a single-actuator instrument), `body` = the formation's body id
   (`keyboard`, `player_1`), and `planning_body` = `<body>/<actuator>` for a `band: own` part on a multi-part
-  body (§9), else empty. Preferences come from `voice_layout.dense` by part count.
+  body (§9), else empty. (The rank preferences it once took from `voice_layout.dense` were deleted, with the
+  module and `Scoring.preferences`, at the parts core's K12: no reader.)
 - **One keyboard keeps its checks.** Every one-keyboard check keys on `Instrument.body`, and the two hands
   share it: the compass union (#0074), the planning-band union (#0079), the shared-body crossing and unison
   scope (#0103), `body_can_hold`'s reach model, and the engraving policy decided by the body set. None of

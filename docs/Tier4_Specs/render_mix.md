@@ -492,8 +492,6 @@ lead_timeline: list[(span_lo, span_hi, leader)]
   `lead_part` (K3). Both figure timelines are the same `(lo, hi, leader)` shape and **total and
   gapless**: a gap before the first turn or span takes the first's leader, and a later bar
   nothing covers — the appended final cadence, an anacrusis — holds the leader before it.
-  `FigurationSpec.lead_voice` is **not** that record: it is the figuring upper voice and is
-  pinned to `0` on every device-schedule span.
 - **Per-voice duck exemption** (operator ruling 2026-09-15, `flute_harpsichord`: "flute
   can't duck here"). A consort voice whose `ConsortMix.ducks` entry is false is LEAD over the
   whole piece whatever the timeline says: its fills and velocity are its instrument's own and its
@@ -925,7 +923,8 @@ past the engraving boundary like the rest of the performance layer (design §7).
    (The A005-boundary guard, §2.1.)
 4. **Migration byte-identity**: a `instrumentation:` genre and the equivalent `consort:`
    render byte-identical `.note` and `.rpp`; the engraved-note guard + CP-SAT
-   snapshot stay green. (M2's record: since K1 the `instrumentation:` key is refused.)
+   snapshot stay green. (M2's record: since K1 the `instrumentation:` key is refused; K12 deleted it with
+   `ResolvedBrief.instrumentation`, a retired knob refused even null.)
 5. **M1 byte-identity**: the BFO render with the `_KS_*` constants vs with
    `mix/bfo_solo_flute.yaml` emits identical MIDI (the constant→data move is
    faithful).

@@ -183,7 +183,7 @@ def check_shared_body_pair_gets_an_order_row() -> None:
 def _duo() -> Scoring:
     """Two players (formation duo_2: a body each, so no order pair), each on its own instrument."""
     return Scoring(assignments={0: _inst("violin", 55, 91), 1: _inst("cello", 36, 76)},
-                   preferences={0: "high", 1: "low"}, formation=load_formation("duo_2"))
+                   formation=load_formation("duo_2"))
 
 
 def check_distinct_body_pair_gets_no_order_row() -> None:

@@ -461,7 +461,6 @@ def check_pin_on_non_answer_clean_row_deploys_for_a_subject_recipe(tmp_path: Pat
 
 # A three-player consort of single-line instruments: the brief shape the register-arch gate runs for.
 _TRIO_CONSORT: str = "wind_trio"
-_TRIO_INSTRUMENTS: tuple[str, ...] = ("flute_concert", "recorder_bass", "bassoon")
 
 
 def _headed_three_line_library(tmp_path: Path, frame: dict) -> Path:
@@ -487,7 +486,7 @@ def check_a_frame_header_without_its_line_count_is_refused_naming_the_manifest(
     brief = dataclasses.replace(
         a_brief(mode="major", home_key="C", metre=(4, 4), subject_length_bars=1, harmonic_rhythm="bar", seed=0,
                 voice_count=3, composition_model="imitative"),
-        instrumentation=_TRIO_INSTRUMENTS, consort=_TRIO_CONSORT)
+        consort=_TRIO_CONSORT)
     manifest: str = re.escape(str(root / "4-4_1bar_bar_3v" / "subject_prizes.yaml"))
     with pytest.raises(AssertionError, match=f"{manifest}.*{re.escape(refusal)}.*dcp_promote_subjects"):
         DcpSubjectSource(library_root=root).generate(brief=brief)

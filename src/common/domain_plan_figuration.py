@@ -14,8 +14,8 @@ class FigurationSpec:
     """One figuration span: the unit of placement of a span-tiled body.
 
     The non-imitative sibling of EpisodeSpec: it carries span
-    *placement* only (start_bar, bars, the local key it sounds in, and
-    the upper figuring voice), never a subject-derived skeleton. The
+    *placement* only (start_bar, bars and the local key it sounds in),
+    never a subject-derived skeleton. The
     periodic, device_schedule and prelude_arch models plan these spans
     (the canon Forms use them as ground cycles); their content is
     generated from the progression-driven harmonic grid -- by the periodic
@@ -26,12 +26,6 @@ class FigurationSpec:
     start_bar:    int                # 1-based
     bars:         int                # bars covered
     from_key:     str                # local key the span sounds in (constant across the span)
-    lead_voice:   int                # the upper voice, pinned to 0 (the running figure's voice is
-                                     # `texture.runner`, S1.0 C21). Read by no live code since the parts
-                                     # core's K12a: the gait reads its melody part from the formation
-                                     # (gait.gait_parts, K11) and register.melody_skeleton the
-                                     # formation's first part (item 154); the field and its literals
-                                     # are deleted at K12b (nvoice_parts.md S10.6 item 156)
     progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
                                      # through-composed harmony; len == bars)
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece

@@ -62,8 +62,7 @@ def check_planning_body_groups_alone_while_body_still_shares_the_compass() -> No
         assignments={0: part_instrument(stem="harpsichord", actuators=("right_hand",), body="keyboard",
                                         planning_body="keyboard/right_hand"),
                      1: part_instrument(stem="harpsichord", actuators=("left_hand",), body="keyboard",
-                                        planning_body="keyboard/left_hand")},
-        preferences={0: "high", 1: "low"})
+                                        planning_body="keyboard/left_hand")})
     assert scoring.voice_planning_band() == {0: (53, 84), 1: (41, 65)}
     assert scoring.voice_compass() == {0: (29, 89), 1: (29, 89)}
 
@@ -75,6 +74,5 @@ def check_an_unbound_hand_still_shares_the_planning_band() -> None:
         assignments={0: part_instrument(stem="harpsichord", actuators=("right_hand",), body="keyboard",
                                         planning_body=""),
                      1: part_instrument(stem="harpsichord", actuators=("left_hand",), body="keyboard",
-                                        planning_body="")},
-        preferences={0: "high", 1: "low"})
+                                        planning_body="")})
     assert scoring.voice_planning_band() == {0: _UNION_BAND, 1: _UNION_BAND}

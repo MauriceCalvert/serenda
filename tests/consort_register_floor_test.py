@@ -17,8 +17,6 @@ they have teeth by exhibiting the input they must reject.
 """
 from __future__ import annotations
 
-from fractions import Fraction
-
 from common.domain import Instrument, Scoring
 from episode.render_grids import best_octave_shift_into_compass
 from exordium.exordium_writer import (
@@ -51,7 +49,6 @@ def _consort_scoring() -> Scoring:
             1: _rec(name="recorder_tenor", lo=_TENOR[0], hi=_TENOR[1]),
             2: _rec(name="recorder_bass", lo=_BASS[0], hi=_BASS[1]),
         },
-        preferences={0: "high", 1: "mid", 2: "low"},
     )
 
 

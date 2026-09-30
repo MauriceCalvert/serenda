@@ -73,7 +73,7 @@ class CheckRegisterAdmits:
     def check_a_hand_bound_consort_scores_for_the_gate(self) -> None:
         # The hold fixture for a consort binding keyboard hands (flute + harpsichord): the gate
         # scores the consort's own binding, so it neither refuses the harpsichord as a single-line
-        # instrument nor flags a compact row. Falsifiable: scoring the stems through the
-        # instrumentation path threw on the two-actuator harpsichord.
+        # instrument nor flags a compact row. Falsifiable: scoring the stems one body per stem (the
+        # retired `instrumentation:` path) threw on the two-actuator harpsichord.
         binding: FormationBinding = load_consort_binding("flute_harpsichord", voice_count=3)
         assert register_admits(row=_compact_row(), binding=binding, key="C", metre=_METRE) == []

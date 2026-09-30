@@ -84,17 +84,13 @@ def a_instrument(
     )
 
 
-def a_scoring(
-    *, assignments: dict[int, Instrument] | None = None,
-    preferences: dict[int, str] | None = None,
-) -> Scoring:
+def a_scoring(*, assignments: dict[int, Instrument] | None = None) -> Scoring:
     """The default binding's two-hand keyboard (RH 53-89, LH 29-65) sharing one body."""
     return Scoring(
         assignments=assignments if assignments is not None else {
             0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
             1: a_instrument(name="lh", sounding_low=29, sounding_high=65),
         },
-        preferences=preferences if preferences is not None else {0: "high", 1: "low"},
     )
 
 
@@ -214,7 +210,7 @@ def a_episode_spec(
 
 
 def a_figuration_spec(
-    *, start_bar: int = 1, bars: int = 2, from_key: str = "C", lead_voice: int = 0,
+    *, start_bar: int = 1, bars: int = 2, from_key: str = "C",
     progression: tuple[int, ...] | None = None,
     gait_variant: GaitVariant | None = None,
     lead_part: int | None = None,
@@ -222,7 +218,7 @@ def a_figuration_spec(
     """A two-bar prelude figuration span over a tonic-only progression, led by *lead_part* (None: the formation's
     first part, as on a Form that plans no owner schedule)."""
     return FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=lead_voice,
+        start_bar=start_bar, bars=bars, from_key=from_key,
         progression=progression if progression is not None else tuple([1] * bars),
         gait_variant=gait_variant,
         lead_part=lead_part,

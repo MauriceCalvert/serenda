@@ -26,7 +26,6 @@ import re
 
 import pytest
 
-from common import voice_layout
 from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.constants_texture import PRINCIPAL_BY_FAMILY
 from common.domain import FigurationSpec, FormalPlan, Scoring
@@ -329,8 +328,7 @@ def check_a_texture_leaving_a_seated_voice_unplanned_is_refused() -> None:
     """Must-reject (S1.0 C21): at three voices a span seats its runner and its principal on the outer ranks, and
     nothing plans the inner voice until S2's secondaries -- so the planner refuses rather than let it pass."""
     three = dataclasses.replace(
-        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
-                  preferences={0: "high", 1: "mid", 2: "low"}),
+        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)}),
         formation=load_formation("keyboard_3_rh"))
     with pytest.raises(AssertionError, match=re.escape("seat voices other than the scoring's parts (0, 1, 2)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)],
@@ -356,8 +354,7 @@ def check_a_formation_of_fewer_parts_than_the_scoring_voices_is_refused() -> Non
     owner part as an inner seat of the three-voice layout; the texture reads the formation's parts now, not the
     scoring's layout.)"""
     three = dataclasses.replace(
-        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
-                  preferences={0: "high", 1: "mid", 2: "low"}),
+        a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)}),
         formation=load_formation("keyboard_2"))
     with pytest.raises(AssertionError, match=re.escape("the spans at bars [1] seat voices other than the scoring's "
                                                        "parts (0, 1, 2)")):
@@ -549,7 +546,8 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     causes = {t.cause for p in plans for t in p.plan.owner_schedule.turns}
     assert len(causes) >= _MIN_CAUSES, sorted(causes)
     plan = plans[0].plan
-    layout = voice_layout.from_scoring(scoring=plans[0].scoring)
+    first_part: int = plans[0].scoring.formation.first_in_order()
+    foundation: int = plans[0].scoring.formation.foundation()
     first = plan.figurations[0]
     texture = first.texture
     # A family whose material no span of the plan holds, so the re-seated first span names a material its
@@ -566,7 +564,7 @@ def check_every_span_of_a_real_plan_carries_its_planned_texture() -> None:
     seats0 = texture_seat_targets(texture=plans[0].brief.texture, scoring=plans[0].scoring)
     flipped = dataclasses.replace(texture, runner_above=not texture.runner_above)
     for doctored in (dataclasses.replace(first, texture=None),
-                     dataclasses.replace(first, lead_part=layout.bass if first.lead_part == layout.top else layout.top),
+                     dataclasses.replace(first, lead_part=foundation if first.lead_part == first_part else first_part),
                      dataclasses.replace(first, texture=flipped),
                      dataclasses.replace(first, texture=recaused),
                      dataclasses.replace(first, texture=retargeted)):

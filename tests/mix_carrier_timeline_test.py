@@ -25,7 +25,7 @@ _FIRST: int = load_formation("keyboard_2").first_in_order()
 
 
 def _span(start_bar: int, bars: int, part: int | None) -> FigurationSpec:
-    return FigurationSpec(start_bar=start_bar, bars=bars, from_key="G", lead_voice=0,
+    return FigurationSpec(start_bar=start_bar, bars=bars, from_key="G",
                           progression=(1,) * bars, lead_part=part)
 
 
@@ -52,6 +52,17 @@ def check_a_span_leads_from_its_part_and_a_span_naming_none_from_the_first_part(
     timeline = carrier_timeline([_span(1, 2, 2), _span(3, 2, None)], bar_length=_BAR, total=Fraction(4),
                                 voice_count=3, first_part=_FIRST)
     assert [_leader_at(timeline, bar) for bar in (1, 2, 3, 4)] == [2, 2, _FIRST, _FIRST]
+
+
+def check_a_span_naming_no_lead_part_rides_the_first_part_it_is_handed() -> None:
+    # The carrier of a span naming no lead part is the first part the caller hands in, whatever it is (item 155):
+    # handed part 1 (a fixture: every shipped formation's first part is 0), the span leads from part 1.
+    # Falsifiable against a timeline that reads index 0 (the top seat by rank) for such a span.
+    first_part: int = _BASS
+    assert first_part != _FIRST, "fixture: the handed first part must differ from the shipped one, or 0 would pass"
+    timeline = carrier_timeline([_span(1, 2, None)], bar_length=_BAR, total=Fraction(2), voice_count=2,
+                                first_part=first_part)
+    assert [_leader_at(timeline, bar) for bar in (1, 2)] == [first_part, first_part]
 
 
 def check_a_span_led_by_an_inner_part_leads_from_that_part() -> None:

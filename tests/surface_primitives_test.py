@@ -8,7 +8,8 @@ rhythm -> deployment -> accompaniment -> voicing), asserting each stage's own co
 The register frame's MUST-REJECT (nvoice_parts.md S10.6 item 133; the parts core's K11): a span whose variant is
 short of a per-bar register or bass target is refused through the same entry, never seated on a silent default.
 Its second (item 154, K12): a scoring that carries no formation is refused, since the frame seats the formation's
-first part as the melody and its foundation as the bass.
+first part as the melody and its foundation as the bass. The FOUNDATION read is told apart from the old rank read
+(the bass = the lowest-seated part) past the loader: the foundation moved onto a narrowed part 1 re-seats the bass.
 """
 import re
 from dataclasses import replace
@@ -27,6 +28,7 @@ from surface.surface_deploy import voice_led_cantabile
 from surface.surface_frame import keyboard_4voice, two_voice
 from surface.surface_rhythm import cantabile, dotted_compound
 
+from tests.formed_scoring import with_foundation
 from tests.surface_fixtures import (
     SICILIANO_BL, SICILIANO_METRE, am_grid, arioso_plan, harpsichord4_scoring, melisma_plan,
     melody_led_spec,
@@ -180,3 +182,31 @@ def check_a_scoring_with_no_formation_is_refused() -> None:
             harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL),
         )
     assert "the melody frame seats the formation's first part" in str(refused.value), str(refused.value)
+
+
+def check_the_frame_seats_the_bass_in_the_foundation_s_band_not_the_lowest_seated_part_s() -> None:
+    """The bass is the formation's FOUNDATION (item 154), told apart from the old rank read past the loader: part 1's
+    tessitura narrowed well above the bass targets, then the foundation moved onto part 1 (`with_foundation`). The
+    bass re-seats in part 1's band while the melody stays on the first part; a rank read seats the bass on part 3
+    in both scorings, so its two frames' bass bases would be equal."""
+    tessitura_low: int = 55    # a band above the fixture's bass targets, inside the harpsichord's compass
+    tessitura_high: int = 70
+    s = harpsichord4_scoring()
+    narrow = replace(s.assignments[1], tessitura_low=tessitura_low, tessitura_high=tessitura_high)
+    a = replace(s, assignments={**s.assignments, 1: narrow})
+    assert a.formation is not None, "fixture: the harnesses' scoring carries its formation"
+    b = replace(a, formation=with_foundation(a.formation, part=1))
+    assert b.formation is not None and b.formation.foundation() == 1, "fixture did not move the foundation"
+    assert a.formation.foundation() == max(a.assignments), "fixture: a's foundation is its lowest-seated part"
+    assert a.formation.first_in_order() == b.formation.first_in_order(), "fixture: the move keeps the first part"
+    frame_a = keyboard_4voice(
+        spec=melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS)), scoring=a, bar_length=SICILIANO_BL,
+        metre=SICILIANO_METRE, harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL))
+    frame_b = keyboard_4voice(
+        spec=melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS)), scoring=b, bar_length=SICILIANO_BL,
+        metre=SICILIANO_METRE, harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL))
+    assert frame_b.melody_frame.bass_base != frame_a.melody_frame.bass_base, (
+        "the bass must seat in the foundation's band: moving the foundation onto the narrowed part 1 left every "
+        f"bass base at {frame_a.melody_frame.bass_base} -- the frame reads the lowest-seated part, not the foundation")
+    assert frame_b.melody_frame.mel_base == frame_a.melody_frame.mel_base, (
+        "the melody stays on the formation's first part")

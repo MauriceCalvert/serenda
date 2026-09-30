@@ -60,7 +60,7 @@ def _grid() -> HarmonicGrid:
 def _solved(*, lead_part: int) -> tuple[list[FigurationSpec], RegisterScript]:
     scoring = formed(a_scoring(), formation="keyboard_2")   # the frame is drawn by part (K7); instruments untouched
     # S1.4 B3: the walk is the texture's principal.
-    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C", lead_voice=0,
+    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C",
                                            progression=(1, 4, 5, 1), spun_cell=_CELL,
                                            gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
@@ -118,7 +118,7 @@ def check_a_later_window_seats_its_derived_lane(lead_part: int) -> None:
 
 def check_a_rendered_window_without_a_lane_is_refused() -> None:
     """On the scripted path (lanes stamped) a window with no lane is the DP's refusal, never a seat at 0."""
-    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(1, 1),
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(1, 1),
                                           spun_cell=_CELL, gait_variant=a_variant()), scoring=a_scoring())
     stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes={spec.texture.principal: {
         (1, 0): WindowLane(target=48, lo=43, hi=55, derived=False)}}))
@@ -133,7 +133,7 @@ def check_a_spec_with_no_lanes_is_refused_not_seated_on_the_legacy_target(lead_p
     """S1.1a deleted the plan-less branch (prelude_arch's until then): an unstamped door names the fix, at
     every window, where it used to aim at the role target plus the bass-led lift. Falsifiable: the old branch
     returns the walk's role target (+12 bass-led) here instead of refusing."""
-    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", progression=(1,),
                                           spun_cell=_CELL, gait_variant=a_variant(), lead_part=lead_part),
                       scoring=a_scoring())
     for w in (0, 1):
@@ -149,7 +149,7 @@ def check_an_inverted_lane_is_refused() -> None:
 def check_a_stamped_empty_door_is_the_scripted_path_and_refuses() -> None:
     """A stamped door with no lane for the walk voice refuses the window (HEAD's all-zero walk_targets rule): an
     empty door is the plan declining the seat, never a fallback, as a None door is refused too (S1.1a)."""
-    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+    spec = a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", progression=(1,),
                                           spun_cell=_CELL, gait_variant=a_variant()), scoring=a_scoring())
     stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes={}))
     with pytest.raises(AssertionError, match="bar 1 window 0: .* no lane"):
@@ -204,7 +204,7 @@ def check_a_moving_peer_with_no_lane_for_its_window_is_refused(lanes: dict[tuple
 def _dialogue_spec(*, lanes: dict[int, dict[tuple[int, int], WindowLane]] | None) -> FigurationSpec:
     """A soprano-led dialogue bar seated as the texture planner stamps it: `_walk_lanes` reads its walk off the
     planned texture (`span_frame.texture_of`), the principal v1."""
-    return a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", lead_voice=0, progression=(1,),
+    return a_textured(spec=FigurationSpec(start_bar=1, bars=1, from_key="C", progression=(1,),
                                           spun_cell=_CELL, gait_variant=replace(a_variant(), lanes=lanes)),
                       scoring=a_scoring())
 

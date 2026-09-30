@@ -530,25 +530,29 @@ that Form's `legal_idioms`.
 > voice→instrument assignment the planner sees; **consort** = the named, reusable
 > performer group carrying the render mix). This section records only the **value
 > encoding** the code accepts. The former `forces` / `ensemble` terms are retired
-> (`vocabulary.md` §8); the code now uses `instrumentation` / `consort` throughout
-> (renames A1/A2 landed).
+> (`vocabulary.md` §8). The forces→instrumentation rename landed (A1/A2); since the parts core's K12 the code
+> carries only `consort`, and *instrumentation* survives as a term (`vocabulary.md` §5).
 
-**Instrumentation** — genre/brief key `instrumentation:`, a **list of instrument-file
-stems**, one per voice (`tuple[str, ...]` on `Brief.instrumentation`). Each stem names a
-`data/instruments/<stem>.yaml`; the list length must equal `voice_count`. Absent = the
-keyboard default (no scored instrumentation). Mutually exclusive with `consort:`.
+**Instrumentation** — the former genre/brief key `instrumentation:`, a list of
+instrument-file stems, one per voice. **Retired** at the N-voice parts core's K1 (refused
+when set) and **deleted** at its K12 with `ResolvedBrief.instrumentation`
+(`nvoice_parts.md` §10.6 item 158): it is now a **retired knob**, refused by key presence,
+`null` included (`brief_resolver_genre._RETIRED_KNOBS`), naming the fix. A `.brief` written
+before K12 by a consort-less compose carries `instrumentation: null` and is refused as
+input: delete that line (`workflow/runbook.md` §1). Who plays is a `consort:`; a genre that
+names none composes on the default binding (`data/formations/_defaults.yaml`).
 
 **Consort** — genre/brief key `consort:`, a **single stem** naming a
-`data/consorts/<stem>.yaml`. It **supersedes** `instrumentation:` (operator ruling
-2026-06-26): its planner-facing binding drives the Scoring exactly as `instrumentation`
-does (byte-identical `.note`), while its mix half drives the post-engraving render. A
-solo two-hand keyboard is a consort. Naming BOTH `consort:` and `instrumentation:` is an
-authoring error.
+`data/consorts/<stem>.yaml`. It replaced the `instrumentation:` list (operator ruling
+2026-06-26; its planner-facing binding drove the Scoring exactly as `instrumentation` had,
+byte-identical `.note`, M2). Its formation binding scores the piece
+(`driver_scoring.scoring_from_formation`), while its mix half drives the post-engraving
+render. A solo two-hand keyboard is a consort.
 
 | Key | Value shape | Status |
 |---|---|---|
-| `instrumentation:` | list of `data/instruments/` stems, one per voice | [live] |
-| `consort:` | one `data/consorts/` stem (supersedes instrumentation) | [live] |
+| `instrumentation:` | (was: list of `data/instruments/` stems, one per voice) | [retired: K1 refused, K12 deleted] |
+| `consort:` | one `data/consorts/` stem | [live] |
 
 ## Keys
 

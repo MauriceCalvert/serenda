@@ -67,8 +67,7 @@ def check_the_tie_follows_the_bodys_order_not_the_rank() -> None:
     """Part 1 sits exactly on middle C: the staff its body seats it on decides (nvoice_parts.md S10.6 item 90) --
     the lower staff as keyboard_2 ships, the upper where the body's order is read bottom to top and part 1 is its
     first part (rank order would put it lower either way)."""
-    reversed_keyboard = replace(a_scoring(preferences={0: "low", 1: "high"}),
-                                formation=with_bodies_reversed(load_formation("keyboard_2")))
+    reversed_keyboard = replace(a_scoring(), formation=with_bodies_reversed(load_formation("keyboard_2")))
     assert _homes({0: 72.0, 1: 60.0}, scoring=reversed_keyboard) == {0: 1, 1: 1}
     assert _homes({0: 72.0, 1: 60.0}) == {0: 1, 1: 2}
 
@@ -104,8 +103,8 @@ def check_a_frame_homing_other_voices_than_the_scoring_seats_is_refused(centres:
 
 
 def check_three_voices_native_to_one_staff_are_refused() -> None:
-    scoring = formed(a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
-                               preferences={0: "high", 1: "mid", 2: "low"}), formation="keyboard_3_rh")
+    scoring = formed(a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)}),
+                     formation="keyboard_3_rh")
     plan = replace(a_plan(genre="prelude", voice_count=3), register_frame=_frame({0: 74.0, 1: 68.0, 2: 62.0}))
     with pytest.raises(AssertionError, match="planned native to staff 1"):
         planned_homes(plan=plan, brief=_brief(), scoring=scoring, config=_CONFIG)

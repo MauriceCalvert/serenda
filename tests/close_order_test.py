@@ -69,7 +69,7 @@ def check_close_parts_skips_a_part_the_scoring_does_not_seat() -> None:
     """A placeholder part the scoring does not seat has no line in the close: the seated parts, in close order."""
     seated = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
               2: a_instrument(name="lh", sounding_low=29, sounding_high=65)}
-    scoring = formed(a_scoring(assignments=seated, preferences={0: "high", 2: "low"}), formation="keyboard_3_rh")
+    scoring = formed(a_scoring(assignments=seated), formation="keyboard_3_rh")
     assert close_parts(scoring=scoring) == (0, 2)
 
 
@@ -85,8 +85,7 @@ def _three_players() -> Scoring:
     """Three parts on three bodies, each its own compass (so the compasses tell the parts apart)."""
     return Scoring(assignments={0: a_instrument(name="p0", sounding_low=60, sounding_high=91, body="p0"),
                                 1: a_instrument(name="p1", sounding_low=53, sounding_high=76, body="p1"),
-                                2: a_instrument(name="p2", sounding_low=34, sounding_high=69, body="p2")},
-                   preferences={0: "high", 1: "mid", 2: "low"})
+                                2: a_instrument(name="p2", sounding_low=34, sounding_high=69, body="p2")})
 
 
 def check_close_compasses_are_the_checker_s_compasses_in_close_order() -> None:

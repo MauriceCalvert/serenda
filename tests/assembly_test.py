@@ -3,16 +3,21 @@
 Every shipped suite names dance presets culled at ca21c0b0, so all three are PARKED (operator
 ruling 2026-09-15, finding #0375): `compose_suite` refuses them before composing, naming what is
 missing. These pin that refusal, the gate behind it (it must accept a suite of live presets and
-reject a missing or path-shaped movement), and the hard error for an unknown assembly. The
-key-unity, movement-order, fault-clean and contrast checks come back when a suite is rebuilt on
-live presets.
+reject a missing or path-shaped movement), the hard error for an unknown assembly, and the suite
+mapping's exact keys (the retired `instrumentation:` list refused). The key-unity, movement-order,
+fault-clean and contrast checks come back when a suite is rebuilt on live presets.
 """
 
-import pytest
+from pathlib import Path
 
+import pytest
+import yaml
+
+from assembly import suite_composer
 from assembly.assembly_presets import assert_movements_composable
 from assembly.suite_composer import _movement_genres, compose_suite
 from driver_scoring import GENRES_DIR
+from tests.genre_fixture import a_composable_genre
 
 _SHIPPED_SUITES: tuple[str, ...] = ("suite", "partita", "florence")
 
@@ -49,3 +54,28 @@ def check_the_gate_rejects_a_path_shaped_movement_name(genre: str) -> None:
 def check_unknown_assembly_rejected() -> None:
     with pytest.raises(AssertionError, match="no movement sequence"):
         _movement_genres("nonesuch")
+
+
+def check_a_suite_mapping_carrying_instrumentation_is_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """REJECT (L021; nvoice_parts.md S10.6 item 158): a suite mapping names only its consort and movements; the
+    retired `instrumentation:` list is refused naming the key, never silently ignored."""
+    suites: Path = tmp_path / "suites.yaml"
+    suites.write_text(yaml.safe_dump({"suites": {"fixture": {
+        "instrumentation": ["recorder_alto", "viol_bass"], "movements": [a_composable_genre()]}}}),
+        encoding="utf-8")
+    monkeypatch.setattr(suite_composer, "_SUITES_PATH", suites)
+    with pytest.raises(AssertionError, match=r"sets key\(s\) \['instrumentation'\]"):
+        suite_composer._load_suite_plan("fixture")
+
+
+def check_every_shipped_suite_loads_its_consort() -> None:
+    """CONTROL: the exact-keys refusal keeps every shipped suite loadable, and a mapping's consort is the one its
+    data names (read from the suites file, never copied from it)."""
+    data: dict = yaml.safe_load(suite_composer._SUITES_PATH.read_text(encoding="utf-8"))
+    suites: dict = data["suites"]
+    assert any(isinstance(spec, dict) for spec in suites.values()), (
+        "no shipped suite is a mapping -- the control never reaches the exact-keys refusal")
+    for occasion, spec in suites.items():
+        expected: object = spec.get("consort") if isinstance(spec, dict) else None
+        assert suite_composer._load_suite_plan(occasion).consort == expected, occasion

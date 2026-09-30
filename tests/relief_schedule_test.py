@@ -39,7 +39,7 @@ def _grid(*, bars: int, chord_pcs: frozenset[int] = _TRIAD) -> HarmonicGrid:
 def _span(*, start: int, bars: int, elaborate: bool = True,
           cell: GestureCell = _CELL) -> FigurationSpec:
     return FigurationSpec(
-        start_bar=start, bars=bars, from_key="C", lead_voice=0,
+        start_bar=start, bars=bars, from_key="C",
         progression=tuple(1 for _ in range(bars)), spun_cell=cell, elaborate=elaborate)
 
 

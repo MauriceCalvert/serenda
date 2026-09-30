@@ -48,7 +48,6 @@ def make_scoring() -> Scoring:
     )
     return Scoring(
         assignments={0: upper, 1: lower},
-        preferences={0: "high", 1: "low"},
         formation=load_formation("keyboard_2"),
     )
 

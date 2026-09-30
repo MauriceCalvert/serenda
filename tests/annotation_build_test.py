@@ -62,16 +62,16 @@ _APPROACH_BAR_TWO: tuple[HarmonicSlot, ...] = (
 _KEYBOARD = load_formation("keyboard_2")
 
 
-def _figuration_thematic(*, lead_part: int | None, later_part: int | None, lead_voice: int = 0) -> list:
+def _figuration_thematic(*, lead_part: int | None, later_part: int | None) -> list:
     """The Thematic spans of a two-span figuration plan whose first span is led by *lead_part*, the second by
-    *later_part*, both stamped `lead_voice`."""
+    *later_part*."""
     from annotation.build_running import build_marks_spans
     from annotation.tonal import key_area_timeline
     from common.testing.dto_builders import a_figuration_spec, a_plan
     plan = a_plan(
         total_bars=8, entries=[], episodes=[], cadences=[],
-        figurations=[a_figuration_spec(start_bar=1, bars=4, lead_voice=lead_voice, lead_part=lead_part),
-                     a_figuration_spec(start_bar=5, bars=4, lead_voice=lead_voice, lead_part=later_part)],
+        figurations=[a_figuration_spec(start_bar=1, bars=4, lead_part=lead_part),
+                     a_figuration_spec(start_bar=5, bars=4, lead_part=later_part)],
         arc=a_arc(climax_bar=4, tension_curve=[0.5] * 8),
         harmonic_grid=a_grid(slots=(a_slot(start=_f(0), end=_f(8), local_key="C"),)),
     )
@@ -221,7 +221,7 @@ class CheckRunning:
         from common.testing.dto_builders import a_figuration_spec, a_plan
         plan = a_plan(
             total_bars=8, entries=[], episodes=[], cadences=[],
-            figurations=[a_figuration_spec(start_bar=1, bars=8, lead_voice=0)],
+            figurations=[a_figuration_spec(start_bar=1, bars=8)],
             arc=a_arc(climax_bar=4, tension_curve=[0.5] * 8),
             harmonic_grid=a_grid(slots=(a_slot(start=_f(0), end=_f(8), local_key="C"),)),
         )
@@ -240,16 +240,16 @@ class CheckRunning:
         assert not any(s.text == "Vordersatz" for s in spans2), "no fill -> no Vordersatz"
 
     def check_the_thematic_lead_is_the_first_spans_owner_part(self) -> None:
-        """S58 (nvoice_parts.md S10.6 item 88): the Thematic spans sit on the FIRST span's `lead_part`, its owner --
-        not on `lead_voice`, which the spun Forms pin to 0 whichever part leads. Falsifiable: the first span is led
-        by part 1 while `lead_voice` says 0, and a later span's owner is not read."""
+        """S58 (nvoice_parts.md S10.6 item 88): the Thematic spans sit on the FIRST span's `lead_part`, its owner.
+        Falsifiable: the first span is led by part 1 (a reader pinned to part 0 fails), and a later span's owner
+        is not read."""
         spans = _figuration_thematic(lead_part=1, later_part=0)
         assert {s.voice for s in spans} == {1}, spans
 
     def check_a_plan_with_no_owner_leads_on_the_formations_first_part(self) -> None:
         """item 35: a Form that plans no owner schedule leaves `lead_part` None; its Thematic spans sit on the
-        formation's first part, whatever `lead_voice` says."""
-        spans = _figuration_thematic(lead_part=None, later_part=None, lead_voice=1)
+        formation's first part."""
+        spans = _figuration_thematic(lead_part=None, later_part=None)
         assert {s.voice for s in spans} == {0}, spans
 
 

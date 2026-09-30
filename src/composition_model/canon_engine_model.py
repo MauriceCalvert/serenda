@@ -148,7 +148,7 @@ class CanonEngineModel(ImitativeModel):
             brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
             body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)
         figs = [FigurationSpec(
-            start_bar=1, bars=body_span, from_key=brief.home_key, lead_voice=0,
+            start_bar=1, bars=body_span, from_key=brief.home_key,
             progression=_reported_progression(
                 grid=grid, key=brief.home_key, bars=body_span, bl=bl))]
         return PlanSpans(
@@ -172,7 +172,7 @@ class CanonEngineModel(ImitativeModel):
             bars: int = int(body_end / bl)  # lawcheck: L028 a time span over a bar length -- how many bars tile the body, a same-unit coordinate conversion (the reading canon_grid_infer already declares)
             reps = (bars + len(ground) - 1) // len(ground)
             figs = [FigurationSpec(
-                start_bar=1, bars=bars, from_key=brief.home_key, lead_voice=0,
+                start_bar=1, bars=bars, from_key=brief.home_key,
                 progression=tuple((ground * reps)[:bars]))]
             return plan_harmonic_grid(
                 key_journey=key_journey, cadences=cadences, entries=[], episodes=[],

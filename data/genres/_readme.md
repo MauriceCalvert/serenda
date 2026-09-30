@@ -72,7 +72,8 @@ block, the key and the legal set:
 - `humanisation_intensity` — expressive intensity in `[0, 1]` (0 = mechanical, ~1 = blatant).
   Optional; the one performance knob.
 - `consort` — a `data/consorts/<name>` stem that binds the voices (the parts of its formation) to
-  instruments; the retired `instrumentation` key is refused. Optional; absent composes on the
+  instruments; `instrumentation` is a retired knob: retired at K1, deleted at K12, refused even null
+  (`_RETIRED_KNOBS`). Optional; absent composes on the
   default binding (`data/formations/_defaults.yaml`: the harpsichord, formation `keyboard_2`, two
   voices only). A keyboard consort seats every part on one body's hands, not as single-line voices.
 
@@ -202,7 +203,8 @@ genre may omit them.
 
 ## Also recognised
 
-Refused (retired at the parts core's K1): `instrumentation` -- name a `consort` instead.
+Refused, a retired knob (retired at the parts core's K1, deleted at K12, refused even null;
+`brief_resolver_genre._RETIRED_KNOBS`): `instrumentation` -- name a `consort` instead.
 
 Refused in a genre FILE (a brief key since the parts core's K10): `lead_strategy` -- state the genre's lead
 policy as `lead: {strategy: ...}`. A brief may still set `lead_strategy` (every written `.brief` records it),
@@ -224,8 +226,9 @@ with the Forms that read them, and `bass_idiom` with the spun_thread renderer. `
 same day (#0380, operator ruling): nothing read it, because the preset file's stem is the genre's
 identity. `codetta` (`none` / `optional` / `required`) followed the same day (#0375, operator ruling):
 the imitative Form validated it, but nothing had read it since the kopfmotiv engine's deletion
-(128812bf), and all eleven imitative and canon presets dropped the key. A genre file or brief that
-still sets one fails at load
+(128812bf), and all eleven imitative and canon presets dropped the key. `instrumentation` (retired at
+the parts core's K1) joined them at K12, when `ResolvedBrief.instrumentation` was deleted: refused even
+null. A genre file or brief that still sets one fails at load
 (`brief_resolver_genre._RETIRED_KNOBS`, which names where each capability went, or why it went). These, the retired
 `composition_model:` field and a `borrow_mine` declared in a genre file are refused by name before
 the #0380 allowlist, so each reports its own fix rather than an unknown key.

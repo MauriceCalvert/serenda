@@ -456,7 +456,27 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   starved run. Master then moved to `81c25ea7b` (the countersubject close, no shared file): re-proved there, a fresh
   baseline in the main checkout against the fast-forwarded worktree -- Q1 1633 identical + 007's 3 path-only logs,
   the plan mirror and the chromatic probe identical, the targeted tests green.
-- **From K11 (design S10.6 items 132, 138):** the `FigurationSpec.lead_voice` FIELD and all its literals are
+- **K12b as built (2026-09-30).** Lanes f (B1 `FigurationSpec.lead_voice`, 12 src writers, 32 test sites; the closed
+  canons' licensed lines only; it also took B3's edits in the three shared files), g (B2, the `instrumentation:`
+  group atomic: `InstrumentResolution.instrumentation`, `_instrument_is_keyboard`, `_refuse_instrumentation`,
+  `ResolvedBrief.instrumentation`, `brief_dump`'s pop and `driver_resolve`'s assert gone; the key a retired knob in
+  `_RETIRED_KNOBS`, refused even null; `suite_composer` refuses any mapping key but `consort` and `movements`), h (B3
+  `Scoring.preferences`, and the Tier-1 `Scoring` BNF) and k (B8 docs) in parallel, then i (B4: `common/voice_layout.py`
+  and its test deleted LAST; B5: the SK, RK3, RK5 and N1 falsifiers). NO swap test (item 162). Gate: the
+  `lead_voice` and `preferences` AST scans at 0 sites (every remaining `.lead_voice` read an EntrySpec, EpisodeSpec
+  or SurfaceFrame); the deleted-name grep leaves only the exempt `nvoice_finals_census.py:278`; 276 targeted test
+  files green; the plan mirror and the chromatic probe identical; pyflakes 0 new, lawcheck clean, M008 held or shrank;
+  Q1 (run by him, 2026-09-30) against K12a: 1550 identical, exactly the 83 declared `.brief` files each lose only
+  `instrumentation: null`, 007's 3 path-only logs. One built-diff reviewer: nothing material; seven minor folded
+  (the retired-knob message now says V.9's fix, never publish.cmd; the M011 texts point the swap test at T1;
+  definitions.md, `brief_dump`, `mix/consort.py`, `suites.yaml` wording). Beyond the spec: `instrument.md` marked
+  SUPERSEDED (it specified modules that never existed); the runbook's heredoc recipe made a script file.
+  Reported to him: duo_2 and one_player_2 are non-keyboard formations on keyboard `artefact_row` homes (D018 debt,
+  T1's swap test decides); a pre-K12 consort-less `.brief`, published 003's included, is refused as DIRECT input
+  (the retired key), and every published piece stays recomposable through `publish_folder`'s projection.
+  **K12 is complete.**
+- **From K11 (design S10.6 items 132, 138; restated by items 154-156: `melody_skeleton` is CONVERTED at K12a and
+  kept, so the field goes at K12b with no reader left, not "with register/melody_skeleton"):** the `FigurationSpec.lead_voice` FIELD and all its literals are
   deleted here with `register/melody_skeleton` (its last reader, in the surface package): every writer is edited
   (`figuration_span_plan`, `prelude_arch`, `device_schedule_device_isa`, `solo_line_walk_grid`,
   `chromatic/panel_render`, `dto_builders`, the closed canons' `canon_spans` / `canon_engine_model`, and about 38

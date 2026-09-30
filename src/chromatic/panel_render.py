@@ -82,7 +82,6 @@ def build_figuration_specs(regions: tuple[ChordRegion, ...]) -> list[FigurationS
                 start_bar=start_idx + 1,
                 bars=i - start_idx,
                 from_key=regions[start_idx].key,
-                lead_voice=0,
                 # One root degree per bar (len == bars): a region IS a bar here, and
                 # _ROOT_DEGREE is the same function -> degree reading build_grid uses
                 # for root_pc, so the span's progression and its slots cannot disagree.

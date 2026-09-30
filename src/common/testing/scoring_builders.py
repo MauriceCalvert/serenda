@@ -5,7 +5,6 @@ consort of that part count: the foundation on the left hand, every other part on
 by name; and single-line players from instrument stems, for a fixture no consort binds. No instrument is named
 here (M011): the keyboard is the default binding's, and the consorts are named by their own stems.
 """
-from common import voice_layout
 from common.domain import Scoring
 from common.formation_binding import load_default_binding
 from driver_capability import part_instrument
@@ -40,5 +39,4 @@ def a_lines_scoring(*, stems: tuple[str, ...]) -> Scoring:
     return Scoring(
         assignments={i: part_instrument(stem=stem, actuators=(), body=stem, planning_body="")
                      for i, stem in enumerate(stems)},
-        preferences=voice_layout.dense(voice_count=len(stems)).preferences(),
     )

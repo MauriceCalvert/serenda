@@ -144,7 +144,7 @@ def _binding_of(consort: Consort, formation: Formation) -> FormationBinding:
 
 def load_consort_binding(name: str, *, voice_count: int) -> FormationBinding:
     """The PLANNER-facing binding only (section 2.1), without loading the render
-    mixes. The brief resolver uses it to populate ``ResolvedBrief.instrumentation`` from a
-    consort's instrument stems, and the scoring pass (``scoring_from_formation``) and the
+    mixes. The brief resolver reads its single-line stems
+    (``FormationBinding.single_line_stems``), and the scoring pass (``scoring_from_formation``) and the
     subject generator's compass clamp read it."""
     return _binding_of(*_load_consort_object(name, voice_count=voice_count))

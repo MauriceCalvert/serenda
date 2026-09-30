@@ -7,8 +7,8 @@ None` test would switch it on) and with no consort.
 RUNS ALONE: it monkeypatches the module's `consort_admits` -- a refusing stand-in proves the gate ran (its refusal
 names the consort's stems) or did not (the pool comes back whole); a recording one shows what the gate asked. The
 frame is a two-line one, below the weave's line count, so the register-arch gate never runs (it is not under test).
-The brief's `instrumentation` is set as the resolver fills it while the field lives (K12b deletes it). The consorts
-named are data (M010 binds `src/`); every expected stem is read from the consort file, never copied from it.
+The consorts named are data (M010 binds `src/`); every expected stem is read from the consort file, never copied
+from it.
 """
 from __future__ import annotations
 
@@ -42,8 +42,9 @@ def _row_stems(consort: str) -> tuple[str, ...]:
     return tuple(str(v["instrument"]) for v in doc["voices"])
 
 
-def _brief(*, consort: str | None, voice_count: int, instrumentation: tuple[str, ...] | None) -> ResolvedBrief:
-    return dataclasses.replace(a_brief(voice_count=voice_count), consort=consort, instrumentation=instrumentation)
+def _brief(consort: str) -> ResolvedBrief:
+    """A brief on *consort*, at the consort's own part count."""
+    return dataclasses.replace(a_brief(voice_count=consort_voice_count(consort)), consort=consort)
 
 
 def _pool(brief: ResolvedBrief) -> list[dict]:
@@ -60,16 +61,14 @@ def check_a_one_body_single_line_consort_runs_the_gate(monkeypatch: pytest.Monke
     """REJECT: harp seats two single-line parts on ONE body; the gate runs and, every row refused, names its stems."""
     monkeypatch.setattr(subject_source_dcp_select, "consort_admits", _refuse_every_row)
     stems: tuple[str, ...] = _row_stems(_ONE_BODY_SINGLE_LINE)
-    brief: ResolvedBrief = _brief(consort=_ONE_BODY_SINGLE_LINE,
-                                  voice_count=consort_voice_count(_ONE_BODY_SINGLE_LINE), instrumentation=stems)
+    brief: ResolvedBrief = _brief(_ONE_BODY_SINGLE_LINE)
     with pytest.raises(AssertionError, match=re.escape(f"is playable by consort {list(stems)}")):
         _pool(brief)
 
 
 def check_a_keyboard_consort_leaves_the_pool_untouched(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(subject_source_dcp_select, "consort_admits", _refuse_every_row)
-    brief: ResolvedBrief = _brief(consort=_KEYBOARD_CONSORT, voice_count=consort_voice_count(_KEYBOARD_CONSORT),
-                                  instrumentation=None)
+    brief: ResolvedBrief = _brief(_KEYBOARD_CONSORT)
     assert _pool(brief) == _POOL
 
 
@@ -89,7 +88,6 @@ def check_a_solo_beside_a_keyboards_hands_asks_with_every_stem(monkeypatch: pyte
 
     monkeypatch.setattr(subject_source_dcp_select, "consort_admits", _admit_and_record)
     stems: tuple[str, ...] = _row_stems(_SOLO_BESIDE_HANDS)
-    brief: ResolvedBrief = _brief(consort=_SOLO_BESIDE_HANDS, voice_count=consort_voice_count(_SOLO_BESIDE_HANDS),
-                                  instrumentation=stems)
+    brief: ResolvedBrief = _brief(_SOLO_BESIDE_HANDS)
     assert _pool(brief) == _POOL
     assert asked == [stems] * len(_POOL), asked

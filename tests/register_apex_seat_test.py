@@ -61,7 +61,7 @@ def _solve(frame: RegisterFrame) -> RegisterScript:
     # The figure's register trajectory, flat at the runner's (v0's) seat target: the plan seats the runner off it
     # (`runner_roots` -> `figure_seat`, which refuses a span with none since K4).
     planned = a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=0, above_runner=False),) * _BARS)
-    figs = [a_textured(spec=FigurationSpec(start_bar=start, bars=4, from_key="C", lead_voice=0,
+    figs = [a_textured(spec=FigurationSpec(start_bar=start, bars=4, from_key="C",
                                            progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=planned),
                        scoring=a_scoring())
             for start in (1, 5)]       # the planned texture the walk span builder reads (S1.4 B3, L021)

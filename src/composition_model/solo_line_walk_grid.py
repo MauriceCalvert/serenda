@@ -36,7 +36,7 @@ def walk_grid(
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
     """The figuration spans carrying the walk -- one per `plan_spans` span, as degrees of its own key --
     and the harmonic grid they build with the applied dominants (S8.11, S8.12)."""
-    figurations = [FigurationSpec(start_bar=first, bars=last - first + 1, from_key=key, lead_voice=SOLO_VOICE,
+    figurations = [FigurationSpec(start_bar=first, bars=last - first + 1, from_key=key,
                                   progression=walk[first - 1:last]) for first, last, key, _phase in plan_spans(plan=plan)]
     return figurations, plan_harmonic_grid(
         key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=plan.bars,

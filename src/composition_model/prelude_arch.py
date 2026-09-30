@@ -145,7 +145,7 @@ def _spun_span(
     testable standalone); the planner draws the mined cell in build_spans (A005) and
     fills it onto every spun span before rendering."""
     return FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        start_bar=start_bar, bars=bars, from_key=key,
         progression=progression, figure_family=_SPUN_FAMILY, lead_part=lead_part,
     )
 
@@ -166,7 +166,7 @@ def _pedal_span(
     changing chord roots (`realize_span` seats it once from `pedal_degree`, the upper arpeggio from
     each bar's own slot)."""
     return FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        start_bar=start_bar, bars=bars, from_key=key,
         progression=_tiled(harmony, bars), figure_family=FIGURE_FAMILY_PEDAL,
         lead_part=lead_part, pedal_degree=pedal_degree,
     )

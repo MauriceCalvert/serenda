@@ -64,7 +64,7 @@ def _grid(total_bars):
 
 
 def _fig(start_bar, develop=None):
-    return FigurationSpec(start_bar=start_bar, bars=4, from_key="C", lead_voice=0,
+    return FigurationSpec(start_bar=start_bar, bars=4, from_key="C",
                           progression=(1, 4, 5, 1), spun_cell=_CELL, spun_develop=develop, lead_part=0)
 
 

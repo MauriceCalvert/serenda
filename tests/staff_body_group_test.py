@@ -22,7 +22,6 @@ def _scoring(*bodies: str):
     """A scoring of one voice per entry, each on the named body, in voice order."""
     return a_scoring(
         assignments={i: a_instrument(name=f"v{i}", body=b) for i, b in enumerate(bodies)},
-        preferences={i: "mid" for i, _b in enumerate(bodies)},
     )
 
 

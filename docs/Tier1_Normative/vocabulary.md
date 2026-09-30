@@ -126,8 +126,10 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   (profile, pan, level, reverb send, duck). A solo two-hand keyboard is a consort.
   *(Was the `ensemble:` key / `data/ensembles/`.)*
 - **Instrumentation** — the **mix-free** voice→instrument assignment the planner sees
-  (voice *i* → instrument). May be given inline or projected from a consort; it carries
-  no render field, so no mix value can perturb the engraved octaves. *(Was `forces:`.)*
+  (voice *i* → instrument). Projected from a consort's formation binding (or the default
+  binding); the inline `instrumentation:` key was retired at the N-voice parts core's K1 and
+  deleted at its K12. It carries no render field, so no mix value can perturb the engraved
+  octaves. *(Was `forces:`.)*
 - **Part** (2026-09-28, the parts ruling) — one line bound to one **actuator**: an instrument, or
   one hand of a keyboard -- or, for a HAND-FREE keyboard part (`nvoice_parts.md` §2.3, keyboard N=3
   on), its body's hands, one chosen per chord window. The engine's *voice* IS a part (§4). A part keeps its identity when it

@@ -59,7 +59,7 @@ def _scoring() -> Scoring:
     """The two-hand harpsichord on its formation (`keyboard_2`, the foundation the left hand)."""
     return Scoring(assignments={0: _hand(name="harpsichord_rh", low=53, high=89),
                                 1: _hand(name="harpsichord_lh", low=29, high=65)},
-                   preferences={0: "high", 1: "low"}, formation=load_formation("keyboard_2"))
+                   formation=load_formation("keyboard_2"))
 
 
 def _arc(body_bars: int) -> DramaturgicArc:
@@ -176,7 +176,6 @@ def _middle_foundation() -> Scoring:
     and the last part are three different reads."""
     return Scoring(assignments={0: _hand(name="rh", low=53, high=89), 1: _hand(name="mid", low=41, high=77),
                                 2: _hand(name="lh", low=29, high=65)},
-                   preferences={0: "high", 1: "mid", 2: "low"},
                    formation=with_foundation(load_formation("keyboard_3_rh"), part=1))
 
 

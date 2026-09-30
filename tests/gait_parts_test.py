@@ -20,7 +20,6 @@ from dataclasses import replace
 
 import pytest
 
-from common import voice_layout
 from common.constants_formation import PAIR_DISTINCT
 from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION
 from common.domain import Scoring
@@ -76,7 +75,7 @@ def check_the_bass_is_the_foundation_not_the_lowest_seated_part() -> None:
     assert keyboard.formation is not None, "fixture: the keyboard scoring carries its formation"
     moved = replace(keyboard, formation=with_foundation(keyboard.formation, part=1))
     assert moved.formation is not None and moved.formation.foundation() == 1, "fixture did not move the foundation"
-    assert voice_layout.from_scoring(scoring=moved).bass == 2, "control: a rank read gives the lowest-seated part"
+    assert max(moved.assignments) == 2, "control: the lowest-seated part is 2"
     assert moved.assignments[1] != moved.assignments[2], "fixture: the two lower rows must differ"
     assert gait_parts(scoring=moved) == _expected(moved, melody=0, bass=1)
 

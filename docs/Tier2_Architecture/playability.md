@@ -312,8 +312,9 @@ transposition interval from the YAML — see §9. The musical logic works
 entirely in concert pitch; transposition is applied only at MIDI output
 time (design.md §9).
 
-A `Scoring` (`domain.py`) maps voice index → `Instrument` plus a
-register preference (`high` / `mid` / `low`). One builder makes it:
+A `Scoring` (`domain.py`) maps voice index → `Instrument` and carries the
+formation it was scored from (the register preference, `high` / `mid` / `low`,
+it once carried was deleted at the parts core's K12). One builder makes it:
 `driver_scoring.scoring_from_formation` scores a FORMATION BINDING (the
 formation plus one `PartBinding(part, instrument, actuators)` per part):
 part i rides the instrument and actuator its row names, on the formation's
@@ -343,7 +344,7 @@ The driver scores through **one builder** (the parts core's K1, replacing
 the v1.7 two-path split): `scoring_from_formation()` over the consort's
 formation binding, or over the default binding (the harpsichord duet — one
 body, both hands) when a genre names no consort. The `instrumentation:` key
-is refused at brief resolution. So a consort's per-voice ranges are live data
+is a retired knob since K12, refused even null. So a consort's per-voice ranges are live data
 the moment a genre names the consort, and the range of each scored instrument
 is then enforced per voice (§8, #0074). The rest of the
 collection — the violin family (`viola`, `cello`), the viol consort

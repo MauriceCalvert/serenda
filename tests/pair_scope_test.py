@@ -4,8 +4,11 @@
 every scoring-free caller; the episode crossing gates call the detectors on their formation's `episode_scope`. The must-rejects are a missing input and a stand-in for one (the old `voice_bodies`
 dict, None); a formation's scope refuses a voice it has no range or no body for. The formation fixtures are built
 PAST the loader where the point is a value no shipped formation has (a reversed body order, other labels), so each
-test proves the checker reads the formation rather than the voice index.
+test proves the checker reads the formation rather than the voice index. PAIR_DEFAULT's range for an unbounded voice
+is the default binding's compass, read from the data (S10.6 item 159): the organ's binding stood in for the default
+one moves it, which a pitch literal would not.
 """
+from collections.abc import Iterator
 from dataclasses import replace
 from fractions import Fraction
 from functools import partial
@@ -13,13 +16,17 @@ from functools import partial
 import pytest
 
 from annotation.vocab import voice_full
-from checker import piece_checker
+from checker import pair_scope, piece_checker
 from checker import piece_checker_render as render
 from checker.pair_scope import PAIR_DEFAULT, episode_scope, formation_scope
 from checker.piece_checker_faults import PieceFault
 from common.domain import Note
 from common.domain_formation import Formation
+from common.domain_formation_binding import FormationBinding
+from common.formation_binding import load_default_binding, load_default_formation
 from common.formation_load import load_formation
+from driver_scoring import scoring_from_formation
+from mix.consort_loader import load_consort_binding
 from tests.formed_scoring import with_bodies_reversed
 
 _METRE: tuple[int, int] = (4, 4)
@@ -27,6 +34,9 @@ _H: Fraction = Fraction(1, 2)
 # Every voice's range, for a formation's scope, which has no default range.
 _RANGES: dict[int, tuple[int, int]] = {0: (29, 89), 1: (29, 89)}
 _check = piece_checker.check_piece
+# A shipped consort on the default binding's formation whose compass is not the default binding's: the stand-in that
+# tells a range read from the binding apart from a literal.
+_OTHER_CONSORT: str = "organ"
 
 
 def _line(pitches: tuple[int, int], voice: int) -> list[Note]:
@@ -49,6 +59,37 @@ def _crossing_pairs(faults: list[PieceFault]) -> list[tuple[int, ...]]:
 
 def _relabelled(formation: Formation, labels: tuple[str, ...]) -> Formation:
     return replace(formation, parts=tuple(replace(p, label=word) for p, word in zip(formation.parts, labels)))
+
+
+def _union_compass(binding: FormationBinding) -> tuple[int, int]:
+    """The union of *binding*'s voice compasses as the production scoring gives them (`scoring_from_formation`,
+    `Scoring.voice_compass`): read from the instrument data, never restated."""
+    compass: dict[int, tuple[int, int]] = scoring_from_formation(binding).voice_compass()
+    return min(lo for lo, _ in compass.values()), max(hi for _, hi in compass.values())
+
+
+def _default_compass() -> tuple[int, int]:
+    """The default binding's union compass (data/formations/_defaults.yaml): PAIR_DEFAULT's range for a voice the
+    caller does not bound."""
+    return _union_compass(load_default_binding(voice_count=len(load_default_formation().parts)))
+
+
+@pytest.fixture
+def other_default_binding(monkeypatch: pytest.MonkeyPatch) -> Iterator[FormationBinding]:
+    """The `_OTHER_CONSORT` binding stood in for the default binding where the pair scope reads it, the cached
+    default range cleared before AND after, so neither the stand-in's range nor the real one leaks across tests."""
+    other: FormationBinding = load_consort_binding(_OTHER_CONSORT, voice_count=len(load_default_formation().parts))
+
+    def _stand_in(*, voice_count: int) -> FormationBinding:
+        assert voice_count == len(other.formation.parts), (
+            f"the pair scope asked the default binding for {voice_count} voices; the stand-in "
+            f"{_OTHER_CONSORT!r} seats {len(other.formation.parts)}")
+        return other
+
+    monkeypatch.setattr(pair_scope, "load_default_binding", _stand_in)
+    pair_scope._default_range.cache_clear()
+    yield other
+    pair_scope._default_range.cache_clear()
 
 
 # --- PAIR_DEFAULT: what voice_bodies=None and PIECE_DEFAULT_RANGE gave the scoring-free callers ------------------
@@ -76,18 +117,31 @@ def check_a_rank_word_refuses_present_voices_out_of_order() -> None:
         voice_full(0, (1, 0))
 
 
-def check_the_default_bounds_an_uncovered_voice_by_the_harpsichord_compass() -> None:
-    assert PAIR_DEFAULT.range_of(3, {0: (40, 70)}) == (29, 89)
-    assert PAIR_DEFAULT.range_of(3, None) == (29, 89)
-    assert PAIR_DEFAULT.range_of(0, {0: (40, 70)}) == (40, 70)
+def check_the_default_bounds_an_uncovered_voice_by_the_default_binding_s_compass() -> None:
+    bounded: tuple[int, int] = (40, 70)
+    default: tuple[int, int] = _default_compass()
+    assert default != bounded, "fixture: the caller's range must differ from the default, or the last line is vacuous"
+    assert PAIR_DEFAULT.range_of(3, {0: bounded}) == default
+    assert PAIR_DEFAULT.range_of(3, None) == default
+    assert PAIR_DEFAULT.range_of(0, {0: bounded}) == bounded
 
 
 def check_the_range_check_reads_the_default_range() -> None:
-    """(29, 89) inclusive: F1 and F6 pass, E1 and F#6 are out of range."""
-    inside = _line((29, 29), 0) + _line((89, 89), 1)
-    outside = _line((28, 28), 0) + _line((90, 90), 1)
+    """The default binding's compass, inclusive: its two extremes pass, a semitone beyond either is out of range."""
+    low, high = _default_compass()
+    inside = _line((low, low), 0) + _line((high, high), 1)
+    outside = _line((low - 1, low - 1), 0) + _line((high + 1, high + 1), 1)
     assert not [f for f in _check(notes=inside, metre=_METRE, pairs=PAIR_DEFAULT) if f.kind == "range"]
     assert len([f for f in _check(notes=outside, metre=_METRE, pairs=PAIR_DEFAULT) if f.kind == "range"]) == 4
+
+
+def check_the_default_range_moves_with_the_default_binding(other_default_binding: FormationBinding) -> None:
+    """FALSIFIER (nvoice_parts.md S10.6 item 159): another consort's binding stood in for the default one moves the
+    range PAIR_DEFAULT bounds an uncovered voice by to that binding's compass; a pitch literal would not move."""
+    other: tuple[int, int] = _union_compass(other_default_binding)
+    assert other != _default_compass(), (
+        f"fixture: {_OTHER_CONSORT!r}'s compass {other} must differ from the default binding's, or a literal passes")
+    assert PAIR_DEFAULT.range_of(3, None) == other
 
 
 def check_the_entry_planner_keys_keep_index_orientation_and_rank_names() -> None:

@@ -43,7 +43,12 @@ Instrument      ::= name: STRING
 # brief field are all gone; there is no STYLISTIC leap ceiling either.
 
 Scoring         ::= assignments: { NAT: Instrument }
-                    preferences: { NAT: "high" | "mid" | "low" }
+                    formation: formation | NULL   # the Formation scored from
+                                                  # (driver_scoring.scoring_from_formation); NULL
+                                                  # only for a hand-built test scoring
+                    # preferences RETIRED at the parts core's K12 (nvoice_parts.md S10.6 item
+                    # 157): no reader; the engraving tie-break it served reads the formation's
+                    # body order since K9a.
 
 SubjectZones    ::= kopfmotiv_end: INT
                     fortspinnung_end: INT

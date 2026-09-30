@@ -172,7 +172,7 @@ def check_a_degree_bach_never_applied_is_never_applied() -> None:
 
 def _grid(secondaries: dict[int, tuple[str, str]]) -> HarmonicGrid:
     """Two bars in C: vi then ii, the textbook place for V/ii."""
-    spec = FigurationSpec(start_bar=1, bars=2, from_key="C", lead_voice=0, progression=(6, 2))
+    spec = FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(6, 2))
     return plan_harmonic_grid(key_journey=[(1, "C")], cadences=[], entries=[], episodes=[], total_bars=2,
                               metre=(4, 4), figurations=[spec], secondaries=secondaries)
 

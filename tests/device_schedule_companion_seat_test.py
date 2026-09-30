@@ -14,7 +14,7 @@ _COMPANION = GestureCell(intervals=(-1, -1, -1), durations=(1, 1, 1, 1))
 
 def _span(start: int, bars: int) -> FigurationSpec:
     return FigurationSpec(
-        start_bar=start, bars=bars, from_key="C", lead_voice=0,
+        start_bar=start, bars=bars, from_key="C",
         progression=tuple(range(start, start + bars)), spun_cell=_HEAD,
         lead_part=0, spun_develop="descend")
 

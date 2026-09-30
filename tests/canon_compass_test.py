@@ -19,8 +19,7 @@ _HARPSICHORD_ANCHOR = 75            # tessitura_high 84, less the anchor drop
 def _keyboard_brief(voice_count: int = 3):
     """A keyboard canon's brief: the engine canons name `consort: harpsichord3` (formation keyboard_3_rh); a
     two-voice canon may name none and compose on the default binding."""
-    return SimpleNamespace(instrumentation=None, consort="harpsichord3" if voice_count == 3 else None,
-                           voice_count=voice_count)
+    return SimpleNamespace(consort="harpsichord3" if voice_count == 3 else None, voice_count=voice_count)
 
 
 def _map(*, level: int, inversion: bool = False, axis: int = 1, delay: int = 0):
@@ -63,11 +62,11 @@ def check_keyboard_compass_matches_the_render_gate():
 
 
 def check_keyboard_consort_reads_the_same_keyboard_as_the_default():
-    # the engine canons name `consort: harpsichord3`: the brief carries no instrumentation, so the
+    # the engine canons name `consort: harpsichord3`: the binding seats no single-line player, so the
     # compass resolves through the consort's formation binding. It must land on the same harpsichord as
     # the no-consort default binding -- otherwise the draw would gate in one keyboard and the render in
     # another.
-    consort = SimpleNamespace(instrumentation=None, consort="harpsichord", voice_count=2)
+    consort = SimpleNamespace(consort="harpsichord", voice_count=2)
     assert notional_compass(brief=consort) == notional_compass(brief=_keyboard_brief(voice_count=2))
     assert set(notional_compass(brief=_keyboard_brief()).values()) == {_HARPSICHORD_COMPASS}
     spec = _spec(_map(level=2, delay=2), _map(level=0))
@@ -78,14 +77,13 @@ def check_a_consort_less_canon_of_three_voices_is_refused():
     # REJECT: the default binding is two parts; a three-voice canon names its keyboard consort.
     import pytest
     with pytest.raises(AssertionError, match="name a consort with 3 parts"):
-        notional_compass(brief=SimpleNamespace(instrumentation=None, consort=None, voice_count=3))
+        notional_compass(brief=SimpleNamespace(consort=None, voice_count=3))
 
 
 def check_consort_seats_each_voice_in_its_own_instrument():
     # a distinct-body duo: voice 0 the alto recorder, voice 1 the bass recorder -- offset registers,
     # so the two canon voices keep their own bands.
-    c = notional_compass(brief=SimpleNamespace(instrumentation=("recorder_alto", "recorder_bass"),
-                                               consort="recorder_duo", voice_count=2))
+    c = notional_compass(brief=SimpleNamespace(consort="recorder_duo", voice_count=2))
     assert set(c) == {0, 1}
     assert c[0][0] > c[1][0] and c[0][1] > c[1][1], (
         f"the alto {c[0]} must sit above the bass recorder {c[1]}")
@@ -94,7 +92,7 @@ def check_consort_seats_each_voice_in_its_own_instrument():
 def check_consort_compass_matches_the_render_gate():
     from common.testing.scoring_builders import a_lines_scoring
     instr = ("violin", "cello")
-    c = notional_compass(brief=SimpleNamespace(instrumentation=instr, consort="violin_cello", voice_count=2))
+    c = notional_compass(brief=SimpleNamespace(consort="violin_cello", voice_count=2))
     assert c == a_lines_scoring(stems=instr).voice_compass()
 
 
@@ -138,7 +136,7 @@ def check_inverted_map_seats_by_its_mirror_about_the_axis():
 def check_consort_centres_are_the_bands_own_centres():
     # unchanged for a distinct-body consort: each voice is drawn to the middle of its own
     # instrument, which is what seated the Stage-3 interval canons on violin/cello.
-    brief = SimpleNamespace(instrumentation=("violin", "cello"), consort="violin_cello", voice_count=2)
+    brief = SimpleNamespace(consort="violin_cello", voice_count=2)
     compass = notional_compass(brief=brief)
     centres = seat_centres(brief=brief, spec=_spec(_map(level=2, delay=2), _map(level=0)))
     assert centres == {v: (compass[v][0] + compass[v][1]) // 2 for v in (0, 1)}, centres

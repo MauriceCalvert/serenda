@@ -363,7 +363,6 @@ def resolve(
         draw_chord_quality=_resolve_draw_chord_quality(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
-        instrumentation=instrument.instrumentation,
         consort=instrument.consort,
         title=brief.get("title", merged.get("title")),
         lead_strategy=genre.lead_strategy,

@@ -44,7 +44,6 @@ def _scoring(
             0: _inst(name="rh", lo=53, hi=89, tessitura=tessitura),
             1: _inst(name="lh", lo=29, hi=65, tessitura=None, floor=floor),
         },
-        preferences={0: "high", 1: "low"},
     ), formation="duo_2")
 
 
@@ -243,7 +242,6 @@ def check_register_apex_is_per_voice_over_three_instruments() -> None:
             1: _inst(name="mid", lo=53, hi=76, tessitura=None),
             2: _inst(name="bassoon", lo=34, hi=69, tessitura=None),
         },
-        preferences={0: "high", 1: "mid", 2: "low"},
     )
     arc = plan_arc(total_bars=16, curve_name="arch", scoring=scoring)
     assert set(arc.register_apex) == {0, 1, 2}

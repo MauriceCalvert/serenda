@@ -17,8 +17,6 @@ line, the chromatic panels) keep ``carrier_timeline``: each span's figure rides 
 formation's FIRST part where it names none (handed in by the caller) -- and none of them names one. Both
 build the same ``(lo, hi, leader)`` timeline the entry reader produces, so section 4.3's ride is built from
 one shape whichever record the plan carries.
-``lead_voice`` on the spec is NOT that record -- it is the figuring upper voice and
-is pinned to 0 on every device-schedule span.
 
 A timeline must be TOTAL and gapless (section 4.2), so a bar no span or turn covers -- the appended
 final cadence, an anacrusis -- holds the leader before it, and a gap before the first takes the

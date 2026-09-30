@@ -1,5 +1,15 @@
 # Voice-Layout Unify — canonical `VoiceLayout` + one inner-fill core
 
+> **SUPERSEDED at the N-voice parts core's K12 (`nvoice_parts.md` §10.6 items 154-158).**
+> `src/common/voice_layout.py` is DELETED, with `Scoring.preferences` (the `dense` rank preferences it
+> fed) and `FigurationSpec.lead_voice`. Every reader was converted to part reads first, identical on
+> every shipped formation: the formation's `first_in_order()` / `foundation()` (the template close reads
+> `CadenceSpec.octaves` in the planner's insertion order; the mix carrier and `melody_skeleton`, which was
+> converted, not deleted, read the formation), or `scoring.assignments` in part order. No `VoiceLayout`
+> API is left. `PairScope.names` KEEPS its rank WORDS (soprano / alto / tenor / bass) through
+> `annotation.vocab.voice_full(voice, present)` over the present parts' ascending tuple. The notes below
+> and the body are the record.
+
 > **Anchors moved or deleted since (corrected 2026-09-15).** `src/common/voice_layout.py` is live.
 > `SpanRoles`/`span_roles` moved with `figuration_span_frame.py` to `src/register/span_frame.py:35/54`
 > (`54ef4c38`; retired at K5 of the parts core, below). The one fill loop is GONE: `src/figuration/inner_fill_core.py`, its test and

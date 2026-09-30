@@ -81,8 +81,8 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
     every metre of it, for every seed tried."""
     _brief, genre = resolve_genre_point(genres_dir=GENRES_DIR, brief={"genre": genre_file.stem})
     merged: dict = genre.merged
-    # The genre's own instrument, through the driver's one scoring authority -- a consort, an
-    # instrumentation, or the keyboard default -- in the close order the draw is asked with
+    # The genre's own instrument, through the driver's one scoring authority -- a consort or the
+    # default binding -- in the close order the draw is asked with
     # (`FinalCadenceRequest.compasses`, the parts core's K6). It depends on the genre alone (not the
     # affect, mode, metre or seed), so it is resolved once and reused across the sweep below (#0481).
     compasses: tuple[tuple[int, int], ...] = close_compasses(

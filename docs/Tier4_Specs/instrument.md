@@ -1,5 +1,12 @@
 # Spec: instrument.py
 
+> **SUPERSEDED -- a record, not a live spec (noted 2026-09-30, the N-voice parts core's K12b).** No `src/instrument.py`,
+> `InstrumentLib`, `validate_scoring`, `pitch_in_range` or `concert_to_written` exists in `src/` (outside the
+> unrelated `src/vendor/`), `tools/` or `tests/`. The live path: `playability.playability_schema_loader.load_instrument_data` reads
+> `data/instruments/<stem>.yaml`; `driver_capability.part_instrument` builds each part's `common.domain.Instrument`
+> (range, tessitura, capability) from its binding row; `driver_scoring.scoring_from_formation` assembles the
+> `Scoring` from a formation binding (docs/Tier3_Design/nvoice_parts.md S2.1). The text below is kept as the record.
+
 **Responsibility:** Load instruments from YAML, provide range-checking and
 transposition utilities. No musical decisions.
 
@@ -66,8 +73,9 @@ Returns `concert_pitch + instrument.transposition`.
 
 Raises `ValueError` if:
 - `scoring.assignments` does not contain exactly keys `{0, …, voice_count-1}`
-- `scoring.preferences` does not contain exactly the same keys
-- any preference value not in `{"high", "mid", "low"}`
+
+(`Scoring.preferences` and its `{"high", "mid", "low"}` check were deleted at the N-voice parts
+core's K12, `nvoice_parts.md` §10.6 item 157.)
 
 ---
 
@@ -109,9 +117,7 @@ For any non-transposing instrument, assert
 ### `test_validate_scoring_wrong_count`
 Assert `validate_scoring` raises `ValueError` when a voice index is missing.
 
-### `test_validate_scoring_bad_preference`
-Assert `validate_scoring` raises `ValueError` for a preference not in
-the three permitted strings.
+(`test_validate_scoring_bad_preference` went with `Scoring.preferences` at the parts core's K12.)
 
 ### `test_get_unknown_raises`
 Assert `InstrumentLib.get("nonexistent")` raises `KeyError`.

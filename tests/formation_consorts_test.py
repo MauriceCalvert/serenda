@@ -123,7 +123,7 @@ def _no_consort_brief() -> object:
     """A roster brief moved onto the default binding (no consort, two parts)."""
     brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                     brief={"genre": a_composable_genre(), "home_key": "C", "seed": 1})
-    return dataclasses.replace(brief, consort=None, instrumentation=None, voice_count=2)
+    return dataclasses.replace(brief, consort=None, voice_count=2)
 
 
 def check_the_no_consort_path_humanises_through_the_default_rows(monkeypatch: pytest.MonkeyPatch) -> None:

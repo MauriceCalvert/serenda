@@ -32,7 +32,7 @@ _CELL = GestureCell(intervals=(2, 2, -2, -2), durations=(_Q,) * 5)
 
 
 def _fig(**over):
-    base = dict(start_bar=1, bars=4, from_key="C", lead_voice=0, progression=(1, 4, 5, 1),
+    base = dict(start_bar=1, bars=4, from_key="C", progression=(1, 4, 5, 1),
                 spun_cell=_CELL)
     base.update(over)
     return FigurationSpec(**base)

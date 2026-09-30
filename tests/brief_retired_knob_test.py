@@ -2,11 +2,12 @@
 
 `figure_trading`, `harmonic_shape` and `da_capo` were deleted with the Forms that read them,
 `bass_idiom` with the spun_thread renderer, `name` was retired because nothing read it (#0380), and
-`codetta` because nothing read it after 128812bf (#0375). A genre file or brief that still sets one must
-be REFUSED with the reason, never silently ignored (L021) -- the treatment the retired
+`codetta` because nothing read it after 128812bf (#0375); `instrumentation` joined them when the parts
+core's K12 deleted its brief field (nvoice_parts.md S10.6 item 158). A genre file or brief that still sets
+one must be REFUSED with the reason, never silently ignored (L021) -- the treatment the retired
 `composition_model:` field already gets. Rejects per E007: each knob from a brief, one from a genre
-FILE, `name:` and `codetta:` from a genre FILE, and the reason in the message; plus the control that
-keeps the refusal off every shipped genre.
+FILE, `name:` and `codetta:` from a genre FILE, `instrumentation` from a brief even null, and the reason
+in the message; plus the control that keeps the refusal off every shipped genre.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from brief.brief_resolver_genre import _RETIRED_KNOBS, _load_and_overlay
+from tests.genre_fixture import a_composable_genre
 
 _GENRES: Path = Path("data/genres")
 
@@ -31,6 +33,16 @@ class CheckRetiredKnobs:
         (cello_prelude_passage.md S5.5). A brief still carrying it is refused with that reason."""
         with pytest.raises(AssertionError, match="passage engine holds each passage's figure by its own records"):
             _load_and_overlay(genres_dir=_GENRES, brief={"genre": "cello_prelude", "figure_hold_windows": 6})
+
+    def check_instrumentation_is_refused_even_null(self) -> None:
+        """REJECT x2 (item 158): the retired `instrumentation:` key is refused by PRESENCE -- a `.brief` a
+        consort-less compose wrote before K12 carries `instrumentation: null` -- and as a list, naming the key and
+        its successor, `consort:`."""
+        for value in (None, ["recorder_alto", "viol_bass"]):
+            with pytest.raises(AssertionError, match="name the players with") as refused:
+                _load_and_overlay(genres_dir=_GENRES,
+                                  brief={"genre": a_composable_genre(), "instrumentation": value})
+            assert "['instrumentation']" in str(refused.value), str(refused.value)
 
     def check_a_retired_knob_in_a_genre_FILE_is_refused(self, tmp_path: Path) -> None:
         """REJECT: the same key written into a genre YAML, not a brief, is refused the same way."""

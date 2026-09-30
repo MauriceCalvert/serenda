@@ -44,7 +44,6 @@ def harpsichord4_scoring() -> Scoring:
         )
     return formed(Scoring(
         assignments={v: inst(f"hpsd{v}") for v in range(4)},
-        preferences={0: "high", 1: "mid", 2: "mid", 3: "low"},
     ), formation="keyboard_4_rh")
 
 
@@ -77,7 +76,7 @@ def melody_led_variant(*, bars: int) -> GaitVariant:
 def melody_led_spec(*, bars: int, plan: AriosoPlan) -> FigurationSpec:
     """A one-span melody-led body over the whole piece (the arioso/siciliano shape)."""
     return FigurationSpec(
-        start_bar=1, bars=bars, from_key="Am", lead_voice=0, progression=(1,) * bars,
+        start_bar=1, bars=bars, from_key="Am", progression=(1,) * bars,
         gait_variant=melody_led_variant(bars=bars), arioso_plan=plan,
     )
 

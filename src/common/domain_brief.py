@@ -101,17 +101,6 @@ class ResolvedBrief:
     # defaults to GROUND_DEGREES. The canon Forms read it -- its length is the canon distance
     # (canon_model, canon_engine_model, canon_draw); every other Form ignores it.
     ground_degrees:         tuple[int, ...] = GROUND_DEGREES
-    # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
-    # instrument file name per voice, e.g.
-    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). Filled ONLY from a consort
-    # with a single-line player (the authored `instrumentation:` key is refused, K1,
-    # nvoice_parts.md S9.5; K12 deletes this field). None = an all-keyboard consort or no
-    # consort (the default binding); len equals voice_count when present. It is the
-    # binding's instrument STEMS: a voice bound to one keyboard hand names the keyboard, and
-    # its hand lives only on the formation binding -- so a reader that needs compasses
-    # scores the binding (scoring_from_formation), never these stems
-    # (docs/Tier3_Design/consort_hand_binding.md).
-    instrumentation:                 tuple[str, ...] | None = None
     # The consort (render_mix spec section 2): a named data/consorts/<name>.yaml
     # that names a formation, binds an instrument to each part AND carries the render mix
     # (profile / mix / pan / send / balance). The loader splits it: the FormationBinding
