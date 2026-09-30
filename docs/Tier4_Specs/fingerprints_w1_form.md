@@ -1208,6 +1208,10 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
     The grid gives an entry's overhang no chord of its own. Cure: plan the overhang span under the entry's closing
     harmony and start the V/V where the episode opens -- harmonic-planner work that moves every piece whose stretto
     hands the prep an overhang.
+- **His ear, 2026-09-30: D/37 APPROVED again with the entry-seam changes.** Rendered from master `d130254e9`
+  (`d:\downloads\serenda\duetto_D_37\`; 47 bars, 792 notes, 0 errors): bar 24 now steps B4 into the countersubject's
+  C5, bar 42 keeps its exchange (= master before the law), bar 16 is the recorded trade. His word, in chat:
+  *"D/37 approved"*. The piece he approved on 2026-09-29 is superseded by this one as the taste baseline.
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 
