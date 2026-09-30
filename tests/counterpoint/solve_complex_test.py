@@ -143,7 +143,8 @@ def check_every_countersubject_closes_with_its_subject() -> None:
     """THE CLOSE (2026-09-30): each solved CS1 strikes its last note with the subject's last note, holds it to
     the end, and the two final notes are two different notes of the home chord or IV (law_close)."""
     _subject, frozen = _frozen_subject()
-    solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen, rng=random.Random(7), limit=8)
+    solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen, rng=random.Random(7), limit=8,
+                                  restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert solved, "the frozen-subject solve produced no feasible pair in 8 plain draws"
     for s in solved:
         assert s.voices[1].durations[-1] == frozen.durations[-1], "CS1 does not close with its subject"

@@ -211,7 +211,7 @@ def check_a_cs1_that_does_not_close_is_refused() -> None:
     layering CS2 on it cannot close the triple, so it is refused naming the re-sweep."""
     with pytest.raises(AssertionError, match="does not close with its subject"):
         solve_layered(frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1_UNCLOSED,
-                      distances=(7, 7), rng=random.Random(1000), limit=1)
+                      distances=(7, 7), rng=random.Random(1000), limit=1, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
 
 
 def check_every_cs2_closes_with_the_subject_on_a_complete_triad() -> None:
@@ -219,7 +219,7 @@ def check_every_cs2_closes_with_the_subject_on_a_complete_triad() -> None:
     notes are the home chord or IV, complete (law_close)."""
     solved = solve_layered(
         frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=10,
+        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
     )
     assert solved, "the layered solve found no closing triple in 10 draws"
     for s in solved:
