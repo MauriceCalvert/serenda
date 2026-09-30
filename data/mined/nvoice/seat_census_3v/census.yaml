@@ -14479,8 +14479,8 @@ inputs:
   - 89
   hand_span: 12
   hand_span_source: the operator's R8(b) ruling (sec 9), not a measurement and not harpsichord.yaml's own span of 10; stated once, in production,
-    as common.constants_texture.R8_HAND_SPAN, and read through playability.playability_inner_seat.inner_seat_reach -- the reach the plan's A4
-    row reads, and the finals census's span too
+    as common.constants_texture.R8_HAND_SPAN, and read through playability.playability_body_reach.body_reach -- the reach the plan's A4 row reads,
+    and the finals census's span too
   pedal_degree: 5
   keys: 24
   leash: 7
@@ -14521,7 +14521,7 @@ restaged: '2026-09-17 verifier-defect re-stage: the prediction''s hard_stop now 
 
   2026-09-25 S2.2 re-stage on the live corpus, no censused value moved. The frame is the PROMOTED artefact, data/mined/preludes_3v/register_frame.yaml
   (re-mined on this corpus, every value identical by catalogue triple), read through production''s planner.register_frame_load, into which the
-  S0 reader retired; the ruled hand span has its production home, common.constants_texture.R8_HAND_SPAN, read through playability.playability_inner_seat.inner_seat_reach
+  S0 reader retired; the ruled hand span has its production home, common.constants_texture.R8_HAND_SPAN, read through playability.playability_body_reach.body_reach.inner_seat_reach
   (the reach the plan''s A4 row reads), which the census''s hand_reach retired into (`inputs.hand_span_source` says so); the +-7 leash rule is
   one helper, `leashed_seats`. What moved, all text: `inputs.frame`, `inputs.hand_span_source`, the R7 caveat (R7 is ruled, no longer owed), the
   continuity caveat''s `support_octave` (its S1.0 C10 promotion, first re-staged here), this note, and the corpus stamps.'
