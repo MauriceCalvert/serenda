@@ -68,6 +68,11 @@ tool's IO outside it, and every population and caveat is stated in the artefact 
   / free each voice quotes at an exact directed-interval match, whether the two voices
   mirror rhythmically, and whether one HOLDS while the other attacks (the release texture,
   with the bass's own step out of each held beat).
+- `entry_seam_read.py` — how Bach's voices cross an ENTRY SEAM, the join where a corpus episode
+  row ends and an entry row begins: each voice's move from its last note into the entry, classed
+  by the entry-seam law's own classifier (`counterpoint.entry_seam_law.join_move`), and the pairs
+  attacking together at the join judged for parallel perfects (the IO shell is
+  `tools/mine_entry_seam.py`; fingerprints W1 S4.7c).
 - `panel_layout.py` — where Bach puts a development's sequences against its HELD key areas
   (fingerprints W1's layout settle, LS1 facts 1-3; the IO shell is
   `tools/mine_panel_layout.py`). A held arrival is the onset of a `MODULATE_MIN_BARS`+ area

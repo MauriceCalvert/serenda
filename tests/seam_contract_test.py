@@ -1,7 +1,9 @@
 """Tests for the N6 seam contract (#0008, OD-E): the D013 pair
-predicate, the episode end-side vetoes, the #0017 start-side veto,
-the driver's seam-vertical extraction, and the entry gate's
-context-aware fault counting."""
+predicate, the free tail's end-side veto (`_seam_safe_final_pl`), the #0017
+start-side veto, the driver's seam-vertical extraction, and the entry gate's
+context-aware fault counting. The last repetition's end side is the entry-seam
+law's since fingerprints W1 S4.7c (`entry_seam_law_test.py`); the follower
+end-seam knot it replaced is deleted."""
 
 from collections import Counter
 from fractions import Fraction
@@ -26,7 +28,6 @@ from driver import _first_vertical_within, _last_vertical_before
 from episode.episode_renderer import (
     StartSeam,
     _decouple_locked_knots,
-    _end_seam_follower_knots,
     _seam_safe_final_pl,
 )
 from episode.episode_solver import EpisodeKnot
@@ -109,36 +110,6 @@ def check_seam_safe_final_pl_none_when_bounds_pin_the_parallel() -> None:
         root_pc=0, scale=MAJOR_SCALE_ST,
     )
     assert safe is None
-
-
-def check_end_seam_follower_knot_moves_only_when_vetoed() -> None:
-    knots: list[EpisodeKnot] = [
-        EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
-        EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
-    ]
-    common = dict(
-        leader_final_midi=76,
-        next_leader_midi=77,
-        lower_opening=1,
-        follower_base_pos=C4_BASE_POS,
-        pl_low=-7, pl_high=7,
-        harmonic_grid=_c_slot(end=Fraction(2)),
-        frame_key="C",
-        bar_length=Fraction(1),
-    )
-    # E4 under E5 into F4/F5: octaves in parallel; the knot must move.
-    moved: list[EpisodeKnot] = _end_seam_follower_knots(
-        f_knots=knots, next_follower_midi=65, **common,
-    )
-    assert moved[-1].pitch_level != 2
-    assert not is_parallel_perfect_pair(
-        a1=76, b1=_midi(moved[-1].pitch_level), a2=77, b2=65,
-    )
-    # A next stamp opening a sixth apart completes nothing: untouched.
-    clean: list[EpisodeKnot] = _end_seam_follower_knots(
-        f_knots=knots, next_follower_midi=68, **common,
-    )
-    assert clean[-1].pitch_level == 2
 
 
 # ---------------------------------------------------------------------------

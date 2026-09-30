@@ -24,6 +24,7 @@ from common.domain import (
     Scoring,
 )
 from checker.pair_scope import episode_scope
+from counterpoint.entry_seam_law import StampOpening
 from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
 from episode.solver_types import SolverConfig
@@ -42,7 +43,6 @@ from episode.render_knots import (  # noqa: F401
     _uncrossed_span_knots,
 )
 from episode.render_seams import (  # noqa: F401
-    _end_seam_follower_knots,
     _seam_safe_final_pl,
 )
 from episode.render_repetition import _render_repetition
@@ -90,6 +90,7 @@ def _build_episode_context(
     next_seam: dict[int, int] | None,
     arrival: dict[int, int],
     departure: dict[int, int],
+    entry_seam: dict[int, StampOpening],
     solver: CounterpointSolver,
 ) -> _EpisodeContext:
     """The episode-invariant context every repetition and the free tail read (M002): the
@@ -117,7 +118,7 @@ def _build_episode_context(
     return _EpisodeContext(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
-        arrival=arrival, departure=departure,
+        arrival=arrival, departure=departure, entry_seam=entry_seam,
         key=key, root_pc=root_pc, mode=mode, scale=scale,
         transforms=load_transforms(), cadence_onset=config.cadence_onset,
         statement_span=_statement_span(skeleton=spec.skeleton, metre=metre),
@@ -139,6 +140,7 @@ def render_episode(
     next_seam: dict[int, int] | None = None,
     arrival: dict[int, int] | None = None,
     departure: dict[int, int] | None = None,
+    entry_seam: dict[int, StampOpening] | None = None,
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
     tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
@@ -161,6 +163,11 @@ def render_episode(
     targets, the last leader tail knot over a pedal, and the last
     follower knot). None disables the corresponding veto.
 
+    entry_seam (fingerprints W1 S4.7c): each voice's opening in the next stamp -- its first two
+    sounded pitches and their key -- that the entry-seam law judges the last repetition's move
+    into when that repetition abuts the stamp (`counterpoint.entry_seam_law`). Empty when no stamp
+    abuts the episode (the bare test call): the law then has nothing to judge.
+
     arrival / departure (bar23_register, voice-indexed MIDI): each voice's own
     last pitch before the episode and first pitch in the next stamp -- the
     endpoints the chord-outlining carrier's register band travels between
@@ -175,6 +182,7 @@ def render_episode(
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
         arrival=arrival if arrival is not None else {},
         departure=departure if departure is not None else {},
+        entry_seam=entry_seam if entry_seam is not None else {},
         solver=solver,
     )
     key: str = ctx.key

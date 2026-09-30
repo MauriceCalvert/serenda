@@ -41,6 +41,7 @@ from driver_spans import (
     planned_pitches_before,
     planned_pitches_within,
     planned_stamp_pitches,
+    stamp_openings,
 )
 from driver_reprise import _faults_to_trace
 
@@ -192,6 +193,12 @@ def _render_episodes(
             arrival=planned_pitches_before(stamped, ep_start),
             departure=(
                 planned_pitches_within(stamped, next_stamp.start, next_stamp.end)
+                if next_stamp is not None else {}
+            ),
+            # Each voice's first two sounded pitches in the next stamp and their key: the arrival
+            # side of the entry-seam law (fingerprints W1 S4.7c), read like the seam verticals.
+            entry_seam=(
+                stamp_openings(all_notes, next_stamp.start, next_stamp.end)
                 if next_stamp is not None else {}
             ),
             tracer=tracer,

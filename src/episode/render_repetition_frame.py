@@ -35,7 +35,6 @@ class _RepFrame:
     follower_voice: int
     rep_onset: Fraction
     is_last_rep: bool
-    has_free_tail: bool
     rep_end: Fraction
     n_notes: int
     is_prep_rep: bool
@@ -96,9 +95,8 @@ def _build_rep_frame(
     follower_voice: int = ctx.pair_other(leader_voice)
     rep_onset: Fraction = ctx.episode_onset + cumulative_offset
     is_last_rep: bool = (r == spec.repetition_count - 1)
-    has_free_tail: bool = spec.target_pitch_level is not None
     rep_end: Fraction = min(
-        ctx.episode_end if is_last_rep and not has_free_tail
+        ctx.episode_end if is_last_rep and spec.target_pitch_level is None
         else rep_onset + ctx.statement_span,
         ctx.episode_end,
     )
@@ -130,7 +128,7 @@ def _build_rep_frame(
         r=r,
         leader_voice=leader_voice, follower_voice=follower_voice,
         rep_onset=rep_onset, is_last_rep=is_last_rep,
-        has_free_tail=has_free_tail, rep_end=rep_end,
+        rep_end=rep_end,
         n_notes=n_notes, is_prep_rep=is_prep_rep,
     )
 

@@ -17,17 +17,20 @@ byte-identical.
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from episode.episode_planner_schedule import carrier_texture
 from episode.render_certified_arpeggio import _certified_arpeggio_output
 from episode.render_certified_exchange import _certified_exchange_output
+from episode.render_entry_seam import abuts_next_stamp, entry_seam_boundary
 from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
 from episode.render_repetition_frame import (  # noqa: F401
     _RepFrame,
+    _RepSlice,
     _build_rep_frame,
     _build_rep_slice,
 )
@@ -101,7 +104,7 @@ def _render_repetition(
     # planner's _fill_schedule keeps this true (whole statements + a directed free
     # tail for any remainder); fail loudly and name it if ever violated. An augment
     # last statement legitimately spans 2x its neighbours.
-    if frame.is_last_rep and not frame.has_free_tail:
+    if frame.is_last_rep and ctx.spec.target_pitch_level is None:
         last_span: Fraction = ctx.statement_span * (
             2 if ctx.spec.transform_schedule[-1].startswith("augment") else 1
         )
@@ -114,6 +117,50 @@ def _render_repetition(
             f"remainder to the directed free tail, never a short last statement."
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
+    carried: _RepetitionOutput | list[CarrierDecline] = _certified_cascade(
+        ctx=ctx, r=r, frame=frame, sl=sl, prev_close=prev_close,
+        prev_exchange_sig=prev_exchange_sig, prior_notes=prior_notes, tracer=tracer)
+    abuts: bool = abuts_next_stamp(ctx=ctx, frame=frame)
+    if abuts and ctx.entry_seam and not isinstance(carried, _RepetitionOutput):
+        # THE ENTRY SEAM CHOOSES; it never degrades (fingerprints W1 S4.7c). The law chose among
+        # every certified carrier's candidates and none hands over lawfully, so the carriers seat
+        # as they would with no stamp to enter (the stamp's opening withheld, the law has nothing
+        # to judge): a rep is never handed to the joint solve for a seam the joint solve's pinned
+        # leader cannot repair either.
+        tracer.trace_decision(
+            f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1} (rep {r}): entry seam -- "
+            f"no certified candidate hands over lawfully into the next stamp; the carriers seat as "
+            f"before (fingerprints W1 S4.7c)")
+        carried = _certified_cascade(
+            ctx=replace(ctx, entry_seam={}), r=r, frame=frame, sl=sl, prev_close=prev_close,
+            prev_exchange_sig=prev_exchange_sig, prior_notes=prior_notes, tracer=tracer)
+    if isinstance(carried, _RepetitionOutput):
+        return carried
+    declines: list[CarrierDecline] = carried
+    # The joint solve's boundary: at a rep abutting the next stamp the entry-seam law, which its
+    # termination prefers (fingerprints W1 S4.7c); else the next rep's opening (#0023).
+    boundary = (entry_seam_boundary(ctx=ctx, frame=frame, sl=sl)
+                or _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl))
+    win = _run_transform_loop(
+        ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
+        figure_history=figure_history, tracer=tracer, declines=tuple(declines),
+    )
+    return _realised(
+        _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
+        tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
+    )
+
+
+def _certified_cascade(
+    *, ctx: _EpisodeContext, r: int, frame: _RepFrame, sl: _RepSlice,
+    prev_close: dict[int, int] | None, prev_exchange_sig: tuple | None,
+    prior_notes: list | None, tracer: Tracer,
+) -> _RepetitionOutput | list[CarrierDecline]:
+    """The certified carriers in their order -- the scheduled interval exchange, the compound and
+    plain arpeggio carriers, the D3 exchange -- returning the first that seats, or every decline in
+    the order tried for the joint loop's refusal to name (D003, #0377). Each carrier's candidates
+    pass the shared seam gate (`render_certified_exchange._clears_seams`), which at a rep abutting the next
+    stamp is where the entry-seam law chooses (fingerprints W1 S4.7c)."""
     # Finding 0314: a two-voice episode states its moving half-bar harmony by DIVISION OF LABOUR --
     # one voice arpeggiates the grid chord (root/third/fifth), the other develops a line, the roles
     # trading each bar (BWV 779 b13-14). This covers a MODULATING episode too (Am->C and the like),
@@ -215,12 +262,4 @@ def _render_repetition(
         # the operator's EAR approved (prize_C_0_236, 2026-08-20): the certified development seats
         # what it can (~49 reps) and its flowing dovetail is kept on its SOUND; a hard rep falls
         # through to the joint solve here. See counterpoint_solver_legal_set.md S19.
-    boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
-    win = _run_transform_loop(
-        ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
-        figure_history=figure_history, tracer=tracer, declines=tuple(declines),
-    )
-    return _realised(
-        _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
-        tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
-    )
+    return declines

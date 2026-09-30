@@ -88,12 +88,18 @@ across either seam:
 - start side: the #0017 follower re-derivation excludes first-knot
   candidates completing a parallel from `prev_seam` (`StartSeam`
   into `_prepare_follower`/`_decouple_locked_knots`);
-- end side (last repetition or free tail, `next_seam` known): the
-  free-tail targets re-snap across the end slot's chord tiers
-  (upper first, lower off the root only as a last resort), the
-  leader's tail knot moves when the lower pitch is a fixed pedal,
-  and otherwise the follower's final knot moves
-  (`_end_seam_follower_knots`/`_seam_safe_final_pl`).
+- end side, free tail (`next_seam` known): the free-tail targets
+  re-snap across the end slot's chord tiers (upper first, lower off
+  the root only as a last resort; `_seam_safe_final_pl`);
+- end side, a last repetition ABUTTING the next stamp (no free tail
+  after it, read by time): the entry-seam law (fingerprints W1
+  §4.7c, `render_entry_seam`, `counterpoint.entry_seam_law`) judges
+  each voice's melody into the stamp and the pair's parallels
+  together -- the certified carriers seat their first lawful
+  candidate, the joint solve's termination prefers a lawful final
+  vertical. The dormant #0008 knot vetoes it replaced there (the
+  leader's tail knot over a pedal, the follower's final knot) are
+  deleted.
 
 **The end seam has a POSITIVE half too (#0435).** The veto above says where the
 tail may not finish; since #0435 the tail is also DIRECTED at where it should:

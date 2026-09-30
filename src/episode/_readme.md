@@ -48,6 +48,14 @@ realised by a constraint solver rather than by a template.
   lines pin hard, so no solve can route around a crossing there (duetto Dm/1030 bar 8).
 - `render_repetition*.py`, `render_rep_reseat.py` — the per-repetition phase: frame, lines,
   transform back-off, seam vetoes, register-continuity reseat, storage.
+- `render_entry_seam.py` — the ENTRY SEAM (fingerprints W1 S4.7c): at a last repetition whose
+  scheduled span reaches the episode's end (`abuts_next_stamp`, read by time), the entry-seam law
+  (`counterpoint.entry_seam_law`) judges the hand-over into the next stamp -- each voice's melody
+  and the pair's parallels together, the #0008 end-side veto folded in. The certified carriers'
+  shared gate (`render_certified_exchange._clears_seams`) admits only a candidate the law admits
+  (`hands_over_lawfully`), the carriers in their order; where none hands over lawfully they seat as
+  before. The joint solve's termination prefers a lawful final vertical (`entry_seam_boundary`, a
+  `PairBoundary` carrying the law).
 - `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
   directed free tail, seam and dominant-pedal handling, window escalation, and emission.
 - `render_refusal.py` — why a rep or a free tail was REJECTED (L030), as data on the refusal:

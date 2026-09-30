@@ -204,7 +204,8 @@ widen-or-throw pattern in `realizer/realize_parallel_filter.py:37+`
   `:131-135`, in `_emit_treatment` for inversion/stretto/fragmentation): gate with
   `find_pair_parallels` and re-seat/re-solve the free counter-voice; **bounded** re-seat
   count, **throw on exhaustion** (no unbounded loop, no silent give-up).
-- **Seams** (`render_seams.py::_end_seam_follower_knots`,
+- **Seams** (`render_seams.py::_end_seam_follower_knots` [deleted 2026-09-30, dormant since #0499: a last
+  repetition's end seam is the entry-seam law's, `fingerprints_w1_form.md` §4.7c],
   `render_free_tail_seam.py::_free_tail_seam_resolve`): **delete** the "left to the
   checker" returns; widen the movable knot through a bounded ladder, else **throw**
   (name metre/bar/register). The fixed-pedal seam that cannot break the pair must throw,

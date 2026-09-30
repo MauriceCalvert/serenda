@@ -91,6 +91,14 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
 - `arpeggiate.py`, `arpeggio_alteration.py` — the chord-outlining arpeggio carrier and the chromatic
   delta its seat gate judges.
 - `stretto_tail.py` — the leader's continuation under a delayed entry (#0500).
+- `entry_seam_law.py` — the ENTRY-SEAM law (fingerprints W1 S4.7c): how an episode may hand its
+  two voices to the stamp after it. A positive law, stated as what is allowed -- each voice by a
+  step, a consonant leap (by its letters, in the arrival's key), a repeat into an opening that then
+  moves, or a dissonant leap the stamp's next note leaves by step; never an augmented second, never a
+  repeat into an opening that repeats its first note; no parallel perfect into the stamp's opening
+  vertical. `join_move` is the classifier the Bach measurement uses too
+  (`tools/mine_entry_seam.py`), so the law and its numbers cannot drift apart. Read by
+  `episode.render_entry_seam`.
 
 ## Outputs
 

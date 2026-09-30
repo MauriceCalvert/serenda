@@ -1,8 +1,9 @@
 """Cross-rep / seam boundary vetoes for the episode renderer (M008 split).
 
 The joint solve must not complete a D013 parallel into a fixed opening it cannot
-see: the next rep's transposed opening, the next span's seam (#0008), or --
-on the start side -- the previous span's closing vertical. These helpers
+see: the next rep's transposed opening, or -- on the start side -- the previous
+span's closing vertical. The END side of the #0008 seam (the last rep into the
+next stamp) is the entry-seam law's (`render_entry_seam`). These helpers
 compute those `PairBoundary` / `StartSeam` contracts. Pure value transforms
 moved verbatim from the original single function, so the music stays
 byte-identical.
@@ -26,26 +27,12 @@ def _cross_rep_boundary(
     frame: _RepFrame,
     sl: _RepSlice,
 ) -> PairBoundary | None:
-    """The fixed opening the final vertical must not parallel into (#0008):
-    the next rep's transposed opening, or -- for the last rep abutting the next
-    span -- the next span's seam. None when neither boundary applies."""
-    spec = ctx.spec
-    leader_voice = frame.leader_voice
-    follower_voice = frame.follower_voice
-    if not frame.is_prep_rep and frame.r < spec.repetition_count - 1:
+    """The fixed opening the final vertical must not parallel into (#0023): the
+    next INTERIOR rep's transposed opening. None for the last rep and a prep rep.
+    The last rep's seam into the next stamp (#0008's end side) is the entry-seam
+    law's (`render_entry_seam`, fingerprints W1 S4.7c), read by time."""
+    if not frame.is_prep_rep and frame.r < ctx.spec.repetition_count - 1:
         return _next_rep_boundary(ctx=ctx, frame=frame, sl=sl)
-    if (
-        frame.is_last_rep and not frame.has_free_tail and ctx.next_seam is not None
-        and not frame.is_prep_rep
-        and leader_voice in ctx.next_seam and follower_voice in ctx.next_seam
-    ):
-        return PairBoundary(
-            next_leader_midi=ctx.next_seam[leader_voice],
-            next_follower_midi=ctx.next_seam[follower_voice],
-            leader_base_pos=sl.leader_base_pos,
-            follower_base_pos=sl.follower_base_pos,
-            root_pc=ctx.root_pc, scale=ctx.scale,
-        )
     return None
 
 

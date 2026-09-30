@@ -1,7 +1,9 @@
 """Seam / boundary and dominant-pedal helpers for the episode renderer.
 
-The end-side seam contract (#0008) keeps an episode's final vertical from
-completing a D013 parallel into the next stamp's opening; the dominant-pedal
+The end-side seam contract (#0008) keeps a free tail's final vertical from
+completing a D013 parallel into the next stamp's opening (`_seam_safe_final_pl`,
+read by `render_free_tail_seam`); a last repetition abutting the stamp is the
+entry-seam law's (`render_entry_seam`, fingerprints W1 S4.7c). The dominant-pedal
 helpers realise a prep-zone span as a held bass (Phase H item 4).
 """
 from __future__ import annotations
@@ -12,24 +14,14 @@ from checker.piece_checker import is_parallel_perfect_pair
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
-    HarmonicSlot,
     Scoring,
 )
 from common.treatment_table import pedal_type
 from episode.episode_planner_octaves import nearest_register_octave
-from episode.episode_solver import (
-    EpisodeKnot,
-    SolverResult,
-)
+from episode.episode_solver import SolverResult
 from episode.render_grids import _snap_pl_to_degree
-from episode.render_knots import _slot_root_third_degrees
 from episode.rhythm_transform import TransformedGrid
-from theory.grid_harmony import (
-    chord_degrees_in_frame,
-    natural_scale_pcs,
-    slot_at,
-)
-from tracer import NULL_TRACER, Tracer
+from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -82,91 +74,6 @@ def _seam_safe_final_pl(
             ):
                 return cand
     return None
-
-
-def _end_seam_chord_tiers(
-    harmonic_grid: HarmonicGrid,
-    onset: Fraction,
-    frame_key: str,
-) -> tuple[frozenset[int], ...]:
-    """Degree tiers for the end-seam veto, mirroring the #0017
-    re-derivation's relaxation: root/third, full chord, any degree."""
-    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
-    return (
-        _slot_root_third_degrees(slot=slot, frame_key=frame_key),
-        chord_degrees_in_frame(slot=slot, frame_key=frame_key),
-        frozenset(range(1, 8)),
-    )
-
-
-def _end_seam_follower_knots(
-    f_knots: list[EpisodeKnot],
-    leader_final_midi: int,
-    next_leader_midi: int,
-    next_follower_midi: int,
-    lower_opening: int,
-    follower_base_pos: int,
-    pl_low: int,
-    pl_high: int,
-    harmonic_grid: HarmonicGrid,
-    frame_key: str,
-    bar_length: Fraction,
-    tracer: Tracer = NULL_TRACER,
-) -> list[EpisodeKnot]:
-    """End-side seam contract for the last repetition's follower
-    (#0008): when the episode's final vertical would complete a D013
-    parallel into the next stamp's opening, the follower's final knot
-    moves to the nearest chord-tone pitch level that breaks the pair
-    (the leader's final is its own knot -- moving one voice suffices).
-    Unresolvable seams are traced and left to the checker (D015)."""
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = (
-        MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    )
-    last: EpisodeKnot = f_knots[-1]
-    final_midi: int = diatonic_pos_to_midi(
-        pos=follower_base_pos + last.pitch_level,
-        root_pc=root_pc, scale=scale,
-    )
-    if not is_parallel_perfect_pair(
-        a1=leader_final_midi, b1=final_midi,
-        a2=next_leader_midi, b2=next_follower_midi,
-    ):
-        return f_knots
-    safe: int | None = _seam_safe_final_pl(
-        base_pl=last.pitch_level,
-        opening_degree=lower_opening,
-        base_pos=follower_base_pos,
-        other_final_midi=leader_final_midi,
-        next_self_midi=next_follower_midi,
-        next_other_midi=next_leader_midi,
-        chord_tiers=_end_seam_chord_tiers(
-            harmonic_grid=harmonic_grid, onset=last.onset,
-            frame_key=frame_key,
-        ),
-        pl_bounds=(pl_low, pl_high),
-        root_pc=root_pc, scale=scale,
-    )
-    bar: int = int(last.onset / bar_length) + 1
-    if safe is None or safe == last.pitch_level:
-        tracer.trace_decision(
-            f"L2e Episode bar {bar}: end-seam veto unresolved -- every "
-            f"candidate completes the parallel; left to the checker "
-            f"(#0008)"
-        )
-        return f_knots
-    out: list[EpisodeKnot] = list(f_knots)
-    out[-1] = EpisodeKnot(
-        onset=last.onset,
-        degree=((lower_opening - 1 + safe) % 7) + 1,
-        pitch_level=safe,
-    )
-    tracer.trace_decision(
-        f"L2e Episode bar {bar}: follower final knot pl "
-        f"{last.pitch_level} -> {safe} vetoes the seam parallel into "
-        f"the next stamp (#0008)"
-    )
-    return out
 
 
 def _prep_runs(harmonic_grid: HarmonicGrid) -> list[tuple[Fraction, Fraction]]:

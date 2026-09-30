@@ -51,6 +51,7 @@ from episode.render_certified_chord import _slot_stated, _states_grid_chords  # 
 from episode.render_certified_context import (
     clears_compass, clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
+from episode.render_entry_seam import hands_over_lawfully
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
@@ -143,7 +144,9 @@ def _clears_seams(
     sl: _RepSlice, prev_close: _Vertical | None,
 ) -> bool:
     """The placed rep completes no parallel into either rep seam, read on the rep's PLANNED pair (its
-    leader and follower: the predicate is symmetric in the two; nvoice_parts.md S10.6 item 127, A31)."""
+    leader and follower: the predicate is symmetric in the two; nvoice_parts.md S10.6 item 127, A31),
+    and, where it abuts the next stamp, hands over into it as the entry-seam law admits
+    (`render_entry_seam.hands_over_lawfully`, fingerprints W1 S4.7c)."""
     lead_v, foll_v = frame.leader_voice, frame.follower_voice
     lead_first, _ = _end_midis(
         open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
@@ -161,7 +164,9 @@ def _clears_seams(
                    frame.follower_voice: boundary.next_follower_midi}
         if _seam_parallel(closing, forward, lead_v, foll_v):
             return False
-    return True
+    # At a rep abutting the next stamp, the entry-seam law chooses (fingerprints W1 S4.7c).
+    return hands_over_lawfully(ctx=ctx, frame=frame, result=result, closing=closing_vertical(
+        result=result, leader_voice=frame.leader_voice, ctx=ctx))
 
 
 def _slice_token(*, frame: _RepFrame, sl: _RepSlice, key: str) -> str:

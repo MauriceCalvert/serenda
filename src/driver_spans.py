@@ -28,6 +28,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.imitative_sounding import entries_sounding
+from counterpoint.entry_seam_law import StampOpening
 
 
 def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
@@ -253,6 +254,22 @@ def planned_pitches_within(
     for voice, onset, pitch in stamped:
         if start <= onset < end:
             out.setdefault(voice, pitch)
+    return out
+
+
+def stamp_openings(notes: list[Note], start: Fraction, end: Fraction) -> dict[int, StampOpening]:
+    """Each voice's OPENING in the stamp [start, end): its first two SOUNDED pitches there and the
+    key its first is spelled in (the note's own `local_key`) -- the arrival side of the entry-seam
+    law (`counterpoint.entry_seam_law`; fingerprints W1 S4.7c), read off the rendered stamp as the
+    #0008 seam verticals are. A voice the stamp does not sound is absent."""
+    out: dict[int, StampOpening] = {}
+    for voice, line in _by_voice_sorted([n for n in notes if start <= n.onset < end]).items():
+        later: list[Note] = [n for n in line if n.onset > line[0].onset]
+        assert line[0].local_key is not None, (
+            f"voice {voice}'s first note in the stamp at {start} carries no local_key; every "
+            f"composed note does (finding 0179), so the stamp's emitter dropped it")
+        out[voice] = StampOpening(first=line[0].pitch, second=later[0].pitch if later else None,
+                                  key=line[0].local_key)
     return out
 
 

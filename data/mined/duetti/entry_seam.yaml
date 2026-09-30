@@ -1,0 +1,73 @@
+# data/mined/duetti/entry_seam.yaml
+# Every ENTRY SEAM of the slice: where a tTheme episode row ends and an entry row
+# begins, each voice's move from its last note into its first note of the entry,
+# classed by counterpoint.entry_seam_law.join_move (the law's own classifier), and
+# the pairs attacking together at the join that move there by parallel perfects.
+# Core: src/analysis/form/entry_seam_read.py; the law: fingerprints_w1_form.md 4.7c.
+# Regenerable:
+#   python tools/mine_entry_seam.py --db <canonical.db> --slice duetti
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-23T20:46:15, inputs@1.1.0@2026-09-23T20:46:15, load@2.0.0@2026-09-23T20:46:15, pin@2.0.0@2026-09-23T20:46:15, quantise@2.0.0@2026-09-23T20:46:15, select@2.0.0@2026-09-23T20:46:15]
+population:
+  slice: duetti
+  works_in_slice: 4
+  measured: 4
+  refused: 0
+  classes: [step, consonant leap, repeat, dissonant leap resolved by step, dissonant leap unresolved, augmented second, repeat into a repeated opening]
+  lawful: [consonant leap, dissonant leap resolved by step, repeat, step]
+caveats:
+  - "The joins are the corpus's own tTheme rows: an episode is the ABSENCE of the head from the whole texture, so a head restatement inside running figuration ends an episode too. `exact` is the stronger population (entry_population's rule)."
+  - "Both pitches of a move are spelled in the tKeyArea key of the arrival's bar, sharp-only (theory.grid_harmony.degree_of_pc), as the engine spells."
+  - "`voices` rows are [rank (0 = top), enters, last, first, second, move]; `pairs` is [parallel, attacking together]. A voice holding across the join does not attack there, so its pair is not judged for parallels."
+  - "`at` is the join's offset in its bar, in whole notes."
+refused: []
+pooled:
+  all: {joins: 38, entering: {step: 26, consonant leap: 7, repeat: 2, dissonant leap resolved by step: 2, augmented second: 2}, other: {step: 21, consonant leap: 12, dissonant leap resolved by step: 2, repeat: 1}, lawful: [73, 75], parallel_pairs: [0, 27]}
+  exact: {joins: 15, entering: {step: 10, repeat: 2, consonant leap: 1, dissonant leap resolved by step: 1}, other: {step: 13, dissonant leap resolved by step: 2}, lawful: [29, 29], parallel_pairs: [0, 14]}
+  exact_sequential: {joins: 4, entering: {step: 3, repeat: 1}, other: {step: 3, dissonant leap resolved by step: 1}, lawful: [8, 8], parallel_pairs: [0, 4]}
+  exact_free: {joins: 11, entering: {step: 7, consonant leap: 1, repeat: 1, dissonant leap resolved by step: 1}, other: {step: 10, dissonant leap resolved by step: 1}, lawful: [21, 21], parallel_pairs: [0, 10]}
+per_work:
+  BWV 802:
+    - {work: BWV 802, bar: 7, at: "0/1", exact: true, sequential: false, voices: [[0, false, 70, 74, 73, dissonant leap resolved by step], [1, true, 49, 47, 49, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 18, at: "0/1", exact: true, sequential: false, voices: [[0, false, 69, 67, 66, step], [1, true, 47, 52, 54, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 19, at: "0/1", exact: true, sequential: false, voices: [[0, true, 64, 64, 66, repeat], [1, false, 57, 55, 54, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 20, at: "0/1", exact: true, sequential: false, voices: [[0, false, 69, 67, 66, step], [1, true, 54, 52, 54, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 21, at: "0/1", exact: true, sequential: false, voices: [[0, true, 66, 64, 66, step], [1, false, 57, 55, 54, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 29, at: "1/16", exact: true, sequential: false, voices: [[0, false, 71, 69, 67, step], [1, true, 43, 45, 47, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 35, at: "1/16", exact: true, sequential: false, voices: [[0, true, 62, 64, 66, step], [1, false, 54, 52, 50, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 46, at: "0/1", exact: true, sequential: true, voices: [[0, true, 70, 71, 73, step], [1, false, 46, 50, 49, dissonant leap resolved by step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 47, at: "0/1", exact: true, sequential: true, voices: [[0, false, 76, 74, 73, step], [1, true, 47, 47, 49, repeat]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 48, at: "0/1", exact: true, sequential: true, voices: [[0, true, 73, 71, 73, step], [1, false, 52, 50, 49, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 49, at: "0/1", exact: true, sequential: false, voices: [[0, false, 76, 74, 73, step], [1, true, 49, 47, 49, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 59, at: "0/1", exact: true, sequential: false, voices: [[0, true, 71, 69, 71, step], [1, false, 47, 48, 50, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 61, at: "0/1", exact: true, sequential: true, voices: [[0, true, 66, 64, 66, step], [1, false, 57, 55, 54, step]], pairs: [0, 1]}
+    - {work: BWV 802, bar: 66, at: "0/1", exact: true, sequential: false, voices: [[0, false, 69, 67, 66, step], [1, true, 63, 52, 54, dissonant leap resolved by step]], pairs: [0, 1]}
+  BWV 803:
+    - {work: BWV 803, bar: 6, at: "1/8", exact: false, sequential: false, voices: [[0, true, 72, 65, 69, consonant leap], [1, false, 53, 53, 52, repeat]], pairs: [0, 0]}
+  BWV 804:
+    - {work: BWV 804, bar: 2, at: "3/4", exact: false, sequential: false, voices: [[0, false, 72, 74, 71, step], [1, true, 48, 47, 52, step]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 4, at: "9/8", exact: false, sequential: false, voices: [[0, true, 74, 73, 74, step], [1, false, 52, 55, 54, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 7, at: "3/16", exact: false, sequential: false, voices: [[0, true, 64, 66, 67, step], [1, false, 55, 43, 42, consonant leap]], pairs: [0, 0]}
+    - {work: BWV 804, bar: 8, at: "9/8", exact: false, sequential: false, voices: [[0, true, 72, 66, 67, dissonant leap resolved by step], [1, false, 45, 48, 47, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 10, at: "9/8", exact: false, sequential: false, voices: [[0, false, 76, 79, 78, consonant leap], [1, true, 50, 49, 50, step]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 14, at: "0/1", exact: false, sequential: true, voices: [[0, true, 64, 61, 62, consonant leap], [1, true, 52, 45, 47, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 15, at: "0/1", exact: false, sequential: true, voices: [[0, true, 62, 59, 60, consonant leap], [1, true, 50, 43, 45, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 15, at: "9/8", exact: false, sequential: true, voices: [[0, false, 69, 78, 71, consonant leap], [1, true, 54, 47, 49, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 18, at: "3/16", exact: false, sequential: true, voices: [[0, false, 79, 71, 67, consonant leap], [1, true, 49, 51, 52, step]], pairs: [0, 0]}
+    - {work: BWV 804, bar: 24, at: "15/16", exact: false, sequential: false, voices: [[0, true, 62, 64, 65, step], [1, false, 50, 48, 47, step]], pairs: [0, 0]}
+    - {work: BWV 804, bar: 26, at: "1/4", exact: false, sequential: false, voices: [[0, true, 72, 71, 72, step], [1, false, 60, 55, 57, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 29, at: "13/16", exact: false, sequential: false, voices: [[0, true, 66, 67, 69, step], [1, false, 59, 47, 48, consonant leap]], pairs: [0, 0]}
+    - {work: BWV 804, bar: 32, at: "11/16", exact: false, sequential: false, voices: [[0, true, 65, 62, 64, augmented second], [1, false, 50, 47, 48, consonant leap]], pairs: [0, 1]}
+    - {work: BWV 804, bar: 34, at: "1/16", exact: false, sequential: false, voices: [[0, true, 69, 67, 69, step], [1, false, 54, 52, 50, step]], pairs: [0, 0]}
+    - {work: BWV 804, bar: 37, at: "15/16", exact: false, sequential: false, voices: [[0, false, 64, 67, 66, consonant leap], [1, true, 52, 54, 55, step]], pairs: [0, 0]}
+  BWV 805:
+    - {work: BWV 805, bar: 9, at: "1/2", exact: true, sequential: false, voices: [[1, false, 57, 56, 57, step]], pairs: [0, 0]}
+    - {work: BWV 805, bar: 24, at: "5/8", exact: false, sequential: true, voices: [[0, false, 72, 74, 72, step], [1, true, 50, 52, 53, step]], pairs: [0, 1]}
+    - {work: BWV 805, bar: 52, at: "5/8", exact: false, sequential: false, voices: [[0, true, 71, 72, 74, step], [1, false, 57, 59, 57, step]], pairs: [0, 1]}
+    - {work: BWV 805, bar: 56, at: "5/8", exact: false, sequential: false, voices: [[0, true, 69, 71, 72, step], [1, false, 55, 57, 55, step]], pairs: [0, 1]}
+    - {work: BWV 805, bar: 81, at: "5/8", exact: false, sequential: false, voices: [[0, true, 76, 77, 79, step], [1, false, 62, 64, 62, step]], pairs: [0, 1]}
+    - {work: BWV 805, bar: 85, at: "7/8", exact: false, sequential: true, voices: [[0, false, 71, 72, 67, step], [1, true, 65, 62, 64, augmented second]], pairs: [0, 0]}
+    - {work: BWV 805, bar: 103, at: "2/3", exact: false, sequential: false, voices: [[0, true, 81, 80, 81, step], [1, false, 52, 59, 62, consonant leap]], pairs: [0, 0]}
+    - {work: BWV 805, bar: 107, at: "37/48", exact: false, sequential: false, voices: [[0, true, 72, 71, 72, step], [1, false, 40, 45, null, consonant leap]], pairs: [0, 0]}

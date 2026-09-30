@@ -10,6 +10,7 @@ functions (the same source of truth the single-voice reference uses).
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
@@ -154,20 +155,34 @@ class PairVoiceInput:
 
 @dataclass(frozen=True)
 class PairBoundary:
-    """The next repetition's pinned opening vertical, for the cross-rep
-    boundary veto (#0023, prevention at source). The joint solve rejects a
-    final vertical whose realised motion into this opening forms a parallel
-    perfect -- the per-rep solve's one blind spot, since rep N+1's opening is
-    fixed and outside rep N's grid. The follower's soft last knot guarantees a
-    non-paralleling final vertical exists. MIDI is computed via the same
-    (base_pos + pl) realisation the renderer uses, so the check sees the
-    pitches that will actually sound."""
-    next_leader_midi: int
-    next_follower_midi: int
+    """What the joint solve's final vertical must not move badly into, for the
+    boundary veto (#0023, prevention at source) -- the per-rep solve's one blind
+    spot, since what follows is fixed and outside rep N's grid. ONE of two:
+
+    - the next repetition's pinned opening (`next_leader_midi`, `next_follower_midi`):
+      the solve rejects a final vertical whose realised motion into it forms a
+      parallel perfect. The follower's soft last knot guarantees a non-paralleling
+      final vertical exists.
+    - the ENTRY SEAM (`seam`, fingerprints W1 S4.7c): at a last repetition abutting the
+      next stamp, the entry-seam law as a predicate on the (leader, follower) last notes,
+      each its (natural MIDI, onset) -- `episode.render_entry_seam.entry_seam_rule`, which
+      carries the #0008 parallel veto and the melody into the stamp together.
+
+    MIDI is computed via the same (base_pos + pl) realisation the renderer uses, so
+    the check sees the pitches that will actually sound."""
     leader_base_pos: int
     follower_base_pos: int
     root_pc: int
     scale: tuple[int, ...]
+    next_leader_midi: int | None = None
+    next_follower_midi: int | None = None
+    seam: Callable[[tuple[int, Fraction], tuple[int, Fraction]], bool] | None = None
+
+    def __post_init__(self) -> None:
+        opening: bool = self.next_leader_midi is not None and self.next_follower_midi is not None
+        assert opening != (self.seam is not None), (
+            "a PairBoundary is EITHER the next repetition's opening (both next_*_midi) OR the "
+            "entry-seam law (seam), never both and never neither")
 
 
 def solve_episode_pair(
@@ -780,6 +795,8 @@ def solve_episode_pair(
             pos=boundary.follower_base_pos + st[3],
             root_pc=boundary.root_pc, scale=boundary.scale,
         )
+        if boundary.seam is not None:
+            return boundary.seam((last_l, l_grid_pos[-1].onset), (last_f, f_grid_pos[-1].onset))
         return not is_parallel_perfect_pair(
             a1=last_l, b1=last_f,
             a2=boundary.next_leader_midi, b2=boundary.next_follower_midi,

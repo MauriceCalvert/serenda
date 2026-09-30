@@ -912,7 +912,7 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   note in 13 tonal rows (24 before) and a transport-made augmented or diminished interval in 50 (53 before). Two ways
   to close them were built in simulation and set aside: spelling the note as the home key's own fourth (keeps the 3rd
   a 3rd, but amends #0436's ruled exactness for rows no listener has named) and trying the fourth, then the fifth (a
-  fallback, forbidden). **At 24-25** [a first build STOPPED 2026-09-29, *The 24-25 seam* below; still open]**:** the
+  fallback, forbidden). **At 24-25** [a first build STOPPED 2026-09-29, *The 24-25 seam* below; BUILT 2026-09-30 as one law, *The entry seam* below]**:** the
   F#5-C5 tritone there is a different root -- the episode of bars 23-24 has no free tail, so its last certified
   arpeggio ends on the figure's top (F#5) rather than walking into the countersubject's opening C5 (#0435 directs only
   a free tail at the next entry's first pitch).
@@ -992,7 +992,8 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   second never. First measure Bach's own episode-to-entry junctions in the inventions and duetti (the interval each
   entering voice takes, and the exceptions) so the law is the corpus's, then predict with the same probe which
   repetitions change and which fall through to the joint path (whose seam this law does not reach), and confirm with
-  one screen in major AND minor. D/37 bars 24-25 stay as approved until then.
+  one screen in major AND minor. D/37 bars 24-25 stay as approved until then. [Measured and built 2026-09-30: *The
+  entry seam* below.]
 - **Found and recorded, not changed: the #0008 end-seam contract is dormant.** `_RepFrame.has_free_tail` is the PLAN's
   flag, and #0499 set it on every planned episode, so every "last repetition, no free tail" branch -- the D013 parallel
   veto against the next stamp's opening (`render_repetition_boundary._cross_rep_boundary`), the follower's end-seam
@@ -1003,7 +1004,178 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   seam redesign"*.** The dormant parallel veto is NOT re-enabled on its own: it becomes part of ONE entry-seam rule,
   measured on Bach, which is the next seam work (*The next attempt's design* above) -- the parallels into the next
   stamp and the melody into it, judged together at the last repetition of an exactly-filled episode. That rule reads
-  the time itself, as the stopped build did, rather than this flag.
+  the time itself, as the stopped build did, rather than this flag. BUILT 2026-09-30 (*The entry seam* below).
+- **The entry seam: ONE law, measured on Bach, built (2026-09-30, lane `s/entry-seam`).** *The next attempt's design*
+  above, with #0008 folded in as ruled. Measurement, law and prediction were written here before the confirming screen.
+
+  *Measured* (`tools/mine_entry_seam.py`, core `analysis/form/entry_seam_read.py`, written to
+  `data/mined/{inventions,duetti,sinfonias}/entry_seam.yaml`). At every join where a corpus `tTheme` episode row ends and
+  an entry row begins: each voice's move from its last note before the join into its first note of the entry, classed
+  by the LAW'S OWN classifier (`counterpoint.entry_seam_law.join_move`, so the measurement tests the law as written),
+  both pitches spelled sharp-only in the arrival bar's `tKeyArea` key; and every pair that attacks together at the join,
+  judged for parallel perfects (a voice holding across the join makes the next vertical oblique). Two populations,
+  `analysis.form.entry_population`'s: `exact` (head, answer, ritornello, exact subject restatement) and `all` (plus the
+  contour restatements).
+
+  | population | joins | moves lawful | step | consonant leap | repeat | dissonant leap left by step | parallel perfects |
+  |---|---|---|---|---|---|---|---|
+  | inventions + duetti, exact | 47 | 89/90 | 64 | 14 | 4 | 7 | 0/36 |
+  | inventions + duetti, all | 129 | 249/254 | 156 | 73 | 9 | 11 | 0/89 |
+  | sinfonias (3-voice control), exact | 15 | 43/43 | 21 | 16 | 4 | 2 | 0/15 |
+  | sinfonias, all | 63 | 179/186 | 94 | 66 | 15 | 5 | 0/71 |
+
+  By kind it does not move: in the exact 2-voice population a join out of a detected sequence is 24/24 lawful, one out
+  of free writing 65/66; the ENTERING voice is 43/43 (29 steps), the CONTINUING voice (the one that takes the
+  countersubject, D/37's case) 46/47 (35 steps). **Counterexamples, every one named.** Exact: BWV 780 bar 5, the
+  continuing upper voice E4 up a diminished fourth to A-flat4, left by a leap to F5. The `all` population adds BWV 781
+  bar 30 (a contour entry: the bass D3 down a seventh to E2, then up the octave -- an octave-displaced step) and three
+  the SPELLING makes: BWV 785 bar 20, 804 bar 32 and 805 bar 85 read as augmented seconds, but each is a LOWERED note
+  Bach writes (A-flat in G minor, F natural in G major) which the sharp-only reading spells as a raised one (G#, E#); in
+  Bach's letters each is a minor third. So no augmented second enters a Bach entry, and no parallel perfect crosses a
+  join in any slice or population. The sinfonias' `all` exceptions are compound leaps and BWV 791's leaping bass (bars 8
+  and 37). #0435's older reading agrees from the other side: the continuing voice steps into 296 lower-led development
+  entries at a median of 2 semitones (`episode_renderer_v2.md`, the end seam's positive half).
+
+  *The law* (`counterpoint.entry_seam_law`), stated as what is ALLOWED, a spine and four partners. Each voice moves from
+  its last episode note into the stamp by a STEP (the spine, 64/90), or by a consonant leap (a third, fourth, fifth,
+  sixth or octave BY ITS LETTERS -- an augmented or diminished one is not consonant), a repeat into an opening that then
+  MOVES, or a dissonant leap (a tritone, a seventh, an altered third or sixth, anything beyond the octave) that the
+  stamp's next note in that voice leaves by step. Never an augmented second, and never a repeat into an opening that
+  repeats its first note (the joint condition, added 2026-09-30 on Bob's D/37 read: *Bob's first reads* below). The
+  pair: the episode's closing vertical does not move into the stamp's
+  opening vertical by parallel perfects (D013's own `is_parallel_perfect_pair`). Both pitches of a move are spelled in
+  ONE key, the ARRIVAL's: the seam is where the key changes, and D/37's next-ranked candidate (D#5 raised in B minor's
+  V/iv, into C5 in E minor) is an augmented second only in E minor's letters. Bach: 89/90 exact, 0/36 parallels. It is
+  complete by construction: a candidate it admits is lawful whatever it sounds, so it cannot hand the seam to a seventh
+  the way the stopped refusal gate did. Must-reject and must-accept fixtures: `tests/entry_seam_law_test.py` (D/37's
+  tritone, the falling augmented second, the stopped build's two sevenths, a thirteenth into a repeat, a diminished
+  fourth left by leap, D/37 bar 42's repeat into a repeated head, parallel octaves; the spine, every partner, a repeat
+  into a moving opening (BWV 802 bar 19), a step and a leap into a repeated head, Bach's own resolved seventh, oblique
+  and contrary perfects).
+
+  *Where it acts* (session decisions, named). **Timing:** `render_entry_seam.abuts_next_stamp` -- the last repetition
+  whose SCHEDULED span reaches the episode's end (an augment counts two spans, as the underfill guard reads it), never
+  the plan's `has_free_tail`. **The arrival:** the driver hands each episode the next stamp's opening per voice -- its
+  first two sounded pitches and the first's own `local_key` (`driver_spans.stamp_openings`, read off the rendered stamp
+  as the #0008 verticals are); the parallel half reads the #0008 contract's own opening vertical (`next_seam`).
+  **What sounds:** a candidate's last note is judged through the speller's own raise (`spell_line`, a note with no
+  successor raised where its slot raises it). **The certified carriers** (the scheduled interval exchange, the compound
+  and plain arpeggio carriers, the D3 exchange): their shared seam gate `_clears_seams` admits only a candidate the law
+  admits, so each carrier seats its first ranked LAWFUL candidate and a carrier with none declines to the next in the
+  existing order -- the law is one more gate of the same shape as the chord-statement and cross-rep gates. **Never a
+  degrade:** where no carrier has a lawful candidate, the carriers seat as they would with no stamp to enter (a trace
+  line names the seam); a rep is never handed to the joint solve for a seam, because the joint solve's leader is pinned
+  by its skeleton and could not repair it either (the probe below: the joint path found a lawful final vertical at 2 of
+  the 13 unlawful seams it realises). **The joint solve:** its termination prefers a final vertical the law admits
+  (`entry_seam_boundary`, the `PairBoundary` the #0008 contract used, now carrying the law), in #0023's own tier order.
+  **Not reached:** the dominant-pedal path (the leader solved alone over a held pedal; the one lever there is declining
+  the pedal, which #0465's *"the hold owns the whole stretch"* forbids), and the directed free tail, which keeps #0435's
+  positive half and its #0008 targets. **#0008 folded:** the dormant end-side branches that read `has_free_tail` (the
+  last-rep boundary, the follower's end-seam knot, the pedal seam tail) are deleted; their parallel veto is the law's
+  parallel half, judged by time. A stamp of either kind abutting an episode (an entry or a cadence) is judged, as #0008
+  judged both; Bach was measured at entries.
+
+  *Predicted before the confirming screen* (a candidate-list probe, selection untouched: every abutting repetition's
+  ranked candidates on every carrier with the existing gates' verdict and the law's, and the joint solve's final layer
+  with the law's pick beside the chosen one; its notes byte-identical to master's, checked on four pieces). On master
+  `18a3f9824` (after the imitative-errors and Dm/1030-crossing lanes; the same probe on `1f2bd51e9` gave the same
+  counts, one baseline bass note apart), duetti and inventions, seeds 1000-1019, keys D, D minor and A minor, plus D/37
+  (121 composes, 109 composing; the 12 refusals are the plan's own and older): **703 abutting repetitions, 591 already lawful (84%)**. The law changes **89 of them in 57
+  pieces**: 27 scheduled interval exchanges hand the rep to the plain arpeggio carrier, 26 keep the exchange on another
+  candidate, 16 arpeggio and 16 compound reps take another candidate of their own carrier, 1 compound rep goes to the
+  arpeggio and 1 arpeggio rep to the D3 exchange, and 2 joint-solve reps take a lawful final vertical. **23 stay
+  unlawful**: 11 joint-solve reps with no lawful final state, 9 carrier reps with no lawful candidate on any carrier, 3
+  on the pedal path -- nearly all a REGISTER gap, the stamp opening a voice more than an octave from where the episode
+  holds it (duetto D/1000 bar 29: the bass D2 into the stamp's G4). That gap is the plan's (the stamp's seat against
+  the episode's band), not the seam's, and is recorded, not chased. By screen: duetto D 13 pieces, D minor 13, A minor
+  10; invention D 5, D minor 10, A minor 5; D/37. **D/37 moves at three seams**, each predicted to the note: bar 16, the
+  scheduled exchange's bass C#3 up a seventh into the pile's B3 B3 (all 7 exchange candidates unlawful) becomes the
+  plain arpeggio closing F#5/F#3; bar 24, the listener-named F#5 into C5 becomes B4 into C5 (the arpeggio's third
+  candidate, the bass B2 into E3); bar 42, the exchange's bass F#2 up a thirteenth into D4 D4 becomes the arpeggio
+  closing D5/D4, both voices repeating into the stamp's D5/D4. Predicted: no new checker error (every admitted
+  candidate passes the same certified gates), notes moved only inside the 89 repetitions.
+
+  *Confirmed, the first build* (ONE screen, the same 121 composes with the law on, master `18a3f9824`): **as predicted, to the rep.** 57
+  pieces moved, every one of the 89 predicted repetitions moved, and no note moved outside a predicted repetition; the
+  other 52 composing pieces are byte-identical, and the same 12 seeds refuse. **514 of 77,548 notes moved (0.66%)**;
+  per moved piece 0.2% to 3.0% (median 1.2%), D/37 24 of 793 (3.0%). E011's bar does not bind: the seam is a
+  listener-named fault. **E010: no error moved** -- every screened piece's error count is unchanged (106 carry none;
+  three carry one older `literal_repeat` each, before and after: duetto A minor/1014, D/1006, invention A minor/1014).
+  Warnings across the screen: `parallel_perfect` 41 -> 27 (the law's parallel half), `beat_octaves` 412 -> 410,
+  `chord_not_stated` 502 -> 501, and `metric_parallels` 609 -> 618. That last is recorded, not a new fault class: the
+  carriers' gates do not price metric parallels anywhere (the beat-parallels lane's C2, analysed and not built), so a
+  replacement candidate carries them at the carriers' own rate (5.6 per piece). Of the 10 added, 2 are the metric
+  shadow of a D013 parallel the law removed (duetto D/1004 bar 9: E4/E2 into A4/A2 now passes through G#4; invention A
+  minor/1015 bar 30), 2 sit where a beat octave was removed (invention D minor/1015 bars 15-16), and 6 are new. **Bob** reads D/37 and
+  three moved pieces, each beside its before under one prompt: duetto D minor/1000 (the scheduled exchange's last rep
+  handed to the arpeggio, whose upper voice now leaps C6 down a seventh into D5 and steps on to E5 -- the stopped
+  build's second "follow-on", which the measured law admits as Bach does 7 times in 90), invention D minor/1019 bar 17
+  (the stopped build's other case: F4 into B4 and D4 down a seventh, both left by leap, now D4 up a sixth and G3 down a
+  third) and duetto D/1007 (two exchange hand-offs, bars 23 and 34, and one new metric octave at bar 23).
+  *Bob's first reads, and the amendment (2026-09-30).* Eight isolated blind reads under one prompt, each moved piece
+  beside its master self. FIXED, in his words: invention D minor/1019 before, *"the ugliest approach to a cadence in
+  the piece"* (bar 17 into 18, F4 a tritone up to B4), after, *"the one passage with real direction ... then a clean
+  cadence"*; duetto D/1007 before, *"the right hand drops a major seventh (B5 to C5)"* at 23-24 and again at 34-35,
+  after, no drop named, only the predicted metric octave at bar 23; duetto D minor/1000 before, *"the bass C#3 drops an
+  augmented second to B-flat2"* at 36-37, after, gone, the new C6-D5 seventh named at medium confidence and *"barely
+  noticed"*. The FOLLOW-ON FAULT, D/37 after, his fault 3 of 4: *"Bar 42 into 43: the left hand plays D4 D4 and then its
+  entry begins D4 D4, so four D4s sound in a row and the entry cannot be heard to begin"* -- this law's bar-42 choice,
+  both voices REPEATING into a stamp whose subject itself opens with a repeated note. Neither D/37 read names bar 24-25
+  either way. A follow-on fault means the design was wrong, so the partner was re-measured, not tweaked.
+
+  *Measured* (the same tool, `entry_seam.yaml` re-mined): in the inventions and duetti NO voice's opening at any join
+  repeats its first note (0 of 254 moves), and every repeat into an entry, 9 of 9 (exact 4 of 4), enters an opening
+  that moves (BWV 802 bar 19, E4 into E4 F#4). In the sinfonias seven openings repeat their first note; one is entered
+  by a repeat (BWV 801 bar 20, a contour entry, E4 into E4 E4), the others by a step, a consonant leap or a dissonant leap; the
+  sinfonias' repeats enter a moving opening 14 of 15 times. So the partner is JOINT: **a repeat is lawful only into an
+  opening that then moves** (`REPEAT_INTO_REPEAT`, never lawful), n/n 13/13 in the two-voice slices, 14/15 in the
+  control (sinfonias `all` now 179/186). The engine's library subjects open on a repeated note far more than Bach's do
+  (D/37's A A D D F# F#), which is why the partner Bach never needed the condition for bit here.
+
+  *Predicted before the second confirming screen* (the probe re-run on master, byte-identical to master): against master,
+  **93 abutting repetitions change in 58 pieces** (46 to the arpeggio carrier, 27 to another exchange candidate, 17 to
+  another compound candidate, 2 joint, 1 D3 exchange); 560 of 703 already lawful. Against the first build, 17
+  repetitions differ: 9 NEW changes, master's own repeats into a repeated head that a lawful candidate now replaces
+  (duetto A minor/1002 bar 44, A minor/1007 bar 8, A minor/1015 bars 13 and 36, A minor/1018 bar 5, D/1009 bar 17,
+  D/1015 bar 47, D minor/1007 bar 14, D minor/1014 bar 27); 5 of the first build's changes WITHDRAWN, because every
+  lawful candidate there was a repeat into a repeated head, so the carriers seat as on master (**D/37 bar 42 keeps its
+  exchange**, as the operator approved it; duetto D/1009 bar 21, A minor/1015 bar 8, D minor/1015 bars 8 and 18); and 3
+  take another candidate (A minor/1015 bar 47, D minor/1011 bar 40, D minor/1018 bar 5). D/37 moves at bars 16 and 24
+  only. **50 stay unlawful**, 33 with no lawful carrier candidate: 22 of those are master's own repeats into a repeated
+  head, and the carriers cannot avoid them because the arpeggio band is AIMED at the next entry's first pitch
+  (`render_certified_arpeggio._register_frame`, #0518: the carrier lands where the entry opens) -- with a repeated-note
+  head every candidate lands on it. That is a systematic source, the carrier's register design, recorded here and not
+  chased in this lane.
+
+  *Confirmed, the amended law* (ONE screen, the same 121 composes): **as predicted, to the rep** -- all 93 predicted
+  repetitions moved and no note moved outside them; 58 pieces moved, the other 51 composing pieces byte-identical to
+  master, the same 12 seeds refusing. **532 of 77,548 notes moved (0.69%)**, per moved piece 0.2% to 3.0% (median 1.2%);
+  against the first build, 12 pieces and 92 notes differ. D/37 moves 15 of 793 notes (1.9%), at bars 16 and 24 only;
+  bars 41-43 are master's note for note. E010: no piece's error count changed (the same three older `literal_repeat`
+  errors). Warnings across the screen: `parallel_perfect` 41 -> 27, `beat_octaves` 412 -> 411, `chord_not_stated` 502
+  -> 501, `metric_parallels` 609 -> 618.
+
+  *Bob's D/37 pair, the amended law, RELEASED 2026-09-30* (master beside the amended piece, two isolated blind reads
+  under one prompt). **Bars 24-25**: master names *"the RH leaps a tritone, F#5 -> C5, into the E minor entry"*; the
+  amended read does not -- the listener-named fault this lane was opened for is gone. **Bar 42**: round one's *"four
+  D4s in a row"* is gone; nothing at 42-43 beyond the older stretto limp at 43. **Bar 16 is a TRADE, not a gain**:
+  master, *"the bass leaps a tritone, G#3 -> D3 ... the peak note C#6 is doubled by C#3 in the bass, which sounds hollow
+  at the climax"* (low-medium); amended, *"Bar 16 makes it worse. The climb to a syncopated A#5 (beat 3.75) is dropped:
+  A#5 goes to F#5 and then G5, and the B appears only in the bass"*, filed inside his *"structural arrivals land blurred
+  (17, 25, 37)"*, which master also lists (*"Bar 17: B minor arrives on G5 over B3"*). Both reads' top faults are the
+  same older classes (inert episodes 5-7, 10-12, 26-32; stretti a semiquaver off the beat; bar 22 = bar 18), no new
+  fault above them. Round one's other pairs stand as improvements (invention D minor/1019 bars 17-18, duetto D/1007
+  bars 23-24 and 34-35, duetto D minor/1000 bars 36-37).
+
+  **A noted limit, for the next seam work (not built, no recompose in this lane):** the law judges each voice's move
+  INTO the stamp -- the last note to the first two -- and not what the last notes before the seam were doing. At D/37
+  bar 16 the chosen arpeggio is lawful at the seam (F#5 into G5 by step) yet abandons the line's own goal: the rising
+  climb to a syncopated A#5, the leading tone of the B-minor arrival, is cut off and falls back to F#5, so the leading
+  tone never resolves in its own voice and the tonic B arrives only in the bass. The law cannot see a leading tone's
+  resolution (or any approach the episode set up before its last note); a future rule that reads the approach -- a
+  leading tone sounded in the last beat must reach its tonic in the same voice, or at least not be abandoned for a
+  lawful but goal-less candidate -- would have to measure that on Bach first, as this one did.
+
 - **Found while screening, recorded elsewhere:** the D-minor screen surfaced an older error class, the minor close's
   `unwarranted_chromatic` in 14 of 35 pieces, present before this lane's close work (cadence_redesign.md §11).
 - **The WTC keys, corrected at source 2026-09-29** (not a D/37 fault; found by the bar-2 work). The catalogue divides

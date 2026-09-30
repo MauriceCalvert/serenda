@@ -3,7 +3,7 @@
 For one transform pair the back-off first realises the leader (grid, tail knot,
 seat, per-gap context, STRICT solo solve -- infeasible means skip this transform),
 then -- for a non-prep rep -- builds the follower knots against the pinned
-leader (resample, seed-uncross, end-seam veto). The former #0069 hard-blocks-off
+leader (resample, seed-uncross). The former #0069 hard-blocks-off
 relaxation is deleted (L030): a leader that cannot be solved strictly does not
 anchor an organum, it drops the transform, and a rep no transform admits is
 rejected.
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from checker.piece_checker import is_parallel_perfect_pair
 from common.domain import Instrument
 from episode.episode_solver import SolverResult
 from episode.render_grids import (
@@ -33,13 +32,6 @@ from episode.render_knots import (
 from episode.render_follower import _prepare_follower
 from episode.render_repetition_boundary import _start_seam_for
 from episode.render_repetition_frame import _RepFrame, _RepSlice
-from episode.render_seams import (
-    _end_seam_chord_tiers,
-    _end_seam_follower_knots,
-    _pedal_anchor,
-    _seam_safe_final_pl,
-    prep_zone,
-)
 from episode.render_types import _EpisodeContext
 from episode.rhythm_transform import (
     TransformSpec,
@@ -48,10 +40,7 @@ from episode.rhythm_transform import (
 )
 from episode.solver_infeasibility import SolveDeath
 from tracer import Tracer
-from theory.harmony import (
-    diatonic_pos_to_midi,
-    wrap_degree,
-)
+from theory.harmony import wrap_degree
 
 
 @dataclass(frozen=True)
@@ -79,14 +68,13 @@ class _LeaderLine:
 def _leader_tail_knot(
     *,
     ctx: _EpisodeContext,
-    frame: _RepFrame,
     sl: _RepSlice,
     l_grid: TransformedGrid,
-    tracer: Tracer,
 ) -> tuple[int | None, int | None]:
     """The leader's optional tail knot (degree, pitch-level) for a grid extended
-    past the skeleton, with the end-side over-a-pedal seam veto (#0008)
-    applied when this last prep rep abuts the next span."""
+    past the skeleton. The over-a-pedal end-seam veto (#0008) that sat here, dormant since #0499
+    (it read the plan's free-tail flag), is folded into the entry-seam law (fingerprints W1
+    S4.7c), which does not reach the pedal path (#0465: the hold owns the whole stretch)."""
     spec = ctx.spec
     if len(l_grid.positions) <= len(sl.upper_dur):
         return None, None
@@ -105,88 +93,6 @@ def _leader_tail_knot(
             harmonic_grid=ctx.harmonic_grid, onset=l_grid.positions[-1][0],
             frame_key=ctx.key, last_degree=sl.upper_deg_t[-1], last_pl=sl.upper_pls_t[-1],
         )
-    if not (
-        frame.is_prep_rep and frame.is_last_rep and not frame.has_free_tail
-        and ctx.next_seam is not None
-        and frame.leader_voice in ctx.next_seam
-        and frame.follower_voice in ctx.next_seam
-    ):
-        return tail_deg, tail_pl
-    return _pedal_seam_tail(
-        ctx=ctx, frame=frame, sl=sl, l_grid=l_grid,
-        tail_deg=tail_deg, tail_pl=tail_pl, tracer=tracer,
-    )
-
-
-def _pedal_seam_tail(
-    *,
-    ctx: _EpisodeContext,
-    frame: _RepFrame,
-    sl: _RepSlice,
-    l_grid: TransformedGrid,
-    tail_deg: int,
-    tail_pl: int,
-    tracer: Tracer,
-) -> tuple[int | None, int | None]:
-    """End-side seam contract over a pedal (#0008): the lower pitch is the fixed
-    pedal, so the leader's tail knot is the only veto point at this seam.
-
-    The anchor is read at the ZONE's opening, exactly as the rendered pedal reads it
-    (#0465). A per-rep anchor here would predict a pitch the pedal does not sound
-    wherever the build-up spans slots in two local keys, and then veto the wrong seam."""
-    next_seam = ctx.next_seam
-    assert next_seam is not None
-    p_deg_a, p_oct_a = _pedal_anchor(
-        spec=ctx.spec, key=ctx.key,
-        span_start=prep_zone(
-            harmonic_grid=ctx.harmonic_grid, onset=frame.rep_onset,
-            lo=ctx.episode_onset, hi=ctx.episode_end,
-        )[0],
-        follower_voice=frame.follower_voice,
-        harmonic_grid=ctx.harmonic_grid, scoring=ctx.scoring,
-    )
-    pedal_midi: int = diatonic_pos_to_midi(
-        pos=p_oct_a * 7 + (p_deg_a - 1),
-        root_pc=ctx.root_pc, scale=ctx.scale,
-    )
-    tail_midi: int = diatonic_pos_to_midi(
-        pos=sl.leader_base_pos + tail_pl,
-        root_pc=ctx.root_pc, scale=ctx.scale,
-    )
-    if not is_parallel_perfect_pair(
-        a1=tail_midi, b1=pedal_midi,
-        a2=next_seam[frame.leader_voice],
-        b2=next_seam[frame.follower_voice],
-    ):
-        return tail_deg, tail_pl
-    safe_tail: int | None = _seam_safe_final_pl(
-        base_pl=tail_pl,
-        opening_degree=sl.upper_opening,
-        base_pos=sl.leader_base_pos,
-        other_final_midi=pedal_midi,
-        next_self_midi=next_seam[frame.leader_voice],
-        next_other_midi=next_seam[frame.follower_voice],
-        chord_tiers=_end_seam_chord_tiers(
-            harmonic_grid=ctx.harmonic_grid,
-            onset=l_grid.positions[-1][0],
-            frame_key=ctx.key,
-        ),
-        pl_bounds=(sl.pl_low_upper, sl.pl_high_upper),
-        root_pc=ctx.root_pc, scale=ctx.scale,
-    )
-    bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
-    if safe_tail is not None:
-        tracer.trace_decision(
-            f"L2e Episode bar {bar_no}: leader tail "
-            f"knot pl {tail_pl} -> {safe_tail} vetoes "
-            f"the seam parallel over the pedal (#0008)"
-        )
-        return wrap_degree(d=sl.upper_opening + safe_tail), safe_tail
-    tracer.trace_decision(
-        f"L2e Episode bar {bar_no}: end-seam veto "
-        f"unresolved over the pedal; left to the "
-        f"checker (#0008)"
-    )
     return tail_deg, tail_pl
 
 
@@ -208,9 +114,7 @@ def _leader_line(
         onset_offset=frame.rep_onset,
     )
     l_grid = _extend_grid(grid=l_grid, target_end=frame.rep_end, metre=ctx.metre)
-    tail_deg, tail_pl = _leader_tail_knot(
-        ctx=ctx, frame=frame, sl=sl, l_grid=l_grid, tracer=tracer,
-    )
+    tail_deg, tail_pl = _leader_tail_knot(ctx=ctx, sl=sl, l_grid=l_grid)
     l_knots = _build_knots(
         degrees=sl.upper_deg_t, pitch_levels=sl.upper_pls_t, grid=l_grid,
         final_degree=tail_deg, final_pl=tail_pl,
@@ -305,10 +209,12 @@ def _follower_knots(
     f_grid: TransformedGrid,
     tracer: Tracer,
 ) -> tuple[object, tuple[int, ...], tuple[int, ...]]:
-    """Build the follower knots against the pinned leader (#0017/#0008): resample
-    to its grid, seed-uncross on a keyboard (#0060), and apply the end-seam
-    follower knot veto (#0008) when this last rep abuts the next span. The follower's
-    side is the planned pair's orientation (`ctx.is_above`, `Formation.partner_side`)."""
+    """Build the follower knots against the pinned leader (#0017): resample to its grid and
+    seed-uncross on a keyboard (#0060). The follower's side is the planned pair's orientation
+    (`ctx.is_above`, `Formation.partner_side`). The end-seam follower knot veto (#0008) that sat
+    here, dormant since #0499, is folded into the entry-seam law, which the joint solve's
+    termination reads at a rep abutting the next stamp (`render_entry_seam.entry_seam_boundary`,
+    fingerprints W1 S4.7c)."""
     f_knots, resampled_degs, resampled_pls = _prepare_follower(
         lower_deg_t=sl.lower_deg_t, lower_pls_t=sl.lower_pls_t,
         f_grid=f_grid, leader_result=lead.result, leader_grid=lead.grid,
@@ -328,25 +234,6 @@ def _follower_knots(
         f_knots = _seed_uncross(
             ctx=ctx, frame=frame, sl=sl, lead=lead,
             f_knots=f_knots, tracer=tracer,
-        )
-    if (
-        frame.is_last_rep and not frame.has_free_tail and ctx.next_seam is not None
-        and frame.leader_voice in ctx.next_seam
-        and frame.follower_voice in ctx.next_seam
-    ):
-        f_knots = _end_seam_follower_knots(
-            f_knots=f_knots,
-            leader_final_midi=diatonic_pos_to_midi(
-                pos=sl.leader_base_pos + lead.result.pitch_levels[-1],
-                root_pc=ctx.root_pc, scale=ctx.scale,
-            ),
-            next_leader_midi=ctx.next_seam[frame.leader_voice],
-            next_follower_midi=ctx.next_seam[frame.follower_voice],
-            lower_opening=sl.lower_opening,
-            follower_base_pos=sl.follower_base_pos,
-            pl_low=sl.pl_low_lower, pl_high=sl.pl_high_lower,
-            harmonic_grid=ctx.harmonic_grid, frame_key=ctx.key,
-            bar_length=ctx.bar_length, tracer=tracer,
         )
     return f_knots, resampled_degs, resampled_pls
 

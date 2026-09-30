@@ -31,13 +31,13 @@ def _ctx(*, raised: frozenset[int]) -> _EpisodeContext:
     spec = a_episode_spec(from_key="C", to_key="C", lead_voice=0, follower_voice=1,
                           register={0: (62, 89), 1: (41, 60)}, opening_octave={0: 5, 1: 3})
     return _build_episode_context(spec=spec, scoring=a_keyboard_scoring(), bar_length=Fraction(1), metre=_METRE,
-                                  harmonic_grid=grid, prev_seam=None, next_seam=None, arrival={}, departure={},
+                                  harmonic_grid=grid, prev_seam=None, next_seam=None, arrival={}, departure={}, entry_seam={},
                                   solver=DEFAULT_COUNTERPOINT_SOLVER)
 
 
 def _frame() -> _RepFrame:
     return _RepFrame(r=0, leader_voice=0, follower_voice=1, rep_onset=Fraction(0), is_last_rep=False,
-                     has_free_tail=True, rep_end=Fraction(1, 4), n_notes=4, is_prep_rep=False)
+                     rep_end=Fraction(1, 4), n_notes=4, is_prep_rep=False)
 
 
 def _result(*, upper_pls: tuple[int, ...]) -> RepetitionResult:

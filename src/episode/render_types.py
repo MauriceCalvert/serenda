@@ -18,6 +18,7 @@ from common.domain import (
     Scoring,
 )
 from common.domain_formation import Formation
+from counterpoint.entry_seam_law import StampOpening
 from counterpoint_solver import CounterpointSolver
 from episode.rhythm_transform import TransformSpec
 from episode.solver_types import SolverConfig
@@ -81,6 +82,10 @@ class _EpisodeContext:
     # arpeggio carrier's band endpoints, bar23_register); a voice silent there is absent.
     arrival: dict[int, int]
     departure: dict[int, int]
+    # Each voice's OPENING in the next stamp (its first two sounded pitches and their key), the
+    # arrival side of the entry-seam law (`counterpoint.entry_seam_law`, fingerprints W1 S4.7c);
+    # empty when no stamp abuts the episode.
+    entry_seam: dict[int, StampOpening]
     key: str
     root_pc: int
     mode: str
