@@ -1207,6 +1207,17 @@ RE-RUN after the rebase (2026-09-30), on the heads and spin tables re-mined on t
 - the stamps carry head_source and spin;
 - the readme table re-measured (pairs, self-stretto, mirror-stretto, prizes, 3v admitted triples).
 
+- RESULT (2026-09-30; rebased onto the countersubject close, `countersubject_close.md`): all six frames re-swept
+  and promoted by `tools\dcp_resweep_all.cmd` (32 workers; the run's steps 4-8 by the same commands after frame 3).
+  Every frame passes: the stamp carries restrike_max 1 and the composer words; 0 subject, CS1 and CS2 lines over
+  the cap; every listed row fault-free (the prize span keeps every grail, a faulted one at its back: 2, 1 and 0
+  in the three prize-bearing frames); every row's lines share their last value and close (597/597, 508/508,
+  500/500, 500/500, 513/513 triples on a complete chord, 187/187). Prizes 97 (63 major / 34 minor), 8, 0, 0,
+  72 (47 / 25), 0 -- the duetto's grail frame keeps more than 20 per mode. `4-4_2bar_bar_2v` holds 397 of 400
+  units: three crashed on MemoryError under other sessions' load and the operator kept the frame as swept
+  (recorded in its manifest's failed_units). The committed-library table is re-measured in
+  data/counterpoint/subjects/_readme.md. Timing at 32 workers: the 1-bar frames about 12 and 10 minutes, the
+  2-bar invertible frame about 1 h 25 min, the 2-bar line frame about 7 minutes, the 3v frames a few minutes each.
 6. E010 FIRST. tools/q1_compose.py at 32 workers must report error_count 0 on every item before anything is auditioned:
 - invention C/G/Am/Dm x 1000-1009;
 - duetto C/G/Am/Dm x 1000-1004;

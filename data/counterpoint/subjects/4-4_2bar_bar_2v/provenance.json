@@ -1,6 +1,6 @@
 {
   "source": "output\\resweep\\4-4_2bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "55e034d1f40688a006981bacd877cb5515fa9b82",
+  "git_rev": "8f05bf1dfa9e665ddb28100ff34cf1aec213ed8f",
   "frame": {
     "metre": [
       4,
@@ -15,14 +15,20 @@
     "product": "complex",
     "archetype": "mixed",
     "rhythm_source": "inventions",
-    "head_rhythms": "distinctive"
+    "head_rhythms": "distinctive",
+    "head_source": "voice_faithful",
+    "spin": "operator_chain",
+    "laying": "metric_grid",
+    "unit_stream": "key_degree_seed",
+    "endings": "bach_full",
+    "restrike_max": 1
   },
   "subjects": 500,
-  "minor": 206,
+  "minor": 251,
   "sweep_counts": {
-    "pairs_collected": 80556,
-    "invertible_all_three": 4119,
-    "with_stretto": 16,
+    "pairs_collected": 74682,
+    "invertible_all_three": 3995,
+    "with_stretto": 12,
     "prize_count": 0,
     "listed_in_manifest": 500
   }

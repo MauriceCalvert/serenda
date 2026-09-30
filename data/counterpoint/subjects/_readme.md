@@ -173,7 +173,33 @@ in every frame but starved the 2-bar triple -- 4 admitted, the layered solve tim
 -- so each solve's grid now gives every voice only the range its seat needs, and all six frames are re-swept again:
 §20 of `counterpoint_solver_legal_set.md`.)*
 
-**THE COMMITTED LIBRARY TODAY -- re-swept TWICE on 2026-09-23 (fingerprints W7).** The SECOND sweep (the
+**THE COMMITTED LIBRARY TODAY -- re-swept 2026-09-30 under SUBJECT QUALITY FIRST and THE COUNTERSUBJECT CLOSE.**
+Every frame was re-swept and promoted by `tools\dcp_resweep_all.cmd` on the branch that built
+`docs/Tier3_Design/subject_quality_first.md` (the library composer: Bach's voice-faithful heads, the drawn
+operation chain, Bach's endings, at most ONE re-struck note in the subject, CS1 and CS2, the quality-first order)
+rebased onto `countersubject_close.md` (every countersubject closes with its subject on the home chord, IV, or the
+primary chord holding the subject's last note). Every frame passes the re-sweep gates: the stamp carries
+`restrike_max: 1` and the composer words; no subject, CS1 or CS2 re-strikes twice; every listed row is fault-free
+(the prize span keeps every grail, a faulted one at its back -- an order, never a screen); every row's lines share
+their last value and close. **`4-4_2bar_bar_2v` holds 397 of its 400 units**: three units crashed on MemoryError
+(`failed_units` in its manifest: minor 1/86, minor 1/92, minor 5/10) and the operator kept the frame as swept
+rather than re-sweep it (2026-09-30).
+
+| frame | pairs | self-stretto | mirror-stretto | prizes (major / minor) |
+|---|---|---|---|---|
+| `4-4_1bar_bar_2v` | 82,765 | 407 | 552 | **97** (63 / 34) |
+| `4-4_1bar_bar_2v_line` | 88,188 | 189 | 601 | **8** (2 / 6) |
+| `4-4_2bar_bar_2v` | 74,682 (397 units) | 12 | 25 | **0** |
+| `4-4_2bar_bar_2v_line` | 51,058 | 2 | 22 | **0** |
+| `4-4_1bar_bar_3v` | 4,612 triples, 441 admitted | | | **72** (47 / 25) |
+| `4-4_2bar_bar_3v` | 3,965 triples, 187 admitted | | | **0** |
+
+Fewer prizes than before (306 / 39 / 211 in the invertible, line and 3v frames): the one-repeat cap and Bach's
+own heads and endings take the formula subjects that carried most of them (operator ruling R5: the tricks are
+nice to have, not essential). The duetto draws its grails from `4-4_1bar_bar_2v`, which keeps 63 major and 34
+minor. The table below is the library as it stood before, kept as the record.
+
+**THE LIBRARY BEFORE 2026-09-30 -- re-swept TWICE on 2026-09-23 (fingerprints W7).** The SECOND sweep (the
 numbers in the table) adds W7's two certifier fixes (`algorithmic_fingerprints.md` §4 W7): a suspension resolves
 before the next strong beat -- in the solver law, the checker's R015 and the stretto certifier -- and a strong
 beat NEITHER voice strikes must sound an invertible consonance or an admitted suspension
