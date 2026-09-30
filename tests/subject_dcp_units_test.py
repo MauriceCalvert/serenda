@@ -5,7 +5,7 @@ for both the tonic (1) and the dominant (5) opening. Each unit_arg is
 (mode, opening_degree, skeleton); the per-unit brief opens the subject on that degree.
 The falsifier: a sweep that emitted only degree-1 units (the old tonic-only behaviour).
 """
-from subject_generator.subject_dcp_run import _OPENING_DEGREES, _build_units
+from subject_generator.subject_dcp_run import OPENING_DEGREES, _build_units
 
 
 def check_seed_sweep_covers_both_opening_degrees() -> None:
@@ -16,7 +16,7 @@ def check_seed_sweep_covers_both_opening_degrees() -> None:
     )
     assert enumerated is None
     opening_degrees = {od for _, od, _ in unit_args}
-    assert opening_degrees == set(_OPENING_DEGREES) == {1, 5}
+    assert opening_degrees == set(OPENING_DEGREES) == {1, 5}
     # 1 mode x 2 opening degrees x 3 seeds.
     assert len(unit_args) == 6
     assert all(skel is None for _, _, skel in unit_args)

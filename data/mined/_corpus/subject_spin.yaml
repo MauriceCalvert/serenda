@@ -1,0 +1,378 @@
+# J.S. Bach's SPIN CENSUS: what his subjects do after their heads, read by the spin parser
+# (analysis.device.spin_parse) over the voice-faithful mine's IMITATED openings, each subject part's line
+# to the answer's first onset (subject_quality_first.md P4). spin[h] is one census per head length h;
+# every leaf is a count. No interval, level or operation list and no transition is stored: the library
+# composer draws an operation chain by position role and each operation's parameters from these marginals.
+# Every key is defined in data/mined/_corpus/_readme.md.
+# Regenerable: .venv\Scripts\python.exe tools\mine_subject_openings.py --db <main>\corpus\canonical.db
+meta:
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-23T20:46:15", "inputs@1.1.0@2026-09-23T20:46:15", "load@2.0.0@2026-09-23T20:46:15", "pin@2.0.0@2026-09-23T20:46:15", "quantise@2.0.0@2026-09-23T20:46:15", "select@2.0.0@2026-09-23T20:46:15"]}
+  population: 'the imitated openings of subject_heads.yaml (selection imitated): the subject part''s single line from its first attack to answer_onset, 16 notes at most, values speed-normalised like the heads; a subject enters h''s census only with at least h + 3 notes'
+  parser: 'minimum-cost segmentation of the notes after an h-note head into spin operations (analysis.device.spin_parse), a note no operation holds left unclassified (other); bands cut the continuation''s duration at 1/2, 1 and 3/2 whole notes; a held note is at least twice the subject''s median value, not the last'
+  subjects_by_h: {3: 474, 4: 444, 5: 439, 6: 416}
+  endings_population: 'the imitated openings of subject_heads.yaml (the spin census''s subjects): each subject''s LAST note is its part''s single-line note last before answer_onset, read uncapped; a line stopping before the answer is skipped and counted; degrees 1..7 of the subject''s own key, read by letter (a raised leading note is 7)'
+  close_population: 'the endings population (imitated subjects whose single line reaches the answer, the last note read uncapped before answer_onset): the last note is the final, the line''s note before it the lead; a subject with no lead is skipped and counted; values speed-normalised like the heads'
+spin:
+  3:
+    'subjects': 474
+    'no_operation': 11
+    'roles':
+      'run': {'only': 28, 'first': 70, 'mid': 31, 'last': 59}
+      'neigh': {'only': 21, 'first': 51, 'mid': 43, 'last': 64}
+      'arp': {'only': 33, 'first': 50, 'mid': 41, 'last': 58}
+      'leap_fill': {'only': 6, 'first': 23, 'mid': 9, 'last': 29}
+      'osc': {'only': 9, 'first': 16, 'mid': 14, 'last': 24}
+      'seq': {'only': 25, 'first': 34, 'mid': 29, 'last': 26}
+      'inv': {'only': 3, 'first': 15, 'mid': 13, 'last': 14}
+      'retro': {'only': 2, 'first': 15, 'mid': 5, 'last': 8}
+      'seq_mod': {'only': 6, 'first': 32, 'mid': 16, 'last': 23}
+      'frag': {'only': 0, 'first': 0, 'mid': 0, 'last': 0}
+      'seq_new': {'only': 8, 'first': 16, 'mid': 8, 'last': 17}
+    'k':
+      '0-1/2': {0: 4, 1: 41, 2: 6}
+      '1/2-1': {0: 5, 1: 55, 2: 61, 3: 30, 4: 1}
+      '1-3/2': {0: 1, 1: 24, 2: 66, 3: 41, 4: 5}
+      '3/2+': {0: 1, 1: 21, 2: 64, 3: 44, 4: 4}
+    'entry':
+      'run': {-5: 1, -4: 1, -2: 12, -1: 84, 0: 15, 1: 74, 2: 17, 3: 2, 4: 1}
+      'neigh': {-5: 2, -4: 4, -3: 3, -2: 9, -1: 44, 0: 28, 1: 61, 2: 12, 3: 23, 4: 7, 5: 4, 6: 1, 7: 3}
+      'arp': {-7: 4, -6: 3, -5: 2, -4: 14, -3: 6, -2: 24, -1: 26, 0: 18, 1: 80, 2: 7, 3: 16, 4: 4, 5: 2, 9: 1}
+      'leap_fill': {-6: 3, -5: 1, -4: 11, -3: 9, -2: 7, -1: 9, 0: 6, 1: 9, 2: 1, 3: 7, 4: 3, 6: 1, 7: 3}
+      'osc': {-4: 4, -3: 2, -2: 2, -1: 9, 0: 18, 1: 13, 2: 7, 3: 3, 4: 1, 5: 2, 6: 3, 7: 1}
+      'seq': {-13: 1, -6: 1, -5: 5, -4: 3, -3: 4, -2: 14, -1: 22, 0: 32, 1: 16, 2: 8, 3: 10, 4: 7, 5: 2, 7: 1}
+      'inv': {-6: 1, -2: 7, -1: 9, 0: 5, 1: 15, 2: 4, 3: 3, 5: 2, 6: 1}
+      'retro': {-3: 3, -2: 2, -1: 7, 0: 12, 1: 8, 2: 1, 3: 1}
+      'seq_mod': {-7: 1, -6: 1, -5: 2, -4: 3, -3: 1, -2: 12, -1: 22, 0: 5, 1: 18, 2: 11, 3: 5, 4: 1, 5: 1, 6: 1}
+      'frag': {}
+      'seq_new': {-7: 1, -5: 2, -3: 1, -2: 3, -1: 16, 0: 5, 1: 14, 2: 3, 3: 4}
+    'run':
+      'length': {3: 111, 4: 62, 5: 18, 6: 7, 7: 6, 8: 2, 9: 1}
+      'direction': {'down': 112, 'up': 95}
+    'neigh':
+      'form': {'neighbour': 72, 'turn4': 82, 'turn5': 47}
+      'direction': {'down': 122, 'up': 79}
+    'arp':
+      'length': {3: 132, 4: 39, 5: 18, 6: 8, 7: 1, 8: 4, 9: 4, 10: 1}
+      'shape': {'down': 7, 'turning': 184, 'up': 16}
+      'root': {1: 86, 2: 20, 3: 15, 4: 26, 5: 29, 6: 21, 7: 10}
+      'quality': {'seventh': 65, 'triad': 142}
+    'leap_fill':
+      'leap': {3: 28, 4: 19, 5: 10, 6: 7, 7: 5, 9: 1}
+      'direction': {'down': 26, 'up': 44}
+      'fill': {2: 42, 3: 12, 4: 9, 5: 3, 6: 3, 7: 1}
+      'at': {'inside': 51, 'seam': 19}
+    'osc':
+      'form': {'alternation': 50, 'pedal': 15}
+      'length': {5: 5, 6: 3, 8: 2, 9: 4, 13: 1}
+      'direction': {'down': 3, 'turning': 7, 'up': 5}
+    'seq':
+      'step': {-10: 1, -5: 1, -4: 2, -3: 5, -2: 12, -1: 23, 0: 44, 1: 31, 2: 7, 3: 9, 4: 6, 5: 5, 7: 1}
+      'restatements': {1: 108, 2: 16, 3: 1, 4: 1}
+    'seq_new':
+      'kind': {'neighbour': 10, 'other': 21, 'run': 11, 'turn': 7}
+      'length': {2: 25, 3: 17, 4: 7}
+      'step': {-4: 1, -3: 2, -2: 5, -1: 19, 0: 7, 1: 13, 2: 1, 3: 1}
+      'statements': {2: 43, 3: 6}
+    'seq_mod':
+      'how': {'one': 77, 'scaled': 7}
+    'retro':
+      'form': {'retro_inversion': 19, 'retrograde': 15}
+    'rhythm_kept':
+      'seq': {'kept': 83, 'fresh': 43}
+      'inv': {'kept': 14, 'fresh': 33}
+      'retro': {'kept': 11, 'fresh': 23}
+      'seq_mod': {'kept': 39, 'fresh': 45}
+      'frag': {'kept': 0, 'fresh': 0}
+    'hold':
+      '0-1/2': {'held': 3, 'total': 51}
+      '1/2-1': {'held': 50, 'total': 152}
+      '1-3/2': {'held': 74, 'total': 137}
+      '3/2+': {'held': 85, 'total': 134}
+    'hold_role': {'start': 131, 'inside': 163, 'end': 113}
+    'hold_operation': {'first': 202, 'later': 205}
+  4:
+    'subjects': 444
+    'no_operation': 10
+    'roles':
+      'run': {'only': 25, 'first': 44, 'mid': 25, 'last': 51}
+      'neigh': {'only': 25, 'first': 65, 'mid': 23, 'last': 52}
+      'arp': {'only': 31, 'first': 60, 'mid': 27, 'last': 56}
+      'leap_fill': {'only': 11, 'first': 25, 'mid': 6, 'last': 19}
+      'osc': {'only': 3, 'first': 12, 'mid': 17, 'last': 27}
+      'seq': {'only': 19, 'first': 16, 'mid': 12, 'last': 18}
+      'inv': {'only': 2, 'first': 2, 'mid': 9, 'last': 5}
+      'retro': {'only': 4, 'first': 10, 'mid': 5, 'last': 9}
+      'seq_mod': {'only': 5, 'first': 21, 'mid': 1, 'last': 14}
+      'frag': {'only': 7, 'first': 24, 'mid': 15, 'last': 26}
+      'seq_new': {'only': 12, 'first': 11, 'mid': 4, 'last': 13}
+    'k':
+      '0-1/2': {0: 3, 1: 24, 2: 5}
+      '1/2-1': {0: 3, 1: 62, 2: 77, 3: 28}
+      '1-3/2': {0: 3, 1: 29, 2: 66, 3: 36}
+      '3/2+': {0: 1, 1: 29, 2: 52, 3: 26}
+    'entry':
+      'run': {-5: 1, -2: 9, -1: 63, 0: 13, 1: 51, 2: 16, 3: 5, 4: 1}
+      'neigh': {-5: 4, -4: 3, -3: 3, -2: 11, -1: 48, 0: 27, 1: 50, 2: 10, 3: 18, 4: 9, 5: 6, 7: 2}
+      'arp': {-7: 2, -6: 1, -5: 4, -4: 11, -3: 9, -2: 18, -1: 29, 0: 20, 1: 74, 2: 11, 3: 8, 4: 5, 5: 4, 7: 1, 9: 2}
+      'leap_fill': {-7: 1, -6: 2, -5: 2, -4: 14, -3: 4, -2: 4, -1: 8, 0: 4, 1: 10, 2: 2, 3: 4, 4: 1, 5: 4, 6: 2, 7: 2}
+      'osc': {-5: 1, -4: 5, -3: 3, -2: 2, -1: 9, 0: 15, 1: 13, 2: 4, 3: 2, 4: 1, 5: 2, 6: 2}
+      'seq': {-9: 1, -6: 2, -5: 4, -4: 2, -3: 3, -2: 5, -1: 13, 0: 12, 1: 15, 2: 3, 3: 4, 4: 3, 5: 1, 7: 1}
+      'inv': {-6: 1, -2: 1, -1: 6, 0: 1, 1: 7, 3: 1, 6: 1}
+      'retro': {-4: 1, -3: 2, -2: 2, -1: 7, 0: 2, 1: 8, 2: 3, 3: 3}
+      'seq_mod': {-7: 1, -5: 1, -4: 3, -3: 1, -2: 1, -1: 13, 0: 5, 1: 11, 2: 4, 3: 1, 4: 1, 5: 1}
+      'frag': {-13: 1, -7: 1, -5: 1, -4: 2, -3: 1, -2: 9, -1: 16, 0: 9, 1: 15, 2: 7, 3: 8, 4: 6, 5: 1}
+      'seq_new': {-7: 2, -5: 1, -3: 1, -2: 3, -1: 9, 0: 5, 1: 14, 2: 1, 3: 2, 4: 1, 5: 1}
+    'run':
+      'length': {3: 95, 4: 40, 5: 15, 6: 5, 7: 1, 8: 3}
+      'direction': {'down': 92, 'up': 67}
+    'neigh':
+      'form': {'neighbour': 94, 'turn4': 64, 'turn5': 33}
+      'direction': {'down': 124, 'up': 67}
+    'arp':
+      'length': {3: 132, 4: 37, 5: 15, 6: 4, 7: 4, 8: 5, 9: 1, 10: 1}
+      'shape': {'down': 11, 'turning': 172, 'up': 16}
+      'root': {1: 77, 2: 17, 3: 21, 4: 28, 5: 25, 6: 21, 7: 10}
+      'quality': {'seventh': 75, 'triad': 124}
+    'leap_fill':
+      'leap': {3: 25, 4: 17, 5: 10, 6: 6, 7: 6}
+      'direction': {'down': 23, 'up': 41}
+      'fill': {2: 38, 3: 9, 4: 7, 5: 4, 6: 4, 7: 2}
+      'at': {'inside': 47, 'seam': 17}
+    'osc':
+      'form': {'alternation': 47, 'pedal': 12}
+      'length': {5: 4, 6: 2, 7: 3, 8: 2, 9: 1}
+      'direction': {'down': 2, 'turning': 6, 'up': 4}
+    'seq':
+      'step': {-4: 3, -3: 2, -2: 5, -1: 10, 0: 38, 1: 15, 2: 5, 3: 5, 4: 2}
+      'restatements': {1: 58, 2: 6, 3: 5}
+    'seq_new':
+      'kind': {'neighbour': 6, 'other': 19, 'run': 13, 'turn': 2}
+      'length': {2: 25, 3: 13, 4: 2}
+      'step': {-4: 1, -3: 1, -2: 1, -1: 14, 0: 11, 1: 7, 2: 3, 3: 1, 7: 1}
+      'statements': {2: 35, 3: 2, 4: 3}
+    'seq_mod':
+      'how': {'one': 42, 'scaled': 1}
+    'retro':
+      'form': {'retro_inversion': 16, 'retrograde': 12}
+    'rhythm_kept':
+      'seq': {'kept': 52, 'fresh': 17}
+      'inv': {'kept': 8, 'fresh': 10}
+      'retro': {'kept': 4, 'fresh': 24}
+      'seq_mod': {'kept': 20, 'fresh': 23}
+      'frag': {'kept': 41, 'fresh': 36}
+    'hold':
+      '0-1/2': {'held': 1, 'total': 32}
+      '1/2-1': {'held': 67, 'total': 170}
+      '1-3/2': {'held': 63, 'total': 134}
+      '3/2+': {'held': 71, 'total': 108}
+    'hold_role': {'start': 105, 'inside': 148, 'end': 90}
+    'hold_operation': {'first': 185, 'later': 158}
+  5:
+    'subjects': 439
+    'no_operation': 22
+    'roles':
+      'run': {'only': 22, 'first': 42, 'mid': 16, 'last': 54}
+      'neigh': {'only': 25, 'first': 55, 'mid': 19, 'last': 44}
+      'arp': {'only': 38, 'first': 60, 'mid': 20, 'last': 48}
+      'leap_fill': {'only': 11, 'first': 16, 'mid': 4, 'last': 18}
+      'osc': {'only': 9, 'first': 14, 'mid': 8, 'last': 21}
+      'seq': {'only': 5, 'first': 4, 'mid': 2, 'last': 0}
+      'inv': {'only': 0, 'first': 2, 'mid': 0, 'last': 2}
+      'retro': {'only': 0, 'first': 2, 'mid': 1, 'last': 1}
+      'seq_mod': {'only': 2, 'first': 6, 'mid': 1, 'last': 4}
+      'frag': {'only': 26, 'first': 44, 'mid': 17, 'last': 59}
+      'seq_new': {'only': 13, 'first': 21, 'mid': 0, 'last': 15}
+    'k':
+      '0-1/2': {0: 10, 1: 35, 2: 7}
+      '1/2-1': {0: 7, 1: 62, 2: 91, 3: 23}
+      '1-3/2': {0: 5, 1: 37, 2: 70, 3: 20}
+      '3/2+': {1: 17, 2: 40, 3: 15}
+    'entry':
+      'run': {-5: 1, -2: 9, -1: 53, 0: 11, 1: 50, 2: 16, 3: 1, 4: 1}
+      'neigh': {-5: 4, -4: 3, -2: 11, -1: 43, 0: 14, 1: 39, 2: 9, 3: 20, 4: 8, 5: 5, 6: 1, 7: 3}
+      'arp': {-7: 3, -6: 2, -5: 4, -4: 11, -3: 5, -2: 22, -1: 23, 0: 20, 1: 71, 2: 14, 3: 5, 4: 6, 5: 4, 7: 2, 9: 1}
+      'leap_fill': {-7: 1, -6: 2, -5: 1, -4: 9, -3: 4, -2: 4, -1: 7, 0: 5, 1: 5, 2: 2, 3: 5, 4: 2, 5: 2, 6: 2, 7: 2}
+      'osc': {-4: 4, -3: 1, -2: 4, -1: 8, 0: 14, 1: 9, 2: 5, 3: 4, 4: 1, 5: 2, 6: 1}
+      'seq': {-5: 1, -2: 2, -1: 3, 0: 4, 4: 1}
+      'inv': {0: 1, 1: 2, 2: 1}
+      'retro': {-3: 1, -1: 1, 1: 1, 2: 1}
+      'seq_mod': {-10: 1, -5: 1, -1: 2, 0: 4, 1: 1, 2: 2, 4: 1, 7: 1}
+      'frag': {-13: 1, -9: 1, -6: 2, -5: 4, -4: 5, -3: 6, -2: 17, -1: 37, 0: 28, 1: 20, 2: 16, 3: 12, 4: 7, 5: 3, 7: 3}
+      'seq_new': {-7: 2, -5: 1, -4: 1, -3: 1, -2: 5, -1: 11, 0: 3, 1: 19, 2: 2, 3: 2, 4: 1, 5: 1}
+    'run':
+      'length': {3: 75, 4: 42, 5: 13, 6: 6, 7: 5, 8: 1}
+      'direction': {'down': 88, 'up': 54}
+    'neigh':
+      'form': {'neighbour': 69, 'turn4': 58, 'turn5': 33}
+      'direction': {'down': 107, 'up': 53}
+    'arp':
+      'length': {3: 138, 4: 27, 5: 14, 6: 5, 7: 6, 9: 3}
+      'shape': {'down': 8, 'turning': 167, 'up': 18}
+      'root': {1: 76, 2: 19, 3: 13, 4: 24, 5: 27, 6: 24, 7: 10}
+      'quality': {'seventh': 67, 'triad': 126}
+    'leap_fill':
+      'leap': {3: 21, 4: 14, 5: 6, 6: 6, 7: 6}
+      'direction': {'down': 17, 'up': 36}
+      'fill': {2: 34, 3: 9, 4: 5, 5: 3, 6: 2}
+      'at': {'inside': 38, 'seam': 15}
+    'osc':
+      'form': {'alternation': 43, 'pedal': 10}
+      'length': {5: 2, 6: 1, 7: 4, 8: 2, 11: 1}
+      'direction': {'down': 1, 'turning': 5, 'up': 4}
+    'seq':
+      'step': {-3: 1, -1: 1, 0: 5, 1: 4, 2: 1, 3: 1}
+      'restatements': {1: 9, 2: 2}
+    'seq_new':
+      'kind': {'neighbour': 13, 'other': 15, 'run': 16, 'turn': 5}
+      'length': {2: 35, 3: 11, 4: 3}
+      'step': {-5: 1, -4: 1, -2: 1, -1: 18, 0: 11, 1: 14, 2: 2, 3: 1}
+      'statements': {2: 48, 3: 1}
+    'seq_mod':
+      'how': {'one': 13}
+    'retro':
+      'form': {'retro_inversion': 3, 'retrograde': 1}
+    'rhythm_kept':
+      'seq': {'kept': 8, 'fresh': 3}
+      'inv': {'kept': 3, 'fresh': 1}
+      'retro': {'kept': 1, 'fresh': 3}
+      'seq_mod': {'kept': 9, 'fresh': 4}
+      'frag': {'kept': 92, 'fresh': 70}
+    'hold':
+      '0-1/2': {'held': 4, 'total': 52}
+      '1/2-1': {'held': 71, 'total': 183}
+      '1-3/2': {'held': 56, 'total': 132}
+      '3/2+': {'held': 60, 'total': 72}
+    'hold_role': {'start': 93, 'inside': 113, 'end': 91}
+    'hold_operation': {'first': 167, 'later': 130}
+  6:
+    'subjects': 416
+    'no_operation': 21
+    'roles':
+      'run': {'only': 20, 'first': 37, 'mid': 10, 'last': 43}
+      'neigh': {'only': 23, 'first': 44, 'mid': 12, 'last': 41}
+      'arp': {'only': 29, 'first': 55, 'mid': 11, 'last': 46}
+      'leap_fill': {'only': 10, 'first': 10, 'mid': 1, 'last': 20}
+      'osc': {'only': 7, 'first': 15, 'mid': 3, 'last': 22}
+      'seq': {'only': 8, 'first': 6, 'mid': 0, 'last': 1}
+      'inv': {'only': 0, 'first': 3, 'mid': 0, 'last': 1}
+      'retro': {'only': 0, 'first': 1, 'mid': 0, 'last': 1}
+      'seq_mod': {'only': 2, 'first': 2, 'mid': 0, 'last': 2}
+      'frag': {'only': 37, 'first': 58, 'mid': 15, 'last': 58}
+      'seq_new': {'only': 15, 'first': 13, 'mid': 0, 'last': 9}
+    'k':
+      '0-1/2': {0: 9, 1: 34, 2: 4}
+      '1/2-1': {0: 8, 1: 68, 2: 104, 3: 18}
+      '1-3/2': {0: 4, 1: 32, 2: 71, 3: 11}
+      '3/2+': {1: 17, 2: 31, 3: 5}
+    'entry':
+      'run': {-5: 1, -2: 6, -1: 52, 0: 6, 1: 37, 2: 11, 4: 1}
+      'neigh': {-5: 1, -4: 3, -3: 1, -2: 6, -1: 43, 0: 15, 1: 23, 2: 9, 3: 16, 4: 7, 5: 3, 6: 1, 7: 1}
+      'arp': {-7: 3, -6: 1, -5: 2, -4: 11, -3: 5, -2: 14, -1: 19, 0: 13, 1: 65, 2: 7, 3: 6, 4: 3, 5: 2, 9: 1}
+      'leap_fill': {-6: 2, -4: 9, -3: 4, -2: 2, -1: 7, 0: 4, 1: 1, 2: 2, 3: 7, 5: 2, 6: 1, 7: 3}
+      'osc': {-6: 1, -4: 4, -3: 2, -1: 6, 0: 10, 1: 15, 2: 5, 3: 2, 4: 2, 6: 1}
+      'seq': {-5: 1, -4: 1, -3: 2, -2: 4, -1: 4, 0: 1, 1: 1, 3: 1}
+      'inv': {-1: 1, 1: 1, 2: 1, 5: 1}
+      'retro': {0: 1, 1: 1}
+      'seq_mod': {-5: 1, -1: 1, 0: 2, 4: 2}
+      'frag': {-13: 1, -9: 1, -7: 1, -6: 2, -5: 4, -4: 4, -3: 8, -2: 19, -1: 41, 0: 22, 1: 44, 2: 16, 3: 18, 4: 6, 5: 4, 7: 3}
+      'seq_new': {-7: 1, -5: 1, -2: 2, -1: 15, 0: 1, 1: 12, 2: 2, 3: 2, 5: 1}
+    'run':
+      'length': {3: 60, 4: 32, 5: 9, 6: 9, 7: 4}
+      'direction': {'down': 71, 'up': 43}
+    'neigh':
+      'form': {'neighbour': 56, 'turn4': 46, 'turn5': 27}
+      'direction': {'down': 85, 'up': 44}
+    'arp':
+      'length': {3: 104, 4: 26, 5: 7, 6: 8, 7: 2, 8: 2, 9: 3}
+      'shape': {'down': 5, 'turning': 133, 'up': 14}
+      'root': {1: 52, 2: 18, 3: 15, 4: 17, 5: 19, 6: 23, 7: 8}
+      'quality': {'seventh': 62, 'triad': 90}
+    'leap_fill':
+      'leap': {3: 16, 4: 13, 5: 4, 6: 6, 7: 5}
+      'direction': {'down': 15, 'up': 29}
+      'fill': {2: 29, 3: 9, 4: 4, 6: 1, 7: 1}
+      'at': {'inside': 28, 'seam': 16}
+    'osc':
+      'form': {'alternation': 40, 'pedal': 8}
+      'length': {5: 4, 6: 2, 7: 1, 9: 1}
+      'direction': {'down': 1, 'turning': 2, 'up': 5}
+    'seq':
+      'step': {-3: 1, -2: 1, -1: 4, 0: 5, 1: 2, 2: 1, 3: 1}
+      'restatements': {1: 15}
+    'seq_new':
+      'kind': {'neighbour': 14, 'other': 14, 'run': 9}
+      'length': {2: 29, 3: 6, 4: 2}
+      'step': {-4: 1, -3: 1, -2: 3, -1: 11, 0: 8, 1: 10, 3: 2, 7: 1}
+      'statements': {2: 37}
+    'seq_mod':
+      'how': {'one': 6}
+    'retro':
+      'form': {'retrograde': 2}
+    'rhythm_kept':
+      'seq': {'kept': 14, 'fresh': 1}
+      'inv': {'kept': 3, 'fresh': 1}
+      'retro': {'kept': 1, 'fresh': 1}
+      'seq_mod': {'kept': 5, 'fresh': 1}
+      'frag': {'kept': 109, 'fresh': 85}
+    'hold':
+      '0-1/2': {'held': 7, 'total': 47}
+      '1/2-1': {'held': 72, 'total': 198}
+      '1-3/2': {'held': 52, 'total': 118}
+      '3/2+': {'held': 42, 'total': 53}
+    'hold_role': {'start': 84, 'inside': 98, 'end': 70}
+    'hold_operation': {'first': 159, 'later': 93}
+# endings: J.S. Bach's SUBJECT ENDINGS (operator ruling 2026-09-29) -- by_opening[d0][d] counts the
+# imitated subjects opening on scale degree d0 whose last note before the answer is degree d. The library
+# draws its final degree from its opening degree's row over all seven degrees (ruling E1)
+# (counterpoint.subject_endings); every cell is written, zeros included.
+endings:
+  subjects: 508
+  skipped: {'the subject part''s single line stops before the answer': 21}
+  by_opening:
+    1: {1: 61, 2: 29, 3: 40, 4: 38, 5: 50, 6: 24, 7: 13}
+    2: {1: 1, 2: 0, 3: 3, 4: 2, 5: 1, 6: 3, 7: 1}
+    3: {1: 11, 2: 11, 3: 11, 4: 7, 5: 7, 6: 3, 7: 6}
+    4: {1: 4, 2: 0, 3: 1, 4: 2, 5: 1, 6: 1, 7: 0}
+    5: {1: 27, 2: 27, 3: 22, 4: 15, 5: 17, 6: 11, 7: 15}
+    6: {1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 5, 7: 6}
+    7: {1: 1, 2: 3, 3: 0, 4: 5, 5: 1, 6: 1, 7: 1}
+# close: J.S. Bach's SUBJECT CLOSES (subject_quality_first.md addendum A5) -- approach[steps][semitones]
+# counts the signed diatonic interval from each imitated subject's second-last note INTO its last note before
+# the answer, with the semitones he wrote; values[lead][final] counts the two notes' note-value classes. The
+# unison is measured and never offered (counterpoint.subject_endings).
+close:
+  subjects: 495
+  skipped: {'the subject''s last note before the answer is its first': 13}
+  approach:
+    -9: {-16: 1}
+    -7: {-12: 5}
+    -6: {-10: 1}
+    -5: {-9: 2, -8: 3}
+    -4: {-7: 20, -6: 5}
+    -3: {-6: 1, -5: 4, -4: 2}
+    -2: {-4: 15, -3: 20, -2: 1}
+    -1: {-2: 108, -1: 63}
+    0: {0: 32, 1: 2}
+    1: {1: 61, 2: 79, 3: 1}
+    2: {2: 1, 3: 14, 4: 7}
+    3: {4: 3, 5: 18, 6: 1}
+    4: {6: 1, 7: 9}
+    5: {8: 2, 9: 3}
+    6: {10: 2}
+    7: {12: 6}
+    10: {17: 1}
+    16: {28: 1}
+  values:
+    '1/32': {'1/32': 9, '1/16': 3, '3/32': 1, '1/8': 2, '3/16': 1, 'irregular': 2}
+    '1/24': {'1/24': 1, '1/8': 3, '1/6': 1, '1/2': 1, 'irregular': 1}
+    '3/64': {'3/64': 1, '3/32': 1}
+    '1/16': {'1/24': 3, '3/64': 1, '1/16': 124, '1/12': 1, '1/8': 41, '3/16': 6, '1/4': 23, '1/2': 5, '3/4': 2, 'irregular': 4}
+    '1/12': {'1/12': 9, '1/8': 2, '3/16': 1}
+    '3/32': {'3/32': 4, '3/16': 2, '1/3': 1}
+    '1/8': {'1/24': 1, '1/16': 1, '1/12': 1, '3/32': 1, '1/8': 110, '3/16': 7, '1/4': 39, '3/8': 7, '1/2': 7, '3/4': 1, '1': 2, 'irregular': 3}
+    '3/16': {'1/24': 1, '1/16': 3, '3/16': 3, 'irregular': 1}
+    '1/4': {'1/8': 6, '1/4': 14, '3/8': 1, '1/2': 2, '3/4': 4, 'irregular': 2}
+    '3/8': {'1/8': 6, '3/16': 1, '3/8': 2}
+    '1/2': {'1/16': 1, '1/12': 1, '3/8': 1, '1/2': 1}
+    '1': {'1/2': 1}
+    'irregular': {'1/12': 2, '1/8': 2, '1/4': 2, '3/8': 1, 'irregular': 1}

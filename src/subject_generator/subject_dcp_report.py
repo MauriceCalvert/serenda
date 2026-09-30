@@ -13,15 +13,19 @@ full demo family (.mid/.note/.pdf/.yaml) from any row without re-solving (the
 gap that made rendering a killed run's prizes an hour of deterministic
 re-solves, 2026-08-18).
 """
+from collections import Counter
 from pathlib import Path
 
+from counterpoint.gesture_source import HEAD_CLASSES
 from subject_generator.subject_dcp_frame import frame_invertible
-from subject_generator.subject_dcp_provenance import emit_subject_source
+from subject_generator.subject_dcp_provenance import PRODUCT_IMPORTED, emit_subject_source
+from subject_generator.subject_dcp_quality_order import QUALITY_ORDER, head_class_of, result_faults
 from subject_generator.subject_dcp_report_survivor import emit_survivor
 from subject_generator.subject_dcp_search import DcpSubjectResult
+from subject_generator.subject_faults import FAULT_LEDGER
 
-# The header's criterion and row-order comments, one pair per frame kind: an INVERTIBLE frame, and a LINE
-# frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6).
+# The header's criterion comments, one per frame kind: an INVERTIBLE frame, and a LINE frame (`invertible: false`,
+# sg_engaging_subjects_solution.md 4.6).
 _CRITERION_INVERTIBLE: str = (
     "# Criterion (OR): a subject is kept if it is invertible in double\n"
     "#   counterpoint at AT LEAST ONE of the octave (8), tenth (10) or\n"
@@ -40,32 +44,53 @@ _CRITERION_LINE: str = (
     "#   (quality >= 0.6, overlap >= 50%). Each row carries BOTH 'stretto_offsets'\n"
     "#   (vs a delayed copy of itself) and 'inversion_stretto_offsets' (the MIRROR\n"
     "#   stretto: vs its melodic inversion).")
-_ORDER_INVERTIBLE: str = (
-    "# Rows group by intricacy RUNG -- grail (10th & 12th invertible AND strettable vs\n"
-    "#   BOTH self and inversion), tour_de_force, rich, ordinary -- and inside a rung\n"
-    "#   alternate over the subject's HEAD CLASS at the Bach class shares, so the listed\n"
-    "#   top keeps the class mix; inside a class they alternate over NOTE COUNT at the\n"
-    "#   survivors' own shares, so it keeps the composed density; within one count, JOINT\n"
-    "#   stretto quality (the weaker of the two richnesses), then capability, CS life and\n"
-    "#   stretto order the rows.\n"
-    "# 'subject_source' names the composer that built the rows (product complex).\n"
+# The header's row-order comment, one for every sweep frame: the library order is SUBJECT QUALITY FIRST (operator
+# rulings R5 and Q2, 2026-09-29; subject_dcp_quality_order). Capability chooses only each subject's countersubject.
+# An IMPORTED tree (subject_dcp_import_write) is not a sweep and is not in that order, so it states its own and
+# carries no quality stamp.
+_ORDER_IMPORT: str = (
+    "# Rows: the operator's imported subjects, the newest import first, each import's\n"
+    "#   countersubjects in the capability order (subject_dcp_result_rank.\n"
+    "#   rank_countersubjects) -- not the library's quality-first order.")
+_ORDER_QUALITY: str = (
+    "# Rows: ONE per subject, ordered SUBJECT QUALITY FIRST ('order: quality_first'):\n"
+    "#   every subject with no listener-named fault ('faults: []', the 'fault_ledger')\n"
+    "#   before any faulted one; inside each stratum the rows alternate over the\n"
+    "#   subject's HEAD CLASS at the library's Bach class shares, inside a class over\n"
+    "#   NOTE COUNT at the survivors' own shares, and within one count keep sweep order\n"
+    "#   (seed, mode, opening degree). No rung, stretto or capability orders a subject:\n"
+    "#   capability chooses only which countersubject an invertible frame's subject\n"
+    "#   keeps (a line frame keeps its first-drawn one).\n"
+    "# 'subject_source' names the composer that built the rows (product complex) and the\n"
+    "#   restrike cap (restrike_max) its gates ran with.\n"
     "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
-    "mirror-stretto (octave is a measured capability, not a requirement).")
-_ORDER_LINE: str = (
-    "# Rows: ONE countersubject per subject, the first drawn (a line frame's countersubject is\n"
-    "#   chosen by the composer that constructs it, never by the rank). No rung: rows\n"
-    "#   alternate over the subject's HEAD CLASS at the Bach\n"
-    "#   class shares, inside a class over NOTE COUNT at the survivors' own shares, and\n"
-    "#   within one count keep sweep order (seed, mode, opening degree).\n"
-    "# 'subject_source' names the composer that built the rows (product complex).\n"
-    "# 'prize_count' = GRAIL stratum = tenth AND twelfth AND self-stretto AND "
-    "mirror-stretto, measured on a line frame and never selected for.")
+    "mirror-stretto (octave is a measured capability, not a requirement); every grail\n"
+    "#   stays listed, whatever its place in the order.")
 
 
 def _count_at(results: list[DcpSubjectResult], distance: int) -> int:
     return sum(
         1 for r in results if distance in r.certification.certified_distances
     )
+
+
+def _by_class(rows: list[DcpSubjectResult]) -> str:
+    """*rows* counted per head class, as a flow mapping over every class in HEAD_CLASSES order (zeros written)."""
+    counts: Counter[str] = Counter(head_class_of(row) for row in rows)
+    return "{" + ", ".join(f"{cls}: {counts[cls]}" for cls in HEAD_CLASSES) + "}"
+
+
+def _emit_quality(*, lines: list[str], results: list[DcpSubjectResult], listed: int) -> None:
+    """The quality-first stamps (subject_quality_first.md P8): the order's name, each ledger fault's bound (quoted,
+    so a fractional bound reads back as the string Fraction parses), the fault-free subjects in all and per head
+    class over ALL survivors, and the listed span's rows per head class."""
+    _w = lines.append
+    fault_free: list[DcpSubjectResult] = [row for row in results if not result_faults(row)]
+    _w(f"order: {QUALITY_ORDER}")
+    _w("fault_ledger: {" + ", ".join(f"{fault.id}: '{fault.bound}'" for fault in FAULT_LEDGER) + "}")
+    _w(f"fault_free_subjects: {len(fault_free)}")
+    _w(f"fault_free_by_class: {_by_class(fault_free)}")
+    _w(f"listed_by_class: {_by_class(results[:listed])}")
 
 
 def _emit_header(
@@ -75,11 +100,11 @@ def _emit_header(
     pairs_collected: int, listed: int,
     skeletons_enumerated: int | None,
     frame: dict | None,
-    subject_source: dict[str, str],
+    subject_source: dict[str, str | int],
 ) -> None:
-    """Criteria comment, the subject-source stamp, plus the capability tallies over ALL survivors. The
-    criterion and the row order are stated for the frame the rows belong to: invertible, or a LINE frame
-    (`invertible: false`, sg_engaging_subjects_solution.md 4.6)."""
+    """Criteria comment, the subject-source stamp, plus the capability tallies over ALL survivors, then the
+    quality-first stamps. The criterion is stated for the frame the rows belong to: invertible, or a LINE frame
+    (`invertible: false`, sg_engaging_subjects_solution.md 4.6); the row order is one for every frame."""
     _w = lines.append
     invertible: bool = frame_invertible(frame) if frame is not None else True
     _w("# DCP subject search manifest -- generated by tools/dcp_subject_search.py\n"
@@ -90,7 +115,8 @@ def _emit_header(
        "#   (distance + minimal whole octaves) to transpose the CS above the\n"
        "#   subject for a genuine exchange -- the concrete deployment transform;\n"
        "#   a whole octave (7 steps) may be added freely to re-seat for register.")
-    _w(_ORDER_INVERTIBLE if invertible else _ORDER_LINE)
+    imported: bool = subject_source.get("product") == PRODUCT_IMPORTED
+    _w(_ORDER_IMPORT if imported else _ORDER_QUALITY)
     if frame is not None:
         # voice_count keys the frame folder (subject_dcp_frame.frame_dirname): a 3-voice
         # sinfonia manifest (design S8) promotes into its own `_3v` subfolder, and a line
@@ -121,14 +147,17 @@ def _emit_header(
     _w(f"with_inversion_stretto: {sum(1 for r in results if r.inversion_stretto_offsets)}")
     _w(f"prize_count: {sum(1 for r in results if r.is_prize)}")
     _w(f"listed_in_manifest: {listed}")
+    if not imported:
+        _emit_quality(lines=lines, results=results, listed=listed)
 
 
 def _emit_prizes(
     *, lines: list[str], results: list[DcpSubjectResult], stems: list[str],
 ) -> None:
     """The PRIZE span: every {tenth & twelfth} (10 & 12) AND stretto survivor,
-    listed in full at the top of the manifest so the rarest finds are never buried
-    below the ranked body (they also appear, ranked, in `subjects:`). The octave is
+    listed in full, in the library order, at the top of the manifest, so the rarest finds are
+    never cut by the listing cap wherever quality first places them (a grail inside the cap also
+    appears, in its place, in `subjects:`). The octave is
     NOT required (settled 2026-08-19): the tenth and twelfth are the valuable, voice-
     generating invertibilities; a pair that also inverts at the octave is not
     disqualified, merely not required to."""
@@ -140,7 +169,7 @@ def _emit_prizes(
         _w("prizes: []  # GRAIL: 10th & 12th AND self- AND mirror-stretto -- none found")
         return
     _w("prizes:  # GRAIL: 10th & 12th invertible AND strettable vs self AND inversion "
-       "-- the rarest; head classes then note counts alternated, joint quality within a count; "
+       "-- the rarest; in the library order (quality first, then head class, note count, sweep); "
        "always rendered")
     for result, stem in prizes:
         emit_survivor(lines=lines, result=result, stem=stem)
@@ -153,7 +182,7 @@ def write_dcp_manifest(
     completed_units: list[tuple[str, int, int]],
     pairs_collected: int,
     path: Path,
-    subject_source: dict[str, str],
+    subject_source: dict[str, str | int],
     failed_units: list[tuple[str, int, int]] = (),
     skeletons_enumerated: int | None = None,
     list_limit: int = 0,
@@ -161,7 +190,9 @@ def write_dcp_manifest(
     include_prizes: bool = True,
 ) -> None:
     """Write the sweep manifest. *results* are the ranked survivors and
-    *stems* the parallel file stems ("" for one beyond the write cap). Under
+    *stems* the parallel names -- a sweep's are each row's rank name
+    (subject_dcp_output.survivor_stem) at every write, the in-progress rewrite
+    included; "" writes `stem: null`, which only a legacy killed manifest carries. Under
     the OR criterion octave-only survivors are plentiful, so *list_limit*
     (0 = all) caps how many ranked entries are written out in full; the
     capability tallies always cover every survivor. *frame* is the sweep's

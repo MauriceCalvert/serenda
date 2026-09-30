@@ -146,25 +146,28 @@ def _levels_spanning(span: int, n: int) -> list[int]:
 
 
 def check_the_pair_gate_reads_the_countersubject_span_against_the_ceiling(monkeypatch: pytest.MonkeyPatch) -> None:
-    """FALSIFIABLE, span alone deciding (the statement walk stubbed clean): a CS1 at the 1-bar ceiling passes, one
-    step wider is refused."""
+    """FALSIFIABLE, span alone deciding (the statement walk stubbed clean, no re-strike cap): a CS1 at the 1-bar
+    ceiling passes, one step wider is refused."""
     import subject_generator.subject_dcp_search as search
     monkeypatch.setattr(search, "statement_pair_faults", lambda **_kw: [])
     brief = build_search_brief(mode="major", seed=1003, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
     ceiling: int = span_ceiling(1)
     notes: int = len(_SYMPTOM_CS1["degrees"])
-    assert _statement_clean(pair=_pair(cs1_levels=_levels_spanning(ceiling, notes), cs2=None), brief=brief)
-    assert not _statement_clean(pair=_pair(cs1_levels=_levels_spanning(ceiling + 1, notes), cs2=None), brief=brief)
+    assert _statement_clean(pair=_pair(cs1_levels=_levels_spanning(ceiling, notes), cs2=None), brief=brief,
+                            restrike_max=None)
+    assert not _statement_clean(pair=_pair(cs1_levels=_levels_spanning(ceiling + 1, notes), cs2=None), brief=brief,
+                                restrike_max=None)
 
 
 def check_the_triple_gate_refuses_the_symptom_cs2_on_its_span(monkeypatch: pytest.MonkeyPatch) -> None:
-    """FALSIFIABLE, span alone deciding: prize_C_1003_05's span-16 CS2 is refused; the same rhythm and first degree
-    inside the ceiling passes."""
+    """FALSIFIABLE, span alone deciding (no re-strike cap): prize_C_1003_05's span-16 CS2 is refused; the same rhythm
+    and first degree inside the ceiling passes."""
     import subject_generator.subject_dcp_triple_gate as triple
     monkeypatch.setattr(triple, "statement_pair_faults", lambda **_kw: [])
     brief = build_search_brief(mode="major", seed=1003, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
                                voice_count=3)
     cs1_levels: list[int] = _SYMPTOM_CS1["pitch_levels"]
-    assert not _cs2_statement_clean(pair=_pair(cs1_levels=cs1_levels, cs2=_SYMPTOM_CS2), brief=brief)
+    assert not _cs2_statement_clean(pair=_pair(cs1_levels=cs1_levels, cs2=_SYMPTOM_CS2), brief=brief,
+                                    restrike_max=None)
     narrow: dict = {**_SYMPTOM_CS2, "pitch_levels": _levels_spanning(span_ceiling(1), len(_SYMPTOM_CS2["degrees"]))}
-    assert _cs2_statement_clean(pair=_pair(cs1_levels=cs1_levels, cs2=narrow), brief=brief)
+    assert _cs2_statement_clean(pair=_pair(cs1_levels=cs1_levels, cs2=narrow), brief=brief, restrike_max=None)

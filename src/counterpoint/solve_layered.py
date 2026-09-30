@@ -21,7 +21,9 @@ and a library pair swept before law_beat_octaves keeps any beat octaves it has u
 re-swept. Each draw's grid gives every voice
 only the range its part of the stack needs (solve_register.stack_ranges): a draw over the whole shared
 domain timed out on nearly every 2-bar survivor. An infeasible draw yields nothing -- reject-on-infeasible
-keeps a 3-voice library to admitted triples only (#0076).
+keeps a 3-voice library to admitted triples only (#0076). The library sweep caps CS2's re-strikes (R1, operator
+ruling 2026-09-29; law_restrike): *restrike_max* is REQUIRED, the sweep passing
+common.constants.LIBRARY_LINE_RESTRIKE_MAX and an imported pair's layering None.
 """
 
 import random
@@ -44,6 +46,7 @@ from counterpoint.law_exposed import add_exposed_second
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top, seat_under
 from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_parallels import add_parallel_perfect
+from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.law_span import add_line_span
 from counterpoint.melodic import build_melodic
@@ -119,10 +122,11 @@ def _new_pair_terms(*, gm: GridModel, md: Melodic, distances: tuple[int, int]) -
 
 def solve_layered(
     *, frame: SolveFrame, subject: FrozenVoice, cs1: FrozenVoice,
-    distances: tuple[int, int], rng: random.Random, limit: int,
+    distances: tuple[int, int], rng: random.Random, limit: int, restrike_max: int | None,
 ) -> list[SolvedPair]:
     """*limit* draws of the layered CS2 fill. Returns the feasible SolvedPairs (voices
-    0=S, 1=CS1, 2=CS2); an infeasible draw is simply skipped."""
+    0=S, 1=CS1, 2=CS2); an infeasible draw is simply skipped. CS2 re-strikes at most
+    *restrike_max* notes (law_restrike); None caps nothing."""
     assert frame.n_voices == 3, "the layered CS2 solve needs a 3-voice frame"
     assert cs1.durations[-1] == subject.durations[-1], (
         f"CS1 does not close with its subject (last values {cs1.durations[-1]} and {subject.durations[-1]}): "
@@ -156,6 +160,7 @@ def solve_layered(
         add_frozen_voice(gm, 1, durations=cs1.durations, seat=seats[1])
         add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)
         add_line_span(gm=gm, v=VOICE_CS2, bound=bound)
+        add_restrike_cap(gm=gm, md=md, v=VOICE_CS2, cap=restrike_max)
         # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
         # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
         if parse_key(frame.key)[1] == "minor":

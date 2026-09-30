@@ -1,22 +1,32 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units; work is in GRID CELLS (window.unit each)
 
-"""Spin operators -- the small-motion Fortspinnung verbs (sg_engaging_subjects_solution.md 4.2 step 2).
+"""Spin operators -- the small-motion Fortspinnung operations (sg_engaging_subjects_solution.md 4.2 step 2).
 
 Each is currency-drawn from the mined figures (gesture_figure) and run-capped by the figure's
 notes-per-run band; a note is a (pitch_level, cells) pair the caller converts to a duration. The SHAPE
-verbs that make a leap/triadic head GO somewhere (leap_fill, arpeggio) are gesture_shape's.
+operations that make a leap/triadic head GO somewhere (leap_fill, arpeggio) are gesture_shape's.
 
 * `sequence` -- restate the cell transposed DOWN by a fixed diatonic step per restatement (a
   bounded fixed-transposition descent, NOT a step-link from the last note: a step-link makes a
   rising cell climb its ambitus away, the probe's arpeggio defect).
 * `decorate` -- a neighbour oscillation about a chord-tone axis, starting ON the neighbour so it
   never repeats the incoming note; it bounds the register and breaks the mechanical restatement.
+
+These operations and their promises are the CANONS' (their closed on-demand composer, gesture_compose). The
+library's spin operations carry their own contract (counterpoint.spin_seam, subject_quality_first.md P5 and
+addendum A2/A3): they share only the currency draw -- `on_grid` and `weighted_key`, one core with
+`Currency` (A007) -- and lay it under the metric grid with no run cap (counterpoint.spin_lay), because the
+run cap forces an 8th onto an odd 16th (tests/counterpoint/spin_lay_test.py demonstrates it), and a
+`sequence` restatement can restart a seventh below the head (tests/counterpoint/spin_seam_test.py).
 """
 import random
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
+from typing import TypeVar
 
 Note = tuple[int, int]   # (pitch_level, cells)
+_K = TypeVar("_K")
 
 
 def cells_for(den: int, unit: Fraction) -> int:
@@ -24,6 +34,22 @@ def cells_for(den: int, unit: Fraction) -> int:
     value = Fraction(1, den) / unit
     assert value.denominator == 1, f"currency 1/{den} is off the {unit} grid"
     return int(value)
+
+
+def on_grid(currency: Mapping[int, float], unit: Fraction) -> dict[int, float]:
+    """The currency's ON-GRID note values for a window of *unit* cells: the mined 1/32 and 1/64 ornaments a 1/16
+    grid cannot seat are dropped, and renormalisation is implicit in the weighted draw. One core with
+    `weighted_key`, shared by `Currency` and the library's laying (counterpoint.spin_lay), so one currency is
+    drawn one way (A007)."""
+    weights: dict[int, float] = {d: w for d, w in currency.items() if (Fraction(1, d) / unit).denominator == 1}
+    assert weights, f"no on-grid currency value for unit {unit}"
+    return weights
+
+
+def weighted_key(weights: Mapping[_K, float], keys: Sequence[_K], rng: random.Random) -> _K:
+    """One of *keys* drawn by its weight in *weights*: the one weighted draw over a currency, `Currency`'s and
+    the library's (A007)."""
+    return rng.choices(list(keys), weights=[weights[k] for k in keys])[0]
 
 
 class Currency:
@@ -34,11 +60,7 @@ class Currency:
     def __init__(self, currency: dict[int, float], unit: Fraction,
                  run_band: tuple[int, int], rng: random.Random) -> None:
         assert currency, "empty currency"
-        # keep only ON-GRID note values for this window (drop the mined 1/32, 1/64 ornaments a
-        # 1/16 grid cannot seat); renormalisation is implicit in the weighted draw.
-        self._weight = {d: w for d, w in currency.items()
-                        if (Fraction(1, d) / unit).denominator == 1}
-        assert self._weight, f"no on-grid currency value for unit {unit}"
+        self._weight = on_grid(currency, unit)
         self._dens = list(self._weight)
         self._unit = unit
         self._hi = run_band[1]
@@ -47,8 +69,7 @@ class Currency:
         self._run = 0
 
     def _draw(self, dens: list[int]) -> int:
-        den = self._rng.choices(dens, weights=[self._weight[d] for d in dens])[0]
-        return cells_for(den, self._unit)
+        return cells_for(weighted_key(self._weight, dens, self._rng), self._unit)
 
     def next_cells(self) -> int:
         cells = self._draw(self._dens)

@@ -283,7 +283,8 @@ transition reified constraint.
   under the answer transform — always on); and the **inversions** — `CS1` swapped above `S` at the
   octave / 10th / 12th — each a **selectable constraint mode**. Invertibility-at-N reduces to
   forbidding the intervals that invert to a dissonance (the perfect 5th at the 8ve, parallel
-  3rds/6ths at the 10th, the 6th at the 12th) plus the inverted lines still passing
+  3rds/6ths at the 10th, the 6th at the 12th; *since 2026-09-30 also parallel perfect 4ths at the
+  8ve, which invert to parallel 5ths, §20.2*) plus the inverted lines still passing
   `range`/non-crossing — all per-vertical constraints on the same variables, and
   transposition-invariant (key-free). Running the modes — plain / 8ve / 10th / 12th / **triple**
   (all three at once) — **diversifies the fill** (a triple solve yields octave-clamped pairs, a
@@ -546,7 +547,11 @@ cannot answer a shape question. Components (equal-weight mean): interval variety
 ratio, characteristic-leap norm, contour alignment. `rank_results` ranked by capability first, then
 this head-memorability, then CS life, then stretto (superseded 2026-09-15: intricacy rung first, then
 head classes alternated at the Bach class shares, then note counts at the survivors' own shares;
-memorability no longer ranks, §11.13);
+memorability no longer ranks, §11.13; superseded again 2026-09-29, operator rulings R5 and Q2: SUBJECT
+QUALITY first -- fault-free subjects before faulted, one boolean over the listener-fault ledger -- then
+head classes at the library's Bach prior, then note counts, then SWEEP ORDER; the rung and capability
+choose only each subject's countersubject and never order subjects, §11.13 and
+`subject_quality_first.md` P8);
 `_dedup_key` dedups by the SUBJECT (the head), not the full pair.
 
 ### 11.4 The HEAD is an abstract handful of NOTES, not a bar (operator ruling 2026-08-17)
@@ -853,6 +858,10 @@ same subject-hard legal set as the joint fill.
 - **Product A (Session 1, LANDED)** — `counterpoint/gesture_*` compose a head (a class drawn by the
   corpus-prior quota, `gesture_class`) developed by spin operators into a broadened close
   (`gesture_compose`), realised and CHECKED legal, never solved. `Subject` DTO in `common.domain`.
+  *(2026-09-30, `subject_quality_first.md` P5/P6: the LIBRARY's product-A subjects now come from their own
+  composer, `counterpoint.subject_library_compose` -- Bach's voice-faithful heads, a drawn operation chain, a close
+  onto his endings; `gesture_compose` is the closed canons' on-demand composer only. Either subject is still
+  checked by `gesture_legal`, the library's without `arrives`.)*
 
 - **The SOLO rung (Session 2)** — `INTRICACY_SOLO` is the loosest ladder rung (below `ordinary`). A
   solo brief is served ON DEMAND, no committed library (operator ruling 2026-09-03):
@@ -899,8 +908,31 @@ same subject-hard legal set as the joint fill.
   manifest header stamps `subject_source` (`subject_dcp_provenance`), copied into `provenance.json`;
   the sweep brief's `archetype` is `mixed` (it was an "inert" `scalar` the complex path read); units
   stride their compose seeds by the batch size; and `rank_results` ranks by rung, then alternates head
-  classes at the corpus shares (operator ruling 2026-09-15). The re-sweep and the blind ranking are
-  step 2.
+  classes at the corpus shares (operator ruling 2026-09-15; superseded 2026-09-29 by the quality-first
+  order, next item). The re-sweep and the blind ranking are step 2.
+
+- **The library order, SUBJECT QUALITY FIRST (2026-09-29, operator rulings R5 and Q2; supersedes the
+  rung-first order above; `docs/Tier3_Design/subject_quality_first.md` P8).** The operator listened to
+  the top prizes and heard every one faulty ("the subject only has 2 notes", "4 hammers", "a 3-note
+  scale sequenced by thirds"): intricacy first had put static, re-struck material at the top.
+  `rank_results = quality_order(_one_row_per_subject(results), prior=library_prior())`, for every
+  sweep frame (2v invertible, 2v line, 3v layered):
+  1. ONE ROW PER SUBJECT, capability's only job: an invertible or 3v frame keeps each subject's most
+     capable countersubject by `_capability_key` (the renamed `_rank_key`: rung, grail joint quality,
+     mean richness, twelfth, tenth, breadth, CS life, stretto, richness, unit); a line frame keeps its
+     first-drawn one.
+  2. QUALITY, outermost, one boolean: rows whose subject line has no listener-named fault
+     (`subject_generator.subject_faults`: `restruck`, `within_a_third`, `one_pitch_half`,
+     `sequenced_thrice`) before every faulted row. No count, no weight.
+  3. HEAD CLASS inside each stratum, alternated at `counterpoint.subject_heads_library.library_prior()`
+     (Bach's shares over his voice-faithful imitative and one-part heads).
+  4. NOTE COUNT inside a (stratum, class) group, at the group's own shares.
+  5. SWEEP ORDER (seed, mode, opening degree, ordinal). Capability never orders subjects.
+  It is an order, never a screen: every row stays listed and the prize span is always full, so every
+  grail stays drawable; the rung stays a stamp and a genre query (`_meets_intricacy`, the duetto's
+  grail). Each row stores its `faults`; the header stamps `order: quality_first`, `fault_ledger`,
+  `fault_free_subjects`, `fault_free_by_class`, `listed_by_class`. `rank_countersubjects` (the `.mid`
+  import) is unchanged. The committed frames predate it and await the re-sweep.
 
 ## 11.14 The joint subject path retired (SG Session 4, 2026-09-16)
 
@@ -1746,7 +1778,8 @@ in any window is 33 semitones (BWV 776), per-window maxima q50 18, q90 27.
    the tercile of the line's own drawn rhythm. The sweep gates (`subject_dcp_search._statement_clean` on CS1,
    `subject_dcp_triple_gate._cs2_statement_clean` on CS2) refuse a countersubject wider than the class ceiling, the
    widest line of the class -- the same data. The three `line_span_*` tunables, their knob invariant and its test are
-   deleted.
+   deleted. *(Since 2026-09-29 the same two gates also refuse a countersubject that re-strikes more than R1's cap
+   when `restrike_max` is set -- the library sweep; §20.1.)*
 
 **Why a draw, not a priced target or a fixed bound.** A maximised objective drives a line to whatever bound it is
 given -- the measured evidence is the old CS2 piling toward the floor, where the constructed countersubject, which
@@ -1870,3 +1903,94 @@ pieces. The remaining error kinds move little (unwarranted_chromatic 15 -> 24, s
 2 -> 1).
 
 **Still owed:** blind Bob on sinfonia and invention pairs from the error-clean set, and the operator's ear.
+
+### 20.1 The countersubject re-strike cap (`law_restrike`, operator ruling R1 2026-09-29)
+
+**The ruling.** *"No more than ONE repeated note (adjacent re-struck identical MIDI pitch) in each of the subject, CS1
+and CS2 -- in the LIBRARY SWEEP only."* The operator named the fault on committed prizes ("4 hammers",
+prize_C_42_09 / prize_Am_42_57), and a countersubject that stammers under a subject that no longer does only moves
+the fault into the other voice (prize_C_82_00's CS re-strikes three times). `docs/Tier3_Design/subject_quality_first.md`
+P7 is the design.
+
+**An operator-ruled bound, and a stated exception to §2 commitment 3.** Commitment 3 keeps preference out of the
+feasible set. R1 is not a preference: it is a ruled BOUND on what a library countersubject may be (D018; the record
+sits at `common.constants.LIBRARY_LINE_RESTRIKE_MAX = 1`). So, exactly as the span law above, it is a hard
+constraint on the SOLVED countersubject voices only -- CS1 in `solve_complex.solve_frozen_subject`, CS2 in
+`solve_layered.solve_layered` -- and it is NEVER registered in `laws.build_legal_model`, which would cap the frozen
+subject and every conformance suite. A line with more re-strikes than the cap is not in the library's feasible set;
+the solve takes its next-best moving note instead of being refused after the fact.
+
+**What it counts.** `counterpoint.law_restrike.add_restrike_cap(gm, md, v, cap)` reifies, for every cell c >= 1,
+r_c <=> `gm.attack[v][c]` AND NOT `md.moved[v][c]` (objective_attack's two clauses, in the law's own variables: the
+objective reifies none for a countersubject voice) and posts sum(r) <= cap; a `None` cap adds no variable and no
+constraint. `md.moved` is a change of `gm.midi`, the REALISED concert MIDI with the minor leading-tone raise bound
+into it (`law_leading_tone`), so a re-strike is exactly an attack sounding the MIDI pitch of the note before it: a
+same-letter chromatic step (G then G-sharp at one staff position) moves and is not one. The exported line's count,
+`counterpoint.line_restrikes.restrikes(pitch_levels, alteration)` (equal level AND equal alteration), is the same
+count; a fixture pins the agreement (`tests/counterpoint/law_restrike_test.py`).
+
+**The two other makers and the gates.** The constructed line countersubject carries the same bound:
+`cs_build_state.LineState(restrike_max)` refuses a `place()` once the placed positions re-strike more than the cap
+(recounted with `restrikes` at every placement, so `undo` needs no bookkeeping). The sweep gates re-read it as a
+falsifier: `subject_dcp_search._statement_clean` refuses a CS1, and `subject_dcp_triple_gate._cs2_statement_clean` a
+CS2, whose `restrikes` exceed the cap; neither reads the subject line.
+
+**Scope, threaded and never defaulted (L031).** `restrike_max: int | None` is a REQUIRED keyword on every hop. The
+library sweep binds `LIBRARY_LINE_RESTRIKE_MAX` in `subject_dcp_run`'s `partial(search_one)` and
+`subject_dcp_layered`'s `partial(layer_one)`, and `tools/dcp_rerank_manifest.py` re-gates committed rows under it.
+`None` -- R1's "library sweep only" -- on the import path (`subject_dcp_bridge.frozen_subject_pairs`, both its
+`fill_library` and `constructed_pairs` calls; `subject_dcp_import.solve_imported`;
+`subject_dcp_import_layer.layer_import`) and in the compose-time `inversion_counter`. The subject's own cap is its
+composer's; the library composer that meets it by construction is designed and not yet built (P5/P6), so until then
+a library subject over the cap is not refused -- the listener-fault ledger's `restruck` fault sends it behind every
+fault-free subject in the library order (§11.13). *(2026-09-30: the library composer is built,
+`counterpoint.subject_library_compose`: every operation enters off the incoming note and holds no zero interval, so the
+only re-strike a library subject can carry is its head's own, and a draft over the cap is refused as a falsifier.
+Its confirming census, 4,800 calls per frame length, composed 0 subjects over the cap; every repeat lay in the
+head.)*
+
+**Measured (2026-09-29, scratch; 24 subjects of the committed 1-bar invertible frame, 12 major and 12 minor, x 5
+modes x 4 paired draws).** Infeasible draws 15 of 480 (3.12%) uncapped against 16 of 480 (3.33%) capped: +0.21
+points, below the +0.6-0.7 predicted, because the prediction assumed every draw the cap binds is lost and 2 of the 3
+binding draws re-solved to a one-re-strike line. CS1 lines over the cap 3 of 465 uncapped, 0 of 464 capped. Every
+subject keeps a survivor; mean solve time flat (0.375 s -> 0.363 s). Only 3 binding draws: the sampled sweep before
+the re-sweep re-reads the number on a larger population.
+
+**Status.** Built with rejecting fixtures (`law_restrike_test`, `tests/subject_generator/restrike_scope_test.py`,
+the `cs_build_test` cap cases). The committed frames predate it: a read-only re-rank of `4-4_1bar_bar_2v` loses 15
+rows to the cap alone (22 in all; 7 to gates that predate this change), `4-4_1bar_bar_2v_line` 26, all to the cap.
+They are replaced by the re-sweep. Not yet recorded: no manifest stamp names the effective cap a sweep ran with
+(L031's corollary, D003: a guard that can be disabled reports its setting); it is owed with the library composer's
+provenance stamp keys (P6). *(Recorded 2026-09-30, `subject_quality_first.md` addendum A10: the sweep binds the cap
+ONCE, `subject_dcp_run`, and hands the same value to its gates and to the stamp, `subject_source.restrike_max` (a
+bare int, the stamp's one count; `subject_dcp_provenance.sweep_subject_source(brief=, restrike_max=)` takes it
+REQUIRED). The 3-voice layering reads the committed 2-voice frame's stamp and refuses a frame recording no
+`restrike_max` or another value (`assert_swept_at`), naming the 2-voice re-sweep: its CS1 lines were not made and
+gated under this cap.)*
+
+### 20.2 The octave mode forbids parallel perfect fourths (2026-09-30)
+
+**The gap.** The octave invertibility mode forbade crossing, an interval past the octave and a perfect fifth on a
+strong beat (§5), but not PARALLEL perfect fourths -- and two consecutive fourths in similar motion invert at the
+octave to parallel fifths. The certifier, which judges the realised inversion, hears them, so a pair the octave mode
+solved could fail its own octave certification. The gap predates the subject-quality change; the library's new
+subjects exposed it: `tests/counterpoint/solve_complex_test.py::check_octave_mode_pairs_certify_at_the_octave`
+failed on them. Measured: the certifier heard parallel fifths at the inversion in 2 of 94 octave solves on the old
+subjects and 1 of 74 on the library's. The constructed line countersubject's envelope (`cs_build_envelope`) already
+forbade parallel fourths; the solver did not.
+
+**The law.** `counterpoint.invertibility`'s octave mode adds `_forbid_parallel_family(family=(5,), tag="p4")`, the
+tenth mode's own parallel-thirds/sixths construction over the perfect-fourth class: no two consecutive verticals of
+the pair both a perfect fourth with both voices moving in the same direction. An oblique or contrary fourth stays
+legal: the law is the parallel, not the fourth. The triple mode applies the octave mode, so it inherits the law. It
+is an invertibility law like the others (a pair that breaks it does not invert at the octave), not a preference and
+not an operator-ruled bound; the plain, tenth and twelfth modes are unchanged.
+
+**Reach.** Only an offline solve under the octave or triple mode reads it: the DCP sweep's octave and triple CS1
+solves (`subject_dcp_complex` -> `library.fill_library`), the layered CS2 sweep's octave-distance pairs
+(`solve_layered`, per pair), and the operator's `.mid` import, which runs the same solves
+(`subject_dcp_bridge.frozen_subject_pairs`, `subject_dcp_import_layer`). Compose time never reaches an invertibility
+mode. The committed frames predate it and are re-swept with the subject-quality change anyway; an imported row keeps
+the pair it was solved with until it is re-imported. Must-reject:
+`tests/counterpoint/invertibility_test.py` -- plain mode admits the pinned parallel fourths (so the refusal is the
+octave law's), the octave mode refuses them, and the octave mode admits the same fourth left obliquely.

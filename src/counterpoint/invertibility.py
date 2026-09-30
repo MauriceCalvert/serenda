@@ -5,7 +5,9 @@ triple mode (all three at once). Each reduces to per-vertical constraints on the
 variables -- transposition-invariant (key-free):
 
   * octave  -> no crossing, interval within an octave, no perfect 5th on a strong beat
-               (it inverts to a dissonant 4th);
+               (it inverts to a dissonant 4th), no parallel perfect 4ths (they invert to
+               parallel 5ths -- the certifier hears them, and the constructed line's
+               envelope, cs_build_envelope, already forbids them);
   * tenth   -> no crossing, interval within a tenth, no parallel 3rds or 6ths
                (they invert to parallel perfects);
   * twelfth -> no crossing, interval within a twelfth, no 6th on a strong beat
@@ -31,6 +33,7 @@ _TWELFTH: int = 19
 _THIRDS: tuple[int, ...] = (3, 4)   # minor/major third interval classes
 _SIXTHS: tuple[int, ...] = (8, 9)   # minor/major sixth interval classes
 _FIFTH: tuple[int, ...] = (7,)
+_FOURTH: tuple[int, ...] = (5,)     # a perfect fourth: in parallel it inverts to parallel fifths
 
 
 def add_invertibility(
@@ -65,6 +68,7 @@ def _apply_one(
         if clamp_span:
             _bound_interval(gm=gm, vt=vt, ceiling=_OCTAVE)
         _forbid_class_on_strong(gm=gm, vt=vt, classes=_FIFTH)
+        _forbid_parallel_family(gm=gm, vt=vt, md=md, family=_FOURTH, tag="p4", hi=hi, lo=lo)
     elif mode == MODE_TENTH:
         if clamp_span:
             _bound_interval(gm=gm, vt=vt, ceiling=_TENTH)
@@ -100,7 +104,7 @@ def _forbid_parallel_family(
     hi: int = 0, lo: int = 1,
 ) -> None:
     """No two consecutive similar-motion verticals of the (*hi*, *lo*) pair both in
-    *family* (parallel 3rds/6ths). The suffix keeps the default (0, 1) pair's variable
+    *family* (parallel 3rds/6ths, or 4ths). The suffix keeps the default (0, 1) pair's variable
     names unchanged so the 2-voice model is byte-identical; a new pair gets a distinct
     suffix so its variables never collide with another pair's."""
     m: cp_model.CpModel = gm.model

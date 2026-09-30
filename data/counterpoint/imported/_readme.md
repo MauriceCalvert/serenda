@@ -58,6 +58,12 @@ is unreachable from a seed that drew 2 bars -- pick another seed, or import a 2-
 The rows are ranked by the sweep's own capability order, kept per COUNTERSUBJECT
 (`subject_dcp_result_rank.rank_countersubjects`): the sweep's dedup is by SUBJECT, which is right
 for a sweep and would collapse an import to one row, since every row here is the one subject.
+Since 2026-09-29 a sweep frame lists its subjects SUBJECT QUALITY FIRST, and capability only
+chooses each subject's countersubject there (`data/counterpoint/subjects/_readme.md`); this tree
+is not a sweep and keeps the capability order, newest import first. Its manifest header says so
+in its own order comment and carries none of the sweep's quality stamps, but each row still
+stores its `faults` (the listener-fault ledger's ids for the subject line). R1's countersubject
+re-strike cap does not apply here: an imported subject's countersubjects are exempt.
 
 ## Expect `ordinary`, not a prize
 

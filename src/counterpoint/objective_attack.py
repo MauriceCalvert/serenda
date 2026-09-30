@@ -11,7 +11,10 @@ instead of a bass. This objective fixes both:
     MOVE, so an 8th following an 8th in the same direction earns continuity, not only a 16th run.
   * The COUNTERSUBJECT (voice >= 1) takes a BASS profile: step and leap rewarded EQUALLY and no
     re-articulation price (corpus bass motion is 35% step / 44% leap / 20% repeat), so it can
-    leap and repeat like a bass. The SUBJECT (voice 0) keeps the soprano profile.
+    leap and repeat like a bass. The SUBJECT (voice 0) keeps the soprano profile. In the LIBRARY
+    sweep a solved countersubject's repeats are nonetheless CAPPED -- a hard bound, not a price
+    (R1, operator ruling 2026-09-29; counterpoint.law_restrike) -- so "repeat like a bass" holds
+    only up to LIBRARY_LINE_RESTRIKE_MAX re-strikes there.
   * The DUET terms (contrary, suspension, per-ATTACK imperfect; dovetail dropped, fork 4) live in
     `objective_attack_duet` (M008 split).
 

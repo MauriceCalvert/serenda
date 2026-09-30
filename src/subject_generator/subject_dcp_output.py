@@ -7,6 +7,7 @@ lives there and calls write_top_n. (The DCP-verdict .stats.txt was retired -- it
 capability figures are the manifest row and the `_readme.csv` now.)
 """
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 from subject_generator.subject_dcp_entry import CatalogueEntry
@@ -130,11 +131,18 @@ def survivor_stem(*, result: DcpSubjectResult, rank: int) -> str:
     return f"{prefix}_{result.pair.home_key}_{result.seed}_{rank:02d}"
 
 
+def rank_stems(ranked: Sequence[DcpSubjectResult]) -> list[str]:
+    """Every ranked survivor's NAME at its rank (survivor_stem), parallel to *ranked*: the one naming a sweep's
+    incremental rewrites (subject_dcp_run, subject_dcp_layered) and its final write (write_top_n) share, so a
+    killed run's record and a completed run's name each row identically."""
+    return [survivor_stem(result=result, rank=rank) for rank, result in enumerate(ranked)]
+
+
 def write_top_n(
     *, ranked: list[DcpSubjectResult], n: int, out: Path, tempo: int,
     stems: list[str] | None = None, prizes_always: bool = True,
 ) -> list[str]:
-    """NAME every ranked survivor (survivor_stem) and write demo files for the top-*n* PLUS
+    """NAME every ranked survivor (rank_stems) and write demo files for the top-*n* PLUS
     every prize ({tenth & twelfth} AND stretto) regardless of rank -- the rarest find is never
     left unrendered. Return the stem per survivor, parallel to *ranked*: every row is named,
     rendered or not (operator ruling 2026-09-15), so a name has demo files only when it is a
@@ -151,7 +159,7 @@ def write_top_n(
     assert stems is None or len(stems) == len(ranked), (
         f"explicit stems ({len(stems or ())}) must be one per ranked survivor ({len(ranked)})")
     if stems is None:
-        stems = [survivor_stem(result=r, rank=i) for i, r in enumerate(ranked)]
+        stems = rank_stems(ranked)
     for i, (result, stem) in enumerate(zip(ranked, stems)):
         if i >= n and not (prizes_always and result.is_prize):
             continue

@@ -51,10 +51,11 @@ def layer_import(
     collected: int = 0
     survivors: list[DcpSubjectResult] = []
     for index, row in enumerate(rows_of_import(frame_dir=frame_dir, name=name, limit=rows)):
+        # restrike_max None: R1 caps the library sweep only; an imported pair's third line is exempt.
         pairs, admitted = layer_one(
             _IMPORT_LAYER_SEED_BASE + index, row, length_bars=bars, metre=metre,
             harmonic_rhythm=harmonic_rhythm, distances=LAYERED_DISTANCES,
-            limit=LAYERED_DRAW_LIMIT)
+            limit=LAYERED_DRAW_LIMIT, restrike_max=None)
         collected += pairs
         survivors.extend(admitted)
         _logger.info("row %s: %d candidate triple(s), %d admitted",

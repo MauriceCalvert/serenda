@@ -3,8 +3,8 @@
 The index is purely derived from the committed manifest -- one row per library row (the
 `subjects:` span in ranked order, then the prizes not listed there), flagged `prize` and
 `listed`, summarising each subject's shape and its double-counterpoint capabilities. The
-tests cover the derived-column arithmetic, the both-voices duration span, the span union and
-its flags, a prize-less frame (its listed rows, never header-only), an empty manifest (header
+tests cover the derived-column arithmetic, the both-voices duration span, the listener-fault
+column, the span union and its flags, a prize-less frame (its listed rows, never header-only), an empty manifest (header
 only), and the falsifiable rejects of malformed rows.
 """
 import csv
@@ -59,7 +59,23 @@ def check_columns_derived_from_a_prize() -> None:
         "inv8": 1, "inv10": 1, "inv12": 1,
         "strettos": 1, "stretto_richness": 0.51, "grail_quality": 0.44,
         "inversions": 1,
+        "faults": "",        # a 5-note line over a 7th, no pitch twice in a row: fault-free
     }
+
+
+def check_the_faults_column_is_the_ledger_counted_from_the_row() -> None:
+    """The `faults` column is the listener-fault ledger counted LIVE from the row's own subject line, ids in
+    ledger order, space-separated -- so a frame written before rows stored their faults is indexed truly. The
+    operator's 'the subject only has 2 notes' line carries three faults; a same-letter chromatic step is a move,
+    not a re-strike, so the alteration is read."""
+    named: dict = _prize(subject_degrees=[1, 3, 2, 3, 3, 3, 3], subject_durations=["1/8"] * 7,
+                         subject_pitch_levels=[0, 2, 1, 2, 2, 2, 2])
+    assert build_rows({"prizes": [named]})[0]["faults"] == "restruck within_a_third one_pitch_half"
+    stepped: dict = _prize(subject_degrees=[1, 5, 5, 6, 1], subject_durations=["1/4"] * 5,
+                           subject_pitch_levels=[0, 4, 4, 5, 7], subject_alteration=[0, 0, 1, 0, 0])
+    assert build_rows({"prizes": [stepped]})[0]["faults"] == ""
+    struck: dict = dict(stepped, subject_alteration=[0, 0, 0, 0, 0], subject_pitch_levels=[0, 4, 4, 5, 5])
+    assert build_rows({"prizes": [struck]})[0]["faults"] == "restruck"
 
 
 def check_capability_flags_and_counts_reflect_absence() -> None:

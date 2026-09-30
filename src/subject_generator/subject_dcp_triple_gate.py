@@ -8,7 +8,10 @@ Split from subject_dcp_search under M008. Two cohesive concerns:
     subject -- reported and ranked so the liveliest CS surfaces (CS1 AND, for a triple, CS2);
   * the CS2 gate: a cs2-bearing pair must be statement-clean on its two NEW sounding pairs,
     its third line must MOVE, and the whole triple must be ADMITTED (every pair
-    octave-invertible AND the home tessitura full-texture clean -- counterpoint.certify).
+    octave-invertible AND the home tessitura full-texture clean -- counterpoint.certify). In the
+    layered library sweep CS2 also re-strikes at most LIBRARY_LINE_RESTRIKE_MAX notes (R1, operator
+    ruling 2026-09-29; the one counter, counterpoint.line_restrikes): *restrike_max* is REQUIRED,
+    None for an imported pair's layering.
 
 evaluate_pair (subject_dcp_search) calls `triple_admitted` and the rhythm-life measures; a
 2-voice pair never reaches the CS2 gate, so this module is inert on the 2-voice path.
@@ -18,6 +21,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import certify_triple
+from counterpoint.line_restrikes import restrikes
 from subject_generator.subject_dcp_fixedvoice import FixedVoice
 from subject_generator.subject_dcp_rhythm_life import (
     count_rhythm_changes,
@@ -68,15 +72,18 @@ def cs2_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
     return _rhythm_life_metrics(pair=pair, cs_durations=list(pair.cs2_durations))
 
 
-def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
+def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None) -> bool:
     """The triple's two NEW sounding pairs pass the same statement gate CS1 does (design
-    S8 sec 3): the countersubject span law's ceiling on CS2 (counterpoint.span_draw), then the
+    S8 sec 3): the countersubject span law's ceiling on CS2 (counterpoint.span_draw) and, in the
+    library sweep, its re-strike cap (R1; None reads no cap), then the
     D013/R015 statement walk + the #0067 crossed-minor-2nd on (subject, CS2) AND (CS1, CS2).
     statement_pair_faults is cs-role-agnostic (upper role vs lower role), so CS1 takes the upper
     role against CS2 below it."""
     assert pair.cs2_pitch_levels is not None and pair.cs2_durations is not None
     cs2_span: int = max(pair.cs2_pitch_levels) - min(pair.cs2_pitch_levels)
     if cs2_span > span_ceiling(brief.subject_length_bars):
+        return False
+    if restrike_max is not None and restrikes(pair.cs2_pitch_levels, pair.cs2_alteration) > restrike_max:
         return False
     if statement_pair_faults(
         subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
@@ -107,13 +114,14 @@ def _cs2_has_rhythmic_motion(*, pair: GeneratedSubjectPair, brief: ResolvedBrief
     )
 
 
-def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
+def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None) -> bool:
     """Does a cs2-bearing pair pass the whole triple gate (design S8 sec 3/6)? Clean on
-    both new sounding pairs, a moving third line, AND admitted by certify_triple (every
+    both new sounding pairs (CS2 within *restrike_max* re-strikes when capped), a moving third
+    line, AND admitted by certify_triple (every
     pair octave-invertible + the home tessitura full-texture clean -- the reject-on-faulty
     of #0076). certify_triple runs the real check_piece, so the solve's per-pair
     approximation (Gate 0: it may leave masked_resolution etc.) is completed here."""
-    if not _cs2_statement_clean(pair=pair, brief=brief):
+    if not _cs2_statement_clean(pair=pair, brief=brief, restrike_max=restrike_max):
         return False
     if not _cs2_has_rhythmic_motion(pair=pair, brief=brief):
         return False

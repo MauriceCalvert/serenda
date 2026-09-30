@@ -6,7 +6,8 @@ per-seed determinism is therefore not required. "Output everything legal" is rea
 as filling the library with a diverse bounded sample of the legal set -- the acceptance
 measure is coverage of the invertible-prize subset, not literal exhaustion.
 
-The subject is COMPOSED (product A, counterpoint.gesture_compose) and FROZEN; only its
+The subject is COMPOSED (product A: the library composer, counterpoint.subject_library_compose, on the sweep;
+the canons' counterpoint.gesture_compose on demand) and FROZEN; only its
 countersubject is solved. The invertibility MODES are run as SOLVE CONSTRAINTS on that
 countersubject to DIVERSIFY the fill (a triple solve yields octave-clamped pairs; a plain
 solve yields wide-span ones), but a pair's invertibility is not READ OFF the mode it was
@@ -45,6 +46,7 @@ def fill_library(
     subject: Subject,
     per_mode_limit: int,
     rng: random.Random,
+    restrike_max: int | None,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
 ) -> list[GeneratedSubjectPair]:
     """Fill the library for one composed *subject*: FROZEN to voice 0, its countersubject is
@@ -55,7 +57,8 @@ def fill_library(
     is a function of the pitches, identical across the modes that yield it). Each mode
     contributes *per_mode_limit* rhythm draws, each solved to the objective's best pitches. The
     answer type is DERIVED per pair inside to_generated_pair (tonal for a dominant-emphasising
-    head, else real)."""
+    head, else real). *restrike_max* caps each countersubject's re-strikes (R1, the library sweep's
+    LIBRARY_LINE_RESTRIKE_MAX; counterpoint.law_restrike); an imported subject's fill passes None."""
     seen: dict[tuple, GeneratedSubjectPair] = {}
     frozen: FrozenVoice = FrozenVoice(
         degrees=list(subject.degrees), durations=list(subject.durations),
@@ -66,7 +69,8 @@ def fill_library(
         assert frame.invertibility == mode, (
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
-        for solved in solve_frozen_subject(frame=frame, subject=frozen, rng=rng, limit=per_mode_limit):
+        for solved in solve_frozen_subject(frame=frame, subject=frozen, rng=rng, limit=per_mode_limit,
+                                           restrike_max=restrike_max):
             pair: GeneratedSubjectPair = to_generated_pair(solved=solved, subject=subject)
             seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())

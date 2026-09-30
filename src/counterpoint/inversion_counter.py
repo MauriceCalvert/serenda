@@ -92,8 +92,9 @@ def _construct(*, subject_degrees: tuple[int, ...], subject_pitch_levels: tuple[
     rng: random.Random = random.Random(seed)
     table = cs_figure_table()
     for _ in range(_DRAWS):
+        # restrike_max None: a compose-time counter-line, which R1 (the library sweep's cap) exempts.
         line: ConstructedLine | None = compose_countersubject(
-            subject=inverted, arrival_degrees=landings, table=table, rng=rng, attempts=_ATTEMPTS,
+            subject=inverted, arrival_degrees=landings, table=table, rng=rng, attempts=_ATTEMPTS, restrike_max=None,
             close_chords=closing_triads())
         if line is not None and _certified(inverted=inverted, line=line):
             return CounterLine(degrees=line.degrees, pitch_levels=line.pitch_levels, durations=line.durations)

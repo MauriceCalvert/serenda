@@ -79,7 +79,11 @@ direction the layering law enforces.
 **Constants**
 
 - `constants.py` — the facade, split by reach into `constants_cadence.py`,
-  `constants_duration.py` (the note values output may use), `constants_figuration.py`,
+  `constants_duration.py` (the note values output may use), `constants_figuration.py` (since
+  2026-09-29 also the subject library's operator-ruled line bounds `LIBRARY_LINE_RESTRIKE_MAX` and
+  `SEQUENCE_STATEMENTS_MAX`, the spin operation names `SPIN_OPERATIONS` / `SPIN_RESTATEMENT_OPERATIONS`, the head
+  selections `HEAD_SELECTIONS` / `LIBRARY_HEAD_SELECTIONS` and `NOTE_VALUE_IRREGULAR`, each bound with its
+  D018/E007 record),
   `constants_form.py`, `constants_humanisation.py`, `constants_notation.py`,
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
@@ -87,7 +91,11 @@ direction the layering law enforces.
   vocabularies: why a bar has its owner; and R8's ruled keyboard hand span, `R8_HAND_SPAN`, which the kept census
   tools hand to `playability_body_reach.body_reach` until KB3 moves it into `keyboard_3.yaml`'s `hand_span`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
   home and gap kinds, staves, tacet causes; the pair relation, shared or distinct, and the partner side,
-  above or below). A constant used
+  above or below), `constants_subject_library.py` (the subject library's mined-head vocabulary, split
+  from `constants_figuration` at its M008 cap on 2026-09-29: `HEAD_START_DOWNBEAT` / `_BEAT` /
+  `_HALF_BEAT` / `_FINER` and `HEAD_STARTS`, where a head's Bach opening starts in its bar -- written
+  by the voice-faithful heads mine, read by `counterpoint.subject_heads_library`, which draws rhythms
+  only from heads started on a beat). A constant used
   by one module lives in that
   module, not here.
 
@@ -101,6 +109,15 @@ direction the layering law enforces.
   modal note value binned 8th/16th/32nd/other. The one rule the cell's currency draw, the peer's
   refusal gate (`serves_figure`) and the peer-rhythm mine share.
 - `range_guard.py` — the born-in-compass exit guard for generators.
+- `hashdraw.py` — stable-hash deterministic draws (A005): `unit_interval` / `weighted_choice` hash a token
+  built from the drawing site's own coordinates (the one md5 draw; `episode.figure_select_geometry` and
+  `counterpoint.diminish` share it), and, since 2026-09-29, `stream_rng(*parts)` -- a `random.Random` seeded
+  by the same hash of ORDERED, type-tagged coordinates, so equal parts give an equal stream in every process
+  and any changed or reordered part another (subject_quality_first.md addendum A8). Never `hash()`, which is
+  salted per process. The library sweep draws subject i of a unit on `stream_rng(home_key, opening_degree,
+  seed, i)` (`counterpoint.subject_library_compose`) and its countersubjects on `stream_rng(home_key,
+  opening_degree, seed, "cs")` (`subject_generator.subject_dcp_complex`): V001, the seed varies everything,
+  and no seed stride is needed.
 - `close_order.py` — the CLOSE ORDER (docs/Tier3_Design/nvoice_parts.md S02/S48, the parts core's K6): the
   order a close's lines map onto a piece's parts, top line first -- each body's order, the bodies by their
   first part, the foundation last. `close_parts` (the seated parts in that order) is the retrieved final's

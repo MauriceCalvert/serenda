@@ -124,7 +124,11 @@ def compose_subject(*, cls, metre, n_bars, home_key, opening_degree, rng, rhythm
   gains `final_cells: int` (asserted ≥ 1). The `gesture` string appends `+hold(<value>)+close(<value>)`.
 - `DcpSubjectSource.generate_subject` constructs `RhythmSource(name=brief.subject_rhythm_source,
   metre=brief.metre)` and passes it; `compose_batch` takes a `rhythm` argument; `tools/gesture_subjects.py`
-  gains `--rhythm {inventions,canon}` (default inventions).
+  gains `--rhythm {inventions,canon}` (default inventions). *(2026-09-30, `subject_quality_first.md` P6:
+  `compose_batch` moved to the LIBRARY's composer, `counterpoint.subject_library_compose`, and
+  `tools/gesture_subjects.py` now emits library subjects and LOST `--rhythm`: the library composer lays a legato
+  line -- its hold is a lengthening, never a rest -- so it composes on the sweep's `inventions` table only. The
+  canons' `compose_subject` keeps its `rhythm` argument and the canon table.)*
 - Fixtures: with the inventions source every Session-1 fixture passes unchanged; with a canon source
   whose draw is a minim window and a minim breath, the composed subject carries a 1/2 in `durations`, still
   restates its head cell, still ends on the tonic on its largest value, and `is_legal` holds; a draw whose

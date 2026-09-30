@@ -5,7 +5,12 @@ row to a pair (pair_from_survivor) and re-gate it (evaluate_pair), then rank the
 with the current keep-best dedup + order-independent tiebreak, and print a diff -- how many
 rows re-evaluate clean vs are LOST to a current gate the sweep predated (e.g. the per-bar CS
 motion floor), and the prize count before vs after. It writes NO manifest: promoting a
-re-ranked manifest is a separate operator decision.
+re-ranked manifest is a separate operator decision. A committed frame is the LIBRARY, so its rows
+are re-gated under R1's countersubject re-strike cap (LIBRARY_LINE_RESTRIKE_MAX, operator ruling
+2026-09-29): a row whose countersubject re-strikes more is reported LOST. The re-rank is the library order,
+SUBJECT QUALITY FIRST (subject_dcp_result_rank / subject_dcp_quality_order); the report also lists every row whose
+stored `faults` a live recount of its subject line no longer gives (subject_faults.stored_fault_disagreements) --
+every row of a manifest written before rows stored their faults, none of a current one.
 
 The recovery caveat: the manifest holds only the rows that SURVIVED the sweep's (buggy)
 dedup -- the discarded pairs are gone, so a re-rank fixes ORDER and LABELS but cannot recover
@@ -27,10 +32,12 @@ _ROOT: Path = Path(__file__).resolve().parent.parent
 
 import yaml
 
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_render import pair_from_survivor
 from subject_generator.subject_dcp_result_rank import rank_results
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
+from subject_generator.subject_faults import stored_fault_disagreements
 
 
 def _load_rows(manifest: dict) -> list[dict]:
@@ -61,7 +68,8 @@ def _reevaluate(
     lost: list[dict] = []
     for ordinal, row in enumerate(rows):
         pair, brief = pair_from_survivor(row, frame)
-        result = evaluate_pair(pair=pair, brief=brief, seed=int(row["seed"]))
+        # A committed frame is the LIBRARY: its countersubjects are re-gated under R1's cap.
+        result = evaluate_pair(pair=pair, brief=brief, seed=int(row["seed"]), restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
         if result is None:
             lost.append(row)
             continue
@@ -73,7 +81,8 @@ def _reevaluate(
 
 def _report(*, frame_dir: Path, rows: list[dict], clean: list[DcpSubjectResult],
             lost: list[dict], ranked: list[DcpSubjectResult]) -> None:
-    """Print the diff: rows read, rows lost to a current gate, and prizes before vs after."""
+    """Print the diff: rows read, rows lost to a current gate, prizes before vs after, and every row whose
+    stored `faults` a live recount of its subject line does not give (subject_faults)."""
     prizes_before: int = sum(
         1 for r in rows if 10 in (r.get("invertible_at") or [])
         and 12 in (r.get("invertible_at") or []) and r.get("stretto_offsets")
@@ -87,6 +96,8 @@ def _report(*, frame_dir: Path, rows: list[dict], clean: list[DcpSubjectResult],
           f"(seeds {sorted({int(r['seed']) for r in lost})[:20]}{' ...' if len(lost) > 20 else ''})")
     print(f"  prizes before (labels):  {prizes_before}")
     print(f"  prizes after (re-gated): {prizes_after}")
+    disagreements: list[str] = stored_fault_disagreements(rows=rows)
+    print(f"  stored-vs-live FAULT disagreements: {len(disagreements)}", *disagreements, sep="\n    ")
     print("  top 10 after re-rank (home_mode, degrees):")
     for r in ranked[:10]:
         print(f"    {'prize' if r.is_prize else 'sub  '} "

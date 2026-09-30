@@ -5,8 +5,8 @@ Criterion (OR, operator ruling 2026-07-20): a subject is kept if it is
 invertible at AT LEAST ONE of the octave (8), tenth (10) or twelfth (12); the
 output LABELS each with which distances it is capable of (7/9/11 in
 diatonic-step form) and its stretto offsets, and the rarer tenth/twelfth-capable
-ones surface by ranking rather than by discarding all but the near-empty
-all-three set. A statement-clean pair does NOT certify at the octave by
+ones are kept and labelled rather than found by discarding all but the near-empty
+all-three set (the grails among them are always listed in the prize span). A statement-clean pair does NOT certify at the octave by
 construction: a strong-beat fifth is clean upright and a fourth inverted.
 
 A LINE frame (--invertible false, sg_engaging_subjects_solution.md 4.6/4.7): each
@@ -25,9 +25,13 @@ Per sweep unit a batch of subjects is composed gesture-first and each is FROZEN
 against countersubjects solved across the invertibility modes (the complex product,
 sg_engaging_subjects_solution.md 4.3); every pair is collected, gated by the
 production statement walk, then certified for DCP at 7/9/11 directly on the
-realised derivative combinations. Survivors are ranked by intricacy rung,
-alternating head classes at the Bach class shares inside a rung and note counts at
-the survivors' own shares inside a class (subject_dcp_result_rank), and written like
+realised derivative combinations. Survivors are ranked SUBJECT QUALITY FIRST (operator
+rulings R5 and Q2, 2026-09-29): each subject keeps one countersubject (its most capable
+on an invertible frame, its first-drawn on a line frame), then the fault-free subjects
+precede the faulted, alternating head classes at the library's Bach class shares and
+note counts at the survivors' own shares, in sweep order within one count
+(subject_dcp_result_rank, subject_dcp_quality_order); the rung never orders a subject,
+and every grail stays listed in the prize span. They are written like
 subject_writer.py: <out>/{subject,prize}_<key>_<seed>_<NN>.mid / .note / .pdf / .yaml,
 plus ONE sweep manifest: the CURATED <out>/subject_prizes.yaml (the --manifest-limit
 top-ranked subjects + the full prize span; rewritten periodically so it is the live,

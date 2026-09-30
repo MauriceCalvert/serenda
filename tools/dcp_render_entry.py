@@ -8,8 +8,9 @@ realisable lines is refused with the fix named; one predating only the skeleton 
 still renders .mid/.note/.pdf, skipping the .yaml with a warning.
 
 Three selections. `--prizes N` / `--ranked N` take the first N rows of either span and
-name them by position (`prize00_Am_s1000`); `--stem NAME` takes the row a finalized
-manifest names NAME and keeps that name. `--committed` re-renders, IN PLACE and under
+name them by position (`prize00_Am_s1000`); `--stem NAME` takes the row a manifest names
+NAME and keeps that name (since 2026-09-29 every sweep manifest, killed or complete, names
+every row by its rank; only a legacy killed manifest carries null stems). `--committed` re-renders, IN PLACE and under
 their own names, exactly the rows whose demo is committed beside the manifest -- the
 one step a change to the demo renderer (midi.subject_demo) owes the committed library,
 whose demos are otherwise the old renderer's until the frame is next re-swept.
@@ -50,9 +51,10 @@ def _select(data: dict, args: argparse.Namespace) -> list[tuple[str, dict]]:
     named: dict[str, dict] = _named_rows(data)
     unknown: list[str] = [s for s in args.stem if s not in named]
     assert not unknown, (
-        f"{args.manifest} names no row {unknown}: a stem is a finalized row's `stem:` "
-        f"(see its _readme.csv), and an unfinalized manifest names none -- run "
-        f"tools/dcp_finalize_manifest.py first")
+        f"{args.manifest} names no row {unknown}: a stem is a named row's `stem:` "
+        f"(see its _readme.csv); a sweep names every row at every manifest rewrite, killed "
+        f"or complete, and only a legacy manifest (every row `stem: null`) names none -- run "
+        f"tools/dcp_finalize_manifest.py on it first")
     jobs.extend((s, named[s]) for s in args.stem)
     if args.committed:
         jobs.extend((s, row) for s, row in named.items()

@@ -96,7 +96,11 @@ invention}.yaml`, `tools/dcp_blind_demos.py` (new), `midi/subject_demo.py`, docs
   changes one of them, and then all of them, in one commit.
 - The 3-voice frame's sweep depth (its units are the layered sweep's; 199 admitted at 2 bars); it is
   re-swept for the tally only.
-- Any subject SELECTION heuristic (the operator's ear ranks; `_rank_key` is unchanged).
+- Any subject SELECTION heuristic (the operator's ear ranks; `_rank_key` is unchanged). *(Superseded
+  2026-09-29 by operator rulings R5 and Q2, `docs/Tier3_Design/subject_quality_first.md` P8: the key is
+  renamed `_capability_key` and now chooses only which countersubject a subject keeps; the library lists
+  its subjects quality first -- fault-free before faulted, then head class, note count and sweep order --
+  so the rung no longer orders subjects.)*
 
 ---
 
@@ -207,8 +211,12 @@ helps. Whichever holds, the number is written before the ruling is asked.
   local is a violation). The manifest header criterion comments (`_CRITERION_INVERTIBLE`) and
   `subjects/_readme.md` § prize definition state the new gate.
 Under (b) the committed frames are RE-SWEPT to re-list (a changed rung query is re-listed only by a
-sweep: `finalize_manifest` preserves every row body and stamps only null stems, `_subject_names`
-REFUSES a named row whose rank changed, and `dcp_rerank_manifest.py` writes nothing). Under (a)
+sweep: `finalize_manifest` preserves every row body and stamps only null stems, `_names`
+REFUSES a named row whose rank changed, and `dcp_rerank_manifest.py` writes nothing). *(2026-09-29:
+`_subject_names` no longer exists. Its check is `_names`, over BOTH spans -- the `subjects:` span by
+position, the `prizes:` span at `prize_ranks` (a listed prize's ranked copy, else its name's `NN`,
+which must lie beyond the listed span), because under the quality-first order a grail's place in the
+prize span is not its rank; `data/counterpoint/subjects/_readme.md` § 2 · finalize.)* Under (a)
 nothing re-lists. No third option is built.
 
 ---

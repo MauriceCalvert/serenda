@@ -3,6 +3,7 @@ degree, and the stretto strong-beat model now shared with theory.metre.
 """
 from fractions import Fraction
 
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from subject_generator.subject_dcp_statement_gate import cs_meets_onsets_per_bar
 
 
@@ -33,8 +34,9 @@ def check_layer_one_opens_on_the_survivors_own_degree(monkeypatch) -> None:
     from subject_generator.subject_dcp_pool import layer_one
     captured: dict = {}
 
-    def _spy(*, brief, subject, cs1, skeleton, distances, seed, limit):
+    def _spy(*, brief, subject, cs1, skeleton, distances, seed, limit, restrike_max):
         captured["opening_degree"] = brief.opening_degree
+        captured["restrike_max"] = restrike_max
         return []
 
     monkeypatch.setattr(subject_dcp_bridge, "layer_cs2_on_survivor", _spy)
@@ -48,8 +50,9 @@ def check_layer_one_opens_on_the_survivors_own_degree(monkeypatch) -> None:
     }
     n, survivors = layer_one(
         1000, v_row, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
-        distances=(7, 7), limit=8)
+        distances=(7, 7), limit=8, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert captured["opening_degree"] == 5, "a V-opening survivor layers with opening_degree 5"
+    assert captured["restrike_max"] == LIBRARY_LINE_RESTRIKE_MAX, "the layered solve lost the sweep's cap"
     assert n == 0 and survivors == [], "the spy short-circuits the solve"
 
 

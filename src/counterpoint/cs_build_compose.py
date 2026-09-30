@@ -14,6 +14,10 @@ place, will not verify, or stands still through a half bar the subject stands st
 excepted), is refused and
 the composer draws again, up to *attempts* times; nothing is patched (D008). Deterministic in its rng (A005); no
 CP-SAT. The sweep's gates (`evaluate_pair`) remain the authority over the pair it becomes.
+
+The library sweep caps the line's re-strikes (R1, operator ruling 2026-09-29): *restrike_max* is REQUIRED (L031),
+walked into cs_build_state.LineState -- common.constants.LIBRARY_LINE_RESTRIKE_MAX from the sweep, None from an
+imported subject's fill and from the compose-time inversion counter-line, which the ruling exempts.
 """
 import random
 from dataclasses import dataclass
@@ -44,11 +48,11 @@ class ConstructedLine:
 
 
 def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int], table: CsFigureTable,
-                           rng: random.Random, attempts: int,
+                           rng: random.Random, attempts: int, restrike_max: int | None,
                            close_chords: frozenset[frozenset[int]]) -> ConstructedLine | None:
     """One countersubject for *subject*, landing on one of *arrival_degrees* (the final slot's chord) so that its
-    last note and the subject's are two different notes of one of *close_chords* (law_close), or None when no
-    draft places and verifies in *attempts* draws."""
+    last note and the subject's are two different notes of one of *close_chords* (law_close), with at most
+    *restrike_max* re-strikes (None: uncapped), or None when no draft places and verifies in *attempts* draws."""
     bars: Fraction = sum(subject.durations, Fraction(0)) / Fraction(*subject.metre)
     assert bars.denominator == 1 and bars > 0, (
         f"subject {subject.gesture!r} spans {bars} bars; a countersubject is constructed over whole bars")
@@ -59,7 +63,8 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
         span_bound: int = draw_span_bound(rng=rng, n_bars=int(bars),
                                           notes=sum(len(beat.onsets) for beat in beats))
         placed = walk(subject=tones, beats=beats, key=subject.home_key, metre=subject.metre,
-                      arrival_degrees=arrival_degrees, table=table, span_bound=span_bound, rng=rng)
+                      arrival_degrees=arrival_degrees, table=table, span_bound=span_bound,
+                      restrike_max=restrike_max, rng=rng)
         if placed is None:
             continue
         positions, cells = placed

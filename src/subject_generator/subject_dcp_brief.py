@@ -47,7 +47,7 @@ _INVERSION_DISTANCES: tuple[int, ...] = (7,)
 _MAJOR_KEY: str = "C"
 _MINOR_KEY: str = "Am"
 # The opening degree is a SWEPT dimension: the sweep runs both the tonic (1) and the
-# dominant (5) opening (subject_dcp_run._OPENING_DEGREES). This default is only for a
+# dominant (5) opening (subject_dcp_run.OPENING_DEGREES). This default is only for a
 # caller that does not sweep it (the render/compose path passes the drawn subject's own
 # first degree). A composed subject opens on exactly this degree (counterpoint.gesture_compose).
 _DEFAULT_OPENING_DEGREE: int = 1

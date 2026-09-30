@@ -10,6 +10,7 @@ import logging
 from functools import partial
 from pathlib import Path
 
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
@@ -22,6 +23,7 @@ from subject_generator.subject_dcp_pool import (
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_output import (
     clean_output_dir,
+    rank_stems,
     write_top_n,
 )
 from subject_generator.subject_dcp_provenance import sweep_subject_source
@@ -36,10 +38,10 @@ _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 # search-DOMAIN dimension (which scale degree the subject opens on), not a style, so it
 # is not a per-frame config knob -- the library carries both, and the compose draw picks
 # among them. A dominant-opening subject is answered tonally (counterpoint.answer).
-_OPENING_DEGREES: tuple[int, ...] = (1, 5)
+OPENING_DEGREES: tuple[int, ...] = (1, 5)
 
 
-def _modes_for(mode: str) -> list[str]:
+def modes_for(mode: str) -> list[str]:
     """The mode(s) a sweep runs: "both" walks major then minor (they enumerate
     different progression graphs), else the single named mode."""
     assert mode in ("major", "minor", "both"), (
@@ -55,7 +57,7 @@ def _build_units(
 ) -> tuple[list[int], list[tuple[str, int, tuple[str, ...] | None]], int | None]:
     """The sweep units: one per (mode, opening_degree, enumerated skeleton) in
     --skeletons mode, else (mode, opening_degree, None) per seed. The opening degree
-    is swept over _OPENING_DEGREES (tonic + dominant); the skeleton set is
+    is swept over OPENING_DEGREES (tonic + dominant); the skeleton set is
     opening-degree-independent (a harmonic progression), so it is enumerated once per
     mode and paired with each opening degree. Returns (seeds, unit_args,
     skeletons_enumerated); each unit_arg is (mode, opening_degree, skeleton). Capped to
@@ -63,21 +65,21 @@ def _build_units(
     seeds: list[int] = []
     unit_args: list[tuple[str, int, tuple[str, ...] | None]] = []
     if skeletons:
-        for m in _modes_for(mode):
+        for m in modes_for(mode):
             skels: list[tuple[str, ...]] = enumerate_sweep_skeletons(
                 mode=m, length_bars=length_bars, metre=metre,
                 harmonic_rhythm=harmonic_rhythm,
             )
             _logger.info("skeleton mode %s: %d distinct harmonic skeletons",
                          m, len(skels))
-            for od in _OPENING_DEGREES:
+            for od in OPENING_DEGREES:
                 for skel in skels:
                     seeds.append(len(seeds))
                     unit_args.append((m, od, skel))
         enumerated: int | None = len(unit_args)
     else:
-        for m in _modes_for(mode):
-            for od in _OPENING_DEGREES:
+        for m in modes_for(mode):
+            for od in OPENING_DEGREES:
                 for sv in range(seed_base, seed_base + seeds_arg):
                     seeds.append(sv)
                     unit_args.append((m, od, None))
@@ -135,11 +137,15 @@ def run_search(
         "metre": list(metre), "bars": length_bars, "harmonic_rhythm": harmonic_rhythm,
         "invertible": invertible,
     }
+    # The LIBRARY sweep: every countersubject re-strikes at most LIBRARY_LINE_RESTRIKE_MAX notes (R1,
+    # operator ruling 2026-09-29), in its maker and the gate alike. Bound ONCE, for the stamp and the gates
+    # (addendum A10, D003), so the manifest records the cap its rows were made and gated under.
+    restrike_max: int = LIBRARY_LINE_RESTRIKE_MAX
     # WHICH composer builds this sweep's rows, stamped in the manifest header: read from the
     # brief every unit resolves, not from the CLI.
-    subject_source: dict[str, str] = sweep_subject_source(brief=build_search_brief(
-        mode=_modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
-        harmonic_rhythm=harmonic_rhythm, invertible=invertible))
+    subject_source: dict[str, str | int] = sweep_subject_source(brief=build_search_brief(
+        mode=modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
+        harmonic_rhythm=harmonic_rhythm, invertible=invertible), restrike_max=restrike_max)
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int,
                  completed_units: list[tuple[str, int, int]],
@@ -148,15 +154,19 @@ def run_search(
         # written every _REWRITE_EVERY units); the `_readme.csv` index and the demo files are
         # written once at the end. The complete subject_all.yaml is retired (operator ruling
         # 2026-09-01) -- an uncapped rewrite-per-unit wrote the whole survivor set every unit.
+        # Every row is NAMED by its rank at this rewrite (rank_stems, a pure function of the
+        # survivors and their ranks): an unlisted grail's rank is recorded nowhere else, so a killed
+        # run's prizes are finalizable only because the record names them (subject_dcp_finalize).
         write_dcp_manifest(
-            results=ranked, stems=[""] * len(ranked),
+            results=ranked, stems=rank_stems(ranked),
             completed_units=completed_units, failed_units=failed_units,
             pairs_collected=pairs, path=manifest_path, subject_source=subject_source,
             skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
-                   harmonic_rhythm=harmonic_rhythm, invertible=invertible)
+                   harmonic_rhythm=harmonic_rhythm, invertible=invertible,
+                   restrike_max=restrike_max)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=unit_args,
         unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)

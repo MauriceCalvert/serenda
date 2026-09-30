@@ -14,28 +14,90 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
   invertible-double-counterpoint pairs, which `subject_dcp_complex.py` builds (product B: composed subjects, each
   frozen against a solved countersubject, or on a LINE frame against countersubjects constructed by
   `counterpoint.cs_build_*` from the countersubject figure mine). The joint head-first solve and its head pool
-  were retired in 2026-09 (Session 4). `subject_dcp_search`
+  were retired in 2026-09 (Session 4). Since 2026-09-30 its subjects are the LIBRARY composer's
+  (`counterpoint.subject_library_compose.compose_batch`: Bach's voice-faithful heads, a drawn operation chain, a
+  close onto Bach's endings; subject_quality_first.md P6), subject i of a unit on
+  `hashdraw.stream_rng(home_key, opening_degree, seed, i)` and the countersubjects on the unit's own `"cs"`
+  stream (addendum A8), so the old `seed * 12` stride is gone. `subject_dcp_search`
   also holds the survivor gate: a pair is kept only if it is statement-clean, invertible at
   >= 1 distance (at the octave on a LINE frame, `invertible: false`), AND its countersubject
   clears the hard rhythmic-motion floor
   (`MIN_CS_ONSETS_PER_BAR`, in `subject_dcp_statement_gate`) — a drone CS is refused, never
-  promoted.
+  promoted. In the LIBRARY SWEEP its `_statement_clean` also refuses a CS1 re-striking more than
+  R1's cap (`counterpoint.line_restrikes.restrikes > restrike_max`; operator ruling 2026-09-29).
+- R1's re-strike cap is a REQUIRED `restrike_max` (L031), threaded, never defaulted:
+  `subject_dcp_run` binds `LIBRARY_LINE_RESTRIKE_MAX` into its pool task (`partial(search_one)`) and
+  `subject_dcp_layered` into `partial(layer_one)`; it flows `search_one -> search_seed ->
+  collect_pairs -> collect_pairs_via_solver -> subject_dcp_complex.collect_complex_pairs` (and on to
+  `fill_library` / `constructed_pairs`) and `search_seed -> evaluate_pair -> _statement_clean /
+  triple_admitted`, and on the layered sweep `layer_one -> layer_cs2_on_survivor -> solve_layered`.
+  The import path passes `None` (`subject_dcp_bridge.frozen_subject_pairs`,
+  `subject_dcp_import.solve_imported`, `subject_dcp_import_layer.layer_import`), as does the
+  compose-time `counterpoint.inversion_counter`: R1 binds the library sweep only. The cap is BOUND
+  ONCE per sweep (addendum A10, D003): `subject_dcp_run` hands the same value to its gates and to the
+  manifest stamp (`subject_dcp_provenance.sweep_subject_source(brief=, restrike_max=)`, REQUIRED), so the
+  record cannot disagree with what was gated; `subject_dcp_layered` reads the committed 2-voice frame's
+  stamp and refuses to layer onto it unless it records the same cap
+  (`subject_dcp_provenance.assert_swept_at`: a frame with no `restrike_max`, or another, is re-swept first).
+- `subject_dcp_provenance.py` — WHICH composer built a sweep's rows: the header's `subject_source` stamp
+  (`product`, `archetype`, `rhythm_source`, `head_rhythms`; a line frame adds `countersubject: constructed`)
+  and, since 2026-09-30, the library composer's words -- `head_source: voice_faithful`, `spin:
+  operator_chain`, `laying: metric_grid`, `unit_stream: key_degree_seed`, `endings: bach_full` -- and
+  `restrike_max`, the stamp's one count-valued key (a bare non-negative int, never a bool). A foreign or
+  retired stamp (`product: joint`) is refused wherever it is read; a manifest older than the stamp reads
+  `product: unrecorded`. `emit_row_provenance` writes each row's `gesture:` and `faults:`.
 - `subject_dcp_layered.py` — the 3-voice sinfonia sweep (design S8): LAYER a third invertible
   line (CS2) onto the committed 2-voice frame (`solve_layered`, streamed via `pool.layer_one`),
   gate + admit the triples, and write into the `_3v` frame folder. `run_search` dispatches to it
   for `voice_count == 3`; `subject_dcp_bridge.layer_cs2_on_survivor` is the per-survivor driver.
 - `subject_dcp_triple_gate.py` — the CS rhythmic-life measures (CS1 and CS2) and the CS2 TRIPLE
   gate: `triple_admitted` (both new pairs statement-clean, a moving third line, and
-  `counterpoint.certify.certify_triple` admission). `evaluate_pair` calls it for a cs2 pair.
-- `subject_dcp_result_rank.py` — dedup and the listed order (rung, head class, note count); a LINE frame
-  (`invertible: false`, swept by the complex product) keeps each subject's first-drawn countersubject in sweep
-  order instead.
+  `counterpoint.certify.certify_triple` admission). `evaluate_pair` calls it for a cs2 pair. Its
+  `_cs2_statement_clean` refuses a CS2 over R1's cap when `restrike_max` is set.
+- `subject_dcp_result_rank.py` — ONE ROW PER SUBJECT, then delegates the order (2026-09-29, rulings
+  R5/Q2). `_one_row_per_subject` keeps, in an invertible or 3v frame, each subject's most capable
+  countersubject by `_capability_key` (the renamed `_rank_key`: rung, grail joint quality, ... — the
+  countersubject choice ONLY), and in a LINE frame (`invertible: false`) its first-drawn one; it also
+  asserts one frame kind. `rank_results = quality_order(_one_row_per_subject(results),
+  prior=library_prior())`. `rank_countersubjects` (the `.mid` import) is unchanged; `rung_of` stays.
+- `subject_dcp_quality_order.py` — the LIBRARY ORDER, SUBJECT QUALITY FIRST: fault-free subjects
+  (`subject_faults` empty) before faulted ones, one boolean; inside each stratum head classes
+  alternated at the given prior; inside a (stratum, class) group note counts at the group's own
+  shares; inside one count `sweep_order` (seed, mode, opening degree, ordinal). An ORDER, never a
+  screen: every row is listed. Also holds `head_class_of` (moved here from result_rank, which imports
+  this module), `result_faults` and `QUALITY_ORDER` (the `order:` stamp's value).
+- `subject_faults.py` — the LISTENER-FAULT LEDGER: `FAULT_LEDGER` of `Fault(id, sentence, source,
+  bound)` — `restruck`, `within_a_third`, `one_pitch_half`, `sequenced_thrice` — each one operator- or
+  Bob-named sentence made one boolean over the subject line (`subject_faults(pitch_levels=,
+  alteration=)`, ids in ledger order; no weight, no count). A CHANGED PREDICATE TAKES A NEW ID, so a
+  stored id never changes meaning; `stored_fault_disagreements(rows=)` reports every row whose stored
+  `faults` a live recount no longer gives (a row with no stored `faults` counts as disagreeing).
 - `subject_dcp_certify.py`, `subject_dcp_answer.py`, `subject_dcp_promote.py`,
   `subject_dcp_entry.py`, `subject_dcp_campaign.py` — certify pairs at the octave/tenth/twelfth,
   derive the answer, and promote survivors into the committed library.
 - `subject_dcp_output.py`, `subject_dcp_render.py`, `subject_dcp_report*.py`,
   `subject_dcp_progress.py` — serialisation, rendering (incl. the streamed-prize safety
-  net and lossless row->result rebuild), and the sweep manifest / reports.
+  net and lossless row->result rebuild), and the sweep manifest / reports. Since 2026-09-29 a sweep
+  manifest's header states one `_ORDER_QUALITY` comment and the quality stamps (`order:
+  quality_first`, `fault_ledger`, `fault_free_subjects`, `fault_free_by_class`, `listed_by_class`);
+  an IMPORTED tree states its own `_ORDER_IMPORT` comment and no quality stamp.
+  `subject_dcp_provenance.emit_row_provenance` writes each row's `gesture:` and its `faults: [..]`;
+  `subject_dcp_readme` adds a `faults` column to `_readme.csv`, counted LIVE from each row's subject
+  line. `subject_dcp_output.rank_stems` names every ranked survivor at its rank
+  (`survivor_stem`) -- the ONE naming the final `write_top_n` and, since 2026-09-29, EVERY
+  incremental manifest rewrite of `subject_dcp_run` and `subject_dcp_layered` share, so a killed run's
+  record names every row exactly as a completed run would, an unlisted grail included (its rank is
+  recorded nowhere else).
+- `subject_dcp_finalize.py` (behind `tools/dcp_finalize_manifest.py`) — completes a killed run's
+  manifest in place from the manifest alone, no re-solve: names every row of both spans by its RANK
+  in the whole library order (`prize_ranks`: a listed prize takes its ranked copy's position in the
+  `subjects:` span, an unlisted one its sweep name's `NN`, which must lie beyond the listed span —
+  under the quality-first order a grail's place in the prize span is not its rank), renders the demo
+  family of every prize whose `.mid` / `.note` / `.yaml` are not all present, stamps only `stem:
+  null` lines (every row body and the header verbatim) and rewrites `_readme.csv`. It refuses a name
+  that disagrees with its rank (`_names`), a prize span not rising in rank, a subject listed twice, a
+  non-grail in the prize span or a listed grail missing from it, a prizeless manifest, and a LEGACY
+  all-null killed manifest holding an unlisted grail ("re-run the sweep": its rank is in no file).
 
 **The `.mid` IMPORT -- the operator's own subject through the same pipeline**
 

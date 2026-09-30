@@ -4,8 +4,10 @@
 
 Covers the single-line legality checker (gesture_legal -- its must-reject fixtures), the head-class
 quota schedule (gesture_class), head selection per class (gesture_head), the shape classifier
-(gesture_source), and the composer itself (gesture_compose: legal, arrives broadened on a chord tone
-of the frame's final slot, truthful zones, budget-exact, deterministic).
+(gesture_source), the CANONS' composer (gesture_compose: legal, arrives broadened on the arrival it is
+given, truthful zones, budget-exact, deterministic), and the LIBRARY composer's frame-level properties
+(subject_library_compose, which the sweep composes with since subject_quality_first.md P6: its final degree
+drawn from Bach's endings over all seven degrees, operator ruling E1; the 1-bar head-rhythm policy).
 """
 import random
 from fractions import Fraction
@@ -16,12 +18,13 @@ from common.constants import HEAD_RHYTHM_CORPUS, HEAD_RHYTHM_DISTINCTIVE
 from counterpoint.duration_window import default_window
 from counterpoint.gesture_class import class_weights, schedule
 from counterpoint.gesture_close import TONIC_ARRIVAL, close, triad_degrees
-from counterpoint.gesture_compose import compose_batch, compose_subject
+from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.gesture_head import draw_head
 from counterpoint.gesture_legal import arrives, is_legal
 from counterpoint.gesture_source import (
     ARPEGGIO, HAMMER, HEAD_CLASSES, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE, classify)
+from counterpoint.subject_library_compose import compose_batch
 
 _EIGHTH = Fraction(1, 8)
 _SIXTEENTH = Fraction(1, 16)
@@ -143,10 +146,7 @@ def check_compose_subject_is_legal_and_arrives() -> None:
                               opening_degree=1, rng=random.Random(1000),
                               rhythm=RhythmSource(name="inventions", metre=(4, 4)),
                               arrival_degrees=TONIC_ARRIVAL,
-                              head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
-                              # The LIBRARY path: its rows are the ones an episode planner spins,
-                              # so they carry #0496's zone refusal.
-                              zones_must_spin=True)
+                              head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
     assert subject is not None
     assert is_legal(subject.degrees, subject.pitch_levels, subject.durations,
                     key="C", metre=(4, 4))
@@ -158,15 +158,12 @@ def check_compose_subject_is_legal_and_arrives() -> None:
 
 
 def check_compose_is_deterministic() -> None:
-    """Same seed, same batch (A005/A008)."""
-    kw = dict(n=12, metre=(4, 4), n_bars=1, home_key="C", opening_degree=1,
-              archetype="mixed", seed=1,
-              rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-              arrival_degrees=triad_degrees(1), head_rhythm_policy=HEAD_RHYTHM_CORPUS)
-    first = compose_batch(**kw)
-    second = compose_batch(**kw)
-    assert [s.pitch_levels for s in first] == [s.pitch_levels for s in second]
-    assert [s.durations for s in first] == [s.durations for s in second]
+    """Same rng seed, same subject (A005/A008), for every class."""
+    for cls in HEAD_CLASSES:
+        kw = dict(cls=cls, metre=(4, 4), n_bars=1, home_key="C", opening_degree=1,
+                  rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+                  arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
+        assert compose_subject(rng=random.Random(1), **kw) == compose_subject(rng=random.Random(1), **kw)
 
 
 # ---- the close: a chord tone of the frame's final slot (4.2 step 4) ---------------------------
@@ -174,11 +171,11 @@ def check_compose_is_deterministic() -> None:
 _INVENTIONS = RhythmSource(name="inventions", metre=(4, 4))
 
 
-def _batch(*, n_bars: int, home_key: str, arrival: frozenset[int], n: int = 40,
+def _batch(*, n_bars: int, home_key: str, opening_degree: int = 1, n: int = 40,
            policy: str = HEAD_RHYTHM_DISTINCTIVE) -> list:
-    return compose_batch(n=n, metre=(4, 4), n_bars=n_bars, home_key=home_key, opening_degree=1,
-                         archetype="mixed", seed=1000, rhythm=_INVENTIONS, arrival_degrees=arrival,
-                         head_rhythm_policy=policy)
+    """The LIBRARY composer's subjects of one sweep unit (subject_library_compose.compose_batch)."""
+    return compose_batch(n=n, metre=(4, 4), n_bars=n_bars, home_key=home_key, opening_degree=opening_degree,
+                         archetype="mixed", seed=1000, rhythm=_INVENTIONS, head_rhythm_policy=policy)
 
 
 def check_triad_degrees_name_root_third_and_fifth() -> None:
@@ -216,29 +213,24 @@ def check_a_single_arrival_degree_is_not_a_draw() -> None:
     assert rng.getstate() != before, "a chord-tone arrival is drawn on the subject's rng (D018)"
 
 
-def check_one_bar_subjects_arrive_on_the_tonic_triad_by_a_live_draw() -> None:
-    """A 1-bar frame closes on its tonic slot: every composed subject ends on ^1, ^3 or ^5, and the
-    arrival is DRAWN -- more than one of them occurs, never the tonic alone."""
-    subjects = _batch(n_bars=1, home_key="C", arrival=triad_degrees(1))
+@pytest.mark.parametrize("n_bars", (1, 2))
+def check_library_finals_are_drawn_over_all_seven_degrees(n_bars: int) -> None:
+    """Operator ruling E1: a LIBRARY subject's final degree is drawn from Bach's subject endings over ALL
+    seven degrees (41% of his opening-1 subjects end off the tonic triad), so it may end off the frame's final
+    chord and run on into its countersubject. FALSIFIABLE: the finals vary beyond one triad, and some end off
+    both the tonic and the dominant triad -- the 2026-09-15 chord-tone arrival would never."""
+    subjects = _batch(n_bars=n_bars, home_key="C")
     finals = {s.degrees[-1] for s in subjects}
-    assert subjects and finals <= {1, 3, 5}, finals
-    assert len(finals) > 1, f"the arrival never varied over {len(subjects)} subjects: {finals}"
+    assert len(finals) > 3, f"the final never left one triad over {len(subjects)} subjects: {finals}"
+    assert finals - (triad_degrees(1) | triad_degrees(5)), finals
 
 
-def check_two_bar_subjects_arrive_on_the_dominant_triad() -> None:
-    """A 2-bar frame's skeleton is I then V: every composed subject ends on ^5, ^7 or ^2."""
-    subjects = _batch(n_bars=2, home_key="C", arrival=triad_degrees(5))
-    finals = {s.degrees[-1] for s in subjects}
-    assert subjects and finals <= {5, 7, 2}, finals
-    assert len(finals) > 1, f"the arrival never varied over {len(subjects)} subjects: {finals}"
-
-
-def check_a_minor_leading_tone_arrival_is_raised() -> None:
-    """Over V in minor a ^7 arrival is the RAISED leading tone (G# in A minor): the last note is never
-    left by a falling step, so the melodic rule raises it, and the line is still legal."""
-    subjects = _batch(n_bars=2, home_key="Am", arrival=triad_degrees(5), n=60)
+def check_a_minor_leading_tone_final_is_raised() -> None:
+    """A minor library subject ending on ^7 ends on the RAISED leading tone (G# in A minor): the last note is
+    never left by a falling step, so the melodic rule raises it, and the line is still legal."""
+    subjects = [s for opening in (1, 5) for s in _batch(n_bars=2, home_key="Am", opening_degree=opening, n=60)]
     sevenths = [s for s in subjects if s.degrees[-1] == 7]
-    assert sevenths, f"no A-minor subject arrived on ^7 in {len(subjects)} composed"
+    assert sevenths, f"no A-minor subject ended on ^7 in {len(subjects)} composed"
     assert all(s.alteration is not None and s.alteration[-1] == 1 for s in sevenths), (
         [s.alteration for s in sevenths])
 
@@ -277,12 +269,11 @@ _SWEEP_CELLS: tuple[tuple[str, int], ...] = (("C", 1), ("C", 5), ("Am", 1), ("Am
 
 
 def _one_bar_population(policy: str, per_cell: int = 300) -> list:
-    """*per_cell* composed 1-bar subjects per sweep cell, each cell on its own rng streams."""
-    return [s for k, (key, opening) in enumerate(_SWEEP_CELLS)
+    """*per_cell* 1-bar LIBRARY subjects per sweep cell, each cell on its own streams (A8)."""
+    return [s for key, opening in _SWEEP_CELLS
             for s in compose_batch(n=per_cell, metre=(4, 4), n_bars=1, home_key=key,
-                                   opening_degree=opening, archetype="mixed", seed=1000 + k * per_cell,
-                                   rhythm=_INVENTIONS, arrival_degrees=triad_degrees(1),
-                                   head_rhythm_policy=policy)]
+                                   opening_degree=opening, archetype="mixed", seed=1000,
+                                   rhythm=_INVENTIONS, head_rhythm_policy=policy)]
 
 
 def check_corpus_heads_leave_a_one_bar_subject_more_notes() -> None:

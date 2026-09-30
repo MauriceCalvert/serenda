@@ -13,17 +13,16 @@ import random
 
 import pytest
 
-from common.constants import HEAD_RHYTHM_DISTINCTIVE
+from common.constants import HEAD_RHYTHM_DISTINCTIVE, LIBRARY_LINE_RESTRIKE_MAX
 from counterpoint.duration_window import default_window
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
-from counterpoint.gesture_close import triad_degrees
-from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.law_close import closes, closing_chords
 from counterpoint.library import fill_library
 from counterpoint.pair_export import subject_zones, to_generated_pair
 from counterpoint.solve_complex import solve_frozen_subject
 from counterpoint.solve_layered import FrozenVoice
+from counterpoint.subject_library_compose import compose_library_subject
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 
 
@@ -37,13 +36,11 @@ def _frozen_subject():
     """One legal 1-bar product-A subject (C major), and its FrozenVoice."""
     for cls in ("arpeggio", "resolved_leap", "scale"):
         for seed in range(1000, 1030):
-            s = compose_subject(cls=cls, metre=(4, 4), n_bars=1, home_key="C",
-                                opening_degree=1, rng=random.Random(seed),
-                                rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-                                arrival_degrees=triad_degrees(1),
-                                head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
-                                # A product-A subject for the complex solve is a LIBRARY row.
-                                zones_must_spin=True)
+            # A product-A subject for the complex solve is a LIBRARY row: the library composer's.
+            s = compose_library_subject(cls=cls, metre=(4, 4), n_bars=1, home_key="C",
+                                        opening_degree=1, rng=random.Random(seed),
+                                        rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+                                        head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
             if s is not None:
                 return s, FrozenVoice(
                     degrees=list(s.degrees), durations=list(s.durations),
@@ -64,7 +61,7 @@ def check_frozen_subject_is_never_altered() -> None:
     composed subject's degrees, contour and rhythm byte-for-byte, and voice 1 is a real, distinct CS."""
     subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
-                                  rng=random.Random(42), limit=6)
+                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
     s = solved[0]
     assert s.voices[0].degrees == frozen.degrees, "the CS solve ALTERED the frozen subject's degrees"
@@ -83,7 +80,7 @@ def check_octave_mode_pairs_certify_at_the_octave() -> None:
     (8 in its stamped profile) -- the mode stratifies the complex library (solver == checker)."""
     _subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen,
-                                  rng=random.Random(42), limit=8)
+                                  rng=random.Random(42), limit=8, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     for s in solved:
         pair = to_generated_pair(s)
         assert 8 in pair.invertible_at, (
@@ -98,7 +95,7 @@ def check_fill_library_carries_the_composed_subject_onto_every_pair() -> None:
     assert subject.zones != subject_zones(len(subject.degrees), head_notes=None), (
         "fixture: this subject's truthful zones equal the heuristic, so the zone check cannot bite")
     pairs = fill_library(frame_for_mode=_frame, per_mode_limit=6, rng=random.Random(42),
-                         modes=(MODE_PLAIN,), subject=subject)
+                         modes=(MODE_PLAIN,), subject=subject, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert pairs, "the complex fill produced no pair in 6 plain draws"
     for pair in pairs:
         assert pair.zones == subject.zones
@@ -111,7 +108,8 @@ def check_fill_library_stamps_a_consistent_profile_and_keeps_content_once() -> N
     stamped by pair_export, and keeps identical content once however many modes solve it. A small
     per-mode budget over every mode: the claim is the profile + dedup, not depth."""
     subject, _frozen = _frozen_subject()
-    pairs = fill_library(frame_for_mode=_frame, per_mode_limit=3, rng=random.Random(0), subject=subject)
+    pairs = fill_library(frame_for_mode=_frame, per_mode_limit=3, rng=random.Random(0), subject=subject,
+                         restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert pairs, "the library fill produced nothing"
     seen: set[tuple] = set()
     for p in pairs:
@@ -131,7 +129,7 @@ def check_export_refuses_a_subject_the_solve_did_not_pin() -> None:
     zones and gesture."""
     subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
-                                  rng=random.Random(42), limit=6)
+                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
     last: int = subject.pitch_levels[-1] + 1
     other = dataclasses.replace(

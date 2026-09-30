@@ -8,14 +8,24 @@ distributions rather than fixed constants (sg_engaging_subjects_solution.md sect
 classifier diagnostics, never sampled -- except `notes_per_run`, the figure's corpus run length,
 which bounds how long one run of the figure lasts. A low-n figure records `currency_censored`
 instead of `currency`; both are read. No fallback: a figure missing what a caller needs throws.
+
+`CLASS_FIGURE` names the figure a head class spins in. It is public because two composers read it: the
+canons' (gesture_compose) and the library's restatement operations (subject_quality_first.md P5).
 """
 from functools import lru_cache
 
 import yaml
 
 from common.constants import MINED_DIR
+from counterpoint.gesture_source import ARPEGGIO, HAMMER, NEIGHBOUR, OCTAVE_FRAME, RESOLVED_LEAP, SCALE
 
 _RECIPES = MINED_DIR / "inventions" / "figure_recipes.yaml"
+# head class -> the mined spin figure whose currency the tail draws (F.scale 16ths, F.arpeggio
+# 8ths, V.neighbour 16ths) -- so a triadic head spins in 8ths, a scalar one in 16ths.
+CLASS_FIGURE: dict[str, str] = {
+    SCALE: "F.scale", RESOLVED_LEAP: "F.scale", NEIGHBOUR: "V.neighbour",
+    HAMMER: "V.neighbour", ARPEGGIO: "F.arpeggio", OCTAVE_FRAME: "F.arpeggio",
+}
 
 
 @lru_cache(maxsize=1)

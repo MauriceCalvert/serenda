@@ -9,7 +9,9 @@ from fractions import Fraction
 import pytest
 
 import subject_generator.subject_dcp_bridge as bridge
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from counterpoint.frame import MODE_PLAIN
+from counterpoint.gesture_source import HEAD_CLASSES
 from counterpoint.solve_register import neutral_voice_ranges
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 from subject_generator.subject_dcp_brief import build_search_brief
@@ -69,10 +71,11 @@ def _complex_unit(monkeypatch: pytest.MonkeyPatch) -> tuple[list, list[str]]:
     the bridge entry the sweep's workers call."""
     # Product B's batch size lives in subject_dcp_complex (split from the bridge under M008).
     import subject_generator.subject_dcp_complex as complex_unit
-    monkeypatch.setattr(complex_unit, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
+    monkeypatch.setattr(complex_unit, "COMPLEX_SUBJECTS_PER_UNIT", 2)
     brief = build_search_brief(mode="major", seed=1, length_bars=1, metre=(4, 4),
                                harmonic_rhythm="bar")
-    return bridge.collect_pairs_via_solver(brief=brief, seed=1, modes=(MODE_PLAIN,))
+    return bridge.collect_pairs_via_solver(brief=brief, seed=1, modes=(MODE_PLAIN,),
+                                           restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
 
 
 def check_a_complex_unit_collects_pairs(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -84,15 +87,15 @@ def check_a_complex_unit_collects_pairs(monkeypatch: pytest.MonkeyPatch) -> None
     assert pairs, "a complex unit collected no pairs"
 
 
-def check_complex_pairs_arrive_on_the_tonic_slot_and_name_their_gesture(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A 1-bar frame's only slot is the tonic, so every complex pair's subject ends on ^1, ^3 or ^5;
-    and each pair carries its composed subject's recipe, which the manifest row records."""
+def check_complex_pairs_name_their_gesture(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each complex pair carries its composed subject's recipe, which the manifest row records -- the LIBRARY
+    composer's (counterpoint.subject_library_compose), whose recipe opens with its head's class and shape. Its
+    subject no longer promises to end on the tonic slot's triad: operator ruling E1 draws a library subject's
+    final degree from Bach's endings over all seven degrees."""
     pairs, _ = _complex_unit(monkeypatch)
     assert pairs
-    assert all(p.subject_degrees[-1] in {1, 3, 5} for p in pairs), [p.subject_degrees for p in pairs]
     assert all(p.gesture for p in pairs), "a composed subject's recipe must travel onto its pairs"
+    assert all(p.gesture.split("(")[0] in HEAD_CLASSES for p in pairs), [p.gesture for p in pairs]
 
 
 def _line_brief():
@@ -107,11 +110,12 @@ def check_a_line_frame_complex_unit_constructs_countersubjects_the_gate_keeps(
     solved, and the sweep's unchanged gate (statement walk, motion floor, answer-clean, the octave) keeps some."""
     from subject_generator.subject_dcp_search import evaluate_pair
     import subject_generator.subject_dcp_complex as complex_unit
-    monkeypatch.setattr(complex_unit, "_COMPLEX_SUBJECTS_PER_UNIT", 2)
+    monkeypatch.setattr(complex_unit, "COMPLEX_SUBJECTS_PER_UNIT", 2)
     brief = _line_brief()
-    pairs, skeleton = bridge.collect_pairs_via_solver(brief=brief, seed=1)
+    pairs, skeleton = bridge.collect_pairs_via_solver(brief=brief, seed=1, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert skeleton == ["I"] and pairs, "a line-frame complex unit constructed no pair"
     assert {p.cs1_transform for p in pairs} == {"cs_constructed"}, {p.cs1_transform for p in pairs}
-    survivors = [r for p in pairs if (r := evaluate_pair(pair=p, brief=brief, seed=1)) is not None]
+    survivors = [r for p in pairs if (r := evaluate_pair(
+        pair=p, brief=brief, seed=1, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)) is not None]
     assert survivors, f"none of {len(pairs)} constructed pairs cleared the line frame's gate"
     assert all(8 in r.pair.invertible_at for r in survivors)

@@ -10,6 +10,13 @@ non-uniform only), EVERY listed regular opening rhythm with its Bach count (unif
 for the corpus-weighted head draw), and a CLASSIFIER that sorts a pitch-level shape into one of the six corpus
 head classes (subject_gesture_first.md section 3). One loader so head selection and the class
 quota read the same corpus -- no duplicated parse, no hand-authored head list.
+
+Since 2026-09-29 this is one of TWO named head sources (subject_quality_first.md P2/P3). head_source is
+the CANONS' frozen table (counterpoint.gesture_compose, their composer). The library's voice-faithful heads
+are counterpoint.subject_heads_library (data/mined/_corpus/subject_heads.yaml): the library composer
+(counterpoint.subject_library_compose, P6) draws its heads from them, and their prior orders the library
+(subject_dcp_result_rank).
+`classify` is the one classifier both read.
 """
 import ast
 from fractions import Fraction

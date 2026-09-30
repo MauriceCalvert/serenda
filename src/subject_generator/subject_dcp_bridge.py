@@ -94,14 +94,15 @@ def arrival_degrees_for(numeral: str) -> frozenset[int]:
 
 
 def collect_pairs_via_solver(
-    *, brief: ResolvedBrief, seed: int, harmonic_slots: list[str] | None = None,
+    *, brief: ResolvedBrief, seed: int, restrike_max: int | None, harmonic_slots: list[str] | None = None,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair one sweep unit yields: the complex product over this unit's frame -- composed
     subjects, each frozen against its countersubjects, solved per invertibility mode (or constructed on a
     LINE frame), each arriving on the skeleton's final slot. *harmonic_slots* pins the skeleton (the
     --skeletons sweep); None draws it from *seed*. Returns (pairs, the skeleton actually solved over) --
-    the catalogue records the real skeleton, never a heuristic."""
+    the catalogue records the real skeleton, never a heuristic. *restrike_max* caps every countersubject's
+    re-strikes (R1: the library sweep passes LIBRARY_LINE_RESTRIKE_MAX)."""
     rng: random.Random = random.Random(seed)
     skeleton: list[str] = (
         list(harmonic_slots) if harmonic_slots is not None
@@ -115,7 +116,7 @@ def collect_pairs_via_solver(
     )
     pairs: list[GeneratedSubjectPair] = collect_complex_pairs(
         brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=modes,
-        arrival_degrees=arrival_degrees_for(slots[-1].numeral))
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max)
     return pairs, skeleton
 
 
@@ -134,7 +135,10 @@ def frozen_subject_pairs(
     cell (law_freeze.add_frozen_voice), so the duration window's cap on it constrains no solved
     note; it is a feasibility artefact. Without the lift an imported subject holding longer than the
     window's crotchet makes EVERY solve infeasible, and the run reports an empty result with nothing
-    to explain it."""
+    to explain it.
+
+    The countersubjects carry NO re-strike cap (restrike_max None): R1 caps the LIBRARY SWEEP only, and
+    an imported subject and its countersubjects are the operator's own (ruling 2026-09-29)."""
     slots = resolve_slots(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
@@ -155,15 +159,15 @@ def frozen_subject_pairs(
         return constructed_pairs(
             subject=subject, frame=frame_for_mode(MODE_PLAIN), draws=per_mode_limit * len(modes),
             arrival_degrees=arrival_degrees_for(slots[-1].numeral), table=cs_figure_table(),
-            rng=rng)
+            rng=rng, restrike_max=None)
     return fill_library(
         frame_for_mode=frame_for_mode, per_mode_limit=per_mode_limit,
-        rng=rng, modes=modes, subject=subject)
+        rng=rng, modes=modes, subject=subject, restrike_max=None)
 
 
 def layer_cs2_on_survivor(
     *, brief: ResolvedBrief, subject: FrozenVoice, cs1: FrozenVoice,
-    skeleton: list[str], distances: tuple[int, int], seed: int, limit: int,
+    skeleton: list[str], distances: tuple[int, int], seed: int, limit: int, restrike_max: int | None,
 ) -> list[GeneratedSubjectPair]:
     """Layer a third invertible line (CS2) onto ONE committed S+CS1 survivor (design S8
     sec 3, nvoice_cs2_source.md). The ADDITIVE sinfonia driver -- unlike
@@ -179,7 +183,9 @@ def layer_cs2_on_survivor(
        (#0076);
      * each feasible solve maps back to a cs2-bearing GeneratedSubjectPair, whose ADMISSION
        (every pair octave-invertible + the home tessitura clean) is gated downstream by
-       evaluate_pair via counterpoint.certify.certify_triple.
+       evaluate_pair via counterpoint.certify.certify_triple;
+     * CS2 re-strikes at most *restrike_max* notes (R1: the layered library sweep's cap; None when an
+       imported pair is layered).
 
     Returns the (possibly empty) cs2-bearing pairs; the caller gates + ranks them."""
     slots = resolve_slots(
@@ -194,6 +200,6 @@ def layer_cs2_on_survivor(
     )
     solved = solve_layered(
         frame=frame, subject=subject, cs1=cs1, distances=distances,
-        rng=random.Random(seed), limit=limit,
+        rng=random.Random(seed), limit=limit, restrike_max=restrike_max,
     )
     return [to_generated_pair(s) for s in solved]

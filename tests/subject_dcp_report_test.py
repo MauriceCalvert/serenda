@@ -4,7 +4,9 @@ The manifest must label each survivor by interval name (8/10/12, not steps),
 report CS-rhythm + capability tallies (including with_inversion_stretto), emit BOTH
 the self- and mirror-stretto offset blocks per row, surface the GRAIL ({tenth &
 twelfth} AND self-stretto AND mirror stretto) in its own span with a count, cap the
-listing without capping the tallies, and reject a non-parallel results/stems pair.
+listing without capping the tallies, and reject a non-parallel results/stems pair. The header states the
+quality-first order and stamps its judgement (subject_quality_first.md P8), and every row stores its subject's
+listener faults.
 """
 import dataclasses
 from fractions import Fraction
@@ -261,3 +263,53 @@ def check_a_composed_row_writes_its_gesture(tmp_path: Path) -> None:
     rows: list[dict] = yaml.safe_load(path.read_text(encoding="ascii"))["subjects"]
     assert rows[0]["gesture"] == recipe
     assert "gesture" not in rows[1]
+
+
+def check_the_header_stamps_the_quality_first_order_and_every_row_its_faults(tmp_path: Path) -> None:
+    """The header names the order ('order: quality_first'), each ledger fault's bound, the fault-free subjects in
+    all and per head class over ALL survivors, and the listed span's rows per class; every row stores its subject's
+    faults. Two survivors, the listing capped at one: a fault-free arpeggio line [0, 2, 4, 3, 5] and a scale line
+    [0, 1, 2] that never leaves a third."""
+    clean: DcpSubjectResult = _result(degrees=[1, 3, 5, 4, 6], seed=1)
+    narrow: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=2)
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[clean, narrow], stems=["", ""],
+                       completed_units=[("major", 1, 1), ("major", 1, 2)], pairs_collected=2,
+                       path=path, list_limit=1, subject_source=_STAMP)
+    manifest: dict = yaml.safe_load(path.read_text(encoding="ascii"))
+    none: dict[str, int] = {"scale": 0, "neighbour": 0, "hammer": 0, "arpeggio": 0, "resolved_leap": 0,
+                            "octave_frame": 0}
+    assert manifest["order"] == "quality_first"
+    assert manifest["fault_ledger"] == {"restruck": "1", "within_a_third": "2", "one_pitch_half": "1/2",
+                                        "sequenced_thrice": "2"}
+    assert manifest["fault_free_subjects"] == 1
+    assert manifest["fault_free_by_class"] == dict(none, arpeggio=1)
+    assert manifest["listed_by_class"] == dict(none, arpeggio=1)
+    assert [row["faults"] for row in manifest["subjects"]] == [[]]
+    text: str = path.read_text(encoding="ascii")
+    assert "SUBJECT QUALITY FIRST" in text and "Rows group by intricacy RUNG" not in text, text
+
+
+def check_a_faulted_row_stores_the_faults_it_carries(tmp_path: Path) -> None:
+    """MUST-REJECT a silent row: a subject that never leaves a third is written with that fault, never with []."""
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=2)], stems=[""],
+                       completed_units=[("major", 1, 2)], pairs_collected=1, path=path, subject_source=_STAMP)
+    manifest: dict = yaml.safe_load(path.read_text(encoding="ascii"))
+    assert manifest["subjects"][0]["faults"] == ["within_a_third"]
+    assert manifest["fault_free_subjects"] == 0
+
+
+def check_an_imported_tree_claims_no_quality_first_order(tmp_path: Path) -> None:
+    """MUST-REJECT a false stamp: an imported tree lists its rows newest import first, each import's
+    countersubjects by capability (subject_dcp_import_write), so its header states that order and carries no
+    'order: quality_first' stamp -- while every row still stores its subject's faults."""
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=2)], stems=["import_mine_00"], completed_units=[],
+                       pairs_collected=1, path=path, subject_source={"product": "imported", "source": "mine"},
+                       include_prizes=False)
+    manifest: dict = yaml.safe_load(path.read_text(encoding="ascii"))
+    assert "order" not in manifest and "fault_free_subjects" not in manifest, manifest
+    assert manifest["subjects"][0]["faults"] == ["within_a_third"]
+    assert "not the library's quality-first order" in path.read_text(encoding="ascii")
+

@@ -6,20 +6,23 @@ developmentally barren and the ONE-bar frames routinely are. `4-4_1bar_bar_2v` g
 prizes exactly one distinct material and `4-4_1bar_bar_2v_line` 8 of 13, against **0 of 500** for
 both 2-bar frames. The subject's LENGTH is not the variable; the ZONE SPLIT is.
 
-The cure the finding names is a refusal at construction, beside `is_legal` and `arrives` in the
-same retry loop -- never a repair afterwards and never a planner-side knob alternating head and
+The cure the finding names is a refusal at construction, beside the legality check in the same
+retry loop -- never a repair afterwards and never a planner-side knob alternating head and
 inverted head to hide the poverty (both refused in its section 6). These pin the refusal, the one
 zone it must NOT police, and the two things the finding's own spec got wrong:
 
 - the AUTHORITY on zone viability already exists, `episode.episode_planner_zone._zone_viable`,
   and it is STRONGER -- it also requires enough CS notes overlapping the zone. It needs a realised
-  subject+CS PAIR, and `compose_subject` has none: the CS is paired later by the DCP search. So
+  subject+CS PAIR, and the composer has none: the CS is paired later by the DCP search. So
   construction can only test the subject half, and it shares the planner's CONSTANT rather than
   re-implementing its logic (A007);
 - the refusal must NOT reach the canon. `subject_source_dcp.generate_subject` calls
-  `compose_subject` live for the canon family, whose own comment reads "canons are closed, so
-  their subjects must not change". A canon imitates its subject whole and spins no zone, so
-  `zones_must_spin` is required at the call site and False there.
+  `gesture_compose.compose_subject` live for the canon family, whose own comment reads "canons are
+  closed, so their subjects must not change". A canon imitates its subject whole and spins no zone,
+  so the refusal lives in the LIBRARY composer only (`subject_library_compose.draft_faults`, refusal `zones`,
+  subject_quality_first.md P6), and the canons' composer carries none (the `zones_must_spin` switch
+  that once chose between them is gone; tests/counterpoint/subject_library_isolation_test.py pins
+  that the canon never reaches the library's machinery).
 """
 import pytest
 

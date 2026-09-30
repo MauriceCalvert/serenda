@@ -15,7 +15,8 @@ harmony); `literal_repeat` / `bar_shape_repeat` are near-vacuous at <=3-bar scop
 
 Taste is NOT here (design S2 commitment 3): the preference objective (counterpoint.objective)
 reorders the legal set without removing from it, and a subject is COMPOSED and checked
-(counterpoint.gesture_compose), then frozen, never solved.
+(counterpoint.subject_library_compose for the library, counterpoint.gesture_compose for the canons), then
+frozen, never solved.
 """
 
 from counterpoint.frame import SolveFrame

@@ -9,14 +9,18 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 
 ```
 <metre>_<bars>bar_<harmonic_rhythm>_<N>v[_line]/
-    subject_prizes.yaml     the ONE manifest: the --manifest-limit best-ranked subjects + the
-                            full prize span. COMPOSE reads it (unioning both spans), and the
+    subject_prizes.yaml     the ONE manifest: the first --manifest-limit subjects of the
+                            library order + the full prize span. COMPOSE reads it (unioning both spans), and the
                             layered CS2 sweep (--voices 3) reads it too, the same way;
                             browsably small.
     _readme.csv             one row per library row, the browsable index: the subjects span
                             in ranked order, then the prizes not listed there; `prize` and
                             `listed` flag the span (a compose draws EVERY row of the file --
-                            `listed` says only which span it was ranked into).
+                            `listed` says only which span it was ranked into). The last
+                            column, `faults` (2026-09-29), is the listener-fault ledger's ids
+                            for the row's subject line, space-separated, empty when
+                            fault-free, counted LIVE from the row (so a frame swept before
+                            rows stored their faults is indexed as truly as a new one).
     provenance.json         git rev, sweep tallies and `subject_source` of the run that produced
                             the frame.
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
@@ -25,7 +29,10 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 
 **Every manifest row is named** (operator ruling 2026-09-15). Its `stem` is `prize_`/`subject_`
 + the canonical key (C or Am) + the sweep seed + its rank `NN` (its position in the ranking). A
-compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
+stem is therefore a function of the ORDER: the re-sweep under the quality-first order (below) renames
+every row, and a stem cited in a doc or a log stays reproducible only from git history. Since
+2026-09-29 the sweep names every row at every manifest rewrite, so a killed run's record is named too
+(finalize, below). A compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
 and `--subject <stem>` pins any row, the stem matched ignoring case (`prize_c_42_09` names
 `prize_C_42_09`; two rows differing only by case would be refused as ambiguous, operator ruling
 2026-09-28). A name does not promise demo files: only the prizes and the
@@ -42,14 +49,56 @@ complex frame stamped without it drew distinctive heads. A manifest written befo
 `docs/Tier3_Design/sg_engaging_subjects_solution.md`, after the blind ranking below): every sweep composes its
 subjects, and promotion refuses a manifest stamped `product: joint` before it writes anything, so an old
 scratch sweep cannot replace a committed frame. A composed subject arrives on a chord tone of the frame's final
-slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton). It has at
-least six notes, and its notes before the close use at least two values (operator ruling 2026-09-15).
+slot (the tonic triad on a 1-bar frame, the dominant triad under the 2-bar I→V skeleton), the degree drawn
+uniformly among them. It has at
+least six notes, and its notes before the close use at least two values (operator rulings 2026-09-15).
+*(Operator ruling E1, 2026-09-29, `docs/Tier3_Design/subject_quality_first.md` addendum: from the 2026-09-29
+re-sweep the LIBRARY path draws a subject's final degree from J.S. Bach's measured subject endings, by the degree
+the subject opens on (`counterpoint.subject_endings.ending_weights`, over ALL seven degrees; the `endings` section of
+`data/mined/_corpus/subject_spin.yaml`), so a library subject may end OFF the final chord and run on into its
+countersubject, as 41% of his tonic-opening subjects do. It supersedes the uniform chord-tone draw and the
+`arrives` chord-tone refusal for the library only; the canons keep both. Every committed frame predates it.)*
+
+**The LIBRARY composer (2026-09-30; `docs/Tier3_Design/subject_quality_first.md` P5/P6 and its addendum).** Since
+2026-09-30 every sweep composes its rows' subjects with `counterpoint.subject_library_compose` (`compose_batch`,
+called by `subject_generator.subject_dcp_complex`), not with the canons' `gesture_compose`, which the closed canons'
+on-demand subject alone keeps; the committed frames predate it and take it at their re-sweep. A library subject is J.S. Bach's voice-faithful HEAD
+(`data/mined/_corpus/subject_heads.yaml`, rulings R2/Q1: imitative and one-part openings, at most one repeat, rhythms
+only from heads he started on a beat) at the class quota of his own class shares (R3), a drawn CHAIN of authored spin
+operations -- run, neighbour/turn, broken chord, leap-fill, pedal, head restatement, inversion, retrograde, modified
+restatement, fragment, fresh-cell sequence -- whose parameters come from his spin census
+(`data/mined/_corpus/subject_spin.yaml`, R4), laid on the metric grid, and a CLOSE of exactly one lead onto a final
+degree drawn from his endings (E1). It is refused WHOLE, never patched, for: a legality fault (not `arrives`), zones
+not developable, more than one re-struck note (R1: the only repeat a library subject can carry is its head's own), a
+cell stated three times in sequence (Q3(a)), and the addendum's whole-line falsifiers -- a metre break, an unclean
+seam, a tritone into the final, a broken leading-note duty, two broken-chord figures. Subject i of a unit draws on
+its own stream from (key, opening degree, seed, i), the countersubjects on the unit's `cs` stream. The stamp then
+reads `subject_source: {product: complex, archetype: …, rhythm_source: …, head_rhythms: …, head_source:
+voice_faithful, spin: operator_chain, laying: metric_grid, unit_stream: key_degree_seed, endings: bach_full,
+restrike_max: 1}` (a line frame adds `countersubject: constructed`; `subject_generator.subject_dcp_provenance`, addendum
+A10): `restrike_max` is the countersubject re-strike cap the sweep's makers and gates ran under, bound ONCE for the
+stamp and the gates, the stamp's one count (a bare int). A frame stamped before 2026-09-30 carries none of the
+composer words and no `restrike_max`.
+
+**No more than one re-struck note in a countersubject (R1, operator ruling 2026-09-29;
+`docs/Tier3_Design/subject_quality_first.md` P7).** *"No more than ONE repeated note (adjacent re-struck identical
+MIDI pitch) in each of the subject, CS1 and CS2 -- in the LIBRARY SWEEP only."* A sweep caps both countersubjects at
+`LIBRARY_LINE_RESTRIKE_MAX` (1): the solved CS1 and CS2 through a CP-SAT law (`counterpoint.law_restrike`,
+`counterpoint_solver_legal_set.md` §20.1), the constructed line countersubject through its walk
+(`cs_build_state.LineState`), and both statement gates refuse an over-cap line as a falsifier. The cap counts the
+realised MIDI: a same-letter chromatic step (G then G-sharp) moves. An imported subject's countersubjects are exempt
+(`None`), as is the compose-time inversion counter-line. The SUBJECT's own cap belongs to its composer: the library
+composer (above, built 2026-09-30) meets it by construction and refuses an over-cap draft as a falsifier; in a frame
+swept before it, the ledger's `restruck` fault sends an over-cap subject behind every fault-free subject (the order
+below). **Every committed frame predates R1** and awaits the re-sweep; a read-only re-rank shows which rows the cap
+loses (*Re-rank a committed frame*, below).
 
 **Invertible and line frames** (operator rulings 2026-09-15, `docs/Tier3_Design/sg_engaging_subjects_solution.md`
 §4.6). A genre's `invertible:` flag names the frame its countersubject is drawn from. The invertible frame is the
-default: every invertibility mode solved, the rung-first order below. A LINE frame (a `_line` folder) holds a
-countersubject chosen for its line, still required to invert at the octave because the exposition sounds it
-above the answer, with no rung in its listed order. One line frame is promoted, `4-4_1bar_bar_2v_line` (2026-09-16,
+default: every invertibility mode solved, each subject keeping its most CAPABLE countersubject (the order below). A
+LINE frame (a `_line` folder) holds a countersubject chosen for its line, still required to invert at the octave
+because the exposition sounds it above the answer, each subject keeping its FIRST-DRAWN countersubject. Since
+2026-09-29 both kinds list their subjects in the one quality-first order. One line frame is promoted, `4-4_1bar_bar_2v_line` (2026-09-16,
 from `--invertible false` sweep 2 of §4.7). A plain-mode solve was measured
 to make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines
 span 5.8 and move one way 14% of the time), so a line frame's countersubject is CONSTRUCTED from Bach's
@@ -66,16 +115,48 @@ list -- so a curated prize the `--manifest-limit` cap dropped is reachable by a 
 `--subject` pin. It was not: a LINE frame has no rung to float its prizes inside the cap, and the
 invention's own frame listed 1 of its 13, leaving twelve rows no seed could draw.
 **The listed ORDER still shapes the library**, because it decides which non-prize survivors get listed at
-all: an invertible frame's sweep ranks by intricacy RUNG (grail > tour_de_force > rich > ordinary). Inside a rung it alternates
-HEAD CLASSES at the Bach class shares, so the top `--manifest-limit` rows keep the class mix instead of
-the stretto-quality order (which favours run-shaped heads); inside a class it alternates NOTE COUNTS at
-the survivors' own shares, so they keep the density the composer made instead of the capability order's
-(which favours thin subjects: ranked by it, the complex 1-bar frame listed 6.8 notes from a 7.9-note
-survivor pool, a fifth of it five notes or fewer). Joint stretto quality, capability and CS life order
-the rows within one note count of one class. No head-memorability score is written or ranked: the joint
-path's `subject_interest`, which rows swept before Session 4 still carry and every reader ignores, retired
-with it. A frame keeps the order it was swept with: one swept before 2026-09-15 is grail-first, then
-capability, then head memorability.
+all. **Since 2026-09-29 it is SUBJECT QUALITY FIRST** (operator rulings R5 and Q2;
+`docs/Tier3_Design/subject_quality_first.md` P8, `subject_generator.subject_dcp_quality_order`). The operator heard
+the top prizes of the rung-first order and every one was faulty ("the subject only has 2 notes", "4 hammers", "a
+3-note scale sequenced by thirds"): intricacy first had rewarded static, re-struck material. The order, for every
+sweep frame (2-voice invertible, 2-voice line, 3-voice layered):
+
+1. **One row per subject** -- capability's ONLY job. An invertible or 3-voice frame keeps each subject's most
+   capable countersubject (`_capability_key`: rung, grail joint quality, mean stretto richness, twelfth, tenth,
+   breadth, CS life, stretto, richness, unit); a line frame keeps the first-drawn one.
+2. **Quality, outermost, one boolean:** every subject whose line carries no listener-named fault
+   (`subject_generator.subject_faults`: `restruck`, more than one re-struck note; `within_a_third`, an ambitus of
+   two steps or less; `one_pitch_half`, one pitch on at least half the notes; `sequenced_thrice`, a 2-4-interval
+   cell stated three times in sequence, run continuation excluded) before every faulted one. No count of flags, no
+   weights.
+3. **Head class** inside each stratum, alternated at the library's Bach class shares
+   (`counterpoint.subject_heads_library.library_prior`, his voice-faithful imitative and one-part heads, read live
+   from the committed `subject_heads.yaml`: scale .1887, neighbour .1675, hammer .1727, arpeggio .2509,
+   resolved_leap .1503, octave_frame .0699 as mined 2026-09-29). No class goes first (#0157) and none is removed
+   (#0350).
+4. **Note count** inside a (stratum, class) group, at that group's own shares, so the listed top keeps the density
+   the composer made (the capability order favoured thin subjects: ranked by it, the complex 1-bar frame listed
+   6.8 notes from a 7.9-note survivor pool).
+5. **Sweep order** (seed, mode, opening degree, ordinal) -- a uniform sample, never an order of merit. Rung,
+   stretto and capability never order subjects: a capability tie-break would refill the listed span from the
+   stretto-certified ~14% of survivors, the static material the operator heard as faulty (#0496, #0503).
+
+It is an ORDER, never a screen: no row leaves either span, a frame never empties, and every grail stays in the
+always-full prize span, so the duetto's grail query and each genre's intricacy query are untouched (the rung stays
+a stamp). No head-memorability score is written or ranked: the joint path's `subject_interest`, which rows swept
+before Session 4 still carry and every reader ignores, retired with it. **A frame keeps the order it was swept
+with, and every committed frame predates this one**: it is rung-first (swept 2026-09-15 to 2026-09-23), or, before
+2026-09-15, grail-first, then capability, then head memorability. The re-sweep replaces them; the library table
+above is re-measured then.
+
+**What a quality-first manifest stores.** Every row gains `faults: [..]` (the ledger's ids for its subject line,
+`[]` when fault-free; `subject_dcp_provenance.emit_row_provenance`), so the manifest says why a row sits where it
+does. The header states the order in one comment and stamps `order: quality_first`, `fault_ledger` (each id's
+bound, quoted), `fault_free_subjects` and `fault_free_by_class` (over ALL survivors) and `listed_by_class` (the
+listed span). A fault predicate that changes takes a NEW id, so a stored id never changes meaning. The operator's
+IMPORTED tree (`data/counterpoint/imported/`) is not a sweep and is not in this order: its manifest states its own
+order comment (newest import first, each import's countersubjects in the capability order,
+`rank_countersubjects`), carries no quality stamp, and still stores each row's `faults`.
 
 **The solve is register-neutral and a countersubject keeps Bach's span (2026-09-17,
 `docs/Tier3_Design/counterpoint_solver_legal_set.md` §20).** No instrument enters a sweep: every voice of a solve
@@ -219,8 +300,9 @@ Once the frame is fixed, generation has exactly **two axes**:
    (`slots = slots_per_bar(harmonic_rhythm) × bars`; `bar`→1/bar, `half_bar`→2/bar.)
 
 2. **The composed subjects and their countersubjects** — which subjects a unit composes (12 per
-   unit, each a corpus head class, shape and rhythm developed into a line) and which countersubject
-   rhythms it solves against each (4 draws per invertibility mode). **This is where prizes live.**
+   unit, each a corpus head class, shape and rhythm developed into a line; since 2026-09-30 the library
+   composer's, above) and which countersubject rhythms it solves against each (4 draws per invertibility
+   mode). **This is where prizes live.**
 
 `--skeletons` enumerates axis 1 exhaustively and runs **one unit per (skeleton, opening degree)**
 at a single realization depth — deterministic, complete over skeletons, zero redundancy. The
@@ -331,17 +413,39 @@ a 2-voice-named folder:
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp
 ```
+Since 2026-09-30 the layered sweep REFUSES a committed 2-voice frame whose `subject_source` records no
+`restrike_max`, or a value other than the cap it layers under (`subject_dcp_provenance.assert_swept_at`, addendum
+A10): its countersubjects were not made and gated under this sweep's cap, so the refusal names the 2-voice re-sweep
+and promotion to run first. Every frame committed before 2026-09-30 is refused until its 2-voice sibling is
+re-swept.
 
 Add `--max-units 20` for a quick sanity slice before the full run.
 
 ### 2 · finalize (after a killed run, or to name an older frame) — `tools\dcp_finalize_manifest.py`
 
-A run killed before its final stage leaves `subject_prizes.yaml` with null stems and no demos.
-Finalize renders the prize demos and stamps their stems, then names every row of the
-`subjects:` span by its rank, from the manifest alone — no re-solve. Naming renders nothing. On
-a frame whose prizes are already finalized (one promoted before every row was named) it skips
-the render and only names the rows, refusing any named row whose name disagrees with its rank.
-Promote refuses an unnamed row, so run this first.
+A run killed before its final stage leaves `subject_prizes.yaml` with **every row already named by
+its rank** — since 2026-09-29 the sweep names every row at every manifest rewrite
+(`subject_dcp_output.rank_stems`, `subject_dcp_run` / `subject_dcp_layered`) — but no prize demos
+and no `_readme.csv`, which are written once, at the end. Finalize completes it from the manifest
+alone, no re-solve (`subject_generator.subject_dcp_finalize`):
+
+- **It names by RANK**, the row's position in the frame's whole library order, never its place in
+  a span. A `subjects:` row's rank is its position there. A prize's is the position of its own
+  ranked copy when the `subjects:` span lists it, else the `NN` of the name the sweep gave it, which
+  must lie beyond the listed span: under the quality-first order a grail may sit anywhere in the
+  order, so its place in the `prizes:` span is not its rank.
+- **It renders** the demo family of every prize whose `.mid`, `.note` and `.yaml` are not all
+  present (the `.pdf` is best-effort), stamps any `stem: null` line, and rewrites `_readme.csv`. A
+  frame whose prize demos are all there re-renders nothing and only names any unnamed row.
+- **It refuses**, naming the fix (re-sweep the frame): a named row whose name disagrees with its
+  rank; a prize span that does not rise in rank; a `subjects:` span listing one subject twice; a
+  prize-span row that is not a grail, or a listed grail the prize span omits; a manifest with no
+  prizes (a complete run names every row itself and needs no finalize). A LEGACY killed manifest —
+  written before the rewrite named its rows, every row `stem: null` — is named wherever the rank is
+  in the file (every `subjects:` row, every listed prize); one holding an UNLISTED grail is refused
+  with "re-run the sweep", because that grail's rank is in no file.
+
+Promote refuses an unnamed row, so run this first on a legacy manifest.
 ```
 .venv\Scripts\python.exe tools\dcp_finalize_manifest.py output\subjects_dcp\4-4_1bar_bar_2v
 ```
@@ -358,8 +462,9 @@ of the frame folder(s).
 ### Re-render rows — `tools\dcp_render_entry.py`
 
 Every manifest row is a lossless render source (pitch levels + skeleton + frame header), so any
-row rebuilds its demo family without re-solving. The tool takes the rows a finalized manifest
-names (`--stem <stem>`, repeatable, kept under that name) and/or the first N rows of the
+row rebuilds its demo family without re-solving. The tool takes the rows a manifest names
+(`--stem <stem>`, repeatable, kept under that name; every sweep manifest since 2026-09-29, killed or
+complete, names every row, and a legacy one is named by the finalizer above) and/or the first N rows of the
 `prizes:` span (`--prizes N`) and of the `subjects:` span (`--ranked N`, named by position), and
 writes them under `<manifest dir>\renders` unless `--out` names another folder:
 ```
@@ -387,6 +492,15 @@ old dedup discarded (they are not in the manifest to recover):
 ```
 .venv\Scripts\python.exe tools\dcp_rerank_manifest.py data\counterpoint\subjects\4-4_1bar_bar_2v
 ```
+Since 2026-09-29 a committed frame is re-gated as the LIBRARY it is: under R1's countersubject re-strike cap, so a
+row whose CS1 (or CS2) re-strikes more than once is reported LOST, and re-ranked in the quality-first order. The
+report also counts, then lists, every row whose stored `faults` a live recount of its subject line no longer gives
+(`subject_faults.stored_fault_disagreements`; a row that stores no `faults` counts as one). Every committed frame
+predates stored faults, so today EVERY row is listed (500 of `4-4_1bar_bar_2v`'s 500, 535 of the line frame's 535);
+after the re-sweep the number is 0, and a non-zero count then means the ledger changed under a stored judgement.
+The read-only run of 2026-09-29: `4-4_1bar_bar_2v` 478 of 500 rows re-gate clean, 22 lost (15 to the cap alone, 7
+to gates that predate it), prizes 306 -> 290; `4-4_1bar_bar_2v_line` 509 of 535 clean, 26 lost, all to the cap,
+prizes 39 -> 37.
 
 ### Re-sweep after 2026-09-17 — every frame, 2-voice first
 
@@ -397,7 +511,8 @@ before anything after it is promoted (`$env:DCP_WORKERS` sets fewer than 32 work
 so promote those first. Each sweep composes the same subjects from the same seeds, but which of them a frame
 LISTS changes, because a subject's rung and rank depend on its countersubjects (the 2026-09-17 re-sweep kept 144 of
 the 1-bar invertible frame's 500 listed subjects; a line frame, which lists each subject's first survivor, kept
-nearly all).
+nearly all). *(Under the quality-first order of 2026-09-29 a subject's place depends on its own line and its sweep
+position, and on its countersubjects only through whether it survives at all.)*
 ```
 .venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_1bar_bar_2v
 .venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_1bar_bar_2v_line

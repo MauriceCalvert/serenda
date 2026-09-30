@@ -7,7 +7,9 @@ For each frame directory under --dest that holds a `subject_prizes.yaml` manifes
 writes a `_readme.csv` beside it -- one row per library row (the `subjects:` span in
 ranked order, then the prizes not listed there), columns:
 name, prize, listed, notes, csnotes, ambitus, leap3, leap5, shortest, longest,
-inv8, inv10, inv12, strettos, stretto_richness, grail_quality, inversions.
+inv8, inv10, inv12, strettos, stretto_richness, grail_quality, inversions, faults
+(the listener-fault ledger's ids for the subject line, space-separated, counted
+live from the row; empty when fault-free -- subject_quality_first.md P8).
 
 Promotion (tools/dcp_promote_subjects.py) already regenerates this on every
 promote; this thin facade re-indexes an already-committed library in place

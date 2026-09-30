@@ -2,7 +2,7 @@
 
 Written as a study; nothing in the repository was changed by it. *(Corrected 2026-09-15: this line read "Study only";
 its §6 build order has since landed in part — Session 1 (product A) @`a20aab6d` and Session 2 (product B, the `solo`
-rung) @`b3e7b86d`, 2026-09-03; the subject shape verbs (§4.2 step 2, `gesture_shape`) @`2a243665`, 2026-09-04,
+rung) @`b3e7b86d`, 2026-09-03; the subject shape operations (§4.2 step 2, `gesture_shape`) @`2a243665`, 2026-09-04,
 whose commit records Session 3's per-genre eighth-base canon currency as built, auditioned and reverted. Session 4's
 §5 deletions landed 2026-09-16 (§5, §6): the joint subject solve, its enumerated head pool and the head-memorability
 score are gone, and every sweep composes its subjects. Its ruler floor was built the same day
@@ -137,7 +137,9 @@ records both), and the breath is a figure (`F.hold`).
 676 of the 982 one-bar prizes stop mid-run; the frame is a bar-end cut. There is no Kadenz zone and no closing
 predicate. Stage J and gesture-first step 4 both name it; neither is built. (Since built for product A:
 `counterpoint/gesture_close.py`, which from 2026-09-15 lands on a chord tone of the frame's final slot,
-refused otherwise by `gesture_legal.arrives`.)
+refused otherwise by `gesture_legal.arrives`. *Ruling E1, 2026-09-29 (§4.8): from the 2026-09-29 re-sweep the
+LIBRARY path draws its final degree from Bach's full subject endings and may end off the final chord; the canons
+keep this close.*)
 
 ### 2.6 The shoulder is wider than "resolved leap"
 
@@ -181,7 +183,7 @@ whole subject is one cell `[6,-1,-1,-1,-1]` (a sixth leap filled by a descending
 | resolved leap | (0,3,2) 2.9%, (0,7,6), (0,-3,-2), (0,5,4,3,2) | 10.5% |
 | octave / wide frame leap | (0,7,8), (0,7,9), (0,7,6,7) | ~4% |
 
-**Spin operators (the verbs), each with a corpus figure behind it.**
+**Spin operators (the operations), each with a corpus figure behind it.**
 
 | Operator | What it does to the head cell | Corpus figure and currency |
 |---|---|---|
@@ -191,7 +193,7 @@ whole subject is one cell `[6,-1,-1,-1,-1]` (a sixth leap filled by a descending
 | decorate: neighbour / turn / oscillation | 3 to 6 notes around an axis | `V.neighbour` (342 cells, 16ths 82%), `F.osc_axis` (203, 16ths 67%, axis a 3rd/4th/5th), `V.turn` |
 | decorate: arpeggio | broken chord, 3 to 4 notes | `F.arpeggio` (216 cells, **eighths 67%**, chord tones 100%) |
 | hold (breath) | one long note at a seam | `F.hold` (150 cells, crotchet 84%); canon corpus threads halves between eighths |
-| close | broaden and land on a chord tone of the final slot | Kadenz (spec: durations increase toward the end) |
+| close | broaden and land on a chord tone of the final slot | Kadenz (spec: durations increase toward the end). *Measured 2026-09-29: 40.9% of Bach's tonic-opening imitated subjects end OFF the tonic triad; the library draws its final degree from those endings (ruling E1, §4.8), the canons keep the chord tone* |
 
 **Two planes, decoupled (the operator's method).** Tonal plane: the head class and the operator chain.
 Rhythmic plane: the base currency (inventions run on sixteenths 75% of bars; the non-octave canons on
@@ -247,12 +249,24 @@ CP-SAT, under 80 SLOC per module (M008). Its steps, in the order they run:
    `subject_geometry.yaml` `head_source.head_shape_top`, 36 (19.9%) are bare stepwise runs, 64% of the 56 that
    classify as scale heads, and every listed 3- and 4-note scale head is one. The thin subjects the blind ranking
    punished are refused by the six-note rule instead.)* The head's cell is the head's own interval list (fork 4 as
-   ruled).
+   ruled). *(2026-09-29, §4.8: the LIBRARY gets its own head source -- Bach's heads read one part at a time,
+   `counterpoint.subject_heads_library`, with its own class prior and `draw_library_head`; since 2026-09-30 the
+   library composer draws its heads from it, seated on the frame's downbeat, on rhythms only from heads Bach
+   started on a beat; the canons keep this step exactly as written.)*
 2. **Spin.** Draw an operator chain from a per-genre distribution (a sequence at a step for the invention's
    `sequence` archetype; leap-fill and arpeggio for `triadic`; neighbour/turn decoration for `scalar`), each
    with its parameters drawn (step, reps, direction, figure length, currency). Apply the chain to the head cell,
    filling the frame's whole-note budget minus the close. Links between figures are at most one beat and by
-   step (the canon engine's own rule), seated on the current slot's scale.
+   step (the canon engine's own rule), seated on the current slot's scale. *(The canons keep this. The
+   LIBRARY, since 2026-09-30 (`subject_quality_first.md` P5/P6 and addendum A2/A3/A6), draws a CHAIN of
+   authored operations -- run, neighbour/turn, broken chord, leap-fill, pedal, and the head's motion cell
+   restated, inverted, retrograded, modified or fragmented, or a fresh cell stated twice -- from Bach's spin
+   census at the head's length (`data/mined/_corpus/subject_spin.yaml`): k distinct operations drawn from his
+   band, each kind by POSITION ROLE (no transition table), then non-adjacent reuse of a laid run, neighbour,
+   leap-fill or pedal, at most one broken chord; each operation's parameters from his marginals, drawn under a seam
+   contract (no unison entry, no zero interval, a clean seam, the leading-note duty carried), its values laid
+   on the metric grid; the leftover absorbed in time (the hold, the last run or neighbour re-laid, a run
+   extended in notes), never by a fresh figure. No cell is stated three times by construction.)*
 3. **Harmony under the line.** Each figure lands its accented notes on chord tones of the slot it falls in
    (the tonic slot for a one-bar frame, tonic then dominant for two bars). This is a construction rule, not a
    solver law: the operator ruled chord coverage out of the *pair* solver because two voices imply harmony;
@@ -260,16 +274,30 @@ CP-SAT, under 80 SLOC per module (M008). Its steps, in the order they run:
 4. **Close.** The last figure broadens (durations non-decreasing, the final note at least a crotchet on the
    frame's final strong position) and lands on a chord tone of the final slot, reached by step or by the
    head's own leap-back. The kadenz is a zone with a truthful boundary, so `zones` stops being a proportional
-   heuristic.
+   heuristic. *(The canons keep this. For the LIBRARY, ruling E1 of 2026-09-29 (§4.8) draws the final degree
+   from Bach's subject endings over all seven degrees, so from its re-sweep a library subject may end off the
+   final chord; its close is `subject_quality_first.md` addendum A5, built 2026-09-30 as
+   `counterpoint.library_close`: the (lead, final) values drawn from Bach's close table before the chain, then
+   EXACTLY ONE lead onto the drawn degree, reached by a step or clean leap, the approach drawn by Bach's counts,
+   a final on the subject's first pitch avoided where another seat of its degree qualifies. No broadening is
+   imposed: the two values are Bach's, and his final is usually as short as its lead.)*
 5. **Breath.** A hold is placed where the operator chain has a seam and the currency distribution asks for one
    (the canon draws eighth-based currency with holds; the invention runs). The subject's duration window is
    drawn per D018 (`longest` mostly a crotchet, sometimes a minim, as the design's §3 allows), so the canon's
-   dotted-half heads become possible.
+   dotted-half heads become possible. *(The canons keep this. The LIBRARY's hold, since 2026-09-30 (addendum
+   A2), is no rest and no seam breath: its presence is drawn at Bach's held odds for the continuation's band
+   only where a seat exists, and it LENGTHENS one laid on-beat note of the chain to the drawn breath, inserting
+   nothing (`counterpoint.spin_lay`).)*
 6. **Legality.** Realise the line (degrees, pitch levels, spelled by the leading-tone rule) and check: at least
    six notes, at least two note values before the held close (both operator ruling 2026-09-15, on a
    four-crotchet 1-bar subject: "unacceptable, shouldn't even be generated"), compass,
    the leap ceiling, no augmented second, D006 (no four-note oscillation, no palindrome across the spin). A
-   line that fails is refused and the composer draws again; nothing is patched (D008, L021).
+   line that fails is refused and the composer draws again; nothing is patched (D008, L021). *(The LIBRARY,
+   since 2026-09-30, judges its finished line with the same legality check WITHOUT `arrives` (E1), plus
+   developable zones, at most one re-struck note (R1), no cell stated three times in sequence (Q3(a)), and the
+   addendum's A7 whole-line falsifiers -- a metre break, an unclean seam, a tritone into the final, a broken
+   leading-note duty, two broken-chord figures -- 16 drafts per subject
+   (`counterpoint.subject_library_compose.draft_faults`).)*
 7. **Provenance.** The `gesture` field already on the pair DTO (currently dead) carries the recipe:
    `arpeggio(0,2,4,7)+seq(-1,x2)+fill+close`. The composition trace prints it (`imitative.generate_pair`
    already traces `pair.gesture`).
@@ -283,7 +311,7 @@ the ear-approved fortspinnung circle's threaded spin, `counterpoint.diminish`). 
 skeleton, solve the links) is kept as a fork in §8, not recommended.
 
 This is not template pastiche. The head is a shape class from a corpus table, not a piece; the operators are
-verbs polymorphic under transposition, inversion and re-rhythmisation; only distributions are read from the
+operations polymorphic under transposition, inversion and re-rhythmisation; only distributions are read from the
 corpus. That is the split the operator ruled for gesture work (authored alphabet, corpus distributions,
 authored grammar, deterministic realiser) and the opposite of the two rejected paths (G2 sampled a frequency
 peak; `gesture_stream` walked a Markov chain with no motif).
@@ -311,7 +339,7 @@ Two consequences, both intended:
 
 | Genre | Frame | Rung | Currency / breath | Head classes favoured | Close |
 |---|---|---|---|---|---|
-| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary, line frame (§4.6) | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a chord tone of the final slot, drawn uniformly (the tonic triad on the 1-bar frame; built 2026-09-15) |
+| invention | 4/4, 1 bar today; draw 1 or 2 bars per D018 (Bach's inventions are 1–2 bars) | ordinary, line frame (§4.6) | sixteenth base, few holds | scale+leap, arpeggio, resolved leap | arrives on a chord tone of the final slot, drawn uniformly (the tonic triad on the 1-bar frame; built 2026-09-15); from the 2026-09-29 re-sweep the final degree is drawn from Bach's subject endings over all seven degrees and may lie off the final chord (ruling E1, §4.8; the canons keep the uniform chord-tone draw) |
 | sinfonia | 1 bar, 3 voices | triple | as invention | as invention, octave-invertible triple | as invention |
 | duetto | 1 bar | grail | as invention | stretto-friendly heads (arpeggio, hammer) | as invention |
 | canon (shipped) | 2 bars, cells re-tiled per bar | solo | eighth base with holds | frame-setting leap, spin, decoration | tonic (the coda is appended) |
@@ -360,6 +388,12 @@ path today; it becomes the class-quota key. The currency distribution is per min
   (`subject_dcp_result_rank`). The grail and tour rungs are listed whole, so they stay as thin as the
   composer makes their members. A Bach density target was considered and dropped: no two-part invention has
   a 1-bar subject, and the composer's own distribution is already corpus-grounded.
+- **The listed order is SUBJECT QUALITY FIRST** (operator rulings R5 and Q2, 2026-09-29; §4.8). Every sweep frame
+  lists one row per subject: fault-free subjects (no listener-named fault) before faulted ones, one boolean; inside
+  each stratum head classes alternated at the library's Bach prior (`library_prior`); inside a (stratum, class)
+  group the density-neutral note-count alternation above; inside one note count SWEEP ORDER. The rung no longer
+  leads and no longer lists: capability only chooses which countersubject an invertible frame's subject keeps, and
+  every grail stays in the always-full prize span. The committed frames predate it and await the re-sweep.
 
 ### 4.6 The `invertible` genre flag: a countersubject chosen for its line (operator rulings 2026-09-15)
 
@@ -420,7 +454,8 @@ clean upright inverts to a fourth.
    one class and count, sweep order (seed, then mode, then opening degree), a uniform sample with both modes and
    both openings interleaved. Capability, stretto and countersubject rhythmic life do not order it, and neither
    does the objective: across subjects it scores the subject's own soprano profile, which prizes steps, the heads
-   the step-3 blind ranking rejected (6 wins in 23).
+   the step-3 blind ranking rejected (6 wins in 23). *(2026-09-29: this rung-free tail is now EVERY frame's order,
+   under a subject-quality stratum and at the library's head-class prior -- §4.5, §4.8.)*
 7. *Draw.* `DcpSubjectSource` resolves the folder with the brief's flag; `_select_row` is unchanged. The
    sinfonia's layered sweep names the invertible 2-voice frame explicitly.
 
@@ -580,7 +615,7 @@ on every row that its 66 moves can carry. This is also why the per-attack object
 grounded in the P2-like bass mix, `counterpoint_solver_legal_set.md` 11.12) is the wrong prior for a countersubject:
 it was grounded in the accompanying bass.
 
-**The design.** Authored verbs, mined distributions only (the operator's gesture method), deterministic in the sweep
+**The design.** Authored operations, mined distributions only (the operator's gesture method), deterministic in the sweep
 unit's rng (A005), no CP-SAT.
 
 1. *Tables* (`data/mined/_corpus/countersubject_figures.yaml`, mined by `tools/mine_countersubject_figures.py` over P1,
@@ -604,7 +639,7 @@ unit's rng (A005), no CP-SAT.
    by beat, left to right, every move is a NOTE move: the beat's first note is reached from the previous note by a
    move ranked from `note_moves` (a leap's size from `leap_sizes`) times `note_turns` against the line's last move
    (the first design drew a separate beat-line move here; see the hard stop below); the figure's further notes follow
-   the verb (two-step one step; two-leap a size from `leap_sizes`; run k-1 steps one way; turn k-1 steps
+   the operation (two-step one step; two-leap a size from `leap_sizes`; run k-1 steps one way; turn k-1 steps
    with at least one reversal; arpeggio k-1 thirds or fourths one way; mixed at least one step and one leap, each move's
    kind from `note_moves`), its first direction continuing or turning the move into the beat by `note_turns`, the
    mirror as the only alternative. Each candidate note is admitted by the envelope (item 4) or the next candidate is
@@ -710,7 +745,7 @@ between. The move actually heard into the beat is then whatever closes the gap t
 Bach's beat line is the sum of his note moves: his moves into a beat and inside a beat share one motion mix. A second
 defect, same table: the close took the NEAREST chord tone of the final slot, which is the previous note whenever it
 already is one, so 53% of lines ended on a repeat. *Redesign (item 3 as now written):* every move, into a beat,
-inside it by its verb, or into the close, is a note move from the mine's note motion; the close only filters its
+inside it by its operation, or into the close, is a note move from the mine's note motion; the close only filters its
 targets to the arrival degrees; the beat-line tables become what the output is checked against. No weight, band or
 threshold changed: the redesign removes an independent draw the corpus does not support.
 
@@ -879,6 +914,136 @@ and the episodes' struck sevenths and ninths over a rocking bass (#0439). One ob
 drawn countersubject spans a fourth, ends where it began and shakes on two notes in its middle ("an ornament playing
 at being a counter-subject"). The listed order keeps each subject's first-drawn survivor, with nothing asking for
 direction, which is the "motif of its own" gap above.
+
+### 4.8 Subject quality first (2026-09-29)
+
+**The design, its predictions and its as-built record are `docs/Tier3_Design/subject_quality_first.md`**; this
+section states the rulings and what of each is built. The operator listened to the library's top prizes and heard
+every one faulty: prize_C_10_20 (C E D E E E E, "the subject only has 2 notes"), prize_C_42_09 and prize_Am_42_57 (C
+C G G A A E E E C, "4 hammers"), prize_C_82_00 (G A B | E F G | C D E E G, "a 3-note scale sequenced by thirds"),
+"all the top prizes are faulty". E011 does not bind: these are listener-named faults. **Built** (2026-09-29):
+the shared vocabulary (P1), the voice-faithful heads mine and the library
+head source (P2, P3), the spin census (P4), R1 on the countersubjects (P7) and the quality-first order (P8).
+*(Status 2026-09-30: the LIBRARY COMPOSER is built too -- P5 and P6 as the design's addendum A1-A11 amends them
+(the metric grid, clean seams, the leading-note duty, Bach's close, the operation chain, the whole-line falsifiers,
+per-unit streams, the provenance stamp; §4.2 steps 1, 2, 4, 5 and 6 carry its notes) -- and the sweep composes
+with it (`counterpoint.subject_library_compose`); the canons keep `gesture_compose`, identical by structure. Its
+confirming census passed every stop rule (`subject_quality_first.md`, Verification, item 2 result). The octave
+invertibility mode gained a law the library subjects exposed: no parallel perfect fourths
+(`counterpoint_solver_legal_set.md` §20.2). Nothing here is re-swept yet: the committed frames predate all of
+it. The paragraphs below keep their 2026-09-29 status; where one says "not built", read this note.)*
+
+**R1 -- at most one re-struck note in each library line.** *"No more than ONE repeated note (adjacent re-struck
+identical MIDI pitch) in each of the subject, CS1 and CS2 -- in the LIBRARY SWEEP only"* (not the closed canons'
+on-demand subject, not imported subjects, not the compose-time inversion counter-line). Built: the bound
+`LIBRARY_LINE_RESTRIKE_MAX = 1`, recorded under D018 as an operator-ruled BOUND, never a draw; ONE counter,
+`counterpoint.line_restrikes.restrikes` (equal level AND equal alteration: G then G-sharp moves); and the cap on
+both countersubjects in the library sweep -- a CP-SAT law on the solved CS1 and CS2 (`law_restrike`,
+`counterpoint_solver_legal_set.md` §20.1), the constructed walk's `LineState`, and both statement gates as
+falsifiers -- threaded as a REQUIRED `restrike_max`, `None` on every exempt path. Measured on 24 committed 1-bar
+subjects x 5 modes x 4 paired draws: infeasible draws 3.12% -> 3.33% (+0.21 points, below the +0.6-0.7 predicted
+because 2 of 3 binding draws re-solved to a one-re-strike line), CS1 lines over the cap 3/465 -> 0/464, every
+subject keeps a survivor, solve time flat. The SUBJECT's own cap belongs to the library composer, not yet built;
+until it lands an over-cap subject is demoted by the ledger's `restruck` fault, not refused. *(2026-09-30: built;
+it meets the cap by construction and refuses an over-cap draft as a falsifier, and the sweep stamp records the
+countersubject cap it ran under, `restrike_max`, bound once for the stamp and the gates (addendum A10).)*
+
+**R2 -- Bach's full head vocabulary, re-extracted so no note leaks in.** Built: `tools/mine_subject_openings.py`
+reads each preferred BWV movement's opening ONE PART at a time, the subject part chosen by imitation, into
+`data/mined/_corpus/subject_heads.yaml` (948 heads of 1,351 movements: 529 imitated, 369 melody, 50 one-part as
+committed -- 531 / 367 in the first mine, before reading the subject part in the metre in force at the origin
+moved two openings to melody; the joint distribution of shape and rhythm, no top-40 cut), loaded by
+`counterpoint.subject_heads_library`. The
+library may draw only heads with at most one repeat and no same-letter chromatic pair, on the rhythms the same part
+played (`draw_library_head`) -- since the metre addendum of 2026-09-29, only the rhythms of heads Bach started ON
+A BEAT (the table's `start` key), because the library seats every head on the downbeat and a pickup rhythm seated
+there displaces the metre (distinct rhythms at n = 3..6: 102/138/179/199 drawable -> 71/87/113/124 lending, as
+committed). The canons keep `subject_geometry.yaml`'s `head_source`, byte-identical. Since 2026-09-30 the library
+composer draws the new heads (P6).
+
+**R3 -- the head-class quota prior recomputed from that vocabulary.** Built, CORRECTED against the design's
+decision 9: `library_prior` is Bach's class shares over EVERY imitative and one-part head counted BEFORE the repeat
+cap (the cap chooses which shapes a class may draw, never its share) -- scale .1880, neighbour .1661, hammer .1721,
+arpeggio .2534, resolved_leap .1497, octave_frame .0706 in the first mine (as committed, over 579 openings: .1887,
+.1675, .1727, .2509, .1503, .0699); `library_schedule(12, 'mixed')` gives arpeggio 3, hammer
+2, neighbour 2, resolved_leap 2, scale 2, octave_frame 1 on both, so leap and triadic heads fill half the slots.
+Hammer is .1721 (.1727), not the "near .20" shown to the operator (.1998 is the canons' old `corpus_prior`; with the
+melody rows it was .1688). The prior orders the library (R5), and since 2026-09-30 the composer's quota reads it. The canons'
+`corpus_prior`, `class_weights` and `schedule` are unchanged, now one-liners over shared cores.
+
+**R4 -- the spin widening, a drawn chain of spin operations.** Built: the DATA. The spin parser
+(`analysis.device.spin_parse*`) reads Bach's continuations after the head as a minimum-cost chain of the operations
+`common.constants.SPIN_OPERATIONS` names (run, neigh, arp, leap_fill, osc, seq, inv, retro, seq_mod, frag, seq_new),
+hand-labelled on 21 fixtures; `data/mined/_corpus/subject_spin.yaml` holds one census per head length h = 3..6 --
+position roles, distinct operations per duration band, entry intervals and per-operation parameter marginals, rhythm kept,
+holds -- as distributions only, with no phrase and no transition table, loaded and checked by
+`counterpoint.spin_table`. At h = 3 Bach's continuation is arp .193, run .187, neigh .184, seq .116 (as committed:
+run .190, arp .190, neigh .184, seq .116); the head restated first or only in 12.4%. Not built: the operations that
+author from it and the chain that draws them (P5, P6). *(2026-09-30: built -- `counterpoint.spin_line`, `spin_figure`, `spin_restate`,
+`spin_chain*`, §4.2 step 2's note.)*
+
+**R5 -- the library ranking is SUBJECT QUALITY FIRST; the counterpoint tricks are nice to have, not essential.**
+Built: one row per subject (capability, the old rung-first key renamed `_capability_key`, now only chooses each
+subject's countersubject in an invertible or 3-voice frame; a line frame keeps its first-drawn one), then
+fault-free subjects before faulted ones, one boolean over the ledger below, then head class at `library_prior`,
+then note count at the group's own shares, then sweep order (§4.5; `subject_dcp_quality_order`). An order, never a
+screen: every grail stays in the always-full prize span. Each manifest row stores `faults`, the header stamps
+`order: quality_first`, `fault_ledger`, `fault_free_subjects`, `fault_free_by_class`, `listed_by_class`,
+`_readme.csv` gains a `faults` column, and `tools/dcp_rerank_manifest.py` reports stored-vs-live disagreements.
+Read-only on the committed `4-4_1bar_bar_2v`: 156 of its 306 grails are faulted (restruck 110, one_pitch_half 45,
+sequenced_thrice 42, within_a_third 4); re-ranked, the prize span's top 12 are fault-free and cover all six
+classes, the first faulted grail sits at 147 of 290, and the named prizes fall -- prize_C_42_09 10 -> 217,
+prize_Am_42_57 58 -> 228, prize_C_10_20 21 -> 155 -- while prize_C_82_00 is lost to the countersubject cap.
+
+**Q1 -- the R2 population: imitative and one-part openings only (581).** Built as the library's population filter
+(`LIBRARY_HEAD_SELECTIONS`; 579 openings as committed, the metre-map fix having moved two to melody): the 367
+`melody` openings (369 as committed; dance, aria and chorale incipits) stay in the mined table as
+labelled provenance and are never read. Of the WTC fugues 41 of 48 yield a head (37 imitated, 4 labelled melody
+because the five-note imitation test misses their answers; 7 stile-antico fugues refused by the plodding gate);
+the inventions and sinfonias 15 of 15 each, all imitated.
+
+**Q2 -- the tie-break below quality, class and note count: SWEEP ORDER.** Built: capability never orders
+subjects. A capability tie-break would refill the 500-row listing from the ~14% stretto-certified survivors, the
+static, friction-free material the operator heard as faulty (#0496, #0503); sweep order is a uniform sample, the
+invention line frame's ear-approved order.
+
+**Q3 -- the three bounds, each an operator-ruled bound under D018.** (a) No cell -- the head's or a fresh one -- is
+stated three times in sequence: `SEQUENCE_STATEMENTS_MAX = 2` over ONE definition, `theory.cell_sequence` (a cell
+of 2-4 intervals, statements at one constant transposition, run continuation excluded so a plain scale is never
+its own sequence). (b) One pitch on at least half the notes sends a subject to the back. (c) A subject that never
+leaves a third goes to the back. The composer's construction bound (a) awaits P5/P6; all three are LEDGER faults
+now. *(2026-09-30: (a) is built into the library composer -- SEQ states the head's cell once, SEQ_NEW its fresh
+cell exactly twice, and a draft with a cell stated three times is refused.)* **The listener-fault ledger** (`subject_generator.subject_faults.FAULT_LEDGER`; booleans only, no weight, no
+count):
+
+| id | the sentence | source | bound |
+|---|---|---|---|
+| `restruck` | "4 hammers" | the operator, of prize_C_42_09 / prize_Am_42_57; Bob: "restruck unison", "stammered repeats" | more than `LIBRARY_LINE_RESTRIKE_MAX` (1) re-struck MIDI notes |
+| `within_a_third` | "The subject is not a subject" | Bob, of subject_C_0_24 (a measured zero over 55 Bach true subjects, a small n) | an ambitus of 2 diatonic steps or less |
+| `one_pitch_half` | "the subject only has 2 notes" | the operator, of prize_C_10_20 | one MIDI pitch on at least 1/2 of the notes |
+| `sequenced_thrice` | "a 3-note scale sequenced by thirds" | the operator, of prize_C_82_00 | a cell stated more than `SEQUENCE_STATEMENTS_MAX` (2) times in sequence |
+
+Each bound is operator-ruled and recorded under D018 as a BOUND, not a decision drawn from a number; the falsifiable
+half is each predicate's must-reject fixtures. A changed predicate takes a NEW id, so a stored id never changes
+meaning. Over the committed frames' distinct subjects the ledger flags 52-56% in the 1-bar 2-voice frames and 86% in
+the 2-bar ones (`sequenced_thrice` carries 382-386 of the 500 there): until the re-sweep, a 2-bar listed span is
+mostly faulted rows. **The calibration read** (24 bare subjects drawn from the committed frames with
+`random.Random(20260929)`, 4 per fault plus 8 matched fault-free controls, written blind by
+`tools/bob_subject_sheet.py`) is prepared and NOT yet read; Bob's verbatim goes to the operator with Q3, and it is
+non-blocking.
+
+**E1 -- the endings (operator ruling 2026-09-29, `subject_quality_first.md` addendum).** The final degree of a
+LIBRARY subject is drawn from Bach's measured subject endings conditioned on its opening degree, over ALL seven
+degrees, so a library subject may end OFF the final chord and run on into its countersubject, as his do. It
+supersedes, for the library path only, the 2026-09-15 uniform chord-tone arrival and the `arrives` chord-tone
+refusal (§2.5, §4.2 step 4, §4.4); the canons keep both. Built: the DATA and its loader -- the `endings` section
+of `data/mined/_corpus/subject_spin.yaml` (`analysis.device.subject_endings_census`: each imitated subject's last
+note before the answer, read uncapped; 509 subjects, 22 skipped, as committed 508 / 21) and
+`counterpoint.subject_endings.ending_weights`. Of Bach's subjects opening on the tonic, 40.9% end off the tonic
+triad (40.8% as committed). Not built: the library close that draws it (addendum A5), so from the 2026-09-29
+re-sweep, not before, a composed library subject may end off the final chord. *(2026-09-30: built,
+`counterpoint.library_close`, reading a `close` section beside `endings` in the same table: Bach reaches his last
+note by step 63.0% of the time.)*
 
 ---
 
@@ -1062,3 +1227,9 @@ start; if they move but the frozen-subject CS yield is near zero, the hybrid for
 - No surface lever on the canon to fix a subject defect (#0349: run cap, augmentation).
 - No loosening of the legal set to admit a characterful line; a line that is illegal is refused and redrawn.
 - No mean test as acceptance; a distribution test over seeds (D018), then the operator's ear ranks A against B.
+- The rung never leads the library order (R5, 2026-09-29): intricacy first put static, re-struck material at the top,
+  and every top prize was heard faulty. Capability chooses a subject's countersubject, never its place (§4.8).
+- Fault predicates are booleans; a changed predicate takes a NEW id, so a stored id never changes meaning. No count
+  of flags and no weight: no exchange rate exists between two listeners' faults (§4.8).
+- The spin table stores no phrase and no transition: no interval, level or operation list, no bigram section; a fresh
+  cell is its kind, length and step, never the cell Bach wrote (`counterpoint.spin_table` refuses them, §4.8).

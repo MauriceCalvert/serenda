@@ -1,11 +1,12 @@
-"""Emit gesture-first subjects (product A) as bare .mid + the Session-1 prediction summary.
+"""Emit LIBRARY subjects (product A) as bare .mid + a summary of what they did.
 
-Composes a batch via counterpoint.gesture_compose and renders each subject as a bare single-line
-.mid for the ear gate (unhumanised WIP audition is enough, per the operator). Prints the Session-1
-predictions so a run CONFIRMS what was designed (way_of_working.md): the head cell is restated,
-long notes sit on the beat grid, and the subject ends broadened on a chord tone of the frame's final
-slot (never mid-run) -- the slot the DCP sweep solves over, so a render here is what the complex
-library holds.
+Composes one sweep unit's batch via counterpoint.subject_library_compose -- the composer the DCP library sweep
+builds its rows with (subject_quality_first.md P6) -- and renders each subject as a bare single-line .mid for the
+ear gate (unhumanised WIP audition is enough, per the operator). The summary reports the head cell restated, the
+long notes on the beat grid, and how many subjects end on a chord tone of the frame's final slot -- a
+measurement, not a promise: a library subject's final degree is drawn from Bach's endings over all seven degrees
+(operator ruling E1), so it may end off the final chord. The composer lays a legato line (its hold is a
+lengthening, never a rest), so it is composed on the sweep's `inventions` rhythm table.
 
 Run with the worktree venv (never a bare .cmd):
     .venv\\Scripts\\python.exe tools\\gesture_subjects.py --count 20 --bars 2 --out <dir>
@@ -18,8 +19,9 @@ from pathlib import Path
 
 import mido
 
-from counterpoint.gesture_compose import compose_batch
+from common.constants import SUBJECT_RHYTHM_INVENTIONS
 from counterpoint.gesture_rhythm import RhythmSource
+from counterpoint.subject_library_compose import compose_batch
 from midi.subject_writer_shared import TICKS_PER_QUARTER, TICKS_PER_WHOLE
 from subject_generator.subject_dcp_bridge import arrival_degrees_for
 from subject_generator.subject_dcp_brief import build_search_brief, sweep_head_rhythm_policy
@@ -65,9 +67,8 @@ def _restates_head(pls: tuple[int, ...]) -> bool:
 
 
 def _arrival_degrees(*, bars: int, key: str, seed: int) -> frozenset[int]:
-    """The degrees the sweep's composer lets a subject of this frame arrive on: the final slot of the
-    bar-rate skeleton the DCP sweep solves over (1 bar: the tonic triad; 2 bars: I then V, the
-    dominant triad)."""
+    """The chord tones of the final slot of the bar-rate skeleton the DCP sweep solves over (1 bar: the tonic
+    triad; 2 bars: I then V, the dominant triad): what the summary measures the subjects' last notes against."""
     brief = build_search_brief(mode="minor" if key.endswith("m") else "major", seed=seed,
                                length_bars=bars, metre=(4, 4), harmonic_rhythm="bar")
     skeleton = build_harmonic_skeleton(brief=brief, length_bars=bars, rng=random.Random(seed))
@@ -92,7 +93,7 @@ def _summary(subjects: list, arrival: frozenset[int]) -> None:
     # L016 exemption: a CLI's deliberate stdout summary (as wt.py annotates).
     print(f"composed {n} subjects", file=sys.stdout)
     print(f"  head cell restated:        {restated:.2f}", file=sys.stdout)
-    print(f"  ends broadened on {sorted(arrival)}: {arrived:.2f}", file=sys.stdout)
+    print(f"  ends broadened on {sorted(arrival)} (E1: not a promise): {arrived:.2f}", file=sys.stdout)
     print(f"  long notes on the beat:    {long_on / long_tot:.2f}" if long_tot else "  (no long notes)",
           file=sys.stdout)
     print(f"  mean ambitus (diatonic):   {ambitus:.1f}", file=sys.stdout)
@@ -111,19 +112,13 @@ def main() -> int:
     parser.add_argument("--archetype", default="mixed")
     parser.add_argument("--opening-degree", type=int, default=1)
     parser.add_argument("--seed", type=int, default=1000)
-    parser.add_argument(
-        "--rhythm", choices=["inventions", "canon"], default="inventions",
-        help="which mined rhythm table the composer draws its duration window, seam breath and "
-             "close arrival from; `canon` reads data/mined/_corpus/canon_rhythm.yaml, so a subject "
-             "may hold a minim and rest at its seam (canon_breathing_solution.md Stage A)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     arrival = _arrival_degrees(bars=args.bars, key=args.key, seed=args.seed)
     subjects = compose_batch(n=args.count, metre=(4, 4), n_bars=args.bars, home_key=args.key,
                              opening_degree=args.opening_degree, archetype=args.archetype,
                              seed=args.seed,
-                             rhythm=RhythmSource(name=args.rhythm, metre=(4, 4)),
-                             arrival_degrees=arrival,
+                             rhythm=RhythmSource(name=SUBJECT_RHYTHM_INVENTIONS, metre=(4, 4)),
                              head_rhythm_policy=sweep_head_rhythm_policy(length_bars=args.bars))
     out = Path(args.out)
     for i, subject in enumerate(subjects):

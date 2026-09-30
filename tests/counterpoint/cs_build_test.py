@@ -5,8 +5,9 @@ guarantees.
 
 Covers the figure-mine reader's must-reject fixtures (cs_build_table), the envelope's must-reject fixtures -- each
 refusal set beside the admitted neighbour that proves the refusal is the rule's (cs_build_envelope, cs_build_clash)
--- the rhythm draw (cs_build_rhythm), the figure verbs (cs_build_figure), the KEEP-MOVING obligation and its own
-must-reject fixtures (cs_build_motion, #0498), and the composer over composed subjects on
+-- the rhythm draw (cs_build_rhythm), the figure operations (cs_build_figure), the KEEP-MOVING obligation and its own
+must-reject fixtures (cs_build_motion, #0498), the library sweep's re-strike cap (cs_build_state, R1 2026-09-29),
+and the composer over composed subjects on
 the real mine: deterministic, verified, below its subject, arriving on the tonic triad, and NOT plunging (the
 plain-mode solve this replaces made 77-88% one-way countersubjects, 4.6).
 """
@@ -17,7 +18,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from common.constants import HEAD_RHYTHM_CORPUS
+from common.constants import HEAD_RHYTHM_CORPUS, LIBRARY_LINE_RESTRIKE_MAX
+from common.domain import Subject
 from counterpoint.cs_build_compose import compose_countersubject
 from counterpoint.law_close import closing_chords
 from theory.grid_harmony import triad_pcs
@@ -27,11 +29,15 @@ from counterpoint.cs_build_figure import figure_moves
 from counterpoint.cs_build_line import line_tones, subject_tones
 from counterpoint.cs_build_motion import keeps_moving, pitches_sounded
 from counterpoint.cs_build_rhythm import draw_rhythm
+from counterpoint.cs_build_state import LineState
 from counterpoint.cs_build_table import CsFigureTable, cs_figure_table
 from counterpoint.cs_build_tone import Tone
+from counterpoint.gesture_class import schedule
 from counterpoint.gesture_close import triad_degrees
-from counterpoint.gesture_compose import compose_batch
+from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
+from counterpoint.subject_library_compose import compose_batch
+from counterpoint.line_restrikes import restrikes
 
 # C major in the gate's seat: (diatonic position, MIDI).
 _NOTE: dict[str, tuple[int, int]] = {
@@ -243,7 +249,7 @@ def check_any_crotchet_beat_metre_draws_its_numerator_of_beats_per_bar(tmp_path:
         assert beats[0].onsets[:1] == (0,), "the countersubject still enters on the downbeat"
 
 
-def check_figure_verbs_keep_their_shapes(tmp_path: Path) -> None:
+def check_figure_operations_keep_their_shapes(tmp_path: Path) -> None:
     table = _table(tmp_path)
     rng = random.Random(9)
     for _ in range(100):
@@ -261,17 +267,39 @@ def check_figure_verbs_keep_their_shapes(tmp_path: Path) -> None:
 # ---- cs_build_compose: the composer on the real mine ------------------------------------------------
 
 def _subjects(home_key: str, n: int = 24) -> list:
+    """The LIBRARY composer's subjects of one 1-bar sweep unit (counterpoint.subject_library_compose), the ones a
+    line frame's countersubjects are constructed against. Each may end off the tonic triad (operator ruling E1);
+    its countersubject still arrives on it."""
     return compose_batch(n=n, metre=(4, 4), n_bars=1, home_key=home_key, opening_degree=1, archetype="mixed",
                          seed=3000, rhythm=RhythmSource(name="inventions", metre=(4, 4)),
-                         arrival_degrees=triad_degrees(1), head_rhythm_policy=HEAD_RHYTHM_CORPUS)
+                         head_rhythm_policy=HEAD_RHYTHM_CORPUS)
+
+
+def _still_capable_subjects(home_key: str, n: int = 24) -> list:
+    """Subjects that CAN stand on one pitch through a half bar, for the keep-moving obligation: the CANONS'
+    composer (counterpoint.gesture_compose, whose breath re-seats on the sounding chord tone), drawn as the
+    sweep drew them before the library composer (class i of schedule(n) on Random(3000 + i)). The library
+    composer never stands still -- R1 and its operations keep every seam moving -- so its subjects leave the
+    obligation vacuous."""
+    subjects = [compose_subject(cls=cls, metre=(4, 4), n_bars=1, home_key=home_key, opening_degree=1,
+                                rng=random.Random(3000 + i), rhythm=RhythmSource(name="inventions", metre=(4, 4)),
+                                arrival_degrees=triad_degrees(1), head_rhythm_policy=HEAD_RHYTHM_CORPUS)
+                for i, cls in enumerate(schedule(n, "mixed"))]
+    return [subject for subject in subjects if subject is not None]
 
 
 def _compose(subject, seed: int):
-    """The library's call: the close is the home chord or IV (V or I only where the subject's last note needs it)."""
-    close = closing_chords(key=subject.home_key, home=triad_pcs(subject.home_key, 1),
-                           subject_pc=subject_tones(subject)[-1].midi % 12)
+    """The composer uncapped (restrike_max None, as the import path and the inversion counter-line call it; the
+    library sweep's cap is tested on its own, check_every_constructed_line_at_the_library_cap_keeps_it), closing as
+    the library calls it: the home chord or IV (V or I only where the subject's last note needs it)."""
     return compose_countersubject(subject=subject, arrival_degrees=triad_degrees(1), table=cs_figure_table(),
-                                  rng=random.Random(seed), attempts=16, close_chords=close)
+                                  rng=random.Random(seed), attempts=16, restrike_max=None, close_chords=_close(subject))
+
+
+def _close(subject: Subject) -> frozenset[frozenset[int]]:
+    """The library's closing chords for *subject* over a final tonic."""
+    return closing_chords(key=subject.home_key, home=triad_pcs(subject.home_key, 1),
+                          subject_pc=subject_tones(subject)[-1].midi % 12)
 
 
 def check_the_composer_is_deterministic() -> None:
@@ -389,7 +417,7 @@ def check_every_constructed_line_keeps_moving() -> None:
     still build, because the obligation refuses a DRAFT and the composer simply draws again."""
     built: int = 0
     for key in ("C", "Am"):
-        for i, subject in enumerate(_subjects(key)):
+        for i, subject in enumerate(_still_capable_subjects(key)):
             tones = subject_tones(subject)
             if all(pitches_sounded(tones, lo, lo + 8) > 1 for lo in (0, 8)):
                 continue        # the obligation is vacuous where the subject moves in both half bars
@@ -442,7 +470,8 @@ def check_the_composer_refuses_every_draft_that_does_not_close() -> None:
     subject = _subjects("C", n=4)[0]
     assert _compose(subject, 11) is not None
     assert compose_countersubject(subject=subject, arrival_degrees=triad_degrees(1), table=cs_figure_table(),
-                                  rng=random.Random(11), attempts=16, close_chords=frozenset()) is None
+                                  rng=random.Random(11), attempts=16, restrike_max=None,
+                                  close_chords=frozenset()) is None
 
 
 def check_every_constructed_line_closes_with_its_subject() -> None:
@@ -455,3 +484,55 @@ def check_every_constructed_line_closes_with_its_subject() -> None:
             s_pc, c_pc = subject_tones(subject)[-1].midi % 12, line.midis[-1] % 12
             close = closing_chords(key=key, home=triad_pcs(key, 1), subject_pc=s_pc)
             assert s_pc != c_pc and any({s_pc, c_pc} <= chord for chord in close), (subject.degrees, line.degrees)
+
+
+# ---- cs_build_state: the library sweep's re-strike cap (R1, 2026-09-29) ----------------------------------
+
+def _line_under_held_c5(restrike_max: int | None) -> LineState:
+    """A countersubject of four crotchets under a whole-bar C5: A4, a third below, may repeat freely in the
+    envelope, so only the re-strike cap can refuse a repeat."""
+    return LineState(subject=[_t(0, 16, "C5")], cells=[4, 4, 4, 4], key="C", metre=(4, 4), span_bound=7,
+                     restrike_max=restrike_max)
+
+
+def check_place_refuses_the_second_restrike_at_one_and_admits_it_uncapped() -> None:
+    """FALSIFIABLE: A4 A4 A4 re-strikes twice -- the cap of 1 refuses the third A4 and the uncapped line admits it,
+    so the refusal is the cap's and not the envelope's."""
+    a4: int = _NOTE["A4"][0]
+    capped, uncapped = _line_under_held_c5(1), _line_under_held_c5(None)
+    for line in (capped, uncapped):
+        assert line.place(a4) and line.place(a4)
+    assert not capped.place(a4), "the cap of 1 admitted a second re-strike"
+    assert capped.positions == [a4, a4], "a refused placement must leave the line unchanged"
+    assert uncapped.place(a4), "the uncapped line refused a repeat the envelope admits"
+
+
+def check_undo_restores_the_restrike_count() -> None:
+    """The count is recomputed from the positions, so undoing a re-strike frees the cap for another."""
+    a4: int = _NOTE["A4"][0]
+    line = _line_under_held_c5(1)
+    assert line.place(a4) and line.place(a4)
+    line.undo(1)
+    assert line.place(a4), "undo left the undone re-strike counted"
+    assert not line.place(a4)
+
+
+def check_a_negative_restrike_cap_is_refused() -> None:
+    with pytest.raises(AssertionError, match="re-strike cap"):
+        _line_under_held_c5(-1)
+
+
+def check_every_constructed_line_at_the_library_cap_keeps_it() -> None:
+    """The construction guarantee over composed subjects: at LIBRARY_LINE_RESTRIKE_MAX no constructed line
+    re-strikes more, counted on the exported levels and alteration by the sweep gate's own counter."""
+    built: int = 0
+    for key in ("C", "Am"):
+        for i, subject in enumerate(_subjects(key)):
+            line = compose_countersubject(subject=subject, arrival_degrees=triad_degrees(1),
+                                          table=cs_figure_table(), rng=random.Random(i), attempts=16,
+                                          restrike_max=LIBRARY_LINE_RESTRIKE_MAX, close_chords=_close(subject))
+            if line is None:
+                continue
+            built += 1
+            assert restrikes(line.pitch_levels, line.alteration) <= LIBRARY_LINE_RESTRIKE_MAX, line.pitch_levels
+    assert built >= 24, f"only {built} of 48 subjects got a countersubject under the cap"

@@ -1,15 +1,16 @@
 """Per-survivor emission for the DCP sweep manifest (subject_dcp_report).
 
 Split from subject_dcp_report under M008: one survivor's manifest block -- the
-interval-name capability label, the per-distance inversion shifts, and the
-viable stretto offsets -- is emitted here; the report module owns the header,
+interval-name capability label, the per-distance inversion shifts, the row's
+provenance (its gesture and its subject's listener `faults`, subject_dcp_provenance)
+and the viable stretto offsets -- is emitted here; the report module owns the header,
 the prize span and the file write. Hand-emitted ASCII/LF lines in the compact
 style of subject_writer_yaml.
 """
 from fractions import Fraction
 
 from subject_generator.subject_dcp_certify import INTERVAL_NUMBER
-from subject_generator.subject_dcp_provenance import emit_gesture
+from subject_generator.subject_dcp_provenance import emit_row_provenance
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 # Decimal places for overlap / quality / richness figures in the manifest --
@@ -111,9 +112,10 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     be rendered to .mid without re-solving its unit (tools/dcp_render_entry.py)."""
     pair = result.pair
     _w = lines.append
-    # An empty stem marks an UN-FINALIZED manifest -- the sweep's in-progress rewrite, which a
-    # killed run leaves behind. The final write names every survivor (write_top_n) and
-    # tools/dcp_finalize_manifest.py names a killed run's rows, so no promoted row is null.
+    # Every sweep write names each row by its rank (survivor_stem) -- the in-progress rewrite a
+    # killed run leaves behind as well as the final one -- so an empty stem, written `null`, is
+    # only a LEGACY killed manifest's; tools/dcp_finalize_manifest.py names those rows, so no
+    # promoted row is null.
     _w(f"  - stem: {stem if stem else 'null'}")
     _w(f"    seed: {result.seed}")
     # A DCP subject carries a MODE, not a key -- its contour lives in the pitch levels,
@@ -140,7 +142,8 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     _w(f"    answer_clean: {pair.answer_clean}")
     _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
     _w(f"    fortspinnung_notes: {pair.zones.fortspinnung_end}")
-    emit_gesture(lines=lines, pair=pair)   # a composed subject's recipe; absent on a layered triple
+    # A composed subject's recipe (absent on a layered triple), then its subject's listener faults ([] when none).
+    emit_row_provenance(lines=lines, pair=pair)
     # The Roman-numeral skeleton the unit SOLVED over -- primary material (the
     # CatalogueEntry .yaml persists it), carried on the row so the manifest is a
     # LOSSLESS render source for the lean entry, not only the .mid/.note/.pdf.

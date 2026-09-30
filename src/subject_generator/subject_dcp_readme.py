@@ -10,7 +10,11 @@ opening the YAML. (It indexed the prizes alone while non-prize rows carried no s
 every row is named since 2026-09-15, and a prize-less frame then indexed nothing.)
 
 Purely derived from the manifest, no engine import: it runs both at promotion
-time (subject_dcp_promote) and standalone (tools/dcp_subject_readme.py).
+time (subject_dcp_promote) and standalone (tools/dcp_subject_readme.py). The `faults`
+column is the listener-fault ledger (subject_faults, subject_quality_first.md P8) counted
+LIVE from the row's own subject line, so a frame that predates the stored `faults` is
+indexed as truly as a new one; tools/dcp_rerank_manifest.py reports any row whose stored
+judgement a live recount no longer gives.
 """
 import csv
 from fractions import Fraction
@@ -19,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
+from subject_generator.subject_faults import subject_faults
 
 # The index filename written beside the manifest and prize demos.
 README_CSV_NAME: str = "_readme.csv"
@@ -42,7 +47,7 @@ _FIFTH_STEPS: int = 4
 _COLUMNS: tuple[str, ...] = (
     "name", "prize", "listed", "notes", "csnotes", "ambitus", "leap3", "leap5",
     "shortest", "longest", "inv8", "inv10", "inv12",
-    "strettos", "stretto_richness", "grail_quality", "inversions",
+    "strettos", "stretto_richness", "grail_quality", "inversions", "faults",
 )
 
 
@@ -79,10 +84,11 @@ def _row_for_prize(prize: dict, *, is_prize: bool, listed: bool) -> dict[str, ob
     """One `_readme.csv` row summarising a single manifest row, flagged by the spans it sits
     in (*is_prize*: the prize span; *listed*: the ranked `subjects:` span). A compose draws from
     BOTH spans since #0497, so `listed` records where the row was ranked, not its reachability. The
-    stem names the row; a live sweep's rows are not stem-named until the end (write_top_n
-    assigns stems), so an unnamed row falls back to its identity (`<mode>_<seed>`, not unique
-    within a seed) -- the CSV can then be written alongside EVERY manifest rewrite, matching
-    the manifest's own killed-run durability."""
+    stem names the row. A sweep names every row at its rank at every manifest rewrite
+    (subject_dcp_output.rank_stems, 2026-09-29), so a killed run's record is named too; only a
+    LEGACY manifest, written before the rewrite named its rows, has unnamed rows, and one falls
+    back to its identity (`<mode>_<seed>`, not unique within a seed) so that manifest can still
+    be indexed."""
     stem = prize.get("stem") or f"{prize['home_mode']}_{prize['seed']}"
     subject_degrees: list = prize["subject_degrees"]
     subject_durations: list[str] = prize["subject_durations"]
@@ -116,12 +122,14 @@ def _row_for_prize(prize: dict, *, is_prize: bool, listed: bool) -> dict[str, ob
         "grail_quality": round(
             float(prize.get("grail_quality", 0.0)), _RICHNESS_PRECISION),
         "inversions": len(prize.get("inversion_stretto_offsets") or []),
+        # The listener-fault ledger's ids for the subject line, space-separated; empty when fault-free.
+        "faults": " ".join(subject_faults(pitch_levels=subject_levels, alteration=prize.get("subject_alteration"))),
     }
 
 
 def _identity(row: dict) -> tuple:
     """What makes two manifest rows the same library row: the pair's lines, not the stem (a
-    live sweep's rows carry none, and the prize and subjects spans repeat a row verbatim)."""
+    legacy manifest's rows carry none, and the prize and subjects spans repeat a row verbatim)."""
     return (row.get("home_mode"), row.get("seed"),
             tuple(row["subject_degrees"]), tuple(row["subject_durations"]),
             tuple(row["cs_degrees"]), tuple(row["cs_durations"]))

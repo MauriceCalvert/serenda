@@ -72,6 +72,83 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   `data/mined/_corpus/countersubject_figures.yaml`, the figures the line countersubject composer designed in
   sg_engaging_subjects_solution.md §4.7 draws from (that composer is held unlanded at its hard stops).
 
+**Subject-opening (head) mining** (subject_quality_first.md P2, rulings R2/Q1 2026-09-29)
+
+- `extract_subject_openings.py`, `extract_subject_restatement.py`, `extract_subject_openings_io.py`,
+  `subject_heads_table.py`, (`tools/mine_subject_openings.py`) — J.S. Bach's opening HEADS read
+  VOICE-FAITHFULLY: a part is one actuator, its single-line prefix stops at its first chord or its first
+  attack under a held note of its own, and the SUBJECT PART is the first bar-1 candidate another part
+  restates within twelve bars (`imitated`, with `answer_onset`), else the `melody` (the highest first note
+  entering within a beat of the first attack), else `one_part`. The restatement test (same attack gaps,
+  same diatonic intervals, the first allowed one step off for a tonal answer) is its own module; the reader
+  keeps preferred BWV movements only, keys on `tMovement.key` else `tWork.work_key`, and COUNTS every skip
+  by reason; the table is the JOINT distribution of heads n = 3..6, one row per (shape, rhythm, selection,
+  chromatic_unison, start), no top-N cut, and each provenance row records `start`, `start_offset` and
+  `start_metre`. Writes `data/mined/_corpus/subject_heads.yaml`, loaded by
+  `counterpoint.subject_heads_library` (its `library_prior` orders every sweep frame, and the library
+  composer, `counterpoint.subject_library_compose`, draws its heads from it). Reuses the countersubject mine's timing/spelling
+  conventions. `opening_of(row, notes, *, bwv, title, metre)` takes the movement's METRE MAP as a REQUIRED
+  argument: the subject part's bar, beat, imitation window and opening bars are read in the metre IN FORCE at
+  the origin, never the header's (a `tMovementMetre` row at the origin overrides it: BWV 78's opening chorus
+  is headed 4/4 and barred in 3/4). `extract_subject_openings_io` reads that map through
+  `analysis.io.canonical_grid.movement_grid`, the corpus's own bar authority. Each `SubjectOpening` carries
+  `start` (a `HeadStart`: where its first note sounds in its bar), `ending` (its subject's last note, or
+  None) and `close` (that note with the one before it, or None).
+- `extract_subject_extent.py` — a subject part's opening in TIME (the metre/seam extension of 2026-09-29):
+  the beat (`beat_of`, moved here from `extract_subject_openings`: 3/den in a compound metre, else 1/den),
+  where the head STARTS in its bar (`head_start` -> `HeadStart(offset, metre, cls)`, read in the metre
+  segment in force at the part's first note, not the header's alone; `cls` one of
+  `common.constants.HEAD_STARTS` -- downbeat, beat, half_beat, finer; the heads table's `start` key) and
+  where the subject ENDS (`subject_ending`: the line's last note before `answer_onset`, read UNCAPPED, or
+  None when no part imitates it or the line stops before the answer). Called by `extract_subject_openings`.
+- `subject_endings_census.py` — Bach's SUBJECT ENDINGS (operator ruling 2026-09-29, E1): over the
+  `imitated` openings, `by_opening[d0][d]` counts the subjects opening on scale degree d0 whose last note is
+  degree d (degrees of the subject's own key, read by letter, so a raised leading note is 7), all 49 cells
+  written; a subject whose line stops before the answer is skipped and counted. Emitted as the `endings`
+  section of `data/mined/_corpus/subject_spin.yaml` (with meta `endings_population`), loaded by
+  `counterpoint.subject_endings`.
+- `extract_subject_close.py`, `subject_close_census.py` — Bach's subject CLOSES (addendum A5, 2026-09-29):
+  `subject_close` reads a subject's last two notes before the answer (the LEAD and the FINAL, the final
+  being `subject_ending`'s) with their values speed-normalised like the head's; the census counts the
+  signed diatonic interval into the final with the semitones Bach wrote (`approach`) and the two notes'
+  note-value classes (`values`), the unison measured and never offered, as the `close` section of
+  `subject_spin.yaml` beside `endings`, loaded by `counterpoint.subject_endings`. A subject whose only note
+  before the answer is its first has no lead: skipped and counted (13 of 508, most of them echoes or doublings
+  the five-note imitation test takes for an answer). Its report (how Bach reaches his last note, the public
+  `close_kind`: step, tonic-triad skip, other leap, repeat) is printed, never written.
+- `note_value_class.py` — the ONE snap of a measured corpus duration to its note-value class (log-space
+  tolerance; `NOTE_VALUE_IRREGULAR` kept as a bucket, dropped by every draw). Moved unchanged out of
+  `tools/corpus/analyse_subject_geometry.py`, which imports it back, so `subject_geometry.yaml` is
+  byte-identical.
+
+**Spin census** (subject_quality_first.md P4, ruling R4 2026-09-29)
+
+- `spin_parse.py`, `spin_parse_cells.py`, `spin_parse_figures.py` — the SPIN PARSER: a subject's continuation
+  after its head as the minimum-cost chain of spin operations (`common.constants.SPIN_OPERATIONS`). The cell operations (seq,
+  inv, retro, seq_mod, frag, seq_new) read `theory.cell_sequence`'s one "stated in sequence" rule, run
+  continuation excluded; the figure operations are osc (a pedal's moving notes lie a third or more from it; the
+  two-pitch alternation is counted, never drawn), leap_fill, neigh (neighbour/turn4/turn5), arp (one triad or
+  seventh) and run. seq_mod's "scaled" is the x2 stretch only. Integer costs, ties to the first option.
+- `spin_census.py`, `spin_census_params.py`, `spin_census_report.py` — Bach's SPIN CENSUS over the
+  `imitated` openings, each to its `answer_onset` (16 notes at most), one table per head length h = 3..6 (a
+  subject enters h only with h + 3 notes; nothing pooled): the chain tables (roles, distinct operations k by
+  continuation-duration band, rhythm_kept, hold/hold_role/hold_operation on notated values), the per-operation
+  parameter marginals (entry intervals, run, neigh, arp, leap_fill, osc, seq, seq_new, seq_mod, retro), and
+  the report (headlines read back through the loader; OTHER share, occurrences, family change and operation
+  bigrams PRINTED, never written). No interval, level or operation list is stored. Writes
+  `data/mined/_corpus/subject_spin.yaml`, loaded by `counterpoint.spin_table` (read by the library composer's
+  operation chain).
+- `library_census.py`, `library_census_report.py`, `library_census_lines.py` — the LIBRARY COMPOSER'S CENSUS
+  (subject_quality_first.md P6 verification item 2 and addendum A11), the pure half of
+  `tools/subject_library_census.py`: `unit_records` composes one of compose_batch's own sweep units through the
+  composer's own attempt loop (`subject_library_compose.library_attempts`) and measures each call (every
+  draft's refusals; for the admitted draft its re-strike sites, ledger faults, operations, SEQ steps with their
+  drawable expectation, hold, ambitus, close, ending, metre, and its operations and broken chords as Bach's own spin
+  parser, `spin_parse`, reads them); the two report modules aggregate one frame length into printed lines,
+  every stop rule with its verdict beside the number and Bach's side from his tables or the addendum's
+  measurements. The distinct-operation comparison with Bach's band is a DIAGNOSTIC, printed and not gated
+  (addendum A6 as amended 2026-09-30). Nothing is written; nothing is tuned toward.
+
 **Part 3 — RELATIONS**
 
 - `device_relations.py`, `device_bars.py` — vocabulary → grammar.

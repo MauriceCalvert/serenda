@@ -297,6 +297,9 @@ composer. `sg_engaging_subjects_solution.md` §5.)*
   re-enters only the composer's own accept/reject; the DCP legal set is untouched (commitment 3).
 - `gesture_compose.py` — `compose_subject` (head → sequence → breath → decoration → close, budget-
   exact, refuse-and-redraw) and `compose_batch` (over the class schedule). Returns `common.domain.Subject`.
+  *(2026-09-30, `subject_quality_first.md` P6: `gesture_compose` is the closed canons' composer only;
+  `compose_batch` moved to the library's own composer, `counterpoint.subject_library_compose`, which the DCP
+  sweep builds every row's subject with.)*
 
 **DTO:** `common.domain_subject.Subject` (product A: degrees / pitch_levels / durations / alteration /
 truthful `SubjectZones` / a `gesture` provenance string / home_key / metre). No CS, answer or
@@ -304,7 +307,9 @@ invertibility — those are the `complex` product built on a frozen Subject in S
 
 **Tool:** `tools/gesture_subjects.py` emits a batch as bare single-line `.mid` (WIP ear-gate) and
 prints the Session-1 predictions (head cell restated, long notes on the beat, ends broadened on a
-chord tone of the frame's final slot). Measured on a confirming run (2026-09-03, when the close still
+chord tone of the frame's final slot). *(Since 2026-09-30 it emits LIBRARY subjects
+(`counterpoint.subject_library_compose`), with no `--rhythm` option, and reports the chord-tone ending as a
+measurement: under ruling E1 a library subject may end off the final chord.)* Measured on a confirming run (2026-09-03, when the close still
 landed on the tonic): 1-bar restatement ≈ 0.42 (Bach ≈ 0.36), 2-bar ≈ 1.00, ends-on-tonic 1.00,
 ambitus 4.8–6.8 diatonic (Bach clean ≈ 6.8), all in the corpus band.
 

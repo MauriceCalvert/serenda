@@ -10,7 +10,8 @@ key. Its total duration is emergent, never a bar-fraction target.
 
 A head is drawn from the corpus, never enumerated: product A draws a Bach head shape of a
 class on one of his opening rhythms (counterpoint.gesture_head) and develops it into a
-subject (counterpoint.gesture_compose). The enumerated, memorability-ranked head pool the
+subject (counterpoint.subject_library_compose for the library, counterpoint.gesture_compose for the
+canons). The enumerated, memorability-ranked head pool the
 joint solve pinned was retired with it (sg_engaging_subjects_solution.md 6, Session 4).
 """
 

@@ -69,7 +69,7 @@ def _worker_log_init(log_file: Path | None) -> None:
 
 def search_one(
     seed: int, unit: tuple[str, int, tuple[str, ...] | None], *,
-    length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
+    length_bars: int, metre: tuple[int, int], harmonic_rhythm: str, restrike_max: int | None,
     invertible: bool = True,
 ) -> _UnitResult:
     """Build the genre-free frame for one sweep unit and run its search (process-pool
@@ -77,7 +77,8 @@ def search_one(
     (mode, opening_degree, skeleton): mode is major|minor, opening_degree is the
     swept opening dimension (1 tonic | 5 dominant), and skeleton pins the harmonic
     skeleton (--skeletons mode) or is None to draw it from the seed. *invertible* False
-    sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6). (seed/unit are positional:
+    sweeps a LINE frame (sg_engaging_subjects_solution.md 4.6). *restrike_max* is the
+    countersubjects' re-strike cap the sweep binds (R1). (seed/unit are positional:
     the pool feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
     mode, opening_degree, skeleton = unit
@@ -87,7 +88,7 @@ def search_one(
         opening_degree=opening_degree, invertible=invertible,
     )
     return search_seed(
-        brief=brief, seed=seed,
+        brief=brief, seed=seed, restrike_max=restrike_max,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
     )
 
@@ -95,14 +96,15 @@ def search_one(
 def layer_one(
     seed: int, row: dict, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
-    distances: tuple[int, int], limit: int,
+    distances: tuple[int, int], limit: int, restrike_max: int | None,
 ) -> _UnitResult:
     """Layer CS2 onto one committed S+CS1 survivor and gate the resulting triples (the
     3-voice sinfonia sweep's per-unit task, design S8). *row* is a committed 2-voice
     manifest survivor; the frozen S/CS1 come from its subject_*/cs_* fields and its own
     recorded harmonic_skeleton. Returns (candidate-triple count, admitted survivors) --
     the same _UnitResult shape search_one returns, so run_pool streams it identically.
-    (seed/row are positional: the pool feeds them.)"""
+    *restrike_max* caps the solve and the gate alike (R1: the layered sweep's cap, None for an
+    imported pair). (seed/row are positional: the pool feeds them.)"""
     import dataclasses
     from fractions import Fraction
     from counterpoint.solve_layered import FrozenVoice
@@ -133,12 +135,12 @@ def layer_one(
     skeleton: list[str] = [str(x) for x in row["harmonic_skeleton"]]
     pairs = layer_cs2_on_survivor(
         brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
-        distances=distances, seed=seed, limit=limit,
+        distances=distances, seed=seed, limit=limit, restrike_max=restrike_max,
     )
     unit: tuple[str, int, int] = (row["home_mode"], opening_degree, seed)
     survivors: list[DcpSubjectResult] = []
     for ordinal, pair in enumerate(pairs):
-        result = evaluate_pair(pair=pair, brief=brief, seed=seed)
+        result = evaluate_pair(pair=pair, brief=brief, seed=seed, restrike_max=restrike_max)
         if result is not None:
             survivors.append(dataclasses.replace(
                 result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))

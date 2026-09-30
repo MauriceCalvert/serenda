@@ -34,6 +34,33 @@ decisions are made here, only computations.
 - `artefact_vocabulary.py`, `artefact_detect.py` — the closed dissonance-artefact vocabulary and
   the read-only detector that names the non-chord tones of a composed piece against the harmonic
   grid, one label per note of each voice's line.
+- `cell_sequence.py` — ONE definition of "a cell stated in sequence" (subject_quality_first.md
+  P1(c); operator ruling Q3(a) 2026-09-29, from prize_C_82_00's "a 3-note scale sequenced by
+  thirds"). A cell is 2 to 4 intervals (`CELL_SIZES`); statements are consecutive blocks at ONE
+  constant transposition (a step of 0 counts); a block whose entry seam continues a monotone-step
+  cell in its own direction is RUN continuation, never a statement. `chained_statements` holds the
+  rule to a cell's size, `longest_sequence_statements` maximises it over every cell and start (the
+  fault ledger's `sequenced_thrice`), and `statements_in_sequence` is the same rule over an interval
+  run of any length (the spin parser's restated 6-note head). Diatonic levels only.
+- `melodic_leap.py` — interval QUALITY in one line, the authority (subject_quality_first.md addendum
+  A3, 2026-09-29). An interval is read as its diatonic size (the pitch-level delta) and its realised
+  semitones at once: `altered` (augmented or diminished: the semitones are none of the generic
+  interval's unaltered sizes, or run against its direction; a compound interval judged as its simple
+  one) and `clean` (a step or a CLEAN LEAP -- a third, perfect fourth, perfect fifth, sixth or octave --
+  never altered, never a seventh, never past the octave), plus the named generic intervals `SECOND` ..
+  `OCTAVE`. A listener-named bound (Bob: "figures restarted by a drop of a seventh"): the library's spin
+  operations enter by a clean seam, and so do the close's lead and final; leaps INSIDE a figure are not held
+  to it. `gesture_legal`'s own augmented-second refusal agrees with `altered` on every step (a within-run
+  identity in its test, A007).
+- `leading_tone_duty.py` — the LEADING-NOTE DUTY of a library subject line (addendum A4). A leading
+  note is degree 7 in major and, in minor, the degree 7 `theory.leading_tone` raises (never the
+  subtonic of a descending line). LN-a: a leading note higher than every earlier note is followed within
+  its next two notes by a higher one; LN-b: one entered from below is not left by a downward leap unless
+  onto the tonic. `duty_broken(..., closed=)` judges a line, `open_duties` names the leading notes still
+  owing at its end -- a duty open at an operation's (or the head's) last note is CARRIED into the next notes,
+  never repaired; the head's interior (`bound_from`) is Bach's and the subject's last note is exempt.
+  Listener-named bounds (Bob: "shoots straight up to the G-sharp and walks away from it", "drops the
+  leading note to 5").
 
 **Rhythm and metre**
 
@@ -44,6 +71,16 @@ decisions are made here, only computations.
   holds the beat's first SUBDIVISION (`subdivision_length`: half a simple beat, a third of a
   compound one) and the general bar-phased grid (`grid_onsets_in_range`, any step that tiles
   the bar), the two grids the metric-parallel walk samples.
+- `metric_grid.py` — the METRIC GRID a library subject is laid on (subject_quality_first.md addendum
+  A1, 2026-09-29), over `metre_beats`' one beat and subdivision authority. M1: a note of the
+  subdivision value (an 8th in 4/4) or longer starts on the subdivision grid (a dotted value too, so the
+  rule is "every value from the subdivision up"); M2: no note sounds across a bar line; M3: never two
+  consecutive beats unstruck inside notes that began before them. `admits(onset=, value=, metre=)` is
+  M1 + M2 for one note; `MetricState` carries the running covered-beat state M3 needs (`admits`,
+  `after`, `on_beat`); `state_after` lays a head's own rhythm unchecked; `seats` is M1-M3 over a rhythm
+  from the downbeat. Listener-named bounds (Bob: "onsets a sixteenth off the beat for a whole bar", "the
+  downbeat of bar 2 simply never happens"); every test is a Fraction divisibility of an onset by a grid
+  (L028). Read by the library's laying (`counterpoint.spin_lay`), its close and its `metre` refusal.
 - `statement_span.py` — an episode statement's span (the skeleton rounded up to the beat): the
   episode planner and renderer size repetitions by it and the device attestation recovers each
   repetition's window from it, which the checker may not do through the planner (A009).

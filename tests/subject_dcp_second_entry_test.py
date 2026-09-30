@@ -9,6 +9,7 @@ map; and a recipe naming counter_subject_with_answer on a non-answer-clean pair 
 import dataclasses
 from fractions import Fraction
 
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_pair
 from counterpoint.answer import (
@@ -123,7 +124,9 @@ def check_answer_clean_gate_refuses_in_evaluate_pair() -> None:
         invertible_at=(8, 10, 12), inversion_shifts=((8, 14), (10, 16), (12, 11)))
     brief = build_search_brief(mode="major", seed=2, length_bars=1, metre=(4, 4),
                                harmonic_rhythm="bar")
-    clean = evaluate_pair(pair=dataclasses.replace(pair, answer_clean=True), brief=brief, seed=2)
-    dirty = evaluate_pair(pair=dataclasses.replace(pair, answer_clean=False), brief=brief, seed=2)
+    clean = evaluate_pair(pair=dataclasses.replace(pair, answer_clean=True), brief=brief, seed=2,
+                          restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+    dirty = evaluate_pair(pair=dataclasses.replace(pair, answer_clean=False), brief=brief, seed=2,
+                          restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert clean is not None, "an answer_clean pair survives"
     assert dirty is None, "a non-answer_clean pair is refused at the second-entry gate"

@@ -36,9 +36,10 @@ def _voice(*, degrees: tuple[int, ...], pitch_levels: tuple[int, ...], durations
 
 
 def constructed_pairs(*, subject: Subject, frame: SolveFrame, draws: int, arrival_degrees: frozenset[int],
-                      table: CsFigureTable, rng: random.Random) -> list[GeneratedSubjectPair]:
+                      table: CsFigureTable, rng: random.Random, restrike_max: int | None) -> list[GeneratedSubjectPair]:
     """Up to *draws* distinct constructed countersubjects against *subject*, each exported as a pair over
-    *frame* (its key, metre and slots). A draw that constructs nothing contributes no pair."""
+    *frame* (its key, metre and slots). A draw that constructs nothing contributes no pair. Each countersubject
+    re-strikes at most *restrike_max* notes (R1: the library sweep's cap; None from an imported subject's fill)."""
     assert frame.n_voices == 2, "a constructed countersubject pairs with a whole frozen subject on a 2-voice frame"
     subject_line: VoiceLine = _voice(degrees=subject.degrees, pitch_levels=subject.pitch_levels,
                                      durations=subject.durations, midis=[t.midi for t in subject_tones(subject)],
@@ -49,7 +50,7 @@ def constructed_pairs(*, subject: Subject, frame: SolveFrame, draws: int, arriva
     pairs: dict[tuple, GeneratedSubjectPair] = {}
     for _ in range(draws):
         line = compose_countersubject(subject=subject, arrival_degrees=arrival_degrees, table=table, rng=rng,
-                                      attempts=_ATTEMPTS, close_chords=close)
+                                      attempts=_ATTEMPTS, restrike_max=restrike_max, close_chords=close)
         if line is None or (line.degrees, line.pitch_levels, line.durations) in pairs:
             continue
         cs_line: VoiceLine = _voice(degrees=line.degrees, pitch_levels=line.pitch_levels, durations=line.durations,

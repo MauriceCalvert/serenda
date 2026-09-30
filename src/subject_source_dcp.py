@@ -92,8 +92,9 @@ class DcpSubjectSource:
     def generate_subject(self, *, brief: ResolvedBrief) -> Subject:
         """Compose ONE product-A subject on-demand (no committed library): a head class drawn from
         the archetype's corpus-prior schedule at the seed offset, developed by spin operators into
-        a broadened close and CHECKED legal (counterpoint.gesture_compose -- construct, do not
-        solve; sg_engaging_subjects_solution.md 4.2). Deterministic in brief.seed; loops down the
+        a broadened close and CHECKED legal (counterpoint.gesture_compose, the CANONS' composer --
+        construct, do not solve; sg_engaging_subjects_solution.md 4.2; the library sweep composes with
+        counterpoint.subject_library_compose). Deterministic in brief.seed; loops down the
         schedule until one comes out legal (compose_subject refuses an illegal draw, D008/L021),
         asserting loudly if none does. The canon family calls this via the `solo` route below."""
         from counterpoint.gesture_class import schedule
@@ -115,10 +116,10 @@ class DcpSubjectSource:
                 # The canon family appends its coda after the subject, so the subject arrives on
                 # the tonic alone -- no arrival draw, the close it always composed -- and keeps the
                 # distinctive head rhythm: canons are closed, so their subjects must not change.
-                arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE,
-                # A canon imitates its subject WHOLE and spins no zone, so #0496's zone refusal
-                # does not apply -- and canons are closed, so this draw must stay byte-identical.
-                zones_must_spin=False)
+                # A canon imitates its subject WHOLE and spins no zone, so the canons' composer
+                # carries no #0496 zone refusal (it left with the library composer,
+                # counterpoint.subject_library_compose), and this draw stays byte-identical.
+                arrival_degrees=TONIC_ARRIVAL, head_rhythm_policy=HEAD_RHYTHM_DISTINCTIVE)
             if subject is not None:
                 return subject
         assert False, (

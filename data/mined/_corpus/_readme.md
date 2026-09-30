@@ -8,9 +8,13 @@ canonical corpus (or a texture-defined subset of it), and each is regenerable by
 `tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
 label, `derivations`) so a stale artefact read against a later corpus is caught.
 
-Six are read live straight from here (a deliberate choice — the engine reads what was actually
+Eight are read live straight from here (a deliberate choice — the engine reads what was actually
 mined, not a promoted copy nobody compared against): `chord_quality`, `peer_rhythm`,
-`canon_rhythm`, `canon_register`, `countersubject_figures` and `countersubject_span`. Two
+`canon_rhythm`, `canon_register`, `countersubject_figures`, `countersubject_span` and, since
+2026-09-29, `subject_heads` (its class prior orders every subject-library sweep frame, and the library
+composer draws its heads from it) and `subject_spin` (its spin census, `endings` and `close` sections, loaded
+by `counterpoint.spin_table` and `counterpoint.subject_endings`, which the library subject composer reads
+since 2026-09-30: subject_quality_first.md P5/P6 and addendum). Two
 (`close_shape`, `genre_length`) have their live loader pointed at `data/grammars/`, and the
 `_corpus` copy is the **staged** mine output awaiting a separate, considered promotion. One
 (`tonal_answer`) is **evidence**: no code loads it, and the rule it grounds is written in
@@ -50,6 +54,9 @@ not an oversight:
 
 All three stay on the **2026-08-03** stamp. Every reader of a raw movement id out of one of them
 checks that stamp, so a stale read fails loudly (L017).
+
+`subject_heads.yaml` and `subject_spin.yaml` were first mined on 2026-09-29, on the current corpus
+(the 2026-09-23 derivations), so neither carries a #0523 debt.
 
 ## chord_quality.yaml
 
@@ -348,6 +355,266 @@ Sections:
 - `adjacent_distance_max` — over the same windows (both), the per-window maximum upper-minus-lower
   semitone distance of any adjacent pair: its largest value with the `bwv`, `window` and `pair` it
   came from, the `windows` measured, and `q50` / `q90` of that per-window maximum.
+
+## subject_heads.yaml
+
+J.S. Bach's opening HEADS read **voice-faithfully**: one part's own single line, the subject part
+chosen by imitation, so no note leaks in from another part (operator rulings R2 and Q1, 2026-09-29;
+`docs/Tier3_Design/subject_quality_first.md` P2). It replaces nothing: the canons' head vocabulary
+stays `data/counterpoint/subject_geometry.yaml`'s `head_source`, byte-identical. Read **live** by
+**`counterpoint/subject_heads_library.py`**, whose `library_prior` orders every subject-library sweep
+frame (`subject_dcp_result_rank`) and sets the library composer's class quota, and whose drawable heads
+the library composer draws (`gesture_head.draw_library_head`, since 2026-09-30; every committed frame
+predates it). Mined by
+`analysis.device.extract_subject_openings` and its siblings (`extract_subject_restatement`,
+`extract_subject_extent`, `extract_subject_openings_io`, `subject_heads_table`, `note_value_class`).
+
+**Population.** Every PREFERRED movement over the canonical chain (joins, never tick windows), junk
+excluded, bar-bearing notes only, onset order. Kept: catalogue BWV only; the key is `tMovement.key`
+where it parses to one key, else the catalogue `tWork.work_key` (reading the DB directly recovers the
+101 work-keyed movements the `corpus/samples` read withholds, 33 of the 48 WTC fugues among them).
+Everything else is SKIPPED AND COUNTED by the gate's own words, never defaulted. 2026-09-29 (as
+committed, after the metre-map fix below): 1,351 movements read, 948 heads — 529 `imitated`, 369
+`melody`, 50 `one_part` (the first mine read 531 / 367: reading the subject part in the metre IN FORCE
+at the origin moved BWV 248's '4.Aria' and BWV 661 to `melody`, their answers at 6 and 7 whole notes
+lying outside twelve bars of 3/8 and 2/4, and BWV 1060's Adagio from part 4 to part 3); skipped 33 non-BWV (Anh
+20, Wq 7, F 4, H 2), 88 with no bar-bearing note, 20 keyless, 137 plodding, 17 whose subject is
+under 3 notes, 108 whose single line is under 3 notes. The inventions give 15/15 and the sinfonias
+15/15 heads, all `imitated`; the WTC fugues give **41 of 48** (37 `imitated`, 4 `melody`: BWV 870,
+880, 881 and 890, whose answers the five-note test misses). The seven stile-antico fugues (BWV 849,
+857, 867, 876, 878, 891, 892) are refused by the plodding gate the design keeps.
+
+**The subject part (`selection`).** A PART is one actuator, one `(track, channel)` stream. Its
+SINGLE-LINE PREFIX stops at its first chord, or at its first attack made while an earlier note of the
+part still sounds (`durationDoubt = 1` with the gate past the gap). Candidates are the parts entering
+within the first bar, ordered by entry beat (3/den in a compound metre, else 1/den), then highest
+first note, then ordinal. The first whose five-note opening another part RESTATES within twelve bars
+— identical attack gaps and diatonic intervals, the FIRST interval allowed one step off (a tonal
+answer), sought in the top and the bottom notes of every other part — is `imitated`, and
+`answer_onset` is the EARLIEST such restatement. No restatement: `melody`, the highest first note
+among the parts entering within one beat of the first attack (ties to the lower ordinal). A one-part
+movement is `one_part`. The plodding gate (`subject_extract.reject`) judges the part's opening bars.
+
+**Spelling and time.** Pitch levels in diatonic steps from the first note, transposed to C major /
+A minor and spelled with sharps; durations are the notes' own `Duration` values, speed-normalised by
+`subject_extract.scale_factor` and snapped to the note-value classes (`note_value_class`); a value
+no class lies near is `irregular`, kept here and dropped at every draw. Text scalars are written as
+ASCII JSON strings: some corpus movement titles carry Mac-Roman mojibake control characters (BWV
+150's aria title holds `0x9F`), which `yaml.safe_load` refuses raw.
+
+**Where a head starts (`start`, 2026-09-29, the subject-quality metre addendum).** The class of the
+bar position the head's first note sounds at, one of `common.constants.HEAD_STARTS`: `downbeat` (on
+the bar line), `beat` (on a later beat: 3/den in a compound metre, else 1/den), `half_beat` (on the
+beat's first division: its half in a simple metre, its third in a compound one), `finer` (anywhere
+else). It is read in the metre the corpus has IN FORCE at that note — the movement's own metre map
+(`analysis.io.canonical_grid.movement_grid`, the authority that stamped `tNote.bar`), never the header
+alone, because a `tMovementMetre` row at the origin overrides the header (BWV 78's opening chorus is
+headed 4/4 and barred in 3/4) — so it is metric and needs no speed normalisation
+(`analysis.device.extract_subject_extent.head_start`). 2026-09-29, the first mine: of the 948 openings
+427 started on the downbeat, 104 on a later beat, 236 on a half beat, 181 finer. As committed, the 579
+population openings are 253 / 55 / 177 / 94, so 308 (53.2%) start on a beat. BWV 776 starts `half_beat`
+(1/8), BWV 784 `finer` (1/16), BWV 872's fugue `half_beat` (1/8). Not fixed here: 11 preferred BWV
+movements -- BWV 1066's Courante, Gavotte, Forlane and Bourree, 1067's Rondeau, 1069's Gavotte and
+Rejouissance, 1070's Capriccio, two of BWV 212, 1028's Andante; 8 of them in this table -- write their
+pickup bar as a partial-bar signature at the origin (numerator above 1, e.g. 2/4 before 4/4), which the
+corpus's anacrusis convention (a numerator-1 signature) does not mark, so their candidate window,
+imitation window and head start are read in the pickup bar.
+
+- `meta` — `corpus` stamp, `population`, `subject_part`, `head` and `head_start` (each rule in
+  words), `movements_read`, `heads`, `by_selection`, `skipped` `{reason: n}`.
+- `heads` — `{n: [row]}` for n = 3..6: the FULL **joint** distribution, no top-N cut, one row per
+  `(shape, rhythm, selection, chromatic_unison, start)`, ordered by count descending, then shape,
+  rhythm, selection, chromatic_unison, start. A row is `{shape, rhythm, selection, class, repeats,
+  chromatic_unison, start, count}`: `rhythm` a list of note-value names; `class` =
+  `counterpoint.gesture_source.classify(shape)`; `repeats` = the shape's pitch-level zeros (what the
+  diatonic composer sounds as a re-strike); `chromatic_unison` = one of those zeros is a same-letter
+  chromatic pair (G then G-sharp) — a row key, not a property of the shape; `start` = where Bach
+  started it (above) — a row key too, so a shape stays paired with its bar position. The loader
+  checks `class`, `repeats` and `start` on every row and throws naming the regenerate command.
+- `movements` — provenance, one row per head in catalogue order: `{bwv, title, selection,
+  part_ordinal, parts, shape, rhythm, chromatic_unison, start, start_offset, start_metre,
+  answer_onset}` (`start_offset` in whole notes from the bar line of the bar the first note sounds
+  in, as written; `start_metre` the `num/den` in force there; `answer_onset` in whole notes from the
+  bar-1 downbeat, `null` unless `imitated`).
+
+**What the library reads (`subject_heads_library`).** The POPULATION (Q1) is the `imitated` and
+`one_part` rows (`common.constants.LIBRARY_HEAD_SELECTIONS`: 579 openings, 2,316 heads over n =
+3..6, as committed; 581 / 2,324 in the first mine); the `melody` rows are labelled provenance, never
+read. R3: `library_prior` is Bach's class shares over EVERY population head, counted BEFORE the repeat
+cap — scale .1887, neighbour .1675, hammer .1727, arpeggio .2509, resolved_leap .1503, octave_frame
+.0699 (the first mine's .1880 / .1661 / .1721 / .2534 / .1497 / .0706) — and `library_schedule(12,
+'mixed')` is arpeggio 3, hammer 2, neighbour 2, resolved_leap 2, scale 2, octave_frame 1. The
+DRAWABLE heads (R2) are the population rows with at most `LIBRARY_LINE_RESTRIKE_MAX` (1) repeat and no
+chromatic pair; shapes are served from those rows, and RHYTHMS only from those Bach STARTED ON A BEAT
+(`lends_rhythm`: `start` in `LIBRARY_RHYTHM_STARTS`, downbeat or beat; 2026-09-29). The library seats
+every head on its frame's downbeat, and a rhythm Bach played from a pickup, seated there, displaces
+the metre; the shapes and `library_prior` stay R2's full vocabulary, since no ruling cuts shapes by
+where they started. Measured on the committed table: distinct
+shapes at n = 3/4/5/6 are 100/271/470/639 over all rows, 79/194/302/398 in the population, 78/172/
+251/320 drawable; distinct rhythms 193/295/377/435 over all rows, 102/138/179/199 on the drawable
+heads, 71/87/113/124 lending (on-beat starts only; measured on the first mine, library heads seated
+at 0 with an 8th-or-longer note on an odd 16th fall from 20.8% to 6.5% under the 2-bar distinctive
+policy and from 4.7% to 2.2% under the 1-bar corpus policy, 6,000 draws each); the drawable rows keep
+1,994 of the population's 2,316 heads (86.1%); chromatic pairs are 1.0/2.1/2.6/3.3% of population
+heads. Hammer keeps its .1727 share and draws only its 57 distinct one-repeat shapes.
+
+Spot rows (facts about Bach, E008): BWV 776 `imitated`, part 1 of 2, (0,-1,0,1,2,3) scale; BWV 872's
+fugue `imitated`, part 3 of 3, (0,2,0,4,3,2) resolved_leap, `answer_onset` 25/8; BWV 784 `imitated`,
+part 1 of 2, (0,3,5,4,0,4) arpeggio; BWV 827's Scherzo `melody`, E C A G♯ A B (0,-2,-4,-5,-4,-3)
+arpeggio, never drawn.
+
+Regenerable, from a WORKTREE against the main checkout's corpus (opened read-only; about 32-38 s; the
+same run writes `subject_spin.yaml` below and reads both back through their loaders):
+`.venv\Scripts\python.exe tools\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db`.
+Two runs are byte-identical.
+
+## subject_spin.yaml
+
+Bach's SPIN CENSUS: what his subjects do AFTER their heads, as the distributions the library
+composer's operation chain draws from (operator ruling R4, 2026-09-29; `subject_quality_first.md` P4-P6).
+Loaded and checked by **`counterpoint/spin_table.py`** and read, since 2026-09-30, by the library
+composer's operations and chain (`counterpoint.spin_line`, `spin_figure`, `spin_restate`, `spin_chain*`). Mined by
+`analysis.device.spin_parse` (with `spin_parse_cells`, `spin_parse_figures`), `spin_census` and
+`spin_census_params`; the printed report is `spin_census_report`. Written by the same run as
+`subject_heads.yaml`. Its `endings` and `close` sections (Bach's subject endings and closes, below) are
+mined by `analysis.device.subject_endings_census` and `subject_close_census` and loaded by
+**`counterpoint/subject_endings.py`**, read by the library composer's close (`counterpoint.library_close`).
+
+**Population.** The `imitated` openings of `subject_heads.yaml`: each subject part's single line
+from its first attack to `answer_onset` (the true subject extent), 16 notes at most, its values
+speed-normalised like the heads' (notated `Duration` values, not inter-onset intervals). ONE census
+per head length h = 3..6, and a subject enters h's census only with at least h + 3 notes: 474 / 444
+/ 439 / 416 subjects at h = 3 / 4 / 5 / 6 as committed (476 / 446 / 441 / 418 in the first mine, before
+the metre-map fix moved two openings to `melody`). Nothing is pooled across h, so nothing is counted twice.
+
+**The parser.** The notes after an h-note head are segmented into spin operations
+(`common.constants.SPIN_OPERATIONS`) at MINIMUM COST (integer costs; ties to the first option: OTHER,
+then the cell operations, then the figure operations, shortest first); a note no operation holds is OTHER, a
+measurement and never an operation. Cell operations read `theory.cell_sequence`'s one "stated in sequence" rule
+(run continuation excluded): `seq` / `inv` the head cell or its mirror restated, `retro` backwards
+(or backwards mirrored), `seq_mod` one interval moved a step or every interval DOUBLED (x2 only),
+`frag` a shorter sub-cell of the head's (so it is empty at h = 3), `seq_new` a fresh zero-free cell of
+2-4 intervals stated twice or more. Figure operations: `osc` (a PEDAL whose moving notes all lie a third or
+more from it, or the two-pitch ALTERNATION, counted and never drawn — D006), `leap_fill`, `neigh`
+(neighbour, turn4, turn5), `arp` (one triad, else one seventh chord) and `run`. Hand-labelled
+fixtures (the 15 inventions plus BWV 846, 847, 849, 851, 857 and 861, at h = 3) pin the parse in
+`tests/analysis/spin_parse_test.py`.
+
+- `meta` — `corpus` stamp, `population`, `parser` (each in words), `subjects_by_h`,
+  `endings_population` and `close_population` (the `endings` and `close` sections' populations, in
+  words).
+- `spin` — `{h: table}`, every leaf a COUNT:
+  - `subjects`, `no_operation` (subjects whose continuation holds no operation);
+  - `roles[operation]` `{only, first, mid, last}` — the operation's place in each subject's chain (adjacent
+    segments of one operation merged, OTHER dropped);
+  - `k[band]` `{distinct operations: subjects}` — bands are the continuation's DURATION in whole notes,
+    cut at 1/2, 1 and 3/2 (`0-1/2`, `1/2-1`, `1-3/2`, `3/2+`: the half-bar grid of the 4/4 frames
+    the library sweeps, an operator-ruled frame), compared time against time (L028);
+  - `entry[operation]` `{signed diatonic interval: count}` from the note before the operation into its first
+    note; the unison stays a measured count and is never offered;
+  - one parameter mapping per operation, one marginal per parameter: `run` {length, direction}; `neigh`
+    {form, direction}; `arp` {length, shape turning/up/down, root (scale degree 1-7 in the subject's
+    key), quality triad/seventh}; `leap_fill` {leap (diatonic steps, 3 = a fourth), direction, fill,
+    at seam/inside}; `osc` {form pedal/alternation, length, direction (pedals only)}; `seq` {step,
+    restatements}; `seq_new` {kind run/neighbour/turn/other, length (intervals), step, statements};
+    `seq_mod` {how one/scaled}; `retro` {form retrograde/retro_inversion};
+  - `rhythm_kept[restatement operation]` `{kept, fresh}` — whether every restated block keeps its
+    source's values in order (`SPIN_RESTATEMENT_OPERATIONS`);
+  - `hold[band]` `{held, total}` — subjects with a HELD note after the head (not the last note, at
+    least twice the subject's median value); `hold_role` `{start, inside, end}` — where in its operation
+    each held note falls (a held OTHER note left out); `hold_operation` `{first, later}`.
+
+**No phrase, no transitions.** The table stores NO interval list, level list or operation sequence, and
+no bigram or transition section: a fresh cell is its kind, length and step, never the cell Bach
+wrote (sg_engaging_subjects_solution.md §10), and the chain is to be drawn by position role, never by
+the previous operation. The loader REFUSES a section named for a bigram or a transition, a list-valued
+leaf, a negative count, a `SPIN_OPERATIONS` operation missing from any h's roles or entry, and an operation whose
+roles and entries disagree (role mass and no entry, or entries and no role mass; addendum A9, which
+replaced the refusal of an entry table offering only the unison). `SpinTable.entries` never offers
+the unison; `SpinTable.offered` leaves out the alternation and `seq_new` kind `other`;
+`SpinTable.drawable` is false for an operation with no role mass or no non-unison entry at that h, so a
+rare operation Bach entered only by the unison loads and is never drawn there. Sequence restatement
+counts are MEASURED as Bach writes them; the composer's draw is bounded by `SEQUENCE_STATEMENTS_MAX`,
+never by these.
+
+**Headline numbers, as committed** (operation shares over every operation occurrence;
+`analysis.device.spin_census_report.headlines`). h = 3: run .190, arp .190, neigh .184, seq .116,
+seq_mod .077, leap_fill .064, osc .060, seq_new .045, inv .043, retro .031, frag 0; the head restated
+first or only .124; unison entries .132; a hold in .447 of subjects; arpeggios turning .889; leap-fill
+a fourth .400, rising .629; sequence steps up .401 / down .299 / same .299; OTHER .158 of notes; 2.30
+operations per subject. h = 4: arp .210, neigh .202, run .168, frag .081, seq .073; sequence steps same
+.447, up .318. h = 5 and 6: frag .192 / .260 leads or nears the top, and seq falls to .013 / .020. The
+first mine (531 imitated) read h = 3 arp .193, run .187, seq_mod .078, leap_fill .065, osc .059, seq_new
+.046, inv .042, unison .131, turning .886, leap-fill fourth .394, rising .62, steps .405 / .297 / .297:
+the metre-map fix moved each operation share by at most 0.3 points. Against the 330-subject design prototype
+every h = 3 share lands within 3.4 points. Two secondary numbers miss the prototype's bands, each
+explained by measurement: the hold (.447 against .53-.56: about 5 points because notated values are
+read, not inter-onset intervals, and about 3 from the cut at `answer_onset`) and sequence same-step
+(.299 against .15-.25; the prototype's own parser gives .278 on this population, a population effect,
+not a parser change). Leap-fill fourths, .394 against the prototype's .40 in the first mine, read .400
+as committed.
+
+**The `endings` section — Bach's SUBJECT ENDINGS (operator ruling 2026-09-29, E1;
+`subject_quality_first.md` P4 *Extended* and addendum E1).** Where each imitated subject ENDS, by
+where it opened.
+
+- `subjects` — the subjects counted; `skipped` `{reason: n}` — a subject whose part's single line
+  stops before the answer (a chord, or an attack under a held note) has no known end, and is skipped
+  and counted, never defaulted.
+- `by_opening[d0][d]` — the subjects opening on scale degree `d0` whose LAST note is degree `d`:
+  all 49 cells, every `d0` and `d` in 1..7, zeros included, so the loader can refuse a missing cell.
+  The last note is the part's single-line note last before `answer_onset`, read UNCAPPED
+  (`extract_subject_extent.subject_ending`: the spin census's 16-note cap does not cut it, so a long
+  subject still ends on its own last note). Degrees are 1-based in the subject's own key, read by
+  LETTER from the C major / A minor spelling, so a raised leading note is 7 as a natural one is.
+
+The loader (`read_endings`) refuses a table without the section, a missing cell, a negative or
+non-integer count, or a `subjects` that does not sum the cells, naming the regenerate command.
+`ending_weights(arrival_degrees, opening_degree)` is the opening degree's row restricted to the
+given degrees and renormalised; a set Bach never ends on is refused, never defaulted to uniform.
+Under ruling E1 the library passes ALL seven degrees, so a library subject may end OFF the final
+chord (library path only; the canons keep the 2026-09-15 uniform chord-tone arrival).
+
+As committed: 508 subjects, 21 skipped (the 529 imitated openings; the first mine read 509 / 22 of
+531). Opening on degree 1 (255 subjects) the last note is degree 1 23.9%, 2 11.4%, 3 15.7%, 4 14.9%,
+5 19.6%, 6 9.4%, 7 5.1% — 40.8% end off the tonic triad; opening on degree 5 (134): 20.1 / 20.1 / 16.4
+/ 11.2 / 12.7 / 8.2 / 11.2%. Thirteen of the 508 (2.6%) have no lead: the "answer" enters right after
+the subject's first note (BWV 13, 202 twice, 245's '24.Aria', 352, 532's Prelude, 596, 972's Larghetto,
+988's variations 6 and 18, 1033's Adagio, 1046's Adagio, 1053's '3.Allegro'), mostly echoes or doublings
+the five-note imitation test takes for an answer; they sit in this grid with their first note as their
+ending. A precision question for the imitation test, recorded, not fixed.
+
+**The `close` section — Bach's SUBJECT CLOSES (`subject_quality_first.md` addendum A5).** How each
+subject of the endings population reaches its last note (`analysis.device.subject_close_census`, the
+two notes read by `extract_subject_close.subject_close`): the FINAL is the last note before
+`answer_onset`, read uncapped, and the LEAD the line's note before it.
+
+- `subjects` — the closes counted; `skipped` `{reason: n}` — a subject whose only note before the
+  answer is its first has no lead, skipped and counted, never defaulted.
+- `approach[steps][semitones]` — the signed diatonic interval from the lead INTO the final, read on the
+  sharp-spelled C major / A minor positions, with the semitones Bach wrote (so a clean leap and an
+  altered one of the same step count stay apart). The unison (steps 0: a re-strike, or a same-letter
+  chromatic pair the diatonic composer would sound as one) is MEASURED and never offered (R1).
+- `values[lead][final]` — the two notes' note-value classes, speed-normalised like the heads' and
+  snapped by `note_value_class`; `irregular` kept so the counts stay whole, dropped at the draw.
+
+The loader (`subject_endings.read_close` -> `CloseTable`) refuses a table without the section, a
+malformed key, a negative or non-integer count, an `approach` or `values` total that does not equal
+`subjects`, an approach whose semitones run against its steps, and a close offering nothing but the
+unison, naming the regenerate command. `close_approaches()` serves every approach but the unison;
+`close_value_pairs(admissible)` the (lead, final) pairs, as whole-note Fractions, whose both values the
+caller admits -- empty when Bach closed with none of them, and the caller refuses its draft (D008).
+The library's close (`counterpoint.library_close`) draws the two values before its chain and the
+approach by these counts over the seats that qualify.
+
+As committed: 495 closes, 13 skipped (the lead-less subjects above). Bach reaches his last note by
+step 63.0% (312), by a skip between two tonic-triad tones 12.1%, by another leap 18.0%, by a repeat
+6.9% (34: 32 re-strikes and 2 same-letter chromatic pairs). The commonest approaches (steps,
+semitones): (-1, -2) 108, (1, 2) 79, (-1, -1) 63, (1, 1) 61, (-2, -3) 20, (-4, -7) 20, (3, 5) 18; 64
+(lead, final) value pairs, led by 1/16 > 1/16 (124), 1/8 > 1/8 (110), 1/16 > 1/8 (41), 1/8 > 1/4 (39):
+Bach's final is usually as short as its lead, because his subject runs on into its countersubject. Read
+on sharp spellings, a flat-side note reads a letter low: (-2, -2), (2, 2) and the two (0, 1) "unisons"
+(at most 4 of 495) may be seconds.
 
 ## close_shape.yaml
 

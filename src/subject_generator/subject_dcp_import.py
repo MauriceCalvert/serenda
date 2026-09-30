@@ -138,8 +138,9 @@ def solve_imported(
         collected += len(pairs)
         unit: tuple[str, int, int] = (brief.mode, brief.opening_degree, seed + index)
         for ordinal, pair in enumerate(pairs):
+            # restrike_max None: R1 caps the library sweep only; an imported subject's countersubjects are exempt.
             result: DcpSubjectResult | None = evaluate_pair(
-                pair=pair, brief=brief, seed=seed + index)
+                pair=pair, brief=brief, seed=seed + index, restrike_max=None)
             if result is not None:
                 survivors.append(dataclasses.replace(
                     result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))

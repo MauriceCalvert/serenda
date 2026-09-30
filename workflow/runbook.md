@@ -727,6 +727,62 @@ checker's fused bars against the census's own, and the 6/4-type movements under 
 
 ---
 
+## 6a4. The subject library's mines and Bob's bare-subject sheets
+
+`docs/Tier3_Design/subject_quality_first.md` (2026-09-29). **The heads and spin mine** re-mines J.S. Bach's
+opening heads voice-faithfully and his spin census, writing BOTH `data\mined\_corpus\subject_heads.yaml` and
+`data\mined\_corpus\subject_spin.yaml` (their keys: `data\mined\_corpus\_readme.md`). Run it from a WORKTREE
+against the main checkout's corpus, which it opens read-only; about 32-38 s:
+
+```
+.venv\Scripts\python.exe tools\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
+```
+
+`--out-dir` defaults to `data\mined\_corpus`. It reads both tables back through the library's own loaders
+(`counterpoint.subject_heads_library`, `counterpoint.spin_table`, and `counterpoint.subject_endings` for
+`subject_spin.yaml`'s `endings` and `close` sections -- Bach's subject endings by opening degree, ruling E1, and
+how he reaches his last note, addendum A5), so a table the library would refuse fails here, and prints the numbers
+the design predicts (heads by selection, skips, distinct shapes and rhythms, where the heads start in the bar, the
+class prior and 12-slot schedule, the spin headlines and diagnostics per head length, Bach's ending shares and the
+library's ending weights over all seven degrees, the close by kind, approach and value pair). Two runs are
+byte-identical. Both tables are read live -- the class prior orders every sweep frame, and the library subject
+composer draws its heads, operation chain and close from them -- so a re-mine that moves either re-orders the library and
+moves every subject the next sweep composes.
+
+**The library composer's census** (`tools\subject_library_census.py`, subject_quality_first.md P6 verification
+item 2 and addendum A11). It composes compose_batch's own units -- seeds 0-99 x C / Am x openings 1 / 5 x the
+12-slot library schedule, each frame length -- exactly as the sweep does, in parallel worker processes (BLAS
+threads capped; the operator's 32 workers, capped by the cpu count and by the free commit above an 8 GB reserve),
+and prints every stop rule with its verdict (STOP / pass) beside the number, and the diagnostics against Bach
+(no-subject rate by class and refusal cause, re-strike sites, the fault ledger, the A7 refusals, distinct operations
+per band, the first operation, SEQ steps against their own expectation, holds, ambitus, notes, the close and the
+ending, broken chords, twins, distinct heads, the metre). About 35 s for both frame lengths; two runs are
+identical. A STOP returns the change to design, never to a knob.
+
+```
+.venv\Scripts\python.exe tools\subject_library_census.py [--bars 1 2] [--units 100] [--workers 32]
+```
+
+**Bare-subject sheets for Bob** (`tools\bob_subject_sheet.py`, the calibration and gate reads). Each selected
+manifest row becomes ONE single-track `.note` -- the subject alone, exactly as its demo sounds it -- under an
+unguessable token; the KEY mapping tokens back to rows goes to a CSV OUTSIDE the read folder. Give it a FRESH,
+EMPTY read folder (a non-empty one is refused, so the folder holds nothing but the sheets), a key path outside it
+(a key inside it, or an existing key, is refused), and one of two selections:
+
+```
+.venv\Scripts\python.exe tools\bob_subject_sheet.py --manifest data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --span subjects --first 12 --out <read folder> --key <key.csv outside it>
+.venv\Scripts\python.exe tools\bob_subject_sheet.py --rows <rows.csv> --out <read folder> --key <key.csv outside it>
+```
+
+`--span` is `prizes` or `subjects`; `--rows` names rows by a `manifest,stem` header, so one read may span several
+manifests, and any further column rides into the key verbatim. The key's columns are `token, manifest, stem,
+head_class, notes, faults` (the fault ledger's live recount, `;`-joined), then the carried ones. The tool writes no
+prompt file (the read folder must hold only the sheets): brief Bob per `workflow\bob.md`, blind, perceptual
+vocabulary only -- per file, *would you develop it as a subject; where does it go; what fault, if any*; per sheet,
+*is this material fit for a library a composer draws from, and why*. Score his answers against the key afterwards.
+
+---
+
 ## 6b. Compose on YOUR OWN subject (import a `.mid`)
 
 Write a subject in your notation program, export it as a single unaccompanied line, and the DCP

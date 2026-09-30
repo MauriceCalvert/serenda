@@ -12,6 +12,7 @@ head-first S+CS solve it once dispatched to having been retired (sg_engaging_sub
 import random
 
 from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief, Subject
+from common.hashdraw import stream_rng
 from counterpoint.duration_window import default_window
 from counterpoint.frame import INVERTIBILITY_MODES, MODE_PLAIN, SolveFrame
 from counterpoint.library import fill_library
@@ -22,33 +23,40 @@ from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
 # rhythm draws to solve. Their product across the five modes (240 solves) kept a unit's cost near the
 # retired joint solve's 40-draw-per-mode budget; a subject admitting no clean CS at a mode simply yields
 # no row.
-_COMPLEX_SUBJECTS_PER_UNIT: int = 12
+COMPLEX_SUBJECTS_PER_UNIT: int = 12
 _COMPLEX_CS_DRAWS_PER_MODE: int = 4
+# The last coordinate of a unit's countersubject stream (A8), beside its subjects' ordinals.
+_CS_STREAM: str = "cs"
 
 
 def collect_complex_pairs(
     *, brief: ResolvedBrief, seed: int, slots: tuple[HarmonicSlot, ...],
     ranges: dict[int, tuple[int, int]], modes: tuple[str, ...], arrival_degrees: frozenset[int],
+    restrike_max: int | None,
 ) -> list[GeneratedSubjectPair]:
-    """Product B for ONE unit: compose a batch of product-A subjects (gesture-first), each arriving on one of
-    *arrival_degrees* (a chord tone of the skeleton's FINAL slot), and, FREEZING each, solve a countersubject
+    """Product B for ONE unit: compose a batch of LIBRARY subjects and, FREEZING each, solve a countersubject
     against it across the invertibility *modes* (fill_library `subject=`, which carries the subject's truthful
     zones and gesture onto every pair). The subject is never bent for its CS; a subject admitting no clean CS at
     a mode contributes no row there (reject-on-infeasible). Deterministic in *seed*: the batch and the CS draws
-    both derive from it."""
-    from counterpoint.gesture_compose import compose_batch
+    both derive from it, each on its own stream (subject_quality_first.md addendum A8). Every countersubject, solved
+    or constructed, re-strikes at most *restrike_max* notes (R1, the library sweep's cap).
+
+    The SUBJECTS are the LIBRARY composer's (counterpoint.subject_library_compose): Bach's voice-faithful heads, a
+    drawn operation chain and a close whose final degree is drawn from Bach's endings over all seven degrees (operator
+    ruling E1), so a subject may end OFF *arrival_degrees* (the chord tones of the skeleton's FINAL slot); the
+    countersubjects still arrive on them."""
     from counterpoint.gesture_rhythm import RhythmSource
+    from counterpoint.subject_library_compose import compose_batch
     subjects = compose_batch(
-        n=_COMPLEX_SUBJECTS_PER_UNIT, metre=brief.metre, n_bars=brief.subject_length_bars,
+        n=COMPLEX_SUBJECTS_PER_UNIT, metre=tuple(brief.metre), n_bars=brief.subject_length_bars,
         home_key=brief.home_key, opening_degree=brief.opening_degree, archetype=brief.archetype,
-        # Subject i of a batch draws on Random(seed + i): striding the unit seed by the batch size
-        # keeps neighbouring units from composing the same subjects on shared rng streams.
-        seed=seed * _COMPLEX_SUBJECTS_PER_UNIT,
-        # WHICH mined rhythm table the composer draws its window, breath and arrival value from -- the
-        # brief's genre key, as DcpSubjectSource.generate_subject builds it (the sweep brief resolves
-        # `inventions`). Required since 55af8e76; omitting it crashed every complex unit.
+        # Subject i draws on stream_rng(home_key, opening_degree, seed, i) (A8): the unit's own coordinates, so
+        # no two units share a stream and the seed needs no stride.
+        seed=seed,
+        # WHICH mined rhythm table the composer draws its window and breath from -- the brief's genre key, as
+        # DcpSubjectSource.generate_subject builds it (the sweep brief resolves `inventions`). Required since
+        # 55af8e76; omitting it crashed every complex unit.
         rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=tuple(brief.metre)),
-        arrival_degrees=arrival_degrees,
         head_rhythm_policy=sweep_head_rhythm_policy(length_bars=brief.subject_length_bars))
     window = default_window()
 
@@ -58,27 +66,31 @@ def collect_complex_pairs(
             metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
             n_bars=brief.subject_length_bars, invertibility=mode)
 
-    rng: random.Random = random.Random(seed)
+    # The countersubjects' own stream (A8): the unit's coordinates and 'cs', never a subject's stream.
+    rng: random.Random = stream_rng(brief.home_key, brief.opening_degree, seed, _CS_STREAM)
     if not brief.invertible:
         return _line_pairs(subjects=subjects, frame=frame_for_mode(MODE_PLAIN), rng=rng,
-                           arrival_degrees=arrival_degrees)
+                           arrival_degrees=arrival_degrees, restrike_max=restrike_max)
     pairs: list[GeneratedSubjectPair] = []
     for subj in subjects:
         pairs.extend(fill_library(
             frame_for_mode=frame_for_mode, per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE,
-            rng=rng, modes=modes, subject=subj))
+            rng=rng, modes=modes, subject=subj, restrike_max=restrike_max))
     return pairs
 
 
 def _line_pairs(
     *, subjects: list[Subject], frame: SolveFrame, rng: random.Random, arrival_degrees: frozenset[int],
+    restrike_max: int | None,
 ) -> list[GeneratedSubjectPair]:
     """A LINE frame's unit (4.7): each subject gets the invertible sweep's per-subject budget -- its draws per mode
-    over every mode -- as CONSTRUCTED countersubjects, landing on the final slot's chord like the subject. The
+    over every mode -- as CONSTRUCTED countersubjects, landing on the final slot's chord (the subject may end off
+    it, E1). The
     frame is head-free and mode-free (plain): it carries the key, metre and slots the export reads."""
     from counterpoint.cs_build_pairs import constructed_pairs
     from counterpoint.cs_build_table import cs_figure_table
     draws: int = _COMPLEX_CS_DRAWS_PER_MODE * len(INVERTIBILITY_MODES)
     table = cs_figure_table()
     return [pair for subject in subjects for pair in constructed_pairs(
-        subject=subject, frame=frame, draws=draws, arrival_degrees=arrival_degrees, table=table, rng=rng)]
+        subject=subject, frame=frame, draws=draws, arrival_degrees=arrival_degrees, table=table, rng=rng,
+        restrike_max=restrike_max)]

@@ -2160,7 +2160,13 @@ frame's 2,970 straddle-refused delays straddle exactly ONCE. A budget rather tha
 also re-admit the follower suspension #0511 wants; it needs its own corpus read, because what a
 STRETTO's straddle rate may be is not what a free texture's is. (3) The subject rule itself --
 a subject meant to stretto and a subject meant to sing are being asked for by two rules that
-disagree, and the frame may have to declare which it wants.
+disagree, and the frame may have to declare which it wants. *(ANSWERED 2026-09-29 by operator
+ruling R5, "subject quality first; the counterpoint tricks are nice to have, not essential": the
+library orders for SONG -- fault-free subjects before faulted, then head class, note count and
+sweep order -- and the rung is a genre QUERY, never the order (the duetto still declares grail and
+draws every grail from the always-full prize span). Built 2026-09-29:
+`docs/Tier3_Design/subject_quality_first.md` P8 and `sg_engaging_subjects_solution.md` §4.8; the
+committed frames take the new order at their re-sweep.)*
 
 **Options, for the ruling:**
 1. **RULED AND DONE 2026-09-21 -- relax the alignment gate, on the numbers.** The measured look
@@ -2287,7 +2293,7 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   repeats and no cadence. Two of the three are pairs master's library already holds unchanged, so this is the
   standing refusal of W7 §4's criteria question, not a regression.
 - **Still owed (W7):** W7 §4's criteria question, with Bob's second refusal as its evidence. Also owed: option 2 (the rung per length); the duetto/sinfonia length draw (§5.1 item 8
-  answers the series); *Owed next* (2) and (3); the imported library under
+  answers the series); *Owed next* (2) (item (3) answered by R5, 2026-09-29); the imported library under
   `data/counterpoint/imported/` was certified 2026-09-20 and is not re-certified by a frame sweep.
   (Whether the invention's CLOSE owes a stretto is DECIDED, no -- §5.1 item 7.)
 

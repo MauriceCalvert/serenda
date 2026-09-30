@@ -25,6 +25,13 @@ is not a countersubject, and downstream it cannot voice a skeleton (episode
 planner needs >= 2 concurrent CS notes per zone). evaluate_pair therefore gates
 on a hard rhythmic-motion floor (MIN_CS_ONSETS_PER_BAR) so a drone never enters
 the ranked survivors or the committed library.
+
+The library sweep's countersubjects re-strike at most LIBRARY_LINE_RESTRIKE_MAX notes each
+(R1, operator ruling 2026-09-29). Their makers are capped by construction (counterpoint.law_restrike,
+cs_build_state); `_statement_clean` re-reads CS1 (and the triple gate CS2) with the one counter
+(counterpoint.line_restrikes), the falsifier. The cap is REQUIRED on every entry here (L031):
+search_seed passes it through, and an imported subject (subject_dcp_import) passes None -- the
+ruling caps the library sweep only. The subject line is its composer's to cap, never read here.
 """
 import dataclasses
 import logging
@@ -33,6 +40,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import InvertibilityProfile, triple_profiles
+from counterpoint.line_restrikes import restrikes
 from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
@@ -142,13 +150,16 @@ class DcpSubjectResult:
         return min(self.richness, self.inversion_richness)
 
 
-def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
+def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None) -> bool:
     """The production pair gate: the countersubject span law's ceiling -- the widest span Bach wrote over
-    a subject this long (counterpoint.span_draw, counterpoint_solver_legal_set.md sec 20) -- plus the D013/R015
-    statement walk in every journey mode. The subject's own compass is its composer's law
-    (counterpoint.gesture_legal)."""
+    a subject this long (counterpoint.span_draw, counterpoint_solver_legal_set.md sec 20) -- and, in the
+    library sweep, CS1's re-strike cap (R1; None reads no cap), plus the D013/R015 statement walk in every
+    journey mode. The subject's own compass is its composer's law (counterpoint.gesture_legal), and its re-strikes
+    its library composer's refusal: the subject line is not read here."""
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
     if cs_span > span_ceiling(brief.subject_length_bars):
+        return False
+    if restrike_max is not None and restrikes(pair.cs1_pitch_levels, pair.cs1_alteration) > restrike_max:
         return False
     faults: list = statement_pair_faults(
         subject_degrees=pair.subject_degrees,
@@ -169,16 +180,17 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
 
 
 def collect_pairs(
-    *, brief: ResolvedBrief, seed: int,
+    *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
     harmonic_slots: list[str] | None = None,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair this unit's frame yields: composed subjects, each frozen against its
-    countersubjects (design S8 and the complex product, sg_engaging_subjects_solution.md 4.3).
+    countersubjects (design S8 and the complex product, sg_engaging_subjects_solution.md 4.3), each
+    countersubject re-striking at most *restrike_max* notes.
     *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None draws it from the
     seed. The pairs flow unchanged into evaluate_pair, which certifies + strettos each. Returns
     (pairs, the skeleton the unit solved over)."""
     collected, skeleton = collect_pairs_via_solver(
-        brief=brief, seed=seed, harmonic_slots=harmonic_slots,
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max,
     )
     _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
     return collected, skeleton
@@ -202,14 +214,16 @@ def _cs_has_rhythmic_motion(
 
 
 def evaluate_pair(
-    *, pair: GeneratedSubjectPair, brief: ResolvedBrief, seed: int,
+    *, pair: GeneratedSubjectPair, brief: ResolvedBrief, seed: int, restrike_max: int | None,
 ) -> DcpSubjectResult | None:
     """Gate one collected pair: statement walk, countersubject motion, the second entry, then DCP
     certification for its frame (DcpCertification.admits). The certified distance set is what the output
     reports, ranked on an invertible frame so the tenth/twelfth-capable rise. A statement-clean pair does
     NOT certify at the octave by construction: a strong-beat fifth is clean upright and a struck fourth
-    inverted, which is why a line frame, whose exposition sounds that inversion, requires the octave."""
-    if not _statement_clean(pair=pair, brief=brief):
+    inverted, which is why a line frame, whose exposition sounds that inversion, requires the octave.
+    *restrike_max* caps each countersubject's re-strikes (R1): the library sweep's LIBRARY_LINE_RESTRIKE_MAX,
+    None for an imported subject's pairs."""
+    if not _statement_clean(pair=pair, brief=brief, restrike_max=restrike_max):
         return None
     # Two cheap refusals before the certification cost. A countersubject that does not MOVE is
     # not a countersubject (the drone), and the SECOND entry must be clean too (stage D, operator
@@ -232,7 +246,7 @@ def evaluate_pair(
     # the whole triple must be ADMITTED (every pair octave-invertible AND the home tessitura
     # full-texture clean -- the reject-on-faulty of #0076). A 2-voice pair skips it entirely,
     # byte-identical.
-    if pair.cs2_degrees is not None and not triple_admitted(pair=pair, brief=brief):
+    if pair.cs2_degrees is not None and not triple_admitted(pair=pair, brief=brief, restrike_max=restrike_max):
         return None
     offsets: list[OffsetResult] = viable_stretto_offsets(
         subject_degrees=pair.subject_degrees,
@@ -308,14 +322,15 @@ def evaluate_pair(
 
 
 def search_seed(
-    *, brief: ResolvedBrief, seed: int,
+    *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
     harmonic_slots: list[str] | None = None,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
-    seed): collect everything, gate everything. Returns the collected-pair count (for the
+    seed): collect everything, gate everything, under one re-strike cap *restrike_max* for the
+    countersubjects' makers and the gate alike. Returns the collected-pair count (for the
     manifest tally) and the survivors, each stamped with the skeleton the unit solved over."""
     collected, skeleton = collect_pairs(
-        brief=brief, seed=seed, harmonic_slots=harmonic_slots,
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max,
     )
     # The unit identity every survivor of this seed carries -- (mode, opening_degree, seed) --
     # so the rank's tiebreak is independent of process-pool completion order.
@@ -323,7 +338,7 @@ def search_seed(
     survivors: list[DcpSubjectResult] = []
     for ordinal, pair in enumerate(collected):
         result: DcpSubjectResult | None = evaluate_pair(
-            pair=pair, brief=brief, seed=seed,
+            pair=pair, brief=brief, seed=seed, restrike_max=restrike_max,
         )
         if result is not None:
             survivors.append(dataclasses.replace(
@@ -339,5 +354,6 @@ def search_seed(
     return len(collected), survivors
 
 
-# The dedup + ranking (rank_results / _rank_key / _dedup_key) live in
-# subject_dcp_result_rank -- split out under M008; the pool imports them from there.
+# The dedup + ranking (rank_results / _capability_key / _dedup_key) live in
+# subject_dcp_result_rank, and the quality-first library order in subject_dcp_quality_order --
+# split out under M008; the pool imports rank_results from there.

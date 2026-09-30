@@ -14,14 +14,15 @@ from functools import partial
 from itertools import zip_longest
 from pathlib import Path
 
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from subject_generator.subject_dcp_frame import (
     LIBRARY_ROOT,
     PRIZES_MANIFEST,
     frame_dirname,
 )
-from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
+from subject_generator.subject_dcp_output import clean_output_dir, rank_stems, write_top_n
 from subject_generator.subject_dcp_pool import configure_logging, layer_one, run_pool
-from subject_generator.subject_dcp_provenance import read_subject_source
+from subject_generator.subject_dcp_provenance import assert_swept_at, read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
@@ -121,10 +122,15 @@ def run_layered_sweep(
     )
     manifest: dict = yaml.load(
         src_manifest.read_text(encoding="ascii"), Loader=yaml.CSafeLoader)
+    # The LIBRARY sweep: CS2 re-strikes at most LIBRARY_LINE_RESTRIKE_MAX notes (R1, operator ruling
+    # 2026-09-29), in the solve and the gate alike -- bound ONCE, for the check below and the gates.
+    restrike_max: int = LIBRARY_LINE_RESTRIKE_MAX
+    # The triples inherit their subjects and CS1 lines from the committed 2-voice frame, so they inherit its
+    # stamp -- and that frame must have been swept under this same cap (addendum A10, D003), else it is re-swept.
+    subject_source: dict[str, str | int] = read_subject_source(manifest)
+    assert_swept_at(source=subject_source, restrike_max=restrike_max, frame=src_frame)
     rows: list[dict] = _select_layer_survivors(
         manifest=manifest, mode=mode, max_units=max_units)
-    # The triples inherit their subjects from the committed 2-voice frame, so they inherit its stamp.
-    subject_source: dict[str, str] = read_subject_source(manifest)
     # The layered sweep KNOWS its frame (this metre/bars/hr at 3 voices), so it names its own
     # `_3v` subfolder under *out* -- like the campaign path -- rather than trusting --out to be
     # the correctly-named frame dir. So --out is the PARENT (output/subjects_dcp), matching the
@@ -144,9 +150,11 @@ def run_layered_sweep(
                  completed_units: list[tuple[str, int, int]],
                  failed_units: list[tuple[str, int, int]]) -> None:
         # The curated manifest is the killed-run durable record (small); it is the only
-        # manifest the sweep writes (the complete subject_all.yaml is retired).
+        # manifest the sweep writes (the complete subject_all.yaml is retired). Every row is
+        # NAMED by its rank at this rewrite (rank_stems), so a killed run's unlisted grails
+        # keep their ranks and the record is finalizable (subject_dcp_finalize).
         write_dcp_manifest(
-            results=ranked, stems=[""] * len(ranked),
+            results=ranked, stems=rank_stems(ranked),
             completed_units=completed_units, failed_units=failed_units,
             pairs_collected=pairs, path=manifest_path, subject_source=subject_source,
             skeletons_enumerated=None, list_limit=manifest_limit, frame=frame,
@@ -154,7 +162,8 @@ def run_layered_sweep(
 
     task = partial(layer_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm,
-                   distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT)
+                   distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT,
+                   restrike_max=restrike_max)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=rows,
         unit_id=lambda s, ua: (ua["home_mode"], int(ua["subject_degrees"][0]), s),

@@ -1,23 +1,26 @@
 """Tests for the DCP sweep's ranking/dedup and the prize predicate.
 
-rank_results groups survivors by intricacy RUNG (grail > tour_de_force > rich >
-ordinary), inside a rung alternates HEAD CLASSES at the Bach class shares, and inside a
-class alternates NOTE COUNTS at the class's own survivor shares (operator rulings
-2026-09-15); within one note count of one class it orders by joint stretto quality,
-then DCP CAPABILITY (twelfth, tenth, breadth), then CS rhythmic life, then stretto and
-richness -- head memorability no longer ranks -- and dedupes identical subject content
-across seeds. Fixtures that test the within-class order keep every subject in ONE head
-class and ONE note count. is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto AND mirror
-(inversion) stretto (the octave dropped from the requirement, settled 2026-08-19; the
-mirror stretto added to the gate 2026-08-21). (The manifest writer is tested in
-subject_dcp_report_test.)
+rank_results is the library order, SUBJECT QUALITY FIRST (operator rulings R5 and Q2, 2026-09-29;
+subject_quality_first.md P8). Each subject first keeps ONE countersubject -- on an invertible frame its most
+capable pair (the capability key: rung, grail joint quality, twelfth, tenth, breadth, CS rhythmic life,
+stretto, richness), on a line frame its first-drawn one -- and the subjects are then ordered fault-free before
+faulted (one boolean over the listener-fault ledger), head class at the library prior inside a stratum, note
+count at the group's own shares inside a class, and SWEEP ORDER (seed, mode, opening degree, ordinal) inside
+one count. Capability chooses the countersubject only: it never orders subjects. Dedup is by the subject
+(mode, degrees, durations, pitch levels). is_prize marks THE GRAIL -- {tenth & twelfth} AND self-stretto AND
+mirror (inversion) stretto (the octave dropped from the requirement, settled 2026-08-19; the mirror stretto
+added to the gate 2026-08-21). (The manifest writer is tested in subject_dcp_report_test.)
 """
 import dataclasses
 from fractions import Fraction
 
+import pytest
+
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import DcpCertification
+from subject_generator.subject_dcp_quality_order import head_class_of, quality_order, result_faults
 from subject_generator.subject_dcp_result_rank import rank_results
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stretto import OffsetResult
@@ -77,85 +80,131 @@ def _result(
     )
 
 
-def check_rank_prefers_livelier_cs_within_a_tier() -> None:
-    """Within one capability tier, the liveliest-CS subject ranks first (the
-    reason CS rhythm-life is ranked on)."""
-    dull: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 9),
-        cs_dovetail=2, cs_rhythm_changes=1,
-    )
-    lively: DcpSubjectResult = _result(
-        degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9),
-        cs_dovetail=8, cs_rhythm_changes=5,
-    )
-    ranked = rank_results(results=[dull, lively])
-    assert [r.seed for r in ranked] == [1, 0], [r.seed for r in ranked]
+# A viable stretto, for the self- and the mirror-stretto blocks alike.
+_OFF: tuple[OffsetResult, ...] = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+
+# A 3-note head shape per head class (counterpoint.gesture_source.classify), each with at most one re-strike.
+_CLASS_HEADS: dict[str, list[int]] = {
+    "scale": [0, 1, 2], "neighbour": [0, 1, 0], "hammer": [0, 0, 1],
+    "arpeggio": [0, 2, 4], "resolved_leap": [0, 3, 2], "octave_frame": [0, 7, 8],
+}
+
+# Subject lines the operator named faulty on 2026-09-29 (subject_quality_first.md P1): facts about committed rows.
+_NAMED_FAULTED: dict[str, list[int]] = {
+    "prize_C_10_20": [0, 2, 1, 2, 2, 2, 2],                  # 'the subject only has 2 notes'
+    "prize_C_42_09": [0, 0, 4, 4, -2, -2, 2, 2, 2, 0],       # '4 hammers'
+    "prize_C_82_00": [0, 1, 2, -2, -1, 0, -4, -3, -2, 5, 7],  # 'a 3-note scale sequenced by thirds'
+}
 
 
-def check_capability_still_outranks_cs_life() -> None:
-    """CS rhythm-life is a within-tier tiebreak only -- a twelfth-capable dull-CS
-    subject still outranks a tenth-only lively-CS one."""
-    twelfth_dull: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11),
-        cs_dovetail=0, cs_rhythm_changes=0,
-    )
-    tenth_lively: DcpSubjectResult = _result(
-        degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9),
-        cs_dovetail=9, cs_rhythm_changes=6,
-    )
-    ranked = rank_results(results=[tenth_lively, twelfth_dull])
-    assert [r.seed for r in ranked] == [0, 1], [r.seed for r in ranked]
+# A fault-free 10-note arpeggio-head line: the class and note count of the '4 hammers' line above.
+_CLEAN_ARPEGGIO_10: list[int] = [0, 2, 4, 3, 1, 5, 7, 6, 8, 11]
 
 
-def check_rank_prefers_stretto_then_richness_then_seed() -> None:
-    """Equal capability (all three), one head class: a stretto lifts a subject to the
-    tour_de_force rung above the strettoless one, and richness orders the strettable two."""
-    strettoless_rich: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.9,
-    )
-    stretto_poor: DcpSubjectResult = _result(
-        degrees=[2, 3, 4], seed=5, richness=0.2,
-        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(3, 4)),),
-    )
-    stretto_rich: DcpSubjectResult = _result(
-        degrees=[3, 2, 1], seed=7, richness=0.6,
-        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
-    )
-    ranked = rank_results(
-        results=[strettoless_rich, stretto_poor, stretto_rich],
-    )
-    assert [r.seed for r in ranked] == [7, 5, 0], [r.seed for r in ranked]
+def _clean_levels(cls: str, i: int) -> list[int]:
+    """A fault-free 7-note subject line on a *cls* head; *i* makes it a distinct subject."""
+    return _CLASS_HEADS[cls] + [10 + i, 9 + i, 12 + i, 11 + i]
 
 
-def check_capability_outranks_stretto() -> None:
-    """A twelfth-capable subject with NO stretto outranks an octave-only one
-    that strettos richly -- capability is the primary key (OR criterion)."""
-    twelfth_no_stretto: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11),
-    )
-    octave_rich_stretto: DcpSubjectResult = _result(
-        degrees=[3, 2, 1], seed=1, richness=0.9, certified=(7,),
-        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
-    )
-    ranked = rank_results(results=[octave_rich_stretto, twelfth_no_stretto])
-    assert [r.seed for r in ranked] == [0, 1], [r.seed for r in ranked]
+def _subject(levels: list[int], *, seed: int, mode: str = "major", opening: int = 1, ordinal: int = 0,
+             certified: tuple[int, ...] = (7,), grail: bool = False, cs_dovetail: int = 0) -> DcpSubjectResult:
+    """A survivor of the subject *levels* (a 3-note head), found at (mode, opening, seed) and *ordinal* in the
+    sweep. *grail* gives it the tenth, the twelfth and both strettos."""
+    base: DcpSubjectResult = _result(
+        degrees=[1] * len(levels), seed=seed, richness=0.9 if grail else 0.0,
+        certified=(9, 11) if grail else certified, offsets=_OFF if grail else (),
+        inversion_offsets=_OFF if grail else (), inversion_richness=0.9 if grail else 0.0,
+        cs_dovetail=cs_dovetail, mode=mode, unit=(mode, opening, seed), ordinal=ordinal)
+    pair = dataclasses.replace(
+        base.pair, subject_pitch_levels=list(levels), subject_degrees=[(pl % 7) + 1 for pl in levels],
+        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=len(levels), kadenz_end=len(levels),
+                           codetta_end=None))
+    return dataclasses.replace(base, pair=pair)
 
 
-def check_tenth_outranks_octave_only_and_all_survive() -> None:
-    """Within one rung and one head class: twelfth > tenth > octave-only; every one is
-    kept (OR)."""
-    octave: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7,),
-    )
-    tenth: DcpSubjectResult = _result(
-        degrees=[2, 3, 4], seed=1, richness=0.5, certified=(7, 9),
-    )
-    twelfth: DcpSubjectResult = _result(
-        degrees=[3, 4, 5], seed=2, richness=0.5, certified=(7, 11),
-    )
-    ranked = rank_results(results=[octave, tenth, twelfth])
-    assert [r.seed for r in ranked] == [2, 1, 0], [r.seed for r in ranked]
-    assert len(ranked) == 3, "OR keeps every invertible survivor"
+# ---- the countersubject choice: capability's only job (one subject, several pairs) ---------------------------
+
+def _kept(*pairs: DcpSubjectResult) -> int:
+    """The seed of the ONE pair a subject keeps, the same whichever order its pairs arrive in."""
+    kept: set[int] = set()
+    for order in (list(pairs), list(reversed(pairs))):
+        ranked: list[DcpSubjectResult] = rank_results(results=order)
+        assert len(ranked) == 1, "the pairs of one subject dedup to one row"
+        kept.add(ranked[0].seed)
+    assert len(kept) == 1, f"the kept pair depends on the arrival order: {kept}"
+    return kept.pop()
+
+
+def check_a_subject_keeps_its_livelier_countersubject_within_a_tier() -> None:
+    """Within one capability tier, the liveliest-CS pair is the one a subject keeps (the reason CS rhythm-life
+    is on the capability key)."""
+    dull = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 9), cs_dovetail=2, cs_rhythm_changes=1)
+    lively = _result(degrees=[1, 2, 3], seed=1, richness=0.0, certified=(7, 9), cs_dovetail=8, cs_rhythm_changes=5)
+    assert _kept(dull, lively) == 1
+
+
+def check_capability_outranks_cs_life_in_the_countersubject_choice() -> None:
+    """CS rhythm-life is a within-tier tiebreak only: a subject keeps its twelfth-capable dull countersubject over
+    a tenth-only lively one."""
+    twelfth_dull = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11))
+    tenth_lively = _result(degrees=[1, 2, 3], seed=1, richness=0.0, certified=(7, 9), cs_dovetail=9,
+                           cs_rhythm_changes=6)
+    assert _kept(tenth_lively, twelfth_dull) == 0
+
+
+def check_the_countersubject_choice_prefers_stretto_then_richness() -> None:
+    """Equal capability (all three): a stretto lifts a pair to the tour_de_force rung above the strettoless one,
+    and richness orders two strettable pairs."""
+    strettoless_rich = _result(degrees=[1, 2, 3], seed=0, richness=0.9)
+    stretto_poor = _result(degrees=[1, 2, 3], seed=5, richness=0.2,
+                           offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(3, 4)),))
+    stretto_rich = _result(degrees=[1, 2, 3], seed=7, richness=0.6,
+                           offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),))
+    assert _kept(strettoless_rich, stretto_poor, stretto_rich) == 7
+    assert _kept(strettoless_rich, stretto_poor) == 5
+
+
+def check_capability_outranks_stretto_in_the_countersubject_choice() -> None:
+    """A twelfth-capable pair with NO stretto is kept over an octave-only one that strettos richly --
+    capability leads the countersubject choice (OR criterion)."""
+    twelfth_no_stretto = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11))
+    octave_rich_stretto = _result(degrees=[1, 2, 3], seed=1, richness=0.9, certified=(7,), offsets=_OFF)
+    assert _kept(octave_rich_stretto, twelfth_no_stretto) == 0
+
+
+def check_the_countersubject_choice_prefers_twelfth_then_tenth_then_octave() -> None:
+    """Within one rung: twelfth > tenth > octave-only."""
+    octave = _result(degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7,))
+    tenth = _result(degrees=[1, 2, 3], seed=1, richness=0.5, certified=(7, 9))
+    twelfth = _result(degrees=[1, 2, 3], seed=2, richness=0.5, certified=(7, 11))
+    assert _kept(octave, tenth, twelfth) == 2
+    assert _kept(octave, tenth) == 1
+
+
+def check_the_grail_pair_is_the_subjects_kept_countersubject() -> None:
+    """MUST-HOLD: of a subject's pairs the GRAIL is kept, and between two grails the one with the stronger JOINT
+    quality (the weaker of its two stretto richnesses): a balanced grail beats a lopsided one whose self-stretto is
+    huge but whose mirror is weak, and either beats a twelfth-capable non-grail."""
+    grail_balanced = _result(degrees=[1, 2, 3], seed=0, richness=0.8, inversion_richness=0.7, certified=(9, 11),
+                             offsets=_OFF, inversion_offsets=_OFF)
+    grail_lopsided = _result(degrees=[1, 2, 3], seed=1, richness=0.99, inversion_richness=0.3, certified=(9, 11),
+                             offsets=_OFF, inversion_offsets=_OFF)
+    non_grail = _result(degrees=[1, 2, 3], seed=2, richness=0.99, certified=(7, 9, 11), offsets=_OFF)
+    assert _kept(non_grail, grail_lopsided, grail_balanced) == 0
+    assert _kept(non_grail, grail_lopsided) == 1
+
+
+def check_dedup_keeps_the_best_ranked_pair() -> None:
+    """Stage B: dedup keeps the BEST pair per subject, not whichever was collected first. A prize and a plain
+    pair of the SAME subject both reach the ranker (many CS per subject); the prize survives whichever order they
+    arrive in -- the falsifier for the old dedup-before-sort, which kept the first-seen pair."""
+    prize = _result(degrees=[1, 2, 3], seed=0, richness=0.8, inversion_richness=0.8, certified=(9, 11),
+                    offsets=_OFF, inversion_offsets=_OFF)
+    plain = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7,))
+    for order in ([prize, plain], [plain, prize]):
+        ranked = rank_results(results=list(order))
+        assert len(ranked) == 1, "the same subject dedups to one row"
+        assert ranked[0].is_prize, "dedup keeps the prize, not the plain pair collected first"
 
 
 def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
@@ -261,7 +310,7 @@ def check_evaluate_pair_stamps_stretto_offsets_onto_the_pair() -> None:
     assert pair.stretto_offsets == (), "the raw solver pair carries no stretto yet"
     brief = build_search_brief(mode="major", seed=24, length_bars=1,
                                metre=(4, 4), harmonic_rhythm="bar")
-    result = evaluate_pair(pair=pair, brief=brief, seed=24)
+    result = evaluate_pair(pair=pair, brief=brief, seed=24, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert result is not None and result.stretto_offsets, "prize_C_24_02 has a viable stretto"
     assert result.pair.stretto_offsets, "the LIVE pair must now carry the stretto"
     assert [t[0] for t in result.pair.stretto_offsets] == [
@@ -317,56 +366,16 @@ def check_evaluate_pair_rejects_a_drone_countersubject() -> None:
     )
     brief = build_search_brief(mode="major", seed=2, length_bars=1,
                                metre=(4, 4), harmonic_rhythm="bar")
-    assert _statement_clean(pair=drone, brief=brief), (
+    assert _statement_clean(pair=drone, brief=brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX), (
         "the drone is statement-clean, so only the motion gate can refuse it"
     )
-    assert evaluate_pair(pair=drone, brief=brief, seed=2) is None
-
-
-def check_grail_leads_and_is_ranked_by_joint_quality() -> None:
-    """Grail subjects lead the manifest, ordered by JOINT quality = the weaker of the
-    two stretto richnesses. A grail whose weaker mirror is stronger outranks one whose
-    self-stretto is huge but whose mirror is weak; both outrank a non-grail that is
-    twelfth-capable."""
-    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
-    inv = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
-    # grail A: balanced, weaker link 0.7.
-    grail_balanced = _result(degrees=[1, 2, 3], seed=0, richness=0.8,
-                             inversion_richness=0.7, certified=(9, 11),
-                             offsets=off, inversion_offsets=inv)
-    # grail B: lopsided, huge self but weak mirror -> joint (min) 0.3 < 0.7.
-    grail_lopsided = _result(degrees=[3, 2, 1], seed=1, richness=0.99,
-                             inversion_richness=0.3, certified=(9, 11),
-                             offsets=off, inversion_offsets=inv)
-    # non-grail: twelfth-capable, self-stretto only -> never leads a grail.
-    non_grail = _result(degrees=[1, 3, 5], seed=2, richness=0.99,
-                        certified=(7, 9, 11), offsets=off)
-    ranked = rank_results(results=[non_grail, grail_lopsided, grail_balanced])
-    assert [r.seed for r in ranked] == [0, 1, 2], [r.seed for r in ranked]
-
-
-def check_dedup_keeps_the_best_ranked_pair() -> None:
-    """Stage B: dedup keeps the BEST-ranked pair per subject, not whichever was collected
-    first. A prize and a plain pair of the SAME subject both reach the ranker (many CS per
-    subject); the prize survives whichever order they arrive in -- the falsifier for the old
-    dedup-before-sort, which kept the first-seen pair."""
-    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
-    inv = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
-    prize: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, richness=0.8, inversion_richness=0.8,
-        certified=(9, 11), offsets=off, inversion_offsets=inv)
-    plain: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7,))
-    for order in ([prize, plain], [plain, prize]):
-        ranked = rank_results(results=list(order))
-        assert len(ranked) == 1, "the same subject dedups to one row"
-        assert ranked[0].is_prize, "dedup keeps the prize, not the plain pair collected first"
+    assert evaluate_pair(pair=drone, brief=brief, seed=2, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) is None
 
 
 def check_dedup_distinguishes_contours_with_equal_degrees() -> None:
     """Stage B: two subjects sharing a mod-7 degree string but a different unwrapped contour
     (pitch levels) are DISTINCT subjects, both kept -- the degrees wrap, the realised contour
     does not, so pitch levels are part of the dedup identity."""
-    import dataclasses
     a: DcpSubjectResult = _result(degrees=[1, 2, 1], seed=0, richness=0.5)  # levels [0, 1, 0]
     b_pair = dataclasses.replace(a.pair, subject_pitch_levels=[0, 8, 0])    # the 2 an 8ve up
     b: DcpSubjectResult = dataclasses.replace(a, pair=b_pair, seed=1)
@@ -374,23 +383,23 @@ def check_dedup_distinguishes_contours_with_equal_degrees() -> None:
 
 
 def check_rank_tiebreak_is_the_unit_not_the_seed() -> None:
-    """Stage B: two survivors from DIFFERENT units but the SAME seed value (a --mode both /
-    opening-swept sweep reuses seed integers across units) tie on every rank key but the last.
-    The old `result.seed` tiebreak tied them, so their order depended on which unit the pool
-    happened to finish first under --workers > 1; the (unit, ordinal) tiebreak orders them
-    deterministically, so the ranking is a pure function of the result SET, not its order."""
-    a: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=0, richness=0.5, unit=("major", 5, 0))
-    b: DcpSubjectResult = _result(degrees=[3, 4, 5], seed=0, richness=0.5, unit=("major", 1, 0))
+    """Two survivors from DIFFERENT units but the SAME seed value (a --mode both / opening-swept sweep reuses seed
+    integers across units), one head class and note count: sweep order reads the whole unit, so the opening degree
+    orders them and the ranking is a pure function of the result SET, not of the order the pool finished its units
+    in (A005)."""
+    a = _subject(_clean_levels("scale", 0), seed=0, opening=5)
+    b = _subject(_clean_levels("scale", 1), seed=0, opening=1)
     forward = [r.unit for r in rank_results(results=[a, b])]
     backward = [r.unit for r in rank_results(results=[b, a])]
     assert forward == backward == [("major", 1, 0), ("major", 5, 0)], (forward, backward)
 
 
-# ---- the listed span: rung, then head class (operator ruling 2026-09-15) -----------------------
+# ---- the library order: quality first, then class, note count and sweep order (rulings R5, Q2) -------------
 
 def check_rung_of_agrees_with_the_committed_row_query() -> None:
-    """The survivor-side rung rank_results stratifies by is the row-side `_meets_intricacy` query's
-    twin: over every capability combination it is the highest rung the committed row meets."""
+    """The survivor-side rung (the countersubject choice's first key, and every row's stamp) is the row-side
+    `_meets_intricacy` query's twin: over every capability combination it is the highest rung the committed row
+    meets."""
     from itertools import product
     from common.constants import INTRICACY_LEVELS, INTRICACY_SOLO
     from subject_generator.subject_dcp_result_rank import rung_of
@@ -409,37 +418,83 @@ def check_rung_of_agrees_with_the_committed_row_query() -> None:
         assert rung_of(result) == met[-1], (tenth, twelfth, stretto, mirror, met)
 
 
-# A 3-note head shape per corpus head class (counterpoint.gesture_source.classify).
-_CLASS_HEADS: dict[str, list[int]] = {
-    "scale": [0, 1, 2], "neighbour": [0, 1, 0], "hammer": [0, 0, 0],
-    "arpeggio": [0, 2, 4], "resolved_leap": [0, 3, 2], "octave_frame": [0, 7, 8],
-}
+def check_the_fixture_lines_are_what_they_claim() -> None:
+    """The fixtures below rest on these: every clean line is fault-free with the head class it names, and every
+    named line carries at least one fault."""
+    for cls in _CLASS_HEADS:
+        row = _subject(_clean_levels(cls, 3), seed=0)
+        assert result_faults(row) == () and head_class_of(row) == cls, (cls, result_faults(row), head_class_of(row))
+    for stem, levels in _NAMED_FAULTED.items():
+        assert result_faults(_subject(levels, seed=0)), stem
+    assert result_faults(_subject(_CLEAN_ARPEGGIO_10, seed=0)) == ()
 
 
-def _class_row(cls: str, i: int) -> DcpSubjectResult:
-    """An ordinary-rung survivor with a 3-note head of class *cls*; *i* is its fourth note, so every
-    row is a distinct subject, and its unit, so the old score order would interleave rows by *i*."""
-    levels: list[int] = _CLASS_HEADS[cls] + [10 + i]
-    base: DcpSubjectResult = _result(degrees=[1, 2, 3, 4], seed=i, richness=0.0, certified=(7,),
-                                     unit=("major", 1, i))
-    pair = dataclasses.replace(
-        base.pair, subject_pitch_levels=levels, subject_degrees=[(pl % 7) + 1 for pl in levels],
-        zones=SubjectZones(kopfmotiv_end=3, fortspinnung_end=4, kadenz_end=4, codetta_end=None))
-    return dataclasses.replace(base, pair=pair)
+def check_a_faulted_grail_never_precedes_a_fault_free_ordinary_row() -> None:
+    """MUST-REJECT the old rung-first order: the operator's '4 hammers' subject certified as a GRAIL, found first
+    in the sweep, is listed AFTER a fault-free octave-only subject found later, of the same head class and note
+    count. Only quality can put it second."""
+    from subject_generator.subject_dcp_result_rank import rung_of
+    grail = _subject(_NAMED_FAULTED["prize_C_42_09"], seed=0, grail=True)
+    ordinary = _subject(_CLEAN_ARPEGGIO_10, seed=5)
+    assert grail.is_prize and rung_of(ordinary) == "ordinary", "the fixture is a grail and an ordinary row"
+    assert head_class_of(grail) == head_class_of(ordinary) == "arpeggio"
+    assert len(grail.pair.subject_degrees) == len(ordinary.pair.subject_degrees)
+    assert [r.seed for r in rank_results(results=[grail, ordinary])] == [5, 0]
 
 
-def check_the_listed_span_keeps_the_corpus_class_shares() -> None:
-    """THE listed-span falsifier: inside a rung the ranked order alternates head classes at the Bach
-    class shares, so a class over-represented among the survivors (scale, 10x the others) cannot crowd
-    the listed top. In every prefix while each class still has rows, each class's count is within one
-    row of its quota. The old score order listed these equal-scored rows one per class by unit --
-    equal shares, whatever the corpus says -- and then scale alone."""
-    from counterpoint.gesture_class import corpus_prior
-    from subject_generator.subject_dcp_result_rank import head_class_of
-    weights: dict[str, float] = corpus_prior()
+def check_capability_never_overrides_sweep_order_inside_one_class_and_count() -> None:
+    """MUST-REJECT: two fault-free subjects of one head class and one note count -- the later-found one a grail
+    with the livelier countersubject, the earlier octave-only and dull. Sweep order lists the earlier first in an
+    invertible frame: capability chose each subject's countersubject and orders nothing else."""
+    early_plain = _subject(_clean_levels("scale", 0), seed=1)
+    late_grail = _subject(_clean_levels("scale", 1), seed=5, grail=True, cs_dovetail=9)
+    for order in ([early_plain, late_grail], [late_grail, early_plain]):
+        assert [r.seed for r in rank_results(results=order)] == [1, 5]
+
+
+def check_every_invertible_subject_is_kept_and_listed_in_sweep_order() -> None:
+    """OR keeps every invertible subject, and three subjects of one class and count certifying at the octave, the
+    tenth and the twelfth are listed as the sweep found them, never by capability."""
+    octave = _subject(_clean_levels("scale", 0), seed=0, certified=(7,))
+    tenth = _subject(_clean_levels("scale", 1), seed=1, certified=(7, 9))
+    twelfth = _subject(_clean_levels("scale", 2), seed=2, certified=(7, 11))
+    assert [r.seed for r in rank_results(results=[twelfth, tenth, octave])] == [0, 1, 2]
+
+
+def check_no_faulted_row_precedes_a_fault_free_row() -> None:
+    """Quality is outermost: over a mixed frame -- every class clean, the named faulty lines, grails among both --
+    the ranked order is every fault-free subject, then every faulted one, and every subject is listed once."""
+    rows: list[DcpSubjectResult] = [
+        _subject(_clean_levels(cls, i), seed=10 * k + i, grail=i % 2 == 0)
+        for k, cls in enumerate(_CLASS_HEADS) for i in range(3)]
+    rows += [_subject(levels, seed=k, grail=True) for k, levels in enumerate(_NAMED_FAULTED.values())]
+    ranked = rank_results(results=rows)
+    flags: list[bool] = [bool(result_faults(r)) for r in ranked]
+    assert len(ranked) == len(rows)
+    assert flags == sorted(flags), flags
+
+
+def check_a_frame_whose_rows_are_all_faulted_still_lists_every_row() -> None:
+    """MUST-HOLD: an order, never a screen -- a frame of nothing but faulted subjects lists every one of them, so a
+    frame never empties (#0497, #0498)."""
+    rows: list[DcpSubjectResult] = [
+        _subject(levels, seed=k + 3 * rep, ordinal=rep, grail=rep == 1)
+        for rep in range(3) for k, levels in enumerate(_NAMED_FAULTED.values())]
+    ranked = rank_results(results=rows)
+    assert all(result_faults(r) for r in ranked)
+    assert len(ranked) == len({tuple(r.pair.subject_pitch_levels) for r in rows}) == len(_NAMED_FAULTED)
+
+
+def check_the_listed_span_keeps_the_library_class_shares() -> None:
+    """THE listed-span falsifier: inside the fault-free stratum the ranked order alternates head classes at the
+    LIBRARY prior (Bach's class shares, R3), so a class over-represented among the survivors (scale, 10x the others)
+    cannot crowd the listed top. In every prefix while each class still has rows, each class's count is within one
+    row of its quota. The canons' corpus prior gives other shares, so an order at it fails here."""
+    from counterpoint.subject_heads_library import library_prior
+    weights: dict[str, float] = library_prior()
     available: dict[str, int] = {cls: (200 if cls == "scale" else 20) for cls in _CLASS_HEADS}
-    rows = [_class_row(cls, i) for cls, n in available.items() for i in range(n)]
-    assert {head_class_of(r) for r in rows} == set(_CLASS_HEADS), "a fixture head misclassified"
+    rows = [_subject(_clean_levels(cls, i), seed=i, ordinal=k)
+            for k, (cls, n) in enumerate(available.items()) for i in range(n)]
     ranked = rank_results(results=rows)
     assert len(ranked) == len(rows)
     counts: dict[str, int] = dict.fromkeys(_CLASS_HEADS, 0)
@@ -466,12 +521,13 @@ def _count_row(n: int, i: int, *, dovetail: int) -> DcpSubjectResult:
 
 
 def check_the_listed_span_keeps_the_note_count_mix() -> None:
-    """THE density falsifier: inside one class of one rung the ranked order alternates note counts at the
-    survivors' own shares, so thin subjects the capability keys prefer (their countersubjects dovetail
-    more) cannot crowd the listed top. Every prefix holds the five-note rows within one row of their 30%
-    share. The capability order listed all 30 five-note rows before any of the 70 eight-note ones."""
+    """THE density falsifier, inside stratum A: inside one class the ranked order alternates note counts at the
+    survivors' own shares, so thin subjects the capability keys prefer (their countersubjects dovetail more) cannot
+    crowd the listed top. Every prefix holds the five-note rows within one row of their 30% share. The capability
+    order listed all 30 five-note rows before any of the 70 eight-note ones."""
     rows = ([_count_row(5, i, dovetail=9) for i in range(30)]
             + [_count_row(8, i, dovetail=1) for i in range(70)])
+    assert not any(result_faults(r) for r in rows), "every fixture row is in the fault-free stratum"
     ranked = rank_results(results=rows)
     assert len(ranked) == len(rows)
     thin: int = 0
@@ -480,14 +536,39 @@ def check_the_listed_span_keeps_the_note_count_mix() -> None:
         assert abs(thin - 0.3 * k) < 1, (k, thin)
 
 
+def check_forward_and_reversed_input_rank_identically() -> None:
+    """MUST-HOLD (A005): the order is a pure function of the survivor SET. A frame mixing classes, strata, both
+    modes and several countersubjects per subject ranks identically forward and reversed."""
+    rows: list[DcpSubjectResult] = []
+    for k, cls in enumerate(_CLASS_HEADS):
+        for mode in ("major", "minor"):
+            rows.append(_subject(_clean_levels(cls, k), seed=k, mode=mode, ordinal=0))
+            rows.append(_subject(_clean_levels(cls, k), seed=k, mode=mode, ordinal=1, grail=True))
+    rows += [_subject(levels, seed=k, ordinal=2) for k, levels in enumerate(_NAMED_FAULTED.values())]
+
+    def identity(ranked: list[DcpSubjectResult]) -> list[tuple]:
+        return [(r.unit, r.ordinal) for r in ranked]
+
+    assert identity(rank_results(results=rows)) == identity(rank_results(results=list(reversed(rows))))
+
+
+def check_the_order_refuses_a_prior_that_drops_a_class() -> None:
+    """MUST-REJECT: every head class is ordered (#0350) -- a prior naming fewer classes is refused, never read as
+    'drop the rest'."""
+    from counterpoint.subject_heads_library import library_prior
+    partial: dict[str, float] = {cls: share for cls, share in library_prior().items() if cls != "hammer"}
+    with pytest.raises(AssertionError, match="every head class"):
+        quality_order([_subject(_clean_levels("scale", 0), seed=0)], prior=partial)
+
+
 # ---- the LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6) ------------------------
 
 def _line_row(*, subject: int, cs_notes: int, ordinal: int, seed: int | None = None,
               mode: str = "major", certified: tuple[int, ...] = (7,)) -> DcpSubjectResult:
-    """A LINE-frame survivor: subject *subject* (a scale head, so every fixture shares one head class and
-    note count), a countersubject of *cs_notes* notes, at *ordinal* in its unit."""
-    base: DcpSubjectResult = _class_row("scale", subject)
+    """A LINE-frame survivor: subject *subject* (a fault-free scale head, so every fixture shares one stratum, head
+    class and note count), a countersubject of *cs_notes* notes, at *ordinal* in its unit."""
     line_seed: int = subject if seed is None else seed
+    base: DcpSubjectResult = _subject(_clean_levels("scale", subject), seed=line_seed, mode=mode)
     pair = dataclasses.replace(
         base.pair, cs1_degrees=[1] * cs_notes, cs1_durations=[Fraction(1, cs_notes)] * cs_notes,
         cs1_pitch_levels=[0] * cs_notes)
@@ -508,17 +589,18 @@ def check_line_frame_keeps_the_first_drawn_countersubject() -> None:
     assert [r.ordinal for r in rank_results(results=invertible)] == [2]
 
 
-def check_line_frame_lists_in_sweep_order_not_capability() -> None:
+def check_neither_frame_lists_subjects_by_capability() -> None:
     """Two subjects of one head class and note count: the later seed is a grail, the earlier certifies at the
-    octave only. An invertible frame lists the grail first; a line frame keeps sweep order."""
-    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    octave only. A line frame and an invertible frame alike keep sweep order (ruling Q2): the rung is a stamp and a
+    genre query, never the order."""
     grail = dataclasses.replace(
         _line_row(subject=1, cs_notes=4, ordinal=0, seed=5, certified=(7, 9, 11)),
-        stretto_offsets=off, inversion_stretto_offsets=off, richness=1.0, inversion_richness=1.0)
+        stretto_offsets=_OFF, inversion_stretto_offsets=_OFF, richness=1.0, inversion_richness=1.0)
     octave_only = _line_row(subject=2, cs_notes=4, ordinal=0, seed=1)
+    assert grail.is_prize
     assert [r.seed for r in rank_results(results=[grail, octave_only])] == [1, 5]
     invertible = [dataclasses.replace(r, brief=a_brief(seed=r.seed)) for r in (grail, octave_only)]
-    assert [r.seed for r in rank_results(results=invertible)] == [5, 1]
+    assert [r.seed for r in rank_results(results=invertible)] == [1, 5]
 
 
 def check_line_frame_interleaves_modes_across_seeds() -> None:
@@ -531,7 +613,6 @@ def check_line_frame_interleaves_modes_across_seeds() -> None:
 
 def check_rank_refuses_to_mix_an_invertible_and_a_line_frame() -> None:
     """REJECT: one ranking is one frame; survivors of both kinds together are refused."""
-    import pytest
     line = _line_row(subject=0, cs_notes=4, ordinal=0)
     with pytest.raises(AssertionError, match="line frame"):
         rank_results(results=[line, dataclasses.replace(line, brief=a_brief(seed=0))])
@@ -549,8 +630,9 @@ def check_line_frame_requires_the_octave() -> None:
     for invertible in (True, False):
         brief = build_search_brief(mode="major", seed=2, length_bars=1, metre=(4, 4),
                                    harmonic_rhythm="bar", invertible=invertible)
-        assert (evaluate_pair(pair=no_octave, brief=brief, seed=2) is not None) is invertible
-        assert evaluate_pair(pair=octave_only, brief=brief, seed=2) is not None
+        survivor = evaluate_pair(pair=no_octave, brief=brief, seed=2, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+        assert (survivor is not None) is invertible
+        assert evaluate_pair(pair=octave_only, brief=brief, seed=2, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) is not None
 
 
 def _beat_octave_pair() -> GeneratedSubjectPair:
@@ -582,5 +664,5 @@ def check_a_line_frame_refuses_a_beat_octave_the_solver_never_saw() -> None:
     pair = _beat_octave_pair()
     line_brief = dataclasses.replace(brief, invertible=False)
     invertible_brief = dataclasses.replace(brief, invertible=True)
-    assert not _statement_clean(pair=pair, brief=line_brief)
-    assert _statement_clean(pair=pair, brief=invertible_brief) is True
+    assert not _statement_clean(pair=pair, brief=line_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+    assert _statement_clean(pair=pair, brief=invertible_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) is True

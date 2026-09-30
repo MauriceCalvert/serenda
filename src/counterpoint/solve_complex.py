@@ -4,7 +4,7 @@
 """The COMPLEX (product B) solve: a countersubject grown against a FROZEN composed subject
 (sg_engaging_subjects_solution.md 4.3). The 2-voice sibling of solve_layered's frozen CS2 fill.
 
-The product-A subject (gesture-first, checked legal at composition, counterpoint.gesture_compose)
+The product-A subject (checked legal at composition; the library sweep's by counterpoint.subject_library_compose)
 is FROZEN to voice 0 (law_freeze) and only CS1 (voice 1) is solved: its rhythm drawn from the
 slower BASS mix and pinned, its span bound drawn from Bach's countersubject spans (span_draw, law_span),
 then ONE maximised solve grows its pitch clean and -- per the frame's invertibility MODE -- invertible
@@ -23,6 +23,9 @@ minor leading-tone raise is restricted to the free CS voice: the frozen subject 
 own composed spelling, and re-raising a pinned midi could conflict where the melodic-direction raise
 (gesture_compose) and the slot-context raise (add_leading_tone) disagree.
 
+The library sweep caps CS1's re-strikes (R1, operator ruling 2026-09-29; law_restrike): *restrike_max* is
+REQUIRED, the sweep passing common.constants.LIBRARY_LINE_RESTRIKE_MAX and an imported subject's fill None.
+
 An infeasible draw yields nothing (reject-on-infeasible, #0076): a subject admitting no clean CS at
 this mode is simply not a row at this rung -- the design's intent (yield per subject falls, the sweep
 compensates with more subjects). Per-seed determinism is NOT required (an offline library fill)."""
@@ -38,6 +41,7 @@ from counterpoint.extract import SolvedPair, extract_pair
 from counterpoint.frame import SolveFrame, VOICE_COUNTERSUBJECT
 from counterpoint.law_close import add_final_chord
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top
+from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.law_span import add_line_span
 from counterpoint.laws import build_legal_model
@@ -50,11 +54,12 @@ from counterpoint.span_draw import draw_span_bound
 
 
 def solve_frozen_subject(
-    *, frame: SolveFrame, subject: FrozenVoice, rng: random.Random, limit: int,
+    *, frame: SolveFrame, subject: FrozenVoice, rng: random.Random, limit: int, restrike_max: int | None,
 ) -> list[SolvedPair]:
     """*limit* draws of the CS1 fill against the FROZEN subject. Returns the feasible SolvedPairs
     (voices 0=S frozen, 1=CS1 solved); an infeasible draw is skipped. The frame's invertibility
-    mode governs the (0,1) double counterpoint (plain adds none)."""
+    mode governs the (0,1) double counterpoint (plain adds none). CS1 re-strikes at most *restrike_max*
+    notes (law_restrike); None caps nothing."""
     assert frame.n_voices == 2, "the frozen-subject complex solve needs a 2-voice frame"
     cs_longest: Fraction = max(CS_NOTE_VALUE_SHARE)
     cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
@@ -78,6 +83,7 @@ def solve_frozen_subject(
         add_frozen_voice(gm, 0, durations=subject.durations, seat=seat)
         add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
         add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=bound)
+        add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
         add_objective(gm=gm, vt=vt, md=md)
         solver = max_solver()
         if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):

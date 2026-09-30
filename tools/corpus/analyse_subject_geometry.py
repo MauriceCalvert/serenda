@@ -12,8 +12,10 @@ the DB -- ruling 2026-07-10). This tool reads that whole set and writes a single
 corpus-grounded description of its geometry -- pitch AND timing -- for the counterpoint
 solver to ground its subject generation on. Its `timing`/`bass` note-value shares are the
 SOURCE the solver loads its per-voice mixes from (duration_window.CORPUS_/CS_NOTE_VALUE_SHARE),
-and its `head_source` tables are the head vocabulary the subject composer draws from
-(counterpoint.gesture_source).
+and its `head_source` tables are the head vocabulary the gesture composer draws from
+(counterpoint.gesture_source): the closed canons' frozen table, and the library sweep's until its
+library composer lands. The library's own voice-faithful heads are a separate mine
+(tools/mine_subject_openings.py, subject_quality_first.md P2); this report is unchanged by it.
 
 Every measurement is reported with full statistical detail: a numeric spread is
 (n, min, max, mean, median, std, p10, p25, p75, p90, cardinality); a categorical spread is
@@ -45,6 +47,9 @@ from pathlib import Path
 
 import yaml
 
+# A duration's note-value class (or 'irregular'): the one table this report shares with the
+# voice-faithful heads mine, moved out of this tool unchanged (2026-09-29).
+from analysis.device.note_value_class import snap_duration as _snap_duration
 from theory.metre import is_strong_beat_onset
 
 from counterpoint.head import HEAD_MAX_NOTES
@@ -68,18 +73,6 @@ _DIATONIC_PCS: frozenset[int] = frozenset({0, 2, 4, 5, 7, 9, 11})
 # by the scale position it inflects (1 = raised-1/flat-2 ... 6 = raised-6/flat-7).
 _TONIC_PC = {"major": 0, "minor": 9}   # C major, A minor -- the extractor's transposition target
 
-# Note-value classes on the whole-note lattice: binary values, their dots, and the triplet
-# family. A measured duration snaps to the nearest of these in log space; one further than
-# _SNAP_TOLERANCE (a ratio) from every class is reported separately as irregular.
-_NOTE_VALUE_CLASSES: dict[str, Fraction] = {
-    "1/64": Fraction(1, 64), "1/32": Fraction(1, 32), "3/64": Fraction(3, 64),
-    "1/16": Fraction(1, 16), "3/32": Fraction(3, 32), "1/8": Fraction(1, 8),
-    "3/16": Fraction(3, 16), "1/4": Fraction(1, 4), "3/8": Fraction(3, 8),
-    "1/2": Fraction(1, 2), "3/4": Fraction(3, 4), "1": Fraction(1),
-    "1/24": Fraction(1, 24), "1/12": Fraction(1, 12), "1/6": Fraction(1, 6),
-    "1/3": Fraction(1, 3),
-}
-_SNAP_TOLERANCE: float = 1.06   # accept a class within 6% of the measured value
 # Metric onset snapped to this many parts of the bar before the strong-beat read, killing
 # decimal-rounding dust in the stored offsets (96 = LCM room for 1/32 and triplet grids).
 _ONSET_GRID: int = 96
@@ -254,18 +247,6 @@ def histogram(values: list[object], top: int | None = None) -> dict[str, object]
         out["listed_coverage"] = _round(sum(c for _, c in kept) / total, 5)
         out["tail_count"] = tail
     return out
-
-
-def _snap_duration(dur: Fraction) -> str:
-    """The note-value class nearest *dur* in log space, or 'irregular' if none is within
-    tolerance -- so triplet and dotted values land on their own class, not a wrong binary one."""
-    x = float(dur)
-    best_name, best_ratio = "irregular", _SNAP_TOLERANCE
-    for name, val in _NOTE_VALUE_CLASSES.items():
-        ratio = max(x, float(val)) / min(x, float(val))
-        if ratio < best_ratio:
-            best_name, best_ratio = name, ratio
-    return best_name
 
 
 def _snap_onset(onset: Fraction) -> Fraction:

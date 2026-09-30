@@ -1,16 +1,16 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units; work is in GRID CELLS (window.unit each)
 
-"""Shape spin verbs -- give a leap/triadic head range and direction (sg_engaging_subjects_solution.md
-section 4.2 step 2). The counterparts to gesture_spin's small-motion verbs (sequence, decorate): where
+"""Shape spin operations -- give a leap/triadic head range and direction (sg_engaging_subjects_solution.md
+section 4.2 step 2). The counterparts to gesture_spin's small-motion operations (sequence, decorate): where
 those restate or wiggle a head IN PLACE, these make the tail GO somewhere, so a shaped head does not
 flatten into a wiggle. Both are currency-drawn (gesture_spin.Currency) and REGISTER-AWARE -- they arc
 away from the compass boundary the incoming note is nearer, so the shape stays in compass for any head.
 
 * `leap_fill` -- a leap (a 5th/6th/octave) answered by a stepwise run filling it back (BWV 775's cell):
-  an arch. The scale/hammer-head verb (adds the range a stepwise head lacks).
+  an arch. The scale/hammer-head operation (adds the range a stepwise head lacks).
 * `arpeggio` -- a broken tonic triad, chord tones stepping out then arching back at the octave
-  (F.arpeggio, chord tones 100%). The leap/triadic-head verb (develops the harmony it opened with).
+  (F.arpeggio, chord tones 100%). The leap/triadic-head operation (develops the harmony it opened with).
 """
 import random
 

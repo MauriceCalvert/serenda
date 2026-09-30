@@ -7,6 +7,11 @@ model of prelude_probe.md -- design doc retired at 6d27e2b8, Form excised at T10
 the periodic gait surface (M2), the harmonic ground (written for the excised
 variation Form; GROUND_DEGREES survives as the brief's default `ground:`), the
 imitative-model knob vocabularies, and the three-voice middle-voice anchor.
+Since 2026-09-29 it also holds the subject library's operator-ruled line bounds
+(LIBRARY_LINE_RESTRIKE_MAX, SEQUENCE_STATEMENTS_MAX), the spin operation names
+(SPIN_OPERATIONS, SPIN_RESTATEMENT_OPERATIONS) and the library's head selections
+(LIBRARY_HEAD_SELECTIONS), each with its D018/E007 record at the constant
+(subject_quality_first.md).
 """
 from fractions import Fraction
 
@@ -226,6 +231,64 @@ SUBJECT_RHYTHM_SOURCES: tuple[str, ...] = (SUBJECT_RHYTHM_INVENTIONS, SUBJECT_RH
 HEAD_RHYTHM_DISTINCTIVE: str = "distinctive"
 HEAD_RHYTHM_CORPUS: str = "corpus"
 HEAD_RHYTHM_POLICIES: tuple[str, ...] = (HEAD_RHYTHM_DISTINCTIVE, HEAD_RHYTHM_CORPUS)
+
+# The LIBRARY SWEEP's two operator-ruled LINE BOUNDS (rulings 2026-09-29; subject_quality_first.md P1).
+# Each is read by every site that enforces its ruling, so a refusal, a gate and the listener-fault
+# ledger (subject_generator.subject_faults) cannot disagree about what the listener named.
+#
+# LIBRARY_LINE_RESTRIKE_MAX -- R1: "No more than ONE repeated note (adjacent re-struck identical MIDI
+# pitch) in each of the subject, CS1 and CS2 -- in the LIBRARY SWEEP only." A re-strike is two adjacent
+# notes of one line at an equal pitch level AND an equal alteration (counterpoint.line_restrikes, the one
+# counter), so a same-letter chromatic step (G then G-sharp) is not one. SCOPE, in the ruling's words: the
+# swept library's subject and its two countersubjects. EXEMPT by the same words: the closed canons'
+# on-demand subject, an operator's imported subject and its countersubjects, and the compose-time
+# inversion counter-line. The operator's evidence: prize_C_42_09 / prize_Am_42_57 ("4 hammers").
+# D018: an operator-ruled BOUND on what a library line may be, never a musical decision taken from a
+# number -- nothing is drawn from it; a head of Bach's with one repeat is admitted up to it. E007: the
+# falsifiable half is the counter's must-reject fixtures (tests/counterpoint/line_restrikes_test.py) and
+# the ledger's `restruck` flag; that the number is a bound and not a decision is the review-gate, and
+# the ruling settles it.
+LIBRARY_LINE_RESTRIKE_MAX: int = 1
+# SEQUENCE_STATEMENTS_MAX -- Q3(a): no cell, the head's or a fresh one, is stated THREE times in
+# sequence. The operator of prize_C_82_00 (G A B | E F G | C D E, then E G): "a 3-note scale sequenced
+# by thirds". "In sequence" has ONE definition (theory.cell_sequence): consecutive blocks of one cell of
+# 2-4 intervals at one constant transposition, a block whose seam continues a stepwise run excluded, so
+# a plain scale is never a sequence of itself. D018: an operator-ruled BOUND, not a draw -- Bach does
+# state a cell a third time (the spin census measures how often); the ruling bounds that draw and the
+# composer decides nothing by the number. E007: the falsifiable half is the plain-run must-reject fixture
+# (tests/theory/cell_sequence_test.py) and the ledger's `sequenced_thrice` flag; bound-versus-decision is
+# the review-gate, settled by the ruling.
+SEQUENCE_STATEMENTS_MAX: int = 2
+
+# The SPIN OPERATIONS (R4, operator ruling 2026-09-29; subject_quality_first.md P4/P5): the authored moves a
+# library subject's spin is a chain of, under the ONE name the spin-census miner writes and the library
+# composer reads. run -- monotone steps; neigh -- a neighbour or a turn; arp -- a broken chord (triad or
+# seventh); leap_fill -- a leap answered by steps; osc -- a pedal under a stepping voice; seq -- the
+# head's motion cell restated; inv / retro -- that cell inverted / retrograded; seq_mod -- restated with
+# one interval changed; frag -- a sub-cell of it; seq_new -- a fresh authored cell stated in sequence.
+# The parser's unclassified remainder is a measurement, never an operation, so it has no name here.
+SPIN_OPERATIONS: tuple[str, ...] = (
+    "run", "neigh", "arp", "leap_fill", "osc", "seq", "inv", "retro", "seq_mod", "frag", "seq_new",
+)
+# The RESTATEMENT operations: the ones that state the HEAD's own cell again (whole, inverted, retrograded,
+# modified or in part), so the census measures whether each keeps its source's rhythm and the composer
+# offers each only when the head's motion cell can be restated.
+SPIN_RESTATEMENT_OPERATIONS: tuple[str, ...] = ("seq", "inv", "retro", "seq_mod", "frag")
+
+# WHICH of J.S. Bach's opening heads the LIBRARY draws (R2 + Q1, operator rulings 2026-09-29;
+# subject_quality_first.md P2/P3). The voice-faithful heads mine (tools/mine_subject_openings.py) labels
+# each head by how its subject part was chosen: `imitated` -- another part restates the part's 5-note
+# opening within 12 bars; `melody` -- no part does, so the highest part entering within a beat of the
+# first attack is taken (the dance, aria and chorale incipits); `one_part` -- a one-part movement's opening. Q1: the library draws ONLY from the
+# imitative and one-part openings; the melody rows stay in the mined table as labelled provenance and are
+# never drawn. The canons' head_source (data/counterpoint/subject_geometry.yaml) reads none of this.
+HEAD_IMITATED, HEAD_MELODY, HEAD_ONE_PART = "imitated", "melody", "one_part"
+HEAD_SELECTIONS: tuple[str, ...] = (HEAD_IMITATED, HEAD_MELODY, HEAD_ONE_PART)
+LIBRARY_HEAD_SELECTIONS: tuple[str, ...] = (HEAD_IMITATED, HEAD_ONE_PART)
+# The bucket a measured corpus note value falls in when no note-value class lies within the snap
+# tolerance (analysis.device.note_value_class). A mined head table keeps it, so its counts stay whole;
+# every head draw drops a rhythm that carries it.
+NOTE_VALUE_IRREGULAR: str = "irregular"
 
 # WHICH subject library a draw reads (operator ruling 2026-09-19). `committed` is the SWEPT DCP
 # library under data/counterpoint/subjects/ -- the seed-indexed pool every shipped genre draws.
