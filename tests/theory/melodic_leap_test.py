@@ -7,7 +7,8 @@ import pytest
 
 from counterpoint import gesture_legal
 from counterpoint.gesture_legal import FAULT_AUGMENTED_SECOND, legality_faults
-from theory.melodic_leap import CLEAN_LEAPS, FIFTH, FOURTH, OCTAVE, SEVENTH, SIXTH, THIRD, altered, clean
+from theory.melodic_leap import (
+    CLEAN_LEAPS, FIFTH, FOURTH, OCTAVE, SEVENTH, SIXTH, THIRD, altered, altered_by_letters, clean)
 
 # (diatonic steps, semitones) of every clean interval, rising.
 _CLEAN: tuple[tuple[int, int], ...] = (
@@ -74,3 +75,14 @@ def check_realised_lines_never_disagree_with_gesture_legal() -> None:
                           for a, b, ma, mb in zip(levels, levels[1:], midi, midi[1:]) if abs(b - a) == 1)
             faults = legality_faults(degrees, tuple(levels), durations, key, (4, 4))
             assert not stepped and FAULT_AUGMENTED_SECOND not in faults
+
+
+def check_a_leap_read_by_its_letters_is_altered_off_its_unaltered_sizes() -> None:
+    """MUST-REJECT: by letters mod 7 within an octave -- agreeing letters are a unison or an octave, unaltered
+    only at 0 and 12 semitones (an augmented unison, a diminished octave refused); the tritone refused both ways;
+    a perfect fifth, a minor third and a major seventh admitted (the entry seam law reads leaps this way)."""
+    assert not altered_by_letters(steps=0, semitones=12) and not altered_by_letters(steps=0, semitones=0)
+    assert altered_by_letters(steps=0, semitones=1) and altered_by_letters(steps=0, semitones=11)
+    assert altered_by_letters(steps=3, semitones=6) and altered_by_letters(steps=4, semitones=6)
+    assert not altered_by_letters(steps=4, semitones=7) and not altered_by_letters(steps=2, semitones=3)
+    assert not altered_by_letters(steps=6, semitones=11)

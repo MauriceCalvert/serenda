@@ -32,7 +32,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from checker.piece_checker_parallels import is_parallel_perfect_pair
+from common.constants import NOTE_LETTERS
 from theory.grid_harmony import degree_of_pc
+from theory.melodic_leap import altered_by_letters
 from theory.melodic_motion import SAME, STEP, size_name
 
 REPEAT: str = "repeat"
@@ -52,26 +54,21 @@ LAWFUL_MOVES: frozenset[str] = frozenset({STEP_MOVE, CONSONANT_LEAP, REPEAT, RES
 # `theory.melodic_motion` size names a consonant leap can take (its tritone, seventh and
 # beyond_octave are the dissonant ones).
 _CONSONANT_SIZES: frozenset[str] = frozenset({"third", "fourth", "fifth", "sixth", "octave"})
-_LETTERS: str = "CDEFGAB"
-# The semitones a PERFECT, MAJOR or MINOR interval of each generic size spans, unison to seventh
-# (index = letter steps); a leap outside its size's set is augmented or diminished.
-_UNALTERED_SEMITONES: tuple[frozenset[int], ...] = (
-    frozenset({0, 12}), frozenset({1, 2}), frozenset({3, 4}), frozenset({5}), frozenset({7}),
-    frozenset({8, 9}), frozenset({10, 11}))
 _AUGMENTED_SECOND_SEMITONES: int = 3
 
 
 def _letter(*, midi: int, key: str) -> int:
     """The pitch's letter index, C = 0 .. B = 6, read off *key*'s natural scale (sharp-only)."""
     degree: int = degree_of_pc(pc=midi % 12, key=key)  # lawcheck: L028 midi -> pitch class
-    return (_LETTERS.index(key[0]) + degree - 1) % 7  # lawcheck: L028 letter wrap -- identity
+    return (NOTE_LETTERS.index(key[0]) + degree - 1) % 7  # lawcheck: L028 letter wrap -- identity
 
 
 def _altered(*, last: int, first: int, key: str) -> bool:
-    """True when the leap is augmented or diminished by its letters in *key* (within an octave)."""
+    """True when the leap is augmented or diminished by its letters in *key* (within an octave; the one
+    interval-quality test, theory.melodic_leap)."""
     upper, lower = max(last, first), min(last, first)
     steps: int = (_letter(midi=upper, key=key) - _letter(midi=lower, key=key)) % 7  # lawcheck: L028 letter wrap -- identity
-    return upper - lower not in _UNALTERED_SEMITONES[steps]
+    return altered_by_letters(steps=steps, semitones=upper - lower)
 
 
 def join_move(*, last: int, first: int, second: int | None, key: str) -> str:

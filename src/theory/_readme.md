@@ -47,7 +47,9 @@ decisions are made here, only computations.
   semitones at once: `altered` (augmented or diminished: the semitones are none of the generic
   interval's unaltered sizes, or run against its direction; a compound interval judged as its simple
   one) and `clean` (a step or a CLEAN LEAP -- a third, perfect fourth, perfect fifth, sixth or octave --
-  never altered, never a seventh, never past the octave), plus the named generic intervals `SECOND` ..
+  never altered, never a seventh, never past the octave), `altered_by_letters` (the same test for a rising leap
+  within an octave read by its letters mod 7 -- how `counterpoint.entry_seam_law` reads a join, its own copy of
+  the table retired 2026-09-30), plus the named generic intervals `SECOND` ..
   `OCTAVE`. A listener-named bound (Bob: "figures restarted by a drop of a seventh"): the library's spin
   operations enter by a clean seam, and so do the close's lead and final; leaps INSIDE a figure are not held
   to it. `gesture_legal`'s own augmented-second refusal agrees with `altered` on every step (a within-run

@@ -576,9 +576,10 @@ Under ruling E1 the library passes ALL seven degrees, so a library subject may e
 chord (library path only; the canons keep the 2026-09-15 uniform chord-tone arrival).
 
 As committed: 508 subjects, 21 skipped (the 529 imitated openings; the first mine read 509 / 22 of
-531). Opening on degree 1 (255 subjects) the last note is degree 1 23.9%, 2 11.4%, 3 15.7%, 4 14.9%,
-5 19.6%, 6 9.4%, 7 5.1% — 40.8% end off the tonic triad; opening on degree 5 (134): 20.1 / 20.1 / 16.4
-/ 11.2 / 12.7 / 8.2 / 11.2%. Thirteen of the 508 (2.6%) have no lead: the "answer" enters right after
+531; re-mined 2026-09-30 on the WTC-II-keys corpus, the five re-keyed fugues moving four cells). Opening on
+degree 1 (256 subjects) the last note is degree 1 23.8%, 2 11.7%, 3 15.6%, 4 14.8%, 5 19.5%, 6 9.4%,
+7 5.1% — 41.0% end off the tonic triad; opening on degree 5 (136): 19.9 / 19.9 / 17.6 / 11.0 / 12.5 / 8.1
+/ 11.0%. Thirteen of the 508 (2.6%) have no lead: the "answer" enters right after
 the subject's first note (BWV 13, 202 twice, 245's '24.Aria', 352, 532's Prelude, 596, 972's Larghetto,
 988's variations 6 and 18, 1033's Adagio, 1046's Adagio, 1053's '3.Allegro'), mostly echoes or doublings
 the five-note imitation test takes for an answer; they sit in this grid with their first note as their

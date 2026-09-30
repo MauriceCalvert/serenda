@@ -1040,7 +1040,7 @@ refusal (§2.5, §4.2 step 4, §4.4); the canons keep both. Built: the DATA and 
 of `data/mined/_corpus/subject_spin.yaml` (`analysis.device.subject_endings_census`: each imitated subject's last
 note before the answer, read uncapped; 509 subjects, 22 skipped, as committed 508 / 21) and
 `counterpoint.subject_endings.ending_weights`. Of Bach's subjects opening on the tonic, 40.9% end off the tonic
-triad (40.8% as committed). Not built: the library close that draws it (addendum A5), so from the 2026-09-29
+triad (41.0% as committed on the WTC-II-keys corpus, 2026-09-30). Not built: the library close that draws it (addendum A5), so from the 2026-09-29
 re-sweep, not before, a composed library subject may end off the final chord. *(2026-09-30: built,
 `counterpoint.library_close`, reading a `close` section beside `endings` in the same table: Bach reaches his last
 note by step 63.0% of the time.)*

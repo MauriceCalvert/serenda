@@ -48,6 +48,16 @@ def altered(*, levels: int, semitones: int) -> bool:
     return moved - octaves * _OCTAVE_SEMITONES not in _UNALTERED[simple]
 
 
+def altered_by_letters(*, steps: int, semitones: int) -> bool:
+    """`altered` for a RISING leap within an octave read by its letters: *steps* the letter distance mod 7
+    (0..6), *semitones* its size (0..12). Letters that agree name an altered unison or octave, the octave
+    when it spans more than half of one, so only 0 and 12 semitones are unaltered there."""
+    assert 0 <= steps < OCTAVE and 0 <= semitones <= _OCTAVE_SEMITONES, (
+        f"a rising leap within an octave: {steps} letter steps (0..6), {semitones} semitones (0..12)")
+    octave: bool = steps == 0 and 2 * semitones > _OCTAVE_SEMITONES
+    return altered(levels=OCTAVE if octave else steps, semitones=semitones)
+
+
 def clean(*, levels: int, semitones: int) -> bool:
     """True when the interval is a step or a clean leap (a third, perfect fourth, perfect fifth, sixth or
     octave), unaltered: never a unison, a seventh, an augmented or diminished interval, or wider than an
