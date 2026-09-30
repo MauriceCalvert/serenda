@@ -4,7 +4,7 @@ deviation: 'the checker''s ruler CORE on the census clock, not check_piece: chec
   change metre (checker_bach_calibration.md, the K9d head note)'
 provenance:
   code:
-    head: ef728190963cc69d76fa4c37b3b3733ae13ce6f4
+    head: 25b3ab399b7ad854c9116967916647778e5f90a4
     import_closure_files: 103
     import_closure_scan_roots: [src, tools, data]
     dirty_draw_path_files: []
