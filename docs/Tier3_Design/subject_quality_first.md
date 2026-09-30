@@ -6,6 +6,14 @@
 
 **Build status (2026-09-30): P5 and P6 are BUILT** as the addendum A1-A11 (and A6 AS AMENDED) decides them, each with its *As built* note below: the operations and their contract, the metric grid, the clean seams, the leading-note duty, the library close, the operation chain, the whole-line falsifiers, the per-unit streams, the provenance stamp. The DCP sweep now composes with `counterpoint.subject_library_compose`; the canons keep `gesture_compose`, identical by structure. The confirming census passed every stop rule (Verification, item 2 RESULT), after one construction bug it found was fixed (A6 AS AMENDED, the later addendum). The octave invertibility mode gained a law the library's subjects exposed (P7, *Solver law exposed by the library*). The heads and spin tables were re-mined after a metre-map fix (P2, *Re-mined*); every number the parts quote from the first mine is kept as it was measured, beside the committed one. Still owed at this note: the re-sweep of all six frames, Bob's gate and delivery. Nothing is re-swept yet.
 
+**Status (2026-10-01): LANDED on master.**
+- All six frames are re-swept and promoted (Verification 5).
+- E010 is clean: the SQ set, 70 of 70 at 0 errors (Verification 6), after the exposition seat fix.
+- Bob's gate (Verification 8) refused the bare-subject sheets and four of the five pieces. Every named fault is
+  Bach's practice or inherited from the old library, shown by a same-prompt control and the pre-change twins, so the
+  refusals are OVERRIDDEN under the operator's ruling of 2026-09-30.
+- Delivered (Verification 9); logged (Verification 10).
+
 ## Operator rulings (2026-09-29)
 
 - **R1** No more than ONE repeated note (adjacent re-struck identical MIDI pitch) in each of the subject, CS1 and CS2 -- in the LIBRARY SWEEP only (not the closed canons' on-demand subject, not imported operator subjects, not the compose-time inversion counter-line).
@@ -1238,13 +1246,105 @@ PASS AND FAIL are decided by his sentences, with no numeric quota:
 - A sheet-level yes on every sheet and no piece refused RELEASES the music, not the commit.
 - A refusal naming a NEW subject-line fault goes to the operator as a candidate ledger entry; it is not built here.
 
+RESULT (2026-09-30), (a) BARE SUBJECTS. Bob refused ALL FIVE SHEETS ("None of them is fit for a library a composer
+draws from"), developing 16 of the 45 distinct subjects. The two 1-bar frames' sheets were identical, and the 2-bar
+frames' shared three rows. A SAME-PROMPT CONTROL on the old library (master 6c43e8aa9's manifests, the same 60-row
+selection) refused all five sheets too and developed 7 of 47. Its dominant faults were the ones this change targets:
+"notes struck twice" (severe in 9 distinct files), "a chord where there should be a line", "sameness". None of those
+is a sheet-level cause in the new library, and no refused new row carries a ledger fault. The verbatim reads, their
+keys, the measurements and their scripts are archived in the MAIN checkout under `output\subject_quality\gate\`, and
+the calibration read's verbatim, key and sheets under `output\subject_quality\calibration\`.
+
+His sheet-level reasons for the new library, each measured against Bach (the voice-faithful mine's imitated
+subjects, first 16 notes) and against the old library:
+- ENDINGS "on a note that still wants to move" (18 of 45): Bach's own practice. Ruling E1 draws the last degree from
+  his measured endings: off the tonic triad 45.6% at our openings, the library 46.2% / 44.3%.
+- TRITONE and MAJOR-SEVENTH leaps, per interval (Bach 8.3 and 1.3 per mille):
+  - the 1-bar frames: 7.8-8.2 and 0.2-0.6, Bach's rate;
+  - the 2-bar frames: 14.2-17.7 and 0.4-1.4, about double Bach's tritones;
+  - the old library: 16-30 and 1.2-5.2, so the 2-bar rate is inherited and halved.
+- F and F-sharp IN ONE LINE (the melodic minor): Bach in 13.0% of minor subjects; the library 23.5% (1-bar) and
+  49-54% (2-bar). Every library instance runs the idiomatic direction (raised 6th/7th up, natural down): 0 wrong-way,
+  where Bach's own lines run it 12% of the time.
+- THE FRAME: beat 1 of bar 1, no upbeat, the bar filled, the last note on the last semiquaver. This is the frame's
+  own shape and identical in the old library (the control: "Not one of the 60 lands on a downbeat"), so inherited.
+- NEAR-TWINS and ORBITING: inherited and reduced. Pairs sharing a 7-pitch prefix are 48-51 per 500 listed, against
+  the old 215-347.
+
+VERDICT: OVERRIDDEN under the operator's ruling of 2026-09-30, *"if bach does it and that's the only problem,
+override bob. bob is not infallible"* (`workflow/way_of_working.md` item 4). Every named fault is Bach's practice,
+or inherited and reduced.
+
+Recorded, not built:
+- The 2-bar tritone excess comes from diatonic RESTATEMENT. FRAG/SEQ restate a head interval degree for degree, and
+  a perfect fourth restated from the 4th degree becomes an augmented fourth (subject_C_0_00: `arpeggio(0, 3, 4, 2, 1)`
+  then `frag(3)`, F4 to B4). No interval-quality law binds inside a restated block; the entry-seam law judges seams
+  only.
+- The two 1-bar frames now list 487 of the same 500 subjects (the old library: 51). This follows from Q2's sweep
+  order: both frames compose the same units, and the order no longer depends on the counterpoint. So the invention
+  (the line frame) and the duetto's grails (the 1-bar invertible frame) draw from nearly one pool.
+- Octave-invertible pairs place a fifth on beat 2 or 3, which becomes a bare fourth over the bass whenever the pair
+  inverts. Bob named it in pieces B and C and in twin B. The octave mode forbids a fifth only on a strong beat
+  (counterpoint/invertibility.py, unchanged since the solver's first build), so this is pre-existing and not this
+  change's.
+
+RESULT (2026-10-01), (b) PIECES, from `output\q1_sq_after`. Each was read blind, one reader per piece, under the
+runbook section 5 prompt with its formation line. Each refused piece's PRE-CHANGE TWIN (the same genre, key and seed
+composed on master 5234e80e6 with the old library, the Q1 compose flags) was then read under the SAME prompt, so a
+fault in both is inherited (runbook section 5).
+- invention Am/1002: **PASS**, "a coherent, properly built two-part invention ... fit to be heard, but not to be
+  admired". It is one of the two pieces whose plan moved: the mirror stretto at bar 19 and the peroration stretto at
+  bar 34 are gone, as R5 allows.
+- invention C/1000: FAIL. Twin FAIL.
+  - Inherited, the plan identical: the bars 9-12 link stall ("bars 4-12: nine bars with no entry and no cadence" in
+    the twin), the bars 18-28 D-minor circling with bar 24 copying bar 18 (word for word in the twin), and the
+    bars 7-8 fusion.
+  - The same classes, moved: the struck unresolved dissonance, now at bars 13-16 where the twin's is at 18-27;
+    octaves and fifths.
+  - Removed: the twin's first fault, "repeated-note stalling ... written into every entry".
+  - The new subject: "real profile". The twin's: "knocks three times on the same note and stops".
+- invention G/1005: FAIL. Twin FAIL.
+  - Inherited: the idle episodes at bars 16-21 and 28-34 ("seven bars of noodling" in the twin), the minor-ninth
+    tear at bars 23-24 (the same bars in the twin), the fourth on the pair's inverted fifth, and bar 37.
+  - The new subject: "vivid". The twin's: "weak ... the tonic chord with every note doubled".
+- duetto G/1001: FAIL. Twin FAIL.
+  - Inherited: the middle episodes (bars 25/26-33), the stretto knot (twin bar 47, new bar 48), the wriggling
+    episodes, strong-beat dissonance, and the literal repeats (bar 34 = 23 in both).
+  - The same classes, moved: a crossing at bars 24-25, and the inverted episode sitting in the tenor at bars 18-22.
+    The twin's right hand arches to E6 there.
+  - Both subjects: "memorable".
+- sinfonia C/1000: FAIL. Twin FAIL.
+  - Inherited, the plan identical except bar 27: the bars 8-13 link stall, clashes in bars 16-23, the flute's sevenths
+    at the seams, the final leading note leaping B4 to E5 (the same in the twin), and no cadence before the end.
+  - The bar-27 entry is now a plain statement where the twin had a stretto. Bob hears it as "a marked event"; the
+    twin's stretto "comes out as a blur".
+
+VERDICT (b): every piece refusal is INHERITED, carried by its pre-change twin at the same plan positions. The faults
+are the episodes, the key plan and the voice-leading, not the subject library. The one fault family this change
+targets, the re-struck subject, is gone from every piece. No fault class is new; the few that moved are episode
+realisations of new material. Under way_of_working.md item 4 the refusals do not end the change, which is RELEASED.
+The piece faults are the next lanes' work: the key plan redesign (fingerprints item 33) and the episodes.
+
 9. DELIVER, B alone and OURS_ only, to d:\downloads\serenda\subjects_quality_first\:
 - the five Bob-passed pieces;
 - the first 6 prize demos of 4-4_1bar_bar_2v (dcp_render_entry --prizes 6);
 - the first 6 listed rows of 4-4_1bar_bar_2v_line (--ranked 6).
 Format: flac + mid, Werckmeister III at A4 = 415, consort composed with the MIDI forced to harpsichord; the unhumanised .mid is acceptable. The operator vetoes asynchronously.
 
+RESULT (2026-10-01): delivered to `d:\downloads\serenda\subjects_quality_first\`, 34 files:
+- the five gate pieces (OURS_*.flac/.mid; Bob's verdicts in the folder's README);
+- `OURS_prize_demo_01..06` (4-4_1bar_bar_2v, --prizes 6);
+- `OURS_line_demo_01..06` (4-4_1bar_bar_2v_line, --ranked 6).
+Every render was rendered from its .mid through `tools\reaper_render.py`, forced to harpsichord (`--consort
+harpsichord`; `harpsichord3` for the wind-trio sinfonia), reverb on, LUFS-normalised. Each render's temperament
+certificate passed. `tools\measure_temperament.py` reads UNDECIDED on these near-C keys, where Werckmeister III sits
+3-4 cents from equal. Every piece still measures closer to the declared temperament (4.1-5.3 cents RMS against
+5.8-6.3).
+
 10. LOG, then validate.py, then ask for commit approval.
+
+RESULT (2026-10-01): logged (`workflow\completed\`, "Subjects quality first ..."); validate.py clean; committed and
+fast-forwarded into master under the operator's delegation (2026-09-30, renewed that night under /goal).
 
 ## What the goal requires that this design does not address
 

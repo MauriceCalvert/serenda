@@ -223,6 +223,9 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    audition — fix and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
    that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.
    Do not wait on the operator, and do not park a finding on him for a verification listen.
+   **Bach precedent overrides Bob** (2026-09-30: *"if bach does it and that's the only problem,
+   override bob. bob is not infallible"*): a refusal whose only faults Bach writes, shown from the
+   corpus, does not end the change (`workflow/way_of_working.md` item 4).
    **Except where Bob cannot take the measurement** — he reads NOTES, so timbre, mix balance and
    felt tempo are outside him. Build those to the measurement, deliver the render to
    `d:\downloads\serenda\` anyway, and carry on; he vetoes asynchronously.

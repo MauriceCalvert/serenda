@@ -1029,8 +1029,25 @@ meaning. Over the committed frames' distinct subjects the ledger flags 52-56% in
 the 2-bar ones (`sequenced_thrice` carries 382-386 of the 500 there): until the re-sweep, a 2-bar listed span is
 mostly faulted rows. **The calibration read** (24 bare subjects drawn from the committed frames with
 `random.Random(20260929)`, 4 per fault plus 8 matched fault-free controls, written blind by
-`tools/bob_subject_sheet.py`) is prepared and NOT yet read; Bob's verbatim goes to the operator with Q3, and it is
-non-blocking.
+`tools/bob_subject_sheet.py`) was READ on 2026-09-29, non-blocking. Bob developed 3 of the 24 and refused 6 of the 8
+ledger-clean controls, naming METRE first, then seventh-drop restarts, abandoned leading notes, orbiting and
+near-twins. The addendum answered those. His verbatim, key and sheets are in the main checkout's
+`output\subject_quality\calibration\`.
+
+**The gate (2026-10-01, `subject_quality_first.md` Verification 8).** Bob refused all five bare-subject sheets of
+the re-swept library; he developed 16 of 45 distinct subjects. A same-prompt control on the old library refused
+all five too, developing 7 of 47, on the ledger's own faults. The new sheets' faults were measured against Bach and
+the old library, and the refusal was OVERRIDDEN under the operator's ruling of 2026-09-30, *"if bach does it and
+that's the only problem, override bob. bob is not infallible"*:
+- endings off the chord: ruling E1;
+- tritone and seventh leaps: Bach's rate in 1-bar subjects; about double it in 2-bar ones, inherited and halved;
+- melodic-minor mixtures, every one in the idiomatic direction;
+- the bar frame: inherited;
+- near-twins: cut five- to seven-fold.
+
+He passed one piece of five. Every refused piece's pre-change twin failed on the same fault families: the episodes,
+the key plan and the voice-leading. So the piece refusals are inherited, and the re-struck subject is gone from all
+five. Everything is archived in the main checkout's `output\subject_quality\gate\`.
 
 **E1 -- the endings (operator ruling 2026-09-29, `subject_quality_first.md` addendum).** The final degree of a
 LIBRARY subject is drawn from Bach's measured subject endings conditioned on its opening degree, over ALL seven

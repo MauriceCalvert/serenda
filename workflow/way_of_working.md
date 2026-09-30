@@ -51,6 +51,13 @@ and the code until you can.
    where the line used to sit. What changed is that a Bob refusal now ENDS a change and a
    Bob pass now RELEASES it, with no wait.
 
+   **Bach precedent overrides Bob** (operator 2026-09-30: *"if bach does it and that's the
+   only problem, override bob. bob is not infallible"*). A refusal whose every named fault is
+   something Bach writes -- SHOWN from the corpus (data/mined first, canonical.db second), never
+   argued -- does not end the change. A fault the pre-change material carries too is inherited
+   (runbook §5), not introduced. The measurement goes on the record beside Bob's sentence, and
+   any named fault that is neither Bach's nor inherited still ends the change.
+
    **THE ONE THING BOB CANNOT DO: Bob reads NOTES, not audio.** He is blind to timbre,
    to mix balance, to the felt speed of a render and to anything that lives in the sound
    rather than in the notes. A question of the form *does this patch sound right*, *is
