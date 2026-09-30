@@ -225,7 +225,8 @@ twice with the same seed and diffing `(onset,pitch,duration,voice)` (E008: same-
 `plan_register_trajectory` went at `d4b59a4b` (2026-08-22). Moved: `_figuration_spans` →
 `planner/figuration_span_plan.py:39` (`figuration_spans`); `build_frame` → `register/melody_skeleton.py:99`;
 `key_pos_midi`/`voice_base_pos` → `register/skeleton.py:159/200`; `spell_and_emit` → `emission/emit.py:27`;
-`_seam_bass_position` → `gait/gait_bass.py:117`; `plan_harmonic_grid` lost `tonicise_key_seams` (§2.3). Of the
+`_seam_bass_position` → `gait/gait_bass.py:117` (deleted there at the N-voice parts core's K11, 2026-09-29: its only
+callers were the gait's dead development span); `plan_harmonic_grid` lost `tonicise_key_seams` (§2.3). Of the
 new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_accompaniment` live in `src/surface/`;
 `arioso_renderer.py` and `periodic_arioso.py` were deleted with D3.)
 

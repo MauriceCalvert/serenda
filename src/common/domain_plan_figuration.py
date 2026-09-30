@@ -26,10 +26,12 @@ class FigurationSpec:
     start_bar:    int                # 1-based
     bars:         int                # bars covered
     from_key:     str                # local key the span sounds in (constant across the span)
-    lead_voice:   int                # the figuring (upper) voice; the other supports the bass. On a
-                                     # spun-path span it is the UPPER voice, pinned to 0 whichever line
-                                     # leads -- the annotation's whole-piece Thematic layer sits there --
-                                     # and the running figure's voice is `texture.runner` (S1.0 C21)
+    lead_voice:   int                # the upper voice, pinned to 0 (the running figure's voice is
+                                     # `texture.runner`, S1.0 C21). Read only by register.melody_skeleton
+                                     # (the dormant surface package) since the parts core's K11, when
+                                     # the gait began reading its melody part from the formation
+                                     # (gait.gait_parts); the field and its literals are deleted at K12
+                                     # with that module (nvoice_parts.md S10.6 item 132)
     progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
                                      # through-composed harmony; len == bars)
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece

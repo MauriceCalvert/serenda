@@ -129,21 +129,7 @@ SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
 # indices, the role wave, the `_FigureShape` record, FIGURATION_FIGURE_SHAPES + its variant count
 # and import-time guard -- was EXCISED at T10 with the budget figure engine it fed
 # (figuration_arpeggio*). The VM's chord-derived ladder (register.chord_ladder_pos, #0294) replaced
-# it. The bass-voicing constants below survive: figuration_walk_line (the deferred dances' shared
-# voice-leading helper) still reads them.
-
-# prelude_full.md S2: the bass is a voice-led LINE, not a re-rooted root. Per
-# bar the bass takes the chord ROOT or its 3RD (these diatonic offsets above
-# the chord root), in any octave, nearest the previous bass note, so it steps
-# instead of leaping with the harmony (the alternating root/first-inversion
-# sequence bass). The 5th-in-bass (a 6-4 chord) is excluded -- it is an
-# unstable, special-function sonority, not a free passing bass. The root is
-# preferred by FIGURATION_BASS_ROOT_BIAS so the harmony keeps its foundation
-# and only inverts to avoid a leap. The figure's closing tone is re-chosen as
-# the lowest chord tone IMPERFECT above whatever bass results, so the
-# imperfect-endpoint parallel invariant holds for an inverted bass too.
-FIGURATION_BASS_INVERSION_OFFSETS: tuple[int, ...] = (0, 2)
-FIGURATION_BASS_ROOT_BIAS: int = 3
+# it.
 
 # VALID_FIGURE_FAMILIES and FIGURE_FAMILY_DEFAULT were EXCISED at T10: the figuration Form is
 # dissolved (axes.md S5), so a genre no longer selects a whole-piece figure family. The
@@ -259,11 +245,6 @@ SUBJECT_LIBRARIES: tuple[str, ...] = (SUBJECT_LIBRARY_COMMITTED, SUBJECT_LIBRARY
 # half note does not). Amended L010.
 FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 
-# The DANCE bass's register target (MIDI; ~E3): the gait seats the periodic Form's bass root nearest it (gait_span,
-# gait_bass, the dormant drone and melody skeleton). The spun Forms' seat targets -- this value among them -- are Form
-# data since the parts core's K4 (data/seat_targets/, nvoice_parts.md S3.3); the dance's move to its gait data at
-# K11 (rows S54-S57).
-FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
 # number read at EVERY layer that decides the pitch (#0264): the walk DP refuses a seat that
@@ -345,12 +326,14 @@ ROOT_PIN_WINDOW_RULES: frozenset[str] = frozenset(
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)
 # ---------------------------------------------------------------------------
-# The dance surface: a singable MELODY (upper voice) over a light supporting
-# bass (lower voice), in place of the figure-over-bass. The melody is a
-# motif-rhythm walk arching across each phrase; the bass reuses the figuration
-# walk machinery at a calmer note budget. All deterministic (A005); the motif
-# rhythm is COMPUTED from the partition engine, not predefined (#0073 lesson).
-GAIT_MELODY_TARGET_MIDI: int = 67        # ~G4 -- the tune sings above the bass
+# The dance surface: a singable MELODY, the formation's first part, over a light
+# supporting BASS, its foundation (gait.gait_parts), in place of the figure-over-bass.
+# The melody is a motif-rhythm walk arching across each phrase; the bass is laid by
+# gait_bass._gait_bass_line, with gait_walk_line._walk_parallel as its parallel guard.
+# All deterministic (A005); the motif rhythm is COMPUTED from the partition engine, not
+# predefined (#0073 lesson). The two parts' seat targets are Form data
+# (data/seat_targets/gait_2v.yaml, named by gait.gait_parts.SEAT_TARGETS; the parts core's K11).
+
 # The phrase arch -- the melody's per-bar anchor chord tone climbs above its
 # register base to a peak near the phrase middle, then falls to the cadence (a
 # tune rises and returns, it does not wander). Seed-driven melodic variety (M2
@@ -380,12 +363,6 @@ GAIT_RHYTHM_PLANS: tuple[tuple[int, ...], ...] = (
     (0, 1, 0, 0),   # ABAA  -- a contrasting second bar, then the motif settles
 )
 GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster than 1/8
-# Melody-core rhythmic DENSITY (notes per bar) drawn per piece, so two seeds differ
-# sparse-vs-busy (a flowing legato minuet vs a running one) -- a real surface
-# difference, not 3-vs-4. The core uses its own WIDER cell-count range than the
-# legacy gait (which keeps GAIT_MOTIF_COUNT_RANGE so the OFF corpus is unchanged);
-# the drawn density picks cells with that note count.
-GAIT_MELODY_CORE_COUNT_RANGE: tuple[int, int] = (2, 6)
 # The motif: the recurring rhythmic cell that makes the melody a tune (one cell
 # per piece, restated every statement bar; a cadence bar lengthens its close).
 # A count window, not a fixed pattern -- the cell is chosen from the engine.

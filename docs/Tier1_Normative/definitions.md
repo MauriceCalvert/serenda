@@ -894,14 +894,20 @@ Selectors* above) and states the principal lift: the semitones a principal sits 
 upper line over a runner below. `register.span_frame.seat_target` reads it part by part: for the figure register
 trajectory (the runner's target, its home) and for `planner.texture_plan`, which stamps each seat's target on the
 planned texture (`SeatRole.target`) that the register DP's walk home (the principal's) and the pedal render (both)
-read. A part no selector names (an inner part) is refused until the home windows derive its target (T1).
+read; and for the periodic gait's part resolver, `gait.gait_parts`, which seats the melody (the formation's first
+part) and the bass (its foundation) at theirs (K11). A part no selector names (an inner part) is refused until the
+home windows derive its target (T1).
 
 | Value | Targets | `principal_lift` | Named by | Status |
 |---|---|---|---|---|
 | `ear_approved_2v` | `first_in_order` 64, `foundation` 52 | 12 | all three presets above; the chromatic probe's authored plan (`realizer.realize_authored`) | [live] (ear-approved; D018 debt at N=2) |
+| `gait_2v` | `first_in_order` 67, `foundation` 52 | 0 | `gait.gait_parts.SEAT_TARGETS`, a module constant of the gait's part resolver, its one reader (the periodic Form has no texture preset) | [live] (ear-approved dance values; D018 debt at N=2) |
 
-The dances' 67 / 52 (`GAIT_MELODY_TARGET_MIDI`, `FIGURATION_LOWER_TARGET_MIDI`) are the gait's constants until
-K11 moves them to its data.
+`gait_2v` is the dances' 67 / 52, moved at the parts core's K11 from the constants `GAIT_MELODY_TARGET_MIDI` /
+`FIGURATION_LOWER_TARGET_MIDI` (deleted), every value unchanged. Its lift is 0 because the gait seats no principal
+above a runner; keyed by selector, it resolves on any formation a dance is given. The constants' only other reader,
+`register.melody_skeleton.build_frame`'s per-bar default, was replaced at K11 by an assert: a span carries a register
+and a bass target for every bar.
 
 Read today: `clock.law` (the resolver and each Form check it), `devices` (the resolver checks it against the
 Form's device table, `brief_resolver_texture`), `owners` (the owner planner; the arch

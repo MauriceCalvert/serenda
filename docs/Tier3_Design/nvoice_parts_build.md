@@ -314,8 +314,41 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **W tests:** the weave's tests (`weave_*_test.py`); the rest pass's targets by part.
 
 ### K11 The periodic Form by part, restated (the dances, shelved)
-- **Gate:** no compose. The five machinery tests (`tests/{gait,periodic,render_outputs,tempo_term,assembly}_test.py`),
-  the witness inside them.
+- **K11 decided before building (design S10.6 items 132-139; site map `wf_396dcec7-065`, 4 mappers + a critic):**
+  one parts resolver, `gait/gait_parts.gait_parts(scoring) -> (melody, bass)`: the formation's first part and its
+  foundation, each with its instrument and its seat from `data/seat_targets/gait_2v.yaml` (owner selectors
+  `first_in_order: 67`, `foundation: 52`, `principal_lift: 0`), named by `gait.gait_parts.SEAT_TARGETS`, the
+  resolver's module constant (its one reader); the gait and the drone read the resolver. `GAIT_MELODY_TARGET_MIDI`
+  and `FIGURATION_LOWER_TARGET_MIDI` deleted (with the readerless `GAIT_MELODY_CORE_COUNT_RANGE`); their only other
+  reader, `melody_skeleton`'s per-bar default, is REPLACED BY THE RULED ASSERT (every bar carries a register and a
+  bass target; `planner_authority_specs.md` S17 item 5), with a must-reject fixture. A25 restated: the refusal
+  stays unconditional (the gait's interval frame). Dead code deleted: A34's branches and their constants, the
+  development frame and span, `_seam_bass_position` (A3's gait half discharged). The `FigurationSpec.lead_voice`
+  FIELD moves to K12: the gait is not its last reader (`melody_skeleton` is). The `tools/allgenres.py` shelf hole
+  fixed: it composed the shelved dances; it now skips and reports them.
+- **Gate:** no dance is composed. The five machinery tests
+  (`tests/{gait,periodic,render_outputs,tempo_term,assembly}_test.py`), the witness inside them (three of them,
+  `gait`, `periodic` and `render_outputs`, execute K11 code): the `# K11-WITNESS` sites are
+  `composition_model/periodic.render_model_body` (after its one `gait_parts` call: the bass part, the two seats,
+  `pair_class == shared`), `render_gait` (the melody part == `spec.lead_voice`) and the bass search (the
+  first-beat target); `gait_parts` carries none. `gait_parts`' own tests use a duo_2 consort and a formation built
+  past the loader with `tests/formed_scoring.with_foundation` (keyboard_3_rh, the foundation moved to part 1),
+  with its must-reject fixtures (no formation; the first part the foundation). The surface tests run the
+  skeleton's new assert, its accept path and its must-reject. PLUS one Q1 read (all sets, performed pass) with
+  the plan mirror and the chromatic probe beside it, predicted identical, because K11 edits
+  `common/constants_figuration` and the `common.constants` facade, `melody_skeleton` (a module every compose
+  imports) and a docstring in the closed `canon/canon_bass.py`.
+- **K11 as built (2026-09-30):** as decided (items 132-139). Spec reviewed adversarially before any code
+  (`wf_0e131042-813`: 17 material findings stood, folded -- the witnesses moved out of `gait_parts`, whose own tests
+  would have tripped them; the skeleton's default became the ruled assert; the past-the-loader fixture built with
+  `with_foundation`; the name grep word-bounded); built by three parallel writers on disjoint files and an
+  integrator (`wf_195a06a0-729`); the built diff reviewed (`wf_f618c559-61a`: two doc sentences fixed). Master moved
+  twice during the stage (`1f2bd51e9`, `de4eef35e`): the tree was patch-rebased each time and the baselines re-taken.
+  Witness: 0 firings over the five machinery tests (62 passed: the 2 deleted seam checks) and the new tests. Q1 62
+  items identical on `1f2bd51e9` (witnessed, and after the strip) and on `de4eef35e` (1636 files, exit lines
+  identical); the plan mirror and the chromatic probe identical; pyflakes 0 new; the deleted-name grep empty;
+  lawcheck clean; targeted tests green. `_emit_gait_bars` 16 -> 14 parameters. **K11 is complete. Next: W** (the
+  weave by part).
 
 ### K12 Close-out
 - **Tests:** the lint over `src/` with an empty allow-list; the swap test and its must-reject fixture (a literal
@@ -323,6 +356,15 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   vocabulary on `constants_rank`), and their tests. The dormant surface package and the unused `instrumentation:`
   key path go with their brief fields; the prediction DECLARES the `.brief` diffs (every `.brief` loses
   `surface: null`; the consort-less genres' lose `instrumentation: null`).
+- **From K11 (design S10.6 items 132, 138):** the `FigurationSpec.lead_voice` FIELD and all its literals are
+  deleted here with `register/melody_skeleton` (its last reader, in the surface package): every writer is edited
+  (`figuration_span_plan`, `prelude_arch`, `device_schedule_device_isa`, `solo_line_walk_grid`,
+  `chromatic/panel_render`, `dto_builders`, the closed canons' `canon_spans` / `canon_engine_model`, and about 38
+  test literals in 22 files), byte-inert by analysis and proved by K12's all-sets Q1 (a CN move a hard stop)
+  and the chromatic probe. The rank-API deletion also converts the three shared rank reads K11 leaves on the
+  periodic path (`cadence/cadence_render_pipeline.py`'s template-close layout, `annotation/build_header.py`'s
+  score lines, `checker/pair_scope.PairScope.names` on the scoring-free path): K12's grep, not K11, proves none
+  is left.
 
 ### M1 · M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter

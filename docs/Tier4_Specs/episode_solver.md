@@ -772,8 +772,8 @@ previous-beat verticals merge at `state`, and an unpriced twin can be discarded 
 is seen -- the same class of approximation as the 500-state beam. `solve_episode_pair` passes
 `end` as the earlier of the two voices' last note ends, read off the grids' own durations.
 `_find_path` (the single-voice path) is NOT priced: in episodes its pairwise
-block never runs, and elsewhere (the canon's free bass, the dances' development bass) pricing it
-awaits the operator's word.
+block never runs, and elsewhere (the canon's free bass, its one production caller since the dances'
+dead development bass was deleted at the N-voice parts core's K11) pricing it awaits the operator's word.
 
 ### 5.12 Chord Tone Cost
 

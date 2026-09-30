@@ -2,16 +2,12 @@
 
 The device_schedule prelude hands the running figure between the hands (the `D.trade` carrier
 swap), so some spans run the figure LOW under a slow line above. These tests pin what must hold
-whichever voice leads, and ship the fixture the generalised walk guard must reject:
+whichever voice leads:
 
   (a) NO VOICE-CROSSING -- voice 0 stays strictly above voice 1 at every accompanied
       figuration bar, whichever register holds the figure (L004);
   (b) PARALLEL-CLEAN -- the composed prelude logs zero hard faults, parallel perfects
-      included, whichever voice leads (D013);
-
-plus a unit fixture that would FAIL if the walking-line guard missed a lead-SWAPPED parallel --
-the walk sitting ABOVE the figure (the bass-led case), where the pre-#0072 guard only ever
-reasoned about a walk below the figure.
+      included, whichever voice leads (D013).
 
 Until 2026-09-15 this file was `figuration_trading_test.py` and composed with the brief knob
 `figure_trading: true` (#0072). That knob had been inert since the figuration Form was excised
@@ -23,10 +19,8 @@ device schedule under the knob's name and held only because of what these seeds 
 
 from fractions import Fraction
 
-from checker.piece_checker import is_parallel_perfect_pair
 from common.constants_texture import OWNER_CAUSE_SOLO
 from driver import compose
-from gait.gait_walk_line import _first_legal_bass
 from register.span_frame import texture_of
 
 
@@ -147,64 +141,3 @@ def check_prelude_is_parallel_clean_whichever_voice_leads() -> None:
             f"seed {seed}: prelude has hard faults: "
             f"{[(f.kind, f.detail) for f in errors]}"
         )
-
-
-# ---------------------------------------------------------------------------
-# Falsifiable unit fixture: the generalised walk guard refuses a lead-SWAPPED
-# parallel (the walk ABOVE the figure -- the bass-led case the pre-#0072 guard
-# never reasoned about). A guard that still assumed 'walk below figure' would
-# accept this candidate; the generalised one must reject it.
-# ---------------------------------------------------------------------------
-
-
-def check_first_legal_bass_refuses_a_walk_above_figure_parallel() -> None:
-    """`_first_legal_bass` must refuse a walk-line candidate that forms a
-    parallel perfect with the figure even when the walk sits ABOVE the figure
-    (the bass-led register role, finding #0072).
-
-    Setup: the figure (lower voice) rises G3(55) -> A3(57); the walk's previous
-    note is D4(62), a fifth above G3. A walk candidate E4(64) is a fifth above
-    A3 and rises the same step -- a PARALLEL fifth. A second candidate F4(65) is a
-    sixth above A3 (imperfect) and forms no parallel. The identity-mapped
-    pos_midi makes positions = MIDI.
-
-    Falsifiable control: the parallel candidate IS a genuine parallel by the
-    authority (so the test is not vacuous), and the function returns the CLEAN
-    alternative instead -- proving the generalised guard fires for a walk above
-    the figure, not only below it."""
-    def pos_midi(p: int) -> int:
-        return p
-
-    prev_fig: int = 55   # figure G3
-    this_fig: int = 57   # figure A3 (the figure rose a step)
-    prev_walk: int = 62  # the walk's previous note, D4 -- a fifth above G3
-
-    parallel_cand: int = 64   # E4: a fifth above A3, same-direction step -> parallel
-    clean_cand: int = 65      # F4: a sixth above A3 -> imperfect, no parallel
-
-    # Sanity: the rejected candidate really is a parallel perfect by the
-    # authority, and the clean one is not -- so the guard has something to catch.
-    assert is_parallel_perfect_pair(
-        a1=prev_fig, b1=prev_walk, a2=this_fig, b2=parallel_cand,
-    ), "the fixture's 'parallel' candidate is not actually a parallel perfect"
-    assert not is_parallel_perfect_pair(
-        a1=prev_fig, b1=prev_walk, a2=this_fig, b2=clean_cand,
-    ), "the fixture's 'clean' candidate is itself a parallel perfect"
-
-    # The walk sits ABOVE the figure (bass-led): its window is everything above
-    # the figure's top (this_fig). Offer the parallel candidate FIRST.
-    chosen = _first_legal_bass(
-        cands=[parallel_cand, clean_cand],
-        prev_m=prev_walk, pf=prev_fig, tf=this_fig, last=False,
-        close_midi=this_fig,
-        walk_low_midi=this_fig + 1,          # strictly above the figure
-        walk_high_midi=this_fig + 30,        # within the spacing ceiling
-        inst_low=29, inst_high=89,
-        allow_repeat=False, pos_midi=pos_midi,
-    )
-    assert chosen == clean_cand, (
-        f"_first_legal_bass returned {chosen}, but the parallel candidate "
-        f"{parallel_cand} (a fifth above the figure) must be refused even when "
-        f"the walk is ABOVE the figure -- the generalised guard missed a "
-        f"lead-swapped parallel (#0072)"
-    )

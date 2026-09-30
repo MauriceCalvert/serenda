@@ -1,6 +1,11 @@
 """The gait span renderer: a singable melody over a light, consonant bass, in
 triple time. The public ``render_gait`` and its private per-bar sub-steps.
 
+The melody is the formation's first part and the bass its foundation, each
+handed in as a ``GaitPart`` (``gait.gait_parts``: the part, its instrument and
+its seat target, resolved once per piece; nvoice_parts.md S10.6 item 135) -- the
+render reads no rank and no scoring.
+
 Extracted from ``gait_renderer`` (M008 size split): the orchestration is broken
 into the harmonic-frame pass, the melodic-anchor pass, and the emit pass (the
 melody walked bar by bar, each bar's strong-beat bass slots collected, then the
@@ -13,21 +18,14 @@ import logging
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import (
-    FIGURATION_LOWER_TARGET_MIDI,
-    GAIT_MELODY_TARGET_MIDI,
-    GAIT_PEAK_STEPS_CHOICES,
-)
+from common.constants import GAIT_PEAK_STEPS_CHOICES
 from common.domain import (
     FigurationSpec,
     GaitVariant,
     HarmonicGrid,
     HarmonicSlot,
-    Instrument,
     Note,
-    Scoring,
 )
-from common import voice_layout
 from emission.emit import spell_and_emit
 from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
 from gait.gait_bass import GaitBassBeat, _gait_bass_line
@@ -38,6 +36,7 @@ from gait.gait_melody_walk import (
     _nearest_chord_tone,
     _walk_melody_pitches,
 )
+from gait.gait_parts import GaitPart
 from gait.gait_rhythm import _phrase_rhythm, _strong_beat_offsets
 from theory.grid_harmony import slot_at
 from theory.metre import is_pulse_onset
@@ -58,7 +57,7 @@ _DRONE_SCALE_DEGREE: int = 1
 
 def _bar_harmonic_frame(
     bars: list[int], bar_length: Fraction, harmonic_grid: HarmonicGrid,
-    mel_inst, bass_inst,
+    melody: GaitPart, bass: GaitPart,
 ) -> tuple[list[PosMidi], list[int], list[int]]:
     """Per-bar harmonic frame: each bar is diatonic to ITS grid slot's local key,
     NOT the span's nominal from_key. A cadence's dominant prep re-keys the span's
@@ -66,9 +65,10 @@ def _bar_harmonic_frame(
     melody and bass must follow the grid there, or they sound the span key's
     degree where the grid wants the tonicised key's (e.g. F-natural under a
     tonicised G dominant, flagged unwarranted_chromatic). D013/D008: the grid is
-    the harmonic authority and the generator honours it at source. Returns
-    (pos->midi per bar, melody register base per bar, bass register base per
-    bar)."""
+    the harmonic authority and the generator honours it at source. Each part's
+    register base is seated nearest its part's seat target inside its
+    instrument's compass (``GaitPart``, item 135). Returns (pos->midi per bar,
+    melody register base per bar, bass register base per bar)."""
     bar_pm: list[PosMidi] = []
     mel_base: list[int] = []
     bass_base: list[int] = []
@@ -79,13 +79,13 @@ def _bar_harmonic_frame(
         bar_pm.append(key_pos_midi(key=local_key))
         mel_base.append(voice_base_pos(
             slot=slot, frame_key=local_key,
-            target_midi=GAIT_MELODY_TARGET_MIDI, max_offset=_MELODY_MAX_OFFSET,
-            inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
+            target_midi=melody.seat_midi, max_offset=_MELODY_MAX_OFFSET,
+            inst_low=melody.instrument.sounding_low, inst_high=melody.instrument.sounding_high,
         ))
         bass_base.append(voice_base_pos(
             slot=slot, frame_key=local_key,
-            target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
-            inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+            target_midi=bass.seat_midi, max_offset=0,
+            inst_low=bass.instrument.sounding_low, inst_high=bass.instrument.sounding_high,
         ))
     return bar_pm, mel_base, bass_base
 
@@ -118,7 +118,7 @@ def _bass_beats(
     strong_offsets: list[Fraction],
     mel_bar: list[tuple[Fraction, Fraction, int, int]],
     mel_events: list[tuple[Fraction, Fraction, int, int]],
-    bass_base_pos: int, bass_inst: Instrument, pos_midi: PosMidi,
+    bass_base_pos: int, bass: GaitPart, pos_midi: PosMidi,
 ) -> list[GaitBassBeat]:
     """One bar's strong-beat bass slots: a chord tone on each strong beat, held to
     the next strong beat, consonant below the melody there and parallel-clean. The
@@ -135,7 +135,10 @@ def _bass_beats(
     beat): it is a structural arrival (the checker's `grid.slots[0].start`) and must
     plant the chord ROOT, not an imperfect inversion (finding 0315). The seam-
     imperfect force is a dodge against a parallel into a PRECEDING stamp, and the
-    piece opening has none -- so there it yields to `require_root`."""
+    piece opening has none -- so there it yields to `require_root`.
+
+    Every slot carries the *bass* part's compass and its seat target (the line's
+    search target where no previous bass sounds; item 135)."""
     bass_onsets: list[Fraction] = [bar_start + o for o in strong_offsets]
     beats: list[GaitBassBeat] = []
     for j, onset in enumerate(bass_onsets):
@@ -155,8 +158,8 @@ def _bass_beats(
         beats.append(GaitBassBeat(
             onset=onset, duration=end - onset,
             prev_mel_midi=_mel_pitch_just_before(mel_events=mel_events, when=onset),
-            mel_midi=mel_now, bass_base_pos=bass_base_pos,
-            inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+            mel_midi=mel_now, bass_base_pos=bass_base_pos, target_midi=bass.seat_midi,
+            inst_low=bass.instrument.sounding_low, inst_high=bass.instrument.sounding_high,
             seam_mel_midi=seam_mel, pos_midi=pos_midi,
             require_root=bar_start == 0 and j == 0,
         ))
@@ -189,7 +192,7 @@ def _emit_gait_bars(
     phrase: list[list[Fraction]], bar_pm: list[PosMidi],
     mel_base: list[int], bass_base: list[int],
     anchor_pos: list[int], anchor_midi: list[int],
-    mel_voice: int, bass_voice: int, mel_inst, bass_inst,
+    melody: GaitPart, bass: GaitPart,
     strong_offsets: list[Fraction], drone_pitch: int | None = None,
 ) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
     """Emit every bar's melody and bass into the raw (onset, dur, midi, degree)
@@ -198,9 +201,9 @@ def _emit_gait_bars(
     as ONE preference-first legal line over every slot (``_bass_entries``, finding
     0362), so no bar's bass strands the next. When *drone_pitch* is given the bass
     is a fixed re-struck home-tonic pedal instead (see _bass_entries). Returns the
-    raw per-voice dict."""
+    raw per-voice dict, keyed by the *melody* and *bass* parts (item 135)."""
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
-        mel_voice: [], bass_voice: [],
+        melody.part: [], bass.part: [],
     }
     beats: list[GaitBassBeat] = []
     for i, bar in enumerate(bars):
@@ -220,37 +223,38 @@ def _emit_gait_bars(
         mel_positions: list[int] = _walk_melody_pitches(
             onsets=onsets, is_strong=is_strong, anchor_pos=anchor_pos[i],
             next_anchor_midi=next_anchor_m, chord_base_pos=mel_base[i],
-            inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
+            inst_low=melody.instrument.sounding_low, inst_high=melody.instrument.sounding_high,
             pos_midi=pos_midi,
         )
         for onset, dur, mp in zip(onsets, durs, mel_positions):
-            raw[mel_voice].append((onset, dur, pos_midi(mp), (mp % 7) + 1))
-        mel_bar: list[tuple[Fraction, Fraction, int, int]] = raw[mel_voice][-len(durs):]
+            raw[melody.part].append((onset, dur, pos_midi(mp), (mp % 7) + 1))
+        mel_bar: list[tuple[Fraction, Fraction, int, int]] = raw[melody.part][-len(durs):]
         beats.extend(_bass_beats(
             i=i, n=n, bar_start=bar_start, bar_end=bar_end,
             strong_offsets=strong_offsets, mel_bar=mel_bar,
-            mel_events=raw[mel_voice], bass_base_pos=bass_base[i],
-            bass_inst=bass_inst, pos_midi=pos_midi,
+            mel_events=raw[melody.part], bass_base_pos=bass_base[i],
+            bass=bass, pos_midi=pos_midi,
         ))
-    raw[bass_voice].extend(_bass_entries(beats=beats, drone_pitch=drone_pitch))
+    raw[bass.part].extend(_bass_entries(beats=beats, drone_pitch=drone_pitch))
     return raw
 
 
 def render_gait(
     spec: FigurationSpec,
-    scoring: Scoring,
+    melody: GaitPart,
+    bass: GaitPart,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one gait span (a phrase run of non-cadence bars) to Notes: a
-    singable melody over a light, consonant bass. See the ``gait_renderer``
-    module docstring."""
-    mel_voice: int = spec.lead_voice
-    bass_voice: int = voice_layout.from_scoring(scoring=scoring).bass
-    mel_inst = scoring.assignments[mel_voice]
-    bass_inst = scoring.assignments[bass_voice]
+    singable melody over a light, consonant bass. *melody* is the formation's
+    first part and *bass* its foundation, resolved once per piece by
+    ``gait.gait_parts.gait_parts`` and handed in (nvoice_parts.md S10.6 item 135):
+    their part indices key the voices, their instruments give the compasses and
+    their seat targets the register bases. See the ``gait_renderer`` module
+    docstring."""
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None, (
         "render_gait needs a GaitVariant on the spec; the periodic model draws "
@@ -270,7 +274,7 @@ def render_gait(
     )
     bar_pm, mel_base, bass_base = _bar_harmonic_frame(
         bars=bars, bar_length=bar_length, harmonic_grid=harmonic_grid,
-        mel_inst=mel_inst, bass_inst=bass_inst,
+        melody=melody, bass=bass,
     )
     anchor_pos, anchor_midi = _melodic_anchors(
         n=n, mel_base=mel_base, bar_pm=bar_pm, variant=variant,
@@ -279,13 +283,12 @@ def render_gait(
         bars=bars, n=n, bar_length=bar_length, metre=metre, phrase=phrase,
         bar_pm=bar_pm, mel_base=mel_base, bass_base=bass_base,
         anchor_pos=anchor_pos, anchor_midi=anchor_midi,
-        mel_voice=mel_voice, bass_voice=bass_voice,
-        mel_inst=mel_inst, bass_inst=bass_inst, strong_offsets=strong_offsets,
+        melody=melody, bass=bass, strong_offsets=strong_offsets,
         drone_pitch=spec.drone_pitch,
     )
     tracer.trace_decision(
         f"L2g Gait bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: melody (v{mel_voice}) over light bass (v{bass_voice}) "
+        f"{spec.from_key}: melody (v{melody.part}) over light bass (v{bass.part}) "
         f"[variant motif={variant.motif_rank} cad={variant.cadence_rank} "
         f"peak={variant.peak_fraction}@{variant.peak_steps}]"
     )

@@ -44,6 +44,13 @@
 > its `top_voice`, which no production code read, was deleted -- the octaves, the emit path) read that pair, `EpisodeSpec.pair_other` and the formation (`partner_side`,
 > `foundation()`), not the layout (nvoice_parts.md S10.6 items 122, 127, 129). Identical while the loader
 > keeps the foundation last. Steps 13-16 are the record.
+> **The periodic gait reads the FORMATION (K11 of the parts core).** `gait.gait_parts` resolves the gait's two
+> parts once per piece -- the melody `Formation.first_in_order()` (the periodic Form plans no owner), the bass
+> `Formation.foundation()`, each seated at its target in `data/seat_targets/gait_2v.yaml` -- and `render_model_body`
+> hands them to `render_gait`; the drone (`_drone_pitch`) reads the bass part through the same pure call, so step 9's `periodic.py` and step 10's `gait_span` read neither `spec.lead_voice`
+> nor `layout.bass`. Step 10's `dev_span` had had no caller since D3 and was deleted; `melody_skeleton` keeps its
+> `spec.lead_voice` and `layout.bass` reads until K12 deletes it with the dormant surface package (nvoice_parts.md S10.6 items 132-137). Steps 9-10
+> are the record.
 
 **Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE

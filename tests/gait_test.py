@@ -6,25 +6,33 @@ from fractions import Fraction
 
 import pytest
 
+from common.constants_texture import OWNER_SELECTOR_FOUNDATION
+from common.seat_targets_load import load_seat_target_table
 from driver import compose
+from gait.gait_parts import SEAT_TARGETS
 from gait.gait_renderer import (
     GaitBassBeat,
     _attacks_all_strong_beats,
     _gait_bass_candidates,
     _gait_bass_line,
     _gait_motif,
-    _seam_bass_position,
     _strong_beat_offsets,
 )
 from register.skeleton import key_pos_midi
 
+# The gait bass's SEAT target (concert MIDI): the foundation's entry in the gait's shipped seat-target file, read
+# by owner selector and never restated here (nvoice_parts.md S10.6 items 134-135; the K4 tests' precedent). It is
+# every fixture beat's `target_midi`, the first beat's search target when no previous bass sounds.
+_FOUNDATION_SEAT: int = dict(load_seat_target_table(name=SEAT_TARGETS).targets)[OWNER_SELECTOR_FOUNDATION]
+
 
 def _beat(**over: object) -> GaitBassBeat:
     """A gait bass slot fixture, on the identity pos->midi frame unless *over*
-    names another; *over* replaces any field."""
+    names another, its search target the foundation's shipped seat; *over*
+    replaces any field."""
     fields: dict[str, object] = dict(
         onset=Fraction(0), duration=Fraction(1, 2), prev_mel_midi=None, mel_midi=60,
-        bass_base_pos=60, inst_low=40, inst_high=80, seam_mel_midi=None,
+        bass_base_pos=60, target_midi=_FOUNDATION_SEAT, inst_low=40, inst_high=80, seam_mel_midi=None,
         pos_midi=lambda pos: pos, require_root=False,
     )
     fields.update(over)
@@ -225,28 +233,6 @@ def check_gait_bass_raises_when_no_consonant_tone_fits() -> None:
         )])
 
 
-def check_seam_bass_raises_when_only_perfect_tone_fits() -> None:
-    """The only chord tone below the seam melody is a perfect octave (root-only
-    chord, one octave down). The former code returned it (a parallel-perfect
-    hazard into the cadence); the fix hard-stops. Falsifiable: a surviving
-    fallback would return position 0."""
-    with pytest.raises(AssertionError):
-        _seam_bass_position(
-            mel_pos=7, chord_degrees=frozenset({1}),  # only degree 1 -> only p=0, an octave
-            near=0, pl_low=0, pl_high=7,
-        )
-
-
-def check_seam_bass_returns_the_imperfect_tone_when_one_fits() -> None:
-    """The positive case: with a full triad an imperfect chord tone (a sixth)
-    sits below the seam melody and is returned, no raise."""
-    got: int = _seam_bass_position(
-        mel_pos=7, chord_degrees=frozenset({1, 3, 5}),
-        near=2, pl_low=0, pl_high=7,
-    )
-    assert got == 2 and (7 - got) % 7 == 5  # a sixth below the melody
-
-
 # --- Structural-opening rooting (finding 0315): the piece's first sonority must
 # plant the ROOT, not an imperfect inversion. `require_root` narrows the opening
 # bass to the root and raises rather than seating a third/fifth. ---
@@ -254,8 +240,9 @@ def check_seam_bass_returns_the_imperfect_tone_when_one_fits() -> None:
 def check_opening_bass_requires_the_root() -> None:
     """require_root narrows the opening bass to the chord ROOT (offset 0). Here
     two consonant roots sit below the melody (positions 44, 51); the nearest to
-    the bass target (52) is returned, and it is a root (offset 0 from the chord
-    base). Falsifiable: a third/fifth (non-zero offset) would fail the check."""
+    the bass's seat target (`_FOUNDATION_SEAT`, the shipped foundation seat) is
+    returned, and it is a root (offset 0 from the chord base). Falsifiable: a
+    third/fifth (non-zero offset) would fail the check."""
     got: int = _gait_bass_line(beats=[_beat(
         mel_midi=71, bass_base_pos=65, inst_low=40, inst_high=80, require_root=True,
     )])[0]
@@ -263,6 +250,23 @@ def check_opening_bass_requires_the_root() -> None:
         f"the opening bass must be the chord root; got position {got} "
         f"(offset {(got - 65) % 7} from the chord base)"
     )
+
+
+def check_the_first_bass_is_seated_nearest_the_beats_own_target() -> None:
+    """The bass search reads its first-beat target off the BEAT (`GaitBassBeat.target_midi`: the bass part's seat
+    from the gait's seat-target file, nvoice_parts.md S10.6 item 135), not a constant. The two consonant roots of
+    the fixture above sit below the melody (positions 44, 51 under 71): the shipped seat takes the one nearest it,
+    and a target an octave lower takes the other. Falsifiable: a search that ignored `target_midi` returns the same
+    root for both."""
+    roots: tuple[int, int] = (44, 51)
+    slot: dict[str, object] = dict(mel_midi=71, bass_base_pos=65, inst_low=40, inst_high=80, require_root=True)
+    wants: list[int] = []
+    for target in (_FOUNDATION_SEAT, _FOUNDATION_SEAT - 12):
+        got: int = _gait_bass_line(beats=[_beat(**slot, target_midi=target)])[0]
+        want: int = min(roots, key=lambda p: abs(p - target))
+        assert got == want, f"target {target}: the first bass must be the root nearest it, {want}; got {got}"
+        wants.append(want)
+    assert wants[0] != wants[1], "the fixture must put the two targets nearest DIFFERENT roots, or it proves nothing"
 
 
 def check_opening_bass_raises_when_only_a_non_root_tone_fits() -> None:

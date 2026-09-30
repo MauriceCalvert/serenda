@@ -1,13 +1,14 @@
-"""A Form's SEAT TARGETS (docs/Tier3_Design/nvoice_parts.md S3.3; the parts core's K4): the shipped file, the
+"""A Form's SEAT TARGETS (docs/Tier3_Design/nvoice_parts.md S3.3; the parts core's K4): the two shipped files, the
 loader's MUST-REJECT fixtures, the table resolved on the formations (`SeatTargetTable.on`), and the piece-level
 readers (`piece_seat_targets`, `planner.texture_preset_load.texture_seat_targets`, the test builder
 `a_seat_targets`).
 
-The shipped file's numbers are pinned as written: K4 restated the ear-approved 64 / 52 and the 12 lift as data and
-moved no value, so a doctored file is caught here before it moves a note. Every loader refusal runs on a synthetic
-file written into pytest's tmp dir, the loader pointed at it by monkeypatching its `_DIR` anchor and emptying its
-`_CACHE`; each fixture breaks exactly ONE rule of an otherwise valid file (E007) and is matched on the refusal's
-message, so a different assert firing cannot pass the check.
+The shipped files' numbers are pinned as written: K4 restated the spun Forms' ear-approved 64 / 52 and the 12 lift
+as data, and K11 the periodic gait's 67 / 52 with no lift (`gait_2v`, named by `gait.gait_parts.SEAT_TARGETS`;
+S10.6 item 134), each moving no value, so a doctored file is caught here before it moves a note. Every loader
+refusal runs on a synthetic file written into pytest's tmp dir, the loader pointed at it by monkeypatching its `_DIR`
+anchor and emptying its `_CACHE`; each fixture breaks exactly ONE rule of an otherwise valid file (E007) and is
+matched on the refusal's message, so a different assert firing cannot pass the check.
 """
 import re
 from collections.abc import Callable
@@ -23,6 +24,7 @@ from common.formation_load import load_formation
 from common.seat_targets_load import load_seat_target_table, piece_seat_targets
 from common.testing.dto_builders import a_scoring, a_seat_targets
 from common.testing.scoring_builders import a_keyboard_scoring
+from gait.gait_parts import SEAT_TARGETS
 from planner import texture_preset_load
 from planner.texture_preset_load import load_texture_preset, texture_seat_targets
 
@@ -34,7 +36,7 @@ _TEXTURES: list[str] = sorted(p.stem for p in texture_preset_load._TEXTURES_DIR.
 
 
 def _file(*, name: str = _NAME) -> dict:
-    """A valid seat-target file, its values distinct from the shipped file's so a read of the wrong file fails."""
+    """A valid seat-target file, its values distinct from the shipped files' so a read of the wrong file fails."""
     return {"schema": "seat_targets", "name": name, "targets": {"first_in_order": 70, "foundation": 45},
             "principal_lift": 7, "provenance": "a synthetic fixture"}
 
@@ -62,6 +64,14 @@ def check_the_shipped_file_states_the_ear_approved_targets_and_lift() -> None:
     table: SeatTargetTable = load_seat_target_table(name=_SHIPPED)
     assert (table.name, dict(table.targets), table.principal_lift) == (
         _SHIPPED, {"first_in_order": 64, "foundation": 52}, 12)
+    assert table.provenance
+
+
+def check_the_gait_s_shipped_file_states_its_dance_targets_and_no_lift() -> None:
+    """The file the gait names (`gait.gait_parts.SEAT_TARGETS`): the melody above the bass, no principal lift."""
+    table: SeatTargetTable = load_seat_target_table(name=SEAT_TARGETS)
+    assert (table.name, dict(table.targets), table.principal_lift) == (
+        "gait_2v", {"first_in_order": 67, "foundation": 52}, 0)
     assert table.provenance
 
 

@@ -14,10 +14,6 @@ frame is built ONCE here and shared with the fill stage so neither recomputes it
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import (
-    FIGURATION_LOWER_TARGET_MIDI,
-    GAIT_MELODY_TARGET_MIDI,
-)
 from common.domain import (
     FigurationSpec,
     GaitVariant,
@@ -96,7 +92,10 @@ def build_frame(
     contour) -- NOT a per-bar argmin to a fixed centre. The seat reserves the head's
     reach so the realised line is born in the hard compass (the single-exit assert
     is the net); the bass twin follows the same global contour in its own band so
-    the texture moves together."""
+    the texture moves together. A span without a per-bar register AND bass target
+    for every bar it covers is refused, as ``register.span_frame.fig_register_target``
+    has refused since the parts core's K4: the ruled L021 cure (planner_authority_specs
+    S17 item 5; nvoice_parts.md S10.6 item 133), no silent 67 / 52 default."""
     mel_voice: int = spec.lead_voice
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[voice_layout.from_scoring(scoring=scoring).bass]
@@ -111,6 +110,11 @@ def build_frame(
     mel_floor: int = mel_inst.sounding_low + 2 * down_reserve
     mel_targets: tuple[int, ...] = variant.register_targets if variant is not None else ()
     bass_targets: tuple[int, ...] = variant.bass_targets if variant is not None else ()
+    assert spec.start_bar - 1 + spec.bars <= min(len(mel_targets), len(bass_targets)), (
+        f"the span at bar {spec.start_bar} carries {len(mel_targets)} register / {len(bass_targets)} "
+        f"bass targets for bars up to {spec.start_bar - 1 + spec.bars}: the planner must stamp "
+        f"GaitVariant.register_targets and bass_targets over the whole piece (L021; "
+        f"planner_authority_specs S17 item 5)")
     local_keys: list[str] = []
     mel_base: list[int] = []
     bass_base: list[int] = []
@@ -120,8 +124,8 @@ def build_frame(
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
         lk: str = slot.local_key
         local_keys.append(lk)
-        mel_t: int = mel_targets[abs_bar] if abs_bar < len(mel_targets) else GAIT_MELODY_TARGET_MIDI
-        bass_t: int = bass_targets[abs_bar] if abs_bar < len(bass_targets) else FIGURATION_LOWER_TARGET_MIDI
+        mel_t: int = mel_targets[abs_bar]
+        bass_t: int = bass_targets[abs_bar]
         mel_base.append(voice_base_pos(
             slot=slot, frame_key=lk, target_midi=mel_t,
             max_offset=up_reserve,

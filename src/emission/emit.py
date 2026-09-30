@@ -1,7 +1,7 @@
 """The shared spell-and-emit tail (#0088 Wave 1, A007).
 
 The two-voice renderers that build a pre-spelling accumulator -- the periodic
-gait's ``gait.gait_span`` and ``gait.gait_dev_span``, and the VM's
+gait's ``gait.gait_span`` and the VM's
 ``realizer.realize_emit.emit_span`` -- each hold the same intermediate form: a
 per-voice list of ``(onset, duration, natural_midi, degree)`` tuples,
 pre-spelling. They then finish identically: sort each voice by onset, run the

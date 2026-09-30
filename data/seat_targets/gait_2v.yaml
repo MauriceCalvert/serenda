@@ -1,0 +1,18 @@
+# Seat targets (docs/Tier3_Design/nvoice_parts.md S3.3; loader src/common/seat_targets_load.py): the root-anchor SEAT
+# target (concert MIDI) each part's chord root is seated nearest, per owner SELECTOR over the piece's formation (the
+# parts core's K4, S10.6 item 45), and the lift a principal takes above its runner. The periodic gait names this file
+# (`gait.gait_parts.SEAT_TARGETS`, read by gait/gait_parts.py); one statement of the numbers (L017).
+schema: seat_targets
+name: gait_2v
+targets:
+  # The dance melody's seat: the formation's first part, the tune that sings above the bass; ~G4.
+  first_in_order: 67
+  # The dance bass's seat: the formation's foundation, the light supporting bass below the tune; ~E3.
+  foundation: 52
+# No lift: the gait seats no principal above a runner (`seat_target` is always called with `above_runner=False`),
+# so no lift applies.
+principal_lift: 0
+provenance: >-
+  Ear-approved dance values (the minuet's gait, M2 Probe 2b); D018 debt at N=2. Restated at the parts core's K11 from
+  constants_figuration's GAIT_MELODY_TARGET_MIDI / FIGURATION_LOWER_TARGET_MIDI (67 / 52, read by rank), every value
+  unchanged; keyed by owner selector so it resolves on any formation a dance is given (design S10.6 items 45, 134).

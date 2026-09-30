@@ -4,9 +4,17 @@ S6.2 mandates a hand-built fixture fed STRAIGHT to each primitive, asserting its
 without the CP-SAT pipeline -- the discipline the arioso build skipped. The render test drives the
 four seeded primitives only THROUGH render_surface; these exercise each ALONE (register frame ->
 rhythm -> deployment -> accompaniment -> voicing), asserting each stage's own construction contract.
+
+The register frame's MUST-REJECT (nvoice_parts.md S10.6 item 133; the parts core's K11): a span whose variant is
+short of a per-bar register or bass target is refused through the same entry, never seated on a silent default.
 """
+import re
+from dataclasses import replace
 from fractions import Fraction
 
+import pytest
+
+from common.domain import FigurationSpec
 from register.skeleton import key_pos_midi
 from surface.arioso_voicing import candidate_voicings
 from theory.gestures import GestureSeed
@@ -123,3 +131,32 @@ def check_bass_line_seats_one_consonant_bass_per_strong_beat() -> None:
     bass_mids = [m for _o, _d, m, _g in lower[1]]
     lead_mids = [m for _o, _d, m, _g in lead]
     assert max(bass_mids) < max(lead_mids), "the bass line stays below the melody register"
+
+
+# ---- the register frame refuses a span short of a per-bar target (register.melody_skeleton.build_frame; the ruled
+# L021 cure, planner_authority_specs.md S17 item 5, design S10.6 item 133): every bar carries a register and a bass
+# target, as register.span_frame.fig_register_target has required since K4 -- no silent melody or bass default.
+
+def _short_of_targets(*, register_count: int, bass_count: int) -> FigurationSpec:
+    """The siciliano span of the harnesses above, its variant's per-bar targets cut to the first *register_count* /
+    *bass_count* entries; nothing else changed, so each fixture breaks exactly one rule (E007)."""
+    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+    v = spec.gait_variant
+    assert v is not None and len(v.register_targets) == len(v.bass_targets) == _BARS, (
+        "fixture: the melody-led span carries a register and a bass target for every bar")
+    return replace(spec, gait_variant=replace(v, register_targets=v.register_targets[:register_count],
+                                              bass_targets=v.bass_targets[:bass_count]))
+
+
+@pytest.mark.parametrize("register_count, bass_count", [(0, _BARS), (_BARS, _BARS - 1)],
+                         ids=["no_register_targets", "bass_targets_a_bar_short"])
+def check_a_span_short_of_a_per_bar_target_is_refused(register_count: int, bass_count: int) -> None:
+    """MUST-REJECT: no register targets at all, and bass targets one bar short, are each refused by the frame the
+    positive harnesses build (a silent per-bar default would seat both and raise nothing)."""
+    with pytest.raises(AssertionError, match=re.escape("must stamp GaitVariant.register_targets")) as refused:
+        keyboard_4voice(
+            spec=_short_of_targets(register_count=register_count, bass_count=bass_count),
+            scoring=harpsichord4_scoring(), bar_length=SICILIANO_BL, metre=SICILIANO_METRE,
+            harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL),
+        )
+    assert f"carries {register_count} register / {bass_count} bass targets" in str(refused.value), str(refused.value)

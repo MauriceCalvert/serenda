@@ -6,7 +6,9 @@
 > `derivation_pool/_scheduler/_regions.py`) were test-only and were deleted; every reference to them
 > below is the record. At K5 the rank role binding `SpanRoles` was retired: a spun span's roles are its
 > planned texture (`SpanTexture`: runner, principal and the side between them, `nvoice_parts.md` S10.6
-> items 54 and 57).
+> items 54 and 57). At K11 the gait's development frame and span (`gait_dev_frame.py`, `gait_dev_span.py`, §4.1's
+> `gait_renderer_dev_span.py`), which had had no caller since D3, and `gait_walk_line`'s walking-line generator
+> (`_walk_parallel` stays) were deleted (items 51, 137).
 
 **Status: COMPLETE (2026-08-14) — the VM is the one engine; `src/figuration/` is gone.** Operator ruling
 2026-08-07: *"build vm and excise figuration"*, finished 2026-08-14 under the ruling *"migrate the

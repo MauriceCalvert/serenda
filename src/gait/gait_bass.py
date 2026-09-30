@@ -1,6 +1,5 @@
 """The gait bass placement: a light, consonant, parallel-clean chord tone below
-the melody on every strong beat, laid as ONE line over the span, and the
-seam-imperfect bass position for the development span.
+the melody on every strong beat, laid as ONE line over the span.
 
 Extracted verbatim from ``gait_renderer`` (M008 size split). The bass supports;
 it does not chatter: a chord tone on each strong beat, consonant under the melody
@@ -15,7 +14,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
-    FIGURATION_LOWER_TARGET_MIDI,
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
@@ -43,7 +41,10 @@ class GaitBassBeat:
     bar end). *prev_mel_midi* is the melody sounding just before *onset* (None
     when nothing precedes it), *mel_midi* the melody at *onset*. *bass_base_pos*
     is the bar's chord-root base position in *pos_midi*'s frame (the bar's local
-    key); *inst_low*/*inst_high* the bass instrument's sounding compass.
+    key); *target_midi* the bass part's SEAT target (concert MIDI), from the
+    gait's seat-target file (``gait.gait_parts``, nvoice_parts.md S10.6 item 135):
+    the first beat's search target when no previous bass sounds;
+    *inst_low*/*inst_high* the bass instrument's sounding compass.
     *seam_mel_midi* names the melody pitch sounding at a span seam against this
     held bass (None off the seam), and *require_root* marks the piece's FIRST
     sonority (finding 0315)."""
@@ -53,6 +54,7 @@ class GaitBassBeat:
     prev_mel_midi: int | None
     mel_midi: int
     bass_base_pos: int
+    target_midi: int
     inst_low: int
     inst_high: int
     seam_mel_midi: int | None
@@ -67,7 +69,18 @@ def _gait_bass_candidates(
     (root/3rd/5th, any octave) sounding below the melody, CONSONANT under it (no
     fourth/tritone/second), within the instrument, forming no parallel perfect
     with the melody's move from the previous bass (D013). Preference: the root,
-    then the nearest to the previous bass (stepwise), then an imperfect interval.
+    then the nearest to the previous bass (the bass part's seat target,
+    *beat.target_midi*, when none sounds yet; stepwise), then an imperfect
+    interval.
+
+    The bass sounds BELOW the melody (``m >= beat.mel_midi`` refused, and its
+    seam twin ``m >= beat.seam_mel_midi``), UNCONDITIONALLY: this is the gait's
+    INTERVAL FRAME, not only L004's order within one player. Every vertical of
+    the search is ``(melody - bass) % 12`` -- the consonance test, the seam's
+    imperfect-consonant test, the perfect-class rank -- which is right only when
+    the bass is below, and ``>=`` also refuses the unison. A gait on distinct
+    bodies would need that frame oriented by ``partner_side``; no stage owns it
+    while the dances are shelved (nvoice_parts.md S10.6 item 136, A25).
 
     At a span seam *beat.seam_mel_midi* names the melody pitch that SOUNDS at the
     seam against this (sustained) bass -- the span's first melody note at its
@@ -83,7 +96,7 @@ def _gait_bass_candidates(
     the bass (piece_checker_harmony.check_rooted_arrivals, finding 0315). An empty
     list means no legal bass follows *prev_pos* here; the line search decides
     what that means for the span."""
-    target: int = prev_bass_midi if prev_bass_midi is not None else FIGURATION_LOWER_TARGET_MIDI
+    target: int = prev_bass_midi if prev_bass_midi is not None else beat.target_midi
     legal: list[tuple[int, int, int]] = []  # (pos, midi, chord offset)
     for o in _BASS_CHORD_OFFSETS:
         if beat.require_root and o != 0:
@@ -189,31 +202,3 @@ def _gait_bass_line(*, beats: list[GaitBassBeat]) -> list[int]:
             p for p in _line_candidates(beats=beats, k=k, prev_pos=prev_pos) if p in can_finish[k + 1]
         ))
     return line
-
-
-def _seam_bass_position(
-    *, mel_pos: int, chord_degrees: frozenset[int],
-    near: int, pl_low: int, pl_high: int,
-) -> int:
-    """A chord-tone bass position (in the absolute diatonic-position frame)
-    below *mel_pos*, IMPERFECT under it (a third or sixth, not a fifth/octave),
-    nearest *near*. The span's opening and closing verticals are pinned here so
-    neither can complete a parallel perfect into the abutting cadence stamp --
-    the solver cannot see the next span, so the seam is forced imperfect at
-    source, exactly as the gait bass does. No fallback (L021, D008/D010): if no
-    imperfect chord tone fits below the melody, this raises rather than degrading
-    to a perfect or non-chord-tone seam bass -- the #0278 hard-stop, surfacing the
-    register/planner problem instead of deferring the fault to the checker."""
-    imperfect: list[int] = [
-        p for p in range(pl_low, pl_high + 1)
-        if p < mel_pos
-        and ((p % 7) + 1) in chord_degrees  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
-        and (mel_pos - p) % 7 in (2, 5)  # lawcheck: L028 diatonic wrap of a vertical interval, an identity not a clock
-    ]
-    assert imperfect, (
-        f"no imperfect chord-tone bass (a third or sixth) fits below seam melody position "
-        f"{mel_pos} in [{pl_low}, {pl_high}] for chord {sorted(chord_degrees)} -- widen the "
-        f"register or revisit the melody; never degrade to a perfect or non-chord-tone seam "
-        f"bass (L021, fallback is a sin)"
-    )
-    return min(imperfect, key=lambda p: abs(p - near))

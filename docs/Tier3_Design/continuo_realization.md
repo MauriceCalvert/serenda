@@ -163,7 +163,8 @@ field.
    the §4 voicer, **hard-vetoing at source** with `find_pair_parallels` against BOTH the `lead` and
    the just-made bass — because `render_surface` only WARNS on residual parallels
    (`surface_render.py:80`), it never rejects; prevention is the producer's job (as
-   `figuration_walk_line._first_legal_bass` already does).
+   `figuration_walk_line._first_legal_bass` already does) [2026-09-29: the walking line's `_first_legal_bass`
+   did so until the N-voice parts core's K11 deleted it; it had no production caller].
 3. **A genre YAML `surface:` block** naming `register: continuo`, `accompaniment: continuo_realize`,
    `deployment: voice_led_cantabile` (the singing soprano), plus `rhythm`/`voicing`. Selecting the
    texture is a data edit (A003); no new brief field, no `bass_idiom` edit, no `periodic.py` branch.

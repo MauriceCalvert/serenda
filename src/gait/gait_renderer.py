@@ -1,7 +1,9 @@
 """The periodic gait surface -- the minuet's tune + accompaniment (M2 Probe 2b).
 
-A singable MELODY (upper voice) over a light supporting bass (lower voice),
-in triple time, replacing the prelude's figure-over-bass. This is what turns
+A singable MELODY over a light supporting BASS, in triple time, replacing the
+prelude's figure-over-bass. The melody is the formation's first part and the
+bass its foundation, each with its instrument and seat target, resolved once per
+piece by ``gait.gait_parts`` (nvoice_parts.md S10.6 item 135). This is what turns
 a binary form into a minuet: Probe 1 proved the form alone does not read as a
 genre (periodic_probe.md, design doc retired at 6d27e2b8), so the genre's identity is built here, on the
 surface.
@@ -39,20 +41,6 @@ from gait.gait_bass import (
     _CONSONANT_ABOVE_BASS,
     _gait_bass_candidates,
     _gait_bass_line,
-    _seam_bass_position,
-)
-from gait.gait_dev_frame import (
-    _DEV_MAX_DESCENT,
-    _DEV_MIN_DESCENT,
-    _dev_anchors,
-    _dev_harmonic_frame,
-)
-from gait.gait_dev_span import (
-    _DEV_BASS_PL_HIGH,
-    _DEV_BASS_PL_LOW,
-    _dev_melody_walk,
-    _dev_solve_bass,
-    render_gait_development,
 )
 from gait.gait_span import (
     _MELODY_MAX_OFFSET,
@@ -87,6 +75,6 @@ from gait.gait_rhythm import (
 # by the surface modules (arioso_accompaniment, arioso_fill, melody_fill,
 # surface_continuo) and the gait tests; __all__ governs only `import *`, so
 # those explicit imports are unaffected.
-__all__: list[str] = ["render_gait", "render_gait_development"]
+__all__: list[str] = ["render_gait"]
 
 logger: logging.Logger = logging.getLogger(__name__)

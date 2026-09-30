@@ -11,8 +11,9 @@ over a walking bass, below).
 
 The bass is the episode `CounterpointSolver` harmonising the FIXED pair to the alternating grid
 (`canon.canon_bass_plan`): gate-checked, never derived (D008), so the strict derivation invariant
-(image voices only) is untouched. Mirrors `gait.gait_dev_span._dev_solve_bass` (the jewel), extended
-to TWO frozen neighbours (the canonic voices), each resampled onto the bass's own grid.
+(image voices only) is untouched. Mirrored the gait's development-span bass solve (the jewel; no caller
+since D3, deleted at the parts core's K11), extended to TWO frozen neighbours (the canonic voices), each
+resampled onto the bass's own grid.
 
 It harmonises the ONE `HarmonicGrid` the checker and the close read -- inferred from the pair
 itself (`canon.canon_grid_infer`, canon_breathing_solution.md Stage B) -- instead of a private

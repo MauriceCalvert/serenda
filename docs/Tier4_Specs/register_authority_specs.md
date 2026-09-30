@@ -572,7 +572,7 @@ OK-by-exemption (a named verdict, not an absent path).
 | site | change |
 |---|---|
 | `realizer/spun_seat.py::_bar_bases` (reads `fig_register_target`) | reads `script.window(voice=roles.fig_voice, bar=...)` — target exact, window bounds the seat |
-| `register/span_frame.py::fig_register_target` | reimplemented as a thin adapter over `RegisterScript.window`; direct-tuple sibling reads (`melody_skeleton.py:137-138`, `spun_dialogue.py:76`) migrate to it; `melody_skeleton`'s silent constant fallback becomes the accessor's assert |
+| `register/span_frame.py::fig_register_target` | reimplemented as a thin adapter over `RegisterScript.window`; direct-tuple sibling reads (`melody_skeleton.py:137-138`, `spun_dialogue.py:76`) migrate to it; `melody_skeleton`'s silent constant fallback becomes the accessor's assert *(done at the parts core's K11: `build_frame` asserts a register and a bass target for every bar, as `fig_register_target` does, and the fallback is gone -- `nvoice_parts.md` §10.6 item 133)* |
 | bass voice | windows PRODUCED at last (today `bass_targets` is never written); `melody_skeleton.build_frame` reads them |
 | `realizer/spun_dialogue.py` `approach_midi` | reads the next entry's script target |
 | `planner/figure_register_trajectory.py` | retired from the plan path (kept dead-wired per §2.4 until S5's opening — S5 is S2's next stage in the resequenced order); its four behaviours become the §5.2 predictions |
@@ -603,7 +603,10 @@ current (`vm_implementation.md` seat rows, `vm_migration.md` trajectory rows) �
 rule. *(As built: `span_frame`'s read went at the N-voice parts core's K4, with
 `FIGURATION_UPPER_TARGET_MIDI`, the rank map and `BASS_LED_SUPPORT_LIFT`; the values did not join the
 frame but became the Form's seat-target data, `data/seat_targets/` -- `nvoice_parts.md` §3.3.
-`FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` stay for the gait until the core's K11.)*
+`FIGURATION_LOWER_TARGET_MIDI` and `GAIT_MELODY_TARGET_MIDI` left `src/` at the core's K11, ahead of S8: the gait's
+67/52 are its own seat-target file, `data/seat_targets/gait_2v.yaml` (by owner selector, lift 0), read through
+`gait.gait_parts`, and `melody_skeleton`'s READ went too: its per-bar default became an assert (a register and a bass
+target for every bar) -- `nvoice_parts.md` §10.6 items 133-134.)*
 *(As built (K10, `nvoice_parts.md` item 120): the floor, the ceiling and the YAML re-read left `src/` at the
 N-voice parts core's K10, ahead of S4 and without it: `SUBJECT_MIDI_FLOOR`, `SUBJECT_MIDI_CEILING` and
 `_load_tessitura_ceiling` became `exordium.exordium_octave.shared_body_frame()`, the planning band of the
@@ -718,7 +721,9 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
 - **S8 periodic + continuo**: gait reads the frame; `arioso_voicing`'s
   `_ARIOSO_BASS_TARGET_MIDI` (read by `surface_continuo`/`surface_accompany`) + the
   hard-coded voice indices absorbed; `GAIT_MELODY_TARGET_MIDI` +
-  `FIGURATION_LOWER_TARGET_MIDI` deleted here (last consumers).
+  `FIGURATION_LOWER_TARGET_MIDI` deleted here (last consumers) -- they went instead at the parts
+  core's K11, 2026-09-29, values unchanged, as the gait's seat-target file `data/seat_targets/gait_2v.yaml`
+  (§5.3's as-built note).
 
 ---
 

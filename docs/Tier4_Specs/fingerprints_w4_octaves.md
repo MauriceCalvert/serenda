@@ -283,6 +283,9 @@ production it runs only for `canon/canon_bass.py:173` (canons are closed by ruli
 threaded into it; `solver_path.py` is untouched. Pricing it is deferred and needs the operator's
 word: it would move notes in the closed canon campaign and in the dances' development bass.]
 
+[2026-09-29, the N-voice parts core's K11: `gait/gait_dev_span.py` had had no caller since D3 and is deleted, so
+`canon_bass` is `_find_path`'s one production pairwise caller; pricing it would move canon notes only.]
+
 [2026-09-23, S4 settle (R6): the rewrite as written fails three ways. (a) Left inside the existing
 `if bs == "strong"`, the term fires only on `classify_beat` strong beats. (b) The motion test compares
 DEGREES, which wrap every 7, so an octave leap reads as no motion and §6's own oblique must-reject

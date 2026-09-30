@@ -313,8 +313,9 @@ the module-local constants `FIGURATION_UPPER/LOWER_TARGET_MIDI` 64/52, `GAIT_MEL
 67, `SUBJECT_MIDI_FLOOR` 53, `_ARIOSO_BASS_TARGET_MIDI` (§1.3 item 7), and the exordium's YAML
 re-read. *(As built, 2026-09-29: the frame did not absorb the seat targets. 64/52 and the bass-led lift
 12 left the constants at the N-voice parts core's K4 as FORM data, `data/seat_targets/ear_approved_2v.yaml`,
-read by part through `register.span_frame.seat_target` -- `nvoice_parts.md` §3.3; the gait's 67/52 stay
-constants until its K11. The home-space note below is why they are not frame homes.)* *(As built (K10,
+read by part through `register.span_frame.seat_target` -- `nvoice_parts.md` §3.3; the gait's 67/52 followed at
+the core's K11, as the gait's own file `data/seat_targets/gait_2v.yaml` (by owner selector, lift 0), read through
+`gait.gait_parts`. The home-space note below is why they are not frame homes.)* *(As built (K10,
 `nvoice_parts.md` item 120): the frame did not absorb the exordium's either. `SUBJECT_MIDI_FLOOR`, its ceiling
 `SUBJECT_MIDI_CEILING` and the exordium's YAML re-read of the harpsichord file left `src/` at the N-voice parts
 core's K10: a voice sharing a body is seated in `exordium.exordium_octave.shared_body_frame()`, the planning band
@@ -751,7 +752,8 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
    contour inside the bar window, not a finer lookup; do not pre-commit. (Every register fault
    in §1.1's evidence is boundary-class; the corpus instrument itself is per-bar.) S2 build
    note: `melody_skeleton`'s silent constant fallback on an out-of-range bar becomes the
-   accessor's assert — fallback is a sin. Escalation: post-S6 roadmap item, trigger = a filed
+   accessor's assert — fallback is a sin *(done at the N-voice parts core's K11: `build_frame` asserts a
+   register and a bass target for every bar, `nvoice_parts.md` §10.6 item 133)*. Escalation: post-S6 roadmap item, trigger = a filed
    finding with an eared repro.
 4. **Exchange quality — already-scheduled + follow-up + permanent review-gate. No new spec
    fields.** The event classifier is S1's E001 paper-design obligation (carriage derivable —

@@ -4434,7 +4434,9 @@ where.
    "absolutely strict and canonical, no exceptions."** So the fallback is not merely tolerated in place:
    `melody_skeleton.py:138-139` must lose its `GAIT_MELODY_TARGET_MIDI` / `FIGURATION_LOWER_TARGET_MIDI`
    substitution and assert as `figuration_span_frame.py:92` does. That is an engine change whose output
-   can move, so it needs its own session with a confirming compose and a Bob/Chaz read.
+   can move, so it needs its own session with a confirming compose and a Bob/Chaz read. (Carried out
+   at the N-voice parts core's K11: `build_frame` asserts the planner's per-bar register and bass targets;
+   no output moved, since no genre declares `surface:`; nvoice_parts.md S10.6 item 133.)
 6. **`SEED_FORM_JOURNEY_SALT = 2`, and the brief resolver's base stream is unsalted `Random(seed)`.**
    So piece seed S's journey stream is bit-identical to piece seed S+2's home-key stream. The six new
    salts are all at least 601 to stay clear of it, and §14.3 tests that; the existing collision is

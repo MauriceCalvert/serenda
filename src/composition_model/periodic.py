@@ -34,13 +34,10 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common import voice_layout
-from common.voice_layout import VoiceLayout
 from common.constants import (
     CADENCE_INTERIOR_WEIGHTS,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
-    FIGURATION_LOWER_TARGET_MIDI,
     GAIT_PEAK_FRACTION_CHOICES,
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_PROGRESSION_CYCLES,
@@ -49,6 +46,7 @@ from common.constants import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from planner.figuration_span_plan import figuration_spans
 from register.skeleton import tonic_pedal_midi
+from gait.gait_parts import gait_parts
 from gait.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.cadence_final_draw import FinalCadenceRequest
@@ -96,14 +94,16 @@ def _drone_pitch(
     the gait bass is byte-identical). Computed once, from the home key, so every
     gait span re-strikes the SAME pitch -- a bagpipe drone under the moving
     harmony, not the per-bar chord root. The drone is a REGISTER fact: it rides the
-    layout's bass seat, not "the voice that is not the lead" (#0156)."""
+    formation's FOUNDATION (the gait's bass part, ``gait.gait_parts``) at its seat
+    target, not "the voice that is not the lead" (#0156). Its part and seat reads
+    are ``gait_parts``', the same pure call ``render_model_body`` makes on the same
+    scoring (nvoice_parts.md S10.6 item 135)."""
     if not brief.bass_drone:
         return None
-    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
-    bass_inst = scoring.assignments[layout.bass]
+    _melody, bass = gait_parts(scoring=scoring)
     return tonic_pedal_midi(
-        key=brief.home_key, target_midi=FIGURATION_LOWER_TARGET_MIDI,
-        inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+        key=brief.home_key, target_midi=bass.seat_midi,
+        inst_low=bass.instrument.sounding_low, inst_high=bass.instrument.sounding_high,
     )
 
 
@@ -334,7 +334,11 @@ class PeriodicModel(CompositionModel):
         # Probe 2: the metric-gait surface -- a phrased melody over a light
         # bass (gait_renderer), filling each non-cadence span. This is the
         # dance's identity; the spans are the same figuration spans (covering
-        # every non-cadence bar), now realised as a tune, not a figure.
+        # every non-cadence bar), now realised as a tune, not a figure. Its two
+        # parts -- the melody the formation's first part, the bass its foundation,
+        # each with its instrument and seat target -- are resolved ONCE per piece
+        # and handed to every span (gait.gait_parts; nvoice_parts.md S10.6 item 135).
+        melody, bass = gait_parts(scoring=scoring)
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             if brief.surface is not None:
@@ -356,7 +360,7 @@ class PeriodicModel(CompositionModel):
                 tracer.trace_render_span(spec=fg, notes=surface_notes, plan=plan)
                 continue
             gait_notes: list[Note] = render_gait(
-                spec=fg, scoring=scoring, bar_length=bar_length,
+                spec=fg, melody=melody, bass=bass, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                 tracer=tracer,
             )

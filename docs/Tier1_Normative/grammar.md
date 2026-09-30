@@ -409,7 +409,8 @@ population_block ::= reference: "device_vocabulary" | "phase_bank"
 A Form's root-anchor SEAT TARGETS (`nvoice_parts.md` §3.3, the parts core's K4): the concert MIDI each
 part's chord root is seated nearest, keyed by owner SELECTOR so one file serves every formation the Form
 runs on, and the lift a principal takes above its runner. Named by a texture preset's `seat_targets:` key
-(and by the chromatic probe's authored plan); read by `common.seat_targets_load.load_seat_target_table`
+(and by the chromatic probe's authored plan; the periodic gait's own file, the periodic Form having no preset,
+by `gait.gait_parts.SEAT_TARGETS`, K11); read by `common.seat_targets_load.load_seat_target_table`
 into `common.domain_seat_targets.SeatTargetTable`, resolved on the piece's formation
 (`SeatTargetTable.on`) and read part by part through `register.span_frame.seat_target`. A seat target is
 not a sounding-centre home (register authority §4.1). The files, and what names each, are listed in

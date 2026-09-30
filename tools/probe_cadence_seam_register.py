@@ -6,12 +6,12 @@
 #0416 measured the MEDIAL seam of the binary dances at +11 in 77 of 80 pieces and traced the
 mechanism to a BAND: `cadence_planner_octaves._octaves_for` seats the cadence soprano in
 `arc_planner.register_target`'s band at the stamp's own bar -- the arc's climb to its apex --
-while a GAIT body sits on `GAIT_MELODY_TARGET_MIDI`, a constant the arc never sees. Its root, in
-the finding's own words, is that "the cadence and the gait body are seated by two different
-register authorities that have never been reconciled".
+while a GAIT body sits on the gait's seat target for its first part (`data/seat_targets/gait_2v.yaml`),
+a value the arc never sees. Its root, in the finding's own words, is that "the cadence and the gait
+body are seated by two different register authorities that have never been reconciled".
 
 This asks that question of any genre, so the claim can be read where the body is seated by the
-solved REGISTER SCRIPT rather than by the gait constants -- the imitative and device-schedule
+solved REGISTER SCRIPT rather than by the gait's seat targets -- the imitative and device-schedule
 genres, which is every genre still in play. Per cadence:
 
   * **seam** -- the signed upper-voice interval from its last BODY note before the stamp into its

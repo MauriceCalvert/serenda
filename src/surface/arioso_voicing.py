@@ -1,11 +1,12 @@
 """Chordal-pulse triad voicing for the arioso accompaniment (arioso_prelude.md S4.3).
 
 Seat the bar's chord as three diatonic positions (upper-inner, lower-inner, bass):
-the bass is the chord ROOT low (near FIGURATION_LOWER_TARGET_MIDI); the two inner
-voices are chord tones seated strictly BELOW the melody (subordinate, L025 explicit
-octave) and ABOVE the bass, voice-led to the previous bar's inner voices (nearest
-position). On the descending-fifths circle spine adjacent chords share a common tone,
-so nearest-position voice-leading keeps the inner motion smooth and largely oblique
+the bass is the chord ROOT low (near `_ARIOSO_BASS_TARGET_MIDI`, 43, below the gait's
+foundation seat target); the two inner voices are chord tones seated
+strictly BELOW the melody (subordinate, L025 explicit octave) and ABOVE the bass,
+voice-led to the previous bar's inner voices (nearest position). On the
+descending-fifths circle spine adjacent chords share a common tone, so
+nearest-position voice-leading keeps the inner motion smooth and largely oblique
 (the parallel-safe path). The checker (find_pair_parallels) is the final authority on
 any residual parallel.
 """
@@ -16,8 +17,9 @@ from theory.grid_harmony import natural_scale_pcs
 
 # The arioso bass sits LOW (a keyboard left-hand bass) so the melody (a high singing
 # tessitura) and two inner voices have a clear register gap above it. Lower than the
-# gait's FIGURATION_LOWER_TARGET_MIDI (52) because harpsichord4 shares one wide range
-# across all four voices -- the separation is the renderer's to enforce (L004).
+# gait's foundation seat target (data/seat_targets/gait_2v.yaml, 52) because
+# harpsichord4 shares one wide range across all four voices -- the separation is the
+# renderer's to enforce (L004).
 _ARIOSO_BASS_TARGET_MIDI: int = 43   # G2 -- a low left-hand bass, wide gap under the inner voices
 
 

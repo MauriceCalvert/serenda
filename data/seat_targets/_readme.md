@@ -18,5 +18,6 @@ from its drawn home, which lands with the home windows (T1; nvoice_parts.md §10
 | File | Named by | Values |
 |---|---|---|
 | `ear_approved_2v.yaml` | the three spun texture presets (`data/grammars/device_schedule/textures/`), the chromatic probe's authored plan (`realizer.realize_authored`) | 64 / 52, lift 12 (ear-approved; D018 debt at N=2) |
+| `gait_2v.yaml` | `gait.gait_parts.SEAT_TARGETS`, read by `gait/gait_parts.py` (the periodic gait) | 67 / 52, lift 0 (ear-approved dance values; D018 debt at N=2) |
 
-The dances' 67/52 are the gait's and move to its data at K11.
+The dances' 67/52 are the gait's: its file is `gait_2v.yaml` (since the parts core's K11; design §10.6 item 134).

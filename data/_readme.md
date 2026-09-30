@@ -59,7 +59,8 @@ doubt (CLAUDE.md coding rules).
 - `formations/` — the ensemble classes read as players: parts, bodies, homes, presence (docs/Tier3_Design/
   nvoice_parts.md §2; its `_readme.md`).
 - `seat_targets/` — a Form's root-anchor seat targets by owner selector and its principal lift, named by the
-  spun texture presets and the chromatic probe (nvoice_parts.md §3.3; its `_readme.md`).
+  spun texture presets, the chromatic probe and the periodic gait (`gait.gait_parts.SEAT_TARGETS`)
+  (nvoice_parts.md §3.3; its `_readme.md`).
 - `humanisation/` — the performance layer: metric weights, per-instrument physical profiles
   (`instruments/`) and render mix (`mix/`), style profiles (`styles/`), and per-synth render
   targets (`targets/`).

@@ -37,7 +37,7 @@ _TOP_KEYS: frozenset[str] = frozenset(
      "figure_entry", "seat_targets", "provenance"})
 _OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
-_SEATS: str = "ear_approved_2v"     # the one shipped seat-target file (data/seat_targets/), read from disk
+_SEATS: str = "ear_approved_2v"     # the spun presets' seat-target file (data/seat_targets/), read from disk
 
 
 def _owners() -> dict:

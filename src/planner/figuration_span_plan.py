@@ -8,11 +8,13 @@ split them -- and nothing here renders a note.
 The move also cuts the last edge from the dance path into `composition_model/figuration.py`,
 so `PeriodicModel` no longer imports the Form that T10 deletes.
 
-The periodic dance is its only caller, and every span leads from the soprano (the FigurationSpec
-default). The figuration Form's per-span options died with that Form and were deleted 2026-09-15:
-the figure TRADE between the hands (#0072; the prelude's trade is now the device_schedule `D.trade`
-device), and the whole-body WTC 846 arc `wtc_arc` (now the `prelude_arch` Form) together with the
-held-inner-voice cell that was parked on it.
+The periodic dance is its only caller. Every span still stamps `lead_voice=0` (the FigurationSpec
+field is required until the parts core's K12), but the gait reads its melody part from the formation
+(`gait.gait_parts`, since K11), not from that field. The figuration Form's per-span options died
+with that Form and were deleted 2026-09-15: the figure TRADE between the hands (#0072; the
+prelude's trade is now the device_schedule `D.trade` device), and the whole-body WTC 846 arc
+`wtc_arc` (now the `prelude_arch` Form) together with the held-inner-voice cell that was parked
+on it.
 """
 from __future__ import annotations
 

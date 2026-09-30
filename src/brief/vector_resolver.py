@@ -80,8 +80,10 @@ def assert_not_shelved(*, preset: str) -> None:
     Defined HERE, beside the resolution it guards, and deliberately NOT called by
     `resolve_vectors`. The engine must stay able to compose a shelved genre: five test files exist
     to keep the periodic Form's machinery alive while it is shelved, and a shelf that rots what it
-    stores is not a shelf. The callers are the SESSION's hands -- `tools/compose.py`, and the genre
-    survey, which skips shelved combos before the pool so no worker is ever spawned for one.
+    stores is not a shelf. The callers are the SESSION's hands -- `tools/compose.py`; the genre
+    survey, which skips shelved combos before the pool so no worker is ever spawned for one; and the
+    all-genres sweep (`tools/allgenres.py`), whose roster skips and reports them and whose `--only`
+    refuses one here.
 
     It REFUSES rather than substituting. The caller has almost always arrived from a roster that
     names the genre in a list, so the message says which name to drop; quietly composing something

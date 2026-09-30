@@ -84,10 +84,12 @@ VALID_OCCASION_GROUPS: frozenset[str] = frozenset({
 # It keys on the resolved PRESET rather than the occasion, because that is the one name BOTH
 # routes agree on: `--genre bourree` names it directly, and a bare `--occasion bourree` resolves
 # to it through `Legality.preset`. The guard is `brief.vector_resolver.assert_not_shelved`, and
-# its callers are the SESSION's hands -- `tools/compose.py`, and the genre survey
+# its callers are the SESSION's hands -- `tools/compose.py`, the genre survey
 # (`tools.genresamples_combo.partition`), which skips shelved combos before the worker pool so a
-# sweep never composes one. `tests.genre_fixture.roster_genres` reads it too, so the suite's
-# vehicle genre is never a shelved one.
+# sweep never composes one, and the every-preset audition sweep (`tools.allgenres._select`), whose
+# default roster skips and reports every shelved preset and whose `--only` refuses one by name.
+# `tests.genre_fixture.roster_genres` reads it too, so the suite's vehicle genre is never a
+# shelved one.
 #
 # Deliberately NOT enforced inside `resolve_vectors`: every compose in the repository goes through
 # it, including the five test files that keep the periodic Form's machinery alive while it is

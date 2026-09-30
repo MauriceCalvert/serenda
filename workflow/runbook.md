@@ -148,7 +148,9 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   and `sarabande` are stopped for ANY purpose — not a sweep, a census, a blast-radius probe, nor
   a single confirming compose. `compose.py` refuses both `--genre <dance>` and
   `--occasion <dance>`, naming the shelf; the genre survey skips them before its worker pool, so
-  a sweep never queues one. The presets, Forms and grammars all stay on disk — un-shelving is
+  a sweep never queues one; the every-preset audition sweep (`tools\allgenres.py`) skips them
+  from its default roster, logging each and listing it as `shelved` in `allgenres_summary.txt`,
+  and refuses `--only <dance>` by name. The presets, Forms and grammars all stay on disk — un-shelving is
   deleting one line from `common.constants_taxonomy.SHELVED_PRESETS`. The ENGINE still composes
   them, deliberately, so the five test files that keep the periodic machinery alive keep working;
   they are the only dance composes left in the repository. **If a change can only be exercised
