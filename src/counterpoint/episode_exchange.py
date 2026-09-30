@@ -206,11 +206,15 @@ def _lifted_stays_above(
     (index 0), so the test matches exactly the fault the downstream by-construction gate raises."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
+    from common.constants import FULL_MIDI_RANGE
     from theory.harmony import realise_statement_voices
     notes = realise_statement_voices(voices=[lifted, subject], key=key, metre=metre)
+    # Register-free: only the crossing verdict is read, so every voice is bounded by the MIDI range (the checker
+    # holds no default instrument, nvoice_parts.md S10.6 item 159).
+    unbounded: dict[int, tuple[int, int]] = dict.fromkeys({n.voice for n in notes}, FULL_MIDI_RANGE)
     return not any(
         f.kind == "voice_crossing"
-        for f in check_piece(notes=notes, metre=metre, voice_ranges=None, pairs=PAIR_DEFAULT)
+        for f in check_piece(notes=notes, metre=metre, voice_ranges=unbounded, pairs=PAIR_DEFAULT)
     )
 
 

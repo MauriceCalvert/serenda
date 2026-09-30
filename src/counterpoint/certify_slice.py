@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from common.domain import Note
 
 from common.constants_piece import SUBJECT_CLASS_HARD_KINDS, TWO_VOICE_HARD_ERROR_KINDS
@@ -49,15 +50,18 @@ def slice_faults(
     voices: list[SliceVoice],
     key: str,
     metre: tuple[int, int],
-    voice_ranges: dict[int, tuple[int, int]] | None = None,
 ) -> list[PieceFault]:
-    """The D3-hard faults in the realised slice; empty iff the slice is clean."""
+    """The D3-hard faults in the realised slice; empty iff the slice is clean. REGISTER-FREE: the slice is laid at
+    its voices' own anchor octaves, so every voice is bounded by the MIDI range (the checker holds no default
+    instrument, nvoice_parts.md S10.6 item 159); a slice at a real seat is judged by `seat_faults`, which takes the
+    scoring's ranges."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     from theory.harmony import realise_statement_voices
     notes: list[Note] = realise_statement_voices(voices=voices, key=key, metre=metre)
+    unbounded: dict[int, tuple[int, int]] = dict.fromkeys({n.voice for n in notes}, FULL_MIDI_RANGE)
     faults: list[PieceFault] = [
-        f for f in check_piece(notes=notes, metre=metre, voice_ranges=voice_ranges, pairs=PAIR_DEFAULT)
+        f for f in check_piece(notes=notes, metre=metre, voice_ranges=unbounded, pairs=PAIR_DEFAULT)
         if f.kind in _HARD_KINDS
     ]
     faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
@@ -68,12 +72,9 @@ def is_clean(
     voices: list[SliceVoice],
     key: str,
     metre: tuple[int, int],
-    voice_ranges: dict[int, tuple[int, int]] | None = None,
 ) -> bool:
     """True iff the realised slice carries no D3-hard fault."""
-    return not slice_faults(
-        voices=voices, key=key, metre=metre, voice_ranges=voice_ranges,
-    )
+    return not slice_faults(voices=voices, key=key, metre=metre)
 
 
 def seat_faults(

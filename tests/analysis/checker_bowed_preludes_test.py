@@ -36,13 +36,12 @@ import pytest
 
 from analysis.io.canonical_grid import movement_grid
 from analysis.io.canonical_stream import signed_streams
-from functools import partial
 
-from checker import piece_checker
-from checker.pair_scope import PAIR_DEFAULT, formation_scope
+from checker.pair_scope import formation_scope
+from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
-_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
+_check_piece = scoring_free_faults
 from common.domain import Note
 from common.formation_load import load_formation
 from common.testing.scoring_builders import a_lines_scoring

@@ -11,13 +11,12 @@ import pytest
 
 from annotation.vocab import voice_full
 from checker import piece_checker_render as render
-from functools import partial
 
-from checker import piece_checker
 from checker.pair_scope import PAIR_DEFAULT, VoiceNames
+from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
-_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
+_check_piece = scoring_free_faults
 from checker.piece_checker_faults import PieceFault
 from driver_reprise import _faults_to_trace
 from common.domain import Note

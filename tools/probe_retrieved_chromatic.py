@@ -26,6 +26,7 @@ from fractions import Fraction
 from cadence.cadence_retrieval import _library, outer_frame_finals
 from cadence.cadence_retrieval_voices import voice_finals
 from checker.pair_scope import PAIR_DEFAULT
+from driver_capability import default_voice_ranges
 from checker.piece_checker import check_piece
 from common.constants import KEY_PC, PIECE_VALID_METRE_DENOMINATORS
 from common.domain import CadenceSpec, HarmonicGrid, Note, RetrievedFinal
@@ -74,7 +75,8 @@ def _refused(final: RetrievedFinal, *, key_mode: str, metre: tuple[int, int], cl
     notes = [Note(pitch=m, onset=o, duration=d, voice=v, degree=1)
              for v, line in enumerate(final.lines) for o, d, m in line]
     span = ((Fraction(0), final.bars * bar_length(metre=metre)),) if clause else ()
-    faults = check_piece(notes=notes, metre=metre, harmonic_grid=grid, retrieved_spans=span, pairs=PAIR_DEFAULT)
+    faults = check_piece(notes=notes, metre=metre, harmonic_grid=grid, retrieved_spans=span,
+                         voice_ranges=default_voice_ranges(notes), pairs=PAIR_DEFAULT)
     return sum(1 for f in faults if f.kind == _KIND)
 
 

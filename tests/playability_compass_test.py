@@ -13,13 +13,11 @@ from fractions import Fraction
 from common.domain import Note
 # Aliased so pytest (python_functions = check_*) does not collect the
 # imported function as a test.
-from functools import partial
 
-from checker import piece_checker
-from checker.pair_scope import PAIR_DEFAULT
+from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
-run_check = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
+run_check = scoring_free_faults
 from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
 
 

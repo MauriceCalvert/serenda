@@ -13,14 +13,13 @@ from checker.piece_checker import (
     PieceFault,
     PieceSpan,
 )
-from functools import partial
 
-from checker import piece_checker
-from checker.pair_scope import PAIR_DEFAULT, PairScope, formation_scope
+from checker.pair_scope import PairScope, formation_scope
 from common.formation_load import load_formation
+from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest's python_functions = check_* would otherwise collect the imported function itself as a test.
-_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
+_check_piece = scoring_free_faults
 from checker.piece_checker import find_pair_parallels as _find_pair_parallels
 from checker.piece_checker import for_simultaneous_pairs as _for_simultaneous_pairs
 from checker.piece_checker import VerticalPair

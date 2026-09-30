@@ -13,9 +13,10 @@ Scope, stated because a silent partial check reads as a pass:
   * `harmonic_grid=None` -- the L010 chromatic warrant and cross-relation checks do not
     run. They cannot: the grid is a PLANNED artefact and Bach's did not survive him. Any
     claim about chromatic licence needs the grid inferred first, which is separate work;
-  * `voice_ranges=None` on the pair input `PAIR_DEFAULT` (checker.pair_scope) -- its default
-    range is the harpsichord's own compass, which is the right instrument for this repertoire,
-    and it checks every voice pair as one keyboard body, in index (= register) order.
+  * `voice_ranges=default_voice_ranges(notes)` on the pair input `PAIR_DEFAULT` (checker.pair_scope):
+    every voice bounded by the default binding's body compass, the harpsichord's own, which is the
+    right instrument for this repertoire (the checker holds no instrument of its own); and it checks
+    every voice pair as one keyboard body, in index (= register) order.
 
 VOICE IS ASSIGNED BY REGISTER, not by `tActuator.ordinal`, which is MIDI order and
 explicitly not register (CLAUDE.md "Musical Analysis"). Voice 0 is the higher-sounding
@@ -51,6 +52,7 @@ from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceFault
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import Note
+from driver_capability import default_voice_ranges
 
 
 def _voice_of(conn: sqlite3.Connection, movement_id: int) -> dict[int, int]:
@@ -217,5 +219,5 @@ def check_movement(conn: sqlite3.Connection, movement_id: int) -> list[PieceFaul
     notes, metre = movement_notes(conn, movement_id)
     return [
         f if f.kind not in _GENERATOR_CALIBRATED else replace(f, severity="warning")
-        for f in check_piece(notes=notes, metre=metre, pairs=PAIR_DEFAULT)
+        for f in check_piece(notes=notes, metre=metre, voice_ranges=default_voice_ranges(notes), pairs=PAIR_DEFAULT)
     ]

@@ -525,6 +525,25 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   `entry_window` in `entry_attest._entry_lines` and the exordium's `entry_starts` too; wording; the new tests on
   `dto_builders.a_plan`; the seating message names its fix). **WS2 is complete. Next: M1.**
 
+### K12c The checker holds no instrument (a K12a defect; his answer 2026-09-30: "Checker has no default")
+- **Why:** K12a (item 159) read PAIR_DEFAULT's range in the checker through `driver_capability.part_instrument`, which
+  put an instrument builder in the DCP subject sweep's import closure; `tests/sweep_no_instrument_test.py` (the
+  guard of `counterpoint_solver_legal_set.md` sec 20, 2026-09-17) went red on master and K12's targeted selection
+  missed it. Reported by the subject-quality session (2026-09-30). The sweep never READ the range (its checks pass
+  explicit unbounded ranges): no subject was ever sized by an instrument.
+- **Built (item 159 restated), in its own worktree `serenda-wt\checker-default` (M1 runs in `nvoice-parts`):**
+  `PairScope.default_range` deleted, `range_of` refuses a voice its caller leaves unbounded; the compass moves to
+  `driver_capability.default_voice_ranges(notes)`, read by the corpus proof, four tools (`bach_finals_gates`,
+  `check_piece_cli`, `nvoice_checker_calibration`, `probe_retrieved_chromatic`) and the tests (19 checker partials
+  through `tests/scoring_free_faults.py`, which keeps a caller's own pair input and ranges); the exchange lift and
+  `certify_slice.slice_faults` (register-abstract: fixed anchor octaves) bound their voices by `FULL_MIDI_RANGE`
+  (`slice_faults` / `is_clean` lose a `voice_ranges` parameter no production caller passed); every other engine
+  caller already bounded every voice. Beyond the stage: `driver_capability`'s two pre-existing pyflakes findings.
+- **Gate:** the guard green; targeted 124 files, 0 failed; lawcheck, pyflakes-vs-HEAD, M008 and `validate` clean; the
+  plan mirror and the chromatic probe identical; Q1 (his, `D:\q1\k12c` against `D:\q1\ws2`): 1633 files
+  identical, 007's 3 refusal logs differing only by the checkout path, as predicted; the published `.note`s
+  identical. **K12c is complete.**
+
 ### M1 · M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter
   first. The design's rows carry the declared moves, published pieces included; each moved piece goes through §1.4

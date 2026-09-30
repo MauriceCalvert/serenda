@@ -119,15 +119,15 @@ def check_piece(
 
     pairs: the PAIR INPUT, REQUIRED and named (checker.pair_scope; nvoice_parts.md
     S8.2): which voice pairs the crossing and unison checks visit (shared-body pairs
-    only, #0103) and which member of each is the upper, the range of a voice
-    `voice_ranges` does not bound, and the word a crossing's detail names a voice by;
+    only, #0103) and which member of each is the upper, and the word a crossing's
+    detail names a voice by;
     and the distinct-body pairs the part kinds visit (`part_fusion`, `part_collision`,
     S5.4) with the formation's veto bounds, which only a formation's scope carries.
     The final gate passes the scoring's formation (`formation_scope`: every pair of
-    one body, oriented by the body's order, the parts' labels, no default range);
+    one body, oriented by the body's order, the parts' labels);
     every scoring-free caller passes `PAIR_DEFAULT` (one body, every pair in index
-    order, the rank names, the harpsichord compass), which is what the retired
-    `voice_bodies=None` gave them. There is no silent default.
+    order, the rank names), which is what the retired `voice_bodies=None` gave
+    them. There is no silent default.
     notes: all voices, any order; voice index identifies the line.
     spans: R016 boundaries; when None the span check is skipped
     (the driver always passes them; None is for partial fixtures).
@@ -136,8 +136,11 @@ def check_piece(
     ONE continuous body, not rendered span-by-span, so its notes legitimately cross
     the plan's nominal span ends (a stretto follower runs past its lead's entry bar);
     `spans` is still passed for the crossing/unison exemptions and D012 severities.
-    voice_ranges: per-voice (low, high) concert MIDI; a voice without an
-    entry takes the pair input's default range (`PairScope.range_of`).
+    voice_ranges: per-voice (low, high) concert MIDI, one for EVERY voice
+    sounding: the checker holds no instrument and no default range (nvoice_parts.md
+    S10.6 item 159), so a voice without an entry is refused (`PairScope.range_of`).
+    A composed piece passes its scoring's compass, a register-free check
+    `FULL_MIDI_RANGE`, a tool or a test `driver_capability.default_voice_ranges`.
     harmonic_grid: chromatic warrant (amended L007/L010, OD-1/B2).
     When given, every sounded pitch outside its slot's natural scale
     must be licensed by the slot; when None the check is skipped

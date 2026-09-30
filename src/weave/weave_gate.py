@@ -25,9 +25,10 @@ Band = tuple[int, int]
 def gate_faults(
     *, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band],
 ) -> list:
-    """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. Voices
-    without a ``compass`` entry take ``PAIR_DEFAULT``'s range (the harpsichord compass): the weave
-    gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2)."""
+    """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. *compass*
+    bounds every voice sounding (the checker holds no default range, nvoice_parts.md S10.6 item 159;
+    every caller passes its complex's or its canon's full compass, or the weave's unbounded one): the
+    weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2)."""
     faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
     return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
 

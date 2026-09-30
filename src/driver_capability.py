@@ -11,12 +11,36 @@ open strings. The instrument file itself is read through
 ``playability_schema_loader.load_instrument_data`` -- the one validated reader (#0380) --
 so a part can never be built off a misspelt or out-of-range field.
 """
+from collections.abc import Iterable
 from fractions import Fraction
-from pathlib import Path
+from functools import lru_cache
 
 from common.constants import INSTRUMENTS_DIR
-from common.domain import Instrument
+from common.domain import Instrument, Note
+from common.formation_binding import load_default_binding, load_default_formation
 from playability.playability_schema_loader import load_instrument_data
+
+
+@lru_cache(maxsize=1)
+def _default_body_compass() -> tuple[int, int]:
+    """The DEFAULT binding's body compass (data/formations/_defaults.yaml): the union `Scoring.voice_compass` gives its
+    one body, each row's instrument built by `part_instrument` on its part's body, as
+    `driver_scoring.scoring_from_formation` builds it. Read from data, never a pitch literal (M011; nvoice_parts.md
+    S10.6 item 159). Loaded on first use, never at import."""
+    formation = load_default_formation()
+    binding = load_default_binding(voice_count=len(formation.parts))
+    rows: list[Instrument] = [
+        part_instrument(stem=row.instrument, actuators=row.actuators, body=part.body, planning_body="")
+        for part, row in zip(binding.formation.parts, binding.rows, strict=True)]
+    return min(i.sounding_low for i in rows), max(i.sounding_high for i in rows)
+
+
+def default_voice_ranges(notes: Iterable[Note]) -> dict[int, tuple[int, int]]:
+    """Every voice sounding in *notes* bounded by the default binding's body compass (the harpsichord's, from data):
+    the range a SCORING-FREE check of notes no scoring seats judges register against -- a tool, the corpus proof, a
+    test. The checker holds no instrument (nvoice_parts.md S10.6 item 159, restated: the subject sweep may not reach
+    one, counterpoint_solver_legal_set.md sec 20), so a caller that wants register judged states it here."""
+    return dict.fromkeys(sorted({n.voice for n in notes}), _default_body_compass())
 
 
 def _opt_int(value: object) -> int | None:
@@ -90,9 +114,9 @@ def _capability_fields(actuator: dict) -> dict[str, object]:
     )
     if rr:
         assert bu is not None, (
-            f"actuator sets requires_rest but no `breath_unit`; a breathing "
-            f"instrument needs its breath span (whole-note units) -- fix the "
-            f"instrument YAML"
+            "actuator sets requires_rest but no `breath_unit`; a breathing "
+            "instrument needs its breath span (whole-note units) -- fix the "
+            "instrument YAML"
         )
         breath_unit: Fraction | None = Fraction(str(bu))
         assert breath_unit > 0, (

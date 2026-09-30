@@ -1,9 +1,9 @@
 """Range check for the piece checker.
 
-Each voice stays in its declared register (range): the caller's `voice_ranges`, or, for
-a voice they do not bound, the pair input's default (`PairScope.range_of`: the
-harpsichord compass on PAIR_DEFAULT; refused on a formation's, whose every part has its
-compass). Split out of piece_checker (M008); re-exported from checker.piece_checker.
+Each voice stays in its declared register (range): the caller's `voice_ranges`, which
+bound every voice sounding (`PairScope.range_of` refuses one they do not: the checker holds
+no instrument, nvoice_parts.md S10.6 item 159). Split out of piece_checker (M008);
+re-exported from checker.piece_checker.
 
 (Vertical SPACING is no longer checked: the operator removed the spacing ceiling
 gate 2026-07-11 -- Bach's own WTC preludes routinely exceed it, so it flagged real

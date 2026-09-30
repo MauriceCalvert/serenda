@@ -4,9 +4,11 @@
 every scoring-free caller; the episode crossing gates call the detectors on their formation's `episode_scope`. The must-rejects are a missing input and a stand-in for one (the old `voice_bodies`
 dict, None); a formation's scope refuses a voice it has no range or no body for. The formation fixtures are built
 PAST the loader where the point is a value no shipped formation has (a reversed body order, other labels), so each
-test proves the checker reads the formation rather than the voice index. PAIR_DEFAULT's range for an unbounded voice
-is the default binding's compass, read from the data (S10.6 item 159): the organ's binding stood in for the default
-one moves it, which a pitch literal would not.
+test proves the checker reads the formation rather than the voice index. The checker holds NO range of its own (S10.6
+item 159, restated 2026-09-30: the subject sweep imports it and may not reach an instrument): PAIR_DEFAULT refuses a
+voice its caller leaves unbounded, and a scoring-free caller that wants register judged states the default binding's
+compass through `driver_capability.default_voice_ranges`, read from the data -- the organ's binding stood in for the
+default one moves it, which a pitch literal would not.
 """
 from collections.abc import Iterator
 from dataclasses import replace
@@ -16,7 +18,8 @@ from functools import partial
 import pytest
 
 from annotation.vocab import voice_full
-from checker import pair_scope, piece_checker
+import driver_capability
+from checker import piece_checker
 from checker import piece_checker_render as render
 from checker.pair_scope import PAIR_DEFAULT, episode_scope, formation_scope
 from checker.piece_checker_faults import PieceFault
@@ -28,6 +31,7 @@ from common.formation_load import load_formation
 from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from tests.formed_scoring import with_bodies_reversed
+from tests.scoring_free_faults import scoring_free_faults
 
 _METRE: tuple[int, int] = (4, 4)
 _H: Fraction = Fraction(1, 2)
@@ -69,15 +73,15 @@ def _union_compass(binding: FormationBinding) -> tuple[int, int]:
 
 
 def _default_compass() -> tuple[int, int]:
-    """The default binding's union compass (data/formations/_defaults.yaml): PAIR_DEFAULT's range for a voice the
-    caller does not bound."""
+    """The default binding's union compass (data/formations/_defaults.yaml): the range
+    `driver_capability.default_voice_ranges` bounds every voice by."""
     return _union_compass(load_default_binding(voice_count=len(load_default_formation().parts)))
 
 
 @pytest.fixture
 def other_default_binding(monkeypatch: pytest.MonkeyPatch) -> Iterator[FormationBinding]:
-    """The `_OTHER_CONSORT` binding stood in for the default binding where the pair scope reads it, the cached
-    default range cleared before AND after, so neither the stand-in's range nor the real one leaks across tests."""
+    """The `_OTHER_CONSORT` binding stood in for the default binding where `driver_capability` reads it, the cached
+    default compass cleared before AND after, so neither the stand-in's range nor the real one leaks across tests."""
     other: FormationBinding = load_consort_binding(_OTHER_CONSORT, voice_count=len(load_default_formation().parts))
 
     def _stand_in(*, voice_count: int) -> FormationBinding:
@@ -86,13 +90,13 @@ def other_default_binding(monkeypatch: pytest.MonkeyPatch) -> Iterator[Formation
             f"{_OTHER_CONSORT!r} seats {len(other.formation.parts)}")
         return other
 
-    monkeypatch.setattr(pair_scope, "load_default_binding", _stand_in)
-    pair_scope._default_range.cache_clear()
+    monkeypatch.setattr(driver_capability, "load_default_binding", _stand_in)
+    driver_capability._default_body_compass.cache_clear()
     yield other
-    pair_scope._default_range.cache_clear()
+    driver_capability._default_body_compass.cache_clear()
 
 
-# --- PAIR_DEFAULT: what voice_bodies=None and PIECE_DEFAULT_RANGE gave the scoring-free callers ------------------
+# --- PAIR_DEFAULT: what voice_bodies=None gave the scoring-free callers; the range is the caller's -----------------
 
 
 def check_the_default_visits_every_pair_in_index_orientation() -> None:
@@ -117,37 +121,42 @@ def check_a_rank_word_refuses_present_voices_out_of_order() -> None:
         voice_full(0, (1, 0))
 
 
-def check_the_default_bounds_an_uncovered_voice_by_the_default_binding_s_compass() -> None:
-    bounded: tuple[int, int] = (40, 70)
-    default: tuple[int, int] = _default_compass()
-    assert default != bounded, "fixture: the caller's range must differ from the default, or the last line is vacuous"
-    assert PAIR_DEFAULT.range_of(3, {0: bounded}) == default
-    assert PAIR_DEFAULT.range_of(3, None) == default
-    assert PAIR_DEFAULT.range_of(0, {0: bounded}) == bounded
+def check_the_default_reads_the_caller_s_range() -> None:
+    assert PAIR_DEFAULT.range_of(0, {0: (40, 70)}) == (40, 70)
 
 
-def check_the_range_check_reads_the_default_range() -> None:
-    """The default binding's compass, inclusive: its two extremes pass, a semitone beyond either is out of range."""
+@pytest.mark.parametrize("voice_ranges", [None, {0: (40, 70)}])
+def check_the_default_refuses_a_voice_its_caller_leaves_unbounded(voice_ranges: dict | None) -> None:
+    """MUST REJECT: the checker holds no instrument, so a voice with no range is refused by name, never judged
+    against a default (item 159, restated)."""
+    with pytest.raises(AssertionError, match="voice 3 has no range .* the checker holds no instrument"):
+        PAIR_DEFAULT.range_of(3, voice_ranges)
+
+
+def check_default_voice_ranges_bound_every_voice_by_the_default_binding_s_compass() -> None:
+    """`driver_capability.default_voice_ranges`: every voice sounding, the default binding's compass, inclusive --
+    its two extremes pass, a semitone beyond either is out of range."""
     low, high = _default_compass()
-    inside = _line((low, low), 0) + _line((high, high), 1)
-    outside = _line((low - 1, low - 1), 0) + _line((high + 1, high + 1), 1)
-    assert not [f for f in _check(notes=inside, metre=_METRE, pairs=PAIR_DEFAULT) if f.kind == "range"]
-    assert len([f for f in _check(notes=outside, metre=_METRE, pairs=PAIR_DEFAULT) if f.kind == "range"]) == 4
+    inside = _line((low, low), 0) + _line((high, high), 2)
+    outside = _line((low - 1, low - 1), 0) + _line((high + 1, high + 1), 2)
+    assert driver_capability.default_voice_ranges(inside) == {0: (low, high), 2: (low, high)}
+    assert not [f for f in scoring_free_faults(notes=inside, metre=_METRE) if f.kind == "range"]
+    assert len([f for f in scoring_free_faults(notes=outside, metre=_METRE) if f.kind == "range"]) == 4
 
 
-def check_the_default_range_moves_with_the_default_binding(other_default_binding: FormationBinding) -> None:
+def check_default_voice_ranges_move_with_the_default_binding(other_default_binding: FormationBinding) -> None:
     """FALSIFIER (nvoice_parts.md S10.6 item 159): another consort's binding stood in for the default one moves the
-    range PAIR_DEFAULT bounds an uncovered voice by to that binding's compass; a pitch literal would not move."""
+    range `default_voice_ranges` bounds a voice by to that binding's compass; a pitch literal would not move."""
     other: tuple[int, int] = _union_compass(other_default_binding)
     assert other != _default_compass(), (
         f"fixture: {_OTHER_CONSORT!r}'s compass {other} must differ from the default binding's, or a literal passes")
-    assert PAIR_DEFAULT.range_of(3, None) == other
+    assert driver_capability.default_voice_ranges(_line((60, 60), 3)) == {3: other}
 
 
 def check_the_entry_planner_keys_keep_index_orientation_and_rank_names() -> None:
     """The entry planner subtracts its seam baseline by (kind, onset, voices, detail) (entry_planner_build), so the
     default must keep the voices' index order and the rank words that key a crossing."""
-    keys = [(f.kind, f.onset, f.voices, f.detail) for f in _check(notes=_crossed(), metre=_METRE, pairs=PAIR_DEFAULT)
+    keys = [(f.kind, f.onset, f.voices, f.detail) for f in scoring_free_faults(notes=_crossed(), metre=_METRE)
             if f.kind == "voice_crossing"]
     assert keys == [("voice_crossing", Fraction(0), (0, 1),
                      "the soprano sounds below the bass from bar 1 to bar 2 "
@@ -258,7 +267,7 @@ def check_the_episode_gates_scope_carries_no_range_and_no_bounds() -> None:
     """The gates visit no distinct pair and pass every voice's range, so the scope has neither (and reads no
     pair-relations file)."""
     scope = episode_scope(load_formation("duo_2"))
-    assert (scope.default_range, scope.fusion_max_bars, scope.collision_max_beats, scope.labels) == (None,) * 4
+    assert (scope.fusion_max_bars, scope.collision_max_beats, scope.labels) == (None,) * 3
     assert scope.pairs([0, 1]) == []
 
 

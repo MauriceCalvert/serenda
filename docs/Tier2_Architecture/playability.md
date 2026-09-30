@@ -417,11 +417,14 @@ yields a `range` fault — an **error**-tier kind (`constants.py`,
 `PIECE_ERROR_KINDS`), so it counts against the acceptance gate. A
 composed piece has no fallback: its pair input (the formation's,
 `checker.pair_scope.formation_scope`) refuses a voice with no compass.
-Only the scoring-free callers (the certifications, the planners' gates,
-the corpus path, the tools) take a default, `PAIR_DEFAULT`'s: the
-default binding's body compass, read from data (the harpsichord's 29..89
-today; `PIECE_DEFAULT_RANGE` deleted into it at the parts core's K9a,
-nvoice_parts.md S10.6 item 85, its pitch literal retired at K12, item 159).
+The checker holds no default either: a scoring-free caller bounds its own
+voices -- the certifications and the planners' gates by their full or
+unbounded compass, the corpus path and the tools by the default binding's
+body compass, read from data through `driver_capability.default_voice_ranges`
+(the harpsichord's 29..89 today; `PIECE_DEFAULT_RANGE` deleted into
+`PAIR_DEFAULT` at the parts core's K9a, nvoice_parts.md S10.6 item 85, its
+pitch literal retired at K12a and the range moved out of the checker at
+K12c, item 159).
 
 ### Consequence for new instruments
 

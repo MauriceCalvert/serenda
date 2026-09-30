@@ -17,13 +17,11 @@ from fractions import Fraction
 
 import pytest
 
-from functools import partial
 
-from checker import piece_checker
-from checker.pair_scope import PAIR_DEFAULT
+from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
-_check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
+_check_piece = scoring_free_faults
 from common.domain import Note
 from counterpoint.duration_window import default_window
 from counterpoint.frame import VOICE_CS2, SolveFrame

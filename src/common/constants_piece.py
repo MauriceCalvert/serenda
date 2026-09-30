@@ -436,7 +436,8 @@ MIN_PLAYED_VELOCITY: int = KEYSWITCH_VELOCITY + 1
 # The whole MIDI note range as one (low, high) compass -- NO range constraint. Declared per
 # voice by the register-ABSTRACT certifications (counterpoint.certify, the DCP statement gate,
 # the weave tables), whose `range` fault would otherwise judge an abstract combination against
-# the checker's default range (`checker.pair_scope.PAIR_DEFAULT`); and the planner's walk-window
+# an instrument's compass (the checker holds none: every caller bounds its voices, nvoice_parts.md
+# S10.6 item 159); and the planner's walk-window
 # sentinel for a bar the spun seat never reads. Each per-voice-count compass is BUILT from this
 # value over its own voice ids
 # (`dict.fromkeys(voices, FULL_MIDI_RANGE)`), never restated (L002, finding #0373).

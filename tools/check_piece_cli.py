@@ -23,6 +23,7 @@ from pathlib import Path
 
 from common.domain import Note
 from checker.pair_scope import PAIR_DEFAULT
+from driver_capability import default_voice_ranges
 from checker.piece_checker import PieceFault, check_piece, report_faults
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -67,8 +68,9 @@ def main(argv: list[str]) -> int:
     for path in args.notes:
         notes: list[Note] = load_note_csv(path=path)
         # A .note file carries no scoring: the scoring-free pair input (every pair one keyboard body, index order,
-        # the rank names, the harpsichord compass; checker.pair_scope).
-        faults: list[PieceFault] = check_piece(notes=notes, metre=args.metre, pairs=PAIR_DEFAULT)
+        # the rank names; checker.pair_scope), every voice bounded by the default binding's body compass.
+        faults: list[PieceFault] = check_piece(
+            notes=notes, metre=args.metre, voice_ranges=default_voice_ranges(notes), pairs=PAIR_DEFAULT)
         # check_piece no longer logs; a display site reports the final list itself.
         report_faults(faults=faults, metre=args.metre,
                       names=PAIR_DEFAULT.names(present={n.voice for n in notes}))
