@@ -1,10 +1,29 @@
-"""Entry renderer checks -- fragmentation repetition windows (#0010)."""
+"""Entry renderer checks -- fragmentation repetition windows (#0010).
 
+The parts an entry sounds on and the block path's stretto record (nvoice_parts.md S10.6 item 164, the parts
+core's WS2): ``entry_parts`` (common.imitative_parts) is the lead then the one companion the plan seats, and
+``rendered_strettos`` writes each ``stretto`` / ``mirror_stretto`` entry's (lead, companion) as its
+``sounding_parts``, which a rendered stretto must agree with. REJECT halves (E007): two companions, a stretto
+seating no companion, and a second write.
+"""
+
+from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import EntrySpec, GeneratedSubjectPair, SubjectZones
+import pytest
+
+from common.domain import (
+    EntrySpec, FormalPlan, GeneratedSubjectPair, Note, SubjectZones,
+)
+from common.imitative_parts import entry_parts
+from common.testing.dto_builders import a_plan
 from counterpoint.stretto_tail import cs1_tail
-from entry.entry_renderer import render_entry
+from entry.entry_renderer import render_entry, rendered_strettos
+
+
+def _plan(entries: list[EntrySpec]) -> FormalPlan:
+    """A 3-part plan holding *entries* and no cadence (`dto_builders.a_plan`)."""
+    return a_plan(cadences=[], total_bars=12, voice_count=3, entries=entries)
 
 
 def _pair_with_long_cs_head() -> GeneratedSubjectPair:
@@ -117,3 +136,99 @@ def check_stretto_lead_strikes_the_downbeat() -> None:
     assert any(n.onset == start for n in rendered), (
         "no fresh onset on the stretto entry-bar downbeat"
     )
+
+
+# --- the parts an entry sounds on and the block path's stretto record (design item 164) -------------
+
+
+def _seated(bar: int, treatment: str, lead: int, companion: int | None,
+            sounding_parts: tuple[int, ...] | None = None) -> EntrySpec:
+    """An entry whose plan seats *lead* then *companion* (``octaves``' keys in insertion order)."""
+    octaves: dict[int, list[int]] = {lead: [5]} if companion is None else {lead: [5], companion: [4]}
+    return EntrySpec(bar=bar, local_key="C", lead_voice=lead, treatment=treatment, register={},
+                     delay=Fraction(1, 4) if treatment in ("stretto", "mirror_stretto") else None,
+                     entry_bars=1, octaves=octaves, sounding_parts=sounding_parts)
+
+
+
+def check_entry_parts_are_the_lead_then_its_companion() -> None:
+    # The lead is the planned lead_voice wherever its key sits; the companion is the one other key.
+    assert entry_parts(_seated(5, "stretto", lead=2, companion=0)) == (2, 0)
+    spec: EntrySpec = replace(_seated(5, "stretto", lead=2, companion=0), octaves={0: [4], 2: [5]})
+    assert entry_parts(spec) == (2, 0)
+
+
+def check_entry_parts_of_a_lead_alone_name_no_companion() -> None:
+    assert entry_parts(_seated(1, "statement", lead=1, companion=None)) == (1, None)
+
+
+def check_an_entry_seating_two_companions_is_refused() -> None:
+    # MUST-REJECT: the entry plan seats at most one companion beside the lead.
+    spec: EntrySpec = replace(_seated(7, "statement", lead=0, companion=1), octaves={0: [5], 1: [4], 2: [3]})
+    with pytest.raises(AssertionError, match="entry at bar 7 seats \\[1, 2\\] beside lead 0"):
+        entry_parts(spec)
+
+
+def check_rendered_strettos_record_each_stretto_lead_and_companion() -> None:
+    # A stretto led by part 1 answered by part 0, and a mirror stretto led by part 0 answered by part 2: each
+    # records (lead, companion) and keeps its planned lead_voice; every other treatment is the plan's own object.
+    plan: FormalPlan = _plan([
+        _seated(1, "statement", lead=0, companion=1),
+        _seated(5, "stretto", lead=1, companion=0),
+        _seated(9, "inversion", lead=2, companion=1),
+        _seated(13, "mirror_stretto", lead=0, companion=2),
+        _seated(17, "fragmentation", lead=1, companion=2),
+    ])
+    before: list[EntrySpec] = list(plan.entries)
+    out: FormalPlan = rendered_strettos(plan)
+    assert out.entries[1] == replace(plan.entries[1], sounding_parts=(1, 0)), out.entries[1]
+    assert out.entries[3] == replace(plan.entries[3], sounding_parts=(0, 2)), out.entries[3]
+    assert (out.entries[1].lead_voice, out.entries[3].lead_voice) == (1, 0)
+    assert all(out.entries[i] is plan.entries[i] for i in (0, 2, 4))
+    # The plan handed in is not mutated: the same entry objects, none carrying sounding parts.
+    assert len(plan.entries) == len(before) and all(a is b for a, b in zip(plan.entries, before))
+    assert all(e.sounding_parts is None for e in plan.entries)
+
+
+def check_rendered_strettos_of_a_plan_with_no_stretto_is_the_plan_itself() -> None:
+    plan: FormalPlan = _plan([_seated(1, "statement", lead=0, companion=1),
+                              _seated(5, "inversion", lead=1, companion=0)])
+    assert rendered_strettos(plan) is plan
+
+
+@pytest.mark.parametrize("treatment", ["stretto", "mirror_stretto"])
+def check_a_stretto_seating_no_companion_is_refused(treatment: str) -> None:
+    # MUST-REJECT: a stretto states its subject in two parts; one seating only its lead is a planner fault.
+    with pytest.raises(AssertionError, match=f"the {treatment} entry at bar 5 seats only its lead 1"):
+        rendered_strettos(_plan([_seated(5, treatment, lead=1, companion=None)]))
+
+
+def check_a_stretto_already_carrying_sounding_parts_is_refused() -> None:
+    # MUST-REJECT: a stretto's parts are written once, where the body is realised.
+    entry: EntrySpec = _seated(5, "stretto", lead=1, companion=0, sounding_parts=(1, 0))
+    with pytest.raises(AssertionError, match="the stretto entry at bar 5 already records sounding parts"):
+        rendered_strettos(_plan([entry]))
+
+
+@pytest.mark.parametrize(("lead", "companion"), [(0, 1), (1, 0)])
+def check_a_rendered_stretto_sounds_exactly_its_recorded_parts(lead: int, companion: int) -> None:
+    """AGREEMENT: the renderer sounds a stretto on exactly the parts ``rendered_strettos`` records, the recorded
+    lead first and the companion answering ``delay`` after it -- the record and the sound cannot disagree."""
+    pair: GeneratedSubjectPair = _pair_with_long_cs_head()
+    delay: Fraction = Fraction(1, 4)
+    spec: EntrySpec = EntrySpec(
+        bar=5, local_key="Am", lead_voice=lead, treatment="stretto",
+        register={lead: (55, 85), companion: (40, 70)}, delay=delay, entry_bars=2,
+        # As check_stretto_lead_strikes_the_downbeat: the lead's octaves cover its subject and cs1's tail.
+        octaves={lead: [5] * (len(pair.subject_degrees) + len(cs1_tail(pair=pair, delay=delay)[0])),
+                 companion: [4] * len(pair.subject_degrees)},
+        # The follower owes its whole subject past the claimed bars (#0500).
+        overhang=delay,
+    )
+    recorded: tuple[int, ...] | None = rendered_strettos(_plan([spec])).entries[0].sounding_parts
+    assert recorded == (lead, companion), recorded
+    rendered: list[Note] = render_entry(spec=spec, pair=pair, bar_length=Fraction(1))
+    assert {n.voice for n in rendered} == set(recorded), sorted({n.voice for n in rendered})
+    first: dict[int, Fraction] = {v: min(n.onset for n in rendered if n.voice == v) for v in recorded}
+    assert first[recorded[0]] == Fraction(4), first            # the lead strikes the entry's (bar - 1) * bl
+    assert first[recorded[1]] == first[recorded[0]] + spec.delay, first

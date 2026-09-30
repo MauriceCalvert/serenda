@@ -166,5 +166,6 @@ def check_an_entry_seating_two_parts_beside_its_lead_is_refused() -> None:
     plan = a_plan(entries=[a_entry_spec(
         treatment="stretto", lead_voice=1, delay=Fraction(1, 2), entry_bars=2,
         octaves={1: [0] * 4, 0: [0] * 4, 2: [0] * 4})])
-    with pytest.raises(AssertionError, match=r"seats at most one companion beside lead 1, got \[0, 2\]"):
+    # The seating rule is common.imitative_parts.entry_parts (WS2, item 164), so its message is `entry_parts`'.
+    with pytest.raises(AssertionError, match=r"entry at bar 1 seats \[0, 2\] beside lead 1"):
         missing_onsets(plan=plan, pair=_pair(), notes=[])

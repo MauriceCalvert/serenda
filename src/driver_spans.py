@@ -27,6 +27,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.entry_window import entry_window
 from composition_model.imitative_sounding import entries_sounding
 from counterpoint.entry_seam_law import StampOpening
 
@@ -55,17 +56,12 @@ def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
         # would need octave 2, below the low bound). So the exposition answer crossing is
         # accepted as idiomatic too. REVERSIBLE: restore `crossing_exempt=idx >= plan.voice_count`
         # (with `for idx, e in enumerate(by_bar)`) to re-flag the exposition answer.
-        spans.append(PieceSpan(
-            name=f"entry@{e.bar}",
-            # Entered late where the entry before it overhangs this bar (#0526), so the span
-            # opens where the notes do -- otherwise the yielded head reads as a silent span.
-            start=(e.bar - 1) * bl + e.start_offset,
-            # A delayed entry SOUNDS past its claimed bars while its follower finishes and its
-            # leader carries cs1's tail under it (#0500), so the span the checker judges its
-            # notes against must reach that far or every continuation note reads span_boundary.
-            end=(e.bar - 1 + e.entry_bars) * bl + e.overhang,
-            crossing_exempt=True,
-        ))
+        # The span is the entry's SOUNDING window (common.entry_window, the renderer's own): entered
+        # late where the entry before it overhangs this bar (#0526), so the span opens where the notes
+        # do -- otherwise the yielded head reads as a silent span -- and reaching past its claimed bars
+        # while a delayed entry's follower finishes and its leader carries cs1's tail under it (#0500),
+        # or every continuation note reads span_boundary.
+        spans.append(PieceSpan(f"entry@{e.bar}", *entry_window(e, bl), crossing_exempt=True))
     for ep in plan.episodes:
         spans.append(PieceSpan(
             name=f"episode@{ep.start_bar}",

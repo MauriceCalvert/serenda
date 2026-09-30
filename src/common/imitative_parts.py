@@ -8,15 +8,20 @@ planned follower, `EpisodeSpec.follower_voice`, which the register events and th
 compass-overlap guard, so it lives in `common/` (A009: the executor and the checker may not import `planner/`;
 `common/close_order.py` is the precedent).
 
-It reads only the formation's topology -- `Formation.first_in_order()`, `foundation()`, `eligible`, `index()` and
-`partner_side()` -- never `principal_of` (trio_3 led by its middle part and obbligato_1 led by its foundation name
-another part) and never an index literal. On every shipped formation the rules equal the old dense-layout reads
-(the loader keeps the foundation the LAST part, item 62).
+`entry_parts` reads a planned entry instead: its lead and the companion the plan SEATED there (the one other
+`EntrySpec.octaves` key), the one statement the entry renderer, its stretto record and the checker's attests
+share (the parts core's WS2, item 164).
+
+The other rules read only the formation's topology -- `Formation.first_in_order()`, `foundation()`, `eligible`,
+`index()` and `partner_side()` -- never `principal_of` (trio_3 led by its middle part and obbligato_1 led by its
+foundation name another part) and never an index literal. On every shipped formation the rules equal the old
+dense-layout reads (the loader keeps the foundation the LAST part, item 62).
 """
 from collections.abc import Iterable
 
 from common.constants_formation import SIDE_ABOVE
 from common.domain_formation import Formation
+from common.domain_plan import EntrySpec
 
 
 def _assert_imitative(formation: Formation | None) -> Formation:
@@ -57,6 +62,21 @@ def companion(formation: Formation | None, lead: int) -> int:
     seated: int = formation.foundation() if lead == first else first
     assert seated != lead, f"formation {formation.name!r}: lead {lead} cannot be its own companion"
     return seated
+
+
+def entry_parts(spec: EntrySpec) -> tuple[int, int | None]:
+    """The parts a PLANNED entry is seated on: its lead (`lead_voice`), then the one companion the plan seated
+    beside it -- the one `spec.octaves` key that is not the lead (the planner writes the lead's key first, from
+    `companion` above, which the `.trace` prints) -- or None where it seats none (the first exposition entry).
+    One statement of the rule, read by the entry renderer (the parts it sounds), its stretto record
+    (`entry_renderer.rendered_strettos`, nvoice_parts.md S10.6 item 164) and the checker's attests (the part a
+    delayed copy is owed in)."""
+    seated_besides: list[int] = [v for v in spec.octaves if v != spec.lead_voice]
+    assert len(seated_besides) <= 1, (
+        f"the entry plan seats at most one companion part beside the lead; entry at bar {spec.bar} seats "
+        f"{seated_besides} beside lead {spec.lead_voice}; fix the entry planner, which seats the lead and its one "
+        f"companion (planner.entry_planner_lines._fit_and_assign, common.imitative_parts.companion)")
+    return spec.lead_voice, (seated_besides[0] if seated_besides else None)
 
 
 def episode_lead(formation: Formation | None, previous_lead: int | None) -> int:

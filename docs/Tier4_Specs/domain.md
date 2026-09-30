@@ -79,8 +79,8 @@ distance.
 class EntrySpec:
     bar:          int                          # 1-based
     local_key:    str                          # key string, e.g. "C", "Am"
-    lead_voice:   int                          # 0-based: the PLANNED lead part (a deployed woven stretto
-                                               # may sound elsewhere: sounding_parts)
+    lead_voice:   int                          # 0-based: the PLANNED lead part (the parts a stretto
+                                               # sounded: sounding_parts)
     treatment:    str                          # see Treatment Vocabulary below
     register:     dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
                                                # keys == {lead_voice} | {active CS voice indices}
@@ -112,15 +112,22 @@ class EntrySpec:
     carry:        Fraction = Fraction(0)       # the part of `overhang` the LEADER alone sounds, so the next span
                                                # opens on a beat (rulings 2026-09-28); under one beat
     sounding_parts: tuple[int, ...] | None = None
-                                               # a deployed woven stretto's (lead, follower), written after the
-                                               # weave by driver_weave.sounded_strettos, read ONLY by the mix
-                                               # (mix_resolve_timeline); None = lead_voice alone
+                                               # a stretto's (lead, the part that answered it), written where
+                                               # the body is realised: woven, a DEPLOYED stretto's, by
+                                               # driver_weave.sounded_strettos; block, every stretto's and
+                                               # mirror_stretto's lead and companion, by
+                                               # entry_renderer.rendered_strettos. Read ONLY by the mix
+                                               # (mix_resolve_timeline), which exempts these parts over the
+                                               # entry's sounding window (common.entry_window);
+                                               # None = lead_voice alone
 ```
 
 The block mirrors `src/common/domain_plan.py`'s `EntrySpec` (brought up to the class 2026-09-30 at
 the parts core's WS, `nvoice_parts.md` S10.6 items 150-151: `lead_voice` is the PLANNED lead,
 `delay` is in whole notes -- it read "voice index carrying the subject" and "in beats" -- and
-`sounding_parts` is new; `key_windows` through `carry` were missing).
+`sounding_parts` is new; `key_windows` through `carry` were missing; `lead_voice`'s and
+`sounding_parts`' comments restated the same day at WS2, items 164-165, when the block path began
+writing the field).
 
 ### EpisodeSpec
 
@@ -310,8 +317,10 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 - `len(FormalPlan.arc.tension_curve) == FormalPlan.total_bars`
 - All elements of `FormalPlan.arc.tension_curve` are in [0.0, 1.0]
   (guaranteed by the piecewise construction in arc_planner.plan_arc)
-- `EntrySpec.treatment` is one of the eight treatment strings
-- `EntrySpec.delay is None` iff `EntrySpec.treatment != "stretto"`
+- `EntrySpec.treatment` is one of `TREATMENT_VOCABULARY`'s five (statement, stretto, inversion, fragmentation,
+  mirror_stretto; narrowed 2026-09-15)
+- `EntrySpec.delay is None` iff `EntrySpec.treatment` is not in `GRAIL_DEVICE_TREATMENTS` (`stretto`,
+  `mirror_stretto`; asserted by `plan_invariants_device`)
 - `EntrySpec.register.keys() == {EntrySpec.lead_voice} | {active CS voice indices}`
   where "active" means the voice produces notes in this entry. For current
   implementation (one CS per entry), this is exactly two keys.
@@ -319,7 +328,10 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
   (set by entry_planner at plan time; same value for all EntrySpecs in a plan)
 - `EntrySpec.octaves.keys() == EntrySpec.register.keys()` (octaves assigned for exactly the active voices)
 - `EntrySpec.sounding_parts`, when set, names two or more distinct parts (asserted where it is read,
-  `mix_resolve_timeline._subject_parts`; added 2026-09-30 at the parts core's WS)
+  `mix_resolve_timeline._subject_parts`; added 2026-09-30 at the parts core's WS), and is set once,
+  on a `stretto` or `mirror_stretto` entry only (guaranteed where it is written: `driver_weave.sounded_strettos` on the
+  woven path, `entry_renderer.rendered_strettos` on the block path, each refusing a second write;
+  the block writer also refuses a stretto seating no companion; WS2, the same day)
 - `len(EpisodeSpec.octaves[voice]) == len(EpisodeSpec.fragment_degrees)` for each voice in `EpisodeSpec.octaves`
 - `EpisodeSpec.octaves.keys() == EpisodeSpec.register.keys()`
 - `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC"}

@@ -275,11 +275,15 @@ of its function-schedule role. This is the one real, non-redundant job left for
 the entries source — and it requires widening `driver._thematic_spans` to carry
 the per-span `lead_voice` it currently drops. (As built, the mask reads the plan's
 entries directly, `mix_resolve_timeline.entry_lead_intervals`, not
-`driver._thematic_spans`: render_mix.md §4.2. Since the parts core's WS, 2026-09-30,
+`driver._thematic_spans` (now `driver_sidecar._thematic_spans`, the humaniser's, which keeps the
+claimed bars): render_mix.md §4.2. Since the parts core's WS, 2026-09-30,
 `nvoice_parts.md` S10.6 items 150-151, an entry is keyed by its `EntrySpec.sounding_parts`
-when set, else its `lead_voice`: a woven stretto the weave deployed names both parts that
-sounded its subject, its lead then its follower, and both stay un-ducked, which keying on the
-planned `lead_voice` alone had not done.)
+when set, else its `lead_voice`: a stretto names both parts that sounded its subject, its lead
+then the part that answered it -- a woven one the weave deployed since WS, the duetto's and the
+invention's since WS2 (items 163-164) -- and both stay un-ducked, which keying on the
+planned `lead_voice` alone had not done. Since WS2 the span is the entry's SOUNDING window,
+`common.entry_window` (its claimed bars, entered late by `start_offset` and reaching `overhang`
+past them, item 165), so a stretto's answer stays un-ducked to its last note.)
 
 Handoffs land on **phrase boundaries** (the function layer's unit); a subject
 entering mid-phrase waits for the boundary. Accepted, not fixed — the phrase is
@@ -409,10 +413,14 @@ decisions to pin, then what is deliberately out of scope.
    the schedule. What remains to build/spec:
    - **Widen `driver._thematic_spans` to carry `lead_voice`.** It returns
      `(start, end)` only today; the stretto exemption needs the per-span leader.
+     (Not built: the mask reads the plan's entries directly, over each entry's own
+     sounding window, never the humaniser's thematic spans -- the subject-statement
+     exemption above, render_mix.md §4.2.)
    - **The stretto exemption mask** (operator ruling 2026-06-26: keep both
-     subject-voices un-ducked). The resolver holds any voice inside its entry span
-     at `lead`, overriding the function-schedule duck. Falsifiable: a stretto
-     fixture where the second entry is *not* ducked.
+     subject-voices un-ducked). The resolver holds any voice stating an entry's
+     subject at `lead` over that entry's sounding window, overriding the
+     function-schedule duck. Falsifiable: a stretto fixture where the second entry
+     is *not* ducked.
    - **Phrase-granularity is accepted, not fixed.** Handoffs land on phrase
      boundaries; a subject entering mid-phrase waits for the boundary. The phrase
      is the lead unit, so this is a documented property, not a defect.

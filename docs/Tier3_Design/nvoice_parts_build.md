@@ -486,6 +486,45 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   score lines, `checker/pair_scope.PairScope.names` on the scoring-free path): K12's grep, not K11, proves none
   is left.
 
+### WS2 The imitative stretto's sounding parts in the mix (his ruling 2026-09-30, design S10.6 item 163)
+- **Why:** on the block path (duetto, invention) a stretto's answering part -- its companion, the second key of
+  `EntrySpec.octaves` -- is ducked, because the exemption reads only the planned `lead_voice` (measured at WS, item
+  151). Give it WS's treatment: the entry names both sounding parts.
+- **Decided (design S10.6 items 164-168; his two answers at WS2's start, 2026-09-30: "Whole answer, all paths",
+  "Yes, both strettos"):** `driver._render_body_stages` returns the block plan through
+  `entry_renderer.rendered_strettos` (each `stretto` / `mirror_stretto` entry's `sounding_parts = (lead, companion)`,
+  read through `common.imitative_parts.entry_parts`, the one seating rule the renderer and the checker's attests read) -- where the body is realised, beside WS's `sounded_strettos`,
+  never in the planner (which plans woven pieces too). The exemption spans each entry's SOUNDING window, one
+  statement in `common/entry_window.entry_window` read by the renderer, the checker's span grid and the mix, on both
+  paths: every Q1 stretto's answer runs past its claimed bars (half the answer in the Q1 duetti), and the old
+  window stepped it down mid-statement (010's flute already did). No trace line.
+- **Gate:** Q1 all sets, performed pass (run by him): exactly the 13 `.human.mid` of item 166 differ, each on its
+  answering part's channel inside its entry's window -- the ride, and the role's velocity and played length
+  (published 004, 005, 010; X's duetto and sinfonia; CS `clavichord`, `florence`, `flute_cello`, `organ`,
+  `piano`, `recorder_duo`, `violin_solo`, `recorder_trio`); every other byte identical; the plan mirror and the
+  chromatic probe identical. The spec review (`wf_69e7ad4e-89c`) corrected the first draft's 11 files in CC7
+  alone: the role sets velocity and length too. The keyboard CONSORTS duck (the prompt said they did not): 004
+  and 005 move. Bob cannot read a mix: the renders of CS `flute_cello`'s duetto and of 010 go to him, B alone.
+  Republishing is his call (010 stays unpublished).
+- **WS2 as built (2026-09-30, session b1108bf7).** Design first: measured every Q1 stretto's overhang (the answer
+  runs past its claimed bar; half the answer in the Q1 duetti) and the keyboard consorts' ride, then asked him two
+  questions (window, mirror stretto). The code by the session; the tests and the docs by two parallel writers
+  (`wf_f485e460-5f0`); the stale remainder of `entry_renderer.md` restated by a third (`wf_0025a0f5-bb9`). The spec
+  review (`wf_69e7ad4e-89c`) reproduced every Q1 consort item and simulated the mix: its one material finding (13
+  files moving in the role, not 11 in CC7) and its minors folded (`entry_parts` into `common.imitative_parts`, the
+  attests reading it; M008 counts; the gate's held-value comparison). Gate: targeted tests 74 files, 0 failed (a
+  first 16-process run lost 9 processes silently under other sessions' load; re-run at 8, all green; the attest's
+  must-reject now matches the shared message); lawcheck, pyflakes-vs-HEAD and `validate` clean; M008 within the
+  caps (`driver_spans` 79, `device_attest_recover` 79, `domain_plan` 80 by comments); the plan mirror and the
+  chromatic probe identical. Q1 (his, `D:\q1\ws2` against `D:\q1\k12b`): exactly the 13 declared `.human.mid`,
+  1623 files identical, every differing event on its declared channel inside its window (the gate script); the
+  published `.note`s identical. Renders to `d:\downloads\serenda\WS2_duetto_flute_cello_stretto_mix\` and
+  `WS2_010_stretto_mix\`. Beyond the spec: `domain.md`'s treatment count and delay invariant (stale since
+  2026-09-15), the renderer's `tie_suspensions` comment (it repeated a claim the function's docstring refutes).
+  One built-diff reviewer (`wf_54b39ebb-f43`): nothing material; its minors folded (the window's start read from
+  `entry_window` in `entry_attest._entry_lines` and the exordium's `entry_starts` too; wording; the new tests on
+  `dto_builders.a_plan`; the seating message names its fix). **WS2 is complete. Next: M1.**
+
 ### M1 · M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter
   first. The design's rows carry the declared moves, published pieces included; each moved piece goes through §1.4

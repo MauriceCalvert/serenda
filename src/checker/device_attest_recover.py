@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from common.domain import EntrySpec, EpisodeSpec, Note
 from common.episode_transposition import rep_transposition
+from common.imitative_parts import entry_parts
 from theory.harmony import wrap_degree
 from theory.statement_span import statement_span
 
@@ -72,11 +73,11 @@ def recover_delayed_imitation(
     start: Fraction = (entry.bar - 1) * bar_length
     end: Fraction = start + entry.entry_bars * bar_length
     lead: list[Note] = _voice_notes(notes, entry.lead_voice, start, end)
-    # The follower is the part the plan SEATED beside the lead (the `octaves` key that is not the lead,
-    # nvoice_parts.md S10.6 item 122), when it sounds over the entry span.
+    # The follower is the part the plan SEATED beside the lead (`common.imitative_parts.entry_parts`,
+    # nvoice_parts.md S10.6 items 122, 164), when it sounds over the entry span.
     follower_voice: int | None = next(
-        (v for v in entry.octaves if v != entry.lead_voice
-         and any(n.voice == v and start <= n.onset < end for n in notes)),
+        (v for v in entry_parts(entry)[1:]
+         if v is not None and any(n.voice == v and start <= n.onset < end for n in notes)),
         None,
     )
     if not lead or follower_voice is None:

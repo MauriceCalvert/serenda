@@ -105,10 +105,13 @@ EntrySpec       ::= bar: POS_INT
                     start_offset: FRACTION                # default 0; whole notes into `bar` (#0526)
                     carry: FRACTION                       # default 0; the overhang the leader alone sounds
                     sounding_parts: [NAT, NAT+] | NULL    # default NULL (= lead_voice alone); distinct;
-                                                          # a deployed woven stretto's lead, then its
-                                                          # follower, written after the weave, read only
-                                                          # by the mix (WS, 2026-09-30, nvoice_parts.md
-                                                          # S10.6 items 150-151)
+                                                          # a stretto's lead, then the part that
+                                                          # answered it, woven (a deployed stretto's,
+                                                          # written after the weave) or block (every
+                                                          # stretto's and mirror_stretto's lead and
+                                                          # companion), read only by the mix (WS and
+                                                          # WS2, 2026-09-30, nvoice_parts.md S10.6
+                                                          # items 150-151, 164)
 
 EpisodeSpec     ::= start_bar: POS_INT
                     bars: POS_INT
@@ -811,7 +814,9 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
 - Duration sums must equal `bars × bar_length`
 - `EntrySpec.bar` must be ≥ 1
 - `EntrySpec.sounding_parts`, when set, must name two or more distinct parts (asserted where it is
-  read, `mix_resolve_timeline._subject_parts`)
+  read, `mix_resolve_timeline._subject_parts`), and is set once, on a `stretto` or `mirror_stretto`
+  entry only (guaranteed where it is written, `driver_weave.sounded_strettos` and
+  `entry_renderer.rendered_strettos`)
 - `CadenceSpec.bar` must be ≥ 1
 - All MIDI pitches must be valid concert-pitch MIDI integers per definitions.md §8.
 - All degrees must follow the diatonic degree convention in definitions.md §6.

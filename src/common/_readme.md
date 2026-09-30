@@ -116,7 +116,16 @@ direction the layering law enforces.
   unless it led the entry before, then the first part) and `vertical_order` (parts top to bottom in part order,
   refusing a formation whose body order contradicts it, which is T1's). Read by the imitative model, the entry
   planner, the episode planner (which plans `EpisodeSpec.follower_voice` from it) and the compass-overlap guard,
-  so it sits in `common/` (A009).
+  so it sits in `common/` (A009). And `entry_parts`, which reads a planned ENTRY, not the formation: its lead and
+  the companion the plan seated there (`EntrySpec.octaves`' key order), the one seating rule the entry renderer
+  sounds, its stretto record (`entry_renderer.rendered_strettos`) writes and the checker's attests read (item 164).
+- `entry_window.py` — an imitative entry's SOUNDING window (docs/Tier3_Design/nvoice_parts.md S10.6 item 165, the
+  parts core's WS2): its claimed bars, entered late by `start_offset` (#0526) and reaching `overhang` past them
+  (#0500), the end measured from the claimed bar. The statement (A007) the entry renderer stamps into, the
+  checker's span grid (`driver_spans._plan_spans`) judges against and the mix's subject-statement exemption
+  (`mix_resolve_timeline.entry_lead_intervals`) spans, so it sits in `common/` (A009: the mix may import neither
+  the renderer nor the driver). `checker.entry_attest.span_shortfalls` measures the same end as a grant from the
+  claimed bar, the quantity its report prints.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

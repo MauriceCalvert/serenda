@@ -453,14 +453,22 @@ lead_timeline: list[(span_lo, span_hi, leader)]
   over `[0, total)`).
 - **An entry's subject parts** (`mix_resolve_timeline._subject_parts`) are its
   `EntrySpec.sounding_parts` when set, else its `lead_voice` alone. `sounding_parts` is set only
-  on a planned stretto entry the WEAVE DEPLOYED: its lead, then its follower (on
+  on a stretto entry -- its lead, then the part that answered it -- where the body is realised.
+  On the woven path, on a planned stretto the WEAVE DEPLOYED: its lead, then its follower (on
   `weave_stretto.stretto_parts`, the foundation then the first part), written after the weave by
   `driver_weave.sounded_strettos` from the strettos the weave's search recorded
   (`weave.weave_deployed`), because only the search knows whether a planned stretto deployed or was
-  substituted by a statement on the planned lead. `lead_voice` stays the PLANNED lead.
+  substituted by a statement on the planned lead. On the block path (the duetto, the invention), on
+  every `stretto` and `mirror_stretto` entry: its lead, then the companion the plan seats beside it
+  (the second key of `EntrySpec.octaves`), written by `entry_renderer.rendered_strettos` through
+  `common.imitative_parts.entry_parts` (the seating rule the renderer sounds), because the entry
+  renderer sounds a planned stretto exactly on those two parts, the companion answering the subject (or its inversion) `delay`
+  later; its first part is the planned lead, so the block path's leader is unchanged.
+  `lead_voice` stays the PLANNED lead.
   `_subject_parts` asserts two or more distinct parts where `sounding_parts` is set. (Since the parts
   core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items 150-151, on his ruling item 148, "Fix mix
-  after W". Until then the leader was the entry's `lead_voice`, so from published 010's bar 20 the
+  after W"; the block path since WS2, the same day, items 163-164. Until WS the leader was the
+  entry's `lead_voice`, so from published 010's bar 20 the
   bass recorder, the planned lead holding one note, stayed forward while the bassoon and the flute
   sounded the stretto.)
 - A phrase before the first entry takes the first entry's leader. The timeline is
@@ -502,16 +510,32 @@ lead_timeline: list[(span_lo, span_hi, leader)]
 ### 4.2 The subject-statement exemption (stretto)
 
 A voice **stating the subject is never ducked**, even where the function schedule
-marks it non-lead (operator ruling 2026-06-26). The mask is the entry spans:
+marks it non-lead (operator ruling 2026-06-26). The mask is each entry's SOUNDING window:
 
 ```
-exempt(voice, t) = any(voice in subject_parts(e) and span_of(e) contains t
+exempt(voice, t) = any(voice in subject_parts(e) and window(e) contains t
                        for e in FormalPlan.entries)            # subject_parts: §4.1
+window(e)        = [claimed + e.start_offset, claimed + e.entry_bars * bl + e.overhang)
+                   where claimed = (e.bar - 1) * bl            # common.entry_window.entry_window
 ```
+
+The window is the entry's claimed bars, entered late by `start_offset` where the entry before it
+overhangs this bar (#0526), and reaching `overhang` past them where a delayed entry's follower still
+owes its whole subject (#0500); the end is measured from the CLAIMED bar, never from the slid start.
+It is stated once, `common.entry_window.entry_window`, the window the entry renderer stamps into
+(`entry_renderer.md`) and the checker's span grid judges against (`driver_spans._plan_spans`). Zero
+offsets give the claimed bars exactly, so off the delayed path nothing changes. A part stating the
+subject therefore stays un-ducked for as long as it states it, a stretto's answer included, on both
+paths (since WS2, 2026-09-30, `nvoice_parts.md` S10.6 item 165, his answer "Whole answer, all
+paths": the window was `[(bar-1)*bl, (bar-1+entry_bars)*bl)`, older than #0500's overhang and #0526's
+slide, and every stretto's answer runs past its claimed bars -- in the Q1 duetti half of it -- so it
+stepped down mid-statement, published 010's flute included). The lead timeline (§4.1) still takes
+each entry at its claimed start.
 
 The exemption is realised from each entry's subject parts (`sounding_parts` when set, else
-`lead_voice`; §4.1) + their spans (`entry_lead_intervals`), independent of
-`driver._thematic_spans`. (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items
+`lead_voice`; §4.1) + their windows (`entry_lead_intervals`), independent of
+`driver_sidecar._thematic_spans` (the humaniser's thematic spans, which keep the claimed bars:
+`nvoice_parts.md` S10.6 item 167). (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items
 150-151; it read `FormalPlan.entries[*].lead_voice` alone, so a deployed woven stretto's subject
 parts other than its planned lead ducked, both of them at published 010's bar 20, unless the consort
 never ducks that part (§4.1), against the stretto ruling below.) The effective
@@ -532,11 +556,16 @@ both `LEAD` (the operator's stretto ruling: the stretto is the point). A
 non-subject function-lead is suppressed only *while* a subject is sounding
 elsewhere; outside subject statements it leads normally.
 
-A deployed WOVEN stretto is one entry, not two: its two subject parts are both `exempt` over the
-entry's span (`sounding_parts`, since WS). The duetto's and the invention's strettos (the entry
-renderer) still exempt only the planned `lead_voice` (their answering part is named only as an
-`octaves` key), so on a consort that part ducks the same way; measured at WS, not changed, and put
-to him (`nvoice_parts.md` S10.6 item 151).
+A stretto is one entry, not two: its two subject parts are both `exempt` over the entry's window
+(`sounding_parts`) -- a deployed WOVEN stretto's since WS, the duetto's and the invention's (the
+entry renderer's `stretto` and `mirror_stretto`) since WS2 (`nvoice_parts.md` S10.6 items 163-166,
+his ruling 2026-09-30: until then they exempted only the planned `lead_voice`, their answering part
+named only as an `octaves` key, so on a consort, the keyboard consorts included, that part ducked;
+measured at WS, item 151). On the woven path the window is the PLANNED one: exact where the weave
+deploys at the planned `delay` (published 010: 1/2), over-covering by the difference where it
+deploys earlier (X's sinfonia and CS `recorder_trio`: 1/4 against a planned 1/2, so the answering
+part stays forward a quarter-bar past its subject); T1 makes the woven stretto honour its plan
+(item 140), which makes it exact.
 
 ### 4.3 The mix-level ride + ramp clamp
 
@@ -936,9 +965,18 @@ past the engraving boundary like the rest of the performance layer (design §7).
    Since WS: an entry with `sounding_parts=(2, 0)` leads with part 2, one with `None` with its
    `lead_voice`; `_subject_parts` rejects `sounding_parts` of one part or a repeated part.
 7. **Stretto exemption**: a stretto fixture (two entries overlapping) — the
-   non-lead subject-voice's role is LEAD over its entry span (it is **not**
+   non-lead subject-voice's role is LEAD over its entry's window (it is **not**
    ducked); falsifiable against a resolver that consults only the function lead.
-   Since WS: one entry with `sounding_parts=(2, 0)` exempts parts 2 and 0 over its span.
+   Since WS: one entry with `sounding_parts=(2, 0)` exempts parts 2 and 0 over its window.
+   Since WS2 (§4.2): the exemption covers each entry's SOUNDING window -- an entry with `overhang`
+   1/2 is exempt to its claimed end plus 1/2, one with `start_offset` 1/4 from its claimed start
+   plus 1/4; a block stretto (`sounding_parts=(0, 1)`, `overhang` 1/2) exempts BOTH parts over the
+   whole window while the lead timeline still leads with part 0; on a real consort (`recorder_duo`)
+   the answering part rides at the lead level over the overhang and below it past the window (read
+   from the resolver, never a pinned dB). `entry_window` rejects an empty
+   window (`start_offset` at or past `entry_bars * bl + overhang`), and the checker's entry span
+   (`driver_spans._plan_spans`) IS `entry_window`; the block-path writer's own rows
+   (`rendered_strettos`, `entry_parts`, the driver's block branch) are `entry_renderer.md`'s.
 8. **Ramp clamp**: a handoff between two spans each shorter than `ramp_whole`
    yields `h_eff = min(dA, dB)/2`; two adjacent handoffs produce no overlapping
    ramp and a non-empty plateau in any span longer than its bounding ramps.

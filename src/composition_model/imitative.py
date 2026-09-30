@@ -44,6 +44,7 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.imitative_reservation import imitative_journey_bounds
 from composition_model.imitative_sounding import entries_sounding, split_exposition
 from composition_model.woven import is_woven
+from common.entry_window import entry_window
 from common.imitative_parts import lead_cycle
 from episode.episode_planner import plan_episodes
 from counterpoint.answer_transposition import answer_step_runs
@@ -413,12 +414,13 @@ class ImitativeModel(CompositionModel):
             entries=plan.entries, voice_count=plan.voice_count, bar_length=bl,
         )
 
-        # The exposition's entry spans start where the plan's span grid starts them
-        # (driver_spans._plan_spans), and the exordium ties no note across one (R016).
+        # The exposition's entry spans start where the plan's span grid starts them (the entry's
+        # window, common.entry_window, as driver_spans._plan_spans reads it), and the exordium ties no
+        # note across one (R016).
         exordium_notes: list[Note] = render_exordium(
             pair=pair, brief=brief, exposition_end=exposition_end,
             harmonic_grid=plan.harmonic_grid, scoring=scoring,
-            entry_starts=frozenset((e.bar - 1) * bl + e.start_offset for e in exposition),
+            entry_starts=frozenset(entry_window(e, bl)[0] for e in exposition),
         )
         notes.extend(exordium_notes)
         for e in exposition:

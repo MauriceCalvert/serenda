@@ -49,6 +49,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note
+from common.entry_window import entry_window
+from common.imitative_parts import entry_parts
 
 # The treatments whose subject-carrying lines are `pair.subject_durations` laid WHOLE, so the owed
 # rhythm is the subject's own (entry_renderer_treatments / entry_renderer_mirror).
@@ -78,15 +80,11 @@ def _line_onsets(*, start: Fraction, durations: list[Fraction]) -> list[Fraction
 
 
 def _follower_voice(spec: EntrySpec) -> int | None:
-    """The part the PLAN seated the delayed copy in -- the entry's seated COMPANION: the one
-    `spec.octaves` key that is not the lead, in insertion order (the plan seats the lead, then its
-    companion; nvoice_parts.md S10.6 item 122), never guessed from whichever voice happens to sound
-    (`device_attest_recover` reads the same seated companion, and only asks whether it sounds)."""
-    others: list[int] = [v for v in spec.octaves if v != spec.lead_voice]
-    assert len(others) <= 1, (
-        f"entry at bar {spec.bar}: the plan seats at most one companion beside lead {spec.lead_voice}, "
-        f"got {others}")
-    return others[0] if others else None
+    """The part the PLAN seated the delayed copy in -- the entry's seated COMPANION
+    (`common.imitative_parts.entry_parts`, the rule the renderer sounds it on; nvoice_parts.md S10.6
+    items 122, 164), never guessed from whichever voice happens to sound (`device_attest_recover`
+    reads the same seated companion, and only asks whether it sounds)."""
+    return entry_parts(spec)[1]
 
 
 def _entry_lines(
@@ -102,7 +100,7 @@ def _entry_lines(
     a quarter of a bar away -- which is what this half did until the field existed."""
     if spec.treatment not in _WHOLE_SUBJECT:
         return []
-    start: Fraction = (spec.bar - 1) * bar_length + spec.start_offset
+    start: Fraction = entry_window(spec, bar_length)[0]
     lines: list[tuple[str, int, Fraction]] = [("leader", spec.lead_voice, start)]
     follower: int | None = _follower_voice(spec)
     if spec.delay is not None and follower is not None:

@@ -15,6 +15,13 @@ emission lives in entry_renderer_treatments, and the compass-seating +
 chromatic-spelling passes live in entry_renderer_register. render_entry
 and the public _emit_treatment stay importable from this original path.
 
+The parts an entry sounds on are `common.imitative_parts.entry_parts` (the
+lead, then the companion the plan seats), its window is
+`common.entry_window.entry_window`, and
+`rendered_strettos` records each planned stretto's two parts onto its entry
+for the mix -- the block path's record of what it sounded (nvoice_parts.md
+S10.6 items 164-165; the woven path's is `driver_weave.sounded_strettos`).
+
 Spec: docs/Tier4_Specs/entry_renderer.md.
 """
 
@@ -23,12 +30,16 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
+    GRAIL_DEVICE_TREATMENTS,
     EntrySpec,
+    FormalPlan,
     GeneratedSubjectPair,
     HarmonicGrid,
     Note,
     Scoring,
 )
+from common.entry_window import entry_window
+from common.imitative_parts import entry_parts
 from entry.entry_renderer_register import (
     seat_into_compass,
     spell_to_notes,
@@ -45,6 +56,37 @@ from entry.entry_renderer_treatments import (
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
+def _stretto_parts(spec: EntrySpec) -> EntrySpec:
+    """*spec*, a planned stretto, with the two parts the renderer sounds its subject on recorded as its
+    ``sounding_parts``: the lead's statement, then the companion's answer ``delay`` later (item 164)."""
+    lead, companion = entry_parts(spec)
+    assert companion is not None, (
+        f"the {spec.treatment} entry at bar {spec.bar} seats only its lead {lead}, but a stretto states its subject "
+        f"in two parts, the answer {spec.delay} after the lead; fix the entry planner, which seats the lead's "
+        f"companion (entry_planner_build._best_candidate_for_treatment, common.imitative_parts.companion)")
+    assert spec.sounding_parts is None, (
+        f"the {spec.treatment} entry at bar {spec.bar} already records sounding parts {spec.sounding_parts}; a "
+        f"block-path stretto's parts are written once, where the body is realised (driver._render_body_stages), "
+        f"and a woven one's by the weave's record (driver_weave.sounded_strettos), never both")
+    return replace(spec, sounding_parts=(lead, companion))
+
+
+def rendered_strettos(plan: FormalPlan) -> FormalPlan:
+    """The plan with each planned stretto's two sounding parts written onto its entry (nvoice_parts.md S10.6 items
+    164-165), the block path's sibling of `driver_weave.sounded_strettos`: the block realizer renders every
+    DEVELOPMENT entry -- every stretto; the exposition's are statements -- through `entry_raw`, which sounds a
+    `stretto` or `mirror_stretto` EXACTLY on its planned lead and the companion the plan seats (`entry_parts`),
+    the companion answering the subject -- or its inversion -- ``delay`` later. So each such entry's
+    ``sounding_parts`` becomes ``(lead, companion)``, which only the mix reads (its lead timeline and its
+    subject-statement exemption, which then holds the answering part un-ducked too). Every other treatment's
+    companion plays cs1, the inversion's counter-line or cs1's head, never the subject, so its entry is the plan's
+    own object; a plan with no stretto returns ``plan`` itself."""
+    if not any(e.treatment in GRAIL_DEVICE_TREATMENTS for e in plan.entries):
+        return plan
+    return replace(plan, entries=[
+        _stretto_parts(e) if e.treatment in GRAIL_DEVICE_TREATMENTS else e for e in plan.entries])
+
+
 def entry_raw(
     spec: EntrySpec,
     pair: GeneratedSubjectPair,
@@ -55,24 +97,13 @@ def entry_raw(
     (onset, duration, degree, natural midi) lines, seated into compass. The one statement of it --
     `render_entry` spells these, and the harmonic planner reads them to choose each window's chord
     (#0462). A restatement carries no accidental of its own: the grid spells it, one mode per slot."""
-    claimed: Fraction = (spec.bar - 1) * bar_length
-    # The entry is ENTERED LATE by `start_offset` when the entry before it overhangs this bar
-    # (#0526) -- the yield the episode already had and the entry did not. The end is measured
-    # from the CLAIMED bar either way, never from the slid start, so `overhang` keeps its one
-    # definition: time past the bars this entry OWNS.
-    start: Fraction = claimed + spec.start_offset
-    # The entry's material outlives its CLAIMED bars by `overhang` when a follower opens at
-    # `delay` and still owes the whole subject (#0500), or when the entry itself was slid
-    # (#0526). Zero off both, so every other treatment's window is unchanged to the tick.
-    end: Fraction = claimed + spec.entry_bars * bar_length + spec.overhang
-    lead: int = spec.lead_voice
-    # The counter voice is the part the entry plan seats besides the lead: `spec.octaves`' keys in insertion
-    # order, the lead then its companion (common.imitative_parts.companion; nvoice_parts.md S10.6 item 122).
-    seated_besides: list[int] = [v for v in spec.octaves if v != lead]
-    assert len(seated_besides) <= 1, (
-        f"the entry plan seats at most one companion part beside the lead; entry at bar {spec.bar} seats "
-        f"{seated_besides} beside lead {lead}")
-    cs_voice: int | None = seated_besides[0] if seated_besides else None
+    # The entry is ENTERED LATE by `start_offset` when the entry before it overhangs this bar (#0526),
+    # and its material outlives its CLAIMED bars by `overhang` when a follower opens at `delay` and
+    # still owes the whole subject (#0500): the entry's window, stated once (common.entry_window). Zero
+    # off both, so every other treatment's window is the claimed bars to the tick.
+    start, end = entry_window(spec, bar_length)
+    # The lead and the companion the entry plan seated beside it (common.imitative_parts.entry_parts).
+    lead, cs_voice = entry_parts(spec)
 
     raw_by_voice: RawByVoice = _emit_treatment(
         spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
@@ -97,11 +128,8 @@ def render_entry(
     scoring: Scoring | None = None,
 ) -> list[Note]:
     """Render a development/peroration EntrySpec into Notes."""
-    claimed: Fraction = (spec.bar - 1) * bar_length
-    # Entered late by `start_offset` (#0526), ending past the CLAIMED bars by `overhang`
-    # (#0500) -- the same two-sided window `entry_raw` above computes, from the same fields.
-    start: Fraction = claimed + spec.start_offset
-    end: Fraction = claimed + spec.entry_bars * bar_length + spec.overhang
+    # The same window `entry_raw` renders into (common.entry_window), so the R016 invariant below holds.
+    start, end = entry_window(spec, bar_length)
     key: str = spec.local_key
     raw_by_voice: RawByVoice = entry_raw(
         spec=spec, pair=pair, bar_length=bar_length, scoring=scoring,
@@ -115,8 +143,9 @@ def render_entry(
     # suspension repeat; merge it into the sustained note here -- the same
     # shared tie the statement realiser (the CS gate) and the episode
     # renderer use -- so the rendered entry shows the suspension the gate
-    # approved, not an R015 re-articulation. Off the suspension path no
-    # equal-pitch strong-beat repeat exists, so this is byte-identical.
+    # approved, not an R015 re-articulation. It tests what a suspension IS
+    # (held dissonance, stepwise resolution), so an ordinary equal-pitch
+    # repeat -- a subject can hold one -- is left alone (see its docstring).
     from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=pair.metre)
 

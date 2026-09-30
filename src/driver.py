@@ -87,6 +87,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_weave import _weave_body_substituting, sounded_strettos
+from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -109,7 +110,9 @@ def _render_body_stages(
     (weave_realise, S4.4), substituting the next pool subject on an honest weave refuse, and its plan
     comes back carrying the parts each DEPLOYED stretto sounded (``driver_weave.sounded_strettos``,
     nvoice_parts.md S10.6 item 150), which only the mix reads; every other genre (invention included)
-    keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte, and its plan unchanged.
+    keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte, and its plan comes back
+    carrying the lead and companion each planned stretto sounded on (``entry_renderer.rendered_strettos``,
+    items 164-165; unchanged where it plans none), which again only the mix reads.
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
@@ -130,7 +133,7 @@ def _render_body_stages(
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, pair=pair, scoring=scoring, bl=bl,
         all_notes=all_notes, tracer=tracer)
-    return free_tail_spans, pair, plan
+    return free_tail_spans, pair, rendered_strettos(plan)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -337,8 +340,9 @@ def compose(
     # episodes, byte-for-byte. (The #0150 cadence reseat that used to sit at the end of that list
     # went with the physical max_leap excision, `c87fa7b3` -- it was leap-keyed machinery.) Returns
     # the directed free-tail spans; the all_notes.sort below canonicalises order, so stage
-    # interleaving is not output-bearing. The plan comes back too: a woven body writes the parts each
-    # deployed stretto sounded onto its entry (EntrySpec.sounding_parts), which the mix reads.
+    # interleaving is not output-bearing. The plan comes back too: each body writes the parts its
+    # strettos sounded onto their entries (EntrySpec.sounding_parts) -- a woven one each DEPLOYED
+    # stretto's, a block one each planned stretto's lead and companion -- which the mix reads.
     free_tail_spans, played, plan = _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,

@@ -87,7 +87,7 @@ class DeviceSchedule:
 class EntrySpec:
     bar:        int                          # 1-based
     local_key:  str                          # key string, e.g. "C", "Am"
-    lead_voice: int                          # 0-based: the PLANNED lead part (a deployed woven stretto may sound elsewhere: `sounding_parts`)
+    lead_voice: int                          # 0-based: the PLANNED lead part (the parts a stretto sounded: `sounding_parts`)
     treatment:  str                          # see TREATMENT_VOCABULARY
     register:   dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
     delay:      Fraction | None              # stretto/imitation offset in WHOLE-NOTE units (added to the entry's onset:
@@ -114,7 +114,7 @@ class EntrySpec:
     # integer partition still tiles exactly -- only the moment the NEXT span may be entered moves,
     # which it carries as its own `start_offset`. Widening `entry_bars` instead is the reverted
     # 2026-09-20 attempt: an entry that claims a bar it does not fill leaves the remainder silent.
-    # 0 for every undelayed entry, which is every entry of every genre off the stretto path.
+    # 0 for every undelayed, unslid entry, which is every entry of every genre off the stretto path.
     # A delayed entry's is rounded up to the beat and includes `carry` (rulings 2026-09-28).
     overhang:    Fraction = Fraction(0)
     # How far INTO `bar` this entry actually begins, in whole-note units (#0526) -- the exact
@@ -136,11 +136,13 @@ class EntrySpec:
     # has finished, so that the span after it -- an entry or an episode -- opens on a beat
     # (rulings 2026-09-28; `pile_waves.entry_handoff`). Under one beat; 0 on every undelayed entry.
     carry:       Fraction = Fraction(0)
-    # The parts that SOUNDED the subject at this entry when that differs from `lead_voice` alone -- a woven
-    # stretto that deployed: its lead, then its follower. Written after the weave by
-    # `driver_weave.sounded_strettos` (nvoice_parts.md S10.6 item 150: only the weaver's search knows whether a
-    # planned stretto deployed or was substituted plainly); read ONLY by the mix (`mix_resolve_timeline`,
-    # which asserts its shape). None = `lead_voice` alone.
+    # The parts that SOUNDED the subject at this entry when that differs from `lead_voice` alone -- a stretto:
+    # its lead, then the part that answered it. Written where the body is realised: on the woven path by
+    # `driver_weave.sounded_strettos` for a stretto the weave DEPLOYED (nvoice_parts.md S10.6 item 150: only the
+    # weaver's search knows whether a planned stretto deployed or was substituted plainly), on the block path by
+    # `entry_renderer.rendered_strettos` for every `stretto` and `mirror_stretto`, its lead and the companion
+    # the renderer answers on (item 164). Read ONLY by the mix (`mix_resolve_timeline`, which asserts its shape
+    # and exempts these parts over the entry's sounding window, item 165). None = `lead_voice` alone.
     sounding_parts: tuple[int, ...] | None = None
 
 @dataclass(frozen=True)

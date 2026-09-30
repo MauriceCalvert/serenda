@@ -38,8 +38,10 @@ render.
   (render_mix.md §4.1, nvoice_parts.md S80).
 - `mix_resolve_timeline.py` — the lead timeline from subject entries (a plan with none is refused:
   no voice-0 default, nvoice_parts.md A26) and the subject-statement exemption. Both read an entry's
-  SOUNDING parts: `EntrySpec.sounding_parts` when set (a deployed woven stretto: its lead, then its
-  follower, both exempt; nvoice_parts.md S10.6 item 150), else its planned `lead_voice`.
+  SOUNDING parts: `EntrySpec.sounding_parts` when set (a stretto: its lead, then the part that
+  answered it, both exempt -- a deployed woven stretto's, nvoice_parts.md S10.6 item 150; a block
+  `stretto`'s or `mirror_stretto`'s lead and companion, item 164), else its planned `lead_voice`.
+  The exemption spans each entry's SOUNDING window (`common.entry_window`, item 165).
 - `mix_resolve_carrier.py` — who leads a figure: `owner_timeline` (each owner turn's part, the spun
   Forms) and `carrier_timeline` (each span's lead part, or the formation's first part (handed in by
   `resolve_mix_plan`) where it names none: the Forms with no owner schedule); both total and gapless.
