@@ -295,7 +295,10 @@ def check_final_cadence_bass_is_grounded() -> None:
             arc=arc, scoring=scoring, total_bars=30, metre=(4, 4),
             templates_path=TEMPLATES, is_final=is_final,
         )
-        sop_v, bass_v = sorted(octaves)
+        assert list(octaves) == [scoring.formation.first_in_order(), scoring.formation.foundation()], (
+            f"the planner keys a close's octaves the formation's first part, then its foundation "
+            f"(CadenceSpec.octaves' order contract), got {list(octaves)}")
+        sop_v, bass_v = tuple(octaves)
         sop = [
             entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
             for d, o in zip(template.soprano.degrees, octaves[sop_v])

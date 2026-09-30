@@ -8,7 +8,10 @@
 # Since the parts core's K10 (nvoice_parts.md S10.6 items 120, 128) the exordium seats every voice sharing a body in
 # the planning band of the FIRST row's instrument and actuator (exordium_octave.shared_body_frame: on every
 # keyboard AND on the one-player pairs, the harp and violin_duo consorts on one_player_2 -- D018 debt for both),
-# and the plan header names `instrument` for a consort-less piece: changing the first row moves both.
+# and the plan header names `instrument` for a consort-less piece: changing the first row moves both. Since K12a
+# (item 159) the checker's scoring-free pair scope bounds a voice its caller gives no range by this binding's body
+# compass (checker.pair_scope._default_range): changing `instrument` or the formation moves every scoring-free
+# checker verdict (the entry planner, the weave gate, the DCP pair certification, the episode and subject gates).
 schema: formation_defaults
 no_consort:
   instrument: harpsichord

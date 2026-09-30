@@ -1,0 +1,17 @@
+## 2026-09-30 (17:51) — N-voice parts K12a: rank-API and instrumentation readers converted, witnessed, every Q1 byte identical
+
+N-voice parts core K12a: every rank-API and `instrumentation` reader converted to part reads, witnessed, every Q1 byte identical (design S10.6 items 154-163; spec `output\nvoice_parts\k12\spec.md` v2).
+
+- Conversions (the fields and the `voice_layout` module stay live until K12b):
+  - `FormationBinding.single_line_stems` (new): each part's stem when some part sits on a one-actuator instrument, else None. The resolver (`InstrumentResolution.line_stems`), the canon's voice bodies, `canon_compass` (`_binding` replaces `_keyboard_scoring`) and the DCP draw's consort gates (`_draw_binding` folded into `_consort_pool`, `_select_row` 30 -> 22) read it instead of `ResolvedBrief.instrumentation` -- exact on every shipped consort (harp and violin_duo on one body stay single-line; the keyboard consorts stay off).
+  - `melody_skeleton.build_frame`: melody = the formation's first part, bass = its foundation; a scoring with no formation refused (item 154: the surface package KEPT); `surface_fixtures` formed on keyboard_4_rh.
+  - The template close reads `spec.octaves` in the planner's insertion order (first part, then foundation), not min/max.
+  - The mix carrier: `resolve_mix_plan(first_part=Formation.first_in_order())` threaded to `carrier_timeline`.
+  - `build_header`: `_force` by `consort`, the dead instrumentation branch of `_instrument` deleted, `_score_lines` over the sorted sounding parts.
+  - `vocab.voice_full(voice, present)`; `PairScope.names` keeps its RANK words; `PAIR_DEFAULT`'s range read from the default binding (`_default_range`, built with `driver_capability.part_instrument`, no `driver_scoring` import: A009).
+  - Plain part reads in `staff_home_planned`, `register_driver_step`, `texture_plan`, `realize_authored`, `spun_gesture`, `dto_builders.a_textured`, `tools/plan_census_candidates`.
+- Gate: 36 tagged witness lines (20 witnesses), 0 firings over the witnessed smoke (203 test files, 0 failed), the plan mirror (82 plans identical, `witness_fired 0`) and the chromatic probe (32 files identical). Q1 all sets performed vs `k12_before` (master `6138998db`): 1633 identical + 007's 3 path-only logs, witnessed and after the strip. Strip clean (no K12-WITNESS left), pyflakes 0 new, post-strip targeted tests 203 files 0 failed, lawcheck clean, M008 within caps, validate OK.
+- The first witnessed Q1 ran at 32 workers beside other sessions and was starved (23 MemoryErrors, one compose hung 70 minutes); discarded and re-taken at `--budget 10`. The hang is cured in its own commit (`tools/q1_guard.py`).
+- One built-diff reviewer: nothing material; four doc drifts folded (the guide's source `digests.json` regenerated instead of a hand edit; the default binding's new reader named in `formation_binding` and `_defaults.yaml`; design items 85/93, S8.2, S9.3 given the K12a range note; the K12 row restated whole).
+- Docs describing K12a's conversions land here, not at B8 (doc drift is a defect): render_mix, compose_pipeline, cadence_renderer, playability, piece_checker, consort_hand_binding, canon_engine_specs, brief_resolver, annotation, prelude_voices (`voice_full`), `src/mix`, `src/brief`, `src/checker`, `src/canon` readmes.
+- No note, mix or `.brief` byte moved: no Bob read (item 161). Next: K12b (the deletions; the 83 consort-less `.brief`s lose `instrumentation: null`).

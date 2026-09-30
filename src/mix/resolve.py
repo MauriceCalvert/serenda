@@ -29,7 +29,6 @@ from common.domain import EntrySpec
 from common.domain_owner_schedule import OwnerSchedule
 from common.domain_plan_figuration import FigurationSpec
 from mix.consort import Balance, ConsortMix
-from mix.instrument_mix import InstrumentMix
 from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
 from mix.mix_resolve_carrier import carrier_timeline, owner_timeline
 from mix.mix_resolve_reference import ride_runs
@@ -96,10 +95,12 @@ def static_mix_plan(
 def _timeline(
     *, entries: list[EntrySpec], figurations: list[FigurationSpec], owners: "OwnerSchedule | None",
     phrase_grid: list[tuple[Fraction, Fraction, bool]], bar_length: Fraction, total: Fraction, voice_count: int,
+    first_part: int,
 ) -> list[tuple[Fraction, Fraction, int]]:
     """Who leads, from whichever record the model publishes: subject ENTRIES (the imitative model), else the
     spun Forms' OWNER SCHEDULE (S80), else the figuration spans' CARRIER roles (#0483 -- a figuration model
-    publishes no entries, and reading only entries left the whole prelude line leading with voice 0). A plan
+    publishes no entries, and reading only entries left the whole prelude line leading with voice 0), a span
+    naming no lead part carried by *first_part*, the piece formation's first part. A plan
     publishing entries AND an owner schedule is refused: which record leads is not yet decided."""
     assert owners is None or not entries, (
         "the plan publishes subject entries AND an owner schedule, but the mix's lead timeline reads one record; "
@@ -107,7 +108,8 @@ def _timeline(
     if owners is not None:
         return owner_timeline(owners, bar_length=bar_length, total=total)
     if figurations and not entries:
-        return carrier_timeline(figurations, bar_length=bar_length, total=total, voice_count=voice_count)
+        return carrier_timeline(figurations, bar_length=bar_length, total=total, voice_count=voice_count,
+                                first_part=first_part)
     return lead_timeline(entries, phrase_grid, bar_length)
 
 
@@ -121,12 +123,14 @@ def resolve_mix_plan(
     bar_length: Fraction,
     tempo_bpm: int,
     total: Fraction,
+    first_part: int,
 ) -> MixPlan:
     """The M3 resolver (spec section 4): build each voice's LEAD spans from the
     lead timeline (the most-recent subject entry per phrase) plus the
     subject-statement exemption -- or, for a model that publishes figurations instead of entries,
     from the part its owner schedule names, else its spans' carrier (``mix.mix_resolve_carrier``, #0483,
-    nvoice_parts.md S80) -- and its dB
+    nvoice_parts.md S80; *first_part*, the piece formation's ``Formation.first_in_order()``, carries a span
+    that names no lead part) -- and its dB
     level ride. The duck follows whoever
     holds the material -- the structural, time-varying balance the operator asked
     for. A voice the consort marks ``duck: false`` leads over the whole piece instead
@@ -137,7 +141,7 @@ def resolve_mix_plan(
     assert total > 0, f"resolve_mix_plan: total must be > 0, got {total}"
     timeline: list[tuple[Fraction, Fraction, int]] = _timeline(
         entries=entries, figurations=figurations, owners=owners, phrase_grid=phrase_grid,
-        bar_length=bar_length, total=total, voice_count=len(consort_mix.mixes))
+        bar_length=bar_length, total=total, voice_count=len(consort_mix.mixes), first_part=first_part)
     exempt_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = (
         entry_lead_intervals(entries, bar_length))
     # The union of every voice's subject statements: where ANY voice speaks the

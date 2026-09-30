@@ -1,8 +1,9 @@
 """The canon's two register decisions (canon.canon_compass, design section 6, finding #0354): the
 hard GATE compass the solver checks a candidate's range against, and the SEAT centre each image
 voice is drawn toward. A keyboard gates in the whole instrument and seats by the preset's maps off
-the tessitura anchor; a distinct-body consort gates and centres in each voice's own instrument.
-Pure -- no solve, no compose."""
+the tessitura anchor; a consort of single-line players (`FormationBinding.single_line_stems`) gates and
+centres in each voice's own instrument. Each consort brief names its consort and voice count: the compass
+reads the binding. Pure -- no solve, no compose."""
 
 from fractions import Fraction
 from types import SimpleNamespace
@@ -56,7 +57,7 @@ def check_keyboard_gates_in_the_whole_instrument():
 def check_keyboard_compass_matches_the_render_gate():
     # the draw's compass IS the render gate's per-voice compass (Scoring.voice_compass), so a
     # solution clean at the draw is clean at the render -- the two must be the same numbers.
-    from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
+    from common.testing.scoring_builders import a_keyboard_scoring
     assert notional_compass(brief=_keyboard_brief()) == \
         a_keyboard_scoring(voice_count=3).voice_compass()
 
@@ -83,16 +84,17 @@ def check_a_consort_less_canon_of_three_voices_is_refused():
 def check_consort_seats_each_voice_in_its_own_instrument():
     # a distinct-body duo: voice 0 the alto recorder, voice 1 the bass recorder -- offset registers,
     # so the two canon voices keep their own bands.
-    c = notional_compass(brief=SimpleNamespace(instrumentation=("recorder_alto", "recorder_bass")))
+    c = notional_compass(brief=SimpleNamespace(instrumentation=("recorder_alto", "recorder_bass"),
+                                               consort="recorder_duo", voice_count=2))
     assert set(c) == {0, 1}
     assert c[0][0] > c[1][0] and c[0][1] > c[1][1], (
         f"the alto {c[0]} must sit above the bass recorder {c[1]}")
 
 
 def check_consort_compass_matches_the_render_gate():
-    from common.testing.scoring_builders import a_keyboard_scoring, a_lines_scoring
+    from common.testing.scoring_builders import a_lines_scoring
     instr = ("violin", "cello")
-    c = notional_compass(brief=SimpleNamespace(instrumentation=instr))
+    c = notional_compass(brief=SimpleNamespace(instrumentation=instr, consort="violin_cello", voice_count=2))
     assert c == a_lines_scoring(stems=instr).voice_compass()
 
 
@@ -136,7 +138,7 @@ def check_inverted_map_seats_by_its_mirror_about_the_axis():
 def check_consort_centres_are_the_bands_own_centres():
     # unchanged for a distinct-body consort: each voice is drawn to the middle of its own
     # instrument, which is what seated the Stage-3 interval canons on violin/cello.
-    brief = SimpleNamespace(instrumentation=("violin", "cello"))
+    brief = SimpleNamespace(instrumentation=("violin", "cello"), consort="violin_cello", voice_count=2)
     compass = notional_compass(brief=brief)
     centres = seat_centres(brief=brief, spec=_spec(_map(level=2, delay=2), _map(level=0)))
     assert centres == {v: (compass[v][0] + compass[v][1]) // 2 for v in (0, 1)}, centres

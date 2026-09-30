@@ -10,7 +10,6 @@ glyphs are produced from their code points, never written literally.
 import re
 
 from common.constants import PITCH_CLASS_NAMES
-from common.voice_layout import VoiceLayout
 from theory.chord_spelling import QUALITIES, identify_quality
 
 # The engraved accidental glyphs (definitions.md S9): produced from code points,
@@ -22,14 +21,14 @@ _NATURAL: str = "\u266e"   # MUSIC NATURAL SIGN
 _ACCIDENTAL_RE: re.Pattern[str] = re.compile(r"([A-G])([#b])")
 _GLYPH_FOR: dict[str, str] = {"#": _SHARP, "b": _FLAT}
 
-# A voice's name is its RANK among the layout's seated voices, by the layout's voice count, top to bottom
+# A voice's name is its RANK among the present voices, by their count, top to bottom
 # (prelude_voices.md S4.10, S1.0 C19, RQ6): the two-voice table (definitions.md S10: voice 0 upper, voice 1
 # lower) was HEAD's at every count, so the middle of three voices read "bass" and the bottom "voice 2". Past
 # four voices there are no part names: a voice reads `voice N`, by index, as HEAD printed it -- the corpus
-# checker hands the checker Bach movements of five to seventeen actuators. This is the naming of a report with
-# no formation in scope (the checker's PAIR_DEFAULT, checker.pair_scope); where a formation is in scope a part
-# is named by its label (`Formation.label_of`, nvoice_parts.md S10.6 item 87), the same words at every shipped
-# formation.
+# checker hands the checker Bach movements of five to seventeen actuators. This is the naming of a report that
+# names by rank (the checker's PAIR_DEFAULT and the episode gates' scope, checker.pair_scope, items 85, 126);
+# where a report names by the formation a part is named by its label (`Formation.label_of`, nvoice_parts.md
+# S10.6 item 87), the same words at every shipped formation.
 _VOICE_NAMES: dict[int, tuple[str, ...]] = {
     1: ("soprano",),
     2: ("soprano", "bass"),
@@ -126,15 +125,17 @@ def pitch_name(midi: int) -> str:
     return f"{pc_name(midi % 12)}{midi // 12 - 1}"
 
 
-def voice_full(voice: int, layout: VoiceLayout) -> str:
-    """The full name of *voice* in *layout* ('soprano' / 'alto' / 'tenor' / 'bass'): its rank among the seated
-    voices, by their count; past four voices `voice N` (no part names). A voice the layout does not seat has no
-    name (HEAD printed `voice N` for it too)."""
-    assert voice in layout.present, (
-        f"voice {voice} is not seated in the layout {layout.present}: name a voice by the layout that holds it")
-    if layout.voice_count not in _VOICE_NAMES:
+def voice_full(voice: int, present: tuple[int, ...]) -> str:
+    """The full name of *voice* among the *present* voices, ascending ('soprano' / 'alto' / 'tenor' / 'bass'): its
+    rank among them, by their count; past four voices `voice N` (no part names). A voice not present has no name
+    (HEAD printed `voice N` for it too)."""
+    assert list(present) == sorted(set(present)), (
+        f"the present voices are named ascending and unique, got {present!r}")
+    assert voice in present, (
+        f"voice {voice} is not among the present voices {present}: name a voice by the voices it sounds with")
+    if len(present) not in _VOICE_NAMES:
         return f"voice {voice}"
-    return _VOICE_NAMES[layout.voice_count][layout.present.index(voice)]
+    return _VOICE_NAMES[len(present)][present.index(voice)]
 
 
 # The spelling table must cover the quality vocabulary exactly: a quality added to

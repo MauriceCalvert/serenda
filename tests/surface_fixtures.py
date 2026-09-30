@@ -15,6 +15,7 @@ from common.domain import (
 from common.domain_arioso import AriosoPlan
 from register.melody_skeleton import MelodyFrame
 from surface.surface_types import SurfaceFrame, SurfaceRecipe
+from tests.formed_scoring import formed
 
 _HARP_LOW: int = 29         # F1 -- a wide keyboard compass covering the melody + the low bass
 _HARP_HIGH: int = 89        # F6
@@ -32,17 +33,19 @@ ARIOSO_RECIPE: SurfaceRecipe = SurfaceRecipe(
 
 
 def harpsichord4_scoring() -> Scoring:
-    """Four voices on one harpsichord body (the arioso/siciliano consort)."""
+    """Four voices on one harpsichord body (the arioso/siciliano consort), formed on `keyboard_4_rh`, the
+    formation the `harpsichord4` consort binds, the foundation last: the register frame seats the formation's
+    first part as the melody and its foundation as the bass (nvoice_parts.md S10.6 item 154)."""
     def inst(name: str) -> Instrument:
         return Instrument(
             name=name, sounding_low=_HARP_LOW, sounding_high=_HARP_HIGH, written_low=_HARP_LOW,
             written_high=_HARP_HIGH, transposition=0, monophonic=False, body="harpsichord",
             stem="harpsichord", gm_program=6,
         )
-    return Scoring(
+    return formed(Scoring(
         assignments={v: inst(f"hpsd{v}") for v in range(4)},
         preferences={0: "high", 1: "mid", 2: "mid", 3: "low"},
-    )
+    ), formation="keyboard_4_rh")
 
 
 def am_grid(*, bars: int, bl: Fraction) -> HarmonicGrid:

@@ -475,9 +475,11 @@ lead_timeline: list[(span_lo, span_hi, leader)]
      `mix.mix_resolve_carrier.owner_timeline`: each owner turn's PART leads its bars;
   3. else the figuration spans' **CARRIERS** (the Forms with figurations and no owner schedule —
      the periodic dances, the canons, the solo line, the chromatic panels) → `carrier_timeline`:
-     each span's figure rides its `FigurationSpec.lead_part`, or the layout's TOP seat where it names
+     each span's figure rides its `FigurationSpec.lead_part`, or the formation's FIRST part
+     (`Formation.first_in_order()`, handed in as `resolve_mix_plan(first_part=…)`) where it names
      none -- and none of these Forms names one (the rank roles it read, `register.span_frame.span_roles`,
-     retired at the parts core's K5, nvoice_parts.md S10.6 item 57).
+     retired at the parts core's K5, nvoice_parts.md S10.6 item 57; the layout's TOP seat it fell to,
+     retired at K12, item 155).
 
   A plan publishing entries AND an owner schedule is **refused** (which record leads is not yet
   decided, S80). The rendered result is identical for every shipped piece.

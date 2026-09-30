@@ -7,6 +7,8 @@ rhythm -> deployment -> accompaniment -> voicing), asserting each stage's own co
 
 The register frame's MUST-REJECT (nvoice_parts.md S10.6 item 133; the parts core's K11): a span whose variant is
 short of a per-bar register or bass target is refused through the same entry, never seated on a silent default.
+Its second (item 154, K12): a scoring that carries no formation is refused, since the frame seats the formation's
+first part as the melody and its foundation as the bass.
 """
 import re
 from dataclasses import replace
@@ -160,3 +162,21 @@ def check_a_span_short_of_a_per_bar_target_is_refused(register_count: int, bass_
             harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL),
         )
     assert f"carries {register_count} register / {bass_count} bass targets" in str(refused.value), str(refused.value)
+
+
+# ---- the register frame refuses a scoring with no formation (register.melody_skeleton.build_frame; design S10.6
+# item 154): the melody is the formation's first part and the bass its foundation, so a scoring that carries no
+# formation names no melody or bass part -- refused by name, never read off a rank.
+
+def check_a_scoring_with_no_formation_is_refused() -> None:
+    """MUST-REJECT: the positive harnesses' scoring with its formation withheld (nothing else changed, E007) is
+    refused by the frame they build, before any part is read."""
+    scoring = harpsichord4_scoring()
+    assert scoring.formation is not None, "fixture: the harnesses' scoring carries its formation"
+    with pytest.raises(AssertionError, match=re.escape("carries none")) as refused:
+        keyboard_4voice(
+            spec=melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS)),
+            scoring=replace(scoring, formation=None), bar_length=SICILIANO_BL, metre=SICILIANO_METRE,
+            harmonic_grid=am_grid(bars=_BARS, bl=SICILIANO_BL),
+        )
+    assert "the melody frame seats the formation's first part" in str(refused.value), str(refused.value)

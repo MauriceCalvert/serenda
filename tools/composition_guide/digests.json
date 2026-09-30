@@ -1494,7 +1494,7 @@
    },
    {
     "name": "FigurationSpec.lead_part",
-    "gloss": "Which PART runs a span's figure (finding #0072): a part index in the formation's part order, the span's owner in the plan's owner schedule. The texture plan seats it as the span's RUNNER, and the formation gives its principal and the side between them (SpanTexture.runner_above, the parts core's K5): the upper part runs the figure high over a slow line below; the foundation runs it low under a slow line above; none (a Form with no owner schedule) = the top seat. Stamped per span by the spun Forms (D.trade alternates it); not a brief knob. Was the role string lead_role / FIGURATION_LEAD_ROLES until the parts core's K3."
+    "gloss": "Which PART runs a span's figure (finding #0072): a part index in the formation's part order, the span's owner in the plan's owner schedule. The texture plan seats it as the span's RUNNER, and the formation gives its principal and the side between them (SpanTexture.runner_above, the parts core's K5): the upper part runs the figure high over a slow line below; the foundation runs it low under a slow line above; none (a Form with no owner schedule) = the formation's first part (Formation.first_in_order(), since the parts core's K12). Stamped per span by the spun Forms (D.trade alternates it); not a brief knob. Was the role string lead_role / FIGURATION_LEAD_ROLES until the parts core's K3."
    },
    {
     "name": "VALID_LEAD_STRATEGIES",
@@ -3608,7 +3608,7 @@
    {
     "name": "range",
     "gloss": "CHECKER FAULT (error): a voice sounds a pitch outside its declared [low, high] register.",
-    "detail": "piece_checker_geometry.py; default (29, 89)."
+    "detail": "piece_checker_geometry.py; default (29, 89): the default binding's body compass, read from data (checker.pair_scope, since the parts core's K12)."
    },
    {
     "name": "literal_repeat",

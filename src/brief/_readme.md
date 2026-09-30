@@ -17,7 +17,9 @@ and external YAML is treated as faulty until validated.
   `interval_vocabulary:` block and three sibling keys -- parsed, validated, and read by nothing
   that writes a note.
 - `brief_resolver_journey.py` — home key, exordium, key journey, archetype.
-- `brief_resolver_instrument.py` — the instrumentation / consort bindings.
+- `brief_resolver_instrument.py` — the instrumentation / consort bindings, and the consort binding's
+  single-line stems the canon's voice bodies read (`InstrumentResolution.line_stems`,
+  `FormationBinding.single_line_stems`; nvoice_parts.md S10.6 item 158).
 - `brief_resolver_tempo.py` — humanisation intensity and playback tempo.
 - `brief_resolver_texture.py` — the genre's `texture:` preset: required on a Form that runs a tenure
   law (the spun-path Forms), refused elsewhere, and checked against the brief's voice count and

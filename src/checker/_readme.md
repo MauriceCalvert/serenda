@@ -14,7 +14,8 @@ check that has never rejected anything is visibly untested.
   voice by, and the range of a voice `voice_ranges` omits. The final gate passes the scoring's
   formation (`formation_scope`: every pair of one body, oriented by the body's order, the parts'
   labels, no default range); every scoring-free caller passes `PAIR_DEFAULT` (one body, index
-  order, the rank words, the harpsichord compass); the episode crossing gates call the two detectors
+  order, the rank words, the default binding's body compass read from data -- the harpsichord's
+  today, nvoice_parts.md S10.6 item 159); the episode crossing gates call the two detectors
   on `episode_scope` (the formation's same-body pairs, rank words, no range, no bounds, built once
   per episode). No silent `voice_bodies=None`. It also names the
   DISTINCT-body pairs (`distinct_pairs`) and, on a formation's scope only, the formation's two veto bounds the part

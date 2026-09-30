@@ -8,7 +8,9 @@ S9.3). A consort's own binding is built from the one consort parse, in `mix.cons
 `driver_resolve` (the consort-less branch of `_resolve_scoring`) and the canon's compass; the profiles from K9b by
 the same branch, the tools' `--humanise` default and the chromatic probe; from K10 by the exordium (its shared-body
 frame is the planning band of the first part's row, `default_first_part`, item 120) and the plan header (a
-consort-less piece's instrument, `default_instrument`, item 128).
+consort-less piece's instrument, `default_instrument`, item 128); from K12a by the checker's scoring-free pair scope
+(`checker.pair_scope._default_range`: PAIR_DEFAULT's range for a voice `voice_ranges` omits is this binding's body
+compass, item 159).
 
 The planner half (`load_default_binding`) and the render half (`load_default_profiles`) are read apart, as a
 consort's are (A005: no render field reaches the planner).

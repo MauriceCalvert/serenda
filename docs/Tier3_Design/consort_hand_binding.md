@@ -85,7 +85,8 @@ its left hand; each voice's profile and mix its own instrument's; `balance.duck.
    scoring one; see the prediction in §6 and the result in §9.
 2. **Engraving.** Two bodies select one staff per voice: flute, right hand and left hand on three unbraced
    staves, not a flute staff over a braced harpsichord.
-3. **Canon.** `canon_compass` reads `brief.instrumentation` stems through `voice_compasses`, which refuses a
+3. **Canon.** `canon_compass` reads the binding's `single_line_stems` (`FormationBinding.single_line_stems`,
+   since the parts core's K12, nvoice_parts.md S10.6 item 158) through `voice_compasses`, which refuses a
    keyboard stem, so a canon through a hand-bound consort refuses loudly. Canon code was out of scope.
 4. **A `body:` override** for two copies of one instrument (register_authority.md §6.8) is not built.
    *(K1: the formation states every part's body, so two copies of one instrument are two bodies, `player_1`

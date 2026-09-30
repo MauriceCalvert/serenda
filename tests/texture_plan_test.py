@@ -332,7 +332,7 @@ def check_a_texture_leaving_a_seated_voice_unplanned_is_refused() -> None:
         a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
                   preferences={0: "high", 1: "mid", 2: "low"}),
         formation=load_formation("keyboard_3_rh"))
-    with pytest.raises(AssertionError, match=re.escape("seat voices other than the layout's (0, 1, 2)")):
+    with pytest.raises(AssertionError, match=re.escape("seat voices other than the scoring's parts (0, 1, 2)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)],
                      owners=_spin_owners(2), scoring=three, base_subdivision=_SUBDIVISION,
                      seat_targets=_TABLE.on(three.formation))
@@ -359,8 +359,8 @@ def check_a_formation_of_fewer_parts_than_the_scoring_voices_is_refused() -> Non
         a_scoring(assignments={v: a_instrument(name=f"v{v}") for v in (0, 1, 2)},
                   preferences={0: "high", 1: "mid", 2: "low"}),
         formation=load_formation("keyboard_2"))
-    with pytest.raises(AssertionError, match=re.escape("the spans at bars [1] seat voices other than the layout's "
-                                                       "(0, 1, 2)")):
+    with pytest.raises(AssertionError, match=re.escape("the spans at bars [1] seat voices other than the scoring's "
+                                                       "parts (0, 1, 2)")):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_B, family=_DIALOGUE)],
                      owners=of_bars(first_bar=1, owners=[_B, _B], causes=[_SPIN, _SPIN]), scoring=three,
                      base_subdivision=_SUBDIVISION, seat_targets=_SEATS)

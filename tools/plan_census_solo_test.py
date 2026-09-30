@@ -30,7 +30,7 @@ from composition_model import get_model  # noqa: E402
 from register.span_frame import texture_of  # noqa: E402
 
 S, B = "soprano", "bass"
-TOP, BASS = 0, 1   # a_scoring's layout: voice 0 is the top seat, voice 1 the bass
+TOP, BASS = 0, 1   # keyboard_2's parts: 0 the first part, 1 the foundation
 _PART_OF: dict[str, int] = {S: TOP, B: BASS}   # the lead PART each fixture role word names (K3)
 CELL = GestureCell(intervals=(2, -1), durations=(Fraction(1, 8),) * 3)
 TOTAL = 12         # body bars 1-10, the close's cadence 11-12

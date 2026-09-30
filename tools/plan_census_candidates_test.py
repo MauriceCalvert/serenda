@@ -4,7 +4,8 @@ No compose: figuration spans and the scoring are hand-built (dto_builders), and 
 production's own `plan_texture`. The holder class is checked against `draw_companion` on a Locus written out by
 hand, at a span start whose stream index falls on the spread's first drone slot, so a wrong Locus cannot pass.
 Falsifiers (E007): a pedal span with no planned holder (in `holder_rows` and through `measure`), overlapping
-spans, a row of unknown kind, and a seam on a family neither spun nor pedal (`seam_class`) are each REFUSED.
+spans, a row of unknown kind, a seam on a family neither spun nor pedal (`seam_class`), and a scoring carrying no
+formation (`tenure_starts`) are each REFUSED.
 """
 from __future__ import annotations
 
@@ -36,6 +37,9 @@ CELL = GestureCell(intervals=(1, 1), durations=(_E, _E, _E))
 OTHER_CELL = GestureCell(intervals=(-1, 2), durations=(_E, _E, _E))
 SUBDIVISION = 4
 _SPIN = "spin"
+# The scoring every candidate read and every planned texture runs on: keyboard_2, formed (the carrier of a span naming
+# no lead part is the formation's first part, so a formation-less scoring is refused).
+_SCORING = dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
 
 
 def _spun(start: int, bars: int, *, role: str = S, key: str = "C", cell: GestureCell = CELL,
@@ -56,8 +60,7 @@ def _planned(figs: list[FigurationSpec]) -> list[FigurationSpec]:
     PART (K3: the span's lead IS its bars' owner; part 0 the soprano, part 1 the bass on keyboard_2)."""
     leads = [f.lead_part for f in sorted(figs, key=lambda f: f.start_bar) for _b in range(f.bars)]
     owners = of_bars(first_bar=min(f.start_bar for f in figs), owners=leads, causes=[_SPIN] * len(leads))
-    scoring = dataclasses.replace(a_scoring(), formation=load_formation("keyboard_2"))
-    return plan_texture(figurations=figs, owners=owners, scoring=scoring, base_subdivision=SUBDIVISION,
+    return plan_texture(figurations=figs, owners=owners, scoring=_SCORING, base_subdivision=SUBDIVISION,
                         seat_targets=a_seat_targets())
 
 
@@ -67,7 +70,7 @@ def _holders(figs: list[FigurationSpec]) -> list[dict]:
 
 def _read(figs: list[FigurationSpec], *, model: str = "imitative", stage: str = DONE) -> PlanRead:
     return PlanRead(genre="fixture", seed=7, home_key=None, stage_reached=stage, refusal=None, brief=a_brief(),
-                    scoring=a_scoring(), model=get_model(model), pair=None, plan=a_plan(figurations=figs), trace=())
+                    scoring=_SCORING, model=get_model(model), pair=None, plan=a_plan(figurations=figs), trace=())
 
 
 # --- S1.5a: starts inside a tenure --------------------------------------------------------------------------------
@@ -75,7 +78,7 @@ def _read(figs: list[FigurationSpec], *, model: str = "imitative", stage: str = 
 def check_a_start_inside_a_tenure_is_listed_and_a_start_at_a_swap_is_not() -> None:
     figs = [_spun(1, 2), _spun(3, 2, key="G"), _spun(5, 2, role=B, key="G"),
             _spun(7, 1, role=B, key="G", family=SEQUENCE_APPLIED_FAMILY)]
-    rows = cand.tenure_starts(figurations=figs, scoring=a_scoring())
+    rows = cand.tenure_starts(figurations=figs, scoring=_SCORING)
     assert [(r["bar"], r["prev_span_start"], r["fig_voice"], r["cause"], r["suspension_span"]) for r in rows] == [
         (3, 1, 0, ["key_seam"], False), (7, 5, 1, ["family"], True)], "bar 5 is the swap: not inside a tenure"
     assert (rows[0]["from_key_prev"], rows[0]["from_key"]) == ("C", "G")
@@ -84,23 +87,31 @@ def check_a_start_inside_a_tenure_is_listed_and_a_start_at_a_swap_is_not() -> No
 def check_the_cause_names_every_change_and_otherwise_the_block_seam() -> None:
     figs = [_spun(1, 2), _spun(3, 1, develop="descend", cell=OTHER_CELL), _spun(4, 1, develop="descend",
                                                                              cell=OTHER_CELL)]
-    rows = cand.tenure_starts(figurations=figs, scoring=a_scoring())
+    rows = cand.tenure_starts(figurations=figs, scoring=_SCORING)
     assert [(r["bar"], r["cause"]) for r in rows] == [(3, ["develop", "cell"]), (4, [cand.BLOCK_SEAM])]
 
 
 def check_a_spun_start_after_a_gap_or_a_pedal_is_outside_a_tenure() -> None:
     figs = [_spun(1, 2), _pedal(3, 1), _spun(4, 2), _spun(8, 1)]   # bars 6-7: a cadence, no span
-    assert cand.tenure_starts(figurations=figs, scoring=a_scoring()) == []
+    assert cand.tenure_starts(figurations=figs, scoring=_SCORING) == []
 
 
-def check_a_span_naming_no_lead_part_rides_the_top_seat() -> None:
-    """The carrier is the span's lead part, or the layout's TOP seat where it names none (a Form with no owner
+def check_a_span_naming_no_lead_part_rides_the_first_part() -> None:
+    """The carrier is the span's lead part, or the formation's FIRST part where it names none (a Form with no owner
     schedule): an unowned span after a soprano-led one keeps the tenure, after a bass-led one it is a swap.
     Falsifiable against a carrier that read a missing lead part as the bass, or as no carrier at all."""
     unowned = dataclasses.replace(_spun(3, 2), lead_part=None)
-    kept = cand.tenure_starts(figurations=[_spun(1, 2), unowned], scoring=a_scoring())
+    kept = cand.tenure_starts(figurations=[_spun(1, 2), unowned], scoring=_SCORING)
     assert [(r["bar"], r["fig_voice"]) for r in kept] == [(3, 0)]
-    assert cand.tenure_starts(figurations=[_spun(1, 2, role=B), unowned], scoring=a_scoring()) == []
+    assert cand.tenure_starts(figurations=[_spun(1, 2, role=B), unowned], scoring=_SCORING) == []
+
+
+def check_a_scoring_with_no_formation_is_refused() -> None:
+    """Must-reject (K12a, nvoice_parts.md S10.6 item 155): a span naming no lead part rides the formation's first
+    part, so a hand-built scoring carrying no formation is refused by name, never read off a rank order."""
+    with pytest.raises(AssertionError, match="carries none"):
+        cand.tenure_starts(figurations=[_spun(1, 2), dataclasses.replace(_spun(3, 2), lead_part=None)],
+                           scoring=a_scoring())
 
 
 def check_overlapping_spans_are_refused() -> None:

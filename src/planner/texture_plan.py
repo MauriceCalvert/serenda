@@ -20,7 +20,7 @@ family with no row there is refused by name (L021).
 Pure (A005): no RNG, no stream -- the holder pick is the VM's deterministic Dist walk by Locus index -- a
 function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
 the owned bars, each span's `lead_part` must be its bars' owner (the same statement, planned once), and every
-span's seats must be the layout's voices -- all asserted, so every owner turn has spans to state (`turn_line`)
+span's seats must be the scoring's parts -- all asserted, so every owner turn has spans to state (`turn_line`)
 and no seated voice goes unplanned. The S4.4 hard rule that a T seat is never the next runner is NOT stated here:
 S1.4 B2 built it and the operator withdrew it (2026-09-24) -- it refused a plan the owner schedule produces (the
 `preludes` grammar's prelude 1000 in C), so it is owed to the owner schedule itself when it goes N-voice (S2), never
@@ -28,7 +28,6 @@ a refusal of its output here.
 """
 from dataclasses import replace
 
-from common import voice_layout
 from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
@@ -38,7 +37,6 @@ from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.domain_seat_targets import SeatTargets
 from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
-from common.voice_layout import VoiceLayout
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
 
@@ -54,7 +52,7 @@ def plan_texture(
     assert covered == owned, (
         f"the figuration spans must cover the owned bars {owners.first_bar}..{owners.end_bar - 1} exactly "
         f"once; not so at bars {sorted(b for b in set(owned) | set(covered) if covered.count(b) != (b in owned))}")
-    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    parts: tuple[int, ...] = tuple(sorted(scoring.assignments))
     indices: dict[int, int] = phrase_indices(figurations=figurations)
     assert scoring.formation is not None, (
         "a spun Form's texture seats the formation's parts, but this scoring carries none; score the piece from its "
@@ -63,9 +61,9 @@ def plan_texture(
         spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
         formation=scoring.formation, seat_targets=seat_targets)) for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
-                           if sorted(s.part for s in f.texture.seats) != list(layout.present)]
+                           if tuple(sorted(s.part for s in f.texture.seats)) != parts]
     assert not unseated, (
-        f"the spans at bars {unseated} seat voices other than the layout's {layout.present}: a texture seats "
+        f"the spans at bars {unseated} seat voices other than the scoring's parts {parts}: a texture seats "
         f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
     return stamped
 

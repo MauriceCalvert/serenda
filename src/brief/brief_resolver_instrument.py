@@ -1,7 +1,8 @@
 """Resolve the consort binding (and refuse the retired `instrumentation:` key).
 
 Extracted from brief_resolver.resolve (M008 size split): the consort validation, whose
-stems fill `ResolvedBrief.instrumentation` for a consort of single-line players. brief_resolver re-imports
+stems fill `ResolvedBrief.instrumentation` for a consort of single-line players, and the binding's
+`single_line_stems` the canon's voice bodies read (`line_stems`). brief_resolver re-imports
 resolve_instrument. The former scalar `instrument_profile` parse was retired
 (2026-07-10): the per-voice physical facts (leap, breath) now live in the
 instrument YAML and flow through Scoring/VoiceCapability, not a genre-authored
@@ -11,6 +12,7 @@ keyboard scalar.
 from dataclasses import dataclass
 
 from common.constants import CONSORTS_DIR, INSTRUMENTS_DIR
+from common.domain_formation_binding import FormationBinding
 from playability.playability_schema_loader import load_instrument_data
 
 
@@ -26,10 +28,13 @@ def _instrument_is_keyboard(instrument: str) -> bool:
 
 @dataclass(frozen=True)
 class InstrumentResolution:
-    """The instrument-derived values resolve threads into the ResolvedBrief."""
+    """The instrument-derived values resolve threads into the ResolvedBrief. `line_stems` is the consort
+    binding's `FormationBinding.single_line_stems` (None with no consort, or when every part sits on a
+    keyboard's hand): the canon's voice bodies read it (nvoice_parts.md S10.6 item 158)."""
 
     instrumentation: tuple[str, ...] | None
     consort: str | None
+    line_stems: tuple[str, ...] | None
 
 
 def _refuse_instrumentation(*, merged: dict) -> None:
@@ -45,9 +50,11 @@ def _refuse_instrumentation(*, merged: dict) -> None:
 
 def _resolve_consort(
     *, merged: dict, voice_count: int,
-) -> tuple[str | None, tuple[str, ...] | None]:
-    """Resolve the consort binding and the instrument stems it fills `instrumentation` with."""
+) -> tuple[str | None, tuple[str, ...] | None, tuple[str, ...] | None]:
+    """Resolve the consort binding, the instrument stems it fills `instrumentation` with, and the binding's
+    single-line stems (`FormationBinding.single_line_stems`; None with no consort)."""
     instrumentation: tuple[str, ...] | None = None
+    line_stems: tuple[str, ...] | None = None
     # Consort (render_mix spec section 2): the named binding of who plays. Validated thinly
     # here (the file exists); the
     # driver's `load_consort` does the deep validation (voice-count match, per-
@@ -72,8 +79,8 @@ def _resolve_consort(
         # consort's players (render_mix spec section 2.1). The render-mix half is loaded
         # separately by the driver (the loader split).
         from mix.consort import load_consort_binding
-        instruments = load_consort_binding(
-            consort_raw, voice_count=voice_count).instruments
+        binding: FormationBinding = load_consort_binding(consort_raw, voice_count=voice_count)
+        instruments = binding.instruments
         # ...EXCEPT an all-KEYBOARD consort (one polyphonic instrument, both hands): its
         # compass readers score its formation binding (the keyboard's hands, one body), so
         # instrumentation stays unpopulated. A consort with a single-line player populates it
@@ -81,14 +88,17 @@ def _resolve_consort(
         # keyboard's stem per hand (docs/Tier3_Design/consort_hand_binding.md).
         if not all(_instrument_is_keyboard(i) for i in instruments):
             instrumentation = instruments
-    return consort, instrumentation
+        # The binding's own test: some row seats its part on a single-line player (no actuator).
+        line_stems = binding.single_line_stems
+    return consort, instrumentation, line_stems
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
     """Resolve the consort and the instrument stems it binds (the `instrumentation:` key is refused)."""
     _refuse_instrumentation(merged=merged)
-    consort, instrumentation = _resolve_consort(merged=merged, voice_count=voice_count)
+    consort, instrumentation, line_stems = _resolve_consort(merged=merged, voice_count=voice_count)
     return InstrumentResolution(
         instrumentation=instrumentation,
         consort=consort,
+        line_stems=line_stems,
     )

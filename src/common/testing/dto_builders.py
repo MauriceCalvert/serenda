@@ -18,10 +18,10 @@ from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PE
 from common.constants_texture import OWNER_CAUSE_SOLO, OWNER_CAUSE_SPIN
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain_seat_targets import SeatTargets
-from common.formation_binding import default_instrument
+from common.domain_formation import Formation
+from common.formation_binding import default_instrument, load_default_formation
 from common.domain_span_texture import seated_texture
 from common.seat_targets_load import load_seat_target_table
-from common.voice_layout import from_scoring
 from counterpoint.answer import derive_answer_type
 from realizer.realize_companion_draw import HOLDER_WALK
 from common.constants_formation import SIDE_BELOW
@@ -219,8 +219,8 @@ def a_figuration_spec(
     gait_variant: GaitVariant | None = None,
     lead_part: int | None = None,
 ) -> FigurationSpec:
-    """A two-bar prelude figuration span over a tonic-only progression, led by *lead_part* (None: the top seat,
-    as on a Form that plans no owner schedule)."""
+    """A two-bar prelude figuration span over a tonic-only progression, led by *lead_part* (None: the formation's
+    first part, as on a Form that plans no owner schedule)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=lead_voice,
         progression=progression if progression is not None else tuple([1] * bars),
@@ -243,20 +243,21 @@ def a_seat_targets(*, voice_count: int = 2) -> SeatTargets:
 def a_textured(*, spec: FigurationSpec, scoring: Scoring, tacet: bool = False,
                seats: SeatTargets | None = None) -> FigurationSpec:
     """*spec* with a planned texture SHAPED as `planner.texture_plan` stamps one, not drawn by it (no owner
-    schedule): its runner and principal seated through its rank roles over *scoring*'s layout (the same
-    `seated_texture`), the family its own or, where it names none, `spun_dialogue` on a spun span (a cell)
-    and `pedal` on an unspun one; a pedal holds a walk every bar (not the render's drawn holders); the cause
-    is `spin`, or, *tacet*, `solo` with the principal resting `(T, rest)` (S1.0 C7; S1.4 B1). The register
+    schedule): its runner and principal seated through the formation's rules (its first part where the span names
+    none, `principal_of`, `partner_side`); a formation-less test scoring reads the default keyboard formation of its
+    part count (the same `seated_texture`), the family its own or, where it names none, `spun_dialogue` on a spun
+    span (a cell) and `pedal` on an unspun one; a pedal holds a walk every bar (not the render's drawn holders); the
+    cause is `spin`, or, *tacet*, `solo` with the principal resting `(T, rest)` (S1.0 C7; S1.4 B1). The register
     plan reads it (S1.4 B2: a voice back from a tacet enters)."""
-    layout = from_scoring(scoring=scoring)
-    runner: int = layout.top if spec.lead_part is None else spec.lead_part
-    # The formation's principal and side where the test scoring carries one; else the outer pair in part order
-    # (the rank frame's rule, the one a formation-less test scoring can state).
-    formation = scoring.formation
-    principal: int = (formation.principal_of(runner) if formation is not None
-                      else layout.bass if runner == layout.top else layout.top)
-    above: bool = (formation.partner_side(runner, principal) == SIDE_BELOW if formation is not None
-                   else runner < principal)
+    formation: Formation | None = scoring.formation
+    if formation is None:
+        formation = load_default_formation()
+        assert len(formation.parts) == len(scoring.assignments), (
+            f"a_textured: a scoring of {len(scoring.assignments)} parts carries no formation, and the default "
+            f"keyboard formation {formation.name!r} has {len(formation.parts)}: form it (tests.formed_scoring.formed)")
+    runner: int = formation.first_in_order() if spec.lead_part is None else spec.lead_part
+    principal: int = formation.principal_of(runner)
+    above: bool = formation.partner_side(runner, principal) == SIDE_BELOW
     seat_targets = seats if seats is not None else a_seat_targets(voice_count=len(scoring.assignments))
     family: str = spec.figure_family or (
         FIGURE_FAMILY_DIALOGUE if spec.spun_cell is not None else FIGURE_FAMILY_PEDAL)

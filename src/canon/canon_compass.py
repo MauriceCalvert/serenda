@@ -10,8 +10,8 @@ octave -- which is what caged the keyboard canons.
   Scoring the render scores through (`driver_resolve._resolve_scoring`: the consort's formation
   binding, or the default binding), so
   draw and render agree by construction rather than by a re-derivation that can drift (L017). A
-  distinct-body consort keeps its per-voice instrument compass, which is that same union's
-  non-degenerate case.
+  consort of single-line players (`FormationBinding.single_line_stems`) keeps its per-voice
+  instrument compass, which is that same union's non-degenerate case.
 - **The seat.** A register PLAN, and it is the preset's MAP that says how far apart the images
   sit. The upper image voice centres on the keyboard's tessitura anchor; every other image voice
   is TRANSPORTED from it by its own map -- `image_position` at the generator's identity register,
@@ -58,6 +58,7 @@ from canon.canon_image import real_semitones
 from canon.canon_map import image_position
 from common.domain import ResolvedBrief, Scoring
 from common.domain_canon import CanonSpec
+from common.domain_formation_binding import FormationBinding
 from weave.weave_gate import Band
 
 # The TESSITURA ANCHOR: the upper image voice's seat centre sits this far below the keyboard's
@@ -74,25 +75,27 @@ _ANCHOR_VOICE: int = 0
 _REFERENCE_POS: int = 0
 
 
-def _keyboard_scoring(*, brief: ResolvedBrief) -> Scoring:
-    """The Scoring the RENDER scores this keyboard piece through -- `_resolve_scoring`'s own
-    builder on the same binding (the consort's, or the default), called rather than re-derived so
-    the draw's compass and the render gate's cannot drift apart (L017). A keyboard consort's
-    brief carries no instrumentation."""
+def _binding(*, brief: ResolvedBrief) -> FormationBinding:
+    """The binding the RENDER scores this canon through -- `driver_resolve._resolve_scoring`'s: the consort's, or the
+    default binding (L017: the draw's compass and the render gate's cannot drift apart). A keyboard binding seats
+    no single-line player (`FormationBinding.single_line_stems` None) and is scored by `_resolve_scoring`'s own
+    builder, called rather than re-derived."""
     if brief.consort is None:
-        return scoring_from_formation(load_default_binding(voice_count=brief.voice_count))
-    return scoring_from_formation(
-        load_consort_binding(brief.consort, voice_count=brief.voice_count))
+        return load_default_binding(voice_count=brief.voice_count)
+    return load_consort_binding(brief.consort, voice_count=brief.voice_count)
 
 
 def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]:
     """The per-voice HARD compass the draw and the render both gate in, derived from the brief so
     the two build it identically. A keyboard gates in the instrument's own compass (the render
-    gate's body union); a distinct-body consort in each voice's own instrument's sounding compass.
-    A subject wider than the instrument is still refused; a 15-semitone one is not."""
-    if brief.instrumentation is None:
-        return _keyboard_scoring(brief=brief).voice_compass()
-    return {v: band for v, band in enumerate(voice_compasses(brief.instrumentation))}
+    gate's body union); a consort of single-line players (`single_line_stems`) in each voice's own
+    instrument's sounding compass. A subject wider than the instrument is still refused; a
+    15-semitone one is not."""
+    binding: FormationBinding = _binding(brief=brief)
+    stems: tuple[str, ...] | None = binding.single_line_stems
+    if stems is None:
+        return scoring_from_formation(binding).voice_compass()
+    return {v: band for v, band in enumerate(voice_compasses(stems))}
 
 
 def _image_offsets(*, spec: CanonSpec) -> dict[int, int]:
@@ -121,16 +124,19 @@ def _keyboard_centres(*, scoring: Scoring, offsets: dict[int, int]) -> dict[int,
 
 def seat_centres(*, brief: ResolvedBrief, spec: CanonSpec) -> dict[int, int]:
     """The MIDI each image voice's seat octave is drawn toward -- the register PLAN, identical at
-    the draw and the render. A distinct-body consort centres each voice in its own instrument's
-    band, exactly as before; a keyboard seats by the preset's maps off the tessitura anchor."""
+    the draw and the render. A consort of single-line players (`single_line_stems`) centres each
+    voice in its own instrument's band, exactly as before; a keyboard seats by the preset's maps off
+    the tessitura anchor."""
     offsets: dict[int, int] = _image_offsets(spec=spec)
-    if brief.instrumentation is None:
-        return _keyboard_centres(scoring=_keyboard_scoring(brief=brief), offsets=offsets)
+    binding: FormationBinding = _binding(brief=brief)
+    stems: tuple[str, ...] | None = binding.single_line_stems
+    if stems is None:
+        return _keyboard_centres(scoring=scoring_from_formation(binding), offsets=offsets)
     compass: dict[int, Band] = notional_compass(brief=brief)
     missing = sorted(set(offsets) - set(compass))
     assert not missing, (
         f"the canon spec images voice(s) {missing}, which the consort "
-        f"{list(brief.instrumentation)} does not score (it names {len(compass)} voices); a preset "
+        f"{list(stems)} does not score (it names {len(compass)} voices); a preset "
         f"and its genre's consort must agree on the voice count -- fix the genre, not the seating"
     )
     return {voice: (compass[voice][0] + compass[voice][1]) // 2 for voice in offsets}

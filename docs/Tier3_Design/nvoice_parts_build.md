@@ -427,11 +427,35 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   complete. Next: K12.**
 
 ### K12 Close-out
-- **Tests:** the lint over `src/` with an empty allow-list; the swap test and its must-reject fixture (a literal
-  apex), the keyboards exempt by name; the kept tools re-pointed off `voice_layout`'s rank API (a tools-side rank
-  vocabulary on `constants_rank`), and their tests. The dormant surface package and the unused `instrumentation:`
-  key path go with their brief fields; the prediction DECLARES the `.brief` diffs (every `.brief` loses
-  `surface: null`; the consort-less genres' lose `instrumentation: null`).
+- **K12 decided (design S10.6 items 154-161; site map `wf_6fdbcdee-757`, 3 mappers + a critic; his ruling on the
+  surface package, asked in chat 2026-09-30: "Keep it, convert"):** the surface package STAYS (#0372 and the todo
+  trigger stand), `melody_skeleton`'s two rank reads convert to the formation; the rank API's FOUR periodic-path reads
+  and nine more importers convert (the template close by `spec.octaves`' insertion order, the mix carrier by the
+  threaded formation), `PairScope.names` keeps its rank WORDS; `FigurationSpec.lead_voice`, `Scoring.preferences` and
+  the `instrumentation:` key path (its readers first, on `FormationBinding.single_line_stems`) deleted; `_DEFAULT_RANGE`
+  from the default binding; the swap test MOVED TO T1 (item 162, his ruling; the muddy-bass floor is an instrument
+  range, T1's note-move). Cut in two: K12a (conversions, witnessed, every byte identical) and
+  K12b (deletions, the declared `.brief` lines only).
+- **Tests (restated by items 154-162):** each conversion's own tests with its must-rejects, the falsifiers K12a's
+  witnesses could not share written after the strip (spec B5); NO swap test (item 162: T1's); the dormant surface
+  package STAYS, so no `surface: null` line moves; the prediction DECLARES K12b's only `.brief` diff (the 83
+  consort-less `.brief`s lose `instrumentation: null`). Spec `output\nvoice_parts\k12\spec.md` v2 (section V first).
+- **K12a as built (2026-09-30).** Five parallel writers on spec 0.8's lanes (a-e), then the session: 36 tagged lines
+  (20 witnesses at the A12 table's sites, their witness-only imports, `_DEFAULT_RANGE`), 0 firings over the
+  witnessed smoke (203 test files, 0 failed), the plan mirror (82 plans, identical) and the chromatic probe (32
+  files, identical); Q1 all sets performed: 1633 files identical + 007's 3 path-only logs, witnessed AND after the
+  strip; pyflakes 0 new, lawcheck clean, M008 within the caps (`_select_row` 30 -> 22 via `_consort_pool`,
+  `cadence_render_pipeline` 80 net 0, `spun_gesture` 75 net 0), `validate` OK; one built-diff reviewer: nothing
+  material, four doc drifts folded. Beyond the spec, all byte-inert: the doc lines describing K12a's conversions
+  moved from B8 into K12a's commit (render_mix, compose_pipeline, cadence_renderer, playability, piece_checker,
+  consort_hand_binding, canon_engine_specs, brief_resolver, prelude_voices' `voice_full`, annotation, the guide's
+  source `digests.json` regenerated, the default binding's reader lists); `staff_home_planned`'s refusal says "a rank
+  order"; `canon_compass`'s and the pool test's expected stems read from the consort data. The first witnessed Q1
+  was starved of memory by other sessions (23 MemoryErrors, one compose hung 70 minutes) and discarded; the gate
+  runs were re-taken at `--budget 10`, and `tools/q1_guard.py` (its own commit) now kills a hung item and refuses a
+  starved run. Master then moved to `81c25ea7b` (the countersubject close, no shared file): re-proved there, a fresh
+  baseline in the main checkout against the fast-forwarded worktree -- Q1 1633 identical + 007's 3 path-only logs,
+  the plan mirror and the chromatic probe identical, the targeted tests green.
 - **From K11 (design S10.6 items 132, 138):** the `FigurationSpec.lead_voice` FIELD and all its literals are
   deleted here with `register/melody_skeleton` (its last reader, in the surface package): every writer is edited
   (`figuration_span_plan`, `prelude_arch`, `device_schedule_device_isa`, `solo_line_walk_grid`,

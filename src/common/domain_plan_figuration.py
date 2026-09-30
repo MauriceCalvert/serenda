@@ -27,11 +27,11 @@ class FigurationSpec:
     bars:         int                # bars covered
     from_key:     str                # local key the span sounds in (constant across the span)
     lead_voice:   int                # the upper voice, pinned to 0 (the running figure's voice is
-                                     # `texture.runner`, S1.0 C21). Read only by register.melody_skeleton
-                                     # (the dormant surface package) since the parts core's K11, when
-                                     # the gait began reading its melody part from the formation
-                                     # (gait.gait_parts); the field and its literals are deleted at K12
-                                     # with that module (nvoice_parts.md S10.6 item 132)
+                                     # `texture.runner`, S1.0 C21). Read by no live code since the parts
+                                     # core's K12a: the gait reads its melody part from the formation
+                                     # (gait.gait_parts, K11) and register.melody_skeleton the
+                                     # formation's first part (item 154); the field and its literals
+                                     # are deleted at K12b (nvoice_parts.md S10.6 item 156)
     progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
                                      # through-composed harmony; len == bars)
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
@@ -48,7 +48,7 @@ class FigurationSpec:
     # span's RUNNER (planner.texture_plan; its principal and the side between them are the formation's, K5): the
     # upper part runs the fast figure HIGH over a slow melodic line below, the foundation runs it LOW under one
     # above. None on the Forms that plan no owner schedule (periodic, canon, solo line, the chromatic panels),
-    # whose figure rides the top seat.
+    # whose figure rides the formation's first part (`Formation.first_in_order()`, item 35).
     lead_part:    "int | None" = None
     # The per-SPAN figure family (genre_taxonomy.md Phase 4, the sectional Form):
     # each block of a sectional piece carries its OWN idiom, so the figure family

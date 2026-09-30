@@ -23,7 +23,6 @@ from canon.canon_band import dux_band
 from common.domain import GeneratedSubjectPair, Scoring
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterFrame,
                                     RegisterScript)
-from common.voice_layout import from_scoring
 from planner.cadence_final_draw import FinalCadenceRequest, refloor_final
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_events import classify_events
@@ -192,7 +191,7 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
     the window it is taken inside, so they do not compete (L017).
 
     A no-op unless the final cadence is a retrieved gesture whose every seated voice the frame's gather
-    covers (every `layout.present` voice, S1.0 C17 -- the outer two before it);
+    covers (every seated part, S1.0 C17 -- the outer two before it);
     template finals are floored by their own planner (`cadence_planner_octaves`) and off-frame
     voices are left untouched. A retrieved final the floor leaves no seat is re-walked here, at plan
     time and before any render, to the next one of its draw that has one (`refloor_final`, #0417)."""
@@ -201,9 +200,8 @@ def _stamp_close_handover(*, plan, frame: RegisterFrame, script: RegisterScript,
     final = max(plan.cadences, key=lambda c: c.bar)
     if final.retrieved is None:
         return plan
-    layout = from_scoring(scoring=scoring)
     target = frame.gather.target_by_voice
-    if not all(v in target for v in layout.present):
+    if not all(v in target for v in scoring.assignments):
         return plan
     assert scoring.formation is not None, (
         "the close floor is the foundation's (S39), but this scoring carries no formation; score the piece from its "

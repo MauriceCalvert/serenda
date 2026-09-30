@@ -238,6 +238,7 @@ def _write_performance_render(
             bar_length=bl,
             tempo_bpm=tempo,
             total=plan.total_bars * bl,
+            first_part=formation.first_in_order(),
         )
     human_mid_path: Path = output_dir / f"{trace_name}.human.mid"
     mid_writer.write_mid(

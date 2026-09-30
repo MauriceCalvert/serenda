@@ -334,7 +334,7 @@ performed `.mid`.
 - `_write_mid` — `src/exordium/exordium_writer.py:902` — emits the MIDI:
   program changes, note on/off, optional CC curves (dynamic + ducking),
   chord-roll/keyswitch transforms. (Called from `src/driver.py` ≈ 1021.)
-- `resolve_mix_plan` — `src/mix/resolve.py:114` — builds per-voice lead
+- `resolve_mix_plan` — `src/mix/resolve.py:116` — builds per-voice lead
   spans and level rides from the consort, deterministically.
   **Corrected 2026-09-14:** the `function_schedule` parameter was dropped at
   `86f059ca` together with the function model itself. The lead timeline now
@@ -344,7 +344,9 @@ performed `.mid`.
   was the #0108 fix: the duck tracks the active material. The subject-statement
   exemption is unchanged. Since the parts core's K3 (nvoice_parts.md S80, A26) a
   plan with no entries reads its owner schedule (`owner_timeline`, the spun Forms)
-  or else its figuration carriers (`carrier_timeline`, `src/mix/mix_resolve_carrier.py`);
+  or else its figuration carriers (`carrier_timeline`, `src/mix/mix_resolve_carrier.py`;
+  a span naming no lead part rides the formation's first part,
+  `resolve_mix_plan(first_part=Formation.first_in_order())`, since K12, nvoice_parts.md S10.6 item 155);
   the old "voice 0 for subject-free genres" default is refused (render_mix.md §4.1).
 - `_apply_played_length` — `src/exordium/exordium_played_length.py` —
   reshapes note lengths + lead/duck velocity from each note's articulation record
@@ -392,7 +394,7 @@ audio not in the declared temperament each abort the render (`publisher/render.p
 | 6 Check & score | `src/checker · scorer` | `check_piece` / `score_piece` | `checker/piece_checker.py:88`, `scorer/evaluation_scorer.py:49` |
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
 | 7 Humanise | `src/humanisation` | `humanise_with_articulation` | `humanisation/engine.py` |
-| 8 Render MIDI + mix | `src/mix · exordium` | `_write_mid` / `resolve_mix_plan` | `exordium/exordium_writer.py:902`, `mix/resolve.py:317` |
+| 8 Render MIDI + mix | `src/mix · exordium` | `_write_mid` / `resolve_mix_plan` | `exordium/exordium_writer.py:902`, `mix/resolve.py:116` |
 | 9 Synthesize audio | `tools/reaper_render` | `build_project` | `tools/reaper_render.py:486` |
 
 Driver call order (read this if a line number above looks stale):

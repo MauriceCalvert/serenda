@@ -66,7 +66,8 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   spans), `canon_admit.py` (draw-time feasibility).
 - **Register** — `canon_compass.py`, TWO decisions from the brief so the draw and the render agree:
   `notional_compass` (the hard GATE compass — on a keyboard the INSTRUMENT's own, read off the very
-  `Scoring` the render gates through; on a distinct-body consort each voice's instrument) and
+  `Scoring` the render gates through; on a consort of single-line players,
+  `FormationBinding.single_line_stems`, each voice's instrument) and
   `seat_centres` (the register PLAN — the upper image voice on the keyboard's tessitura anchor, every
   other transported from it by its own MAP, an inverted map's mirror about the axis included; a consort
   keeps its band centre). Making both decisions with one authored octave seated every keyboard canon as

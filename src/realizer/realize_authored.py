@@ -19,7 +19,6 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from common import voice_layout
 from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_PEDAL
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
@@ -57,8 +56,8 @@ _SEAT_TARGETS: str = "ear_approved_2v"
 
 def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[FigurationSpec, ResolvedPlan]:
     """*spec* claimed as the probe's one-span pedal plan, and that plan: the pedal family, the VM plan around
-    the authored F.arpeggio, and the planned texture -- the runner and the holder seated by the span's rank
-    roles, the holder per bar drawn by the planner's own draw (`planned_holders` at `span_locus`) at the
+    the authored F.arpeggio, and the planned texture -- the runner the formation's first part, the holder its
+    principal, the holder per bar drawn by the planner's own draw (`planned_holders` at `span_locus`) at the
     phrase index the plan gives the span."""
     claimed = replace(spec, figure_family=FIGURE_FAMILY_PEDAL)
     resolved = build_resolved_plan(
@@ -67,9 +66,9 @@ def authored_plan(*, spec: FigurationSpec, scoring: Scoring) -> tuple[Figuration
     )
     recipe = resolved.span_recipes[claimed.start_bar]
     seats = piece_seat_targets(name=_SEAT_TARGETS, scoring=scoring)
-    # The probe plans no owner schedule: its figure rides the top seat (S10.6 item 35), its principal the
-    # formation's beside it, on the side the formation gives (S4.5).
-    runner: int = voice_layout.from_scoring(scoring=scoring).top
+    # The probe plans no owner schedule: its figure rides the formation's first part (S10.6 item 35), its
+    # principal the formation's beside it, on the side the formation gives (S4.5).
+    runner: int = scoring.formation.first_in_order()
     principal: int = scoring.formation.principal_of(runner)
     side: str = scoring.formation.partner_side(runner, principal)
     targets = (seat_target(seats=seats, part=runner, above_runner=False),
@@ -98,6 +97,6 @@ def render_authored_arpeggio_span(
     notes, _state = realize_span(
         spec=claimed, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, seed=NO_SEED, tracer=tracer,
-        carry=empty_carry(voice_count=voice_layout.from_scoring(scoring=scoring).voice_count),
+        carry=empty_carry(voice_count=len(scoring.assignments)),
     )
     return notes

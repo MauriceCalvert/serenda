@@ -70,7 +70,9 @@ class CadenceSpec:
     local_key:    str
     suspension:   str | None # "4-3" | "7-6" | "9-8" | None
     bars:         int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC/PHRYGIAN
-    octaves:      dict[int, list[int]]  # voice_index -> [octave per note in this voice's template sequence]
+    # part index -> [octave per note in this part's template sequence], keyed soprano line first, bass second: the
+    # planner writes the formation's first part, then its foundation; the template renderer reads that order.
+    octaves:      dict[int, list[int]]
     template:     str | None = None     # template name; None = type default (CADENCE_TEMPLATE_FOR_TYPE)
     # Canonical cadence policy provenance (finding #0071). Defaulted so isolated
     # renderer fixtures/tools can build a spec without the policy layer.
@@ -89,7 +91,7 @@ class CadenceSpec:
     # path and ignores template/octaves/soprano_close above.
     retrieved:     "RetrievedFinal | None" = None
     # The register close handover (register_authority.md S4.5, S5): the frame's
-    # per-voice gather target (SOUNDING-CENTRE MIDI, voice_layout keys) -- the
+    # per-voice gather target (SOUNDING-CENTRE MIDI, part-index keys) -- the
     # corpus close register the retrieved final is seated toward, so the ending
     # is an idiomatic drop from the body rather than a plummet to the compass
     # floor. Stamped by attach_register_plan for every genre that declares a

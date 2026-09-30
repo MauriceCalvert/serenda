@@ -21,7 +21,6 @@ _check_piece = partial(piece_checker.check_piece, pairs=PAIR_DEFAULT)
 from checker.piece_checker_faults import PieceFault
 from driver_reprise import _faults_to_trace
 from common.domain import Note
-from common.voice_layout import dense, from_present
 
 _f = Fraction
 _4_4: tuple[int, int] = (4, 4)
@@ -114,33 +113,32 @@ def check_a_textureless_fault_names_the_texture() -> None:
     assert render.voices((), _ranked(3)) == "every voice"
 
 
-# --- the names from the layout (S1.0 C19, RQ6) --------------------------------------------
+# --- the names by rank among the present voices (S1.0 C19, RQ6) ------------------------------
 
 
 @pytest.mark.parametrize("count, names", [
     (1, ("soprano",)), (2, ("soprano", "bass")), (3, ("soprano", "alto", "bass")),
     (4, ("soprano", "alto", "tenor", "bass")),
 ], ids=["one", "two (HEAD's)", "three", "four"])
-def check_a_voice_is_named_by_its_rank_in_the_layout(count: int, names: tuple[str, ...]) -> None:
-    layout = dense(voice_count=count)
-    assert tuple(voice_full(v, layout) for v in layout.present) == names
+def check_a_voice_is_named_by_its_rank_among_the_present_voices(count: int, names: tuple[str, ...]) -> None:
+    present: tuple[int, ...] = tuple(range(count))
+    assert tuple(voice_full(v, present) for v in present) == names
 
 
-def check_a_sparse_layout_names_by_rank_not_index() -> None:
-    assert (voice_full(0, from_present(indices=(0, 2))), voice_full(2, from_present(indices=(0, 2)))) == (
-        "soprano", "bass")
+def check_sparse_present_voices_are_named_by_rank_not_index() -> None:
+    assert (voice_full(0, (0, 2)), voice_full(2, (0, 2))) == ("soprano", "bass")
 
 
-def check_a_voice_the_layout_does_not_seat_is_refused() -> None:
+def check_a_voice_not_present_is_refused() -> None:
     """Must-reject: HEAD printed `voice N` for any index outside its two-voice table."""
-    with pytest.raises(AssertionError, match="not seated in the layout"):
-        voice_full(2, dense(voice_count=2))
+    with pytest.raises(AssertionError, match="not among the present voices"):
+        voice_full(2, (0, 1))
 
 
 def check_past_four_voices_a_voice_reads_by_index() -> None:
     """No part names past four: the corpus checker's five- to seventeen-actuator movements read `voice N`, as
     HEAD printed them, rather than refusing."""
-    assert [voice_full(v, dense(voice_count=6)) for v in (0, 5)] == ["voice 0", "voice 5"]
+    assert [voice_full(v, tuple(range(6))) for v in (0, 5)] == ["voice 0", "voice 5"]
 
 
 def check_the_console_names_three_voices_by_rank() -> None:
@@ -156,7 +154,7 @@ def check_the_trace_names_the_voices_of_the_scoring_layout() -> None:
 
 
 def check_a_three_voice_crossing_names_the_alto() -> None:
-    """The crossing detail reads the layout of the voices it is given: the middle of three is the ALTO, where
+    """The crossing detail names by rank among the voices it is given: the middle of three is the ALTO, where
     HEAD's two-voice table called it the bass."""
     q = Fraction(1, 4)
     notes = [Note(pitch=p, onset=Fraction(0), duration=q, voice=v, degree=1) for v, p in ((0, 72), (1, 50), (2, 55))]

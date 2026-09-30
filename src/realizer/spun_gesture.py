@@ -39,7 +39,6 @@ from common.domain_figure_entry import FigureEntry
 from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
 from register.skeleton import key_pos_midi
-from common import voice_layout
 from common.domain_span_texture import SpanTexture
 from register.span_frame import texture_of
 from realizer.spun_bar import _bar_fig_notes, entry_opening
@@ -150,10 +149,10 @@ def render_spun_span(
         f"this family). An unstamped span would silently owe no root statement, which is a "
         f"degrade, not a default (#0381, L030). Fix the planner's table, never default here."
     )
-    layout: voice_layout.VoiceLayout = voice_layout.from_scoring(scoring=scoring)
-    assert len(carry.voices) == layout.voice_count, (
+    voice_count: int = len(scoring.assignments)
+    assert len(carry.voices) == voice_count, (
         f"{label} span at bar {spec.start_bar} was handed a seam carry of {len(carry.voices)} voices for a "
-        f"{layout.voice_count}-voice scoring: build it for the piece's voices (realizer.seam_carry)")
+        f"{voice_count}-voice scoring: build it for the piece's voices (realizer.seam_carry)")
     frame: _SpanFrame = _span_frame(
         spec=spec, scoring=scoring, metre=metre, opens_on_root=opens_on_root, second_voice=second_voice)
     runner, principal = frame.texture.runner, frame.texture.principal
@@ -176,7 +175,7 @@ def render_spun_span(
             raw[principal].extend(sup_notes)
             seam = window_close(
                 fig_notes=fig_notes, fig_voice=runner,
-                sup_notes=sup_notes, sup_voice=principal, voice_count=layout.voice_count)
+                sup_notes=sup_notes, sup_voice=principal, voice_count=voice_count)
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: cell {spec.spun_cell.intervals} ({_part_word(scoring, runner)}-led figure "

@@ -9,7 +9,7 @@ validator's reject fixtures.
 import dataclasses
 from fractions import Fraction
 
-from annotation.build_header import _opening_register
+from annotation.build_header import _opening_register, _score_lines
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
@@ -23,6 +23,7 @@ from common.testing.dto_builders import (
     a_note,
     a_slot,
 )
+from scorer.evaluation_scorer import score_piece
 from tests.annotation_fixtures import (
     _f,
     build_sample_annotation as _annotation,
@@ -127,6 +128,19 @@ class CheckHeader:
         glosses = {s.name: s.gloss for s in _annotation().header.scores}
         assert "soprano (voice 0)" in glosses["smoothness_v0"]
         assert "bass (voice 1)" in glosses["smoothness_v1"]
+
+    def check_a_score_line_names_the_kth_sounding_part(self) -> None:
+        """`smoothness_v{k}` numbers the k-th SOUNDING part in part order (`_smoothness_by_voice` sorts the voices):
+        with parts 1 and 2 sounding on keyboard_3_rh, v0 is part 1 and is glossed by part 1's label. Falsifiable: a
+        gloss reading part k names part 0's label for v0, and the two labels differ."""
+        formation = load_formation("keyboard_3_rh")
+        notes = ([a_note(pitch=p, onset=_f(i, 4), voice=1) for i, p in enumerate((67, 69, 71))]
+                 + [a_note(pitch=p, onset=_f(i, 4), voice=2) for i, p in enumerate((48, 43, 48))])
+        scores = score_piece(notes=notes, metre=(4, 4), home_key="C", hard_fault_count=0, tension_plan=())
+        glosses = {s.name: s.gloss for s in _score_lines(scores, (1, 2), formation)}
+        assert (glosses["smoothness_v0"], glosses["smoothness_v1"]) == (
+            f"step-fraction, {formation.label_of(1)} (voice 0)", f"step-fraction, {formation.label_of(2)} (voice 1)")
+        assert formation.label_of(0) != formation.label_of(1), "the falsifier needs part 0 and part 1 labelled apart"
 
     def check_key_areas_are_cadence_confirmed(self) -> None:
         assert _annotation().header.key_areas == (

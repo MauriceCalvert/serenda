@@ -17,18 +17,10 @@ import yaml
 
 from common.constants import _ROOT
 from common.domain import EntrySpec
+from common.domain_formation_binding import FormationBinding
 from mix.balance_house import load_house_balance
 from mix.consort import ConsortMix, ConsortVoice, build_consort, load_consort
-from mix.resolve import (
-    MixPlan,
-    VoicePhrasing,
-    _merge_intervals,
-    _voice_lead_spans,
-    entry_lead_intervals,
-    lead_timeline,
-    resolve_mix_plan,
-    static_mix_plan,
-)
+from mix.resolve import MixPlan, resolve_mix_plan, static_mix_plan
 
 _CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
 # The ear-tuned house depth (data/humanisation/balance.yaml). Read, never pinned: restating an
@@ -64,28 +56,28 @@ def check_the_voice_carries_no_duck_field() -> None:
 # --- hold: the flute never ducks, the hands still do -----------------------------------------------
 
 
-def _flute_harpsichord() -> ConsortMix:
-    _binding, mix = load_consort("flute_harpsichord", voice_count=3)
-    return mix
+def _flute_harpsichord() -> tuple[FormationBinding, ConsortMix]:
+    """The flute+harpsichord consort's binding (its formation names the first part) and its mix."""
+    return load_consort("flute_harpsichord", voice_count=3)
 
 
 def check_flute_harpsichord_exempts_only_the_flute() -> None:
-    mix: ConsortMix = _flute_harpsichord()
+    _binding, mix = _flute_harpsichord()
     assert mix.ducks == (False, True, True)
     # the consort authors no depth of its own: every voice takes the house 3 dB (2026-09-18)
     assert mix.balance.duck.depth_db is None and mix.duck_depths == (_DEPTH,) * 3
 
 
-def _plan(mix: ConsortMix) -> MixPlan:
+def _plan(mix: ConsortMix, *, first_part: int) -> MixPlan:
     # voice 0 enters at bar 1, the right hand (voice 1) at bar 2, the left hand (voice 2) at bar 3.
     return resolve_mix_plan(mix, phrase_grid=_grid(4),
                             entries=[_entry(1, 0), _entry(2, 1), _entry(3, 2)], figurations=[], owners=None,
-                            bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
+                            bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4), first_part=first_part)
 
 
 def check_the_exempt_flute_stays_at_lead_level_through_a_hand_led_span() -> None:
-    mix: ConsortMix = _flute_harpsichord()
-    plan: MixPlan = _plan(mix)
+    binding, mix = _flute_harpsichord()
+    plan: MixPlan = _plan(mix, first_part=binding.formation.first_in_order())
     lead_db: float = mix.balance.lead.level_db
     assert all(db == lead_db for _onset, db in plan.level_rides[0].points), plan.level_rides[0]
     assert plan.is_lead(0, Fraction(3, 2)), "bar 2 is the right hand's entry; the flute still leads"
@@ -98,8 +90,9 @@ def check_the_exempt_flute_stays_at_lead_level_through_a_hand_led_span() -> None
 def check_without_the_exemption_the_flute_would_duck() -> None:
     # The falsifier of the hold above: the same consort with every voice ducking pulls the flute down
     # to the duck level once the right hand takes the subject.
-    mix: ConsortMix = dataclasses.replace(_flute_harpsichord(), ducks=(True, True, True))
-    plan: MixPlan = _plan(mix)
+    binding, exempt = _flute_harpsichord()
+    mix: ConsortMix = dataclasses.replace(exempt, ducks=(True, True, True))
+    plan: MixPlan = _plan(mix, first_part=binding.formation.first_in_order())
     # The flute is seated at unity, so it must ride down its depth under whichever hand leads.
     # Both hands derive the same accompaniment seat (the global keyboard seat went to unity on
     # 2026-09-18), so the deepest point of the flute's ride is that seat minus the depth.
@@ -109,7 +102,8 @@ def check_without_the_exemption_the_flute_would_duck() -> None:
 
 
 def check_the_static_plan_keeps_an_exempt_voice_leading() -> None:
-    plan: MixPlan = static_mix_plan(_flute_harpsichord(), lead_voice=1, total=Fraction(4))
+    _binding, mix = _flute_harpsichord()
+    plan: MixPlan = static_mix_plan(mix, lead_voice=1, total=Fraction(4))
     assert plan.voices[0].lead_spans == ((Fraction(0), Fraction(4)),)
     assert plan.voices[2].lead_spans == ()
 
@@ -133,11 +127,12 @@ def _effective(mix: ConsortMix, plan: MixPlan, voice: int, at: Fraction) -> floa
 
 @pytest.mark.parametrize(("stem", "voice_count"), _consorts())
 def check_a_following_voice_sits_its_depth_under_the_leader(stem: str, voice_count: int) -> None:
-    _binding, mix = load_consort(stem, voice_count=voice_count)
+    binding, mix = load_consort(stem, voice_count=voice_count)
     entries: list[EntrySpec] = [_entry(bar, (bar - 1) % voice_count) for bar in (1, 2, 3)]
     total: Fraction = Fraction(4)
     plan: MixPlan = resolve_mix_plan(mix, phrase_grid=_grid(4), entries=entries, figurations=[], owners=None,
-                                     bar_length=_BAR, tempo_bpm=_TEMPO, total=total)
+                                     bar_length=_BAR, tempo_bpm=_TEMPO, total=total,
+                                     first_part=binding.formation.first_in_order())
     for at in (Fraction(1, 2), Fraction(3, 2), Fraction(5, 2), Fraction(7, 2)):
         leading: list[int] = [v for v in range(voice_count) if plan.is_lead(v, at)]
         assert leading, f"{stem}: no voice leads at {at}"
@@ -160,10 +155,11 @@ def check_a_zero_depth_consort_never_rides(stem: str = "", voice_count: int = 0)
     assert flat, "no consort authors depth_db 0.0; the invariant test has no zero-depth control"
     for name in flat:
         count: int = dict(_consorts())[name]
-        _binding, mix = load_consort(name, voice_count=count)
+        binding, mix = load_consort(name, voice_count=count)
         plan: MixPlan = resolve_mix_plan(
             mix, phrase_grid=_grid(4), entries=[_entry(bar, (bar - 1) % count) for bar in (1, 2, 3)], figurations=[],
             owners=None,
-            bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4))
+            bar_length=_BAR, tempo_bpm=_TEMPO, total=Fraction(4),
+            first_part=binding.formation.first_in_order())
         for voice in range(count):
             assert {db for _onset, db in plan.level_rides[voice].points} == {0.0}, (name, voice)

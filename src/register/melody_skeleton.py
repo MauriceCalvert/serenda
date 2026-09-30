@@ -21,7 +21,6 @@ from common.domain import (
     HarmonicSlot,
     Scoring,
 )
-from common import voice_layout
 from register.skeleton import key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 
@@ -95,10 +94,15 @@ def build_frame(
     the texture moves together. A span without a per-bar register AND bass target
     for every bar it covers is refused, as ``register.span_frame.fig_register_target``
     has refused since the parts core's K4: the ruled L021 cure (planner_authority_specs
-    S17 item 5; nvoice_parts.md S10.6 item 133), no silent 67 / 52 default."""
-    mel_voice: int = spec.lead_voice
-    mel_inst = scoring.assignments[mel_voice]
-    bass_inst = scoring.assignments[voice_layout.from_scoring(scoring=scoring).bass]
+    S17 item 5; nvoice_parts.md S10.6 item 133), no silent 67 / 52 default. The melody is the
+    formation's first part (the gait's melody rule, nvoice_parts.md S10.6 item 135), the bass its
+    foundation (item 62); a scoring with no formation is refused (item 154)."""
+    assert scoring.formation is not None, (
+        "the melody frame seats the formation's first part as the melody and its foundation as the bass "
+        "(nvoice_parts.md S10.6 item 154), but this scoring carries none; score the piece from its formation "
+        "binding (driver_scoring.scoring_from_formation), or form the fixture (tests.formed_scoring.formed)")
+    mel_inst = scoring.assignments[scoring.formation.first_in_order()]
+    bass_inst = scoring.assignments[scoring.formation.foundation()]
     variant: GaitVariant | None = spec.gait_variant
     head_up, head_down = _head_reach(variant=variant)
     # The head's strong/skip notes snap to the nearest chord tone, which can round

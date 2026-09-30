@@ -117,6 +117,15 @@ def check_an_episode_following_its_own_lead_is_rejected() -> None:
         db.a_episode_spec(lead_voice=1, follower_voice=1)
 
 
+def check_a_textured_refuses_a_formationless_scoring_of_another_part_count() -> None:
+    """Must-reject (K12a, nvoice_parts.md S10.6 item 155): `a_textured` seats through the formation's rules, and a
+    formation-less test scoring reads the default keyboard formation -- so a three-part scoring carrying none is
+    refused by name, never seated on the default formation's two parts with its third left unplanned."""
+    three = db.a_scoring(assignments={v: db.a_instrument(name=f"v{v}") for v in (0, 1, 2)})
+    with pytest.raises(AssertionError, match="carries no formation"):
+        db.a_textured(spec=db.a_figuration_spec(), scoring=three)
+
+
 def check_invalid_figure_degrees_are_rejected() -> None:
     """A figure whose degrees do not start at 0 trips the Figure assert."""
     with pytest.raises(AssertionError):

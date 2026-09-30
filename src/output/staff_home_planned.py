@@ -5,10 +5,10 @@ A grand staff seats each voice at a HOME staff and lets it make committed excurs
 voices take theirs from the PLAN: the register frame's home for the voice (its `home[voice].centre`, not the
 script target) against the layout's split point, an exact split going to the staff the part's body seats it on
 (`part_staff`, nvoice_parts.md S10.6 item 90) -- the one divide `staff_excursion.staff_of_centre` draws for both. That is a plan fact, the one planned exception
-to "the output decides by pitch" (voice_layout's module docstring); the excursions, stems and numbering still
+to "the output decides by pitch" (the output decides every other home by pitch); the excursions, stems and numbering still
 decide by the sounding register. A texture preset that reaches the engraver with no frame is refused: every
 texture genre declares a register slice, so its plan carries the frame (`ResolvedBrief.draws_register_frame`),
-and a missing one is never read off the layout's rank order or the realised median. The rank-order branch
+and a missing one is never read off a rank order or the realised median. The rank-order branch
 (RQ3) that seated prelude_arch while it drew no frame was deleted at S1.1a, when it joined the register plan.
 A genre with no texture preset, or a layout with no grand staff, keeps the median (None). Engraving only: no
 note moves.
@@ -20,7 +20,6 @@ from common.constants import (NOTATION_MAX_NATIVES, NOTATION_POLICY_GRAND_STAFF,
                               NOTATION_STAFF_UPPER)
 from common.domain import FormalPlan, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
-from common.voice_layout import VoiceLayout, from_scoring
 from output.layout_types import LayoutConfig
 from output.part_staff import part_staff
 from output.staff_excursion import staff_of_centre
@@ -35,19 +34,19 @@ def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Sco
     assert plan is not None, (
         f"{brief.genre}: a texture preset ({brief.texture}) engraves its staff homes from its plan, and none was "
         f"given -- pass plan= to engrave_score")
-    layout: VoiceLayout = from_scoring(scoring=scoring)
+    parts: tuple[int, ...] = tuple(sorted(scoring.assignments))
     frame: RegisterFrame | None = plan.register_frame
     assert frame is not None, (
         f"{brief.genre}: texture preset {brief.texture!r} reaches the engraver with register slice "
         f"{brief.register_slice!r} but its plan carries no register frame: a planned staff home reads the frame's "
-        f"home, never the layout's rank order or the realised median -- a texture genre declares `register_slice:` "
+        f"home, never a rank order or the realised median -- a texture genre declares `register_slice:` "
         f"and formal_planner.plan draws its frame")
-    assert sorted(frame.home) == list(layout.present), (
-        f"{brief.genre}: the register frame homes voices {sorted(frame.home)} but the scoring seats "
-        f"{layout.present} -- the frame is drawn for the scoring's layout (register_frame_draw)")
+    assert sorted(frame.home) == list(parts), (
+        f"{brief.genre}: the register frame homes voices {sorted(frame.home)} but the scoring's parts are "
+        f"{parts} -- the frame is drawn for the scoring's parts (register_frame_draw)")
     homes: dict[int, int] = {v: staff_of_centre(frame.home[v].centre, config.split_point,
                                                 part_staff(scoring=scoring, voice=v))
-                             for v in layout.present}
+                             for v in parts}
     for staff in (NOTATION_STAFF_UPPER, NOTATION_STAFF_LOWER):
         natives: list[int] = sorted(v for v, s in homes.items() if s == staff)
         assert len(natives) <= NOTATION_MAX_NATIVES, (

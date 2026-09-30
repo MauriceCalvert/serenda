@@ -12,6 +12,7 @@ from functools import partial
 
 import pytest
 
+from annotation.vocab import voice_full
 from checker import piece_checker
 from checker import piece_checker_render as render
 from checker.pair_scope import PAIR_DEFAULT, episode_scope, formation_scope
@@ -60,6 +61,19 @@ def check_the_default_visits_every_pair_in_index_orientation() -> None:
 def check_the_default_names_a_voice_by_its_rank_among_the_voices_present() -> None:
     names = PAIR_DEFAULT.names(present=(0, 2))
     assert (names.of(0), names.of(2), names.count) == ("soprano", "bass", 2)
+
+
+def check_the_default_refuses_to_name_no_voice() -> None:
+    """MUST REJECT: a rank is a place among the voices present, so a report with none present names nothing."""
+    with pytest.raises(AssertionError, match="at least one voice"):
+        PAIR_DEFAULT.names(present=())
+
+
+def check_a_rank_word_refuses_present_voices_out_of_order() -> None:
+    """MUST REJECT: the rank reads the present voices ascending (index 0 the top); (1, 0) would name voice 0 the
+    bass."""
+    with pytest.raises(AssertionError, match="ascending and unique"):
+        voice_full(0, (1, 0))
 
 
 def check_the_default_bounds_an_uncovered_voice_by_the_harpsichord_compass() -> None:

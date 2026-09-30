@@ -5,8 +5,8 @@ tenure) and S1.5b (first pedal bars after a spun span, with their holder class)"
 the build plan's sec 3 (vii) fixes the definitions:
 
 S1.5a  A spun span (one carrying a `spun_cell`) starting at bar s is INSIDE A TENURE when bar s-1 lies in a
-       spun span whose figure rides the same voice (`carrier`: the span's lead part, or the scorer's own layout's
-       TOP seat where it names none -- the carrier `mix.mix_resolve_carrier` reads, and the part `planner.texture_plan`
+       spun span whose figure rides the same voice (`carrier`: the span's lead part, or the formation's FIRST part
+       where it names none -- the carrier `mix.mix_resolve_carrier` reads, and the part `planner.texture_plan`
        seats as the runner) -- the voice keeps the figure across the span start, which is where S1.5a threads
        the CompanionState. `cause` names every field that changed from the previous span: `key_seam`
        (from_key), `develop` (spun_develop), `cell` (spun_cell: a companion, head, climax or liquidation
@@ -36,11 +36,9 @@ from __future__ import annotations
 from collections import Counter
 from typing import Mapping, Sequence
 
-from common import voice_layout
 from common.constants import FIGURE_FAMILY_PEDAL, SPUN_FIGURE_FAMILIES
 from common.domain import FigurationSpec, Scoring
 from composition_model.device_schedule_texture import SEQUENCE_APPLIED_FAMILY
-from common.voice_layout import VoiceLayout
 from nvoice_plan_read import DONE, Item, PlanRead, tally
 
 ARTEFACT = "s1_5_candidates.yaml"
@@ -62,21 +60,25 @@ def spun_by_bar(figurations: Sequence[FigurationSpec]) -> dict[int, FigurationSp
     return {b: f for f in figurations if f.spun_cell is not None for b in range(f.start_bar, f.start_bar + f.bars)}
 
 
-def carrier(*, spec: FigurationSpec, layout: VoiceLayout) -> int:
+def carrier(*, spec: FigurationSpec, first: int) -> int:
     """The voice the span's figure rides: its lead part (its owner part, the runner the texture plan seats), or the
-    layout's TOP seat where it names none (a Form that plans no owner schedule) -- `carrier_timeline`'s rule."""
-    return layout.top if spec.lead_part is None else spec.lead_part
+    formation's FIRST part where it names none (a Form that plans no owner schedule) -- `carrier_timeline`'s rule."""
+    return first if spec.lead_part is None else spec.lead_part
 
 
 def tenure_starts(*, figurations: Sequence[FigurationSpec], scoring: Scoring) -> list[dict[str, object]]:
     """S1.5a: each spun span start whose previous bar is spun on the same figure voice, and what changed there."""
-    layout, spun, out = voice_layout.from_scoring(scoring=scoring), spun_by_bar(figurations), []
+    assert scoring.formation is not None, (
+        "plan_census_candidates: a span naming no lead part rides the formation's first part, but this scoring "
+        "carries none; read the plan's own scoring, or form the fixture")
+    first: int = scoring.formation.first_in_order()
+    spun, out = spun_by_bar(figurations), []
     for spec in sorted(figurations, key=lambda f: f.start_bar):
         prev = spun.get(spec.start_bar - 1)
         if spec.spun_cell is None or prev is None:
             continue
-        voice = carrier(spec=spec, layout=layout)
-        if carrier(spec=prev, layout=layout) != voice:
+        voice = carrier(spec=spec, first=first)
+        if carrier(spec=prev, first=first) != voice:
             continue
         cause = [token for token, field in CAUSES if getattr(prev, field) != getattr(spec, field)]
         out.append({"kind": KIND_A, "bar": spec.start_bar, "prev_span_start": prev.start_bar, "fig_voice": voice,

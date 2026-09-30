@@ -24,7 +24,7 @@ from mix.resolve import (
     resolve_mix_plan,
 )
 
-_, _EM = load_consort("recorder_duo", voice_count=2)
+_BINDING, _EM = load_consort("recorder_duo", voice_count=2)
 
 
 def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
@@ -72,7 +72,8 @@ def check_a_plan_with_no_entries_and_no_other_record_is_refused() -> None:
         lead_timeline([], _grid(3), bar_length=Fraction(1))
     with pytest.raises(AssertionError, match="reads subject ENTRIES and this plan publishes none"):
         resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[], figurations=[], owners=None,
-                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
+                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3),
+                         first_part=_BINDING.formation.first_in_order())
 
 
 def check_the_owner_timeline_follows_the_owner_turns_and_holds_the_tail() -> None:
@@ -104,7 +105,8 @@ def check_a_plan_publishing_entries_and_an_owner_schedule_is_refused() -> None:
     with pytest.raises(AssertionError, match="publishes subject entries AND an owner schedule"):
         resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[_entry(bar=1, lead_voice=0, entry_bars=1)],
                          figurations=[], owners=_turns((1, 3, 0)),
-                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
+                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3),
+                         first_part=_BINDING.formation.first_in_order())
 
 
 # --- row 7: the stretto subject-statement exemption ------------------------
@@ -120,7 +122,8 @@ def check_stretto_subject_voice_is_not_ducked() -> None:
                _entry(bar=1, lead_voice=1, entry_bars=2)]   # the stretto pair
     plan = resolve_mix_plan(
         _EM, phrase_grid=grid, entries=entries, figurations=[], owners=None,
-        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3),
+        first_part=_BINDING.formation.first_in_order())
     # inside the entry span [0, 2): BOTH subject voices are LEAD
     assert plan.is_lead(0, Fraction(1, 2)), "the timeline lead stays lead"
     assert plan.is_lead(1, Fraction(1, 2)), (
@@ -139,7 +142,8 @@ def check_subject_statement_leads_outright_and_ducks_the_other_voice() -> None:
                _entry(bar=7, lead_voice=1, entry_bars=3)]
     plan = resolve_mix_plan(
         _EM, phrase_grid=grid, entries=entries, figurations=[], owners=None,
-        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9))
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9),
+        first_part=_BINDING.formation.first_in_order())
     assert plan.is_lead(1, Fraction(13, 2)), "the subject voice leads during 7-9"
     assert not plan.is_lead(0, Fraction(13, 2)), (
         "the non-subject voice is suppressed under the subject (#0105)"
@@ -233,7 +237,8 @@ def check_duck_voice_sounds_lower_than_lead_voice() -> None:
     grid = _grid(1)
     plan = resolve_mix_plan(
         _EM, phrase_grid=grid, entries=[], figurations=[], owners=_turns((1, 1, 0)),
-        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1))
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1),
+        first_part=_BINDING.formation.first_in_order())
     at: Fraction = Fraction(1, 2)
     lead: float = _EM.levels[0] + plan.level_rides[0].sample_db(at)
     follow: float = _EM.levels[1] + plan.level_rides[1].sample_db(at)

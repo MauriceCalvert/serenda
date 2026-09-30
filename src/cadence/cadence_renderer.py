@@ -1,9 +1,9 @@
 """Cadence renderer -- formulaic stamps from data/cadences/templates.yaml.
 
 Renders a CadenceSpec into absolute-time Notes for two voices
-(soprano = lowest voice index in spec.octaves, bass = highest: the planner keys
-spec.octaves on the formation's first part and its foundation, and the loader keeps
-the foundation last -- the parts core's K6, nvoice_parts.md S10.6 item 63).
+(soprano = the first key of spec.octaves, bass = the second: the planner keys them
+the formation's first part, then its foundation -- the parts core's K6,
+nvoice_parts.md S10.6 item 155).
 Intermediate cadences (HC, IAC) and the final PAC alike are template
 stamps; v1 has no separate closing generator.
 

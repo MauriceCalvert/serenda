@@ -417,9 +417,10 @@ yields a `range` fault — an **error**-tier kind (`constants.py`,
 composed piece has no fallback: its pair input (the formation's,
 `checker.pair_scope.formation_scope`) refuses a voice with no compass.
 Only the scoring-free callers (the certifications, the planners' gates,
-the corpus path, the tools) take a default, `PAIR_DEFAULT`'s (29, 89)
-(`PIECE_DEFAULT_RANGE` deleted into it at the parts core's K9a,
-nvoice_parts.md S10.6 item 85).
+the corpus path, the tools) take a default, `PAIR_DEFAULT`'s: the
+default binding's body compass, read from data (the harpsichord's 29..89
+today; `PIECE_DEFAULT_RANGE` deleted into it at the parts core's K9a,
+nvoice_parts.md S10.6 item 85, its pitch literal retired at K12, item 159).
 
 ### Consequence for new instruments
 

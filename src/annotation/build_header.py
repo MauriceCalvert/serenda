@@ -8,8 +8,6 @@ integer (the source `as_dict()` widens it to float for a uniform trace dict).
 """
 
 from annotation import vocab
-from common import voice_layout
-from common.voice_layout import VoiceLayout
 from annotation.model import PlanHeader, ScoreLine
 from annotation.provenance import Provenance
 from common.domain import FormalPlan, Note, ResolvedBrief
@@ -20,23 +18,19 @@ from scorer.evaluation_scorer import PieceScores
 
 def _force(brief: ResolvedBrief) -> str:
     """The Instrumentation axis value (S4): a bare keyboard render is `keyboard`; a
-    consort binding (instrumentation / consort) is `consort`. Never a keyboard render
+    consort binding is `consort`. Never a keyboard render
     mislabelled as a consort."""
-    consort: bool = brief.instrumentation is not None or brief.consort is not None
-    return "consort" if consort else "keyboard"
+    return "consort" if brief.consort is not None else "keyboard"
 
 
 def _instrument(brief: ResolvedBrief) -> str:
-    """The sounding instrument(s) (S4): the consort name when one is bound, else
-    the per-voice instrumentation consort (distinct instruments joined), else the default
+    """The sounding instrument(s) (S4): the consort name when one is bound, else the default
     binding's instrument (`data/formations/_defaults.yaml`, the scoring a consort-less piece
     composes on; read from data, never named here, M011). Sourced from the actual binding --
     replaces the retired scalar instrument_profile.name, which labelled every consort a
     `harpsichord`."""
     if brief.consort is not None:
         return brief.consort
-    if brief.instrumentation is not None:
-        return " + ".join(dict.fromkeys(brief.instrumentation))   # order-preserving unique
     instrument: str = default_instrument()
     return instrument
 
@@ -59,7 +53,7 @@ def _tempo(brief: ResolvedBrief, tempo_bpm: int) -> str:
     return f"{brief.tempo_term} ({tempo_bpm})"
 
 
-def _score_lines(scores: PieceScores, layout: VoiceLayout, formation: Formation) -> tuple[ScoreLine, ...]:
+def _score_lines(scores: PieceScores, parts: tuple[int, ...], formation: Formation) -> tuple[ScoreLine, ...]:
     lines: list[ScoreLine] = []
     for name, value in scores.as_dict().items():
         if name == "hard_fault_count":
@@ -67,9 +61,9 @@ def _score_lines(scores: PieceScores, layout: VoiceLayout, formation: Formation)
             continue
         if name.startswith("smoothness_v"):
             voice: int = int(name[len("smoothness_v"):])
-            # `smoothness_v{k}` numbers the k-th SEATED voice (evaluation_scorer); that part is named by its label
-            # (nvoice_parts.md S10.6 item 87)
-            gloss: str = f"step-fraction, {formation.label_of(layout.present[voice])} (voice {voice})"
+            # `smoothness_v{k}` numbers the k-th SOUNDING part in part order (`evaluation_scorer_smoothness.
+            # _smoothness_by_voice`: sorted voices); that part is named by its label (nvoice_parts.md S10.6 item 87)
+            gloss: str = f"step-fraction, {formation.label_of(parts[voice])} (voice {voice})"
             lines.append(ScoreLine(name, f"{value:.4f}", gloss))
             continue
         lines.append(ScoreLine(name, f"{value:.4f}", vocab.SCORE_GLOSS[name]))
@@ -111,6 +105,7 @@ def build_header(
         ("Instrument", _instrument(brief)),
         ("Opening register", _opening_register(notes)),
     )
+    parts: tuple[int, ...] = tuple(sorted({n.voice for n in notes}))
     provenance_fields: tuple[tuple[str, str], ...] = (
         ("seed", str(provenance.seed)),
         ("gen", provenance.gen_commit),
@@ -123,5 +118,5 @@ def build_header(
         tension_arc=tension_arc,
         region_count=region_count,
         provenance=provenance_fields,
-        scores=_score_lines(scores, voice_layout.from_present(indices={n.voice for n in notes}), formation),
+        scores=_score_lines(scores, parts, formation),
     )

@@ -79,7 +79,7 @@ def check_a_frameless_texture_preset_with_no_slice_is_refused_not_ranked() -> No
     {0: 1, 1: 2} here instead."""
     plan = replace(a_plan(genre="prelude_arch"), register_frame=None)
     with pytest.raises(AssertionError, match=r"register slice '' but its plan carries no register frame.*"
-                                             r"never the layout's rank order.*declares `register_slice:`"):
+                                             r"never a rank order.*declares `register_slice:`"):
         planned_homes(plan=plan, brief=_brief(texture="arch_2v", register_slice=""), scoring=a_scoring(),
                       config=_CONFIG)
 

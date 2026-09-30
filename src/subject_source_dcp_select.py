@@ -90,16 +90,6 @@ def _row_answer_clean(row: dict, frame: dict) -> bool:
     return pair_from_survivor(row, frame)[0].answer_clean
 
 
-def _draw_binding(brief: ResolvedBrief) -> FormationBinding:
-    """The binding the register gate scores: the consort's own -- the same binding the driver
-    scores (driver_resolve._resolve_scoring), a part's actuator included. A brief that binds
-    per-voice instruments names a consort: the `instrumentation:` key is refused where the brief
-    resolves (nvoice_parts.md S9.5)."""
-    assert brief.instrumentation is not None and brief.consort is not None, (
-        "the consort gates run only for a brief whose consort binds per-voice instruments")
-    return load_consort_binding(brief.consort, voice_count=brief.voice_count)
-
-
 def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
     """Every committed row of *manifest* -- the library a draw and a pin both see: the
     `subjects:` span in its ranked order, then each `prizes:` row that span does not already
@@ -145,6 +135,52 @@ def _frame_lines(frame: dict, manifest_path: Path) -> int:
         f"{manifest_path}: the frame header's `voice_count` must be an integer line count, got {lines!r}; "
         f"re-promote the frame (tools/dcp_promote_subjects.py)")
     return lines
+
+
+def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_dir: str,
+                  manifest_path: Path) -> list[dict]:
+    """The draw pool the brief's consort can play. The consort gates run when the brief's consort binds a
+    single-line player (`FormationBinding.single_line_stems`); a keyboard consort binds none, so the pool
+    returns untouched and the draw stays byte-identical, as it does with no consort.
+
+    Consort admissibility (#0345, Tier-1 NECESSARY gate): skip rows the consort physically cannot play
+    (compass) BEFORE the seed index, so the seed never lands on an unplayable subject. Developability still
+    owns the rest (the solve).
+
+    Register-arch admissibility (operator ruling 2026-08-31): the apex-seating weave path (an imitative
+    piece on a three-line complex) screeches a subject whose line perforates the register arch in EVERY
+    voice -- its head seats under the apex nowhere, so it sounds above the register plan wherever the
+    imitative scheme deploys it. Drop those rows BEFORE the seed index so a blind seed never lands on one; a
+    PINNED subject bypasses (this filter narrows only the random draw). The gate keys on the FRAME's own
+    line count (its manifest header, `_frame_lines`), the complex the weave realises, not the brief's voice
+    count (nvoice_parts.md S10.6 item 124); the imitative clause keeps the canon's frames out. A two-line
+    frame's block path neither seats to apex nor perforates, so it keeps the byte-identical draw. The arch
+    scores the consort's own binding -- the same binding the driver scores (driver_resolve._resolve_scoring),
+    a part's actuator included."""
+    if brief.consort is None:
+        return pool
+    binding: FormationBinding = load_consort_binding(brief.consort, voice_count=brief.voice_count)
+    stems: tuple[str, ...] | None = binding.single_line_stems
+    if stems is None:
+        return pool
+    playable: list[dict] = [row for row in pool if not consort_admits(row=row, instruments=stems, mode=brief.mode)]
+    assert playable, (
+        f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
+        f"{brief.intricacy!r} is playable by consort {list(stems)} "
+        f"({len(pool)} exist ignoring the consort) -- re-sweep the frame within a "
+        f"consort-playable compass, or bind a wider consort."
+    )
+    if brief.composition_model != "imitative" or _frame_lines(frame, manifest_path) < WEAVE_LINE_COUNT:
+        return playable
+    under_arch: list[dict] = [row for row in playable if not register_admits(
+        row=row, binding=binding, key=brief.home_key, metre=brief.metre)]
+    assert under_arch, (
+        f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
+        f"{brief.intricacy!r} seats under the register arch of consort "
+        f"{list(stems)} ({len(playable)} are consort-playable) -- re-sweep "
+        f"the frame within the arch, or widen the consort's register."
+    )
+    return under_arch
 
 
 def _select_row(
@@ -194,47 +230,9 @@ def _select_row(
         f"{brief.intricacy!r} ({len(by_mode)} exist at 'ordinary'): draw a lower rung "
         f"(ordinary < rich < tour_de_force), or re-sweep/re-promote a frame that reaches it."
     )
-    # Consort admissibility (#0345, Tier-1 NECESSARY gate): when the brief binds a real
-    # per-voice consort (a monophonic-instrument list -- a KEYBOARD consort leaves
-    # `instrumentation` None, so this is a no-op and the draw stays byte-identical), skip
-    # rows the consort physically cannot play (compass) BEFORE the seed index, so the
-    # seed never lands on an unplayable subject. Developability still owns the rest (the solve).
-    if brief.instrumentation is not None:
-        playable: list[dict] = [
-            row for row in pool
-            if not consort_admits(row=row, instruments=brief.instrumentation, mode=brief.mode)
-        ]
-        assert playable, (
-            f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
-            f"{brief.intricacy!r} is playable by consort {list(brief.instrumentation)} "
-            f"({len(pool)} exist ignoring the consort) -- re-sweep the frame within a "
-            f"consort-playable compass, or bind a wider consort."
-        )
-        pool = playable
-        # Register-arch admissibility (operator ruling 2026-08-31): the apex-seating weave
-        # path (an imitative piece on a three-line complex) screeches a subject whose line
-        # perforates the register arch in EVERY voice -- its head seats under the apex nowhere, so
-        # it sounds above the register plan wherever the imitative scheme deploys it. Drop those
-        # rows BEFORE the seed index so a blind seed never lands on one; a PINNED subject bypasses
-        # (this filter narrows only the random draw). The gate keys on the FRAME's own line count
-        # (its manifest header, `_frame_lines`), the complex the weave realises, not the brief's
-        # voice count (nvoice_parts.md S10.6 item 124); the imitative clause keeps the canon's
-        # frames out. A two-line frame's block path neither seats to apex nor perforates, so it
-        # keeps the byte-identical draw.
-        if brief.composition_model == "imitative" and _frame_lines(frame, manifest_path) >= WEAVE_LINE_COUNT:
-            binding: FormationBinding = _draw_binding(brief)
-            under_arch: list[dict] = [
-                row for row in pool
-                if not register_admits(
-                    row=row, binding=binding, key=brief.home_key, metre=brief.metre)
-            ]
-            assert under_arch, (
-                f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy "
-                f"{brief.intricacy!r} seats under the register arch of consort "
-                f"{list(brief.instrumentation)} ({len(pool)} are consort-playable) -- re-sweep "
-                f"the frame within the arch, or widen the consort's register."
-            )
-            pool = under_arch
+    # The consort gates (`_consort_pool`): playability, then the register arch on the apex-seating
+    # weave path -- both BEFORE the seed index.
+    pool = _consort_pool(pool=pool, brief=brief, frame=frame, frame_dir=frame_dir, manifest_path=manifest_path)
     # When the exposition sounds a countersubject against the ANSWER, the drawn pair must be
     # answer-clean or the recipe throws (exordium_recipe_material) -- a NECESSARY draw property, like
     # the consort/register gates. Walk forward from the seed index (substitute-on-refuse) to the

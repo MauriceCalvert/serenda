@@ -6,7 +6,7 @@ moves), and the RegisterScript (per voice, bar and chord window, solved globally
 frozen plan-side value (A005/L022); the draw lives in register_frame_draw, the solve in
 register_script_solve, the proofs in the SeamLedger (domain_register_ledger).
 
-Voice keys are the Scoring/VoiceLayout convention (int; 0 = upper seat). Bars are 1-based
+Voice keys are the part-index convention (int; 0 = the formation's first part). Bars are 1-based
 absolute; onsets are whole-note Fractions from piece start. Home/apex/gather MIDI values are
 SOUNDING-CENTRE space (the mined 54.0/71.5 space); BarWindow.target is SEAT space
 (root-anchor), converted per span by register_script_solve (S4.4). Structural invariants that

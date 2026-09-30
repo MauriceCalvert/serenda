@@ -41,8 +41,8 @@ render.
   SOUNDING parts: `EntrySpec.sounding_parts` when set (a deployed woven stretto: its lead, then its
   follower, both exempt; nvoice_parts.md S10.6 item 150), else its planned `lead_voice`.
 - `mix_resolve_carrier.py` — who leads a figure: `owner_timeline` (each owner turn's part, the spun
-  Forms) and `carrier_timeline` (each span's figure seat, the Forms with no owner schedule); both
-  total and gapless.
+  Forms) and `carrier_timeline` (each span's lead part, or the formation's first part (handed in by
+  `resolve_mix_plan`) where it names none: the Forms with no owner schedule); both total and gapless.
 - `mix_resolve_reference.py` — the lead reference a following voice ducks against (the duck is a
   contrast under the leader, render_mix.md §4.3).
 - `balance_house.py` — the house balance numbers (`data/humanisation/balance.yaml`): duck depths and

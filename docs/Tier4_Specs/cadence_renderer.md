@@ -96,11 +96,14 @@ def render_cadence(
   (1-based; resolution bar last); offsets
   `[(spec.bar - spec.bars) * bar_length, spec.bar * bar_length)`.
   R016 is asserted on every emitted note before returning.
-- Voices: soprano = lowest voice index in `spec.octaves`, bass =
-  highest. v1 renders exactly two voices. The planner keys `spec.octaves`
-  on the formation's first part and its FOUNDATION (the parts core's K6),
-  and the formation loader keeps the foundation the last part, so the min
-  is the soprano and the max the bass (`nvoice_parts.md` S10.6 item 63).
+- Voices: soprano = the FIRST key of `spec.octaves`, bass = the SECOND,
+  in insertion order. v1 renders exactly two voices. The planner
+  (`cadence_planner_octaves._octaves_for`) writes the formation's first
+  part, then its FOUNDATION (the parts core's K6), and the renderer reads
+  that order as `entry_renderer` reads `EntrySpec.octaves` -- never
+  re-ranked by index; it cannot read the formation (the imitative seam
+  gate renders with `scoring=None`). (`nvoice_parts.md` S10.6 item 155,
+  since K12; item 63's min/max read was a rank read by another name.)
 - **Octaves are explicit (L025).** `spec.octaves[voice][i]` is the
   octave of the i-th template note for that voice;
   `midi = diatonic_pos_to_midi(octave * 7 + degree - 1, root, scale)`

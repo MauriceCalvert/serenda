@@ -24,8 +24,6 @@ from common.constants import (
     TRILL_WRITTEN_OUT_TEMPLATES,
 )
 from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
-from common import voice_layout
-from common.voice_layout import VoiceLayout
 from theory.grid_harmony import spell_lines
 from theory.harmony import (
     MAJOR_SCALE_ST,
@@ -324,13 +322,13 @@ def render_cadence(
         f"spans {template.bars} bar(s) -- planner and template disagree"
     )
 
-    # The pair comes from a layout over the voices the planner seated octaves for (#0156):
-    # its keys are the formation's first part and its foundation (the parts core's K6), so
-    # min is the soprano and max the bass while the loader keeps the foundation last
-    # (nvoice_parts.md S10.6 items 62-63).
-    close_layout: VoiceLayout = voice_layout.from_present(indices=spec.octaves)
-    soprano_voice: int = close_layout.top
-    bass_voice: int = close_layout.bass
+    # The close's two lines in the ORDER the planner keys them: `cadence_planner_octaves._octaves_for` writes the
+    # formation's first part, then its foundation (CadenceSpec.octaves' order contract), read in insertion order as
+    # entry_renderer reads EntrySpec.octaves -- never re-ranked by index; the renderer cannot read the formation
+    # (the imitative seam gate renders with scoring=None). nvoice_parts.md S10.6 item 155.
+    order: tuple[int, ...] = tuple(spec.octaves)
+    soprano_voice: int = order[0]
+    bass_voice: int = order[1]
 
     soprano_degrees, bass_degrees, sop_octaves, bass_octaves = (
         _substitute_degrees_octaves(

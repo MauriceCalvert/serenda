@@ -629,14 +629,16 @@ canons. Both are derived from the brief (and, for the seat, the spec) so the dra
 the seated scoring — and the render build them identically; a byte-for-byte agreement, else the
 draw's solution fails to re-solve at render.
 
-**`notional_compass` — the hard GATE compass.** A keyboard (`brief.instrumentation is None`, one
+**`notional_compass` — the hard GATE compass.** A keyboard (the binding seats no single-line player,
+`FormationBinding.single_line_stems` None — nvoice_parts.md S10.6 item 158 — one
 shared body) gates in the INSTRUMENT's own compass, and takes it from the very `Scoring` the render
 gates through: `driver_scoring.scoring_from_formation` over the default binding
 (`data/formations/_defaults.yaml`, two parts) or over a keyboard consort's formation binding —
 `driver_resolve._resolve_scoring`'s own builder, called rather than re-derived, so the two cannot
 drift (L017). A consort-less canon of three voices is refused: it names its keyboard consort. Harpsichord: `(29, 89)` for every scored voice, since both hands ride one
 body and `Scoring.voice_compass` unions it (S001: a hand in the other's register is performance
-practice, not a fault). A distinct-body consort returns `{v: voice_compasses(brief.instrumentation)[v]}`
+practice, not a fault). A distinct-body consort returns `{v: voice_compasses(stems)[v]}` (`stems` = its
+binding's `single_line_stems`)
 — each voice its own instrument's real sounding compass, which likewise **is**
 `Scoring.voice_compass`. The `range` hard fault then keeps the generator inside the instrument, so a
 narrow-compass consort over-constrains rather than overflowing.

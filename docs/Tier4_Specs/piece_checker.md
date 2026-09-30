@@ -453,11 +453,13 @@ apply strict rules uniformly across all phrase positions).
 
 Every note's concert pitch must lie within its voice's
 `(low, high)`. A voice without an entry in `voice_ranges` takes the pair
-input's default range (`PairScope.range_of`): the harpsichord sounding span,
-29..89, on `PAIR_DEFAULT` (the scoring-free callers); a formation's scope has
+input's default range (`PairScope.range_of`): the default binding's body
+compass, read from data (29..89 on the harpsichord today), on `PAIR_DEFAULT`
+(the scoring-free callers); a formation's scope has
 none and refuses such a voice, since the final gate passes every part's
 compass (`Scoring.voice_compass`). (`PIECE_DEFAULT_RANGE` was deleted into
-`PAIR_DEFAULT` at the parts core's K9a, nvoice_parts.md S10.6 item 85.)
+`PAIR_DEFAULT` at the parts core's K9a, nvoice_parts.md S10.6 item 85; its
+pitch literal became the data read at K12, item 159.)
 
 ### `spacing` — REMOVED (2026-07-11)
 

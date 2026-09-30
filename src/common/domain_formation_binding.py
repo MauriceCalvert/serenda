@@ -34,3 +34,15 @@ class FormationBinding:
     def instruments(self) -> tuple[str, ...]:
         """Each part's instrument stem, in part order (the compose-side instrument map)."""
         return tuple(r.instrument for r in self.rows)
+
+    @property
+    def single_line_stems(self) -> tuple[str, ...] | None:
+        """Each part's instrument stem when the binding seats some part on a ONE-actuator instrument -- a single-line
+        player, whose row names no actuator (`mix.consort_actuators._check_voice` guarantees a row names an actuator
+        exactly when its instrument declares two or more, and every consort load runs it) -- else None: every part on
+        a keyboard's hand, or the default binding. The canon's voice bodies, the canon compass and the library draw's
+        consort gates read it (nvoice_parts.md S10.6 item 158); a keyboard's hand-bound part contributes the
+        keyboard's stem (flute_harpsichord: the flute, then the harpsichord per hand)."""
+        if all(r.actuators for r in self.rows):
+            return None
+        return self.instruments
