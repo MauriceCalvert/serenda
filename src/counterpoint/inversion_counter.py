@@ -14,11 +14,15 @@ pair gate and the octave inversion clean), then certified as a pair would be: cl
 (the counter-line below) and at the octave exchange (above, where a lower-voice-led entry seats it). The inverted
 subject is the renderer's mirror, degrees about the first degree and pitch levels negated
 (`entry_renderer_treatments._inverted_degrees`). The line lands on a degree consonant with the inverted subject's
-last note, never a second or seventh from it.
+last note -- a third, fifth or sixth from it, never the unison, a second or a seventh -- and CLOSES with it (cs_build_rhythm, 2026-09-30): struck with the
+inverted subject's last note, the two a different pair of notes of some major or minor triad
+(`law_close.closing_triads` -- the library's home-or-IV rule reads the frame's final chord, which an entry
+inside a piece does not have).
 
 The counter-line carries the KEEP-MOVING obligation with the rest of the construction (#0498,
 `cs_build_motion`): it may not stand still through a half bar the inverted subject stands still through, so an
-inversion entry cannot go limp with both lines marking time. Measured over the first 200 rows of each frame the
+inversion entry cannot go limp with both lines marking time -- except at the close, where both hold their last
+notes together by construction (countersubject_close.md). Measured before the close, over the first 200 rows of each frame the
 live genres draw, that changes the line on 4 line-frame and 6 invertible-frame rows, and costs one of the 200 its
 inversion entry.
 
@@ -37,13 +41,15 @@ from common.domain import GeneratedSubjectPair, Subject, SubjectZones
 from counterpoint.certify import invertibility_profile
 from counterpoint.cs_build_compose import ConstructedLine, compose_countersubject
 from counterpoint.cs_build_table import cs_figure_table
+from counterpoint.law_close import closing_triads
 
 # Constructed draws tried, each with the composer's own draft budget (cs_build_pairs._ATTEMPTS).
 _DRAWS: int = 20
 _ATTEMPTS: int = 16
-# Diatonic steps from the inverted subject's last note a counter-line may land on: unison/octave, third, fifth,
-# sixth. The second and seventh (1, 6 steps) are not landings.
-_LANDING_STEPS: frozenset[int] = frozenset({0, 2, 4, 5})
+# Diatonic steps from the inverted subject's last note a counter-line may land on: third, fifth, sixth. The
+# unison/octave is no close (law_close: two DIFFERENT notes of a triad); the second and seventh (1, 6 steps) are
+# not landings.
+_LANDING_STEPS: frozenset[int] = frozenset({2, 4, 5})
 _OCTAVE_INTERVAL: int = 8
 _CANONICAL_KEY: dict[str, str] = {"major": "C", "minor": "Am"}
 
@@ -87,7 +93,8 @@ def _construct(*, subject_degrees: tuple[int, ...], subject_pitch_levels: tuple[
     table = cs_figure_table()
     for _ in range(_DRAWS):
         line: ConstructedLine | None = compose_countersubject(
-            subject=inverted, arrival_degrees=landings, table=table, rng=rng, attempts=_ATTEMPTS)
+            subject=inverted, arrival_degrees=landings, table=table, rng=rng, attempts=_ATTEMPTS,
+            close_chords=closing_triads())
         if line is not None and _certified(inverted=inverted, line=line):
             return CounterLine(degrees=line.degrees, pitch_levels=line.pitch_levels, durations=line.durations)
     return None

@@ -9,7 +9,8 @@ resting"*. This is that obligation, applied where the composer already refuses a
 again (`cs_build_compose`) -- a construction rule, never a patch (D008).
 
 **THE RULE: across a half bar in which the SUBJECT sounds ONE pitch, the companion must sound at
-least THREE.** It counts PITCHES because Bob's refusal counts pitches -- two in each voice, and the
+least THREE** -- except a half bar starting inside the subject's LAST note, which is the close: there the
+companion holds its own last note with the subject's by construction (countersubject_close.md, 2026-09-30). It counts PITCHES because Bob's refusal counts pitches -- two in each voice, and the
 figure he names is "the same two-note alternation, played twice", which changes pitch three times
 and still says nothing. A held note and a restruck one are the same stillness, and so is an
 oscillation between two pitches.
@@ -106,13 +107,17 @@ def pitches_sounded(line: list[Tone], lo: int, hi: int) -> int:
 
 def keeps_moving(*, subject: list[Tone], line: list[Tone], metre: tuple[int, int]) -> bool:
     """Whether *line* honours the keep-moving obligation against the frozen *subject*: in every half
-    bar where the subject sounds one pitch, the companion sounds at least three."""
+    bar where the subject sounds one pitch, the companion sounds at least three. A half bar starting
+    inside the subject's last note is the CLOSE (2026-09-30), where the companion holds its own last
+    note with it by construction, and is not judged."""
     half: int = _half_bar_cells(metre)
     span: int = subject[-1].end
     assert span % half == 0, (
         f"the subject spans {span} cells, not whole half bars of {half}; a countersubject is "
         f"constructed over whole bars (cs_build_compose)")
     for lo in range(0, span, half):
+        if lo >= subject[-1].onset:
+            break  # the close: the pair stands still together only on its shared last note (cs_build_rhythm)
         if (pitches_sounded(subject, lo, lo + half) == _SUBJECT_STILL
                 and pitches_sounded(line, lo, lo + half) < _COMPANION_PITCHES):
             return False

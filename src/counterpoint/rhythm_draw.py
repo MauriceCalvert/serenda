@@ -13,6 +13,12 @@ restricted to the window's legal set: the slower BASS mix (CS_NOTE_VALUE_SHARE,
 rhythm is COMPOSED (counterpoint.gesture_rhythm), never drawn here. Legality is
 untouched: rhythm stays a free variable of the MODEL; the draw only selects which legal
 rhythm this library entry carries.
+
+THE CLOSE (operator ruling 2026-09-30, countersubject_close.md). A countersubject
+strikes its LAST note together with its subject's last note and holds it to the end of the frame
+(`draw_closing_durations`), so the lines arrive together. Without it the last note was whatever
+value the budget had left: a one-bar draw ended on a sixteenth 53% of the time against the mix's
+21%, heard as the countersubject lagging behind a subject that had already arrived.
 """
 
 import random
@@ -50,3 +56,30 @@ def draw_durations(
         out.append(values[i])
         remaining -= values[i]
     return out
+
+
+def draw_closing_durations(
+    *, rng: random.Random, budget: Fraction, window: DurationWindow,
+    note_value_share: dict[Fraction, float], close: Fraction,
+) -> list[Fraction]:
+    """A countersubject rhythm over *budget* that CLOSES with its subject: the fill drawn from
+    *note_value_share* over everything before the subject's last note, then *close* -- the subject's
+    own last value -- struck with it and held to the end. *close* need not be a mix value (a
+    subject may end on a dotted quaver, and an imported one on a note held past a semibreve); it must lie
+    on the window's grid and inside the budget. A close longer than the window's longest note needs the
+    caller to lift the countersubject's sustain cap to it (`close_cap_cells`)."""
+    assert Fraction(0) < close < budget, (
+        f"the subject's closing value {close} must fall inside the {budget} budget with room before it")
+    assert (close / window.unit).denominator == 1, (
+        f"the subject's closing value {close} is off the countersubject window's {window.unit} grid; the close "
+        f"cannot be struck on it")
+    return draw_durations(rng=rng, budget=budget - close, window=window,
+                          note_value_share=note_value_share) + [close]
+
+
+def close_cap_cells(*, window: DurationWindow, close: Fraction) -> int:
+    """The countersubject's sustain cap in grid cells once it holds the subject's last value *close*: the
+    window's own longest note, or the close where it is longer (an imported subject held to the frame's end)."""
+    cells: Fraction = close / window.unit
+    assert cells.denominator == 1, f"the closing value {close} is off the {window.unit} grid"
+    return max(window.max_cells, int(cells))

@@ -9,7 +9,12 @@ certified survivor's realised material (law_freeze) and only CS2 (voice 2) is so
 drawn from the slower BASS mix (rhythm_draw) and pinned, its span bound drawn from Bach's
 countersubject spans (span_draw, law_span), then one maximised solve grows its pitch clean and
 octave-invertible against BOTH frozen neighbours, inside the register-neutral domain
-(solve_register). The two new sounding pairs (0,2) and (1,2) each carry the subject-hard laws
+(solve_register). CS2 CLOSES with its subject (operator ruling 2026-09-30;
+countersubject_close.md): its rhythm ends on the subject's last value, struck with it
+(rhythm_draw.draw_closing_durations), over a CS1 that already closes (the 2-voice sweep's own law; its last
+value and its final pair are both asserted),
+and the three final notes are the home chord or IV, complete (V or I only where the subject's last note
+lies in neither; law_close). The two new sounding pairs (0,2) and (1,2) each carry the subject-hard laws
 (beat octaves among them, W4) and per-pair invertibility; the frozen home pair (0,1) is already
 library-certified, so it is only ORDERED (CS1 at its highest octave never above S, law_freeze) --
 and a library pair swept before law_beat_octaves keeps any beat octaves it has until its frame is
@@ -31,6 +36,7 @@ from counterpoint.frame import (
     MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH, SolveFrame, VOICE_CS2,
 )
 from counterpoint.invertibility import add_invertibility
+from counterpoint.law_close import add_final_chord, closes, closing_chords
 from counterpoint.law_beat_octaves import add_beat_octaves
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
@@ -45,7 +51,7 @@ from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.objective_attack import attack_melodic_terms
 from counterpoint.objective_attack_duet import duet_attack_terms
-from counterpoint.rhythm_draw import draw_durations
+from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
 from counterpoint.solve_pref import max_solver
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.span_draw import draw_span_bound
@@ -69,10 +75,12 @@ class FrozenVoice:
     alteration: list[int] | None = None
 
 
-def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow) -> tuple[list[Fraction], int]:
-    """CS2's drawn bass-mix rhythm and the span bound drawn for a line of its note count."""
-    durations: list[Fraction] = draw_durations(
-        rng=rng, budget=frame.span_end, window=window, note_value_share=CS_NOTE_VALUE_SHARE)
+def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow,
+              close: Fraction) -> tuple[list[Fraction], int]:
+    """CS2's drawn bass-mix rhythm, closing on the subject's last value *close*, and the span bound drawn
+    for a line of its note count."""
+    durations: list[Fraction] = draw_closing_durations(
+        rng=rng, budget=frame.span_end, window=window, note_value_share=CS_NOTE_VALUE_SHARE, close=close)
     return durations, draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
 
 
@@ -116,6 +124,10 @@ def solve_layered(
     """*limit* draws of the layered CS2 fill. Returns the feasible SolvedPairs (voices
     0=S, 1=CS1, 2=CS2); an infeasible draw is simply skipped."""
     assert frame.n_voices == 3, "the layered CS2 solve needs a 3-voice frame"
+    assert cs1.durations[-1] == subject.durations[-1], (
+        f"CS1 does not close with its subject (last values {cs1.durations[-1]} and {subject.durations[-1]}): "
+        f"its 2-voice frame predates the countersubject close (2026-09-30) -- re-sweep and promote the "
+        f"2-voice frame before layering CS2 on it")
     cs_longest: Fraction = max(CS_NOTE_VALUE_SHARE)
     cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
     # CS1 (frozen, drawn from the bass mix) and CS2 (drawn here from the bass mix) can hold
@@ -123,14 +135,23 @@ def solve_layered(
     # the bass window -- exactly the cs_frame widening solve_complex applies to its CS1. The
     # subject (voice 0) keeps the default cap. Without this a held bass minim is illegal.
     cs_frame: SolveFrame = replace(frame, voice_max_cells={
-        **(frame.voice_max_cells or {}), 1: cs_window.max_cells, VOICE_CS2: cs_window.max_cells})
+        **(frame.voice_max_cells or {}),
+        1: close_cap_cells(window=cs_window, close=subject.durations[-1]),
+        VOICE_CS2: close_cap_cells(window=cs_window, close=subject.durations[-1])})
     seats: list[Seat] = _seat_pair(frame=frame, subject=subject, cs1=cs1)
+    final = frame.slots[-1]
+    s_pc, cs1_pc = seats[0].midis[-1] % 12, seats[1].midis[-1] % 12  # lawcheck: L028 pitch-class fold
+    assert closes((s_pc, cs1_pc), closing_chords(key=final.local_key, home=final.chord_pcs, subject_pc=s_pc)), (
+        f"CS1 does not close with its subject (final pitch classes {s_pc} and {cs1_pc} are not two different notes "
+        f"of the home chord or IV): its 2-voice frame predates the countersubject close (2026-09-30) -- re-sweep "
+        f"and promote the 2-voice frame before layering CS2 on it")
     out: list[SolvedPair] = []
     for _ in range(limit):
-        durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window)
+        durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window, close=subject.durations[-1])
         gm: GridModel = build_grid(frame=replace(cs_frame, voice_ranges=stack_ranges(
             frozen=seats, bound=bound, domain=shared_domain(frame))))
         md = build_melodic(gm=gm)
+        add_final_chord(gm)
         add_frozen_voice(gm, 0, durations=subject.durations, seat=seats[0])
         add_frozen_voice(gm, 1, durations=cs1.durations, seat=seats[1])
         add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)

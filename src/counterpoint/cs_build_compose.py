@@ -4,12 +4,14 @@
 """The line countersubject COMPOSER -- construct, do not solve (sg_engaging_subjects_solution.md 4.7).
 
 One countersubject against one frozen composed subject: a rhythm drawn beat by beat in conversation with the
-subject (cs_build_rhythm), a span bound drawn from Bach's countersubject spans (span_draw,
+subject and CLOSING with it (cs_build_rhythm; the two last notes two different notes of one of *close_chords*,
+law_close, operator rulings 2026-09-30), a span bound drawn from Bach's countersubject spans (span_draw,
 counterpoint_solver_legal_set.md sec 20), pitches walked beat by beat from Bach's countersubject figures within that
 bound and inside the envelope that keeps the pair gate and the octave inversion clean (cs_build_walk,
 cs_build_envelope), the finished line replayed through the envelope with its final minor spelling and through the
 KEEP-MOVING obligation that forbids the pair going limp together (cs_build_motion, #0498). A draft that will not
-place, will not verify, or stands still through a half bar the subject stands still through, is refused and
+place, will not verify, or stands still through a half bar the subject stands still through (the close
+excepted), is refused and
 the composer draws again, up to *attempts* times; nothing is patched (D008). Deterministic in its rng (A005); no
 CP-SAT. The sweep's gates (`evaluate_pair`) remain the authority over the pair it becomes.
 """
@@ -23,6 +25,7 @@ from counterpoint.cs_build_line import CELL, degree_of, line_tones, spelled, sub
 from counterpoint.cs_build_motion import keeps_moving
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable
+from counterpoint.law_close import closes
 from counterpoint.cs_build_walk import walk
 from counterpoint.span_draw import draw_span_bound
 
@@ -41,9 +44,11 @@ class ConstructedLine:
 
 
 def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int], table: CsFigureTable,
-                           rng: random.Random, attempts: int) -> ConstructedLine | None:
-    """One countersubject for *subject*, landing on one of *arrival_degrees* (the final slot's chord), or None when
-    no draft places and verifies in *attempts* draws."""
+                           rng: random.Random, attempts: int,
+                           close_chords: frozenset[frozenset[int]]) -> ConstructedLine | None:
+    """One countersubject for *subject*, landing on one of *arrival_degrees* (the final slot's chord) so that its
+    last note and the subject's are two different notes of one of *close_chords* (law_close), or None when no
+    draft places and verifies in *attempts* draws."""
     bars: Fraction = sum(subject.durations, Fraction(0)) / Fraction(*subject.metre)
     assert bars.denominator == 1 and bars > 0, (
         f"subject {subject.gesture!r} spans {bars} bars; a countersubject is constructed over whole bars")
@@ -61,7 +66,8 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
         line = line_tones(positions, cells, subject.home_key)
         if (not verify_line(subject=tones, line=line, metre=subject.metre)
                 or not keeps_moving(subject=tones, line=line, metre=subject.metre)
-                or degree_of(positions[-1]) not in arrival_degrees):
+                or degree_of(positions[-1]) not in arrival_degrees
+                or not closes((tones[-1].midi % 12, line[-1].midi % 12), close_chords)):  # lawcheck: L028 pitch-class fold
             continue
         alterations: list[int] = spelled(positions, subject.home_key)
         return ConstructedLine(

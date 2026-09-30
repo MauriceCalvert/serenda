@@ -8,10 +8,12 @@ are tested beside them (solve_complex_test, solve_layered_test)."""
 import random
 from fractions import Fraction
 
+import pytest
+
 from counterpoint.duration_window import (
     CORPUS_NOTE_VALUE_SHARE, CS_NOTE_VALUE_SHARE, DurationWindow, default_window,
 )
-from counterpoint.rhythm_draw import draw_durations
+from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations, draw_durations
 
 
 def _cs_window() -> DurationWindow:
@@ -71,3 +73,36 @@ def check_bass_window_can_draw_the_minim_and_semibreve() -> None:
     assert max(durs) >= Fraction(1, 2), (
         f"the bass window drew nothing longer than a crotchet: {max(durs)}"
     )
+
+
+def check_a_closing_draw_ends_on_the_subjects_last_value() -> None:
+    """THE CLOSE (2026-09-30): the countersubject's last note is the subject's own last value, struck with it,
+    and the fill before it still fills its share of the budget from the mix -- even for a close off the mix."""
+    window = _cs_window()
+    for seed in range(40):
+        for close in (Fraction(1, 4), Fraction(3, 16), Fraction(1, 8)):
+            durs = draw_closing_durations(rng=random.Random(seed), budget=Fraction(1), window=window,
+                                          note_value_share=CS_NOTE_VALUE_SHARE, close=close)
+            assert durs[-1] == close and sum(durs, Fraction(0)) == Fraction(1)
+            assert all(d in CS_NOTE_VALUE_SHARE for d in durs[:-1])
+
+
+def check_a_close_outside_the_budget_or_the_grid_is_refused() -> None:
+    window = _cs_window()
+    with pytest.raises(AssertionError, match="inside the 1 budget"):
+        draw_closing_durations(rng=random.Random(1), budget=Fraction(1), window=window,
+                               note_value_share=CS_NOTE_VALUE_SHARE, close=Fraction(1))
+    with pytest.raises(AssertionError, match="off the countersubject window"):
+        draw_closing_durations(rng=random.Random(1), budget=Fraction(1), window=window,
+                               note_value_share=CS_NOTE_VALUE_SHARE, close=Fraction(3, 32))
+
+
+def check_a_close_longer_than_the_window_is_drawn_and_lifts_the_cap() -> None:
+    """An imported subject held past a semibreve (5/4) still closes: the value lies on the grid, and the
+    countersubject's sustain cap is lifted to it, never below the window's own longest note."""
+    window = _cs_window()
+    durs = draw_closing_durations(rng=random.Random(2), budget=Fraction(2), window=window,
+                                  note_value_share=CS_NOTE_VALUE_SHARE, close=Fraction(5, 4))
+    assert durs[-1] == Fraction(5, 4) and sum(durs, Fraction(0)) == Fraction(2)
+    assert close_cap_cells(window=window, close=Fraction(5, 4)) == 20
+    assert close_cap_cells(window=window, close=Fraction(1, 4)) == window.max_cells

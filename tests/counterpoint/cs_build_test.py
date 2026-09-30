@@ -19,6 +19,8 @@ import yaml
 
 from common.constants import HEAD_RHYTHM_CORPUS
 from counterpoint.cs_build_compose import compose_countersubject
+from counterpoint.law_close import closing_chords
+from theory.grid_harmony import triad_pcs
 from counterpoint.cs_build_clash import FREE, Departure
 from counterpoint.cs_build_envelope import admit, verify_line
 from counterpoint.cs_build_figure import figure_moves
@@ -265,8 +267,11 @@ def _subjects(home_key: str, n: int = 24) -> list:
 
 
 def _compose(subject, seed: int):
+    """The library's call: the close is the home chord or IV (V or I only where the subject's last note needs it)."""
+    close = closing_chords(key=subject.home_key, home=triad_pcs(subject.home_key, 1),
+                           subject_pc=subject_tones(subject)[-1].midi % 12)
     return compose_countersubject(subject=subject, arrival_degrees=triad_degrees(1), table=cs_figure_table(),
-                                  rng=random.Random(seed), attempts=16)
+                                  rng=random.Random(seed), attempts=16, close_chords=close)
 
 
 def check_the_composer_is_deterministic() -> None:
@@ -397,3 +402,56 @@ def check_every_constructed_line_keeps_moving() -> None:
                 assert keeps_moving(subject=tones, metre=(4, 4),
                                     line=line_tones(positions, [int(d * 16) for d in line.durations], key))
     assert built >= 180, f"only {built} of 240 draws against a still-tailed subject built a countersubject"
+
+
+# ---- THE CLOSE (2026-09-30, countersubject_close.md) --------------------------------------------------
+
+def check_the_rhythm_closes_on_the_subjects_last_onset_and_then_holds(tmp_path: Path) -> None:
+    """The line's last attack is the subject's last onset, whatever beat slot it falls on -- the downbeat of beat 4,
+    or a dotted quaver's second semiquaver, which no mined beat ENDS on, so the beat is cut there -- and no beat after
+    it strikes. FALSIFIER: the free last-beat draw ends on another slot in most draws."""
+    table = _table(tmp_path)
+    dotted = tuple(Fraction(v) for v in ("1/8", "1/8", "1/16", "1/16", "1/8", "1/4", "1/16", "3/16"))
+    for rhythm, close in ((_SUBJECT_RHYTHM, 12), (dotted, 13)):
+        rng = random.Random(4)
+        for _ in range(100):
+            beats = draw_rhythm(subject_durations=rhythm, metre=(4, 4), n_bars=1, table=table, rng=rng)
+            onsets = [o for beat in beats for o in beat.onsets]
+            assert onsets[-1] == close, (rhythm, onsets)
+
+
+def check_a_whole_bar_subject_closes_on_its_downbeat(tmp_path: Path) -> None:
+    beats = draw_rhythm(subject_durations=(Fraction(1),), metre=(4, 4), n_bars=1, table=_table(tmp_path),
+                        rng=random.Random(8))
+    assert beats[0].onsets == (0,) and all(not beat.onsets for beat in beats[1:])
+
+
+def check_the_close_is_not_judged_by_the_keep_moving_obligation() -> None:
+    """A subject ending on a minim stands on one pitch through the second half bar, and the companion holds its own
+    last note with it: that is the close, admitted. The same stillness anywhere before the close is still refused."""
+    subject: list[Tone] = [_t(0, 4, "C5"), _t(4, 4, "D5"), _t(8, 8, "E5")]
+    closing: list[Tone] = [_t(0, 2, "E4"), _t(2, 2, "D4"), _t(4, 4, "B3"), _t(8, 8, "C4")]
+    assert keeps_moving(subject=subject, line=closing, metre=(4, 4))
+    assert not keeps_moving(subject=_STILL_SUBJECT, line=[_t(0, 8, "E4"), _t(8, 4, "D4"), _t(12, 4, "C4")],
+                            metre=(4, 4))
+
+
+def check_the_composer_refuses_every_draft_that_does_not_close() -> None:
+    """FALSIFIER of the close check: with no chord allowed, a subject that composes a countersubject under the
+    library's chords composes none."""
+    subject = _subjects("C", n=4)[0]
+    assert _compose(subject, 11) is not None
+    assert compose_countersubject(subject=subject, arrival_degrees=triad_degrees(1), table=cs_figure_table(),
+                                  rng=random.Random(11), attempts=16, close_chords=frozenset()) is None
+
+
+def check_every_constructed_line_closes_with_its_subject() -> None:
+    for key in ("C", "Am"):
+        for i, subject in enumerate(_subjects(key)):
+            line = _compose(subject, i)
+            if line is None:
+                continue
+            assert line.durations[-1] == subject.durations[-1], "the line does not close with its subject"
+            s_pc, c_pc = subject_tones(subject)[-1].midi % 12, line.midis[-1] % 12
+            close = closing_chords(key=key, home=triad_pcs(key, 1), subject_pc=s_pc)
+            assert s_pc != c_pc and any({s_pc, c_pc} <= chord for chord in close), (subject.degrees, line.degrees)

@@ -14,6 +14,7 @@ evaluate_pair (subject_dcp_search) calls `triple_admitted` and the rhythm-life m
 2-voice pair never reaches the CS2 gate, so this module is inert on the 2-voice path.
 """
 import logging
+from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import certify_triple
@@ -102,6 +103,7 @@ def _cs2_has_rhythmic_motion(*, pair: GeneratedSubjectPair, brief: ResolvedBrief
     return cs_meets_onsets_per_bar(
         durations=list(pair.cs2_durations), metre=pair.metre,
         bars=brief.subject_length_bars,
+        close_onset=sum(pair.subject_durations[:-1], Fraction(0)),
     )
 
 

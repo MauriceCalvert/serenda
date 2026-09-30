@@ -161,6 +161,10 @@ Logging, for instance (body on stdin):
 workflow/tools/log.py`.) The `.cmd` wrappers stay the **operator's** interactive convenience — when
 handing HIM one to run in PowerShell, prefix it `.\` (`.\log.cmd "…"`, `.\todo.cmd`).
 
+**NEVER USE A HEREDOC FROM A TOOL SHELL** (operator 2026-09-30: *"heredoc fails regularly, stop using it"*).
+Write the script to a file with the Write tool (the session scratchpad) and run the file. The failure modes
+below are why; a quoted `<<'PY'` also died on a bash parse error the same day.
+
 **A BACKSLASH IN A BASH HEREDOC IS EATEN, even a quoted one.** `python - <<'PY'` on this machine's
 Git Bash does NOT pass `\\n` through: a Python source line written `"...\\n"` arrives as a real
 newline and the file you write is then a syntax error — silently, because the patch script itself

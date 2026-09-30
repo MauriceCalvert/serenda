@@ -289,11 +289,16 @@ def check_cs_motion_floor_rejects_drone_admits_movement() -> None:
     assert _cs_has_rhythmic_motion(pair=moving, brief=one_bar)
     # the floor scales: a 2-bar subject needs >= 4 onsets, so 3 is still a drone.
     two_bar = a_brief(subject_length_bars=2)
+    # a TWO-bar subject (eight crotchets): its last note, the close, starts at beat 4 of bar 2, so both bars are
+    # judged (a bar starting at or after the subject's last onset is the close and is not -- countersubject_close.md)
+    quarter = Fraction(1, 4)
+    subject_2 = dict(subject_degrees=[1, 2, 3, 1, 2, 3, 4, 5], subject_durations=[quarter] * 8,
+                     subject_pitch_levels=[0, 1, 2, 0, 1, 2, 3, 4])
     three = a_pair(cs1_degrees=[6, 5, 4], cs1_durations=[half, half, whole],
-                   cs1_pitch_levels=[0, -1, -2])
+                   cs1_pitch_levels=[0, -1, -2], **subject_2)
     assert not _cs_has_rhythmic_motion(pair=three, brief=two_bar)
     four = a_pair(cs1_degrees=[6, 5, 4, 3], cs1_durations=[half, half, half, half],
-                  cs1_pitch_levels=[0, -1, -2, -3])
+                  cs1_pitch_levels=[0, -1, -2, -3], **subject_2)
     assert _cs_has_rhythmic_motion(pair=four, brief=two_bar)
 
 

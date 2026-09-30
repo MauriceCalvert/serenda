@@ -15,6 +15,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, Subject
 from counterpoint.cs_build_compose import compose_countersubject
+from counterpoint.law_close import closing_chords
 from counterpoint.cs_build_line import subject_tones
 from counterpoint.cs_build_table import CsFigureTable
 from counterpoint.extract import SolvedPair, VoiceLine
@@ -42,10 +43,13 @@ def constructed_pairs(*, subject: Subject, frame: SolveFrame, draws: int, arriva
     subject_line: VoiceLine = _voice(degrees=subject.degrees, pitch_levels=subject.pitch_levels,
                                      durations=subject.durations, midis=[t.midi for t in subject_tones(subject)],
                                      alteration=subject.alteration)
+    final = frame.slots[-1]
+    close: frozenset[frozenset[int]] = closing_chords(key=final.local_key, home=final.chord_pcs,
+                                                      subject_pc=subject_line.midis[-1] % 12)  # lawcheck: L028 pitch-class fold
     pairs: dict[tuple, GeneratedSubjectPair] = {}
     for _ in range(draws):
         line = compose_countersubject(subject=subject, arrival_degrees=arrival_degrees, table=table, rng=rng,
-                                      attempts=_ATTEMPTS)
+                                      attempts=_ATTEMPTS, close_chords=close)
         if line is None or (line.degrees, line.pitch_levels, line.durations) in pairs:
             continue
         cs_line: VoiceLine = _voice(degrees=line.degrees, pitch_levels=line.pitch_levels, durations=line.durations,

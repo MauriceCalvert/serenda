@@ -1,5 +1,8 @@
 # Design: the counterpoint solver's feasible set = the subject-legal set
 
+**Satellite (2026-09-30):** every countersubject CLOSES with its subject -- its last note struck with the subject's, the final vertical the home chord or IV (V or I only where the subject's last note lies in neither),
+complete with three voices, two different notes of it with two -- `countersubject_close.md`.
+
 **Status:** Design + implementation, revised 2026-08-17 after operator review. The solver, the
 DCP subject library and the sweep tooling are BUILT and on `master` (build + audition history
 below); this document is the live authority for the subject-generation subsystem and supersedes

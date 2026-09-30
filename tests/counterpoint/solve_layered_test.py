@@ -30,13 +30,16 @@ from counterpoint.frame import VOICE_CS2, SolveFrame
 from counterpoint.melodic import build_melodic
 from counterpoint.model_grid import build_grid
 from counterpoint.pair_export import to_generated_pair
+from counterpoint.law_close import closes, closing_chords
 from counterpoint.solve_layered import FrozenVoice, solve_layered
 from midi.triple_demo import triple_capabilities
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 from tests.counterpoint.support import cells_from_notes, feasible, pin_realised, tonic_slot
 
 # The committed minor reference S+CS1 (data/counterpoint/subjects/cs2_reference/
-# prize01_minor_s522.yaml) -- a certified octave-invertible pair (S x CS1 at [8, 12]).
+# prize01_minor_s522.yaml) -- a certified octave-invertible pair (S x CS1 at [8, 12]) -- with CS1's last
+# quaver E split into E then C, so CS1 closes WITH the subject's last semiquaver (2026-09-30) on a sixth.
+# The reference as committed, whose CS1 outlasts the subject's last attack, is _CS1_UNCLOSED.
 _KEY = "Am"
 _METRE = (4, 4)
 _SUBJECT = FrozenVoice(
@@ -47,6 +50,12 @@ _SUBJECT = FrozenVoice(
     pitch_levels=[0, -4, -3, -5, -2, -1, 0, -1, -2, -3, -2, -1, 0],
 )
 _CS1 = FrozenVoice(
+    degrees=[1, 2, 3, 5, 6, 5, 6, 7, 6, 5, 3],
+    durations=[Fraction(s) for s in
+               ("1/8", "1/16", "1/16", "1/8", "1/8", "1/8", "1/16", "1/8", "1/16", "1/16", "1/16")],
+    pitch_levels=[0, 1, 2, 4, 5, 4, 5, 6, 5, 4, 2],
+)
+_CS1_UNCLOSED = FrozenVoice(
     degrees=[1, 2, 3, 5, 6, 5, 6, 7, 6, 5],
     durations=[Fraction(s) for s in
                ("1/8", "1/16", "1/16", "1/8", "1/8", "1/8", "1/16", "1/8", "1/16", "1/8")],
@@ -195,3 +204,29 @@ def check_a_cs2_in_beat_octaves_with_the_subject_is_refused(monkeypatch) -> None
     assert feasible(disarmed), (
         "the triple is refused even without add_beat_octaves: another law rejects it, so the fixture "
         "does not test the beat-octave registration")
+
+
+def check_a_cs1_that_does_not_close_is_refused() -> None:
+    """A 2-voice frame swept before the close (2026-09-30) carries a CS1 that outlasts its subject's last attack;
+    layering CS2 on it cannot close the triple, so it is refused naming the re-sweep."""
+    with pytest.raises(AssertionError, match="does not close with its subject"):
+        solve_layered(frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1_UNCLOSED,
+                      distances=(7, 7), rng=random.Random(1000), limit=1)
+
+
+def check_every_cs2_closes_with_the_subject_on_a_complete_triad() -> None:
+    """THE CLOSE (2026-09-30): CS2 strikes its last note with the subject's and CS1's, and the three final
+    notes are the home chord or IV, complete (law_close)."""
+    solved = solve_layered(
+        frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
+        rng=random.Random(1000), limit=10,
+    )
+    assert solved, "the layered solve found no closing triple in 10 draws"
+    for s in solved:
+        assert s.voices[2].durations[-1] == _SUBJECT.durations[-1], "CS2 does not close with its subject"
+        notes = s.to_notes()
+        finals = [max((n for n in notes if n.voice == v), key=lambda n: n.onset) for v in range(3)]
+        assert len({n.onset for n in finals}) == 1
+        final = _frame(_solver_ranges(brief=_Brief())).slots[-1]
+        chords = closing_chords(key=final.local_key, home=final.chord_pcs, subject_pc=finals[0].pitch % 12)
+        assert closes(tuple(n.pitch % 12 for n in finals), chords), [n.pitch for n in finals]

@@ -596,7 +596,9 @@ unit's rng (A005), no CP-SAT.
    the subject's own attacks in that beat (the first beat draws k >= 1: the countersubject enters with the subject),
    the struck slots from `beat_patterns[k]`, and the figure from `figures` restricted to k's class (k = 0 hold, 1
    single, 2 the two-note figures and repeat, 3+ run / turn / arpeggio / mixed). A draft under the motion floor is
-   redrawn, never patched.
+   redrawn, never patched. THE CLOSE (2026-09-30, `countersubject_close.md`): the beat holding the subject's last
+   onset draws a mined beat CUT at that onset -- its attacks before it kept, the close struck with the subject's
+   last note -- and every later beat holds; the final pair is two different notes of the home chord or IV.
 3. *Pitch, the skeleton and its figures.* Absolute diatonic positions in the statement gate's seat (subject anchor
    octave 5, countersubject octave 4, so the first note lies in octave 4, ordered by `strong_attack_verticals`). Beat
    by beat, left to right, every move is a NOTE move: the beat's first note is reached from the previous note by a
@@ -628,6 +630,7 @@ unit's rng (A005), no CP-SAT.
 4b. *The KEEP-MOVING obligation: the pair may not go limp together* (#0498, operator ruling 2026-09-21,
    `counterpoint.cs_build_motion`). Across a half bar in which the SUBJECT sounds ONE pitch, the companion must
    sound at least THREE; a draft that does not is refused and the composer draws again, like any other refusal.
+   A half bar starting inside the subject's last note is the close (2026-09-30) and is not judged.
    It counts PITCHES, not attacks -- a held note and a restruck one are the same stillness, and so is a two-note
    alternation, which is the figure blind Bob named ("the same two-note alternation, played twice ... both marking
    time in the same beat"). The mined `beat_attacks` table cannot make that distinction, which is why the draw

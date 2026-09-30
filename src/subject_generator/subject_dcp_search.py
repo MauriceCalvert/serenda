@@ -197,6 +197,7 @@ def _cs_has_rhythmic_motion(
     return cs_meets_onsets_per_bar(
         durations=list(pair.cs1_durations), metre=pair.metre,
         bars=brief.subject_length_bars,
+        close_onset=sum(pair.subject_durations[:-1], Fraction(0)),
     )
 
 

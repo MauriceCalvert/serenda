@@ -19,6 +19,7 @@ from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
 from counterpoint.gesture_close import triad_degrees
 from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
+from counterpoint.law_close import closes, closing_chords
 from counterpoint.library import fill_library
 from counterpoint.pair_export import subject_zones, to_generated_pair
 from counterpoint.solve_complex import solve_frozen_subject
@@ -138,3 +139,19 @@ def check_export_refuses_a_subject_the_solve_did_not_pin() -> None:
         degrees=subject.degrees[:-1] + (((last % 7) + 1),))
     with pytest.raises(AssertionError, match="ALTERED the composed subject"):
         to_generated_pair(solved[0], subject=other)
+
+
+def check_every_countersubject_closes_with_its_subject() -> None:
+    """THE CLOSE (2026-09-30): each solved CS1 strikes its last note with the subject's last note, holds it to
+    the end, and the two final notes are two different notes of the home chord or IV (law_close)."""
+    _subject, frozen = _frozen_subject()
+    solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen, rng=random.Random(7), limit=8)
+    assert solved, "the frozen-subject solve produced no feasible pair in 8 plain draws"
+    for s in solved:
+        assert s.voices[1].durations[-1] == frozen.durations[-1], "CS1 does not close with its subject"
+        notes = s.to_notes()
+        finals = [max((n for n in notes if n.voice == v), key=lambda n: n.onset) for v in (0, 1)]
+        assert finals[0].onset == finals[1].onset
+        final = _frame(MODE_PLAIN).slots[-1]
+        chords = closing_chords(key=final.local_key, home=final.chord_pcs, subject_pc=finals[0].pitch % 12)
+        assert closes((finals[0].pitch % 12, finals[1].pitch % 12), chords), [n.pitch for n in finals]

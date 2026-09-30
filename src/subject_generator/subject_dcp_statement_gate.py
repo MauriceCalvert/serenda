@@ -10,6 +10,7 @@ importing the OLD generator; the OLD ``generate`` facade re-imports these names 
 every existing caller resolves them unchanged.
 """
 
+from fractions import Fraction
 from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
 from common.domain import (
     GeneratedSubjectPair,
@@ -193,13 +194,16 @@ MIN_CS_ONSETS_PER_BAR: int = 2
 
 
 def cs_meets_onsets_per_bar(
-    *, durations: list, metre: tuple[int, int], bars: int,
+    *, durations: list, metre: tuple[int, int], bars: int, close_onset: Fraction,
 ) -> bool:
     """True iff the CS attacks at least MIN_CS_ONSETS_PER_BAR times in EVERY bar of the
     subject's span. A PER-BAR floor, not a total: a line that front-loads all its motion into
     bar 2 (one note in bar 1, five in bar 2) totals enough but leaves bar 1 a drone -- the
     per-bar test refuses it, where the old `len(durations) >= floor * bars` total let it pass.
-    A bar with no onset at all fails too. Each duration is one onset (no ties)."""
+    A bar with no onset at all fails too. Each duration is one onset (no ties). A bar starting at
+    or after *close_onset* -- the subject's last onset -- is THE CLOSE, where the countersubject
+    holds its last note with the subject's by construction (countersubject_close.md), and is not
+    judged: a subject whose last note fills a bar would otherwise refuse every countersubject."""
     from theory.metre import bar_length, build_onset_list
     bl = bar_length(metre=metre)
     per_bar: list[int] = [0] * bars
@@ -207,7 +211,7 @@ def cs_meets_onsets_per_bar(
         b: int = int(onset // bl)
         if 0 <= b < bars:
             per_bar[b] += 1
-    return all(count >= MIN_CS_ONSETS_PER_BAR for count in per_bar)
+    return all(count >= MIN_CS_ONSETS_PER_BAR for b, count in enumerate(per_bar) if b * bl < close_onset)
 
 
 def statement_pair_faults(

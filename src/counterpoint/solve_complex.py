@@ -12,6 +12,11 @@ against the frozen subject: the subject seated at the top of the register-neutra
 whole-octave placements under it its drawn span needs (solve_register). The subject is NEVER bent for its countersubject (the retired joint S+CS solve did that, the rut's
 second cause; sg_engaging_subjects 2.2).
 
+CS1 CLOSES with its subject (operator ruling 2026-09-30; countersubject_close.md): its
+drawn rhythm ends on the subject's own last value, struck with it (rhythm_draw.draw_closing_durations),
+and the two final notes are two different notes of the home chord or IV (V or I only where the subject's
+last note lies in neither; law_close).
+
 The (0,1) pair carries the FULL 2-voice subject-legal set (build_legal_model -- the standard the
 conformance suites certify, so its invertibility profile is comparable across frames), EXCEPT the
 minor leading-tone raise is restricted to the free CS voice: the frozen subject already carries its
@@ -31,12 +36,13 @@ from ortools.sat.python import cp_model
 from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
 from counterpoint.extract import SolvedPair, extract_pair
 from counterpoint.frame import SolveFrame, VOICE_COUNTERSUBJECT
+from counterpoint.law_close import add_final_chord
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.law_span import add_line_span
 from counterpoint.laws import build_legal_model
 from counterpoint.objective import add_objective
-from counterpoint.rhythm_draw import draw_durations
+from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.solve_pref import max_solver
 from counterpoint.solve_register import shared_domain, stack_ranges
@@ -55,17 +61,20 @@ def solve_frozen_subject(
     # CS1 can hold notes longer than the subject window's cap (the bass idiom), so voice 1's sustain
     # cap is lifted to the bass window; the frozen subject (voice 0) keeps the default cap.
     cs_frame: SolveFrame = replace(frame, voice_max_cells={
-        **(frame.voice_max_cells or {}), VOICE_COUNTERSUBJECT: cs_window.max_cells})
+        **(frame.voice_max_cells or {}),
+        VOICE_COUNTERSUBJECT: close_cap_cells(window=cs_window, close=subject.durations[-1])})
     seat: Seat = seat_top(degrees=subject.degrees, durations=subject.durations, pitch_levels=subject.pitch_levels,
                           alteration=subject.alteration, key=frame.key, domain=shared_domain(frame),
                           unit=frame.window.unit)
     out: list[SolvedPair] = []
     for _ in range(limit):
-        durations: list[Fraction] = draw_durations(
-            rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE)
+        durations: list[Fraction] = draw_closing_durations(
+            rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE,
+            close=subject.durations[-1])
         bound: int = draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
         gm, vt, md = build_legal_model(replace(cs_frame, voice_ranges=stack_ranges(
             frozen=[seat], bound=bound, domain=shared_domain(frame))), leading_tone_voices=(VOICE_COUNTERSUBJECT,))
+        add_final_chord(gm)
         add_frozen_voice(gm, 0, durations=subject.durations, seat=seat)
         add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
         add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=bound)

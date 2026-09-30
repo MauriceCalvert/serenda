@@ -14,11 +14,11 @@ def check_cs_motion_floor_is_per_bar_not_total() -> None:
     floor refuses it. A CS with two onsets in every bar is admitted."""
     h, q, w = Fraction(1, 2), Fraction(1, 4), Fraction(1)
     front_loaded: list[Fraction] = [w, q, q, q, q]   # bar1: {0}=1, bar2: {1,5/4,3/2,7/4}=4
-    assert not cs_meets_onsets_per_bar(durations=front_loaded, metre=(4, 4), bars=2)
+    assert not cs_meets_onsets_per_bar(durations=front_loaded, metre=(4, 4), bars=2, close_onset=Fraction(7, 4))
     even: list[Fraction] = [h, h, h, h]              # two onsets per bar
-    assert cs_meets_onsets_per_bar(durations=even, metre=(4, 4), bars=2)
+    assert cs_meets_onsets_per_bar(durations=even, metre=(4, 4), bars=2, close_onset=Fraction(7, 4))
     # a single-bar drone (one whole note) is refused; the floor still catches the classic drone.
-    assert not cs_meets_onsets_per_bar(durations=[w], metre=(4, 4), bars=1)
+    assert not cs_meets_onsets_per_bar(durations=[w], metre=(4, 4), bars=1, close_onset=Fraction(3, 4))
 
 
 # --- step 4: the layered brief opens on the committed survivor's own degree ------------
@@ -348,3 +348,13 @@ def check_a_stretto_judges_the_accent_neither_voice_strikes() -> None:
     struck = _sus([_ev(F(k, 4), F(k + 1, 4), 1, 60) for k in range(4)], [0, 0, 0, 0])
     assert not held_accent_rejects(leader=upper, follower=struck, metre=(4, 4)), (
         "beat 3 is struck by the follower, so the attack-point gate owns it")
+
+
+def check_a_bar_filled_by_the_close_is_not_judged_by_the_motion_floor() -> None:
+    """THE CLOSE (2026-09-30): a subject whose last note fills bar 2 leaves its countersubject one note there, held
+    with it by construction; the floor does not judge that bar. The same line against a subject whose last note
+    starts inside bar 2 leaves bar 2 judged, and one onset there is refused (the falsifier)."""
+    q = Fraction(1, 4)
+    line = [q, q, q, q, Fraction(1)]
+    assert cs_meets_onsets_per_bar(durations=line, metre=(4, 4), bars=2, close_onset=Fraction(1))
+    assert not cs_meets_onsets_per_bar(durations=line, metre=(4, 4), bars=2, close_onset=Fraction(3, 2))

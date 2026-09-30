@@ -29,6 +29,13 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   is STRICTER than the piece checker's tiers and which kinds it leaves out.
 - `law_parallels.py` — `parallel_perfect` (D013): two consecutive common-offset verticals both a
   perfect class reached in similar motion.
+- `law_close.py` — THE CLOSE (2026-09-30, `docs/Tier3_Design/countersubject_close.md`): at the frame's last
+  cell the close sounds the HOME chord or IV -- the primary chord holding the subject's last note where it lies
+  in neither (`closing_chords`) -- three voices complete, two on two different notes of it (`closes`,
+  `add_final_chord`). Added by the two countersubject fills (`solve_complex`, `solve_layered`), whose rhythm
+  draws close with the subject (`rhythm_draw.draw_closing_durations`), and read by the constructed line
+  countersubject (`cs_build_compose`), whose rhythm closes in `cs_build_rhythm`; never registered in
+  `build_legal_model`, which also serves frames with no countersubject.
 - `law_beat_octaves.py` — `beat_octaves` (W4): two CONSECUTIVE beat cells both an octave-class
   vertical with either voice's realised midi differing between them — similar, contrary and oblique
   alike; a held or re-struck octave is exempt. A WARNING in the piece checker, hard here; it is in

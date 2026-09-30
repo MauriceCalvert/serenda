@@ -16,6 +16,14 @@ reads only per-beat rows, so nothing here knows what a bar is. Any x/4 metre the
 bar is three crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a
 different beat (6/8's is a dotted crotchet) and genuinely has no table; that refuses.
 
+THE CLOSE (operator ruling 2026-09-30, countersubject_close.md): the countersubject strikes its
+last note WITH the subject's last note and holds it to the end. The beat holding the subject's last onset draws the
+mine's own beat -- attack count from the subject's row, pattern from that count's patterns, the same joint weights --
+CUT AT THE CLOSE: its attacks before the close slot kept, the close struck, nothing after; every later beat holds.
+Cut, not filtered: Bach's mined beats never END on a beat's second semiquaver, so a filter left a subject closing on
+a dotted quaver (its last note on slot 1) no pattern at all. Without the close the line's last attacks fell wherever
+the beat draw put them, trailing after a subject that had already arrived.
+
 What the measurement settled, so it is not re-litigated here. The slot placement inside a crotchet beat is metre-
 INVARIANT (3/4 vs 4/4 p = 0.20, 3/4 + 2/4 p = 0.16, stratified label permutation), so drawing a 3/4 line from the
 pooled crotchet patterns is sound -- and the old 4/4-only filter on that one table was discarding 61 of Bach's
@@ -61,16 +69,50 @@ def subject_attack_buckets(durations: tuple[Fraction, ...], n_beats: int) -> lis
     return [min(count, ATTACK_BUCKETS[-1]) for count in counts]
 
 
+def _close_cell(durations: tuple[Fraction, ...]) -> int:
+    """The subject's last onset, in cells: where the countersubject strikes its closing note."""
+    cell: Fraction = sum(durations[:-1], Fraction(0)) / CELL
+    assert cell.denominator == 1, f"the subject's last onset {cell * CELL} is off the 16th grid"
+    return int(cell)
+
+
+def _closing_beat(*, beat: int, slot: int, row: dict[int, int], table: CsFigureTable,
+                  rng: random.Random) -> CsBeat:
+    """The beat holding the subject's last onset: a mined beat (the subject row's attack count, then that count's
+    pattern, at their joint weight) cut at the close -- its attacks before *slot* kept, *slot* struck, none after. A
+    held beat (no attacks) cut there is the close alone. On the first beat only a cut striking the downbeat counts."""
+    cuts: dict[tuple[int, ...], Fraction] = {}
+    for k, weight in row.items():
+        patterns: dict[tuple[int, ...], int] = table.beat_patterns[k] if k > 0 else {(): 1}
+        total: int = sum(patterns.values())
+        for pattern, n in patterns.items():
+            cut: tuple[int, ...] = tuple(s for s in pattern if s < slot) + (slot,)
+            if weight > 0 and n > 0 and (beat > 0 or cut[0] == 0):
+                cuts[cut] = cuts.get(cut, Fraction(0)) + Fraction(weight * n, total)
+    assert cuts, f"the subject's attack row {row} gives beat {beat} no mined beat to cut at the close slot {slot}"
+    slots: tuple[int, ...] = draw_one(rng, cuts)
+    attacks: int = min(len(slots), ATTACK_BUCKETS[-1])
+    figure: str = draw_one(rng, {f: n for f, n in table.figures_by_attacks[attacks].items() if f != HOLD})
+    return CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + s for s in slots))
+
+
 def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, int], n_bars: int,
                 table: CsFigureTable, rng: random.Random) -> list[CsBeat]:
-    """One countersubject rhythm over *n_bars* against the subject's *subject_durations*."""
+    """One countersubject rhythm over *n_bars* against the subject's *subject_durations*, closing with it."""
     assert metre[1] == _BEAT_DENOMINATOR, (
         f"the countersubject figure mine records the CROTCHET beat on the 16th grid; a {metre} frame's beat is not "
         f"a crotchet, so it has no patterns -- compose that metre in x/4, or mine its own beat first")
     n_beats: int = metre[0] * n_bars  # lawcheck: L028 beats per bar (count) times bars (count) -- one unit, a coordinate conversion
+    close_beat, close_slot = divmod(_close_cell(subject_durations), BEAT_SLOTS)
     beats: list[CsBeat] = []
     for beat, subject_bucket in enumerate(subject_attack_buckets(subject_durations, n_beats)):
         row: dict[int, int] = table.beat_attacks[subject_bucket]
+        if beat > close_beat:
+            beats.append(CsBeat(figure=HOLD, onsets=()))
+            continue
+        if beat == close_beat:
+            beats.append(_closing_beat(beat=beat, slot=close_slot, row=row, table=table, rng=rng))
+            continue
         attacks: int = draw_one(rng, {k: n for k, n in row.items() if beat > 0 or k > 0})
         if attacks == 0:
             beats.append(CsBeat(figure=HOLD, onsets=()))
