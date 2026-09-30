@@ -19,6 +19,9 @@ import publish_folder
 from publisher._paths import PUBLISH_DIR
 
 LOG_PREFIX = "_compose_"
+# Kept by `q1_compose.compose` in its output folder from its start until a valid finish (an unfinished run, or one in
+# which an item hung, crashed or ran out of memory): both readers here refuse a folder that holds it.
+INVALID_MARKER = "_q1_INVALID.txt"
 SHOWN_DIFF_LINES = 40
 TEXT_SUFFIXES = (".note", ".formation", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
 COMPOSE_DATE = re.compile(rb"\b\d{2}/\d{2}/\d{2}\b")
@@ -53,7 +56,17 @@ def _log_lines(path: Path) -> list[str]:
     return sorted(line for line in lines if not line.startswith(" "))
 
 
+def _assert_valid(folder: Path) -> None:
+    """Refuse a compose folder `q1_compose` left marked: unfinished, or an item hung, crashed or starved."""
+    marker: Path = folder / INVALID_MARKER
+    assert not marker.is_file(), (
+        f"{marker}: this compose is INVALID and is never read -- its missing or partial pieces would read as moved "
+        f"or refused ones. It says: {marker.read_text(encoding='utf-8').strip()!r}. Recompose it with memory to spare")
+
+
 def diff(before: Path, after: Path) -> int:
+    _assert_valid(before)
+    _assert_valid(after)
     rel_b = {p.relative_to(before) for p in before.rglob("*") if p.is_file()}
     rel_a = {p.relative_to(after) for p in after.rglob("*") if p.is_file()}
     for rel in sorted(rel_b ^ rel_a):
@@ -82,6 +95,7 @@ def _verdict(dest: Path, bundle: Path) -> str:
 
 
 def published(out_dir: Path) -> int:
+    _assert_valid(out_dir)
     verdicts = []
     for bundle in sorted(p for p in PUBLISH_DIR.iterdir() if p.is_dir()):
         dests = sorted(d for d in out_dir.glob(f"*_{bundle.name}") if d.is_dir())

@@ -9,18 +9,22 @@ one subprocess seam and is replaced by a recorder.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import threading
 import time
 import zipfile
 from pathlib import Path
 
+import psutil
 import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import q1_compose  # noqa: E402
 import q1_diff  # noqa: E402
+import q1_guard  # noqa: E402
 import q1_sets  # noqa: E402
 
 
@@ -91,25 +95,25 @@ def check_an_item_runs_its_seeds_at_once_up_to_the_budget_and_the_largest_goes_f
                                            {"genre": "b", "seeds": list(range(1, 26))},
                                            {"genre": "c", "seeds": [1, 2, 3]}]}}
     jobs = q1_compose.jobs_of(tmp_path, "P", sets, performed=False, budget=10)
-    assert [(j.dest.name, j.workers) for j in jobs] == [("P_b_drawn", 10), ("P_c_drawn", 3), ("P_a_drawn", 1)]
+    assert [(j.dest.name, j.workers, j.rounds) for j in jobs] == [("P_b_drawn", 10, 3), ("P_c_drawn", 3, 1),
+                                                                   ("P_a_drawn", 1, 1)]
     assert jobs[0].tail[jobs[0].tail.index("--workers") + 1] == "10"
 
 
 def check_the_budget_never_lets_more_cores_run_than_it_holds() -> None:
     """Twenty jobs of 1-4 cores through a budget of 5: the cores taken at once never exceed 5, and every job ran."""
-    budget, lock = q1_compose._Budget(5), threading.Lock()
+    budget, lock = q1_guard.Budget(5), threading.Lock()
     held, peak, done = [0], [0], []
 
     def job(n: int) -> None:
-        budget.take(n)
-        with lock:
-            held[0] += n
-            peak[0] = max(peak[0], held[0])
-        time.sleep(0.01)
-        with lock:
-            held[0] -= n
-            done.append(n)
-        budget.give(n)
+        with q1_guard.Slots(budget, n):
+            with lock:
+                held[0] += n
+                peak[0] = max(peak[0], held[0])
+            time.sleep(0.01)
+            with lock:
+                held[0] -= n
+                done.append(n)
 
     threads = [threading.Thread(target=job, args=(1 + i % 4,)) for i in range(20)]
     for th in threads:
@@ -119,19 +123,170 @@ def check_the_budget_never_lets_more_cores_run_than_it_holds() -> None:
     assert peak[0] <= 5 and len(done) == 20 and held[0] == 0
 
 
+def check_a_job_larger_than_the_budget_is_refused_not_left_waiting() -> None:
+    with pytest.raises(AssertionError, match="can never run"):
+        q1_guard.Budget(5).take(6)
+
+
+def check_slots_are_given_back_when_the_run_raises() -> None:
+    """Falsifiable against a bare take/give pair: a run that raises inside its slots (as a Popen refused for want of
+    commit does) leaves the budget whole, so a job of the WHOLE budget still starts (within 5 s, never waiting)."""
+    budget = q1_guard.Budget(3)
+    with pytest.raises(OSError, match="1455"):
+        with q1_guard.Slots(budget, 3):
+            raise OSError("[WinError 1455] The paging file is too small for this operation to complete")
+    started: list[bool] = []
+    taker = threading.Thread(target=lambda: (budget.take(3), started.append(True)), daemon=True)
+    taker.start()
+    taker.join(5)
+    assert started == [True]
+
+
 def check_the_default_budget_is_the_hardwired_32() -> None:
     assert q1_compose.DEFAULT_BUDGET == 32
 
 
-def check_compose_runs_every_job_in_its_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def _fake_tree(tmp_path: Path) -> Path:
     tree = tmp_path / "tree"
     (tree / ".venv" / "Scripts").mkdir(parents=True)
     (tree / ".venv" / "Scripts" / "python.exe").write_bytes(b"")
+    return tree
+
+
+_ONE = {"P": {"why": "w", "composes": [{"genre": "a", "seeds": [1]}]}}
+
+
+def check_compose_runs_every_job_in_its_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tree = _fake_tree(tmp_path)
     ran: list[tuple[Path, str]] = []
-    monkeypatch.setattr(q1_compose, "_run", lambda python, tr, job, budget, lock: ran.append((tr, job.dest.name)))
+
+    def record(python: Path, tr: Path, job: q1_compose.Job, budget: object, lock: object) -> q1_guard.Outcome:
+        ran.append((tr, job.dest.name))
+        return q1_guard.Outcome(job.dest, 0, "")
+
+    monkeypatch.setattr(q1_compose, "_run", record)
     sets = {"P": {"why": "w", "composes": [{"genre": "a", "seeds": [1]}, {"genre": "b", "seeds": [1, 2]}]}}
-    q1_compose.compose(tmp_path / "out", "P", tree, sets, budget=4)
+    assert q1_compose.compose(tmp_path / "out", "P", tree, sets, budget=4) == 0
     assert sorted(ran) == [(tree, "P_a_drawn"), (tree, "P_b_drawn")]
+    assert not (tmp_path / "out" / q1_diff.INVALID_MARKER).exists()
+
+
+# --- the guard (2026-09-30: MemoryError starved a Q1 and one compose's pool hung it for 70 minutes) -------------------
+
+def check_a_command_that_finishes_returns_its_code_and_output(tmp_path: Path) -> None:
+    code, out, err, _ = q1_guard.run_watched(
+        [sys.executable, "-c", "import sys; print('said'); sys.stderr.write('warned'); sys.exit(3)"], cwd=tmp_path,
+        env={**os.environ}, deadline_s=60.0)
+    assert (code, out.strip(), err) == (3, "said", "warned")
+
+
+def check_the_output_reads_back_exactly_as_a_text_pipe_decodes_it(tmp_path: Path) -> None:
+    """The compose logs Q1 compares must not move: a command writing CRLF, LF and a non-ASCII character reads back
+    as `subprocess.run(capture_output=True, text=True)` decodes the same output."""
+    cmd = [sys.executable, "-c", "import sys; sys.stdout.write('a\\r\\nb\\n\\u00e9\\n'); sys.stderr.write('x\\r\\ny')"]
+    piped = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True)
+    _, out, err, _ = q1_guard.run_watched(cmd, cwd=tmp_path, env={**os.environ}, deadline_s=60.0)
+    assert (out, err) == (piped.stdout, piped.stderr)
+
+
+def _spawner(pid_file: Path, then: str) -> str:
+    """A command that starts a child sleeping 120 s (a seed worker holding its compose's output), records the
+    child's pid, then does *then*."""
+    return ("import subprocess, sys, time\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+            f"open(r'{pid_file}', 'w').write(str(child.pid))\n" + then)
+
+
+def _gone(pid: int) -> bool:
+    return not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
+
+
+def check_a_hung_command_is_killed_with_every_process_under_it(tmp_path: Path) -> None:
+    """Falsifiable against a watchdog that kills only the command: past the deadline the result is HUNG (None), it
+    returns, and the child is gone."""
+    pid_file: Path = tmp_path / "child.pid"
+    code, _, _, seconds = q1_guard.run_watched([sys.executable, "-c", _spawner(pid_file, "time.sleep(120)\n")],
+                                               cwd=tmp_path, env={**os.environ}, deadline_s=15.0)
+    assert code is None and seconds < 60
+    assert _gone(int(pid_file.read_text()))
+
+
+def check_an_orphan_of_a_dead_command_neither_holds_the_run_nor_survives_it(tmp_path: Path) -> None:
+    """Falsifiable against output on pipes (the orphan would hold them for 120 s) and against a tree-only kill (its
+    parent is dead, out of `taskkill /T`'s reach): the command starts a child, lives long enough for the watchdog to
+    record it (3 s, several polls), then exits 0 -- as a compose dies of the commit limit under its seed workers.
+    The run returns at once with the command's own exit code, and the orphan is gone."""
+    pid_file: Path = tmp_path / "child.pid"
+    code, _, _, seconds = q1_guard.run_watched([sys.executable, "-c", _spawner(pid_file, "time.sleep(3)\n")],
+                                               cwd=tmp_path, env={**os.environ}, deadline_s=60.0)
+    assert code == 0 and seconds < 30
+    assert _gone(int(pid_file.read_text()))
+
+
+@pytest.mark.parametrize("code, log", [
+    (None, ""),                                                     # HUNG
+    (0xC000012D, ""),                                               # STATUS_COMMITMENT_LIMIT: no text at all
+    (1, "seed 4 FAILED: MemoryError"),
+    (1, "OSError: [WinError 1455] The paging file is too small for this operation to complete"),
+    (1, "concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly"),
+    (1, "RuntimeError: can't start new thread"),
+])
+def check_every_starvation_signature_makes_the_run_invalid(tmp_path: Path, code: int | None, log: str) -> None:
+    assert q1_guard.starved(q1_guard.Outcome(tmp_path / "I_x", code, log)) is not None
+
+
+@pytest.mark.parametrize("code, log", [
+    (0, "wrote 9 pieces"),
+    (1, "AssertionError: 64 draws of the inventions walk ... met none of the six conditions"),   # a refusal
+])
+def check_a_clean_run_or_a_refusal_is_a_compared_result(tmp_path: Path, code: int, log: str) -> None:
+    assert q1_guard.starved(q1_guard.Outcome(tmp_path / "I_x", code, log)) is None
+
+
+def check_the_invalid_reasons_name_each_starved_item(tmp_path: Path) -> None:
+    ok, refused = q1_guard.Outcome(tmp_path / "A_ok", 0, ""), q1_guard.Outcome(tmp_path / "B_refused", 1, "Assert")
+    starved, hung = q1_guard.Outcome(tmp_path / "C_starved", 1, "MemoryError"), q1_guard.Outcome(tmp_path / "D_hung", None, "")
+    assert q1_guard.invalid_reasons([ok, refused]) == []
+    assert [r.split(":")[0] for r in q1_guard.invalid_reasons([ok, refused, starved, hung])] == ["C_starved", "D_hung"]
+
+
+def check_an_invalid_run_returns_1_and_marks_its_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(q1_compose, "_run", lambda python, tr, job, budget, lock: q1_guard.Outcome(job.dest, 1, "MemoryError"))
+    assert q1_compose.compose(tmp_path / "out", "P", _fake_tree(tmp_path), _ONE, budget=4) == 1
+    assert "P_a_drawn: out of memory" in (tmp_path / "out" / q1_diff.INVALID_MARKER).read_text(encoding="utf-8")
+
+
+def check_a_valid_run_clears_a_stale_marker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / q1_diff.INVALID_MARKER).write_text("P_a_drawn: out of memory\n", encoding="utf-8")
+    monkeypatch.setattr(q1_compose, "_run", lambda python, tr, job, budget, lock: q1_guard.Outcome(job.dest, 0, ""))
+    assert q1_compose.compose(tmp_path / "out", "P", _fake_tree(tmp_path), _ONE, budget=4) == 0
+    assert not (tmp_path / "out" / q1_diff.INVALID_MARKER).exists()
+
+
+def check_a_run_that_raises_leaves_its_folder_marked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Falsifiable against a marker written only at a finished invalid run: an exception mid-run leaves it."""
+    def boom(python: Path, tr: Path, job: q1_compose.Job, budget: object, lock: object) -> q1_guard.Outcome:
+        raise OSError("[WinError 1455] The paging file is too small")
+
+    monkeypatch.setattr(q1_compose, "_run", boom)
+    with pytest.raises(OSError):
+        q1_compose.compose(tmp_path / "out", "P", _fake_tree(tmp_path), _ONE, budget=4)
+    assert "INCOMPLETE" in (tmp_path / "out" / q1_diff.INVALID_MARKER).read_text(encoding="utf-8")
+
+
+def check_an_invalid_run_is_never_diffed(tmp_path: Path) -> None:
+    files = {"P_prelude_drawn/a.note": b"1,60\n"}
+    before = _tree(tmp_path / "b", files)
+    after = _tree(tmp_path / "a", {**files, q1_diff.INVALID_MARKER: b"P_prelude_drawn: out of memory\n"})
+    with pytest.raises(AssertionError, match="INVALID"):
+        q1_diff.diff(before, after)
+
+
+def check_an_invalid_run_is_never_read_against_the_published(tmp_path: Path) -> None:
+    out = _tree(tmp_path / "out", {q1_diff.INVALID_MARKER: b"B_003_x: HUNG\n"})
+    with pytest.raises(AssertionError, match="INVALID"):
+        q1_diff.published(out)
 
 
 # --- diff -----------------------------------------------------------------------------------------------------------

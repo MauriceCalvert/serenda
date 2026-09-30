@@ -182,7 +182,12 @@ that deserves a session of its own, not for the debris of the session you are in
   xdist) -- runs concurrently near the core count, with BLAS threads capped per process. MEMORY binds too: the
   machine has 32 GB and no pagefile, so its commit limit is its RAM, and 44 composes at once died of it
   (MemoryError). **32 workers is the hardwired count** (operator 2026-09-29, *"hardwire 32 workers for future"*): 32
-  compose processes run at about 70% CPU with commit to spare, and a Q1 takes ~90 s. Independent gate steps run
+  compose processes run at about 70% CPU with commit to spare, and a Q1 takes ~90 s. **The commit other sessions hold comes
+  off the same limit:** on 2026-09-30 a 32-worker Q1 beside other sessions lost 23 composes to MemoryError and one
+  compose's pool hung it for 70 minutes. `tools/q1_guard.py` now kills an item that outlives its deadline with every
+  process it started, never lets a failed run leak its budget slots, and marks a run with a hung, crashed or starved
+  item INVALID so it is never diffed; when that happens, free memory or pass a lower `--budget` and recompose (the
+  count stays hardwired: a memory-derived cap was built and removed by his 2026-09-29 ruling). Independent gate steps run
   side by side. A byte-compared gate that is
   newly parallelised is proved once against a serial run of the same tree.
 

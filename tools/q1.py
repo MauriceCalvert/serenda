@@ -10,7 +10,9 @@ compose logs rooted and sorted. The sets are data (`data/selection/q1_sets.yaml`
 the checkout that COMPOSES (its own `.venv` python and `tools/compose.py`, run from its root; default: the
 checkout this file lives in), so a before/after pair is two runs with two `--tree`s.
 
-The items run CONCURRENTLY under a core budget (`--budget`, default every core but a few; `q1_compose`).
+The items run CONCURRENTLY under a budget of compose workers (`--budget`, default the hardwired 32; `q1_compose`).
+Every item runs under `q1_guard`: one that hangs is killed with every process it started, and a run in which one
+hung, crashed or ran out of memory is INVALID (exit 1), its folder marked, and `diff` and `published` refuse it.
 
 Composes are `--mechanical` unless `--performed` is given: the PERFORMED pass composes without it, so each
 piece's `.human.mid` -- which embeds the mix plan (pans, rides, the lead/duck timeline) -- is written and
@@ -49,7 +51,7 @@ def main(argv: Sequence[str]) -> int:
     c.add_argument("--budget", type=int, default=DEFAULT_BUDGET,
                    help=f"compose workers run at once (default {DEFAULT_BUDGET}, the operator's hardwired count)")
     c.set_defaults(run=lambda ns: compose(ns.out_dir, ns.sets, ns.tree.resolve(), load_sets(),
-                                          performed=ns.performed, budget=ns.budget) or 0)
+                                          performed=ns.performed, budget=ns.budget))
     d = sub.add_parser("diff", help="diff two composes of the same sets")
     d.add_argument("before", type=Path)
     d.add_argument("after", type=Path)

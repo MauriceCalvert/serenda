@@ -40,6 +40,7 @@ dependencies = [
 dev = [
     "pytest",
     "radon",   # raw LOC/SLOC counts for tools/LinesOfCode.py
+    "psutil",  # process trees for tools/q1_guard.py (the Q1 watchdog kills a hung compose and its orphans)
 ]
 
 # src-layout. Every package and loose module under src/ maps to a TOP-LEVEL import name,
