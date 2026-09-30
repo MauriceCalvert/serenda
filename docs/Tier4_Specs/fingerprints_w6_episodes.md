@@ -357,6 +357,21 @@ transposition for the whole unit.
 - Fixed: both carriers add `octave_carry(degree, steps)` (`episode.render_grids_pitch`) from the
   rep's transposition, which the frame now carries on the slice (`_RepSlice.trans`). It is 0 at
   t = 0, so nothing off a sequence panel moves.
+- [Measured 2026-09-30, the imitative-errors lane -- a known defect in the carry's BASE, built,
+  measured and WITHHELD for its reach. The certified exchange reads the planner's `opening_octave` of
+  the VOICE, the octave chosen for that voice's own line's opening degree. From `exchange_at` on each
+  voice plays the OTHER line, so an exchanged line is anchored up to a seventh from where the
+  planner's rule would put it before the carry adds its octave: duetto Dm/1009 bars 15-16 sit an
+  octave over their band (A5-F#6 against 62-75). Seating each line at the planner's rule for ITS
+  opening degree in the playing voice's band, then carrying, was built and screened (duetto and
+  invention, Dm/Am/Em/Gm/C, seeds 1000-1019, 177 pieces): 107 pieces move (2.49% of notes), every
+  moved bar inside an exchange panel -- the invention too, whose ledger owes it an exchange@8 --
+  and the panel notes outside their planned band fall from 30.6% to 28.0% (28379 to 24132 semitones
+  beyond). No listener has named it, it did not cure C/1018 (the exchange's compass gate does,
+  `counterpoint_solver_legal_set.md` §16.2), and the
+  reach was ruled too wide for an error lane, so it is not on `master`. A future step owes it a
+  blind Bob read of an exchange panel before and after; the arpeggio carrier's octave is inert (it
+  reads the line's pitch levels alone), so only the exchange would move.]
 
 **Prediction.** Invention C/1000 bar 15 and duetto G/1001 bars 13-16 carry no same-pitch half-bar,
 and the sequence panels climb or fall without an octave fold-back at a unit seam. The census stays
@@ -470,6 +485,23 @@ at one pitch, the cell re-rooted on the walk, and the cell as joints have each b
 sit outside W6: our links are long and same-key where Bach's long gaps modulate (W1's layout, 3.5.3 on
 the deleted branches), and entries repeat at pitch. [Answered: charter §5.1 items 20 and 33 -- the links
 shrink, with the key plan.]
+
+**Cross-reference, 2026-09-29 -- two `literal_repeat` ERRORS on `master` are this texture, LEFT for item
+33** (the imitative-errors lane; no code changed for them). A screen of the duetto and the invention in
+Dm, Am, Em, Gm and C, seeds 1000-1019 (177 pieces compose), carries two:
+- **Duetto Am/1014 bars 10-11.** The bass loops C3 D3 E3 (1/8, 1/16, 1/16) four times while the upper
+  voice taps E4 E4 A3 A3 -- the tapping texture of the first bullet above.
+- **Invention Am/1014 bar 12.** The soprano loops E4 F#4 E4 D4 three times.
+
+Both sit in a same-key LINK (E minor to E minor, 3 and 7 bars) at transposition 0. Every looping rep is
+realised by the transform loop (`diminish_one/diminish_one (scheduled)` in the trace) on an all-sixteenth
+`inverted_kopfmotiv` fragment that no diminish can subdivide. That is #0413's residue exactly. Its
+resolution measured the loop under an unvaryable fragment as a MATERIAL fact of a long same-key link.
+It refuted a render-time context gate (its direction (a): the pinned solo solve has nothing to choose, so
+it could only refuse) and a statement cap (direction (c): the run-on then oscillates a cell instead, 0 to
+2-3 errors on duetto C/1002-1004). It built only the schedule's honesty (b). What removes the loop is what
+realises a link's non-sequenced half, this section's open question, and item 33's key plan owns it: the
+links shrink. No gate or cap is added for these two; #0413's measurements refuse both.
 
 ### 3.6 · The sequence unit -- built to B6, DROPPED 2026-09-28 (the record)
 

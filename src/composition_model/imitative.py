@@ -413,9 +413,12 @@ class ImitativeModel(CompositionModel):
             entries=plan.entries, voice_count=plan.voice_count, bar_length=bl,
         )
 
+        # The exposition's entry spans start where the plan's span grid starts them
+        # (driver_spans._plan_spans), and the exordium ties no note across one (R016).
         exordium_notes: list[Note] = render_exordium(
             pair=pair, brief=brief, exposition_end=exposition_end,
             harmonic_grid=plan.harmonic_grid, scoring=scoring,
+            entry_starts=frozenset((e.bar - 1) * bl + e.start_offset for e in exposition),
         )
         notes.extend(exordium_notes)
         for e in exposition:

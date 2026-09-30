@@ -49,7 +49,7 @@ from episode.render_grids_pitch import octave_carry
 from episode.render_exchange_interval import exchange_cs_options
 from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
+    clears_compass, clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
@@ -215,7 +215,9 @@ def _certified_exchange_output(
     undercut across the boundary; a support cell looped across a dense non-modulating bar) -- and
     (d) STATES every covered half-bar slot's chord (`_states_grid_chords`): `rank_seated` is blind
     to the episode grid, so without this a clean development can leave a moving slot's root or third
-    silent (chord_not_stated; finding 0314 / thin-two-part). The context check reorders the SAME
+    silent (chord_not_stated; finding 0314 / thin-two-part), and (e) SOUNDS inside each voice's
+    compass as the grid will spell it (`clears_compass`, L003): the seat gate judges the one-key
+    spelling, so a ceiling degree a slot raises passed at 89 and sounded 90. The context check reorders the SAME
     candidate set, so it selects a carrier-role / diminution variant that breaks the loop or states
     the harmony rather than degrading the seat; when none qualifies the caller falls through to the
     joint solve (no fabrication, L030)."""
@@ -247,11 +249,13 @@ def _certified_exchange_output(
             if sig == prev_exchange_sig:
                 continue
             result = _seat(subject=seated.subject, cs=cs_voice, frame=frame)
-            # One acceptance gate, short-circuit in cost order: clears both rep seams, introduces no
-            # cross-rep masked_resolution / literal_repeat, states every covered slot's chord, AND
-            # never crosses the two voices (the temporal non-crossing invariant, L004/#0318).
+            # One acceptance gate, short-circuit in cost order: sounds inside the compass as the grid
+            # will spell it (L003; the seat judged the one-key spelling), clears both rep seams,
+            # introduces no cross-rep masked_resolution / literal_repeat, states every covered slot's
+            # chord, AND never crosses the two voices (the temporal non-crossing invariant, L004/#0318).
             if not (
-                _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
+                clears_compass(result=result, frame=frame, ctx=ctx)
+                and _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
                 and clears_cross_rep(
                     result=result, frame=frame, ctx=ctx, boundary=boundary,
                     prior_notes=prior_notes, base_count=base_cross_rep)

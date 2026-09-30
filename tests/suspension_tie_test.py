@@ -112,6 +112,27 @@ def check_a_dissonant_repeat_that_does_not_resolve_stays_struck() -> None:
     assert len(upper) == 3, f"a non-resolving dissonance was tied away: {upper}"
 
 
+def check_a_suspension_struck_on_a_span_boundary_stays_struck() -> None:
+    """Must-reject (R016): the textbook suspension again, but its re-strike OPENS a span. Tying it
+    would carry the prep across the boundary, out of the span that owns it -- duetto Am/1013, whose
+    subject ends on the A5 the countersubject opens on, was held over the answer's barline."""
+    _prep, texture = _suspension()
+    tied = tie_suspensions(notes=texture, metre=_METRE, boundaries=frozenset({_BEAT_3}))
+    upper = [n for n in tied if n.voice == 0]
+    assert len(upper) == 3, f"a suspension was tied across a span boundary: {upper}"
+    assert upper[0].onset + upper[0].duration == _BEAT_3, upper[0]
+
+
+def check_a_boundary_off_the_restrike_leaves_the_tie() -> None:
+    """Must-accept: boundaries at the prep's own onset and past the resolution bound the span that
+    holds the whole suspension, so it is tied exactly as with none."""
+    _prep, texture = _suspension()
+    tied = tie_suspensions(notes=texture, metre=_METRE,
+                           boundaries=frozenset({_BEAT_2, Fraction(1)}))
+    assert tied == tie_suspensions(notes=texture, metre=_METRE)
+    assert len([n for n in tied if n.voice == 0]) == 2
+
+
 def check_an_unaccompanied_line_is_never_tied() -> None:
     """Must-reject: a solo statement has nothing sounding under it, so no note of it can be a
     suspension. This is the exposition's opening subject -- the case that exposed the defect."""

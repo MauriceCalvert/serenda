@@ -48,7 +48,8 @@ def _is_suspension(*, notes: list, voice: int, prep, restruck) -> bool:
 
 
 def tie_suspensions(notes: list, metre: tuple[int, int],
-                    voices: frozenset[int] | None = None) -> list:
+                    voices: frozenset[int] | None = None,
+                    boundaries: frozenset[Fraction] = frozenset()) -> list:
     """Merge a re-articulated SUSPENSION into the one held note it was meant to be.
 
     Single source of truth for the suspension tie (#0037, A007). The solver decides a suspension
@@ -74,6 +75,13 @@ def tie_suspensions(notes: list, metre: tuple[int, int],
     the harmony, and nothing sounding under a line means nothing on it can be a suspension. None
     (the default) makes every voice eligible.
 
+    *boundaries* are the onsets of the plan's spans inside the caller's window (R016). A note
+    struck ON one stays struck: tying it into the note before would carry that note across the
+    boundary, out of the span that owns it. Only the exordium renders more than one span at once
+    -- the subject's entry and the answer's -- so only it passes any; every other renderer ties
+    inside its own span. Without it, a subject ending on the pitch the countersubject opens on
+    (duetto Am/1013: A5 over the answer's E3, falling to G5) was held over the answer's barline.
+
     The held note keeps every field it carries (its local key, its ornament sign) and only
     lengthens. A re-struck note that itself carries an ornament sign is refused: tying it away
     would silently drop the sign (#0361)."""
@@ -94,6 +102,7 @@ def tie_suspensions(notes: list, metre: tuple[int, int],
                 and out
                 and out[-1].pitch == n.pitch
                 and out[-1].onset + out[-1].duration == n.onset
+                and n.onset not in boundaries
                 and is_strong_beat_onset(onset=n.onset, metre=metre)
                 and _is_suspension(notes=notes, voice=voice, prep=out[-1], restruck=n)
             ):

@@ -1314,6 +1314,22 @@ Operator chose *fix the exchange first*. Both root causes closed at source:
    _finalise_repetition` uses for the joint solve. The exchange IS the seat (the subject sounds in
    the swapped-leader voice, the CS in the other), and invertibility is what keeps that clean at
    either voice's register — so no genuine-Nth lift, no low-voice-above-high, no D6.
+   [2026-09-30: two limits of this seat, measured. (1) `opening_octave[voice]` is the octave the
+   planner chose for the voice's OWN line's opening degree, so from `exchange_at` on, where each
+   voice plays the other line, it anchors that line up to a seventh from its band (duetto Dm/1009
+   bars 15-16, an octave over the band); the joint solve stopped using it for that reason (#0426).
+   The repair is built and measured, and withheld for its reach -- `fingerprints_w6_episodes.md`
+   §3.3. (2) The seat certifies the ONE-KEY spelling (the S15 deferral), so a ceiling degree a slot
+   raises passed at 89 and sounded 90 -- the #0504 failure, repaired there for the arpeggio. The
+   exchange's acceptance now also requires every note to SOUND inside its compass as the grid will
+   spell it (`episode.render_certified_context.clears_compass`, L003): duetto C/1018, Dm/1009 and
+   Gm/1009 had shipped an F#6 over the harpsichord's F6. The compass is the one the seat already
+   certifies against, each part's ACTUATOR (a harpsichord hand: `left_hand` 29-65, "the hard
+   playability limit"), which is narrower than the body compass the piece checker judges (F1-F6).
+   So the gate also refused duetto Dm/1002 bar 17, a left-hand F#4 (66) the checker never flags;
+   the transform loop that realises that rep instead seats the same F#4, because the joint solve's
+   compass bound is the natural pitch too. That residue is outside this gate: a hand-compass
+   breach by a raise, in the joint solve and unjudged by the checker.]
 2. **Certify AT THE SEATED REGISTER (`certify_slice.seat_faults` + `episode_exchange.rank_seated`).**
    The abstract-anchor cert judged only register-invariant classes; the seat cert judges the
    concrete MIDI, adding the register-DEPENDENT kinds `range` / `physical_leap` / `literal_repeat`

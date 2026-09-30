@@ -173,9 +173,12 @@ def render_exordium(
     exposition_end: Fraction,
     harmonic_grid: HarmonicGrid,
     scoring: Scoring,
+    entry_starts: frozenset[Fraction],
 ) -> list[Note]:
     """Render the exordium recipe into Notes, R016-bounded to the
-    exposition window [0, exposition_end).
+    exposition window [0, exposition_end) and, inside it, to each of the
+    plan's exposition ENTRY spans: *entry_starts* are their onsets, and no
+    note is tied across one (`assemble_notes`).
 
     Octave choice reuses the exordium machinery's deterministic
     pickers: an event that overlaps another voice is re-seated at the
@@ -206,6 +209,7 @@ def render_exordium(
         raw_by_voice=raw_by_voice,
         harmonic_grid=harmonic_grid,
         metre=brief.metre,
+        entry_starts=entry_starts,
     )
     # The exposition is spelled in the home key (subject in the tonic, tonal answer heard
     # as its dominant) -- stamp it so the speller reads the frame off the note, never

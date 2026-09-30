@@ -17,6 +17,12 @@ dataclasses are in `src/common/domain_exordium.py`; `compute_pitch_levels` is im
 demo CLI it served. The production exposition path is `render_exordium` in
 `src/exordium/exordium_span.py`.)*
 
+*(2026-09-30: `render_exordium` renders several of the plan's ENTRY spans in one window -- the
+subject's and the answer's -- so its suspension tie stops at each entry's start (`entry_starts`,
+R016). A subject ending on the pitch its countersubject opens on re-strikes it at the answer's
+barline instead of holding across it: duetto Am/1013 and Gm/1013 had shipped a `span_boundary`
+error there.)*
+
 **Design:** `docs/archive/exordium_design.md` §11 (archived).
 **Vocabulary:** definitions.md (Exordium Recipes, Materials, Symbolic Onsets).
 

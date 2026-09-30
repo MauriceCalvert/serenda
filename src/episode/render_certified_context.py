@@ -18,8 +18,10 @@ from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_repetition import _check_literal_repeats
 from checker.piece_checker_timeline import _split_by_voice
 from common.domain import Note
+from counterpoint.arpeggio_alteration import slot_alteration_at
 from episode.render_repetition_frame import _RepFrame
 from episode.render_types import RepetitionResult, _EpisodeContext
+from theory.grid_harmony import natural_scale_pcs
 from theory.harmony import diatonic_pos_to_midi
 
 # A nominal successor duration for the forward-seam resolution target: only its onset (contiguous
@@ -119,6 +121,37 @@ def clears_crossing(
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
     by_voice: dict[int, list[Note]] = _split_by_voice(cand)
     return not voice_crossing_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
+
+
+def clears_compass(
+    *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext,
+) -> bool:
+    """True iff every note of this seated candidate SOUNDS inside the compass of the instrument
+    playing it: the pitch the renderer writes, the natural plus the slot's raise
+    (`counterpoint.arpeggio_alteration.slot_alteration_at`, the rule
+    `counterpoint_spelling.realised_midi` applies) -- L003's hard bound at realisation.
+
+    The seat gate (`rank_seated` -> `certify_slice.seat_faults`) judges the one-key spelling (the
+    S15 deferral), so a line on the compass ceiling whose top degree a secondary dominant raises
+    passed it at 89 and sounded 90: duetto C/1018 bar 34, and Dm/1009 bar 16 and Gm/1009 bar 36,
+    F#6 over the harpsichord's F6 -- the failure #0504 repaired for the arpeggio carrier, whose
+    candidates carry the raise. Selection, never repair: the candidate is dropped (L030)."""
+    raise_at = slot_alteration_at(grid=ctx.harmonic_grid, scale=natural_scale_pcs(key=ctx.key))
+    lines = (
+        (result.upper_grid, result.upper_pitch_levels, result.upper_opening_octave,
+         result.upper_opening_degree, frame.leader_voice),
+        (result.lower_grid, result.lower_pitch_levels, result.lower_opening_octave,
+         result.lower_opening_degree, frame.follower_voice),
+    )
+    for grid, pls, open_oct, open_deg, voice in lines:
+        inst = ctx.scoring.assignments[voice]
+        for (onset, _dur), pl in zip(grid, pls):
+            pos: int = open_oct * 7 + (open_deg - 1) + pl
+            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=ctx.root_pc, scale=ctx.scale) + raise_at(
+                onset, pos % 7 + 1)  # lawcheck: L028 diatonic position -> 1-based degree, a frame conversion
+            if not inst.sounding_low <= midi <= inst.sounding_high:
+                return False
+    return True
 
 
 def clears_unison(

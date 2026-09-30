@@ -21,6 +21,7 @@ def assemble_notes(
     raw_by_voice: dict[int, list[RawNote]],
     harmonic_grid: HarmonicGrid,
     metre: tuple[int, int],
+    entry_starts: frozenset[Fraction],
 ) -> list[Note]:
     """Spell and lay out the accumulated raw notes into Notes, then tie
     suspensions.
@@ -34,7 +35,10 @@ def assemble_notes(
     statement realiser (the CS gate) and the entry/episode renderers use, so the
     exposition shows the suspension the gate approved rather than an R015
     re-articulation. Byte-identical off the suspension path (no equal-pitch
-    strong-beat repeat to merge)."""
+    strong-beat repeat to merge). The exposition window holds several of the
+    plan's ENTRY spans, so the tie stops at each one's start (*entry_starts*,
+    R016): a subject that ends on the countersubject's first pitch re-strikes it
+    at the answer's barline instead of holding across it."""
     notes: list[Note] = []
     ordered: list[tuple[int, list[RawNote]]] = (
         sorted(raw_by_voice.items())
@@ -54,4 +58,4 @@ def assemble_notes(
                 pitch=pitch, onset=note_onset, duration=actual,
                 voice=voice, degree=degree,
             ))
-    return tie_suspensions(notes=notes, metre=metre)
+    return tie_suspensions(notes=notes, metre=metre, boundaries=entry_starts)
