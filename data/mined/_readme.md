@@ -428,7 +428,19 @@ timings, stamps and output path (`canon2v` stops at phase 10b as always). They w
 because `mined_slice.slice_movements`, through which 26 side-file miners and probes read a slice,
 refuses one staged against another generation. No composed note moves.
 
-**Left on their own stamps:** every side file in the six folders (no side miner reads a movement
-key, and Tier 2 is identical); the `nvoice/` topics and `preludes_3v/register_frame.yaml`, which the
-N-voice lane owns and re-stages (`tools/census_nvoice_seats.py` refuses its frame against the new
-stamp until then); and the tables the 2026-09-23 re-mine already left behind.
+**Also re-stamped, every other artefact that carried the 2026-09-23 stamp** (operator ruling
+2026-09-30, *"Swap now, re-stamp N-voice data"*), each by its own tool and in dependency order:
+the three `entry_seam.yaml` (`tools/mine_entry_seam.py`); `nvoice/frame_ranks_2v/`,
+`nvoice/frame_ranks_3v/` with `preludes_3v/register_frame.yaml` (`tools/mine_register_frame_ranks.py`);
+`nvoice/texture_2v/`, `nvoice/texture_3v/` (`tools/mine_texture_grammar.py`); then, reading that
+frame, `nvoice/seat_census_3v/` (`tools/census_nvoice_seats.py`), `nvoice/finals_census/`
+(`tools/nvoice_finals_census.py`) and `nvoice/companion_profile/` (`tools/mine_companion_profile.py`);
+and, over the installed corpus folder's legacy DBs too, `nvoice/parts_census/` and
+`nvoice/part_kinds_calibration/`. No measured value moved in any of them. Beside the stamps, only
+provenance moved: the code state the N-voice tools record, the finals census's digests of the
+re-stamped frame files, and the prose two tools generate, which now names
+`playability_body_reach.body_reach` (renamed by the parts core's K8 after those files were staged).
+
+**Left on their own stamps:** every side file in the six folders that was already on an older stamp
+(no side miner reads a movement key, and Tier 2 is identical), and the tables the 2026-09-23 re-mine
+already left behind.
