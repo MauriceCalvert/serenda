@@ -12,7 +12,7 @@
 # they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.
 # Regenerable: python tools/mine_countersubject_figures.py
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
   population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A), window [onset(B), onset(B) + L); the countersubject is A''s line in the window, the answer B''s, one note per onset keeping the side away from the other voice; skipped: L under one beat, A silent for more than half the window, fewer than 3 countersubject attacks'
   movements: 78
   used: 54

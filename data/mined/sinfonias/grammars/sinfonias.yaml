@@ -17,7 +17,7 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: [decorate@2.0.0@2026-09-23T20:46:15, inputs@1.1.0@2026-09-23T20:46:15, load@2.0.0@2026-09-23T20:46:15, pin@2.0.0@2026-09-23T20:46:15, quantise@2.0.0@2026-09-23T20:46:15, select@2.0.0@2026-09-23T20:46:15]
+    derivations: [decorate@2.0.0@2026-09-29T22:20:21, inputs@1.1.0@2026-09-29T22:20:21, load@2.0.0@2026-09-29T22:20:21, pin@2.0.0@2026-09-29T22:20:21, quantise@2.0.0@2026-09-29T22:20:21, select@2.0.0@2026-09-29T22:20:21]
 schedule:
   R: 0.90          # length knob (repeatability), operator-tuneable
   start: {D.trade: 11, D.imitate: 2, D.modulate: 1, D.sequence.up: 1}

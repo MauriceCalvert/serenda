@@ -1184,9 +1184,10 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   minor, both movements), 893 (D for B minor, the fugue), 879 (G for E minor, the prelude), 881 (A-flat for F minor,
   the prelude), and 872's fugue reads D-flat for C# major. Every movement record of those five works in
   `bach_catalogue.yaml` now carries its work's key (the #0475 precedent; must-accept and must-reject in
-  `tests/corpus/canonical_plan_key_test.py`). The DB changes only on a rebuild, owed after K10 by his ruling and
-  written into `data/mined/_corpus/_readme.md` with the re-mines it forces (`tonal_answer.yaml`; the `preludes` slice,
-  which holds the three preludes). Scoped to the five works whose preferred reading contradicts the catalogue: keying
+  `tests/corpus/canonical_plan_key_test.py`). The DB changes only on a rebuild; by his ruling it came after K10, and
+  the rebuild and the re-mines it forces are recorded in `data/mined/_readme.md`, *The 2026-09-29 re-mine*
+  (`tonal_answer.yaml` relabels BWV 883's and 893's fugue degrees; the pipeline slices, `preludes` included, read the
+  work key and move by stamp alone). Scoped to the five works whose preferred reading contradicts the catalogue: keying
   all 96 WTC movements would also give a key to the ones that read none today, which moves populations at the re-mine.
 - **Left, analysed 2026-09-29, not built** (D/37's remaining Bob faults, each outside what this lane could predict and
   build canonically):

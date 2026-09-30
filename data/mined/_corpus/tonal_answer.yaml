@@ -4,7 +4,7 @@
 # states a diatonic fourth above the subject instead of the fifth it states elsewhere.
 # Regenerable: python tools/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
   population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A); the SUBJECT is A''s line over [onset(A), onset(B)) and the ANSWER B''s over [onset(B), onset(B) + L), one note per onset keeping the side away from the other voice; the two are paired by offset from their own entries and the pairing stops at the first offset that disagrees; skipped: L under one beat, an unparsable key label, fewer than 4 notes paired'
   movements: 78
   used: 53
@@ -13,79 +13,78 @@ meta:
   flattened: ['BWV 876 fugue note 2']
 degree_by_reach:
   deg1_leap_down: {'fifth': 17}
-  deg1_leap_up: {'fifth': 8, 'fourth': 1}
+  deg1_leap_up: {'fifth': 9, 'fourth': 1}
   deg1_opening: {'fifth': 11}
   deg1_repeat: {'fifth': 1, 'fourth': 1}
-  deg1_step_down: {'fifth': 8, 'fourth': 1}
-  deg1_step_up: {'fifth': 15, 'fourth': 3}
-  deg2_leap_down: {'fifth': 10, 'fourth': 1}
+  deg1_step_down: {'fifth': 5, 'fourth': 1}
+  deg1_step_up: {'fifth': 13, 'fourth': 3}
+  deg2_leap_down: {'fifth': 9, 'fourth': 1}
   deg2_leap_up: {'fifth': 3}
   deg2_opening: {'fifth': 1}
   deg2_repeat: {'fifth': 1, 'fourth': 1}
-  deg2_step_down: {'fifth': 18, 'fourth': 1}
+  deg2_step_down: {'fifth': 16, 'fourth': 1}
   deg2_step_up: {'fifth': 11, 'fourth': 3}
-  deg3_leap_down: {'fifth': 21}
-  deg3_leap_up: {'fifth': 7, 'fourth': 1}
-  deg3_opening: {'fourth': 2}
+  deg3_leap_down: {'fifth': 22}
+  deg3_leap_up: {'fifth': 5, 'fourth': 1}
   deg3_repeat: {'fifth': 4, 'fourth': 1}
-  deg3_step_down: {'fifth': 20}
+  deg3_step_down: {'fifth': 21}
   deg3_step_up: {'fifth': 15, 'fourth': 2}
   deg4_leap_down: {'fifth': 7}
-  deg4_leap_up: {'fifth': 10, 'fourth': 1}
+  deg4_leap_up: {'fifth': 8, 'fourth': 1}
   deg4_repeat: {'fifth': 3}
-  deg4_step_down: {'fifth': 16, 'fourth': 1}
+  deg4_step_down: {'fifth': 20, 'fourth': 1}
   deg4_step_up: {'fifth': 16, 'fourth': 1}
-  deg5_leap_down: {'fifth': 5, 'fourth': 5}
-  deg5_leap_up: {'fifth': 12, 'fourth': 5}
-  deg5_opening: {'fourth': 10}
+  deg5_leap_down: {'fifth': 6, 'fourth': 5}
+  deg5_leap_up: {'fifth': 14, 'fourth': 5}
+  deg5_opening: {'fourth': 12}
   deg5_repeat: {'fifth': 1}
-  deg5_step_down: {'fifth': 18}
-  deg5_step_up: {'fifth': 16, 'fourth': 3}
-  deg6_leap_down: {'fifth': 3}
-  deg6_leap_up: {'fifth': 10}
+  deg5_step_down: {'fifth': 19}
+  deg5_step_up: {'fifth': 19, 'fourth': 3}
+  deg6_leap_down: {'fifth': 2}
+  deg6_leap_up: {'fifth': 11}
   deg6_repeat: {'fifth': 1}
   deg6_step_down: {'fifth': 2}
   deg6_step_up: {'fifth': 18, 'fourth': 1}
   deg7_leap_down: {'fifth': 4, 'fourth': 1}
   deg7_leap_up: {'fifth': 3}
-  deg7_step_down: {'fifth': 12, 'fourth': 3}
-  deg7_step_up: {'fifth': 3, 'fourth': 1}
+  deg7_step_down: {'fifth': 11, 'fourth': 3}
+  deg7_step_up: {'fifth': 2, 'fourth': 1}
 degree_by_context:
   deg1_fall_arrival: {'fourth': 1}
-  deg1_final: {'fifth': 4, 'fourth': 1}
-  deg1_from_leap: {'fifth': 24}
+  deg1_final: {'fifth': 2, 'fourth': 1}
+  deg1_from_leap: {'fifth': 25}
   deg1_opening: {'fifth': 11}
-  deg1_passing: {'fifth': 16, 'fourth': 4}
-  deg1_rise_arrival: {'fifth': 5}
+  deg1_passing: {'fifth': 14, 'fourth': 4}
+  deg1_rise_arrival: {'fifth': 4}
   deg2_fall_arrival: {'fifth': 2, 'fourth': 1}
   deg2_final: {'fifth': 7}
-  deg2_from_leap: {'fifth': 12, 'fourth': 1}
+  deg2_from_leap: {'fifth': 11, 'fourth': 1}
   deg2_opening: {'fifth': 1}
-  deg2_passing: {'fifth': 20, 'fourth': 3}
+  deg2_passing: {'fifth': 18, 'fourth': 3}
   deg2_rise_arrival: {'fifth': 2, 'fourth': 1}
-  deg3_fall_arrival: {'fifth': 2}
-  deg3_final: {'fifth': 5, 'fourth': 1}
-  deg3_from_leap: {'fifth': 27, 'fourth': 1}
-  deg3_opening: {'fourth': 2}
+  deg3_fall_arrival: {'fifth': 1}
+  deg3_final: {'fifth': 7, 'fourth': 1}
+  deg3_from_leap: {'fifth': 26, 'fourth': 1}
   deg3_passing: {'fifth': 30, 'fourth': 2}
   deg3_rise_arrival: {'fifth': 3}
   deg4_fall_arrival: {'fifth': 1}
   deg4_final: {'fifth': 1}
-  deg4_from_leap: {'fifth': 17, 'fourth': 1}
-  deg4_passing: {'fifth': 28, 'fourth': 2}
-  deg4_rise_arrival: {'fifth': 5}
+  deg4_from_leap: {'fifth': 15, 'fourth': 1}
+  deg4_passing: {'fifth': 33, 'fourth': 2}
+  deg4_rise_arrival: {'fifth': 4}
+  deg5_fall_arrival: {'fifth': 1}
   deg5_final: {'fifth': 2, 'fourth': 2}
-  deg5_from_leap: {'fifth': 16, 'fourth': 8}
-  deg5_opening: {'fourth': 10}
-  deg5_passing: {'fifth': 23, 'fourth': 1}
-  deg5_rise_arrival: {'fifth': 11, 'fourth': 2}
+  deg5_from_leap: {'fifth': 19, 'fourth': 8}
+  deg5_opening: {'fourth': 12}
+  deg5_passing: {'fifth': 25, 'fourth': 1}
+  deg5_rise_arrival: {'fifth': 12, 'fourth': 2}
   deg6_from_leap: {'fifth': 13}
-  deg6_passing: {'fifth': 16, 'fourth': 1}
-  deg6_rise_arrival: {'fifth': 5}
+  deg6_passing: {'fifth': 15, 'fourth': 1}
+  deg6_rise_arrival: {'fifth': 6}
   deg7_fall_arrival: {'fourth': 1}
   deg7_final: {'fourth': 1}
   deg7_from_leap: {'fifth': 7, 'fourth': 1}
-  deg7_passing: {'fifth': 15, 'fourth': 2}
+  deg7_passing: {'fifth': 13, 'fourth': 2}
 fourth_runs_per_answer: {1: 22, 2: 2}
 fourth_run_lengths: {1: 21, 14: 1, 2: 1, 3: 1, 4: 1, 6: 1}
 subject_move_at_switch: {'leap_down': 15, 'leap_up': 8, 'repeat': 1, 'step_down': 4, 'step_up': 7}
@@ -139,7 +138,7 @@ answers:
   - {label: 'BWV 879 fugue', kind: varied, paired: 45, subject_notes: 45, degrees: [1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 4, 5, 3, 1, 6, 5, 7, 1, 4, 3, 7, 1, 2, 3, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 1, 7, 6], subject_midi: [64, 66, 67, 69, 67, 66, 67, 69, 71, 69, 67, 69, 71, 67, 64, 72, 71, 75, 76, 69, 67, 75, 76, 66, 67, 69, 67, 66, 64, 63, 72, 71, 69, 67, 66, 67, 69, 71, 69, 67, 66, 64, 76, 74, 73], answer_midi: [59, 61, 62, 64, 62, 61, 62, 64, 66, 64, 62, 64, 66, 62, 59, 67, 66, 70, 71, 64, 62, 70, 74, 61, 62, 64, 62, 61, 59, 58, 67, 66, 64, 62, 61, 62, 64, 66, 64, 62, 61, 59, 69, 67, 66], levels: [0, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 4, 2, 0, 5, 4, 6, 7, 3, 2, 6, 7, 1, 2, 3, 2, 1, 0, -1, 5, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1, 0, 7, 6, 5], steps: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]}
   - {label: 'BWV 880 fugue', kind: tonal, paired: 20, subject_notes: 20, degrees: [1, 7, 1, 5, 3, 2, 3, 6, 5, 6, 7, 1, 7, 6, 5, 6, 4, 3, 2, 1], subject_midi: [65, 64, 65, 72, 69, 67, 69, 74, 72, 74, 76, 77, 76, 74, 72, 74, 70, 69, 67, 65], answer_midi: [60, 58, 60, 65, 64, 62, 64, 69, 67, 69, 71, 72, 71, 69, 67, 69, 65, 64, 62, 60], levels: [0, -1, 0, 4, 2, 1, 2, 5, 4, 5, 6, 7, 6, 5, 4, 5, 3, 2, 1, 0], steps: [4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
   - {label: 'BWV 882 fugue', kind: varied, paired: 25, subject_notes: 32, degrees: [1, 7, 1, 7, 1, 7, 6, 7, 1, 5, 6, 6, 6, 5, 4, 3, 4, 5, 6, 7, 1, 6, 2, 4, 5], subject_midi: [66, 65, 66, 65, 66, 65, 63, 65, 66, 61, 63, 64, 63, 61, 59, 58, 59, 61, 63, 65, 66, 63, 68, 59, 61], answer_midi: [73, 72, 73, 72, 73, 72, 70, 72, 73, 68, 70, 71, 70, 68, 66, 65, 66, 68, 70, 72, 73, 70, 75, 66, 66], levels: [0, -1, 0, -1, 0, -1, -2, -1, 0, -3, -2, -2, -2, -3, -4, -5, -4, -3, -2, -1, 0, -2, 1, -4, -3], steps: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3]}
-  - {label: 'BWV 883 fugue', kind: tonal, paired: 12, subject_notes: 22, degrees: [3, 1, 6, 4, 3, 2, 3, 6, 2, 1, 7, 1], subject_midi: [61, 57, 54, 62, 61, 59, 61, 66, 59, 57, 56, 57], answer_midi: [66, 64, 61, 69, 68, 66, 68, 73, 66, 64, 63, 64], levels: [0, -2, -4, 1, 0, -1, 0, 3, -1, -2, -3, -2], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
+  - {label: 'BWV 883 fugue', kind: tonal, paired: 12, subject_notes: 22, degrees: [5, 3, 1, 6, 5, 4, 5, 1, 4, 3, 2, 3], subject_midi: [61, 57, 54, 62, 61, 59, 61, 66, 59, 57, 56, 57], answer_midi: [66, 64, 61, 69, 68, 66, 68, 73, 66, 64, 63, 64], levels: [0, -2, -4, 1, 0, -1, 0, 3, -1, -2, -3, -2], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
   - {label: 'BWV 884 fugue', kind: tonal, paired: 42, subject_notes: 42, degrees: [5, 3, 5, 1, 5, 3, 5, 1, 5, 3, 5, 6, 4, 2, 4, 7, 2, 5, 3, 1, 3, 6, 1, 4, 2, 7, 2, 5, 7, 3, 2, 1, 2, 3, 4, 5, 2, 3, 4, 5, 6, 7], subject_midi: [74, 71, 74, 79, 74, 71, 74, 67, 74, 71, 74, 76, 72, 69, 72, 66, 69, 74, 71, 67, 71, 64, 67, 72, 69, 66, 69, 62, 66, 71, 69, 67, 69, 71, 72, 74, 69, 71, 73, 74, 76, 78], answer_midi: [67, 66, 69, 74, 69, 66, 69, 62, 69, 66, 69, 71, 67, 64, 67, 61, 64, 69, 66, 62, 66, 59, 62, 67, 64, 61, 64, 57, 61, 66, 64, 62, 64, 66, 67, 69, 62, 64, 66, 67, 69, 71], levels: [0, -2, 0, 3, 0, -2, 0, -4, 0, -2, 0, 1, -1, -3, -1, -5, -3, 0, -2, -4, -2, -6, -4, -1, -3, -5, -3, -7, -5, -2, -3, -4, -3, -2, -1, 0, -3, -2, -1, 0, 1, 2], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3]}
   - {label: 'BWV 885 fugue', kind: varied, paired: 17, subject_notes: 17, degrees: [5, 3, 6, 4, 2, 5, 3, 1, 4, 4, 4, 4, 4, 4, 4, 3, 2], subject_midi: [62, 58, 63, 60, 57, 62, 58, 55, 60, 60, 60, 60, 60, 60, 60, 58, 57], answer_midi: [67, 62, 70, 67, 64, 69, 65, 62, 67, 67, 67, 67, 67, 67, 67, 65, 64], levels: [0, -2, 1, -1, -3, 0, -2, -4, -1, -1, -1, -1, -1, -1, -1, -2, -3], steps: [3, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
   - {label: 'BWV 886 fugue', kind: tonal, paired: 21, subject_notes: 21, degrees: [5, 3, 6, 2, 3, 4, 5, 5, 1, 2, 3, 4, 5, 3, 4, 2, 3, 4, 5, 3, 2], subject_midi: [75, 72, 77, 70, 72, 73, 75, 63, 68, 70, 72, 73, 75, 72, 73, 70, 72, 73, 75, 72, 70], answer_midi: [80, 79, 84, 77, 79, 80, 82, 70, 75, 77, 79, 80, 82, 79, 80, 77, 79, 80, 82, 79, 77], levels: [0, -2, 1, -3, -2, -1, 0, -7, -4, -3, -2, -1, 0, -2, -1, -3, -2, -1, 0, -2, -3], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
@@ -149,4 +148,4 @@ answers:
   - {label: 'BWV 890 fugue', kind: tonal, paired: 24, subject_notes: 24, degrees: [2, 1, 7, 1, 5, 3, 6, 5, 4, 5, 3, 1, 4, 4, 3, 3, 2, 2, 5, 5, 4, 4, 3, 3], subject_midi: [72, 70, 69, 70, 65, 62, 67, 65, 63, 65, 62, 58, 63, 63, 62, 62, 60, 60, 65, 65, 63, 63, 62, 62], answer_midi: [79, 77, 75, 77, 70, 69, 74, 72, 70, 72, 69, 65, 70, 70, 69, 69, 67, 67, 72, 72, 70, 70, 69, 69], levels: [0, -1, -2, -1, -4, -6, -3, -4, -5, -4, -6, -8, -5, -5, -6, -6, -7, -7, -4, -4, -5, -5, -6, -6], steps: [4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
   - {label: 'BWV 891 fugue', kind: real, paired: 26, subject_notes: 26, degrees: [1, 2, 3, 4, 7, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 6, 4, 5, 6, 2, 3, 4], subject_midi: [58, 60, 61, 63, 57, 58, 60, 61, 58, 60, 61, 63, 60, 61, 63, 65, 61, 63, 65, 66, 63, 65, 66, 60, 61, 63], answer_midi: [65, 67, 68, 70, 64, 65, 67, 68, 65, 67, 68, 70, 67, 68, 70, 72, 68, 70, 72, 73, 70, 72, 73, 67, 69, 70], levels: [0, 1, 2, 3, -1, 0, 1, 2, 0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 1, 2, 3], steps: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
   - {label: 'BWV 892 fugue', kind: real, paired: 11, subject_notes: 11, degrees: [1, 3, 6, 4, 2, 7, 1, 7, 6, 5, 4], subject_midi: [47, 51, 56, 52, 49, 58, 59, 58, 56, 54, 52], answer_midi: [54, 58, 63, 59, 56, 65, 66, 65, 63, 61, 59], levels: [0, 2, 5, 3, 1, 6, 7, 6, 5, 4, 3], steps: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
-  - {label: 'BWV 893 fugue', kind: tonal, paired: 24, subject_notes: 24, degrees: [3, 1, 6, 5, 6, 7, 1, 2, 3, 4, 4, 4, 3, 3, 3, 2, 3, 2, 1, 7, 1, 3, 2, 1], subject_midi: [66, 62, 59, 58, 59, 61, 62, 64, 66, 67, 55, 67, 66, 54, 66, 64, 66, 64, 62, 61, 62, 66, 64, 62], answer_midi: [71, 69, 66, 65, 66, 68, 69, 71, 73, 74, 62, 74, 73, 61, 73, 71, 73, 71, 69, 68, 69, 73, 71, 69], levels: [0, -2, -4, -5, -4, -3, -2, -1, 0, 1, -6, 1, 0, -7, 0, -1, 0, -1, -2, -3, -2, 0, -1, -2], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}
+  - {label: 'BWV 893 fugue', kind: tonal, paired: 24, subject_notes: 24, degrees: [5, 3, 1, 7, 1, 2, 3, 4, 5, 6, 6, 6, 5, 5, 5, 4, 5, 4, 3, 2, 3, 5, 4, 3], subject_midi: [66, 62, 59, 58, 59, 61, 62, 64, 66, 67, 55, 67, 66, 54, 66, 64, 66, 64, 62, 61, 62, 66, 64, 62], answer_midi: [71, 69, 66, 65, 66, 68, 69, 71, 73, 74, 62, 74, 73, 61, 73, 71, 73, 71, 69, 68, 69, 73, 71, 69], levels: [0, -2, -4, -5, -4, -3, -2, -1, 0, 1, -6, 1, 0, -7, 0, -1, 0, -1, -2, -3, -2, 0, -1, -2], steps: [3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}

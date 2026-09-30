@@ -15,23 +15,23 @@
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.257,
+      "seconds": 0.719,
       "report": {
         "db": "canonical.db",
         "stamp": {
           "schema": "canonical",
           "db_label": "canonical.db",
           "derivations": [
-            "decorate@2.0.0@2026-09-23T20:46:15",
-            "inputs@1.1.0@2026-09-23T20:46:15",
-            "load@2.0.0@2026-09-23T20:46:15",
-            "pin@2.0.0@2026-09-23T20:46:15",
-            "quantise@2.0.0@2026-09-23T20:46:15",
-            "select@2.0.0@2026-09-23T20:46:15"
+            "decorate@2.0.0@2026-09-29T22:20:21",
+            "inputs@1.1.0@2026-09-29T22:20:21",
+            "load@2.0.0@2026-09-29T22:20:21",
+            "pin@2.0.0@2026-09-29T22:20:21",
+            "quantise@2.0.0@2026-09-29T22:20:21",
+            "select@2.0.0@2026-09-29T22:20:21"
           ]
         },
         "interpret": [
-          "3.0.0@2026-09-23"
+          "3.0.0@2026-09-29"
         ],
         "layers": {
           "tCadence": 6595,
@@ -58,7 +58,7 @@
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.567,
+      "seconds": 0.977,
       "report": {
         "movements": 95,
         "selected": 95,
@@ -70,7 +70,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 12.589,
+      "seconds": 14.15,
       "report": {
         "digests": 95
       }
@@ -78,17 +78,17 @@
     {
       "number": 4,
       "name": "features",
-      "seconds": 1.282,
+      "seconds": 1.303,
       "report": {
         "rows": 91,
-        "path": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\features.json",
+        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\features.json",
         "single_stream": "slice 'preludes' measures features on 91 of 95 movements: 4 expose ONE stream in their first 128 notes, so they have no treble/bass pair and the feature leg refuses them rather than emitting a 0.0/0.0/0.0 bass profile (1663, 1713, 1714, 1715)"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 1.828,
+      "seconds": 1.802,
       "report": {
         "digests": 95
       }
@@ -104,32 +104,32 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 9.19,
+      "seconds": 9.51,
       "report": {
         "pieces": 95,
-        "path": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\detected_raw.json"
+        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\detected_raw.json"
       }
     },
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.587,
+      "seconds": 0.6,
       "report": {
         "vectors": 34,
         "dimensions": 29,
         "scaled": 34,
         "grammar_pieces": 34,
-        "grammar": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\gesture_grammar.yaml",
+        "grammar": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\gesture_grammar.yaml",
         "mined_from": 95
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 4.831,
+      "seconds": 4.929,
       "report": {
         "pieces": 91,
-        "path": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\args.json",
+        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -137,20 +137,20 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 8.444,
+      "seconds": 8.936,
       "report": {
         "pieces": 95,
-        "dir": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\decorated"
+        "dir": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 0.766,
+      "seconds": 0.841,
       "report": {
         "pieces": 95,
-        "relations": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\grammars",
+        "relations": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\grammars",
         "types": [
           "  preludes               95 pieces -> data\\mined\\preludes\\grammars\\preludes.yaml",
           "D.modulate          2   median of 53 episode runs (2..4 bars)",
@@ -167,7 +167,7 @@
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.782,
+      "seconds": 0.837,
       "report": {
         "decorated": 95,
         "figures": 9,
@@ -179,7 +179,7 @@
     {
       "number": 12,
       "name": "cells",
-      "seconds": 0.81,
+      "seconds": 0.848,
       "report": {
         "pieces": 95,
         "cells": 20,
@@ -187,7 +187,7 @@
           "no admissible figure bars": 6,
           "no invariant cell (through-composed)": 69
         },
-        "path": "D:\\projects\\serenda-wt\\violin-sources\\data\\mined\\preludes\\cell_vocabulary.yaml"
+        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\preludes\\cell_vocabulary.yaml"
       }
     }
   ]

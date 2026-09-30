@@ -26,7 +26,7 @@ over the 24 tonal answers of that population, the fourth is a contiguous RUN (22
 one), **no run begins on a rising step (0 of 26)**, and only one answered interval in 357 is
 flattened to a repeat at all. So a run whose ENTRY would flatten a rising step is DROPPED, and it
 cannot instead be reached back over the rise: extending it to the subject's first note would
-state that note at the fourth, which Bach does when the note is the dominant (10 of 10) and never
+state that note at the fourth, which Bach does when the note is the dominant (12 of 12) and never
 otherwise (0 of 11 tonic openings). A head left with no mutation takes a REAL answer, and the
 climb survives entire.
 

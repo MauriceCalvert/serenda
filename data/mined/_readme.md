@@ -13,7 +13,9 @@ movement -- see *The 2026-09-23 re-mine* below). `inventions` (15 movements), `p
 `--max-actuators 4`), `duetti` (4, `--genre duet`), `sinfonias` (15, BWV 787-801),
 `motion_preludes` (20 preludes named by BWV number; the `prelude` genre's `schedule_type`) and
 `canon2v` (11 movements, `--genre canon --max-actuators 2`) are full device-schedule mines on
-the **2026-09-23** corpus. At the 2026-09-21 re-mine before it, the last two came off the
+the **2026-09-23** corpus, RE-STAMPED on the **2026-09-29** one (the WTC-II-keys rebuild, a
+same-roster build: every value and every id is the 2026-09-23 mine's, only the stamp moved -- see
+*The 2026-09-29 re-mine* below). At the 2026-09-21 re-mine before it, the last two came off the
 2026-08-03 stamp, which is #0523's own subject: their stored ids addressed other music after the
 #0461 rebuild renumbered every movement from about 375 upward. Re-mining moved their ids and
 NOTHING else — every feature row, every detected figure and device, every member's mode / bars /
@@ -268,7 +270,7 @@ evidence, by the analysis workflows.
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
 `meta.corpus.derivations` and `provenance.json` before comparing two slices. All six pipeline
 slices (`inventions`, `preludes`, `duetti`, `sinfonias`, `motion_preludes`, `canon2v`) are now
-stamped against the **2026-09-23** corpus, so a cross-slice comparison no longer has to check
+stamped against the **2026-09-29** corpus, so a cross-slice comparison no longer has to check
 which generation each came from. What must never be pooled with them is any artefact left on an
 older stamp -- since 2026-09-23 that is every side file in the six folders (*The 2026-09-23
 re-mine*, below), and before it already the artefacts deliberately left behind —
@@ -390,5 +392,43 @@ regenerating it is its owner's act, not a refresh:
   that held 1006/1), `sinfonias/weave_grammar.yaml`, and everything under `data/grammars/` --
   `device_schedule/preludes_cells.yaml` still carries 1006/1's cell as promoted.
 
-Until the Stage-0 DB is swapped into the main checkout (`violin_prelude.md` §5.7), main's corpus
-is the 2026-09-21 build, so a staged-slice reader run there refuses these six stamps -- correctly.
+The Stage-0 DB was swapped into the main checkout on 2026-09-23 (the build before it kept as
+`corpus\canonical.db.prev-20260923`), and the 2026-09-29 build below replaced it in turn.
+
+## The 2026-09-29 re-mine (WTC II movement keys)
+
+Operator ruling 2026-09-29, *"Fix source now, rebuild after K10"*: `bach_catalogue.yaml` now keys
+every movement of BWV 872, 879, 881, 883 and 893, whose MIDI key-signature byte read the relative
+major (`_corpus/_readme.md`, *tonal_answer.yaml*). A catalogue edit plans REBUILD, so the corpus was
+built from scratch on it (`serenda-wt\wtc-keys-rebuild`) and certified GREEN. It is a SAME-ROSTER
+build. Measured read-only against the 2026-09-23 DB, table by table: 20 `tMovement` rows change
+`key` / `key_authority` (every per-movement file of the five works; the three whole-work files,
+whose ordinal no source attests, keep theirs), `tBuildInput` changes the catalogue's digest, and
+`tDerivation`, `tFile.imported` and every Tier-2 `run_date` carry the new date. Every other column
+of every table is identical, ids included: decoration and Tier 2 read the WORK key
+(`decorate_key.home_key`), which did not change.
+
+**Which mined tables read the corrected key**, found by reading every reader of
+`tMovement.key` / `vMovement.key` rather than by stamp:
+
+| reader | artefact | what the fix moves | done |
+|---|---|---|---|
+| `extract_countersubject_io.read_movements` | `_corpus/tonal_answer.yaml` | BWV 883's and 893's fugue degrees, a third up (the mode picks the tonic letter) | re-mined |
+| the same | `_corpus/countersubject_figures.yaml` | nothing: the key only transposes, and a key and its relative major transpose by the same semitones | re-stamped |
+| the same | `_corpus/countersubject_span.yaml` | nothing (measured) | left on its 2026-08-03 stamp, a #0523 hard stop for other reasons |
+| `extract_bach_finals.FINAL_SOURCES_SQL` | `data/cadences/bach_finals.json` | 5 finals ADDED (879/2, 881/2, 883/2, 893/1, 893/2 gain a key, or now arrive on it); no entry changes | NOT regenerated: read at compose time, so its owner's ear-gated act |
+| `sample_read_canonical.load_meta` | `corpus/samples/bach/*.note` (gitignored) | 9 headers' `inferpitch` / `infermode` | regenerated with the swap |
+
+The analysis pipeline reads a home key through `corpus_key.stated_key`, i.e. the work key, so the
+six slices move by their STAMP alone. Re-mined, phases 1-12, each with its `provenance.json`'s own
+query: every per-movement file, `features.json`, `gesture_grammar.yaml`, `grammar.json` and
+`figure_recipes*` are byte-identical; `grammars/<slice>.yaml`, `cell_vocabulary.yaml`,
+`detected_raw.json` and `provenance.json` differ in their corpus stamp only, and `run.json` in its
+timings, stamps and output path (`canon2v` stops at phase 10b as always). They were re-stamped
+because `mined_slice.slice_movements`, through which 26 side-file miners and probes read a slice,
+refuses one staged against another generation. No composed note moves.
+
+**Left on their own stamps:** every side file in the six folders (no side miner reads a movement
+key, and Tier 2 is identical); the `nvoice/` topics and `preludes_3v/register_frame.yaml`, which the
+N-voice lane owns and re-stages (`tools/census_nvoice_seats.py` refuses its frame against the new
+stamp until then); and the tables the 2026-09-23 re-mine already left behind.

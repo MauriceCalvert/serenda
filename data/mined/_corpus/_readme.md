@@ -22,7 +22,12 @@ sentence and is not filled by guessing.
 **Which tables are on the current corpus, after #0523 (2026-09-21).** Seven are:
 `chord_quality`, `countersubject_figures`, `half_bar_clock`, `peer_rhythm`, `canon_rhythm`,
 `canon_register`, `final_sonority` (and `tonal_answer`, mined the same day). Each was
-regenerated and each moved only where it was predicted to — see its own section. **Three were
+regenerated and each moved only where it was predicted to — see its own section. Two of them,
+`tonal_answer` and `countersubject_figures`, read `tMovement.key` and were re-mined again on the
+**2026-09-29** WTC-II-keys corpus: the first moved exactly BWV 883's and 893's degree labels, the
+second its stamp alone (their sections). The other five read no movement key and keep their
+2026-09-21 stamps; the rebuild changed no table they read (`data/mined/_readme.md`, *The
+2026-09-29 re-mine*). **Three were
 deliberately NOT regenerated**, and that is a hard stop under the operator's 2026-09-21 ruling,
 not an oversight:
 
@@ -203,6 +208,12 @@ movement since the 2026-08-03 mine, measured against a control that forced the o
 reproduced the committed file exactly: one leap re-spells from an augmented second to a third
 (`leap_sizes` 2: 88 → 89, `excluded` augmented-second 3 → 2). Every other table is unchanged.
 `countersubject_span.yaml` still carries the OLD reading and says so.
+**Re-stamped on the 2026-09-29 WTC-II-keys corpus, content unchanged.** That build keys BWV 883's
+and 893's fugues F♯ minor and B minor where the MIDI byte read A major and D major (see
+*tonal_answer.yaml*). Each wrong key is the RELATIVE major of the right one, so the transposition to
+C major / A minor is the same number of semitones either way (+3, −2) and every note spells as
+before. Measured: mined on main's 2026-09-23 corpus and on the rebuild, the two files differ in
+`meta.corpus` alone, and the 2026-09-23 file equals the committed 2026-09-21 one but for that line.
 The beat is 3/den in a compound metre (numerator divisible by 3 and above 3, 6/4
 included), else 1/den; every beat table reads only the beats lying wholly inside a window.
 
@@ -266,7 +277,10 @@ population and same P1 reader as `countersubject_figures.yaml` (it reuses `read_
 `streams_of` / `metre_of`). Spans are in diatonic steps of the key-transposed sharp spelling (the
 sweep's own line-span arithmetic), distances in semitones. Regenerable: `python
 tools/mine_countersubject_span.py --db <main checkout>/corpus/canonical.db`; the tool's docstring
-states every definition.
+states every definition. The 2026-09-29 WTC-II-keys rebuild moves NOTHING here (it reads the key
+only to transpose, as `countersubject_figures.yaml` does; measured on main's 2026-09-23 corpus and
+the rebuild, the two re-mines differ in `meta.corpus` alone), so this table stays on its 2026-08-03
+stamp for the reason the top of this file gives, and no new reason joins it.
 
 **Two entry detectors, one set of measures.** Both locate entries 1-3 and measure the same windows:
 window 2 = [entry 2, +L) with the answer and **cs1** = entry 1's voice; window 3 = [entry 3, +L) with
@@ -379,21 +393,24 @@ by a `worktree remove --force` and its two numbers could not be re-derived. Rege
 `python tools/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db`; the tool's
 docstring states every definition.
 
-**OWED, 2026-09-29 -- rebuild, certify, re-mine this table AFTER the N-voice parts core's K10 lands**
-(operator, in chat: *"Fix source now, rebuild after K10"*). Two of its 78 fugues are keyed WRONG
-here: BWV 883's reads A major for F♯ minor and BWV 893's D major for B minor, so their `answers`
-rows and their share of every degree count are labelled a third off. The catalogue divides every
-WTC pair into a prelude and a fugue with no key of its own, so each movement took its source's
-key-signature byte, whose mode flag those files leave at zero. Corrected AT SOURCE in
-`docs/Tier6_Reference/bach_catalogue.yaml` (duetto D/37 lane, 2026-09-29): every movement record
-of BWV 883 and 893, and of the three other WTC pairs whose preferred reading the byte misreads the
-same way (872 D♭ for C♯ major, 879 G major for E minor, 881 A♭ major for F minor -- 879's and 881's
-fugues carry no MIDI key and read the work key, and 872's D♭ is its C♯ enharmonically, so this table's
-rows for those three are right), now carries its work's key (`tests/corpus/canonical_plan_key_test.py`).
-The stored `tMovement.key` changes only on a rebuild: delete `corpus\canonical.db`, `tools\corpus\build_canonical.cmd`, green
-`canonical_certify`, then regenerate this table and every other mined table that reads a WTC
-movement's key -- 879/1, 881/1 and 883/1 are PRELUDES, so the `preludes` slice and its side
-files move too. Not rebuilt now because the K10 session reads the live DB.
+**Re-mined 2026-09-29 on the WTC-II-keys corpus** (operator, in chat: *"Fix source now, rebuild
+after K10"*). Two of its 78 fugues were keyed WRONG until then: BWV 883's read A major for F♯ minor
+and BWV 893's D major for B minor, so their `answers` rows and their share of every degree count
+were labelled a third off. The catalogue divides every WTC pair into a prelude and a fugue with no
+key of its own, so each movement took its source's key-signature byte, whose mode flag those files
+leave at zero. Corrected AT SOURCE in `docs/Tier6_Reference/bach_catalogue.yaml` (duetto D/37 lane):
+every movement record of BWV 883 and 893, and of the three other WTC pairs whose preferred reading
+the byte misreads the same way (872 D♭ for C♯ major, 879 G major for E minor, 881 A♭ major for F
+minor -- 879's and 881's fugues carry no MIDI key and read the work key, and 872's D♭ is its C♯
+enharmonically, so this table's rows for those three were right), now carries its work's key
+(`tests/corpus/canonical_plan_key_test.py`). The corpus was rebuilt and certified on it, and this
+table re-mined, as PREDICTED: the two fugues' `degrees` rotate up two letters (both subjects now
+open on degree 5, not 3), their MIDI, `levels` and `steps` are untouched, and the 381 notes of
+`degree_by_reach` / `degree_by_context` only change bins -- `deg3_opening` (2 at the fourth) empties
+into `deg5_opening`. Every run, interval and head-outline table is unchanged, and nothing else moved:
+the same mine on main's 2026-09-23 corpus equals the 2026-09-21 file but for its stamp. The other
+tables that read a WTC movement's key are listed in `data/mined/_readme.md`, *The 2026-09-29
+re-mine*.
 
 **Population.** `countersubject_figures.yaml`'s P1 reader and its 78 movements (it reuses
 `read_movements` / `streams_of` / `metre_of`), but a different window: the SUBJECT is voice A's
@@ -409,11 +426,12 @@ degree at the fourth above it, and the tonal question is about degrees, never oc
 
 - `degree_by_reach` — `deg<N>_<opening|repeat|step_up|step_down|leap_up|leap_down>` → how many
   notes of that degree, reached that way, the answer states at the fourth against the fifth. The
-  cut `tonal_notes` has to make. An opening degree 5 mutates 10 of 10; a degree 5 reached by a
-  leap 10 of 27; one reached by a step 3 of 37; a tonic opening 0 of 11.
+  cut `tonal_notes` has to make. An opening degree 5 mutates 12 of 12; a degree 5 reached by a
+  leap 10 of 30; one reached by a step 3 of 41; a tonic opening 0 of 11 (2026-09-29; the
+  2026-09-21 mine, with BWV 883 and 893 a third off, read 10 of 10, 10 of 27 and 3 of 37).
 - `degree_by_context` — the same notes cut by their fuller context (`passing`, `from_leap`,
   `rise_arrival` = stepped up into and left by a leap, `fall_arrival`, `final`). #0510's third
-  case is `deg5_rise_arrival`: 2 of 13.
+  case is `deg5_rise_arrival`: 2 of 14 (2 of 13 before the 2026-09-29 re-key).
 - `fourth_runs_per_answer`, `fourth_run_lengths` — the fourth is a contiguous RUN: 22 of the 24
   tonal answers hold exactly one, and 21 of the 26 runs are a single note.
 - `fourth_run_starts_at` / `fourth_run_ends_at` / `subject_move_at_switch` — the subject's own
