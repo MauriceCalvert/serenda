@@ -94,7 +94,11 @@ decisions are made here, only computations.
   the public pattern enumeration the subject generator uses.
 - `rhythm_order.py` — orderings of a duration multiset by zone character.
 - `rhythm_shape.py` — duration runs, undotting, grid alignment.
-- `tempo_notation.py` — metronome beat-unit arithmetic.
+- `tempo_notation.py` — metronome beat-unit arithmetic, and the FELT beat as a length (`felt_beat_length`, the
+  unit the phrase breath is sized in).
+- `tempo_seconds.py` — the BREATH CLOCK, `seconds_of`: a planned duration in exact seconds at the brief's tempo, the
+  one declared site of L028's second sanctioned crossing (stage BR); the phrase-breath plan and the breath report
+  call only it.
 
 **Gestures and tables**
 

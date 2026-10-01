@@ -14,7 +14,9 @@ candidates are built on the runner the texture seats and the relief drawn before
 spans, consumes no stream, is what `stamp_spans` returns, and shifts each bar on the register decision the
 trajectory stamp returns beside its spans (`BarSeat`, C5) -- never a re-run of it. Each input is a DATAFLOW fact the order cannot
 show: the spans handed to a stamp must be the ones the stamp before it produced, not the function's own argument
-or a later rebinding, and the seats fill 1 reads must be the trajectory stamp's own. Read structurally (AST), so
+or a later rebinding, and the seats fill 1 reads must be the trajectory stamp's own. The PHRASE BREATHS (stage BR)
+are planned between the texture and fill 1, off the texture's spans (their phrase ends read its owner turns), and
+their plan leaves the function beside fill 1's spans. Read structurally (AST), so
 each probe can be shown a wrong body and must REJECT it (E007).
 """
 import ast
@@ -26,8 +28,9 @@ import composition_model.device_schedule_stamps as device_schedule_stamps
 
 _ORDER: tuple[str, ...] = (
     "handover_bars", "stamp_figure_register", "stamp_relief_bars", "stamp_peer_grammar", "plan_texture",
-    "plan_spun_runners")
+    "plan_breaths", "plan_spun_runners")
 _LAST: str = "plan_spun_runners"
+_BREATHS: str = "plan_breaths"
 _TEXTURE: str = "plan_texture"
 _PEER: str = "stamp_peer_grammar"
 _REGISTER: str = "stamp_figure_register"
@@ -47,7 +50,8 @@ _REGISTERED: str = "    spans, seats = stamp_figure_register(figurations=figurat
 _RELIEF: str = "    spans = stamp_relief_bars(spans=spans, rng=content_rng)\n"
 _PEERED: str = "    spans = stamp_peer_grammar(spans=spans, handover=handover)\n"
 _TEXTURED: str = "    spans = plan_texture(figurations=spans, owners=owners, scoring=scoring)\n"
-_FILLED: str = "    return plan_spun_runners(figurations=spans, seats=seats)\n"
+_BREATHED: str = "    breaths = plan_breaths(ends=device_phrase_ends(figurations=spans), figurations=spans)\n"
+_FILLED: str = _BREATHED + "    return plan_spun_runners(figurations=spans, seats=seats), breaths\n"
 _RIGHT: str = _HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED + _FILLED
 
 
@@ -68,17 +72,36 @@ def _stamp_order(source: str) -> list[str]:
     return [_call_name(c) for c in calls if _call_name(c) in _ORDER]
 
 
-def _returned_call(source: str) -> str:
-    """The call `stamp_spans`'s LAST statement returns -- the stamp whose spans leave the function --
-    or "" when it returns no call."""
+def _returned(source: str) -> list[ast.expr]:
+    """What `stamp_spans`'s LAST statement returns, element by element ([] when it returns nothing)."""
     last = _function(source, "stamp_spans").body[-1]
     value = last.value if isinstance(last, ast.Return) else None
-    return _call_name(value) if isinstance(value, ast.Call) else ""
+    return [] if value is None else list(value.elts) if isinstance(value, ast.Tuple) else [value]
+
+
+def _returned_call(source: str) -> str:
+    """The call whose spans leave `stamp_spans` -- its return's FIRST element, the stamp whose spans the model
+    reads -- or "" when that is no call."""
+    returned = _returned(source)
+    return _call_name(returned[0]) if returned and isinstance(returned[0], ast.Call) else ""
+
+
+def _returned_breaths(source: str) -> str:
+    """The call whose result leaves `stamp_spans` as its return's SECOND element (the breath plan, beside the
+    spans), or "" when that is no Name the body bound to a call."""
+    returned = _returned(source)
+    if len(returned) != 2 or not isinstance(returned[1], ast.Name):
+        return ""
+    bound = [st.value for st in _function(source, "stamp_spans").body
+             if any(name == returned[1].id for name, _pos in _bindings(st))]
+    return _call_name(bound[-1]) if bound and isinstance(bound[-1], ast.Call) else ""
 
 
 def _top_call(statement: ast.stmt) -> ast.Call | None:
-    """The call a top-level statement makes: `x = f(...)`, `x: T = f(...)`, `return f(...)` or a bare `f(...)`."""
+    """The call a top-level statement makes: `x = f(...)`, `x: T = f(...)`, `return f(...)`, `return f(...), y`
+    (the tuple's first element: stamp_spans returns fill 1's spans beside the breath plan) or a bare `f(...)`."""
     value = getattr(statement, "value", None)
+    value = value.elts[0] if isinstance(value, ast.Tuple) and value.elts else value
     return value if isinstance(value, ast.Call) else None
 
 
@@ -153,6 +176,15 @@ def check_fill_1_reads_the_texture_stamps_spans() -> None:
     assert _input_writer(inspect.getsource(device_schedule_stamps), _LAST) == _TEXTURE
 
 
+def check_the_breaths_read_the_texture_stamps_spans() -> None:
+    """Stage BR: the phrase ends read the texture's owner turns, so the breath plan reads the texture's spans."""
+    assert _input_writer(inspect.getsource(device_schedule_stamps), _BREATHS) == _TEXTURE
+
+
+def check_the_breath_plan_leaves_beside_fill_1s_spans() -> None:
+    assert _returned_breaths(inspect.getsource(device_schedule_stamps)) == _BREATHS
+
+
 def check_fill_1_reads_the_register_decision_the_trajectory_stamp_returned() -> None:
     """C5: fill 1 seats each bar on the `BarSeat` the trajectory stamp made and returned beside its spans."""
     assert _writer(inspect.getsource(device_schedule_stamps), _LAST, _SEATS_INPUT) == (_REGISTER, _SEATS_INDEX)
@@ -173,6 +205,36 @@ def check_every_probe_accepts_the_right_body() -> None:
     assert _input_writer(_RIGHT, _TEXTURE) == _PEER and _input_writer(_RIGHT, _LAST) == _TEXTURE
     assert _writer(_RIGHT, _LAST, _SEATS_INPUT) == (_REGISTER, _SEATS_INDEX)
     assert _rng_consumers(_RIGHT, "stamp_spans") == _STAMP_CONSUMERS
+    assert _input_writer(_RIGHT, _BREATHS) == _TEXTURE and _returned_breaths(_RIGHT) == _BREATHS
+
+
+def check_the_order_probe_rejects_the_breaths_before_the_texture() -> None:
+    wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _BREATHED + _TEXTURED
+             + "    return plan_spun_runners(figurations=spans, seats=seats), breaths\n")
+    assert _stamp_order(wrong) != list(_ORDER)
+
+
+def check_the_dataflow_probe_rejects_the_breaths_reading_the_peer_spans() -> None:
+    """The texture bound to a new name and fill 1 handed it, but the breath plan handed the peer stamp's spans: its
+    owner turns would be read off spans no texture was planned on. Only the breaths' dataflow probe can catch it."""
+    wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED
+             + "    textured = plan_texture(figurations=spans, owners=owners, scoring=scoring)\n"
+             + "    breaths = plan_breaths(figurations=spans)\n"
+             + "    return plan_spun_runners(figurations=textured, seats=seats), breaths\n")
+    assert _stamp_order(wrong) == list(_ORDER) and _returned_call(wrong) == _LAST
+    assert _input_writer(wrong, _LAST) == _TEXTURE and _returned_breaths(wrong) == _BREATHS
+    assert _input_writer(wrong, _BREATHS) == _PEER
+
+
+def check_the_return_probe_rejects_a_discarded_breath_plan() -> None:
+    """Every stamp in order and fill 1 returned, but the breath plan never leaves the function."""
+    discarded = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED
+                 + "    plan_breaths(figurations=spans)\n    return plan_spun_runners(figurations=spans, seats=seats)\n")
+    replaced = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED + _BREATHED
+                + "    return plan_spun_runners(figurations=spans, seats=seats), spans\n")
+    assert _stamp_order(discarded) == _stamp_order(replaced) == list(_ORDER)
+    assert _returned_call(discarded) == _returned_call(replaced) == _LAST
+    assert _returned_breaths(discarded) == "" and _returned_breaths(replaced) == _TEXTURE
 
 
 def check_the_order_probe_rejects_relief_before_the_register_stamp() -> None:
@@ -190,8 +252,8 @@ def check_the_order_probe_rejects_the_texture_before_the_peer_grammar() -> None:
 def check_the_return_probe_rejects_a_discarded_fill_1() -> None:
     """Every stamp in order, but the runner-planned spans never leave the function: the order probe
     passes it, so only the return probe can catch it."""
-    wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED
-             + "    plan_spun_runners(figurations=spans, seats=seats)\n    return spans\n")
+    wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED + _BREATHED
+             + "    plan_spun_runners(figurations=spans, seats=seats)\n    return spans, breaths\n")
     assert _stamp_order(wrong) == list(_ORDER)
     assert _returned_call(wrong) != _LAST
 

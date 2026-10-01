@@ -101,6 +101,8 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
+from planner.phrase_breath_ends import arch_phrase_ends
+from planner.phrase_breath_plan import plan_breaths
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -396,6 +398,13 @@ class PreludeArchModel(CompositionModel):
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
+        # The PHRASE BREATHS (stage BR) over the arch's own phrase ends -- the head's end, the circle's seams, the
+        # spin's end -- walked in time at the brief's tempo before fill 1, which will build them (BR.1); traced as the
+        # flat `L2br` lines (the arch has no plan tree). At BR.0 they reach no note.
+        breath_plan = plan_breaths(
+            ends=arch_phrase_ends(figurations=spans, head=next(fg for phase, fg in phases if phase == "HEAD"),
+                                  spin=tuple(fg for phase, fg in phases if phase == "SPIN")),
+            figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm, tracer=tracer)
         # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
@@ -405,7 +414,7 @@ class PreludeArchModel(CompositionModel):
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
-            owner_schedule=owners,
+            owner_schedule=owners, breath_plan=breath_plan,
         )
 
     # --- Seam 3b: render (the VM, one span at a time) ------------------------------------

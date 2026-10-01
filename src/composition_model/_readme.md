@@ -39,8 +39,9 @@ branch in the pipeline.
   key-journey re-derivation every seam shares, `device_schedule_texture.py` the
   harmonic-necessity texture choice, `device_schedule_seat.py` its seatable spun-cell
   selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer / texture stamps over
-  the final span set, the last of which is fill 1 of the line plan (`planner.spun_runner_plan`: the runner's
-  every spun window, figure_memory.md S3.5; it plans a voice-led texture's figure entry inside it,
+  the final span set, then the phrase breaths (stage BR, `planner.phrase_breath_plan`: placed and traced, the breath
+  plan returned beside the spans for `PlanSpans.breath_plan`), and last of all fill 1 of the line plan
+  (`planner.spun_runner_plan`: the runner's every spun window, figure_memory.md S3.5; it plans a voice-led texture's figure entry inside it,
   `planner.spun_runner_entry`, `praeludium_figure_entry.md`, so the entry stamp `device_schedule_entry.py` was
   deleted at the parts core's M1),
   after which `build_spans` stamps the reported echo marks (`planner.echo_stamp`), `device_schedule_solo.py` the per-piece solo register draw,
@@ -55,7 +56,8 @@ branch in the pipeline.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM (the shared span-render loop); draws
-  an arpeggio-contour cell. After its texture plan, `build_spans` runs fill 1 of the line plan (the runner's
+  an arpeggio-contour cell. After its texture plan, `build_spans` plans the phrase breaths at the circle's seams
+  (stage BR, traced as flat `L2br` lines), then runs fill 1 of the line plan (the runner's
   rotation, its `figure_entry`, figure_memory.md S3.5) and the echo stamp, and only then traces the turns, so the turn lines
   print their marks.
 - `solo_line.py` — `SoloLineModel`: the solo line, the one Form whose piece has no second voice at all —

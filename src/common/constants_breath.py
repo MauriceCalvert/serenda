@@ -1,0 +1,47 @@
+"""The PHRASE BREATH's constants (stage BR of the N-voice parts lane; docs/Tier3_Design/nvoice_parts.md S10.6 R-1..R-8,
+docs/Tier5_Guides/breath_and_attention.md S5): when a spun piece breathes, which tier, and how long the gesture lasts.
+
+A facade sub-module, re-exported by `common.constants`. Every value is his ruling or his exemplar's measurement
+(`invention_C_1008` bars 17 and 26, 4/4 at crotchet = 93), never a corpus ratio: a breath count is no target.
+"""
+from fractions import Fraction
+
+# His rule (2026-10-01): "after 30 seconds of continuous motion, start looking for a place to place a breath".
+BREATH_AFTER_SECONDS: Fraction = Fraction(30)
+# His "Prefer the comma" (2026-10-01): a comma-capable phrase end landing this close after the first eligible plain
+# one takes the breath instead.
+COMMA_PREFERENCE_SECONDS: Fraction = Fraction(10)
+# The ceiling census's report-only ceiling: Bach's phrase-built genres keep continuous motion under about 65 s.
+BREATH_CEILING_SECONDS: Fraction = Fraction(65)
+# His exemplar's span, the landing and the release: two crotchets at crotchet = 93.
+EXEMPLAR_SPAN_SECONDS: Fraction = Fraction(120, 93)
+# A breath's span is never over twice the exemplar's (critique 1 music minor 1).
+BREATH_SPAN_CAP_SECONDS: Fraction = 2 * EXEMPLAR_SPAN_SECONDS
+# The exemplar's hold : release is 3 : 1, so the joint silence is a quarter of the span.
+BREATH_RELEASE_SHARE: Fraction = Fraction(1, 4)
+# A release shorter than a quarter of a second is not heard as a silence.
+BREATH_RELEASE_FLOOR_SECONDS: Fraction = Fraction(1, 4)
+# A full comma's tonic window is at most the exemplar's half bar: two felt beats.
+COMMA_MAX_FELT_BEATS: int = 2
+# The diatonic positions, from the comma's leading tone, its previous note may take: a step below, the tonic above, the
+# tonic's upper step a third above (his exemplar's 2 -> 7 -> 1, A4 F#4 -> G4).
+LEADING_TONE_APPROACH: tuple[int, int, int] = (-1, 1, 2)
+
+# The three tiers: the full comma (V -> I into a tonic window of at most two felt beats), the thinning comma (into a
+# longer one: the bass lands at the arrival, the upper part settles a felt beat later) and the plain landing.
+BREATH_TIER_COMMA: str = "comma"
+BREATH_TIER_THINNING: str = "thinning"
+BREATH_TIER_PLAIN: str = "plain"
+
+# The closed set of phrase-end kinds (design S3.1): a device schedule's interior phrase close, its block seams at a
+# key change or a runner change, its owner-turn hand-overs (R-7); the arch's head end, circle seams and spin end.
+BREATH_KIND_PHRASE: str = "phrase"
+BREATH_KIND_BLOCK_KEY: str = "block_key"
+BREATH_KIND_BLOCK_TURN: str = "block_turn"
+BREATH_KIND_TURN: str = "turn"
+BREATH_KIND_HEAD: str = "head"
+BREATH_KIND_SEAM: str = "seam"
+BREATH_KIND_SPIN_END: str = "spin_end"
+BREATH_KINDS: frozenset[str] = frozenset({
+    BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN, BREATH_KIND_HEAD,
+    BREATH_KIND_SEAM, BREATH_KIND_SPIN_END})

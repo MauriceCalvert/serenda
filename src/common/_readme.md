@@ -59,6 +59,12 @@ direction the layering law enforces.
   principal's `LinePlan` (family, solver, the `Departure`s and `Residual`s, each naming its `MemberRef`) -- and
   `RawNote`, the spun engine's (onset, duration, natural MIDI, degree), has its one home here. Plain data, imported
   by the render and the planners alike (A009).
+  `domain_breath.py` holds the PHRASE BREATH (stage BR; `docs/Tier5_Guides/breath_and_attention.md` §5): a
+  `BreathSite` (a suitable phrase end, its tier and geometry in whole notes and its landing's seconds) and the
+  `PhraseBreath` the walk took (with the motion before it and the plain phrase end a comma was preferred over),
+  every event invariant asserted; `domain_breath_plan.py` the `BreathPlan` the trace prints (every phrase end's
+  `PhraseEndVerdict`, the breaths), carried `PlanSpans.breath_plan` -> `FormalPlan.breath_plan`. Not a
+  `PresenceRest` (`vocabulary.md`, "phrase breath").
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
   where each value's home is, its seat-target file, `seat_targets`, its figure entry, `figure_entry`, and its
   hand-off palette, `HandoffPolicy`, among them), loaded by `planner/texture_preset_load.py` (the hand-off key
@@ -109,7 +115,11 @@ direction the layering law enforces.
   from `constants_figuration` at its M008 cap on 2026-09-29: `HEAD_START_DOWNBEAT` / `_BEAT` /
   `_HALF_BEAT` / `_FINER` and `HEAD_STARTS`, where a head's Bach opening starts in its bar -- written
   by the voice-faithful heads mine, read by `counterpoint.subject_heads_library`, which draws rhythms
-  only from heads started on a beat). A constant used
+  only from heads started on a beat), `constants_breath.py` (the phrase breath's, stage BR: his 30 s and the 10 s
+  comma preference, the census's 65 s ceiling, the exemplar's span and its cap, the release share and floor, the
+  comma's two felt beats, the leading tone's approach, the tiers and the phrase-end kinds), and
+  `constants_phrase_grammar.py` also names the two close names no menu draws (`PHRASE_CLOSE_TERMINAL`,
+  `PHRASE_CLOSE_BY_FINAL_PREP`). A constant used
   by one module lives in that
   module, not here.
 

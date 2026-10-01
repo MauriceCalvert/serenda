@@ -183,3 +183,9 @@ PHRASE_CLOSES: tuple[tuple[str, tuple[int, ...], int], ...] = (
 # and as a band rather than a point: the two readings landed on 0.173, it moves to 0.192 once the
 # duplicate BWV 846/846a encoding is dropped, and the underlying density strata differ by 3.5x.
 ROOT_AUTHENTIC_SHARE_BAND: tuple[float, float] = (0.17, 0.20)
+
+# The two close NAMES that are no draw from the menu above (`planner.phrase_plan.Phrase.close_name`): the body's last
+# phrase, which states its caller's contract, and a phrase the final prep's fixed roots close (#0527). Read by the
+# phrase plan that writes them and by the phrase breath (stage BR), which breathes at neither: one home (L017).
+PHRASE_CLOSE_TERMINAL: str = "terminal"
+PHRASE_CLOSE_BY_FINAL_PREP: str = "closed_by_final_prep"

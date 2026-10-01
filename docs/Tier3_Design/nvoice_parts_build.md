@@ -631,6 +631,34 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   needs: designed at its start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's
   `perfect_fifth` are asked there); gated like M1.
 
+### BR Breath pauses for the spun genres (his note, design §10.6 item 205; his rulings R-1..R-8, items 206-213)
+- **Its own stage after M2, before M1w's build** (item 205: "Breath pauses first"). Designed in
+  `output/nvoice_parts/br/design.md` (revision 3, critiqued twice), its registered prediction `prediction.json` /
+  `prediction.md` beside it, its reference simulation `scratch/br_sim4.py`; the design's "## Build card" is the
+  stage's card in full. Two commits, BR.0 before any note moves. E011 does not bind (listener-named).
+- **BR.0 -- the placement, printed** (every `.note` byte-identical): the constants (`common/constants_breath.py`,
+  re-exported by `common.constants`), the event (`common/domain_breath.py`: `BreathSite`, `PhraseBreath`) and the
+  plan's record (`common/domain_breath_plan.py`), the one clock (`theory/tempo_seconds.py`, L028's second
+  sanctioned crossing, item 214) and the felt beat (`theory.tempo_notation.felt_beat_length`); the phrase ends, the
+  suitability and tier, the geometry, the walk and the `L2br` lines (`planner/phrase_breath_{ends,suit,geometry,plan,
+  trace}.py`); the plan call just before fill 1 in `device_schedule_stamps.stamp_spans` (the body's phrases, the
+  blocks and the tracer passed in; the breath plan returned beside the spans) and in `prelude_arch.build_spans`; the
+  plan carried on `PlanSpans.breath_plan` -> `FormalPlan.breath_plan`; the device tree's plan line and BREATH nodes
+  (`device_schedule/device_schedule_plan_tree_breath.py`). Gate: the targeted tests with their must-rejects;
+  `validate.py`; lawcheck with M008 measured directly; Q1 AFTER against `D:\q1\br_before` -- every file identical
+  but the spun `.trace`s, which gain only the `L2br` lines and BREATH nodes -- and D/23 on organ; **the proof**,
+  `output/nvoice_parts/br/gate/br0_placement.py`, every `L2br` line parsed against `prediction.json` exactly per
+  compose (the breaths: bar, tier, landing beat, kinds, seconds, preferred-over bar; every phrase end: bar, kinds,
+  chord, suitable, tier, why, seconds). No Bob, Chaz or render (no note moves).
+- **BR.0 as built** (2026-10-01; item 216): the placement re-taken from the built tree's plan mirror on all 58 jobs
+  (`output/nvoice_parts/br/build0/`): 56 exact, the 2 predicted refusals refused at their predicted stage (the one
+  that plans, `prelude_C_1_violin_cello`, exact against `scratch/raw4`). Beyond the card, each recorded in item 216:
+  the plan's record and its carrier (tree mode drops the flat lines), the trace module, `PhraseBreath` as an
+  extension of `BreathSite`, the approach rhythms deferred to BR.1, the device tree's close node split out (M008),
+  and the two close names promoted to `common.constants_phrase_grammar` (L017).
+- **BR.1 -- the notes**: as the design's Build card (fill 1 builds the breath windows at source, fill 2 lands with
+  them, `assert_breathed`, the breath report); D017's sentence; Bob (14 reads, the arch separable), Chaz, the renders.
+
 ### M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter
   first. The design's rows carry the declared moves, published pieces included; each moved piece goes through §1.4

@@ -33,6 +33,19 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
   - `echo_stamp.py` — the reported `echo` hand-off mark, by cell identity (S5), run where each model hands its
     owner schedule to `PlanSpans`, after fill 1.
+- The PHRASE BREATHS (stage BR of the N-voice parts lane; `docs/Tier5_Guides/breath_and_attention.md` §5), placed
+  before fill 1 by `stamp_spans` and the arch's `build_spans`, carried on `PlanSpans.breath_plan`. At BR.0 they are
+  planned, asserted and traced only; fill 1 and fill 2 build them at BR.1.
+  - `phrase_breath_ends.py` — the phrase ends the plan states: the device walk's interior closes, block seams at a
+    key or runner change and owner-turn hand-overs; the arch's circle seams (read off the spin's progression at
+    `STATIONS_SPIN[-1]`), spin end and head end.
+  - `phrase_breath_suit.py` — which phrase ends are suitable (a felt beat of W, a perfect fifth, the same runner's
+    approach) and their tier: the comma, the thinning comma, plain.
+  - `phrase_breath_geometry.py` — the geometry in felt beats and seconds: the span, the release, the landing, the
+    arrival, the approach; `assert_span` / `assert_release` state S4.1's rule as checks.
+  - `phrase_breath_plan.py` — the WALK (30 s of motion, then the first suitable phrase end, a comma within 10 s
+    preferred), the walk's verdict on every phrase end, the placement re-checked, `plan_breaths`.
+  - `phrase_breath_trace.py` — the `L2br` lines, one text for the arch's flat trace and the device walk's tree.
 - `register_later_windows.py` — a split spun bar's later principal windows, derived by the one seat rule
   against the window's PLANNED runner root (S1.0 C12; figure_memory.md S3.4); `register_lanes.py` — the LANE DOOR: the solved script's walk seat per chord window,
   stamped on `GaitVariant.lanes` for the render (S1.0 C14); `register_principal_clearance.py` — A1, the walk's

@@ -301,10 +301,12 @@ PIECE  <type>  <key> <mode>  <metre>  tempo=<t>  bars=<n>  seed=<s>          (ro
 ├─ GRAMMAR  <type>.yaml (<n_pieces> pieces)  + base_recipes.yaml            (leaf)
 ├─ WALK     R=<r>  lambda=<λ>[  mold=<piece>]  ->  <D.a · D.b · … · D.close> (leaf)
 ├─ KEY      <k@bar …>   (continuous_flow: one final PAC / interior journey) (leaf)
+├─ L2br Breath plan: q=<t> felt beat <f> … | b<n> … : <tier> -- <verdict> | … (leaf, stage BR: after TEXTURE)
 ├─ <device block>                                                           (one per tiled block)
 │   ├─ rules    <R.name{scope} …>                                           (leaf)
 │   ├─ op       <cell (i,j) develop=… | pedal d^ | key A->B | solo>         (leaf)
 │   ├─ b<n>  V.<figure>  <lead>-led  <k>:<numeral> <fn>  -> <family>          (one leaf per bar)
+│   ├─ L2br Breath b<n>: <tier> at beat <b> …                               (BREATH, stage BR: after its bar's leaf)
 │   │   …
 │   └─ realise  <family>[ /span]  <c0> v0 / <c1> v1                         (one per FigurationSpec)
 │  … more device blocks …
@@ -329,6 +331,15 @@ SCORES  <k=v …>                                                            (fo
   (`<bar.beat>: [<severity>] <category> -- <message>`, the same rendering as the flat trace via the
   shared `tracer_faults.format_fault`) so the `.trace` explains the gate verdict without the source
   (D003). A clean piece has no fault lines, so its footer is the bare count line as before.
+- **The phrase breaths** (stage BR, BR.0; `docs/Tier5_Guides/breath_and_attention.md` §5): tree mode drops the
+  flat `L2br` decision lines `stamp_spans` traces, so the tree states them, read off the frozen plan's
+  `FormalPlan.breath_plan` (carried from `PlanSpans.breath_plan`, the one plan-level home): the piece's ONE
+  `L2br Breath plan` line -- the clock and felt beat, every phrase end in time order with its seconds, kinds,
+  chord and verdict, every stretch past 30 s -- is a child of the root after TEXTURE, and each breath's
+  `L2br Breath b<n>` line is a **BREATH** node in the device block whose bars hold it, right after its bar's leaf
+  (a breath in no block is refused). Both are interior children, so no line the tree printed before changes. The text is `planner.phrase_breath_trace`'s, the arch's flat lines' own
+  (`device_schedule/device_schedule_plan_tree_breath.py`; the D.close node moved to
+  `device_schedule_plan_tree_close.py` for M008).
 
 ### 8.3 Legend (top of file, `# ` comment lines)
 

@@ -42,6 +42,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
@@ -102,6 +103,9 @@ class PlanSpans:
     # `FormalPlan.owner_schedule`: planned by the spun-path Forms (device_schedule's period_pair,
     # prelude_arch's even_split). None for every Form that plans no owner schedule.
     owner_schedule: OwnerSchedule | None = None
+    # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
+    # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
+    breath_plan: BreathPlan | None = None
 
 
 class CompositionModel(ABC):

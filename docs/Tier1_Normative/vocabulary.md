@@ -97,6 +97,12 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   one (`theory.metre_beats.subdivision_length`) — an eighth in 4/4, 3/4, 6/8, 9/8 and 12/8, a
   sixteenth in 3/8, a quarter in 2/2. Like the beat, a coordinate, never a container. Not
   "section", which is reserved for the rhetorical division (§1, §8).
+- **Felt beat** — the beat the conductor beats and the metronome mark prints
+  (`theory.tempo_notation.metronome_unit`, read as a length by `felt_beat_length`): a dotted
+  crotchet in a compound /8 metre, **3/8 included** (his ear: one-in-a-bar), a minim alla breve, else
+  a crotchet. It is the unit the **phrase breath** is sized in (its span, its tiers' two-felt-beat
+  window). Not `theory.metre.beat_length`, the NOTATED beat (three quavers in 3/8): the two answer
+  different questions and disagree on 3/8 by design.
 - **Metric parallels** — two perfects of one class on consecutive points of the beat grid or
   the subdivision grid, both pitch classes moved, in similar motion (fifths or octaves) or
   contrary octaves, with any notes between (D013's metric class,
@@ -121,6 +127,23 @@ of the BWV slice give it (operator ruling, 2026-08-03).
 - **Texture preset** — a genre's named texture, one file under
   `data/grammars/device_schedule/textures/` (the genre key `texture:`): its voice count, contract,
   tenure law and where the law's population lives. Required on a Form that runs a tenure law.
+- **Phrase breath** (stage BR, 2026-10-01; `common/domain_breath.py`) — a JOINT two-part gesture of
+  a spun piece at a **phrase end** (the last bar of a planned unit: an interior phrase close, a
+  device-block seam at a key or runner change, an owner-turn hand-over; on the arch the circle's
+  seam, the spin's end, the head's end): both parts land, hold, and fall silent together for about
+  a quarter of the span before the next unit's downbeat -- his exemplar `invention_C_1008` bars 17
+  and 26. Placed in TIME (after 30 s of motion the first suitable phrase end, a comma within 10 s
+  preferred) by `planner.phrase_breath_plan`, traced as the `L2br` lines. Its three tiers: the
+  **comma** (the plan's own V -> I into a tonic window of at most two felt beats: the bass holds the
+  dominant root, the upper part closes 2 -> 7 -> 1, both land on the tonic), the **thinning comma**
+  (V -> I into a longer tonic window: the bass lands on the tonic at the arrival and holds, the
+  upper part resolves and settles into its own landing a felt beat later, both then release
+  together -- one arrival with a settle, not Bach's running-on figure), and the **plain** landing
+  and release on the phrase end's own chord. **Not** an **instrument breath**: `PresenceRest`'s
+  cause `breath` (`nvoice_parts.md` §4.7) is ONE part's planned silence for a wind or voice part to
+  breathe, its rest the whole event. **Neither** is the relief bar's "the figure breathes"
+  (`realizer.spun_elaboration`): an augmented bar in which the runner keeps sounding, slower; no
+  silence at all.
 
 ## 5 · Consort & Instrumentation  (was: ensemble & forces)  [canonical]
 

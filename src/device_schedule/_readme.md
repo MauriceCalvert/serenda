@@ -27,9 +27,12 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
 - `device_schedule_walk.py` — the schedule walk: empirical start and transition distributions, the length knob.
 - `device_schedule_figure_schedule.py` — per-bar figure assignment within a device block.
 - `device_schedule_plan_tree.py`, `device_schedule_plan_tree_block.py`, `device_schedule_plan_tree_op.py`,
-  `device_schedule_plan_tree_texture.py` (the owner turns and their planned texture) — the trace as one indented tree,
-  block subtree (its header gloss read under the contract, `device_gloss`) and per-device op line, so a run can be
-  debugged without reading the source.
+  `device_schedule_plan_tree_texture.py` (the owner turns and their planned texture),
+  `device_schedule_plan_tree_breath.py` (the phrase breaths, stage BR: the `L2br Breath plan` line as a root child and
+  each breath's `L2br Breath` line as a BREATH node under its block, read off `FormalPlan.breath_plan`, since tree
+  mode drops the flat lines), `device_schedule_plan_tree_close.py` (the D.close block, split out for M008) — the
+  trace as one indented tree, block subtree (its header gloss read under the contract, `device_gloss`) and
+  per-device op line, so a run can be debugged without reading the source.
 
 ## Outputs
 

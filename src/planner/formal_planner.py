@@ -274,6 +274,7 @@ def _finalize_plan(
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
         line=spans.line,
         owner_schedule=spans.owner_schedule,
+        breath_plan=spans.breath_plan,
         register_frame=register_frame,
         coverage_validated=True,
         # The spun spans carry their PLANNED root-statement rule from here on (#0381): the
@@ -289,7 +290,7 @@ def _finalize_plan(
         ),
     )
     tracer.trace_decision(
-        f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
+        "L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
     )
     trace_harmonic_grid(
         harmonic_grid=spans.harmonic_grid,

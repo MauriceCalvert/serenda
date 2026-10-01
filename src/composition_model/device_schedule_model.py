@@ -355,12 +355,12 @@ class DeviceScheduleModel(CompositionModel):
             blocks=blocks, climax=climax, liquidation=liquidation,
         )
         # The hand-over, register, relief, peer and texture stamps over the FINAL span set, in their one
-        # order, then fill 1 of the line plan (device_schedule_stamps): relief is content_rng's second
-        # consumer, after the phrased body above.
-        figurations = stamp_spans(
+        # order, then the phrase breaths over the body's phrases, blocks and turns, then fill 1 of the line plan
+        # (device_schedule_stamps): relief is content_rng's second consumer, after the phrased body above.
+        figurations, breath_plan = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=body.break_plan, blocks=blocks,
-            owners=owners,
+            owners=owners, phrases=body.phrases, tracer=tracer,
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).
@@ -378,7 +378,7 @@ class DeviceScheduleModel(CompositionModel):
             owners=owners, figurations=figurations, palette=load_texture_preset(name=brief.texture).handoffs.palette,
             bar_length=metre_bar_length(metre=brief.metre))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
-                         owner_schedule=owners)
+                         owner_schedule=owners, breath_plan=breath_plan)
 
     # --- Seam 3b: render (shared engine; a solo sounds its FIGURE alone; emit the trace tree) ---
 

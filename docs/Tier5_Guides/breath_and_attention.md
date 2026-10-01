@@ -86,10 +86,41 @@ into larger units, and that organisation depends on boundaries.
 ## 5 · How Serenda applies it
 
 - **The spun genres** (prelude, praeludium, prelude_arch): stage BR of the N-voice parts lane
-  (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205) plans breaths at phrase ends by S1's trigger and S2's
-  placement, before the runner (fill 1) is planned; the runner lands and releases at source and the second voice
-  (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
-- **Every genre:** a report-mode checker measures continuous motion in seconds between breaths, so any genre can be
+  (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205, his rulings R-1..R-8 there) plans breaths at phrase ends by
+  S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and
+  the second voice (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
+  **Built so far: BR.0, the placement, planned and traced only** -- the breaths reach no note until BR.1.
+- **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (prelude,
+  praeludium) every interior phrase close, every device-block seam where the key or the runner changes, and every
+  owner-turn hand-over (R-7, *"Yes, count them"*). On the arch, which has no phrase plan by measurement, the circle's
+  SEAM -- the end of each ii station, read off the spin's own progression, before IV restarts the circle -- and the
+  spin's and the head's ends; a hand-trade counts only where it coincides with one of them. Never a pedal span, a
+  runner-alone span, or the body's last bar.
+- **When** (`planner/phrase_breath_plan.py`, the walk): in TIME at the brief's tempo, through one declared clock
+  (`theory/tempo_seconds.py`, the second sanctioned crossing of L028), in exact fractions. Once 30 s of motion have run
+  since the piece's start or the last breath's barline, the first SUITABLE phrase end breathes -- unless a
+  comma-capable one lands within 10 s after it (R-6, *"Prefer the comma"*), which then breathes instead; the clock
+  restarts at the breath's barline. A phrase end the preference passes is never reconsidered. The look-ahead the critique proposed (a 40 s cap) was put to
+  him and refused (R-8, *"No, keep 30 s rule"*): a stretch may overrun 30 s until a suitable phrase end comes.
+- **Suitable and its tier** (`planner/phrase_breath_suit.py`): a phrase end whose last chord window is at least a
+  felt beat, holds a perfect fifth (never a diminished chord), whose approach lies in the same runner's window, and
+  whose span and silence fit at the piece's tempo (else the walk moves on; no breath is sized off the rule).
+  The **comma** where the plan's own harmony already goes V -> I into a tonic window of at most two felt beats (his
+  exemplar's half bar): the bass holds the dominant, the upper part closes 2 -> 7 -> 1. The **thinning comma** into a
+  longer tonic window: the bass lands at the arrival and holds while the upper part resolves and settles a felt beat
+  later. **Plain** elsewhere: the landing and release on the phrase end's own chord.
+- **How long** (`planner/phrase_breath_geometry.py`): sized in FELT beats (a dotted crotchet in a compound /8 metre,
+  3/8 included; a minim alla breve; else a crotchet) -- the landing at least the bar's second half before the barline,
+  the span nearest the exemplar's 1.29 s and never over twice it; the joint silence the legal value nearest a quarter
+  of the span (the exemplar's hold : release 3 : 1), never under a quarter second.
+- **The constants** have one home, `src/common/constants_breath.py`: 30 s, the 10 s comma preference, the census's
+  report-only 65 s ceiling, the exemplar's span and its cap, the release share and floor, the comma's two felt beats,
+  the leading tone's approach positions, the tiers and the phrase-end kinds.
+- **The trace** states it all (`planner/phrase_breath_trace.py`): one `L2br Breath plan` line per piece -- the clock,
+  every phrase end in time order with its seconds, kinds, chord and verdict, and every stretch past 30 s -- and one
+  `L2br Breath` line per breath. The arch prints them flat; the device walk's trace tree prints the plan line as a
+  child of its root and each breath as a BREATH node under its device block.
+- **Every genre** (BR.1, not built yet): a report-mode checker measures continuous motion in seconds between breaths, so any genre can be
   read against S1; a cross-genre census of our pieces and Bach's models measures where each stands today.
 - **The inventions** already breathe at their two commas; nothing changes there.
 

@@ -934,7 +934,9 @@ they live in `common/`.
   - Device schedule: fill 1 replaces `stamp_figure_entries` as the last planning pass of
     `device_schedule_stamps.stamp_spans` (`:71-72`). The echo stamp (S5) follows it, because it reads fill 1's
     statements. *(As built: the echo stamp runs in the model, after the gather, where it hands its owner schedule
-    to `PlanSpans`; `stamp_spans` keeps its return type.)*
+    to `PlanSpans`, so it never enters `stamp_spans`, whose last pass stays fill 1; since stage BR.0
+    (`nvoice_parts.md` item 216) `stamp_spans` returns `(spans, breath_plan)`, the phrase breaths planned just
+    before fill 1.)*
   - Arch: in `prelude_arch.build_spans`, fill 1 runs after `plan_texture` (`:397`), then the echo stamp, then
     `_trace_turns` (`:400`).
   - So fill 1 runs before `stamp_root_pins` (`formal_planner.py:282`) and before `attach_register_plan`
@@ -1792,7 +1794,8 @@ OwnerSchedule`. It reads each turn's planned statements from the door and rebuil
 only a turn that hands over carries one).
 - **Device schedule:** in `device_schedule_model.build_spans`, on the final spans, where `PlanSpans` takes
   `owner_schedule` (`device_schedule_model.py:376-377`): after `stamp_spans`, whose last pass is fill 1, and after
-  `apply_gather`. `stamp_spans` keeps its return type, so its order test still ends with fill 1.
+  `apply_gather`. The echo stamp never enters `stamp_spans` (which returns `(spans, breath_plan)` since stage BR.0,
+  `nvoice_parts.md` item 216), so its order test still ends with fill 1.
 - **Arch:** at the end of `build_spans`, after fill 1. `_trace_turns` (`prelude_arch.py:285-288`, called at `:400`)
   moves after the stamp, so the turn lines print the marks.
 
@@ -2042,7 +2045,8 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
     on `spun_window`'s seats and the door, with S3.4's fixtures.
   - `spun_peer_line_test.py` and `spun_peer_rub_test.py`: import from `spun_peer_rank`.
   - `device_schedule_stamps_test.py`: the order ends with `plan_spun_runners` (the echo stamp runs outside
-    `stamp_spans`, S5, which keeps its return type).
+    `stamp_spans`, S5; since stage BR.0 the order holds `plan_breaths` just before it, and `stamp_spans` returns
+    `(spans, breath_plan)`).
   - The fixtures carry a runner door, because `runner_roots` and the later-window lane read it:
     `register_principal_clearance_test.py`, `register_apex_seat_test.py`, `register_ladder_test.py`,
     `register_tacet_span_test.py`, `register_lanes_test.py` (`:69`), `register_ledger_test.py` (`:307`, `:333`,
@@ -3665,7 +3669,7 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | G9. Where is the trace written? | (Route per R24.) One formatter (`realizer/spun_plan_trace.py`), called at render after spelling; its lines ride `SpunEmit` to the span loop, which puts them on `SpanTally` (the tree's realise leaf) and writes them with `trace_decision` (the arch's flat `L2s` lines: it discards the tallies). Bar leaves are unchanged; `tracer_pipeline` and `device_schedule_plan_tree` are at 80/80 and untouched (D003, L017, M008) |
 | G10. How is a member addressed in the trace? | By the checker's own `at()` ("bar 8 beat 3") and pitches, so a trace line and a FAULTS line name one place alike |
 | G11. How is echo defined? | (SUPERSEDED by R27.) By CELL IDENTITY: the same drawn interval run and durations as the outgoing turn's last full statement, whatever the role or voicing. A role-keyed shape would have left every arch SPIN hand-off (upper <-> foundation) unmarked |
-| G12. Where does echo live? | `planner/echo_stamp.py`, run where each model hands `owner_schedule` to `PlanSpans` (the arch at the end of `build_spans`, with `_trace_turns` moved after it). `stamp_spans` keeps its return type and its order test. The mark prints after the turn's cause parenthesis, which keeps `nvoice_parts_ours.py:43` matching |
+| G12. Where does echo live? | `planner/echo_stamp.py`, run where each model hands `owner_schedule` to `PlanSpans` (the arch at the end of `build_spans`, with `_trace_turns` moved after it). The echo stamp stays outside `stamp_spans`, so its order test still ends with fill 1 (its return became `(spans, breath_plan)` at stage BR.0, `nvoice_parts.md` item 216). The mark prints after the turn's cause parenthesis, which keeps `nvoice_parts_ours.py:43` matching |
 | G13. How is the palette keyed? | `handoffs` is a REQUIRED preset key with no default (L031), named as the lane names it (`palette`, and a `marks` policy in `turns.every_part`'s grammar), with a realisability table (`echo` reportable only, never guaranteed) and must-reject fixtures |
 | G14. How are M1.0, M1.1 and M1.2 committed? | M1.0 is its own commit (tools and data, no src, no compose). M1.1 is never committed. M1.2 is the stage commit. The archive's numbers must be committed before it dies, and no inert production code reaches master (m-5) |
 | G15. What is M1.0's regime rule? | (Populations per R29.) Pattern iff shape carried ≥ .20 of bar pairs, fixed before reading (the pilot is bimodal: ≥ .29 against ≤ .07); ±.05 is unclassified. The pilot's 11 rows are reproduced on `m1_pilot`; CARRY omits five of them and is read separately |

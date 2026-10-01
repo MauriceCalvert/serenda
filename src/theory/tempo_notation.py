@@ -6,7 +6,16 @@ printed number is the rate of THAT unit, not the raw quarter bpm (a 6/8
 piece at quarter=132 beats dotted-quarter=88). One authority for both the
 planner's engraved marking and the notation writers (A007); it lives in
 theory because the planner and the output edge may both only import DOWN.
+
+`felt_beat_length` reads the same unit as a LENGTH: the felt beat the phrase
+breath is sized in (stage BR: a dotted crotchet in a compound /8 metre, 3/8
+included; a minim alla breve; else a crotchet).
 """
+from fractions import Fraction
+
+# The beat units `metronome_unit` names, as lengths in whole notes, and the dot's factor.
+_UNIT_LENGTHS: dict[str, Fraction] = {"quarter": Fraction(1, 4), "half": Fraction(1, 2)}
+_DOTTED: Fraction = Fraction(3, 2)
 
 
 def metronome_unit(metre: tuple[int, int]) -> tuple[str, int]:
@@ -36,6 +45,14 @@ def metronome_unit(metre: tuple[int, int]) -> tuple[str, int]:
     if metre[1] == 2:
         return "half", 0
     return "quarter", 0
+
+
+def felt_beat_length(metre: tuple[int, int]) -> Fraction:
+    """The FELT beat of *metre* in whole notes: `metronome_unit` read as a length -- the beat the conductor beats and
+    the mark prints, the unit the phrase breath is sized in (his exemplar's half bar is two of them). Not
+    `theory.metre.beat_length`, which answers the notated beat (three quavers in 3/8)."""
+    unit, dots = metronome_unit(metre)
+    return _UNIT_LENGTHS[unit] * (_DOTTED if dots else 1)
 
 
 def metronome_per_minute(metre: tuple[int, int], quarter_bpm: int) -> int:

@@ -35,7 +35,12 @@ def emit_plan_tree(
 ) -> None:
     """Build the single indented .trace tree from the frozen plan + the render tally and hand
     it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey; the leaves and the
-    legend name the parts by *formation*'s words (nvoice_parts.md S10.6 items 37, 87)."""
+    legend name the parts by *formation*'s words (nvoice_parts.md S10.6 items 37, 87). The phrase
+    breaths are read off the plan (`FormalPlan.breath_plan`, stage BR): tree mode drops the flat
+    `L2br` lines `stamp_spans` traced, so the tree states them."""
+    assert plan.breath_plan is not None, (
+        "a device-schedule plan carries its phrase-breath plan (stamp_spans plans it before fill 1); the tree has "
+        "none to state")
     grammar = grammar_for(schedule_type=brief.schedule_type)
     total_bars, blocks = piece_tiling(brief=brief, plan=plan)
     journey = key_journey(blocks=blocks, home=brief.home_key, cadences=plan.cadences)
@@ -49,7 +54,7 @@ def emit_plan_tree(
         cadence=max(plan.cadences, key=lambda c: c.bar), counts=counts,
         voice_count=plan.voice_count, bar_length=bar_length,
         break_plan=planned_break(brief=brief, total_bars=total_bars, blocks=blocks),
-        owner_schedule=plan.owner_schedule, formation=formation,
+        owner_schedule=plan.owner_schedule, formation=formation, breath_plan=plan.breath_plan,
     )
     text: str = legend(labels=tuple(formation.label_of(i) for i in range(len(formation.parts))))
     tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs), legend=text)

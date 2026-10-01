@@ -15,10 +15,9 @@ unbuilt 3-bar lead-in engine (unified_close.md S3.3, the S4.5 bullet): wire it w
 """
 from fractions import Fraction
 
+from common.constants import HARMONIC_FUNCTION_TONIC
 from common.domain import HarmonicGrid, HarmonicSlot
 from planner.key_planner import tonic_midi_class
-
-_TONIC_FUNCTION: str = "T"
 
 
 def assert_body_lands_on_tonic(*, grid: HarmonicGrid, body_bars: int,
@@ -33,9 +32,9 @@ def assert_body_lands_on_tonic(*, grid: HarmonicGrid, body_bars: int,
     assert last.local_key == home_key, (
         f"the body's last slot is in {last.local_key}, not the home key {home_key}; the "
         f"close engine takes the handover from the home tonic")
-    assert last.function == _TONIC_FUNCTION, (
+    assert last.function == HARMONIC_FUNCTION_TONIC, (
         f"the body's last slot in {home_key} has function {last.function!r}, not "
-        f"{_TONIC_FUNCTION!r}; ending in the key is a key statement, and the close needs "
+        f"{HARMONIC_FUNCTION_TONIC!r}; ending in the key is a key statement, and the close needs "
         f"a chord statement")
     expected: int = tonic_midi_class(key=home_key)
     assert last.root_pc == expected, (

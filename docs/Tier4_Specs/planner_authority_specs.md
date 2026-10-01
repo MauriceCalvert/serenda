@@ -142,7 +142,7 @@ right and the Tier-1 doc is wrong; §17 carries it. Pitches are concert MIDI int
 * an **attack count** is R1's `number of notes` unit, an `int`, and is what `SlotRhythmPlan.counts`
   holds.
 
-The single conversion between them is §7.6 step 2, and it is the one sanctioned L028 crossing. Surface rhythm is **events per notated
+The single conversion between them is §7.6 step 2, and it is R2's sanctioned L028 crossing (L028 sanctions one other since 2026-10-01: the breath clock, `theory.tempo_seconds.seconds_of`). Surface rhythm is **events per notated
 beat**, a `Fraction`.
 
 ### 2.4 Naming
@@ -3028,7 +3028,7 @@ bar, `(slot.end - slot.start) / bar_length`.
 
 1. `assert voice_count in (2, 3)`, with a message naming the standing strictly-2-voice rule and
    continuo as its one sanctioned exception. There is no fourth branch and no fall-through.
-2. The density-to-count conversion, and **the one sanctioned L028 crossing in the tree**. The rounding
+2. The density-to-count conversion, and **R2's sanctioned L028 crossing in the tree** (the other, since 2026-10-01, is the breath clock, `theory.tempo_seconds.seconds_of`). The rounding
    rule is stated as a formula, not as the name `round`: Python's `round` is banker's rounding
    (`round(2.5)` is 2, `round(3.5)` is 4), so a spec that says "round" leaves two implementations
    disagreeing on every half. This spec means **round-half-up**:

@@ -29,7 +29,8 @@ _TEE: str = chr(0x251C) + chr(0x2500) + " "     # a branch to an interior child
 _ELBOW: str = chr(0x2514) + chr(0x2500) + " "   # a branch to the last child
 _PIPE: str = chr(0x2502) + "  "                  # an ancestor line continues below
 _GAP: str = "   "                                # a cleared column -- the ancestor was last
-_DOT: str = chr(0x00B7)                          # the middle-dot separator (human-facing)
+# The middle-dot separator (human-facing), U+00B7: its one home, read by the plan tree's node builders too.
+DOT: str = chr(0x00B7)
 
 # Where each part sits in the formation's part order, as the legend states it: the FIRST part sings high on the
 # upper voice, the LAST (the foundation) low on the lower, any part between them in the inner register.
@@ -55,12 +56,12 @@ def legend(*, labels: tuple[str, ...]) -> str:
         "# Serenda device-schedule trace -- one indented tree; top-to-bottom == bar-to-bar.",
         "# LEGEND",
         "#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)",
-        f"#   scope: global = every note {_DOT} {{phase:X}} = within a phase {_DOT} {{device:X}} = within a device",
+        f"#   scope: global = every note {DOT} {{phase:X}} = within a phase {DOT} {{device:X}} = within a device",
         f"#   led  = which voice carries the running figure ({led}; a swap hands it over)",
-        f"#   develop: state = cell rotates in place {_DOT} descend/ascend = rosalia, restates a step lower/higher",
-        f"#   T / PD / D = tonic / pre-dominant / dominant function   {_DOT}   PAC = perfect authentic cadence",
-        f"#   {index} = {' / '.join(_placed(_VOICE_WORDS, len(labels)))} voice   {_DOT}   st = semitones   {_DOT}   "
-        f"b = bar   {_DOT}   d^ = scale degree pedal",
+        f"#   develop: state = cell rotates in place {DOT} descend/ascend = rosalia, restates a step lower/higher",
+        f"#   T / PD / D = tonic / pre-dominant / dominant function   {DOT}   PAC = perfect authentic cadence",
+        f"#   {index} = {' / '.join(_placed(_VOICE_WORDS, len(labels)))} voice   {DOT}   st = semitones   {DOT}   "
+        f"b = bar   {DOT}   d^ = scale degree pedal",
     )) + "\n"
 
 
@@ -92,7 +93,7 @@ class TraceTreeSink:
         fault_lines: str = "".join(f"  {format_fault(f)}\n" for f in self._faults)
         scores: str = "  ".join(f"{name}={value:.3f}" for name, value in self._scores.items())
         footer: str = (
-            f"FAULTS  {errors} error {_DOT} {warnings} warning\n"
+            f"FAULTS  {errors} error {DOT} {warnings} warning\n"
             f"{fault_lines}SCORES  {scores}\n"
         )
         return self._legend + render_tree(self._root) + footer

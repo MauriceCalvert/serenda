@@ -1,7 +1,8 @@
 """Build the .trace as one indented tree (device_schedule_executor.md S8).
 
 Pure ``build_plan_tree(inputs) -> TraceNode`` from the frozen plan + the render tally: root PIECE
-line, then GRAMMAR / WALK / KEY leaves, one subtree per tiled device block, and the D.close block.
+line, then GRAMMAR / WALK / KEY leaves (and FIGURE, BREAK, TEXTURE, the `L2br Breath plan` line, CLOCK, INTRO),
+one subtree per tiled device block (a breath landing in it a BREATH node after its bar), and the D.close block.
 Built by the model in render_body (S13: with counts already known) and handed to the tracer's
 ``trace_tree`` port. No RNG, no music knowledge past the block/op helpers (A006/A008).
 """
@@ -11,18 +12,19 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, ResolvedBrief
+from common.domain_breath_plan import BreathPlan
 from common.domain_formation import Formation
 from common.domain_owner_schedule import OwnerSchedule
-from device_schedule.device_schedule_device_rules import global_rules, phase_rules, picardy_active
+from device_schedule.device_schedule_device_rules import global_rules
 from device_schedule.device_schedule_plan_tree_block import block_node
 from device_schedule.device_schedule_plan_tree_break import break_node, clock_node, figure_node
+from device_schedule.device_schedule_plan_tree_breath import breath_plan_node
+from device_schedule.device_schedule_plan_tree_close import close_node
 from device_schedule.device_schedule_plan_tree_texture import texture_node
 from device_schedule.device_schedule_recipe_types import Recipes
 from planner.break_plan import BreakPlan
 from planner.key_planner import is_major, key_at_bar
-from tracer_tree import TraceNode
-
-_DOT: str = "\u00b7"   # the middle-dot separator (L019: escape, not the literal glyph)
+from tracer_tree import DOT, TraceNode
 
 
 @dataclass(frozen=True)
@@ -45,12 +47,14 @@ class TreeInputs:
     break_plan:    BreakPlan          # the drawn form events (prelude_break_plan.md); empty off a grammar
     owner_schedule: "OwnerSchedule | None"  # the plan's owner schedule, read by texture_node
     formation:     Formation          # the piece's formation: its words for the parts the leaves name
+    breath_plan:   BreathPlan         # the phrase breaths (stage BR): the plan's L2br line and the BREATH nodes
 
 
 def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
     """The whole trace tree root."""
     children: list[TraceNode] = [_grammar_node(inputs), _walk_node(inputs), _key_node(inputs),
-                                 figure_node(inputs), break_node(inputs), texture_node(inputs)]
+                                 figure_node(inputs), break_node(inputs), texture_node(inputs),
+                                 breath_plan_node(inputs)]
     clock: "TraceNode | None" = clock_node(inputs)
     if clock is not None:
         children.append(clock)
@@ -58,7 +62,7 @@ def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
     if intro is not None:
         children.append(intro)
     children.extend(_body_nodes(inputs))
-    children.append(_close_node(inputs))
+    children.append(close_node(inputs))
     return TraceNode(label=_root_label(inputs), children=tuple(children))
 
 
@@ -94,7 +98,7 @@ def _grammar_node(i: TreeInputs) -> TraceNode:
 
 def _walk_node(i: TreeInputs) -> TraceNode:
     mold: str = f"  mold={i.brief.schedule_mold}" if i.brief.schedule_mold is not None else ""
-    chain: str = f" {_DOT} ".join(i.chain)
+    chain: str = f" {DOT} ".join(i.chain)
     # The LENGTH driver: a requested --bars runs the length-targeted walk (the seed varies content,
     # the request fixes length); with no request length is EMERGENT from the R knob.
     length: str = (
@@ -130,26 +134,5 @@ def _body_nodes(i: TreeInputs) -> list[TraceNode]:
             figurations=tuple(i.figurations),
             from_key=from_key, to_key=to_key, rule_labels=labels, harmonic_grid=i.harmonic_grid,
             bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head,
-            formation=i.formation, contract=i.brief.contract))
+            formation=i.formation, contract=i.brief.contract, breath_plan=i.breath_plan))
     return out
-
-
-def _close_node(i: TreeInputs) -> TraceNode:
-    c: CadenceSpec = i.cadence
-    cstart, cend = c.bar - c.bars + 1, c.bar
-    minor: bool = not is_major(key=i.brief.home_key)
-    active: str = "active" if picardy_active(is_minor=minor) else f"inactive: {'minor' if minor else 'major'}"
-    labels: str = "  ".join(f"{r.name}{r.scope.label()}" for r in phase_rules(i.recipes, phase="close"))
-    rules = TraceNode(label=f"rules    {labels}  (minor only -- {active})")
-    tells = TraceNode(label=f"tells    {_tells_line(c)}")
-    realise = TraceNode(label=f"realise  cadence  bars {cstart}-{cend}")
-    # The V->I PAC is the piece's ending gesture (the plagal IV->I tag was removed, operator ear
-    # 2026-07-15): no figuration follows the close.
-    return TraceNode(
-        label=f"b{cstart}-{cend}   D.close   final PAC (home {i.brief.home_key})",
-        children=(rules, tells, realise))
-
-
-def _tells_line(c: CadenceSpec) -> str:
-    parts: list[str] = ([f"suspension-{c.suspension}"] if c.suspension else []) + list(c.tells)
-    return f" {_DOT} ".join(parts) if parts else "(none)"

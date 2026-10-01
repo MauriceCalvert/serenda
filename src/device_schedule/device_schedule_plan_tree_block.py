@@ -23,8 +23,10 @@ from common.constants import (
     FIGURE_FAMILY_PEDAL,
 )
 from common.domain import FigurationSpec, HarmonicGrid
+from common.domain_breath_plan import BreathPlan
 from common.domain_formation import Formation
 from device_schedule.device_schedule_contract import swap_period
+from device_schedule.device_schedule_plan_tree_breath import breath_nodes
 from device_schedule.device_schedule_plan_tree_op import lead_label, op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from common.domain_subject import GestureCell
@@ -113,6 +115,7 @@ def block_node(
     specs: tuple[FigurationSpec, ...], figurations: tuple[FigurationSpec, ...], from_key: str, to_key: str,
     rule_labels: tuple[str, ...], harmonic_grid: HarmonicGrid, bar_length: Fraction,
     counts: dict, voice_count: int, head: "GestureCell | None", formation: Formation, contract: str,
+    breath_plan: BreathPlan,
 ) -> TraceNode:
     """The device block subtree: header (its gloss read under the piece's *contract*, `device_gloss`), rules,
     op, per-bar leaves, realise leaves. A spun
@@ -120,7 +123,8 @@ def block_node(
     diminution/augmentation, or F.companion -- prelude_break_plan.md A1); a bar with no cell (a
     pedal) keeps the recipe's own figure. *specs* are the spans STARTING in the block (its op and realise
     leaves); each bar's leaf reads the span that COVERS it among all the plan's *figurations*, and names
-    its lead part by *formation*'s word for it."""
+    its lead part by *formation*'s word for it. A phrase breath of *breath_plan* landing in a bar is a BREATH node
+    right after that bar's leaf (stage BR)."""
     rules = TraceNode(label="rules    " + "  ".join(rule_labels))
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key,
                                                  formation=formation))
@@ -143,6 +147,7 @@ def block_node(
         bar_nodes.append(_bar_leaf(
             bar=bar, figure=figure, lead=lead, prev_lead=prev_lead,
             family=spec.figure_family, harmonic_grid=harmonic_grid, bar_length=bar_length))
+        bar_nodes.extend(breath_nodes(plan=breath_plan, bar=bar))   # stage BR: a breath right after its bar
         prev_lead = lead
     realise: list[TraceNode] = [
         _realise_leaf(spec=s, counts=counts, multi=len(specs) > 1, voice_count=voice_count)

@@ -70,6 +70,8 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from common.constants_phrase_grammar import (
+    PHRASE_CLOSE_BY_FINAL_PREP,
+    PHRASE_CLOSE_TERMINAL,
     PHRASE_CLOSES,
     PHRASE_LENGTHS_DIFFER,
     PHRASE_LENGTH_WEIGHTS,
@@ -84,9 +86,9 @@ from rng import RngSource
 # Probability draws are integer tickets out of the weight total, because `RngSource` deliberately
 # does not expose `random()`. Mirrors `harmonic_grammar._weighted_pick`; the weights here are raw
 # event counts rather than probabilities, so the total is their sum and needs no resolution knob.
-_TERMINAL_CLOSE_NAME: str = "terminal"
-# A phrase the fixed roots after it close (`phrase_close_fit.closed_by_fixed`): it draws no close.
-_CLOSED_BY_FIXED_NAME: str = "closed_by_final_prep"
+# The body's last phrase is named PHRASE_CLOSE_TERMINAL, and a phrase the fixed roots after it close
+# (`phrase_close_fit.closed_by_fixed`) PHRASE_CLOSE_BY_FINAL_PREP: it draws no close. Both names live in
+# common.constants_phrase_grammar, read by the phrase breath too (L017).
 
 
 @dataclass(frozen=True)
@@ -232,7 +234,7 @@ def plan_phrases(
     last: Phrase = out[-1]
     out[-1] = Phrase(
         start_bar=last.start_bar, bars=last.bars, key=last.key,
-        close_name=_TERMINAL_CLOSE_NAME, close=terminal_close)
+        close_name=PHRASE_CLOSE_TERMINAL, close=terminal_close)
     return tuple(out)
 
 
@@ -245,7 +247,7 @@ def _drawn_close(
     draw from the rows that fit the roots stated around it (every row for the terminal phrase, whose
     drawn close its caller's contract replaces)."""
     if conditioned and closed_by_fixed(start=start, bars=bars, key=key, fixed=fixed):
-        return _CLOSED_BY_FIXED_NAME, OPEN_CLOSE
+        return PHRASE_CLOSE_BY_FINAL_PREP, OPEN_CLOSE
     menu = closes if not conditioned else fitting_closes(
         closes=closes, start=start, bars=bars, key=key, stated=stated, fixed=fixed,
         max_root_run=max_root_run)

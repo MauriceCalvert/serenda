@@ -14,7 +14,9 @@ from common.constants_root import _ROOT
 # HarmonicGrid (v1_2_plan Phase H; docs/Tier4_Specs/harmonic_grid.md)
 # ---------------------------------------------------------------------------
 
-HARMONIC_FUNCTIONS: frozenset[str] = frozenset({"T", "PD", "D"})
+# The function a key's own tonic chord carries on the grid (data/harmony/functions.yaml): one home for its readers.
+HARMONIC_FUNCTION_TONIC: str = "T"
+HARMONIC_FUNCTIONS: frozenset[str] = frozenset({HARMONIC_FUNCTION_TONIC, "PD", "D"})
 
 # Dominant preparation (Phase H item 4): bars of D-prolongation taken
 # from episode-owned bars immediately before a full cadence. The final

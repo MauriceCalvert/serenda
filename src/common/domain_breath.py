@@ -1,0 +1,99 @@
+"""The PHRASE BREATH, a plan event (stage BR of the N-voice parts lane; the BR design's S6): where a spun piece's two
+parts land together on a phrase end, hold, and fall silent together before the next unit's downbeat -- his exemplar,
+`invention_C_1008` bars 17 and 26 (2026-10-01: "All of them lack breath pauses, like inventions").
+
+- `BreathSite`: a SUITABLE phrase end, its tier and its geometry in whole notes from the piece's start (S3.3, S4.1),
+  with its landing's time in seconds at the brief's tempo -- what the walk of S3.2 chooses among
+  (`planner.phrase_breath_suit` builds it).
+- `PhraseBreath`: a site the walk TOOK, with the motion that ran before it and the plain phrase end a comma was
+  preferred over (`planner.phrase_breath_plan`). It is the event fill 1 builds at source and fill 2 lands with (BR.1);
+  at BR.0 it is planned, asserted and traced only, and reaches no note.
+
+Not `PresenceRest`: that is ONE part's planned silence, its `breath` cause an INSTRUMENT's breath. A phrase breath is
+a joint two-part gesture whose silence is its last quarter (docs/Tier1_Normative/vocabulary.md, "phrase breath").
+Every invariant the design states on the event is asserted here, never relaxed.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.constants_breath import (
+    BREATH_AFTER_SECONDS,
+    BREATH_KINDS,
+    BREATH_TIER_COMMA,
+    BREATH_TIER_PLAIN,
+    BREATH_TIER_THINNING,
+    COMMA_MAX_FELT_BEATS,
+    COMMA_PREFERENCE_SECONDS,
+)
+from common.constants_duration import VALID_DURATIONS
+
+
+@dataclass(frozen=True)
+class BreathSite:
+    """A suitable phrase end: its tier and geometry. Offsets are whole notes from the piece's start (bar 1 at 0)."""
+    bar: int                          # the phrase end's last bar (1-based): the breath sounds at its end
+    kinds: frozenset[str]             # why it is a phrase end, within BREATH_KINDS
+    tier: str                         # BREATH_TIER_COMMA | BREATH_TIER_THINNING | BREATH_TIER_PLAIN
+    window_start: Fraction            # W's start: the phrase end's last chord window, which ends at the barline
+    barline: Fraction                 # the bar's end, the next unit's downbeat
+    release: Fraction                 # where both parts fall silent: the barline less the release R
+    landing: Fraction                 # t, the joint landing
+    arrival: Fraction | None          # a, the thinning comma's arrival (W's start: the bass lands), else None
+    approach: Fraction                # P, the approach's start (into the arrival at a thinning comma, else the landing)
+    span: Fraction                    # S, the landing and the release
+    felt: Fraction                    # the felt beat (`theory.tempo_notation.felt_beat_length`)
+    seconds: Fraction                 # the landing's time in seconds from the piece's start, at the brief's tempo
+    root_pc: int                      # W's root: the lower part's landing tone
+    upper_landing_pc: int             # the upper part's landing tone: the tonic at a full comma, else W's third
+    dominant_root_pc: int | None      # V's root, held over the approach at a comma; None at a plain breath
+
+    def __post_init__(self) -> None:
+        assert self.bar >= 1 and self.kinds and self.kinds <= BREATH_KINDS, (
+            f"a breath site at bar {self.bar} names kinds {sorted(self.kinds)}: kinds are a non-empty subset of "
+            f"{sorted(BREATH_KINDS)} (BR design S3.1)")
+        assert self.tier in (BREATH_TIER_COMMA, BREATH_TIER_THINNING, BREATH_TIER_PLAIN), (
+            f"bar {self.bar}: the tier {self.tier!r} is not comma, thinning or plain")
+        into = self.landing if self.arrival is None else self.arrival
+        assert into - self.span <= self.approach <= into and self.landing < self.release < self.barline, (
+            f"bar {self.bar}: the approach {self.approach}, landing {self.landing}, release {self.release} and barline "
+            f"{self.barline} are out of order (P <= t < release < barline, the approach at most one span long)")
+        assert self.barline - self.release in VALID_DURATIONS, (
+            f"bar {self.bar}: the release {self.barline - self.release} is no legal value: R is the legal value nearest "
+            f"a quarter of the span (S4.1)")
+        assert self.span == self.barline - self.landing and self.window_start <= self.landing, (
+            f"bar {self.bar}: the landing {self.landing} crosses W's chord change at {self.window_start}, or the span "
+            f"{self.span} is not the landing to the barline")
+        assert (self.arrival is None) == (self.tier != BREATH_TIER_THINNING), (
+            f"bar {self.bar}: only a thinning comma has an arrival (tier {self.tier}, arrival {self.arrival})")
+        assert self.arrival is None or self.arrival == self.window_start < self.landing, (
+            f"bar {self.bar}: a thinning comma's arrival {self.arrival} is the landing window's start "
+            f"{self.window_start}, before its landing {self.landing}")
+        assert self.tier != BREATH_TIER_COMMA or (
+            self.landing == self.window_start and self.span <= COMMA_MAX_FELT_BEATS * self.felt), (
+            f"bar {self.bar}: a full comma lands at W's start and spans at most {COMMA_MAX_FELT_BEATS} felt beats "
+            f"(landing {self.landing}, W {self.window_start}, span {self.span}, felt {self.felt}): a longer tonic "
+            f"window is a thinning comma")
+        assert (self.dominant_root_pc is None) == (self.tier == BREATH_TIER_PLAIN), (
+            f"bar {self.bar}: a comma (and only a comma) holds the dominant root (tier {self.tier}, "
+            f"dominant {self.dominant_root_pc})")
+
+
+@dataclass(frozen=True)
+class PhraseBreath(BreathSite):
+    """A site the walk took (S3.2): *motion* is the seconds of motion since the last breath's barline (or the piece's
+    start); *preferred_over* the plain phrase end it was preferred over as a comma, (its bar, its landing's seconds)."""
+    motion: Fraction
+    preferred_over: tuple[int, Fraction] | None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        assert BREATH_AFTER_SECONDS <= self.motion <= self.seconds, (
+            f"bar {self.bar}: a breath lands {float(self.motion):.3f} s after the last breath's barline: his rule "
+            f"breathes only after {BREATH_AFTER_SECONDS} s of motion")
+        assert self.preferred_over is None or (
+            self.tier != BREATH_TIER_PLAIN and self.preferred_over[0] < self.bar
+            and 0 < self.seconds - self.preferred_over[1] <= COMMA_PREFERENCE_SECONDS), (
+            f"bar {self.bar}: preferred over {self.preferred_over}: only a comma is preferred, over an earlier plain "
+            f"phrase end landing at most {COMMA_PREFERENCE_SECONDS} s before it")

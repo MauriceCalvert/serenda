@@ -25,12 +25,25 @@ from common.constants_phase_bank_arch import (
     STATIONS_SPIN,
     TONIC_PEDAL_BARS,
 )
+from common.constants_breath import (
+    BREATH_KIND_HEAD,
+    BREATH_KIND_SEAM,
+    BREATH_KIND_SPIN_END,
+    BREATH_KIND_TURN,
+)
 from common.domain import FigurationSpec
 from common.formation_load import load_formation
+from common.testing.spun_plans import genres_on, plan_prefix
 from composition_model import MODELS
-from composition_model.prelude_arch import _phase_spans, _phase_turns
+from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phase_turns
 from planner.owner_clock import OwnerParts
+from planner.phrase_breath_trace import breath_line, plan_line
 from realizer.realize_plan import STATE_SUBJECT, vm_figure_bars
+from tracer import NullTracer
+
+# The arch's phrase-end kinds (the BR design's S3.1): its head end, the circle's seams, the spin's end, and a
+# hand-trade only where it coincides with one of them.
+_ARCH_KINDS: frozenset[str] = frozenset({BREATH_KIND_HEAD, BREATH_KIND_SEAM, BREATH_KIND_SPIN_END, BREATH_KIND_TURN})
 
 _KEY = "C"
 # The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it. A
@@ -222,3 +235,35 @@ class CheckThePedalPhasesArpeggiate:
         excised (T10), so a `None` here is a refusal, not a fall-through to a legacy route."""
         for _name, fg in _phases():
             assert vm_figure_bars(spec=fg) is not None
+
+
+# ---- the phrase breaths (stage BR): the arch has no plan tree, so its L2br lines are flat ---------------
+
+_BREATH_SEED: int = 1000       # a seed whose arch plans breathe at its seams (the BR prediction: three)
+
+
+class _Lines(NullTracer):
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+
+    def trace_decision(self, line: str) -> None:
+        self.lines.append(line)
+
+
+def check_a_real_arch_plan_traces_its_breath_plan_and_breaths_as_flat_lines() -> None:
+    """Compose-free real plans (`plan_prefix`) of every live arch genre at one seed: ONE flat `L2br Breath plan`
+    line, the plan's own, then one `L2br Breath` line per planned breath, in order; every phrase end is an arch
+    one (head, seam, spin end, a coinciding hand-trade), never a device-walk kind. Some plan breathes, so the
+    breath-line check is not vacuous."""
+    breathed = 0
+    for genre in genres_on(PreludeArchModel.name):
+        tracer = _Lines()
+        plan = plan_prefix(genre=genre, seed=_BREATH_SEED, tracer=tracer).plan
+        assert plan.breath_plan is not None, genre
+        lines = [line for line in tracer.lines if line.startswith("L2br ")]
+        assert lines == [plan_line(plan.breath_plan)] + [breath_line(b, plan.breath_plan)
+                                                         for b in plan.breath_plan.breaths], genre
+        kinds = {k for end in plan.breath_plan.ends for k in end.kinds}
+        assert kinds <= _ARCH_KINDS and BREATH_KIND_SEAM in kinds, (genre, kinds)
+        breathed += len(plan.breath_plan.breaths)
+    assert breathed >= 1, "no arch plan breathes at the seed: the breath-line check is vacuous"

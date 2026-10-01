@@ -6,6 +6,7 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from common.domain_breath_plan import BreathPlan
 from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_harmony import HarmonicGrid
@@ -95,3 +96,7 @@ class FormalPlan:
     # from `PlanSpans.owner_schedule`: the spun-path Forms plan it before any span exists, and every
     # span's `lead_part` is its owner. None for every Form that plans none (RQ4).
     owner_schedule:     OwnerSchedule | None = None
+    # The PHRASE BREATHS (stage BR), carried from `PlanSpans.breath_plan`: the spun-path Forms plan them before
+    # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
+    # Form that plans none.
+    breath_plan:        BreathPlan | None = None

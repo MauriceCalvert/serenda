@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
+    HARMONIC_FUNCTION_TONIC,
     ROOT_PIN_WINDOW_BAR_START,
     ROOT_PIN_WINDOW_EVERY,
     ROOT_PIN_WINDOW_NONE,
@@ -36,9 +37,6 @@ from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from theory.harmony import parse_key
 from theory.metre import is_strong_beat_onset, strong_beat_onsets_in_range
-
-# The function label a key's own tonic chord carries on the grid (data/harmony/functions.yaml).
-_TONIC_FUNCTION: str = "T"
 
 
 @dataclass(frozen=True)
@@ -193,7 +191,7 @@ def window_root_pin(
 def _is_strong_home_chord(*, slot: HarmonicSlot, win_start: Fraction, metre: tuple[int, int]) -> bool:
     """True when *slot* is its local key's own tonic chord and *win_start* is a metrical accent."""
     return (
-        slot.function == _TONIC_FUNCTION and slot.root_pc == parse_key(slot.local_key)[0]
+        slot.function == HARMONIC_FUNCTION_TONIC and slot.root_pc == parse_key(slot.local_key)[0]
         and is_strong_beat_onset(onset=win_start, metre=metre))
 
 
