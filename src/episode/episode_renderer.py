@@ -54,6 +54,7 @@ from episode.render_free_tail import _render_free_tail
 from episode.render_finalise import _finalise_notes
 from episode.render_finalise import _degrees_to_notes  # noqa: F401
 from episode.render_types import (
+    EpisodeCascade,
     RepetitionResult,
     StartSeam,  # noqa: F401
     _EpisodeContext,
@@ -70,6 +71,8 @@ from tracer import NULL_TRACER, Tracer
 # name is a private implementation detail (`_`-prefixed); the white-box tests
 # that reach into them import by explicit name, which `__all__` does not gate.
 __all__ = [
+    "cascade_episode",
+    "finalise_episode",
     "render_episode",
 ]
 
@@ -130,7 +133,7 @@ def _build_episode_context(
     )
 
 
-def render_episode(
+def cascade_episode(
     spec: EpisodeSpec,
     scoring: Scoring,
     bar_length: Fraction,
@@ -143,12 +146,11 @@ def render_episode(
     entry_seam: dict[int, StampOpening] | None = None,
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
-    tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
-) -> list[Note]:
-    """Render a complete episode to Note objects.
-
-    Returns notes for both voices with absolute onsets, MIDI pitches,
-    and voice indices.  Notes are sorted by onset then voice.
+) -> EpisodeCascade:
+    """Realise an episode up to its finalisation: the context, every rep (the rep loop), the free tail
+    (M3a, output/nvoice_parts/m3/design.md S3.4). `finalise_episode` emits it; `render_episode` is the two.
+    G's running state (the previous close, the prior notes, the previous exchange signature, the figure
+    history) stays local here, as it always was.
 
     Mode is derived from spec.from_key (#0013): a journey area whose
     mode differs from the home key (vi in major, III in minor) must
@@ -156,8 +158,8 @@ def render_episode(
 
     prev_seam / next_seam (#0008 seam contract, voice-indexed MIDI):
     the adjacent spans' verticals at the common offsets nearest the
-    episode's boundaries. The driver renders every stamp first and
-    threads them here; the episode then refuses start- and end-side
+    episode's boundaries. The plan-time stage (`planner.episode_cascades`)
+    renders every stamp first and threads them here; the episode then refuses start- and end-side
     pitch choices that would complete a D013 parallel across the seam
     (start: the #0017 first-knot re-derivation; end: the free-tail
     targets, the last leader tail knot over a pedal, and the last
@@ -171,11 +173,13 @@ def render_episode(
     arrival / departure (bar23_register, voice-indexed MIDI): each voice's own
     last pitch before the episode and first pitch in the next stamp -- the
     endpoints the chord-outlining carrier's register band travels between
-    (`render_certified_arpeggio._register_frame`). A voice absent from both
+    (`render_carrier_frame.register_frame`). A voice absent from both
     (no adjacent material in that voice; the bare test call) takes its planned
     register centre.
 
-    Asserts: R016 -- no note extends beyond the episode's end boundary.
+    The free tail's span [tail_onset, episode_end) rides the cascade (finding 0314): the checker makes the
+    chordal THIRD omissible over it, since a directed 2-voice transition implies rather than states its
+    harmony (corpus: Bach omits the third ~11-18% of 2-voice windows, the root 0%).
     """
     ctx: _EpisodeContext = _build_episode_context(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
@@ -185,8 +189,6 @@ def render_episode(
         entry_seam=entry_seam if entry_seam is not None else {},
         solver=solver,
     )
-    key: str = ctx.key
-    episode_end: Fraction = ctx.episode_end
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
     leader_voices: list[int] = []
@@ -233,25 +235,58 @@ def render_episode(
         results=results, leader_voices=leader_voices,
         figure_history=figure_history, tracer=tracer,
     )
+    tail_span: tuple[Fraction, Fraction] | None = None
     if tail_out is not None:
         results.append(tail_out)
         leader_voices.append(leader_voices[-1])
-        # Surface the directed free-tail span [tail_onset, episode_end) for the caller
-        # (finding 0314): the checker makes the chordal THIRD omissible over this span,
-        # since a directed 2-voice transition implies rather than states its harmony
-        # (corpus: Bach omits the third ~11-18% of 2-voice windows, the root 0%).
-        if tail_span_out is not None:
-            tail_span_out.append((tail_out.onset_offset, episode_end))
+        tail_span = (tail_out.onset_offset, ctx.episode_end)
+    return EpisodeCascade(ctx=ctx, results=tuple(results), leader_voices=tuple(leader_voices), tail_span=tail_span)
 
-    # 14-17. Emit (grid spelling + R016 truncation), tie suspensions, and
-    #     assert the R016 end boundary -- extracted to _finalise_notes.
+
+def finalise_episode(*, cascade: EpisodeCascade) -> list[Note]:
+    """Emit a realised episode: the grid spelling and the R016 truncation, the held pedals, the tied suspensions,
+    the Device D burst (`render_finalise._finalise_notes`), then the episode's key on every note. Every input but
+    the reps comes from the cascade's context, so the episode window is stated once.
+
+    Asserts: R016 -- no note extends beyond the episode's end boundary."""
+    ctx: _EpisodeContext = cascade.ctx
     notes: list[Note] = _finalise_notes(
-        results=results, spec=spec, key=key,
-        episode_end=episode_end, leader_voices=leader_voices,
-        harmonic_grid=harmonic_grid, scoring=scoring, metre=metre,
+        results=list(cascade.results), spec=ctx.spec, key=ctx.key,
+        episode_end=ctx.episode_end, leader_voices=list(cascade.leader_voices),
+        harmonic_grid=ctx.harmonic_grid, scoring=ctx.scoring, metre=ctx.metre,
     )
     # The whole episode renders in its own key (key == spec.from_key; the sequence
     # transposes WITHIN that key's scale, so every note's degree is in it) -- stamp it so
     # the speller reads the frame off the note, never re-deriving it from the grid, which
     # need not have recorded this area's tonicisation (finding 0179 -- the crash path).
-    return [replace(n, local_key=key) for n in notes]
+    return [replace(n, local_key=ctx.key) for n in notes]
+
+
+def render_episode(
+    spec: EpisodeSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
+    prev_seam: dict[int, int] | None = None,
+    next_seam: dict[int, int] | None = None,
+    arrival: dict[int, int] | None = None,
+    departure: dict[int, int] | None = None,
+    entry_seam: dict[int, StampOpening] | None = None,
+    solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+    tracer: Tracer = NULL_TRACER,
+    tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
+) -> list[Note]:
+    """Render a complete episode to Note objects: `finalise_episode(cascade_episode(...))`, kept for the
+    callers that render one episode whole (the tests). Notes for both voices, absolute onsets, sorted by
+    onset then voice. The free tail's span, when there is one, is appended to *tail_span_out*.
+
+    Asserts: R016 -- no note extends beyond the episode's end boundary."""
+    cascade: EpisodeCascade = cascade_episode(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
+        prev_seam=prev_seam, next_seam=next_seam, arrival=arrival, departure=departure,
+        entry_seam=entry_seam, solver=solver, tracer=tracer,
+    )
+    if tail_span_out is not None and cascade.tail_span is not None:
+        tail_span_out.append(cascade.tail_span)
+    return finalise_episode(cascade=cascade)

@@ -37,6 +37,7 @@ from fractions import Fraction
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import EpisodeSpec, HarmonicGrid, Note
 from episode.render_grids_pitch import _pl_to_midi
+from episode.render_raw_lines import episode_raw_lines, rep_base_pos
 from episode.render_types import RepetitionResult
 from theory.grid_harmony import spell_lines
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
@@ -81,7 +82,7 @@ def doubled_notes(
         return []
     beat: Fraction = Fraction(1, metre[1])            # the denominator note is one beat
     seeds: list[SubjectSeed] = _fauxbourdon_seeds(
-        results=results, spec=spec, leader_voices=leader_voices,
+        results=results, spec=spec, key=key, leader_voices=leader_voices,
         episode_end=episode_end, max_span=MAX_FAUXBOURDON_BEATS * beat,
     )
     if not seeds:
@@ -163,6 +164,7 @@ def _fauxbourdon_seeds(
     *,
     results: list[RepetitionResult],
     spec: EpisodeSpec,
+    key: str,
     leader_voices: list[int],
     episode_end: Fraction,
     max_span: Fraction,
@@ -172,31 +174,22 @@ def _fauxbourdon_seeds(
     The burst begins at the exchange (the first note of rep >= exchange_at, where the certified tenth
     comes into play) and lasts at most `max_span` (3 beats, Kirnberger II.6), then the texture recedes
     to two lines. The lower voice is what a tenth-doubling adds a third part TO (Fux; S3.3a) -- NOT
-    the leader, which the exchange may seat either high or low. Each line is read the same way
-    render_finalise seats it: opening octave as the register frame, R016 truncation at episode_end,
-    the lower line sounded by the rep's follower (the planned pair's other member,
-    `EpisodeSpec.pair_other`)."""
+    the leader, which the exchange may seat either high or low. Each line is read off the episode's raw
+    lines (`render_raw_lines.episode_raw_lines`), exactly as render_finalise realises it: the opening as
+    the register frame, R016 truncation at episode_end, the lower line sounded by the rep's follower (the
+    planned pair's other member, `EpisodeSpec.pair_other`)."""
+    lines = episode_raw_lines(results=results, spec=spec, key=key, episode_end=episode_end,
+                              leader_voices=leader_voices)
     raw: list[SubjectSeed] = []
     for rep_idx, rep in enumerate(results):
         if rep_idx < spec.exchange_at:
             continue
         leader_voice: int = leader_voices[rep_idx]
-        upper_base: int = rep.upper_opening_octave * 7 + (rep.upper_opening_degree - 1)
-        lower_base: int = rep.lower_opening_octave * 7 + (rep.lower_opening_degree - 1)
-        if lower_base <= upper_base:
-            voice, grid, pls, base = (
-                spec.pair_other(leader_voice),
-                rep.lower_grid, rep.lower_pitch_levels, lower_base)
-        else:
-            voice, grid, pls, base = (
-                leader_voice, rep.upper_grid, rep.upper_pitch_levels, upper_base)
-        for i, (onset, dur) in enumerate(grid):
-            if onset >= episode_end:
-                break
-            actual_dur: Fraction = min(dur, episode_end - onset)
-            if actual_dur <= Fraction(0):
-                continue
-            raw.append((onset, actual_dur, pls[i], base, voice))
+        upper_base: int = rep_base_pos(open_degree=rep.upper_opening_degree, open_octave=rep.upper_opening_octave)
+        lower_base: int = rep_base_pos(open_degree=rep.lower_opening_degree, open_octave=rep.lower_opening_octave)
+        voice: int = spec.pair_other(leader_voice) if lower_base <= upper_base else leader_voice
+        raw.extend((n.onset, n.duration, n.pl, n.base_pos, voice)
+                   for n in lines.get(voice, []) if n.rep == rep_idx)
     if not raw:
         return []
     start: Fraction = raw[0][0]

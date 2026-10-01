@@ -22,7 +22,7 @@ from common.domain import (
     Note,
     SubjectZones,
 )
-from driver import _first_vertical_within, _last_vertical_before
+from driver import first_vertical_within, last_vertical_before
 from episode.episode_renderer import (
     StartSeam,
     _decouple_locked_knots,
@@ -193,15 +193,15 @@ def check_seam_vertical_extraction() -> None:
         Note(pitch=43, onset=Fraction(1, 2), duration=Fraction(1, 2),
              voice=1, degree=5),
     ]
-    assert _last_vertical_before(
+    assert last_vertical_before(
         notes=notes, boundary=Fraction(1, 2), lead=0, follower=1,
     ) == {0: 72, 1: 41}
     # A bass-led episode anchors on the same pair: the order of lead and follower is immaterial.
-    assert _first_vertical_within(
+    assert first_vertical_within(
         notes=notes, start=Fraction(1, 2), end=Fraction(1), lead=1, follower=0,
     ) == {0: 74, 1: 43}
     # A window where only one voice sounds yields no seam.
-    assert _last_vertical_before(notes=notes, boundary=Fraction(1, 4), lead=0, follower=1) is None
+    assert last_vertical_before(notes=notes, boundary=Fraction(1, 4), lead=0, follower=1) is None
 
 
 def _note(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
@@ -213,7 +213,7 @@ def check_the_seam_is_anchored_on_the_episodes_planned_pair() -> None:
     offset, and the third part is sampled where it sounds there (here it has not yet entered)."""
     notes = [_note(72, Fraction(0), Fraction(1, 2), 0), _note(67, Fraction(1, 4), Fraction(1, 4), 1),
              _note(48, Fraction(0), Fraction(1), 2)]
-    assert _last_vertical_before(notes=notes, boundary=Fraction(1, 2), lead=2, follower=0) == {0: 72, 2: 48}
+    assert last_vertical_before(notes=notes, boundary=Fraction(1, 2), lead=2, follower=0) == {0: 72, 2: 48}
 
 
 def check_the_planned_pair_not_the_sounded_outer_voices_anchors_the_seam() -> None:
@@ -221,14 +221,14 @@ def check_the_planned_pair_not_the_sounded_outer_voices_anchors_the_seam() -> No
     (0, 2), as before K10, it would be 1/4, where part 2 has moved to 50."""
     notes = [_note(72, Fraction(0), Fraction(1, 2), 0), _note(60, Fraction(0), Fraction(1, 2), 1),
              _note(48, Fraction(0), Fraction(1, 4), 2), _note(50, Fraction(1, 4), Fraction(1, 4), 2)]
-    assert _last_vertical_before(notes=notes, boundary=Fraction(1, 2), lead=0, follower=1) == {0: 72, 1: 60, 2: 48}
+    assert last_vertical_before(notes=notes, boundary=Fraction(1, 2), lead=0, follower=1) == {0: 72, 1: 60, 2: 48}
 
 
 def check_a_window_missing_a_planned_part_yields_no_seam() -> None:
     """FALSIFIER: the planned follower (2) does not sound in the window, so there is no seam -- although two other
     parts do sound."""
     notes = [_note(72, Fraction(0), Fraction(1, 2), 0), _note(60, Fraction(0), Fraction(1, 2), 1)]
-    assert _first_vertical_within(notes=notes, start=Fraction(0), end=Fraction(1), lead=0, follower=2) is None
+    assert first_vertical_within(notes=notes, start=Fraction(0), end=Fraction(1), lead=0, follower=2) is None
 
 
 # ---------------------------------------------------------------------------

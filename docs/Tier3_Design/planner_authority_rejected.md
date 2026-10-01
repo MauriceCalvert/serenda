@@ -223,6 +223,12 @@ re-proposed needs new evidence, not a new argument.
   path, and figure memory (M1, `figure_memory.md` S4.4) keeps pedal notes out of the line plan's view.
   The spun renderers still read realised notes today (`prev_pos`, the window and span seams); M1, as
   designed, removes those reads.
+  **The imitative episodes' seam reads** (#0008's verticals, the entry-seam law's openings) still read SOUNDED
+  verticals, but since M3a (2026-10-01, `planner.episode_cascades`) they read them at PLAN time, from the stamps
+  (rendered by the body's own renderers) and the earlier episodes' realised doors, as a later layer reads earlier
+  FIXED layers (`figure_memory.md` S4.5). What closed is their dependence on render order; no renderer reads a
+  note to choose anything, and the compose's emitter re-reads them over the sounding surface and refuses a
+  mismatch (L030).
 * **The cadence adopting the body's register.** Produces the unfloored ending ("no listener
   forgives it"); the close's lead-in walks TO the cadence register, never the reverse.
   **Not to be confused with FLOORING the close at the body's floor** (#0417, 2026-09-21), which is

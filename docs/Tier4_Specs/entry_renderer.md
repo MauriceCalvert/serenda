@@ -101,7 +101,7 @@ Steps:
 `entry_raw` (an entry's unspelled sound, which `render_entry` spells and
 the harmonic planner reads, #0462) and `render_entry` (step 6's R016
 invariant) read the same window, stated once in `common/` (A007): the
-checker's span grid (`driver_spans._plan_spans`, the `entry@<bar>` span)
+checker's span grid (`driver_spans.plan_spans`, the `entry@<bar>` span)
 and the mix's subject-statement exemption
 (`mix_resolve_timeline.entry_lead_intervals`, render_mix.md §4.2) read it
 too (nvoice_parts.md S10.6 item 165, the parts core's WS2). It refuses an
@@ -284,7 +284,7 @@ subject note (#0011) -- a planner check kept beside the renderer's.
 - `entry_window`: the claimed window; a slid entry's start; an
   overhanging entry's end; both at once; MUST-REJECT an empty window
   (`start_offset >= entry_bars * bar_length + overhang`); the checker's
-  entry span (`driver_spans._plan_spans`) IS the window, for a plan with
+  entry span (`driver_spans.plan_spans`) IS the window, for a plan with
   an overhanging and a slid entry.
 - `entry_parts`: the lead and its companion in insertion order; the lead
   alone (None); MUST-REJECT two companions.

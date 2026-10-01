@@ -36,7 +36,17 @@ realised by a constraint solver rather than by a template.
   context carries the scoring (its `formation` property reads the scoring's formation, refusing a
   scoring with none) and the crossing gates' pair input (`checker.pair_scope.episode_scope`), and
   orients the planned pair from them (`is_above`, whether a member sits above the other;
-  `bottom_voice`, the foundation; `pair_other`).
+  `bottom_voice`, the foundation; `pair_other`). Split in two since M3a: `cascade_episode` (the
+  context, the rep loop, the free tail -> an `EpisodeCascade`) and `finalise_episode` (the emit:
+  spelling, held pedals, tied suspensions, the Device D burst, the key stamp); `render_episode` is
+  the two. The cascade runs at PLAN time, over the stamps and the earlier episodes
+  (`planner.episode_cascades`), and the compose EMITS its product (`driver_pipeline._render_episodes`).
+- `render_carrier_frame.py` — the chord carrier's REGISTER FRAME (`register_frame`, its
+  `interpolated_centre` and `BAND_REACH_SEMITONES`) and its ROLE (`carrier_is_leader`: which part
+  carries the arpeggio this rep), moved out of `render_certified_arpeggio.py` at M3a.
+- `render_raw_lines.py` — the episode's RAW lines (`episode_raw_lines`: every rep realised to
+  natural-scale MIDI from its seated frame, `rep_base_pos`, with the R016 truncation), the one home
+  `render_finalise.episode_spelled_lines` spells and `pseudo_third` seeds its burst from.
 - `render_grids*.py` — grid construction, extension, resampling, tiling, and the
   pitch-level / degree / register arithmetic underneath. A transposition moves a voice's
   DEGREES only: its pitch levels are relative to the opening degree, so shifting them too

@@ -3,7 +3,7 @@
 An entry CLAIMS whole bars (`EntrySpec.entry_bars`), but its material need not fill exactly those: an entry the one
 before it overhangs is entered late by `start_offset` (#0526), and a delayed entry's follower still owes its whole
 subject past the claimed bars, which `overhang` grants (#0500). This is the statement of that window (A007), read by
-the entry renderer (what it stamps), the checker's span grid (`driver_spans._plan_spans`) and the mix's
+the entry renderer (what it stamps), the checker's span grid (`driver_spans.plan_spans`) and the mix's
 subject-statement exemption (`mix_resolve_timeline.entry_lead_intervals`): a part stating the subject stays un-ducked
 for as long as it states it, the stretto's answer included. (`checker.entry_attest.span_shortfalls` measures the same
 end as a GRANT from the claimed bar, `entry_bars * bar_length + overhang`, the quantity its breach report prints.) It

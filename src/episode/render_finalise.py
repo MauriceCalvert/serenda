@@ -1,7 +1,7 @@
 """The emit / finalisation phase of the episode renderer.
 
-`_degrees_to_notes` realises every repetition result to MIDI `Note` objects
-(natural-scale pitch, grid chromatic spelling, R016 truncation); `_finalise_notes`
+`_degrees_to_notes` realises every repetition result to MIDI `Note` objects -- the raw
+lines (`render_raw_lines`), spelled (`episode_spelled_lines`), emitted; `_finalise_notes`
 then ties suspensions and asserts the R016 end boundary before returning the sorted
 notes. Both were carved out of `render_episode` so the facade entry point stays
 within the M008 statement budget; the bodies are a pure move -- byte-identical to
@@ -22,14 +22,9 @@ from common.domain import (
     Scoring,
 )
 from episode import pseudo_third
-from episode.render_grids import _pl_to_midi
-from episode.render_types import RepetitionResult
+from episode.render_raw_lines import episode_raw_lines
+from episode.render_types import RawEpisodeNote, RepetitionResult
 from theory.grid_harmony import spell_lines
-from theory.harmony import (
-    MAJOR_SCALE_ST,
-    MINOR_SCALE_ST,
-    parse_key,
-)
 
 
 def hold_pedals(
@@ -110,6 +105,31 @@ def _assert_no_episode_crossing(
     )
 
 
+def episode_spelled_lines(
+    *,
+    raw: dict[int, list[RawEpisodeNote]],
+    metre: tuple[int, int],
+    scoring: Scoring,
+    grid: HarmonicGrid,
+) -> dict[int, list[Note]]:
+    """The raw lines (`render_raw_lines.episode_raw_lines`) as SPELLED pre-tie notes, keyed exactly as *raw*
+    (voice, then the raw line's index): the emit gate on the natural surface (`_assert_no_episode_crossing`),
+    then the grid's chromatic spelling of every voice line in ONE joint `spell_lines` call (the OD-1/B2 raise
+    component of L025)."""
+    _assert_no_episode_crossing(
+        ordered=[(voice, [(n.onset, n.duration, n.degree, n.midi) for n in items]) for voice, items in raw.items()],
+        metre=metre, scoring=scoring)
+    spelled_lines: list[list[int]] = spell_lines(
+        lines=[([n.midi for n in items], [n.onset for n in items]) for items in raw.values()],
+        grid=grid,
+    )
+    return {
+        voice: [Note(pitch=pitch, onset=n.onset, duration=n.duration, voice=voice, degree=n.degree)
+                for n, pitch in zip(items, spelled)]
+        for (voice, items), spelled in zip(raw.items(), spelled_lines)
+    }
+
+
 def _degrees_to_notes(
     results: list[RepetitionResult],
     spec: EpisodeSpec,
@@ -120,81 +140,15 @@ def _degrees_to_notes(
     scoring: Scoring,
     metre: tuple[int, int],
 ) -> list[Note]:
-    """Convert all repetition results to Note objects with MIDI pitches.
-
-    Pitch realisation: natural-scale MIDI from (pl, anchor) in the
-    key's OWN mode (#0013), then the grid's chromatic spelling per
-    voice line (spell_line -- the OD-1/B2 raise component of L025).
-    R016 truncation: notes extending beyond episode_end are
-    truncated; notes starting at or after it dropped.
-
-    The stored opening octave IS the line's register frame (#0111 Stage 2.3):
-    the per-rep capability-first register authority (`seat_voice`) already seated
-    each line inside its voice's compass and recorded the seated octave -- the free
-    tail stores its repetition's own, never re-seated (#0472) -- so
-    realisation reads `base_pos = open_oct*7 + (open_deg-1)` directly -- the old
-    emit-time whole-octave seat (`_anchor_pos_in_compass`, #0079/#0110) is gone
-    (it could only translate, never reshape a span wider than a narrow consort
-    compass). `scoring` is retained for the Phase-2 spelling seam (currently
-    unused here)."""
-    root_pc, key_mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if key_mode == "major" else MINOR_SCALE_ST
-
-    raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
-
-    # The skeleton's two lines ride the episode's PLANNED pair (`spec.lead_voice`,
-    # `spec.follower_voice`); a rep's follower is the other member of it
-    # (`EpisodeSpec.pair_other`, the exchange swapping the two), not a re-spelled
-    # `1 - leader` (#0156; nvoice_parts.md S10.6 item 122).
-    for rep_idx, rep in enumerate(results):
-        leader_v: int = leader_voices[rep_idx]
-        follower_v: int = spec.pair_other(leader_v)
-
-        lines: list[tuple[int, tuple[tuple[Fraction, Fraction], ...],
-                          tuple[int, ...], int, int]] = [
-            (leader_v, rep.upper_grid, rep.upper_pitch_levels,
-             rep.upper_opening_degree, rep.upper_opening_octave),
-            (follower_v, rep.lower_grid, rep.lower_pitch_levels,
-             rep.lower_opening_degree, rep.lower_opening_octave),
-        ]
-        for voice, grid_positions, pls, open_deg, open_oct in lines:
-            # The seated anchor (#0111 Stage 2.3): read it; do not re-seat.
-            base_pos: int = open_oct * 7 + (open_deg - 1)
-            for i, (onset, dur) in enumerate(grid_positions):
-                if onset >= episode_end:
-                    break
-                deg, _oct, midi = _pl_to_midi(
-                    pl=pls[i], base_pos=base_pos,
-                    root_pc=root_pc, scale=scale,
-                )
-                actual_dur: Fraction = min(dur, episode_end - onset)
-                if actual_dur <= Fraction(0):
-                    continue
-                raw.setdefault(voice, []).append((onset, actual_dur, deg, midi))
-
-    notes: list[Note] = []
-    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = (
-        sorted(raw.items())
-    )
-    for _voice, items in ordered:
-        items.sort(key=lambda t: t[0])
-
-    _assert_no_episode_crossing(ordered=ordered, metre=metre, scoring=scoring)
-
-    spelled_lines: list[list[int]] = spell_lines(
-        lines=[
-            ([m for _o, _d, _g, m in items], [o for o, _d, _g, _m in items])
-            for _voice, items in ordered
-        ],
-        grid=harmonic_grid,
-    )
-    for (voice, items), spelled in zip(ordered, spelled_lines):
-        for (onset, dur, deg, _nat), pitch in zip(items, spelled):
-            notes.append(Note(
-                pitch=pitch, onset=onset, duration=dur,
-                voice=voice, degree=deg,
-            ))
-
+    """Convert all repetition results to Note objects with MIDI pitches: the raw lines
+    (`render_raw_lines.episode_raw_lines`: natural-scale MIDI in the key's own mode, #0013, from each rep's
+    seated frame, #0111 Stage 2.3, with the R016 truncation), spelled (`episode_spelled_lines`), then emitted
+    sorted by (onset, voice). `scoring` scopes the emit gate."""
+    spelled: dict[int, list[Note]] = episode_spelled_lines(
+        raw=episode_raw_lines(results=results, spec=spec, key=key, episode_end=episode_end,
+                              leader_voices=leader_voices),
+        metre=metre, scoring=scoring, grid=harmonic_grid)
+    notes: list[Note] = [n for line in spelled.values() for n in line]
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes
 

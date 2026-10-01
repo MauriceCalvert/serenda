@@ -2,7 +2,7 @@
 
 An entry claims whole bars; it is entered late by `start_offset` (#0526) and sounds `overhang` past its claimed bars
 (#0500), the end measured from the CLAIMED bar, never the slid start. The window is stated once and read by the
-entry renderer, the checker's span grid and the mix: the second is checked here against `driver_spans._plan_spans`.
+entry renderer, the checker's span grid and the mix: the second is checked here against `driver_spans.plan_spans`.
 REJECT half (E007): a window with no time left to sound in is refused.
 """
 from fractions import Fraction
@@ -12,7 +12,7 @@ import pytest
 from common.domain import EntrySpec, FormalPlan
 from common.entry_window import entry_window
 from common.testing.dto_builders import a_plan
-from driver_spans import _plan_spans
+from driver_spans import plan_spans
 
 _HALF_BAR: Fraction = Fraction(1, 2)   # a 2/4 bar, so claimed bars and whole notes differ
 
@@ -67,7 +67,7 @@ def check_the_checker_entry_span_is_the_entry_window() -> None:
     slid: EntrySpec = _entry(5, 2, start_offset=Fraction(1, 2), overhang=Fraction(1, 2))
     plain: EntrySpec = _entry(1, 2)
     plan: FormalPlan = _plan([slid, plain, overhanging])
-    by_name = {s.name: s for s in _plan_spans(plan)}
+    by_name = {s.name: s for s in plan_spans(plan)}
     assert set(by_name) == {"entry@1", "entry@3", "entry@5"}, sorted(by_name)
     for e in (plain, overhanging, slid):
         span = by_name[f"entry@{e.bar}"]

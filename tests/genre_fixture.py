@@ -65,7 +65,7 @@ def a_composable_genre() -> str:
     return genres[0]
 
 
-# The one Form whose piece is a SINGLE span: `driver_spans._plan_spans` emits exactly one,
+# The one Form whose piece is a SINGLE span: `driver_spans.plan_spans` emits exactly one,
 # `[bar 1, body_bars)`, for a crossing-exempt canon, because the canon's images must stay
 # invertible across the whole body. A piece with one span has no interior boundary, so nothing
 # derives a boundary rehearsal mark from it (annotation.build_running.build_marks_spans).

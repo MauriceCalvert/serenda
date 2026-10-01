@@ -415,7 +415,7 @@ class ImitativeModel(CompositionModel):
         )
 
         # The exposition's entry spans start where the plan's span grid starts them (the entry's
-        # window, common.entry_window, as driver_spans._plan_spans reads it), and the exordium ties no
+        # window, common.entry_window, as driver_spans.plan_spans reads it), and the exordium ties no
         # note across one (R016).
         exordium_notes: list[Note] = render_exordium(
             pair=pair, brief=brief, exposition_end=exposition_end,

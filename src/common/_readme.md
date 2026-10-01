@@ -163,7 +163,7 @@ direction the layering law enforces.
 - `entry_window.py` — an imitative entry's SOUNDING window (docs/Tier3_Design/nvoice_parts.md S10.6 item 165, the
   parts core's WS2): its claimed bars, entered late by `start_offset` (#0526) and reaching `overhang` past them
   (#0500), the end measured from the claimed bar. The statement (A007) the entry renderer stamps into, the
-  checker's span grid (`driver_spans._plan_spans`) judges against and the mix's subject-statement exemption
+  checker's span grid (`driver_spans.plan_spans`) judges against and the mix's subject-statement exemption
   (`mix_resolve_timeline.entry_lead_intervals`) spans, so it sits in `common/` (A009: the mix may import neither
   the renderer nor the driver). `checker.entry_attest.span_shortfalls` measures the same end as a grant from the
   claimed bar, the quantity its report prints.

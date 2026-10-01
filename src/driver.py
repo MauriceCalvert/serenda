@@ -47,6 +47,7 @@ from exordium.exordium_writer import (
 from planner import formal_planner
 from planner.cadence_final_draw import appended_close_bars
 from planner.register_driver_step import attach_register_plan
+from planner.episode_lines import plan_episode_lines
 from planner.spun_lines import plan_spun_lines
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
@@ -61,10 +62,10 @@ from driver_scoring import (
     scoring_from_formation,
 )
 from driver_spans import (
-    _first_vertical_within,
-    _last_vertical_before,
+    first_vertical_within,
+    last_vertical_before,
     _phrase_bounds,
-    _plan_spans,
+    plan_spans,
 )
 from driver_reprise import _expand_reprise_articulation, _expand_reprises
 from driver_sidecar import (
@@ -82,6 +83,7 @@ from driver_pipeline import (
     _render_cadences,
     _render_episodes,
     _start_tracer,
+    stamp_notes,
 )
 from driver_resolve import _resolve_scoring
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
@@ -128,9 +130,8 @@ def _render_body_stages(
         # only the cadence stage runs on the woven path (no adaptive episode render).
         _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
         return (), played, plan
-    all_notes.extend(model.render_body(
-        brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bl, tracer=tracer))
-    _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
+    all_notes.extend(stamp_notes(
+        plan=plan, brief=brief, pair=pair, scoring=scoring, model=model, bar_length=bl, tracer=tracer))
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, pair=pair, scoring=scoring, bl=bl,
         all_notes=all_notes, tracer=tracer)
@@ -341,9 +342,13 @@ def compose(
     # Fill 2 (figure_memory.md S3.5, S4.1): every spun span's principal planned into the line-plan door, right after
     # the register plan -- the identity on a plan with no spun span.
     plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
+    # The imitative episodes realised at PLAN time (M3a, output/nvoice_parts/m3/design.md S3.2): every episode of a
+    # block-path plan over the stamps and the earlier episodes, stored as the plan's doors the body render emits;
+    # the identity on a woven plan and on a plan with no episode.
+    plan = plan_episode_lines(plan=plan, scoring=scoring, brief=brief, pair=pair, model=model, tracer=tracer)
 
     all_notes: list[Note] = []
-    spans: list[PieceSpan] = _plan_spans(plan=plan)
+    spans: list[PieceSpan] = plan_spans(plan=plan)
 
     # Render the body (weave_realizer_wiring S4.4): the woven 3-voice sinfonia lays its whole
     # surface at once; every other genre keeps the block realizer + shared cadences + adaptive

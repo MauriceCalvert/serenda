@@ -20,7 +20,7 @@ note"* -- and left "whether it recurs across the duetto pool" unmeasured. It doe
 
 The split is not about which episodes each realiser gets: the CERTIFIED ARPEGGIO is the only
 rep-0 realiser that reads the episode's arrival register at all
-(`render_certified_arpeggio._register_frame`). The certified exchange seats at
+(`render_carrier_frame.register_frame`). The certified exchange seats at
 `EpisodeSpec.opening_octave` and the transform reps at their own planner octaves -- both
 predecessor-blind, which `register_authority.md` S1.2 names as the duetto-crash mechanism -- and
 both leap.

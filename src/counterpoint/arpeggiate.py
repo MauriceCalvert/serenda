@@ -18,7 +18,7 @@ stepwise-diminution sibling is `counterpoint.diminish`; the two share `_draw_fil
 
 REGISTER MODEL (bar23_register, 2026-09-02). Pitch level 0 is the carrying voice's REGISTER FRAME
 for the rep -- the (octave, degree) the caller derives from where the voice arrives and where it
-must depart (`render_certified_arpeggio._register_frame`) -- and the band is the seven pitch levels
+must depart (`render_carrier_frame.register_frame`) -- and the band is the seven pitch levels
 [-3, +3] around it, one per scale degree. The CARRIER voices each chord member at a pitch level
 within the band's reach (the band plus one step), choosing the figure's levels by the smallest
 leaps -- from the voice's previous close into the figure and between its members -- with every
@@ -273,7 +273,7 @@ def arpeggio_dovetail_candidates(
     BWV 779 model): the CARRIER voice arpeggiates the moving grid chord (states each half-bar's
     root+third+fifth) while the SUPPORT voice fills the other seat. *lead_frame* / *foll_frame* are
     the two voices' register frames (the (octave, degree) at pitch level 0 -- each voice's seam-
-    interpolated register for this rep, `render_certified_arpeggio._register_frame`);
+    interpolated register for this rep, `render_carrier_frame.register_frame`);
     *arpeggiate_leader* fixes which physical voice carries this
     bar (the per-bar role EXCHANGE, from bar parity, not the objective); *rep_index* rotates the
     arpeggio shape per repetition, so consecutive reps over the SAME chord differ (no carrier

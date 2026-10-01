@@ -12,7 +12,7 @@ Three windows per episode-voice, all held against the same notes:
   * BAND -- `EpisodeSpec.register`, what the plan claims today (`episode_planner_register.
     _compute_register`, an arc interpolation over the tension curve). The control: it must
     reproduce the known 21%.
-  * GLIDE HULL -- the convex hull of the centres `render_certified_arpeggio._interpolated_centre`
+  * GLIDE HULL -- the convex hull of the centres `render_carrier_frame.interpolated_centre`
     can take over the episode, computed from the plan alone: the voice's planned arrival pitch and
     its planned departure pitch, each held inside the compass by the band's reach. The
     interpolation is monotone in the rep's position, so its image is exactly the closed interval
@@ -35,25 +35,25 @@ cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from common.domain import EpisodeSpec, Note, Scoring
 from driver import ComposeResult, compose
-from driver_spans import (_plan_spans, planned_pitches_before, planned_pitches_within,
+from driver_spans import (plan_spans, planned_pitches_before, planned_pitches_within,
                           planned_stamp_pitches)
-from episode.render_certified_arpeggio import _BAND_REACH_SEMITONES
+from episode.render_carrier_frame import BAND_REACH_SEMITONES
 from planner.episode_band_seats import episode_bands
 
 _REACHES: tuple[int, ...] = tuple(range(0, 15))
 
 
 def _held(*, pitch: int, compass: tuple[int, int]) -> int:
-    """*pitch* held inside *compass* by the band's reach -- `_interpolated_centre`'s own hold."""
+    """*pitch* held inside *compass* by the band's reach -- `interpolated_centre`'s own hold."""
     lo, hi = compass
-    return min(max(pitch, lo + _BAND_REACH_SEMITONES), hi - _BAND_REACH_SEMITONES)
+    return min(max(pitch, lo + BAND_REACH_SEMITONES), hi - BAND_REACH_SEMITONES)
 
 
 def _glide_hull(*, arrival: int | None, departure: int | None,
                 compass: tuple[int, int]) -> tuple[int, int] | None:
     """The interval every rep's band centre lies in, or None when the voice touches neither seam.
 
-    `_interpolated_centre` reads *arrival* to *departure* by the rep's position and holds the
+    `interpolated_centre` reads *arrival* to *departure* by the rep's position and holds the
     result in the compass; a voice absent from one seam holds the other end. Interpolation is
     monotone and the hold is monotone, so the image is the interval between the held endpoints."""
     if arrival is None and departure is None:
@@ -78,7 +78,7 @@ def _outside(*, pitches: list[int], window: tuple[int, int]) -> float:
 
 def _seams(*, ep: EpisodeSpec, stamped, spans,
            bl: Fraction) -> tuple[dict[int, int], dict[int, int], Fraction, Fraction]:
-    """(arrival, departure, ep_start, ep_end) for one episode -- `_render_episodes`' own rule."""
+    """(arrival, departure, ep_start, ep_end) for one episode -- `driver_pipeline.episode_seam_inputs`' own rule."""
     ep_start: Fraction = (ep.start_bar - 1) * bl + ep.start_offset
     ep_end: Fraction = (ep.start_bar - 1) * bl + ep.bars * bl
     nxt = next((s for s in spans
@@ -94,7 +94,7 @@ def _rows(*, genre: str, key: str, seed: int) -> list[dict]:
                                     output_dir=None, trace=False, humanise_profile=None)
     scoring: Scoring = result.scoring
     bl: Fraction = result.plan.bar_length
-    spans = _plan_spans(result.plan)
+    spans = plan_spans(result.plan)
     stamped = planned_stamp_pitches(plan=result.plan, pair=result.pair, brief=result.brief,
                                     scoring=scoring)
     out: list[dict] = []

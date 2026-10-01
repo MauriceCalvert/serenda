@@ -1,4 +1,4 @@
-"""nvoice_plan_read -- ONE plan, built by HEAD's own chain and stopped before the render; and the contract
+"""nvoice_plan_read -- ONE plan, built by HEAD's own chain and stopped before the compose's render; and the contract
 every S0 N=2 census item reads it through.
 
 prelude_voices.md sec 10 S0's N=2 census measures PLAN data with "HEAD production functions ... no render, no
@@ -7,8 +7,10 @@ MIRRORS compose's plan prefix, every call that BUILDS something (driver.py `comp
 `attach_register_plan`; its `_write_brief` and `trace_plan` write nothing without an output or a live tracer):
 resolve the brief, the tension curve, the scoring, the model, draw the pair (`_draw_pair`, which names the
 subject in the trace exactly as compose does), clear `schedule_bars` (no `--bars`), plan, attach the register
-plan, plan the principal's line (`plan_spun_lines`, stage `lines`, as compose plans it -- figure_memory.md S3.5) --
-and stop. It never calls `_start_tracer`, which resets the PROCESS-GLOBAL tracer: the chain is traced
+plan, plan the principal's line (`plan_spun_lines`, stage `lines`, as compose plans it -- figure_memory.md S3.5), realise
+the imitative episodes at plan time (`plan_episode_lines`, stage `episode_lines`, M3a: on a block-path imitative plan
+it RENDERS the stamps and every episode, so a body or episode refusal is now a refusal of this stage) -- and stop
+before the compose's own render. It never calls `_start_tracer`, which resets the PROCESS-GLOBAL tracer: the chain is traced
 into a `Recorder` instead, which keeps the `trace_register` lines (the ladder's rungs, the R4 entry count) and
 the `trace_decision` lines (the break plan, the key journey). The mirror is proved by one confirming compose per
 genre comparing the plans, not by a test (build plan sec 4 step 2), because a test must never compose: run it
@@ -47,13 +49,14 @@ from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
 from nvoice_code_state import REPO
 from planner import formal_planner
 from planner.register_driver_step import attach_register_plan
+from planner.episode_lines import plan_episode_lines
 from planner.spun_lines import plan_spun_lines
 from tracer import NullTracer
 
 # The stage a refusal is raised in, in chain order. The register FRAME is drawn in "plan" since S1.0 C8
 # (`formal_planner.plan`, before the spans); "register" is the script, its ledger, gate and ladder; "lines" is the
 # line plan's fill 2 (`plan_spun_lines`, figure_memory.md S3.5; fill 1 runs inside "plan").
-STAGES = ("resolve", "pair", "plan", "register", "lines")
+STAGES = ("resolve", "pair", "plan", "register", "lines", "episode_lines")
 DONE = "done"                                      # stage_reached when the whole chain built
 TRACE_REGISTER, TRACE_DECISION = "register", "decision"
 ENGINE_ROOT = "src"                                # where an engine refusal (L030) is raised
@@ -158,7 +161,9 @@ def _chain(*, brief_dict: Mapping[str, object], tracer: Recorder, built: dict[st
     built["plan"] = plan = attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
                                                 final_request=model.final_cadence_request(brief=brief, scoring=scoring))
     built["stage"] = STAGES[4]
-    built["plan"] = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
+    built["plan"] = plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
+    built["stage"] = STAGES[5]
+    built["plan"] = plan_episode_lines(plan=plan, scoring=scoring, brief=brief, pair=pair, model=model, tracer=tracer)
     built["stage"] = DONE
 
 

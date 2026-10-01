@@ -2,12 +2,14 @@
 
 Split out of ``driver`` (M008 size): the ordered stages ``compose`` runs between
 resolving the brief and writing outputs -- tracer start (scoring resolution is
-``driver_resolve``'s), the subject draw (named in the trace), the cadence + episode stamp renders, and the
-fault/score gate. Each stage is a verbatim
-lift of the corresponding ``compose`` block; the caller keeps the exact stage order
-and evaluation. ``driver`` imports these; they are internal (not re-exported).
+``driver_resolve``'s), the subject draw (named in the trace), the stamps' sound
+(``stamp_notes``), each episode's seam inputs (``episode_seam_inputs``), the episode
+EMITTER (the episodes are realised at plan time, M3a), and the fault/score gate. Each
+stage is a verbatim lift of the corresponding ``compose`` block; the caller keeps the exact
+stage order and evaluation. ``driver`` imports these; they are internal (not re-exported).
 """
 import logging
+from dataclasses import dataclass
 from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
@@ -21,14 +23,17 @@ from checker.piece_checker import (
 )
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
+    CadenceSpec,
+    EpisodeSpec,
     GeneratedSubjectPair,
     Note,
     ResolvedBrief,
     Scoring,
     FormalPlan,
 )
+from common.domain_episode_line import EpisodeSeams
 from composition_model.base import CompositionModel
-from episode.episode_renderer import render_episode
+from counterpoint.entry_seam_law import StampOpening
 from planner.register_trace import trace_realized_register
 from scorer.evaluation_scorer import PieceScores, score_piece
 from subject_provenance import describe_subject
@@ -36,8 +41,8 @@ from tracer import Tracer, reset_tracer, set_trace_enabled
 from pathlib import Path
 
 from driver_spans import (
-    _first_vertical_within,
-    _last_vertical_before,
+    first_vertical_within,
+    last_vertical_before,
     planned_pitches_before,
     planned_pitches_within,
     planned_stamp_pitches,
@@ -104,6 +109,18 @@ def _draw_pair(
     return pair
 
 
+def cadence_notes(*, spec: CadenceSpec, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> list[Note]:
+    """One cadence stamp's notes: the ONE home of a cadence's sound (the block path's `stamp_notes` and the woven
+    path's `_render_cadences` both read it)."""
+    return render_cadence(
+        spec=spec,
+        metre=brief.metre,
+        templates_path=CADENCE_TEMPLATES_PATH,
+        harmonic_grid=plan.harmonic_grid,
+        scoring=scoring,
+    )
+
+
 def _render_cadences(
     *,
     plan: FormalPlan,
@@ -116,15 +133,74 @@ def _render_cadences(
     contract (#0008, OD-E) can hand each episode the adjacent stamps' verticals.
     Extends `all_notes` in place, exactly as the inline loop did."""
     for c in plan.cadences:
-        cadence_notes: list[Note] = render_cadence(
-            spec=c,
-            metre=brief.metre,
-            templates_path=CADENCE_TEMPLATES_PATH,
-            harmonic_grid=plan.harmonic_grid,
-            scoring=scoring,
-        )
-        all_notes.extend(cadence_notes)
-        tracer.trace_render_span(spec=c, notes=cadence_notes, plan=plan)
+        notes: list[Note] = cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring)
+        all_notes.extend(notes)
+        tracer.trace_render_span(spec=c, notes=notes, plan=plan)
+
+
+def stamp_notes(
+    *, plan: FormalPlan, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring,
+    model: CompositionModel, bar_length: Fraction, tracer: object,
+) -> list[Note]:
+    """The STAMPS' sound on the block path: the model's body (for the imitative model the exordium and every
+    development entry), then each cadence, each traced as rendered. The ONE statement of what the stamps sound
+    (L017), read by the compose's block path with its own tracer and by the plan-time episode stage
+    (`planner.episode_cascades`) under a recording (M3a, output/nvoice_parts/m3/design.md S3.3)."""
+    notes: list[Note] = list(model.render_body(
+        brief=brief, plan=plan, pair=pair, scoring=scoring, bar_length=bar_length, tracer=tracer))
+    _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=notes, tracer=tracer)
+    return notes
+
+
+@dataclass(frozen=True)
+class SeamInputs:
+    """What one episode reads of its neighbours, as the cascade takes it (`cascade_episode`'s keywords), with its
+    window. `record()` is the door's plain-data copy (`common.domain_episode_line.EpisodeSeams`)."""
+    onset: Fraction
+    end: Fraction
+    prev_seam: dict[int, int] | None
+    next_seam: dict[int, int] | None
+    arrival: dict[int, int]
+    departure: dict[int, int]
+    entry_seam: dict[int, StampOpening]
+
+    def record(self) -> EpisodeSeams:
+        return EpisodeSeams(
+            prev_seam=None if self.prev_seam is None else tuple(self.prev_seam.items()),
+            next_seam=None if self.next_seam is None else tuple(self.next_seam.items()),
+            arrival=tuple(self.arrival.items()), departure=tuple(self.departure.items()),
+            entry_seam=tuple((v, o.first, o.second, o.key) for v, o in self.entry_seam.items()))
+
+
+def episode_seam_inputs(
+    *, notes: list[Note], spans: list[PieceSpan], stamped: tuple[tuple[int, Fraction, int], ...], ep: EpisodeSpec,
+    bar_length: Fraction,
+) -> SeamInputs:
+    """Episode *ep*'s seam inputs over the sounding *notes* (the stamps plus every EARLIER episode): the planned
+    pair's last common vertical before it and first in the next stamp (#0008; S72), each voice's own PLANNED pitch
+    either side (#0518, from *stamped*), and each voice's opening in the next stamp (fingerprints W1 S4.7c). The ONE
+    home of these reads: the plan-time stage computes them over the stamps and the earlier doors, and the emitter's
+    tripwire recomputes them over the sounding surface (M3a S3.3)."""
+    # Entered at its bar plus a preceding delayed entry's overhang (#0500); its END is the
+    # bar boundary regardless, so `s.start == ep_end` still finds the next stamp.
+    ep_start: Fraction = (ep.start_bar - 1) * bar_length + ep.start_offset
+    ep_end: Fraction = (ep.start_bar - 1) * bar_length + ep.bars * bar_length
+    next_stamp: PieceSpan | None = next(
+        (s for s in spans if s.start == ep_end and not s.name.startswith("episode")), None)
+    return SeamInputs(
+        onset=ep_start, end=ep_end,
+        prev_seam=last_vertical_before(
+            notes=notes, boundary=ep_start, lead=ep.lead_voice, follower=ep.follower_voice),
+        next_seam=(
+            first_vertical_within(notes=notes, start=next_stamp.start, end=next_stamp.end,
+                                  lead=ep.lead_voice, follower=ep.follower_voice)
+            if next_stamp is not None else None),
+        # Each voice's own boundary pitch (bar23_register): taken from the adjacent stamps' PLANNED lines (#0518).
+        arrival=planned_pitches_before(stamped, ep_start),
+        departure=(planned_pitches_within(stamped, next_stamp.start, next_stamp.end)
+                   if next_stamp is not None else {}),
+        entry_seam=(stamp_openings(notes, next_stamp.start, next_stamp.end) if next_stamp is not None else {}),
+    )
 
 
 def _render_episodes(
@@ -138,16 +214,12 @@ def _render_episodes(
     all_notes: list[Note],
     tracer: object,
 ) -> tuple[tuple[Fraction, Fraction], ...]:
-    """Render episodes in TIME order -- the only adaptive renderer, so by the
-    time an episode renders, everything before it (stamps plus earlier episodes)
-    is real sounded music. Each receives the previous music's closing vertical
-    and, when the next span is a stamp, that stamp's opening vertical
-    (render-ahead). Extends `all_notes` in place, exactly as the inline loop did.
-
-    The D013 seam VERTICALS are read from that sounded music; each voice's own band
-    ENDPOINTS are not (#0518). Those come from `planned_stamp_pitches` -- what the plan's
-    entry and cadence stamps state -- so the carrier's register is authored rather than
-    read back, and so a cadence-adjacent episode has a departure at all.
+    """EMIT the episodes the plan realised (`FormalPlan.episode_lines`, written at plan time by
+    `planner.episode_lines`, M3a), in TIME order, where today's render order put them: each door's trace lines,
+    its notes into `all_notes`, its rendered span. By then everything before an episode -- the stamps and the
+    earlier episodes -- is in `all_notes`, so the TRIPWIRE (L030) recomputes the door's seam inputs over that
+    sounding surface and asserts them equal to what the plan-time stage read: a body that came to read something
+    the stage writes would desynchronise the two, and the compose refuses rather than emit a mismatch.
 
     Returns the directed FREE-TAIL spans [tail_onset, episode_end) of every episode
     that renders one (finding 0314): the gate makes the chordal third omissible over
@@ -155,57 +227,26 @@ def _render_episodes(
     stating it -- mirroring the retrieved-cadence span exemption."""
     if not plan.episodes:
         return ()  # a figuration genre states no episode, and so asks the plan for no seam
+    assert len(plan.episode_lines) == len(plan.episodes), (
+        f"the plan carries {len(plan.episodes)} episodes and {len(plan.episode_lines)} realised episode doors: a "
+        f"compose path skipped the plan-time stage (planner.episode_lines.plan_episode_lines); it never renders a "
+        f"piece without its episodes")
     free_tail_spans: list[tuple[Fraction, Fraction]] = []
     stamped: tuple[tuple[int, Fraction, int], ...] = planned_stamp_pitches(
         plan=plan, pair=pair, brief=brief, scoring=scoring)
-    for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
-        # Entered at its bar plus a preceding delayed entry's overhang (#0500); its END is the
-        # bar boundary regardless, so `s.start == ep_end` still finds the next stamp.
-        ep_start: Fraction = (ep.start_bar - 1) * bl + ep.start_offset
-        ep_end: Fraction = (ep.start_bar - 1) * bl + ep.bars * bl
-        next_stamp: PieceSpan | None = next(
-            (
-                s for s in spans
-                if s.start == ep_end and not s.name.startswith("episode")
-            ),
-            None,
-        )
-        episode_notes: list[Note] = render_episode(
-            spec=ep,
-            scoring=scoring,
-            bar_length=bl,
-            metre=brief.metre,
-            harmonic_grid=plan.harmonic_grid,
-            # The seam verticals are anchored on the episode's PLANNED pair (#0008; S72).
-            prev_seam=_last_vertical_before(
-                notes=all_notes, boundary=ep_start, lead=ep.lead_voice, follower=ep.follower_voice,
-            ),
-            next_seam=(
-                _first_vertical_within(
-                    notes=all_notes, start=next_stamp.start, end=next_stamp.end,
-                    lead=ep.lead_voice, follower=ep.follower_voice,
-                )
-                if next_stamp is not None else None
-            ),
-            # Each voice's own boundary pitch (bar23_register): the register the voice arrives
-            # with and the one it must reach, the episode carrier's band endpoints -- taken from
-            # the adjacent stamps' PLANNED lines, never from the notes rendered so far (#0518).
-            arrival=planned_pitches_before(stamped, ep_start),
-            departure=(
-                planned_pitches_within(stamped, next_stamp.start, next_stamp.end)
-                if next_stamp is not None else {}
-            ),
-            # Each voice's first two sounded pitches in the next stamp and their key: the arrival
-            # side of the entry-seam law (fingerprints W1 S4.7c), read like the seam verticals.
-            entry_seam=(
-                stamp_openings(all_notes, next_stamp.start, next_stamp.end)
-                if next_stamp is not None else {}
-            ),
-            tracer=tracer,
-            tail_span_out=free_tail_spans,
-        )
-        all_notes.extend(episode_notes)
-        tracer.trace_render_span(spec=ep, notes=episode_notes, plan=plan)
+    for ep, door in zip(sorted(plan.episodes, key=lambda e: e.start_bar), plan.episode_lines):
+        sounding: EpisodeSeams = episode_seam_inputs(
+            notes=all_notes, spans=spans, stamped=stamped, ep=ep, bar_length=bl).record()
+        assert door.start_bar == ep.start_bar and sounding == door.seams, (
+            f"episode at bar {ep.start_bar}: the seams it was realised against at plan time ({door.seams}) are not "
+            f"the ones the sounding surface states ({sounding}) -- the stamps or an earlier episode changed after "
+            f"the plan-time stage read them (L030)")
+        for line in door.trace:
+            tracer.trace_decision(line)
+        all_notes.extend(door.notes)
+        tracer.trace_render_span(spec=ep, notes=list(door.notes), plan=plan)
+        if door.tail_span is not None:
+            free_tail_spans.append(door.tail_span)
     return tuple(free_tail_spans)
 
 

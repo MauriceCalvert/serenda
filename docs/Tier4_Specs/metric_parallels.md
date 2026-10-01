@@ -382,7 +382,8 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
 - The planner's own design justifies the reach: every non-exempt warning steers. The draft's ratio
   argument ("21 vs 4.5") is withdrawn.
 - Excluding the kind from the planner would need a planner edit, which this lane may not make.
-- **Provenance:** no listener named an invention instance, so **E011 binds this reach**. It is
+- **Provenance:** no listener named an invention instance, so **E011 binds this reach** (superseded for the
+  imitative seats by his 2026-09-28 ruling, §4 question 5: E011 does not bind there). It is
   measured, recorded, and gated by Bob. If it moves under 2% of notes, it goes to the operator as
   "E011 would revert; the lane cannot without a planner edit" (§4, decision 7).
 
@@ -459,7 +460,8 @@ log, and goes on his list.
 
    *Delegated under `/goal`, 2026-09-25.*
 7. **The I/X reach is kept**, because excluding it would need a planner edit this lane may not
-   make. E011 binds it. If it moves under 2% of notes, it is recorded as "E011 would revert", and
+   make. E011 binds it (superseded by his 2026-09-28 ruling, §4 question 5). If it moves under 2% of notes, it
+   is recorded as "E011 would revert", and
    the operator decides. Not landing the kind at all would leave the seat pricing a class the
    checker does not report, against D010 ("guards detect, generators prevent").
    *Delegated under `/goal`, 2026-09-25.*
@@ -551,7 +553,9 @@ and no finding is filed without asking the operator.
 5. **Whether the imitative seats, or the subject and episode solvers, should price the class.** The
    inventions write it in 11 of 15 works (§1.2). This is the operator's question. [2026-09-28, RULED
    **YES**, against the recommendation: the invention, subject and episode seats price the class too. E011
-   does not bind (his ruling). **It has no design yet and no owner**; the N-voice parts build
+   does not bind (his ruling). **Its owner is the N-voice parts lane's M3** (`nvoice_parts.md` S10.2,
+   `output/nvoice_parts/m3/design.md`: M3.0 and M3a landed, the episode seat M3b's, the library M3c's); the
+   N-voice parts build
    (`nvoice_parts.md`) names its owner in its staged plan, since those seats are converted there.]
 6. **T3's census is not extended.** No ceiling is read for this kind.
 

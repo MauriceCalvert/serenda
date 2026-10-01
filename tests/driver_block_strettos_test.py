@@ -45,8 +45,8 @@ def _entry(bar: int, treatment: str, lead: int, companion: int) -> EntrySpec:
 
 
 def _block_stages(monkeypatch: pytest.MonkeyPatch, plan: FormalPlan) -> FormalPlan:
-    """Run the block branch over *plan* with the cadence and episode stages stubbed; return the plan it hands on."""
-    monkeypatch.setattr(driver, "_render_cadences", lambda **_kw: None)
+    """Run the block branch over *plan* with the stamp and episode stages stubbed; return the plan it hands on."""
+    monkeypatch.setattr(driver, "stamp_notes", lambda **_kw: [])
     monkeypatch.setattr(driver, "_render_episodes", lambda **_kw: _FREE_TAIL)
     free_tail, played, out = driver._render_body_stages(
         brief=_Brief(), plan=plan, pair=None, scoring=None, model=_BlockModel(), bl=Fraction(1),

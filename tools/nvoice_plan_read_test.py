@@ -140,13 +140,15 @@ def check_an_unknown_genre_propagates_rather_than_counting() -> None:
         npr.plan_read("no_such_genre", 1, None)
 
 
-def _past_the_register(monkeypatch: pytest.MonkeyPatch, lines: object) -> None:
+def _past_the_register(monkeypatch: pytest.MonkeyPatch, lines: object, episodes: object = None) -> None:
     """The chain's builders past `resolve` replaced by stand-ins (no plan is built): the pair, the plan and the
-    register plan are tokens, and *lines* stands for `plan_spun_lines`."""
+    register plan are tokens, *lines* stands for `plan_spun_lines`, and *episodes* for `plan_episode_lines` (by
+    default the identity: the episodes stage hands the lined plan on)."""
     monkeypatch.setattr(npr, "_draw_pair", lambda *, model, brief, tracer: "pair")
     monkeypatch.setattr(npr.formal_planner, "plan", lambda **_kwargs: "planned")
     monkeypatch.setattr(npr, "attach_register_plan", lambda **_kwargs: "registered")
     monkeypatch.setattr(npr, "plan_spun_lines", lines)
+    monkeypatch.setattr(npr, "plan_episode_lines", episodes or (lambda *, plan, **_kwargs: plan))
 
 
 def check_the_lines_stage_plans_the_line_after_the_register_plan(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -161,7 +163,28 @@ def check_the_lines_stage_plans_the_line_after_the_register_plan(monkeypatch: py
     _past_the_register(monkeypatch, lines)
     planned = npr.plan_read(GENRE, SEED, None)
     assert (planned.stage_reached, planned.plan, handed) == (npr.DONE, "lined", ["registered"])
-    assert npr.STAGES[-2:] == ("register", "lines")
+    assert npr.STAGES[-3:] == ("register", "lines", "episode_lines")
+
+
+def check_the_episode_lines_stage_realises_the_episodes_of_the_lined_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """M3a: stage `episode_lines` follows `lines` and hands the lined plan, the pair and the model to
+    `plan_episode_lines`, as compose does; a refusal raised there is recorded at that stage, the lined plan kept."""
+    handed: list[tuple[object, object]] = []
+
+    def episodes(*, plan: object, pair: object, **_kwargs: object) -> str:
+        handed.append((plan, pair))
+        return "realised"
+
+    _past_the_register(monkeypatch, lambda **_kwargs: "lined", episodes)
+    planned = npr.plan_read(GENRE, SEED, None)
+    assert (planned.stage_reached, planned.plan, handed) == (npr.DONE, "realised", [("lined", "pair")])
+
+    def refusing(**_kwargs: object) -> None:
+        parse_key("H")
+
+    _past_the_register(monkeypatch, lambda **_kwargs: "lined", refusing)
+    got = npr.plan_read(GENRE, SEED, None)
+    assert got.refusal is not None and got.refusal.stage == "episode_lines" and got.plan == "lined"
 
 
 def check_a_refusal_at_the_lines_stage_is_recorded_there(monkeypatch: pytest.MonkeyPatch) -> None:

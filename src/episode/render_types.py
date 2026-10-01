@@ -154,3 +154,35 @@ class _RepetitionOutput:
     # breaks a 3x literal_repeat run in a densely-fragmented bar (design S16.1). A
     # joint-solve rep resets it to None, which naturally breaks any run.
     exchange_sig: tuple | None = None
+
+
+@dataclass(frozen=True)
+class EpisodeCascade:
+    """An episode realised up to, never through, its finalisation (M3a, output/nvoice_parts/m3/design.md S3.4):
+    the context every rep and the free tail read, each rep's result in time order (the free tail last), the
+    leader each one resolved to, and the free tail's span [tail onset, episode end), None when the episode
+    renders no tail. `episode_renderer.finalise_episode` reads every field but `tail_span`, which the plan-time
+    stage (`planner.episode_cascades`) reads."""
+    ctx: _EpisodeContext
+    results: tuple[RepetitionResult, ...]
+    leader_voices: tuple[int, ...]
+    tail_span: tuple[Fraction, Fraction] | None
+
+    def __post_init__(self) -> None:
+        assert len(self.results) == len(self.leader_voices), (
+            f"episode at bar {self.ctx.spec.start_bar}: {len(self.results)} results against "
+            f"{len(self.leader_voices)} leaders -- each rep resolves exactly one leader")
+
+
+@dataclass(frozen=True)
+class RawEpisodeNote:
+    """One episode note before spelling: the rep it belongs to, its pitch level `pl` in that rep's frame
+    (`base_pos = open_oct * 7 + (open_deg - 1)`), the natural-scale degree and MIDI the level realises, its
+    onset and its R016-truncated duration. The ONE home of that conversion (`render_raw_lines.episode_raw_lines`)."""
+    onset: Fraction
+    duration: Fraction
+    rep: int
+    pl: int
+    base_pos: int
+    degree: int
+    midi: int

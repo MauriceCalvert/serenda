@@ -24,6 +24,13 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `spun_line_families.py`), then L, an exact solve that departs from G only to cure metric-parallel members
     (`spun_line_solve.py`, judging the sounding surface with `spun_line_spelling.py`'s facts). It refuses a spun
     span with no `root_pin` or no `spun_cell` (#0381's guard).
+  - `episode_lines.py` / `episode_cascades.py` — the imitative EPISODES realised at plan time (M3a,
+    `output/nvoice_parts/m3/design.md` S3), called by `driver.compose` right after `plan_spun_lines` and by the
+    plan mirror's `episode_lines` stage. `episode_cascades` renders the stamps once (`driver_pipeline.stamp_notes`)
+    and runs today's cascade per episode in time order over them and the earlier episodes, every trace into a
+    recording (`tracer_buffer.TraceRecording`), replaying them onto the compose's tracer if anything refuses;
+    `plan_episode_lines` stores one door per episode (`FormalPlan.episode_lines`). It returns a WOVEN plan
+    (`is_woven`) and a plan with no episode unchanged.
   - `spun_line_door.py` — the door's stamp and completeness, stated once for both fills.
   - The LINE KERNEL, part-agnostic (no `FigurationSpec`, no `realizer.spun_*` import; M3 reuses it):
     `line_kernel.py` (the family contract, G and the ordinal), `line_kernel_types.py` (the closed protection set,

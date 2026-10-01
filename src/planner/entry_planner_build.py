@@ -319,7 +319,7 @@ def _search_anchor_grid(
                 )
                 # Two kinds this gate does not answer for, for two different reasons.
                 # voice_crossing: every entry the entry planner builds is a development/peroration
-                # entry, and those are crossing-exempt at the final gate (driver_spans._plan_spans;
+                # entry, and those are crossing-exempt at the final gate (driver_spans.plan_spans;
                 # the entry crossing is idiomatic invertible imitation, not a fault, #0318 / Bob
                 # 2026-08-23).
                 # PIECE_ENDING_SCOPED_KINDS: an entry is a mid-piece FRAGMENT. `final_sonority`

@@ -523,7 +523,7 @@ The window is the entry's claimed bars, entered late by `start_offset` where the
 overhangs this bar (#0526), and reaching `overhang` past them where a delayed entry's follower still
 owes its whole subject (#0500); the end is measured from the CLAIMED bar, never from the slid start.
 It is stated once, `common.entry_window.entry_window`, the window the entry renderer stamps into
-(`entry_renderer.md`) and the checker's span grid judges against (`driver_spans._plan_spans`). Zero
+(`entry_renderer.md`) and the checker's span grid judges against (`driver_spans.plan_spans`). Zero
 offsets give the claimed bars exactly, so off the delayed path nothing changes. A part stating the
 subject therefore stays un-ducked for as long as it states it, a stretto's answer included, on both
 paths (since WS2, 2026-09-30, `nvoice_parts.md` S10.6 item 165, his answer "Whole answer, all
@@ -975,7 +975,7 @@ past the engraving boundary like the rest of the performance layer (design §7).
    the answering part rides at the lead level over the overhang and below it past the window (read
    from the resolver, never a pinned dB). `entry_window` rejects an empty
    window (`start_offset` at or past `entry_bars * bl + overhang`), and the checker's entry span
-   (`driver_spans._plan_spans`) IS `entry_window`; the block-path writer's own rows
+   (`driver_spans.plan_spans`) IS `entry_window`; the block-path writer's own rows
    (`rendered_strettos`, `entry_parts`, the driver's block branch) are `entry_renderer.md`'s.
 8. **Ramp clamp**: a handoff between two spans each shorter than `ramp_whole`
    yields `h_eff = min(dA, dB)/2`; two adjacent handoffs produce no overlapping

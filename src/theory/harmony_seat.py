@@ -130,7 +130,7 @@ def nearest_diatonic_pos(
     """The diatonic position (the `diatonic_pos_to_midi` frame) whose realised pitch lies nearest
     *target_midi*; on a tie (a target exactly between two adjacent scale steps) the LOWER position,
     deterministically. The inverse the arpeggio carrier needs to turn a MIDI register centre into a
-    pitch-level frame (`episode.render_certified_arpeggio._register_frame`)."""
+    pitch-level frame (`episode.render_carrier_frame.register_frame`)."""
     assert 0 <= target_midi <= 127, f"target MIDI {target_midi} outside [0, 127]"
     # Positions whose octave lies within two octaves of the target's cover every candidate; the
     # scan is bounded and exhaustive within that window.

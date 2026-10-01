@@ -1,6 +1,6 @@
 """Plan-derived span grid, phrase bounds, and seam verticals for the driver.
 
-Split out of ``driver`` (M008 size). ``_plan_spans`` turns a ``FormalPlan`` into
+Split out of ``driver`` (M008 size). ``plan_spans`` turns a ``FormalPlan`` into
 the checker's ``PieceSpan`` list; ``_phrase_bounds`` partitions the piece into
 exact Fraction phrase spans; the VERTICAL seam helpers read the sounded vertical at a
 span boundary (#0008 seam contract). ``driver`` re-imports every name below so callers
@@ -32,7 +32,7 @@ from composition_model.imitative_sounding import entries_sounding
 from counterpoint.entry_seam_law import StampOpening
 
 
-def _plan_spans(plan: FormalPlan) -> list[PieceSpan]:
+def plan_spans(plan: FormalPlan) -> list[PieceSpan]:
     bl: Fraction = plan.bar_length
     spans: list[PieceSpan] = []
     by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
@@ -163,7 +163,7 @@ def _seam_vertical_at(
     return seam
 
 
-def _last_vertical_before(
+def last_vertical_before(
     notes: list[Note],
     boundary: Fraction,
     lead: int,
@@ -269,7 +269,7 @@ def stamp_openings(notes: list[Note], start: Fraction, end: Fraction) -> dict[in
     return out
 
 
-def _first_vertical_within(
+def first_vertical_within(
     notes: list[Note],
     start: Fraction,
     end: Fraction,

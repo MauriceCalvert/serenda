@@ -9,6 +9,7 @@ from fractions import Fraction
 from common.domain_breath_plan import BreathPlan
 from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
+from common.domain_episode_line import EpisodeLine
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
 from common.domain_owner_schedule import OwnerSchedule
@@ -70,7 +71,7 @@ class FormalPlan:
     # every non-canon plan.
     canon:              object | None = None
     # The voice pairs whose crossing is PLANNED, carried from `PlanSpans.crossing_exempt_pairs`
-    # (#0356). `driver_spans._plan_spans` stamps them on the BODY spans -- the appended close is
+    # (#0356). `driver_spans.plan_spans` stamps them on the BODY spans -- the appended close is
     # composed, not derived, so a crossing there is unplanned and stays a fault -- and the checker
     # exempts exactly those pairs there (L004's "intentional and marked" clause). Empty for every
     # genre but a `crossing_exempt` canon.
@@ -100,3 +101,7 @@ class FormalPlan:
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.
     breath_plan:        BreathPlan | None = None
+    # The EPISODES realised at plan time (M3a, output/nvoice_parts/m3/design.md S3.5), one door per episode in time
+    # order, written by `planner.episode_lines` on the imitative block path and emitted by the compose's renderer.
+    # Empty for every plan with no episode and for a woven plan, whose weave lays its episodes itself.
+    episode_lines:      tuple[EpisodeLine, ...] = ()
