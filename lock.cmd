@@ -1,0 +1,1 @@
+.venv\Scripts\python.exe tools\machine_lock.py status
