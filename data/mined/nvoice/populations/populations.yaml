@@ -4290,6 +4290,147 @@ populations:
     missing_from_derivation: []
     extra_in_derivation: []
     not_selected: []
+  m3_inventions:
+    voices: 2
+    family: actuators
+    selection: every_actuator
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the fifteen two-part inventions, BWV 772-786'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 508
+    reproduces: true
+    members:
+    - - BWV
+      - '772'
+      - 1
+    - - BWV
+      - '773'
+      - 1
+    - - BWV
+      - '774'
+      - 1
+    - - BWV
+      - '775'
+      - 1
+    - - BWV
+      - '776'
+      - 1
+    - - BWV
+      - '777'
+      - 1
+    - - BWV
+      - '778'
+      - 1
+    - - BWV
+      - '779'
+      - 1
+    - - BWV
+      - '780'
+      - 1
+    - - BWV
+      - '781'
+      - 1
+    - - BWV
+      - '782'
+      - 1
+    - - BWV
+      - '783'
+      - 1
+    - - BWV
+      - '784'
+      - 1
+    - - BWV
+      - '785'
+      - 1
+    - - BWV
+      - '786'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
+  m3_duetti:
+    voices: 2
+    family: actuators
+    selection: every_actuator
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the four duetti, BWV 802-805'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 369
+    reproduces: true
+    members:
+    - - BWV
+      - '802'
+      - 1
+    - - BWV
+      - '803'
+      - 1
+    - - BWV
+      - '804'
+      - 1
+    - - BWV
+      - '805'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
+  m3_sinfonias:
+    voices: 3
+    family: actuators
+    selection: every_actuator
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the fifteen sinfonias, BWV 787-801'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 544
+    reproduces: true
+    members:
+    - - BWV
+      - '787'
+      - 1
+    - - BWV
+      - '788'
+      - 1
+    - - BWV
+      - '789'
+      - 1
+    - - BWV
+      - '790'
+      - 1
+    - - BWV
+      - '791'
+      - 1
+    - - BWV
+      - '792'
+      - 1
+    - - BWV
+      - '793'
+      - 1
+    - - BWV
+      - '794'
+      - 1
+    - - BWV
+      - '795'
+      - 1
+    - - BWV
+      - '796'
+      - 1
+    - - BWV
+      - '797'
+      - 1
+    - - BWV
+      - '798'
+      - 1
+    - - BWV
+      - '799'
+      - 1
+    - - BWV
+      - '800'
+      - 1
+    - - BWV
+      - '801'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
 notes:
   streams:
     bases:
@@ -4738,8 +4879,8 @@ criteria:
       - Harpsichord
       min_sounding_actuators: 4
 bar_clock:
-  movements: 152
-  notes: 162983
+  movements: 173
+  notes: 178747
   disagreeing_notes: 0
   members_with_an_anacrusis:
   - movement:
@@ -4862,6 +5003,18 @@ bar_clock:
     - 1
     metre: 3/4
     anacrusis_whole_notes: 0.125
+  - movement:
+    - BWV
+    - '791'
+    - 1
+    metre: 3/4
+    anacrusis_whole_notes: 0.0625
+  - movement:
+    - BWV
+    - '805'
+    - 1
+    metre: 2/2
+    anacrusis_whole_notes: 0.5
   - movement:
     - BWV
     - '821'
@@ -5060,6 +5213,9 @@ bar_clock:
     - fig4_solo_clean
     - m1_pilot
     - m1_carry
+    - m3_inventions
+    - m3_duetti
+    - m3_sinfonias
     pinned_members_that_change_metre:
       prel2fig: []
       motion2: []
@@ -5075,6 +5231,9 @@ bar_clock:
       fig4_solo_clean: []
       m1_pilot: []
       m1_carry: []
+      m3_inventions: []
+      m3_duetti: []
+      m3_sinfonias: []
     reading: 'Every disagreeing movement changes metre, and no movement without a tMovementMetre row disagrees; but the converse
       fails, so a bar-clock check is a CONSEQUENCE test, never a detector. `metre_change_reason` (the relation) is what both
       families refuse on, and `assert_bar_clock` is the hard stop for anything left. No pinned member of the populations censused

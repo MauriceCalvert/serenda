@@ -3,8 +3,9 @@
 # A stage that claims "no note moves" composes a set in the tree before and the tree after it and diffs
 # the two folders byte for byte (docs/Tier3_Design/prelude_voices.md, the S1.0 commit table). The sets
 # are DATA, never code: no module names a genre (M010). A set is ONE of
-#   composes: a list of {genre, seeds, key?, consort?}; `key` omitted means the seed draws it; `consort`
+#   composes: a list of {genre, seeds, key?, consort?, subject?, affect?}; `key` omitted means the seed draws it; `consort`
 #             overrides the genre's (the compose's --consort), so a consort no genre binds is composed too;
+#             `subject` / `affect` pin a DCP row and an affect (the compose's --subject / --affect), a recipe like D/37's;
 #   briefs:   `published` -- every bundle in the main checkout's publish/ (gitignored, shared by all
 #             worktrees), recomposed from its own .brief's inputs (publish_folder's projection), and
 #             read against the bundle's .note as well as across the two trees.
@@ -62,6 +63,12 @@ sets:
       - {genre: duetto, key: Dm, seeds: [1000, 1001, 1002, 1003, 1004]}
       - {genre: sinfonia, key: C, seeds: [1000, 1001, 1002, 1003, 1004]}
       - {genre: sinfonia, key: Am, seeds: [1000, 1001, 1002, 1003, 1004]}
+  DA:
+    why: >-
+      The approved duetto D/37, the taste baseline since 2026-09-30 (M3.0, nvoice_parts m3 design S2): its own
+      recipe (compose --genre duetto --seed 37 --subject prize_C_42_09 --affect stolz), no key, so D is drawn.
+    composes:
+      - {genre: duetto, seeds: [37], subject: prize_C_42_09, affect: stolz}
   CN:
     why: >-
       One seed of every canon genre (nvoice_parts.md S10.0). Canons are CLOSED (operator 2026-09-14), so a moved

@@ -28,7 +28,8 @@ class, the one a pricing seat would read (the design's C2, analysed and not buil
 (`_check_metric_parallels`) reports the class MINUS every arrival a sibling already reports (D013's
 `parallel_perfect` or W4's `beat_octaves` into those same two notes), so it never names an event a
 sibling names, and names each of its own once. (D013 and W4 can still both name one beat-grid
-octave: that overlap predates this kind and is theirs.) Both read one walk (`_members`). Motion is
+octave: that overlap predates this kind and is theirs.) Both read one walk, `metric_members`, the
+class as a public record (`MetricMember`: t1, t2, the grid, the four notes, `reported`). Motion is
 read on PITCH levels, never degrees.
 """
 from __future__ import annotations
@@ -41,7 +42,7 @@ from theory.metre import beat_length
 from theory.metre_beats import grid_onsets_in_range, subdivision_length
 
 from checker.piece_checker_applicator import _all_voice_pairs, verticals_for_pair
-from checker.piece_checker_faults import PieceFault, VerticalPair
+from checker.piece_checker_faults import MetricMember, PieceFault, VerticalPair
 from checker.piece_checker_parallels import _pair_parallels_from_verticals, is_parallel_perfect_pair
 from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import _sounding_walk
@@ -149,10 +150,11 @@ def _check_beat_octaves(by_voice: dict[int, list[Note]], *, metre: tuple[int, in
     return faults
 
 
-def _members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int], va: int,
-             vb: int) -> list[tuple[PieceFault, bool]]:
-    """THE metric class over one pair, one member per ARRIVAL -- the two notes sounding at t2, the
-    audible event -- in time order, each paired with True when a sibling already REPORTS that
+def metric_members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int], va: int,
+                   vb: int) -> list[MetricMember]:
+    """THE metric class over one pair as a public record -- its ONE home: the checker's kind, the
+    seats' class and the corpus miners all read it. One member per ARRIVAL -- the two notes sounding
+    at t2, the audible event -- in time order, `reported` when a sibling already REPORTS that
     arrival: D013 (`parallel_perfect` names it at its own common offset, from whatever vertical
     precedes it there) or W4 (`beat_octaves` names it at its beat). Keyed on the arrival, never on
     the grid pair's t1 or on t2 alone: a member reached across a re-struck or off-grid note whose
@@ -172,25 +174,32 @@ def _members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int]
     sounding: dict[Fraction, tuple[Note, Note]] = {v.t: (v.na, v.nb) for v in common + walks["beat"]}
     reported: set[tuple[Note, Note]] = {sounding[f.onset] for f in _pair_parallels_from_verticals(common)
                                         + _pair_beat_octaves(walks["beat"], beat=grids["beat"])}
-    members: dict[tuple[Note, Note], PieceFault] = {}
+    members: dict[tuple[Note, Note], MetricMember] = {}
     for name, step in grids.items():
         for prev, cur in zip(walks[name], walks[name][1:]):
-            pitches: dict[str, int] = {"a1": prev.na.pitch, "b1": prev.nb.pitch,
-                                       "a2": cur.na.pitch, "b2": cur.nb.pitch}
-            if cur.t - prev.t != step or not is_metric_parallel_pair(**pitches):
+            if cur.t - prev.t != step or not is_metric_parallel_pair(
+                    a1=prev.na.pitch, b1=prev.nb.pitch, a2=cur.na.pitch, b2=cur.nb.pitch):
                 continue
-            interval: str = ("octaves/unisons" if (prev.na.pitch - prev.nb.pitch)
-                             % PIECE_OCTAVE_SEMITONES == PIECE_OCTAVE_CLASS  # lawcheck: L028 a pitch-class identity
-                             else "fifths")
-            fault: PieceFault = PieceFault(
-                kind=METRIC_KIND, onset=cur.t, voices=(cur.va, cur.vb),
-                detail=(f"{interval} on consecutive {name}s ({motion_name(**pitches)}): "
-                        f"{midi(prev.na.pitch, prev.nb.pitch)} -> {midi(cur.na.pitch, cur.nb.pitch)}"))
+            member: MetricMember = MetricMember(
+                t1=prev.t, t2=cur.t, grid=name, step=step, va=cur.va, vb=cur.vb, a1=prev.na, b1=prev.nb,
+                a2=cur.na, b2=cur.nb, reported=(cur.na, cur.nb) in reported)
             # min keeps the member already held on a tie, and the beat grid is walked first.
-            members[(cur.na, cur.nb)] = min(members.get((cur.na, cur.nb), fault), fault,
-                                            key=lambda f: f.onset)
-    return sorted(((fault, arrival in reported) for arrival, fault in members.items()),
-                  key=lambda member: member[0].onset)
+            members[(cur.na, cur.nb)] = min(members.get((cur.na, cur.nb), member), member, key=lambda m: m.t2)
+    return sorted(members.values(), key=lambda m: m.t2)
+
+
+def metric_fault(member: MetricMember) -> PieceFault:
+    """The `metric_parallels` fault naming *member*: reported at its arrival (t2), its detail spelling
+    the interval, the grid, the motion and the four pitches -- the text the checker prints."""
+    pitches: dict[str, int] = {"a1": member.a1.pitch, "b1": member.b1.pitch,
+                               "a2": member.a2.pitch, "b2": member.b2.pitch}
+    interval: str = ("octaves/unisons" if (member.a1.pitch - member.b1.pitch)
+                     % PIECE_OCTAVE_SEMITONES == PIECE_OCTAVE_CLASS  # lawcheck: L028 a pitch-class identity
+                     else "fifths")
+    return PieceFault(
+        kind=METRIC_KIND, onset=member.t2, voices=(member.va, member.vb),
+        detail=(f"{interval} on consecutive {member.grid}s ({motion_name(**pitches)}): "
+                f"{midi(member.a1.pitch, member.b1.pitch)} -> {midi(member.a2.pitch, member.b2.pitch)}"))
 
 
 def find_pair_metric_parallels(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int],
@@ -200,15 +209,15 @@ def find_pair_metric_parallels(a_notes: list[Note], b_notes: list[Note], *, metr
     metric_parallels.md). It counts the members D013 and W4 already report too -- a seat prices the event,
     whoever reports it. Needs the metre: there is no default (L021). Faults keep the default
     severity; a seat counts them."""
-    return [fault for fault, _ in _members(a_notes, b_notes, metre=metre, va=va, vb=vb)]
+    return [metric_fault(m) for m in metric_members(a_notes, b_notes, metre=metre, va=va, vb=vb)]
 
 
 def _check_metric_parallels(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[PieceFault]:
     """The checker's `metric_parallels` kind: every unordered voice pair once, higher voice first,
-    reporting the class MINUS every arrival D013 or W4 already reports (`_members`' flag), so this
-    kind never names an event a sibling names."""
+    reporting the class MINUS every arrival D013 or W4 already reports (`MetricMember.reported`), so
+    this kind never names an event a sibling names."""
     faults: list[PieceFault] = []
     for va, vb in _all_voice_pairs(sorted(by_voice)):
-        faults.extend(fault for fault, reported in _members(
-            by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb) if not reported)
+        faults.extend(metric_fault(m) for m in metric_members(
+            by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb) if not m.reported)
     return faults

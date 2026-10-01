@@ -68,6 +68,7 @@ def _item_job(dest: Path, item: Mapping[str, object], performed: bool, budget: i
     tail = ["--genre", str(item["genre"]), "--workers", str(workers)]
     tail += ["--home-key", str(item["key"])] if "key" in item else []
     tail += ["--consort", str(item["consort"])] if "consort" in item else []
+    tail += [x for flag in ("subject", "affect") if flag in item for x in (f"--{flag}", str(item[flag]))]
     return Job(dest, workers, rounds, tuple(tail + [x for s in seeds for x in ("--seed", s)] + _mode(performed)))
 
 

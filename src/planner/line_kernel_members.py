@@ -7,7 +7,7 @@ R33, so they are the pitches the checker's FAULTS line names).
 
 The walk is the checker's (`grid_verticals_for_pair` on the beat grid, then the subdivision grid; the predicate
 `is_metric_parallel_pair`), and so is the identity: one member per (voice pair, arrival), named by the earliest grid
-point sampling it, the beat on a tie (`piece_checker_beat_octaves._members`). So that the two never drift, every
+point sampling it, the beat on a tie (`piece_checker_beat_octaves.metric_members`). So that the two never drift, every
 pair's members are asserted equal to `find_pair_metric_parallels`' -- onset, voices, and the pitches its detail
 spells -- before they are returned: the checker stays the one authority, and this reads the grid pair it names.
 """
@@ -51,7 +51,7 @@ def _pair(*, pa: int, pb: int, a: Sequence[Note], b: Sequence[Note],
         f.detail.endswith(": " + spelled(m)) for f, m in zip(faults, mine)), (
         f"the line kernel's metric-class members of v{pa}/v{pb} ({[(m.onset, spelled(m)) for m in mine]}) are not the "
         f"checker's ({[(f.onset, f.detail) for f in faults]}): the member identity has drifted from "
-        f"piece_checker_beat_octaves._members -- re-read it there, never patch it here (L017)")
+        f"piece_checker_beat_octaves.metric_members -- re-read it there, never patch it here (L017)")
     return found
 
 

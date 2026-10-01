@@ -1,0 +1,281 @@
+{
+ "tool": "tools/mine_metric_regions.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-29T22:20:21",
+   "inputs@1.1.0@2026-09-29T22:20:21",
+   "load@2.0.0@2026-09-29T22:20:21",
+   "pin@2.0.0@2026-09-29T22:20:21",
+   "quantise@2.0.0@2026-09-29T22:20:21",
+   "select@2.0.0@2026-09-29T22:20:21"
+  ]
+ },
+ "movements": [
+  81,
+  82,
+  86,
+  89,
+  91,
+  97,
+  98,
+  102,
+  103,
+  105,
+  109,
+  113,
+  1384,
+  1385,
+  1386,
+  1388,
+  1389,
+  1391,
+  1393,
+  1394,
+  1395,
+  1398,
+  1400,
+  1402,
+  1403,
+  1404,
+  1406,
+  1407,
+  1409,
+  1410,
+  1411,
+  1414,
+  1415,
+  1417
+ ],
+ "populations": {
+  "inventions": [
+   [
+    "BWV",
+    "772",
+    1
+   ],
+   [
+    "BWV",
+    "773",
+    1
+   ],
+   [
+    "BWV",
+    "774",
+    1
+   ],
+   [
+    "BWV",
+    "775",
+    1
+   ],
+   [
+    "BWV",
+    "776",
+    1
+   ],
+   [
+    "BWV",
+    "777",
+    1
+   ],
+   [
+    "BWV",
+    "778",
+    1
+   ],
+   [
+    "BWV",
+    "779",
+    1
+   ],
+   [
+    "BWV",
+    "780",
+    1
+   ],
+   [
+    "BWV",
+    "781",
+    1
+   ],
+   [
+    "BWV",
+    "782",
+    1
+   ],
+   [
+    "BWV",
+    "783",
+    1
+   ],
+   [
+    "BWV",
+    "784",
+    1
+   ],
+   [
+    "BWV",
+    "785",
+    1
+   ],
+   [
+    "BWV",
+    "786",
+    1
+   ]
+  ],
+  "duetti": [
+   [
+    "BWV",
+    "802",
+    1
+   ],
+   [
+    "BWV",
+    "803",
+    1
+   ],
+   [
+    "BWV",
+    "804",
+    1
+   ],
+   [
+    "BWV",
+    "805",
+    1
+   ]
+  ],
+  "sinfonias": [
+   [
+    "BWV",
+    "787",
+    1
+   ],
+   [
+    "BWV",
+    "788",
+    1
+   ],
+   [
+    "BWV",
+    "789",
+    1
+   ],
+   [
+    "BWV",
+    "790",
+    1
+   ],
+   [
+    "BWV",
+    "791",
+    1
+   ],
+   [
+    "BWV",
+    "792",
+    1
+   ],
+   [
+    "BWV",
+    "793",
+    1
+   ],
+   [
+    "BWV",
+    "794",
+    1
+   ],
+   [
+    "BWV",
+    "795",
+    1
+   ],
+   [
+    "BWV",
+    "796",
+    1
+   ],
+   [
+    "BWV",
+    "797",
+    1
+   ],
+   [
+    "BWV",
+    "798",
+    1
+   ],
+   [
+    "BWV",
+    "799",
+    1
+   ],
+   [
+    "BWV",
+    "800",
+    1
+   ],
+   [
+    "BWV",
+    "801",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "registration": {
+  "path": "data/mined/nvoice/metric_regions/preregistration.yaml",
+  "sha256": "84a4c3f21c3f7f53ec545bcc43df15081f37b95fcd63aaccc97ac99ceb595abd"
+ },
+ "code": {
+  "head": "4ba484bdb3fa9dd2c18137e11925e1e2cb58a7e1",
+  "import_closure_files": 179,
+  "import_closure_scan_roots": [
+   "src",
+   "tools",
+   "data"
+  ],
+  "dirty_draw_path_files": [
+   "data/mined/nvoice/populations/populations.yaml",
+   "data/mined/nvoice/populations/provenance.json",
+   "data/selection/populations.yaml",
+   "data/selection/q1_sets.yaml",
+   "src/analysis/proof/corpus_check.py",
+   "src/checker/piece_checker_beat_octaves.py",
+   "src/checker/piece_checker_faults.py",
+   "tools/metric_regions_items.py",
+   "tools/metric_regions_read.py",
+   "tools/mine_metric_regions.py"
+  ],
+  "dirty_import_closure_files": [
+   "src/analysis/proof/corpus_check.py",
+   "src/checker/piece_checker_beat_octaves.py",
+   "src/checker/piece_checker_faults.py",
+   "tools/metric_regions_items.py",
+   "tools/metric_regions_read.py",
+   "tools/mine_metric_regions.py"
+  ],
+  "dirty_draw_path_data_files": [
+   "data/mined/nvoice/populations/populations.yaml",
+   "data/mined/nvoice/populations/provenance.json",
+   "data/selection/populations.yaml",
+   "data/selection/q1_sets.yaml"
+  ]
+ },
+ "definitions": {
+  "class and kind": "src/checker/piece_checker_beat_octaves.py (metric_members, MetricMember.reported)",
+  "kind cross-check": "src/analysis/proof/corpus_check.py (check_movement)",
+  "refusals": "src/analysis/proof/corpus_check.py (simultaneity_refusal, movement_metre_refusal)",
+  "runs and joints": "src/analysis/device/detect_seq_runs.py (sequence_runs at SEQ_MIN_BARS, live)",
+  "statement windows": "src/analysis/form/entry_population.py (POPULATION_ROLES, entries_from_rows: exact)",
+  "voice of an actuator": "src/analysis/proof/corpus_check.py (voice_of)",
+  "regions, extents, F2, F4": "tools/metric_regions_items.py",
+  "diatonic position": "src/theory/grid_harmony.py (degree_of_pc, natural_scale_pcs) in the bar's tKeyArea key"
+ }
+}

@@ -302,8 +302,11 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
   - `_check_metric_parallels(by_voice, *, metre)`, the class minus the two siblings' reports. The
     checker reads it.
 
-  Both read one internal walk, so the class is stated once and the report partition is a filter on
-  it.
+  Both read one walk, so the class is stated once and the report partition is a filter on it. Since
+  M3.0 (2026-10-01, `output/nvoice_parts/m3/design.md` S2) that walk is public, `metric_members`,
+  returning a `MetricMember` record per member (t1, t2, the grid, the four notes, `reported`), so a
+  corpus miner or a seat reads the class's one home rather than parsing a fault's detail; every
+  detail stays byte-identical.
 - **`check_piece`** is at its 30-statement cap. The kind is a third term in its one existing D013/W4
   statement, so it adds no statement.
 - These stay byte-stable: `beat_octaves`, `find_pair_beat_octaves`, `law_beat_octaves`,

@@ -42,7 +42,10 @@ from checker.piece_checker_beat_octaves import (
     METRIC_KIND,
     find_pair_metric_parallels,
     is_metric_parallel_pair,
+    metric_fault,
+    metric_members,
 )
+from checker.piece_checker_faults import MetricMember
 from common.constants_piece import (
     PAIR_GATE_HARD_KINDS,
     PIECE_CADENCE_SCOPED_KINDS,
@@ -316,6 +319,39 @@ def check_the_kind_is_a_subset_of_the_class() -> None:
     assert [(f.onset, f.voices, f.detail) for f in _kind(notes, (3, 8))] == klass
     assert all(f.severity == "error" for f in _class(notes, (3, 8))), (
         "a seat counts raw faults; only check_piece tiers")
+
+
+def check_the_record_carries_t1_the_grid_and_the_four_notes() -> None:
+    """`metric_members`, the class's one home, returns the member as a record: the 3/8 beat fifths
+    A5/D3 (beat 2, 1/8) -> F5/A#2 (beat 3, 1/4), unreported, its fault the kind's."""
+    notes: list[Note] = _beat_fifths_3_8()
+    members: list[MetricMember] = metric_members([n for n in notes if n.voice == 0],
+                                                 [n for n in notes if n.voice == 1], metre=(3, 8), va=0, vb=1)
+    assert [(m.t1, m.t2, m.grid, m.step, m.va, m.vb, m.a1.pitch, m.b1.pitch, m.a2.pitch, m.b2.pitch, m.reported)
+            for m in members] == [(E, Q, "beat", E, 0, 1, 81, 50, 77, 46, False)]
+    assert [metric_fault(m) for m in members] == _class(notes, (3, 8))
+
+
+def check_a_reported_member_is_in_the_class_and_out_of_the_kind() -> None:
+    """C5/C4 -> D5/D4 on beats 1-2: D013 already reports the arrival, so the one member is flagged
+    `reported` -- the class (1) and the kind (0) differ by exactly that flag."""
+    notes: list[Note] = _voices([(72, Fraction(0), Q), (74, Q, Q)], [(60, Fraction(0), Q), (62, Q, Q)])
+    members: list[MetricMember] = metric_members([n for n in notes if n.voice == 0],
+                                                 [n for n in notes if n.voice == 1], metre=(4, 4), va=0, vb=1)
+    assert [m.reported for m in members] == [True]
+    assert _counts(notes, (4, 4))["kind"] == 0
+
+
+def check_a_member_off_its_grid_step_is_refused() -> None:
+    """A record whose t2 - t1 is not its grid's step is no grid pair (MUST REJECT)."""
+    a: Note = _n(72, Fraction(0), Q, 0)
+    b: Note = _n(60, Fraction(0), Q, 1)
+    with pytest.raises(AssertionError, match="not one beat"):
+        MetricMember(t1=Fraction(0), t2=H, grid="beat", step=Q, va=0, vb=1, a1=a, b1=b, a2=a, b2=b,
+                     reported=False)
+    with pytest.raises(AssertionError, match="not beat or subdivision"):
+        MetricMember(t1=Fraction(0), t2=Q, grid="bar", step=Q, va=0, vb=1, a1=a, b1=b, a2=a, b2=b,
+                     reported=False)
 
 
 def check_the_metre_is_required() -> None:

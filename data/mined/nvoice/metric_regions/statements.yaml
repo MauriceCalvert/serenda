@@ -1,0 +1,370 @@
+summary:
+  inside:
+    exact: 2
+    all: 3
+  exact_works:
+  - '798'
+  expectation:
+    inside_all_at_most: 4
+    inside_exact: 2
+    inside_exact_works:
+    - '798'
+    as_written: At most 4 members lie inside any window on the three slices (2 inside exact windows, both in BWV 798). It
+      informs nothing by itself; M3c reads Bach for itself at its start.
+  expectation_held: true
+rows:
+  inventions:
+  - work: '772'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '773'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '774'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 1
+      with_countersubject: 0
+      rest: 1
+      most_in_one_window: 1
+  - work: '775'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '776'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '777'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '778'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '780'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '781'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '782'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '783'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '784'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '785'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '786'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  duetti:
+  - work: '802'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '803'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '804'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '805'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  sinfonias:
+  - work: '787'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '788'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '789'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '790'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '791'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '792'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '793'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '794'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '795'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '796'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '797'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '798'
+    exact:
+      inside: 2
+      with_countersubject: 0
+      rest: 2
+      most_in_one_window: 1
+    all:
+      inside: 2
+      with_countersubject: 0
+      rest: 2
+      most_in_one_window: 1
+  - work: '799'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+  - work: '800'
+    exact:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0
+    all:
+      inside: 0
+      with_countersubject: 0
+      rest: 0
+      most_in_one_window: 0

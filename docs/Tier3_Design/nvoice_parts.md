@@ -1744,7 +1744,9 @@ Read at P1 (§10.1); the rescan may find more.
   included, since a canon has no owner to re-audition a moved one: a CN move is a hard stop at EVERY stage), CS
   (new: one compose per shipped consort no genre binds, through an existing genre with `consort:` set, so K1's
   restatement of those consorts is measured), SD (added at K2, the K2 critic's coverage gap: the spun Forms off the
-  keyboard -- prelude, praeludium and prelude_arch on `duo_2` consorts), C, V, S, P13, R, L, T, T5 and K. **C and V are
+  keyboard -- prelude, praeludium and prelude_arch on `duo_2` consorts), C, V, S, P13, R, L, T, T5 and K, and, since
+  M3.0, SQ (the subject-quality library's 70 imitative composes) and DA (the approved duetto D/37 by its own recipe,
+  `--subject prize_C_42_09 --affect stolz`, the key drawn: the taste baseline since 2026-09-30). **C and V are
   composed at EVERY stage** (cello C4 keeps them byte-identical; this lane never moves either). **The dances are
   never composed**: they are SHELVED (operator 2026-09-21: not a sweep, a census, "nor a single confirming
   compose", `constants_taxonomy.SHELVED_PRESETS`); the periodic Form's five machinery tests are their gate.

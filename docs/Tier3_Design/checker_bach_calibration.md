@@ -177,6 +177,15 @@ top-note/lowest-note choice and the anacrusis phase), in `metric_parallels.md` �
 These are the committed counts; the census figures are commentary. The kind reports Bach in half
 the inventions, so a warning (never an error) is the tier the numbers allow.
 
+**[2026-10-01, `metric_parallels` — M3.0, the duetti and the sinfonias.]** M3.0's miner
+(`tools/mine_metric_regions.py`, `data/mined/nvoice/metric_regions/`, `output/nvoice_parts/m3/design.md` S2) reads
+the class (`metric_members`) and the kind (`check_movement`) on all three imitative slices, through the same
+`movement_notes` reading, and reproduces both per work as a registered STOP: the inventions' kind is P1's 11 above
+(class 20); the **duetti** BWV 802-805 carry kind **8** (all in BWV 802, every one a barline fifth) and class 11; the
+**sinfonias** BWV 787-800 carry kind **12** (787 2, 790 1, 794 2, 796 1, 798 4, 800 2) and class 14 over three
+voice pairs. BWV 801 is refused (9/16), BWV 779 (a double stop). So the kind reports Bach in one duetto of four and
+six sinfonias of fourteen: the warning tier holds on both.
+
 - **`parallel_perfect` → rate-and-context-gated.** Not every parallel is equal. The discriminators to
   measure next (a follow-up corpus pass, before coding): on-beat vs off-beat, exposed (outer-pair,
   similar leap into) vs passing (stepwise, weak-beat, one voice ornamental). Proposal: an isolated,

@@ -55,6 +55,9 @@ GOOD = {"why": "w", "composes": [{"genre": "g", "seeds": [1, 2]}]}
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "keys": "C"}]}}, q1_sets.SCHEMA, {}),  # a typo
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "consort": ""}]}}, q1_sets.SCHEMA, {}),  # empty
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "consort": 3}]}}, q1_sets.SCHEMA, {}),   # not a stem
+    ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "subject": 42}]}}, q1_sets.SCHEMA, {}),  # not a stem
+    ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "affect": ""}]}}, q1_sets.SCHEMA, {}),   # empty
+    ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "subjects": "s"}]}}, q1_sets.SCHEMA, {}),  # typo
 ])
 def check_a_malformed_sets_file_is_refused(tmp_path: Path, sets: object, schema: str, extra: dict) -> None:
     with pytest.raises(AssertionError):
@@ -71,6 +74,20 @@ def check_a_compose_with_a_consort_passes_it_and_names_its_folder_by_it(tmp_path
     (with_consort, dest_a), (without, dest_b) = (list(job_a.tail), job_a.dest), (list(job_b.tail), job_b.dest)
     assert with_consort[with_consort.index("--consort") + 1] == "recorder_duo" and "--consort" not in without
     assert dest_a.name == "CS_g_recorder_duo_C" and dest_b.name == "CS_g_C"
+
+
+def check_a_compose_with_a_subject_and_an_affect_passes_both(tmp_path: Path) -> None:
+    """Set DA's shape (M3.0): a pinned DCP row and an affect reach the compose as `--subject` and `--affect`; a
+    compose without them passes neither, and no key names the folder `drawn`."""
+    item = {"genre": "duetto", "seeds": [37], "subject": "prize_C_42_09", "affect": "stolz"}
+    sets = {"DA": {"why": "w", "composes": [item, {"genre": "g", "seeds": [1], "key": "C"}]}}
+    q1_sets.load_sets(_sets_file(tmp_path, sets))
+    job_a, job_b = q1_compose.jobs_of(tmp_path / "out", "DA", sets, performed=False, budget=8)
+    with_pin, without = list(job_a.tail), list(job_b.tail)
+    assert with_pin[with_pin.index("--subject") + 1] == "prize_C_42_09"
+    assert with_pin[with_pin.index("--affect") + 1] == "stolz"
+    assert "--subject" not in without and "--affect" not in without
+    assert job_a.dest.name == "DA_duetto_drawn"
 
 
 def check_an_unknown_set_name_is_refused(tmp_path: Path) -> None:

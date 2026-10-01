@@ -1,0 +1,2580 @@
+summary:
+  inventions:
+    joints: 71
+    restatement:
+      exact: 14
+      exact-but-link: 2
+      none: 124
+      absent: 2
+    restatement_chromatic:
+      exact: 3
+      exact-but-link: 1
+      none: 136
+      absent: 2
+    heads:
+      perfect: 8
+      imperfect: 46
+      dissonant: 11
+      no_common_attack: 6
+    members_on_joints: 2
+    runner:
+      changes: 16
+      stays: 34
+      undecided: 21
+    T1_link:
+      share: 0.125
+      n: 16
+      reading: converse
+    T2_head_perfect:
+      share: 0.1231
+      n: 65
+      reading: converse
+    T3_swap:
+      share: 0.32
+      n: 50
+      reading: converse
+  duetti:
+    joints: 59
+    restatement:
+      exact: 7
+      exact-but-link: 7
+      none: 102
+      absent: 2
+    restatement_chromatic:
+      exact: 5
+      exact-but-link: 4
+      none: 107
+      absent: 2
+    heads:
+      perfect: 3
+      imperfect: 41
+      dissonant: 7
+      no_common_attack: 8
+    members_on_joints: 1
+    runner:
+      changes: 7
+      stays: 20
+      undecided: 32
+    T1_link:
+      share: 0.5
+      n: 14
+      reading: no reading
+    T2_head_perfect:
+      share: 0.0588
+      n: 51
+      reading: converse
+    T3_swap:
+      share: 0.2593
+      n: 27
+      reading: converse
+  sinfonias:
+    joints: 54
+    restatement:
+      exact: 12
+      exact-but-link: 7
+      none: 136
+      absent: 7
+    restatement_chromatic:
+      exact: 2
+      exact-but-link: 8
+      none: 145
+      absent: 7
+    heads:
+      perfect: 21
+      imperfect: 84
+      dissonant: 29
+      no_common_attack: 28
+    members_on_joints: 0
+    runner:
+      changes: 29
+      stays: 22
+      undecided: 3
+    T1_link:
+      share: 0.3684
+      n: 19
+      reading: no reading
+    T2_head_perfect:
+      share: 0.1567
+      n: 134
+      reading: converse
+    T3_swap:
+      share: 0.5686
+      n: 51
+      reading: no reading
+  pooled:
+    joints: 184
+    restatement:
+      exact: 33
+      exact-but-link: 16
+      none: 362
+      absent: 11
+    restatement_chromatic:
+      exact: 10
+      exact-but-link: 13
+      none: 388
+      absent: 11
+    heads:
+      perfect: 32
+      imperfect: 171
+      dissonant: 47
+      no_common_attack: 42
+    members_on_joints: 3
+    runner:
+      changes: 52
+      stays: 76
+      undecided: 56
+    T1_link:
+      share: 0.3265
+      n: 49
+      reading: converse
+    T2_head_perfect:
+      share: 0.128
+      n: 250
+      reading: converse
+    T3_swap:
+      share: 0.4062
+      n: 128
+      reading: no reading
+  decision_table:
+    T1_link: 'Over voice-joints classed exact or exact-but-link, the exact-but-link share. >= 2/3: "Bach adjusts the link
+      note" stands, and a departure at the link note ((a), (a'')) has a Bach reading. <= 1/3: the draft''s INFERRED sentence
+      is withdrawn, and a unit that departs at a link note answers for a move Bach does not make.'
+    T2_head_perfect: 'The perfect share of joint heads. <= 1/3: Bach''s joint heads are imperfect, and (c)''s head rule has
+      a Bach reading (context for OQ3). >= 2/3: (c)''s head rule answers for departing from Bach''s perfect heads.'
+    T3_swap: 'The share of joints where the running figure changes voice. <= 1/3: the bar-parity carrier swap has no Bach
+      reading, and the stop answers whether the swap itself is in (c)''s scope (a plan-time device choice). >= 2/3: the swap
+      is Bach''s, and a candidate answers by curing at the swap, never by removing it.'
+  caveats:
+  - 'Runs are lower bounds and bar-level: half-bar and one-beat units, where our seams sit (C/1000 bars 19-20), are invisible
+    to the detector.'
+  - A run is a HARMONIC-ROOT run (adjacent bars whose folded diatonic root step is constant), not a melodic sequence.
+  - F4 gives candidate (c) no Bach evidence beyond critique1/probes/music_bwv779.py (the one-chord device).
+  - Context, never a target or a cost (2026-09-19).
+rows:
+  inventions:
+  - work: '772'
+    bar: 9
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '772'
+    bar: 10
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '773'
+    bar: 13
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '773'
+    bar: 14
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '774'
+    bar: 6
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 1
+    runner: true
+  - work: '774'
+    bar: 7
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': exact
+    heads:
+      0-1: perfect
+    members: 0
+    runner: false
+  - work: '774'
+    bar: 23
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 24
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 34
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 35
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 41
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 42
+    restatement:
+      '0': none
+      '1': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '774'
+    bar: 56
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: true
+  - work: '774'
+    bar: 57
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '775'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '775'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '775'
+    bar: 27
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '775'
+    bar: 28
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '775'
+    bar: 29
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '776'
+    bar: 4
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '776'
+    bar: 5
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '776'
+    bar: 9
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '776'
+    bar: 10
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '776'
+    bar: 11
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '776'
+    bar: 21
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '776'
+    bar: 22
+    restatement:
+      '0': exact
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '777'
+    bar: 4
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '777'
+    bar: 5
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '777'
+    bar: 11
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '777'
+    bar: 12
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: null
+  - work: '777'
+    bar: 31
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 1
+    runner: false
+  - work: '777'
+    bar: 32
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: false
+  - work: '777'
+    bar: 33
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '777'
+    bar: 46
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '777'
+    bar: 47
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '778'
+    bar: 4
+    restatement:
+      '0': exact
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '778'
+    bar: 5
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '778'
+    bar: 13
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '778'
+    bar: 14
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '778'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 2
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 3
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: true
+  - work: '780'
+    bar: 21
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 22
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: true
+  - work: '780'
+    bar: 23
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '780'
+    bar: 24
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: true
+  - work: '781'
+    bar: 6
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '781'
+    bar: 7
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '781'
+    bar: 8
+    restatement:
+      '0': exact
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '781'
+    bar: 9
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '781'
+    bar: 11
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '781'
+    bar: 12
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '781'
+    bar: 21
+    restatement:
+      '0': absent
+      '1': exact
+    restatement_chromatic:
+      '0': absent
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: false
+  - work: '781'
+    bar: 22
+    restatement:
+      '0': absent
+      '1': exact-but-link
+    restatement_chromatic:
+      '0': absent
+      '1': exact-but-link
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: false
+  - work: '782'
+    bar: 6
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '782'
+    bar: 7
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: true
+  - work: '783'
+    bar: 6
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '783'
+    bar: 7
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '784'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: false
+  - work: '784'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '784'
+    bar: 18
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: true
+  - work: '785'
+    bar: 25
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': exact
+      '1': exact
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '785'
+    bar: 26
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '785'
+    bar: 30
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: null
+  - work: '785'
+    bar: 31
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '785'
+    bar: 38
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '785'
+    bar: 39
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: null
+  - work: '786'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: true
+  - work: '786'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  duetti:
+  - work: '802'
+    bar: 27
+    restatement:
+      '0': none
+      '1': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': exact
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '802'
+    bar: 28
+    restatement:
+      '0': none
+      '1': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': exact
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '802'
+    bar: 43
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '802'
+    bar: 44
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '802'
+    bar: 46
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '802'
+    bar: 47
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '802'
+    bar: 50
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '802'
+    bar: 51
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '802'
+    bar: 55
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': exact
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '802'
+    bar: 56
+    restatement:
+      '0': exact-but-link
+      '1': none
+    restatement_chromatic:
+      '0': exact
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '802'
+    bar: 60
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '802'
+    bar: 61
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '802'
+    bar: 67
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '802'
+    bar: 68
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 12
+    restatement:
+      '0': exact-but-link
+      '1': none
+    restatement_chromatic:
+      '0': exact-but-link
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 13
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 26
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 27
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 28
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 29
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 60
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '803'
+    bar: 61
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '803'
+    bar: 65
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 66
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 97
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '803'
+    bar: 98
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 106
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '803'
+    bar: 107
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 116
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '803'
+    bar: 117
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 0
+    runner: false
+  - work: '803'
+    bar: 123
+    restatement:
+      '0': exact-but-link
+      '1': none
+    restatement_chromatic:
+      '0': exact
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 124
+    restatement:
+      '0': exact-but-link
+      '1': none
+    restatement_chromatic:
+      '0': exact-but-link
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 125
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 127
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 128
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 129
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 138
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 139
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 140
+    restatement:
+      '0': none
+      '1': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '803'
+    bar: 141
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '804'
+    bar: 14
+    restatement:
+      '0': exact
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '804'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '804'
+    bar: 19
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '804'
+    bar: 20
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: perfect
+    members: 1
+    runner: null
+  - work: '805'
+    bar: 5
+    restatement:
+      '0': absent
+      '1': none
+    restatement_chromatic:
+      '0': absent
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 6
+    restatement:
+      '0': absent
+      '1': none
+    restatement_chromatic:
+      '0': absent
+      '1': none
+    heads:
+      0-1: no_common_attack
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 24
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': exact-but-link
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 25
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 35
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '805'
+    bar: 36
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: null
+  - work: '805'
+    bar: 41
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 42
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 85
+    restatement:
+      '0': exact-but-link
+      '1': none
+    restatement_chromatic:
+      '0': exact-but-link
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 86
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: true
+  - work: '805'
+    bar: 90
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: dissonant
+    members: 0
+    runner: false
+  - work: '805'
+    bar: 91
+    restatement:
+      '0': none
+      '1': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+    heads:
+      0-1: imperfect
+    members: 0
+    runner: false
+  sinfonias:
+  - work: '788'
+    bar: 6
+    restatement:
+      '0': exact-but-link
+      '1': exact
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '788'
+    bar: 7
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '789'
+    bar: 11
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: dissonant
+    members: 0
+    runner: true
+  - work: '789'
+    bar: 12
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: perfect
+    members: 0
+    runner: false
+  - work: '789'
+    bar: 13
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '789'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: perfect
+    members: 0
+    runner: true
+  - work: '789'
+    bar: 18
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: no_common_attack
+    members: 0
+    runner: true
+  - work: '790'
+    bar: 7
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '790'
+    bar: 8
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '790'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '790'
+    bar: 16
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '791'
+    bar: 14
+    restatement:
+      '0': absent
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': absent
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '791'
+    bar: 15
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: perfect
+    members: 0
+    runner: false
+  - work: '791'
+    bar: 18
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: imperfect
+      1-2: dissonant
+    members: 0
+    runner: false
+  - work: '791'
+    bar: 19
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: dissonant
+    members: 0
+    runner: false
+  - work: '791'
+    bar: 20
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: dissonant
+      1-2: perfect
+    members: 0
+    runner: null
+  - work: '791'
+    bar: 30
+    restatement:
+      '0': none
+      '1': absent
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': absent
+      '2': exact
+    heads:
+      0-1: perfect
+      0-2: perfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '791'
+    bar: 31
+    restatement:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: dissonant
+    members: 0
+    runner: false
+  - work: '792'
+    bar: 16
+    restatement:
+      '0': absent
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': absent
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: no_common_attack
+      1-2: dissonant
+    members: 0
+    runner: true
+  - work: '792'
+    bar: 17
+    restatement:
+      '0': absent
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': absent
+      '1': none
+      '2': none
+    heads:
+      0-1: perfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '792'
+    bar: 32
+    restatement:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: no_common_attack
+    members: 0
+    runner: true
+  - work: '792'
+    bar: 33
+    restatement:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    heads:
+      0-1: imperfect
+      0-2: no_common_attack
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 8
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: dissonant
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 9
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '793'
+    bar: 19
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: perfect
+      0-2: perfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 20
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: dissonant
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 21
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: perfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 22
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: dissonant
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 28
+    restatement:
+      '0': exact
+      '1': absent
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': absent
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: no_common_attack
+    members: 0
+    runner: false
+  - work: '793'
+    bar: 29
+    restatement:
+      '0': none
+      '1': absent
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': absent
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: perfect
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 39
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: dissonant
+    members: 0
+    runner: true
+  - work: '793'
+    bar: 40
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '794'
+    bar: 19
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '794'
+    bar: 20
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: perfect
+    members: 0
+    runner: false
+  - work: '796'
+    bar: 28
+    restatement:
+      '0': none
+      '1': none
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: dissonant
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '796'
+    bar: 29
+    restatement:
+      '0': none
+      '1': none
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: no_common_attack
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '796'
+    bar: 30
+    restatement:
+      '0': none
+      '1': exact-but-link
+      '2': exact
+    restatement_chromatic:
+      '0': exact-but-link
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: no_common_attack
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '797'
+    bar: 36
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: perfect
+      0-2: perfect
+      1-2: perfect
+    members: 0
+    runner: null
+  - work: '797'
+    bar: 37
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: dissonant
+      1-2: perfect
+    members: 0
+    runner: false
+  - work: '797'
+    bar: 43
+    restatement:
+      '0': exact
+      '1': exact
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': exact-but-link
+      '2': exact-but-link
+    heads:
+      0-1: dissonant
+      0-2: no_common_attack
+      1-2: no_common_attack
+    members: 0
+    runner: false
+  - work: '797'
+    bar: 44
+    restatement:
+      '0': none
+      '1': none
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: no_common_attack
+    members: 0
+    runner: true
+  - work: '797'
+    bar: 45
+    restatement:
+      '0': none
+      '1': exact-but-link
+      '2': exact
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: no_common_attack
+    members: 0
+    runner: false
+  - work: '797'
+    bar: 49
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: dissonant
+      0-2: no_common_attack
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '797'
+    bar: 50
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: no_common_attack
+      1-2: no_common_attack
+    members: 0
+    runner: true
+  - work: '798'
+    bar: 17
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '798'
+    bar: 18
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: null
+  - work: '798'
+    bar: 20
+    restatement:
+      '0': none
+      '1': none
+      '2': absent
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': absent
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: no_common_attack
+    members: 0
+    runner: true
+  - work: '798'
+    bar: 21
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: imperfect
+      1-2: dissonant
+    members: 0
+    runner: false
+  - work: '799'
+    bar: 45
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '799'
+    bar: 46
+    restatement:
+      '0': exact-but-link
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': exact-but-link
+    heads:
+      0-1: perfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: false
+  - work: '799'
+    bar: 61
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '799'
+    bar: 62
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: imperfect
+      1-2: perfect
+    members: 0
+    runner: false
+  - work: '800'
+    bar: 10
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: no_common_attack
+      0-2: perfect
+      1-2: imperfect
+    members: 0
+    runner: true
+  - work: '800'
+    bar: 11
+    restatement:
+      '0': none
+      '1': none
+      '2': none
+    restatement_chromatic:
+      '0': none
+      '1': none
+      '2': none
+    heads:
+      0-1: imperfect
+      0-2: perfect
+      1-2: perfect
+    members: 0
+    runner: true

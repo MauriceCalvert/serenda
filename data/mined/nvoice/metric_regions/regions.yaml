@@ -1,0 +1,1679 @@
+summary:
+  inventions:
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 49.0833
+        unit: bars
+        class_rate: 0.0
+        kind_rate: 0.0
+      seam:
+        class: 1
+        kind: 0
+        extent: 75.0
+        unit: points
+        class_rate: 0.0133
+        kind_rate: 0.0
+      joint:
+        class: 2
+        kind: 2
+        extent: 71.0
+        unit: points
+        class_rate: 0.0282
+        kind_rate: 0.0282
+      run:
+        class: 1
+        kind: 1
+        extent: 94.8125
+        unit: bars
+        class_rate: 1.0547
+        kind_rate: 1.0547
+      rest:
+        class: 16
+        kind: 8
+        extent: 330.1042
+        unit: bars
+        class_rate: 4.847
+        kind_rate: 2.4235
+    all:
+      statement:
+        class: 1
+        kind: 1
+        extent: 147.0671
+        unit: bars
+        class_rate: 0.68
+        kind_rate: 0.68
+      seam:
+        class: 2
+        kind: 0
+        extent: 432.0
+        unit: points
+        class_rate: 0.0046
+        kind_rate: 0.0
+      joint:
+        class: 1
+        kind: 1
+        extent: 71.0
+        unit: points
+        class_rate: 0.0141
+        kind_rate: 0.0141
+      run:
+        class: 1
+        kind: 1
+        extent: 69.537
+        unit: bars
+        class_rate: 1.4381
+        kind_rate: 1.4381
+      rest:
+        class: 15
+        kind: 8
+        extent: 257.3958
+        unit: bars
+        class_rate: 5.8276
+        kind_rate: 3.1081
+  duetti:
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 32.0417
+        unit: bars
+        class_rate: 0.0
+        kind_rate: 0.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 34.0
+        unit: points
+        class_rate: 0.0
+        kind_rate: 0.0
+      joint:
+        class: 1
+        kind: 0
+        extent: 59.0
+        unit: points
+        class_rate: 0.0169
+        kind_rate: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 76.4167
+        unit: bars
+        class_rate: 0.0
+        kind_rate: 0.0
+      rest:
+        class: 10
+        kind: 8
+        extent: 260.5417
+        unit: bars
+        class_rate: 3.8382
+        kind_rate: 3.0705
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 94.3229
+        unit: bars
+        class_rate: 0.0
+        kind_rate: 0.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 134.0
+        unit: points
+        class_rate: 0.0
+        kind_rate: 0.0
+      joint:
+        class: 1
+        kind: 0
+        extent: 59.0
+        unit: points
+        class_rate: 0.0169
+        kind_rate: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 64.875
+        unit: bars
+        class_rate: 0.0
+        kind_rate: 0.0
+      rest:
+        class: 10
+        kind: 8
+        extent: 209.8021
+        unit: bars
+        class_rate: 4.7664
+        kind_rate: 3.8131
+  sinfonias:
+    exact:
+      statement:
+        class: 2
+        kind: 2
+        extent: 51.0903
+        unit: bars
+        class_rate: 3.9146
+        kind_rate: 3.9146
+      seam:
+        class: 0
+        kind: 0
+        extent: 49.0
+        unit: points
+        class_rate: 0.0
+        kind_rate: 0.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 54.0
+        unit: points
+        class_rate: 0.0
+        kind_rate: 0.0
+      run:
+        class: 1
+        kind: 0
+        extent: 70.7222
+        unit: bars
+        class_rate: 1.414
+        kind_rate: 0.0
+      rest:
+        class: 11
+        kind: 10
+        extent: 384.1875
+        unit: bars
+        class_rate: 2.8632
+        kind_rate: 2.6029
+    all:
+      statement:
+        class: 2
+        kind: 2
+        extent: 200.4861
+        unit: bars
+        class_rate: 0.9976
+        kind_rate: 0.9976
+      seam:
+        class: 2
+        kind: 2
+        extent: 230.0
+        unit: points
+        class_rate: 0.0087
+        kind_rate: 0.0087
+      joint:
+        class: 0
+        kind: 0
+        extent: 54.0
+        unit: points
+        class_rate: 0.0
+        kind_rate: 0.0
+      run:
+        class: 1
+        kind: 0
+        extent: 47.8125
+        unit: bars
+        class_rate: 2.0915
+        kind_rate: 0.0
+      rest:
+        class: 9
+        kind: 8
+        extent: 257.7014
+        unit: bars
+        class_rate: 3.4924
+        kind_rate: 3.1044
+  pooled:
+    exact:
+      statement:
+        class: 2
+        kind: 2
+        extent: 132.2153
+        unit: bars
+        class_rate: 1.5127
+        kind_rate: 1.5127
+      seam:
+        class: 1
+        kind: 0
+        extent: 158.0
+        unit: points
+        class_rate: 0.0063
+        kind_rate: 0.0
+      joint:
+        class: 3
+        kind: 2
+        extent: 184.0
+        unit: points
+        class_rate: 0.0163
+        kind_rate: 0.0109
+      run:
+        class: 2
+        kind: 1
+        extent: 241.9514
+        unit: bars
+        class_rate: 0.8266
+        kind_rate: 0.4133
+      rest:
+        class: 37
+        kind: 26
+        extent: 974.8333
+        unit: bars
+        class_rate: 3.7955
+        kind_rate: 2.6671
+    all:
+      statement:
+        class: 3
+        kind: 3
+        extent: 441.8762
+        unit: bars
+        class_rate: 0.6789
+        kind_rate: 0.6789
+      seam:
+        class: 4
+        kind: 2
+        extent: 796.0
+        unit: points
+        class_rate: 0.005
+        kind_rate: 0.0025
+      joint:
+        class: 2
+        kind: 1
+        extent: 184.0
+        unit: points
+        class_rate: 0.0109
+        kind_rate: 0.0054
+      run:
+        class: 2
+        kind: 1
+        extent: 182.2245
+        unit: bars
+        class_rate: 1.0975
+        kind_rate: 0.5488
+      rest:
+        class: 34
+        kind: 24
+        extent: 724.8993
+        unit: bars
+        class_rate: 4.6903
+        kind_rate: 3.3108
+  caveats:
+  - 'Runs are lower bounds and bar-level: half-bar and one-beat units, where our seams sit (C/1000 bars 19-20), are invisible
+    to the detector.'
+  - A run is a HARMONIC-ROOT run (adjacent bars whose folded diatonic root step is constant), not a melodic sequence.
+  - F4 gives candidate (c) no Bach evidence beyond critique1/probes/music_bwv779.py (the one-chord device).
+  - Context, never a target or a cost (2026-09-19).
+rows:
+  inventions:
+  - work: '772'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 12.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.6875
+      rest:
+        class: 1
+        kind: 1
+        extent: 15.375
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 9.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 25.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.375
+      rest:
+        class: 1
+        kind: 1
+        extent: 9.875
+  - work: '773'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.5625
+      seam:
+        class: 0
+        kind: 0
+        extent: 5.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.6875
+      rest:
+        class: 1
+        kind: 0
+        extent: 22.75
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 13.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.6875
+      rest:
+        class: 1
+        kind: 0
+        extent: 20.375
+  - work: '774'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 8.333333333333334
+      seam:
+        class: 0
+        kind: 0
+        extent: 10.0
+      joint:
+        class: 1
+        kind: 1
+        extent: 10.0
+      run:
+        class: 0
+        kind: 0
+        extent: 13.833333333333334
+      rest:
+        class: 0
+        kind: 0
+        extent: 37.833333333333336
+    all:
+      statement:
+        class: 1
+        kind: 1
+        extent: 20.555555555555557
+      seam:
+        class: 0
+        kind: 0
+        extent: 25.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 10.0
+      run:
+        class: 0
+        kind: 0
+        extent: 9.944444444444445
+      rest:
+        class: 0
+        kind: 0
+        extent: 29.5
+  - work: '775'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 5.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 7.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 5.416666666666667
+      rest:
+        class: 0
+        kind: 0
+        extent: 40.833333333333336
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 5.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 7.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 5.416666666666667
+      rest:
+        class: 0
+        kind: 0
+        extent: 40.833333333333336
+  - work: '776'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.0625
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 9.6875
+      rest:
+        class: 1
+        kind: 0
+        extent: 21.25
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 22.354166666666668
+      seam:
+        class: 1
+        kind: 0
+        extent: 120.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.9375
+      rest:
+        class: 0
+        kind: 0
+        extent: 5.708333333333333
+  - work: '777'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 10.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 6.0
+      joint:
+        class: 1
+        kind: 1
+        extent: 9.0
+      run:
+        class: 1
+        kind: 1
+        extent: 11.0
+      rest:
+        class: 2
+        kind: 0
+        extent: 41.0
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 10.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 6.0
+      joint:
+        class: 1
+        kind: 1
+        extent: 9.0
+      run:
+        class: 1
+        kind: 1
+        extent: 11.0
+      rest:
+        class: 2
+        kind: 0
+        extent: 41.0
+  - work: '778'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 0.6875
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 7.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 15.3125
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 13.4375
+      seam:
+        class: 0
+        kind: 0
+        extent: 103.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.5625
+      rest:
+        class: 0
+        kind: 0
+        extent: 7.0
+  - work: '780'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.0833333333333335
+      seam:
+        class: 0
+        kind: 0
+        extent: 6.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 8.0
+      run:
+        class: 0
+        kind: 0
+        extent: 10.083333333333334
+      rest:
+        class: 0
+        kind: 0
+        extent: 20.833333333333332
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 15.25
+      seam:
+        class: 0
+        kind: 0
+        extent: 32.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 8.0
+      run:
+        class: 0
+        kind: 0
+        extent: 6.916666666666667
+      rest:
+        class: 0
+        kind: 0
+        extent: 11.833333333333334
+  - work: '781'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 4.666666666666667
+      seam:
+        class: 1
+        kind: 0
+        extent: 10.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 8.0
+      run:
+        class: 0
+        kind: 0
+        extent: 11.0
+      rest:
+        class: 1
+        kind: 0
+        extent: 16.333333333333332
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 13.407407407407407
+      seam:
+        class: 1
+        kind: 0
+        extent: 25.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 8.0
+      run:
+        class: 0
+        kind: 0
+        extent: 6.592592592592593
+      rest:
+        class: 1
+        kind: 0
+        extent: 12.0
+  - work: '782'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.6875
+      rest:
+        class: 2
+        kind: 1
+        extent: 19.3125
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.2083333333333335
+      seam:
+        class: 0
+        kind: 0
+        extent: 9.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.2083333333333335
+      rest:
+        class: 2
+        kind: 1
+        extent: 17.583333333333332
+  - work: '783'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.625
+      seam:
+        class: 0
+        kind: 0
+        extent: 6.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.7291666666666665
+      rest:
+        class: 0
+        kind: 0
+        extent: 16.645833333333332
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 2.1666666666666665
+      seam:
+        class: 0
+        kind: 0
+        extent: 8.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.4583333333333335
+      rest:
+        class: 0
+        kind: 0
+        extent: 16.375
+  - work: '784'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 0.875
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 3.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.0
+      rest:
+        class: 2
+        kind: 1
+        extent: 20.125
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 10.3125
+      seam:
+        class: 0
+        kind: 0
+        extent: 37.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 3.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.0
+      rest:
+        class: 2
+        kind: 1
+        extent: 10.6875
+  - work: '785'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 4.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 6.0
+      run:
+        class: 0
+        kind: 0
+        extent: 9.0
+      rest:
+        class: 4
+        kind: 4
+        extent: 25.0625
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 12.625
+      seam:
+        class: 0
+        kind: 0
+        extent: 13.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 6.0
+      run:
+        class: 0
+        kind: 0
+        extent: 7.25
+      rest:
+        class: 4
+        kind: 4
+        extent: 19.125
+  - work: '786'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.5625
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.0
+      rest:
+        class: 2
+        kind: 1
+        extent: 17.4375
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 4.3125
+      seam:
+        class: 0
+        kind: 0
+        extent: 9.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.1875
+      rest:
+        class: 2
+        kind: 1
+        extent: 15.5
+  duetti:
+  - work: '802'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 6.916666666666667
+      seam:
+        class: 0
+        kind: 0
+        extent: 19.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 14.0
+      run:
+        class: 0
+        kind: 0
+        extent: 18.166666666666668
+      rest:
+        class: 8
+        kind: 8
+        extent: 47.916666666666664
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 6.916666666666667
+      seam:
+        class: 0
+        kind: 0
+        extent: 19.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 14.0
+      run:
+        class: 0
+        kind: 0
+        extent: 18.166666666666668
+      rest:
+        class: 8
+        kind: 8
+        extent: 47.916666666666664
+  - work: '803'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 19.25
+      seam:
+        class: 0
+        kind: 0
+        extent: 10.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 29.0
+      run:
+        class: 0
+        kind: 0
+        extent: 35.5
+      rest:
+        class: 1
+        kind: 0
+        extent: 94.25
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 51.375
+      seam:
+        class: 0
+        kind: 0
+        extent: 50.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 29.0
+      run:
+        class: 0
+        kind: 0
+        extent: 29.625
+      rest:
+        class: 1
+        kind: 0
+        extent: 68.0
+  - work: '804'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 0.625
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 1
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 6.0
+      rest:
+        class: 1
+        kind: 0
+        extent: 32.375
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 8.958333333333334
+      seam:
+        class: 0
+        kind: 0
+        extent: 36.0
+      joint:
+        class: 1
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.083333333333333
+      rest:
+        class: 1
+        kind: 0
+        extent: 25.958333333333332
+  - work: '805'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 5.25
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 12.0
+      run:
+        class: 0
+        kind: 0
+        extent: 16.75
+      rest:
+        class: 0
+        kind: 0
+        extent: 86.0
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 27.072916666666668
+      seam:
+        class: 0
+        kind: 0
+        extent: 29.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 12.0
+      run:
+        class: 0
+        kind: 0
+        extent: 13.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 67.92708333333333
+  sinfonias:
+  - work: '787'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.4375
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 0.0
+      rest:
+        class: 3
+        kind: 2
+        extent: 19.5625
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 4.25
+      seam:
+        class: 2
+        kind: 2
+        extent: 9.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 0.0
+      rest:
+        class: 1
+        kind: 0
+        extent: 16.75
+  - work: '788'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.6666666666666665
+      seam:
+        class: 0
+        kind: 0
+        extent: 8.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.5833333333333335
+      rest:
+        class: 0
+        kind: 0
+        extent: 25.75
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 12.916666666666666
+      seam:
+        class: 0
+        kind: 0
+        extent: 27.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 1.3333333333333333
+      rest:
+        class: 0
+        kind: 0
+        extent: 17.75
+  - work: '789'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.375
+      seam:
+        class: 0
+        kind: 0
+        extent: 1.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 7.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 16.625
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.875
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 5.0
+      run:
+        class: 0
+        kind: 0
+        extent: 7.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 16.125
+  - work: '790'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 5.875
+      rest:
+        class: 1
+        kind: 1
+        extent: 15.1875
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 5.8125
+      seam:
+        class: 0
+        kind: 0
+        extent: 9.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.1875
+      rest:
+        class: 1
+        kind: 1
+        extent: 13.0
+  - work: '791'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.25
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 8.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 26.75
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 24.666666666666668
+      seam:
+        class: 0
+        kind: 0
+        extent: 26.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.1666666666666665
+      rest:
+        class: 0
+        kind: 0
+        extent: 11.166666666666666
+  - work: '792'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.111111111111111
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.888888888888889
+      rest:
+        class: 0
+        kind: 0
+        extent: 33.0
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 12.444444444444445
+      seam:
+        class: 0
+        kind: 0
+        extent: 15.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 25.555555555555557
+  - work: '793'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 2.1666666666666665
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 10.0
+      run:
+        class: 0
+        kind: 0
+        extent: 13.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 28.833333333333332
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 9.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 10.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 10.0
+      run:
+        class: 0
+        kind: 0
+        extent: 9.25
+      rest:
+        class: 0
+        kind: 0
+        extent: 25.0
+  - work: '794'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 1
+        kind: 0
+        extent: 3.0
+      rest:
+        class: 2
+        kind: 2
+        extent: 18.25
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 8.5
+      seam:
+        class: 0
+        kind: 0
+        extent: 16.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 1
+        kind: 0
+        extent: 2.6875
+      rest:
+        class: 2
+        kind: 2
+        extent: 11.8125
+  - work: '795'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.125
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 0.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 31.875
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 21.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 27.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 0.0
+      run:
+        class: 0
+        kind: 0
+        extent: 0.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 13.0625
+  - work: '796'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 2.75
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 3.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.0
+      rest:
+        class: 1
+        kind: 1
+        extent: 26.25
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 6.583333333333333
+      seam:
+        class: 0
+        kind: 0
+        extent: 7.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 3.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.1666666666666665
+      rest:
+        class: 1
+        kind: 1
+        extent: 23.25
+  - work: '797'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 5.333333333333333
+      seam:
+        class: 0
+        kind: 0
+        extent: 3.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 10.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 56.666666666666664
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 37.333333333333336
+      seam:
+        class: 0
+        kind: 0
+        extent: 24.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 7.0
+      run:
+        class: 0
+        kind: 0
+        extent: 6.666666666666667
+      rest:
+        class: 0
+        kind: 0
+        extent: 28.0
+  - work: '798'
+    exact:
+      statement:
+        class: 2
+        kind: 2
+        extent: 3.9375
+      seam:
+        class: 0
+        kind: 0
+        extent: 8.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 5.375
+      rest:
+        class: 2
+        kind: 2
+        extent: 21.6875
+    all:
+      statement:
+        class: 2
+        kind: 2
+        extent: 16.104166666666668
+      seam:
+        class: 0
+        kind: 0
+        extent: 26.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.1875
+      rest:
+        class: 2
+        kind: 2
+        extent: 11.708333333333334
+  - work: '799'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 16.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 8.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 4.0
+      rest:
+        class: 0
+        kind: 0
+        extent: 44.0
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 35.0
+      seam:
+        class: 0
+        kind: 0
+        extent: 25.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 4.0
+      run:
+        class: 0
+        kind: 0
+        extent: 2.1666666666666665
+      rest:
+        class: 0
+        kind: 0
+        extent: 26.833333333333332
+  - work: '800'
+    exact:
+      statement:
+        class: 0
+        kind: 0
+        extent: 1.25
+      seam:
+        class: 0
+        kind: 0
+        extent: 2.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.0
+      rest:
+        class: 2
+        kind: 2
+        extent: 19.75
+    all:
+      statement:
+        class: 0
+        kind: 0
+        extent: 3.3125
+      seam:
+        class: 0
+        kind: 0
+        extent: 6.0
+      joint:
+        class: 0
+        kind: 0
+        extent: 2.0
+      run:
+        class: 0
+        kind: 0
+        extent: 3.0
+      rest:
+        class: 2
+        kind: 2
+        extent: 17.6875

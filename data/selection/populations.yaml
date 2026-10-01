@@ -540,3 +540,70 @@ populations:
       - [BWV, '995', 1]
       - [BWV, '997', 1]
       - [BWV, '999', 1]
+
+  # --- M3.0, Bach by region (output/nvoice_parts/m3/design.md S2; data/mined/nvoice/metric_regions/) ----------
+  # The three imitative slices, every movement preferred ordinal 1, read raw by tools/mine_metric_regions.py: the
+  # `actuators` family (no texture gate). A double stop (BWV 779) and a metre check_piece cannot take (BWV 801,
+  # 9/16) are the READER's refusals, named in its artefact, never a silent drop here. The inventions are pinned
+  # whole because no population held all fifteen (inv2fig is the 13 R1-figural ones).
+  m3_inventions:
+    voices: [2]
+    family: actuators
+    selection: every_actuator
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: members, keep: every_actuator}
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the fifteen two-part inventions, BWV 772-786'
+    members:
+      - [BWV, '772', 1]
+      - [BWV, '773', 1]
+      - [BWV, '774', 1]
+      - [BWV, '775', 1]
+      - [BWV, '776', 1]
+      - [BWV, '777', 1]
+      - [BWV, '778', 1]
+      - [BWV, '779', 1]
+      - [BWV, '780', 1]
+      - [BWV, '781', 1]
+      - [BWV, '782', 1]
+      - [BWV, '783', 1]
+      - [BWV, '784', 1]
+      - [BWV, '785', 1]
+      - [BWV, '786', 1]
+  m3_duetti:
+    voices: [2]
+    family: actuators
+    selection: every_actuator
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: members, keep: every_actuator}
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the four duetti, BWV 802-805'
+    members:
+      - [BWV, '802', 1]
+      - [BWV, '803', 1]
+      - [BWV, '804', 1]
+      - [BWV, '805', 1]
+  m3_sinfonias:
+    voices: [3]
+    family: actuators
+    selection: every_actuator
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: members, keep: every_actuator}
+    cite: 'M3.0 F1-F4 (output/nvoice_parts/m3/design.md S2): the fifteen sinfonias, BWV 787-801'
+    members:
+      - [BWV, '787', 1]
+      - [BWV, '788', 1]
+      - [BWV, '789', 1]
+      - [BWV, '790', 1]
+      - [BWV, '791', 1]
+      - [BWV, '792', 1]
+      - [BWV, '793', 1]
+      - [BWV, '794', 1]
+      - [BWV, '795', 1]
+      - [BWV, '796', 1]
+      - [BWV, '797', 1]
+      - [BWV, '798', 1]
+      - [BWV, '799', 1]
+      - [BWV, '800', 1]
+      - [BWV, '801', 1]

@@ -55,8 +55,10 @@ from common.domain import Note
 from driver_capability import default_voice_ranges
 
 
-def _voice_of(conn: sqlite3.Connection, movement_id: int) -> dict[int, int]:
-    """Actuator id -> voice index, ordered by REGISTER (0 = highest-sounding)."""
+def voice_of(conn: sqlite3.Connection, movement_id: int) -> dict[int, int]:
+    """Actuator id -> voice index, ordered by REGISTER (0 = highest-sounding): the map
+    `movement_notes` gives every `Note.voice` by. Public so a reader of another actuator-keyed
+    relation (a `tTheme` statement window) lands on the same voice the checker reads."""
     rows = conn.execute(
         "SELECT a.ID, AVG(n.midiNote) FROM tActuator a JOIN tNote n ON n.actuator = a.ID "
         "WHERE a.movement = :movement GROUP BY a.ID", {"movement": movement_id}).fetchall()
@@ -155,7 +157,7 @@ def movement_notes(conn: sqlite3.Connection,
     (`da == 0 or db == 0`), so those faults do not survive -- by construction, not by luck.
     """
     grid: MovementGrid = movement_grid(conn, movement_id)
-    voice = _voice_of(conn, movement_id)
+    voice = voice_of(conn, movement_id)
     assert len(grid.metre.segments) == 1, (
         f"movement {movement_id} changes metre {len(grid.metre.segments)} times, and "
         f"`check_piece` takes ONE metre for the whole piece -- its strong-beat and "

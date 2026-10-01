@@ -44,6 +44,31 @@ class PieceFault:
 
 
 @dataclass(frozen=True)
+class MetricMember:
+    """One member of the METRIC CLASS (`piece_checker_beat_octaves.metric_members`, the class's one home):
+    the grid pair t1 -> t2 on its grid (`beat` or `subdivision`, whose length is `step`), the voice pair
+    higher first, the four sounding notes (`a1`/`b1` at t1, `a2`/`b2` at t2 -- the ARRIVAL), and whether
+    a sibling (D013 or W4) already REPORTS that arrival. The kind is the members with `reported` false."""
+    t1: Fraction
+    t2: Fraction
+    grid: str
+    step: Fraction
+    va: int
+    vb: int
+    a1: Note
+    b1: Note
+    a2: Note
+    b2: Note
+    reported: bool
+
+    def __post_init__(self) -> None:
+        assert self.grid in ("beat", "subdivision"), f"MetricMember: grid {self.grid!r} is not beat or subdivision"
+        assert self.step > 0 and self.t2 - self.t1 == self.step, (
+            f"MetricMember: t1 {self.t1} -> t2 {self.t2} is not one {self.grid} ({self.step}) apart -- a member "
+            f"is two grid points exactly one step apart")
+
+
+@dataclass(frozen=True)
 class VerticalPair:
     """One common offset of a voice pair where both voices sound (D013).
 

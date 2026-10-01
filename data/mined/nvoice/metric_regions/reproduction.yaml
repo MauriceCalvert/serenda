@@ -1,0 +1,121 @@
+summary:
+  reproduced: true
+  class:
+    inventions: 20
+    duetti: 11
+    sinfonias: 14
+  kind:
+    inventions: 11
+    duetti: 8
+    sinfonias: 12
+  refused:
+  - work: '779'
+    reason: double_stop
+    why: 'movement 1391: 1 moments where one actuator sounds up to 3 notes at once. The engine''s `Note.voice` is a monophonic
+      line (`_assert_voices_monophonic` asserts it); an actuator is a hand and may double-stop. Neither splitting it into
+      sub-voices (an invented voice surface -- refused work) nor keeping the top note (a reduction, not the music) would measure
+      what R6 asks, so the movement is refused whole.'
+  - work: '801'
+    reason: metre
+    why: 'metre 9/16: check_piece takes denominators [2, 4, 8] only; re-notating the bar would invent its beats, so the movement
+      is refused'
+rows:
+  inventions:
+  - - '772'
+    - 1
+    - 1
+  - - '773'
+    - 1
+    - 0
+  - - '774'
+    - 1
+    - 1
+  - - '775'
+    - 0
+    - 0
+  - - '776'
+    - 1
+    - 0
+  - - '777'
+    - 4
+    - 2
+  - - '778'
+    - 0
+    - 0
+  - - '780'
+    - 0
+    - 0
+  - - '781'
+    - 2
+    - 0
+  - - '782'
+    - 2
+    - 1
+  - - '783'
+    - 0
+    - 0
+  - - '784'
+    - 2
+    - 1
+  - - '785'
+    - 4
+    - 4
+  - - '786'
+    - 2
+    - 1
+  duetti:
+  - - '802'
+    - 8
+    - 8
+  - - '803'
+    - 1
+    - 0
+  - - '804'
+    - 2
+    - 0
+  - - '805'
+    - 0
+    - 0
+  sinfonias:
+  - - '787'
+    - 3
+    - 2
+  - - '788'
+    - 0
+    - 0
+  - - '789'
+    - 0
+    - 0
+  - - '790'
+    - 1
+    - 1
+  - - '791'
+    - 0
+    - 0
+  - - '792'
+    - 0
+    - 0
+  - - '793'
+    - 0
+    - 0
+  - - '794'
+    - 3
+    - 2
+  - - '795'
+    - 0
+    - 0
+  - - '796'
+    - 1
+    - 1
+  - - '797'
+    - 0
+    - 0
+  - - '798'
+    - 4
+    - 4
+  - - '799'
+    - 0
+    - 0
+  - - '800'
+    - 2
+    - 2
