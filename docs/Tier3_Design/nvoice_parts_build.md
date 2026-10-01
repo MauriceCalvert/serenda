@@ -597,6 +597,19 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **The lane after M1** (item 197): M1h -> M2 -> M1w -> M1c -> M1p, then M3.
 - **M1h -- the held support's quality want** (item 188), its own stage right after M1: its prediction is made at its
   start from the plan mirror; its own Q1 read (BEFORE = M1's AFTER); Bob beside M1's pieces; commit.
+- **M1h as built** (2026-10-01; FM S8.6; design and probes `output/nvoice_parts/m1h/`): one commit off M1-S. The
+  held support wants the window's quality tones its planned figure does not sound and shrinks the want as it states
+  them -- the peer's and the suspension's rule. `spun_request.unstated_quality` is the formula's one home (the peer
+  and the suspension read it, byte-identical); the held support threads its own `spun_support.SupportState`
+  (`support_start` / `support_advance`; `support_ordered` reads its want), `HeldState` stays the leaping bass's and
+  the suspension's; the gesture adapter in `planner/spun_line_families.py` begins and steps on it; `_held_prefix`,
+  the leaping bass and L unchanged. Predicted byte-inert from the plan mirror (30 held-support windows on Q1, the
+  want empty in all 30; beyond Q1, 1,095 plans, 2 non-empty wants, 0 moves), so it lands as a byte-inert unification
+  and Bob has nothing to hear. Gate: targeted tests (`tests/spun_support_want_test.py` new, its must-rejects planted
+  and refused; `spun_line_families_test` extended), lawcheck with M008 measured directly, `validate.py`, one
+  confirming compose (`prelude_Bb_8`), Q1 run by the session under item 199 (result in FM S8.6), Chaz on the diff,
+  log, commit, ff. **Ran:** all 57 spun composes byte-identical to M1-S; Q1 2303 files identical; mirror identical;
+  246 targeted tests green.
 - **M2** follows M1h (item 198: "Forbid (09-28 stands)"); its card is below.
 - **M1w -- the second voice's weak-beat choices** (item 197, his option (a); beyond item 190), its own stage after
   M2: DESIGN-FIRST -- designed and critiqued at its start from Bob's refusal of attempt 1 and FM S12's analysis (L's

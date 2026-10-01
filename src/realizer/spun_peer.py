@@ -34,7 +34,7 @@ from fractions import Fraction
 
 from common.domain_line_plan import RawNote
 from realizer.spun_peer_rank import PeerState
-from realizer.spun_request import SpunOnset, SpunWindow
+from realizer.spun_request import SpunOnset, SpunWindow, unstated_quality
 from theory.metre import is_strong_beat_onset
 
 # The peer attacks on the bar-relative 16th grid the mined metre profile is measured on
@@ -92,13 +92,12 @@ def peer_start(window: SpunWindow, prev_pos: int | None) -> PeerState:
     """The peer's ranker state at *window*'s start: *prev_pos* threaded from the span's previous window (None at a
     span start, where it ranks from its seat), its own direction restarted -- so the window's first onset chooses
     freely and the rest continue the line it starts -- and ``want``, the window's mandatory quality tones (7th,
-    dim/aug 5th) the FIGURE did not sound, which the peer is biased to reach for so a planned seventh/altered chord
-    is actually heard. Empty on a triad, so the peer is byte-unchanged there."""
+    dim/aug 5th) the FIGURE did not sound (`spun_request.unstated_quality`), which the peer is biased to reach for so
+    a planned seventh/altered chord is actually heard. Empty on a triad, so the peer is byte-unchanged there."""
     assert window.peer is not None, (
         f"window {window.key}: the moving peer was handed a window with no planned rhythm (peer None) -- the "
         f"dialogue binds one on every window it renders (spun_dialogue)")
-    figure_pcs: frozenset[int] = frozenset(m % 12 for _o, _d, m, _g in window.runner_notes)  # lawcheck: L028 midi -> pitch class
-    return PeerState(prev_pos=prev_pos, prev_dir=0, want=window.chord.quality_pcs - figure_pcs)
+    return PeerState(prev_pos=prev_pos, prev_dir=0, want=unstated_quality(window))
 
 
 def peer_advance(state: PeerState, onset: SpunOnset, pos: int) -> PeerState:

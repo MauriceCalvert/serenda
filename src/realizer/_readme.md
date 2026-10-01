@@ -68,8 +68,9 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
 - `spun_window.py` — one chord window's geometry: the span frame, the window's seats and lane, its runner
   figure, and the `SpunWindow` its second voice is handed.
 - `spun_request.py` — the second-voice contract: `SpunWindow` (one per window, built by fill 2) and `SpunOnset`
-  (one per onset over it), with `WindowSeat`, `WindowChord` and `PeerWindow`; and `window_root_pin` /
-  `owes_root`, shared with the imitative path.
+  (one per onset over it), with `WindowSeat`, `WindowChord` and `PeerWindow`; `window_root_pin` /
+  `owes_root`, shared with the imitative path; and `unstated_quality`, the window's quality tones its figure does
+  not sound -- the one home of the quality want the peer, the held support and the suspension start from.
 - The families as PER-ONSET functions (onsets, the onset context, candidates, order, start, advance), which
   `planner.spun_line_families` hands the line kernel: the held support (`spun_support.py`), the leaping bass
   (`spun_leapbass.py`), the moving peer (`spun_peer.py`, its candidates and order in `spun_peer_rank.py`, bound

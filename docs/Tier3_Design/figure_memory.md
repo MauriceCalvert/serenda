@@ -86,8 +86,9 @@ reads (S2.1).
      55 spun `.note`: D_7 (A1's planned seat) and F_1007, Bb_1010, F_1014, F_1015, Eb_1016, C_1018, Bb_1021 (L's
      cures). Bob reads those 8 beside their BEFORE (16 reads); the session runs Q1 under his /goal delegation (S8
      "As run").
-   - The lane after it (`nvoice_parts.md` S10.2): **M1h**, **M2**, **M1w** (the second voice's weak-beat choices,
-     design-first), **M1c** (the carry, on top of M1w), **M1p** (after M1c), each its own stage (S8.6).
+   - The lane after it (`nvoice_parts.md` S10.2): **M1h** (the held support's quality want; as built, S8.6), **M2**,
+     **M1w** (the second voice's weak-beat choices, design-first), **M1c** (the carry, on top of M1w), **M1p** (after
+     M1c), each its own stage (S8.6).
 
 ## 1 · What binds it
 
@@ -1097,10 +1098,10 @@ they live in `common/`.
 | `composition_model/prelude_arch.py` | 72 | 73 | fill 1 and the echo stamp after `plan_texture`; `thread_companions` out |
 | `composition_model/device_schedule_model.py` | 68 | 68 | the echo stamp; `thread_companions` out |
 | `realizer/spun_gesture.py` | 75 | 19 | emit only: `render_spun_span`, 5 params, returns `SpunEmit` (S6) |
-| `realizer/spun_request.py` | 39 | 64 | out: `SecondVoiceRequest`, `SpunSpanRender`, `SecondVoice`; in: `SpunWindow`, `SpunOnset`, `WindowSeat`, `WindowChord`, `PeerWindow`, `SpunEmit`; kept: `window_root_pin`, `owes_root` |
+| `realizer/spun_request.py` | 39 | 64 | out: `SecondVoiceRequest`, `SpunSpanRender`, `SecondVoice`; in: `SpunWindow`, `SpunOnset`, `WindowSeat`, `WindowChord`, `PeerWindow`, `SpunEmit`; kept: `window_root_pin`, `owes_root`. M1h (66): in `unstated_quality`, the second voices' quality want's one home (S8.6) |
 | `realizer/spun_peer.py` | 76 | 21 | per-onset functions; ranking split out |
 | `realizer/spun_dialogue.py` | 31 | 17 | `peer_window`; `_window_onsets` reads `SpunWindow.peer` |
-| `realizer/spun_support.py` | 35 | 39 | per-onset (the held support's `want` restated empty, M1h) |
+| `realizer/spun_support.py` | 35 | 39 | per-onset (the held support's `want` restated empty). M1h (50): the held support's own state `SupportState` with `support_start` / `support_advance`, its want read from `spun_request.unstated_quality`; `HeldState` the leaping bass's and the suspension's (S8.6) |
 | `realizer/spun_leapbass.py` | 34 | 25 | per-onset |
 | `realizer/spun_parallel.py` | 57 | 76 | per-onset parts and the FIXED layer's window step `spin_bar_parallel` (S6 "As built") |
 | `realizer/spun_suspension.py` | 59 | 59 | span renderer out; its window step stays |
@@ -1324,8 +1325,9 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
   - The peer's `prev_dir` restarts every window (`spun_peer.py:345`). Its `want` is the window's quality tones
     less the figure's (`:353`).
   - The suspension's `want` shrinks per window (`spun_suspension.py:144, 179`). The leaping bass reads the full,
-    never-shrunk set (`spun_leapbass.py:92`). The held support reads none (`spun_gesture.py:321-326`; fixed at
-    M1h, S9 item 7).
+    never-shrunk set (`spun_leapbass.py:92`). The held support read none (`spun_gesture.py:321-326`) until M1h
+    (S8.6, S9 item 7): since then it wants the window's quality tones less the figure's and shrinks them as it
+    states them, the peer's rule, from their one home `spun_request.unstated_quality`.
   - The leaping bass's move class reads the previous strike. A span's first strike has none
     (`spun_leapbass.py:70`).
 - **One chain in time.** G is computed for EVERY family first, span by span over the whole piece. Each span's
@@ -1925,7 +1927,8 @@ phases, device blocks and relief bars):
     `prev_dir` to 0, `want` from the window, and the leaping bass's move class. The seeds and the shadow's octave
     anchor (the second-voice part's own last planned note, A.0 R22) cross a spun->spun seam (S4.2; S4.3 "The span
     start"). The peer's `prev_dir` also resets at every window, as today (`spun_peer.py:345`).
-  - `advance(state, onset, pos)`: the next state (the peer's `want` loses the tone it stated).
+  - `advance(state, onset, pos)`: the next state (the peer's `want`, and since M1h the held support's, loses the
+    tone it stated).
 - **One D013 authority, the checker's, and the kernel imports no `realizer.spun_*`** (S4.5):
   - G's veto is each family's own: `spun_vertical._first_parallel_free` over `find_pair_parallels`
     (`spun_vertical.py:135-170`), made one per-candidate predicate and seeded with the window's two tails. The
@@ -2600,16 +2603,52 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
 *(His answer of 2026-10-01, item 197, put M1w and M1c between M1h and M1p, and M2 after M1h, item 198; the Q1 reads
 below are the session's while his /goal delegation holds, item 199.)*
 
-**M1h** (item 188). The held support receives its quality want. Today `_strong_beat_support` forwards none
-(`spun_gesture.py:318-326`; since M1 its ranker is `spun_support.support_ordered`, under the line kernel, with the
-want restated empty).
+**M1h** (item 188). The held support receives its quality want. Before it, `_strong_beat_support` forwarded none
+(`spun_gesture.py:318-326`), and M1 restated that as-is: its ranker `spun_support.support_ordered`, under the line
+kernel, passed an empty want.
 - **Prediction:** made at M1h's start, from the plan mirror, before any note moves (A.0 R30). It names the composes and
   windows that can move: the held-support windows whose want is non-empty and whose pick the want key changes (the key
   ranks under `owe_root`, `cons` and `clear`, and is empty on a triad, `spun_support.py:140-150`), plus L's re-solve of
   those windows' segments. Each moved note's one cause is the want.
-- **Q1:** AFTER `D:\q1\m1h`, BEFORE `D:\q1\m1` (M1's AFTER, while M1h's base is M1's commit).
+- **Q1:** AFTER `D:\q1\m1h`, BEFORE `D:\q1\m1s` (M1-S's AFTER, while M1h's base is M1-S's commit).
 - **Then:** E010; Bob, blind, reading each moved N2 piece (and 006, if it moves) beside its M1 piece; Chaz; his
   re-audition; log; commit.
+- **As built (2026-10-01; design and probes `output/nvoice_parts/m1h/`).**
+  - **The rule.** The held support's want is the window's quality tones (7th, dim/aug 5th: `WindowChord.quality_pcs`)
+    its planned figure does not sound, over the whole window's runner notes, and each tone the support states leaves
+    it: exactly the peer's rule and the suspension's plain path's, so a held-support strike and a suspension's plain
+    strike are one function of one window. The leaping bass keeps its own rule, the window's full set, never shrunk
+    (S4.2), untouched.
+  - **The mechanism.** `spun_request.unstated_quality` is the formula's one home (L017): the peer's `peer_start` and
+    the suspension's window step, which each wrote it inline, read it (byte-identical by construction), and so does
+    the held support. The held support has its own state, `spun_support.SupportState(prev_pos, want)`, with
+    `support_start` / `support_advance`; `support_ordered` reads `state.want`. `HeldState` (`held_start` /
+    `held_advance`) is now the leaping bass's and the suspension's alone, its one field unchanged, so the leaping
+    bass's state carries no value it never reads. The gesture adapter (`planner/spun_line_families.py`) begins and
+    steps on `SupportState`. `_held_prefix` is unchanged: it cuts `support_key`'s first three terms (root owed,
+    consonance, clearance), which never read the want, so the want stays a preference, the key's fourth term, and
+    never enters L's protections. L changes no code: it ranks every node under its own state and keys the node on
+    it, so where L departs from G its tie-break now reads the support's want.
+  - **The prediction** (the plan mirror, `m1h/scratch/probe_want.py`, BEFORE the tree, AFTER the gesture adapter
+    swapped, nothing else): **byte-inert on Q1.** Of the 57 spun Q1 composes, 55 plans build (C/1 violin_cello and
+    G/1000 recorder_duo refuse before fill 2 on both sides, as they compose); 30 of their 1,615 principal windows are
+    held-support windows, in 10 preludes; 4 carry a quality tone, and the figure sounds it in all 4, so the want is
+    empty in 30 of 30. Three filters make it inert: the held support is rare (1.9% of principal windows, only in
+    `prelude`); a quality tone is rare in its windows and the figure states it (S1.1b measured the same on the arch);
+    and the want ranks under the pinned root, which 30 of the 36 held strikes owe. **Beyond Q1** (prelude seeds
+    1-1000, praeludium 1-60, arch 1000-1059): 1,095 plans built, 1,115 held windows (all preludes'), 159 with a
+    quality tone, **2 with a non-empty want** (prelude Bb_146 b22, C_643 b19), each losing on consonance, a key above
+    the want; **0 G changes, 0 moved notes.**
+  - **Q1** (run by the session under item 199, 2026-10-01): the 57 spun composes byte-identical to M1-S's
+    (`output/nvoice_parts/m1h/proof` vs `m1/m1s/proof1`, 167/167 `.note`/`.mid`/`.trace`); `q1.py diff D:\q1\m1s
+    D:\q1\m1h`: 2303 files identical, none differ; the plan mirror identical. Bob: nothing moved, nothing to read;
+    the architectural read (the one home, the state split, L and the leaping bass untouched) is the session's.
+  - **Tests:** `tests/spun_support_want_test.py` (the unstated set, its shrink, the order reaching for it, its rank
+    under the prefix, the leaping bass's full set, the one home, L keying the state, each with its must-reject);
+    `tests/spun_line_families_test.py` (`support_start` refuses a peer window). M008: `spun_support` 39 -> 50,
+    `spun_request` 64 -> 66, `spun_peer` 21 -> 20.
+  - **The gate with nothing moved:** no moved piece leaves Bob nothing to read (S1.1b's precedent, "nothing to hear;
+    no audition"); Chaz reads the diff.
 
 **M2** (item 198): as its `nvoice_parts.md` S10.2 row and build card state.
 
@@ -2702,7 +2741,10 @@ S8.4's runtime batch and his re-audition are not steps of this gate (the spec's 
    co-runner is a planned-line principal family.
 7. **The held support's inert quality want** (`spun_gesture.py:321-326`): S1.1b says the want applies on every spun
    Form, and the held support never receives it. M1 restates it as-is, so each moved note keeps one cause. It is
-   fixed RIGHT AFTER M1 as its own step, M1h, with its own Q1 read (his answer 2026-09-30, item 188).
+   fixed RIGHT AFTER M1 as its own step, M1h, with its own Q1 read (his answer 2026-09-30, item 188). *(CLOSED at
+   M1h, 2026-10-01: the held support wants the window's quality tones its figure did not sound, shrinking as it
+   states them -- the peer's and the suspension's rule, from the one home `spun_request.unstated_quality`. Inert on
+   Q1: no Q1 held-support window wants a tone its figure does not already sound (S8.6).)*
 8. **Figure memory on the one-statement preludes.** One statement fills every statement-bearing window of seven N2
    preludes, 25 of Bb_3's 33 and 36 of 006's 43, so M1's LINE gives them the leash-admitted bar octave (and Bb_3's
    and 006's few two-statement windows their later statement) and the parallels cure. The freedom there is the

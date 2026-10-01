@@ -137,6 +137,14 @@ class SpunEmit:
     lines: tuple[str, ...]
 
 
+def unstated_quality(window: SpunWindow) -> frozenset[int]:
+    """The window's mandatory QUALITY tones (7th, dim/aug 5th: `WindowChord.quality_pcs`) its planned runner does not
+    sound: what a second voice wants to state so a planned seventh or altered chord is heard (#0329 sub-case 3). The
+    peer's, the suspension's and the held support's want start from it, each shrinking it as it states a tone; its
+    one home (L017). Empty on a triad, and wherever the figure sounds the tone itself."""
+    return window.chord.quality_pcs - frozenset(m % 12 for _o, _d, m, _g in window.runner_notes)  # lawcheck: L028 midi -> pitch class
+
+
 def window_strikes(window: SpunWindow) -> list[Fraction]:
     """The onsets a HELD second voice strikes in *window*: its strong beats, and the window's own start -- a new
     chord is struck where it begins even on a weak beat (the second half of a 2/4 bar), or the support would sustain

@@ -47,7 +47,8 @@ from realizer.spun_parallel import spin_bar_parallel
 from realizer.spun_peer import peer_advance, peer_start
 from realizer.spun_peer_rank import PeerState, _peer_key, peer_candidates, ranked_peer_positions
 from realizer.spun_request import SpunOnset, SpunWindow, window_strikes
-from realizer.spun_support import HeldState, held_advance, held_start, support_candidates, support_key, support_ordered
+from realizer.spun_support import (HeldState, SupportState, held_advance, held_start, support_advance,
+                                   support_candidates, support_key, support_ordered, support_start)
 from realizer.spun_suspension import spin_bar_suspension
 from realizer.spun_vertical import _consonance_rank, parallel_veto, sustained_onset, veto_lines
 from theory.chord_spelling import QUALITY_OFFSETS, SEVENTH_QUALITIES, identify_quality
@@ -78,7 +79,7 @@ def _peer_prefix(onset: SpunOnset, state: PeerState, pos: int) -> Prefix:
     return tuple(key[i] for i in free), tuple(key[i] for i in edge)
 
 
-def _held_prefix(onset: SpunOnset, state: HeldState, pos: int) -> Prefix:
+def _held_prefix(onset: SpunOnset, state: HeldState | SupportState, pos: int) -> Prefix:
     """The held support's prefix `root_owed, cons, clear`: its ranker key's first three keys (`spun_support.support_key`),
     every one state-free (the voice-leading target the key ends on is never read here)."""
     return support_key(onset=onset, pos=pos, target=onset.window.seat.base_pos, want=frozenset())[:_HELD_PREFIX], ()
@@ -201,7 +202,8 @@ def families(*, grid: HarmonicGrid) -> dict[str, SpunAdapter | FixedStep]:
             neutral=PeerState(prev_pos=None, prev_dir=0, want=frozenset()), seeded=True, grid=grid),
         FIGURE_FAMILY_GESTURE: SpunAdapter(
             onsets_of=window_strikes, onset_at=sustained_onset, cands=support_candidates, order=support_ordered,
-            begin=held_start, step=held_advance, prefix=_held_prefix, neutral=HeldState(prev_pos=None), seeded=True,
+            begin=support_start, step=support_advance, prefix=_held_prefix,
+            neutral=SupportState(prev_pos=None, want=frozenset()), seeded=True,
             grid=grid),
         FIGURE_FAMILY_LEAPBASS: SpunAdapter(
             onsets_of=leap_onsets, onset_at=leap_onset, cands=support_candidates, order=leap_ordered,

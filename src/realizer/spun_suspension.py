@@ -25,7 +25,7 @@ from common.constants import DIATONIC_DEGREE_COUNT
 from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from realizer.spun_cell import _SUPPORT_OFFSETS
-from realizer.spun_request import SpunOnset, SpunWindow, window_strikes
+from realizer.spun_request import SpunOnset, SpunWindow, unstated_quality, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import HeldState, _ranked_support_positions
 from realizer.spun_vertical import (
@@ -153,8 +153,9 @@ def spin_bar_suspension(window: SpunWindow, state: HeldState) -> tuple[list[RawN
     prev: "int | None" = state.prev_pos
     # The mandatory quality tones (a dim/aug 5th or 7th) the FIGURE did not sound this window: the held
     # support completes a diminished/altered chord the two moving voices left stated only in root +
-    # third (#0329 sub-case 3). Shrinks as the support states them, so a tone is grabbed once.
-    want: set[int] = set(window.chord.quality_pcs) - {m % 12 for _o, _d, m, _g in window.runner_notes}  # lawcheck: L028 midi -> pitch class
+    # third (#0329 sub-case 3; `spun_request.unstated_quality`, the one home). Shrinks as the support states them,
+    # so a tone is grabbed once.
+    want: set[int] = set(unstated_quality(window))
     for j in range(len(onsets)):
         here: SpunOnset = sustained_onset(window, j, onsets)
         suspended = _leaned(onset=here, prev=prev) if (j == 0 and prev is not None) else None

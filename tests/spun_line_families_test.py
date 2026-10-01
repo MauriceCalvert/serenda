@@ -12,7 +12,9 @@
   every runner note under the note, the lane, the owed root's octave at a pinned onset only, and the safety prefix
   cut per row (the peer's pinned / change / strong / weak rows; the leaping bass's `move` an edge key).
 - A window's place names its chord's seventh, or none on a triad.
-- MUST-REJECT (the wave-A review's item): every non-dialogue family refuses a window carrying the peer's rhythm.
+- MUST-REJECT (the wave-A review's item): every non-dialogue family refuses a window carrying the peer's rhythm --
+  the held support (`support_start`, its own state since M1h), the leaping bass (`held_start`), the shadow and the
+  suspension.
 """
 from fractions import Fraction
 
@@ -32,7 +34,7 @@ from planner.line_kernel import greedy_line
 from planner.spun_line_families import SpunAdapter, families, window_place
 from realizer.spun_parallel import shadow_start
 from realizer.spun_request import PeerWindow, SpunWindow
-from realizer.spun_support import HeldState, held_start
+from realizer.spun_support import HeldState, held_start, support_start
 from realizer.spun_suspension import spin_bar_suspension
 from register.skeleton import key_pos_midi
 from tests.spun_window_fixture import a_spun_window, an_onset
@@ -176,8 +178,9 @@ def check_a_window_place_names_the_seventh() -> None:
 
 
 @pytest.mark.parametrize("start", [
-    lambda w: held_start(w, None), lambda w: shadow_start(w, None), lambda w: spin_bar_suspension(w, HeldState(None))],
-    ids=["held", "shadow", "suspension"])
+    lambda w: support_start(w, None), lambda w: held_start(w, None), lambda w: shadow_start(w, None),
+    lambda w: spin_bar_suspension(w, HeldState(None))],
+    ids=["support", "leapbass", "shadow", "suspension"])
 def check_a_non_dialogue_family_refuses_a_peer_window(start: object) -> None:
     with pytest.raises(AssertionError, match="handed the moving peer's rhythm"):
         start(_window(peer=True))

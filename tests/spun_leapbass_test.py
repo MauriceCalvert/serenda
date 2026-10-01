@@ -2,7 +2,7 @@
 
 The bar is the one `spun_request_contract_test` drives: C major, common time, a 16th figure high (bar extreme
 E6 = 88), the second voice seated under it. The leaping bass's line is G: the line kernel's greedy walk over its
-per-onset functions (`spun_leapbass.leap_onsets` / `leap_onset` / `leap_ordered` under the held support's state,
+per-onset functions (`spun_leapbass.leap_onsets` / `leap_onset` / `leap_ordered` under its `spun_support.HeldState`,
 `planner.spun_line_families`; docs/Tier3_Design/figure_memory.md S6), run one window at a time
 (`tests.spun_window_fixture.g_window`). Every check names a state the leaping bass must NOT produce -- a held note, a
 stepping bass, a strike off the beat -- so a regression to the held support's behaviour fails here.
