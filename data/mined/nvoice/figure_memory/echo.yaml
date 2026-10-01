@@ -1,0 +1,1117 @@
+summary:
+  population:
+    members: 15
+    read: 15
+    refusing:
+    - metre_change
+    refused: []
+  owner_changes: 129
+  echo_intervals: 4
+  echo:
+    count: 35
+    share: 0.271
+  marks:
+    entry:
+      count: 11
+      share: 0.085
+    yield:
+      count: 5
+      share: 0.039
+    cross:
+      count: 3
+      share: 0.023
+    echo:
+      count: 35
+      share: 0.271
+  unmarked: 81
+  prior:
+    value: 0.139
+    referent: the N=3/4 keyboard baseline of the parts census
+    source: data/mined/nvoice/parts_census/census.yaml:8171
+rows:
+- movement:
+  - BWV
+  - '847'
+  - 1
+  bar: 28
+  incoming: top
+  outgoing: bass
+  marks:
+  - entry
+  - yield
+- movement:
+  - BWV
+  - '848'
+  - 1
+  bar: 35
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '848'
+  - 1
+  bar: 39
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '848'
+  - 1
+  bar: 43
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '848'
+  - 1
+  bar: 47
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '856'
+  - 1
+  bar: 8
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '856'
+  - 1
+  bar: 18
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '858'
+  - 1
+  bar: 21
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '858'
+  - 1
+  bar: 27
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 5
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 6
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 7
+  incoming: bass
+  outgoing: top
+  marks:
+  - cross
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 8
+  incoming: top
+  outgoing: bass
+  marks:
+  - cross
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 9
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '860'
+  - 1
+  bar: 10
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 2
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 3
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 12
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 14
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 15
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 16
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 17
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '871'
+  - 1
+  bar: 22
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 5
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 14
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 15
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 16
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 17
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 26
+  incoming: bass
+  outgoing: top
+  marks:
+  - cross
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 30
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 34
+  incoming: bass
+  outgoing: top
+  marks:
+  - yield
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 35
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 37
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 42
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 43
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 54
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+- movement:
+  - BWV
+  - '875'
+  - 1
+  bar: 55
+  incoming: top
+  outgoing: bass
+  marks:
+  - entry
+- movement:
+  - BWV
+  - '877'
+  - 1
+  bar: 2
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+  - echo
+- movement:
+  - BWV
+  - '877'
+  - 1
+  bar: 12
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '877'
+  - 1
+  bar: 24
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 3
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 38
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 39
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 40
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 41
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 42
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 43
+  incoming: bass
+  outgoing: top
+  marks:
+  - yield
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 53
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 58
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 59
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 60
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 61
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 62
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 63
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 72
+  incoming: bass
+  outgoing: top
+  marks:
+  - yield
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 73
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 93
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 94
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 95
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '879'
+  - 1
+  bar: 96
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 20
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 23
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 30
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 31
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 32
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 33
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 34
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 38
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '882'
+  - 1
+  bar: 49
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 2
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 3
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 5
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 9
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 10
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 12
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 16
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 17
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 18
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 19
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 21
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 25
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 26
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 28
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 32
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 34
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 36
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 38
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 39
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 41
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 42
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 43
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 46
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 47
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 50
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 52
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 54
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 55
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 57
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 58
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 59
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 62
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '889'
+  - 1
+  bar: 63
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 3
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+  - echo
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 13
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 17
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 25
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 39
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 44
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 47
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '935'
+  - 1
+  bar: 48
+  incoming: bass
+  outgoing: top
+  marks:
+  - yield
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 3
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 5
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 6
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 7
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 10
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 12
+  incoming: bass
+  outgoing: top
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 15
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 16
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '937'
+  - 1
+  bar: 17
+  incoming: top
+  outgoing: bass
+  marks:
+  - echo
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 2
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+  - echo
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 3
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 4
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+  - echo
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 5
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 9
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 22
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 23
+  incoming: top
+  outgoing: bass
+  marks: []
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 24
+  incoming: bass
+  outgoing: top
+  marks:
+  - entry
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 32
+  incoming: bass
+  outgoing: top
+  marks: []
+- movement:
+  - BWV
+  - '938'
+  - 1
+  bar: 33
+  incoming: top
+  outgoing: bass
+  marks:
+  - entry

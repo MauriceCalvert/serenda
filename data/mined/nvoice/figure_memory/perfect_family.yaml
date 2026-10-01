@@ -1,0 +1,630 @@
+summary:
+  read:
+    population: prel2fig
+    read:
+      members: 15
+      read: 15
+      refusing:
+      - metre_change
+      refused: []
+    bars: 716.0833333333334
+    at_most_1_beat:
+      pairs: 385
+      arrivals: 320
+    over_1_to_2_beats:
+      pairs: 547
+      arrivals: 471
+    adjacent_similar: 18
+    per_100_bars:
+      at_most_1_beat:
+        pairs: 53.76469219131852
+        arrivals: 44.68753636681019
+      over_1_to_2_beats:
+        pairs: 76.38775747701618
+        arrivals: 65.77446758989875
+      adjacent_similar: 2.5136739206330736
+  sensitivity:
+    post_hoc: true
+    population: accepted_2v_preludes
+    read:
+      members: 19
+      read: 19
+      refusing:
+      - metre_change
+      refused: []
+    bars: 981.0138888888889
+    at_most_1_beat:
+      pairs: 468
+      arrivals: 392
+    over_1_to_2_beats:
+      pairs: 654
+      arrivals: 567
+    adjacent_similar: 21
+    per_100_bars:
+      at_most_1_beat:
+        pairs: 47.70574660569422
+        arrivals: 39.95865955006867
+      over_1_to_2_beats:
+        pairs: 66.66572282077783
+        arrivals: 57.79734684920646
+      adjacent_similar: 2.1406424758965357
+  context: 'for S4.3 item 8 only: the two-beat protection stays relative to G (decision 5, "priced, never vetoed"; A.0 R8)'
+rows:
+- population: prel2fig
+  movement:
+  - BWV
+  - '847'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 39.0
+  walk: 479
+  at_most_1_beat:
+    pairs: 0
+    arrivals: 0
+  over_1_to_2_beats:
+    pairs: 0
+    arrivals: 0
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '848'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 104.0
+  walk: 518
+  at_most_1_beat:
+    pairs: 5
+    arrivals: 5
+  over_1_to_2_beats:
+    pairs: 13
+    arrivals: 13
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '856'
+  - 1
+  metre:
+  - 12
+  - 8
+  bars: 18.0
+  walk: 598
+  at_most_1_beat:
+    pairs: 68
+    arrivals: 50
+  over_1_to_2_beats:
+    pairs: 130
+    arrivals: 87
+  adjacent_similar: 4
+- population: prel2fig
+  movement:
+  - BWV
+  - '858'
+  - 1
+  metre:
+  - 12
+  - 16
+  bars: 30.0
+  walk: 407
+  at_most_1_beat:
+    pairs: 16
+    arrivals: 16
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 29
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '860'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 19.0
+  walk: 384
+  at_most_1_beat:
+    pairs: 37
+    arrivals: 30
+  over_1_to_2_beats:
+    pairs: 48
+    arrivals: 39
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '871'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 28.0
+  walk: 428
+  at_most_1_beat:
+    pairs: 20
+    arrivals: 20
+  over_1_to_2_beats:
+    pairs: 31
+    arrivals: 28
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '875'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 61.0
+  walk: 658
+  at_most_1_beat:
+    pairs: 21
+    arrivals: 18
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 29
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '877'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 36.0
+  walk: 629
+  at_most_1_beat:
+    pairs: 42
+    arrivals: 37
+  over_1_to_2_beats:
+    pairs: 51
+    arrivals: 46
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '879'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 108.0
+  walk: 778
+  at_most_1_beat:
+    pairs: 38
+    arrivals: 28
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 27
+  adjacent_similar: 6
+- population: prel2fig
+  movement:
+  - BWV
+  - '882'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 75.04166666666667
+  walk: 953
+  at_most_1_beat:
+    pairs: 80
+    arrivals: 60
+  over_1_to_2_beats:
+    pairs: 64
+    arrivals: 55
+  adjacent_similar: 7
+- population: prel2fig
+  movement:
+  - BWV
+  - '889'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 64.0
+  walk: 1216
+  at_most_1_beat:
+    pairs: 32
+    arrivals: 30
+  over_1_to_2_beats:
+    pairs: 69
+    arrivals: 69
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '924'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 18.041666666666668
+  walk: 234
+  at_most_1_beat:
+    pairs: 5
+    arrivals: 5
+  over_1_to_2_beats:
+    pairs: 14
+    arrivals: 13
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '935'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  walk: 276
+  at_most_1_beat:
+    pairs: 3
+    arrivals: 3
+  over_1_to_2_beats:
+    pairs: 6
+    arrivals: 6
+  adjacent_similar: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '937'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 20.0
+  walk: 315
+  at_most_1_beat:
+    pairs: 11
+    arrivals: 11
+  over_1_to_2_beats:
+    pairs: 27
+    arrivals: 23
+  adjacent_similar: 1
+- population: prel2fig
+  movement:
+  - BWV
+  - '938'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  walk: 286
+  at_most_1_beat:
+    pairs: 7
+    arrivals: 7
+  over_1_to_2_beats:
+    pairs: 7
+    arrivals: 7
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '847'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 39.0
+  walk: 479
+  at_most_1_beat:
+    pairs: 0
+    arrivals: 0
+  over_1_to_2_beats:
+    pairs: 0
+    arrivals: 0
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '848'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 104.0
+  walk: 518
+  at_most_1_beat:
+    pairs: 5
+    arrivals: 5
+  over_1_to_2_beats:
+    pairs: 13
+    arrivals: 13
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '856'
+  - 1
+  metre:
+  - 12
+  - 8
+  bars: 18.0
+  walk: 598
+  at_most_1_beat:
+    pairs: 68
+    arrivals: 50
+  over_1_to_2_beats:
+    pairs: 130
+    arrivals: 87
+  adjacent_similar: 4
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '858'
+  - 1
+  metre:
+  - 12
+  - 16
+  bars: 30.0
+  walk: 407
+  at_most_1_beat:
+    pairs: 16
+    arrivals: 16
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 29
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '860'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 19.0
+  walk: 384
+  at_most_1_beat:
+    pairs: 37
+    arrivals: 30
+  over_1_to_2_beats:
+    pairs: 48
+    arrivals: 39
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '871'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 28.0
+  walk: 428
+  at_most_1_beat:
+    pairs: 20
+    arrivals: 20
+  over_1_to_2_beats:
+    pairs: 31
+    arrivals: 28
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '875'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 61.0
+  walk: 658
+  at_most_1_beat:
+    pairs: 21
+    arrivals: 18
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 29
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '877'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 36.0
+  walk: 629
+  at_most_1_beat:
+    pairs: 42
+    arrivals: 37
+  over_1_to_2_beats:
+    pairs: 51
+    arrivals: 46
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '879'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 108.0
+  walk: 778
+  at_most_1_beat:
+    pairs: 38
+    arrivals: 28
+  over_1_to_2_beats:
+    pairs: 29
+    arrivals: 27
+  adjacent_similar: 6
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '882'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 75.04166666666667
+  walk: 953
+  at_most_1_beat:
+    pairs: 80
+    arrivals: 60
+  over_1_to_2_beats:
+    pairs: 64
+    arrivals: 55
+  adjacent_similar: 7
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '889'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 64.0
+  walk: 1216
+  at_most_1_beat:
+    pairs: 32
+    arrivals: 30
+  over_1_to_2_beats:
+    pairs: 69
+    arrivals: 69
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '924'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 18.041666666666668
+  walk: 234
+  at_most_1_beat:
+    pairs: 5
+    arrivals: 5
+  over_1_to_2_beats:
+    pairs: 14
+    arrivals: 13
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '935'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  walk: 276
+  at_most_1_beat:
+    pairs: 3
+    arrivals: 3
+  over_1_to_2_beats:
+    pairs: 6
+    arrivals: 6
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '937'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 20.0
+  walk: 315
+  at_most_1_beat:
+    pairs: 11
+    arrivals: 11
+  over_1_to_2_beats:
+    pairs: 27
+    arrivals: 23
+  adjacent_similar: 1
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '938'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  walk: 286
+  at_most_1_beat:
+    pairs: 7
+    arrivals: 7
+  over_1_to_2_beats:
+    pairs: 7
+    arrivals: 7
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '995'
+  - 1
+  metre:
+  - 2
+  - 2
+  bars: 99.89583333333333
+  walk: 499
+  at_most_1_beat:
+    pairs: 36
+    arrivals: 27
+  over_1_to_2_beats:
+    pairs: 38
+    arrivals: 34
+  adjacent_similar: 3
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '997'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 56.0625
+  walk: 651
+  at_most_1_beat:
+    pairs: 16
+    arrivals: 16
+  over_1_to_2_beats:
+    pairs: 14
+    arrivals: 14
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '999'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 42.97222222222222
+  walk: 211
+  at_most_1_beat:
+    pairs: 3
+    arrivals: 3
+  over_1_to_2_beats:
+    pairs: 1
+    arrivals: 1
+  adjacent_similar: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '893'
+  - 1
+  metre:
+  - 2
+  - 2
+  bars: 66.0
+  walk: 602
+  at_most_1_beat:
+    pairs: 28
+    arrivals: 26
+  over_1_to_2_beats:
+    pairs: 54
+    arrivals: 47
+  adjacent_similar: 0

@@ -1,0 +1,834 @@
+{
+ "tool": "tools/mine_figure_memory.py",
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-09-29T22:20:21",
+   "inputs@1.1.0@2026-09-29T22:20:21",
+   "load@2.0.0@2026-09-29T22:20:21",
+   "pin@2.0.0@2026-09-29T22:20:21",
+   "quantise@2.0.0@2026-09-29T22:20:21",
+   "select@2.0.0@2026-09-29T22:20:21"
+  ]
+ },
+ "movements": [
+  849,
+  851,
+  1109,
+  1112,
+  1118,
+  1124,
+  1127,
+  1133,
+  1136,
+  1139,
+  1142,
+  1145,
+  1151,
+  1166,
+  1205,
+  1210,
+  1218,
+  1229,
+  1472,
+  1561,
+  1565,
+  1569,
+  1611,
+  1613,
+  1615,
+  1617,
+  1623,
+  1625,
+  1627,
+  1631,
+  1633,
+  1635,
+  1670,
+  1717,
+  1719,
+  1729,
+  1730,
+  1731,
+  1732,
+  1733,
+  1734,
+  1735,
+  1736,
+  1775,
+  1906,
+  1918,
+  1926
+ ],
+ "populations": {
+  "m1_pilot": [
+   [
+    "BWV",
+    "846",
+    1
+   ],
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "850",
+    1
+   ],
+   [
+    "BWV",
+    "851",
+    1
+   ],
+   [
+    "BWV",
+    "855",
+    1
+   ],
+   [
+    "BWV",
+    "872",
+    1
+   ],
+   [
+    "BWV",
+    "999",
+    1
+   ],
+   [
+    "BWV",
+    "939",
+    1
+   ],
+   [
+    "BWV",
+    "940",
+    1
+   ],
+   [
+    "BWV",
+    "941",
+    1
+   ],
+   [
+    "BWV",
+    "942",
+    1
+   ]
+  ],
+  "m1_carry": [
+   [
+    "BWV",
+    "821",
+    1
+   ],
+   [
+    "BWV",
+    "846",
+    1
+   ],
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "850",
+    1
+   ],
+   [
+    "BWV",
+    "851",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "861",
+    1
+   ],
+   [
+    "BWV",
+    "863",
+    1
+   ],
+   [
+    "BWV",
+    "864",
+    1
+   ],
+   [
+    "BWV",
+    "865",
+    1
+   ],
+   [
+    "BWV",
+    "866",
+    1
+   ],
+   [
+    "BWV",
+    "868",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "872",
+    1
+   ],
+   [
+    "BWV",
+    "873",
+    1
+   ],
+   [
+    "BWV",
+    "874",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "878",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "881",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "883",
+    1
+   ],
+   [
+    "BWV",
+    "888",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "899",
+    1
+   ],
+   [
+    "BWV",
+    "901",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "925",
+    1
+   ],
+   [
+    "BWV",
+    "927",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "936",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ],
+   [
+    "BWV",
+    "966",
+    1
+   ],
+   [
+    "BWV",
+    "995",
+    1
+   ],
+   [
+    "BWV",
+    "997",
+    1
+   ],
+   [
+    "BWV",
+    "999",
+    1
+   ]
+  ],
+  "prel2fig": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ]
+  ],
+  "accepted_2v_preludes": [
+   [
+    "BWV",
+    "847",
+    1
+   ],
+   [
+    "BWV",
+    "848",
+    1
+   ],
+   [
+    "BWV",
+    "856",
+    1
+   ],
+   [
+    "BWV",
+    "858",
+    1
+   ],
+   [
+    "BWV",
+    "860",
+    1
+   ],
+   [
+    "BWV",
+    "871",
+    1
+   ],
+   [
+    "BWV",
+    "875",
+    1
+   ],
+   [
+    "BWV",
+    "877",
+    1
+   ],
+   [
+    "BWV",
+    "879",
+    1
+   ],
+   [
+    "BWV",
+    "882",
+    1
+   ],
+   [
+    "BWV",
+    "889",
+    1
+   ],
+   [
+    "BWV",
+    "924",
+    1
+   ],
+   [
+    "BWV",
+    "935",
+    1
+   ],
+   [
+    "BWV",
+    "937",
+    1
+   ],
+   [
+    "BWV",
+    "938",
+    1
+   ],
+   [
+    "BWV",
+    "995",
+    1
+   ],
+   [
+    "BWV",
+    "997",
+    1
+   ],
+   [
+    "BWV",
+    "999",
+    1
+   ],
+   [
+    "BWV",
+    "893",
+    1
+   ]
+  ]
+ },
+ "caveats": [
+  "#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class and checker-calibration results inherit this"
+ ],
+ "registration": {
+  "path": "data/mined/nvoice/figure_memory/preregistration.yaml",
+  "sha256": "7e997be0b7b41e5e52bd50d10f599d05d9f4f258559e89ee9011adbfb20064b7"
+ },
+ "refusals": {
+  "m1_pilot": {
+   "members": 11,
+   "read": 11,
+   "refusing": [
+    "metre_change"
+   ],
+   "refused": []
+  },
+  "m1_carry": {
+   "members": 41,
+   "read": 41,
+   "refusing": [
+    "metre_change"
+   ],
+   "refused": []
+  },
+  "prel2fig": {
+   "members": 15,
+   "read": 15,
+   "refusing": [
+    "metre_change"
+   ],
+   "refused": []
+  },
+  "accepted_2v_preludes": {
+   "members": 19,
+   "read": 19,
+   "refusing": [
+    "metre_change"
+   ],
+   "refused": []
+  }
+ },
+ "code": {
+  "head": "a5e871daa8f12126d34319db30fd623e4dcc5d8d",
+  "import_closure_files": 206,
+  "import_closure_scan_roots": [
+   "src",
+   "tools",
+   "data"
+  ],
+  "dirty_draw_path_files": [],
+  "dirty_import_closure_files": [],
+  "dirty_draw_path_data_files": []
+ },
+ "items": {
+  "f1_carry": {
+   "module": "tools/figure_memory_f1_carry.py",
+   "artefact": "carry.yaml",
+   "definitions": {
+    "units: the bar; the tHarmony window; a unit's one covering chord": "docs/Tier3_Design/figure_memory.md:184; tools/figure_memory_f1_units.py",
+    "running actuator, pinned (most distinct onsets; a tie to the first to sound)": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:86-89; docs/Tier3_Design/figure_memory.md:194",
+    "runner line": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:92-98",
+    "chord change": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:154",
+    "rank strands, bass strand, upper strands voice-led": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:123-138",
+    "nearest strands": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:125-126",
+    "common pcs kept at pitch": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:140-143",
+    "pattern and shape carried (literal, shape_same, transposed, different)": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:106-117, 166-176",
+    "running line: barline, opening, travel, opening move <= 2": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:177-182, 261",
+    "opening over the bass": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:183-191",
+    "centre move": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:211-217",
+    "literal repeats, per actuator, runner and merged": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:192-210",
+    "control (u, u+4)": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:145-150",
+    "carry regime: pattern, running, unclassified": "docs/Tier3_Design/figure_memory.md:197-198",
+    "statistic 12: strand motion by root motion": "docs/Tier3_Design/figure_memory.md:194-195; output/nvoice_parts/m1/understand/corpus.md:275"
+   },
+   "checks": [
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 846.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 847.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 850.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 851.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 855.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 872.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 999.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 939.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 940.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 941.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    },
+    {
+     "label": "F1 reproduces the pilot probe on m1_pilot: BWV 942.1",
+     "ok": true,
+     "stop": true,
+     "detail": "every printed statistic equal (output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED))"
+    }
+   ]
+  },
+  "f2_opening": {
+   "module": "tools/figure_memory_f2_opening.py",
+   "artefact": "opening.yaml",
+   "definitions": {
+    "runner and its bar line": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:89-98",
+    "non-circular root": "tools/mine_register_m3.py:47-59 (docs/Tier3_Design/planner_authority_measurements.md:1286-1305)",
+    "opening member": "output/nvoice_parts/m1/understand/corpus.md:269-272 (statistic 10); tools/mine_register_harmony.py:133-148",
+    "opening nearest the previous statement's last note": "output/nvoice_parts/m1/understand/corpus.md:269-272",
+    "opening over the bass": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:183-191",
+    "perfect to perfect in similar motion": "output/nvoice_parts/m1/understand/corpus.md:273-274 (statistic 11)"
+   },
+   "checks": [
+    {
+     "label": "F2 m1_pilot opening over the bass beside the quoted prior (context, no band)",
+     "ok": true,
+     "stop": false,
+     "detail": "measured {'third': 0.29, 'sixth': 0.18, 'fifth_or_octave': 0.24} of 289 read ({'third': 84, 'sixth': 51, 'fifth_or_octave': 70, 'other': 84, 'skipped': 29}); prior {'third': 0.29, 'sixth': 0.18, 'fifth_or_octave': 0.24}"
+    }
+   ]
+  },
+  "f3_hand_carry": {
+   "module": "tools/figure_memory_f3_hand_carry.py",
+   "artefact": "hand_carry.yaml",
+   "definitions": {
+    "owner change": "tools/texture_grammar_clock.py:71-99 (runner_states, turns_of), :116-138 (piece_clock's change)",
+    "running note": "tools/nvoice_piece.py:60-62 (R1 runners), tools/nvoice_voice_bar.py:41 (top pitch per onset)",
+    "OWN": "docs/Tier3_Design/figure_memory.md:216",
+    "OUTGOING": "docs/Tier3_Design/figure_memory.md:217",
+    "SOUNDING (against the last sounding note)": "docs/Tier3_Design/figure_memory.md:218",
+    "decision rule": "docs/Tier3_Design/figure_memory.md:219-220"
+   },
+   "checks": [
+    {
+     "label": "owner changes reproduce texture_2v clock.yaml (prel2fig)",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 129 over 15 pieces, committed 129 over 15; [measured, committed] where they differ: none"
+    },
+    {
+     "label": "decision rule own_median_below_outgoing_median",
+     "ok": true,
+     "stop": false,
+     "detail": "OWN median 5 st vs OUTGOING median 17 st over 121 owner changes: the carry across gaps stands"
+    }
+   ]
+  },
+  "f4_weak_attacks": {
+   "module": "tools/figure_memory_f4_weak_attacks.py",
+   "artefact": "weak_attacks.yaml",
+   "definitions": {
+    "upper and lower voice (higher mean midi), top-note convention": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/bach_run.py:72, gcore.py:101-111",
+    "slower voice per bar (fewer distinct onsets; a tie names none)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:220-234",
+    "weak attack (slower onset, faster sounding, not is_strong_beat_onset)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:159-177, 236-244",
+    "rank imperfect / perfect / dissonant": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:152-156, report2.py:23-31",
+    "held (dissonant, outlasts the faster voice's next onset)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:178-190, report.py:46",
+    "held and not resolved by the faster voice's step into a consonance": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:188-192, report.py:57-59",
+    "at a weak beat (on the beat grid)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:174",
+    "bars (last note end / bar length), per 100 bars": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:216-217, report.py:23-24"
+   },
+   "checks": [
+    {
+     "label": "F4 prel2fig reproduces the archive's bars",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 716.0833333333334 (at 0 places 716.0) against the prior 716 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's weak_attacks",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 2599.0 (at 0 places 2599.0) against the prior 2599 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's dissonant",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 640.0 (at 0 places 640.0) against the prior 640 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's dissonant_share",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 0.24624855713736052 (at 3 places 0.246) against the prior 0.246 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's perfect_share",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 0.1612158522508657 (at 3 places 0.161) against the prior 0.161 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's held",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 384.0 (at 0 places 384.0) against the prior 384 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's held_unresolved",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 130.0 (at 0 places 130.0) against the prior 130 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    },
+    {
+     "label": "F4 prel2fig reproduces the archive's held_unresolved_per_100_bars",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 18.15431164901664 (at 2 places 18.15) against the prior 18.15 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+    }
+   ]
+  },
+  "f5_perfect_family": {
+   "module": "tools/figure_memory_f5_perfect_family.py",
+   "artefact": "perfect_family.yaml",
+   "definitions": {
+    "the surface (upper, lower, top-note convention, bars)": "tools/figure_memory_f4_surface.py (F4's reader)",
+    "the common-offset walk": "src/checker/piece_checker_timeline.py:120-133 (_sounding_walk); D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:247-254",
+    "family pair": "src/checker/piece_checker_beat_octaves.py:76-85 (is_metric_parallel_pair)",
+    "bands (<= 1 beat, (1, 2] beats), per 100 bars": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:276-283 (the <= 1-beat reach), theory.metre",
+    "adjacent similar (D013's walk pair)": "src/checker/piece_checker_parallels.py:32-58 (is_parallel_perfect_pair)"
+   },
+   "checks": [
+    {
+     "label": "F5 prel2fig at most one beat apart family beside the 41.6 prior",
+     "ok": true,
+     "stop": false,
+     "detail": "pairs 385 (53.76/100 bars), arrivals 320 (44.69), adjacent similar 18 (2.51); the prior 41.6 counted arrivals minus adjacent similar minus the on-grid metric class (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_plan.md:112, a scratch figure (report.txt:131, the broad family OFF-grid minus D013: 298 over 716 bars))"
+    }
+   ]
+  },
+  "f6_voicing": {
+   "module": "tools/figure_memory_f6_voicing.py",
+   "artefact": "voicing.yaml",
+   "definitions": {
+    "population: F1's pattern carry regime over CARRY": "docs/Tier3_Design/figure_memory.md:256; tools/figure_memory_f1_carry.py",
+    "units and runner: F1's (a bar only where one window covers it whole)": "tools/figure_memory_f1_units.py",
+    "every triad member of the tHarmony chord struck": "docs/Tier3_Design/figure_memory.md:259",
+    "doubled leading tone (local key's, a chord member)": "docs/Tier3_Design/figure_memory.md:260; docs/Tier3_Design/figure_memory.md:634-635 (S3.3 doubling)",
+    "doubled diminished fifth": "docs/Tier3_Design/figure_memory.md:261",
+    "running actuator's struck span": "docs/Tier3_Design/figure_memory.md:262",
+    "adjacent strand gaps in chord tones, and their change from the previous unit": "docs/Tier3_Design/figure_memory.md:263; docs/Tier3_Design/figure_memory.md:636-637 (S3.3 spacing)"
+   },
+   "checks": [
+    {
+     "label": "F6's pattern regime over m1_carry holds BWV 846, 847, 999 (design sec 2.1 F6)",
+     "ok": true,
+     "stop": false,
+     "detail": "holds ['846', '847', '999']; the rest are refused, absent or not pattern (summary: refused, regimes)"
+    }
+   ]
+  },
+  "f7_echo": {
+   "module": "tools/figure_memory_f7_echo.py",
+   "artefact": "echo.yaml",
+   "definitions": {
+    "owner change": "tools/figure_memory_f3_hand_carry.py owner_changes (tools/texture_grammar_clock.py:71-99)",
+    "echo (and entry, yield, cross)": "tools/nvoice_parts_lead.py:74-90 (handoff_marks)",
+    "parts piece": "tools/nvoice_parts_source.py:49-59 (read_canonical), tools/nvoice_parts_piece.py:104-122 (build_piece)",
+    "echo share": "docs/Tier3_Design/figure_memory.md:267-271"
+   },
+   "checks": [
+    {
+     "label": "owner changes reproduce texture_2v clock.yaml (prel2fig)",
+     "ok": true,
+     "stop": true,
+     "detail": "measured 129 over 15 pieces, committed 129 over 15; [measured, committed] where they differ: none"
+    },
+    {
+     "label": "echo share beside the prior (context, no band)",
+     "ok": true,
+     "stop": false,
+     "detail": "echo 0.271 (35/129 owner changes) beside 0.139, the N=3/4 keyboard baseline of the parts census: quoted, never judged"
+    }
+   ]
+  },
+  "f8_rub": {
+   "module": "tools/figure_memory_f8_rub.py",
+   "artefact": "rub.yaml",
+   "definitions": {
+    "runner": "output/nvoice_parts/m1/understand/corpus_carry_probe.py:89",
+    "non-circular root": "tools/mine_register_m3.py:47-59 (docs/Tier3_Design/planner_authority_measurements.md:1286-1305)",
+    "RUB": "docs/Tier3_Design/figure_memory.md sec 2.1 F8; src/common/constants_piece.py:42",
+    "beat grid": "src/theory/metre.py:40-44 (beat_length)",
+    "subdivision grid": "src/theory/metre.py:75-84 (is_compound_metre); tools/nvoice_settings.py:65"
+   },
+   "checks": []
+  }
+ }
+}

@@ -1,0 +1,964 @@
+summary:
+  read:
+    population: prel2fig
+    read:
+      members: 15
+      read: 15
+      refusing:
+      - metre_change
+      refused: []
+    bars: 716.0833333333334
+    all:
+      weak: 2599
+      imperfect: 1540
+      perfect: 419
+      dissonant: 640
+      held: 384
+      held_unresolved: 130
+    at_weak_beat:
+      weak: 766
+      imperfect: 500
+      perfect: 107
+      dissonant: 159
+      held: 137
+      held_unresolved: 58
+    per_100_bars:
+      all:
+        weak: 362.94658442918654
+        imperfect: 215.05876876527407
+        perfect: 58.5127429302921
+        dissonant: 89.37507273362039
+        held: 53.62504364017223
+        held_unresolved: 18.15431164901664
+      at_weak_beat:
+        weak: 106.9707901780519
+        imperfect: 69.82427557314092
+        perfect: 14.942394972652158
+        dissonant: 22.204119632258816
+        held: 19.131851507040615
+        held_unresolved: 8.099615966484349
+  sensitivity:
+    post_hoc: accepted_2v_preludes is POST-HOC, staged apart and not the measurement until his ruling (populations.yaml accepted_2v_preludes);
+      no prior
+    population: accepted_2v_preludes
+    read:
+      members: 19
+      read: 19
+      refusing:
+      - metre_change
+      refused: []
+    bars: 981.0138888888889
+    all:
+      weak: 3126
+      imperfect: 1834
+      perfect: 518
+      dissonant: 774
+      held: 482
+      held_unresolved: 177
+    at_weak_beat:
+      weak: 914
+      imperfect: 571
+      perfect: 133
+      dissonant: 210
+      held: 181
+      held_unresolved: 82
+    per_100_bars:
+      all:
+        weak: 318.6499228405986
+        imperfect: 186.9494428949641
+        perfect: 52.80251440544788
+        dissonant: 78.8979655401866
+        held: 49.132841589625244
+        held_unresolved: 18.042558011127944
+      at_weak_beat:
+        weak: 93.16891537949684
+        imperfect: 58.20508827318675
+        perfect: 13.557402347344725
+        dissonant: 21.406424758965358
+        held: 18.450299435108235
+        held_unresolved: 8.358699191595996
+rows:
+- population: prel2fig
+  movement:
+  - BWV
+  - '847'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 39.0
+  double_stops:
+  - 2
+  - 0
+  all:
+    weak: 14
+    imperfect: 14
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 2
+    imperfect: 2
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '848'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 104.0
+  double_stops:
+  - 3
+  - 0
+  all:
+    weak: 98
+    imperfect: 62
+    perfect: 18
+    dissonant: 18
+    held: 18
+    held_unresolved: 15
+  at_weak_beat:
+    weak: 90
+    imperfect: 58
+    perfect: 14
+    dissonant: 18
+    held: 18
+    held_unresolved: 15
+- population: prel2fig
+  movement:
+  - BWV
+  - '856'
+  - 1
+  metre:
+  - 12
+  - 8
+  bars: 18.0
+  double_stops:
+  - 3
+  - 0
+  all:
+    weak: 139
+    imperfect: 54
+    perfect: 26
+    dissonant: 59
+    held: 49
+    held_unresolved: 6
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '858'
+  - 1
+  metre:
+  - 12
+  - 16
+  bars: 30.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 57
+    imperfect: 26
+    perfect: 9
+    dissonant: 22
+    held: 8
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '860'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 19.0
+  double_stops:
+  - 1
+  - 0
+  all:
+    weak: 151
+    imperfect: 88
+    perfect: 24
+    dissonant: 39
+    held: 12
+    held_unresolved: 12
+  at_weak_beat:
+    weak: 20
+    imperfect: 13
+    perfect: 2
+    dissonant: 5
+    held: 2
+    held_unresolved: 2
+- population: prel2fig
+  movement:
+  - BWV
+  - '871'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 28.0
+  double_stops:
+  - 5
+  - 0
+  all:
+    weak: 199
+    imperfect: 127
+    perfect: 26
+    dissonant: 46
+    held: 36
+    held_unresolved: 9
+  at_weak_beat:
+    weak: 46
+    imperfect: 38
+    perfect: 3
+    dissonant: 5
+    held: 5
+    held_unresolved: 3
+- population: prel2fig
+  movement:
+  - BWV
+  - '875'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 61.0
+  double_stops:
+  - 1
+  - 1
+  all:
+    weak: 307
+    imperfect: 188
+    perfect: 47
+    dissonant: 72
+    held: 50
+    held_unresolved: 22
+  at_weak_beat:
+    weak: 101
+    imperfect: 65
+    perfect: 9
+    dissonant: 27
+    held: 21
+    held_unresolved: 18
+- population: prel2fig
+  movement:
+  - BWV
+  - '877'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 36.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 255
+    imperfect: 177
+    perfect: 31
+    dissonant: 47
+    held: 15
+    held_unresolved: 4
+  at_weak_beat:
+    weak: 50
+    imperfect: 46
+    perfect: 2
+    dissonant: 2
+    held: 1
+    held_unresolved: 1
+- population: prel2fig
+  movement:
+  - BWV
+  - '879'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 108.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 249
+    imperfect: 136
+    perfect: 54
+    dissonant: 59
+    held: 44
+    held_unresolved: 13
+  at_weak_beat:
+    weak: 151
+    imperfect: 85
+    perfect: 36
+    dissonant: 30
+    held: 27
+    held_unresolved: 7
+- population: prel2fig
+  movement:
+  - BWV
+  - '882'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 75.04166666666667
+  double_stops:
+  - 1
+  - 2
+  all:
+    weak: 338
+    imperfect: 165
+    perfect: 79
+    dissonant: 94
+    held: 25
+    held_unresolved: 9
+  at_weak_beat:
+    weak: 10
+    imperfect: 7
+    perfect: 3
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '889'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 64.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 426
+    imperfect: 294
+    perfect: 38
+    dissonant: 94
+    held: 68
+    held_unresolved: 14
+  at_weak_beat:
+    weak: 110
+    imperfect: 72
+    perfect: 6
+    dissonant: 32
+    held: 30
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '924'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 18.041666666666668
+  double_stops:
+  - 0
+  - 1
+  all:
+    weak: 42
+    imperfect: 21
+    perfect: 14
+    dissonant: 7
+    held: 0
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '935'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 77
+    imperfect: 37
+    perfect: 14
+    dissonant: 26
+    held: 23
+    held_unresolved: 11
+  at_weak_beat:
+    weak: 69
+    imperfect: 33
+    perfect: 13
+    dissonant: 23
+    held: 21
+    held_unresolved: 11
+- population: prel2fig
+  movement:
+  - BWV
+  - '937'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 20.0
+  double_stops:
+  - 2
+  - 0
+  all:
+    weak: 130
+    imperfect: 86
+    perfect: 17
+    dissonant: 27
+    held: 22
+    held_unresolved: 12
+  at_weak_beat:
+    weak: 39
+    imperfect: 36
+    perfect: 2
+    dissonant: 1
+    held: 1
+    held_unresolved: 0
+- population: prel2fig
+  movement:
+  - BWV
+  - '938'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 117
+    imperfect: 65
+    perfect: 22
+    dissonant: 30
+    held: 14
+    held_unresolved: 3
+  at_weak_beat:
+    weak: 78
+    imperfect: 45
+    perfect: 17
+    dissonant: 16
+    held: 11
+    held_unresolved: 1
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '847'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 39.0
+  double_stops:
+  - 2
+  - 0
+  all:
+    weak: 14
+    imperfect: 14
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 2
+    imperfect: 2
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '848'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 104.0
+  double_stops:
+  - 3
+  - 0
+  all:
+    weak: 98
+    imperfect: 62
+    perfect: 18
+    dissonant: 18
+    held: 18
+    held_unresolved: 15
+  at_weak_beat:
+    weak: 90
+    imperfect: 58
+    perfect: 14
+    dissonant: 18
+    held: 18
+    held_unresolved: 15
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '856'
+  - 1
+  metre:
+  - 12
+  - 8
+  bars: 18.0
+  double_stops:
+  - 3
+  - 0
+  all:
+    weak: 139
+    imperfect: 54
+    perfect: 26
+    dissonant: 59
+    held: 49
+    held_unresolved: 6
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '858'
+  - 1
+  metre:
+  - 12
+  - 16
+  bars: 30.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 57
+    imperfect: 26
+    perfect: 9
+    dissonant: 22
+    held: 8
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '860'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 19.0
+  double_stops:
+  - 1
+  - 0
+  all:
+    weak: 151
+    imperfect: 88
+    perfect: 24
+    dissonant: 39
+    held: 12
+    held_unresolved: 12
+  at_weak_beat:
+    weak: 20
+    imperfect: 13
+    perfect: 2
+    dissonant: 5
+    held: 2
+    held_unresolved: 2
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '871'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 28.0
+  double_stops:
+  - 5
+  - 0
+  all:
+    weak: 199
+    imperfect: 127
+    perfect: 26
+    dissonant: 46
+    held: 36
+    held_unresolved: 9
+  at_weak_beat:
+    weak: 46
+    imperfect: 38
+    perfect: 3
+    dissonant: 5
+    held: 5
+    held_unresolved: 3
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '875'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 61.0
+  double_stops:
+  - 1
+  - 1
+  all:
+    weak: 307
+    imperfect: 188
+    perfect: 47
+    dissonant: 72
+    held: 50
+    held_unresolved: 22
+  at_weak_beat:
+    weak: 101
+    imperfect: 65
+    perfect: 9
+    dissonant: 27
+    held: 21
+    held_unresolved: 18
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '877'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 36.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 255
+    imperfect: 177
+    perfect: 31
+    dissonant: 47
+    held: 15
+    held_unresolved: 4
+  at_weak_beat:
+    weak: 50
+    imperfect: 46
+    perfect: 2
+    dissonant: 2
+    held: 1
+    held_unresolved: 1
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '879'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 108.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 249
+    imperfect: 136
+    perfect: 54
+    dissonant: 59
+    held: 44
+    held_unresolved: 13
+  at_weak_beat:
+    weak: 151
+    imperfect: 85
+    perfect: 36
+    dissonant: 30
+    held: 27
+    held_unresolved: 7
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '882'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 75.04166666666667
+  double_stops:
+  - 1
+  - 2
+  all:
+    weak: 338
+    imperfect: 165
+    perfect: 79
+    dissonant: 94
+    held: 25
+    held_unresolved: 9
+  at_weak_beat:
+    weak: 10
+    imperfect: 7
+    perfect: 3
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '889'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 64.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 426
+    imperfect: 294
+    perfect: 38
+    dissonant: 94
+    held: 68
+    held_unresolved: 14
+  at_weak_beat:
+    weak: 110
+    imperfect: 72
+    perfect: 6
+    dissonant: 32
+    held: 30
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '924'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 18.041666666666668
+  double_stops:
+  - 0
+  - 1
+  all:
+    weak: 42
+    imperfect: 21
+    perfect: 14
+    dissonant: 7
+    held: 0
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '935'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 77
+    imperfect: 37
+    perfect: 14
+    dissonant: 26
+    held: 23
+    held_unresolved: 11
+  at_weak_beat:
+    weak: 69
+    imperfect: 33
+    perfect: 13
+    dissonant: 23
+    held: 21
+    held_unresolved: 11
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '937'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 20.0
+  double_stops:
+  - 2
+  - 0
+  all:
+    weak: 130
+    imperfect: 86
+    perfect: 17
+    dissonant: 27
+    held: 22
+    held_unresolved: 12
+  at_weak_beat:
+    weak: 39
+    imperfect: 36
+    perfect: 2
+    dissonant: 1
+    held: 1
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '938'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48.0
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 117
+    imperfect: 65
+    perfect: 22
+    dissonant: 30
+    held: 14
+    held_unresolved: 3
+  at_weak_beat:
+    weak: 78
+    imperfect: 45
+    perfect: 17
+    dissonant: 16
+    held: 11
+    held_unresolved: 1
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '995'
+  - 1
+  metre:
+  - 2
+  - 2
+  bars: 99.89583333333333
+  double_stops:
+  - 30
+  - 7
+  all:
+    weak: 188
+    imperfect: 126
+    perfect: 31
+    dissonant: 31
+    held: 26
+    held_unresolved: 10
+  at_weak_beat:
+    weak: 33
+    imperfect: 21
+    perfect: 6
+    dissonant: 6
+    held: 6
+    held_unresolved: 2
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '997'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 56.0625
+  double_stops:
+  - 0
+  - 4
+  all:
+    weak: 112
+    imperfect: 50
+    perfect: 21
+    dissonant: 41
+    held: 36
+    held_unresolved: 17
+  at_weak_beat:
+    weak: 68
+    imperfect: 29
+    perfect: 14
+    dissonant: 25
+    held: 23
+    held_unresolved: 11
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '999'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 42.97222222222222
+  double_stops:
+  - 0
+  - 0
+  all:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+  at_weak_beat:
+    weak: 0
+    imperfect: 0
+    perfect: 0
+    dissonant: 0
+    held: 0
+    held_unresolved: 0
+- population: accepted_2v_preludes
+  movement:
+  - BWV
+  - '893'
+  - 1
+  metre:
+  - 2
+  - 2
+  bars: 66.0
+  double_stops:
+  - 8
+  - 2
+  all:
+    weak: 227
+    imperfect: 118
+    perfect: 47
+    dissonant: 62
+    held: 36
+    held_unresolved: 20
+  at_weak_beat:
+    weak: 47
+    imperfect: 21
+    perfect: 6
+    dissonant: 20
+    held: 15
+    held_unresolved: 11

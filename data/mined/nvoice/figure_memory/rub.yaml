@@ -1,0 +1,1123 @@
+summary:
+  population: prel2fig
+  refusals:
+    members: 15
+    read: 15
+    refusing:
+    - metre_change
+    refused: []
+  by_runner_role:
+    all:
+      non_circular:
+        beat:
+          counts:
+            no_window: 543
+            withheld: 528
+            chord_tone: 605
+            rub: 1
+            rub_unsupported: 11
+            other: 111
+          grid_notes: 1799
+          classed: 728
+          per_100_grid_notes: 0.055586436909394105
+          per_100_classed: 0.13736263736263737
+        subdivision:
+          counts:
+            no_window: 1182
+            withheld: 1124
+            chord_tone: 1290
+            rub: 3
+            rub_unsupported: 39
+            other: 303
+          grid_notes: 3941
+          classed: 1635
+          per_100_grid_notes: 0.07612281146917026
+          per_100_classed: 0.1834862385321101
+      tharmony:
+        beat:
+          counts:
+            no_window: 543
+            withheld: 0
+            chord_tone: 1124
+            rub: 1
+            rub_unsupported: 10
+            other: 121
+          grid_notes: 1799
+          classed: 1256
+          per_100_grid_notes: 0.055586436909394105
+          per_100_classed: 0.07961783439490445
+        subdivision:
+          counts:
+            no_window: 1182
+            withheld: 0
+            chord_tone: 2280
+            rub: 8
+            rub_unsupported: 52
+            other: 419
+          grid_notes: 3941
+          classed: 2759
+          per_100_grid_notes: 0.20299416391778735
+          per_100_classed: 0.2899601304820587
+    upper:
+      non_circular:
+        beat:
+          counts:
+            no_window: 512
+            withheld: 445
+            chord_tone: 521
+            rub: 1
+            rub_unsupported: 9
+            other: 74
+          grid_notes: 1562
+          classed: 605
+          per_100_grid_notes: 0.06402048655569782
+          per_100_classed: 0.1652892561983471
+        subdivision:
+          counts:
+            no_window: 1122
+            withheld: 965
+            chord_tone: 1160
+            rub: 3
+            rub_unsupported: 31
+            other: 197
+          grid_notes: 3478
+          classed: 1391
+          per_100_grid_notes: 0.08625646923519265
+          per_100_classed: 0.21567217828900073
+      tharmony:
+        beat:
+          counts:
+            no_window: 512
+            withheld: 0
+            chord_tone: 945
+            rub: 1
+            rub_unsupported: 8
+            other: 96
+          grid_notes: 1562
+          classed: 1050
+          per_100_grid_notes: 0.06402048655569782
+          per_100_classed: 0.09523809523809523
+        subdivision:
+          counts:
+            no_window: 1122
+            withheld: 0
+            chord_tone: 2008
+            rub: 8
+            rub_unsupported: 38
+            other: 302
+          grid_notes: 3478
+          classed: 2356
+          per_100_grid_notes: 0.23001725129384704
+          per_100_classed: 0.3395585738539898
+    bass:
+      non_circular:
+        beat:
+          counts:
+            no_window: 31
+            withheld: 83
+            chord_tone: 84
+            rub: 0
+            rub_unsupported: 2
+            other: 37
+          grid_notes: 237
+          classed: 123
+          per_100_grid_notes: 0.0
+          per_100_classed: 0.0
+        subdivision:
+          counts:
+            no_window: 60
+            withheld: 159
+            chord_tone: 130
+            rub: 0
+            rub_unsupported: 8
+            other: 106
+          grid_notes: 463
+          classed: 244
+          per_100_grid_notes: 0.0
+          per_100_classed: 0.0
+      tharmony:
+        beat:
+          counts:
+            no_window: 31
+            withheld: 0
+            chord_tone: 179
+            rub: 0
+            rub_unsupported: 2
+            other: 25
+          grid_notes: 237
+          classed: 206
+          per_100_grid_notes: 0.0
+          per_100_classed: 0.0
+        subdivision:
+          counts:
+            no_window: 60
+            withheld: 0
+            chord_tone: 272
+            rub: 0
+            rub_unsupported: 14
+            other: 117
+          grid_notes: 463
+          classed: 403
+          per_100_grid_notes: 0.0
+          per_100_classed: 0.0
+rows:
+- movement:
+  - BWV
+  - '847'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 39
+  runner: 1
+  runner_role: bass
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 24
+          withheld: 62
+          chord_tone: 54
+          rub: 0
+          rub_unsupported: 2
+          other: 15
+        grid_notes: 157
+        classed: 71
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 47
+          withheld: 117
+          chord_tone: 61
+          rub: 0
+          rub_unsupported: 6
+          other: 75
+        grid_notes: 306
+        classed: 142
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 24
+          withheld: 0
+          chord_tone: 113
+          rub: 0
+          rub_unsupported: 2
+          other: 18
+        grid_notes: 157
+        classed: 133
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 47
+          withheld: 0
+          chord_tone: 147
+          rub: 0
+          rub_unsupported: 12
+          other: 100
+        grid_notes: 306
+        classed: 259
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '848'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 104
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.125
+    subdivision: 0.0625
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 99
+          withheld: 54
+          chord_tone: 66
+          rub: 0
+          rub_unsupported: 0
+          other: 12
+        grid_notes: 231
+        classed: 78
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 210
+          withheld: 88
+          chord_tone: 134
+          rub: 0
+          rub_unsupported: 0
+          other: 19
+        grid_notes: 451
+        classed: 153
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 99
+          withheld: 0
+          chord_tone: 124
+          rub: 0
+          rub_unsupported: 1
+          other: 7
+        grid_notes: 231
+        classed: 132
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 210
+          withheld: 0
+          chord_tone: 228
+          rub: 0
+          rub_unsupported: 3
+          other: 10
+        grid_notes: 451
+        classed: 241
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '856'
+  - 1
+  metre:
+  - 12
+  - 8
+  bars: 18
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.375
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 28
+          withheld: 13
+          chord_tone: 33
+          rub: 0
+          rub_unsupported: 0
+          other: 0
+        grid_notes: 74
+        classed: 33
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 73
+          withheld: 45
+          chord_tone: 94
+          rub: 0
+          rub_unsupported: 1
+          other: 3
+        grid_notes: 216
+        classed: 98
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 28
+          withheld: 0
+          chord_tone: 45
+          rub: 0
+          rub_unsupported: 0
+          other: 1
+        grid_notes: 74
+        classed: 46
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 73
+          withheld: 0
+          chord_tone: 131
+          rub: 0
+          rub_unsupported: 4
+          other: 8
+        grid_notes: 216
+        classed: 143
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '858'
+  - 1
+  metre:
+  - 12
+  - 16
+  bars: 30
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.1875
+    subdivision: 0.0625
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 40
+          withheld: 2
+          chord_tone: 8
+          rub: 0
+          rub_unsupported: 1
+          other: 1
+        grid_notes: 52
+        classed: 10
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 167
+          withheld: 46
+          chord_tone: 38
+          rub: 0
+          rub_unsupported: 5
+          other: 14
+        grid_notes: 270
+        classed: 57
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 40
+          withheld: 0
+          chord_tone: 9
+          rub: 0
+          rub_unsupported: 0
+          other: 3
+        grid_notes: 52
+        classed: 12
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 167
+          withheld: 0
+          chord_tone: 76
+          rub: 1
+          rub_unsupported: 4
+          other: 22
+        grid_notes: 270
+        classed: 103
+        per_100_grid_notes: 0.37037037037037035
+        per_100_classed: 0.970873786407767
+- movement:
+  - BWV
+  - '860'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 19
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 13
+          withheld: 16
+          chord_tone: 39
+          rub: 0
+          rub_unsupported: 0
+          other: 3
+        grid_notes: 71
+        classed: 42
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 27
+          withheld: 33
+          chord_tone: 68
+          rub: 0
+          rub_unsupported: 0
+          other: 13
+        grid_notes: 141
+        classed: 81
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 13
+          withheld: 0
+          chord_tone: 50
+          rub: 0
+          rub_unsupported: 0
+          other: 8
+        grid_notes: 71
+        classed: 58
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 27
+          withheld: 0
+          chord_tone: 100
+          rub: 0
+          rub_unsupported: 0
+          other: 14
+        grid_notes: 141
+        classed: 114
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '871'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 28
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 25
+          withheld: 30
+          chord_tone: 42
+          rub: 0
+          rub_unsupported: 0
+          other: 15
+        grid_notes: 112
+        classed: 57
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 46
+          withheld: 61
+          chord_tone: 71
+          rub: 2
+          rub_unsupported: 4
+          other: 34
+        grid_notes: 218
+        classed: 111
+        per_100_grid_notes: 0.9174311926605505
+        per_100_classed: 1.8018018018018018
+    tharmony:
+      beat:
+        counts:
+          no_window: 25
+          withheld: 0
+          chord_tone: 82
+          rub: 0
+          rub_unsupported: 0
+          other: 5
+        grid_notes: 112
+        classed: 87
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 46
+          withheld: 0
+          chord_tone: 137
+          rub: 4
+          rub_unsupported: 4
+          other: 27
+        grid_notes: 218
+        classed: 172
+        per_100_grid_notes: 1.834862385321101
+        per_100_classed: 2.3255813953488373
+- movement:
+  - BWV
+  - '875'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 61
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 21
+          withheld: 51
+          chord_tone: 78
+          rub: 0
+          rub_unsupported: 1
+          other: 7
+        grid_notes: 158
+        classed: 86
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 44
+          withheld: 107
+          chord_tone: 149
+          rub: 0
+          rub_unsupported: 2
+          other: 19
+        grid_notes: 321
+        classed: 170
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 21
+          withheld: 0
+          chord_tone: 119
+          rub: 0
+          rub_unsupported: 2
+          other: 16
+        grid_notes: 158
+        classed: 137
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 44
+          withheld: 0
+          chord_tone: 234
+          rub: 0
+          rub_unsupported: 4
+          other: 39
+        grid_notes: 321
+        classed: 277
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '877'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 36
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 37
+          withheld: 39
+          chord_tone: 42
+          rub: 0
+          rub_unsupported: 2
+          other: 12
+        grid_notes: 132
+        classed: 56
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 78
+          withheld: 81
+          chord_tone: 83
+          rub: 0
+          rub_unsupported: 3
+          other: 25
+        grid_notes: 270
+        classed: 111
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 37
+          withheld: 0
+          chord_tone: 74
+          rub: 0
+          rub_unsupported: 0
+          other: 21
+        grid_notes: 132
+        classed: 95
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 78
+          withheld: 0
+          chord_tone: 138
+          rub: 0
+          rub_unsupported: 2
+          other: 52
+        grid_notes: 270
+        classed: 192
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '879'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 108
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.125
+    subdivision: 0.0625
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 118
+          withheld: 81
+          chord_tone: 57
+          rub: 0
+          rub_unsupported: 2
+          other: 16
+        grid_notes: 274
+        classed: 75
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 223
+          withheld: 143
+          chord_tone: 110
+          rub: 0
+          rub_unsupported: 3
+          other: 31
+        grid_notes: 510
+        classed: 144
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 118
+          withheld: 0
+          chord_tone: 140
+          rub: 0
+          rub_unsupported: 3
+          other: 13
+        grid_notes: 274
+        classed: 156
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 223
+          withheld: 0
+          chord_tone: 254
+          rub: 1
+          rub_unsupported: 10
+          other: 22
+        grid_notes: 510
+        classed: 287
+        per_100_grid_notes: 0.19607843137254902
+        per_100_classed: 0.34843205574912894
+- movement:
+  - BWV
+  - '882'
+  - 1
+  metre:
+  - 3
+  - 4
+  bars: 75
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 4
+          withheld: 9
+          chord_tone: 3
+          rub: 0
+          rub_unsupported: 0
+          other: 0
+        grid_notes: 16
+        classed: 3
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 21
+          withheld: 28
+          chord_tone: 83
+          rub: 0
+          rub_unsupported: 5
+          other: 14
+        grid_notes: 151
+        classed: 102
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 4
+          withheld: 0
+          chord_tone: 12
+          rub: 0
+          rub_unsupported: 0
+          other: 0
+        grid_notes: 16
+        classed: 12
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 21
+          withheld: 0
+          chord_tone: 100
+          rub: 1
+          rub_unsupported: 2
+          other: 27
+        grid_notes: 151
+        classed: 130
+        per_100_grid_notes: 0.6622516556291391
+        per_100_classed: 0.7692307692307693
+- movement:
+  - BWV
+  - '889'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 64
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 20
+          withheld: 64
+          chord_tone: 70
+          rub: 0
+          rub_unsupported: 0
+          other: 0
+        grid_notes: 154
+        classed: 70
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 47
+          withheld: 187
+          chord_tone: 148
+          rub: 0
+          rub_unsupported: 2
+          other: 0
+        grid_notes: 384
+        classed: 150
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 20
+          withheld: 0
+          chord_tone: 124
+          rub: 0
+          rub_unsupported: 0
+          other: 10
+        grid_notes: 154
+        classed: 134
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 47
+          withheld: 0
+          chord_tone: 286
+          rub: 0
+          rub_unsupported: 1
+          other: 50
+        grid_notes: 384
+        classed: 337
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '924'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 18
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 4
+          withheld: 3
+          chord_tone: 20
+          rub: 1
+          rub_unsupported: 0
+          other: 5
+        grid_notes: 33
+        classed: 26
+        per_100_grid_notes: 3.0303030303030303
+        per_100_classed: 3.8461538461538463
+      subdivision:
+        counts:
+          no_window: 9
+          withheld: 6
+          chord_tone: 64
+          rub: 1
+          rub_unsupported: 0
+          other: 19
+        grid_notes: 99
+        classed: 84
+        per_100_grid_notes: 1.0101010101010102
+        per_100_classed: 1.1904761904761905
+    tharmony:
+      beat:
+        counts:
+          no_window: 4
+          withheld: 0
+          chord_tone: 24
+          rub: 1
+          rub_unsupported: 0
+          other: 4
+        grid_notes: 33
+        classed: 29
+        per_100_grid_notes: 3.0303030303030303
+        per_100_classed: 3.4482758620689653
+      subdivision:
+        counts:
+          no_window: 9
+          withheld: 0
+          chord_tone: 77
+          rub: 1
+          rub_unsupported: 0
+          other: 12
+        grid_notes: 99
+        classed: 90
+        per_100_grid_notes: 1.0101010101010102
+        per_100_classed: 1.1111111111111112
+- movement:
+  - BWV
+  - '935'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.125
+    subdivision: 0.0625
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 63
+          withheld: 37
+          chord_tone: 29
+          rub: 0
+          rub_unsupported: 1
+          other: 0
+        grid_notes: 130
+        classed: 30
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 111
+          withheld: 59
+          chord_tone: 56
+          rub: 0
+          rub_unsupported: 2
+          other: 1
+        grid_notes: 229
+        classed: 59
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 63
+          withheld: 0
+          chord_tone: 65
+          rub: 0
+          rub_unsupported: 0
+          other: 2
+        grid_notes: 130
+        classed: 67
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 111
+          withheld: 0
+          chord_tone: 110
+          rub: 0
+          rub_unsupported: 1
+          other: 7
+        grid_notes: 229
+        classed: 118
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '937'
+  - 1
+  metre:
+  - 4
+  - 4
+  bars: 20
+  runner: 2
+  runner_role: bass
+  grid_units:
+    beat: 0.25
+    subdivision: 0.125
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 7
+          withheld: 21
+          chord_tone: 30
+          rub: 0
+          rub_unsupported: 0
+          other: 22
+        grid_notes: 80
+        classed: 52
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 13
+          withheld: 42
+          chord_tone: 69
+          rub: 0
+          rub_unsupported: 2
+          other: 31
+        grid_notes: 157
+        classed: 102
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 7
+          withheld: 0
+          chord_tone: 66
+          rub: 0
+          rub_unsupported: 0
+          other: 7
+        grid_notes: 80
+        classed: 73
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 13
+          withheld: 0
+          chord_tone: 125
+          rub: 0
+          rub_unsupported: 2
+          other: 17
+        grid_notes: 157
+        classed: 144
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+- movement:
+  - BWV
+  - '938'
+  - 1
+  metre:
+  - 3
+  - 8
+  bars: 48
+  runner: 1
+  runner_role: upper
+  grid_units:
+    beat: 0.125
+    subdivision: 0.0625
+  rub:
+    non_circular:
+      beat:
+        counts:
+          no_window: 40
+          withheld: 46
+          chord_tone: 34
+          rub: 0
+          rub_unsupported: 2
+          other: 3
+        grid_notes: 125
+        classed: 39
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 66
+          withheld: 81
+          chord_tone: 62
+          rub: 0
+          rub_unsupported: 4
+          other: 5
+        grid_notes: 218
+        classed: 71
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+    tharmony:
+      beat:
+        counts:
+          no_window: 40
+          withheld: 0
+          chord_tone: 77
+          rub: 0
+          rub_unsupported: 2
+          other: 6
+        grid_notes: 125
+        classed: 85
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
+      subdivision:
+        counts:
+          no_window: 66
+          withheld: 0
+          chord_tone: 137
+          rub: 0
+          rub_unsupported: 3
+          other: 12
+        grid_notes: 218
+        classed: 152
+        per_100_grid_notes: 0.0
+        per_100_classed: 0.0
