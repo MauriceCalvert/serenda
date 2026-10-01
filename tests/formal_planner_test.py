@@ -591,9 +591,12 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
     t = reset_tracer()
     t.start(genre=_GENRE, affect="Freude", key="C", output_dir=tmp_path)
     plan = _plan()
-    t.trace_plan(plan=plan, affect="Freude", tempo=96)
+    t.trace_plan(plan=plan, affect="Freude", tempo=96, metre=(6, 8))
     out = t.get_output()
     assert f"L1 Plan: {plan.total_bars} bars" in out
+    # The metre is the brief's, printed as handed down; a bar length cannot name it (6/8 and 3/4 share one), so a
+    # line derived from it (`bar_length * 4` crotchets) must not appear.
+    assert " | 6/8 | " in out and f" | {int(plan.bar_length * 4)}/4 | " not in out, out
     assert "L2 Entry" in out
     assert "L2 Episode" in out
     # The episode's planned BAND rides its span line (#0518). It is the one register bound the

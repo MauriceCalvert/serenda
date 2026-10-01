@@ -1,0 +1,3 @@
+## 2026-10-01 (13:02) — Trace L1 Plan line prints the brief's metre
+
+**The trace's L1 Plan line printed the wrong metre.** `tracer_plan_lines.plan_lines` derived it as `bar_length * 4` over 4, so every compound or cut metre was misnamed (6/8 -> 3/4, 3/8 -> 1/4, 9/8 -> 4/4, 2/2 -> 4/4); surfaced by the BR cadence reader (all 25 arches' traces disagreed with their engraved \time). Fixed at source: the brief's metre is handed down (driver -> tracer.trace_plan -> plan_lines) and printed as it is. Trace-only: the L1 line of every piece in such a metre; notes identical (F_1007 confirmed byte-identical, L1 now 6/8). Test: formal_planner_test asserts the handed metre and refuses the bar-length form; 39 passed; lawcheck clean.

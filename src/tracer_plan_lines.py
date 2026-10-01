@@ -10,9 +10,10 @@ The `PipelineTracer` method appends the returned lines verbatim, so the emitted
 from common.domain import FormalPlan
 
 
-def plan_lines(*, plan: FormalPlan, tempo: int) -> list[str]:
-    """Return the ordered L1/L2 plan lines: the summary, then bar-sorted spans."""
-    metre_str: str = f"{int(plan.bar_length * 4)}/4"
+def plan_lines(*, plan: FormalPlan, tempo: int, metre: tuple[int, int]) -> list[str]:
+    """Return the ordered L1/L2 plan lines: the summary, then bar-sorted spans. *metre* is the brief's own, printed as
+    it is (a bar length cannot name it: 6/8 and 3/4 share one)."""
+    metre_str: str = f"{metre[0]}/{metre[1]}"
     lines: list[str] = [
         f"L1 Plan: {plan.total_bars} bars ({plan.body_bars} body + "
         f"{plan.total_bars - plan.body_bars} close) | {len(plan.entries)} entries | "

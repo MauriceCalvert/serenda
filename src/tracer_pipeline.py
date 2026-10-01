@@ -64,10 +64,11 @@ class PipelineTracer:
         plan: FormalPlan,
         affect: str,
         tempo: int,
+        metre: tuple[int, int],
     ) -> None:
         if not TRACE_ENABLED:
             return
-        self._lines.extend(plan_lines(plan=plan, tempo=tempo))
+        self._lines.extend(plan_lines(plan=plan, tempo=tempo, metre=metre))
 
     def trace_decision(self, line: str) -> None:
         """Free-form per-decision line (D003: per-bar decision log)."""

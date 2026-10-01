@@ -51,7 +51,7 @@ class Tracer(typing.Protocol):
 
     def trace_render_total(self, total_notes: int) -> None: ...
 
-    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int) -> None: ...
+    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int, metre: tuple[int, int]) -> None: ...
 
     def trace_faults(self, faults: "list[Fault]") -> None: ...
 
@@ -100,7 +100,7 @@ class NullTracer:
     def trace_render_total(self, total_notes: int) -> None:
         return None
 
-    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int) -> None:
+    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int, metre: tuple[int, int]) -> None:
         return None
 
     def trace_faults(self, faults: list[Fault]) -> None:

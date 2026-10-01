@@ -316,7 +316,7 @@ def compose(
         tracer=tracer,
         model=model,
     )
-    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo)
+    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo, metre=brief.metre)
 
     bl: Fraction = bar_length(metre=brief.metre)
 
