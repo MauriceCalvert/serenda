@@ -177,7 +177,9 @@ never the work item. M1.0 measures Bach only; every "ours" side is the M1.1 repo
   read. The commit also carries the two population entries (staged by `nvoice_corpus.py`) and the
   `nvoice/figure_memory/` row of `data/mined/_readme.md`.
 
-**The items.** CARRY is `m1_carry`, with double stops and metre changes refused and counted.
+**The items.** CARRY is `m1_carry`, with metre changes refused and counted. Double stops are KEPT and counted, as the
+pilot reads them (the probe merged every actuator and read the runner's highest pitch per onset): refusing a whole
+movement for one doubled onset dropped 26 of 41, BWV 847 among them (decided at M1.0, 2026-10-01).
 
 **F1 · Carry per carry regime** (M1.1: S2's quotes, S3.3's grounding, and the Bach reference beside S7.4 item 8)
 - **Populations:** `m1_pilot` for the reproduction; CARRY for the reading, reported separately.

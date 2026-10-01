@@ -1,12 +1,14 @@
-# HOW a movement is judged: the bar-role thresholds every reading shares, the two selection
+# HOW a movement is judged: the bar-role thresholds every reading shares, the three selection
 # FAMILIES and their gates, and the named SELECTIONS a population's recipe may ask for.
 #
 # SELECTION, NEVER SEPARATION (planner_authority_rejected.md sec 4). A movement enters a
 # population only when each of its streams is already one voice; nothing here splits a
 # stream. The `lines` family MERGES organ registration doublings -- one line sounded at
 # 16'/8'/4' on several actuators -- which collapses copies of one line, never divides one.
+# The `actuators` family (figure memory, M1.0) judges no texture at all: it reads every
+# sounding actuator of a movement as the corpus gives it, and has no gates.
 #
-# The two families answer several of the same questions with DIFFERENT numbers and
+# `streams` and `lines` answer several of the same questions with DIFFERENT numbers and
 # different units, because each is the criterion its own populations were measured under
 # (`streams` chord share .10 against `lines` .05; `streams` liveness a .05 share against
 # `lines` 8 notes or a .03 share; `streams` crossing per adjacent PAIR against `lines`
@@ -80,6 +82,23 @@ families:
       census_held_coverage_min: 0.5     # no onset, sounding this much of the bar = H
       census_tacet_one_onset_coverage: 0.25   # one onset covering less than this = T
       census_tacet_coverage: 0.1              # any line covering less than this = T
+  # --- ACTUATORS: the movement read raw, every sounding actuator (figure memory, M1.0) ---
+  actuators:
+    why: >-
+      The catalogue movement read as the corpus gives it: every actuator carrying a non-junk
+      note is one producer of sound, and no texture gate judges it. Figure memory's M1.0
+      populations (docs/Tier3_Design/figure_memory.md sec 2.1) mix 2-, 3- and 4-actuator
+      movements whose actuators the STREAMS gates refuse (BWV 851.1, 855.1, 872.1, 939.1,
+      940.1, 941.1 of the pilot), yet the pilot is kept exactly. So a member is accepted when
+      it is barred, is no refused source, and sounds a LISTED actuator count; what the reading
+      tool cannot read (a metre change, a double stop) it refuses and counts itself
+      (tools/figure_memory_corpus.py), never this family.
+    # Read AT the population's listed actuator counts: a movement sounding another count is refused
+    # at this population and names its count.
+    candidacy: matching_live_count
+    reject_duplicate_sources: true
+    reject_number_sets: [solo_string]
+    gates: {}
 
 # --- the named selections a population's `derive.keep` may ask for --------------------
 # `test` names the predicate the reader implements; everything else on the row is that
@@ -119,3 +138,9 @@ selections:
       trusted, not a fugue, and one runner often enough to be the 4-voice reading of the
       figural texture. `exclude_corpus_genres` are vMovement.genre labels -- the corpus's
       own namespace, never data/genres/ (M010).
+  every_actuator:
+    family: actuators
+    test: accepted
+    why: >-
+      accepted by the actuators family's own source refusals, with no texture test: the
+      figure-memory populations m1_pilot and m1_carry (figure_memory.md sec 2.1)

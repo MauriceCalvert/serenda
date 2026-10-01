@@ -11,7 +11,7 @@ from typing import Callable, Mapping, Sequence
 
 import nvoice_selection_load as sl
 from nvoice_movement_key import MovementKey
-from nvoice_settings import CRITERIA, FAMILY_STREAMS
+from nvoice_settings import CRITERIA, FAMILY_ACTUATORS, FAMILY_STREAMS
 
 
 
@@ -25,7 +25,7 @@ class Verdict:
     live_voices: int
     metre: str
     genre: str
-    n_bars: int                    # movement bars (floor(last onset / bar) + 1); 0 when never assembled
+    n_bars: int                    # movement bars (floor(last onset / bar) + 1; ACTUATORS: MAX(tNote.bar)); 0 when never assembled
     full_share: float              # STREAMS: bars in which every stream sounds (onset role != T)
     runner_share: float            # STREAMS: bars carrying an R1 runner
     onset16_runner_share: float    # STREAMS: bars carrying a revision-2 onset-16th runner (fig3's selection)
@@ -38,6 +38,8 @@ class Verdict:
         return not self.reasons
 
     def stats(self) -> dict[str, float]:
+        if self.family == FAMILY_ACTUATORS:
+            return {"n_bars": self.n_bars}
         if self.family == FAMILY_STREAMS:
             return {"full_share": round(self.full_share, 3), "r1_runner_share": round(self.runner_share, 3),
                     "onset16_runner_share": round(self.onset16_runner_share, 3)}

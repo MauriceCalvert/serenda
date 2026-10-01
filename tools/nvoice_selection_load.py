@@ -25,7 +25,8 @@ FAMILIES_FILE = rd.SELECTION_DIR / "families.yaml"
 SCHEMA = "nvoice_selection_families/1"
 FAMILY_STREAMS = "streams"
 FAMILY_LINES = "lines"
-FAMILIES = (FAMILY_STREAMS, FAMILY_LINES)
+FAMILY_ACTUATORS = "actuators"   # every sounding actuator, no texture gate (figure memory M1.0); gates {}
+FAMILIES = (FAMILY_STREAMS, FAMILY_LINES, FAMILY_ACTUATORS)
 # The gates each family's reader applies, by name. A gate here with no value in the file, or a
 # value in the file with no gate here, is refused at load.
 GATE_NAMES: Mapping[str, frozenset[str]] = {
@@ -36,7 +37,8 @@ GATE_NAMES: Mapping[str, frozenset[str]] = {
                              "line_overlap_slack_divisor", "line_body_tail", "trust_stability_min",
                              "trust_crossing_max", "trust_full_bars_min", "census_slice_grid",
                              "census_runner_fast_min", "census_held_coverage_min",
-                             "census_tacet_one_onset_coverage", "census_tacet_coverage"})}
+                             "census_tacet_one_onset_coverage", "census_tacet_coverage"}),
+    FAMILY_ACTUATORS: frozenset()}
 # The gates a reader uses as a COUNT rather than a share -- semitones, notes, bars, ticks, grid
 # steps. They are hydrated as ints, because `last_bar - line_body_tail` must index a bar and
 # `1.0` there would silently make every bar number a float.

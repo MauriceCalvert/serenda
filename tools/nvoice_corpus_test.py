@@ -103,7 +103,7 @@ def check_bwv_keys_refuses_tokens_without_an_ordinal_and_duplicates() -> None:
 
 def _fixture_population(**over: object) -> nc.Population:
     """A one-member Population for a reader fixture. Its recipe is inert: nothing here re-derives."""
-    fields = dict(name="x", voices=2, family=nc.FAMILY_STREAMS, selection="r1_figural", members=(K846,),
+    fields = dict(name="x", voice_counts=(2,), family=nc.FAMILY_STREAMS, selection="r1_figural", members=(K846,),
                   design_bars=None, bar_measure=nc.BAR_MEASURE_MOVEMENT, cite="fixture", gate_overrides={},
                   also_report_under="", also_report_reading="",
                   derive=nc.Recipe(base="preludes", parent="", union=(), plus="", candidates="",
@@ -130,15 +130,18 @@ def check_the_pinned_populations_are_the_design_lists() -> None:
     assert len({p.name for p in nc.POPULATIONS}) == len(nc.POPULATIONS)
     assert [p.name for p in nc.POPULATIONS if nc.overlap_max_of(p) != nc.STREAM_OVERLAP_MAX] == ["plus850"]
     assert fig3.selection == "rev2_figural" and nc.population("prel2fig").selection == "r1_figural"
-    assert {p.voices for p in nc.POPULATIONS} == {2, 3, 4}, "the file carries every N the design measured"
+    assert {n for p in nc.POPULATIONS for n in p.voice_counts} == {2, 3, 4}, "the file carries every N the design measured"
 
 
 def check_a_population_refuses_a_bad_descriptor() -> None:
     _fixture_population()
-    for override in ({"voices": 1}, {"members": ()}, {"members": (K846, K846)}, {"bar_measure": "bars"},
-                     {"also_report_under": "r1_figural"}):
+    for override in ({"voice_counts": (1,)}, {"voice_counts": ()}, {"voice_counts": (3, 2)}, {"voice_counts": (2, 2)},
+                     {"voice_counts": (True, 2)}, {"voice_counts": [2]}, {"members": ()}, {"members": (K846, K846)},
+                     {"bar_measure": "bars"}, {"also_report_under": "r1_figural"}):
         with pytest.raises(AssertionError):
             _fixture_population(**override)
+    with pytest.raises(AssertionError, match="voice_counts"):
+        _ = _fixture_population(voice_counts=(2, 3)).voices    # a single-count reader never takes one of several
 
 
 def check_without_refuses_to_drop_a_non_member() -> None:

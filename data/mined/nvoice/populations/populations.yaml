@@ -59,57 +59,6 @@ populations:
     not_selected:
     - movement:
       - BWV
-      - '1009'
-      - 1
-      metre: 3/4
-      live_voices: 2
-      reasons:
-      - solo string source
-      - actuator 2 chordal 0.27
-      - crossing > 0.1 [1.0]
-      full_share: 0.023
-      r1_runner_share: 0.943
-      onset16_runner_share: 0.943
-    - movement:
-      - BWV
-      - '1010'
-      - 1
-      metre: 4/4
-      live_voices: 2
-      reasons:
-      - solo string source
-      - actuator 2 chordal 0.15
-      - adjacent medians within 3 st [54.0, 53.0]
-      - crossing > 0.1 [0.905]
-      full_share: 0.044
-      r1_runner_share: 0.143
-      onset16_runner_share: 0.165
-    - movement:
-      - BWV
-      - '1011'
-      - 1
-      metre: 4/4
-      live_voices: 2
-      reasons:
-      - metre changes (1)
-      full_share: 0.0
-      r1_runner_share: 0.0
-      onset16_runner_share: 0.0
-    - movement:
-      - BWV
-      - '1012'
-      - 1
-      metre: 12/8
-      live_voices: 2
-      reasons:
-      - solo string source
-      - adjacent medians within 3 st [57, 55.0]
-      - crossing > 0.1 [0.192]
-      full_share: 0.192
-      r1_runner_share: 0.077
-      onset16_runner_share: 0.077
-    - movement:
-      - BWV
       - '806'
       - 1
       metre: 12/8
@@ -881,18 +830,6 @@ populations:
     not_selected:
     - movement:
       - BWV
-      - '1006'
-      - 1
-      metre: 3/4
-      live_voices: 3
-      reasons:
-      - solo string source
-      - adjacent medians within 3 st [73.0, 69.0, 69.0]
-      full_share: 0.196
-      r1_runner_share: 0.449
-      onset16_runner_share: 0.551
-    - movement:
-      - BWV
       - '539'
       - 1
       metre: 4/4
@@ -1625,16 +1562,6 @@ populations:
     missing_from_derivation: []
     extra_in_derivation: []
     not_selected:
-    - movement:
-      - BWV
-      - '1006'
-      - 1
-      metre: 3/4
-      live_voices: 3
-      reasons:
-      - 3 live distinct lines
-      census_full_bars: 0
-      one_runner_share: 0.0
     - movement:
       - BWV
       - '525'
@@ -4170,6 +4097,199 @@ populations:
       reasons: []
       census_full_bars: 56
       one_runner_share: 0.429
+  m1_pilot:
+    voices:
+    - 2
+    - 3
+    - 4
+    family: actuators
+    selection: every_actuator
+    cite: 'figure_memory.md sec 2.1 (M1.0): the M1 pilot''s 11 figuration preludes, preferred ordinal 1, kept exactly as output/nvoice_parts/m1/understand/corpus_carry_probe.py:39
+      read them; F1 must reproduce that probe''s 11 rows on this population. Actuators: 846 941 three, 851 855 872 940 four,
+      the rest two.'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 318
+    reproduces: true
+    members:
+    - - BWV
+      - '846'
+      - 1
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '850'
+      - 1
+    - - BWV
+      - '851'
+      - 1
+    - - BWV
+      - '855'
+      - 1
+    - - BWV
+      - '872'
+      - 1
+    - - BWV
+      - '999'
+      - 1
+    - - BWV
+      - '939'
+      - 1
+    - - BWV
+      - '940'
+      - 1
+    - - BWV
+      - '941'
+      - 1
+    - - BWV
+      - '942'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
+  m1_carry:
+    voices:
+    - 2
+    - 3
+    - 4
+    family: actuators
+    selection: every_actuator
+    cite: 'figure_memory.md sec 2.1 (M1.0), CARRY: motion_preludes (the number set, its 20 preludes) U prel2fig U fig13 U
+      lute, preferred ordinal 1 (understand/corpus.md sec 2.4) -- 41 movements. It does not contain 855, 939, 940, 941 or
+      942, so it cannot reproduce the pilot. Pinned member by member (the union spans three families'' readings and a number
+      set, which no recipe verb joins); tools/mine_figure_memory_test.py holds the list equal to that union.'
+    bar_measure: movement_bars
+    design_bars: null
+    derived_bars: 1662
+    reproduces: true
+    members:
+    - - BWV
+      - '821'
+      - 1
+    - - BWV
+      - '846'
+      - 1
+    - - BWV
+      - '847'
+      - 1
+    - - BWV
+      - '848'
+      - 1
+    - - BWV
+      - '850'
+      - 1
+    - - BWV
+      - '851'
+      - 1
+    - - BWV
+      - '856'
+      - 1
+    - - BWV
+      - '858'
+      - 1
+    - - BWV
+      - '860'
+      - 1
+    - - BWV
+      - '861'
+      - 1
+    - - BWV
+      - '863'
+      - 1
+    - - BWV
+      - '864'
+      - 1
+    - - BWV
+      - '865'
+      - 1
+    - - BWV
+      - '866'
+      - 1
+    - - BWV
+      - '868'
+      - 1
+    - - BWV
+      - '871'
+      - 1
+    - - BWV
+      - '872'
+      - 1
+    - - BWV
+      - '873'
+      - 1
+    - - BWV
+      - '874'
+      - 1
+    - - BWV
+      - '875'
+      - 1
+    - - BWV
+      - '877'
+      - 1
+    - - BWV
+      - '878'
+      - 1
+    - - BWV
+      - '879'
+      - 1
+    - - BWV
+      - '881'
+      - 1
+    - - BWV
+      - '882'
+      - 1
+    - - BWV
+      - '883'
+      - 1
+    - - BWV
+      - '888'
+      - 1
+    - - BWV
+      - '889'
+      - 1
+    - - BWV
+      - '899'
+      - 1
+    - - BWV
+      - '901'
+      - 1
+    - - BWV
+      - '924'
+      - 1
+    - - BWV
+      - '925'
+      - 1
+    - - BWV
+      - '927'
+      - 1
+    - - BWV
+      - '935'
+      - 1
+    - - BWV
+      - '936'
+      - 1
+    - - BWV
+      - '937'
+      - 1
+    - - BWV
+      - '938'
+      - 1
+    - - BWV
+      - '966'
+      - 1
+    - - BWV
+      - '995'
+      - 1
+    - - BWV
+      - '997'
+      - 1
+    - - BWV
+      - '999'
+      - 1
+    missing_from_derivation: []
+    extra_in_derivation: []
+    not_selected: []
 notes:
   streams:
     bases:
@@ -4181,169 +4301,18 @@ notes:
             accepted: 15
             r1_figural: 13
       preludes:
-        scope_members: 102
+        scope_members: 95
         by_voices:
           2:
-            live: 42
+            live: 38
             accepted: 22
             r1_figural: 18
           3:
-            live: 43
+            live: 42
             accepted: 23
             rev2_figural: 14
-        staged_base_members: 92
+        staged_base_members: 91
         members_absent_from_staged_base:
-        - 2_voices:
-            movement:
-            - BWV
-            - '1007'
-            - 1
-            metre: 4/4
-            live_voices: 1
-            reasons:
-            - 1 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-          3_voices:
-            movement:
-            - BWV
-            - '1007'
-            - 1
-            metre: 4/4
-            live_voices: 1
-            reasons:
-            - 1 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-        - 2_voices:
-            movement:
-            - BWV
-            - '1008'
-            - 1
-            metre: 3/4
-            live_voices: 1
-            reasons:
-            - 1 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-          3_voices:
-            movement:
-            - BWV
-            - '1008'
-            - 1
-            metre: 3/4
-            live_voices: 1
-            reasons:
-            - 1 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-        - 2_voices:
-            movement:
-            - BWV
-            - '1009'
-            - 1
-            metre: 3/4
-            live_voices: 2
-            reasons:
-            - solo string source
-            - actuator 2 chordal 0.27
-            - crossing > 0.1 [1.0]
-            full_share: 0.023
-            r1_runner_share: 0.943
-            onset16_runner_share: 0.943
-          3_voices:
-            movement:
-            - BWV
-            - '1009'
-            - 1
-            metre: 3/4
-            live_voices: 2
-            reasons:
-            - 2 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-        - 2_voices:
-            movement:
-            - BWV
-            - '1010'
-            - 1
-            metre: 4/4
-            live_voices: 2
-            reasons:
-            - solo string source
-            - actuator 2 chordal 0.15
-            - adjacent medians within 3 st [54.0, 53.0]
-            - crossing > 0.1 [0.905]
-            full_share: 0.044
-            r1_runner_share: 0.143
-            onset16_runner_share: 0.165
-          3_voices:
-            movement:
-            - BWV
-            - '1010'
-            - 1
-            metre: 4/4
-            live_voices: 2
-            reasons:
-            - 2 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-        - 2_voices:
-            movement:
-            - BWV
-            - '1011'
-            - 1
-            metre: 4/4
-            live_voices: 2
-            reasons:
-            - metre changes (1)
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-          3_voices:
-            movement:
-            - BWV
-            - '1011'
-            - 1
-            metre: 4/4
-            live_voices: 2
-            reasons:
-            - 2 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
-        - 2_voices:
-            movement:
-            - BWV
-            - '1012'
-            - 1
-            metre: 12/8
-            live_voices: 2
-            reasons:
-            - solo string source
-            - adjacent medians within 3 st [57, 55.0]
-            - crossing > 0.1 [0.192]
-            full_share: 0.192
-            r1_runner_share: 0.077
-            onset16_runner_share: 0.077
-          3_voices:
-            movement:
-            - BWV
-            - '1012'
-            - 1
-            metre: 12/8
-            live_voices: 2
-            reasons:
-            - 2 live streams
-            full_share: 0.0
-            r1_runner_share: 0.0
-            onset16_runner_share: 0.0
         - 2_voices:
             movement:
             - BWV
@@ -4518,12 +4487,15 @@ notes:
   lines:
     bases:
       keyboard_lines:
-        scope_members: 261
+        scope_members: 260
         by_voices:
           4:
             live: 172
             accepted: 94
             trusted: 94
+    populations_under_another_selection: {}
+  actuators:
+    bases: {}
     populations_under_another_selection: {}
 caveats:
 - '#0471: canonical source MIDI stores a unison once, so a pitch two voices share can be missing from one of them; quote-class
@@ -4581,6 +4553,12 @@ criteria:
         trust_crossing_max: 0.2
         trust_full_bars_min: 8
         trust_stability_min: 0.8
+    actuators:
+      candidacy: matching_live_count
+      reject_duplicate_sources: true
+      reject_number_sets:
+      - solo_string
+      gates: {}
   selections:
     accepted:
       family: streams
@@ -4607,6 +4585,9 @@ criteria:
       - fugue
       - fughetta
       one_runner_min: 0.35
+    every_actuator:
+      family: actuators
+      test: accepted
   number_sets:
     solo_string:
       reject_reason: solo string source
@@ -4665,13 +4646,36 @@ criteria:
         - '846'
         - 1
     catalogue_key_wrong_0405:
-      why: '#0405: these two catalogue home keys are wrong, so key-conditioned tables run once without them'
+      why: '#0405: these two catalogue home keys are wrong, so key-conditioned tables run once without them. HALF THIS PREMISE
+        IS NOW REFUTED (2026-09-21): BWV 873''s key was corrected at source and the rebuilt corpus states C-sharp MINOR, so
+        873.1 no longer belongs here on the stated grounds. BWV 966 was not re-checked. The set is left as measured rather
+        than narrowed, because dropping a member moves every table fig13_no_0405 feeds and that is an operator call, not a
+        silent edit.'
       members:
       - - BWV
         - '873'
         - 1
       - - BWV
         - '966'
+        - 1
+    m11_device_labels:
+      why: 'The five fig3 members the motion_preludes slice carries DEVICE LABELS for (the m11 run). It is a label-coverage
+        set, not a texture judgement: a table conditioned on device runs only these.'
+      members:
+      - - BWV
+        - '861'
+        - 1
+      - - BWV
+        - '863'
+        - 1
+      - - BWV
+        - '868'
+        - 1
+      - - BWV
+        - '821'
+        - 1
+      - - BWV
+        - '901'
         - 1
     b3_widening_893:
       why: BWV 893's prelude, the one accepted two-stream prelude outside prel2fig and the lute sources. It widens the B3
@@ -4734,8 +4738,8 @@ criteria:
       - Harpsichord
       min_sounding_actuators: 4
 bar_clock:
-  movements: 141
-  notes: 157374
+  movements: 152
+  notes: 162983
   disagreeing_notes: 0
   members_with_an_anacrusis:
   - movement:
@@ -5034,11 +5038,11 @@ bar_clock:
     anacrusis_whole_notes: 0.875
   metre_changes:
     metred_preferred_movements: 1272
-    with_a_tMovementMetre_row: 83
-    naming_a_metre_tMovement_does_not: 75
+    with_a_tMovementMetre_row: 81
+    naming_a_metre_tMovement_does_not: 73
     bar_clocks_disagree: 51
     bar_clocks_disagree_and_metre_changes: 51
-    change_metre_yet_bar_clocks_agree: 32
+    change_metre_yet_bar_clocks_agree: 30
     unbarred_preferred_movements: 79
     unbarred_yet_carrying_a_tMovementMetre_row: 65
     populations_censused_here:
@@ -5054,6 +5058,8 @@ bar_clock:
     - trusted4
     - fig4_solo
     - fig4_solo_clean
+    - m1_pilot
+    - m1_carry
     pinned_members_that_change_metre:
       prel2fig: []
       motion2: []
@@ -5067,6 +5073,8 @@ bar_clock:
       trusted4: []
       fig4_solo: []
       fig4_solo_clean: []
+      m1_pilot: []
+      m1_carry: []
     reading: 'Every disagreeing movement changes metre, and no movement without a tMovementMetre row disagrees; but the converse
       fails, so a bar-clock check is a CONSEQUENCE test, never a detector. `metre_change_reason` (the relation) is what both
       families refuse on, and `assert_bar_clock` is the hard stop for anything left. No pinned member of the populations censused
@@ -5077,7 +5085,7 @@ bar_clock:
       REFUSAL, and counting the two together overstated this one: a movement whose tMovement states no metre is refused before
       `metre_change_reason` is ever asked, and it may well carry tMovementMetre rows -- `unbarred_yet_carrying_a_tMovementMetre_row`
       of `unbarred_preferred_movements` do. So of the movements the BASES reach and refuse, by name in each population''s
-      `not_selected` rows: BWV 1011.1 is the only METRE CHANGE in the preludes slice (STREAMS), and the LINES4 scope holds
+      `not_selected` rows: BWV 1011.1 is the only METRE CHANGE in the preludes slice (STREAMS), and the LINES scope holds
       FIVE -- BWV 526.2, 599.1, 661.1, 769.1 and 915.1 (three changes) -- beside FOUR refused UNBARRED, of which 601.1, 602.1
       and 603.1 do carry a metre row and 536.2 carries none.'
   reading: 'The pipeline''s device-label bars and this module''s bar index are the same clock, and this is the check sec 3.5
@@ -5092,7 +5100,7 @@ bar_clock:
     83 of the 1272 carry a tMovementMetre row (75 of them naming a metre tMovement does not), so 32 movements change metre
     and still agree note for note. A bar-clock disagreement is therefore a CONSEQUENCE of a metre change, never a detector
     of one. A single bar length is wrong by construction on a metre change (#0204), so both families refuse one outright on
-    the RELATION (metre_change_reason) instead of barring it, and select_streams / select_lines4 assert the agreement note
+    the RELATION (metre_change_reason) instead of barring it, and select_streams / select_lines assert the agreement note
     by note for every movement they assemble.'
 restaged: '2026-09-17, re-staged with the shared reader''s defect fixes. NEW: the `bar_clock` section -- the anacrusis/bar-number
   check sec 3.5 recorded as unmade, now made note by note over every pinned member and asserted for every movement either
@@ -5147,4 +5155,17 @@ restaged: '2026-09-17, re-staged with the shared reader''s defect fixes. NEW: th
   2026-09-18, and the reader was cut into cohesive modules. `nvoice_corpus` is now a FACADE over sixteen siblings, each under
   M008''s 80-statement cap, so its own opt-out marker is gone: it was claimed on ''a flat list of single-purpose functions'',
   which a bar-clock, two selection families and a derivation engine never were. Every name kept its home and its docstring;
-  no behaviour moved, and this artefact is unchanged by the cut.'
+  no behaviour moved, and this artefact is unchanged by the cut.
+
+
+  2026-10-01, figure memory M1.0 (figure_memory.md sec 2.1). ADDED: two populations, `m1_pilot` (11) and `m1_carry` (41),
+  and the family that judges them, `actuators` (every sounding actuator at a LISTED count, no texture gate; selection `every_actuator`),
+  because the STREAMS gates refuse six of the pilot''s eleven and the pilot is kept exactly. `voices` may now be a LIST, for
+  that family only; both populations list [2, 3, 4]. Both reproduce (318 and 1662 movement bars). The criteria echo gains
+  the family and the selection, `notes` an empty `actuators` block, and `bar_clock` reads the eleven new members too (152
+  movements, 162983 notes; no new anacrusis, no disagreeing note, no metre change among them). NO VALUE OF ANY EARLIER POPULATION
+  MOVED against a run of the unchanged tree on the same corpus. Against the 2026-09-18 stage this file also carries that corpus''s
+  own drift, which the change did not cause: the 2026-09-29 build (ids moved, #0484) took the cello suites out of the preludes
+  base (scope 102 -> 95, BWV 1006.1 and 1009-1012.1 gone from the reject lists), keyboard_lines'' scope is 261 -> 260, the
+  metre-change census reads 81 / 73 / 30 where it read 83 / 75 / 32, and the criteria echo shows the populations.yaml edits
+  committed since (#0405''s reading, `m11_device_labels`).'

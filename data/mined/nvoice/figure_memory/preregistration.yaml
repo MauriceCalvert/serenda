@@ -1,0 +1,443 @@
+# PRE-REGISTRATION: figure memory M1.0 (docs/Tier3_Design/figure_memory.md sec 2.1), fixed BEFORE the corpus is read.
+#
+# `tools/mine_figure_memory.py` reads this file FIRST and WHOLE through `tools/figure_memory_registration.py`
+# (`nvoice_preregistration`'s exact-key reader): a missing or unknown key, a wrong type, a population
+# populations.yaml does not declare, or a refusal the reader does not implement stops the run before
+# canonical.db is opened. NOTHING BUT THE DESIGN EDITS THIS FILE, and its sha256 (as git stores it) is pinned
+# in provenance.json.
+#
+# What is here:
+#   * `refusals`: per population READING, what the shared reader (`tools/figure_memory_corpus.py`) refuses and
+#     COUNTS -- `metre_change` (a tMovementMetre row) and `double_stop` (an actuator striking more than one note
+#     at one onset). Every population an item reads is named here, and every name here is read by an item.
+#   * per item: the populations it reads, BY ROLE, and the design's registered CHOICES -- F1's carry-regime
+#     rule, the priors to REPRODUCE (F1 on m1_pilot, F4 on the beat-parallels archive: a mismatch STOPS the run
+#     and writes nothing), F3's decision rule, and the context priors (F2, F5, F7: quoted, no band).
+# What is NOT here: the definitions. Each item module implements its statistics and names each one's source
+# file (`DEFINITIONS`), which provenance.json records.
+#
+# No M1.0 item has a band. A number outside a registered band would be a hard stop for INTERPRETATION,
+# reported, never tuned; here the priors are reproduced exactly (F1, F4) or quoted beside the reading (F2, F5,
+# F7). None is a target (his 2026-09-19 ruling: a corpus gap is a diagnostic, never the work item).
+schema: figure_memory
+version: 1
+source: docs/Tier3_Design/figure_memory.md sec 2.1 (M1.0); appendix A.4 G15, G39, G40
+refusals:
+  # CARRY (m1_carry) reads as the PILOT reads (coordinator's decision at M1.0, 2026-10-01, amending sec 2.1's
+  # "double stops ... refused"): refusing a whole movement for a doubled onset dropped 26 of 41, BWV 847 among
+  # them, while the probe the pilot reproduces merged every actuator, double stops included, and read the
+  # runner's highest pitch per onset. So CARRY refuses a metre change only; double stops are kept and counted
+  # by the reader. prel2fig and its sensitivity read what the beat-parallels archive read (a metre change
+  # refused, double stops kept under the top-note convention).
+  m1_pilot: [metre_change]
+  m1_carry: [metre_change]
+  prel2fig: [metre_change]
+  accepted_2v_preludes: [metre_change]
+items:
+  f1_carry:
+    populations: {reproduce: m1_pilot, read: m1_carry}
+    regime_rule:
+      statistic: >-
+        shape carried: of a movement's bar pairs (b, b+1), both bars sounding, the share whose merged texture
+        is literal or shape-same (statistic 5 of understand/corpus.md sec 2.3). The pilot's 74/114 pattern
+        pairs are 846's 0 + 31, 847's 0 + 11 and 999's 5 + 27.
+      pattern_at_least: 0.2
+      unclassified_margin: 0.05
+      as_written: >-
+        A movement is pattern iff its shape is carried in >= .20 of its bar pairs. The pilot is bimodal: >= .29
+        against <= .07. A movement within +/-.05 of the threshold is reported as unclassified.
+    prior:
+      source: output/nvoice_parts/m1/understand/corpus_carry_probe.out (its per-movement blocks, not POOLED)
+      population: m1_pilot
+      precision: >-
+        counts exact; shares and means at the probe's printed two decimals; medians exactly as printed. Each
+        row transcribes one "=== BWV" block of the probe's output statistic by statistic, with no arithmetic;
+        a strand table with n=0 prints no shares and has none here.
+      rows:
+        - movement: [BWV, '846', 1]
+          metre: 4/4
+          bars: 35
+          actuators: 3
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 5.17
+          pairs: 34
+          chord_change: 34
+          equal_cardinality: 31
+          voice_led: 15
+          voice_led_at_chord_change: 15
+          equal_cardinality_at_chord_change: 31
+          rank_strands: {n: 155, hold: 0.37, step: 0.45, third: 0.07, fourth_fifth: 0.11, large: 0.0}
+          rank_strands_chord_change: {n: 155, hold: 0.37, step: 0.45, third: 0.07, fourth_fifth: 0.11, large: 0.0}
+          rank_strands_b4: {n: 145, hold: 0.24, step: 0.3, third: 0.23, fourth_fifth: 0.14, large: 0.08}
+          nearest_strands: {n: 176, hold: 0.41, step: 0.49, third: 0.03, fourth_fifth: 0.06, large: 0.0}
+          nearest_strands_b4: {n: 155, hold: 0.39, step: 0.41, third: 0.12, fourth_fifth: 0.05, large: 0.03}
+          bass_strand: {n: 31, hold: 0.48, step: 0.32, third: 0.0, fourth_fifth: 0.19, large: 0.0}
+          upper_strands_voice_led: {hit: 19, n: 31}
+          common_pcs_kept: {kept: 60, common: 61}
+          common_pcs_kept_b4: {kept: 53, common: 69}
+          centre_move: {median: 1.0, mean: 1.78, n: 34}
+          opening_move_le2: {hit: 27, n: 34}
+          runner_literal_pairs: {pairs: 8, two_or_more_bars_apart: 6}
+          pattern: {literal: 0, shape_same: 31, transposed: 0, different: 3}
+          running_line: {barline_le2: 1, barline_ge8: 23, n: 34, median_barline: 10.0, median_opening: 2.0, median_travel: 9}
+          opening_over_bass: {third: 4, sixth: 8, fifth_or_octave: 17, other: 6, skipped: 0}
+          literal_repeats: {per_actuator_pairs: 101, merged_pairs: 5}
+        - movement: [BWV, '847', 1]
+          metre: 4/4
+          bars: 39
+          actuators: 2
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 8.74
+          pairs: 38
+          chord_change: 37
+          equal_cardinality: 25
+          voice_led: 9
+          voice_led_at_chord_change: 9
+          equal_cardinality_at_chord_change: 25
+          rank_strands: {n: 203, hold: 0.27, step: 0.49, third: 0.12, fourth_fifth: 0.05, large: 0.07}
+          rank_strands_chord_change: {n: 203, hold: 0.27, step: 0.49, third: 0.12, fourth_fifth: 0.05, large: 0.07}
+          rank_strands_b4: {n: 160, hold: 0.12, step: 0.31, third: 0.29, fourth_fifth: 0.22, large: 0.06}
+          nearest_strands: {n: 332, hold: 0.47, step: 0.33, third: 0.1, fourth_fifth: 0.04, large: 0.06}
+          nearest_strands_b4: {n: 307, hold: 0.32, step: 0.32, third: 0.14, fourth_fifth: 0.07, large: 0.15}
+          bass_strand: {n: 25, hold: 0.52, step: 0.36, third: 0.0, fourth_fifth: 0.04, large: 0.08}
+          upper_strands_voice_led: {hit: 10, n: 25}
+          common_pcs_kept: {kept: 138, common: 176}
+          common_pcs_kept_b4: {kept: 92, common: 147}
+          centre_move: {median: 2.38, mean: 3.58, n: 38}
+          opening_move_le2: {hit: 28, n: 38}
+          runner_literal_pairs: {pairs: 5, two_or_more_bars_apart: 3}
+          pattern: {literal: 0, shape_same: 11, transposed: 0, different: 27}
+          running_line: {barline_le2: 7, barline_ge8: 16, n: 38, median_barline: 7.0, median_opening: 1.0, median_travel: 6}
+          opening_over_bass: {third: 6, sixth: 8, fifth_or_octave: 5, other: 10, skipped: 10}
+          literal_repeats: {per_actuator_pairs: 7, merged_pairs: 0}
+        - movement: [BWV, '850', 1]
+          metre: 4/4
+          bars: 35
+          actuators: 2
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 12.03
+          pairs: 34
+          chord_change: 30
+          equal_cardinality: 7
+          voice_led: 0
+          voice_led_at_chord_change: 0
+          equal_cardinality_at_chord_change: 7
+          rank_strands: {n: 93, hold: 0.13, step: 0.17, third: 0.12, fourth_fifth: 0.31, large: 0.27}
+          rank_strands_chord_change: {n: 93, hold: 0.13, step: 0.17, third: 0.12, fourth_fifth: 0.31, large: 0.27}
+          rank_strands_b4: {n: 27, hold: 0.48, step: 0.22, third: 0.11, fourth_fifth: 0.15, large: 0.04}
+          nearest_strands: {n: 415, hold: 0.54, step: 0.33, third: 0.06, fourth_fifth: 0.04, large: 0.03}
+          nearest_strands_b4: {n: 362, hold: 0.42, step: 0.32, third: 0.12, fourth_fifth: 0.09, large: 0.05}
+          bass_strand: {n: 7, hold: 0.57, step: 0.29, third: 0.0, fourth_fifth: 0.14, large: 0.0}
+          upper_strands_voice_led: {hit: 0, n: 7}
+          common_pcs_kept: {kept: 182, common: 201}
+          common_pcs_kept_b4: {kept: 133, common: 188}
+          centre_move: {median: 2.28, mean: 2.8, n: 34}
+          opening_move_le2: {hit: 15, n: 34}
+          runner_literal_pairs: {pairs: 1, two_or_more_bars_apart: 1}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 34}
+          running_line: {barline_le2: 30, barline_ge8: 1, n: 34, median_barline: 1.0, median_opening: 4.0, median_travel: 4}
+          opening_over_bass: {third: 21, sixth: 2, fifth_or_octave: 1, other: 7, skipped: 4}
+          literal_repeats: {per_actuator_pairs: 3, merged_pairs: 0}
+        - movement: [BWV, '851', 1]
+          metre: 4/4
+          bars: 26
+          actuators: 4
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 13.73
+          pairs: 25
+          chord_change: 21
+          equal_cardinality: 8
+          voice_led: 0
+          voice_led_at_chord_change: 0
+          equal_cardinality_at_chord_change: 8
+          rank_strands: {n: 105, hold: 0.1, step: 0.29, third: 0.17, fourth_fifth: 0.3, large: 0.14}
+          rank_strands_chord_change: {n: 105, hold: 0.1, step: 0.29, third: 0.17, fourth_fifth: 0.3, large: 0.14}
+          rank_strands_b4: {n: 28, hold: 0.11, step: 0.07, third: 0.04, fourth_fifth: 0.21, large: 0.57}
+          nearest_strands: {n: 343, hold: 0.52, step: 0.3, third: 0.09, fourth_fifth: 0.06, large: 0.04}
+          nearest_strands_b4: {n: 299, hold: 0.39, step: 0.33, third: 0.09, fourth_fifth: 0.08, large: 0.11}
+          bass_strand: {n: 8, hold: 0.25, step: 0.5, third: 0.0, fourth_fifth: 0.12, large: 0.12}
+          upper_strands_voice_led: {hit: 0, n: 8}
+          common_pcs_kept: {kept: 127, common: 149}
+          common_pcs_kept_b4: {kept: 89, common: 124}
+          centre_move: {median: 3.83, mean: 4.5, n: 25}
+          opening_move_le2: {hit: 5, n: 25}
+          runner_literal_pairs: {pairs: 0, two_or_more_bars_apart: 0}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 25}
+          running_line: {barline_le2: 6, barline_ge8: 0, n: 25, median_barline: 4, median_opening: 6, median_travel: 5.5}
+          opening_over_bass: {third: 14, sixth: 2, fifth_or_octave: 6, other: 3, skipped: 1}
+          literal_repeats: {per_actuator_pairs: 0, merged_pairs: 0}
+        - movement: [BWV, '855', 1]
+          metre: 4/4
+          bars: 41
+          actuators: 4
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 11.83
+          pairs: 40
+          chord_change: 36
+          equal_cardinality: 6
+          voice_led: 0
+          voice_led_at_chord_change: 0
+          equal_cardinality_at_chord_change: 6
+          rank_strands: {n: 71, hold: 0.11, step: 0.31, third: 0.44, fourth_fifth: 0.11, large: 0.03}
+          rank_strands_chord_change: {n: 71, hold: 0.11, step: 0.31, third: 0.44, fourth_fifth: 0.11, large: 0.03}
+          rank_strands_b4: {n: 46, hold: 0.04, step: 0.43, third: 0.35, fourth_fifth: 0.13, large: 0.04}
+          nearest_strands: {n: 474, hold: 0.55, step: 0.32, third: 0.08, fourth_fifth: 0.03, large: 0.02}
+          nearest_strands_b4: {n: 430, hold: 0.43, step: 0.35, third: 0.11, fourth_fifth: 0.07, large: 0.04}
+          bass_strand: {n: 6, hold: 0.33, step: 0.5, third: 0.17, fourth_fifth: 0.0, large: 0.0}
+          upper_strands_voice_led: {hit: 0, n: 6}
+          common_pcs_kept: {kept: 188, common: 221}
+          common_pcs_kept_b4: {kept: 140, common: 188}
+          centre_move: {median: 2.06, mean: 2.95, n: 40}
+          opening_move_le2: {hit: 21, n: 40}
+          runner_literal_pairs: {pairs: 1, two_or_more_bars_apart: 1}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 40}
+          running_line: {barline_le2: 9, barline_ge8: 9, n: 40, median_barline: 4.0, median_opening: 2.0, median_travel: 5}
+          opening_over_bass: {third: 8, sixth: 10, fifth_or_octave: 5, other: 17, skipped: 1}
+          literal_repeats: {per_actuator_pairs: 4, merged_pairs: 0}
+        - movement: [BWV, '872', 1]
+          metre: 4/4
+          bars: 34
+          actuators: 4
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 11.15
+          pairs: 33
+          chord_change: 30
+          equal_cardinality: 8
+          voice_led: 1
+          voice_led_at_chord_change: 1
+          equal_cardinality_at_chord_change: 8
+          rank_strands: {n: 77, hold: 0.08, step: 0.49, third: 0.25, fourth_fifth: 0.1, large: 0.08}
+          rank_strands_chord_change: {n: 77, hold: 0.08, step: 0.49, third: 0.25, fourth_fifth: 0.1, large: 0.08}
+          rank_strands_b4: {n: 30, hold: 0.03, step: 0.17, third: 0.33, fourth_fifth: 0.17, large: 0.3}
+          nearest_strands: {n: 368, hold: 0.57, step: 0.35, third: 0.03, fourth_fifth: 0.02, large: 0.03}
+          nearest_strands_b4: {n: 315, hold: 0.48, step: 0.32, third: 0.06, fourth_fifth: 0.09, large: 0.05}
+          bass_strand: {n: 8, hold: 0.12, step: 0.38, third: 0.0, fourth_fifth: 0.12, large: 0.38}
+          upper_strands_voice_led: {hit: 1, n: 8}
+          common_pcs_kept: {kept: 160, common: 186}
+          common_pcs_kept_b4: {kept: 123, common: 152}
+          centre_move: {median: 1.25, mean: 1.57, n: 33}
+          opening_move_le2: {hit: 22, n: 33}
+          runner_literal_pairs: {pairs: 2, two_or_more_bars_apart: 2}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 33}
+          running_line: {barline_le2: 17, barline_ge8: 0, n: 33, median_barline: 2, median_opening: 1, median_travel: 4.0}
+          opening_over_bass: {third: 7, sixth: 2, fifth_or_octave: 9, other: 14, skipped: 2}
+          literal_repeats: {per_actuator_pairs: 9, merged_pairs: 0}
+        - movement: [BWV, '999', 1]
+          metre: 3/4
+          bars: 43
+          actuators: 2
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 5.95
+          pairs: 42
+          chord_change: 36
+          equal_cardinality: 32
+          voice_led: 15
+          voice_led_at_chord_change: 10
+          equal_cardinality_at_chord_change: 26
+          rank_strands: {n: 192, hold: 0.48, step: 0.39, third: 0.1, fourth_fifth: 0.03, large: 0.0}
+          rank_strands_chord_change: {n: 156, hold: 0.38, step: 0.47, third: 0.12, fourth_fifth: 0.03, large: 0.0}
+          rank_strands_b4: {n: 174, hold: 0.21, step: 0.25, third: 0.22, fourth_fifth: 0.3, large: 0.02}
+          nearest_strands: {n: 252, hold: 0.49, step: 0.44, third: 0.05, fourth_fifth: 0.02, large: 0.0}
+          nearest_strands_b4: {n: 232, hold: 0.31, step: 0.48, third: 0.13, fourth_fifth: 0.06, large: 0.0}
+          bass_strand: {n: 32, hold: 0.84, step: 0.12, third: 0.0, fourth_fifth: 0.03, large: 0.0}
+          upper_strands_voice_led: {hit: 15, n: 32}
+          common_pcs_kept: {kept: 96, common: 101}
+          common_pcs_kept_b4: {kept: 63, common: 83}
+          centre_move: {median: 0.89, mean: 1.16, n: 42}
+          opening_move_le2: {hit: 37, n: 42}
+          runner_literal_pairs: {pairs: 27, two_or_more_bars_apart: 17}
+          pattern: {literal: 5, shape_same: 27, transposed: 0, different: 10}
+          running_line: {barline_le2: 37, barline_ge8: 0, n: 42, median_barline: 1.0, median_opening: 1.0, median_travel: 0}
+          opening_over_bass: {third: 7, sixth: 4, fifth_or_octave: 17, other: 15, skipped: 0}
+          literal_repeats: {per_actuator_pairs: 65, merged_pairs: 8}
+        - movement: [BWV, '939', 1]
+          metre: 4/4
+          bars: 16
+          actuators: 2
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 6.62
+          pairs: 15
+          chord_change: 15
+          equal_cardinality: 5
+          voice_led: 2
+          voice_led_at_chord_change: 2
+          equal_cardinality_at_chord_change: 5
+          rank_strands: {n: 37, hold: 0.14, step: 0.32, third: 0.05, fourth_fifth: 0.19, large: 0.3}
+          rank_strands_chord_change: {n: 37, hold: 0.14, step: 0.32, third: 0.05, fourth_fifth: 0.19, large: 0.3}
+          rank_strands_b4: {n: 7, hold: 0.14, step: 0.43, third: 0.14, fourth_fifth: 0.29, large: 0.0}
+          nearest_strands: {n: 103, hold: 0.25, step: 0.52, third: 0.07, fourth_fifth: 0.1, large: 0.06}
+          nearest_strands_b4: {n: 73, hold: 0.23, step: 0.49, third: 0.04, fourth_fifth: 0.15, large: 0.08}
+          bass_strand: {n: 5, hold: 0.2, step: 0.2, third: 0.0, fourth_fifth: 0.4, large: 0.2}
+          upper_strands_voice_led: {hit: 2, n: 5}
+          common_pcs_kept: {kept: 20, common: 27}
+          common_pcs_kept_b4: {kept: 14, common: 16}
+          centre_move: {median: 1.65, mean: 2.41, n: 15}
+          opening_move_le2: {hit: 7, n: 15}
+          runner_literal_pairs: {pairs: 1, two_or_more_bars_apart: 1}
+          pattern: {literal: 0, shape_same: 1, transposed: 0, different: 14}
+          running_line: {barline_le2: 13, barline_ge8: 1, n: 15, median_barline: 2, median_opening: 5, median_travel: 2.5}
+          opening_over_bass: {third: 3, sixth: 4, fifth_or_octave: 4, other: 1, skipped: 4}
+          literal_repeats: {per_actuator_pairs: 2, merged_pairs: 0}
+        - movement: [BWV, '940', 1]
+          metre: 4/4
+          bars: 10
+          actuators: 4
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 11.4
+          pairs: 9
+          chord_change: 8
+          equal_cardinality: 1
+          voice_led: 0
+          voice_led_at_chord_change: 0
+          equal_cardinality_at_chord_change: 1
+          rank_strands: {n: 14, hold: 0.14, step: 0.57, third: 0.14, fourth_fifth: 0.14, large: 0.0}
+          rank_strands_chord_change: {n: 14, hold: 0.14, step: 0.57, third: 0.14, fourth_fifth: 0.14, large: 0.0}
+          rank_strands_b4: {n: 14, hold: 0.0, step: 0.36, third: 0.29, fourth_fifth: 0.29, large: 0.07}
+          nearest_strands: {n: 110, hold: 0.5, step: 0.31, third: 0.15, fourth_fifth: 0.04, large: 0.01}
+          nearest_strands_b4: {n: 71, hold: 0.42, step: 0.37, third: 0.11, fourth_fifth: 0.06, large: 0.04}
+          bass_strand: {n: 1, hold: 0.0, step: 0.0, third: 0.0, fourth_fifth: 1.0, large: 0.0}
+          upper_strands_voice_led: {hit: 0, n: 1}
+          common_pcs_kept: {kept: 42, common: 54}
+          common_pcs_kept_b4: {kept: 23, common: 33}
+          centre_move: {median: 1.6, mean: 2.89, n: 9}
+          opening_move_le2: {hit: 3, n: 9}
+          runner_literal_pairs: {pairs: 0, two_or_more_bars_apart: 0}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 9}
+          running_line: {barline_le2: 7, barline_ge8: 0, n: 9, median_barline: 1, median_opening: 4, median_travel: 2.0}
+          opening_over_bass: {third: 2, sixth: 3, fifth_or_octave: 1, other: 4, skipped: 0}
+          literal_repeats: {per_actuator_pairs: 0, merged_pairs: 0}
+        - movement: [BWV, '941', 1]
+          metre: 3/4
+          bars: 22
+          actuators: 3
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 7.45
+          pairs: 21
+          chord_change: 21
+          equal_cardinality: 4
+          voice_led: 1
+          voice_led_at_chord_change: 1
+          equal_cardinality_at_chord_change: 4
+          rank_strands: {n: 31, hold: 0.06, step: 0.39, third: 0.26, fourth_fifth: 0.19, large: 0.1}
+          rank_strands_chord_change: {n: 31, hold: 0.06, step: 0.39, third: 0.26, fourth_fifth: 0.19, large: 0.1}
+          rank_strands_b4: {n: 13, hold: 0.0, step: 0.69, third: 0.0, fourth_fifth: 0.31, large: 0.0}
+          nearest_strands: {n: 158, hold: 0.17, step: 0.66, third: 0.06, fourth_fifth: 0.08, large: 0.02}
+          nearest_strands_b4: {n: 132, hold: 0.27, step: 0.33, third: 0.16, fourth_fifth: 0.15, large: 0.08}
+          bass_strand: {n: 4, hold: 0.0, step: 0.5, third: 0.0, fourth_fifth: 0.5, large: 0.0}
+          upper_strands_voice_led: {hit: 1, n: 4}
+          common_pcs_kept: {kept: 26, common: 41}
+          common_pcs_kept_b4: {kept: 29, common: 45}
+          centre_move: {median: 1.75, mean: 3.07, n: 21}
+          opening_move_le2: {hit: 9, n: 21}
+          runner_literal_pairs: {pairs: 1, two_or_more_bars_apart: 0}
+          pattern: {literal: 0, shape_same: 1, transposed: 0, different: 20}
+          running_line: {barline_le2: 11, barline_ge8: 3, n: 21, median_barline: 2, median_opening: 3, median_travel: 1.5}
+          opening_over_bass: {third: 3, sixth: 6, fifth_or_octave: 3, other: 4, skipped: 6}
+          literal_repeats: {per_actuator_pairs: 1, merged_pairs: 0}
+        - movement: [BWV, '942', 1]
+          metre: 9/8
+          bars: 17
+          actuators: 2
+          off_bar_notes_dropped: 0
+          mean_struck_pitches: 11.47
+          pairs: 16
+          chord_change: 15
+          equal_cardinality: 2
+          voice_led: 0
+          voice_led_at_chord_change: 0
+          equal_cardinality_at_chord_change: 2
+          rank_strands: {n: 20, hold: 0.35, step: 0.35, third: 0.2, fourth_fifth: 0.1, large: 0.0}
+          rank_strands_chord_change: {n: 20, hold: 0.35, step: 0.35, third: 0.2, fourth_fifth: 0.1, large: 0.0}
+          rank_strands_b4: {n: 0}
+          nearest_strands: {n: 184, hold: 0.48, step: 0.35, third: 0.09, fourth_fifth: 0.07, large: 0.01}
+          nearest_strands_b4: {n: 145, hold: 0.39, step: 0.31, third: 0.14, fourth_fifth: 0.12, large: 0.03}
+          bass_strand: {n: 2, hold: 0.5, step: 0.5, third: 0.0, fourth_fifth: 0.0, large: 0.0}
+          upper_strands_voice_led: {hit: 0, n: 2}
+          common_pcs_kept: {kept: 66, common: 85}
+          common_pcs_kept_b4: {kept: 48, common: 68}
+          centre_move: {median: 2.69, mean: 3.28, n: 16}
+          opening_move_le2: {hit: 8, n: 16}
+          runner_literal_pairs: {pairs: 0, two_or_more_bars_apart: 0}
+          pattern: {literal: 0, shape_same: 0, transposed: 0, different: 16}
+          running_line: {barline_le2: 5, barline_ge8: 4, n: 16, median_barline: 5.0, median_opening: 3.0, median_travel: 7}
+          opening_over_bass: {third: 9, sixth: 2, fifth_or_octave: 2, other: 3, skipped: 1}
+          literal_repeats: {per_actuator_pairs: 1, merged_pairs: 0}
+  f2_opening:
+    populations: {read: m1_carry, prior: m1_pilot}
+    prior:
+      source: >-
+        output/nvoice_parts/m1/understand/corpus_carry_probe.out, POOLED "opening over the bass": third 84,
+        sixth 51, fifth or octave 70, other 84 of the 289 classed openings (29 skipped)
+      population: m1_pilot
+      opening_over_bass: {third: 0.29, sixth: 0.18, fifth_or_octave: 0.24}
+      band: null
+      as_written: the pilot's unconditional mix (third .29, sixth .18, fifth or octave .24) as a prior. No band.
+  f3_hand_carry:
+    populations: {read: prel2fig}
+    decision_rule:
+      stands_iff: own_median_below_outgoing_median
+      otherwise: design_stop
+      as_written: >-
+        The carry across gaps stands iff Bach's OWN median is below his OUTGOING median, over the same owner
+        changes (owner changes from texture_2v's runner states). Otherwise S3.1's premise fails: a design stop
+        before M1.1 builds it.
+    context:
+      value: 3.5 st against 17.0 st
+      source: src/planner/figure_register_trajectory.py:78-81
+      reading: >-
+        another object (the hand's previous BAR, while it accompanied) over another population (50
+        two-actuator movements, 15 inventions among them), so F3 is not asked to reproduce it
+  f4_weak_attacks:
+    populations: {read: prel2fig, sensitivity: accepted_2v_preludes}
+    prior:
+      source: >-
+        D:\projects\serenda-wt\_archive\beat-parallels\c2b_bach\report.txt ("(a) SLOWER-VOICE WEAK ATTACKS --
+        primary: conv=top, slower per bar", prel2fig) and report2.txt (the consonance-rank row, prel2fig)
+      population: prel2fig
+      bars: 716
+      weak_attacks: 2599
+      dissonant: 640
+      dissonant_share: 0.246
+      perfect_share: 0.161
+      held: 384
+      held_unresolved: 130
+      held_unresolved_per_100_bars: 18.15
+      precision: counts exact; the shares at the reports' printed 24.6% and 16.1%; the rate at its printed two decimals
+      as_written: 2,599 weak attacks; 24.6% dissonant and 16.1% perfect; 384 held; 130 held and unresolved, i.e. 18.15 per 100 bars
+    sensitivity: >-
+      accepted_2v_preludes is POST-HOC, staged apart and not the measurement until his ruling
+      (populations.yaml accepted_2v_preludes); no prior
+  f5_perfect_family:
+    populations: {read: prel2fig, sensitivity: accepted_2v_preludes}
+    prior:
+      source: >-
+        D:\projects\serenda-wt\_archive\beat-parallels\c2b_plan.md:112, a scratch figure (report.txt:131, the
+        broad family OFF-grid minus D013: 298 over 716 bars)
+      population: prel2fig
+      family: at most one beat apart
+      per_100_bars: 41.6
+      band: null
+    context: >-
+      for S4.3 item 8 only: the two-beat protection stays relative to G (decision 5, "priced, never vetoed";
+      A.0 R8)
+  f6_voicing:
+    populations: {read: m1_carry}
+    registration: >-
+      none. Context for S3.3 over F1's pattern carry regime of CARRY, read on Bach alone; the rates are
+      reported beside S3.3's rules for Chaz and revise nothing (A.0 R29)
+  f7_echo:
+    populations: {read: prel2fig}
+    ruler:
+      source: tools/nvoice_parts_lead.handoff_marks (owner changes from texture_2v's runner states, 129 at clock.yaml:14-15)
+      echo_intervals: 4
+      semitone_exact: true
+    prior:
+      source: data/mined/nvoice/parts_census/census.yaml:8171
+      referent: the N=3/4 keyboard baseline of the parts census
+      value: 0.139
+      band: null
+  f8_rub:
+    populations: {read: prel2fig}
+    registration: >-
+      none. Bach's rate is committed as context for a follow-on (RUB is no cost in M1, A.0 R13); the M1.1
+      reporter reads ours with the same module

@@ -10,7 +10,9 @@ cross-checks are what a per-key reader cannot see, and each is a real failure mo
     order and a cycle is impossible;
   * every member of a movement set must be a member of the population that names it, because
     dropping a non-member is silent;
-  * a `gate_overrides` key must be a gate its family actually applies.
+  * a `gate_overrides` key must be a gate its family actually applies;
+  * `voices:` is one count, or a LIST only for the `actuators` family (figure memory M1.0), and a list
+    never derives from a base, which is read at one count.
 
 The last check needs the criteria, so `load_populations` takes them; `load_selection_data`
 loads both halves in the order that lets each check the other.
@@ -46,6 +48,15 @@ def _derivation(raw: object, *, where: str) -> Recipe:
                   keep=rd.text(block["keep"], source=f"{where}.keep"))
 
 
+def _voice_counts(raw: object, *, where: str) -> tuple[int, ...]:
+    """`voices:` is one count (every population before M1.0 writes one) or a LIST of counts, which only the
+    `actuators` family reads (`_check_derivation`). Each count is checked; the Population checks the rest."""
+    if not isinstance(raw, list):
+        return (rd.counting(raw, source=where),)
+    assert raw, f"{where}: a list of voice counts names at least one count, got []"
+    return tuple(rd.counting(n, source=f"{where}[{i}]") for i, n in enumerate(raw))
+
+
 def _population(name: str, raw: object) -> Population:
     where = f"{POPULATIONS_FILE}: populations.{name}"
     block = rd.exact(raw, _POPULATION_KEYS, source=where, optional=_POPULATION_OPTIONAL)
@@ -55,7 +66,7 @@ def _population(name: str, raw: object) -> Population:
     overrides = rd.exact(block.get("gate_overrides", {}), frozenset(), source=f"{where}.gate_overrides",
                          optional=frozenset(block.get("gate_overrides", {})))
     return Population(
-        name=name, voices=rd.counting(block["voices"], source=f"{where}.voices"),
+        name=name, voice_counts=_voice_counts(block["voices"], where=f"{where}.voices"),
         family=rd.one_of(block["family"], sl.FAMILIES, source=f"{where}.family"),
         selection=rd.text(block["selection"], source=f"{where}.selection"),
         bar_measure=rd.text(block["bar_measure"], source=f"{where}.bar_measure"), design_bars=bars,
@@ -72,6 +83,13 @@ def _check_derivation(pop: Population, data: PopulationData, criteria: sl.Select
     """Every name a recipe uses must exist, and a parent must come first."""
     where = f"{POPULATIONS_FILE}: populations.{pop.name}.derive"
     d = pop.derive
+    many = len(pop.voice_counts) > 1
+    assert not many or pop.family == sl.FAMILY_ACTUATORS, (
+        f"{POPULATIONS_FILE}: populations.{pop.name}.voices: {list(pop.voice_counts)} is a list, and the "
+        f"{pop.family} family reads a movement AT one count -- name one, or judge it as {sl.FAMILY_ACTUATORS}")
+    assert not many or not d.base, (
+        f"{where}.base: a base is read at ONE voice count; a multi-count population derives from its members, "
+        f"a parent or a union")
     assert not d.base or d.base in data.bases, f"{where}.base: no base {d.base!r}; declared {sorted(data.bases)}"
     parents = [d.parent] if d.parent and d.parent != FROM_MEMBERS else list(d.union)
     early = [n for n in parents if n not in declared]

@@ -32,6 +32,8 @@ FAMILY_STREAMS = sl.FAMILY_STREAMS
 
 FAMILY_LINES = sl.FAMILY_LINES
 
+FAMILY_ACTUATORS = sl.FAMILY_ACTUATORS
+
 POPULATIONS: tuple[Population, ...] = tuple(POPULATION_DATA.populations.values())
 
 DUPLICATE_SOURCES: Mapping[MovementKey, str] = POPULATION_DATA.duplicates()
@@ -43,6 +45,8 @@ ROLES = CRITERIA.roles
 STREAMS = CRITERIA.families[FAMILY_STREAMS]
 
 LINES = CRITERIA.families[FAMILY_LINES]
+
+ACTUATORS = CRITERIA.families[FAMILY_ACTUATORS]
 
 # --- arithmetic and vocabulary that stay CODE -------------------------------------------------------
 # The line is: a measured or ruled value is data; an arithmetic identity, a float tolerance and a token
@@ -107,7 +111,7 @@ def subset(pop: Population, members: Sequence[MovementKey], *, name: str, design
     """
     stray = [k.label for k in members if k not in pop.members]
     assert not stray, f"subset({pop.name}) as {name!r}: {stray} are not members, so keeping them would be silent"
-    return Population(name=name, voices=pop.voices, family=pop.family, selection=pop.selection,
+    return Population(name=name, voice_counts=pop.voice_counts, family=pop.family, selection=pop.selection,
                       bar_measure=pop.bar_measure, design_bars=design_bars, cite=cite, derive=pop.derive,
                       gate_overrides=pop.gate_overrides, members=tuple(members),
                       also_report_under="", also_report_reading="")

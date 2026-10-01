@@ -455,3 +455,88 @@ populations:
       - [BWV, '899', 1]
       - [BWV, '910', 3]
       - [BWV, '964', 3]
+
+  # --- figure memory, M1.0 (docs/Tier3_Design/figure_memory.md sec 2.1) ------------------
+  # Catalogue sets read raw by tools/figure_memory_corpus.py, so they are judged by the
+  # `actuators` family (no texture gate) at a LIST of actuator counts: both mix 2-, 3- and
+  # 4-actuator movements, and narrowing either set would change what it is. A metre change
+  # or a double stop is the READER's refusal, counted per reading
+  # (data/mined/nvoice/figure_memory/preregistration.yaml `refusals`), never a silent drop.
+  m1_pilot:
+    voices: [2, 3, 4]
+    family: actuators
+    selection: every_actuator
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: members, keep: every_actuator}
+    cite: >-
+      figure_memory.md sec 2.1 (M1.0): the M1 pilot's 11 figuration preludes, preferred ordinal 1, kept
+      exactly as output/nvoice_parts/m1/understand/corpus_carry_probe.py:39 read them; F1 must reproduce
+      that probe's 11 rows on this population. Actuators: 846 941 three, 851 855 872 940 four, the rest two.
+    members:
+      - [BWV, '846', 1]
+      - [BWV, '847', 1]
+      - [BWV, '850', 1]
+      - [BWV, '851', 1]
+      - [BWV, '855', 1]
+      - [BWV, '872', 1]
+      - [BWV, '999', 1]
+      - [BWV, '939', 1]
+      - [BWV, '940', 1]
+      - [BWV, '941', 1]
+      - [BWV, '942', 1]
+  m1_carry:
+    voices: [2, 3, 4]
+    family: actuators
+    selection: every_actuator
+    bar_measure: movement_bars
+    design_bars: null
+    derive: {from: members, keep: every_actuator}
+    cite: >-
+      figure_memory.md sec 2.1 (M1.0), CARRY: motion_preludes (the number set, its 20 preludes) U prel2fig U
+      fig13 U lute, preferred ordinal 1 (understand/corpus.md sec 2.4) -- 41 movements. It does not contain
+      855, 939, 940, 941 or 942, so it cannot reproduce the pilot. Pinned member by member (the union spans
+      three families' readings and a number set, which no recipe verb joins); tools/mine_figure_memory_test.py
+      holds the list equal to that union.
+    members:
+      - [BWV, '821', 1]
+      - [BWV, '846', 1]
+      - [BWV, '847', 1]
+      - [BWV, '848', 1]
+      - [BWV, '850', 1]
+      - [BWV, '851', 1]
+      - [BWV, '856', 1]
+      - [BWV, '858', 1]
+      - [BWV, '860', 1]
+      - [BWV, '861', 1]
+      - [BWV, '863', 1]
+      - [BWV, '864', 1]
+      - [BWV, '865', 1]
+      - [BWV, '866', 1]
+      - [BWV, '868', 1]
+      - [BWV, '871', 1]
+      - [BWV, '872', 1]
+      - [BWV, '873', 1]
+      - [BWV, '874', 1]
+      - [BWV, '875', 1]
+      - [BWV, '877', 1]
+      - [BWV, '878', 1]
+      - [BWV, '879', 1]
+      - [BWV, '881', 1]
+      - [BWV, '882', 1]
+      - [BWV, '883', 1]
+      - [BWV, '888', 1]
+      - [BWV, '889', 1]
+      - [BWV, '899', 1]
+      - [BWV, '901', 1]
+      - [BWV, '924', 1]
+      - [BWV, '925', 1]
+      - [BWV, '927', 1]
+      - [BWV, '935', 1]
+      - [BWV, '936', 1]
+      - [BWV, '937', 1]
+      - [BWV, '938', 1]
+      - [BWV, '966', 1]
+      - [BWV, '995', 1]
+      - [BWV, '997', 1]
+      - [BWV, '999', 1]

@@ -12,7 +12,7 @@ files and echoes them.
 
 | File | Holds | Loader |
 |---|---|---|
-| `families.yaml` | the bar-role thresholds, the two selection FAMILIES and their gates, and the named SELECTIONS | `tools/nvoice_selection_load.py` → `load_criteria()` |
+| `families.yaml` | the bar-role thresholds, the three selection FAMILIES and their gates, and the named SELECTIONS | `tools/nvoice_selection_load.py` → `load_criteria()` |
 | `populations.yaml` | the named number sets, movement sets, duplicate sources and bases, and the pinned POPULATIONS with the recipe that re-derives each | `tools/nvoice_population_load.py` → `load_populations()` |
 
 `tools/nvoice_population_load.load_selection_data()` loads both, each checked against the other, and
@@ -37,18 +37,21 @@ KIND of test, or a new gate, needs code — and that is the honest boundary.
 - `roles:` — eight thresholds that decide a voice's role in a bar. One reading at every N and in both
   families: `r1_coverage_min`, `runner_ioi_max` (the ruled runner note value), the two onset-runner
   shares, `held_coverage_min`, `held_slots_per_onset`, `currency_ioi_max`, `min_gate`.
-- `families:` — `streams` (one actuator is one voice; N=2 and N=3) and `lines` (distinct lines after an
-  organ-registration doubling merge; N=4 today). Each declares:
+- `families:` — `streams` (one actuator is one voice; N=2 and N=3), `lines` (distinct lines after an
+  organ-registration doubling merge; N=4 today) and `actuators` (figure memory M1.0: the movement read
+  raw, every actuator carrying a non-junk note, at one of the population's LISTED actuator counts, with
+  no gates -- `tools/nvoice_select_actuators.py`; a metre change or a double stop is the reading tool's
+  refusal, counted there, never this family's). Each declares:
   - `candidacy:` — `matching_live_count` or `whole_scope`. **This is the one asymmetry between the two
     families that used to be invisible**: STREAMS reads a movement AT a voice count, so one with
     another live count is no candidate at this N; LINES censuses the whole scope and records the line
     count as a refusal. It shows in every reject list, so it is declared.
   - `reject_duplicate_sources:` / `reject_number_sets:` — sources refused before any texture is read.
   - `gates:` — the family's own thresholds, by the name its reader applies them under.
-- `selections:` — `accepted`, `r1_figural`, `rev2_figural`, `trusted`, `fig_solo`. Each names its
-  `family`, its `test`, and that test's own data.
+- `selections:` — `accepted`, `r1_figural`, `rev2_figural`, `trusted`, `fig_solo`, `every_actuator`.
+  Each names its `family`, its `test`, and that test's own data.
 
-The two families answer several of the same questions with **different numbers and different units** —
+`streams` and `lines` answer several of the same questions with **different numbers and different units** —
 `streams` chord share .10 against `lines` .05; `streams` liveness a .05 share against `lines` 8 notes
 or a .03 share; `streams` crossing per adjacent PAIR against `lines` crossing per onset SLICE. Each is
 the criterion its own populations were measured under, so reconciling them would move measured values.
@@ -67,7 +70,11 @@ They are stated side by side, never merged.
   committed mined slice names it as `staged_slice:`, and the re-derivation then reports what the live
   corpus offers that the staged folder never held.
 - `populations:` — `voices`, `family`, `selection`, `bar_measure`, `design_bars`, `cite`, the pinned
-  `members`, an optional `gate_overrides`, and `derive:`.
+  `members`, an optional `gate_overrides`, and `derive:`. `voices` is ONE count, except on an
+  `actuators` population, where it may be a LIST of counts (`m1_pilot` and `m1_carry` list [2, 3, 4]:
+  narrowing either would change what it is). A list never derives from a `base:`, which is read at one
+  count; the loaded `Population` holds `voice_counts`, and its `voices` refuses a multi-count population
+  by name, so a single-count reader never takes one of several.
 
 ### `derive:` — the recipe
 

@@ -62,8 +62,11 @@ def check_the_committed_folder_loads_and_cross_checks() -> None:
     assert set(criteria.families) == set(sl.FAMILIES)
     assert criteria.families[sl.FAMILY_STREAMS].candidacy == sl.CANDIDACY_MATCHING_LIVE_COUNT
     assert criteria.families[sl.FAMILY_LINES].candidacy == sl.CANDIDACY_WHOLE_SCOPE
-    assert set(criteria.selections) >= {"accepted", "r1_figural", "rev2_figural", "trusted", "fig_solo"}
-    assert {p.voices for p in data.populations.values()} == {2, 3, 4}
+    assert criteria.families[sl.FAMILY_ACTUATORS].candidacy == sl.CANDIDACY_MATCHING_LIVE_COUNT
+    assert set(criteria.selections) >= {"accepted", "r1_figural", "rev2_figural", "trusted", "fig_solo",
+                                        "every_actuator"}
+    assert {n for p in data.populations.values() for n in p.voice_counts} == {2, 3, 4}
+    assert data.population("m1_pilot").voice_counts == (2, 3, 4) and data.population("prel2fig").voices == 2
     assert all(p.family in sl.FAMILIES for p in data.populations.values())
 
 
@@ -211,6 +214,40 @@ def check_a_malformed_population_row_is_refused(tmp_path: Path) -> None:
         _write(tmp_path, populations=raw)
         with pytest.raises(AssertionError):
             pl.load_selection_data()
+
+
+def check_a_voices_list_is_refused_when_malformed(tmp_path: Path) -> None:
+    """figure memory M1.0: `voices` may be a LIST of counts. Each of these must be refused at load."""
+    for bad in ([], ["2"], [2.0], [True, 3], [3, 2], [2, 2], [1, 2], "2, 3", None):
+        raw = _populations()
+        raw["populations"]["m1_pilot"]["voices"] = bad
+        _write(tmp_path, populations=raw)
+        with pytest.raises(AssertionError):
+            pl.load_selection_data()
+
+
+def check_a_voices_list_is_the_actuators_familys_alone(tmp_path: Path) -> None:
+    """A streams / lines population reads a movement AT one count, so a list there is refused; so is a
+    multi-count population deriving from a base, which is read at one count."""
+    for mutate in (lambda d: d["populations"]["prel2fig"].update(voices=[2, 3]),
+                   lambda d: d["populations"]["trusted4"].update(voices=[3, 4]),
+                   lambda d: d["populations"]["m1_pilot"].update(derive={"base": "preludes", "keep": "every_actuator"})):
+        raw = _populations()
+        mutate(raw)
+        _write(tmp_path, populations=raw)
+        with pytest.raises(AssertionError):
+            pl.load_selection_data()
+
+
+def check_a_single_count_still_loads_as_written(tmp_path: Path) -> None:
+    """The int form is every earlier population's, and it still loads to ONE count; a one-element list on
+    an actuators population is the same population."""
+    raw = _populations()
+    raw["populations"]["m1_pilot"]["voices"] = [2, 3, 4]
+    _write(tmp_path, populations=raw)
+    data = pl.load_selection_data()[1]
+    assert data.population("prel2fig").voice_counts == (2,) and data.population("prel2fig").voices == 2
+    assert data.population("m1_pilot").voice_counts == (2, 3, 4)
 
 
 def check_a_number_set_states_numbers_or_a_staged_slice_never_both(tmp_path: Path) -> None:

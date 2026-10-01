@@ -17,24 +17,31 @@ import nvoice_selection_load as sl
 from nvoice_movement_key import MovementKey
 from nvoice_piece import NVoicePiece
 from nvoice_population import BAR_MEASURE_CENSUS_FULL, FROM_MEMBERS, Population
+from nvoice_select_actuators import select_actuators
 from nvoice_select_lines import base_keys, select_lines
 from nvoice_select_streams import select_streams
 from nvoice_verdict import Verdict, passes
-from nvoice_settings import (CRITERIA, FAMILY_STREAMS, POPULATION_DATA, movement_set, numbers_of,
-                             overlap_max_of)
+from nvoice_settings import (CRITERIA, FAMILY_ACTUATORS, FAMILY_STREAMS, POPULATION_DATA, movement_set,
+                             numbers_of, overlap_max_of)
 
 
 _PoolKey = tuple[str, int, float]
 
 
 def judge(conn: sqlite3.Connection, key: MovementKey, pop: Population) -> tuple[Verdict, NVoicePiece | None]:
-    """One movement judged as THIS population is judged: its family, its voice count, its gate overrides."""
+    """One movement judged as THIS population is judged: its family, its voice count(s), its gate overrides.
+    The ACTUATORS family assembles no piece (figure memory reads it through `figure_memory_corpus`)."""
+    if pop.family == FAMILY_ACTUATORS:
+        return select_actuators(conn, key, pop.voice_counts)
     if pop.family == FAMILY_STREAMS:
         return select_streams(conn, key, pop.voices, overlap_max=overlap_max_of(pop))
     return select_lines(conn, key, pop.voices)
 
 def load_population(conn: sqlite3.Connection, pop: Population) -> tuple[NVoicePiece, ...]:
     """Every member of a pinned population, selected by its family. A member that no longer passes throws."""
+    assert pop.family != FAMILY_ACTUATORS, (
+        f"population {pop.name} is an {FAMILY_ACTUATORS} population: no rank-ordered piece is assembled for it. "
+        f"Read it through tools/figure_memory_corpus.py")
     out = []
     for key in pop.members:
         verdict, piece = judge(conn, key, pop)

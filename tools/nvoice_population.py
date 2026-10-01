@@ -8,6 +8,12 @@ a file becomes one, and neither grows past M008's cap by holding both.
 A population carries its own `voices`. The FAMILY is how it is judged, not how many voices it
 has -- which is what lets the same `lines` census read three, four or five lines without a code
 edit, where the old `LINES4_VOICES = 4` silently ignored the count it was handed.
+
+`voices` is ONE count for a `streams` or `lines` population (each reads a movement AT one count) and
+may be a LIST for an `actuators` population (figure memory M1.0: m1_pilot and m1_carry mix 2-, 3- and
+4-actuator movements, and narrowing either set would break its definition). The counts are held as
+`voice_counts`; `voices` is the one count, and reading it on a multi-count population throws, so a
+single-count reader can never silently take the first of several.
 """
 from __future__ import annotations
 
@@ -52,7 +58,7 @@ class Recipe:
 class Population:
     """A pinned population: the members sec 3 measured, and the recipe that re-derives them."""
     name: str
-    voices: int
+    voice_counts: tuple[int, ...]   # strictly ascending; one count unless the family reads a list (module doc)
     family: str
     selection: str
     bar_measure: str
@@ -65,13 +71,26 @@ class Population:
     members: tuple[MovementKey, ...]
 
     def __post_init__(self) -> None:
-        assert self.voices >= 2, f"population {self.name}: a texture needs at least two voices, got {self.voices}"
+        counts = self.voice_counts
+        assert isinstance(counts, tuple) and counts, f"population {self.name}: voices names no count, got {counts!r}"
+        assert all(isinstance(n, int) and not isinstance(n, bool) and n >= 2 for n in counts), (
+            f"population {self.name}: a texture needs at least two voices, and a count is an int; got {list(counts)}")
+        assert list(counts) == sorted(set(counts)), (
+            f"population {self.name}: list the voice counts once each, ascending, got {list(counts)}")
         assert self.bar_measure in BAR_MEASURES, (
             f"population {self.name}: bar_measure {self.bar_measure!r} is not one of {list(BAR_MEASURES)}")
         assert self.members and len(set(self.members)) == len(self.members), (
             f"population {self.name}: members empty or duplicated")
         assert bool(self.also_report_under) == bool(self.also_report_reading), (
             f"population {self.name}: a second count states BOTH `also_report_under` and what it means")
+
+    @property
+    def voices(self) -> int:
+        """The ONE voice count a single-count reader reads. A multi-count population refuses it by name."""
+        assert len(self.voice_counts) == 1, (
+            f"population {self.name} sounds at {list(self.voice_counts)} voices, not one; read `voice_counts` "
+            f"(a single-count reader cannot take one of several)")
+        return self.voice_counts[0]
 
 
 @dataclass(frozen=True)
@@ -92,4 +111,4 @@ class PopulationData:
         return {d.movement: d.why for d in self.duplicate_sources}
 
     def at_voices(self, voices: int) -> tuple[Population, ...]:
-        return tuple(p for p in self.populations.values() if p.voices == voices)
+        return tuple(p for p in self.populations.values() if voices in p.voice_counts)

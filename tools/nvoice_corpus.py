@@ -19,6 +19,7 @@ and re-exports from cohesive siblings". Nothing is defined twice; every name bel
   `nvoice_line_merge`       the organ-registration doubling merge
   `nvoice_line_census`      the line census and its trust gate
   `nvoice_select_lines`     the LINES family, at the population's own voice count
+  `nvoice_select_actuators` the ACTUATORS family, every sounding actuator at a listed count (figure memory M1.0)
   `nvoice_rederive`         re-deriving a population from its recipe
   `nvoice_rederive_report`  what the re-derivation reports beside each population
   `nvoice_provenance`       where a staged run goes, and the corpus stamp on it
@@ -77,11 +78,12 @@ from nvoice_population import (BAR_MEASURE_CENSUS_FULL, BAR_MEASURE_MOVEMENT, FR
 from nvoice_provenance import corpus_record, staged_dir, write_provenance
 from nvoice_rederive import BasePool, Derivation, Rederivation, judge, load_population
 from nvoice_rederive_report import rederive
+from nvoice_select_actuators import select_actuators
 from nvoice_select_lines import base_keys, lines_base, select_lines, slice_base
 from nvoice_select_streams import STREAM_OVERLAP_MAX, select_streams
 from nvoice_selection_sets import BASE_GENRE_SLICE, BASE_LINES_SCOPE, Base
 from nvoice_settings import (CAVEAT_0471, COMPOUND_BEAT_UNITS, CRITERIA, DUPLICATE_SOURCES, EPS,
-                             FLOOR_EXCEPTION_3V,
+                             FLOOR_EXCEPTION_3V, FAMILY_ACTUATORS,
                              FAMILY_LINES, FAMILY_STREAMS, NVOICE_SLICE, OCTAVE, PITCH_CLASSES,
                              POPULATION_DATA, POPULATIONS, PROVENANCE_FILE, SELECTIONS,
                              movement_set, numbers_of, overlap_max_of, population, subset, without)
@@ -152,12 +154,27 @@ RESTAGED = (
     "siblings, each under M008's 80-statement cap, so its own opt-out marker is gone: it was claimed on 'a flat "
     "list of single-purpose functions', which a bar-clock, two selection families and a derivation engine never "
     "were. Every name kept its home and its docstring; no behaviour moved, and this artefact is unchanged by "
-    "the cut.")
+    "the cut."
+    "\n\n"
+    "2026-10-01, figure memory M1.0 (figure_memory.md sec 2.1). ADDED: two populations, `m1_pilot` (11) and "
+    "`m1_carry` (41), and the family that judges them, `actuators` (every sounding actuator at a LISTED count, "
+    "no texture gate; selection `every_actuator`), because the STREAMS gates refuse six of the pilot's eleven and "
+    "the pilot is kept exactly. `voices` may now be a LIST, for that family only; both populations list "
+    "[2, 3, 4]. Both reproduce (318 and 1662 movement bars). The criteria echo gains the family and the selection, "
+    "`notes` an empty `actuators` block, and `bar_clock` reads the eleven new members too (152 movements, 162983 "
+    "notes; no new anacrusis, no disagreeing note, no metre change among them). NO VALUE OF ANY EARLIER POPULATION "
+    "MOVED against a run of the unchanged tree on the same corpus. Against the 2026-09-18 stage this file also "
+    "carries that corpus's own drift, which the change did not cause: the 2026-09-29 build (ids moved, #0484) "
+    "took the cello suites out of the preludes base (scope 102 -> 95, BWV 1006.1 and 1009-1012.1 gone from the "
+    "reject lists), keyboard_lines' scope is 261 -> 260, the metre-change census reads 81 / 73 / 30 where it read "
+    "83 / 75 / 32, and the criteria echo shows the populations.yaml edits committed since (#0405's reading, "
+    "`m11_device_labels`).")
 
 
 def _derivation_record(d: Derivation) -> dict[str, object]:
     pop = d.population
-    return {"voices": pop.voices, "family": pop.family, "selection": pop.selection, "cite": pop.cite,
+    voices = pop.voices if len(pop.voice_counts) == 1 else list(pop.voice_counts)   # as the file writes it
+    return {"voices": voices, "family": pop.family, "selection": pop.selection, "cite": pop.cite,
             "bar_measure": pop.bar_measure, "design_bars": pop.design_bars, "derived_bars": d.derived_bars,
             "reproduces": d.reproduces, "members": [k.as_triple() for k in pop.members],
             "missing_from_derivation": [k.as_triple() for k in pop.members if k not in d.derived],
