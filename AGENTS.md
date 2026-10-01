@@ -21,7 +21,7 @@ touches it**, not at startup.
 | Subjects, the counterpoint solver, the DCP library | `docs/Tier3_Design/counterpoint_solver_legal_set.md` — the live authority (legality = the subject-hard set; preference is the objective; subjects are composed, then frozen) + the committed library under `data/counterpoint/subjects/_readme.md`. The Tier4 `subject_{generator,scorer,checker,library}` specs and `src/subject_generator/rules.md` are SUPERSEDED |
 | What to build, and who decides what | `docs/Tier3_Design/planner_authority.md` — **the live design.** Its `_measurements` companion holds every number; its `_rejected` companion holds what must not be re-proposed. `harmonic_grammar_campaign.md` is superseded for direction and kept as the measurement log |
 
-If there is no instruction from the user, run `todo.cmd` and propose the top READY finding.
+If there is no instruction from the user, run `.venv\Scripts\python.exe workflow\tools\todo.py` and propose the top READY finding.
 
 ## Musical Analysis
 

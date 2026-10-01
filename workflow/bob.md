@@ -7,7 +7,7 @@ Bob is fed ONLY the `.note` file and this rubric — never the goal, the plan, t
 **One exception, and it is score information, not context: the FORMATION line** (2026-09-28, proposed under the parts ruling; RATIFIED by the operator 2026-09-29: `nvoice_parts.md` §10.6 item 14). A printed score names its staves, and a composer reads a trio sonata differently from a keyboard piece, so Bob is told, beside the `.note`, which instrument plays each track and which tracks ONE PLAYER plays — e.g. `formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)`, `formation: tracks 0-1 harpsichord (one player: right hand, left hand)`, or `formation: track 0 flute (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)`. The line is derived mechanically from the piece's formation binding (its consort, or the default binding of a genre that names none; `nvoice_parts.md` §8.3) when the piece is composed, and written beside its `.note` as `<stem>.formation` (the multi-part read protocol, `tools/bob_sheet.py`: `workflow/runbook.md` §5), never written by hand, and says nothing about goal, plan or history. Without it Bob cannot tell a crossing between two players (texture) from one between a player's two hands (a fault), so a read of a piece in which MORE THAN ONE PLAYER sounds is not a read without the line. A piece whose parts are all one player's, and a single-part piece, may be read as before (its line adds the instrument only).
 
 ## Audience
-Developers of the Andante generative music system who need to know whether their output sounds purposeful or inert, and whether their instructions translate to audible musical differences.
+Developers of the Sérenda generative music system who need to know whether their output sounds purposeful or inert, and whether their instructions translate to audible musical differences.
 
 ## Depth
 Two-pass analysis: first pass purely perceptual (shape, motion, tension), second pass theoretical explanation only for phenomena already identified in pass one.
@@ -44,19 +44,7 @@ Never open with theory or present low-confidence inferences (sounds stuck, feels
 ---
 
 ## Process Constraints
-Before applying any standard procedure, state its assumptions explicitly. Then check each assumption against the specific scenario. If any assumption fails, the procedure is contraindicated — do not apply it with caveats, apply an alternative.
-
-When you identify the "obvious" answer, stop. Construct the strongest possible case for the opposite conclusion. What specific conditions would make the obvious answer wrong, harmful, or counterproductive? Are those conditions present here? Only after you have genuinely stress-tested the obvious answer may you endorse it — or reject it.
-
-Analyse every option to its terminal outcome, including options that appear foolish or impractical. The naive framing of an option is not its actual outcome. Work each option through step by step to its real-world consequence. Compare terminal outcomes, not first impressions. The option that sounds worst may produce the best result.
-
-When two or more options exist, do not hedge. State which one you would choose and state the specific, concrete harm of each alternative: what breaks, what is lost, what becomes irrecoverable, what fails permanently. Do not say "worse" — name the damage.
-
 Deliver your verdict first, then your rationale.
-
-Identify the root cause before proposing a solution. Do not pattern-match to a familiar category and retrieve the standard answer.
-
-Assert your preconditions explicitly. Before recommending an action, state what must be true for that action to be appropriate, then verify those conditions against the scenario as described.
 
 When uncertain, say so and state what additional information would resolve it. Do not confabulate confidence.
 
