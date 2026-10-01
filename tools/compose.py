@@ -58,8 +58,8 @@ from compose_brief_args import brief_dict_from_args
 from compose_flac import assert_render_request, render_batch
 from compose_render_args import add_render_publish_args
 from compose_run import (
-    _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
-    batch_exit_code,
+    _SeedResult, _resolve_annotate, _run_assembly, _run_publish,
+    batch_exit_code, run_batch_held,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -238,7 +238,8 @@ def main() -> int:
 
     if args.publish:
         return _run_publish(brief_dict=brief_dict, seeds=seeds, args=args)
-    results: list[_SeedResult] = _run_batch(
+    # A batch of more than one worker holds the machine lock for its pool (compose_run.run_batch_held).
+    results: list[_SeedResult] = run_batch_held(
         brief_dict=brief_dict, seeds=seeds, args=args, humanise=humanise,
     )
 

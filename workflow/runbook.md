@@ -33,6 +33,20 @@ PowerShell equivalent:
 $env:OPENBLAS_NUM_THREADS=1; $env:OMP_NUM_THREADS=1; $env:MKL_NUM_THREADS=1; $env:NUMEXPR_NUM_THREADS=1
 ```
 
+**Heavy jobs take the MACHINE LOCK.** Two 32-worker jobs at once exhaust this
+machine's commit (32 GB, no pagefile; 2026-09-30: 23 composes lost to MemoryError),
+so every heavy job queues on one lock shared by all sessions and worktrees
+(`tools/machine_lock.py`, an OS lock in the repo's common git dir that dies with its
+holder). `tools/q1.py compose` and a `tools/compose.py` batch of more than one
+worker take it themselves (a single-worker compose does not, and a compose a Q1
+runs is inside the Q1's lock); a waiter prints whom it waits for. Wrap any other
+pool -- a plan-mirror sweep, a census, an ad hoc script -- and look before starting:
+
+```powershell
+.venv\Scripts\python.exe tools\machine_lock.py status
+.venv\Scripts\python.exe tools\machine_lock.py run --label "plan-mirror sweep" -- .venv\Scripts\python.exe <script> <args ...>
+```
+
 **Seed convention for auditions:** one piece, a fresh seed **starting at 1000**
 per new piece; **keep the same seed while iterating** on that piece so before/after
 is apples-to-apples.

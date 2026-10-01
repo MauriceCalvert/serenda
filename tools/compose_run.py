@@ -19,6 +19,7 @@ from typing import NamedTuple
 
 from blas_caps import cap_blas_threads
 from driver import compose
+from machine_lock import heavy_job_if
 
 _logger: logging.Logger = logging.getLogger("compose")
 
@@ -175,6 +176,24 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     return EXIT_OK
 
 
+def batch_workers(*, requested: int, seeds: int) -> int:
+    """The seed pool's size: --workers (0 = one per seed), never more than the seeds or the cpu count."""
+    return max(1, min(requested if requested > 0 else seeds, seeds, os.cpu_count() or 1))
+
+
+def run_batch_held(
+    *, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
+    humanise: str | None,
+) -> list[_SeedResult]:
+    """`_run_batch` for the CLI, the OUTERMOST entry: a batch of more than one worker holds the machine lock
+    (tools/machine_lock.py) for its pool, so it queues behind another session's heavy job instead of starving
+    beside it; a one-worker compose takes no lock. Inside a holder's process tree (a Q1 item) it waits for
+    nothing. `_run_batch` itself stays lock-free: the lock belongs to entry points, never to a pool."""
+    workers: int = batch_workers(requested=args.workers, seeds=len(seeds))
+    with heavy_job_if(workers > 1, f"compose.py batch: {len(seeds)} seeds on {workers} workers -> {args.out}"):
+        return _run_batch(brief_dict=brief_dict, seeds=seeds, args=args, humanise=humanise)
+
+
 def _run_batch(
     *, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
     humanise: str | None,
@@ -200,8 +219,7 @@ def _run_batch(
         )
         for seed in seeds
     ]
-    requested: int = args.workers if args.workers > 0 else len(tasks)
-    workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
+    workers: int = batch_workers(requested=args.workers, seeds=len(tasks))
     results: list[_SeedResult] = []
     cap_blas_threads()
     with ProcessPoolExecutor(max_workers=workers) as pool:

@@ -212,7 +212,14 @@ Defaults for a stage; a stage may exceed them only when it says why, in its desi
   compose's pool hung it for 70 minutes. `tools/q1_guard.py` now kills an item that outlives its deadline with every
   process it started, never lets a failed run leak its budget slots, and marks a run with a hung, crashed or starved
   item INVALID so it is never diffed; when that happens, free memory or pass a lower `--budget` and recompose (the
-  count stays hardwired: a memory-derived cap was built and removed by his 2026-09-29 ruling). Independent gate steps run
+  count stays hardwired: a memory-derived cap was built and removed by his 2026-09-29 ruling). **Heavy jobs QUEUE on
+  the machine lock** (operator 2026-10-01): one 32-worker job at a time across every session and worktree, so nobody
+  counts processes or free memory by hand. `tools/machine_lock.py` holds an OS file lock in the repo's common git dir
+  (released by the OS when its holder dies); `tools/q1.py compose` holds it for the whole run and a `tools/compose.py`
+  batch of more than one worker for its pool, and a waiter prints whom it waits for. Any other pool (a plan-mirror
+  sweep, a census, an ad hoc script) is wrapped: `.venv\Scripts\python.exe tools\machine_lock.py run --label "<what>"
+  -- <command ...>`; `machine_lock.py status` names the holder. The lock serialises sessions; `q1_guard` still guards a
+  run from every other memory user. Independent gate steps run
   side by side. A byte-compared gate that is
   newly parallelised is proved once against a serial run of the same tree.
 
