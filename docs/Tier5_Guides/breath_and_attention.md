@@ -89,7 +89,8 @@ into larger units, and that organisation depends on boundaries.
   (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205, his rulings R-1..R-8 there) plans breaths at phrase ends by
   S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and
   the second voice (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
-  **Built so far: BR.0, the placement, planned and traced only** -- the breaths reach no note until BR.1.
+  **Built: BR.0, the placement, planned and traced; BR.1, the notes** -- the gesture below, built at source by both
+  fills and asserted after fill 2.
 - **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (prelude,
   praeludium) every interior phrase close, every device-block seam where the key or the runner changes, and every
   owner-turn hand-over (R-7, *"Yes, count them"*). On the arch, which has no phrase plan by measurement, the circle's
@@ -120,8 +121,33 @@ into larger units, and that organisation depends on boundaries.
   every phrase end in time order with its seconds, kinds, chord and verdict, and every stretch past 30 s -- and one
   `L2br Breath` line per breath. The arch prints them flat; the device walk's trace tree prints the plan line as a
   child of its root and each breath as a BREATH node under its device block.
-- **Every genre** (BR.1, not built yet): a report-mode checker measures continuous motion in seconds between breaths, so any genre can be
-  read against S1; a cross-genre census of our pieces and Bach's models measures where each stands today.
+- **The gesture** (BR.1; the BR design's S4-S6, laws.md D017). Over the approach P -- the last span before the
+  landing, into the arrival at a thinning comma -- the runner SLOWS: the span's cell augmented while every note stays
+  under a felt beat (a note of a felt beat is a held note, not motion slowing), else its own rhythm; it opens on its
+  window's own rule and is built TOWARD its landing, its last note (the clausula) a step from the landing tone, a
+  repeat into it merged under a felt beat or else encircled (`vocabulary.md`, encircling clausula). Every part lands
+  together at the landing on the planned seat (the lower part on the root, the upper on the third or the root, the
+  tonic at a comma), holds, and both release together for the last quarter of the span; nothing is re-struck.
+  - **The comma**, his exemplar's (`invention_C_1008` bars 17 and 26): the lower part HOLDS the dominant root over P,
+    continuing its own strike where it already sounds it; the upper part moves over it, never on the held root, its
+    last note the leading tone reached by a step or from the tonic's upper step a third above -- **2 -> 7 -> 1** --
+    and rises a semitone to the tonic, both landing together. Whichever part moves carries the breath's ONE approach
+    rhythm.
+  - **The thinning comma**: the bass lands on the tonic at the arrival and holds; the upper part resolves the leading
+    tone there, carries on slowed toward its own landing on the third a felt beat later (never sounding the held tonic
+    root), and both release together -- one arrival with a settle.
+  - **Plain**: the runner's slowed approach into its landing on the phrase end's chord; the second voice lands with it
+    (a moving upper part by step, carrying the approach rhythm where its step would be a felt beat; a held family on
+    its own last strike).
+  - Fill 1 builds the runner's part (`planner/phrase_breath_runner.py` and its siblings), fill 2 reads it off its
+    window and lands with it (`realizer/spun_breath.py`, `planner/phrase_breath_line.py`), and
+    `planner/phrase_breath_assert.py` asserts the finished gesture after fill 2 -- refusing (L030), never repairing.
+- **Every genre**: the report-mode measurement `checker/breath_report.py` (never a fault tier, never gating) prints
+  each piece's longest stretch of continuous motion in seconds at the brief's tempo, every stretch past 30 s with its
+  excess, "over 65 s" past the census's ceiling, and any planned breath it does not hear (one `Breath report` line in
+  every `.trace`, flat or a device walk's tree), so any genre can be read against S1; `tools/breath_census.py` tabulates it over a Q1 root
+  (`docs/Tier4_Specs/breath_report.md`, `workflow/runbook.md`). No genre is labelled "one arc" until he rules on the
+  solo preludes (the BR design's S12 Q3).
 - **The inventions** already breathe at their two commas; nothing changes there.
 
 ## Sources

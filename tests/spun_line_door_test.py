@@ -5,7 +5,8 @@ runner v1), a D.solo span (bar 4, its principal T) and a pedal span (bar 5). The
 literally; the full door passes both fills' asserts, and the stamp puts it, read-only, on every span. MUST-REJECT
 (FM S6, E007), each one change to the full door: a missing (bar, w), an extra window, a principal window on a
 runner-alone span, a class or role off the `SeatRole`, bounds off the final grid, two windows of one (part, bar)
-with different shifts.
+with different shifts. A phrase breath on both parts' windows (stage BR.1) is no window of its own; a principal window
+holding its landing that does not land jointly is refused.
 """
 import re
 from collections.abc import Callable
@@ -20,6 +21,7 @@ from common.domain_line_plan import LinePlan, PlannedWindow, RunnerPlan
 from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_variant
 from planner.spun_line_door import assert_filled, spun_windows, stamp_door
+from tests.breath_window_fixture import COMMA, a_touch
 
 _BL = Fraction(1)
 _HALF = _BL / 2
@@ -134,6 +136,32 @@ def check_the_door_rejects(mutate: Callable[[dict], None], message: str) -> None
     mutate(door)
     with pytest.raises(AssertionError, match=re.escape(message)):
         _assert_both(door)
+
+
+_COMMA = a_touch(kind=COMMA)
+
+
+def _breathed(window: PlannedWindow, *, landing: bool) -> PlannedWindow:
+    """*window* carrying bar 2's comma (P = 1, the landing at 3/2 released at 15/8), its landing note written where
+    it holds the landing."""
+    notes = ((window.win_start, Fraction(3, 8), 64, 3),) if landing else window.notes
+    return replace(window, notes=notes, breath=_COMMA)
+
+
+def check_a_breath_on_both_parts_windows_is_no_window_of_its_own() -> None:
+    """Stage BR.1: the runner's and the principal's windows of bar 2 carry the same breath (fill 2 copies it): the door
+    stays complete, the stamp keeps the breath; must reject a principal window holding the landing that does not land
+    jointly (broken past the release)."""
+    door = _door()
+    for part in (0, 1):
+        door[part][(2, 0)] = _breathed(door[part][(2, 0)], landing=False)
+        door[part][(2, 1)] = _breathed(door[part][(2, 1)], landing=True)
+    _assert_both(door)
+    stamped = stamp_door(figurations=_SPANS, door=door)[0].gait_variant.line_plan
+    assert stamped[1][(2, 1)].breath is stamped[0][(2, 1)].breath is _COMMA
+    assert stamped[1][(2, 1)].klass == "principal"
+    with pytest.raises(AssertionError, match="does not sound there unbroken to the release"):
+        replace(door[1][(2, 1)], notes=((Fraction(3, 2), Fraction(1, 2), 64, 3),))
 
 
 def check_the_stamp_refuses_a_span_with_no_carrier() -> None:

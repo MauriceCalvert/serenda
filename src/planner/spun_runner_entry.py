@@ -13,26 +13,44 @@ the ones the register trajectory's own leash admits off the bar's decision
 Moved at M1 from `composition_model.device_schedule_entry`, which stamped the choice on every span
 (`GaitVariant.figure_entries`) for the span render to read: the runner plan now records it on the bar's runner
 window (`RunnerPlan`: its opening member and shift), and the render emits the plan.
+
+Across a PHRASE BREATH (stage BR, the BR design's S4.4) every bar whose downbeat lies in the breath's (P, barline] is
+a FREE entry (`EntryBar.free`): the programme prices none of those barlines, neither the one into a landing bar (its
+approach and landing no longer sound the raw figures the price reads) nor the one after the release.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from fractions import Fraction
 
 from common.constants_figuration import FIGURE_FAMILY_PARALLEL
+from common.domain_breath import PhraseBreath
 from common.domain_figure_entry import FIGURE_ENTRY_MEMBERS, FigureEntry
 from common.domain_note import Note
 from planner.figure_entry_plan import EntryBar, plan_figure_entries
 from planner.figure_register_trajectory import BarSeat, admitted_shifts
 from planner.spun_runner_geometry import RunnerWindow, seat
 from realizer.spun_bar import bar_raw_figure, entry_opening
+from theory.metre import bar_length as metre_bar_length
 
 
 def plan_entries(*, parts: Mapping[int, list[RunnerWindow]], seats: Mapping[int, BarSeat],
-                 metre: tuple[int, int]) -> dict[int, FigureEntry]:
-    """The chosen entry of every whole runner-above bar of the piece, keyed by absolute bar (none: an empty plan)."""
-    rows = sorted((EntryBar(bar=rw.bar, candidates=_candidates(rw=rw, bar_seat=seats[rw.bar]))
+                 metre: tuple[int, int], breaths: Sequence[PhraseBreath]) -> dict[int, FigureEntry]:
+    """The chosen entry of every whole runner-above bar of the piece, keyed by absolute bar (none: an empty plan).
+    A bar whose downbeat a phrase breath of *breaths* frees is a FREE entry (`free_bars`)."""
+    free = free_bars(breaths=breaths, bar_length=metre_bar_length(metre=metre))
+    rows = sorted((EntryBar(bar=rw.bar, candidates=_candidates(rw=rw, bar_seat=seats[rw.bar]), free=rw.bar in free)
                    for rws in parts.values() for rw in rws if _voice_led(rw)), key=lambda row: row.bar)
     return plan_figure_entries(bars=rows, metre=metre) if rows else {}
+
+
+def free_bars(*, breaths: Sequence[PhraseBreath], bar_length: Fraction) -> frozenset[int]:
+    """The bars whose downbeat lies in a breath's (P, barline] (the BR design's S4.4, critique 2 build m1): RA's
+    entry-after-breath licence, "a resting hand repositions free" -- the approach and the landing no longer sound the
+    raw figures the barline's price reads, and the bar after the release follows a silence."""
+    return frozenset(bar for b in breaths for bar in range(int(b.approach // bar_length) + 2,
+                                                           int(b.barline // bar_length) + 2)
+                     if b.approach < (bar - 1) * bar_length <= b.barline)
 
 
 def _voice_led(rw: RunnerWindow) -> bool:

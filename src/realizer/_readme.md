@@ -64,7 +64,8 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   returns `SpunEmit(notes, lines)`. `realize_spun_delegate.py` is the VM's one edge onto it: a family -> `L2s`
   label table whose key set is asserted equal to `SPUN_FIGURE_FAMILIES`.
 - `spun_plan_trace.py` — the one formatter of the plan's trace lines (S7.5): a runner window's plan (its opening
-  member and shift, each starting statement's anchor, or `tail`), each departure (`line {at} v{part} G {g} -> L {l} cures {member}`) and each uncured member.
+  member and shift, each starting statement's anchor, or `tail`, and a phrase breath's marks: `breath:<mode>`,
+  `breath:land <tier>`), each departure (`line {at} v{part} G {g} -> L {l} cures {member}`) and each uncured member.
 - `spun_window.py` — one chord window's geometry: the span frame, the window's seats and lane, its runner
   figure, and the `SpunWindow` its second voice is handed.
 - `spun_request.py` — the second-voice contract: `SpunWindow` (one per window, built by fill 2) and `SpunOnset`
@@ -78,7 +79,18 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   parts: the suspension (`spun_suspension.spin_bar_suspension`, its lean pitch-dependent) and the parallel
   shadow (`spun_parallel.spin_bar_parallel`, the locked sixth seated by the window's seam shift).
   `spun_vertical.py` holds the vertical judgement they share and each family's D013 veto, seeded with the
-  window's two planned tails.
+  window's two planned tails. The shadow's seat geometry (its window's seam shift, the per-note seat into compass and
+  onto its side) is `spun_parallel_seat.py`.
+- The PHRASE BREATH, fill 2's part (stage BR.1; the BR design's S5): `SpunWindow.breath` carries fill 1's
+  `BreathTouch`, and ONE role table reads it for every family as its CALLING family -- `spun_breath_segments.py`
+  (the principal's segments per tier, side and family; the carried rhythm's onsets; the carry switch),
+  `spun_breath.py` (`role_table`: the window's onsets under the breath and each one's role, hold / carry / landing,
+  with the fixed points L may not move; `breath_onset`, a role onset's context), `spun_breath_filter.py` (the
+  candidate filters per role, an empty filter an L030 refusal; the leading tone's admission) and
+  `spun_breath_veto.py` (G's breath veto, the checker's own metric-class predicate read). The adapters read it
+  through `planner.phrase_breath_line`; the suspension (`spun_suspension_breath.py`: no lean at a breath onset) and
+  the shadow (`spun_parallel_breath.py`: a hold's or landing's member at its own seat, never its locked sixth; no
+  carry) read it inside their own window steps.
 
 **The companion / line-engine socket**
 

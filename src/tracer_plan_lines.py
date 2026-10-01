@@ -4,10 +4,12 @@ Split from the `tracer` facade to keep the tracer modules under the M008 size
 cap. This is the pure line-builder: it reads a `FormalPlan` and returns the
 ordered diagnostic lines (one L1 summary, then the L2 spans sorted by bar).
 The `PipelineTracer` method appends the returned lines verbatim, so the emitted
-`.trace` text is byte-identical to the pre-split single-method version.
+`.trace` text is byte-identical to the pre-split single-method version. The
+rendered-span line of `PipelineTracer.trace_render_span` (`render_span_line`, the
+L3 lines) lives here too, moved verbatim to keep `tracer_pipeline` under its cap.
 """
 
-from common.domain import FormalPlan
+from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec, FormalPlan, Note
 
 
 def plan_lines(*, plan: FormalPlan, tempo: int, metre: tuple[int, int]) -> list[str]:
@@ -60,3 +62,20 @@ def plan_lines(*, plan: FormalPlan, tempo: int, metre: tuple[int, int]) -> list[
     for _, line in sorted(spans, key=lambda t: t[0]):
         lines.append(line)
     return lines
+
+
+def render_span_line(
+    *, spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec, notes: list[Note], voice_count: int,
+) -> str:
+    """The L3 line of one rendered span: its kind and bars, then the note count per voice."""
+    counts: dict[int, int] = {}
+    for n in notes:
+        counts[n.voice] = counts.get(n.voice, 0) + 1
+    per_voice: str = " | ".join(f"{counts.get(v, 0)} notes v{v}" for v in range(voice_count))
+    if isinstance(spec, EntrySpec):
+        return f"L3 Entry   bar {spec.bar} -> {per_voice}"
+    if isinstance(spec, EpisodeSpec):
+        return f"L3 Episode bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} -> {per_voice}"
+    if isinstance(spec, FigurationSpec):
+        return f"L3 Figuration bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} -> {per_voice}"
+    return f"L3 Cadence bar {spec.bar} -> {per_voice}"

@@ -3,19 +3,23 @@ rule the runner plan and the entry's candidates share, and fill 1's entry (`plan
 
 Each programme check hands `plan_figure_entries` rows whose raw figures are written out, so the barline moves and
 the loops are legible in the fixture, and names the choice it MUST REJECT: the cheaper barline a fifth after a
-fifth would buy, and the cheaper barline a literal loop would buy. Fill 1's checks run the real register
+fifth would buy, and the cheaper barline a literal loop would buy. A bar a phrase breath frees (stage BR: every
+downbeat in the breath's (P, barline], `spun_runner_entry.free_bars`) is an unpriced transition: no barline, no fifths
+rule, no loop window across it -- must reject the priced choice there. Fill 1's checks run the real register
 trajectory and a planned texture over a two-part keyboard: the soprano-led whole bars are rows, the bass-led bars and
 a bar the harmony splits are not; the runner plan records each chosen entry on its bar's window (`RunnerPlan`'s
 opening and shift), a rotation preset plans no entry, and a voice-led texture refuses the parallel family. The leash
 the entry's octaves obey is `admitted_shifts_test`'s.
 """
-from dataclasses import replace
+from dataclasses import fields, replace
 from fractions import Fraction
 
 import pytest
 
 from common.constants import FIGURE_FAMILY_PARALLEL
+from common.constants_breath import BREATH_TIER_PLAIN, BREATH_TIER_THINNING
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid
+from common.domain_breath import BreathSite, PhraseBreath
 from common.domain_figure_entry import FigureEntry
 from common.domain_line_plan import RunnerPlan
 from common.domain_note import Note
@@ -23,9 +27,10 @@ from common.testing.dto_builders import a_brief, a_seat_targets, a_textured
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.figure_entry_plan import EntryBar, plan_figure_entries
 from planner.figure_register_trajectory import BarSeat, stamp_figure_register
-from planner.spun_runner_entry import plan_entries
+from planner.spun_runner_entry import free_bars, plan_entries
 from planner.spun_runner_plan import plan_spun_runners, runner_windows
 from realizer.spun_bar import entry_opening
+from tests.phrase_breath_fixtures import a_site
 from tests.surface_fixtures import am_grid
 
 _METRE: tuple[int, int] = (4, 4)
@@ -101,6 +106,64 @@ def check_ties_go_to_the_third_then_the_trajectorys_octave() -> None:
     assert plan[2] == FigureEntry(_THIRD, 0), plan
 
 
+def check_a_free_bar_after_a_breath_prices_no_barline() -> None:
+    """A phrase breath frees bar 2's barline (stage BR, `EntryBar.free`): the tie-breaks alone decide -- the third,
+    whose barline is a leap of 7. MUST REJECT the priced choice there: the same rows unfreed take the fifth, the step."""
+    rows = [_row(1, (_THIRD, 0, (64, 67, 69, 72))),
+            _row(2, (_THIRD, 0, (79, 76, 72, 71)), (_FIFTH, 0, (74, 77, 81, 79)))]
+    assert plan_figure_entries(bars=rows, metre=_METRE)[2] == FigureEntry(_FIFTH, 0), "priced: the step"
+    assert plan_figure_entries(bars=[rows[0], replace(rows[1], free=True)], metre=_METRE)[2] == FigureEntry(
+        _THIRD, 0), "free: the barline unpriced"
+
+
+def check_a_free_bar_may_follow_a_fifth_with_a_fifth() -> None:
+    """Priced, a bar that can only open on its fifth after a fifth has no entry (refused); free, it takes it."""
+    rows = [_row(1, (_FIFTH, 0, (64, 67, 69, 72))), _row(2, (_FIFTH, 0, (72, 76, 79, 81)))]
+    with pytest.raises(AssertionError, match="follows a fifth with a fifth"):
+        plan_figure_entries(bars=rows, metre=_METRE)
+    assert plan_figure_entries(bars=[rows[0], replace(rows[1], free=True)], metre=_METRE)[2] == FigureEntry(_FIFTH, 0)
+
+
+def check_a_free_bar_admits_a_literal_loop_across_its_barline() -> None:
+    """The loop window does not reach across a breath: bar 3's restatement, refused priced (the loop check above),
+    is no loop when its barline is free -- the third's tie-break takes it."""
+    cell: tuple[int, ...] = (60, 64, 67, 71)
+    rows = [_row(1, (_THIRD, 0, cell)), _row(2, (_THIRD, 0, cell)),
+            _row(3, (_THIRD, 0, cell), (_FIFTH, 0, (55, 59, 62, 65)))]
+    assert plan_figure_entries(bars=[*rows[:2], replace(rows[2], free=True)], metre=_METRE)[3] == FigureEntry(
+        _THIRD, 0)
+
+
+def check_the_bar_after_a_free_bar_reads_no_loop_window_across_it() -> None:
+    """Bar 2 is free, so bar 3's loop window starts at bar 2: bars 1 | 2 | 3 stating one figure is no loop there (the
+    breath stands between bars 1 and 2) -- the third, the cheaper barline, takes it. MUST REJECT the stale read across
+    the freed barline: the same rows with bar 2 priced refuse bar 3's restatement and take the fifth."""
+    cell: tuple[int, ...] = (60, 64, 67, 71)
+    rows = [_row(1, (_THIRD, 0, cell)), _row(2, (_THIRD, 0, cell)),
+            _row(3, (_THIRD, 0, cell), (_FIFTH, 0, (55, 59, 62, 65)))]
+    assert plan_figure_entries(bars=rows, metre=_METRE)[3] == FigureEntry(_FIFTH, 0), "priced: the loop refused"
+    freed = [rows[0], replace(rows[1], free=True), rows[2]]
+    assert plan_figure_entries(bars=freed, metre=_METRE)[3] == FigureEntry(_THIRD, 0), "free: no window across it"
+
+
+def _breath(tier: str) -> PhraseBreath:
+    """Bar 2's breath landing at 3/2 (tests/phrase_breath_fixtures.py): plain, P at 1; thinning, P at 3/4."""
+    site = replace(a_site(landing=Fraction(3, 2), tier=tier), seconds=Fraction(30))
+    return PhraseBreath(**{f.name: getattr(site, f.name) for f in fields(BreathSite)}, motion=Fraction(30),
+                        preferred_over=None)
+
+
+def check_the_free_bars_are_every_downbeat_in_p_to_the_barline() -> None:
+    """P at bar 2's downbeat frees only bar 3 (the downbeat AT P is priced: its figure still sounds into it); a
+    thinning comma's P inside bar 1 frees bars 2 and 3 (the barline into the landing bar too, critique 2 build m1).
+    MUST REJECT a priced barline inside (P, barline]: none is left out."""
+    plain, thinning = _breath(BREATH_TIER_PLAIN), _breath(BREATH_TIER_THINNING)
+    assert (plain.approach, thinning.approach) == (Fraction(1), Fraction(3, 4))
+    assert free_bars(breaths=[plain], bar_length=Fraction(1)) == {3}
+    assert free_bars(breaths=[thinning], bar_length=Fraction(1)) == {2, 3}
+    assert free_bars(breaths=[], bar_length=Fraction(1)) == frozenset()
+
+
 def check_the_plan_refuses_rows_out_of_order() -> None:
     with pytest.raises(AssertionError, match="ascending order"):
         plan_figure_entries(bars=[_row(2, (_THIRD, 0, (60, 64))), _row(1, (_THIRD, 0, (60, 64)))], metre=_METRE)
@@ -170,14 +233,14 @@ def _seated(figurations: list[FigurationSpec]) -> tuple[list[FigurationSpec], di
 def _entries(figurations: list[FigurationSpec]) -> dict[int, FigureEntry]:
     spans, seats = _seated(figurations)
     parts = runner_windows(figurations=spans, grid=_grid(), scoring=_SCORING, metre=_METRE)
-    return plan_entries(parts=parts, seats=seats, metre=_METRE)
+    return plan_entries(parts=parts, seats=seats, metre=_METRE, breaths=())
 
 
 def _runners(*, texture: str, figurations: list[FigurationSpec]) -> dict[tuple[int, int, int], RunnerPlan]:
     """Fill 1 on *texture*: every runner window's plan, keyed (part, bar, w)."""
     spans, seats = _seated(figurations)
     out = plan_spun_runners(figurations=spans, harmonic_grid=_grid(), scoring=_SCORING,
-                            brief=replace(a_brief(metre=_METRE), texture=texture), seats=seats)
+                            brief=replace(a_brief(metre=_METRE), texture=texture), seats=seats, breaths=())
     door = out[0].gait_variant.line_plan
     return {(part, bar, w): window.runner for part, held in door.items() for (bar, w), window in held.items()
             if window.runner is not None}

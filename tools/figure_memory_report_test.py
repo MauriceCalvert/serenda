@@ -6,13 +6,14 @@ below (the plan context and the runner geometry are stood in by the few fields e
 reporter must refuse is refused -- an unknown batch sub-folder, a fault block that does not number the fault-count
 line, a refused compose with no raising line, spans that do not tile the body, a `.note` whose D013 count is not its
 trace's, a v0 that is not the upper voice, a runner start with no sounding note, a statement start the door plans no
-note at, a door that is not the geometry's, a carry-era `LINE` plan line read as a door line, and workers left with
-uncapped BLAS pools.
+note at, a breathed window's statements from its approach on (fill 1 plans none), a door that is not the
+geometry's, a carry-era `LINE` plan line read as a door line, and workers left with uncapped BLAS pools.
 """
 from __future__ import annotations
 
 import json
 import sys
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
@@ -175,6 +176,31 @@ def check_the_runner_context_is_the_doors_geometry(monkeypatch: pytest.MonkeyPat
     geometry[0] = geometry[0][:1]                                              # the geometry names one window less
     with pytest.raises(AssertionError, match="are not the runner geometry's"):
         fn.runner_context(ctx)
+
+
+@dataclass(frozen=True)
+class _Window:
+    """A runner window's geometry, the fields `_before_breath` reads and replaces."""
+    bar: int
+    w: int
+    starts: tuple[F, ...]
+
+
+def check_a_breathed_window_keeps_only_the_statements_before_its_approach(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Bar 2's window under a phrase breath whose approach P is 3/2: the statement at 5/3 is the breath's, never
+    # planned by fill 1, so the reporter must not ask the door for it (it plans none there).
+    touch = SimpleNamespace(breath=SimpleNamespace(approach=F(3, 2)))
+    door = {0: {(1, 0): SimpleNamespace(runner=object(), breath=None),
+                (2, 0): SimpleNamespace(runner=object(), breath=touch)}}
+    ctx = SimpleNamespace(read=SimpleNamespace(brief=SimpleNamespace(metre=(4, 4)), scoring=object()),
+                          plan=SimpleNamespace(figurations=[], harmonic_grid=None), door=door)
+    starts = (F(1), F(4, 3), F(5, 3))
+    geometry = {0: [_Window(1, 0, (F(0), F(1, 2))), _Window(2, 0, starts)]}
+    monkeypatch.setattr(fn, "runner_windows", lambda **_kw: geometry)
+    got = fn.runner_context(ctx).parts[0]
+    assert got[0].starts == (F(0), F(1, 2)) and got[1].starts == (F(1), F(4, 3))
+    door[0][(2, 0)] = SimpleNamespace(runner=object(), breath=None)        # no breath: every statement kept
+    assert fn.runner_context(ctx).parts[0][1].starts == starts
 
 
 def check_pooled_ratios_come_from_pooled_counts_and_compare_marks_moves() -> None:

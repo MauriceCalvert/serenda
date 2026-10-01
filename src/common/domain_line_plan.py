@@ -6,7 +6,8 @@
 Keyed like the lane door (`common.domain_lane.LaneDoor`): part -> (bar, window index) -> `PlannedWindow`, so a
 part's memory is its own line in time order and follows it across a carrier swap. Fill 1 (the runner,
 `planner.spun_runner_plan`) and fill 2 (the principal, `planner.spun_lines`) write it; `planner.spun_line_door`
-stamps it and asserts each fill complete. `RawNote` has its one home here (L017).
+stamps it and asserts each fill complete. `RawNote` has its one home here (L017). A window a phrase breath touches
+carries the breath's `BreathTouch` (stage BR.1, `common.domain_breath`) and, holding its landing, lands there jointly.
 
 The closed sets the types assert are cross-module vocabulary and live in `common.constants_texture`: the principal's
 solvers (`LINE_SOLVERS`) and what a residual's `blocked_by` names (`LINE_BLOCKS`: S4.3's protections bracketed by the
@@ -18,6 +19,7 @@ from fractions import Fraction
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT, SPUN_FIGURE_FAMILIES
 from common.constants_piece import MIDI_DATA_MAX, MIDI_DATA_MIN
+from common.domain_breath import BreathTouch
 from common.constants_texture import (
     LINE_BLOCKS,
     LINE_SOLVERS,
@@ -121,7 +123,9 @@ class RunnerPlan:
 class PlannedWindow:
     """One part's notes in one chord window, its class and role copied from the span's `SeatRole`, with its
     class's provenance: `runner` iff the class is runner, `line` iff principal. A secondary waits for KB3, and a
-    T seat never has a window."""
+    T seat never has a window. `breath` is the phrase breath touching the window (stage BR: fill 1 sets the runner's,
+    fill 2 copies it onto the principal's), None elsewhere; a window holding its landing lands there jointly
+    (`BreathTouch.landed`: its last note sounds at the landing to the release, attacked as its part attacks)."""
     klass: str
     role: str
     win_start: Fraction
@@ -129,6 +133,7 @@ class PlannedWindow:
     notes: tuple[RawNote, ...]
     runner: RunnerPlan | None
     line: LinePlan | None
+    breath: BreathTouch | None = None
 
     def __post_init__(self) -> None:
         tag: str = f"{self.klass} window [{self.win_start}, {self.win_end})"
@@ -144,6 +149,13 @@ class PlannedWindow:
         sounding: dict[Fraction, int] = {o: m for o, _d, m, _g in self.notes}
         assert self.line is None or all(sounding.get(d.onset) == d.planned_midi for d in self.line.departures), (
             f"{tag}: a departure names no planned note of its window: {self.line}")
+        assert self.breath is None or not self.win_start <= self.breath.breath.landing < self.win_end or (
+            self.breath.landed(onset=self.notes[-1][0], end=self.notes[-1][0] + self.notes[-1][1],
+                               held=self.role == SEAT_ROLE_HELD)), (
+            f"{tag}: the breath of bar {self.breath.breath.bar} lands at {self.breath.breath.landing} and releases at "
+            f"{self.breath.breath.release}, but the window's last note {self.notes[-1]} does not sound there unbroken "
+            f"to the release, attacked at the landing (the thinning comma's arrival; a held voice's own strike): the "
+            f"fill that wrote the window must build its landing at source (BR design S6)")
 
 
 # The line-plan door: part -> (bar, window index) -> window, stamped read-only on every span's carrier.

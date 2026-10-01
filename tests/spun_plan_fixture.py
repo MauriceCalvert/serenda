@@ -2,8 +2,9 @@
 render, exactly as compose runs them -- for the render-level tests that state a span by hand (spun_runner_alone_test,
 root_pin_test, texture_of_test).
 
-`planned` runs fill 1 (`planner.spun_runner_plan.plan_spun_runners`) over each spun bar seated at its stamped
-trajectory target with no other seat in its compass, so the leash admits the trajectory's own root alone and every
+`planned` runs fill 1 (`planner.spun_runner_plan.plan_spun_runners`, with no phrase breath: a hand-built span is far
+shorter than 30 s of motion) over each spun bar seated at its stamped trajectory target with no other seat in its
+compass, so the leash admits the trajectory's own root alone and every
 window sits at shift 0 (`admitted_shifts`); then fill 2 (`planner.spun_lines.plan_spun_lines`) on a plan holding those
 spans. The spans must carry what compose stamps before the fills: the texture, the root pin, the register trajectory
 and -- for a sounding principal -- its lane door. `emitted` renders one planned span through the delegate.
@@ -38,7 +39,7 @@ def planned(*, figurations: list[FigurationSpec], grid: HarmonicGrid, scoring: S
     """*figurations* after both fills, every span carrying the one door."""
     brief = replace(a_brief(metre=metre), texture=texture)
     runners = plan_spun_runners(figurations=figurations, harmonic_grid=grid, scoring=scoring, brief=brief,
-                                seats=_trajectory_seats(figurations))
+                                seats=_trajectory_seats(figurations), breaths=())
     total = max(fg.start_bar + fg.bars - 1 for fg in figurations)
     plan = a_plan(figurations=runners, harmonic_grid=grid, total_bars=total, voice_count=len(scoring.assignments),
                   bar_length=bar_length(metre=metre))

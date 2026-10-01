@@ -33,6 +33,7 @@ from common.constants import (
     ROOT_PIN_WINDOW_TONIC,
 )
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from theory.harmony import parse_key
@@ -80,7 +81,10 @@ class SpunWindow:
     bar). ``runner_notes`` are the window's runner notes and ``clear_midi`` their extreme on the second voice's side
     (`spun_vertical.figure_clear_midi`). ``peer`` is None exactly on a non-dialogue family. ``prev_runner`` /
     ``prev_second`` are the two SEEDS, keyed by part: each part's last notes before the window (EMPTY at the piece's
-    start, after a pedal span, and for a part that did not sound there)."""
+    start, after a pedal span, and for a part that did not sound there). ``breath`` is the phrase breath touching the
+    window (stage BR.1, `common.domain_breath.BreathTouch`, read off the runner's window at the same key by
+    `planner.spun_line_span`), None elsewhere: every family reads its part of the breath off it through the role
+    table (`realizer.spun_breath`)."""
     part: int
     runner: int
     key: tuple[int, int]
@@ -95,6 +99,7 @@ class SpunWindow:
     peer: PeerWindow | None
     prev_runner: tuple[Note, ...]
     prev_second: tuple[Note, ...]
+    breath: BreathTouch | None
 
     def __post_init__(self) -> None:
         assert self.part != self.runner, (

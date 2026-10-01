@@ -3,19 +3,33 @@ and the MUST-REJECT fixtures FM S6 names -- a class/provenance mismatch, a secon
 onset outside the window, an empty window, an opening without a statement and a statement without an opening, a
 `blocked_by` outside the kernel's names -- plus the shape rules each type states (a seat or shift that is no integer
 note, a statement's anchor that is no diatonic position, a departure that is no departure or names no planned note, a
-greedy line with provenance, a member that is no voice pair). Each fixture breaks ONE rule of a valid object and is
-matched on its refusal (E007).
+greedy line with provenance, a member that is no voice pair) -- and a window a phrase breath touches (stage BR):
+where it holds the landing, its last note sounds there, unbroken to the release and no further, attacked at the
+landing, at the thinning comma's arrival or on a held voice's own strike; must reject a part silent at the landing,
+a landing note broken before the release, a note sounding in the release, a moving part's landing struck early.
+Each fixture breaks ONE rule of a valid object and is matched on its refusal (E007).
 """
 import re
 from collections.abc import Callable
 from dataclasses import replace
 from fractions import Fraction
 
+from dataclasses import fields
+
 import pytest
 
+from common.constants_breath import (
+    BREATH_CARRIER_RUNNER,
+    BREATH_MODE_APPROACH,
+    BREATH_TIER_COMMA,
+    BREATH_TIER_PLAIN,
+    BREATH_TIER_THINNING,
+)
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PARALLEL
 from common.constants_texture import LINE_BLOCKS, LINE_PROTECTIONS
+from common.domain_breath import BreathSite, BreathTouch, PhraseBreath
 from common.domain_line_plan import Departure, LinePlan, MemberRef, PlannedWindow, RawNote, Residual, RunnerPlan
+from tests.phrase_breath_fixtures import a_site
 
 _START, _END = Fraction(1), Fraction(2)
 _EIGHTH = Fraction(1, 8)
@@ -70,8 +84,61 @@ def check_every_protection_name_is_a_residuals() -> None:
 def check_a_residual_names_the_kernels_own_blockers_around_s4_3s_order() -> None:
     """The cure is excluded first by an unmovable note, the hard filters or the spelling (A.0 R33: a move off or onto a
     pitch class the slot raises is no departure), last by the domain or the objective."""
-    assert LINE_BLOCKS == ("fixed", "compass", "spelling", *LINE_PROTECTIONS, "domain", "trade")
+    assert LINE_BLOCKS == ("fixed", "breath", "compass", "spelling", *LINE_PROTECTIONS, "domain", "trade")
     assert [Residual(member=_MEMBER, blocked_by=name).blocked_by for name in LINE_BLOCKS] == list(LINE_BLOCKS)
+
+
+# ---- the joint landing (stage BR, the BR design's S6 as critique 2 build MAJOR 1 revised it) -------------------
+
+def _touch(tier: str = BREATH_TIER_PLAIN) -> BreathTouch:
+    """A breath landing at 3/2 and releasing at 15/8 (the bar [1, 2)), its approach from 1 (tests/phrase_breath_
+    fixtures.py), the runner walking it."""
+    site = replace(a_site(tier=tier), seconds=Fraction(30))
+    breath = PhraseBreath(**{f.name: getattr(site, f.name) for f in fields(BreathSite)}, motion=Fraction(30),
+                          preferred_over=None)
+    return BreathTouch(breath=breath, runner_mode=BREATH_MODE_APPROACH, carrier=BREATH_CARRIER_RUNNER,
+                       runner_member=0 if tier == BREATH_TIER_COMMA else 2, approach_rhythm=(_EIGHTH,),
+                       continuation_rhythm=(_EIGHTH,) if tier == BREATH_TIER_THINNING else None)
+
+
+_W = (Fraction(1), Fraction(2))
+_APPROACH: tuple[RawNote, ...] = ((Fraction(1), Fraction(1, 4), 67, 5), (Fraction(5, 4), Fraction(1, 4), 65, 4))
+_LANDS: RawNote = (Fraction(3, 2), Fraction(3, 8), 64, 3)
+
+
+def _breathing(*, notes: tuple[RawNote, ...] = (*_APPROACH, _LANDS), role: str = "R",
+               tier: str = BREATH_TIER_PLAIN) -> PlannedWindow:
+    return _window(win_start=_W[0], win_end=_W[1], notes=notes, role=role, breath=_touch(tier))
+
+
+def check_a_window_holding_the_landing_lands_there_jointly() -> None:
+    """The landing note attacked at 3/2 and held to the release at 15/8; a window the breath touches but whose span
+    the landing lies outside carries the breath unchecked (its approach); a thinning comma's lower part attacks its
+    landing note at the arrival; a held voice lands on its own earlier strike."""
+    assert _breathing().breath.breath.landing == Fraction(3, 2)
+    assert _window(win_start=Fraction(1, 2), win_end=_W[0], notes=((Fraction(1, 2), _EIGHTH, 64, 3),),
+                   breath=_touch()).breath is not None
+    assert _breathing(notes=(_APPROACH[0], (Fraction(5, 4), Fraction(5, 8), 60, 1)), tier=BREATH_TIER_THINNING)
+    assert _breathing(notes=((Fraction(1), Fraction(7, 8), 60, 1),), role="H")
+
+
+_LANDING = "does not sound there unbroken to the release"
+_LANDING_REJECTS: list[tuple[str, tuple[RawNote, ...], str]] = [
+    ("a part silent at the landing", _APPROACH, "R"),
+    ("a landing note broken before the release", (*_APPROACH, (Fraction(3, 2), Fraction(1, 4), 64, 3)), "R"),
+    ("a note sounding in the release", (*_APPROACH, (Fraction(3, 2), Fraction(1, 2), 64, 3)), "R"),
+    ("a note struck in the release", (*_APPROACH, (Fraction(3, 2), Fraction(3, 8), 64, 3),
+                                      (Fraction(15, 8), _EIGHTH, 62, 2)), "R"),
+    ("a moving part's landing struck before the landing", (_APPROACH[0], (Fraction(5, 4), Fraction(5, 8), 64, 3)),
+     "C"),
+]
+
+
+@pytest.mark.parametrize("notes, role", [(n, r) for _, n, r in _LANDING_REJECTS],
+                         ids=[i for i, _, _ in _LANDING_REJECTS])
+def check_the_joint_landing_rejects(notes: tuple[RawNote, ...], role: str) -> None:
+    with pytest.raises(AssertionError, match=_LANDING):
+        _breathing(notes=notes, role=role)
 
 
 _PROVENANCE = "is not its class's"

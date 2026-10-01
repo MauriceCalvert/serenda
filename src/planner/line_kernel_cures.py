@@ -15,7 +15,8 @@
 - A CURE of a residual moves ONE of its own line notes to another candidate the family's hard filters admit, after
   which no grid pair sampling its arrival is a member; each is judged and named by `line_kernel_probe.named`. The
   member is blocked by the LATEST of its cures' names -- the first point in `LINE_BLOCKS`' order where every cure is
-  out: `fixed` where none of its line notes may move (a fixed layer, or the note a shadow's octave joins), `compass`
+  out: `fixed` where none of its line notes may move (a fixed layer, or the note a shadow's octave joins), `breath`
+  where none may and one of them is held as a phrase breath's fixed point (`Layer.breath`, stage BR), `compass`
   where they may but no admitted candidate removes it, `spelling` where every cure is a move the speller could
   re-spell around (A.0 R33b: no departure).
 """
@@ -93,9 +94,10 @@ def blocked_by(*, prep: Prepared, line: Solved, key: Arrival, domain: int | None
     group: tuple[Check, ...] = prep.arrival_of[key]
     assert _member(group, lambda s: s if s >= 0 else line.sounds[~s]), (
         f"L's provenance: the arrival {key} is no member of L's line, so it has no residual to name")
-    moves: list[int] = sorted({~s for slots, _test in group for s in slots if s < 0 and movable(prep.layers[~s])})
+    lines: set[int] = {~s for slots, _test in group for s in slots if s < 0}
+    moves: list[int] = sorted(j for j in lines if movable(prep.layers[j]))
     if not moves:
-        return "fixed"
+        return "breath" if any(prep.layers[j].breath for j in lines) else "fixed"
     names: list[str] = [named(prep, line, j, pos, domain) for j, pos in _cures(prep, line, group, moves)]
     return max(names, key=LINE_BLOCKS.index, default="compass")
 

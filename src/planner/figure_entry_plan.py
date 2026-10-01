@@ -16,7 +16,9 @@ programme whose state is the last TWO bars' entries:
   * a FIFTH never follows a fifth across a barline: the ear-approved prototype forbade it, after the fifth opening's
     runs brought the faults Bob named in the reads that stopped the first attempt;
   * no entry may close a HARD literal loop over the last three bars' raw figures (the checker's own scanner): the
-    entry that steps across every barline can restate the bar before it.
+    entry that steps across every barline can restate the bar before it;
+  * a FREE bar (one a phrase breath frees, stage BR: `planner.spun_runner_entry.free_bars`) joins nothing across its
+    barline: no barline move, no fifth-after-fifth, no loop window there -- its tie-breaks alone choose.
 
 Deterministic (A005): integer costs, ties to the earlier candidate in the caller's order.
 """
@@ -44,9 +46,12 @@ _Layer = dict[_State, tuple[int, _State | None]]  # state -> (cost so far, the p
 @dataclass(frozen=True)
 class EntryBar:
     """One whole spun bar the plan chooses for: its absolute bar and every admitted entry with the raw figure it
-    builds, sorted by onset, in the caller's candidate order (the tie order)."""
+    builds, sorted by onset, in the caller's candidate order (the tie order). A *free* bar enters after a phrase
+    breath (stage BR, `planner.spun_runner_entry.free_bars`): its barline is an UNPRICED transition -- no barline
+    move, no fifth-after-fifth, no loop window across it -- "a resting hand repositions free"."""
     bar: int
     candidates: tuple[tuple[FigureEntry, tuple[Note, ...]], ...]
+    free: bool = False
 
     def __post_init__(self) -> None:
         assert self.candidates and all(notes for _e, notes in self.candidates), (
@@ -71,10 +76,12 @@ def plan_figure_entries(*, bars: list[EntryBar], metre: tuple[int, int]) -> dict
 
 def _next_layer(*, bars: list[EntryBar], i: int, prior: _Layer, metre: tuple[int, int]) -> _Layer:
     """Bar *i*'s states: every candidate extending every state of the bar before, where the two bars' barline and
-    the loop window over up to three joined bars admit it; each state keeps its cheapest extension."""
+    the loop window over up to three joined bars admit it; each state keeps its cheapest extension. A free bar's
+    barline joins nothing: it is priced, and admits, as a gap -- and so the bar after it never reads back across
+    it (its loop window starts at the free bar: the figure before the breath no longer sounds into it)."""
     here, before = bars[i], bars[i - 1]
-    joined: bool = here.bar == before.bar + 1
-    deeper: bool = joined and i >= 2 and before.bar == bars[i - 2].bar + 1
+    joined: bool = here.bar == before.bar + 1 and not here.free
+    deeper: bool = joined and not before.free and i >= 2 and before.bar == bars[i - 2].bar + 1
     layer: _Layer = {}
     for (pp, p), (c0, _b) in prior.items():
         p_entry, p_notes = before.candidates[p]

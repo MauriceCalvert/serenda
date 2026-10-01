@@ -284,7 +284,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 | `<stem>.mxl` | MusicXML — **annotated** for a plain compose (MuseScore imports the analysis overlay; §2), clean urtext for `--publish` |
 | `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
 | `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
-| `<stem>.trace` | the run's own explanation (Chaz reads this) |
+| `<stem>.trace` | the run's own explanation (Chaz reads this); the breath report's line (§6a5) |
 | `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run (but a `.brief` written before the parts core's K12 by a consort-less compose carries `instrumentation: null`, now a retired knob, refused as input: delete the `instrumentation: null` line, or compose from the keys `publish_folder._PASSED_KEYS` projects); `drawn_subject` names the library subject the piece played (§6) |
 | `batch_summary.txt` | the per-seed dashboard |
 
@@ -802,6 +802,34 @@ head_class, notes, faults` (the fault ledger's live recount, `;`-joined), then t
 prompt file (the read folder must hold only the sheets): brief Bob per `workflow\bob.md`, blind, perceptual
 vocabulary only -- per file, *would you develop it as a subject; where does it go; what fault, if any*; per sheet,
 *is this material fit for a library a composer draws from, and why*. Score his answers against the key afterwards.
+
+---
+
+## 6a5. The breath report and its census (how long the motion runs unbroken)
+
+A MEASUREMENT in mode `report`, never a fault and never a gate (`docs/Tier4_Specs/breath_report.md`; stage BR of the
+N-voice parts lane). It reads his 30-second rule on the finished surface: the stretches of unbroken motion between
+interruptions (a runner rest of a quaver or more, a general hold of a felt beat, an articulated arrival), in seconds
+at the `.brief`'s `tempo_bpm` -- never the playback `--tempo` -- every stretch past 30 s with its excess, one past
+the 65 s ceiling flagged `OVER 65 s`, and every planned phrase breath no interruption marks named `missed`.
+
+**Per piece, in the `.trace`:** the driver traces one line beside the gate, `Breath report (report, never gating):
+q=<bpm>; <n> stretches; longest <s> s = <bars> bars = <crotchets> crotchets, b<bar>.<beat>-b<bar>.<beat>; past 30 s:
+...; planned breaths <n>, missed <bars or none>`. It reaches every `.trace`: at the end of a flat trace (the arch,
+the imitative, canon and solo-line genres), after the FAULTS / SCORES footer of a device walk's tree (prelude,
+praeludium); in both, before the REGISTER block.
+
+**Over a Q1 root (every genre), or one compose's folder:** read-only, a few seconds for the whole of Q1:
+
+```
+.venv\Scripts\python.exe tools\breath_census.py D:\q1\<root> [--pieces] [--json <rows.json>]
+```
+
+It prints a table per genre over distinct pieces (by `.note` md5): pieces, the longest stretch's median and maximum
+in seconds (and which piece), the pieces with a stretch past 30 s and past 65 s, the planned breaths and those
+missed. `--pieces` adds every piece's report line, `--json` one row per composed piece for a comparing script. It
+reads each piece's `.note`, `.brief` and `.trace` (the texture's runner turns and the `L2br Breath b..` lines); no
+genre is labelled one arc. Exit 0 always.
 
 ---
 

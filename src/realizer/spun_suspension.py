@@ -17,6 +17,11 @@ the held pitch would not be dissonant, or cannot resolve to a chord tone, the ba
 plain held support (no forced fallback dissonance, L021). Shares the whole spin engine with the other
 spun families (A007); only the second voice differs, and fill 2 takes its window step as a FIXED layer
 (`planner.spun_line_families`; docs/Tier3_Design/figure_memory.md S4.3). Deterministic (A005).
+
+Under a phrase breath (stage BR.1, the BR design's S5.4) its strikes are the breath's role table over its own, read
+inside this window step at source (`realizer.spun_suspension_breath`): a held family, it lands on its own last strike
+at or before the landing and holds it to the release; it never leans at a breath onset, and its ranked positions
+there are kept to the role.
 """
 from collections.abc import Sequence
 from fractions import Fraction
@@ -24,16 +29,17 @@ from fractions import Fraction
 from common.constants import DIATONIC_DEGREE_COUNT
 from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
+from realizer.spun_breath import RoleTable
 from realizer.spun_cell import _SUPPORT_OFFSETS
-from realizer.spun_request import SpunOnset, SpunWindow, unstated_quality, window_strikes
+from realizer.spun_request import SpunOnset, SpunWindow, unstated_quality
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from realizer.spun_support import HeldState, _ranked_support_positions
+from realizer.spun_suspension_breath import suspension_onset, suspension_positions, suspension_roles
 from realizer.spun_vertical import (
     _consonance_rank,
     _fig_sounding,
     _first_parallel_free,
     clears_the_figure,
-    sustained_onset,
     veto_lines,
 )
 
@@ -146,7 +152,7 @@ def spin_bar_suspension(window: SpunWindow, state: HeldState) -> tuple[list[RawN
     assert window.peer is None, (
         f"window {window.key}: the suspension support was handed the moving peer's rhythm ({window.peer}) -- only the "
         f"dialogue binds one (spun_dialogue.peer_window), so this window was built for another family")
-    onsets: list[Fraction] = window_strikes(window)
+    table: RoleTable = suspension_roles(window=window)
     pos_midi: PosMidi = window.seat.pos_midi
     fig_objs, seed = veto_lines(window=window, seeded=True)
     notes: list[RawNote] = []
@@ -156,15 +162,16 @@ def spin_bar_suspension(window: SpunWindow, state: HeldState) -> tuple[list[RawN
     # third (#0329 sub-case 3; `spun_request.unstated_quality`, the one home). Shrinks as the support states them,
     # so a tone is grabbed once.
     want: set[int] = set(unstated_quality(window))
-    for j in range(len(onsets)):
-        here: SpunOnset = sustained_onset(window, j, onsets)
-        suspended = _leaned(onset=here, prev=prev) if (j == 0 and prev is not None) else None
+    for j in range(len(table.onsets)):
+        here, role = suspension_onset(table=table, window=window, j=j)
+        suspended = _leaned(onset=here, prev=prev) if (j == 0 and prev is not None and role is None) else None
         if suspended is not None:
             notes.extend(suspended[0])
             prev = suspended[1]
             continue
         pos: int = _first_parallel_free(
-            ranked=_ranked_support_positions(onset=here, prev_pos=prev, want=frozenset(want)), onset=here.onset,
+            ranked=suspension_positions(onset=here, role=role, prev_pos=prev, ranked=_ranked_support_positions(
+                onset=here, prev_pos=prev, want=frozenset(want))), onset=here.onset,
             dur=here.end - here.onset, prev_notes=notes, fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=seed)
         notes.append((here.onset, here.end - here.onset, pos_midi(pos), (pos % DIATONIC_DEGREE_COUNT) + 1))
         want.discard(pos_midi(pos) % 12)   # a quality tone now stated -- do not chase it again

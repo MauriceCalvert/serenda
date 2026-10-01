@@ -482,7 +482,7 @@ longer reaches it: the DP refuses the seat where it is chosen (§4.4).
 |---|---|
 | 0 | frame feasibility redraw (§4.2 `frame_feasible` — runs BEFORE material draws) |
 | 1 | re-place the span (remove the violating candidate) |
-| 2 | insert a breath → the seam becomes an `entry` event |
+| 2 | relax the seam as an entry → it becomes an `entry` event (carriage `breath`: a looser reach bound, no rest written -- not the phrase breath) |
 | 3 | re-schedule or drop the exchange (it was not at a joint) |
 | 4 | shorten / re-step the sequence-walk |
 | 5 | reject the cell (figuration draw) — or, on committed-subject paths (the DCP library is
@@ -1300,7 +1300,8 @@ captured FIRST, §2.5), then the `.trace` REGISTER table read against the predic
 
 - **Ladder LIVE (§4.4b, §9.1.3).** `validate_register_plan`'s PRELUDE-path rows promote report-only →
   throwing (`report_only=False` for the prelude regime); `apply_ladder` runs on any violation. Rungs 2
-  (insert a breath → the seam becomes an `entry` event, relaxing its reach) and 4 (shorten/re-step the
+  (relax the seam as an entry → it becomes an `entry` event, carriage `breath`, relaxing its reach; no rest is
+  written) and 4 (shorten/re-step the
   walk → trim the candidate set) are made real over the S1 scaffolds. Per-stage firing rate reported
   as ONE number at the gate (§2.10; §11.7 predicts rung 2 < ~5%, refusal < ~2%).
 - **Realized-register trace (design §12 risk 1).** `trace_realized_register` (built+tested, unwired at

@@ -6,8 +6,10 @@ parts land together on a phrase end, hold, and fall silent together before the n
   with its landing's time in seconds at the brief's tempo -- what the walk of S3.2 chooses among
   (`planner.phrase_breath_suit` builds it).
 - `PhraseBreath`: a site the walk TOOK, with the motion that ran before it and the plain phrase end a comma was
-  preferred over (`planner.phrase_breath_plan`). It is the event fill 1 builds at source and fill 2 lands with (BR.1);
-  at BR.0 it is planned, asserted and traced only, and reaches no note.
+  preferred over (`planner.phrase_breath_plan`). It is the event fill 1 builds at source and fill 2 lands with.
+- `BreathTouch`: fill 1's RESOLUTION of a breath (`planner.phrase_breath_runner`), carried on every line-plan window
+  the breath touches (`PlannedWindow.breath`): how the runner meets it, who carries the approach rhythm over P, the
+  runner's landing member, and the rhythms -- the one fact the trace, fill 2 and the gesture's assert read.
 
 Not `PresenceRest`: that is ONE part's planned silence, its `breath` cause an INSTRUMENT's breath. A phrase breath is
 a joint two-part gesture whose silence is its last quarter (docs/Tier1_Normative/vocabulary.md, "phrase breath").
@@ -20,7 +22,15 @@ from fractions import Fraction
 
 from common.constants_breath import (
     BREATH_AFTER_SECONDS,
+    BREATH_CARRIER_PRINCIPAL,
+    BREATH_CARRIER_RUNNER,
     BREATH_KINDS,
+    BREATH_MEMBER_ROOT,
+    BREATH_MEMBER_THIRD,
+    BREATH_MODE_APPROACH,
+    BREATH_MODE_HOLD,
+    BREATH_MODE_LANDS_AT_P,
+    BREATH_MODES,
     BREATH_TIER_COMMA,
     BREATH_TIER_PLAIN,
     BREATH_TIER_THINNING,
@@ -97,3 +107,48 @@ class PhraseBreath(BreathSite):
             and 0 < self.seconds - self.preferred_over[1] <= COMMA_PREFERENCE_SECONDS), (
             f"bar {self.bar}: preferred over {self.preferred_over}: only a comma is preferred, over an earlier plain "
             f"phrase end landing at most {COMMA_PREFERENCE_SECONDS} s before it")
+
+
+@dataclass(frozen=True)
+class BreathTouch:
+    """Fill 1's resolution of *breath* (the BR design's S4.3, S6), on every window the breath touches: the runner's
+    (fill 1 sets it) and the principal's (`planner.spun_lines` copies it). *runner_mode*: the runner walks the slowed
+    approach, HOLDS the comma's dominant root (a runner below its principal), or lands at P (the residual: its one
+    approach note is its landing). *carrier*: the part sounding the approach rhythm over P -- the runner where it
+    walks, else the principal. *runner_member*: the runner's landing member over W's root. *approach_rhythm*: the one
+    approach rhythm of the breath (S5.2), the IOIs it tiles from P; *continuation_rhythm*: the thinning comma's over
+    [arrival, landing), else None."""
+    breath: PhraseBreath
+    runner_mode: str
+    carrier: str
+    runner_member: int
+    approach_rhythm: tuple[Fraction, ...]
+    continuation_rhythm: tuple[Fraction, ...] | None
+
+    def __post_init__(self) -> None:
+        tier = self.breath.tier
+        assert self.runner_mode in BREATH_MODES and self.carrier == (
+            BREATH_CARRIER_RUNNER if self.runner_mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL), (
+            f"bar {self.breath.bar}: runner mode {self.runner_mode!r} with carrier {self.carrier!r}: the runner carries "
+            f"the approach rhythm exactly when it walks the approach (S4.3)")
+        assert (self.runner_mode != BREATH_MODE_HOLD or tier != BREATH_TIER_PLAIN) and (
+            self.runner_mode != BREATH_MODE_LANDS_AT_P or tier == BREATH_TIER_PLAIN), (
+            f"bar {self.breath.bar}: a {tier} breath with runner mode {self.runner_mode!r}: only a comma holds its "
+            f"dominant, and only a plain breath's residual lands at P")
+        assert self.runner_member in (BREATH_MEMBER_ROOT, BREATH_MEMBER_THIRD) and (
+            tier != BREATH_TIER_COMMA or self.runner_member == BREATH_MEMBER_ROOT), (
+            f"bar {self.breath.bar}: the runner lands on member {self.runner_member}: the root or the third, and the "
+            f"tonic (the root) at a full comma")
+        assert self.approach_rhythm and min(self.approach_rhythm) > 0 and (self.continuation_rhythm is None) == (
+            tier != BREATH_TIER_THINNING), (
+            f"bar {self.breath.bar}: approach rhythm {self.approach_rhythm}, continuation {self.continuation_rhythm}: "
+            f"a positive approach rhythm, and a continuation exactly at a thinning comma")
+
+    def landed(self, *, onset: Fraction, end: Fraction, held: bool) -> bool:
+        """Whether the last note of a part's window holding the landing -- sounding from *onset* to *end* -- is its
+        joint landing (S6, critique 2 build MAJOR 1): it sounds at the landing, unbroken to the release and no further
+        (no note sounds in the release), and it is ATTACKED at the landing, at the thinning comma's arrival, at P by
+        the residual's runner, or on a HELD voice's own earlier strike (*held*)."""
+        b = self.breath
+        return onset <= b.landing < end == b.release and (held or onset in {
+            b.landing, b.arrival, b.approach if self.runner_mode == BREATH_MODE_LANDS_AT_P else b.landing})

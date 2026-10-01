@@ -128,8 +128,9 @@ def check_walk_only_script_never_tops_the_apex() -> None:
 def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
     """Per-rung transition fixture (S4.4b, #0338 item 1): under a bound that is tight on a
     continuation but loose on an entry, rung 1 (trim the extreme candidate) leaves residual
-    violations and rung 2 (insert a breath -- each seam becomes an entry, taking the looser bound)
-    clears them. The returned script carries the inserted breath events."""
+    violations and rung 2 (each seam becomes an `entry` event, carriage `breath`, taking the looser
+    bound; no rest is written -- not the phrase breath) clears them. The returned script carries the
+    inserted entry events."""
     scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
     tracer = _CapturingTracer()
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
@@ -139,12 +140,13 @@ def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
     rung2 = next(d for d in tracer.decisions if "rung 2:" in d)
     assert not rung1.endswith("0 residual violations"), rung1     # rung 1 could not clear it
     assert rung2.endswith("0 residual violations"), rung2         # rung 2 did
-    assert len(laddered.events) > len(events)                     # breaths inserted into the chain
+    assert len(laddered.events) > len(events)                     # entry events inserted into the chain
 
 
 def check_rung_2_takes_no_breath_at_a_tacet_node() -> None:
-    """S1.4 B3: a walk bar, a voiceless tacet node, a walk bar -- rung 2 breathes at the walk's boundary after the
-    node and none at the node itself (reading `voices[0]` there was an IndexError), and leaves the spans as they are."""
+    """S1.4 B3: a walk bar, a voiceless tacet node, a walk bar -- rung 2 relaxes the walk's boundary after the node
+    into an entry and none at the node itself (reading `voices[0]` there was an IndexError), and leaves the spans as
+    they are."""
     walk = DPSpan(bars=(1,), voices=(1,), candidates={1: (48,)}, home_seat={1: 48}, window={1: {48: (45, 51)}})
     (tacet,) = tacet_nodes(fg=a_figuration_spec(start_bar=2, bars=1))
     after = replace(walk, bars=(3,))

@@ -399,8 +399,8 @@ class PreludeArchModel(CompositionModel):
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
         # The PHRASE BREATHS (stage BR) over the arch's own phrase ends -- the head's end, the circle's seams, the
-        # spin's end -- walked in time at the brief's tempo before fill 1, which will build them (BR.1); traced as the
-        # flat `L2br` lines (the arch has no plan tree). At BR.0 they reach no note.
+        # spin's end -- walked in time at the brief's tempo before fill 1, which builds them at source; traced as the
+        # flat `L2br` lines (the arch has no plan tree).
         breath_plan = plan_breaths(
             ends=arch_phrase_ends(figurations=spans, head=next(fg for phase, fg in phases if phase == "HEAD"),
                                   spin=tuple(fg for phase, fg in phases if phase == "SPIN")),
@@ -408,7 +408,7 @@ class PreludeArchModel(CompositionModel):
         # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
-                                  seats=bar_seats)
+                                  seats=bar_seats, breaths=breath_plan.breaths)
         owners = stamp_echo(owners=owners, figurations=spans, bar_length=bar_length(metre=brief.metre),
                             palette=load_texture_preset(name=brief.texture).handoffs.palette)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)

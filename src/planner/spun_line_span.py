@@ -14,6 +14,13 @@ ranks it).
 
 The span seam (S4.2): a span start reads the previous span's PLANNED notes in natural pitches, and only an ADJACENT
 spun span's: a pedal span's close reads EMPTY, and so does one across a gap between spans (S4.1).
+
+The phrase breath (stage BR.1, the BR design's S5): each window carries the breath of the door's RUNNER window at the
+same (bar, w) (`SpunWindow.breath`, fill 1's `BreathTouch`), which every family reads as the span's own, CALLING,
+family (`planner.phrase_breath_line` for the adapters, the fixed families in their own window steps); after G walks a
+window, the breath's fixed points are held for L (`BreathAdapter.held`). At a span seam the landing span's first
+window reads the previous span's planned notes through its seeds, so the breath's veto sees the approach span's last
+planned note.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -30,8 +37,10 @@ from common.constants_figuration import (
 from common.constants_texture import SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, FormalPlan, HarmonicGrid, Note, Scoring
 from common.domain_line_plan import LinePlanDoor, RawNote
+from common.domain_span_texture import SpanTexture
 from emission.emit import spell_and_emit
 from planner.line_kernel import Layer, fixed_layer, greedy_line
+from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_families import FixedStep, SpunAdapter, window_place
 from realizer.seam_carry import SeamCarry, empty_carry, span_close
 from realizer.spun_dialogue import peer_window
@@ -43,11 +52,13 @@ from register.span_frame import texture_of
 
 @dataclass(frozen=True)
 class SpanLine:
-    """One span's planned principal: its part, family and role, whether G is its whole line (`fixed`: the
-    suspension, the shadow), its notes per (bar, w), and its layers in time order (L's chain)."""
+    """One span's planned principal: its part, family and role, the span's planned texture (its runner and the side
+    between them), whether G is its whole line (`fixed`: the suspension, the shadow), its notes per (bar, w), and its
+    layers in time order (L's chain)."""
     part: int
     family: str
     role: str
+    texture: SpanTexture
     fixed: bool
     notes: Mapping[tuple[int, int], tuple[RawNote, ...]]
     bounds: Mapping[tuple[int, int], tuple[Fraction, Fraction]]
@@ -130,12 +141,14 @@ def _bind(*, window: SpunWindow, spec: FigurationSpec) -> SpunWindow:
                                             ends_bar=window.bounds[1] == window.bar_span[1]))
 
 
-def _step(*, walk: SpunAdapter | FixedStep, window: SpunWindow, prior: Any, plan: FormalPlan
+def _step(*, walk: BreathAdapter | FixedStep, window: SpunWindow, prior: Any, plan: FormalPlan
           ) -> tuple[list[RawNote], tuple[Layer, ...], Any]:
-    """One window of G -- an adapter's one-window `greedy_line` resumed at *prior*, or a fixed family's window step
-    -- as its notes, its layers and the state the next window resumes from."""
-    if isinstance(walk, SpunAdapter):
-        layers: tuple[Layer, ...] = greedy_line(adapter=_Resumed(base=walk, prior=prior), windows=[window])
+    """One window of G -- an adapter's one-window `greedy_line` resumed at *prior*, the window's phrase-breath fixed
+    points held for L (`BreathAdapter.held`), or a fixed family's window step -- as its notes, its layers and the
+    state the next window resumes from."""
+    if isinstance(walk, BreathAdapter):
+        layers: tuple[Layer, ...] = walk.held(
+            layers=greedy_line(adapter=_Resumed(base=walk, prior=prior), windows=[window]))
         notes = [(lay.place.onset, lay.place.end - lay.place.onset, lay.midi, lay.pick % DIATONIC_DEGREE_COUNT + 1)
                  for lay in layers]
         return notes, layers, walk.advance(state=layers[-1].state, onset=layers[-1].onset, pos=layers[-1].pick)
@@ -145,9 +158,11 @@ def _step(*, walk: SpunAdapter | FixedStep, window: SpunWindow, prior: Any, plan
 
 
 def span_line(*, spec: FigurationSpec, scoring: Scoring, plan: FormalPlan, metre: tuple[int, int],
-              sounded: Sounded, seeds: SeamCarry, walk: SpunAdapter | FixedStep) -> SpanLine:
-    """G over *spec*'s windows, the second voice threaded window to window (module docstring)."""
+              sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter | FixedStep) -> SpanLine:
+    """G over *spec*'s windows, the second voice threaded window to window, each window carrying the phrase breath
+    of fill 1's runner window at its key (module docstring)."""
     texture = texture_of(spec=spec)
+    door: LinePlanDoor = spec.gait_variant.line_plan
     runner, part = texture.runner, texture.principal
     frame: SpanFrame = span_frame(spec=spec, scoring=scoring, metre=metre,
                                   opens_on_root=spec.figure_family == FIGURE_FAMILY_PARALLEL)
@@ -162,13 +177,13 @@ def span_line(*, spec: FigurationSpec, scoring: Scoring, plan: FormalPlan, metre
             base: int = window_support_seat(frame=frame, bar=bar, slot=chord.slot, w=w)
             window: SpunWindow = _bind(spec=spec, window=second_window(
                 frame=frame, bar=bar, bar_length=plan.bar_length, w=w, window=chord, runner_notes=figure,
-                base_pos=base, tails=tails))
+                base_pos=base, tails=tails, breath=door[runner][(bar, w)].breath))
             here, more, prior = _step(walk=walk, window=window, prior=prior, plan=plan)
             notes[(bar, w)], bounds[(bar, w)] = tuple(here), window.bounds
             opens: bool = not layers
-            layers.extend(replace(lay, adapter=walk, resets=opens and i == 0) if isinstance(walk, SpunAdapter)
+            layers.extend(replace(lay, adapter=walk, resets=opens and i == 0) if isinstance(walk, BreathAdapter)
                           else lay for i, lay in enumerate(more))
             tails = (_tail(raw=figure, voice=runner), _tail(raw=here, voice=part))
     return SpanLine(part=part, family=spec.figure_family, role=next(
-        s.role for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL), fixed=not isinstance(walk, SpunAdapter),
-        notes=notes, bounds=bounds, layers=tuple(layers))
+        s.role for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL), texture=texture,
+        fixed=not isinstance(walk, BreathAdapter), notes=notes, bounds=bounds, layers=tuple(layers))

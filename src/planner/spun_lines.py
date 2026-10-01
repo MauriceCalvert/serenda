@@ -14,13 +14,25 @@ segment (`spun_line_solve`), on each span's G surface as the render's speller so
 
 #0381's guard lives here (P7): a spun span with no `root_pin` or no `spun_cell` is refused (L030), because the
 per-window root pin (`spun_request.window_root_pin`) returns None on a None rule without a word.
+
+The phrase breath (stage BR.1, the BR design's S5, S6): every adapter family is read through the breath
+(`planner.phrase_breath_line.breathing`), and each principal window carries the `BreathTouch` of fill 1's runner window
+at its key -- the one fact the trace, the gesture's assert and any later stage read; a window holding the landing
+lands there jointly (`PlannedWindow`'s invariant). A comma's lower principal's hold continues its own strike of the
+same pitch into P as one note (critique 2 music m1). The finished door is then refused (L030) wherever a breath's
+gesture breaks the design (`planner.phrase_breath_assert.assert_breathed`, the BR design's S7.2).
 """
 from dataclasses import replace
 
+from common.constants_breath import BREATH_TIER_PLAIN
 from common.constants_figuration import SPUN_FIGURE_FAMILIES
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import Departure, LinePlan, LinePlanDoor, PlannedWindow, RawNote, Residual
+from planner.phrase_breath_assert import assert_breathed
+from planner.phrase_breath_held import continue_hold
+from planner.phrase_breath_line import breathing
 from planner.spun_line_door import assert_filled, stamp_door
 from planner.spun_line_families import families
 from planner.spun_line_solve import Planned, plan_segment, segments
@@ -45,7 +57,7 @@ def _runner_door(spun: list[FigurationSpec]) -> LinePlanDoor:
 def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
            sounded: dict[int, dict[tuple[int, int], tuple[RawNote, ...]]]) -> dict[int, SpanLine]:
     """G over every span whose principal sounds, in time order, by start bar; *sounded* grows by each span's G."""
-    walks = families(grid=plan.harmonic_grid)
+    walks = breathing(table=families(grid=plan.harmonic_grid))
     ordered: list[FigurationSpec] = sorted(plan.figurations, key=lambda f: f.start_bar)
     lines: dict[int, SpanLine] = {}
     for before, spec in zip([None, *ordered], ordered):
@@ -59,14 +71,18 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
     return lines
 
 
-def _window(*, line: SpanLine, key: tuple[int, int], notes: tuple[RawNote, ...],
-            departures: tuple[Departure, ...], residuals: tuple[Residual, ...]) -> PlannedWindow:
+def _window(*, line: SpanLine, key: tuple[int, int], notes: tuple[RawNote, ...], departures: tuple[Departure, ...],
+            residuals: tuple[Residual, ...], breath: BreathTouch | None) -> PlannedWindow:
+    """The principal's window at *key*, carrying fill 1's *breath* there; at a comma the LOWER principal's hold,
+    struck at P, continues its own note sounding the same pitch into P (`phrase_breath_held.continue_hold`)."""
     start, end = line.bounds[key]
+    ordered: tuple[RawNote, ...] = tuple(sorted(notes, key=lambda n: n[0]))
+    holds: bool = breath is not None and breath.breath.tier != BREATH_TIER_PLAIN and line.texture.runner_above
     return PlannedWindow(
         klass=SEAT_CLASS_PRINCIPAL, role=line.role, win_start=start, win_end=end,
-        notes=tuple(sorted(notes, key=lambda n: n[0])), runner=None,
+        notes=continue_hold(ordered, breath.breath.approach) if holds else ordered, runner=None,
         line=LinePlan(family=line.family, solver="greedy" if line.fixed else "planned",
-                      departures=departures, residuals=residuals))
+                      departures=departures, residuals=residuals), breath=breath)
 
 
 def _principals(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
@@ -83,7 +99,8 @@ def _principals(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
         line = lines[bar]
         out.setdefault(line.part, {}).update({key: _window(line=line, key=key, notes=found,
                                                            departures=departs.get(key, ()),
-                                                           residuals=left.get(key, ()))
+                                                           residuals=left.get(key, ()),
+                                                           breath=door[line.texture.runner][key].breath)
                                               for key, found in notes.items()})
     return out
 
@@ -106,4 +123,7 @@ def plan_spun_lines(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief)
     full = {part: {**door.get(part, {}), **principal.get(part, {})} for part in sorted(set(door) | set(principal))}
     assert_filled(door=full, figurations=plan.figurations, klass=SEAT_CLASS_PRINCIPAL, harmonic_grid=grid,
                   bar_length=bar_length)
-    return replace(plan, figurations=stamp_door(figurations=plan.figurations, door=full))
+    stamped: list[FigurationSpec] = stamp_door(figurations=plan.figurations, door=full)
+    assert_breathed(door=full, breaths=() if plan.breath_plan is None else plan.breath_plan.breaths,
+                    figurations=stamped, harmonic_grid=grid, scoring=scoring, metre=brief.metre)
+    return replace(plan, figurations=stamped)

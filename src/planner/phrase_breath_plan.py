@@ -13,7 +13,8 @@ cap, "No, keep 30 s rule" (R-8). So the WALK, over the suitable phrase ends in t
 
 `plan_breaths` is called once per spun piece just before fill 1 -- `device_schedule_stamps.stamp_spans` and
 `prelude_arch.build_spans` -- and returns the `BreathPlan` the plan carries; it traces the `L2br` lines
-(`planner.phrase_breath_trace`). At BR.0 the breaths reach no note: they are planned, asserted and traced only.
+(`planner.phrase_breath_trace`). Fill 1 builds its breaths at source (`planner.spun_runner_plan`, the runner's part;
+`planner.phrase_breath_runner`) and fill 2 lands with them.
 """
 from __future__ import annotations
 

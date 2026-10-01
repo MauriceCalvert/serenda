@@ -215,6 +215,17 @@ def trace_faults(self, faults: list[Fault]) -> None:
 
 Writes the L4 fault block.
 
+### `PipelineTracer.trace_report`
+
+```python
+def trace_report(self, line: str) -> None:
+```
+
+Keeps one report-mode measurement line (never gating: the breath report, `docs/Tier4_Specs/breath_report.md`) in a
+persistent buffer that `get_output` emits in BOTH modes -- after the flat lines, or after a tree's FAULTS / SCORES
+footer -- and before the register block, which is the same kind of buffer (`trace_register`). A `trace_decision`
+line is dropped in tree mode; a report line is not.
+
 ### `PipelineTracer.get_output`
 
 ```python

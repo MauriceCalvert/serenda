@@ -78,7 +78,20 @@ check that has never rejected anything is visibly untested.
   bariolage (BWV 1006/1 bars 16-28, 1007/1 bars 31-33), not a loop. Judged per run inside
   `repetition._voice_loops`, before the union; the piece checker scopes it to `bowed_solo`.
 - `note_stream_reader.py` — reads a `.note` file (corpus samples or engine output) into
-  per-voice rows; the canon metrics and `tools/canon_measure.py` read through it.
+  per-voice rows; the canon metrics, `tools/canon_measure.py` and `tools/breath_census.py` read
+  through it.
+
+**The breath report** (report mode: no fault kind, never gating; `docs/Tier4_Specs/breath_report.md`)
+
+- `breath_report.py` — how long the motion runs unbroken, in seconds at the brief's tempo (the
+  one clock, `theory.tempo_seconds`): every stretch between interruptions from the start to the
+  last attack, each past 30 s listed with its excess and past 65 s flagged, and every planned
+  phrase breath no interruption marks named missed; its one `.trace` line. `check_piece` holds no
+  tempo, so the driver calls it beside the gate; `tools/breath_census.py` runs it over a Q1 root.
+- `breath_report_stops.py` — the interruptions: a runner rest of a quaver or more (the plan's
+  runner per bar, else the busiest voice), a general hold of a felt beat where the motion stops.
+- `breath_report_arrival.py` — the third: an articulated arrival (a key-free surface clausula
+  whose top or bass lands long and a felt beat, or both land long).
 - *Retired 2026-09-15:* the plagiarism gate (`interval_ngram.py`, `figuration_whitelist.py`,
   `tools/plagiarism_scan.py`). It had no caller and could not run (operator ruling).
 

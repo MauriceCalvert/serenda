@@ -20,7 +20,7 @@ from common.domain import (
     Note,
 )
 from tracer_faults import Fault, format_fault
-from tracer_plan_lines import plan_lines
+from tracer_plan_lines import plan_lines, render_span_line
 from tracer_tree import TraceNode, TraceTreeSink, register_footer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -42,6 +42,9 @@ class PipelineTracer:
         # keeping the register block here (never in `_lines`) makes it order-independent of when
         # the device model hands over its tree.
         self._register_lines: list[str] = []
+        # The report-mode measurements beside the gate (the breath report, BR design S7.3): one more persistent
+        # buffer, emitted in BOTH modes after the faults/scores, for the same reason as the register block.
+        self._report_lines: list[str] = []
 
     def start(
         self,
@@ -81,6 +84,11 @@ class PipelineTracer:
         mode (get_output emits it in both modes, register_authority_specs.md S4.6)."""
         if TRACE_ENABLED: self._register_lines.extend(lines)   # noqa: E701 (M008 footprint)
 
+    def trace_report(self, line: str) -> None:
+        """A report-mode measurement line (never gating, e.g. `checker.breath_report`), kept in a persistent buffer so
+        it reaches the .trace in BOTH flat and tree mode (get_output)."""
+        if TRACE_ENABLED: self._report_lines.append(line)   # noqa: E701 (M008 footprint)
+
     def trace_tree(self, root: TraceNode, legend: str) -> None:
         """Open tree mode with a whole indented trace tree (device_schedule VM, S8) under its *legend*
         (`tracer_tree.legend`, from the piece's formation). When present it REPLACES the flat line dump
@@ -97,26 +105,7 @@ class PipelineTracer:
     ) -> None:
         if not TRACE_ENABLED:
             return
-        counts: dict[int, int] = {}
-        for n in notes:
-            counts[n.voice] = counts.get(n.voice, 0) + 1
-        per_voice: str = " | ".join(
-            f"{counts.get(v, 0)} notes v{v}" for v in range(plan.voice_count)
-        )
-        if isinstance(spec, EntrySpec):
-            self._lines.append(f"L3 Entry   bar {spec.bar} -> {per_voice}")
-        elif isinstance(spec, EpisodeSpec):
-            self._lines.append(
-                f"L3 Episode bars {spec.start_bar}-"
-                f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
-            )
-        elif isinstance(spec, FigurationSpec):
-            self._lines.append(
-                f"L3 Figuration bars {spec.start_bar}-"
-                f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
-            )
-        else:
-            self._lines.append(f"L3 Cadence bar {spec.bar} -> {per_voice}")
+        self._lines.append(render_span_line(spec=spec, notes=notes, voice_count=plan.voice_count))
 
     def trace_render_total(self, total_notes: int) -> None:
         if not TRACE_ENABLED:
@@ -147,11 +136,11 @@ class PipelineTracer:
 
     def get_output(self) -> str:
         # Tree mode (a model handed over a whole tree) renders legend + tree + faults/scores footer
-        # via the sink; every other model keeps the flat lines (S8.4). The register table appends in
-        # BOTH modes (S1 S4.6), via tracer_tree.register_footer to keep this module at its M008 cap.
+        # via the sink; every other model keeps the flat lines (S8.4). The report lines, then the register
+        # table, append in BOTH modes (S1 S4.6), via tracer_tree.register_footer to keep this module small.
         return (self._tree.render() if self._tree is not None
                 else "\n".join(self._lines) + ("\n" if self._lines else "")) \
-            + register_footer(self._register_lines)
+            + "".join(f"{line}\n" for line in self._report_lines) + register_footer(self._register_lines)
 
     def write(self, output_dir: Path | None = None) -> Path | None:
         if not TRACE_ENABLED:

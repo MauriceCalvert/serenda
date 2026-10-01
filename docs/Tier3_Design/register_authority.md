@@ -419,6 +419,15 @@ standard `root_pin.md` set, applied to geometry. `plan_invariants` gains
 `validate_register_plan`; it ships with reject fixtures (E007): a plan whose seam breaches
 reach, or whose exchange has no joint, must be refused at plan time.
 
+**The entry after a PHRASE BREATH (stage BR.1, 2026-10-01)** is the first planned producer of the
+**entry** row's breath: a phrase breath lands both parts, holds, and releases them together before the
+next unit's downbeat (`common/domain_breath.py`, the BR design's S4, S6). The voice-led figure entry
+(`planner.spun_runner_entry`, `praeludium_figure_entry.md`) reads it as this row's licence -- "a resting
+hand repositions free" (`planner_authority_rejected.md` §8) -- and prices none of the barlines the breath
+frees: every bar whose downbeat lies in the breath's (P, barline] is a free entry (`EntryBar.free`). Its
+octave stays the register trajectory's leash-admitted choice; only the barline cost goes. The register
+plan reads the runner window's `seat_midi` alone, which the breath does not move.
+
 **Amended 2026-09-28 (the parts ruling, `nvoice_parts.md`): between separate players a planned
 crossing is a HOME decision, not an event.** The parts census shows crossing happens only between
 parts whose homes share a register. Among Bach's obbligato sonatas, pairs whose homes sit more than
@@ -437,7 +446,9 @@ Where the ledger cannot be satisfied, the **plan changes** — the co-selection 
 (vocabulary.md §7: fix upstream, never bend notes; the root_pin feasibility pattern):
 
 1. re-place the span (another octave inside the frame);
-2. convert the seam to an **entry** by inserting the breath the idiom wants anyway;
+2. convert the seam to an **entry**, the reach the breath the idiom wants anyway would license
+   (`register_ladder._rung_breath`: an `entry` event with carriage `breath`; it writes no rest and
+   moves no note -- not the phrase breath of stage BR);
 3. re-schedule or drop the exchange (it was not at a joint — it was never musical);
 4. shorten / re-step the sequence-walk;
 5. reject the cell/subject at the draw (`cell_seats_spans` already exists as the precedent).
@@ -449,8 +460,8 @@ rung 2 is Bob's own mediation, not an engineering trick.
 whack-a-mole):** (i) a **rung 0** precedes material rungs — frame feasibility against the
 form (an unattainable apex on a short form, a band-edge home) is checked and conditionally
 redrawn *before* material draws, else lawful-but-infeasible frames cause rung-5 thrashing;
-(ii) every rung is expressed as a **change to the DP's input** (a removed candidate, an
-inserted breath, a shortened walk, a rejected cell) followed by a **full re-solve of the
+(ii) every rung is expressed as a **change to the DP's input** (a removed candidate, a
+seam relaxed as an entry, a shortened walk, a rejected cell) followed by a **full re-solve of the
 chain** — the ladder never edits a placement chain in place (local plan-repair would be the
 §1 disease reborn at plan time); (iii) on committed-subject paths (the DCP library:
 deterministic, no retry — `subject_source_dcp`) **rung 5 is a named plan-time refusal
@@ -1379,7 +1390,7 @@ wiring), now with rule 7's trailing-deletion mechanics making it true post-commi
    (frame, ledger, script, or one renderer's postcondition) in one session — the O(N²)
    boundary population is gone.
 7. **Ladder firings are tail events** (added 2026-08-27): with frames drawn from corpus hulls
-   and materials draw-gated, rung 2 (insert a breath) fires on < ~5% of composes and rung 5
+   and materials draw-gated, rung 2 (relax the seam as an entry; no rest written) fires on < ~5% of composes and rung 5
    (refusal) on < ~2% of draws, reviewed as one number at each stage gate — a rising rate is
    a frame/material coupling bug, and the distribution test alone cannot see it
    (survivorship).

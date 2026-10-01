@@ -867,6 +867,11 @@ they live in `common/`.
   - `notes: tuple[RawNote, ...]`: onset-ordered, non-empty, every onset in [win_start, win_end).
   - `runner: RunnerPlan | None`: set iff the class is runner.
   - `line: LinePlan | None`: set iff the class is principal.
+  - `breath: BreathTouch | None` (stage BR.1, `common/domain_breath.py`): the phrase breath touching the window --
+    fill 1 sets the runner's, fill 2 copies it onto the principal's -- else None. A window holding the breath's
+    landing lands there jointly (the BR design's S6 as critique 2 revised it): its last note sounds at the landing,
+    unbroken to the release and no further, attacked at the landing, at a thinning comma's arrival, at P by the
+    residual's runner, or on a held voice's own earlier strike (`BreathTouch.landed`).
   - `__post_init__` asserts each of these.
 - `RunnerPlan(seat_midi, shift, opening, statements)`, the runner's provenance (as built at M1-S; the design's
   `carry` field, LINE or CHORALE, is M1c's and is not built):
@@ -891,7 +896,8 @@ they live in `common/`.
     `cures: tuple[MemberRef, ...]`.
   - `residuals: tuple[Residual, ...]`, each `Residual(member: MemberRef, blocked_by: str)`. `blocked_by` names the
     first block that excludes every cure, one of `LINE_BLOCKS` (asserted; built in `common/constants_texture.py`, the cross-module home): `fixed` (no line
-    note may move), `compass`, `spelling` (every cure needs a departure that is not spelling-neutral, A.0 R33), the 13
+    note may move), `breath` (stage BR.1: the line notes that could cure it are a phrase breath's fixed points, held
+    for L, `planner/phrase_breath_held.py`), `compass`, `spelling` (every cure needs a departure that is not spelling-neutral, A.0 R33), the 13
     protections of S4.3 in their order, `domain` (outside D_d), and `trade` (a cure passing every test, which would
     not lower L's objective; asserted never to lower it).
   - `MemberRef(onset, voices, pitches)`: one `metric_parallels` member as plain data. It holds the checker's own
@@ -966,7 +972,25 @@ they live in `common/`.
   - For every spun span and every runner-class seat of its texture: exactly one window per (bar, w) of
     `bar_windows`, and no runner-class window anywhere else.
   - Every window of one (part, bar) holds one shift.
-  - `opening` is None exactly on a tail window.
+  - `opening` is None exactly on a window starting no statement before its limit: a tail window, or one a phrase
+    breath reaches at or before its first statement (below).
+- **The phrase breaths (stage BR.1, the BR design's S4, S6).** `plan_spun_runners` takes the plan's breaths
+  (`planner.phrase_breath_plan`, stamped just before it) and builds each at source in every runner window it touches
+  -- the windows overlapping [P, barline):
+  - today's figure with the builder's own limit moved from the barline to P (`today_notes(rw, shift, opening,
+    limit)`; the tiling phase stays the barline's, `spun_cell.py` is not edited, nothing built is trimmed); a window
+    starting at or after P holds the breath alone;
+  - the runner's part of the breath from P (`planner/phrase_breath_runner.py`, dispatching per tier to
+    `phrase_breath_comma`, `phrase_breath_thinning` and its plain gesture over `phrase_breath_approach`,
+    `phrase_breath_clausula` and `phrase_breath_seat`): the slowed approach built toward its landing at the planned
+    seat's anchor, the comma's hold or 2 -> 7 -> 1, the landing held to the release, the residual one-window landing
+    at P;
+  - a lower runner's hold written as its own earlier strike continued where that strike sounds the hold's pitch into
+    P (`phrase_breath_held.continue_hold`);
+  - its `RunnerPlan` records the seat, the shift and only the statements starting BEFORE P (the register plan reads
+    `seat_midi` alone, so the register script is unchanged), and the window carries the breath's `BreathTouch`.
+  - The voice-led entry prices no barline the breath frees: every bar whose downbeat lies in (P, barline] is a free
+    entry (`spun_runner_entry.free_bars`, `EntryBar.free`; `praeludium_figure_entry.md`).
 - **Refusal moved from render to plan.** A runner-alone span of the parallel family is refused here
   (`realize_spun_delegate.py:149-153`). Its figure option is still unstated. The mirror shows this refusal at stage
   `plan`, predicted on 0 plans (below).
@@ -1773,6 +1797,46 @@ is bent toward or away from a pedal.
     own adapter in `spun_line_families.py`.
   - Its onsets are its derived cell's tiling, which is pitch-independent, so it is a per-onset family (S6).
   - If it plans only G, it declares so, as the suspension does.
+- **The phrase breaths (stage BR.1, the BR design's S5).** Fill 2 lands with fill 1's breath, at source:
+  - `span_line` hands each window the `BreathTouch` of the door's RUNNER window at the same (bar, w)
+    (`SpunWindow.breath`), and `spun_lines._window` copies it onto the principal's `PlannedWindow`, whose invariant
+    then holds the joint landing (S3.5).
+  - ONE role table (`realizer/spun_breath.py`, over `spun_breath_segments.py`) says which onsets the principal sounds
+    from P and what each does -- hold, carry, landing -- per tier, per side and per CALLING family (the window's own
+    span's, never the landing span's): a comma's lower principal holds the dominant root and lands on the tonic root;
+    its upper one carries the approach rhythm into the leading tone (2 -> 7 -> 1) and lands by step, at a thinning
+    comma resolving at the arrival and settling a felt beat later; at a plain breath a held family lands on its own
+    last strike at or before the landing, a moving upper family steps into its landing (carrying the approach rhythm
+    where its step note would be a felt beat on a felt beat), and a lower family or the shadow keeps its onsets.
+  - The adapter families read it through `planner/phrase_breath_line.py`'s `BreathAdapter` (`spun_lines._lines`
+    wraps every adapter): its onsets, its onset contexts re-timed by the role, its candidates and order kept to the
+    role by the same filter (`realizer/spun_breath_filter.py`; an empty filter refuses, L030; the leading tone is
+    admitted at a comma's last carried onset), and G's veto (`realizer/spun_breath_veto.py`: a landing never the
+    pitch just played and, moving into it as the upper part, a step from it; the leading tone within
+    `LEADING_TONE_APPROACH` of its previous note; the arrival's resolution by step; a carried on-beat note never a
+    metric-class pair with the runner, the checker's own `is_metric_parallel_pair`).
+  - After G walks a window its breath's fixed points are HELD for L (`BreathAdapter.held` over
+    `phrase_breath_held.held_layers`): every landing and hold, the leading tone and the note before it, the
+    resolution, the step into a landing, and a lower part's onset before its plain landing.
+  - The fixed families read the breath inside their own window steps: the suspension never leans at a breath onset
+    and its ranked positions there are kept to the role (`realizer/spun_suspension_breath.py`); the shadow takes a
+    hold's or landing's member at its own seat, never its locked sixth, and refuses to carry or to seat out of compass
+    (`realizer/spun_parallel_breath.py`; its seat geometry moved to `realizer/spun_parallel_seat.py`).
+  - A comma's lower principal's hold continues its own same-pitch note into P as one note
+    (`phrase_breath_held.continue_hold`, in `spun_lines._window`).
+  - After fill 2 the finished door's gesture is ASSERTED, never repaired (`planner/phrase_breath_assert.py`
+    `assert_breathed(*, door, breaths, figurations, harmonic_grid, scoring, metre)`, with
+    `phrase_breath_assert_seat.py` and `phrase_breath_parts.py`; the BR design's S7.2). It reads each breath's two
+    parts as they SOUND (each span's joint spelling, `spun_line_span.span_spelled`, A.0 R33) and as the door holds
+    them, and recomputes the planned seats itself from the figurations -- the runner windows' frames, the opening
+    rule, the shadow's support seat -- never from `BreathTouch`'s record: the joint landing and release, the
+    landings' members, no re-strike into a landing or a hold, the upper part stepping in, motion over P, no runner
+    approach note and no moving upper principal's step note of a felt beat, no attributed approach dissonance (off
+    the window's triad, dissonant from its onset a felt beat summed, unprepared), a carried principal's on-beat notes
+    off the runner's pitch class and its metric class, the runner's landing and hold at the planned seat's anchors,
+    its opening on the window's rule outside a comma, the shadow at its own seat, and the comma's anatomy
+    (2 -> 7 -> 1 over the held dominant root, the leading tone rising a semitone, no held tonic after a thinning
+    comma's arrival). Its call site is `spun_lines.plan_spun_lines`, after the principal door's `assert_filled`.
 
 ## 5 · Echo
 
@@ -1790,8 +1854,11 @@ last FULL statement:
 - the same durations, the relief scale included;
 - whatever the runner's role (upper, foundation, shadow) and whatever its anchor (LINE) or voicing (CHORALE).
 
-A FULL statement states every note of the cell inside its turn: not a B3 refit tail, not cut by the turn's end. The
-turn is unmarked when either side has no full statement (a pedal phase: its figure is the VM's, not a planned
+A FULL statement states every note of the cell inside its turn: not a B3 refit tail, not cut by the turn's end. A
+phrase breath cuts the figure at its approach P (stage BR.1): a statement is FULL iff it starts on the tiling before
+P and ends by `min(barline, P)` -- exactly the statements the breath window's `RunnerPlan` records -- so a turn whose
+outgoing last full statement a breath cuts reads its last full one before it. The turn is unmarked when either side
+has no full statement (a pedal phase: its figure is the VM's, not a planned
 statement), or when the cells or durations differ (a companion figure, an inversion, a relief bar).
 
 **Where it is stamped.** One stamp, `planner/echo_stamp.py` (NEW), `stamp_echo(*, owners, figurations) ->
@@ -2401,6 +2468,11 @@ span's lines are empty); `span_render_loop` puts the lines on `SpanTally` and wr
   {anchor} ...`, `{member}` the opening member's word (`third`, `root`, `fifth`), each anchor a diatonic position (a
   develop window: its first); a tail window `plan b{bar} w{w} tail{shift:+d}`. The `LINE` / `CHORALE` words return
   with M1c. That word is the only `.trace` difference from attempt 1's side layer a3l (S8.7).
+  *Stage BR.1:* a window a phrase breath touches states only the statements starting before its approach P and
+  ends in its breath marks -- `breath:approach`, `breath:hold` or `breath:lands_at_p` on the window holding the
+  approach, `breath:land comma|thinning|plain` on the one holding the landing (both on one window where it holds
+  both), e.g. `plan b2 w0 third+0 s1 9 · s2 11 breath:approach breath:land plain`; a statement recorded in a
+  window starting at or after P is refused there (`realizer/spun_plan_trace.py`).
 - **per departure:** `line {at} v{part} G {g} -> L {l} cures {member}`.
 - **per uncured member:** `line {member} uncured: {protection}`. The protection named is the first, in S4.3's order,
   that excludes every cure.

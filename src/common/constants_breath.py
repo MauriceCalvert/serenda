@@ -45,3 +45,34 @@ BREATH_KIND_SPIN_END: str = "spin_end"
 BREATH_KINDS: frozenset[str] = frozenset({
     BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN, BREATH_KIND_HEAD,
     BREATH_KIND_SEAM, BREATH_KIND_SPIN_END})
+
+# How fill 1's RUNNER meets the breath (design S4.3; `common.domain_breath.BreathTouch`): it walks the slowed approach
+# into its landing, it HOLDS the dominant root (a runner below its principal at a comma), or its one approach note IS
+# its landing and it lands at P (the residual, one window only). The runner carries the approach rhythm over P when it
+# walks it; otherwise the principal does.
+BREATH_MODE_APPROACH: str = "approach"
+BREATH_MODE_HOLD: str = "hold"
+BREATH_MODE_LANDS_AT_P: str = "lands_at_p"
+BREATH_MODES: frozenset[str] = frozenset({BREATH_MODE_APPROACH, BREATH_MODE_HOLD, BREATH_MODE_LANDS_AT_P})
+BREATH_CARRIER_RUNNER: str = "runner"
+BREATH_CARRIER_PRINCIPAL: str = "principal"
+# The chord members a breath lands, holds and avoids, as diatonic offsets over a window's seated root (the figure's
+# own coordinates, `realizer.spun_cell`): the root (the lower part's landing, the comma's held dominant), the third
+# (the upper part's plain landing, the dominant's third being the leading tone) and the fifth.
+BREATH_MEMBER_ROOT: int = 0
+BREATH_MEMBER_THIRD: int = 2
+BREATH_MEMBER_FIFTH: int = 4
+
+# FILL 2's vocabulary (design S5; `realizer.spun_breath_segments`, `realizer.spun_breath`): the roles a principal
+# onset takes in a breath, the segment kinds that yield them, and what a carried segment's LAST onset must be.
+BREATH_ROLE_HOLD: str = "hold"              # the comma's held dominant root, struck at P
+BREATH_ROLE_CARRY: str = "carry"            # an onset of the approach (or continuation) rhythm the principal carries
+BREATH_ROLE_LAND: str = "land"              # the part's landing, sounding to the release
+BREATH_SEGMENT_BASE: str = "base"           # the family's own onsets over P, no role
+BREATH_SEGMENT_BASE_STEP: str = "base_step"         # the same, the last a step into the landing (else carried)
+BREATH_SEGMENT_STRIKE_LAND: str = "strike_land"     # a held family's own last strike in W at or before the landing
+BREATH_LAST_LEADING_TONE: str = "leading_tone"      # the comma's leading tone
+BREATH_LAST_STEP: str = "step"                      # a step from the upper landing tone
+# The octaves of a parallel shadow's own seat a breath note may take, in order: the seat's own, below, above
+# (`realizer.spun_parallel_breath` seats it there, `planner.phrase_breath_assert_seat` recomputes it).
+BREATH_SHADOW_SEAT_OCTAVES: tuple[int, int, int] = (0, -1, 1)

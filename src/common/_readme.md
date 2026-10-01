@@ -56,13 +56,15 @@ direction the layering law enforces.
   (`GaitVariant.line_plan`, the `LaneDoor` shape); each `PlannedWindow` carries its seat class and role and its
   provenance -- a runner's `RunnerPlan` (planned seat and bar shift, opening member, each starting statement's
   anchor), a
-  principal's `LinePlan` (family, solver, the `Departure`s and `Residual`s, each naming its `MemberRef`) -- and
+  principal's `LinePlan` (family, solver, the `Departure`s and `Residual`s, each naming its `MemberRef`), and the
+  phrase breath touching it (`breath`, a `BreathTouch`; a window holding its landing lands there jointly) -- and
   `RawNote`, the spun engine's (onset, duration, natural MIDI, degree), has its one home here. Plain data, imported
   by the render and the planners alike (A009).
   `domain_breath.py` holds the PHRASE BREATH (stage BR; `docs/Tier5_Guides/breath_and_attention.md` §5): a
-  `BreathSite` (a suitable phrase end, its tier and geometry in whole notes and its landing's seconds) and the
+  `BreathSite` (a suitable phrase end, its tier and geometry in whole notes and its landing's seconds), the
   `PhraseBreath` the walk took (with the motion before it and the plain phrase end a comma was preferred over),
-  every event invariant asserted; `domain_breath_plan.py` the `BreathPlan` the trace prints (every phrase end's
+  every event invariant asserted, and fill 1's resolution of it, the `BreathTouch` (the runner's mode, the carrier
+  of the approach rhythm, the runner's landing member, the rhythms; `landed`, the joint landing); `domain_breath_plan.py` the `BreathPlan` the trace prints (every phrase end's
   `PhraseEndVerdict`, the breaths), carried `PlanSpans.breath_plan` -> `FormalPlan.breath_plan`. Not a
   `PresenceRest` (`vocabulary.md`, "phrase breath").
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
@@ -117,7 +119,9 @@ direction the layering law enforces.
   by the voice-faithful heads mine, read by `counterpoint.subject_heads_library`, which draws rhythms
   only from heads started on a beat), `constants_breath.py` (the phrase breath's, stage BR: his 30 s and the 10 s
   comma preference, the census's 65 s ceiling, the exemplar's span and its cap, the release share and floor, the
-  comma's two felt beats, the leading tone's approach, the tiers and the phrase-end kinds), and
+  comma's two felt beats, the leading tone's approach, the tiers and the phrase-end kinds; and BR.1's runner modes,
+  carriers and the chord members a breath lands, holds and avoids; fill 2's role, segment and last-onset kinds; and
+  the parallel shadow's seat octaves), and
   `constants_phrase_grammar.py` also names the two close names no menu draws (`PHRASE_CLOSE_TERMINAL`,
   `PHRASE_CLOSE_BY_FINAL_PREP`). A constant used
   by one module lives in that

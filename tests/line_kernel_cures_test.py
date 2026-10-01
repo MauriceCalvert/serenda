@@ -8,7 +8,7 @@ The runner is part 0, fixed; the line is part 1, below it; 4/4, so the beat is a
   carries them; runs further apart carry their own.
 - A member L keeps is a RESIDUAL, charged to its latest planned line note and named by the first protection, in
   `LINE_BLOCKS`' order, by which every cure is out -- the LATEST of its cures' first failures: `fixed` (no line note
-  may move), `compass` (no candidate removes it), each of S4.3's protections, `domain` (D_d) -- and none on G's own
+  may move), `breath` (none may, one held as a phrase breath's fixed point), `compass` (no candidate removes it), each of S4.3's protections, `domain` (D_d) -- and none on G's own
   fixed spans.
 - Must-reject: a member set off the checker's, a cured member with no departed note, and an admissible cure that
   lowers L's objective (L would not be optimal) each refuse (L030).
@@ -144,6 +144,15 @@ def check_a_line_note_that_may_not_move_is_fixed() -> None:
     shadow = fixed_layer(place=Place(part=1, bar=1, onset=Q, end=2 * Q, window=(1, 1), quality=frozenset(),
                                      seventh=None), pick=67, midi=67)
     assert _blocks(_solve((planned, shadow), _runner((72, 74)))) == [(0, "fixed")]
+
+
+def check_a_line_note_a_phrase_breath_holds_names_breath() -> None:
+    # The same member, its planned note held as a phrase breath's fixed point (`Layer.breath`): `breath`, never
+    # `fixed` -- the residual names the breath that bars every cure (LINE_BLOCKS, stage BR).
+    planned = replace(_g(Synth(), ((65, 64),))[0], held=True, breath=True)
+    shadow = fixed_layer(place=Place(part=1, bar=1, onset=Q, end=2 * Q, window=(1, 1), quality=frozenset(),
+                                     seventh=None), pick=67, midi=67)
+    assert _blocks(_solve((planned, shadow), _runner((72, 74)))) == [(0, "breath")]
 
 
 def check_a_member_on_g_s_own_fixed_span_is_no_residual() -> None:

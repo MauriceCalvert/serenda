@@ -7,7 +7,9 @@ Window by window, in (bar, window) order, the runner's window first (`<dot>` is 
 - a RUNNER window states its plan: `plan b{bar} w{w} {member}{shift:+d} s1 {anchor} <dot> s2 {anchor} ...`, where
   `{member}` names the window's first statement's opening member over the root and each `{anchor}` the diatonic
   position a starting statement opens on (a develop window: its first). A TAIL window starts no statement:
-  `tail{shift:+d}`.
+  `tail{shift:+d}`. A window a phrase breath touches (stage BR) records only the statements starting before its
+  approach P and is marked `breath:approach`, `breath:hold` or `breath:lands_at_p` where it holds the approach and
+  `breath:land comma|thinning|plain` where it holds the landing.
 - a PRINCIPAL window states each departure, `line {at} v{part} G {g} -> L {l} cures {member} <dot> ...`, then each
   member left uncured, `line {member} uncured: {protection}`. A greedy window states nothing: it has neither.
 
@@ -23,6 +25,7 @@ from collections.abc import Mapping
 from checker.piece_checker_beat_octaves import METRIC_KIND
 from checker.piece_checker_render import at, midi
 from common.constants_texture import SEAT_CLASS_RUNNER
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import MemberRef, PlannedWindow, RunnerPlan
 
 # The statement separator, built from its code point (L026: code stays ASCII).
@@ -44,7 +47,8 @@ def plan_lines(*, windows: Mapping[int, Mapping[tuple[int, int], PlannedWindow]]
 
 def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow, metre: tuple[int, int]) -> list[str]:
     if window.runner is not None:
-        return [_plan_line(key=key, plan=window.runner)]
+        return [_plan_line(key=key, plan=window.runner) + (
+            "" if window.breath is None else _breath_marks(window.breath, window))]
     line = window.line
     assert line is not None, f"v{part} window {key}: a principal window carries its line plan (PlannedWindow)"
     return [f"line {at(onset=d.onset, metre=metre)} v{part} G {midi(d.reference_midi)} -> L {midi(d.planned_midi)} "
@@ -58,6 +62,22 @@ def _plan_line(*, key: tuple[int, int], plan: RunnerPlan) -> str:
         return f"{head} tail{plan.shift:+d}"
     said: str = _DOT.join(f"s{i} {anchor}" for i, anchor in enumerate(plan.statements, start=1))
     return f"{head} {_MEMBER_WORDS[plan.opening]}{plan.shift:+d} {said}"
+
+
+def _breath_marks(touch: BreathTouch, window: PlannedWindow) -> str:
+    """A runner window's phrase-breath marks (stage BR, the BR design's S8): `breath:<mode>` where it holds the
+    approach -- the runner's walk, its hold, or the residual's landing at P -- and `breath:land <tier>` where it holds
+    the landing. A window starting at or after P holds the breath alone, so its plan records no statement: one
+    printed there would be a stale statement of the figure the breath replaced."""
+    b = touch.breath
+    assert window.win_start < b.approach or window.runner.opening is None, (
+        f"window [{window.win_start}, {window.win_end}): a statement recorded at or after the breath's approach "
+        f"{b.approach}, where the window holds the breath alone -- fill 1 records only the statements starting before "
+        f"P (BR design S4.4)")
+    into = b.landing if b.arrival is None else b.arrival
+    marks = ([f"breath:{touch.runner_mode}"] if window.win_start < into and b.approach < window.win_end else []) + (
+        [f"breath:land {b.tier}"] if window.win_start <= b.landing < window.win_end else [])
+    return "".join(f" {mark}" for mark in marks)
 
 
 def _member(member: MemberRef, *, metre: tuple[int, int]) -> str:

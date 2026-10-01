@@ -9,7 +9,10 @@ entry, over develop spans):
 - every window holds today's figure (`spun_runner_geometry.today_notes`) at its own shift and opening; a state
   window's anchors are its rotation's in turn (`rotation`), a develop window records its first anchor alone
   (`first_anchor`), the rosalia marching on from it;
-- the seat is the window's trajectory seat moved by its bar's shift: a voice-led bar's `seat_midi` carries its shift.
+- the seat is the window's trajectory seat moved by its bar's shift: a voice-led bar's `seat_midi` carries its shift;
+- a PHRASE BREATH (stage BR; both pieces breathe) rides on exactly the windows it touches: today's figure
+  stops at its approach P, the statements recorded are those starting before P, and from P the window holds the
+  breath, landing and releasing together (the gesture's own anatomy is phrase_breath_runner_test's).
 Must-reject (synthetic): a runner-alone span of the parallel family is refused at plan.
 """
 import sys
@@ -65,13 +68,24 @@ def _opening(rw: RunnerWindow, window: PlannedWindow) -> int:
                          member=None)
 
 
+def _limit(rw: RunnerWindow, window: PlannedWindow) -> Fraction:
+    """Where today's figure stops in the window: its phrase breath's approach P, else the barline."""
+    return rw.bar_end if window.breath is None else window.breath.breath.approach
+
+
+def _starts(rw: RunnerWindow, window: PlannedWindow) -> list[Fraction]:
+    """The statements starting in the window before its limit -- the ones it records."""
+    return [s for s in rw.starts if s < _limit(rw, window)]
+
+
 @_PIECES
 def check_the_door_covers_every_runner_window_one_shift_per_bar(genre: str, seed: int) -> None:
-    """Every window `runner_windows` names is planned, and no other; a tail window holds no opening and no anchor,
-    every other window both; every window of one (part, bar) holds one shift."""
+    """Every window `runner_windows` names is planned, and no other; a window starting no statement before its limit
+    (a tail window, or one a breath reaches at or before its first statement) holds no opening and no anchor, every
+    other window both; every window of one (part, bar) holds one shift."""
     paired = _paired(_read(genre, seed))
-    assert paired and all((not rw.starts) == (w.runner.opening is None) == (w.runner.statements == ())
-                          for rw, w in paired), "a tail window, and only a tail window, starts no statement"
+    assert paired and all((not _starts(rw, w)) == (w.runner.opening is None) == (w.runner.statements == ())
+                          for rw, w in paired), "a window starting no statement before its limit records none"
     shifts: dict[tuple[int, int], set[int]] = {}
     for rw, w in paired:
         shifts.setdefault((rw.part, rw.bar), set()).add(w.runner.shift)
@@ -81,29 +95,51 @@ def check_the_door_covers_every_runner_window_one_shift_per_bar(genre: str, seed
 
 
 @_PIECES
-def check_every_window_holds_todays_figure(genre: str, seed: int) -> None:
-    """The door's notes are today's figure builder's at the window's shift and opening -- the snap, the weave and the
-    B3 refit tails included (Eb_5), the voice-led entries and the develop marches (G_4)."""
+def check_every_window_holds_todays_figure_up_to_its_limit(genre: str, seed: int) -> None:
+    """The door's notes are today's figure builder's at the window's shift and opening, its limit the barline or the
+    breath's approach P -- the snap, the weave and the B3 refit tails included (Eb_5), the voice-led entries and the
+    develop marches (G_4); a window starting at or after P holds none of it."""
     paired = _paired(_read(genre, seed))
     moved = [(rw.part, rw.bar, rw.w) for rw, w in paired
-             if w.notes != tuple(sorted(today_notes(rw, w.runner.shift, _opening(rw, w)), key=lambda n: n[0]))]
+             if [n for n in w.notes if n[0] < _limit(rw, w)] != ([] if rw.bounds[0] >= _limit(rw, w) else sorted(
+                 today_notes(rw, w.runner.shift, _opening(rw, w), _limit(rw, w)), key=lambda n: n[0]))]
     assert moved == []
 
 
 @_PIECES
+def check_a_breath_reaches_exactly_the_windows_it_touches_and_lands_in_them(genre: str, seed: int) -> None:
+    """Each of the plan's phrase breaths (both pieces breathe) rides on exactly its runner's windows overlapping
+    [P, barline); from P their notes are the breath's: in time order, nothing sounding in the release, the last ending
+    at it (the landing held unbroken -- `PlannedWindow`'s own invariant). MUST REJECT a breath note before P or past
+    the release."""
+    read = _read(genre, seed)
+    paired = _paired(read)
+    breaths = read.plan.breath_plan.breaths
+    assert breaths, "both pieces run past 30 s of motion before a suitable phrase end"
+    for b in breaths:
+        touched = [(rw, w) for rw, w in paired if w.breath is not None and w.breath.breath == b]
+        assert touched and {(rw.part, rw.bar, rw.w) for rw, _w in touched} == {
+            (rw.part, rw.bar, rw.w) for rw, _w in paired if touched[0][0].part == rw.part
+            and rw.bounds[1] > b.approach and rw.bounds[0] < b.barline}
+        gesture = [n for _rw, w in touched for n in w.notes if n[0] >= b.approach]
+        assert gesture and [n[0] for n in gesture] == sorted(n[0] for n in gesture)
+        assert gesture[-1][0] + gesture[-1][1] == b.release and all(o + d <= b.release for o, d, _m, _g in gesture)
+
+
+@_PIECES
 def check_a_state_window_records_its_rotation_a_develop_window_its_first_anchor(genre: str, seed: int) -> None:
-    """Each statement starting in a state window opens on the rotation's next anchor; a develop window records the
-    anchor its first statement opens on, alone."""
+    """Each statement starting in a state window before its limit opens on the rotation's next anchor; a develop
+    window records the anchor its first statement opens on, alone."""
     paired = _paired(_read(genre, seed))
     develop = [(rw, w) for rw, w in paired if rw.frame.spec.spun_develop and rw.starts]
     for rw, w in paired:
-        if not rw.starts:
+        if not _starts(rw, w):
             continue
         if rw.frame.spec.spun_develop:
             assert w.runner.statements == (first_anchor(rw, w.runner.shift, w.runner.opening),), (rw.bar, rw.w)
             continue
         rot = rotation(rw, w.runner.shift, w.runner.opening)
-        assert w.runner.statements == tuple(rot[s % len(rot)] for s in range(len(rw.starts))), (rw.bar, rw.w)
+        assert w.runner.statements == tuple(rot[s % len(rot)] for s in range(len(_starts(rw, w)))), (rw.bar, rw.w)
     if genre == "praeludium":
         assert develop, "G_4 holds develop windows"
 

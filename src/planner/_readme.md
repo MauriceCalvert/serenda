@@ -17,7 +17,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     builder (`realizer.spun_bar`) through `spun_runner_geometry.py` (a window's facts, its seat and kept rungs at
     the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each starting statement's
     anchor). Carrying the statement from bar to bar (LINE / CHORALE) is figure memory's stage M1c, designed and
-    not built (figure_memory.md S3.1-S3.3).
+    not built (figure_memory.md S3.1-S3.3). It builds the plan's PHRASE BREATHS at source (stage BR.1, below): in
+    each window a breath touches, today's figure stops at the approach P (`today_notes`' limit), the runner's part
+    of the breath follows, and the `RunnerPlan` records only the statements starting before P; the voice-led entry
+    prices no barline a breath frees (`spun_runner_entry.free_bars`, `figure_entry_plan.EntryBar.free`).
   - `spun_lines.py` — FILL 2, the principal (`plan_spun_lines`), called by `driver.compose` right after
     `attach_register_plan`, by the plan mirror's `lines` stage and by the figure-memory reporter: G, today's
     ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
@@ -39,10 +42,30 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     (`line_kernel_predicates.py`), the members and provenance (`line_kernel_members.py`, `line_kernel_cures.py`,
     `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
   - `echo_stamp.py` — the reported `echo` hand-off mark, by cell identity (S5), run where each model hands its
-    owner schedule to `PlanSpans`, after fill 1.
+    owner schedule to `PlanSpans`, after fill 1; a statement a breath cuts at P is not FULL.
 - The PHRASE BREATHS (stage BR of the N-voice parts lane; `docs/Tier5_Guides/breath_and_attention.md` §5), placed
-  before fill 1 by `stamp_spans` and the arch's `build_spans`, carried on `PlanSpans.breath_plan`. At BR.0 they are
-  planned, asserted and traced only; fill 1 and fill 2 build them at BR.1.
+  before fill 1 by `stamp_spans` and the arch's `build_spans`, carried on `PlanSpans.breath_plan`, and built at
+  source by fill 1 (the runner, below) and fill 2 (the principal).
+  - Fill 1's part (BR.1): `phrase_breath_runner.py` (per tier, the plain gesture, the residual landing at P,
+    `BreathTouch`) over `phrase_breath_approach.py` (the approach rhythm, the window's opening, the slowed walk,
+    the held root avoided), `phrase_breath_clausula.py` (built toward the landing; the no-repeat rule and the
+    encircling clausula), `phrase_breath_comma.py` (the hold; 2 -> 7 -> 1 into the tonic),
+    `phrase_breath_thinning.py` (the arrival and the settle onto the third) and `phrase_breath_seat.py` (the planned
+    seat's anchor, the identity lookup across two spans' keys); `phrase_breath_held.py` holds what the breath holds
+    (the hold continuing its own strike, fill 1's and fill 2's; the breath's fixed points held for L).
+  - Fill 2's part (BR.1): `phrase_breath_line.py` -- `BreathAdapter`, each adapter family (the peer, the held
+    support, the leaping bass) read through the breath's role table as its calling family (its onsets, onset
+    contexts, candidates and order kept to the role, G's breath veto, the window's fixed points held for L), and
+    `breathing`, the wrap `spun_lines._lines` applies to the families' table; the role table, its filters and veto
+    are executor-layer geometry in `realizer/` (`spun_breath*.py`), which the fixed families read in their own
+    window steps. `spun_line_span` hands each window the runner window's breath; `spun_lines._window` copies it.
+  - The gesture, ASSERTED after fill 2 (BR.1, the BR design's S7.2): `phrase_breath_assert.py` --
+    `assert_breathed` (the joint landing and release, the landings' members, no re-strike, the step in, motion over
+    P, no felt-beat approach note, no attributed approach dissonance, the carried principal's on-beat notes) --
+    over `phrase_breath_parts.py` (`BreathParts`: each breath's two parts as they SOUND, by each span's joint
+    spelling, and as the door holds them) and `phrase_breath_assert_seat.py` (the seat-recomputing must-rejects:
+    the runner's landing and hold at the planned seat's anchors, the opening rule, the shadow's own seat; the
+    comma's anatomy). Refuses (L030), never repairs.
   - `phrase_breath_ends.py` — the phrase ends the plan states: the device walk's interior closes, block seams at a
     key or runner change and owner-turn hand-overs; the arch's circle seams (read off the spin's progression at
     `STATIONS_SPIN[-1]`), spin end and head end.

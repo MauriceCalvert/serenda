@@ -33,8 +33,8 @@ def _spec(start: int, bars: int = 1, *, runner: int = 0, family: str = FIGURE_FA
 
 def _line(*, part: int = 1, family: str = FIGURE_FAMILY_GESTURE, layers: tuple[Layer, ...] = (),
           notes: dict | None = None) -> SpanLine:
-    return SpanLine(part=part, family=family, role="C", fixed=family == FIGURE_FAMILY_PARALLEL, notes=notes or {},
-                    bounds={}, layers=layers)
+    return SpanLine(part=part, family=family, role="C", texture=_spec(1, runner=1 - part, family=family).texture,
+                    fixed=family == FIGURE_FAMILY_PARALLEL, notes=notes or {}, bounds={}, layers=layers)
 
 
 def check_the_chain_breaks_at_a_pedal_a_tacet_span_and_a_gap() -> None:

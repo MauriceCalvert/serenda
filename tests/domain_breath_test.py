@@ -1,14 +1,27 @@
 """common.domain_breath: the phrase breath's event invariants (the BR design's S6), each with the fixture it must
 reject -- every one a valid hand-built site (tests/phrase_breath_fixtures.py) changed in ONE field, so the reject is
-the invariant's and nothing else's. E008: no past output.
+the invariant's and nothing else's -- and fill 1's resolution `BreathTouch` (BR.1): its mode, carrier, member and
+rhythms, and the joint landing a window holding it must sound (critique 2 build MAJOR 1). E008: no past output.
 """
+import re
 from dataclasses import fields, replace
 from fractions import Fraction
 
 import pytest
 
-from common.constants_breath import BREATH_TIER_COMMA, BREATH_TIER_PLAIN, BREATH_TIER_THINNING
-from common.domain_breath import BreathSite, PhraseBreath
+from common.constants_breath import (
+    BREATH_CARRIER_PRINCIPAL,
+    BREATH_CARRIER_RUNNER,
+    BREATH_MEMBER_ROOT,
+    BREATH_MEMBER_THIRD,
+    BREATH_MODE_APPROACH,
+    BREATH_MODE_HOLD,
+    BREATH_MODE_LANDS_AT_P,
+    BREATH_TIER_COMMA,
+    BREATH_TIER_PLAIN,
+    BREATH_TIER_THINNING,
+)
+from common.domain_breath import BreathSite, BreathTouch, PhraseBreath
 from common.domain_breath_plan import BreathPlan, PhraseEndVerdict
 from tests.phrase_breath_fixtures import a_site
 
@@ -106,3 +119,84 @@ def check_a_verdict_with_both_a_site_and_a_reason_is_refused() -> None:
     site = a_site()
     with pytest.raises(AssertionError, match="exactly one of a site"):
         PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=site, why="both", verdict="x")
+
+
+# ---- BreathTouch: fill 1's resolution (BR.1, the design's S4.3, S6) -------------------------------------------
+
+_QUAVERS: tuple[Fraction, ...] = (Fraction(1, 8),) * 4
+
+
+def _touch(tier: str = BREATH_TIER_PLAIN, **changes: object) -> BreathTouch:
+    """A valid touch of *tier*: the runner walking the approach onto the third (the tonic at a full comma)."""
+    site = a_site(landing=Fraction(16), tier=tier)
+    fields_ = {"breath": _breath(site, motion=site.seconds), "runner_mode": BREATH_MODE_APPROACH,
+               "carrier": BREATH_CARRIER_RUNNER,
+               "runner_member": BREATH_MEMBER_ROOT if tier == BREATH_TIER_COMMA else BREATH_MEMBER_THIRD,
+               "approach_rhythm": _QUAVERS, "continuation_rhythm": _QUAVERS if tier == BREATH_TIER_THINNING else None}
+    return BreathTouch(**(fields_ | changes))
+
+
+@pytest.mark.parametrize("tier", [BREATH_TIER_PLAIN, BREATH_TIER_COMMA, BREATH_TIER_THINNING])
+def check_a_touch_of_every_tier_is_valid_and_a_comma_may_hold(tier: str) -> None:
+    assert _touch(tier).carrier == BREATH_CARRIER_RUNNER
+    if tier != BREATH_TIER_PLAIN:
+        held = _touch(tier, runner_mode=BREATH_MODE_HOLD, carrier=BREATH_CARRIER_PRINCIPAL,
+                      runner_member=BREATH_MEMBER_ROOT)
+        assert held.carrier == BREATH_CARRIER_PRINCIPAL
+
+
+def check_the_residual_lands_at_p_on_a_plain_breath_its_principal_carrying() -> None:
+    assert _touch(runner_mode=BREATH_MODE_LANDS_AT_P, carrier=BREATH_CARRIER_PRINCIPAL).runner_mode == \
+        BREATH_MODE_LANDS_AT_P
+
+
+_TOUCH_REJECTS: list[tuple[str, dict[str, object], str, str]] = [
+    ("a walking runner that does not carry", {"carrier": BREATH_CARRIER_PRINCIPAL}, BREATH_TIER_PLAIN,
+     "carries the approach rhythm exactly when it walks"),
+    ("a holding runner that carries", {"runner_mode": BREATH_MODE_HOLD}, BREATH_TIER_COMMA,
+     "carries the approach rhythm exactly when it walks"),
+    ("a mode outside the set", {"runner_mode": "rests", "carrier": BREATH_CARRIER_PRINCIPAL}, BREATH_TIER_PLAIN,
+     "carries the approach rhythm exactly when it walks"),
+    ("a plain breath held", {"runner_mode": BREATH_MODE_HOLD, "carrier": BREATH_CARRIER_PRINCIPAL},
+     BREATH_TIER_PLAIN, "only a comma holds its dominant"),
+    ("a comma's runner landing at P", {"runner_mode": BREATH_MODE_LANDS_AT_P, "carrier": BREATH_CARRIER_PRINCIPAL},
+     BREATH_TIER_COMMA, "only a plain breath's residual lands at P"),
+    ("a landing on the fifth", {"runner_member": 4}, BREATH_TIER_PLAIN, "the root or the third"),
+    ("a full comma landing off the tonic", {"runner_member": BREATH_MEMBER_THIRD}, BREATH_TIER_COMMA,
+     "the tonic (the root) at a full comma"),
+    ("no approach rhythm", {"approach_rhythm": ()}, BREATH_TIER_PLAIN, "a positive approach rhythm"),
+    ("a continuation at a plain breath", {"continuation_rhythm": _QUAVERS}, BREATH_TIER_PLAIN,
+     "a continuation exactly at a thinning comma"),
+    ("no continuation at a thinning comma", {"continuation_rhythm": None}, BREATH_TIER_THINNING,
+     "a continuation exactly at a thinning comma"),
+]
+
+
+@pytest.mark.parametrize("changes, tier, message", [(c, t, m) for _, c, t, m in _TOUCH_REJECTS],
+                         ids=[i for i, _, _, _ in _TOUCH_REJECTS])
+def check_a_touch_rejects(changes: dict[str, object], tier: str, message: str) -> None:
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        _touch(tier, **changes)
+
+
+def check_the_joint_landing_sounds_at_the_landing_unbroken_to_the_release_and_no_further() -> None:
+    """The last note of a part's window holding the landing: attacked at the landing and ending at the release
+    lands; MUST REJECT one ending before the landing (silent there), before the release (broken) or after it (sounding
+    in the release), and one attacked before the landing by a part that is no held voice."""
+    touch = _touch()
+    b = touch.breath
+    assert touch.landed(onset=b.landing, end=b.release, held=False)
+    assert not touch.landed(onset=b.approach, end=b.landing, held=False)
+    assert not touch.landed(onset=b.landing, end=b.release - Fraction(1, 16), held=False)
+    assert not touch.landed(onset=b.landing, end=b.barline, held=False)
+    assert not touch.landed(onset=b.landing - Fraction(1, 8), end=b.release, held=False)
+    assert touch.landed(onset=b.landing - Fraction(1, 8), end=b.release, held=True), "a held voice's own strike"
+
+
+def check_the_thinning_bass_attacks_at_the_arrival_and_the_residual_runner_at_p() -> None:
+    thinning = _touch(BREATH_TIER_THINNING)
+    assert thinning.landed(onset=thinning.breath.arrival, end=thinning.breath.release, held=False)
+    residual = _touch(runner_mode=BREATH_MODE_LANDS_AT_P, carrier=BREATH_CARRIER_PRINCIPAL)
+    assert residual.landed(onset=residual.breath.approach, end=residual.breath.release, held=False)
+    assert not _touch().landed(onset=residual.breath.approach, end=residual.breath.release, held=False), (
+        "only the residual's runner attacks its landing at P")

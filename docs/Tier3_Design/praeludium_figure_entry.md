@@ -18,6 +18,15 @@ shifts `common.domain_figure_entry.FIGURE_ENTRY_SHIFTS`. The generalisation of t
 of the part (figure memory's LINE mode) is designed, NOT built: stage M1c (`figure_memory.md` S3.2; his answer
 2026-10-01, "Land without the carry").
 
+**Across a PHRASE BREATH (stage BR.1, 2026-10-01; the BR design's S4.4, critique 2 build m1)** the programme prices
+no barline the breath frees: every bar whose downbeat lies in the breath's (P, barline] -- the barline into a landing
+bar (its approach and landing no longer sound the raw figures the price reads) and the barline after the release --
+is a FREE entry, `EntryBar.free` (`planner.spun_runner_entry.free_bars`). A free bar's barline is an unpriced
+transition: no barline move, no fifth-after-fifth, no loop window across it, so its tie-breaks alone choose (the
+third, at the trajectory's octave). It is the register authority's entry-after-breath licence, "a resting hand
+repositions free" (`planner_authority_rejected.md` S8; `register_authority.md`). The next bar's own transition is
+priced as before, its loop window reaching back across the breath.
+
 ## 1 · What Bob hears, and the one mechanism under it
 
 Bob read ten praeludia blind on 2026-09-29 (five of master, five with a simulated bass) and named, first in every one,

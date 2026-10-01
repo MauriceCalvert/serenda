@@ -100,14 +100,18 @@ def first_anchor(rw: RunnerWindow, shift: int, member: int) -> int:
     return figure_position(midi=first[2], degree=first[3], pos_midi=f.pos_midi)
 
 
-def today_notes(rw: RunnerWindow, shift: int, opening: int) -> list[RawNote]:
-    """The window's sounding notes as today's figure builder makes them, opening on *opening* at the shifted seat;
-    the bar's EARLIER windows go to the builder with their trajectory seats, where a statement crossing into this one
-    began (the B3 refit)."""
+def today_notes(rw: RunnerWindow, shift: int, opening: int, limit: Fraction) -> list[RawNote]:
+    """The window's sounding notes as today's figure builder makes them, opening on *opening* at the shifted seat,
+    truncated at *limit* -- the barline, or a phrase breath's approach P (stage BR: the builder's own limit, the
+    tiling phase staying the barline's; never a trim of built output); the bar's EARLIER windows go to the builder
+    with their trajectory seats, where a statement crossing into this one began (the B3 refit)."""
     f, here = rw.frame, rw.windows[rw.w]
-    return bar_fig_notes(
+    notes = bar_fig_notes(
         spec=f.spec, cell=f.cell, fig_base=seat(rw, shift), up=f.up, down=f.down, fig_inst=f.fig_inst, bar=rw.bar,
-        bar_start=rw.bar_start, bar_end=rw.bar_end, metre=f.metre, pos_midi=f.pos_midi, opening_offset=opening,
+        bar_start=rw.bar_start, bar_end=limit, metre=f.metre, pos_midi=f.pos_midi, opening_offset=opening,
         figure_below=not f.texture.runner_above, slot=here.slot, window=None if rw.whole else rw.bounds,
         earlier=tuple((win, _trajectory_seat(frame=f, bar=rw.bar, window=win)) for win in rw.windows
                       if win.win_end <= here.win_start))
+    assert all(o + d <= limit for o, d, _m, _g in notes), (
+        f"bar {rw.bar} window {rw.w}: the figure builder left a note past its limit {limit}: {notes}")
+    return notes

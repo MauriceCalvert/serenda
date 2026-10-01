@@ -139,11 +139,21 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   (V -> I into a longer tonic window: the bass lands on the tonic at the arrival and holds, the
   upper part resolves and settles into its own landing a felt beat later, both then release
   together -- one arrival with a settle, not Bach's running-on figure), and the **plain** landing
-  and release on the phrase end's own chord. **Not** an **instrument breath**: `PresenceRest`'s
+  and release on the phrase end's own chord. Built at source by both fills (stage BR.1) and asserted after
+  fill 2 (`planner.phrase_breath_assert`). **Not** an **instrument breath**: `PresenceRest`'s
   cause `breath` (`nvoice_parts.md` §4.7) is ONE part's planned silence for a wind or voice part to
   breathe, its rest the whole event. **Neither** is the relief bar's "the figure breathes"
   (`realizer.spun_elaboration`): an augmented bar in which the runner keeps sounding, slower; no
   silence at all.
+- **Clausula · encircling clausula** (stage BR.1; `planner.phrase_breath_clausula`) — a phrase
+  breath's approach is built TOWARD its landing: its last note, the **clausula**, is a step from the
+  landing tone (the leading tone at a comma). Where the clausula would repeat the approach's previous
+  note, the two are merged into one held step only while that note stays under a felt beat; otherwise
+  the previous note takes the landing's OTHER step neighbour, so the line circles the landing tone
+  from both sides into it -- the **encircling clausula**, his exemplar's A4 F#4 -> G4 and F#5 D#5 -> E5.
+  At a comma the note before the leading tone is a step from it or the tonic's upper step a third
+  above it (2 -> 7 -> 1, `LEADING_TONE_APPROACH`). Not a cadence formula (`cadence_*`): the breath
+  stamps no harmony.
 
 ## 5 · Consort & Instrumentation  (was: ensemble & forces)  [canonical]
 

@@ -658,6 +658,26 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   and the two close names promoted to `common.constants_phrase_grammar` (L017).
 - **BR.1 -- the notes**: as the design's Build card (fill 1 builds the breath windows at source, fill 2 lands with
   them, `assert_breathed`, the breath report); D017's sentence; Bob (14 reads, the arch separable), Chaz, the renders.
+- **BR.1 as built** (2026-10-01, built in waves, each self-checked against `scratch/raw4/*__after.json` on the plan
+  mirror, `output/nvoice_parts/br/build1/`): fill 1 (`planner/phrase_breath_{seat,approach,clausula,comma,thinning,
+  runner,held}.py`, `BreathTouch` and `PlannedWindow.breath`, the free entry bars) and fill 2 (the role table
+  `realizer/spun_breath{,_segments,_filter,_veto}.py`, `planner/phrase_breath_line.py`, the fixed families' breath
+  reads) each EXACT on all 58 jobs; the gesture's assert `planner/phrase_breath_{assert,assert_seat,parts}.py`
+  (items 217-218: 80 breaths, 0 refused; every rule's must-reject verified by a killed mutant), called in
+  `spun_lines.plan_spun_lines` after the principal door's `assert_filled`; the report-mode measurement
+  `checker/breath_report{,_stops,_arrival}.py` with `tools/breath_census.py` (`docs/Tier4_Specs/breath_report.md`).
+  D017's sentence adopted by the session under his /goal (item 217). The gate (the mirror, Q1 with E010, the
+  `.note` diff against `prediction.json`, Bob, Chaz, the renders) is the card's, unchanged.
+  Where the simulation and the design text disagree the design text was built (none occurs in Q1; the mirror is
+  EXACT on all 58 jobs, both sides): a one-note plain upper approach not on its landing takes the clausula (the sim
+  leapt); a thinning continuation holding the resolution alone is refused; the sim's soft-recorded misses (an
+  off-key clausula, the residual across windows, an empty role filter, the shadow asked to carry or seated out of
+  compass) are L030 refusals; the comma's leading tone opening its window is reached from the part's seed (the sim
+  read the window only). A residual whose every cure a breath's held layer bars names `breath` (`Layer.breath`), the
+  report line reaches tree-mode traces too (`PipelineTracer.trace_report`), and the role / segment / last-onset kinds
+  and the shadow's seat octaves are `common.constants_breath`'s (38 statements against S9's 20, under the cap).
+  One design sentence is NOT built: the admitted leading tone is appended after the family's own order, not ranked
+  by the family's ranker (`spun_line_families` is at its M008 cap; it never occurs in Q1).
 
 ### M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter

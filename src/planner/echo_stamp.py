@@ -9,6 +9,10 @@ B3 refit tail is no statement of its own, but the continuation of one begun earl
 barline; a turn holds whole bars and no statement crosses a barline, so none is cut by the turn's end. A side with no
 full statement (a pedal phase: its figure is the VM's) leaves the turn unmarked.
 
+A PHRASE BREATH cuts the figure at its approach P (stage BR, the BR design's S4.4): a statement is FULL iff it starts
+on the tiling before P and ends by `min(barline, P)`, the statements the breath window's `RunnerPlan` records; a turn
+whose outgoing last full statement a breath cuts reads its last full one before it.
+
 The statements are read from the line-plan door's RUNNER windows (fill 1, `planner.spun_runner_plan`); a preset whose
 `handoffs.palette` names no `echo` gets no mark. Run where each model hands its owner schedule to `PlanSpans`, after
 fill 1 (device schedule: after `apply_gather`; the arch: before its turn lines are traced).
@@ -57,11 +61,14 @@ def _full_statements(*, figurations: list[FigurationSpec], bar_length: Fraction)
         for bar in range(fg.start_bar, fg.start_bar + fg.bars):
             cell = bar_rhythm_cell(cell=fg.spun_cell, bar=bar, relief_bars=fg.relief_bars) if fg.elaborate else fg.spun_cell
             span = sum(cell.durations, Fraction(0))
-            starts = [(bar - 1) * bar_length + j * span for j in range(math.ceil(bar_length / span))]
             windows = [w for (b, _w), w in sorted(fg.gait_variant.line_plan[runner].items()) if b == bar]
+            limit = min([bar * bar_length] + [w.breath.breath.approach for w in windows if w.breath is not None])
+            starts = [t for t in ((bar - 1) * bar_length + j * span for j in range(math.ceil(bar_length / span)))
+                      if t < limit]
             assert windows and all(w.runner is not None and (w.runner.opening is None) == (not any(
                 w.win_start <= t < w.win_end for t in starts)) for w in windows), (
-                f"bar {bar}: the door's runner windows of v{runner} disagree with the cell's tiling (S3.5)")
+                f"bar {bar}: the door's runner windows of v{runner} disagree with the cell's tiling before "
+                f"{limit} (S3.5; a breath's window records only the statements starting before its approach)")
             out.extend((runner, bar, t, fg.spun_cell.intervals, cell.durations) for w in windows for t in starts
-                       if w.win_start <= t < w.win_end and t + span <= bar * bar_length)
+                       if w.win_start <= t < w.win_end and t + span <= limit)
     return out

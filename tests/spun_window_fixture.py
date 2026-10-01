@@ -15,6 +15,7 @@ from typing import Any
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT
 from common.domain import HarmonicGrid, Note, RootPin
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import RawNote
 from common.testing.dto_builders import a_slot
 from planner.line_kernel import greedy_line
@@ -38,6 +39,7 @@ def a_spun_window(
     raised_pcs: frozenset[int] = frozenset(), quality_pcs: frozenset[int] = frozenset(),
     chord_pcs: frozenset[int] = frozenset(), root_pin: RootPin | None = None, peer: PeerWindow | None = None,
     prev_runner: tuple[Note, ...] = (), prev_second: tuple[Note, ...] = (), key: tuple[int, int] = (1, 0),
+    breath: BreathTouch | None = None,
 ) -> SpunWindow:
     """A window of C major by default: the runner part 0 over the second voice part 1. *clear_midi* defaults to the
     runner notes' extreme on the second voice's side (0 for a window with no runner notes)."""
@@ -50,7 +52,7 @@ def a_spun_window(
         seat=WindowSeat(base_pos=base_pos, compass=compass,
                         pos_midi=pos_midi if pos_midi is not None else key_pos_midi("C"), lane=lane),
         chord=WindowChord(raised_pcs=raised_pcs, quality_pcs=quality_pcs, chord_pcs=chord_pcs, root_pin=root_pin),
-        peer=peer, prev_runner=prev_runner, prev_second=prev_second)
+        peer=peer, prev_runner=prev_runner, prev_second=prev_second, breath=breath)
 
 
 def an_onset(

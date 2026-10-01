@@ -8,13 +8,26 @@ Pinned here, each line exactly as the formatter states it:
   members (with the protection that blocked the cure), in the checker's own pitch names; a greedy window states
   nothing;
 - the order: window by window in (bar, window) order, the runner's window before the principal's whatever the parts'
-  indices (a bass-led span runs its figure on the higher index).
+  indices (a bass-led span runs its figure on the higher index);
+- a phrase breath's marks (stage BR): `breath:<mode>` on the runner window holding its approach, `breath:land <tier>`
+  on the one holding its landing, both on one window where it holds both -- must reject a stale statement printed
+  in a window starting after the breath's approach P.
 """
 from fractions import Fraction
 
+import pytest
+
+from common.constants_breath import (
+    BREATH_CARRIER_PRINCIPAL,
+    BREATH_CARRIER_RUNNER,
+    BREATH_MODE_APPROACH,
+    BREATH_MODE_HOLD,
+)
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER, SEAT_ROLE_COMPANION, SEAT_ROLE_RUNNER
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import Departure, LinePlan, MemberRef, PlannedWindow, Residual, RunnerPlan
 from realizer.spun_plan_trace import plan_lines
+from tests import breath_runner_fixture as fx
 
 _DOT: str = " " + chr(0x00B7) + " "
 _METRE: tuple[int, int] = (4, 4)
@@ -36,6 +49,7 @@ def _principal(bar: int, line: LinePlan) -> PlannedWindow:
 
 _ROTATED = RunnerPlan(seat_midi=72, shift=0, opening=2, statements=(9, 11))
 _TAIL = RunnerPlan(seat_midi=72, shift=-1, opening=None, statements=())
+_TAIL0 = RunnerPlan(seat_midi=48, shift=0, opening=None, statements=())
 _ENTERED = RunnerPlan(seat_midi=72, shift=1, opening=4, statements=(18,))
 _DEPARTING = LinePlan(family="spun_dialogue", solver="planned", residuals=(), departures=(
     Departure(onset=Fraction(1, 2), reference_midi=50, planned_midi=52, cures=(_CURED, _LEFT)),))
@@ -62,6 +76,48 @@ def check_a_voice_led_entry_states_its_member_and_shift_and_a_greedy_window_stat
     alone reads the same); its greedy principal adds no line."""
     windows = {0: {(3, 0): _runner(3, _ENTERED)}, 1: {(3, 0): _principal(3, _GREEDY)}}
     assert plan_lines(windows=windows, metre=_METRE) == ("plan b3 w0 fifth+1 s1 18",)
+
+
+def _touch(kind: str, mode: str, *, span: Fraction = Fraction(1, 2)) -> BreathTouch:
+    """Bar 2's breath of tests/breath_runner_fixture.py, the runner in *mode*."""
+    return BreathTouch(breath=fx.breath(kind=kind, span_wholes=span), runner_mode=mode,
+                       carrier=BREATH_CARRIER_RUNNER if mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL,
+                       runner_member=0 if kind == fx.COMMA or mode == BREATH_MODE_HOLD else 2,
+                       approach_rhythm=(Fraction(1, 8),), continuation_rhythm=None)
+
+
+def _breathing(start: Fraction, end: Fraction, notes: tuple, plan: RunnerPlan, touch: BreathTouch) -> PlannedWindow:
+    return PlannedWindow(klass=SEAT_CLASS_RUNNER, role=SEAT_ROLE_RUNNER, win_start=start, win_end=end, notes=notes,
+                         runner=plan, line=None, breath=touch)
+
+
+def check_a_breath_marks_the_window_holding_its_approach_and_the_one_holding_its_landing() -> None:
+    """The comma over a lower runner: it holds the dominant through bar 2's first window and lands in its second, both
+    windows starting at or after P and so recording no statement; the plain landing at beat 4 of a whole-bar window
+    marks both on its one window, which records the two statements starting before P."""
+    comma = _touch(fx.COMMA, BREATH_MODE_HOLD)
+    windows = {1: {(2, 0): _breathing(Fraction(1), Fraction(3, 2), ((Fraction(1), Fraction(1, 2), 43, 5),), _TAIL0,
+                                      comma),
+                   (2, 1): _breathing(Fraction(3, 2), Fraction(2), ((Fraction(3, 2), Fraction(3, 8), 48, 1),), _TAIL0,
+                                      comma)}}
+    assert plan_lines(windows=windows, metre=_METRE) == (
+        "plan b2 w0 tail+0 breath:hold", "plan b2 w1 tail+0 breath:land comma")
+    plain = _touch(fx.PLAIN, BREATH_MODE_APPROACH, span=Fraction(1, 4))
+    notes = ((Fraction(1), Fraction(1, 4), 72, 1), (Fraction(5, 4), Fraction(1, 4), 74, 2),
+             (Fraction(3, 2), Fraction(1, 8), 77, 4), (Fraction(13, 8), Fraction(1, 8), 77, 4),
+             (Fraction(7, 4), Fraction(3, 16), 76, 3))
+    plain_windows = {0: {(2, 0): _breathing(Fraction(1), Fraction(2), notes, _ROTATED, plain)}}
+    assert plan_lines(windows=plain_windows, metre=_METRE) == (
+        f"plan b2 w0 third+0 s1 9{_DOT}s2 11 breath:approach breath:land plain",)
+
+
+def check_a_stale_statement_printed_after_p_is_refused() -> None:
+    """Must-reject: the landing window starts after P, where the breath replaced the figure; a statement recorded
+    there would print a figure that no longer sounds."""
+    stale = {1: {(2, 1): _breathing(Fraction(3, 2), Fraction(2), ((Fraction(3, 2), Fraction(3, 8), 48, 1),), _ROTATED,
+                                    _touch(fx.COMMA, BREATH_MODE_HOLD))}}
+    with pytest.raises(AssertionError, match="a statement recorded at or after the breath's approach"):
+        plan_lines(windows=stale, metre=_METRE)
 
 
 def check_a_departure_curing_no_member_says_so_and_no_window_states_no_line() -> None:

@@ -12,6 +12,10 @@ docs/Tier3_Design/figure_memory.md S3.5 "Fill 2", S4.1-S4.3).
 - The driver plans the lines right after the register plan, nothing but comments between.
 - MUST-REJECT (#0381, P7): a spun span with no root-pin rule, or no cell, is refused; and a plan whose spans carry
   no fill-1 door is refused as a planner-order defect.
+- The phrase breath (stage BR.1): every principal window carries fill 1's breath at its key; the window writer
+  continues a comma's lower hold over its own same-pitch note into P (must reject the re-strike), leaves an upper
+  principal's and a plain breath's notes as G planned them, and refuses a principal that does not land jointly --
+  silent at the landing, broken before the release, sounding into it.
 """
 import dataclasses
 from dataclasses import replace
@@ -22,9 +26,11 @@ import pytest
 
 from brief.brief_resolver import resolve
 from common.constants import ROOT_PIN_WINDOW_EVERY
+from common.constants_breath import BREATH_MODE_APPROACH
 from common.constants_figuration import (FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_PARALLEL, FIGURE_FAMILY_PEDAL,
                                          FIGURE_FAMILY_SUSPENSION, SPUN_FIGURE_FAMILIES)
 from common.domain import FigurationSpec, FormalPlan, GestureCell, RootPinRule
+from common.domain_line_plan import PlannedWindow
 from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_grid, a_plan, a_slot, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
@@ -34,9 +40,10 @@ from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
 from planner import formal_planner
 from planner.register_driver_step import attach_register_plan
-from planner.spun_line_span import span_seeds
-from planner.spun_lines import plan_spun_lines
+from planner.spun_line_span import SpanLine, span_seeds
+from planner.spun_lines import _window, plan_spun_lines
 from register.span_frame import texture_of
+from tests.breath_window_fixture import COMMA, HOLDS, PLAIN, a_touch
 from tracer import NullTracer
 
 _CELL: GestureCell = GestureCell(intervals=(1, 1), durations=(Fraction(1, 16),) * 3)
@@ -174,3 +181,59 @@ def check_the_door_note_is_natural(prelude_8: tuple) -> None:
     _plan, planned, _scoring, _brief = prelude_8
     door = planned.figurations[0].gait_variant.line_plan
     assert all(type(m) is int for windows in door.values() for w in windows.values() for _o, _d, m, _g in w.notes)
+
+
+# ---- the phrase breath (stage BR.1) -------------------------------------------------------------------------------
+
+def check_every_principal_window_carries_the_runners_breath_at_its_key(prelude_8: tuple) -> None:
+    """Fill 2 copies fill 1's `BreathTouch` onto the principal's window at the same key, so both parts of every
+    window a breath touches carry the one fact (and the principal's landing window lands jointly, asserted by
+    `PlannedWindow`)."""
+    _plan, planned, _scoring, _brief = prelude_8
+    door = planned.figurations[0].gait_variant.line_plan
+    by_key: dict[tuple[int, int], list] = {}
+    for windows in door.values():
+        for key, w in windows.items():
+            by_key.setdefault(key, []).append(w.breath)
+    touched = {key: touches for key, touches in by_key.items() if any(t is not None for t in touches)}
+    assert touched, "the plan breathes nowhere, so the copy is unexercised: pick a plan that breathes"
+    assert all(len(touches) == 2 and touches[0] is touches[1] for touches in touched.values())
+
+
+_BREATH_LINE = SpanLine(part=1, family=FIGURE_FAMILY_GESTURE, role="H", texture=_spun(1).texture, fixed=False,
+                        notes={}, bounds={(2, 0): (Fraction(3, 4), Fraction(3, 2)), (2, 1): (Fraction(3, 2),
+                                                                                             Fraction(2))}, layers=())
+_HOLD: tuple[tuple[Fraction, Fraction, int, int], ...] = (
+    (Fraction(3, 4), Fraction(1, 8), 50, 2), (Fraction(7, 8), Fraction(1, 8), 43, 5), (Fraction(1), Fraction(1, 2), 43, 5))
+
+
+def _written(*, line: SpanLine, key: tuple[int, int], notes: tuple, kind: str = COMMA,
+             mode: str = BREATH_MODE_APPROACH) -> PlannedWindow:
+    return _window(line=line, key=key, notes=notes, departures=(), residuals=(), breath=a_touch(kind=kind, mode=mode))
+
+
+def check_the_window_writer_copies_the_breath_and_continues_a_commas_lower_hold() -> None:
+    """The lower principal's G2 sounding into P = 1, then its hold G2 struck at P: one G2 from 7/8 (critique 2 music
+    m1). Must reject the re-strike: an upper principal, or a plain breath, is written as G planned it."""
+    held = _written(line=_BREATH_LINE, key=(2, 0), notes=_HOLD)
+    assert held.breath is not None and held.notes == (_HOLD[0], (Fraction(7, 8), Fraction(5, 8), 43, 5))
+    upper = replace(_BREATH_LINE, texture=_spun(1, runner=1).texture)
+    assert _written(line=upper, key=(2, 0), notes=_HOLD, mode=HOLDS).notes == _HOLD
+    assert _written(line=_BREATH_LINE, key=(2, 0), notes=_HOLD, kind=PLAIN).notes == _HOLD
+
+
+_LANDING = "does not sound there unbroken to the release"
+_LANDS = [
+    ("silent at the landing", ((Fraction(13, 8), Fraction(1, 4), 48, 1),)),
+    ("broken before the release", ((Fraction(3, 2), Fraction(1, 4), 48, 1),)),
+    ("sounding in the release", ((Fraction(3, 2), Fraction(1, 2), 48, 1),)),
+]
+
+
+@pytest.mark.parametrize("notes", [n for _, n in _LANDS], ids=[i for i, _ in _LANDS])
+def check_the_window_writer_refuses_a_principal_that_does_not_land_jointly(notes: tuple) -> None:
+    """The window holding the comma's landing (3/2, released at 15/8) must land there; must reject a principal that
+    is silent at the landing, breaks before the release or sounds into it."""
+    assert _written(line=_BREATH_LINE, key=(2, 1), notes=((Fraction(3, 2), Fraction(3, 8), 48, 1),))
+    with pytest.raises(AssertionError, match=_LANDING):
+        _written(line=_BREATH_LINE, key=(2, 1), notes=notes)

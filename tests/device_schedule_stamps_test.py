@@ -15,8 +15,9 @@ spans, consumes no stream, is what `stamp_spans` returns, and shifts each bar on
 trajectory stamp returns beside its spans (`BarSeat`, C5) -- never a re-run of it. Each input is a DATAFLOW fact the order cannot
 show: the spans handed to a stamp must be the ones the stamp before it produced, not the function's own argument
 or a later rebinding, and the seats fill 1 reads must be the trajectory stamp's own. The PHRASE BREATHS (stage BR)
-are planned between the texture and fill 1, off the texture's spans (their phrase ends read its owner turns), and
-their plan leaves the function beside fill 1's spans. Read structurally (AST), so
+are planned between the texture and fill 1, off the texture's spans (their phrase ends read its owner turns), fill 1
+builds that plan's breaths (stage BR.1), and the plan leaves the function beside fill 1's spans. Read structurally
+(AST), so
 each probe can be shown a wrong body and must REJECT it (E007).
 """
 import ast
@@ -36,6 +37,7 @@ _PEER: str = "stamp_peer_grammar"
 _REGISTER: str = "stamp_figure_register"
 _SPANS_INPUT: str = "figurations"
 _SEATS_INPUT: str = "seats"
+_BREATHS_INPUT: str = "breaths"
 # The trajectory stamp returns (spans, seats): fill 1's seats are its SECOND result.
 _SEATS_INDEX: int = 1
 # content_rng's consumers, in order: build_spans hands it to the body planner then the stamps; the body planner's
@@ -51,7 +53,8 @@ _RELIEF: str = "    spans = stamp_relief_bars(spans=spans, rng=content_rng)\n"
 _PEERED: str = "    spans = stamp_peer_grammar(spans=spans, handover=handover)\n"
 _TEXTURED: str = "    spans = plan_texture(figurations=spans, owners=owners, scoring=scoring)\n"
 _BREATHED: str = "    breaths = plan_breaths(ends=device_phrase_ends(figurations=spans), figurations=spans)\n"
-_FILLED: str = _BREATHED + "    return plan_spun_runners(figurations=spans, seats=seats), breaths\n"
+_FILLED: str = _BREATHED + ("    return plan_spun_runners(figurations=spans, seats=seats, breaths=breaths.breaths), "
+                             "breaths\n")
 _RIGHT: str = _HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED + _FILLED
 
 
@@ -148,6 +151,17 @@ def _input_writer(source: str, reader: str) -> str:
     return _writer(source, reader, _SPANS_INPUT)[0]
 
 
+def _breaths_writer(source: str) -> str:
+    """The call whose plan fill 1 is handed the breaths of (`breaths=<plan>.breaths`, stage BR.1): the LAST top-level
+    binding of that plan's Name before fill 1's statement -- or "" when fill 1 is handed no plan's breaths."""
+    index, handed = _handed(source, _LAST, _BREATHS_INPUT)
+    if not (isinstance(handed, ast.Attribute) and handed.attr == _BREATHS_INPUT and isinstance(handed.value, ast.Name)):
+        return ""
+    bound = [st.value for st in _function(source, "stamp_spans").body[:index]
+             if any(name == handed.value.id for name, _pos in _bindings(st))]
+    return _call_name(bound[-1]) if bound and isinstance(bound[-1], ast.Call) else ""
+
+
 def _rng_consumers(source: str, function: str) -> list[str]:
     """The calls inside *function* handed `content_rng`, in source order."""
     calls = [n for n in ast.walk(_function(source, function)) if isinstance(n, ast.Call)]
@@ -185,6 +199,21 @@ def check_the_breath_plan_leaves_beside_fill_1s_spans() -> None:
     assert _returned_breaths(inspect.getsource(device_schedule_stamps)) == _BREATHS
 
 
+def check_fill_1_builds_the_breaths_the_breath_plan_planned() -> None:
+    """Stage BR.1: fill 1 builds at source the breaths `plan_breaths` placed, never another set."""
+    assert _breaths_writer(inspect.getsource(device_schedule_stamps)) == _BREATHS
+
+
+def check_the_breaths_probe_rejects_fill_1_handed_no_breaths() -> None:
+    """Must-reject: fill 1 handed an empty set, or the spans, while the plan is still returned: the order, return and
+    span probes pass it, so only the breaths' probe can catch it."""
+    for handed in ("()", "spans"):
+        wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED + _TEXTURED + _BREATHED
+                 + f"    return plan_spun_runners(figurations=spans, seats=seats, breaths={handed}), breaths\n")
+        assert _stamp_order(wrong) == list(_ORDER) and _returned_breaths(wrong) == _BREATHS
+        assert _breaths_writer(wrong) == ""
+
+
 def check_fill_1_reads_the_register_decision_the_trajectory_stamp_returned() -> None:
     """C5: fill 1 seats each bar on the `BarSeat` the trajectory stamp made and returned beside its spans."""
     assert _writer(inspect.getsource(device_schedule_stamps), _LAST, _SEATS_INPUT) == (_REGISTER, _SEATS_INDEX)
@@ -206,6 +235,7 @@ def check_every_probe_accepts_the_right_body() -> None:
     assert _writer(_RIGHT, _LAST, _SEATS_INPUT) == (_REGISTER, _SEATS_INDEX)
     assert _rng_consumers(_RIGHT, "stamp_spans") == _STAMP_CONSUMERS
     assert _input_writer(_RIGHT, _BREATHS) == _TEXTURE and _returned_breaths(_RIGHT) == _BREATHS
+    assert _breaths_writer(_RIGHT) == _BREATHS
 
 
 def check_the_order_probe_rejects_the_breaths_before_the_texture() -> None:

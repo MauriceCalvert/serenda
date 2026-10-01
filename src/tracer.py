@@ -59,6 +59,8 @@ class Tracer(typing.Protocol):
 
     def trace_register(self, lines: list[str]) -> None: ...
 
+    def trace_report(self, line: str) -> None: ...
+
 
 _tracer: PipelineTracer | None = None
 
@@ -110,6 +112,9 @@ class NullTracer:
         return None
 
     def trace_register(self, lines: list[str]) -> None:
+        return None
+
+    def trace_report(self, line: str) -> None:
         return None
 
 

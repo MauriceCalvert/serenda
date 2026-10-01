@@ -4,9 +4,10 @@ Split out of ``driver`` (M008 size): the ordered stages ``compose`` runs between
 resolving the brief and writing outputs -- tracer start (scoring resolution is
 ``driver_resolve``'s), the subject draw (named in the trace), the stamps' sound
 (``stamp_notes``), each episode's seam inputs (``episode_seam_inputs``), the episode
-EMITTER (the episodes are realised at plan time, M3a), and the fault/score gate. Each
-stage is a verbatim lift of the corresponding ``compose`` block; the caller keeps the exact
-stage order and evaluation. ``driver`` imports these; they are internal (not re-exported).
+EMITTER (the episodes are realised at plan time, M3a), and the fault/score gate with the
+breath report beside it (report mode, never gating). Each stage is a verbatim lift of the
+corresponding ``compose`` block; the caller keeps the exact stage order and evaluation.
+``driver`` imports these; they are internal (not re-exported).
 """
 import logging
 from dataclasses import dataclass
@@ -40,6 +41,7 @@ from subject_provenance import describe_subject
 from tracer import Tracer, reset_tracer, set_trace_enabled
 from pathlib import Path
 
+from driver_breath import runner_by_bar, trace_breath_report
 from driver_spans import (
     first_vertical_within,
     last_vertical_before,
@@ -267,7 +269,9 @@ def _gate_and_score(
     evaluation scorer (ruling 7: dashboard, not gate). Hard range = each voice
     clamped to the compass of the physical instrument it rides (#0074); the
     voice-crossing check is scoped on the same body topology (#0103). The scorer's
-    hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace.
+    hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace. Beside the
+    gate the breath report (`checker.breath_report`) measures the stretches of unbroken
+    motion at the brief's tempo and traces one line; it never gates.
 
     ``woven`` marks the weave-realised surface (weave_realizer_wiring). It reads the grid's KEY
     JOURNEY -- each block is a real transposition to the key the grid sounds at its onset, so the
@@ -289,6 +293,8 @@ def _gate_and_score(
     # The PAIR INPUT (nvoice_parts.md S8.2): the scoring's FORMATION -- every pair of parts on one body (#0103),
     # upper first by the body's order; each part named by its label; every part bounded by its compass above.
     pairs: PairScope = formation_scope(scoring.formation)
+    # The PLANNED runner per bar (S1.0 C18, RQ5): the repetition warning and the breath report read it.
+    runners: dict[int, int] | None = runner_by_bar(plan=plan, brief=brief)
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
@@ -316,15 +322,14 @@ def _gate_and_score(
         # next entry the chordal THIRD is omissible (root + quality stay essential), a
         # 2-voice directed line implying rather than stating its harmony (corpus-measured).
         free_tail_spans=free_tail_spans,
-        # The PLANNED runner per bar (S1.0 C18, RQ5): the repetition warning reads the voice the
-        # texture seats as runner, not the piece's highest voice. Keyed on the brief's texture preset,
-        # never on "has figurations" -- the canon Forms carry figurations and no texture.
-        runner_by_bar=_runner_by_bar(plan=plan, brief=brief),
+        runner_by_bar=runners,
     )
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre, names=names,
     ))
+    # The BREATH REPORT (BR design S7.3): beside the gate, never gating -- one .trace line (driver_breath).
+    trace_breath_report(tracer=tracer, notes=all_notes, brief=brief, plan=plan, runners=runners)
     # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
     # for EVERY genre -- unlike checker.device_attest, which runs at PUBLISH only and only for a
     # genre declaring a device schedule (the duetto, and the invention since 2026-09-22), so a
@@ -348,16 +353,4 @@ def _gate_and_score(
     )
     tracer.trace_scores(scores=scores.as_dict())
     return faults, scores
-
-
-def _runner_by_bar(*, plan: FormalPlan, brief: ResolvedBrief) -> dict[int, int] | None:
-    """Bar -> the runner each span's planned texture seats (S1.0 C18); None for a genre with no texture
-    preset. A spun-path Form stamps every span (planner.texture_plan), so a span without one is refused."""
-    if not brief.texture:
-        return None
-    assert all(fg.texture is not None for fg in plan.figurations), (
-        f"{brief.genre} names texture {brief.texture!r}, but the spans at bars "
-        f"{[fg.start_bar for fg in plan.figurations if fg.texture is None]} carry no planned texture: "
-        f"planner.texture_plan stamps every span of a spun-path Form")
-    return {bar: fg.texture.runner for fg in plan.figurations for bar in range(fg.start_bar, fg.start_bar + fg.bars)}
 

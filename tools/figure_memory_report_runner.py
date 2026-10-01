@@ -9,7 +9,8 @@ builds them):
             (a hand-off barline is no barline move), counted <= 2 st and >= 8 st by M1.0 F1's own `STEP` and `klass`;
   monotone  the within-bar opening runs (the sawtooth, A-M12): bars whose statements number two or more, and those
             whose three or more statement openings (each statement's first planned note) strictly rise or fall.
-The door's runner windows must be exactly the geometry's: one set of windows, read twice.
+The door's runner windows must be exactly the geometry's: one set of windows, read twice. A window a phrase breath
+touches keeps only the statements starting before its approach P (stage BR), the ones fill 1 builds and records.
 
 M1 landed without the carry (his answer 2026-10-01): fill 1 plans today's figure, so the carry's candidate nodes -- and
 the free-anchor share read off them -- are figure memory's, a later stage's.
@@ -17,7 +18,7 @@ the free-anchor share read off them -- are figure memory's, a later stage's.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from common.domain_line_plan import PlannedWindow
 from figure_memory_f1_pairs import STEP, klass
@@ -42,7 +43,18 @@ def runner_context(ctx: PlanContext) -> RunnerContext:
     mine = {p: [(rw.bar, rw.w) for rw in rws] for p, rws in parts.items()}
     assert not door or {p: k for p, k in door.items() if k} == mine, (
         f"the door's runner windows {door} are not the runner geometry's {mine}: two readings of one plan disagree")
-    return RunnerContext(parts=parts)
+    if not door:
+        return RunnerContext(parts=parts)
+    return RunnerContext(parts={p: [_before_breath(rw, ctx.door[p][(rw.bar, rw.w)]) for rw in rws]
+                                for p, rws in parts.items()})
+
+
+def _before_breath(rw: RunnerWindow, window: PlannedWindow) -> RunnerWindow:
+    """*rw* with only the statements starting before a phrase breath's approach P, where one touches the window: fill 1
+    builds the breath from P on and records only those (`planner.spun_runner_plan`, the BR design's S4.4)."""
+    if window.breath is None:
+        return rw
+    return replace(rw, starts=tuple(t for t in rw.starts if t < window.breath.breath.approach))
 
 
 def _windows(ctx: PlanContext, part: int) -> list[tuple[tuple[int, int], PlannedWindow]]:

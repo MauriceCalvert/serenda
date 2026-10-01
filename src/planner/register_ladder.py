@@ -6,8 +6,10 @@ Runs when validate_register_plan reports violations on the SCRIPTED chain -- the
 chain reports and never refuses). ONE rung list: every rung is a change to the DP's INPUT followed by a
 FULL RE-SOLVE of the chain (the ladder never edits a placement chain in place -- local plan-repair would
 be the S1 disease reborn at plan time). Rungs, in order: 1 re-place the span (drop the extreme candidate),
-2 insert a breath (the seam becomes an entry event, relaxing its reach bound; a voiceless tacet node has no
-seat to breathe at and gets none, S1.4 B3), 3 re-schedule/drop the exchange, 4 shorten/re-step the walk
+2 relax each seam as an ENTRY (`_rung_breath`: the seam becomes an `entry` event whose carriage is named
+`breath`, so the entering part takes the looser entry reach bound; it writes no rest and moves no note -- a
+register-plan relaxation, never the phrase breath of stage BR, vocabulary.md; a voiceless tacet node has no
+seat to relax and gets none, S1.4 B3), 3 re-schedule/drop the exchange, 4 shorten/re-step the walk
 (narrow the candidate set). The ladder's spans are built ONCE by `build_dp_spans`, the first solve's span
 builder, and each rung transforms the previous rung's spans only by trimming candidates or adding/dropping
 events -- never a voice -- so a T walk stays a tacet node and every re-solve keeps the texture's presence by
@@ -50,8 +52,9 @@ def _rung_replace(*, spans, events, bar_length):
     return tuple(_trim(s, drop_high=True, drop_low=False) for s in spans), events
 
 
-def _rung_breath(*, spans, events, bar_length):     # each span boundary: the ENTERING part breathes (A23)
+def _rung_breath(*, spans, events, bar_length):     # each span boundary becomes an ENTRY for its entering part (A23)
     # The entering part is the span's own (a walk span seats one); a voiceless tacet node (S1.4 B3) has none to relax.
+    # The `breath` carriage names the relaxed reach bound, not a written rest: no note moves (not the phrase breath).
     breaths = tuple(RegisterEvent(kind="entry", onset=(s.bars[0] - 1) * bar_length,
                                   carriage={s.voices[0]: ("breath", "breath")})
                     for s in spans[1:] if s.voices)

@@ -68,7 +68,9 @@ class Layer:
     choice's index in the family's order under it. `midi` is G's NATURAL pitch; `sounds` is the pitch G's
     note SOUNDS in its span's joint spelling, which L's view reads (A.0 R33), and `spelling` what that speller can
     re-spell around the onset, which L's departures must leave alone (`Spelling`, A.0 R33b) -- both None until the
-    caller spells G's surface, and L refuses a layer it cannot hear (`line_kernel_segment.prepare`)."""
+    caller spells G's surface, and L refuses a layer it cannot hear (`line_kernel_segment.prepare`). `breath` marks a
+    layer held because it is a phrase breath's fixed point (`planner.phrase_breath_held.held_layers`, stage BR), so a
+    residual it bars is named `breath`, not `fixed` (`line_kernel_cures.blocked_by`)."""
     adapter: LineAdapter | None
     window: Any
     onset: Any
@@ -81,6 +83,7 @@ class Layer:
     rank: int
     resets: bool
     held: bool
+    breath: bool = False
 
 
 def where(place: Place) -> str:

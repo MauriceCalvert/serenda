@@ -12,7 +12,8 @@ executor-layer note geometry: the planner calls it (A009's allowed direction), i
   (`register.support_seat.planned_support_seat`), against the window's PLANNED figure root.
 - ``window_lane``: the second voice's planned lane in the window, off the lane door (S1.0 C14).
 - ``window_chord``: the window's harmony as the second voice reads it, its root pin resolved (#0381).
-- ``second_window``: the ``SpunWindow`` built from those, with the two seam tails.
+- ``second_window``: the ``SpunWindow`` built from those, with the two seam tails and the phrase breath touching the
+  window (stage BR.1: fill 1's `BreathTouch`, which the caller reads off the runner's window).
 
 Determinism (A005): integer arithmetic over the drawn cell, the grid and the plan.
 """
@@ -20,6 +21,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument, Note, RootPinRule, Scoring
+from common.domain_breath import BreathTouch
 from common.domain_line_plan import RawNote
 from common.domain_span_texture import SpanTexture
 from register.chord_window import ChordWindow
@@ -108,11 +110,12 @@ def window_chord(
 
 def second_window(
     *, frame: SpanFrame, bar: int, bar_length: Fraction, w: int, window: ChordWindow, runner_notes: list[RawNote],
-    base_pos: int, tails: tuple[tuple[Note, ...], tuple[Note, ...]],
+    base_pos: int, tails: tuple[tuple[Note, ...], tuple[Note, ...]], breath: BreathTouch | None,
 ) -> SpunWindow:
     """The ``SpunWindow`` chord window *w* of *bar* hands its second voice -- the span's principal against its
     runner, seated on *base_pos* and laned, over *runner_notes* -- with *tails*, the (runner, second voice) seeds:
-    each part's last notes before the window. The peer's rhythm is the dialogue's to bind (``peer`` None here)."""
+    each part's last notes before the window, and *breath*, the phrase breath touching it (fill 1's, off the runner's
+    window at the same key; None elsewhere). The peer's rhythm is the dialogue's to bind (``peer`` None here)."""
     texture: SpanTexture = frame.texture
     bar_start: Fraction = (bar - 1) * bar_length
     return SpunWindow(
@@ -124,4 +127,4 @@ def second_window(
                         pos_midi=frame.pos_midi, lane=window_lane(spec=frame.spec, part=texture.principal, bar=bar, w=w)),
         chord=window_chord(slot=window.slot, rule=frame.spec.root_pin, part=texture.principal,
                            win_start=window.win_start, bar_start=bar_start, metre=frame.metre),
-        peer=None, prev_runner=tails[0], prev_second=tails[1])
+        peer=None, prev_runner=tails[0], prev_second=tails[1], breath=breath)

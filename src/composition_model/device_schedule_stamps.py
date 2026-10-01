@@ -25,11 +25,12 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    since S1.4 B1) off the owner schedule's `solo` turns (C21), the one statement of which bars are solo;
 6. the PHRASE BREATHS (`planner.phrase_breath_plan`, stage BR): the phrase ends the body's phrase plan, the device
    blocks and the texture's owner turns state (`planner.phrase_breath_ends`), walked in time at the brief's tempo,
-   just before fill 1 that will build them (BR.1). It consumes no stream and reads the texture's spans; at BR.0 the
-   breaths reach no note -- the plan is traced (`L2br`) and returned beside the spans, for `PlanSpans.breath_plan`;
+   just before fill 1, which builds them. It consumes no stream and reads the texture's spans; the plan is traced
+   (`L2br`) and returned beside the spans, for `PlanSpans.breath_plan`;
 7. FILL 1 of the line plan, the RUNNER (`planner.spun_runner_plan`, figure_memory.md S3.5), on the spans every
-   stamp above produced and the register decision of stamp 2: the last planning pass, consuming no stream. The
-   echo stamp that reads its statements runs in the model, after the gather (`planner.echo_stamp`, S5).
+   stamp above produced, the register decision of stamp 2 and the breaths of stamp 6 (built at source in the windows
+   they touch): the last planning pass, consuming no stream. The echo stamp that reads its statements runs in the
+   model, after the gather (`planner.echo_stamp`, S5).
 
 `prelude_arch` does NOT run this chain: it stamps the register trajectory, the peer grammar and the
 texture only (`prelude_arch.build_spans`), then its breaths and fill 1 after them. The hand-over, relief and seam-lift
@@ -85,4 +86,4 @@ def stamp_spans(
                                 bar_length=bar_length(metre=brief.metre)),
         figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm, tracer=tracer)
     return plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
-                             seats=bar_seats), breaths
+                             seats=bar_seats, breaths=breaths.breaths), breaths
