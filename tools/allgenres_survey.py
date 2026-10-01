@@ -12,23 +12,16 @@ there. The engine imports below resolve from the checkout's editable install.
 """
 
 import logging
-import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 
+from blas_caps import cap_blas_threads
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from driver import compose
 from publisher.render import render_flac
 
 _logger: logging.Logger = logging.getLogger("allgenres")
-
-# Cap BLAS to one thread per process before the pool spawns (numpy/OpenBLAS would
-# otherwise size a core-count thread pool and exhaust the paging file, WinError
-# 1455). setdefault so an operator's own override wins. Matches genresamples.py.
-_BLAS_THREAD_VARS: tuple[str, ...] = (
-    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS",
-)
 
 # Intermediates pruned once the .flac is rendered, so the delivered folder holds
 # only the six artifacts (.flac/.mid/.pdf/.note/.trace/.brief): the humanised MIDI and
@@ -122,9 +115,9 @@ def run_survey(tasks: list[Task]) -> list[Outcome]:
     render shells out to single-instance REAPER, so genres cannot run concurrently).
     Resilience via the future's exception (L001: no try/except) -- a genre whose
     compose or render raises is recorded as failed and the survey continues. Live
-    progress is logged as each genre completes."""
-    for var in _BLAS_THREAD_VARS:
-        os.environ.setdefault(var, "1")
+    progress is logged as each genre completes. The BLAS caps go in before the pool
+    spawns, so the worker inherits them before it imports numpy (blas_caps)."""
+    cap_blas_threads()
     outcomes: list[Outcome] = []
     with ProcessPoolExecutor(max_workers=_MAX_WORKERS) as pool:
         pending = [(t, pool.submit(run_genre, t)) for t in tasks]

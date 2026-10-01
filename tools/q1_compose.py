@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Mapping
 
 import publish_folder
+from blas_caps import BLAS_THREAD_CAPS
 from publisher._paths import PUBLISH_DIR
 from q1_diff import INVALID_MARKER, LOG_PREFIX
 from q1_guard import ROUND_DEADLINE_S, Budget, Outcome, Slots, invalid_reasons, run_watched
@@ -30,7 +31,6 @@ from q1_sets import SETS_FILE
 BRIEF_INPUT = "_input_brief.yaml"
 # The operator's hardwired worker count (2026-09-29, "hardwire 32 workers for future"; module docstring).
 DEFAULT_BUDGET = 32
-ENV_CAPS = {k: "1" for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")}
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,7 @@ def _run(python: Path, tree: Path, job: Job, budget: Budget, lock: threading.Loc
     with Slots(budget, job.workers):
         code, stdout, stderr, seconds = run_watched(
             [str(python), str(tree / "tools" / "compose.py"), *job.tail, "--out", str(job.dest), "--no-pdf"],
-            cwd=tree, env={**os.environ, **ENV_CAPS}, deadline_s=ROUND_DEADLINE_S * job.rounds)
+            cwd=tree, env={**os.environ, **BLAS_THREAD_CAPS}, deadline_s=ROUND_DEADLINE_S * job.rounds)
     (job.dest / f"{LOG_PREFIX}stdout.txt").write_text(stdout, encoding="utf-8")
     (job.dest / f"{LOG_PREFIX}stderr.txt").write_text(stderr, encoding="utf-8")
     status: str = "HUNG (killed)" if code is None else f"exit {code}"

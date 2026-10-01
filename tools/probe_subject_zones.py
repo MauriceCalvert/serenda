@@ -21,12 +21,12 @@ from `prizes:` alone, and the two strata do not have the same zone profile.
 """
 # lawcheck: M008 analysis/reporting tool -- one function per statistic, read-then-report
 import argparse
-import os
 from collections import Counter
 from pathlib import Path
 
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 import yaml
 

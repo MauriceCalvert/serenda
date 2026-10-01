@@ -1,6 +1,5 @@
 """Can the PLAN state every episode's seam register, and does it agree with the notes? (#0518)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_planned_seam.py <genre> <key>:<seed> ...
 
 #0518's Fact 1 measured the ENTRY half exact (184/184 closing, 112/112 opening) and its Fact 3
@@ -23,6 +22,10 @@ where the pitches are, never whether they belong there.
 import sys
 from collections import Counter
 from fractions import Fraction
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from cadence.cadence_renderer import render_cadence
 from common.constants import CADENCE_TEMPLATES_PATH

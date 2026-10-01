@@ -17,6 +17,7 @@ from pathlib import Path
 
 from driver import compose
 
+from blas_caps import cap_blas_threads
 from genresamples_combo import ASSEMBLY_FORM, Combo, ComboTask, Outcome, slug
 
 # An assembly (suite / partita) needs a concrete shared home key; when --home-key
@@ -29,13 +30,9 @@ _SUITE_HOME_KEY_DEFAULT: str = "C"
 # core count and every worker's BLAS would spin up its own core-sized thread pool
 # -- cores^2 thread buffers -> the machine's paging file is exhausted (OpenBLAS
 # OOM / WinError 1455) and the pool breaks for ALL futures. A modest process cap
-# plus one BLAS thread per worker (below) keeps the fleet's memory flat; the
-# composes are not BLAS-bound, so single-threaded BLAS costs nothing.
+# plus one BLAS thread per worker (blas_caps, below) keeps the fleet's memory flat;
+# the composes are not BLAS-bound, so single-threaded BLAS costs nothing.
 _DEFAULT_MAX_WORKERS: int = 8
-_BLAS_THREAD_VARS: tuple[str, ...] = (
-    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-    "NUMEXPR_NUM_THREADS",
-)
 
 # How much of a failure's first line is worth keeping in the summary row.
 _REASON_CHARS: int = 160
@@ -109,8 +106,7 @@ def run_pool(*, tasks: list[ComboTask], workers_req: int) -> dict[Combo, Outcome
     # Pin BLAS to one thread per worker BEFORE the pool spawns, so the (spawned)
     # children inherit it at their numpy import -- this is what stops the cores^2
     # thread-buffer blow-up. setdefault so an operator's own override wins.
-    for var in _BLAS_THREAD_VARS:
-        os.environ.setdefault(var, "1")
+    cap_blas_threads()
 
     outcomes: dict[Combo, Outcome] = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:

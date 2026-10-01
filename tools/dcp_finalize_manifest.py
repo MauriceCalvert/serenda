@@ -19,12 +19,11 @@ subject_generator.subject_dcp_finalize so it is importable and tested. Engine im
 stay behind the BLAS cap below, as every sibling tool does.
 """
 import argparse
-import os
 from pathlib import Path
 
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-             "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()
 
 
 def main() -> None:

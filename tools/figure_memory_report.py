@@ -42,6 +42,7 @@ from pathlib import Path
 
 import yaml
 
+from blas_caps import BLAS_THREAD_CAPS
 from figure_memory_report_marks import echo, handover, line
 from figure_memory_report_open import openings
 from figure_memory_report_out import compare, markdown, pooled
@@ -52,10 +53,6 @@ from figure_memory_report_surface import probe_columns, weak_attacks
 from figure_memory_report_vertical import d013, metric, pedal_seams
 
 REPORT, COMPARE = "figure_memory_report", "figure_memory_compare"
-# One BLAS thread per worker, as the compose batch runs them: each worker's BLAS otherwise starts a pool per core,
-# and 32 workers of such pools exhausted memory (OpenBLAS allocation failure, M1.1 layers b/c).
-BLAS_CAPS: dict[str, str] = {k: "1" for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-                                               "NUMEXPR_NUM_THREADS")}
 
 
 def measure_piece(job: str) -> tuple[str, dict[str, object]]:
@@ -77,7 +74,10 @@ def measure_piece(job: str) -> tuple[str, dict[str, object]]:
 def measure(folder: Path, *, workers: int, out: Path) -> None:
     subs = sorted(p for p in folder.iterdir() if p.is_dir())
     assert subs, f"{folder} holds no compose sub-folder -- point measure at a baseline_batch.py --out folder"
-    os.environ.update(BLAS_CAPS)   # before the pool: every worker inherits its environment at spawn
+    # One BLAS thread per worker, imposed over the shell: each worker's BLAS otherwise starts a pool per core, and 32
+    # workers of such pools exhausted memory (OpenBLAS allocation failure, M1.1 layers b/c). Before the pool: every
+    # worker inherits its environment at spawn.
+    os.environ.update(BLAS_THREAD_CAPS)
     with ProcessPoolExecutor(max_workers=workers) as pool:
         pieces = dict(pool.map(measure_piece, [str(p) for p in subs]))
     assert len(pieces) == len(subs), f"{folder}: two sub-folders composed one piece stem; a batch composes each once"

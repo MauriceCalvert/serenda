@@ -3,6 +3,7 @@ subject_quality_first.md P1): one subject alone per single-track `.note`, named 
 about where its row stood, with the key refused anywhere inside the read folder."""
 import csv
 import random
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -11,7 +12,10 @@ import yaml
 
 from midi.subject_line_sheet import subject_alone_rows
 from subject_generator.subject_dcp_render import pair_from_survivor
-from tools import bob_subject_sheet
+
+# A tool script imports its siblings flat (blas_caps), so it is importable once tools/ is on the path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import bob_subject_sheet  # noqa: E402
 
 _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar", "voice_count": 2, "invertible": True}
 # Two committed-shape rows (a major one and a minor one with a raised countersubject), as renderable fixtures.

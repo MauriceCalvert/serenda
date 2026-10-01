@@ -1,6 +1,5 @@
 """Where does the prelude's heard seventh come from -- the DRAW or the FIGURE? (#0404)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_prelude_downbeat_seventh.py \
         [--draw-quality] <genre> <home-key> <seed> [<seed> ...]
 
@@ -22,9 +21,14 @@ separates them, per piece:
 number of slots whose chord differs between them. That is #0384's question: what does extending
 the quality route to a genre that does not carry it actually deliver?
 
-The BLAS caps are the runbook's (section 0): uncapped, the worker pool emits garbage pieces.
+The probe caps BLAS itself before the engine loads (blas_caps; runbook section 0): uncapped, the worker pool emits
+garbage pieces.
 """
 import sys
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from common.domain_harmony import HarmonicSlot
 from common.domain_note import Note

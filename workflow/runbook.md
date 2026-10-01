@@ -10,10 +10,18 @@ Python arguments). Run compose/render from your **external worktree**
 
 ## 0. Preflight (do this once per shell, before ANY compose)
 
-**Cap the BLAS thread pool FIRST.** Uncapped, `compose.py`'s worker pool OOMs
-OpenBLAS on this machine and emits *garbage pieces* (register overflow, fault
-floods, spurious hard failures) — silently, so a bad repro looks like a code bug.
-`--workers 1` is NOT enough (an inner pool still spawns).
+**Cap the BLAS thread pool FIRST.** Uncapped, every process's OpenBLAS sizes a
+thread pool to the core count, so a compose worker pool OOMs on this machine: it
+emits *garbage pieces* (register overflow, fault floods, spurious hard failures) —
+silently, so a bad repro looks like a code bug — or every seed dies (2026-10-01:
+90 of 90 at `--workers 32`, "OpenBLAS error: Memory allocation still failed").
+
+The caps have ONE home, `tools/blas_caps.py`, and the tools apply it themselves:
+`compose.py`'s seed pool caps its workers before it starts them, and the sweep,
+DCP and probe tools cap at import, before the engine loads — each by `setdefault`,
+so a value set in this shell wins. Set them in the shell anyway: it is what caps
+the work compose runs in its OWN process (`--publish`, a suite / partita assembly)
+and any ad-hoc python.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1

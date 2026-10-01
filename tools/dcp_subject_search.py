@@ -72,21 +72,17 @@ subject_generator.subject_dcp_run (and subject_dcp_pool) so it is importable
 and testable, and the engine imports stay behind the BLAS cap below.
 """
 import argparse
-import os
 import time
 from pathlib import Path
 
+from blas_caps import cap_blas_threads
+
 # Cap BLAS threading BEFORE the engine (numpy/OpenBLAS) loads, exactly as the
-# sibling parallel-seed tools do (genresamples.py, compose_run.py): an uncapped
+# sibling parallel-seed tools do (genresamples_pool.py, compose_run.py): an uncapped
 # OpenBLAS pool spins one core-sized thread buffer per worker (cores^2 blow-up)
 # and, under memory pressure, degrades the solves. setdefault so an operator
 # override wins. The per-worker CP-SAT pool division is set in run_search.
-_BLAS_THREAD_VARS: tuple[str, ...] = (
-    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-    "NUMEXPR_NUM_THREADS",
-)
-for _var in _BLAS_THREAD_VARS:
-    os.environ.setdefault(_var, "1")
+cap_blas_threads()
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 

@@ -1,6 +1,5 @@
 """Does the PLAN state the register an episode's material actually occupies? (#0515)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_episode_glide_hull.py <genre> <key>:<seed> ...
 
 #0518 made the episode carrier's band ENDPOINTS plan-stated (`driver_spans.planned_stamp_pitches`)
@@ -29,6 +28,10 @@ Mechanical only -- it reports where the notes are, never whether they belong the
 import statistics
 import sys
 from fractions import Fraction
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from common.domain import EpisodeSpec, Note, Scoring
 from driver import ComposeResult, compose

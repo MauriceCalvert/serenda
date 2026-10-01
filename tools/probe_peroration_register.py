@@ -1,6 +1,5 @@
 """Where in REGISTER does Bach seat a piece's LAST subject entries -- its closing pile above all?
 
-    set OPENBLAS_NUM_THREADS=1
     .venv/Scripts/python.exe tools/probe_peroration_register.py --db <canonical.db> \
         [--population exact|all] <slice> [<slice> ...]
 
@@ -45,6 +44,10 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from analysis.form.beat_grid import as_fraction
 from analysis.form.entry_population import POPULATION_ROLES, Entry, bar_of, entries_from_rows

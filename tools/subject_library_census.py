@@ -8,7 +8,7 @@ change to design, never a knob.
 
     .venv\\Scripts\\python.exe tools\\subject_library_census.py [--bars 1 2] [--units 100] [--workers 32]
 
-One task per sweep unit, in worker processes with BLAS threads capped (q1_compose.ENV_CAPS). The worker count is
+One task per sweep unit, in worker processes with BLAS threads capped (blas_caps.BLAS_THREAD_CAPS). The worker count is
 the operator's hardwired 32 (q1_compose.DEFAULT_BUDGET) or --workers, capped by the cpu count and by the FREE
 COMMIT: each worker takes about _WORKER_COMMIT (a census worker's measured peak, about 105 MB, with half again
 to spare) and _COMMIT_RESERVE stays free (32 GB and no pagefile, with other sessions running heavy jobs). The
@@ -23,7 +23,8 @@ from functools import partial
 
 from analysis.device.library_census import unit_records
 from analysis.device.library_census_report import report
-from q1_compose import DEFAULT_BUDGET, ENV_CAPS
+from blas_caps import BLAS_THREAD_CAPS
+from q1_compose import DEFAULT_BUDGET
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_run import OPENING_DEGREES, modes_for
 
@@ -69,7 +70,7 @@ def main() -> int:
     args = parser.parse_args()
     assert args.units >= 1 and args.workers >= 1 and all(b >= 1 for b in args.bars), (
         f"--units {args.units}, --workers {args.workers}, --bars {args.bars}: each at least 1")
-    os.environ.update(ENV_CAPS)                   # inherited by every spawned worker before BLAS loads
+    os.environ.update(BLAS_THREAD_CAPS)           # inherited by every spawned worker before BLAS loads
     workers: int = _workers(args.workers)
     archetype: str = build_search_brief(mode=modes_for("both")[0], seed=0, length_bars=1, metre=_METRE,
                                         harmonic_rhythm=_HARMONIC_RHYTHM).archetype

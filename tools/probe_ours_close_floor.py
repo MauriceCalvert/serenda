@@ -1,6 +1,5 @@
 """Does OUR final close still speak below the floor its own body held? (#0417)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_ours_close_floor.py <genre> <key>:<seed> ...
 
 `probe_close_floor.py` asked this of BACH and produced #0417's falsifiable target: over 82
@@ -23,6 +22,10 @@ Mechanical only: it reports where the close sits, never whether it belongs there
 """
 # lawcheck: M008 a measurement script -- one function per statistic
 import sys
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from common.close_order import close_compasses, close_parts
 from common.domain import CadenceSpec, Note

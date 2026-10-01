@@ -202,16 +202,17 @@ def check_measure_caps_every_worker_at_one_blas_thread(monkeypatch: pytest.Monke
     import os
 
     import figure_memory_report as fm
+    from blas_caps import BLAS_THREAD_CAPS
     (tmp_path / "piece").mkdir()
-    for key in fm.BLAS_CAPS:
+    for key in BLAS_THREAD_CAPS:
         monkeypatch.setenv(key, "8")                   # a shell that set its own pools: measure must cap them
     seen: dict[str, str] = {}
 
     def pool(**_kw: object) -> None:
-        seen.update({key: os.environ[key] for key in fm.BLAS_CAPS})
+        seen.update({key: os.environ[key] for key in BLAS_THREAD_CAPS})
         raise _PoolStarted
 
     monkeypatch.setattr(fm, "ProcessPoolExecutor", pool)
     with pytest.raises(_PoolStarted):
         fm.measure(tmp_path, workers=1, out=tmp_path)
-    assert seen == {key: "1" for key in fm.BLAS_CAPS}
+    assert seen == {key: "1" for key in BLAS_THREAD_CAPS}

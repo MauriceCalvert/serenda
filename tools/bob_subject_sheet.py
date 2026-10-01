@@ -21,15 +21,14 @@ file's name nor the folder's order says where its row stood; a test passes a see
 """
 import argparse
 import csv
-import os
 import random
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-# Cap BLAS threading BEFORE the engine loads, as every sibling tool does.
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # BEFORE the engine loads, as every sibling tool does
 
 import yaml
 

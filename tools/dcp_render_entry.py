@@ -22,13 +22,11 @@ Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_render_entry.py <manifest> --committed
 """
 import argparse
-import os
 from pathlib import Path
 
-# Cap BLAS threading BEFORE the engine loads, as every sibling tool does.
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-             "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # BEFORE the engine loads, as every sibling tool does
 
 
 def _named_rows(data: dict) -> dict[str, dict]:

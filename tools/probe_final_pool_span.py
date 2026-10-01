@@ -1,6 +1,5 @@
 """Would a FLOOR-aware retrieved-final draw have anything to choose? (#0417)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_final_pool_span.py <genre> <key> <seed>
 
 #0417's retrieved half stopped at a measured fact: the drawn gesture has exactly ONE legal
@@ -22,6 +21,10 @@ Mechanical only: it reports the pool, never which member the piece should draw.
 """
 # lawcheck: M008 a measurement script -- one function per statistic
 import sys
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from cadence.cadence_retrieval import outer_frame_finals, seatable_in
 from cadence.final_seat import shared_seat_shifts

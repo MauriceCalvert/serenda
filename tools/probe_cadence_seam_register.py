@@ -1,6 +1,5 @@
 """Where does the upper voice enter each CADENCE, against where the body just left it? (#0416)
 
-    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     PYTHONPATH=. .venv/Scripts/python.exe tools/probe_cadence_seam_register.py <genre> <key>:<seed> ...
 
 #0416 measured the MEDIAL seam of the binary dances at +11 in 77 of 80 pieces and traced the
@@ -37,6 +36,10 @@ Mechanical only: it reports where the pitches are, never whether they belong the
 # lawcheck: M008 a measurement script -- one function per statistic, one per column of the census
 import statistics
 import sys
+
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import CADENCE_TEMPLATES_PATH

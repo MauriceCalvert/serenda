@@ -17,6 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 
+from blas_caps import cap_blas_threads
 from driver import compose
 
 _logger: logging.Logger = logging.getLogger("compose")
@@ -185,7 +186,12 @@ def _run_batch(
     is unchanged. One worker per seed, capped at the cpu count. A seed whose
     compose raises is caught via its future's exception (L001: no try/except) and
     reported as a failed row, so one dead seed never aborts the batch (#0030).
-    Futures are collected in submit order, so the dashboard keeps seed order."""
+    Futures are collected in submit order, so the dashboard keeps seed order.
+
+    The BLAS caps go into this process's environment immediately before the pool
+    starts, so every spawned worker inherits them at creation, before it imports
+    numpy (blas_caps). Uncapped, each worker's OpenBLAS starts a core-sized pool,
+    and a 32-worker batch lost all 90 seeds to memory (2026-10-01)."""
     tasks: list[_SeedTask] = [
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
@@ -197,6 +203,7 @@ def _run_batch(
     requested: int = args.workers if args.workers > 0 else len(tasks)
     workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
     results: list[_SeedResult] = []
+    cap_blas_threads()
     with ProcessPoolExecutor(max_workers=workers) as pool:
         pending = [(task, pool.submit(_compose_seed, task)) for task in tasks]
         for task, future in pending:

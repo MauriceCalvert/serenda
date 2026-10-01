@@ -31,14 +31,14 @@ Usage:
     .venv/Scripts/python tools/probe_stretto_gate.py data/counterpoint/subjects/4-4_2bar_bar_2v
 """
 import argparse
-import os
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+from blas_caps import cap_blas_threads
+
+cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
 import yaml
 

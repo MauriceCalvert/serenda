@@ -45,13 +45,13 @@ Usage (PowerShell, from the checkout root, with the checkout's own venv python):
     .venv\Scripts\python.exe tools\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key Am --name mine --voices 3
 """
 import argparse
-import os
 from pathlib import Path
+
+from blas_caps import cap_blas_threads
 
 # The BLAS cap goes in before the engine (numpy/OpenBLAS) loads, exactly as the sibling sweep
 # tools do; setdefault so an operator override wins.
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+cap_blas_threads()
 
 from subject_generator.subject_dcp_import_run import run_import
 

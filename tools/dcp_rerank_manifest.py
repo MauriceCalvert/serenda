@@ -20,13 +20,13 @@ Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_rerank_manifest.py data/counterpoint/subjects/4-4_1bar_bar_2v
 """
 import argparse
-import os
 from pathlib import Path
+
+from blas_caps import cap_blas_threads
 
 # Cap BLAS threading before the engine loads (as the sibling DCP tools do): evaluate_pair
 # drags the checker/certifier, and an uncapped OpenBLAS pool degrades under memory pressure.
-for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_var, "1")
+cap_blas_threads()
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
