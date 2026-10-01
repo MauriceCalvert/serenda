@@ -218,7 +218,9 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    Every gate can be green while three pieces in six are bit-identical. **The bar does not apply
    to a fault a LISTENER named** (2026-09-22) -- the test is provenance, not size: a measured gap
    nobody heard needs 2%, a fault Bob or the operator named needs none.
-4. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob first (perceptual only), then
+4. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob SPOT-CHECKS a few pieces chosen
+   for risk, never blanket coverage (2026-10-01; `way_of_working.md` § *Process weight*, which also
+   sets one critique round and a written prediction as the defaults). Bob first (perceptual only), then
    Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
    audition — fix and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
    that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.

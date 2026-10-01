@@ -161,6 +161,24 @@ that deserves a session of its own, not for the debris of the session you are in
   traced to one cause (Chaz), against what the ear reports (Bob).
 - When you need to do analysis, use data/mined brefore reaching for canonical.db.
 
+## Process weight (operator 2026-10-01: *"this is all terribly slow"*)
+
+Defaults for a stage; a stage may exceed them only when it says why, in its design.
+
+- **The prediction is written, not simulated.** A stage registers a short written prediction
+  before code -- which bars and parts move, roughly how many notes, which faults must NOT appear,
+  and the hard stops -- and the gate checks the BUILT tree against it. A simulation (a plan-mirror
+  re-implementation of the design) is built only when the effect cannot be predicted on paper,
+  and the design says which question only it can answer. BR built a 1,400-line simulation and
+  then transcribed it into ~35 modules: the change was built twice.
+- **One critique round.** A design gets one critique (two critics at most: build, music/gate)
+  and one fold. A second round runs only when the first returns a FATAL; majors are folded and
+  the builder carries on.
+- **Bob spot-checks, he does not cover.** Bob reads a FEW pieces chosen for risk -- the pieces
+  the operator will hear, and one per new kind of gesture or fault class the change can produce
+  -- not every moved piece and not a BEFORE beside each AFTER. A fault Bob names on notes the
+  change did not move is inherited by construction; Chaz attributes the rest.
+
 ## Standing constraints on any change (operator rulings)
 
 - **Additive, never replacing.** Treat every improvement as additive. Before changing anything,
