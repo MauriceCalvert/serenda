@@ -85,18 +85,20 @@ into larger units, and that organisation depends on boundaries.
 
 ## 5 · How Serenda applies it
 
-- **The spun genres** (prelude, praeludium, prelude_arch): stage BR of the N-voice parts lane
+- **The spun genres** (prelude, praeludium; prelude_arch states none, below): stage BR of the N-voice parts lane
   (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205, his rulings R-1..R-8 there) plans breaths at phrase ends by
   S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and
   the second voice (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
   **Built: BR.0, the placement, planned and traced; BR.1, the notes** -- the gesture below, built at source by both
-  fills and asserted after fill 2.
+  fills and asserted after fill 2; **BR.1b** the comma's approach on one seat, the arch one arc, and the review
+  fixes (`nvoice_parts.md` items 219-221).
 - **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (prelude,
   praeludium) every interior phrase close, every device-block seam where the key or the runner changes, and every
-  owner-turn hand-over (R-7, *"Yes, count them"*). On the arch, which has no phrase plan by measurement, the circle's
-  SEAM -- the end of each ii station, read off the spin's own progression, before IV restarts the circle -- and the
-  spin's and the head's ends; a hand-trade counts only where it coincides with one of them. Never a pedal span, a
-  runner-alone span, or the body's last bar.
+  owner-turn hand-over (R-7, *"Yes, count them"*). **The arch states NONE: it is one arc**, as 846 and 850 are
+  (BR.1b, decided overnight 2026-10-01 on the session's recommendation, his veto stands): its spin carries no
+  planned arrival, so BR.1's breath at the circle's seam stopped on ii mid vi -> ii -> V and every arch breathed the
+  same breath (Bob, 1022 | 1016: "SAME"); a breath stamps no harmony (R-2), so the arch breathes only once the
+  variety stage plans an arrival there. Never a pedal span, a runner-alone span, or the body's last bar.
 - **When** (`planner/phrase_breath_plan.py`, the walk): in TIME at the brief's tempo, through one declared clock
   (`theory/tempo_seconds.py`, the second sanctioned crossing of L028), in exact fractions. Once 30 s of motion have run
   since the piece's start or the last breath's barline, the first SUITABLE phrase end breathes -- unless a
@@ -119,8 +121,11 @@ into larger units, and that organisation depends on boundaries.
   the leading tone's approach positions, the tiers and the phrase-end kinds.
 - **The trace** states it all (`planner/phrase_breath_trace.py`): one `L2br Breath plan` line per piece -- the clock,
   every phrase end in time order with its seconds, kinds, chord and verdict, and every stretch past 30 s -- and one
-  `L2br Breath` line per breath. The arch prints them flat; the device walk's trace tree prints the plan line as a
-  child of its root and each breath as a BREATH node under its device block.
+  `L2br Breath` line per breath. The arch prints its (empty) plan line flat; the device walk's trace tree prints the
+  plan line as a child of its root and each breath as a BREATH node under its device block. The line plan's trace
+  marks each runner window holding an approach with its facts (`breath:<mode> rhythm:slowed|own open:<member>
+  carrier:runner|principal`), its landing window `breath:land <tier> on:<member>`, and a principal window that
+  carried the approach rhythm `breath:carry` (D003).
 - **The gesture** (BR.1; the BR design's S4-S6, laws.md D017). Over the approach P -- the last span before the
   landing, into the arrival at a thinning comma -- the runner SLOWS: the span's cell augmented while every note stays
   under a felt beat (a note of a felt beat is a held note, not motion slowing), else its own rhythm; it opens on its
@@ -132,10 +137,18 @@ into larger units, and that organisation depends on boundaries.
     continuing its own strike where it already sounds it; the upper part moves over it, never on the held root, its
     last note the leading tone reached by a step or from the tonic's upper step a third above -- **2 -> 7 -> 1** --
     and rises a semitone to the tonic, both landing together. Whichever part moves carries the breath's ONE approach
-    rhythm.
+    rhythm. **The upper runner's approach stands on ONE seat (BR.1b):** the plan admits its comma only where the
+    walk's opening, V's third at its planned seat, IS the leading tone at the tonic's planned seat
+    (`planner/phrase_breath_one_seat.py`); where the plan seats V and W apart, the phrase end breathes plain on its
+    own chord and the plan line says why ("no comma: ..."), so the plan's register change stays at its chord change.
+    Both ways of joining two seats inside one harmony were heard and refused: BR.1 dropped a tenth one quaver before
+    the leading tone (`prelude_drawn_7` b10; Bach 0 of 2796 interior arrivals), and moving the drop to P (Eb5 -> D4)
+    Bob heard as "the figure trips and falls" (Bach's six genuine drops there are exact octaves at a chord change).
+    On the voice-led texture (the praeludium) fill 1 plans each bar's octave after the breath plan, so an upper
+    runner's V -> I there breathes plain. An upper runner's approach never leaps an octave its cell does not write.
   - **The thinning comma**: the bass lands on the tonic at the arrival and holds; the upper part resolves the leading
-    tone there, carries on slowed toward its own landing on the third a felt beat later (never sounding the held tonic
-    root), and both release together -- one arrival with a settle.
+    tone there, carries on slowed toward its own landing on the THIRD a felt beat later (never the root while the
+    seat keeps a third; never sounding the held tonic root), and both release together -- one arrival with a settle.
   - **Plain**: the runner's slowed approach into its landing on the phrase end's chord; the second voice lands with it
     (a moving upper part by step, carrying the approach rhythm where its step would be a felt beat; a held family on
     its own last strike).

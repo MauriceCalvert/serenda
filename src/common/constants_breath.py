@@ -34,17 +34,13 @@ BREATH_TIER_THINNING: str = "thinning"
 BREATH_TIER_PLAIN: str = "plain"
 
 # The closed set of phrase-end kinds (design S3.1): a device schedule's interior phrase close, its block seams at a
-# key change or a runner change, its owner-turn hand-overs (R-7); the arch's head end, circle seams and spin end.
+# key change or a runner change, its owner-turn hand-overs (R-7). The arch has none (BR.1b: one arc).
 BREATH_KIND_PHRASE: str = "phrase"
 BREATH_KIND_BLOCK_KEY: str = "block_key"
 BREATH_KIND_BLOCK_TURN: str = "block_turn"
 BREATH_KIND_TURN: str = "turn"
-BREATH_KIND_HEAD: str = "head"
-BREATH_KIND_SEAM: str = "seam"
-BREATH_KIND_SPIN_END: str = "spin_end"
 BREATH_KINDS: frozenset[str] = frozenset({
-    BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN, BREATH_KIND_HEAD,
-    BREATH_KIND_SEAM, BREATH_KIND_SPIN_END})
+    BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN})
 
 # How fill 1's RUNNER meets the breath (design S4.3; `common.domain_breath.BreathTouch`): it walks the slowed approach
 # into its landing, it HOLDS the dominant root (a runner below its principal at a comma), or its one approach note IS
@@ -73,6 +69,3 @@ BREATH_SEGMENT_BASE_STEP: str = "base_step"         # the same, the last a step 
 BREATH_SEGMENT_STRIKE_LAND: str = "strike_land"     # a held family's own last strike in W at or before the landing
 BREATH_LAST_LEADING_TONE: str = "leading_tone"      # the comma's leading tone
 BREATH_LAST_STEP: str = "step"                      # a step from the upper landing tone
-# The octaves of a parallel shadow's own seat a breath note may take, in order: the seat's own, below, above
-# (`realizer.spun_parallel_breath` seats it there, `planner.phrase_breath_assert_seat` recomputes it).
-BREATH_SHADOW_SEAT_OCTAVES: tuple[int, int, int] = (0, -1, 1)

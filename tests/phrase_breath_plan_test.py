@@ -122,7 +122,7 @@ def check_the_l2br_line_names_every_phrase_end_with_its_verdict() -> None:
     plan = plan_breaths(ends={3: frozenset({BREATH_KIND_PHRASE}), 8: frozenset({BREATH_KIND_PHRASE}),
                               10: frozenset({BREATH_KIND_TURN})},
                         figurations=[a_textured(spec=spec, scoring=a_scoring())], harmonic_grid=a_grid(slots=slots),
-                        metre=(4, 4), tempo_bpm=TEMPO, tracer=tracer)
+                        metre=(4, 4), tempo_bpm=TEMPO, scoring=a_scoring(), voice_led=False, tracer=tracer)
     assert _bars(plan.breaths) == [8] and len(tracer.lines) == 2
     items = tracer.lines[0].split(" | ")
     assert items[0].startswith("L2br Breath plan: q=60 felt beat 1/4 (1.00 s)")

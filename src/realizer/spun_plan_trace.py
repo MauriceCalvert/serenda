@@ -8,10 +8,13 @@ Window by window, in (bar, window) order, the runner's window first (`<dot>` is 
   `{member}` names the window's first statement's opening member over the root and each `{anchor}` the diatonic
   position a starting statement opens on (a develop window: its first). A TAIL window starts no statement:
   `tail{shift:+d}`. A window a phrase breath touches (stage BR) records only the statements starting before its
-  approach P and is marked `breath:approach`, `breath:hold` or `breath:lands_at_p` where it holds the approach and
-  `breath:land comma|thinning|plain` where it holds the landing.
-- a PRINCIPAL window states each departure, `line {at} v{part} G {g} -> L {l} cures {member} <dot> ...`, then each
-  member left uncured, `line {member} uncured: {protection}`. A greedy window states nothing: it has neither.
+  approach P and is marked, where it holds the approach, `breath:approach|hold|lands_at_p rhythm:slowed|own
+  open:{member} carrier:runner|principal` (the approach slowed or the cell's own rhythm, the member the runner sounds
+  at P, the part carrying the approach rhythm), and where it holds the landing, `breath:land comma|thinning|plain
+  on:{member}`.
+- a PRINCIPAL window states, where it CARRIED a phrase breath's approach rhythm, `line b{bar} w{w} v{part}
+  breath:carry`; then each departure, `line {at} v{part} G {g} -> L {l} cures {member} <dot> ...`, then each member
+  left uncured, `line {member} uncured: {protection}`. A greedy window states only its carry.
 
 `{at}` is the checker's own address (`checker.piece_checker_render.at`: `bar 8 beat 3`, or `bar 8` on a downbeat), and
 a `{member}` is its kind, its `{at}` and its pitches in the checker's own pitch names (`midi`: `F5/A#2 -> E5/A2`), so a
@@ -27,6 +30,7 @@ from checker.piece_checker_render import at, midi
 from common.constants_texture import SEAT_CLASS_RUNNER
 from common.domain_breath import BreathTouch
 from common.domain_line_plan import MemberRef, PlannedWindow, RunnerPlan
+from realizer.spun_breath_segments import onsets_from
 
 # The statement separator, built from its code point (L026: code stays ASCII).
 _DOT: str = " " + chr(0x00B7) + " "
@@ -51,7 +55,8 @@ def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow, met
             "" if window.breath is None else _breath_marks(window.breath, window))]
     line = window.line
     assert line is not None, f"v{part} window {key}: a principal window carries its line plan (PlannedWindow)"
-    return [f"line {at(onset=d.onset, metre=metre)} v{part} G {midi(d.reference_midi)} -> L {midi(d.planned_midi)} "
+    return _carry_mark(key=key, part=part, window=window) + [
+        f"line {at(onset=d.onset, metre=metre)} v{part} G {midi(d.reference_midi)} -> L {midi(d.planned_midi)} "
             f"cures {_DOT.join(_member(m, metre=metre) for m in d.cures) or 'nothing'}" for d in line.departures] + [
         f"line {_member(r.member, metre=metre)} uncured: {r.blocked_by}" for r in line.residuals]
 
@@ -65,19 +70,39 @@ def _plan_line(*, key: tuple[int, int], plan: RunnerPlan) -> str:
 
 
 def _breath_marks(touch: BreathTouch, window: PlannedWindow) -> str:
-    """A runner window's phrase-breath marks (stage BR, the BR design's S8): `breath:<mode>` where it holds the
-    approach -- the runner's walk, its hold, or the residual's landing at P -- and `breath:land <tier>` where it holds
-    the landing. A window starting at or after P holds the breath alone, so its plan records no statement: one
-    printed there would be a stale statement of the figure the breath replaced."""
+    """A runner window's phrase-breath marks (stage BR, the BR design's S8): where it holds the approach,
+    `breath:<mode> rhythm:<slowed|own> open:<member> carrier:<runner|principal>` -- the runner's walk, its hold or the
+    residual's landing at P; whether the breath's one approach rhythm is the span's cell slowed or its own; the member
+    the runner sounds at P; and the part carrying the approach rhythm over P -- and where it holds the landing,
+    `breath:land <tier> on:<member>`. A window starting at or after P holds the breath alone, so its plan records no
+    statement: one printed there would be a stale statement of the figure the breath replaced."""
     b = touch.breath
     assert window.win_start < b.approach or window.runner.opening is None, (
         f"window [{window.win_start}, {window.win_end}): a statement recorded at or after the breath's approach "
         f"{b.approach}, where the window holds the breath alone -- fill 1 records only the statements starting before "
         f"P (BR design S4.4)")
     into = b.landing if b.arrival is None else b.arrival
-    marks = ([f"breath:{touch.runner_mode}"] if window.win_start < into and b.approach < window.win_end else []) + (
-        [f"breath:land {b.tier}"] if window.win_start <= b.landing < window.win_end else [])
+    approach = (f"breath:{touch.runner_mode} rhythm:{'slowed' if touch.slowed else 'own'} "
+                f"open:{_MEMBER_WORDS[touch.opening]} carrier:{touch.carrier}")
+    marks = ([approach] if window.win_start < into and b.approach < window.win_end else []) + (
+        [f"breath:land {b.tier} on:{_MEMBER_WORDS[touch.runner_member]}"]
+        if window.win_start <= b.landing < window.win_end else [])
     return "".join(f" {mark}" for mark in marks)
+
+
+def _carry_mark(*, key: tuple[int, int], part: int, window: PlannedWindow) -> list[str]:
+    """`line b{bar} w{w} v{part} breath:carry` where the principal CARRIED the breath's approach rhythm in this window:
+    its onsets over [P, the landing or the arrival) here are exactly that rhythm's, tiled from P -- the comma's moving
+    upper part, the residual's principal, or fill 2's carry switch where a moving upper family's step into its landing
+    would last a felt beat (the BR design's S5.1, S8; the reading `planner.phrase_breath_assert` checks it by)."""
+    touch = window.breath
+    if touch is None:
+        return []
+    b = touch.breath
+    lo, hi = max(b.approach, window.win_start), min(b.landing if b.arrival is None else b.arrival, window.win_end)
+    mine = [n[0] for n in window.notes if lo <= n[0] < hi]
+    tiled = [o for o in onsets_from(start=b.approach, end=hi, rhythm=touch.approach_rhythm) if lo <= o]
+    return [f"line b{key[0]} w{key[1]} v{part} breath:carry"] if mine and mine == tiled else []
 
 
 def _member(member: MemberRef, *, metre: tuple[int, int]) -> str:

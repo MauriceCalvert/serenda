@@ -983,8 +983,10 @@ they live in `common/`.
   - the runner's part of the breath from P (`planner/phrase_breath_runner.py`, dispatching per tier to
     `phrase_breath_comma`, `phrase_breath_thinning` and its plain gesture over `phrase_breath_approach`,
     `phrase_breath_clausula` and `phrase_breath_seat`): the slowed approach built toward its landing at the planned
-    seat's anchor, the comma's hold or 2 -> 7 -> 1, the landing held to the release, the residual one-window landing
-    at P;
+    seat's anchor, the comma's hold or 2 -> 7 -> 1 (the upper walk on ONE seat: the breath plan admits an upper
+    runner's comma only where the walk's opening at V's planned seat IS the leading tone at the tonic's,
+    `planner/phrase_breath_one_seat.py`, and `upper_into` asserts it, BR.1b), the landing held to the release (the
+    thinning comma's settle on W's third), the residual one-window landing at P;
   - a lower runner's hold written as its own earlier strike continued where that strike sounds the hold's pitch into
     P (`phrase_breath_held.continue_hold`);
   - its `RunnerPlan` records the seat, the shift and only the statements starting BEFORE P (the register plan reads
@@ -1810,8 +1812,10 @@ is bent toward or away from a pedal.
     where its step note would be a felt beat on a felt beat), and a lower family or the shadow keeps its onsets.
   - The adapter families read it through `planner/phrase_breath_line.py`'s `BreathAdapter` (`spun_lines._lines`
     wraps every adapter): its onsets, its onset contexts re-timed by the role, its candidates and order kept to the
-    role by the same filter (`realizer/spun_breath_filter.py`; an empty filter refuses, L030; the leading tone is
-    admitted at a comma's last carried onset), and G's veto (`realizer/spun_breath_veto.py`: a landing never the
+    role by the same filter (`realizer/spun_breath_filter.py`; an empty filter refuses, L030; at a comma's last
+    carried onset `admitting` lifts the window chord's exclusion of the leading tone's raised natural, so the family's
+    own candidates and ranker admit and rank it -- never appended after its order; the thinning comma's settle keeps
+    W's third alone), and G's veto (`realizer/spun_breath_veto.py`: a landing never the
     pitch just played and, moving into it as the upper part, a step from it; the leading tone within
     `LEADING_TONE_APPROACH` of its previous note; the arrival's resolution by step; a carried on-beat note never a
     metric-class pair with the runner, the checker's own `is_metric_parallel_pair`).
@@ -1819,9 +1823,12 @@ is bent toward or away from a pedal.
     `phrase_breath_held.held_layers`): every landing and hold, the leading tone and the note before it, the
     resolution, the step into a landing, and a lower part's onset before its plain landing.
   - The fixed families read the breath inside their own window steps: the suspension never leans at a breath onset
-    and its ranked positions there are kept to the role (`realizer/spun_suspension_breath.py`); the shadow takes a
-    hold's or landing's member at its own seat, never its locked sixth, and refuses to carry or to seat out of compass
-    (`realizer/spun_parallel_breath.py`; its seat geometry moved to `realizer/spun_parallel_seat.py`).
+    and its ranked positions there are kept to the role, never the pitch just played and, as the upper part, a step
+    from it into its own last strike (`realizer/spun_suspension_breath.py`; the held families' landing segment
+    `step_in`, BR.1b); the shadow takes a hold's or landing's member at its own seat in the seat's own octave only,
+    never its locked sixth (L025: no octave dodge), and refuses to carry, to seat out of compass, or to land
+    re-striking the pitch it just played (`realizer/spun_parallel_breath.py`; its seat geometry moved to
+    `realizer/spun_parallel_seat.py`).
   - A comma's lower principal's hold continues its own same-pitch note into P as one note
     (`phrase_breath_held.continue_hold`, in `spun_lines._window`).
   - After fill 2 the finished door's gesture is ASSERTED, never repaired (`planner/phrase_breath_assert.py`

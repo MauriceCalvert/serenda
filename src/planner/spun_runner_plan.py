@@ -28,7 +28,7 @@ from collections.abc import Mapping, Sequence
 
 from common.constants_breath import BREATH_MODE_HOLD
 from common.constants_figuration import FIGURE_FAMILY_PARALLEL, SPUN_FIGURE_FAMILIES
-from common.constants_texture import FIGURE_ENTRY_VOICE_LED, SEAT_CLASS_RUNNER
+from common.constants_texture import SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_breath import PhraseBreath
 from common.domain_figure_entry import FigureEntry
@@ -38,10 +38,16 @@ from planner.phrase_breath_approach import window_opening
 from planner.phrase_breath_held import continue_hold
 from planner.phrase_breath_runner import RunnerBreath, runner_breath, touches
 from planner.spun_line_door import assert_filled, stamp_door
-from planner.spun_runner_entry import plan_entries
-from planner.spun_runner_geometry import RunnerWindow, first_anchor, rotation, runner_window, seat, today_notes
-from planner.texture_preset_load import load_texture_preset
-from realizer.spun_window import span_frame
+from planner.spun_runner_entry import plan_entries, texture_is_voice_led
+from planner.spun_runner_geometry import (
+    RunnerWindow,
+    first_anchor,
+    rotation,
+    runner_frame,
+    runner_window,
+    seat,
+    today_notes,
+)
 from register.chord_window import bar_windows
 from register.span_frame import texture_of
 from theory.metre import bar_length
@@ -55,7 +61,7 @@ def plan_spun_runners(*, figurations: list[FigurationSpec], harmonic_grid: Harmo
     spun bar's register decision as `stamp_figure_register` returned it, which the voice-led entry shifts off."""
     bar_len = bar_length(metre=brief.metre)
     parts = runner_windows(figurations=figurations, grid=harmonic_grid, scoring=scoring, metre=brief.metre)
-    voice_led = load_texture_preset(name=brief.texture).figure_entry == FIGURE_ENTRY_VOICE_LED
+    voice_led = texture_is_voice_led(texture=brief.texture)
     entries = plan_entries(parts=parts, seats=seats, metre=brief.metre, breaths=breaths) if voice_led else {}
     door = {part: {(rw.bar, rw.w): _today(rw=rw, entry=entries.get(rw.bar)) for rw in rws}
             for part, rws in parts.items()}
@@ -77,7 +83,7 @@ def runner_windows(*, figurations: list[FigurationSpec], grid: HarmonicGrid, sco
         assert not (parallel and texture.runner_alone), (
             f"the D.solo span at bar {fg.start_bar} is a {FIGURE_FAMILY_PARALLEL} span: its figure opens on the root "
             f"for its shadow's sake (#0329) and its runner-alone option is unstated -- refused at plan (S3.5)")
-        frame = span_frame(spec=fg, scoring=scoring, metre=metre, opens_on_root=parallel)
+        frame = runner_frame(spec=fg, scoring=scoring, metre=metre)
         out.setdefault(texture.runner, []).extend(
             runner_window(frame=frame, part=texture.runner, bar=bar, w=w, windows=windows, bar_len=bar_len)
             for bar in range(fg.start_bar, fg.start_bar + fg.bars)

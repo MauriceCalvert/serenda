@@ -47,7 +47,7 @@ def _touch(kind: str) -> BreathTouch:
     breath = fx.breath(kind=kind)
     return BreathTouch(breath=breath, runner_mode=BREATH_MODE_APPROACH, carrier=BREATH_CARRIER_RUNNER,
                        runner_member=0 if kind == fx.COMMA else 2, approach_rhythm=(_Q,),
-                       continuation_rhythm=(_Q,) if kind == fx.THINNING else None)
+                       continuation_rhythm=(_Q,) if kind == fx.THINNING else None, slowed=False, opening=2)
 
 
 def _layers(window: _Window, onsets: tuple[Fraction, ...], *, other: _Window | None = None) -> tuple[Layer, ...]:

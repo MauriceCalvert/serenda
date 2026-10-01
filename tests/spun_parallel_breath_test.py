@@ -2,9 +2,10 @@
 reads its phrase breath inside its own window step (the BR design's S5.4).
 
 - over P it partners the runner's struck notes as today (the locked sixth);
-- at a hold or a landing it takes the role's member at its OWN seat, root or third, the seat's own octave first and
-  never the pitch it just played: under a comma's landing on C5 the shadow lands on C3 at its seat, not on E4;
-- MUST REJECT: a shadow landing on its locked sixth; a shadow asked to carry the approach rhythm; a shadow whose seat
+- at a hold or a landing it takes the role's member at its OWN seat, root or third, in the seat's own octave only
+  (L025): under a comma's landing on C5 the shadow lands on C3 at its seat, not on E4;
+- MUST REJECT: a shadow landing on its locked sixth; a landing at its seat that would re-strike the pitch it just
+  played (never dodged by another octave, L030); a shadow asked to carry the approach rhythm; a shadow whose seat
   note is out of compass.
 """
 from fractions import Fraction
@@ -51,7 +52,8 @@ def check_the_seat_note_is_never_the_pitch_just_played() -> None:
     onset = shadow_breath_onset(window=w, j=0, onsets=(_F(3, 2),), role=_role(BREATH_ROLE_LAND))
     assert onset.end == _F(15, 8) and onset.strong
     assert shadow_seat(onset=onset, role=_role(BREATH_ROLE_LAND), prev_pos=None) == C3
-    assert shadow_seat(onset=onset, role=_role(BREATH_ROLE_LAND), prev_pos=C3) == C3 - 7
+    with pytest.raises(AssertionError, match="a landing never re-strikes; no other octave may stand in"):
+        shadow_seat(onset=onset, role=_role(BREATH_ROLE_LAND), prev_pos=C3)   # must reject: L025, no octave dodge
 
 
 def check_a_shadow_asked_to_carry_is_refused() -> None:

@@ -9,9 +9,11 @@ Pinned here, each line exactly as the formatter states it:
   nothing;
 - the order: window by window in (bar, window) order, the runner's window before the principal's whatever the parts'
   indices (a bass-led span runs its figure on the higher index);
-- a phrase breath's marks (stage BR): `breath:<mode>` on the runner window holding its approach, `breath:land <tier>`
-  on the one holding its landing, both on one window where it holds both -- must reject a stale statement printed
-  in a window starting after the breath's approach P.
+- a phrase breath's marks (stage BR): `breath:<mode> rhythm:<slowed|own> open:<member> carrier:<part>` on the runner
+  window holding its approach, `breath:land <tier> on:<member>` on the one holding its landing, both on one window
+  where it holds both -- must reject a stale statement printed in a window starting after the breath's approach P;
+  `line b{bar} w{w} v{part} breath:carry` on a principal window whose onsets over P are exactly the approach rhythm
+  tiled from P -- must reject the mark on a principal keeping its own rhythm there.
 """
 from fractions import Fraction
 
@@ -83,7 +85,8 @@ def _touch(kind: str, mode: str, *, span: Fraction = Fraction(1, 2)) -> BreathTo
     return BreathTouch(breath=fx.breath(kind=kind, span_wholes=span), runner_mode=mode,
                        carrier=BREATH_CARRIER_RUNNER if mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL,
                        runner_member=0 if kind == fx.COMMA or mode == BREATH_MODE_HOLD else 2,
-                       approach_rhythm=(Fraction(1, 8),), continuation_rhythm=None)
+                       approach_rhythm=(Fraction(1, 8),), continuation_rhythm=None, slowed=True,
+                       opening=0 if mode == BREATH_MODE_HOLD else 2)
 
 
 def _breathing(start: Fraction, end: Fraction, notes: tuple, plan: RunnerPlan, touch: BreathTouch) -> PlannedWindow:
@@ -101,14 +104,35 @@ def check_a_breath_marks_the_window_holding_its_approach_and_the_one_holding_its
                    (2, 1): _breathing(Fraction(3, 2), Fraction(2), ((Fraction(3, 2), Fraction(3, 8), 48, 1),), _TAIL0,
                                       comma)}}
     assert plan_lines(windows=windows, metre=_METRE) == (
-        "plan b2 w0 tail+0 breath:hold", "plan b2 w1 tail+0 breath:land comma")
+        "plan b2 w0 tail+0 breath:hold rhythm:slowed open:root carrier:principal",
+        "plan b2 w1 tail+0 breath:land comma on:root")
     plain = _touch(fx.PLAIN, BREATH_MODE_APPROACH, span=Fraction(1, 4))
     notes = ((Fraction(1), Fraction(1, 4), 72, 1), (Fraction(5, 4), Fraction(1, 4), 74, 2),
              (Fraction(3, 2), Fraction(1, 8), 77, 4), (Fraction(13, 8), Fraction(1, 8), 77, 4),
              (Fraction(7, 4), Fraction(3, 16), 76, 3))
     plain_windows = {0: {(2, 0): _breathing(Fraction(1), Fraction(2), notes, _ROTATED, plain)}}
     assert plan_lines(windows=plain_windows, metre=_METRE) == (
-        f"plan b2 w0 third+0 s1 9{_DOT}s2 11 breath:approach breath:land plain",)
+        f"plan b2 w0 third+0 s1 9{_DOT}s2 11 breath:approach rhythm:slowed open:third carrier:runner "
+        f"breath:land plain on:third",)
+
+
+def check_a_principal_carrying_the_approach_rhythm_is_marked_and_one_keeping_its_own_is_not() -> None:
+    """The comma over the lower runner's hold: the upper principal's window [P, landing) sounds quavers from P, the
+    breath's approach rhythm -- `breath:carry`; must reject the mark on the same window in crotchets (its own rhythm),
+    and on one whose quavers start after P."""
+    comma = _touch(fx.COMMA, BREATH_MODE_HOLD)
+
+    def window(onsets: tuple[Fraction, ...], length: Fraction) -> PlannedWindow:
+        notes = tuple((o, length, 72 + i, 1) for i, o in enumerate(onsets))
+        return PlannedWindow(klass=SEAT_CLASS_PRINCIPAL, role=SEAT_ROLE_COMPANION, win_start=Fraction(1),
+                             win_end=Fraction(3, 2), notes=notes, runner=None, line=_GREEDY, breath=comma)
+    eighth = Fraction(1, 8)
+    carried = window(tuple(Fraction(1) + i * eighth for i in range(4)), eighth)
+    assert plan_lines(windows={0: {(2, 0): carried}}, metre=_METRE) == ("line b2 w0 v0 breath:carry",)
+    own = window((Fraction(1), Fraction(5, 4)), Fraction(1, 4))
+    late = window(tuple(Fraction(9, 8) + i * eighth for i in range(3)), eighth)
+    for kept in (own, late):
+        assert plan_lines(windows={0: {(2, 0): kept}}, metre=_METRE) == ()
 
 
 def check_a_stale_statement_printed_after_p_is_refused() -> None:

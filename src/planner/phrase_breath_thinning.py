@@ -43,7 +43,8 @@ def continuation(frame: ApproachFrame) -> tuple[int, int, list[Placed]]:
         f"its landing cannot be reached by step -- the span's cell is too slow for its continuation (BR S4.2)")
     cont = [(cont[0][0], cont[0][1], tonic_of(frame))] + avoid_root(cont[1:], rw=rw, shift=shift, keep_last=False)
     pm = rw.frame.pos_midi
-    member, land, last = land_upper(rw=rw, shift=shift, last_midi=pm(cont[-1][2]), prev_midi=pm(cont[-2][2]))
+    member, land, last = land_upper(rw=rw, shift=shift, last_midi=pm(cont[-1][2]), prev_midi=pm(cont[-2][2]),
+                                    settle=True)
     if last is None:
         return member, land, cont
     cont = cont[:-1] + [(cont[-1][0], cont[-1][1], last)]

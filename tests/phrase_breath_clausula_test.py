@@ -36,23 +36,35 @@ def _midi(rw: RunnerWindow, pos: int) -> int:
 def check_a_last_note_a_step_from_the_third_lands_on_the_third() -> None:
     rw = _w()
     third, root = anchor(rw, 0, BREATH_MEMBER_THIRD), anchor(rw, 0, BREATH_MEMBER_ROOT)
-    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 1), prev_midi=None) == (
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 1), prev_midi=None, settle=False) == (
         BREATH_MEMBER_THIRD, third, None)
-    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, root + 1), prev_midi=None) == (
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, root + 1), prev_midi=None, settle=False) == (
         BREATH_MEMBER_THIRD, third, None), "the second steps to both: the third first"
-    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, root - 1), prev_midi=None) == (
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, root - 1), prev_midi=None, settle=False) == (
         BREATH_MEMBER_ROOT, root, None)
+
+
+def check_the_thinning_commas_settle_lands_on_the_third_never_the_root() -> None:
+    """Must-reject (S4.2): at the thinning comma's settle a last note a step from the ROOT alone does not land the upper
+    part on the root while the seat keeps a third -- it lands on the third, the last note made its step neighbour."""
+    rw = _w()
+    third, root = anchor(rw, 0, BREATH_MEMBER_THIRD), anchor(rw, 0, BREATH_MEMBER_ROOT)
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, root - 1), prev_midi=None, settle=True) == (
+        BREATH_MEMBER_THIRD, third, third - 1)
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 1), prev_midi=None, settle=True) == (
+        BREATH_MEMBER_THIRD, third, None)
 
 
 def check_otherwise_the_last_note_becomes_the_thirds_step_neighbour_on_its_side() -> None:
     rw = _w()
     third = anchor(rw, 0, BREATH_MEMBER_THIRD)
-    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 2), prev_midi=None)[2] == third + 1
-    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third - 4), prev_midi=None)[2] == third - 1
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 2), prev_midi=None, settle=False)[2] == third + 1
+    assert land_upper(rw=rw, shift=0, last_midi=_midi(rw, third - 4), prev_midi=None, settle=False)[2] == third - 1
     on = _midi(rw, third)
-    assert land_upper(rw=rw, shift=0, last_midi=on, prev_midi=on + 3)[2] == third + 1, "a repeat from above"
-    assert land_upper(rw=rw, shift=0, last_midi=on, prev_midi=on - 3)[2] == third - 1, "a repeat from below"
-    assert land_upper(rw=rw, shift=0, last_midi=on, prev_midi=None)[2] == third - 1, "a lone repeat: below"
+    upper = {"settle": False, "rw": rw, "shift": 0, "last_midi": on}
+    assert land_upper(prev_midi=on + 3, **upper)[2] == third + 1, "a repeat from above"
+    assert land_upper(prev_midi=on - 3, **upper)[2] == third - 1, "a repeat from below"
+    assert land_upper(prev_midi=None, **upper)[2] == third - 1, "a lone repeat: below"
 
 
 def check_the_landing_is_the_planned_seats_anchor_never_an_octave_by_proximity() -> None:
@@ -60,7 +72,8 @@ def check_the_landing_is_the_planned_seats_anchor_never_an_octave_by_proximity()
     the landing stays the planned seat's third and the clausula is made its step neighbour from above."""
     rw = _w()
     third = anchor(rw, 0, BREATH_MEMBER_THIRD)
-    member, land, last = land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 8), prev_midi=None)
+    member, land, last = land_upper(rw=rw, shift=0, last_midi=_midi(rw, third + 8), prev_midi=None,
+                                    settle=False)
     assert (member, land, last) == (BREATH_MEMBER_THIRD, third, third + 1)
 
 

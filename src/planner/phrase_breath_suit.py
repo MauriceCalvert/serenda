@@ -10,7 +10,8 @@ Let W be the phrase end's last chord window (it ends at the barline) and V the w
   `planner.phrase_breath_geometry`), else no breath is sized off the rule and the walk moves on.
 - **Comma-capable** iff W is its key's tonic triad (root the local tonic, function T) and V that key's dominant (root a
   fifth above, major or dom7, not a final-prep slot), both under the same runner: the plan's own V -> I (R-2: no
-  harmony is ever stamped to make one).
+  harmony is ever stamped to make one) -- and, for a runner ABOVE its principal, the plan seats V's third on W's
+  leading tone (`planner.phrase_breath_one_seat`, BR.1b): else it breathes plain, the reason traced.
   - the **full comma** where W is at most two felt beats and the span cap long (his exemplar's half bar);
   - the **thinning comma** where W is longer, with a felt beat after the arrival;
 - **Plain** otherwise: the landing and release on W's own chord.
@@ -20,7 +21,7 @@ sizes; an unsuitable one carries the reason the trace prints.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from fractions import Fraction
 
 from common.constants import HARMONIC_FUNCTION_TONIC, PIECE_THIRD_SEMITONE_CLASSES, SPUN_FIGURE_FAMILIES
@@ -35,6 +36,7 @@ from common.constants_breath import (
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot
 from common.domain_breath import BreathSite
 from planner.phrase_breath_geometry import approach_of, landing_of, release_of
+from planner.phrase_breath_one_seat import WindowAt
 from register.chord_window import ChordWindow, bar_windows
 from register.span_frame import texture_of
 from theory.chord_spelling import QUALITY_OFFSETS, identify_quality
@@ -47,37 +49,48 @@ _SHORT_WINDOW: str = "last window under a felt beat"
 _NO_APPROACH: str = "no approach: the window before the landing is another part's turn"
 _NO_SPAN: str = (f"no span: the least the rule allows (the bar's second half, or the last window where shorter) is "
                  f"over the {float(BREATH_SPAN_CAP_SECONDS):.2f} s cap at this tempo")
+# The seat test of a comma-capable V -> I: (V's runner window, W's) at plan time -> why it is no comma, or None.
+CommaRefusal = Callable[[WindowAt, WindowAt], str | None]
 _NO_RELEASE: str = "no release: no legal silence of a quarter second fits half the span at this tempo"
 
 
 def assess(*, bar: int, kinds: frozenset[str], spans: Mapping[int, FigurationSpec], harmonic_grid: HarmonicGrid,
-           bar_length: Fraction, felt: Fraction, tempo_bpm: int) -> tuple[str, BreathSite | None, str | None]:
-    """(W's chord, the phrase end's site or None, why it is unsuitable or None) for the phrase end at *bar*."""
+           bar_length: Fraction, felt: Fraction, tempo_bpm: int,
+           comma_refusal: CommaRefusal) -> tuple[str, BreathSite | None, str | None, str | None]:
+    """(W's chord, the phrase end's site or None, why it is unsuitable or None, why a V -> I the plan states breathes
+    plain and not as a comma or None) for the phrase end at *bar*; *comma_refusal* is the seat test of a comma-capable
+    V -> I (`planner.phrase_breath_one_seat.comma_seat_refusal_at` over the piece's scoring, metre and texture)."""
     windows = bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid)
     last = windows[-1]
     before_bar = bar if len(windows) > 1 else bar - 1
-    before = windows[-2] if len(windows) > 1 else bar_windows(bar=before_bar, bar_length=bar_length,
-                                                              grid=harmonic_grid)[-1]
+    before_windows = windows if len(windows) > 1 else bar_windows(bar=before_bar, bar_length=bar_length,
+                                                                  grid=harmonic_grid)
+    before = before_windows[-2] if len(windows) > 1 else before_windows[-1]
     chord = f"{last.slot.numeral} in {last.slot.local_key}"
     why = _unstable(last=last, felt=felt)
     if why is not None:
-        return chord, None, why
+        return chord, None, why, None
     same_runner = _same_runner(before=spans.get(before_bar), spec=spans[bar])
-    tier = tier_of(comma_capable=same_runner and comma_capable(last=last.slot, before=before.slot),
-                   room=last.win_end - last.win_start, felt=felt, tempo_bpm=tempo_bpm)
+    capable = same_runner and comma_capable(last=last.slot, before=before.slot)
+    refused = None if not capable else comma_refusal(
+        (spans[before_bar], before_bar, before_windows, before_windows.index(before)),
+        (spans[bar], bar, windows, len(windows) - 1))
+    room = last.win_end - last.win_start
+    tier = tier_of(comma_capable=capable and refused is None, room=room, felt=felt, tempo_bpm=tempo_bpm)
+    comma_why = refused if tier_of(comma_capable=capable, room=room, felt=felt, tempo_bpm=tempo_bpm) != tier else None
     geometry = landing_of(tier=tier, window_start=last.win_start, barline=last.win_end, felt=felt,
                           bar_length=bar_length, tempo_bpm=tempo_bpm)
     if geometry is None:
-        return chord, None, _NO_SPAN
+        return chord, None, _NO_SPAN, None
     in_last = tier == BREATH_TIER_PLAIN and geometry[0] > last.win_start
     if not (in_last or before_bar == bar or same_runner):
-        return chord, None, _NO_APPROACH
+        return chord, None, _NO_APPROACH, None
     release = release_of(span=geometry[2], tempo_bpm=tempo_bpm)
     if release is None:
-        return chord, None, _NO_RELEASE
+        return chord, None, _NO_RELEASE, None
     return chord, _site(bar=bar, kinds=kinds, tier=tier, last=last, approach_window=last if in_last else before,
                         geometry=(*geometry, release), felt=felt, tempo_bpm=tempo_bpm,
-                        dominant_root_pc=None if tier == BREATH_TIER_PLAIN else before.slot.root_pc), None
+                        dominant_root_pc=None if tier == BREATH_TIER_PLAIN else before.slot.root_pc), None, comma_why
 
 
 def _unstable(*, last: ChordWindow, felt: Fraction) -> str | None:

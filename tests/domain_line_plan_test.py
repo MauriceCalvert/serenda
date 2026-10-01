@@ -98,7 +98,8 @@ def _touch(tier: str = BREATH_TIER_PLAIN) -> BreathTouch:
                           preferred_over=None)
     return BreathTouch(breath=breath, runner_mode=BREATH_MODE_APPROACH, carrier=BREATH_CARRIER_RUNNER,
                        runner_member=0 if tier == BREATH_TIER_COMMA else 2, approach_rhythm=(_EIGHTH,),
-                       continuation_rhythm=(_EIGHTH,) if tier == BREATH_TIER_THINNING else None)
+                       continuation_rhythm=(_EIGHTH,) if tier == BREATH_TIER_THINNING else None, slowed=False,
+                       opening=2)
 
 
 _W = (Fraction(1), Fraction(2))

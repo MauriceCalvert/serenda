@@ -38,6 +38,7 @@ from common.constants_breath import (
     COMMA_PREFERENCE_SECONDS,
 )
 from common.constants_duration import VALID_DURATIONS
+from common.constants_figuration import DIATONIC_DEGREE_COUNT
 
 
 @dataclass(frozen=True)
@@ -117,13 +118,18 @@ class BreathTouch:
     approach note is its landing). *carrier*: the part sounding the approach rhythm over P -- the runner where it
     walks, else the principal. *runner_member*: the runner's landing member over W's root. *approach_rhythm*: the one
     approach rhythm of the breath (S5.2), the IOIs it tiles from P; *continuation_rhythm*: the thinning comma's over
-    [arrival, landing), else None."""
+    [arrival, landing), else None. *slowed*: whether the approach rhythm is the span's cell SLOWED (S4.2), else the
+    cell's own; *opening*: the member, over the approach window's planned seat, the runner sounds at P -- the dominant
+    root where it holds, its landing member where it lands at P. The last two are the trace's (D003; the BR design's
+    S8), read by `realizer.spun_plan_trace`."""
     breath: PhraseBreath
     runner_mode: str
     carrier: str
     runner_member: int
     approach_rhythm: tuple[Fraction, ...]
     continuation_rhythm: tuple[Fraction, ...] | None
+    slowed: bool
+    opening: int
 
     def __post_init__(self) -> None:
         tier = self.breath.tier
@@ -143,6 +149,11 @@ class BreathTouch:
             tier != BREATH_TIER_THINNING), (
             f"bar {self.breath.bar}: approach rhythm {self.approach_rhythm}, continuation {self.continuation_rhythm}: "
             f"a positive approach rhythm, and a continuation exactly at a thinning comma")
+        assert 0 <= self.opening < DIATONIC_DEGREE_COUNT and (
+            self.runner_mode != BREATH_MODE_HOLD or self.opening == BREATH_MEMBER_ROOT) and (
+            self.runner_mode != BREATH_MODE_LANDS_AT_P or self.opening == self.runner_member), (
+            f"bar {self.breath.bar}: the runner ({self.runner_mode}) opens on member {self.opening}: a diatonic offset "
+            f"over the seated root, the dominant root where it holds, its landing member where it lands at P (S4.3)")
 
     def landed(self, *, onset: Fraction, end: Fraction, held: bool) -> bool:
         """Whether the last note of a part's window holding the landing -- sounding from *onset* to *end* -- is its

@@ -6,10 +6,11 @@ A phrase end is the LAST bar of a planned unit; the breath sounds at its end, be
 - **The device schedule** (prelude, praeludium): every interior phrase close (`Phrase.close_name` neither the
   terminal phrase nor one the final prep closes); every device-block seam where the key changes (`block_key`) or,
   failing that, the runner part changes (`block_turn`); every owner-turn hand-over between two spun bars (`turn`).
-- **The phase-bank arch** (no phrase plan, by measurement): the circle's SEAM, every SPIN bar whose station is the
-  circle's last (`STATIONS_SPIN[-1]`, ii, before IV restarts it), read from the spans' own `progression`, never a bar
-  modulus (L028b); the SPIN's last bar (`spin_end`); the HEAD's last bar (`head`). A hand-trade counts only where it
-  coincides with one of these (its `turn` kind is then recorded beside).
+- **The phase-bank arch: NONE** (BR.1b, decided overnight 2026-10-01 on the session's recommendation, his veto
+  stands): the arch is ONE arc, as 846 and 850 are, until the variety stage varies the arch plan. Its SPIN carries no
+  planned arrival (phrasing the spin was built and refused), so a breath at the circle's seam stopped on ii in the
+  middle of a vi -> ii -> V chain, and every arch breathed the same breath (Bob: 1022 | 1016 "SAME"); a breath stamps
+  no harmony (R-2), so breathing the arch needs a planned arrival there first -- plan work, never BR's.
 
 Never a phrase end: a bar outside a spun span (the pedal spans), a runner-alone span, the body's last bar.
 """
@@ -22,13 +23,9 @@ from common.constants import SPUN_FIGURE_FAMILIES
 from common.constants_breath import (
     BREATH_KIND_BLOCK_KEY,
     BREATH_KIND_BLOCK_TURN,
-    BREATH_KIND_HEAD,
     BREATH_KIND_PHRASE,
-    BREATH_KIND_SEAM,
-    BREATH_KIND_SPIN_END,
     BREATH_KIND_TURN,
 )
-from common.constants_phase_bank_arch import STATIONS_SPIN
 from common.constants_phrase_grammar import PHRASE_CLOSE_BY_FINAL_PREP, PHRASE_CLOSE_TERMINAL
 from common.domain import FigurationSpec, HarmonicGrid
 from planner.phrase_plan import Phrase
@@ -53,19 +50,6 @@ def device_phrase_ends(*, figurations: Sequence[FigurationSpec], harmonic_grid: 
     for kind in (BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN):
         _add(ends, (bar for bar, seam in seams.items() if seam == kind), kind)
     _add(ends, _turns(runners), BREATH_KIND_TURN)
-    return _breathing(ends=ends, figurations=figurations)
-
-
-def arch_phrase_ends(*, figurations: Sequence[FigurationSpec], head: FigurationSpec,
-                     spin: Sequence[FigurationSpec]) -> dict[int, frozenset[str]]:
-    """bar -> kinds for the phase-bank arch: the HEAD's end, the circle's seams, the SPIN's end; a hand-trade
-    recorded only where it coincides with one of them."""
-    ends: dict[int, set[str]] = {}
-    _add(ends, (head.start_bar + head.bars - 1,), BREATH_KIND_HEAD)
-    _add(ends, (fg.start_bar + i for fg in spin for i, degree in enumerate(fg.progression)
-                if degree == STATIONS_SPIN[-1]), BREATH_KIND_SEAM)
-    _add(ends, (spin[-1].start_bar + spin[-1].bars - 1,), BREATH_KIND_SPIN_END)
-    _add(ends, set(ends) & _turns(_runners(figurations)), BREATH_KIND_TURN)
     return _breathing(ends=ends, figurations=figurations)
 
 

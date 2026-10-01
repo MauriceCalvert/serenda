@@ -34,7 +34,9 @@ from common.domain_line_plan import PlannedWindow
 from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_grid, a_plan, a_slot, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
+from common.testing.spun_plans import genres_on
 from composition_model import get_model
+from composition_model.device_schedule_model import DeviceScheduleModel
 from driver_pipeline import _draw_pair
 from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
@@ -127,9 +129,32 @@ def _real_plan(*, genre: str, seed: int) -> tuple[FormalPlan, object, object]:
 _FIXED: frozenset[str] = frozenset({FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL})
 
 
+# The seed the real-plan checks read: one whose device-schedule plans breathe (BR.1's Q1: both roster genres do).
+_SEED: int = 8
+
+
+def _breathes(planned: FormalPlan) -> bool:
+    door = planned.figurations[0].gait_variant.line_plan
+    return any(w.breath is not None for windows in door.values() for w in windows.values())
+
+
 @pytest.fixture(scope="module")
 def prelude_8() -> tuple[FormalPlan, FormalPlan, object, object]:
-    plan, scoring, brief = _real_plan(genre="prelude", seed=8)
+    """Of the live device-schedule genres of the roster (M010: never a named genre), the plan at `_SEED` that breathes
+    and sounds the most spun principal families (the roster's order breaking a tie), so neither the family checks nor
+    the breath checks below are vacuous."""
+    plans = [got for got in map(_planned, genres_on(DeviceScheduleModel.name)) if _breathes(got[1])]
+    assert plans, f"no live device-schedule genre breathes at seed {_SEED}: pick a seed whose plan breathes"
+    return max(plans, key=lambda got: len(_sounding(got[1])))
+
+
+def _sounding(planned: FormalPlan) -> set[str]:
+    return {fg.figure_family for fg in planned.figurations
+            if fg.figure_family in SPUN_FIGURE_FAMILIES and not texture_of(spec=fg).runner_alone}
+
+
+def _planned(genre: str) -> tuple[FormalPlan, FormalPlan, object, object]:
+    plan, scoring, brief = _real_plan(genre=genre, seed=_SEED)
     return plan, plan_spun_lines(plan=plan, scoring=scoring, brief=brief), scoring, brief
 
 

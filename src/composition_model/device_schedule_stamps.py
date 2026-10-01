@@ -48,6 +48,7 @@ from planner.figure_register_trajectory import stamp_figure_register
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.phrase_breath_ends import device_phrase_ends
 from planner.phrase_breath_plan import plan_breaths
+from planner.spun_runner_entry import texture_is_voice_led
 from planner.phrase_plan import Phrase
 from planner.relief_schedule import stamp_relief_bars
 from planner.spun_runner_plan import plan_spun_runners
@@ -84,6 +85,7 @@ def stamp_spans(
     breaths = plan_breaths(
         ends=device_phrase_ends(figurations=spans, harmonic_grid=harmonic_grid, phrases=phrases, blocks=blocks,
                                 bar_length=bar_length(metre=brief.metre)),
-        figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm, tracer=tracer)
+        figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm, scoring=scoring,
+        voice_led=texture_is_voice_led(texture=brief.texture), tracer=tracer)
     return plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
                              seats=bar_seats, breaths=breaths.breaths), breaths

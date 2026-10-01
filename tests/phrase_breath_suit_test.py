@@ -2,7 +2,9 @@
 grids in 4/4 at crotchet = 93 (his exemplar's tempo: the felt beat a crotchet, 0.65 s; two of them 1.29 s).
 
 Bar 1 sounds V of C and bar 2 the phrase end's chord. Every expected landing, arrival, approach and release is
-written out by hand; each refused fixture is shown refused by its one rule. E008: no past output.
+written out by hand; each refused fixture is shown refused by its one rule. The comma's seat test
+(`planner.phrase_breath_one_seat`, its own tests) is handed in: it admits every V -> I here, except where a refusal
+is handed in -- then the V -> I breathes plain with the reason (BR.1b). E008: no past output.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -14,7 +16,7 @@ from common.constants_breath import BREATH_KIND_PHRASE, BREATH_TIER_COMMA, BREAT
 from common.domain import FigurationSpec, HarmonicSlot
 from common.domain_breath import BreathSite
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_textured
-from planner.phrase_breath_suit import assess, comma_capable, tier_of, upper_landing_pc
+from planner.phrase_breath_suit import CommaRefusal, assess, comma_capable, tier_of, upper_landing_pc
 
 _TEMPO = 93
 _FELT = Fraction(1, 4)
@@ -45,11 +47,44 @@ def _spans(*leads: int, bar_bars: int = 1) -> dict[int, FigurationSpec]:
     return out
 
 
+def _admit(_approach: object, _landing: object) -> str | None:
+    return None
+
+
 def _assess(slots: tuple[HarmonicSlot, ...], *, spans: dict[int, FigurationSpec] | None = None, bar: int = 2,
             bar_length: Fraction = _BAR, felt: Fraction = _FELT,
             tempo: int = _TEMPO) -> tuple[str, BreathSite | None, str | None]:
+    return _assessed(slots, spans=spans, bar=bar, bar_length=bar_length, felt=felt, tempo=tempo)[:3]
+
+
+def _assessed(slots: tuple[HarmonicSlot, ...], *, spans: dict[int, FigurationSpec] | None = None, bar: int = 2,
+              bar_length: Fraction = _BAR, felt: Fraction = _FELT, tempo: int = _TEMPO,
+              refusal: CommaRefusal = _admit) -> tuple[str, BreathSite | None, str | None, str | None]:
     return assess(bar=bar, kinds=_KINDS, spans=spans or _spans(0, 0, 0), harmonic_grid=a_grid(slots=slots),
-                  bar_length=bar_length, felt=felt, tempo_bpm=tempo)
+                  bar_length=bar_length, felt=felt, tempo_bpm=tempo, comma_refusal=refusal)
+
+
+_SEATS_APART = "the seats are apart"
+
+
+def check_a_refused_comma_breathes_plain_with_its_reason_and_an_admitted_one_carries_none() -> None:
+    """Must-reject (BR.1b): the V -> I into a whole bar is a thinning comma where its seats agree; refused, the same
+    phrase end breathes plain inside the tonic bar and the verdict carries the reason. A refusal on a phrase end that
+    is no V -> I is never asked (and never recorded)."""
+    slots = (_v(Fraction(0), Fraction(1)), _i(Fraction(1), Fraction(2)), _i(Fraction(2), Fraction(3)))
+    _c, admitted, _w, none = _assessed(slots)
+    assert admitted is not None and admitted.tier == BREATH_TIER_THINNING and none is None
+    _c, refused, why, comma_why = _assessed(slots, refusal=lambda _a, _l: _SEATS_APART)
+    assert why is None and refused is not None and (refused.tier, comma_why) == (BREATH_TIER_PLAIN, _SEATS_APART)
+    assert refused.dominant_root_pc is None and refused.arrival is None
+    plain = (_i(Fraction(0), Fraction(1)), _i(Fraction(1), Fraction(2)), _i(Fraction(2), Fraction(3)))
+
+    asked: list[object] = []
+
+    def recorded(approach: object, _l: object) -> str | None:
+        asked.append(approach)
+        return _SEATS_APART
+    assert _assessed(plain, refusal=recorded)[3] is None and not asked, "the seat test is asked only of a V -> I"
 
 
 def check_v_i_into_a_whole_bar_is_a_thinning_comma() -> None:

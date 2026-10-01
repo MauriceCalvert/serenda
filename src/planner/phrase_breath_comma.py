@@ -7,7 +7,9 @@ dominant root (`invention_C_1008` bars 17 and 26: the bass holds D3 while the up
   strike is `planner.phrase_breath_held.continue_hold`, applied where the window is written.
 - `upper_into`: a runner ABOVE its principal walks the approach into the LEADING TONE: never opening on the held root
   (`approach_walk`), never sounding it (`avoid_root`), its last note the planned tonic's step below (`tonic - 1` at
-  W's planned seat, restated in V's coordinates), reached as `leading_tone_approach` says.
+  W's planned seat, restated in V's coordinates), reached as `leading_tone_approach` says -- the whole walk on ONE
+  seat: the plan admits the comma only where V's planned third IS W's planned leading tone
+  (`planner.phrase_breath_one_seat`, BR.1b), and this asserts it (L030), never searching an octave.
 - `leading_tone_approach` (critique 2 MAJOR 2, music m3): the note before the leading tone is a step from it or the
   tonic's upper step a third above it (`LEADING_TONE_APPROACH`, his exemplar's 2 -> 7 -> 1); any other (a repeat, a
   tritone, an octave) becomes the tonic's upper step at the leading tone's octave -- the dominant's fifth, never its
@@ -26,6 +28,7 @@ from common.constants_breath import (
 from common.domain_line_plan import RawNote
 from planner.phrase_breath_approach import ApproachFrame, approach_walk, avoid_root
 from planner.phrase_breath_clausula import put_last
+from planner.phrase_breath_one_seat import seats_agree
 from planner.phrase_breath_seat import Placed, anchor, raw_note, same_position
 
 
@@ -51,8 +54,13 @@ def runner_hold(frame: ApproachFrame) -> list[RawNote]:
 
 def upper_into(frame: ApproachFrame) -> list[Placed]:
     """An upper runner's approach into the leading tone (into the landing at a full comma, the arrival at a
-    thinning comma), in the approach window's coordinates."""
+    thinning comma), in the approach window's coordinates, on ONE seat: V's planned third IS W's leading tone."""
     b = frame.breath
+    assert seats_agree(approach=frame.approach, landing=frame.landing, approach_shift=frame.approach_shift,
+                       landing_shift=frame.landing_shift), (
+        f"bar {b.bar}: the comma's dominant is seated with its third away from the leading tone at the tonic's "
+        f"planned seat, so its approach would leap inside one harmony -- the breath plan admits an upper runner's "
+        f"comma only where the two seats agree (`planner.phrase_breath_one_seat.comma_seat_refusal_at`, BR.1b, L030)")
     walk = approach_walk(frame=frame, end=b.landing if b.arrival is None else b.arrival, comma=True)
     walk = avoid_root(walk, rw=frame.approach, shift=frame.approach_shift, keep_last=True)
     tonic = tonic_of(frame)

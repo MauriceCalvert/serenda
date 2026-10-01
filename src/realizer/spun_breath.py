@@ -138,7 +138,8 @@ def _base_step(*, window: SpunWindow, base: Sequence[Fraction],
 def _strike_land(*, window: SpunWindow, base: Sequence[Fraction],
                  seg: Segment) -> tuple[list[Fraction], dict[Fraction, BreathRole]]:
     """A held family lands on its OWN last strike in W at or before the landing (W's start where it has none) and
-    holds it to the release: it never re-strikes; its strikes after the landing are dropped."""
+    holds it to the release: it never re-strikes, and as the upper part it steps into it (the segment's `step_in`,
+    read by the filter and the veto); its strikes after the landing are dropped."""
     landing: Fraction = window.breath.breath.landing
     mine: list[Fraction] = [o for o in base if seg.start <= o <= landing] or [seg.start]
     here, roles = _roles(window=window, here=mine, seg=seg, kind=BREATH_ROLE_LAND, carried=False)

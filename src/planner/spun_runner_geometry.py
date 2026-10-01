@@ -21,14 +21,14 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants_figuration import DIATONIC_DEGREE_COUNT
-from common.domain import GestureCell
+from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_PARALLEL
+from common.domain import FigurationSpec, GestureCell, Scoring
 from common.domain_line_plan import RawNote
 from realizer.spun_bar import bar_fig_notes, bar_raw_figure
 from realizer.spun_cell import rotation_anchors
 from realizer.spun_elaboration import bar_rhythm_cell
 from realizer.spun_weave import figure_position
-from realizer.spun_window import SpanFrame
+from realizer.spun_window import SpanFrame, span_frame
 from register.chord_window import ChordWindow
 from register.support_seat import figure_seat
 
@@ -55,6 +55,13 @@ class RunnerWindow:
     def whole(self) -> bool:
         """The window is the whole bar (a bar the harmony does not split)."""
         return self.bounds == (self.bar_start, self.bar_end)
+
+
+def runner_frame(*, spec: FigurationSpec, scoring: Scoring, metre: tuple[int, int]) -> SpanFrame:
+    """The span's frame as fill 1 reads its runner: a parallel span's figure opens on the root for its shadow's sake
+    (#0329), every other on the window's own rule."""
+    parallel = spec.figure_family == FIGURE_FAMILY_PARALLEL
+    return span_frame(spec=spec, scoring=scoring, metre=metre, opens_on_root=parallel)
 
 
 def runner_window(*, frame: SpanFrame, part: int, bar: int, w: int, windows: tuple[ChordWindow, ...],

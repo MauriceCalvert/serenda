@@ -23,6 +23,7 @@ from common.constants_breath import (
 )
 from common.domain_breath import BreathSite, BreathTouch, PhraseBreath
 from common.domain_breath_plan import BreathPlan, PhraseEndVerdict
+from planner.phrase_breath_trace import _end_item
 from tests.phrase_breath_fixtures import a_site
 
 
@@ -121,6 +122,21 @@ def check_a_verdict_with_both_a_site_and_a_reason_is_refused() -> None:
         PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=site, why="both", verdict="x")
 
 
+def check_a_refused_comma_reason_rides_only_a_plain_site_and_the_trace_prints_it() -> None:
+    """BR.1b: the reason a V -> I breathes plain (its comma's seats apart) rides a plain site and prints in the
+    `L2br Breath plan` item; must reject it on a comma site and on an unsuitable phrase end."""
+    site = a_site()
+    plain = PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=site, why=None, verdict="breathes",
+                             comma_why="seats apart")
+    assert _end_item(plain) == "b2 6.0 s kinds phrase chord I in C: plain (no comma: seats apart) -- breathes"
+    with pytest.raises(AssertionError, match="only a plain site carries the reason"):
+        PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=a_site(tier=BREATH_TIER_COMMA), why=None,
+                         verdict="breathes", comma_why="seats apart")
+    with pytest.raises(AssertionError, match="only a plain site carries the reason"):
+        PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="vii in C", site=None, why="unstable",
+                         verdict="unsuitable", comma_why="seats apart")
+
+
 # ---- BreathTouch: fill 1's resolution (BR.1, the design's S4.3, S6) -------------------------------------------
 
 _QUAVERS: tuple[Fraction, ...] = (Fraction(1, 8),) * 4
@@ -132,8 +148,12 @@ def _touch(tier: str = BREATH_TIER_PLAIN, **changes: object) -> BreathTouch:
     fields_ = {"breath": _breath(site, motion=site.seconds), "runner_mode": BREATH_MODE_APPROACH,
                "carrier": BREATH_CARRIER_RUNNER,
                "runner_member": BREATH_MEMBER_ROOT if tier == BREATH_TIER_COMMA else BREATH_MEMBER_THIRD,
-               "approach_rhythm": _QUAVERS, "continuation_rhythm": _QUAVERS if tier == BREATH_TIER_THINNING else None}
-    return BreathTouch(**(fields_ | changes))
+               "approach_rhythm": _QUAVERS, "continuation_rhythm": _QUAVERS if tier == BREATH_TIER_THINNING else None,
+               "slowed": False}
+    merged = fields_ | changes
+    opening = BREATH_MEMBER_ROOT if merged["runner_mode"] == BREATH_MODE_HOLD else (
+        merged["runner_member"] if merged["runner_mode"] == BREATH_MODE_LANDS_AT_P else BREATH_MEMBER_THIRD)
+    return BreathTouch(**({"opening": opening} | merged))
 
 
 @pytest.mark.parametrize("tier", [BREATH_TIER_PLAIN, BREATH_TIER_COMMA, BREATH_TIER_THINNING])
@@ -169,6 +189,13 @@ _TOUCH_REJECTS: list[tuple[str, dict[str, object], str, str]] = [
      "a continuation exactly at a thinning comma"),
     ("no continuation at a thinning comma", {"continuation_rhythm": None}, BREATH_TIER_THINNING,
      "a continuation exactly at a thinning comma"),
+    ("an opening past the octave", {"opening": 7}, BREATH_TIER_PLAIN, "opens on member 7"),
+    ("a hold opening off the root", {"runner_mode": BREATH_MODE_HOLD, "carrier": BREATH_CARRIER_PRINCIPAL,
+                                     "runner_member": BREATH_MEMBER_ROOT, "opening": BREATH_MEMBER_THIRD},
+     BREATH_TIER_COMMA, "the dominant root where it holds"),
+    ("a landing at P opening off its member", {"runner_mode": BREATH_MODE_LANDS_AT_P,
+                                               "carrier": BREATH_CARRIER_PRINCIPAL, "opening": BREATH_MEMBER_ROOT},
+     BREATH_TIER_PLAIN, "its landing member where it lands at P"),
 ]
 
 

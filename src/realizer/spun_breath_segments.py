@@ -13,7 +13,8 @@ landing's). Before P every family keeps its own rhythm. From P (`segments`):
   landing on the third a felt beat later, by step;
 - plain, the runner landing at P (the residual): the principal carries the approach rhythm and lands;
 - plain, a HELD family (the held support, the suspension: `PRINCIPAL_BY_FAMILY`'s role H) lands on its OWN last strike
-  in W at or before the landing and holds it to the release (`BREATH_SEGMENT_STRIKE_LAND`);
+  in W at or before the landing and holds it to the release (`BREATH_SEGMENT_STRIKE_LAND`), stepping into it as the
+  upper part (`step_in`: built to the step its assert checks, the BR design's S7.2);
 - plain, a moving upper family (the peer; never the shadow): its own onsets, the last before the landing a step from
   it -- or, where that step note would fall on a felt beat and last a whole felt beat, the approach rhythm instead
   (`carries`, critique 2 music MAJOR 1: ONE approach rhythm per breath);
@@ -74,7 +75,7 @@ def segments(*, touch: BreathTouch, runner_above: bool, family: str) -> tuple[Se
                         last=None if runner_above else BREATH_LAST_STEP),
                 Segment(start=b.landing, end=b.release, kind=BREATH_ROLE_LAND, step_in=not runner_above))
     if PRINCIPAL_BY_FAMILY[family][0] == SEAT_ROLE_HELD:
-        return (Segment(start=b.window_start, end=b.release, kind=BREATH_SEGMENT_STRIKE_LAND),)
+        return (Segment(start=b.window_start, end=b.release, kind=BREATH_SEGMENT_STRIKE_LAND, step_in=not runner_above),)
     if not moving_upper:
         return Segment(start=b.approach, end=b.landing, kind=BREATH_SEGMENT_BASE), land
     return Segment(start=b.approach, end=b.landing, kind=BREATH_SEGMENT_BASE_STEP, last=BREATH_LAST_STEP), land

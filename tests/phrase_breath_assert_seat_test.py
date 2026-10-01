@@ -7,8 +7,9 @@ MUST REJECT: a runner landing off its window's planned-seat anchor (an octave be
 off its planned seat; a runner approach opening off its window's opening rule (the upper runner on its root, the
 foundation on its third); a parallel shadow landing outside its own seat (two octaves below it; its locked sixth is
 off the root, so the landing rule refuses it); at a comma, a lower part that does not hold the dominant root over P,
-an upper part sounding the held root over P (doubling it), one whose last note is not the leading tone, a leading
-tone reached by a tritone, an octave or a repeat (the runner's and the carrying principal's), a last vertical an
+an upper part sounding the held root over P (doubling it), one whose last note is not the leading tone, one leaping an
+octave or more inside its approach where its cell never does (BR.1b; a plain breath's upper runner too), a leading
+tone reached by a tritone or a repeat (the runner's and the carrying principal's), a last vertical an
 octave against the hold and a D013 parallel into the landing (each refused, by the step into the landing and the
 landing's member), a thinning comma whose resolution is not a semitone and whose continuation sounds the held tonic
 root.
@@ -41,6 +42,7 @@ ANCHOR, HOLD, OPENING, SHADOW = "planned-seat anchor", "not the dominant root at
     "off its window's opening rule"), "its own seat"
 HELD_ROOT, REACHED, RISES, TONIC_ROOT = "never on the held dominant root", "is reached from", "rises a semitone", (
     "sounds the held tonic root")
+LEAP = "leaps an octave or more inside its approach"
 
 
 def _comma_above(principal: dict, runner: dict | None = None) -> None:
@@ -115,13 +117,27 @@ def check_a_commas_lower_part_that_does_not_hold_the_dominant_root_is_refused(ho
     ((71, 72, 74, 74), HELD_ROOT),       # no leading tone last (D5 -> C5 still steps into the landing)
     ((71, 72, 77, 71), REACHED),         # F5 -> B4: the leading tone by a tritone
     ((71, 72, 83, 71), REACHED),         # B5 -> B4: by an octave
+    ((86, 72, 74, 71), LEAP),            # D6 -> C5: a ninth inside the approach (two seats, prelude_drawn_7 b10)
     ((71, 72, 71, 71), REACHED),         # B4 B4: by a repeat
     ((71, 72, 74, 67), "steps into it"),  # G4 last: an octave against the hold, and no step into C5
-], ids=["held_root", "no_leading_tone", "tritone", "octave", "repeat", "last_on_root"])
+], ids=["held_root", "no_leading_tone", "tritone", "octave", "leap_inside", "repeat", "last_on_root"])
 def check_a_comma_upper_runner_off_its_anatomy_is_refused(approach: tuple, match: str) -> None:
     _comma_above(COMMA_LOW, _approach(71, 72, 74, 71))
     with pytest.raises(AssertionError, match=match):
         _comma_above(COMMA_LOW, _approach(*approach))
+
+
+def check_a_plain_upper_runner_leaping_an_octave_its_cell_never_writes_is_refused() -> None:
+    """Must-reject (BR.1b): the upper runner's plain approach E5 F5 G5 F5 -> E5 passes; E5 F6 G5 F5 -> E5 leaps a
+    ninth inside it, which its stepwise cell (1, 1, -1) never writes."""
+    s = dx.scene(kind=dx.PLAIN, lead=dx.SOPRANO)
+
+    def runner(*midis: int) -> dict:
+        return {(2, 0): tuple(n(ONE + i * EIGHTH, EIGHTH, m) for i, m in enumerate(midis)) + (
+            n(THREE_HALVES, LAND, 76),)}
+    dx.check(s, dx.door(s, PLAIN_LOW, runner(76, 77, 79, 77)))
+    with pytest.raises(AssertionError, match=LEAP):
+        dx.check(s, dx.door(s, PLAIN_LOW, runner(76, 89, 79, 77)))
 
 
 def check_a_d013_parallel_into_the_comma_landing_is_refused() -> None:

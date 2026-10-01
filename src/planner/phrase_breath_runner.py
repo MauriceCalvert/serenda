@@ -34,16 +34,21 @@ from common.constants_breath import (
     BREATH_TIER_PLAIN,
     BREATH_TIER_THINNING,
 )
-from common.constants_figuration import FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_PARALLEL, FIGURE_FAMILY_SUSPENSION
+from common.constants_figuration import (
+    DIATONIC_DEGREE_COUNT,
+    FIGURE_FAMILY_GESTURE,
+    FIGURE_FAMILY_PARALLEL,
+    FIGURE_FAMILY_SUSPENSION,
+)
 from common.domain_breath import BreathTouch, PhraseBreath
 from common.domain_figure_entry import FigureEntry
 from common.domain_line_plan import RawNote
 from planner.phrase_breath_approach import ApproachFrame, approach_rhythm, approach_walk, window_opening
 from planner.phrase_breath_clausula import land_upper, lower_clausula, put_last
 from planner.phrase_breath_comma import full_comma
-from planner.phrase_breath_seat import anchor, raw_note
+from planner.phrase_breath_seat import anchor, raw_note, same_position
 from planner.phrase_breath_thinning import thinning_comma
-from planner.spun_runner_geometry import RunnerWindow
+from planner.spun_runner_geometry import RunnerWindow, seat
 
 # The principal families that cannot carry the approach over P for a runner landing at P: the held support and the
 # suspension hold, and the parallel shadow has no figure to shadow over a held note (S4.3).
@@ -69,7 +74,17 @@ def runner_breath(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow
     return RunnerBreath(part=frame.part, notes=tuple(notes), touch=BreathTouch(
         breath=breath, runner_mode=mode, runner_member=member, approach_rhythm=frame.rhythm,
         carrier=BREATH_CARRIER_RUNNER if mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL,
-        continuation_rhythm=approach_rhythm(cell=frame.landing.frame.cell, felt=breath.felt) if thinning else None))
+        continuation_rhythm=approach_rhythm(cell=frame.landing.frame.cell, felt=breath.felt) if thinning else None,
+        slowed=frame.rhythm != frame.approach.frame.cell.durations, opening=opening_member(frame, notes[0])))
+
+
+def opening_member(frame: ApproachFrame, first: RawNote) -> int:
+    """The member, over the approach window's planned seat, the runner's *first* note from P sounds (the trace's)."""
+    pos = same_position(frame.approach, first[2])
+    assert first[0] == frame.breath.approach and pos is not None, (
+        f"bar {frame.breath.bar}: the runner's breath opens with {first}, not a note of its approach window's key at P "
+        f"{frame.breath.approach} -- fill 1 builds the breath from P (BR S4.2)")
+    return (pos - seat(frame.approach, frame.approach_shift)) % DIATONIC_DEGREE_COUNT
 
 
 def touches(breath: PhraseBreath, rw: RunnerWindow) -> bool:
@@ -116,7 +131,8 @@ def plain(frame: ApproachFrame) -> tuple[list[RawNote], str, int]:
         return residual(frame, land=land), BREATH_MODE_LANDS_AT_P, member
     if upper:
         member, land, last = land_upper(rw=rw_w, shift=frame.landing_shift, last_midi=rw_a.frame.pos_midi(walk[-1][2]),
-                                        prev_midi=rw_a.frame.pos_midi(walk[-2][2]) if len(walk) > 1 else None)
+                                        prev_midi=rw_a.frame.pos_midi(walk[-2][2]) if len(walk) > 1 else None,
+                                        settle=False)
         walk = walk if last is None else put_last(walk, rw_from=rw_a, rw_to=rw_w, pos=last, landing=land, felt=b.felt)
     else:
         walk = lower_clausula(walk, rw_from=rw_a, rw_to=rw_w, land=land, felt=b.felt)

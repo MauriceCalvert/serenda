@@ -8,25 +8,31 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants_breath import BREATH_KINDS
+from common.constants_breath import BREATH_KINDS, BREATH_TIER_PLAIN
 from common.domain_breath import BreathSite, PhraseBreath
 
 
 @dataclass(frozen=True)
 class PhraseEndVerdict:
     """One phrase end, as the walk saw it: its kinds and chord, its site where it is suitable (else why not), and the
-    walk's verdict on it (it breathes, it is passed for a comma, or it falls before 30 s of motion)."""
+    walk's verdict on it (it breathes, it is passed for a comma, or it falls before 30 s of motion). *comma_why*: why
+    the plan's own V -> I there breathes plain and not as a comma (BR.1b: an upper runner's seats disagree), else
+    None."""
     bar: int
     kinds: frozenset[str]
     chord: str                        # W's chord: "<numeral> in <local key>"
     site: BreathSite | None           # its tier and geometry where suitable
     why: str | None                   # why it is unsuitable, None where it is suitable
     verdict: str                      # the walk's verdict
+    comma_why: str | None = None      # why its V -> I is no comma (a plain site only), None where nothing is refused
 
     def __post_init__(self) -> None:
         assert self.kinds and self.kinds <= BREATH_KINDS and (self.site is None) == (self.why is not None), (
             f"phrase end b{self.bar}: kinds {sorted(self.kinds)} within {sorted(BREATH_KINDS)}, and exactly one of a "
             f"site ({self.site is not None}) and a reason it is unsuitable ({self.why!r})")
+        assert self.comma_why is None or (self.site is not None and self.site.tier == BREATH_TIER_PLAIN), (
+            f"phrase end b{self.bar}: a refused comma ({self.comma_why!r}) breathes plain, so only a plain site "
+            f"carries the reason")
         assert self.site is None or (self.site.bar == self.bar and self.site.kinds == self.kinds), (
             f"phrase end b{self.bar}: its site is bar {self.site.bar if self.site else None}'s")
 

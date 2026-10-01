@@ -23,9 +23,9 @@ lands A (lower) and C# (upper)
 """
 FLAT = """\
 L2p Texture turn b1-7  runner v0 (phase) | v1 peer principal
-L2br Breath plan: q=84 felt beat 3/8 (1.07 s); after 30 s of motion ... | b32 33.2 s kinds spin_end chord iii in Bb: \
+L2br Breath plan: q=84 felt beat 3/8 (1.07 s); after 30 s of motion ... | b32 33.2 s kinds phrase chord iii in Bb: \
 plain -- breathes | stretches past 30 s: 0.0-33.2 s (+3.2 s)
-L2br Breath b6: thinning at beat 2 (felt beat 2) of 3/4, 31.00 s, after 31.0 s of motion; kinds seam; chord I in C; \
+L2br Breath b6: thinning at beat 2 (felt beat 2) of 3/4, 31.00 s, after 31.0 s of motion; kinds turn; chord I in C; \
 approach from b5 beat 3, span 1/2 (2.03 s), release 1/8 (0.51 s); lands C (lower) and E (upper)
 """
 

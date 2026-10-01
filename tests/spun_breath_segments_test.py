@@ -4,8 +4,8 @@ design's S5.1), its carried rhythm's onsets, and the carry switch (critique 2 mu
 - a comma's lower principal holds into the landing (the thinning comma's arrival) and lands there; its upper
   principal carries into the leading tone and lands by step (at a thinning comma: the resolution at the arrival, then
   the continuation into its own landing);
-- plain: a residual's principal carries the approach; a held family lands on its own strike from W's start; a moving
-  upper family keeps its onsets and steps into its landing; the shadow and a lower family keep their onsets;
+- plain: a residual's principal carries the approach; a held family lands on its own strike from W's start (stepping
+  in as the upper part); a moving upper family keeps its onsets and steps into its landing; the shadow and a lower family keep their onsets;
 - the family decides the segments, so a window's roles read the CALLING family: must reject reading the landing
   span's (a held family's strike landing for a moving peer's window);
 - the carry switch fires exactly where the step note falls on a felt beat and lasts a felt beat or more (equality
@@ -75,8 +75,10 @@ def check_a_residuals_principal_carries_the_approach(runner_above: bool, last: s
 @pytest.mark.parametrize("family", [FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION])
 @pytest.mark.parametrize("runner_above", [True, False])
 def check_a_held_family_lands_on_its_own_strike_from_ws_start(family: str, runner_above: bool) -> None:
+    """As the upper part (the runner below) it steps into that strike (`step_in`: built to the step its assert
+    checks, S7.2); as the lower part it does not."""
     got = segments(touch=a_touch(kind=PLAIN), runner_above=runner_above, family=family)
-    assert _kinds(got) == [(Fraction(1), _REL, BREATH_SEGMENT_STRIKE_LAND)] and not got[0].step_in
+    assert _kinds(got) == [(Fraction(1), _REL, BREATH_SEGMENT_STRIKE_LAND)] and got[0].step_in == (not runner_above)
 
 
 def check_a_moving_upper_family_steps_into_its_landing_and_the_rest_keep_their_onsets() -> None:

@@ -5,7 +5,8 @@ note, a step from the landing tone, and the no-repeat rule into it.
   walk's natural last note already steps to; else the third (its root where the seat keeps no third in compass), and
   the last note becomes its step neighbour on the side the walk arrives from. The member is chosen among the seat's
   anchors by step adjacency, an octave never (L025). A one-note approach takes the clausula too: every upper landing
-  is reached by step.
+  is reached by step. At the thinning comma's settle (`settle`) the member is W's THIRD alone, its root only where the
+  seat keeps no third (S4.2): a walk stepping to the root is re-aimed at the third.
 - `lower_clausula`: the LOWER part lands on its root by any interval but the unison: a last note on the landing pitch
   becomes its step neighbour on the side the walk arrives from.
 - `put_last`: the clausula written as the approach's last note, a position of the landing window restated in the
@@ -24,12 +25,15 @@ from planner.phrase_breath_seat import Placed, anchor, same_position
 from planner.spun_runner_geometry import RunnerWindow
 
 
-def land_upper(*, rw: RunnerWindow, shift: int, last_midi: int, prev_midi: int | None) -> tuple[int, int, int | None]:
+def land_upper(*, rw: RunnerWindow, shift: int, last_midi: int, prev_midi: int | None,
+               settle: bool) -> tuple[int, int, int | None]:
     """(the member, its anchor at *rw*'s planned seat, the position of *rw* the approach's last note -- now sounding
-    *last_midi* after *prev_midi* -- must take, or None where it already steps to the landing)."""
+    *last_midi* after *prev_midi* -- must take, or None where it already steps to the landing). At a thinning comma's
+    *settle* the member is W's THIRD alone, its root only where the seat keeps no third (S4.2)."""
     third, root = anchor(rw, shift, BREATH_MEMBER_THIRD), anchor(rw, shift, BREATH_MEMBER_ROOT)
     last = same_position(rw, last_midi)
-    for member, land in ((BREATH_MEMBER_THIRD, third), (BREATH_MEMBER_ROOT, root)):
+    members = ((BREATH_MEMBER_THIRD, third), (BREATH_MEMBER_ROOT, root))
+    for member, land in members[:1] if settle and third is not None else members:
         if land is not None and last is not None and abs(last - land) == 1:
             return member, land, None
     member, land = (BREATH_MEMBER_THIRD, third) if third is not None else (BREATH_MEMBER_ROOT, root)

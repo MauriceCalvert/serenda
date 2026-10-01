@@ -82,7 +82,8 @@ def _bar_1_breath(*, approach: Fraction, span: Fraction, release: Fraction) -> B
     breath = PhraseBreath(**{f.name: getattr(site, f.name) for f in fields(BreathSite)}, motion=Fraction(30),
                           preferred_over=None)
     return BreathTouch(breath=breath, runner_mode=BREATH_MODE_APPROACH, carrier=BREATH_CARRIER_RUNNER,
-                       runner_member=2, approach_rhythm=(Fraction(1, 8),), continuation_rhythm=None)
+                       runner_member=2, approach_rhythm=(Fraction(1, 8),), continuation_rhythm=None, slowed=False,
+                       opening=2)
 
 
 # P at the half bar, the landing at beat 3 on a one-felt-beat span: today's figure to P, the approach, the landing.

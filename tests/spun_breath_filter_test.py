@@ -1,20 +1,24 @@
 """realizer.spun_breath_filter: the candidate filters of a phrase breath's roles, at source (the BR design's S5.3).
 
 Each role kind keeps the family's positions to what it may sound, the family's order kept: the hold the root; the
-landing its member (the lower part the root; the upper the third then the root, the tonic alone at a full comma),
-never the pitch just played; a carry never the held root, its thinning resolution the tonic, a comma's last the
-leading tone, its last before an upper landing a step from a landing tone in compass, the note before the leading tone
-within `LEADING_TONE_APPROACH` of one, a carried principal's on-beat note a chord tone off the runner's pitch class
-with the landing's own tone last. The leading tone is admitted at a comma's last carried onset. MUST REJECT: an empty
-filter (an AssertionError naming the role, the window and the fix, never the unfiltered set); an on-beat chord tone on
-the runner's pitch class; the landing's tone ranked before another chord tone.
+landing its member (the lower part the root; the upper the third then the root, the tonic alone at a full comma,
+the third alone at a thinning comma's settle), never the pitch just played and, where the part steps in (a held
+family's own strike too), a step from it; a carry never the held root, its thinning resolution the tonic, a comma's
+last the leading tone, its last before an upper landing a step from a landing tone in compass, the note before the
+leading tone within `LEADING_TONE_APPROACH` of one, a carried principal's on-beat note a chord tone off the runner's pitch class
+with the landing's own tone last. At a comma's last carried onset the leading tone's raised-natural exclusion is
+lifted, so the family's own candidates and ranker admit and rank it (`admitting`). MUST REJECT: an empty filter (an
+AssertionError naming the role, the window and the fix, never the unfiltered set); an on-beat chord tone on the
+runner's pitch class; the landing's tone ranked before another chord tone; the settle landing on the root while a
+third is a candidate; a stepping-in landing a leap from the pitch just played.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
 from realizer.spun_breath import BreathRole
-from realizer.spun_breath_filter import admitted, filtered
+from realizer.spun_breath_filter import admitting, filtered
 from common.constants_breath import (
     BREATH_LAST_LEADING_TONE,
     BREATH_LAST_STEP,
@@ -32,15 +36,16 @@ _ONSET = _F(5, 4)
 
 
 def _role(kind: str, *, first: bool = False, last: bool = False, penult: bool = False, chord: bool = False,
-          ends_on: str | None = None, avoid_root: bool = False, opens_on_tonic: bool = False) -> BreathRole:
+          ends_on: str | None = None, avoid_root: bool = False, opens_on_tonic: bool = False,
+          step_in: bool = False) -> BreathRole:
     """A role of *kind*; *ends_on* is its segment's `last` (what the segment's last onset must be)."""
     segment = Segment(start=_F(1), end=_F(3, 2), kind=kind, last=ends_on, avoid_root=avoid_root,
-                      opens_on_tonic=opens_on_tonic)
+                      opens_on_tonic=opens_on_tonic, step_in=step_in)
     return BreathRole(kind=kind, segment=segment, end=_F(3, 2), first=first, last=last, penult=penult, chord=chord)
 
 
-def _keep(window: SpunWindow, role: BreathRole, positions: list[int], prev_pos: int | None = None) -> list[int]:
-    return filtered(window=window, onset=_ONSET, role=role, positions=positions, prev_pos=prev_pos)
+def _keep(window: SpunWindow, role: BreathRole, positions: list[int], prev_midi: int | None = None) -> list[int]:
+    return filtered(window=window, onset=_ONSET, role=role, positions=positions, prev_midi=prev_midi)
 
 
 _LOWER = a_breath_window(touch=a_touch(kind=PLAIN), runner_above=True, base_pos=C3)
@@ -55,7 +60,26 @@ def check_a_hold_keeps_the_root() -> None:
 
 def check_a_lower_landing_keeps_the_root_never_the_pitch_just_played() -> None:
     assert _keep(_LOWER, _role(BREATH_ROLE_LAND), [23, 21, 28, 25]) == [21, 28]
-    assert _keep(_LOWER, _role(BREATH_ROLE_LAND), [23, 21, 28, 25], prev_pos=21) == [28]
+    assert _keep(_LOWER, _role(BREATH_ROLE_LAND), [23, 21, 28, 25], prev_midi=_LOWER.seat.pos_midi(21)) == [28]
+
+
+def check_the_thinning_commas_settle_lands_on_the_third_never_the_root() -> None:
+    """Must reject (S5.1): at a thinning comma the upper principal's settle keeps W's thirds alone while a third is a
+    candidate; the roots only where none is."""
+    w = a_breath_window(touch=a_touch(kind=THINNING, mode=HOLDS), runner_above=False, base_pos=C5,
+                        bounds=(_F(5, 4), _F(2)))
+    assert _keep(w, _role(BREATH_ROLE_LAND), [35, 37, 39, 42, 44]) == [37, 44]
+    assert _keep(w, _role(BREATH_ROLE_LAND), [35, 39, 42]) == [35, 42]
+
+
+def check_a_stepping_in_landing_is_a_step_from_the_pitch_just_played() -> None:
+    """Must reject (S7.2, the held family's landing built by step at source): an upper landing the part steps into
+    keeps only the landing tones a step from the pitch it just played; a leap leaves nothing, refused (L030)."""
+    land = _role(BREATH_ROLE_LAND, step_in=True)
+    pm = _UPPER.seat.pos_midi
+    assert _keep(_UPPER, land, [35, 37, 42, 44], prev_midi=pm(38)) == [37]
+    with pytest.raises(AssertionError, match="a step from it where the part steps in"):
+        _keep(_UPPER, land, [35, 37, 42, 44], prev_midi=pm(40))
 
 
 def check_an_upper_landing_keeps_the_third_then_the_root_and_the_tonic_alone_at_a_full_comma() -> None:
@@ -113,11 +137,15 @@ def check_an_empty_filter_refuses_and_names_the_fix() -> None:
 
 
 def check_the_leading_tone_is_admitted_at_a_commas_last_carried_onset() -> None:
-    """The family's order keeps its own ranks, the leading tones it lacks appended; its candidates gain them in
-    position order; any other role is untouched."""
-    onset = spun_onset(window=_V_UPPER, j=0, onsets=(_ONSET,), end=_F(3, 2))
+    """At a comma's last carried onset the window's chord no longer excludes the leading tone's natural pitch class
+    (an applied dominant's raised natural), so the family's own candidates and ranker read it; every other exclusion
+    stays, and any other role (or none) sees the onset unchanged. Must reject: the leading tone appended after the
+    family's own order (the onset handed back is the family's to rank, never a merged list)."""
+    lt_pc = _V_UPPER.seat.pos_midi(_V_UPPER.seat.base_pos + 2) % 12
+    window = replace(_V_UPPER, chord=replace(_V_UPPER.chord, raised_pcs=frozenset({lt_pc, (lt_pc + 7) % 12})))
+    onset = spun_onset(window=window, j=0, onsets=(_ONSET,), end=_F(3, 2))
     lt = _role(BREATH_ROLE_CARRY, last=True, ends_on=BREATH_LAST_LEADING_TONE)
-    assert admitted(onset=onset, role=lt, positions=[41, 39, 37], ranked=True) == [41, 39, 37, 34]
-    assert admitted(onset=onset, role=lt, positions=[41, 39, 37], ranked=False) == [34, 37, 39, 41]
-    assert admitted(onset=onset, role=_role(BREATH_ROLE_LAND), positions=[41, 39], ranked=True) == [41, 39]
-    assert admitted(onset=onset, role=None, positions=[41, 39], ranked=False) == [41, 39]
+    lifted = admitting(onset=onset, role=lt)
+    assert lifted.window.chord.raised_pcs == frozenset({(lt_pc + 7) % 12}) and lifted.onset == onset.onset
+    assert admitting(onset=onset, role=_role(BREATH_ROLE_LAND)) is onset
+    assert admitting(onset=onset, role=None) is onset

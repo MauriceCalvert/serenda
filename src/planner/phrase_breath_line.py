@@ -29,7 +29,7 @@ from planner.line_kernel import Layer
 from planner.phrase_breath_held import held_layers
 from planner.spun_line_families import FixedStep, SpunAdapter
 from realizer.spun_breath import BreathRole, RoleTable, breath_onset, role_table
-from realizer.spun_breath_filter import admitted, filtered
+from realizer.spun_breath_filter import admitting, filtered
 from common.constants_breath import BREATH_ROLE_LAND
 from realizer.spun_breath_veto import breath_vetoed
 from realizer.spun_request import SpunOnset, SpunWindow
@@ -55,17 +55,18 @@ class BreathAdapter(SpunAdapter):
         return breath_onset(onset=own, role=self.roles(window=window).roles.get(own.onset))
 
     def candidates(self, *, onset: SpunOnset) -> tuple[int, ...]:
-        return self._kept(onset=onset, positions=self.cands(onset), ranked=False)
+        role: BreathRole | None = self.role_of(onset=onset)
+        return self._kept(onset=onset, role=role, positions=self.cands(admitting(onset=onset, role=role)))
 
     def ordered(self, *, onset: SpunOnset, state: Hashable) -> tuple[int, ...]:
-        return self._kept(onset=onset, positions=self.order(onset, state), ranked=True)
-
-    def _kept(self, *, onset: SpunOnset, positions: Sequence[int], ranked: bool) -> tuple[int, ...]:
         role: BreathRole | None = self.role_of(onset=onset)
+        return self._kept(onset=onset, role=role, positions=self.order(admitting(onset=onset, role=role), state))
+
+    @staticmethod
+    def _kept(*, onset: SpunOnset, role: BreathRole | None, positions: Sequence[int]) -> tuple[int, ...]:
         if role is None:
             return tuple(positions)
-        return tuple(filtered(window=onset.window, onset=onset.onset, role=role, prev_pos=None,
-                              positions=admitted(onset=onset, role=role, positions=positions, ranked=ranked)))
+        return tuple(filtered(window=onset.window, onset=onset.onset, role=role, prev_midi=None, positions=positions))
 
     def vetoed(self, *, onset: SpunOnset, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
         return super().vetoed(onset=onset, picks=picks, pos=pos) or breath_vetoed(

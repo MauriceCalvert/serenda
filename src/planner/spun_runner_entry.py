@@ -24,14 +24,22 @@ from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
 from common.constants_figuration import FIGURE_FAMILY_PARALLEL
+from common.constants_texture import FIGURE_ENTRY_VOICE_LED
 from common.domain_breath import PhraseBreath
 from common.domain_figure_entry import FIGURE_ENTRY_MEMBERS, FigureEntry
 from common.domain_note import Note
 from planner.figure_entry_plan import EntryBar, plan_figure_entries
 from planner.figure_register_trajectory import BarSeat, admitted_shifts
 from planner.spun_runner_geometry import RunnerWindow, seat
+from planner.texture_preset_load import load_texture_preset
 from realizer.spun_bar import bar_raw_figure, entry_opening
 from theory.metre import bar_length as metre_bar_length
+
+
+def texture_is_voice_led(*, texture: str) -> bool:
+    """Whether the brief's *texture* plans its runner's entries voice-led (`leaping_bass_2v`): each whole runner-above
+    bar's member and octave chosen in fill 1 (`plan_entries`), after the breath plan."""
+    return load_texture_preset(name=texture).figure_entry == FIGURE_ENTRY_VOICE_LED
 
 
 def plan_entries(*, parts: Mapping[int, list[RunnerWindow]], seats: Mapping[int, BarSeat],

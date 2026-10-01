@@ -56,8 +56,8 @@ branch in the pipeline.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM (the shared span-render loop); draws
-  an arpeggio-contour cell. After its texture plan, `build_spans` plans the phrase breaths at the circle's seams
-  (stage BR, traced as flat `L2br` lines), then runs fill 1 of the line plan (the runner's
+  an arpeggio-contour cell. After its texture plan, `build_spans` plans its phrase breaths -- none: the arch is one
+  arc (stage BR.1b; its empty plan traced as a flat `L2br` line) -- then runs fill 1 of the line plan (the runner's
   rotation, its `figure_entry`, figure_memory.md S3.5) and the echo stamp, and only then traces the turns, so the turn lines
   print their marks.
 - `solo_line.py` — `SoloLineModel`: the solo line, the one Form whose piece has no second voice at all —

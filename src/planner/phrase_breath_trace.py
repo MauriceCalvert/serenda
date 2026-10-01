@@ -40,7 +40,7 @@ def _end_item(end: PhraseEndVerdict) -> str:
     if end.site is None:
         return f"b{end.bar} kinds {'+'.join(sorted(end.kinds))} chord {end.chord}: {end.verdict} -- {end.why}"
     return (f"b{end.bar} {float(end.site.seconds):.1f} s kinds {'+'.join(sorted(end.kinds))} chord {end.chord}: "
-            f"{end.site.tier} -- {end.verdict}")
+            f"{end.site.tier}{'' if end.comma_why is None else f' (no comma: {end.comma_why})'} -- {end.verdict}")
 
 
 def _stretches(plan: BreathPlan) -> str:

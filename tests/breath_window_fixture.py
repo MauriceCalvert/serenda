@@ -39,7 +39,8 @@ def a_touch(*, kind: str, mode: str = BREATH_MODE_APPROACH, rhythm: tuple[Fracti
     member: int = BREATH_MEMBER_ROOT if kind == COMMA or mode == BREATH_MODE_HOLD else BREATH_MEMBER_THIRD
     carrier: str = BREATH_CARRIER_RUNNER if mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL
     return BreathTouch(breath=breath, runner_mode=mode, carrier=carrier, runner_member=member,
-                       approach_rhythm=rhythm, continuation_rhythm=rhythm if kind == THINNING else None)
+                       approach_rhythm=rhythm, continuation_rhythm=rhythm if kind == THINNING else None,
+                       slowed=False, opening=BREATH_MEMBER_ROOT if mode == BREATH_MODE_HOLD else member)
 
 
 def a_breath_window(*, touch: BreathTouch | None, runner_above: bool, base_pos: int,

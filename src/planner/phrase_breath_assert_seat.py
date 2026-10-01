@@ -10,7 +10,7 @@ The breath is read as `planner.phrase_breath_parts.BreathParts` (its two parts, 
   window's planned shift, the root or the third: the member is chosen among the seat's anchors, an octave never --
   L025), and so is a lower runner's held dominant root; outside a comma the runner's approach opens on its window's
   opening rule; a parallel shadow lands on its OWN seat (the window's planned support seat, the root or the third, in
-  the octaves its breath reads may take), never its locked sixth.
+  the seat's own octave -- never another octave, L025), never its locked sixth.
 - `assert_comma`: the comma's anatomy (his exemplar's 2 -> 7 -> 1 over a held dominant root): the lower part holds the
   dominant root over P into the landing (the thinning comma's arrival); the upper part moves over P, never on the held
   root (so its last vertical against the hold is no octave or unison), its last note the leading tone, reached by a
@@ -18,6 +18,11 @@ The breath is read as `planner.phrase_breath_parts.BreathParts` (its two parts, 
   rises a semitone to the tonic (at a thinning comma, the resolution at the arrival); after a thinning comma's arrival
   it never sounds the held tonic root. A D013 parallel into the comma's landing needs a perfect last vertical against
   the hold, which the leading tone over the dominant root never is, so these rules refuse it.
+- `_runner_line` (BR.1b): at every tier an UPPER runner's line from P to its landing never leaps an octave or more
+  where its cell never does -- the register change the plan makes between V's and W's seats falls at a chord change,
+  never inside the approach (BR.1's comma dropped a tenth one quaver before the leading tone, Bach 0/2796; the plain
+  tier joins two seats the same way, `phrase_breath_clausula.put_last`). A cell that writes octaves itself
+  (`prelude_drawn_24`'s arpeggio (7, 1, -7)) is its own idiom and is not read.
 
 Every refusal is L030: it names the fill that wrote the gesture and the rule it broke.
 """
@@ -29,12 +34,11 @@ from fractions import Fraction
 from common.constants_breath import (
     BREATH_MEMBER_ROOT,
     BREATH_MEMBER_THIRD,
-    BREATH_SHADOW_SEAT_OCTAVES,
     BREATH_TIER_PLAIN,
     LEADING_TONE_APPROACH,
 )
 from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_PARALLEL
-from common.constants_piece import PIECE_STEP_MAX_SEMITONES
+from common.constants_piece import PIECE_OCTAVE_SEMITONES, PIECE_STEP_MAX_SEMITONES
 from common.domain import HarmonicGrid, Scoring
 from common.domain_figure_entry import FIGURE_ENTRY_MEMBERS
 from common.domain_line_plan import LinePlanDoor
@@ -73,6 +77,21 @@ def assert_seated(*, parts: BreathParts, rws: Mapping[int, Sequence[RunnerWindow
     if parts.spec.figure_family == FIGURE_FAMILY_PARALLEL:
         _shadow(parts=parts, grid=grid, scoring=scoring, metre=metre)
     assert_comma(parts=parts, rw=land_rw)
+    _runner_line(parts)
+
+
+def _runner_line(parts: BreathParts) -> None:
+    """An upper runner's notes attacked from P to its landing never leap an octave or more where its cell never does
+    (module docstring)."""
+    b, cell = parts.breath, parts.spec.spun_cell
+    if not parts.runner_above or cell is None or max(map(abs, cell.intervals)) >= DIATONIC_DEGREE_COUNT:
+        return
+    line = [n for n in parts.heard[parts.runner] if b.approach <= n[0] <= b.landing]
+    assert all(abs(y[2] - x[2]) < PIECE_OCTAVE_SEMITONES for x, y in zip(line, line[1:])), (
+        f"bar {b.bar}: the {b.tier} breath's upper runner v{parts.runner} leaps an octave or more inside its approach "
+        f"{line}, which its cell {cell.intervals} never writes: the register change between V's and W's planned seats "
+        f"falls at a chord change, never inside the approach -- the plan admits an upper runner's comma only where "
+        f"V's third anchor IS W's leading tone (`planner.phrase_breath_one_seat`; BR.1b, Bach 0/2796)")
 
 
 def _window(parts: BreathParts, rws: Mapping[int, Sequence[RunnerWindow]], door: LinePlanDoor,
@@ -115,13 +134,13 @@ def _shadow(*, parts: BreathParts, grid: HarmonicGrid, scoring: Scoring, metre: 
     w = next(i for i, win in enumerate(windows) if win.win_start <= b.landing < win.win_end)
     frame = span_frame(spec=parts.spec, scoring=scoring, metre=metre, opens_on_root=True)
     base = window_support_seat(frame=frame, bar=b.bar, slot=windows[w].slot, w=w)
-    own = {frame.pos_midi(base + m + DIATONIC_DEGREE_COUNT * k)
-           for m in _LANDING_MEMBERS for k in BREATH_SHADOW_SEAT_OCTAVES}
+    own = {frame.pos_midi(base + m) for m in _LANDING_MEMBERS}
     landing = sounding(parts.natural[parts.principal], b.landing)
     assert landing is not None and landing[2] in own, (
         f"bar {b.bar}: the parallel shadow v{parts.principal} lands on {landing}, not the root or third of its own "
         f"seat {sorted(own)}: at a landing the shadow takes the role's member at its window's planned support seat, "
-        f"never the locked sixth (BR S5.4; `realizer.spun_parallel_breath.shadow_seat`)")
+        f"in the seat's own octave -- never the locked sixth, never another octave (BR S5.4, L025; "
+        f"`realizer.spun_parallel_breath.shadow_seat`)")
 
 
 def assert_comma(*, parts: BreathParts, rw: RunnerWindow) -> None:
@@ -138,13 +157,13 @@ def assert_comma(*, parts: BreathParts, rw: RunnerWindow) -> None:
         pc(n[2]) != b.dominant_root_pc for n in moving), (
         f"bar {b.bar}: the comma's upper part v{parts.upper} over P sounds {moving}: it moves, never on the held "
         f"dominant root (no octave or unison against the hold), its last note the leading tone (BR S4.2, S5.1)")
+    arrived = sounding(upper, into)
     natural = parts.natural[parts.upper]
     before, tone = previous(natural, moving[-1][0]), sounding(natural, moving[-1][0])
     reach = [None if n is None else same_position(rw, n[2]) for n in (before, tone)]
     assert before is None or None not in reach and reach[0] - reach[1] in LEADING_TONE_APPROACH, (
         f"bar {b.bar}: the comma's leading tone {tone} is reached from {before}: by a step or from the tonic's upper "
         f"step a third above, 2 -> 7 -> 1, counted in W's positions (`LEADING_TONE_APPROACH`, BR S4.2)")
-    arrived = sounding(upper, into)
     assert arrived is not None and arrived[2] - moving[-1][2] == 1, (
         f"bar {b.bar}: the comma's leading tone {moving[-1]} goes to {arrived}: it rises a semitone to the tonic "
         f"(BR S4.2)")
