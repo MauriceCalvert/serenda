@@ -19,6 +19,7 @@ from pathlib import Path
 import yaml
 
 from subject_generator.subject_dcp_frame import (
+    PINNED_MANIFEST,
     PRIZES_MANIFEST,
     frame_dirname,
     frame_invertible,
@@ -35,6 +36,18 @@ _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",
     "prize_count", "listed_in_manifest",
 )
+
+
+def frame_dir_of(frame: dict) -> str:
+    """The committed folder a manifest with header *frame* promotes into. voice_count keys it
+    (frame_dirname always suffixes `_Nv`): a 3-voice sinfonia manifest (design S8) promotes into
+    `_3v`, a 2-voice invention into `_2v`, so they never overwrite each other; a header without
+    voice_count defaults to 2. A line frame promotes into its own `_line` folder
+    (sg_engaging_subjects_solution.md 4.6)."""
+    return frame_dirname(
+        metre=tuple(frame["metre"]), bars=int(frame["bars"]),
+        harmonic_rhythm=str(frame["harmonic_rhythm"]),
+        voice_count=int(frame.get("voice_count", 2)), invertible=frame_invertible(frame))
 
 
 def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
@@ -54,17 +67,9 @@ def promote_manifest(*, src: Path, dest_root: Path, git_rev: str) -> str:
     # The stamp is validated BEFORE anything is written: a refused manifest (a malformed stamp, or a sweep of the
     # retired joint product) must leave the committed frame exactly as it was.
     subject_source: dict[str, str | int] = read_subject_source(manifest)
-    # voice_count keys the frame folder (frame_dirname always suffixes `_Nv`): a 3-voice
-    # sinfonia manifest (design S8) promotes into `_3v`, a 2-voice invention into `_2v`, so
-    # they never overwrite each other. A frame header without voice_count defaults to 2.
-    frame_dir: str = frame_dirname(
-        metre=tuple(frame["metre"]), bars=int(frame["bars"]),
-        harmonic_rhythm=str(frame["harmonic_rhythm"]),
-        voice_count=int(frame.get("voice_count", 2)),
-        # A line frame promotes into its own `_line` folder (sg_engaging_subjects_solution.md 4.6).
-        invertible=frame_invertible(frame),
-    )
+    frame_dir: str = frame_dir_of(frame)
     dest: Path = dest_root / frame_dir
+    _refuse_a_pinned_stem(manifest=manifest, dest=dest, src=src)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / PRIZES_MANIFEST).write_text(text, encoding="utf-8")  # verbatim curated record
     provenance: dict = {
@@ -112,10 +117,49 @@ def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
     )
 
 
+def _refuse_a_pinned_stem(*, manifest: dict, dest: Path, src: Path) -> None:
+    """Refuse, before anything is written, a manifest that names a row with a stem the frame's PIN-ONLY store
+    already keeps (`PINNED_MANIFEST`, subject_source_dcp_pinned): a published or approved piece pins that stem,
+    and a second row of the same name would make its pin ambiguous. The store is read raw here (the sweep side
+    does not import the compose-side loader); its entries' `row: stem` are all a collision needs."""
+    kept: set[str] = _kept_stems(dest)
+    reused: list[str] = sorted(stem for stem in _stems(manifest) if stem in kept)
+    assert not reused, (
+        f"{src} names {reused}, which {dest / PINNED_MANIFEST} keeps for a piece that pins it: a pin must name "
+        f"one row. Give the swept row(s) another stem in {src} (a stem is a name, not a key) and promote again.")
+
+
+def _stems(manifest: dict) -> set[str]:
+    """Every row stem a manifest names, case-folded (a pin names its row ignoring case)."""
+    rows: list[dict] = (manifest.get("subjects") or []) + (manifest.get("prizes") or [])
+    return {str(row["stem"]).casefold() for row in rows if row.get("stem")}
+
+
+def _kept_stems(dest: Path) -> set[str]:
+    """The stems the committed frame at *dest* keeps in its pin-only store, case-folded; none without one."""
+    store_path: Path = dest / PINNED_MANIFEST
+    if not store_path.is_file():
+        return set()
+    store: dict = yaml.load(store_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+    return {str(entry["row"]["stem"]).casefold() for entry in store.get("pinned") or []}
+
+
+def dropped_pins(*, manifest: dict, dest: Path, pins: set[str]) -> list[str]:
+    """The pinned stems (*pins*, case-folded) the committed frame at *dest* lists today that would no longer
+    resolve once *manifest* replaces it -- in neither the new manifest nor the frame's pin-only store. The
+    promote CLI refuses a re-sweep that would drop one (a published piece's pin must keep resolving)."""
+    current: Path = dest / PRIZES_MANIFEST
+    if not current.is_file():
+        return []
+    today: set[str] = _stems(yaml.load(current.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {})
+    return sorted((today & pins) - _stems(manifest) - _kept_stems(dest))
+
+
 def _is_demo(path: Path) -> bool:
-    """A per-subject demonstration file beside the manifest -- never the manifest or
-    the provenance stamp themselves (both would otherwise match a demo suffix)."""
-    if path.name in (PRIZES_MANIFEST, PROVENANCE_NAME):
+    """A per-subject demonstration file beside the manifest -- never the manifest, the
+    provenance stamp or the pin-only store themselves (each would otherwise match a demo
+    suffix, and the store must outlive every re-sweep)."""
+    if path.name in (PRIZES_MANIFEST, PROVENANCE_NAME, PINNED_MANIFEST):
         return False
     return any(path.name.endswith(sfx) for sfx in DEMO_SUFFIXES)
 

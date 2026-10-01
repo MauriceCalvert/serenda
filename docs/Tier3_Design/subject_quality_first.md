@@ -14,6 +14,22 @@
   refusals are OVERRIDDEN under the operator's ruling of 2026-09-30.
 - Delivered (Verification 9); logged (Verification 10).
 
+**Published pieces after the re-sweep (2026-10-01).** The re-sweep renamed and replaced every row, and two pieces
+pin their subject by stem, so both stopped composing ("pinned subject_stem ... is not in committed frame"). The
+N-voice lane found it on Q1 set B. They are:
+- published 010 (`prize_Am_1283_160`, `4-4_1bar_bar_3v`);
+- the approved duetto D/37 (`prize_C_42_09`, `4-4_1bar_bar_2v`).
+
+Fixed at root by each frame's PIN-ONLY store `pinned_subjects.yaml`:
+- the dropped rows are kept verbatim from `5234e80e6` (`src/subject_source_dcp_pinned.py`; no seed draw sees them);
+- a promote keeps the store and refuses a re-sweep that would drop a published pin
+  (`data/counterpoint/subjects/_readme.md`, section 3).
+
+010 and D/37 now compose byte-identical to the pre-re-sweep tree, and 010 to its published `.note`. The two
+seed-drawn published pieces pin nothing: 004 (`prize_C_17_74`) and 005 (`subject_C_3_02`) now draw from the new
+library, so they MOVE. Q1 set B is "a check, not a freeze", and republishing them is the operator's call. The gap
+was the gate's: E010 composed the SQ set and never set B.
+
 ## Operator rulings (2026-09-29)
 
 - **R1** No more than ONE repeated note (adjacent re-struck identical MIDI pitch) in each of the subject, CS1 and CS2 -- in the LIBRARY SWEEP only (not the closed canons' on-demand subject, not imported operator subjects, not the compose-time inversion counter-line).

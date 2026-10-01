@@ -1,0 +1,158 @@
+# PIN-ONLY store (subject_source_dcp_pinned): rows a re-sweep dropped that a published or approved piece
+# still pins by stem, kept VERBATIM from the manifest they were swept into (from_rev). No seed draw reads
+# this file; a pin (a brief's subject_stem, --subject) may name a row of it; a promote keeps it and refuses a
+# manifest that reuses one of its stems. Add a row only for a piece that pins it; delete a row (and the file
+# when empty) only when no piece pins it any more.
+frame:
+  metre:
+  - 4
+  - 4
+  bars: 1
+  harmonic_rhythm: bar
+  voice_count: 3
+  invertible: true
+pinned:
+- pinned_by: published 010_Sinfonia_D_Minor_Wind_trio (its .brief pins subject_stem prize_Am_1283_160)
+  from_rev: 5234e80e6
+  row:
+    stem: prize_Am_1283_160
+    seed: 1283
+    home_mode: minor
+    invertible_at:
+    - 8
+    - 10
+    - 12
+    inversion_shifts:
+    - distance: 8
+      diatonic_shift: 14
+    - distance: 10
+      diatonic_shift: 16
+    - distance: 12
+      diatonic_shift: 18
+    subject_degrees:
+    - 1
+    - 3
+    - 4
+    - 5
+    - 6
+    - 1
+    - 2
+    - 3
+    - 1
+    - 1
+    subject_durations:
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/8
+    - 1/8
+    - 1/4
+    subject_pitch_levels:
+    - 0
+    - 2
+    - 3
+    - 4
+    - -2
+    - 0
+    - 1
+    - 2
+    - 0
+    - 0
+    cs_degrees:
+    - 6
+    - 4
+    - 3
+    - 1
+    - 3
+    - 6
+    cs_durations:
+    - 1/4
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/4
+    cs_pitch_levels:
+    - 0
+    - -2
+    - -3
+    - -5
+    - -3
+    - 0
+    cs2_degrees:
+    - 1
+    - 3
+    - 4
+    - 5
+    - 4
+    - 3
+    - 1
+    cs2_durations:
+    - 1/8
+    - 1/8
+    - 1/4
+    - 1/4
+    - 1/8
+    - 1/16
+    - 1/16
+    cs2_pitch_levels:
+    - 0
+    - 2
+    - 3
+    - 4
+    - 3
+    - 2
+    - 0
+    cs2_dovetail: 6
+    cs2_rhythm_changes: 3
+    triple_invertible_at:
+    - pair: S x CS1
+      intervals:
+      - 8
+      - 10
+      - 12
+      shifts:
+        8: 14
+        10: 16
+        12: 18
+    - pair: S x CS2
+      intervals:
+      - 8
+      - 10
+      - 12
+      shifts:
+        8: 14
+        10: 16
+        12: 18
+    - pair: CS1 x CS2
+      intervals:
+      - 8
+      - 10
+      shifts:
+        8: 14
+        10: 16
+    answer_clean: true
+    kopfmotiv_notes: 2
+    fortspinnung_notes: 7
+    harmonic_skeleton:
+    - i
+    cs_dovetail: 4
+    cs_rhythm_changes: 2
+    stretto_richness: 0.41
+    inversion_richness: 0.54
+    grail_quality: 0.41
+    stretto_offsets:
+    - offset: 1/2
+      overlap: 0.5
+      quality: 0.9
+    inversion_stretto_offsets:
+    - offset: 1/8
+      overlap: 0.88
+      quality: 0.75
+    - offset: 1/2
+      overlap: 0.5
+      quality: 0.9

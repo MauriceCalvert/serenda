@@ -23,6 +23,9 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
                             rows stored their faults is indexed as truly as a new one).
     provenance.json         git rev, sweep tallies and `subject_source` of the run that produced
                             the frame.
+    pinned_subjects.yaml    (some frames) the PIN-ONLY store: rows a re-sweep dropped that a
+                            published or approved piece still pins, verbatim; promote keeps it
+                            (section 3, promote).
     prize_<key>_<seed>_<NN>.{mid,note,pdf,yaml}    rendered prize demos.
     subject_<key>_<seed>_<NN>.{…}                  rendered non-prize demos (top --demos).
 ```
@@ -30,7 +33,8 @@ here is hand-authored. A subject is key/mode-free invertible double counterpoint
 **Every manifest row is named** (operator ruling 2026-09-15). Its `stem` is `prize_`/`subject_`
 + the canonical key (C or Am) + the sweep seed + its rank `NN` (its position in the ranking). A
 stem is therefore a function of the ORDER: the re-sweep under the quality-first order (below) renames
-every row, and a stem cited in a doc or a log stays reproducible only from git history. Since
+every row, and a stem cited in a doc or a log stays reproducible only from git history -- except a stem a
+published or approved piece PINS, which the frame's pin-only store keeps (section 3, promote). Since
 2026-09-29 the sweep names every row at every manifest rewrite, so a killed run's record is named too
 (finalize, below). A compose names the row it drew in the `.trace` (`L1 Subject`) and the `.brief` (`drawn_subject`),
 and `--subject <stem>` pins any row, the stem matched ignoring case (`prize_c_42_09` names
@@ -484,6 +488,26 @@ of the frame folder(s).
 ```
 .venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\subjects_dcp
 ```
+A promote never touches a frame's `pinned_subjects.yaml` (below). It REFUSES, before writing anything:
+- a manifest that reuses one of the store's stems;
+- a re-sweep that would DROP a row a published bundle pins (every `subject_stem` a `.brief` in the shared
+  `publish\` pins from this library). Carry each such row VERBATIM into the frame's store first, then promote.
+
+**The pin-only store, `pinned_subjects.yaml`** (2026-10-01; `src/subject_source_dcp_pinned.py`). A re-sweep
+renames and replaces every row, so a piece that PINS its subject by stem names a row that no longer exists. The
+2026-09-30 re-sweep did that to published 010 and the approved duetto D/37, and both stopped composing.
+
+A frame therefore keeps, beside its manifest, the rows a published or approved piece still pins, VERBATIM from the
+manifest they were swept into. Each entry carries `pinned_by` (the piece) and `from_rev` (the revision). The store
+is PIN-ONLY, like the `imported` tree: a pin may name one of its rows, and no seed draw sees them. A stem in both
+the manifest and the store is refused as ambiguous, and so is a store whose `frame:` header is not the manifest's.
+
+Today it holds two rows, both from `5234e80e6`:
+- `4-4_1bar_bar_2v`: `prize_C_42_09` (duetto D/37);
+- `4-4_1bar_bar_3v`: `prize_Am_1283_160` (published 010).
+
+Add a row only for a piece that pins it; delete it when nothing does. A seed-drawn published piece pins nothing, so
+a re-sweep redraws it. Q1 set B reports that move, and republishing is the operator's call.
 
 ### Re-render rows — `tools\dcp_render_entry.py`
 

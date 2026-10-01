@@ -1,0 +1,120 @@
+# PIN-ONLY store (subject_source_dcp_pinned): rows a re-sweep dropped that a published or approved piece
+# still pins by stem, kept VERBATIM from the manifest they were swept into (from_rev). No seed draw reads
+# this file; a pin (a brief's subject_stem, --subject) may name a row of it; a promote keeps it and refuses a
+# manifest that reuses one of its stems. Add a row only for a piece that pins it; delete a row (and the file
+# when empty) only when no piece pins it any more.
+frame:
+  metre:
+  - 4
+  - 4
+  bars: 1
+  harmonic_rhythm: bar
+  voice_count: 2
+  invertible: true
+pinned:
+- pinned_by: duetto D/37 -- the operator's approved duetto (--subject prize_C_42_09; approved 2026-09-29 and again 2026-09-30,
+    the duetto lane's live piece)
+  from_rev: 5234e80e6
+  row:
+    stem: prize_C_42_09
+    seed: 42
+    home_mode: major
+    invertible_at:
+    - 8
+    - 10
+    - 12
+    inversion_shifts:
+    - distance: 8
+      diatonic_shift: 14
+    - distance: 10
+      diatonic_shift: 16
+    - distance: 12
+      diatonic_shift: 18
+    subject_degrees:
+    - 1
+    - 1
+    - 5
+    - 5
+    - 6
+    - 6
+    - 3
+    - 3
+    - 3
+    - 1
+    subject_durations:
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/4
+    - 1/4
+    subject_pitch_levels:
+    - 0
+    - 0
+    - 4
+    - 4
+    - -2
+    - -2
+    - 2
+    - 2
+    - 2
+    - 0
+    cs_degrees:
+    - 6
+    - 4
+    - 3
+    - 1
+    - 3
+    - 6
+    cs_durations:
+    - 1/8
+    - 1/4
+    - 1/8
+    - 1/4
+    - 1/8
+    - 1/8
+    cs_pitch_levels:
+    - 0
+    - -2
+    - -3
+    - -5
+    - -3
+    - 0
+    answer_clean: true
+    kopfmotiv_notes: 4
+    fortspinnung_notes: 9
+    gesture: arpeggio(0, 0, 4, 4)+seq(x3)+arpeggio+hold(1/4)+close(1/4)
+    harmonic_skeleton:
+    - I
+    cs_dovetail: 4
+    cs_rhythm_changes: 4
+    stretto_richness: 0.71
+    inversion_richness: 0.6
+    grail_quality: 0.6
+    stretto_offsets:
+    - offset: 5/16
+      overlap: 0.69
+      quality: 1.0
+    - offset: 3/8
+      overlap: 0.62
+      quality: 1.0
+    - offset: 7/16
+      overlap: 0.56
+      quality: 1.0
+    - offset: 1/2
+      overlap: 0.5
+      quality: 1.0
+    inversion_stretto_offsets:
+    - offset: 1/4
+      overlap: 0.75
+      quality: 0.82
+    - offset: 7/16
+      overlap: 0.56
+      quality: 0.83
+    - offset: 1/2
+      overlap: 0.5
+      quality: 0.82

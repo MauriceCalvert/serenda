@@ -44,6 +44,7 @@ from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST, frame_dirname, library_root)
+from subject_source_dcp_pinned import pinned_rows
 from subject_source_dcp_select import _select_row
 
 # On-demand SOLO (product-A) composition: one subject drawn per seed, no committed library
@@ -159,9 +160,12 @@ class DcpSubjectSource:
         )
         manifest: dict = yaml.load(
             manifest_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
+        # The frame's pin-only store (subject_source_dcp_pinned): rows a re-sweep dropped that a published
+        # or approved piece still pins. Only a pin reads it; the seed draw is the manifest's alone.
         row: dict = _select_row(
             manifest=manifest, brief=brief, frame_dir=frame_dir,
             manifest_path=manifest_path,
+            pinned=pinned_rows(frame_dir=root / frame_dir, frame=manifest["frame"]),
         )
         # Every committed row is NAMED (operator ruling 2026-09-15): the stem travels on the pair so
         # the .trace and the .brief can say which subject the piece played. An unnamed row is a

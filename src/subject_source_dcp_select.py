@@ -184,22 +184,33 @@ def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_
 
 
 def _select_row(
-    *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path,
+    *, manifest: dict, brief: ResolvedBrief, frame_dir: str, manifest_path: Path, pinned: list[dict],
 ) -> dict:
     """The library row this brief draws, from the manifest's whole committed library
     (`_library_rows`: both spans). A pinned `subject_stem` names one row exactly (ignoring case,
-    `stem_names`), refused only when the exposition needs an answer-clean pair and that row is not
-    one; otherwise a mode-filtered, seed-indexed draw (one row per frame/mode/seed)."""
+    `stem_names`) of that library or of the frame's PIN-ONLY store *pinned* (subject_source_dcp_pinned:
+    rows a re-sweep dropped that a published or approved piece pins), refused only when the exposition
+    needs an answer-clean pair and that row is not one; otherwise a mode-filtered, seed-indexed draw
+    (one row per frame/mode/seed) over the library alone -- no blind draw sees the pin-only store."""
     frame: dict = manifest["frame"]
     library: list[dict] = _library_rows(manifest=manifest, manifest_path=manifest_path)
     require_answer_clean: bool = _recipe_needs_answer_clean(brief.exordium)
     if brief.subject_stem is not None:
+        # A stem in BOTH the library and the pin-only store would make the pin ambiguous: the store keeps a row
+        # a re-sweep DROPPED, and the promote refuses a manifest that reuses one of its stems.
+        clash: list[str] = [str(p["stem"]) for p in pinned
+                            if any(stem_names(pin=str(p["stem"]), stem=str(r["stem"])) for r in library)]
+        assert not clash, (
+            f"committed frame {frame_dir!r} lists {clash} in its manifest AND in its pin-only store: a pin must "
+            f"name one row. Rename the swept row(s) in {manifest_path} (a promote refuses this, "
+            f"subject_dcp_promote) -- the store keeps the subject a published piece was composed on.")
         named: list[dict] = [
-            r for r in library if stem_names(pin=brief.subject_stem, stem=str(r["stem"]))]
+            r for r in library + pinned if stem_names(pin=brief.subject_stem, stem=str(r["stem"]))]
         assert named, (
             f"pinned subject_stem {brief.subject_stem!r} is not in committed frame "
-            f"{frame_dir!r} ({manifest_path}), even ignoring case -- check the stem, or "
-            f"re-mine/promote the frame so it lists that subject."
+            f"{frame_dir!r} ({manifest_path}) nor in its pin-only store, even ignoring case -- check "
+            f"the stem; a subject a re-sweep dropped that a piece still pins goes back VERBATIM into "
+            f"the frame's pinned_subjects.yaml (subject_source_dcp_pinned)."
         )
         assert len(named) == 1, (
             f"pinned subject_stem {brief.subject_stem!r} names {len(named)} rows of committed "

@@ -36,6 +36,11 @@ assert yaml.__with_libyaml__, (
 #     `subject_all.yaml` (the uncapped complete set) is gone (operator ruling 2026-09-01): the
 #     complete set OOMs structurally and CS2 layers over the CURATED set now.
 PRIZES_MANIFEST: str = "subject_prizes.yaml"
+# The frame's PIN-ONLY store (2026-10-01), beside its manifest: rows a re-sweep dropped that a published or
+# approved piece still pins by stem, kept verbatim so the pin keeps resolving to the subject the piece was
+# composed on. No seed draw reads it (subject_source_dcp_pinned); a promote keeps it and refuses a manifest that
+# reuses one of its stems (subject_dcp_promote).
+PINNED_MANIFEST: str = "pinned_subjects.yaml"
 
 # The committed library every frame folder lives under. Here, in the leaf, so the sweep's 3-voice layering reads
 # the committed 2-voice frame without importing the compose-side source (subject_source_dcp), whose draw gates

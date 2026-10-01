@@ -131,7 +131,9 @@ model as `content_rng`; periodic consumes it, others ignore it. **Pre-`.note`.**
 >   (`frame_dirname`), read `data/counterpoint/subjects/<frame>/subject_prizes.yaml`,
 >   filter that pool by mode, intricacy rung, consort playability (`consort_admits`) and —
 >   on the apex-seating weave path — the register arch, pick one by seed (`_select_row`,
->   `src/subject_source_dcp_select.py:85`), rebuild the pair losslessly
+>   `src/subject_source_dcp_select.py:85`) — or exactly the row a `subject_stem` pins, from the
+>   manifest or from the frame's pin-only `pinned_subjects.yaml` (rows a re-sweep dropped that a
+>   published or approved piece still pins, `src/subject_source_dcp_pinned.py`) — rebuild the pair losslessly
 >   (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:45`) and stamp the
 >   brief's key. The rows come from an OFFLINE sweep — `tools/dcp_subject_search.py` then
 >   `tools/dcp_promote_subjects.py` — so the CP-SAT in `src/counterpoint/solve*.py` runs at

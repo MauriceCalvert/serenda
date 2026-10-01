@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
+from subject_generator.subject_dcp_frame import PINNED_MANIFEST, PRIZES_MANIFEST
 from subject_generator.subject_dcp_promote import (
-    discover_manifests, promote_manifest,
+    discover_manifests, dropped_pins, promote_manifest,
 )
 
 _FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
@@ -181,6 +181,57 @@ def check_promote_rejects_empty_manifest(tmp_path: Path) -> None:
     src.write_text(yaml.safe_dump({"frame": _FRAME, "subjects": []}), "utf-8")
     with pytest.raises(AssertionError, match="no subjects"):
         promote_manifest(src=src, dest_root=tmp_path / "d", git_rev="x")
+
+
+def _frame_with_store(tmp_path: Path, kept: dict) -> Path:
+    """A committed frame folder holding today's manifest (one row) and a pin-only store keeping *kept*."""
+    frame_path: Path = tmp_path / "committed" / "4-4_1bar_bar_2v"
+    frame_path.mkdir(parents=True)
+    (frame_path / PRIZES_MANIFEST).write_text(yaml.safe_dump(
+        {"frame": _FRAME, "subjects": [_row(seed=9, home_mode="major")]}), encoding="utf-8")
+    (frame_path / PINNED_MANIFEST).write_text(yaml.safe_dump(
+        {"frame": _FRAME, "pinned": [{"pinned_by": "010", "from_rev": "x", "row": kept}]}), encoding="utf-8")
+    return frame_path
+
+
+def check_promote_keeps_the_pin_only_store(tmp_path: Path) -> None:
+    """A re-sweep's promote clears the prior demos (every other `.yaml` beside the manifest) but KEEPS the
+    pin-only store byte for byte: it must outlive every re-sweep."""
+    frame_path: Path = _frame_with_store(tmp_path, _row(seed=42, home_mode="major"))
+    before: bytes = (frame_path / PINNED_MANIFEST).read_bytes()
+    src: Path = tmp_path / "subject_prizes.yaml"
+    src.write_text(yaml.safe_dump({"frame": _FRAME, "subjects": [_row(seed=0, home_mode="major")]}), "utf-8")
+    promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
+    assert (frame_path / PINNED_MANIFEST).read_bytes() == before
+
+
+def check_promote_refuses_a_manifest_reusing_a_pinned_stem(tmp_path: Path) -> None:
+    """REJECT: a swept row named like a row the store keeps would make that pin ambiguous -- refused before
+    anything is written, so the committed manifest stays as it was."""
+    kept: dict = _row(seed=0, home_mode="major")
+    frame_path: Path = _frame_with_store(tmp_path, kept)
+    before: bytes = (frame_path / PRIZES_MANIFEST).read_bytes()
+    src: Path = tmp_path / "subject_prizes.yaml"
+    src.write_text(yaml.safe_dump({"frame": _FRAME, "subjects": [dict(_row(seed=1, home_mode="major"),
+                                                                       stem=kept["stem"].upper())]}), "utf-8")
+    with pytest.raises(AssertionError, match="keeps for a piece that pins it"):
+        promote_manifest(src=src, dest_root=tmp_path / "committed", git_rev="x")
+    assert (frame_path / PRIZES_MANIFEST).read_bytes() == before
+
+
+def check_dropped_pins_names_a_published_pin_a_resweep_drops(tmp_path: Path) -> None:
+    """REJECT (the promote CLI's gate): a pin today's manifest lists and the new manifest does not is DROPPED --
+    unless the frame's store keeps it. A pin the frame never listed is not this frame's."""
+    frame_path: Path = _frame_with_store(tmp_path, _row(seed=42, home_mode="major"))
+    today: str = _row(seed=9, home_mode="major")["stem"]
+    new: dict = {"frame": _FRAME, "subjects": [_row(seed=0, home_mode="major")]}
+    pins: set[str] = {today.casefold(), "prize_c_42_42", "subject_major_42_42", "elsewhere"}
+    assert dropped_pins(manifest=new, dest=frame_path, pins=pins) == [today.casefold()]
+    assert dropped_pins(manifest={**new, "subjects": [_row(seed=9, home_mode="major")]},
+                        dest=frame_path, pins=pins) == []
+    # The procedure the refusal names: carry the row into the store first, and the re-sweep may drop it.
+    carried: Path = _frame_with_store(tmp_path / "carried", _row(seed=9, home_mode="major"))
+    assert dropped_pins(manifest=new, dest=carried, pins=pins) == []
 
 
 def check_discover_flat_and_tree(tmp_path: Path) -> None:
