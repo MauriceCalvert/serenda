@@ -182,6 +182,14 @@ music. The same ruling is why `data/mined/_corpus/countersubject_span.yaml`, `cl
 and `genre_length.yaml` were not regenerated either — that folder's `_readme.md` says which and
 why.
 
+**`motion_preludes/swell_corun.yaml`** (A3b.0, `tools/mine_swell_corun.py`) is a RECORD beside the break grammar,
+not a pipeline artefact: per member that draws a swell, what the swell is made of -- its `mechanism` (`ornament`,
+`figure_fill`, `co_run` or `none`, tested in that order), the `figure_stream` and the `second_stream` (actuator
+ordinals), the running unit, and for a co-run its per-bar `bar_classes` (B both run, F the figure runs, C the second
+runs), `shared_union` per bar, `relation` (with / against the figure's travel), `sign` and both travels. Read by
+catalogue number and movement ordinal 1 on the current corpus (the grammar's own `movement:` ids are stale, above),
+so it carries no stale id. The rules are the tool's docstring.
+
 Produced whole, or not at all, by one fail-fast run:
 
 ```

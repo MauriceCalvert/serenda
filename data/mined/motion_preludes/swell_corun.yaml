@@ -1,0 +1,101 @@
+# swell_corun.yaml -- A3b.0, written by tools/mine_swell_corun.py (its docstring holds the rules)
+schema: swell_corun/1
+provenance:
+  tool: tools/mine_swell_corun.py
+  db: canonical.db (read-only, vNoteStrict, vMovement)
+  grammar: data/mined/motion_preludes/break_grammar.yaml
+members:
+  BWV 821:
+    movement: 1472
+    window:
+    - 9
+    - 12
+    figure_stream: 1
+    second_stream: 2
+    running_unit: 1/16
+    mechanism: co_run
+    bar_classes: BBFC
+    shared_union:
+    - 0.83
+    - 0.77
+    - 0.15
+    - 0.38
+    relation: with
+    sign: 1
+    second_travel: 8.3
+    figure_travel: 4.0
+  BWV 860:
+    movement: 1124
+    window:
+    - 13
+    - 16
+    figure_stream: 1
+    second_stream: 2
+    running_unit: 1/24
+    mechanism: co_run
+    bar_classes: CCCF
+    shared_union:
+    - 0.62
+    - 0.71
+    - 0.54
+    - 0.58
+    relation: with
+    sign: 1
+    second_travel: 5.3
+    figure_travel: 5.3
+  BWV 863:
+    movement: 1133
+    window:
+    - 21
+    - 24
+    figure_stream: 4
+    second_stream: 1
+    running_unit: 1/16
+    mechanism: co_run
+    bar_classes: FBBF
+    shared_union:
+    - 0.25
+    - 1.0
+    - 1.0
+    - 0.5
+    relation: against
+    sign: 1
+    second_travel: 2.3
+    figure_travel: -1.8
+  BWV 865:
+    movement: 1142
+    window:
+    - 9
+    - 12
+    figure_stream: 1
+    second_stream: 2
+    running_unit: 1/16
+    mechanism: figure_fill
+  BWV 868:
+    movement: 1151
+    window:
+    - 9
+    - 12
+    figure_stream: 1
+    second_stream: 4
+    running_unit: 1/16
+    mechanism: co_run
+    bar_classes: CFCC
+    shared_union:
+    - 0.19
+    - 0.5
+    - 0.31
+    - 0.15
+    relation: against
+    sign: -1
+    second_travel: -5.3
+    figure_travel: 1.0
+  BWV 899:
+    movement: 851
+    window:
+    - 9
+    - 12
+    figure_stream: 1
+    second_stream: 4
+    running_unit: 1/16
+    mechanism: ornament

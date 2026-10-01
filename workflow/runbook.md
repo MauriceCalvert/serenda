@@ -833,6 +833,21 @@ genre is labelled one arc. Exit 0 always.
 
 ---
 
+## 6a6. The swell co-run mine (A3b.0)
+
+What each mined swell of `data\mined\motion_preludes\break_grammar.yaml` is made of -- an ornament, a figure fill or a
+co-run, which actuator is the figure and which joins it, the co-run's per-bar classes (B / F / C), its relation and
+sign -- written to `data\mined\motion_preludes\swell_corun.yaml` (keys: `data\mined\_readme.md`). Read-only on the
+main checkout's corpus, a few seconds:
+
+```
+.venv\Scripts\python.exe tools\mine_swell_corun.py --db D:\projects\serenda\corpus\canonical.db
+```
+
+Its rules are its docstring, stated before the first run. Two runs are byte-identical.
+
+---
+
 ## 6b. Compose on YOUR OWN subject (import a `.mid`)
 
 Write a subject in your notation program, export it as a single unaccompanied line, and the DCP
