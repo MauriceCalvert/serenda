@@ -107,7 +107,7 @@ def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
 
 # The break plan's MIGRATION no longer passes through the ISA: the owner planner applies it
 # (planner.device_schedule_owner), and its hand-worked maps -- the (5, 4) run over 12 bars, the run
-# clipped at a block edge, the fixed contract's migration -- are in tests/device_schedule_owner_test.py.
+# clipped at a block edge, the fixed contract's refusal of one (M2) -- are in tests/device_schedule_owner_test.py.
 
 
 def check_the_swap_period_halves_at_the_escalation() -> None:

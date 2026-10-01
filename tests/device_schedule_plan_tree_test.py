@@ -9,8 +9,17 @@ without the source.
 import re
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE, CONTRACTS_BUILT
+from common.testing.dto_builders import a_brief
+from composition_model.device_schedule_geometry import recipes
+from device_schedule.device_schedule_contract import admits_migration, swap_period
+from device_schedule.device_schedule_plan_tree_block import device_gloss
+from device_schedule.device_schedule_plan_tree_break import break_node
 from driver import compose
+from planner.break_grammar_vocabulary import BreakGrammar, BreakMember, MemberEvent
+from planner.break_plan import BreakPlan, draw_break_plan, dropped_clause
 from tracer_faults import Fault
 from tracer_tree import TraceNode, TraceTreeSink, legend
 
@@ -140,6 +149,63 @@ def check_footer_lists_one_line_per_fault():
     assert f"FAULTS  1 error {chr(0x00B7)} 1 warning" in text
     assert "  bar 3: [error] parallel_perfect -- G/D to A/E" in text
     assert "  bar 7 beat 2: [warning] unprepared_dissonance -- m2 v0/v1" in text
+
+
+_BLOCKS: tuple[tuple[int, int, str], ...] = (
+    (1, 5, "D.trade"), (6, 4, "D.trade"), (10, 6, "D.trade"), (16, 4, "D.imitate"), (20, 2, "D.modulate"))
+_SEAMS: frozenset[int] = frozenset(start for start, _bars, _dev in _BLOCKS)
+
+
+def _grammar_member(work: str, *events: tuple[str, int, int]) -> BreakMember:
+    return BreakMember(work=work, bars=20, contract="swap_dialogue", events=tuple(
+        MemberEvent(kind=k, lo=lo, hi=hi, fraction=((lo + hi) / 2) / 20) for k, lo, hi in events))
+
+
+def _break_label(*, plan: BreakPlan, contract: str) -> str:
+    """`break_node`'s label for *plan* under *contract*, on the module's blocks (unit: no compose)."""
+    inputs = SimpleNamespace(break_plan=plan, brief=a_brief(contract=contract), blocks=_BLOCKS,
+                             recipes=recipes(), total_bars=24)
+    return break_node(inputs).label
+
+
+def check_the_break_node_names_every_kept_and_every_dropped_event():
+    """Unit (no compose): the BREAK node names each KEPT event's `kind@bN xR`, then ends with the plan's
+    `dropped_clause` -- both read off the plan -- and carries no clause when nothing is dropped. Rejects a node
+    that prints `flat` alone for a migration-only member under a contract that forbids the migration: the
+    drawn run must stay visible (D003)."""
+    banning = sorted(c for c in CONTRACTS_BUILT if not admits_migration(contract=c))
+    assert banning, "no built contract forbids the migration: nothing to test"
+    only = BreakGrammar(members=(_grammar_member("mig", ("migration", 5, 8)),))
+    mixed = BreakGrammar(members=(_grammar_member(
+        "mixed", ("migration", 5, 8), ("loosening", 9, 12), ("seam", 17, 20)),))
+    for contract in banning:
+        plan = draw_break_plan(grammar=only, seed=0, contract=contract, total_bars=24, seams=_SEAMS)
+        label = _break_label(plan=plan, contract=contract)
+        assert label == "BREAK    from mig: flat" + dropped_clause(plan=plan, contract=contract), label
+        assert label != "BREAK    from mig: flat" and "migration drawn@b" in label, label
+        plan = draw_break_plan(grammar=mixed, seed=0, contract=contract, total_bars=24, seams=_SEAMS)
+        label = _break_label(plan=plan, contract=contract)
+        assert plan.events and plan.dropped, plan
+        assert all(f"{e.kind}@b{e.bar} x{e.run}" in label for e in plan.events), label
+        assert label.endswith(dropped_clause(plan=plan, contract=contract)), label
+    kept = draw_break_plan(grammar=mixed, seed=0, contract=CONTRACT_SWAP_DIALOGUE, total_bars=24, seams=_SEAMS)
+    clean = BreakPlan(member=kept.member, events=kept.events)
+    assert "dropped:" not in _break_label(plan=clean, contract=CONTRACT_SWAP_DIALOGUE)
+
+
+def check_a_swap_device_glosses_a_hand_over_only_where_the_contract_swaps():
+    """Unit: a swap device's block header claims the carrier swap ("hands between the voices") only under a
+    contract whose `swap_period` runs it; under one that zeroes it the header says the plain run it is. A device
+    that never swaps glosses the same under every contract. Rejects a contract-blind gloss, which told every
+    fixed-division trace that its figure hands between the voices."""
+    trade = recipes().device("D.trade")
+    assert trade.swap_period_bars is not None, "D.trade is the vocabulary's swap device"
+    for contract in sorted(CONTRACTS_BUILT):
+        gloss = device_gloss(device="D.trade", recipe=trade, contract=contract)
+        swaps = swap_period(contract=contract, recipe_swap=trade.swap_period_bars) is not None
+        assert ("hands between" in gloss) == swaps and ("swaps no carrier" in gloss) == (not swaps), (contract, gloss)
+        assert device_gloss(device="D.solo", recipe=recipes().device("D.solo"), contract=contract) == device_gloss(
+            device="D.solo", recipe=recipes().device("D.solo"), contract=CONTRACT_SWAP_DIALOGUE)
 
 
 def check_footer_with_no_faults_lists_none():

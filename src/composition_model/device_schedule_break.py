@@ -13,13 +13,16 @@ is retired, and a drawn SWELL places the climax panel -- its place, width and fi
 eligible block nearest the swell's mined crest, but NEVER diminishes it (prelude_break_plan.md A3
 REVISED: Bach's swells hold the running note value; the swell's own density event, a second voice
 running a figure of its own, is not built, and the trace says so). A migration hands the figure to
-the bass for its run inside the swap ground (device_isa); a seam lifts the moving peer to the
-figure's onset cap over the last bars of the body (peer_rhythm_source). Every drawn event is traced,
-realised or not (D003).
+the bass for its run inside the swap ground (device_isa) -- on a contract that admits one
+(`admits_migration`); under the fixed division the draw drops it and the plan keeps it on `dropped`
+(ruled 2026-09-28). A seam lifts the moving peer to the figure's onset cap over the last bars of the
+body (peer_rhythm_source). Every drawn event is traced, kept or dropped, realised or not (D003): the
+`L2b` line ends with `dropped_clause`, as the tree's BREAK node does.
 """
 from __future__ import annotations
 from common.constants import MINED_DIR
 
+import dataclasses
 from pathlib import Path
 
 from common.domain import GestureCell, ResolvedBrief
@@ -28,7 +31,7 @@ from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_seat import merged_grounds
 from planner.break_grammar_vocabulary import load_break_grammar
 from planner.break_plan import (
-    NO_BREAK_PLAN, BreakPlan, PlannedEvent, draw_break_plan, snap_to_seam, swell_block,
+    NO_BREAK_PLAN, BreakPlan, PlannedEvent, draw_break_plan, dropped_clause, snap_to_seam, swell_block,
 )
 from planner.cell_transforms import can_diminish
 from tracer import NULL_TRACER, Tracer
@@ -53,7 +56,8 @@ def _place_migration(*, plan: BreakPlan, blocks: list[tuple[int, int, str]]) -> 
     hands trade (a swap ground), so its crest goes to the nearest seam of a swap block that leaves
     room for its run before that ground ends. The mined crest (first half of the span) usually
     already sits there; a crest past the ground snaps back to its last seam with room. No swap
-    ground at all: the event stays where it was drawn, unrealised, and the leaves show no run."""
+    ground at all: the event stays where it was drawn, unrealised, and the leaves show no run. Only the
+    KEPT migration is placed; the plan's dropped events ride through unchanged (D003)."""
     migration = plan.event("migration")
     if migration is None:
         return plan
@@ -66,8 +70,7 @@ def _place_migration(*, plan: BreakPlan, blocks: list[tuple[int, int, str]]) -> 
         return plan
     placed = PlannedEvent(kind="migration", bar=snap_to_seam(bar=migration.bar, seams=room),
                           run=migration.run)
-    return BreakPlan(member=plan.member,
-                     events=tuple(placed if e.kind == "migration" else e for e in plan.events))
+    return dataclasses.replace(plan, events=tuple(placed if e.kind == "migration" else e for e in plan.events))
 
 
 def planned_break(
@@ -108,7 +111,8 @@ def plan_break(
         + (f"; swell -> block {climax} (panel only, no diminution)" if swell is not None else "")
         + (" (swell: no eligible block, not realised)" if swell is not None and climax is None else "")
         + ("" if migration is None or _in_swap_ground(blocks=blocks, bar=migration.bar)
-           else " (migration: no swap ground at its bar, not realised)"))
+           else " (migration: no swap ground at its bar, not realised)")
+        + dropped_clause(plan=plan, contract=brief.contract))
     blocks, climax, liquidation = sustain_climax(
         blocks=blocks, probe=probe, key_journey=key_journey, climax=climax)
     return blocks, climax, liquidation, plan

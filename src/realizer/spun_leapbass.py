@@ -1,7 +1,9 @@
 """The spun_leapbass family: an unbroken running figure over a bass that STRIKES one chord tone
 per beat, by leap, and never takes the figure -- BWV 850's texture, the `praeludium` genre
 (docs/Tier3_Design/prelude_break_plan.md S3.5, S5.3 B1a; the opening dossier's "fixed-division
-leaping-bass toccata": treble:bass about 4:1, the bass entirely by leap, no hand-exchange).
+leaping-bass toccata": treble:bass about 4:1, the bass entirely by leap, no hand-exchange) -- except a
+foundation D.solo, the one span where the bass runs the figure ALONE, unaccompanied (praeludium seeds 75
+and 86 of 1-90; nvoice_parts.md S10.6, Q3, not extended). No migration runs under its contract (M2).
 
 The fifth spun second voice (A007). It differs from the held support
 (spun_support) on exactly two axes: it attacks on EVERY beat, not the strong beats, and each

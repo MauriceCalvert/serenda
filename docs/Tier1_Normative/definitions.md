@@ -820,6 +820,11 @@ any other value.
 A preset's `contract` is a BUILT two-voice contract (`CONTRACTS_BUILT`,
 `common/constants_two_voice_contract.py`): `swap_dialogue` or `fixed_leaping_bass`.
 `interlocked_bass_engine` is in the alphabet and refused (built and retired by ear 2026-09-16).
+What a contract decides (`device_schedule/device_schedule_contract.py`, its one home): the spin texture
+(`spin_family`), the carrier swap (`swap_period`), and whether the break plan's migration run may hand the
+figure to another part (`admits_migration`). `swap_dialogue` swaps and admits the migration; `fixed_leaping_bass`
+does neither (the migration ban, ruled 2026-09-28: the break plan drops the drawn run and traces it). A D.solo
+drawn onto the foundation is not a migration: it still seats the figure there, alone.
 
 ### Tenure Laws
 
@@ -828,7 +833,7 @@ Each Form runs exactly one and asserts its preset names it (`planner.texture_pre
 
 | Value | Form | Rule | Status |
 |---|---|---|---|
-| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap: every trade is one run of the rotation's first part, the migration run apart | [live] |
+| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap and admits no migration (`admits_migration`, ruled 2026-09-28; a run handed in is refused): every trade is one run of the rotation's first part | [live] |
 | `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, cycling the preset rotation's parts from its first (`device_schedule_owner.even_split`). Draws nothing | [live] |
 | `drawn_tenure` | device_schedule, prelude_arch (N=4) | Tenure draws plus an owner-transition draw over the ranks (`prelude_voices.md` §6); joins `TENURE_LAWS` with its producer, and until then is refused | [planned] (S5) |
 
@@ -969,7 +974,7 @@ Closed set `OWNER_CAUSES` (`common/constants_texture.py`).
 | Value | Cause | Status |
 |---|---|---|
 | `swap_turn` | A carrier-swap turn (`period_pair`) | [live] |
-| `migration` | The break plan's migration run sinks the figure to the preset's `migration` part (the foundation) | [live] |
+| `migration` | The break plan's migration run sinks the figure to the preset's `migration` part (the foundation), on a contract that admits one (`swap_dialogue`); never under `fixed_leaping_bass` (M2) | [live] |
 | `solo` | A D.solo block, on the per-piece solo part (#0359) | [live] |
 | `develop` | A develop rosalia, on the preset's `develop` part | [live] |
 | `spin` | A plain state spin, one carrier for the whole device; also a trade whose contract zeroes the swap (`fixed_leaping_bass`) | [live] |

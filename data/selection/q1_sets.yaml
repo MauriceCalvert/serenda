@@ -144,7 +144,10 @@ sets:
       - {genre: prelude, seeds: [10, 24]}
       - {genre: praeludium, seeds: [7, 8]}
   T5:
-    why: toccatas 3-5 (the toccata-migration ruling of 2026-09-28 re-measures which of 2-5 move)
+    why: >-
+      toccatas 3-5 (the toccata-migration ruling of 2026-09-28 re-measures which of 2-5 move; measured at M2,
+      2026-10-01: G_4 is the one note-mover of 3-5, its BWV 925 run dropped; every praeludium's .trace moves its
+      D.trade header, and F_5's also names its dropped loosening)
     composes:
       - {genre: praeludium, seeds: [3, 4, 5]}
   K:

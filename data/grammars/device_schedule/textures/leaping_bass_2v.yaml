@@ -1,5 +1,7 @@
 # TexturePreset (prelude_voices.md S4.3; loader planner/texture_preset_load.py). The praeludium's
-# texture at N=2: one unbroken running line over a leaping bass, the figure never handed over. Each
+# texture at N=2: one unbroken running line over a leaping bass, the figure never handed over -- no
+# carrier swap and no migration (its contract, device_schedule_contract; the migration ban, ruled
+# 2026-09-28) -- except a D.solo drawn onto the foundation, which runs it there alone. Each
 # field NAMES its value's home and restates nothing (RQ2, ruled 2026-09-23; L017).
 schema: texture_preset
 name: leaping_bass_2v
@@ -7,7 +9,8 @@ voice_count: 2
 contract: fixed_leaping_bass
 clock:
   # period_pair with the contract zeroing the swap (device_schedule_contract.swap_period): every
-  # trade block is one plain soprano run, and only the break plan's migration moves the owner.
+  # trade block is one plain soprano run. The contract admits no migration (admits_migration, M2):
+  # a trade is one plain run, and only a D.solo drawn onto the foundation moves the owner.
   law: period_pair
   # The device vocabulary's one swap period (base_recipes.yaml D.trade) -- read by the law, then
   # zeroed by this contract.
@@ -21,7 +24,9 @@ holders: realize_companion_draw
 # WHO leads, by SELECTOR over the formation's data, never a part name (nvoice_parts.md S4.1; the parts core's
 # K2): the rotation the tenure law alternates (its first entry leads first), and the part a pedal, a develop
 # rosalia, a plain spin and the break plan's migration run each seat -- today's literals restated (the upper
-# part, the foundation for the migration), so every piece keeps its owners.
+# part, the foundation for the migration), so every piece keeps its owners. This contract admits no
+# migration (M2), so `migration` is never reached here; the key stays because the owner-key set is
+# closed and required by the loader and shared by the three presets (M2 design D-M2-3).
 owners:
   rotation: [first_in_order, foundation]
   pedal: first_in_order

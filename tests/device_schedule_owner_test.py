@@ -175,15 +175,15 @@ def check_a_migration_is_clipped_at_the_swap_block_edge() -> None:
     assert _causes(left) == [_SPIN] * 4 + [_MIGRATION] * 2 + [_SWAP] * 4 + [_SPIN] * 4
 
 
-def check_fixed_leaping_bass_never_swaps_but_still_migrates() -> None:
-    """The fixed-division contract zeroes the swap: a trade is one plain soprano run, cause `spin`
-    -- except the migration run, which still applies there (the ISA's swap was None and the run
-    still sank the figure)."""
-    s = _plan([(1, 12, _TRADE)], contract=CONTRACT_FIXED_LEAPING_BASS, migration=(5, 4))
-    assert _owners(s) == "S S S S B B B B S S S S", _owners(s)
-    assert _causes(s) == [_SPIN] * 4 + [_MIGRATION] * 4 + [_SPIN] * 4
+def check_fixed_leaping_bass_never_swaps_and_refuses_a_migration() -> None:
+    """The fixed-division contract zeroes the swap: a trade is one plain soprano run, cause `spin`. Until M2
+    the migration run still applied there and sank the figure into the bass; the contract admits none since
+    (ruled 2026-09-28), so a run handed in under it is REFUSED by name -- the break plan drops it at the draw
+    and production never hands one. The swap dialogue's run (checks above) is unchanged."""
     plain = _plan([(1, 12, _TRADE)], contract=CONTRACT_FIXED_LEAPING_BASS)
     assert plain.turns == (OwnerTurn(start=1, bars=12, owner=_S, cause=_SPIN),), plain.turns
+    with pytest.raises(AssertionError, match="admits no migration.*ruled 2026-09-28"):
+        _plan([(1, 12, _TRADE)], contract=CONTRACT_FIXED_LEAPING_BASS, migration=(5, 4))
 
 
 def check_a_solo_block_takes_the_drawn_solo_register_for_every_bar() -> None:

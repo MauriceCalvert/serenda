@@ -16,7 +16,9 @@ These names cross the resolver, the device ISA and the genre files, so they live
 # moving peer counter-line -- the `prelude` genre's texture, unchanged.
 CONTRACT_SWAP_DIALOGUE: str = "swap_dialogue"
 # The FIXED-DIVISION leaping bass (BWV 850): one unbroken running line over a bass that strikes
-# one chord tone per beat by leap, no hand-off ever -- the praeludium line (B1a).
+# one chord tone per beat by leap, no hand-off -- no carrier swap and no migration
+# (device_schedule_contract `swap_period`, `admits_migration`; ruled 2026-09-28) -- the praeludium
+# line (B1a). The one exception is a D.solo drawn onto the foundation, a single unaccompanied line.
 CONTRACT_FIXED_LEAPING_BASS: str = "fixed_leaping_bass"
 # The INTERLOCKED bass engine (BWV 865): both hands run and the bass is a co-equal engine over a
 # pedal-plus-oscillation axis -- the pedal-prelude line (B1b: built and retired by ear 2026-09-16).

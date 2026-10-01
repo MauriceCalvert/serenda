@@ -1,5 +1,5 @@
 """The trace tree's FIGURE, CLOCK and BREAK nodes: the head figure, the harmonic clock, the drawn
-break plan and why an event left no mark (D003).
+break plan, why a kept event left no mark and why a drawn event was dropped (D003).
 
 Split out of device_schedule_plan_tree (M008): `i` is that module's TreeInputs, typed loosely
 here to keep the import direction one way (plan_tree imports this, not the reverse).
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from common.figure_currency import cell_currency
 from composition_model.device_schedule_shape import cell_shape
-from planner.break_plan import PlannedEvent, swell_block
+from planner.break_plan import PlannedEvent, dropped_clause, swell_block
 from planner.half_bar_clock import HALF_BAR
 from register.chord_window import bar_windows
 from tracer_tree import TraceNode
@@ -40,12 +40,15 @@ def clock_node(i) -> "TraceNode | None":
 
 
 def break_node(i) -> TraceNode:
-    """The drawn BREAK PLAN: the source piece and each event's crest bar and run (its
-    realisation shows on the per-bar leaves -- a bass-led run -- and the peer). A swell states that
-    it makes no density event: it never diminishes, and its realisation is not built (A3 REVISED)."""
+    """The drawn BREAK PLAN: the source piece and each KEPT event's crest bar and run (its
+    realisation shows on the per-bar leaves -- a bass-led run -- and the peer), then every DROPPED
+    event with its drawn crest and why (`dropped_clause`: a kind not built, or a migration the
+    piece's contract forbids). A swell states that it makes no density event: it never diminishes,
+    and its realisation is not built (A3 REVISED)."""
     p = i.break_plan
     events: str = "  ".join(f"{e.kind}@b{e.bar} x{e.run}{_unrealised(i, e)}" for e in p.events)
-    return TraceNode(label=(f"BREAK    from {p.member}: {events or 'flat'}" if p.member
+    dropped: str = dropped_clause(plan=p, contract=i.brief.contract)
+    return TraceNode(label=(f"BREAK    from {p.member}: {events or 'flat'}{dropped}" if p.member
                             else "BREAK    none (no break grammar for this schedule_type)"))
 
 

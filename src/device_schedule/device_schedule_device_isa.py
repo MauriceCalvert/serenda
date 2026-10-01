@@ -180,7 +180,8 @@ def _trade_specs(
 ) -> list[FigurationSpec]:
     """The carrier-swap: hand the figure between the parts per *parts* -- one owner part per bar,
     the owner schedule's (planner.device_schedule_owner): the swap's alternation on a swap dialogue,
-    the rotation's first part under a fixed-division contract, the migration part over a migration run --
+    the rotation's first part under a fixed-division contract (which admits no migration), the migration
+    part over a migration run on a contract that admits one --
     so both voices take turns running the cell (the invention dialogue) where the contract swaps,
     AND develop per the ground's per-bar schedule *develops* (state/descend/ascend). A spec is
     emitted per maximal run of constant (part, develop): the swap says WHICH part, the develop

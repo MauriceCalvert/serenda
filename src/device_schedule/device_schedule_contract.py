@@ -1,13 +1,17 @@
-"""What a two-voice CONTRACT does to a spin device: which second-voice texture it wears and
-whether its carrier swap runs (prelude_break_plan.md S5.3 B1a; common.constants_two_voice_contract).
+"""What a two-voice CONTRACT does to a spin device: which second-voice texture it wears, whether its
+carrier swap runs, and whether the break plan's migration may hand the figure over (prelude_break_plan.md
+S5.3 B1a; common.constants_two_voice_contract).
 
 The device ISA stamps each spin device's texture from its recipe (`figure_family`, base_recipes.yaml)
-and hands the figure between the voices on a trade device's `swap_period_bars`. Both are the
-SWAP-DIALOGUE contract's facts. A fixed-division piece has one texture for its whole length --
-the leaping bass under an unbroken running line -- and never hands the figure over: that IS the
-contract, so under it every spin device wears the leaping bass and no device swaps. The develop
-schedule (state / descend / ascend per bar) is orthogonal and untouched: the figure still varies
-across the ground, it just never changes hands.
+and hands the figure between the voices on a trade device's `swap_period_bars`; the break plan's
+migration run sinks it into another part. All three are the SWAP-DIALOGUE contract's facts. A
+fixed-division piece has one texture for its whole length -- the leaping bass under an unbroken
+running line -- and never hands the figure over: that IS the contract, so under it every spin device
+wears the leaping bass, no device swaps, and no migration runs (ruled 2026-09-28, prelude_voices.md S9
+item 4; nvoice_parts.md S10.6 item 198). The one place its bass still takes the figure is a D.solo whose
+drawn solo part is the foundation: a single unaccompanied line, not a hand-over, and not governed here
+(nvoice_parts.md S10.6, Q3). The develop schedule (state / descend / ascend per bar) is orthogonal and
+untouched: the figure still varies across the ground, it just never changes hands.
 
 Pure functions of (contract, recipe field); the swap-dialogue answers are byte-identical to the
 recipe's own, so the `prelude` genre is unchanged by construction.
@@ -52,3 +56,13 @@ def swap_period(*, contract: str, recipe_swap: int | None) -> int | None:
     fixed-division piece, whose figure never hands over."""
     assert_contract_built(contract)
     return None if contract == CONTRACT_FIXED_LEAPING_BASS else recipe_swap
+
+
+def admits_migration(*, contract: str) -> bool:
+    """Whether the break plan's MIGRATION run may hand the figure to another part under *contract*: on the
+    swap dialogue, yes; on a fixed-division piece, never -- the contract wins (ruled 2026-09-28,
+    prelude_voices.md S9 item 4; item 198). It decides the migration and nothing else: the carrier swap is
+    `swap_period`'s, and a D.solo whose drawn solo part is the foundation still seats the figure there (a
+    single unaccompanied line, not a migration; nvoice_parts.md S10.6, Q3)."""
+    assert_contract_built(contract)
+    return contract != CONTRACT_FIXED_LEAPING_BASS

@@ -9,9 +9,11 @@ Two TENURE LAWS build it:
   inverse CDF from the clock population on its own salted stream (`SEED_AXIS_OWNER_PERIOD_SALT`).
   Per trade block the rotation's first part takes P and its second `bass_led_bars(P)`, the period
   halving once at the piece's press bar, each block restarting on the first part; the break plan's
-  migration run sinks the figure into the preset's migration part; a D.solo block takes the per-piece
-  solo part; a develop rosalia, a plain spin and a pedal seat their preset parts. A contract that zeroes
-  the swap (`fixed_leaping_bass`) leaves a trade one plain run.
+  migration run sinks the figure into the preset's migration part, on a contract that admits one
+  (`admits_migration`); a D.solo block takes the per-piece solo part; a develop rosalia, a plain spin and
+  a pedal seat their preset parts. A contract that zeroes the swap (`fixed_leaping_bass`) leaves a trade
+  one plain run, and it admits no migration: a run handed in under it is REFUSED (ruled 2026-09-28; the
+  break plan drops it at the draw, so production never hands one).
 - `even_split` (prelude_arch): the phase bank's SPIN cut into near-equal turns, alternating by
   segment index from the rotation's first part. It draws nothing.
 
@@ -43,7 +45,7 @@ from common.constants_texture import (
     OWNER_CAUSE_SWAP_TURN,
 )
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
-from device_schedule.device_schedule_contract import swap_period
+from device_schedule.device_schedule_contract import admits_migration, swap_period
 from device_schedule.device_schedule_device_isa import (
     DEVELOP_STATE,
     HARMONY_OP_SOLO,
@@ -119,7 +121,8 @@ def migrated(*, bar: int, migration: tuple[int, int] | None) -> bool:
     """Whether *bar* lies in the break plan's MIGRATION run `(first bar, bars)` (prelude_break_plan.md
     A2), where the figure sinks into the bass whatever the swap says. The run lifts the "bass turn
     never outruns the soprano's" contract for a migration piece only (operator decision 4: Bach's
-    per-piece lower-busier share disperses at X2/df 5.6-8, so a bass-led section is his)."""
+    per-piece lower-busier share disperses at X2/df 5.6-8, so a bass-led section is his); it exists
+    only on a contract that admits one (`plan_owner_schedule` refuses it elsewhere)."""
     return migration is not None and migration[0] <= bar < migration[0] + migration[1]
 
 
@@ -132,6 +135,12 @@ def plan_owner_schedule(
     preset's *parts* and the per-piece *solo_part*."""
     assert blocks and all(a[0] + a[1] == b[0] for a, b in zip(blocks, blocks[1:])), (
         f"the owner schedule is planned over contiguous body blocks, got {list(blocks)}")
+    assert migration is None or admits_migration(contract=contract), (
+        f"a migration run {migration} was handed to the owner schedule under the {contract!r} contract, which "
+        f"admits no migration (ruled 2026-09-28, prelude_voices.md S9 item 4; nvoice_parts.md S10.6 item 198). "
+        f"Drop the run at its producer: the break plan keeps it on `dropped`, never on `events` "
+        f"(planner.break_plan.draw_break_plan). A D.solo on the foundation is not a migration and is not "
+        f"governed here.")
     clock: PeriodClock = two_voice_clock(devices=devices)
     period: int = inverse_cdf(cdf=clock.periods, u=axis_rng(seed=seed, salt=SEED_AXIS_OWNER_PERIOD_SALT).random())
     bars_of: list[tuple[int, str]] = [

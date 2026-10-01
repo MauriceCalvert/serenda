@@ -62,6 +62,8 @@ texture that declares it. As built (§7):
   FigureEntry(member, shift)`), beside `register_targets`. The rows are the whole bars (a bar the harmony splits is
   not one) of every spun span whose runner sounds ABOVE its second voice; a figure below keeps the root, which is the
   bass's (a figure above opening on it doubles the downbeat root at the octave, `_UPPER_FIGURE_OPENING`'s reason).
+  *(Since M2, 2026-10-01, a praeludium has no figure below: its migration is forbidden, and a foundation D.solo has no
+  second voice. So every whole bar of a praeludium's accompanied spun spans is a row, the former run bars included.)*
   *(Since the parts core's M1 the rows are built and planned inside fill 1, `planner.spun_runner_entry`, and the
   choice is recorded on the bar's runner window, `RunnerPlan`; `device_schedule_entry` and `figure_entries` are
   deleted -- the banner above.)*

@@ -611,6 +611,14 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   log, commit, ff. **Ran:** all 57 spun composes byte-identical to M1-S; Q1 2303 files identical; mirror identical;
   246 targeted tests green.
 - **M2** follows M1h (item 198: "Forbid (09-28 stands)"); its card is below.
+- **M2 as built** (2026-10-01, uncommitted until its gate; design, folds and probes `output/nvoice_parts/m2/`): the
+  predicate `device_schedule_contract.admits_migration`; the break plan's keep step drops a drawn migration under a
+  contract that admits none and keeps it, with every unbuilt kind, on `BreakPlan.dropped` (pool and member draw
+  untouched); one formatter `break_plan.dropped_clause` on the BREAK node and the `L2b` line; the owner schedule's
+  guard; the D.trade header's contract-read gloss (`device_gloss`); `device_schedule_tree.piece_tiling` (the tree's
+  tiling, read by the real-plan ban check). The prediction re-taken at M2's start on `be684e121` was identical, and
+  holds on the built tree at plan level (Q1, organ and harpsichord 1-90; `build/scratch/built_compare.out`). Gate:
+  the design's S9 (items 200-203).
 - **M1w -- the second voice's weak-beat choices** (item 197, his option (a); beyond item 190), its own stage after
   M2: DESIGN-FIRST -- designed and critiqued at its start from Bob's refusal of attempt 1 and FM S12's analysis (L's
   weak row, A.0 R37); fill 2 only, the runner untouched; its own Q1 read (BEFORE = M2's AFTER); Bob beside the

@@ -24,6 +24,7 @@ from common.constants import (
 )
 from common.domain import FigurationSpec, HarmonicGrid
 from common.domain_formation import Formation
+from device_schedule.device_schedule_contract import swap_period
 from device_schedule.device_schedule_plan_tree_op import lead_label, op_line
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from common.domain_subject import GestureCell
@@ -51,6 +52,17 @@ _GLOSS: dict[str, str] = {
     "D.solo":          "a single unaccompanied line",
     "D.pedal":         "dominant pedal (5^) -- the gather into the close",
 }
+# A swap device's gloss under a contract that swaps no carrier (`swap_period` None, the fixed division): the
+# header must not claim a hand-over the run never makes (D003). The swap dialogue keeps `_GLOSS`'s.
+_PLAIN_TRADE_GLOSS: str = "a plain run: this contract swaps no carrier"
+
+
+def device_gloss(*, device: str, recipe: DeviceRecipe, contract: str) -> str:
+    """The block header's one-line gloss of *device* under *contract*: `_GLOSS`'s, except a swap device whose
+    carrier swap the contract zeroes, which reads as the one plain run it is."""
+    if recipe.swap_period_bars is not None and swap_period(contract=contract, recipe_swap=recipe.swap_period_bars) is None:
+        return _PLAIN_TRADE_GLOSS
+    return _GLOSS.get(device, "")
 
 
 def _chord_token(*, harmonic_grid: HarmonicGrid, bar: int, bar_length: Fraction) -> str:
@@ -100,9 +112,10 @@ def block_node(
     *, device: str, start: int, bars: int, recipe: DeviceRecipe,
     specs: tuple[FigurationSpec, ...], figurations: tuple[FigurationSpec, ...], from_key: str, to_key: str,
     rule_labels: tuple[str, ...], harmonic_grid: HarmonicGrid, bar_length: Fraction,
-    counts: dict, voice_count: int, head: "GestureCell | None", formation: Formation,
+    counts: dict, voice_count: int, head: "GestureCell | None", formation: Formation, contract: str,
 ) -> TraceNode:
-    """The device block subtree: header, rules, op, per-bar leaves, realise leaves. A spun
+    """The device block subtree: header (its gloss read under the piece's *contract*, `device_gloss`), rules,
+    op, per-bar leaves, realise leaves. A spun
     bar's figure label is read off its REALISED cell against the piece's *head* (F.subject, its
     diminution/augmentation, or F.companion -- prelude_break_plan.md A1); a bar with no cell (a
     pedal) keeps the recipe's own figure. *specs* are the spans STARTING in the block (its op and realise
@@ -134,5 +147,6 @@ def block_node(
     realise: list[TraceNode] = [
         _realise_leaf(spec=s, counts=counts, multi=len(specs) > 1, voice_count=voice_count)
         for s in specs]
-    header: str = f"b{start}-{start + bars - 1}   {device}   {_GLOSS.get(device, '')}".rstrip()
+    gloss: str = device_gloss(device=device, recipe=recipe, contract=contract)
+    header: str = f"b{start}-{start + bars - 1}   {device}   {gloss}".rstrip()
     return TraceNode(label=header, children=(rules, op, accomp, *bar_nodes, *realise))

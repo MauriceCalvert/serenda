@@ -37,15 +37,7 @@ def emit_plan_tree(
     it to the tracer (S8/S13). Pure re-derivation of the walk/blocks/journey; the leaves and the
     legend name the parts by *formation*'s words (nvoice_parts.md S10.6 items 37, 87)."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
-    total_bars = piece_total_bars(plan=plan)
-    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-    # The SAME tiling build_spans used: the spine's phase seams forced (they were not, so the
-    # trace's blocks disagreed with the plan's on every prelude), and the break plan re-drawn
-    # from the seed on those seams (A005: deterministic, so it is the plan that composed).
-    blocks = tiled_blocks(
-        brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
-        required_boundaries=(spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
-                             if has_journey_spine(brief=brief) else frozenset()))
+    total_bars, blocks = piece_tiling(brief=brief, plan=plan)
     journey = key_journey(blocks=blocks, home=brief.home_key, cadences=plan.cadences)
     r_eff: float = grammar.r_default if brief.schedule_r is None else brief.schedule_r
     inputs = plan_tree.TreeInputs(
@@ -61,3 +53,17 @@ def emit_plan_tree(
     )
     text: str = legend(labels=tuple(formation.label_of(i) for i in range(len(formation.parts))))
     tracer.trace_tree(root=plan_tree.build_plan_tree(inputs=inputs), legend=text)
+
+
+def piece_tiling(*, brief: ResolvedBrief, plan: FormalPlan) -> tuple[int, list[tuple[int, int, str]]]:
+    """The piece's length and the SAME tiling build_spans used, re-derived from the frozen plan: the spine's
+    phase seams forced (they were not, so the trace's blocks disagreed with the plan's on every prelude). The
+    break plan is re-drawn from the seed on these blocks (`planned_break`; A005: deterministic, so it is the
+    plan that composed)."""
+    total_bars: int = piece_total_bars(plan=plan)
+    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    blocks = tiled_blocks(
+        brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
+        required_boundaries=(spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
+                             if has_journey_spine(brief=brief) else frozenset()))
+    return total_bars, blocks

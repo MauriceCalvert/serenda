@@ -158,7 +158,8 @@ def check_only_swap_blocks_are_planned() -> None:
     assert sorted(swap) == list(range(1, 7)) and B in swap.values()
     fixed = blk.planned_roles(blocks=[(1, 6, "D.trade"), (7, 3, "D.pedal")], contract=CONTRACT_FIXED_LEAPING_BASS,
                               total_bars=12, migration=(2, 2), clock=HEAD)
-    assert fixed == {1: S, 2: B, 3: B, 4: S, 5: S, 6: S}, "a fixed contract still migrates"
+    assert fixed == {1: S, 2: B, 3: B, 4: S, 5: S, 6: S}, (
+        "the census arithmetic applies a run it is handed (production refuses one under this contract)")
 
 
 @pytest.mark.parametrize("contract", [CONTRACT_SWAP_DIALOGUE, CONTRACT_FIXED_LEAPING_BASS])
@@ -166,8 +167,15 @@ def check_only_swap_blocks_are_planned() -> None:
 def check_the_trade_view_is_productions_schedule_on_the_swap_bars(contract: str,
                                                                   migration: tuple[int, int] | None) -> None:
     """The sweep's arithmetic at HEAD's own period IS production's: two abutting trades (each restarting), the
-    press bar inside the second (round(16 * .65) = 10, in b7-12), a migration inside, across a seam and clipped."""
+    press bar inside the second (round(16 * .65) = 10, in b7-12), a migration inside, across a seam and clipped.
+    Production REFUSES a run under a contract that admits none (M2, ruled 2026-09-28); the census view does not
+    (it is arithmetic over what it is handed), so that cell of the grid expects the refusal."""
     blocks = [(1, 6, "D.trade"), (7, 6, "D.trade"), (13, 3, "D.pedal")]
+    if migration is not None and contract == CONTRACT_FIXED_LEAPING_BASS:
+        with pytest.raises(AssertionError, match="admits no migration"):
+            plan_owner_schedule(blocks=blocks, devices=recipes().devices, contract=contract, total_bars=16,
+                                migration=migration, solo_part=PS, parts=N2_PARTS, seed=1)
+        return
     schedule: OwnerSchedule = plan_owner_schedule(blocks=blocks, devices=recipes().devices, contract=contract,
                                                   total_bars=16, migration=migration, solo_part=PS, parts=N2_PARTS,
                                                   seed=1)

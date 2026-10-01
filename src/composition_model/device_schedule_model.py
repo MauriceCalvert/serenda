@@ -10,7 +10,8 @@ a hardcoded if-ladder. Each device leaves a signature recoverable from the notes
 gate, device_schedule_roundtrip_test.py):
 
   sequence.down/up : SPIN the invariant cell down/up the fifths (a descending/ascending rosalia)
-  trade            : CARRIER-SWAP -- the figure hands between the voices (alternating lead_part)
+  trade            : CARRIER-SWAP -- the figure hands between the voices (alternating lead_part) on the
+                     swap dialogue; one plain run where the contract swaps no carrier (device_schedule_contract)
   pedal            : a real HELD pedal degree (bass sustains while the upper arpeggiates)
   solo             : a SINGLE unaccompanied voice (which one is drawn per piece, #0359)
   modulate         : a real KEY CHANGE (the schedule-driven key journey steps here)

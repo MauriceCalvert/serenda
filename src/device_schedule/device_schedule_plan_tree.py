@@ -130,7 +130,7 @@ def _body_nodes(i: TreeInputs) -> list[TraceNode]:
             figurations=tuple(i.figurations),
             from_key=from_key, to_key=to_key, rule_labels=labels, harmonic_grid=i.harmonic_grid,
             bar_length=i.bar_length, counts=i.counts, voice_count=i.voice_count, head=head,
-            formation=i.formation))
+            formation=i.formation, contract=i.brief.contract))
     return out
 
 

@@ -597,6 +597,11 @@ on `D:\q1\k12c`):
   | G_8 | v1 b10-13 | v0 b14 (from b9) | -- |
   | C_2, F_5, G_3, G_1, SD D/1 | -- | -- | -- |
 
+  *(M2, 2026-10-01: the praeludium's migration is forbidden, so after M2 no praeludium has a runner-below bar, nor
+  the gap seam that followed it (G_4, D_7 and G_8's runs are one plain line; a foundation D.solo has no second voice).
+  This table, like S8 item 9, is M1c's unbuilt design record on the pre-M2 tree: it is re-derived at M1c's start on
+  M2's AFTER.)*
+
   - A cause reaches every bar of its part's line (the gap seam joins the line across the gap), so on G_4, D_7 and
     G_8 any runner bar may move. A moved bar with no cause of its own carries the reason of the nearest listed bar on
     its part's line.
@@ -2347,7 +2352,7 @@ opening of a bar's first window.
    anchors move in (b) is listed with ONE reason, per piece:
    - a later statement: G_4's second statements;
    - a runner-below (migration) bar, never an approved row (`device_schedule_entry.py:70-77`): G_4 b11-14, D_7 b12-15,
-     G_8 b10-13;
+     G_8 b10-13 *(none after M2, which forbids the praeludium's migration; re-derived at M1c's start)*;
    - a gap seam, the part's first statement after a turn it did not run (no fifth rule across a gap, A.0 R13): G_4
      b15, D_7 b16 and b30 (after the migration and the b26-29 pedal), G_8 b14;
    - a split bar (two chord windows, never an approved row, `device_schedule_entry.py:99-101`): any the reporter finds.
@@ -3671,7 +3676,7 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | G20. Which arch takes Bob's variance reads? | F_1007: it is unchanged in the BEFORE, carries named sites and has the longest read history, and its control read is a third sample of the same surface |
 | G21. What is "fully moved" for Bob's test? | A moved note in ≥ half of the spun bars, read from the Q1 `.note` diff, never assumed (R17): a one-statement arch may be partially moved. At that reach the per-arrival test cannot separate variance by position (`understand/bob.md` S4.4) |
 | G22. How is a noise class resolved? | By Chaz, against the two variance reads and the layers, with no extra Bob reads, which keeps his "28 reads" |
-| G23. Is G_4 a "T5 praeludium"? | It is in N2 AND T5 (T5 composes seeds 3-5, byte-identical to N2's). His pick stands (13 distinct pieces). The reason is restated: the one praeludium with multi-statement bars, and it migrates |
+| G23. Is G_4 a "T5 praeludium"? | It is in N2 AND T5 (T5 composes seeds 3-5, byte-identical to N2's). His pick stands (13 distinct pieces). The reason is restated: the one praeludium with multi-statement bars, and it migrates *(until M2, 2026-10-01, which drops its BWV 925 run)* |
 | G24. What is the runtime stop? | (SUPERSEDED by R23.) All 55 spun composes timed once on the base tree as a batch, re-timed on the M1.2 tree under the same conditions; stop above twice a compose's own baseline. A forward pass above its piece's compose baseline is over budget (a design stop) |
 | G25. What are the declared moves? | Add `.artefacts`, `batch_summary.txt` and the `_compose_*` log lines. Every spun `.trace` moves. `.brief` and `.formation` are identical. The mirror (R25): a new `lines` line per plan, and the census rows A1's seat read moves, named |
 | G26. What is the Q1 prediction? | Every moved `.note` is (a)'s surface with its spun windows replaced by the reporter's (c), spelled; every non-spun note identical: one confirming compose (`way_of_working.md`) |

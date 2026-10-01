@@ -1,7 +1,8 @@
 # The PRAELUDIUM: BWV 850's texture as a genre preset (docs/Tier3_Design/
 # prelude_break_plan.md S5.3 B1a; operator ruling 2026-09-15, decision 1 -- the two-voice
 # contracts are presets, never a drawn rate). One unbroken running line over a bass that strikes
-# one chord tone per beat, by leap, and never takes the figure: the opening dossier's
+# one chord tone per beat, by leap, and never takes the figure (no carrier swap, no migration -- the
+# migration ban, ruled 2026-09-28; the one exception a D.solo drawn onto the bass, alone): the opening dossier's
 # "fixed-division leaping-bass toccata", the sharpest gap of the three it named, and the one
 # fixed-division piece of the 20 motion preludes (data/mined/motion_preludes/break_grammar.yaml).
 #

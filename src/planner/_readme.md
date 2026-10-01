@@ -136,8 +136,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   `texture_preset_handoffs.py` (figure_memory.md S5, the parts core's M1).
 - `device_schedule_owner.py` — WHICH PART carries the running figure in every body bar of a spun-path
   Form, and why (the `OwnerSchedule`, prelude_voices.md S4.4, nvoice_parts.md S4.1): the `period_pair`
-  law for the device walk (the carrier swap over the preset's rotation, its halving, the break plan's
-  migration, the D.solo part) and `even_split` for the arch's phase bank. Planned before any span
+  law for the device walk (the carrier swap over the preset's rotation, its halving, the break plan's (kept)
+  migration on a contract that admits one -- it refuses one elsewhere --, the D.solo part) and `even_split` for the
+  arch's phase bank. Planned before any span
   exists; the device ISA reads it.
 - `owner_clock.py` — the owner laws' inputs: the `period_pair` clock (`PeriodClock`, `two_voice_clock`)
   and `owner_parts`, a texture preset's owner selectors resolved to parts on the piece's formation.

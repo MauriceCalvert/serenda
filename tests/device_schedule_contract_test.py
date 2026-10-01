@@ -15,13 +15,14 @@ from common.constants_two_voice_contract import (
     CONTRACT_FIXED_LEAPING_BASS,
     CONTRACT_INTERLOCKED_BASS_ENGINE,
     CONTRACT_SWAP_DIALOGUE,
+    CONTRACTS_BUILT,
 )
 from common.constants_texture import OWNER_CAUSE_SPIN, OWNER_CAUSE_SWAP_TURN
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.domain_subject import GestureCell
 from common.formation_load import load_formation
 from device_schedule.device_schedule_contract import (
-    LEAPING_BASS_FAMILY, assert_contract_built, spin_family, swap_period,
+    LEAPING_BASS_FAMILY, admits_migration, assert_contract_built, spin_family, swap_period,
 )
 from device_schedule.device_schedule_device_isa import realise_device
 from device_schedule.device_schedule_grammar_recipes import load_recipes
@@ -69,6 +70,21 @@ def check_unknown_and_unbuilt_contracts_are_refused_by_name():
         assert_contract_built("bogus")
     with pytest.raises(AssertionError, match="not built"):
         assert_contract_built(CONTRACT_INTERLOCKED_BASS_ENGINE)
+
+
+def check_only_the_swap_dialogue_admits_a_migration():
+    """The migration ban (ruled 2026-09-28) is the contract's: the swap dialogue admits the break plan's
+    migration run, the fixed division admits none; every built contract answers, and an unknown or unbuilt one
+    is refused by name, as `swap_period` refuses it. `swap_period` keeps its own answers (checked above): the
+    carrier swap and the migration are two hand-offs, tied by no ruling."""
+    assert admits_migration(contract=CONTRACT_SWAP_DIALOGUE) is True
+    assert admits_migration(contract=CONTRACT_FIXED_LEAPING_BASS) is False
+    assert {c: admits_migration(contract=c) for c in CONTRACTS_BUILT} == {
+        CONTRACT_SWAP_DIALOGUE: True, CONTRACT_FIXED_LEAPING_BASS: False}
+    with pytest.raises(AssertionError, match="unknown two-voice contract"):
+        admits_migration(contract="bogus")
+    with pytest.raises(AssertionError, match="not built"):
+        admits_migration(contract=CONTRACT_INTERLOCKED_BASS_ENGINE)
 
 
 def check_a_trade_under_the_fixed_contract_keeps_its_develop_plan_but_never_hands_over():
