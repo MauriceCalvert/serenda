@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable
 
+from common.domain_line_plan import RawNote as RawNote    # re-export: RawNote's one home (L017)
 from common.domain_surface import SurfaceRecipe    # re-export: the DOMAIN recipe (A009-clean)
 from register.melody_skeleton import MelodyFrame
 
@@ -23,7 +24,6 @@ __all__ = [
 
 # The pre-spelling tuple form the shared tail consumes (figuration/_emit.py). The surface produces
 # these; the arioso primitives' dataclass RawNote is converted at each wrapper's boundary.
-RawNote = tuple[Fraction, Fraction, int, int]
 RawVoices = dict[int, list[RawNote]]
 
 

@@ -110,7 +110,9 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
     (a develop turn crossing a sequence's shadow into a V/V suspension; the arch's last SPIN turn running into
     its pedals): `turn b20-27  runner v0 (develop) | v1 held b20-23, shadow b24, suspension b25-27 principal`,
     adjacent spans of one material stated once, and `turn b9-10  runner v1 (swap_turn) | v0 peer principal`
-    when one material holds throughout."""
+    when one material holds throughout. The marks of the hand-off INTO the turn follow its cause, sorted
+    (figure_memory.md S5, S7.5): `turn b8-10  runner v1 (phase) mark echo | v0 peer principal`; an unmarked
+    turn states none."""
     end: int = turn.start + turn.bars
     parts: list[tuple[int, int, str]] = []
     runner: int = -1
@@ -131,4 +133,5 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
         f"the owner turn b{turn.start}-{end - 1} is not covered by the spans it states")
     materials: str = (parts[0][2] if len(parts) == 1
                       else ", ".join(f"{m} b{a}" + (f"-{b}" if b > a else "") for a, b, m in parts))
-    return f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}) | v{principal} {materials} principal"
+    marks: str = f" mark {' '.join(sorted(turn.mark))}" if turn.mark else ""
+    return f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}){marks} | v{principal} {materials} principal"

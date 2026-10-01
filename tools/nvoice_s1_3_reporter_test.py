@@ -33,6 +33,7 @@ from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, seat_windows,
                                            walk_home_centre)
 from planner.register_script_solve import solve_placements  # noqa: E402
 from register.span_frame import texture_of  # noqa: E402
+from tests.runner_door_fixture import with_runner_door  # noqa: E402
 
 GENRE = "fixture_genre"
 A1_ROW = "principal_runner v1/v0 bar 1 w0"
@@ -48,13 +49,15 @@ def _span(cands: tuple[int, ...], *, rows: tuple[str, ...] = (), bar: int = 1) -
 
 def _walk(*, fig_target: int, walk_hand: Instrument | None = None) -> tuple[plan_layer.WalkBar, Scoring]:
     """One soprano-led spun bar over a C chord, the figure planned at *fig_target*, the walk on v1, its texture
-    planned (the walk's home is its principal seat target, K4)."""
+    planned (the walk's home is its principal seat target, K4) and fill 1's door planning the runner at the
+    trajectory seat (`runner_roots` reads it; figure_memory.md S3.4)."""
     base = a_scoring()
     scoring = base if walk_hand is None else dataclasses.replace(
         base, assignments={0: base.assignments[0], 1: walk_hand})
-    spec = a_textured(spec=dataclasses.replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(
+    bare = a_textured(spec=dataclasses.replace(a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(
         register_targets=(fig_target,))), spun_cell=CELL, figure_family="spun_gesture"), scoring=scoring)
-    runners = runner_roots(spec=spec, scoring=scoring, grid=a_grid(), bar_length=Fraction(1))
+    (spec,) = with_runner_door(figurations=[bare], grid=a_grid(), bar_length=Fraction(1), scoring=scoring)
+    runners = runner_roots(spec=spec, grid=a_grid(), bar_length=Fraction(1))
     return plan_layer.WalkBar(spec=spec, texture=texture_of(spec=spec), slot=a_slot(), runners=runners,
                               n_windows=1), scoring
 

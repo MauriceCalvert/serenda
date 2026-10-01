@@ -17,7 +17,7 @@ bass note.
 Since the parts core's K5 the opening is a FUNCTION question (nvoice_parts.md S5.2, S13/S18; S10.6 item 56): the
 old `figure_is_bass` spelled two facts as one, and it is split into the opening's `runner_is_foundation` (the runner
 is the formation's foundation part: `figure_opening_offset`, `rotation_anchors`, read off the formation by
-`spun_gesture._span_frame`) and the weave's `figure_below` (a SIDE, spun_weave_test's). The split's must-rejects: a
+`spun_window.span_frame`) and the weave's `figure_below` (a SIDE, spun_weave_test's). The split's must-rejects: a
 frame whose texture puts the foundation runner on the other side keeps its root opening (the function, not the
 side), and a scoring with no formation is refused.
 
@@ -39,7 +39,7 @@ from common.domain import FigurationSpec, GestureCell
 from common.domain import Scoring
 from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_textured
 from common.testing.scoring_builders import a_keyboard_scoring
-from realizer.spun_gesture import _span_frame
+from realizer.spun_window import span_frame
 
 
 def _pm(p: int) -> int:
@@ -167,7 +167,7 @@ def check_the_frame_opens_on_the_root_iff_the_runner_is_the_foundation(voices: i
     spec = _stamped(lead_part=lead_part, scoring=scoring)
     for above in (True, False):
         flipped = replace(spec, texture=replace(spec.texture, runner_above=above))
-        frame = _span_frame(spec=flipped, scoring=scoring, metre=(4, 4), opens_on_root=False, second_voice=None)
+        frame = span_frame(spec=flipped, scoring=scoring, metre=(4, 4), opens_on_root=False)
         assert frame.runner_is_foundation is foundation, (voices, lead_part, above)
 
 
@@ -175,4 +175,4 @@ def check_a_frame_over_a_scoring_with_no_formation_is_refused() -> None:
     """Must-reject: the foundation is the formation's, so a scoring carrying none cannot say where the figure opens."""
     spec = _stamped(lead_part=0, scoring=a_scoring())
     with pytest.raises(AssertionError, match="this scoring carries no formation"):
-        _span_frame(spec=spec, scoring=a_scoring(), metre=(4, 4), opens_on_root=False, second_voice=None)
+        span_frame(spec=spec, scoring=a_scoring(), metre=(4, 4), opens_on_root=False)

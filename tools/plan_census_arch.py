@@ -16,8 +16,8 @@ texture seats its runner below its principal, `register.span_frame.texture_of`).
 principal -- has its home at its seat target, `register.span_frame.seat_target` over the seat targets the brief's
 texture preset names on the scored formation: the Form's target lifted above the bass runner (76, the home the
 register DP anchors a bass-led walk at; nvoice_parts.md S3.3, the parts core's K4):
-  legacy_seat       the LEGACY render seat: the one seat arithmetic, `pair_seats_at`, aimed at that home -- the
-                    target `support_target` gave a bass-led walk where no lane was stamped, until S1.1a deleted
+  legacy_seat       the LEGACY render seat: the one seat arithmetic, `planned_support_seat_at`, aimed at that home --
+                    the target `support_target` gave a bass-led walk where no lane was stamped, until S1.1a deleted
                     that branch. It is aimed there EXPLICITLY, so a stamped lane (S1.1a's register plan) never
                     moves this column: the item reads the same regime before and after S1.1a, and S1.1a's
                     reporter read it beside the lane;
@@ -35,7 +35,7 @@ design disagrees on that list's source, :1902 vs :1408).
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
-`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.pair_seats_at` and
+`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.planned_support_seat_at` and
 `register.skeleton.root_degree_in_frame` were promoted at S1.0 C10). Each IS the engine's own rule; restating one would be the worse
 defect.
 """
@@ -53,9 +53,8 @@ from nvoice_preregistration import integer
 from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
 from planner.texture_preset_load import texture_seat_targets
 from register.chord_window import bar_windows
-from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
-from register.support_seat import pair_seats_at
+from register.support_seat import planned_support_seat_at
 from register.span_frame import seat_target, texture_of
 from theory.chord_spelling import QUALITY_OFFSETS, QUALITY_TEMPLATES, identify_quality
 
@@ -114,11 +113,9 @@ def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring
         f"plan_census_arch: bar {bar} is not a bass-led spun bar (runner_above {texture.runner_above}, "
         f"cell drawn {spec.spun_cell is not None})")
     home = seat_target(seats=seats, part=texture.principal, above_runner=not texture.runner_above)
-    up, down = cell_reach(spec.spun_cell.intervals)
     sup_inst = scoring.assignments[texture.principal]
-    _fig, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, frame_key=spec.from_key,
-                                   fig_inst=scoring.assignments[texture.runner], sup_inst=sup_inst, up=up,
-                                   down=down, sup_target=home)
+    sup_base = planned_support_seat_at(slot=slot, spec=spec, bar=bar, w=0, frame_key=spec.from_key, sup_inst=sup_inst,
+                                       sup_target=home)
     degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
     dp = voice_candidates(voice=texture.principal, home_centre=float(home), reach=_DEFAULT_REACH,
                           frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]

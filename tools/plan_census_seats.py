@@ -3,17 +3,19 @@
 prelude_voices.md sec 10 S0, N=2 census (i); build plan sec 3 (i). For every SOUNDING walk window -- every chord
 window of every bar of every spun span (`spun_cell` set) of a finished plan whose walk sounds, EVERY window
 `register.chord_window.bar_windows` yields, never an assumed two; a T walk (a D.solo's) has no window since S1.4 --
-the render's own seat (`register.support_seat.pair_seats`, called exactly as `spun_gesture._seat` calls it)
-gives the figure root and HEAD's support seat, and the window is classed against HEAD's pick rule with the
-clearance SWITCHED OFF (R3, `later_window_comparator: unfiltered_rule`):
+the line-plan door gives the figure root (`register.support_seat.planned_runner_root`: the window's PLANNED root,
+its bar's octave shift included, figure_memory.md S3.4) and the seat rule fill 2 seats by gives HEAD's support seat
+(`register.support_seat.planned_support_seat`, called exactly as `realizer.spun_window.window_support_seat` calls it),
+and the window is classed against HEAD's pick rule with the clearance SWITCHED OFF (R3, `later_window_comparator:
+unfiltered_rule`):
 
   kept      the unfiltered pick (nearest the support target; at or below it when bass-led) already clears the
             figure root by FIGURATION_SUPPORT_CLEARANCE on its own side, so HEAD seats it unchanged;
   reoctave  it does not, but another compass seat does, so HEAD re-octaves the support;
   relaxed   no compass seat clears: HEAD took the widest gap here until S1.3 deleted the relaxation, and the plan
             now refuses such a window at the walk solve (A1);
-  mismatch  window 0's figure root is not the PLANNED root (`register_targets`): S1.3's premise fails in that
-            window, so it is REPORTED, never classed.
+  mismatch  window 0's figure root is not the PLANNED root (`register_targets`, moved by the bar's planned octave
+            shift): S1.3's premise fails in that window, so it is REPORTED, never classed.
 
 The unfiltered pick is `support_octave` itself, handed a SENTINEL figure root that every seat clears: its filter
 then passes everything and only HEAD's own pick rule is left, which is never restated. The support TARGET is
@@ -41,23 +43,25 @@ counted in (iii) (R2's design edit, S1.4 B3; the token `dp_seated_pooled` unchan
 
 SELF-CHECKS ARE MEASURED, NOT ASSERTED: the census measures S1.3's premise, so each check in `CHECKS` is applied
 from the row's own fields and every failure is a `negative_results` entry. HEAD's own asserts (a spun bar with no
-walk seat, or since S1.1a a spun span with no lane door, in `pair_seats`) surface uncaught.
+walk seat, or since S1.1a a spun span with no lane door, in `planned_support_seat`; a span with no line-plan door,
+in `planned_runner_root`) surface uncaught.
 
-The seat rules are read, never restated: `register.support_seat.pair_seats`, `.support_octave`, `.support_seats`
-(the complete seat set) and `.clearance_gap` (S1.3 commit P stated the last two once). Each IS the render's own
-seat rule; restating one here would be the worse defect.
+The seat rules are read, never restated: `register.support_seat.planned_runner_root`, `.planned_support_seat`,
+`.support_octave`, `.support_seats` (the complete seat set) and `.clearance_gap` (S1.3 commit P stated the last two
+once). Each IS the plan's own seat rule; restating one here would be the worse defect.
 """
 from __future__ import annotations
 
 from typing import Callable, Mapping, Sequence, cast
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
+from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec
 from nvoice_plan_read import DONE, Item, PlanRead
 from register.chord_window import bar_windows
-from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
-from register.support_seat import clearance_gap, pair_seats, support_octave, support_seats, support_target
+from register.support_seat import (clearance_gap, planned_runner_root, planned_support_seat, support_octave,
+                                   support_seats, support_target)
 from register.span_frame import texture_of
 from texture_grammar_stats import share
 
@@ -124,32 +128,44 @@ def window_row(*, window: int, bar: int, fig_root: int, planned_fig_root: int | 
 
 
 def span_rows(*, read: PlanRead, spec: FigurationSpec) -> list[dict[str, object]]:
-    """Every chord window of every bar of one spun span whose walk sounds, seated by `pair_seats` exactly as
-    `spun_gesture._seat`: the figure on the span's planned runner, the support on its principal, their side the
-    texture's (`register.span_frame.texture_of`)."""
+    """Every chord window of every bar of one spun span whose walk sounds: the figure's PLANNED root off the
+    line-plan door, the support seated by `planned_support_seat` exactly as fill 2 seats it -- the figure on the
+    span's planned runner, the support on its principal, their side the texture's (`register.span_frame.texture_of`)."""
     assert read.scoring is not None and read.scoring.formation is not None and read.plan is not None and (
         spec.spun_cell is not None), (
         f"span_rows: {read.genre} seed {read.seed} span at bar {spec.start_bar} has no scoring (from its "
         f"formation), plan or cell")
     texture = texture_of(spec=spec)
-    (up, down), pos = cell_reach(spec.spun_cell.intervals), key_pos_midi(spec.from_key)
-    fig_inst, sup_inst = read.scoring.assignments[texture.runner], read.scoring.assignments[texture.principal]
+    pos, sup_inst = key_pos_midi(spec.from_key), read.scoring.assignments[texture.principal]
     planned = spec.gait_variant.register_targets if spec.gait_variant is not None else ()
     rows: list[dict[str, object]] = []
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         windows = bar_windows(bar=bar, bar_length=read.plan.bar_length, grid=read.plan.harmonic_grid)
         for w, win in enumerate(windows):
-            fig_base, sup_base = pair_seats(slot=win.slot, spec=spec, bar=bar, w=w, frame_key=spec.from_key,
-                                            fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down)
+            fig_root = planned_runner_root(spec=spec, bar=bar, w=w)
+            sup_base = planned_support_seat(slot=win.slot, spec=spec, bar=bar, w=w, frame_key=spec.from_key,
+                                            sup_inst=sup_inst)
             target, source = support_target(spec=spec, bar=bar, w=0), seat_source(spec=spec)
             seats = support_seats(slot=win.slot, frame_key=spec.from_key, sup_inst=sup_inst, bar=bar)
             rows.append({"genre": read.genre, "seed": read.seed, "bar": bar, "window": w, "n_windows": len(windows),
                          "span_start": spec.start_bar, "figure_family": spec.figure_family,
                          "lead_role": read.scoring.formation.label_of(texture.runner), "seat_source": source,
-                         **window_row(window=w, bar=bar, fig_root=pos(fig_base), head_seat=pos(sup_base), seats=seats,
-                                      planned_fig_root=planned[bar - 1] if planned else None, target=target,
-                                      fig_is_upper=texture.runner_above)})
+                         **window_row(window=w, bar=bar, fig_root=fig_root, head_seat=pos(sup_base), seats=seats,
+                                      planned_fig_root=_planned_root(spec=spec, planned=planned, bar=bar, w=w),
+                                      target=target, fig_is_upper=texture.runner_above)})
     return rows
+
+
+def _planned_root(*, spec: FigurationSpec, planned: tuple[int, ...], bar: int, w: int) -> int | None:
+    """The trajectory's root of *bar* (`register_targets`) moved by the bar's planned octave shift (the door's
+    `RunnerPlan.shift`): the root the door's seat must equal -- None where no trajectory is stamped."""
+    if not planned:
+        return None
+    gv = spec.gait_variant
+    assert gv is not None and gv.line_plan is not None, f"bar {bar}: a stamped trajectory and no line-plan door"
+    window = gv.line_plan[texture_of(spec=spec).runner][(bar, w)]
+    assert window.runner is not None, f"bar {bar} window {w}: the door's runner window carries no runner plan"
+    return planned[bar - 1] + PIECE_OCTAVE_SEMITONES * window.runner.shift
 
 
 def measure(read: PlanRead) -> list[dict[str, object]]:

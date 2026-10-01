@@ -1,6 +1,6 @@
 """nvoice_cells -- the NOTE-CELL arithmetic the nvoice render reporters share, stated once (A007): S1.1a's render
-layer (`nvoice_s1_1a_render`), the S1 delta classifier (`nvoice_note_delta`) and S1.5a's dark reporter
-(`nvoice_s1_5a_rows`, prelude_voices.md sec 10 S1.5a).
+layer (`nvoice_s1_1a_render`) and the S1 delta classifier (`nvoice_note_delta`). S1.5a's dark reporter read it too
+until figure memory's M1.2 deleted that reporter (figure_memory.md S6, C9).
 
 A CELL is one (bar, voice) of one piece: a multiset of (onset, pitch, duration). `cells` files every note in its cell
 -- a note's bar is its onset over the bar length, 1-based, the `.note` writer's own bar -- and refuses a note before

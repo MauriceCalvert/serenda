@@ -1,9 +1,12 @@
 """tools/plan_census_seats: census item (i), seat clearance incidence per sounding spun chord window (a T span, a
 D.solo's, yields no row since S1.4 B3: its walk is tacet, with no window to seat).
 
-No compose: every plan is hand-built (dto_builders) and read through HEAD's own seat (`register.support_seat.pair_seats`). The
-harpsichord default of `a_scoring` seats a C chord's support at 36/48/60 (LH 29-65) or 60/72/84 (RH 53-89);
-the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and 36/48 in the LH. One fixture per class
+No compose: every plan is hand-built (dto_builders) and read through the plan's own seat: the runner's planned root
+off fill 1's line-plan door (`register.support_seat.planned_runner_root`; every fixture span carries the door at its
+trajectory seat, `tests.runner_door_fixture`, docs/Tier3_Design/figure_memory.md S3.4) and the support fill 2 seats
+(`register.support_seat.planned_support_seat`). The harpsichord default of `a_scoring` seats a C chord's support at
+36/48/60 (LH 29-65) or 60/72/84 (RH 53-89); the (1, 1) cell's figure seat window admits C roots 60/72 in the RH and
+36/48 in the LH. One fixture per class
 (`reoctave` and `relaxed` at `classify`: since S1.3 the render seats on the lane and refuses one that does not clear,
 so a measured window is `kept` or refused), the bass-led at-or-below pick, a split bar, and the sentinel's
 equivalence to a hand-computed pick. Falsifiers (E007): a stamped walk seat of 0 on a spun bar, a spun span with no
@@ -32,6 +35,7 @@ from composition_model.device_schedule_model import DeviceScheduleModel  # noqa:
 from register.skeleton import octave_seats  # noqa: E402
 from register.span_frame import texture_of  # noqa: E402
 from common.domain_lane import WindowLane  # noqa: E402
+from tests.runner_door_fixture import with_runner_door  # noqa: E402
 
 CELL = GestureCell(intervals=(1, 1), durations=(Fraction(1, 4),) * 3)
 RH_C_SEATS = octave_seats(1, "C", 0, 53, 89)   # C roots 60, 72, 84
@@ -44,10 +48,11 @@ NARROW = {0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
 
 
 def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = (), lead_part: int = 0,
-          solo: bool = False, later: dict[tuple[int, int], int] | None = None):
-    """A one-bar held-support span with its planned texture, its principal seated T on a D.solo span; the walk
-    seats are stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a
-    split bar's derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
+          solo: bool = False, later: dict[tuple[int, int], int] | None = None, grid=None):
+    """A one-bar held-support span with its planned texture, its principal seated T on a D.solo span, and fill 1's
+    door planning its runner at the trajectory seat over *grid*'s windows (the default grid's); the walk seats are
+    stamped as first-window lanes of its walk voice (a 0 seat leaves the bar unlaned), and *later* as a split bar's
+    derived later-window lanes, (bar, w) -> seat, as `register_lanes` stamps them."""
     spec = a_textured(spec=replace(a_figuration_spec(start_bar=1, bars=1, lead_part=lead_part,
                                                      gait_variant=a_variant(register_targets=register_targets)),
                                    spun_cell=CELL, figure_family="spun_gesture"), scoring=a_scoring(), tacet=solo)
@@ -55,7 +60,9 @@ def _spec(*, register_targets: tuple[int, ...], walk_seats: tuple[int, ...] = ()
                                                   for bar, t in enumerate(walk_seats, start=1) if t},
                                                **{key: WindowLane(target=t, lo=0, hi=127, derived=True)
                                                   for key, t in (later or {}).items()}}} if walk_seats else None
-    return replace(spec, gait_variant=replace(spec.gait_variant, lanes=lanes))
+    (doored,) = with_runner_door(figurations=[spec], grid=grid if grid is not None else a_grid(),
+                                 bar_length=Fraction(1), scoring=a_scoring())
+    return replace(doored, gait_variant=replace(doored.gait_variant, lanes=lanes))
 
 
 def _scored(scoring: Scoring) -> Scoring:
@@ -104,8 +111,8 @@ def check_a_narrow_support_compass_is_the_relaxed_class() -> None:
 
 
 @pytest.mark.parametrize("walk_seat, scoring, match", [
-    (60, None, "the plan's lane 60 is not the support seat the render picks"),
-    (50, None, "the plan's lane 50 is not the support seat the render picks"),
+    (60, None, "the plan's lane 60 is not the support seat the seat rule picks"),
+    (50, None, "the plan's lane 50 is not the support seat the seat rule picks"),
     (60, NARROW, r"no support seat \[60\] clears the figure's root 60 by 8"),
 ], ids=["in the figure's octave", "off the root seats", "no clearing seat"])
 def check_a_lane_heads_render_cannot_seat_on_surfaces_its_assert(walk_seat: int, scoring: dict | None,
@@ -141,7 +148,8 @@ def check_a_split_bar_gives_one_row_per_window() -> None:
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1, 2)),
                          a_slot(start=Fraction(1, 2), end=Fraction(1), function="D", numeral="V", root_pc=7,
                                 chord_pcs=frozenset({7, 11, 2}))))
-    rows = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,), later={(1, 1): 43}), grid=grid))
+    rows = pcs.measure(_read(_spec(register_targets=(72,), walk_seats=(48,), later={(1, 1): 43}, grid=grid),
+                             grid=grid))
     assert [(r["window"], r["n_windows"]) for r in rows] == [(0, 2), (1, 2)]
     assert _pick(rows[1]) == (67, 48, 43, 43, True, pcs.KEPT)
     assert [r["fig_root_matches_plan"] for r in rows] == [True, None]

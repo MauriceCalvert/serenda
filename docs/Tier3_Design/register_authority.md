@@ -555,7 +555,8 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 ### 4.4 The render contract — realise inside the script, prove you did
 
 - **Seats read the script.** Every seat (`spun_seat._bar_bases` [`register.support_seat.pair_seats` since
-  prelude_voices.md S1.0 C10], episode `seat_voice`, entry
+  prelude_voices.md S1.0 C10; `planned_support_seat`, against the line plan's planned runner root, since the parts
+  core's M1, `figure_memory.md` S3.4], episode `seat_voice`, entry
   and exordium octave pickers, cadence seating) takes its target from the script — never from
   a module constant, never from a private arc call. `seat_voice` and its kin stop being
   deciders and become an assertion that the planned seat fits.

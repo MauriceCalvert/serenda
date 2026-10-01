@@ -10,7 +10,7 @@
 #0404's 2026-09-22 triage moved the root out of the quality draw and out of the cell draw and
 onto the SECOND voice: on the `prelude` (`contract: swap_dialogue`) the peer counter-line is
 under no chord-membership obligation at all except one root pin per bar, because
-`spun_peer._band_candidates` scores every candidate by `_consonance_rank(fig_midi - m)` -- the
+`spun_peer_rank.ranked_peer_positions` scores every candidate by `_consonance_rank(fig_midi - m)` -- the
 interval against the FIGURE, never against `slot.chord_pcs`. Nobody had measured what that costs.
 This is that measurement, on both sides with one classifier.
 
@@ -296,10 +296,10 @@ def ours_tallies(*, genre: str, home_key: str, seed: int
     out: dict[str, dict[str, Counter]] = {
         name: tallies(events=events, spans=spans)
         for name, events in streams.items() if events}
-    # The peer's onsets split by WHICH branch of `_ranked_peer_positions` ranked them: a window
-    # that starts its bar takes the `states_root` branch (or, unpinned, the bare strong-beat key
-    # with no chord term); one that starts inside the bar takes `change_rank`, which prefers a
-    # tone of the new chord (`spun_dialogue._make_moving_peer`).
+    # The peer's onsets split by WHICH branch of `spun_peer_rank.ranked_peer_positions` ranked them:
+    # a window that starts its bar takes the `states_root` branch (or, unpinned, the bare strong-beat
+    # key with no chord term); one that starts inside the bar takes `spun_peer_change.change_rank`,
+    # which prefers a tone of the new chord.
     bar: float = float(result.plan.bar_length)
     for name, at_bar in (("peer@bar", True), ("peer@mid", False)):
         subset: list[Span] = [s for s in spans

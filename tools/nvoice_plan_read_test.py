@@ -140,6 +140,41 @@ def check_an_unknown_genre_propagates_rather_than_counting() -> None:
         npr.plan_read("no_such_genre", 1, None)
 
 
+def _past_the_register(monkeypatch: pytest.MonkeyPatch, lines: object) -> None:
+    """The chain's builders past `resolve` replaced by stand-ins (no plan is built): the pair, the plan and the
+    register plan are tokens, and *lines* stands for `plan_spun_lines`."""
+    monkeypatch.setattr(npr, "_draw_pair", lambda *, model, brief, tracer: "pair")
+    monkeypatch.setattr(npr.formal_planner, "plan", lambda **_kwargs: "planned")
+    monkeypatch.setattr(npr, "attach_register_plan", lambda **_kwargs: "registered")
+    monkeypatch.setattr(npr, "plan_spun_lines", lines)
+
+
+def check_the_lines_stage_plans_the_line_after_the_register_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """figure_memory.md S3.5: stage `lines` follows `register` and hands the register plan to `plan_spun_lines`, as
+    compose does; the plan read is fill 2's."""
+    handed: list[object] = []
+
+    def lines(*, plan: object, scoring: object, brief: object) -> str:
+        handed.append(plan)
+        return "lined"
+
+    _past_the_register(monkeypatch, lines)
+    planned = npr.plan_read(GENRE, SEED, None)
+    assert (planned.stage_reached, planned.plan, handed) == (npr.DONE, "lined", ["registered"])
+    assert npr.STAGES[-2:] == ("register", "lines")
+
+
+def check_a_refusal_at_the_lines_stage_is_recorded_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An engine refusal raised by `plan_spun_lines` is stage `lines`, the register plan kept."""
+    def refusing(*, plan: object, scoring: object, brief: object) -> None:
+        parse_key("H")
+
+    _past_the_register(monkeypatch, refusing)
+    got = npr.plan_read(GENRE, SEED, None)
+    assert got.stage_reached == "lines" and got.refusal is not None and got.refusal.stage == "lines"
+    assert got.plan == "registered"
+
+
 def check_a_tally_counts_each_value_under_its_text_and_a_null_under_the_null_key() -> None:
     """The one count table every census summary writes (ladder, candidates, solo): YAML-safe text keys, sorted."""
     assert npr.tally(["b", None, "a", "b", 3]) == {"3": 1, "a": 1, "b": 2, npr.NULL_KEY: 1}

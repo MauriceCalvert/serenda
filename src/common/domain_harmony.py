@@ -97,8 +97,9 @@ class RootPinRule:
     homes: four inline spellings in the executor (``spun_support``, ``spun_suspension`` and
     ``spun_leapbass`` as ``state_root=(fig_is_upper and j == 0)``, ``spun_peer`` as
     ``is_downbeat and fig_is_upper``) and a dead fifth in the planner. This object is the one home
-    (L017). The planner stamps it on every spun span (``planner.root_pin.stamp_root_pins``) and the
-    span renderer turns it into the window's concrete ``RootPin``; the families read that pin and
+    (L017). The planner stamps it on every spun span (``planner.root_pin.stamp_root_pins``) and
+    fill 2 turns it into the window's concrete ``RootPin`` (``realizer.spun_window.window_chord``); the families
+    read that pin and
     re-derive nothing. A009 forces this direction -- the executor may not import the planner -- so
     the rule travels as plain domain data on the ``FigurationSpec``, exactly like ``peer_grammar``.
 

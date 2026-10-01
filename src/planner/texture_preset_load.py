@@ -5,7 +5,8 @@ The file is external data, so every key is checked exactly (a missing key, an ex
 key are all refused, `common.artefact_gates.exact_keys` / `unique_yaml`), the schema token and the file's own name must agree with
 what was asked for, and every value is validated by the domain types (`TextureClock`, `TexturePreset`):
 an unknown tenure law, a population that is neither a reference nor rows, an empty population, rows
-under the hull floor without a `floor_exception` ruling, a reference to no home.
+under the hull floor without a `floor_exception` ruling, a reference to no home. The hand-off key (`handoffs`,
+figure_memory.md S5) is parsed and refused by `planner.texture_preset_handoffs`, its one home.
 
 `assert_tenure_law` is the Form's side of the contract: each Form runs one tenure law and asserts the
 preset names it, so a preset handed to the wrong Form is refused before any bar is owned.
@@ -18,11 +19,12 @@ from common.domain import Scoring
 from common.domain_seat_targets import SeatTargets
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from common.seat_targets_load import load_seat_target_table, piece_seat_targets
+from planner.texture_preset_handoffs import handoffs
 
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
 _SCHEMA: str = "texture_preset"
 _TOP_KEYS = frozenset({"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners",
-                       "pre_cadence_gather", "figure_entry", "seat_targets", "provenance"})
+                       "pre_cadence_gather", "figure_entry", "seat_targets", "provenance", "handoffs"})
 _OWNER_KEYS = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _CLOCK_KEYS = frozenset({"law", "population"})
 _REFERENCE_KEYS = frozenset({"reference"})
@@ -72,7 +74,8 @@ def _load(*, name: str) -> TexturePreset:
         pre_cadence_gather=_text(raw=raw, key="pre_cadence_gather", source=src),
         figure_entry=_text(raw=raw, key="figure_entry", source=src),
         seat_targets=load_seat_target_table(name=_text(raw=raw, key="seat_targets", source=src)).name,
-        provenance=_text(raw=raw, key="provenance", source=src).strip())
+        provenance=_text(raw=raw, key="provenance", source=src).strip(),
+        handoffs=handoffs(raw=raw["handoffs"], voice_count=raw["voice_count"], source=f"{src} handoffs"))
 
 
 def _owners(*, raw: object, source: str) -> OwnerSelectors:

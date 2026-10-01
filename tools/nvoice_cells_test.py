@@ -1,5 +1,5 @@
-"""tools/nvoice_cells: the nvoice render reporters' shared cell arithmetic (S1.1a's render layer, the S1 delta classifier
-and S1.5a's rows layer read it). Hand-built notes throughout.
+"""tools/nvoice_cells: the nvoice render reporters' shared cell arithmetic (S1.1a's render layer and the S1 delta
+classifier read it). Hand-built notes throughout.
 
 `changed` counts a moved note once, an added one and a dropped one once each, and an unchanged cell zero; `cells`
 files each note by its 1-based bar and its voice. Falsifier (E007): a note before bar 1 is REFUSED.

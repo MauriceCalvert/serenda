@@ -832,7 +832,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_later_windows.py` | `with_later_windows`: a split spun bar's derived later principal windows (S1.0 C12) | later-window tests |
 | `src/planner/register_lanes.py` | `plan_lanes` / `stamp_lanes`: the script's walk seats onto the lane door (S1.0 C14) | lane tests |
 | `src/common/domain_lane.py` | `WindowLane`, `LaneDoor` -- the lane door's types (S1.0 C14) | lane tests |
-| `src/register/support_seat.py` | `support_target`, `pair_seats` / `pair_seats_at`, `support_octave`: the spun pair seat the planner and the render share (S1.0 C10) | seat tests |
+| `src/register/support_seat.py` | `support_target`, `planned_runner_root` (the line plan's planned runner seat, shift included), `planned_support_seat` / `planned_support_seat_at` (`pair_seats` / `pair_seats_at` until the parts core's M1, whose figure half died: `figure_memory.md` S3.4), `figure_seat`, `support_octave`: the spun seats the planner's fills and the register plan share (S1.0 C10) | seat tests |
 | `src/register/chord_window.py` | `bar_windows`, `ChordWindow`: the sub-bar chord window (S1.0 C10) | window tests |
 | `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 production caller (its script READ by the lane door and the close handover since prelude_voices S1.0 C14/C17) + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
 | `tools/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |

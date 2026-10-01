@@ -1,9 +1,11 @@
 """One BAR of a spun span's figure voice: which builder draws it, and the octave it
 finally sits in.
 
-Split out of spun_gesture (M008). The span orchestrator seats the bar and
-threads the second voice; the two decisions that are purely about the figure's own bar
-live here:
+Split out of spun_gesture (M008). Since M1 (docs/Tier3_Design/figure_memory.md S3.5) its caller is fill 1 of the
+line plan, the RUNNER plan, which builds every runner window with it before any note is rendered
+(`planner.spun_runner_geometry`) and compares the voice-led entry's candidates by its raw figure
+(`planner.spun_runner_entry`); the render emits what the plan holds. The two decisions that are purely about the
+figure's own bar live here:
 
   * WHICH per-bar builder -- a develop span rides the cell as a rosalia (the marching
     diatonic sequence), a state span rotates it round the bar's chord, and an elaborate
@@ -24,9 +26,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
+from common.domain_line_plan import RawNote
 from register.chord_window import ChordWindow
 from realizer.spun_cell import (
-    RawNote,
     chord_snap_offsets,
     figure_opening_offset,
     rotation_anchors,
@@ -48,7 +50,7 @@ class _BarFigure:
     """The bar's figure context every chord window's builders share: the span, the cell as it spins in
     this bar (relief applied), its reach, the figure voice and the bar's bounds, and whether its runner is the
     formation's foundation part -- the OPENING's fact (the root, else the third; nvoice_parts.md S13/S18), not
-    the weave's side (`_bar_fig_notes`' *figure_below*)."""
+    the weave's side (`bar_fig_notes`' *figure_below*)."""
     spec: FigurationSpec
     cell: GestureCell
     up: int
@@ -65,14 +67,14 @@ def entry_opening(*, runner_is_foundation: bool, opens_on_root: bool, member: in
     """The offset a bar's figure opens on with a planned entry's *member* (None: the bar has no planned entry):
     `spun_cell.figure_opening_offset`'s rule, or the member where that rule opens an upper figure off the root. The
     root's two cases -- the foundation's figure and the locked parallel sixth, the rule's own root opening -- keep the
-    root, because the member exists to choose among an upper figure's tones (praeludium_figure_entry.md). The span
-    renderer and the entry plan's candidates both read this, so the plan chooses among the openings the render
-    builds."""
+    root, because the member exists to choose among an upper figure's tones (praeludium_figure_entry.md). The runner
+    plan's windows and the entry plan's candidates both read this, so the entry chooses among the openings the
+    runner plan builds."""
     rule: int = figure_opening_offset(runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
     return rule if member is None or rule == figure_opening_offset(runner_is_foundation=True) else member
 
 
-def _bar_fig_notes(
+def bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
     opening_offset: int, figure_below: bool, slot: HarmonicSlot,
@@ -149,16 +151,18 @@ def _bar_fig_notes(
 def bar_raw_figure(
     *, spec: FigurationSpec, cell: GestureCell, fig_base: int, up: int, down: int, fig_inst: Instrument,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
-    opening_offset: int, slot: HarmonicSlot,
+    opening_offset: int, slot: HarmonicSlot, window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
-    """A whole bar's RAW figure: its builder's notes with the relief rhythm applied and neither the strong-beat
-    snap nor the weave -- the shared geometry the figure entry plan compares its candidates by
-    (`composition_model.device_schedule_entry`, praeludium_figure_entry.md). The render builds the same notes and
-    then snaps and weaves them (`_bar_fig_notes`)."""
+    """A bar's RAW figure (*window*: the statements starting in one chord window; None: the whole bar): its
+    builder's notes with the relief rhythm applied and neither the strong-beat snap nor the weave -- the shared
+    geometry the figure entry plan compares its candidates by (`planner.spun_runner_entry`,
+    praeludium_figure_entry.md) and the runner plan reads a develop window's first anchor off
+    (`planner.spun_runner_geometry.first_anchor`). The runner plan's windows are the same notes snapped and woven
+    (`bar_fig_notes`)."""
     return _raw_fig_notes(
         bf=_bar_figure(spec=spec, cell=cell, up=up, down=down, fig_inst=fig_inst, bar=bar, bar_start=bar_start,
                        bar_end=bar_end, metre=metre, pos_midi=pos_midi, opening_offset=opening_offset),
-        slot=slot, fig_base=fig_base, window=None, snap=False)
+        slot=slot, fig_base=fig_base, window=window, snap=False)
 
 
 def _bar_figure(
@@ -229,8 +233,8 @@ def _refitted_tail(
     assert len(origin) == 1, (
         f"a window at {window[0]} opens inside a statement that began at {begun}, but "
         f"{len(origin)} earlier chord windows of the bar hold that start "
-        f"({[(w.win_start, w.win_end) for w, _b in earlier]}); the span orchestrator must hand every "
-        f"earlier window of the bar with its seat (spun_gesture._spin_window)")
+        f"({[(w.win_start, w.win_end) for w, _b in earlier]}); the runner plan must hand every "
+        f"earlier window of the bar with its seat (planner.spun_runner_geometry.today_notes)")
     (start_window, start_base), = origin
     stmt_end: Fraction = min(begun + sum(bf.cell.durations, Fraction(0)), bf.bar_end)
     literal: list[RawNote] = [

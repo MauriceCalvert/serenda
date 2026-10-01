@@ -30,7 +30,6 @@ from composition_model.device_schedule_tree import emit_plan_tree
 from composition_model.prelude_arch import PreludeArchModel, _trace_turns
 from device_schedule.device_schedule_plan_tree_texture import texture_node
 from planner.texture_plan import turn_line
-from realizer.companion_state import NO_SEED
 from realizer.span_render_loop import SpanTally
 from register.span_frame import seat_target
 from tracer import NullTracer
@@ -118,6 +117,18 @@ def check_turn_line_states_the_turns_cause_and_bars_not_the_spans() -> None:
     turn = OwnerTurn(start=7, bars=2, owner=_S, cause="develop")
     spans = [_textured(start=5, bars=4, lead=_S, family="spun_dialogue", cause="spin")]
     assert turn_line(turn=turn, spans=spans) == "turn b7-8  runner v0 (develop) | v1 peer principal"
+
+
+def check_turn_line_prints_the_hand_off_marks_after_the_cause() -> None:
+    """figure_memory.md S5, S7.5: the marks of the hand-off INTO the turn follow its cause, sorted; the census's turn
+    regex (`tools/nvoice_parts_ours.py`) reads up to the cause's parenthesis, so it still matches."""
+    turn = OwnerTurn(start=9, bars=2, owner=_B, cause="phase", mark=frozenset({"echo"}))
+    spans = [_textured(start=9, bars=2, lead=_B, family="spun_dialogue", cause="phase")]
+    line = turn_line(turn=turn, spans=spans)
+    assert line == "turn b9-10  runner v1 (phase) mark echo | v0 peer principal"
+    assert re.match(r"turn b(\d+)-(\d+)\s+runner v(\d+) \((\w+)\)", line)
+    several = OwnerTurn(start=9, bars=2, owner=_B, cause="phase", mark=frozenset({"yield", "echo"}))
+    assert turn_line(turn=several, spans=spans) == "turn b9-10  runner v1 (phase) mark echo yield | v0 peer principal"
 
 
 def check_turn_line_states_one_material_once_over_several_spans() -> None:
@@ -308,16 +319,18 @@ def _material_runs(plan: FormalPlan, turn: OwnerTurn) -> list[tuple[int, int, st
 
 
 def _expected_lines(plan: FormalPlan) -> list[str]:
-    """Each owner turn's line, derived by hand, bar by bar: the N=2 seats of its owner, its cause and bars,
-    and its runs of one principal material -- one run stated as its material alone, several as each run's
-    material and bars (`b<first>` for a one-bar run)."""
+    """Each owner turn's line, derived by hand, bar by bar: the N=2 seats of its owner, its cause and bars, the
+    hand-off marks the echo stamp set on it (figure_memory.md S5, sorted; none on an unmarked turn), and its runs of
+    one principal material -- one run stated as its material alone, several as each run's material and bars
+    (`b<first>` for a one-bar run)."""
     lines: list[str] = []
     for t in plan.owner_schedule.turns:
         runner, principal = _N2_RUNNER_PRINCIPAL[t.owner]
         runs = _material_runs(plan, t)
         materials = (runs[0][2] if len(runs) == 1
                      else ", ".join(f"{m} b{a}" + (f"-{z}" if z > a else "") for a, z, m in runs))
-        lines.append(f"turn b{t.start}-{t.start + t.bars - 1}  runner v{runner} ({t.cause}) | "
+        marks = f" mark {' '.join(sorted(t.mark))}" if t.mark else ""
+        lines.append(f"turn b{t.start}-{t.start + t.bars - 1}  runner v{runner} ({t.cause}){marks} | "
                      f"v{principal} {materials} principal")
     return lines
 
@@ -335,18 +348,18 @@ def check_the_texture_forms_are_the_two_spun_path_forms() -> None:
 
 def check_a_real_device_schedule_plan_tree_has_one_texture_node_per_owner_turn() -> None:
     """On every live device-walk genre: the tree emit_plan_tree hands the tracer has exactly ONE TEXTURE
-    node, a child of the root, with one child line per owner turn in order. Some plan hands the figure over,
-    and some turn crosses principal materials, so neither statement is passed vacuously."""
+    node, a child of the root, with one child line per owner turn in order. Some plan hands the figure over, some
+    turn crosses principal materials, and some hand-off carries an echo mark, so no statement is passed vacuously."""
     turn_counts: list[int] = []
     crossing: int = 0
+    marked: int = 0
     for genre in genres_on(DeviceScheduleModel.name):
         brief, plan, formation = _traced_plan(genre, _SEED, _Recorder())
         where = (genre, _SEED)
         assert plan.voice_count == 2 and plan.owner_schedule is not None, where
         # The render tally feeds only the block leaves; the TEXTURE node reads none of it, so a zero
-        # tally per span (no note, no companion decision) stands in for the render that did not run.
-        counts = {f.start_bar: SpanTally(voices=(0,) * plan.voice_count, seed=NO_SEED, companion_label="")
-                  for f in plan.figurations}
+        # tally per span (no note, no line-plan line) stands in for the render that did not run.
+        counts = {f.start_bar: SpanTally(voices=(0,) * plan.voice_count, lines=()) for f in plan.figurations}
         tracer = _Recorder()
         emit_plan_tree(brief=brief, plan=plan, counts=counts, bar_length=plan.bar_length, tracer=tracer,
                        formation=formation)
@@ -360,8 +373,10 @@ def check_a_real_device_schedule_plan_tree_has_one_texture_node_per_owner_turn()
         assert [c.label for c in textures[0].children] == _expected_lines(plan), where
         turn_counts.append(len(turns))
         crossing += sum(len(_material_runs(plan, t)) > 1 for t in turns)
+        marked += sum(bool(t.mark) for t in turns)
     assert max(turn_counts) >= 2, f"no plan hands the figure over; the per-turn check is vacuous: {turn_counts}"
     assert crossing >= 1, "no turn crosses principal materials; the per-run statement is untested on real plans"
+    assert marked >= 1, "no hand-off carries a mark; the marked line is untested on real plans"
 
 
 def check_a_real_arch_plan_traces_one_texture_line_per_owner_turn() -> None:

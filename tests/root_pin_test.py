@@ -27,9 +27,8 @@ from common.formation_load import load_formation
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.root_pin import _FAMILY_WINDOW_RULE, stamp_root_pins
-from realizer.seam_carry import empty_carry
-from realizer.spun_gesture import _render_spun_gesture_span
 from tests.formed_scoring import formed, with_foundation
+from tests.spun_plan_fixture import plan_and_emit
 
 # a_scoring (the two-hand harpsichord) on its formation: part 1 (the left hand) is the foundation.
 _KEYBOARD = formed(a_scoring(), formation="keyboard_2")
@@ -121,15 +120,16 @@ def check_a_rule_naming_no_seated_voice_is_rejected() -> None:
         RootPinRule(voice=-1, windows=ROOT_PIN_WINDOW_EVERY)
 
 
-def check_an_unstamped_spun_span_is_refused_at_render() -> None:
+def check_an_unstamped_spun_span_is_refused_at_plan() -> None:
     """REJECT, and this is the guard that makes the wire safe: a spun span the planner did not
-    stamp would silently owe NO root statement -- a degrade dressed as a default (L030). The span
-    renderer refuses it by name instead, so adding a spun family without teaching
-    `_FAMILY_WINDOW_RULE` fails on the first compose rather than quietly thinning the harmony.
+    stamp would silently owe NO root statement -- a degrade dressed as a default (L030). Fill 2, which plans the
+    principal's pinned onsets (`planner.spun_lines`, #0381's guard since figure_memory.md S3.5), refuses it by name
+    instead, so adding a spun family without teaching `_FAMILY_WINDOW_RULE` fails on the first compose rather than
+    quietly thinning the harmony.
 
-    Falsifiable both ways: the same span renders once it is stamped. The span carries its walk voice's
+    Falsifiable both ways: the same span plans and renders once it is stamped. The span carries its walk voice's
     lane, as every spun span does since S1.1a, its figure register trajectory (flat at its runner's seat
-    target: the seat refuses a span with none since K4), and its planned texture (the render reads its runner
+    target: the seat refuses a span with none since K4), and its planned texture (the fills read its runner
     and walk off it, `span_frame.texture_of`), so the only thing the stamp adds is the root-pin rule. The scoring
     carries its formation (the two-part keyboard), which a rendered spun span names its figure's part by."""
     scoring = a_keyboard_scoring()
@@ -140,10 +140,8 @@ def check_an_unstamped_spun_span_is_refused_at_render() -> None:
     lanes = {walk: {(1, 0): WindowLane(target=48, lo=29, hi=65, derived=False)}}
     spec = replace(bare, gait_variant=replace(a_variant(register_targets=(bare.texture.runner_target,)), lanes=lanes))
     grid = a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),))
-    with pytest.raises(AssertionError, match="carries no root-pin rule"):
-        _render_spun_gesture_span(spec=spec, scoring=scoring, bar_length=Fraction(1), metre=(4, 4),
-                                  harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2))
+    with pytest.raises(AssertionError, match=r"carry no root-pin rule or no cell.*#0381"):
+        plan_and_emit(spec, grid=grid, scoring=scoring)
     (stamped,) = stamp_root_pins(figurations=[spec], scoring=scoring)
-    assert _render_spun_gesture_span(spec=stamped, scoring=scoring, bar_length=Fraction(1), metre=(4, 4),
-                                     harmonic_grid=grid, seed_pos=None, carry=empty_carry(voice_count=2)).notes, (
-        "the stamped span must render -- the refusal is about the missing stamp, nothing else")
+    assert plan_and_emit(stamped, grid=grid, scoring=scoring), (
+        "the stamped span must plan and render -- the refusal is about the missing stamp, nothing else")

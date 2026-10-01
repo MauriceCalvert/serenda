@@ -10,9 +10,11 @@
 """
 from fractions import Fraction
 
+from common.domain import Note
 from realizer.spun_parallel import spin_bar_parallel
 from realizer.spun_suspension import _resolution_planes_a_parallel
 from register.skeleton import key_pos_midi
+from tests.spun_window_fixture import a_spun_window
 
 
 def _susp(prev_m: int, res_m: int, res_onset: Fraction) -> tuple[list, int]:
@@ -62,9 +64,11 @@ def check_parallel_shadow_never_crosses_a_dropping_figure() -> None:
     # positions 32,30,23,21 -> midis 77,74,62,58 (F5 D5 D4 Bb3), a sharp descent at note 2.
     fig = [(Fraction(i, 8), Fraction(1, 8), pm(p), (p % 7) + 1)
            for i, p in enumerate((32, 30, 23, 21))]
-    notes, _ = spin_bar_parallel(
-        fig_notes=fig, sup_base_pos=0, fig_is_upper=True, inst_low=36, inst_high=89,
-        prev_pos=None, pos_midi=pm, prev_midi=77)
+    # The previous close an octave up is the second voice's own last note across the seam (its seed).
+    close = Note(pitch=77, onset=Fraction(-1, 8), duration=Fraction(1, 8), voice=1, degree=1)
+    window = a_spun_window(runner_notes=fig, base_pos=0, runner_above=True, compass=(36, 89), pos_midi=pm,
+                           bounds=(Fraction(0), Fraction(1, 2)), prev_second=(close,))
+    notes, _ = spin_bar_parallel(window, None)
     for onset, _dur, shadow, _deg in notes:
         fig_m: int = next(m for o, _d, m, _g in fig if o == onset)
         assert shadow < fig_m, (

@@ -111,7 +111,7 @@ def _order_row(*, pair: tuple[int, int], bar: int, window: int, bar_length: Frac
 
 
 def _principal_runner_rows(*, script: RegisterScript, figurations: list[FigurationSpec],
-                           grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction) -> list[SeamRow]:
+                           grid: HarmonicGrid | None, bar_length: Fraction) -> list[SeamRow]:
     """Per spun span, bar then window: one principal_runner `order` row wherever the walk is scripted, anchored at
     `runner_roots`' figure root -- the root the A1 hook cleared the walk from (S1.3). The walk is the span's planned
     texture's principal and the pair is oriented by the texture's side (`SpanTexture.runner_above`, S4.5), for every
@@ -124,7 +124,7 @@ def _principal_runner_rows(*, script: RegisterScript, figurations: list[Figurati
     for fg in spun:
         texture = texture_of(spec=fg)
         walk, runner = texture.principal, texture.runner
-        for (bar, w), root in sorted(runner_roots(spec=fg, scoring=scoring, grid=grid,
+        for (bar, w), root in sorted(runner_roots(spec=fg, grid=grid,
                                                   bar_length=bar_length).items()):
             if script.bars[walk][bar - 1] is None or (w and (walk, bar, w) not in script.later):
                 continue                       # the walk is TACET here: nothing to clear
@@ -160,6 +160,6 @@ def build_seam_ledger(*, script: RegisterScript, events: tuple[RegisterEvent, ..
     rows = _reach_rows(script=script, events=events, m4_bounds=m4_bounds, bar_length=bar_length)
     rows += _compass_rows(script=script, scoring=scoring)
     rows += _pair_rows(script=script, scoring=scoring, bar_length=bar_length)
-    rows += _principal_runner_rows(script=script, figurations=figurations, grid=grid, scoring=scoring,
+    rows += _principal_runner_rows(script=script, figurations=figurations, grid=grid,
                                    bar_length=bar_length)
     return tuple(rows)

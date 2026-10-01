@@ -8,18 +8,14 @@ freely.
 **Driver and context**
 
 - `span_render_loop.py` — the spun-path Forms' shared body loop (`device_schedule` and
-  `prelude_arch`): every figuration span in bar order through `realize_span`, threading two
-  seam states -- the one seam carry and the companion state -- and asserting that no span renders a
-  voice its planned texture seats T (a D.solo's non-runner, S1.0 C7): since S1.4 B1 a solo renders its
-  runner alone (`realize_spun_delegate`, which calls `render_spun_span` with no second voice), never
-  render-and-drop. Its per-span `SpanTally` feeds the trace tree's realise leaf.
-- `companion_state.py` — the N-voice companion state (prelude_voices.md §10 S1.5a): each voice's close of
-  a spun span (`companion_after`) and whether it seeds the principal's first position in the next
-  (`companion_seed`: same seat class, the adjacent spun span, re-expressed exactly in the new key, inside
-  the first window's lane), with the one trace label (`companion_label`). Until S1.5a's commit B the loop
-  threads it only when asked (`thread_companions`, S1.5a's dark reporter); production starts every span
-  unseeded.
-- `realize_span.py` — the driver for one figuration span; `realize_table.py` — the figure
+  `prelude_arch`): every figuration span in bar order through `realize_span`, threading the one seam
+  carry (the pedal seam LOG's) and asserting that no span renders a voice its planned texture seats T (a
+  D.solo's non-runner, S1.0 C7): since S1.4 B1 a solo emits its runner alone, never render-and-drop. Each
+  spun span's plan trace lines (`SpunEmit.lines`) are written flat (`tracer.trace_decision`, the arch's
+  `L2s` lines) and kept on its `SpanTally(voices, lines)`, which the trace tree's realise leaf prints
+  (figure_memory.md S7.5; the companion thread and its seed were deleted at the parts core's M1).
+- `realize_span.py` — the driver for one figuration span (a spun span returns the delegate's `SpunEmit`,
+  a pedal span its notes with no lines); `realize_table.py` — the figure
   primitive dispatch table; `realize_emit.py` — the per-span emit tail.
 - `realize_context.py` — the resolution context and its position-parameterised selector.
 - `realize_plan.py` — the resolved plan carried alongside, and the one statement of a span's phrase
@@ -28,9 +24,11 @@ freely.
   written.
 - `realize_pack.py` — the bar-budget run-packing loop.
 - `seam_carry.py` — the ONE seam carry (prelude_voices.md §10 S1.5b R0): every span's close per voice
-  index, handed to the next span (`span_close`); a spun span reads only a spun close (`spun_prior`) and
-  threads its chord windows with `window_close`; a pedal span logs its seam against a pedal close
-  (`seam_faults`). It replaced `realize_seam.py`'s role-keyed `SpanCarry` and `spun_carry.py`'s `SpunCarry`.
+  index, handed to the next span (`span_close`); a pedal span logs its seam against a pedal close
+  (`seam_faults`, `seam_parallels`). It replaced `realize_seam.py`'s role-keyed `SpanCarry` and
+  `spun_carry.py`'s `SpunCarry`. A spun span reads no carry since the parts core's M1: its seam context is
+  each part's own previous PLANNED notes (`SpunWindow.prev_runner` / `prev_second`, figure_memory.md S4.2), so
+  `spun_prior` and `window_close` were deleted.
 
 **Recipes and distributions**
 
@@ -45,13 +43,41 @@ freely.
   oscillate family), `realize_hold.py` (the holder / frame line), `realize_ladder.py` (the
   chord-tone ladder with explicit diatonic positions, never proximity).
 - The sub-bar chord window (the harmonic grain everything is seated against) is
-  `register/chord_window.py` since S1.0 C10 -- the VM's pedal gather and the spun orchestrator
-  (`spun_gesture`) both walk it, and the spun pair seat is `register/support_seat.py`. Where a
-  window opens inside a statement of the spun figure, the statement's tail is re-fitted onto the new
-  chord strand by strand (`spun_refit.py`), and the moving peer's first onset there is a line onset
-  onto that chord (`spun_peer_change.py`) -- the prelude break plan's B3 refit. A bar's figure OPENS on the
-  offset its caller names (`spun_bar.entry_opening`: the rotation's rule, or a planned figure entry's member,
-  `praeludium_figure_entry.md`); `spun_bar.bar_raw_figure` is the bar's raw figure the entry plan compares.
+  `register/chord_window.py` since S1.0 C10 -- the VM's pedal gather and the line plan's fills both
+  walk it, and the spun seats are `register/support_seat.py`. Where a window opens inside a statement of
+  the spun figure, the statement's tail is re-fitted onto the new chord strand by strand (`spun_refit.py`),
+  and the moving peer's first onset there is a line onset onto that chord (`spun_peer_change.py`) -- the
+  prelude break plan's B3 refit. `spun_bar.py` composes them into a bar's figure, opening on the offset its
+  caller names (`entry_opening`: the rotation's rule, or a planned figure entry's member,
+  `praeludium_figure_entry.md`); `bar_fig_notes` is the bar's sounding figure and `bar_raw_figure` its raw figure
+  the entry programme compares. Since the parts core's M1 their one caller is fill 1 of the line plan, at plan
+  time (`planner.spun_runner_geometry`, `planner.spun_runner_entry`), and the runner plan records each window's
+  member, shift and statement anchors (`RunnerPlan`, figure_memory.md S3.5).
+
+**The spun render** (figure_memory.md S6, the parts core's M1). Every spun note is PLANNED: fill 1 (the
+runner) and fill 2 (the principal) write the line plan (`common.domain_line_plan`, `GaitVariant.line_plan`), and
+the render EMITS it. The modules below are pure executor-layer note geometry the planner calls at plan time
+(A009's allowed direction: the realizer imports no planner module); the render calls none of them.
+
+- `spun_gesture.py` — `render_spun_span`: each sounding seat's planned windows for the span's bars, read from
+  the door, spelled jointly (`spell_and_emit`) and range-guarded; it refuses a door-less span (L031) and
+  returns `SpunEmit(notes, lines)`. `realize_spun_delegate.py` is the VM's one edge onto it: a family -> `L2s`
+  label table whose key set is asserted equal to `SPUN_FIGURE_FAMILIES`.
+- `spun_plan_trace.py` — the one formatter of the plan's trace lines (S7.5): a runner window's plan (its opening
+  member and shift, each starting statement's anchor, or `tail`), each departure (`line {at} v{part} G {g} -> L {l} cures {member}`) and each uncured member.
+- `spun_window.py` — one chord window's geometry: the span frame, the window's seats and lane, its runner
+  figure, and the `SpunWindow` its second voice is handed.
+- `spun_request.py` — the second-voice contract: `SpunWindow` (one per window, built by fill 2) and `SpunOnset`
+  (one per onset over it), with `WindowSeat`, `WindowChord` and `PeerWindow`; and `window_root_pin` /
+  `owes_root`, shared with the imitative path.
+- The families as PER-ONSET functions (onsets, the onset context, candidates, order, start, advance), which
+  `planner.spun_line_families` hands the line kernel: the held support (`spun_support.py`), the leaping bass
+  (`spun_leapbass.py`), the moving peer (`spun_peer.py`, its candidates and order in `spun_peer_rank.py`, bound
+  per window by `spun_dialogue.py`). Two families are FIXED layers, each one window step over its per-onset
+  parts: the suspension (`spun_suspension.spin_bar_suspension`, its lean pitch-dependent) and the parallel
+  shadow (`spun_parallel.spin_bar_parallel`, the locked sixth seated by the window's seam shift).
+  `spun_vertical.py` holds the vertical judgement they share and each family's D013 veto, seeded with the
+  window's two planned tails.
 
 **The companion / line-engine socket**
 

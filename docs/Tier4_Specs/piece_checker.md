@@ -287,7 +287,7 @@ selects which voice pairs and which common offsets every vertical rule
 sees, handing each rule that pair's `VerticalPair` sequence (Strasheela
 `ForSimultaneousPairs`; docs/Tier3_Design/strasheela.md §2.3).
 `find_pair_parallels` — the at-source generator authority — shares the
-same `_verticals_for_pair` offset walk, so checker and generator cannot
+same `verticals_for_pair` offset walk, so checker and generator cannot
 drift to attack-only sampling independently.
 
 ### Beats and subdivisions (D013's metric arm: W4 and the metric class)
@@ -318,8 +318,8 @@ At each beat, one `_sounding_walk` per voice (the timeline primitive
 SOUNDING there — attacked or sustained — and a `VerticalPair` is kept
 only where BOTH voices sound. A beat where either voice is silent (an
 OPEN beat) yields no vertical, so it breaks the chain. The walk lives in
-`checker/piece_checker_beat_octaves.py` (`_grid_verticals_for_pair`, given
-the step), the grid-sampled sibling of the applicator's `_verticals_for_pair`; pairs are
+`checker/piece_checker_beat_octaves.py` (`grid_verticals_for_pair`, given
+the step), the grid-sampled sibling of the applicator's `verticals_for_pair`; pairs are
 the applicator's `_all_voice_pairs`, every unordered pair once, higher
 voice first.
 

@@ -6,6 +6,18 @@ session `leapbass-gesture` (operator 2026-09-29: "work it here", the lever the l
 upstream of the bass, `prelude_break_plan.md` §5.3 "The third attempt"). §6 stays the record of what Bob heard and
 the root it points at.
 
+**LIVE, and since the parts core's M1 (M1-S, 2026-10-01) planned inside fill 1 of the line plan
+(`figure_memory.md` S3.5, S6).** The key, the rows and the programme are unchanged: `figure_entry: voice_led` on
+`leaping_bass_2v`, the programme `planner.figure_entry_plan`, its rows and candidates `planner.spun_runner_entry` (the
+rows/candidates half of `composition_model.device_schedule_entry`, which is deleted), on the `BarSeat` that
+`stamp_figure_register` hands fill 1. What moved is where the choice lives: it is recorded on the bar's runner window
+(`RunnerPlan`: the opening member and the shift) instead of `GaitVariant.figure_entries` (deleted), the window's
+notes are built at plan time by today's builder (`realizer.spun_bar`, its one caller now the runner plan), and the
+render emits them. `admitted_shifts` moved beside `REGISTER_LEASH` (`planner.figure_register_trajectory`), its
+shifts `common.domain_figure_entry.FIGURE_ENTRY_SHIFTS`. The generalisation of this programme to every statement seam
+of the part (figure memory's LINE mode) is designed, NOT built: stage M1c (`figure_memory.md` S3.2; his answer
+2026-10-01, "Land without the carry").
+
 ## 1 · What Bob hears, and the one mechanism under it
 
 Bob read ten praeludia blind on 2026-09-29 (five of master, five with a simulated bass) and named, first in every one,
@@ -50,6 +62,9 @@ texture that declares it. As built (§7):
   FigureEntry(member, shift)`), beside `register_targets`. The rows are the whole bars (a bar the harmony splits is
   not one) of every spun span whose runner sounds ABOVE its second voice; a figure below keeps the root, which is the
   bass's (a figure above opening on it doubles the downbeat root at the octave, `_UPPER_FIGURE_OPENING`'s reason).
+  *(Since the parts core's M1 the rows are built and planned inside fill 1, `planner.spun_runner_entry`, and the
+  choice is recorded on the bar's runner window, `RunnerPlan`; `device_schedule_entry` and `figure_entries` are
+  deleted -- the banner above.)*
 - **(b) What it chooses** (`planner.figure_entry_plan`). Per row, the member -- the third or the fifth over the seated
   root -- and a whole-octave shift of the figure's seat among those the trajectory's own `REGISTER_LEASH` admits around
   the bar's home (`admitted_shifts`, off the bar's decision `planner.figure_register_trajectory.plan_bar_seats` /
@@ -66,7 +81,10 @@ texture that declares it. As built (§7):
   does not build.
 - **(d) The realizer reads the plan** (`realizer.spun_gesture._spin_window`). A named bar's FIGURE seat moves by the
   entry's octaves and opens on its member (`rotation_anchors` and the rosalia take an explicit `opening_offset`); the
-  second voice's seat stays the trajectory's. An unnamed bar opens on today's rule.
+  second voice's seat stays the trajectory's. An unnamed bar opens on today's rule. *(Since the parts core's M1 the
+  render builds no figure: fill 1 builds each window at plan time with the same builders and records the bar's seat,
+  shift included, on its `RunnerPlan`; the second voice's support is seated against that planned root
+  (`register.support_seat.planned_runner_root`, `figure_memory.md` S3.4), and `_spin_window` is deleted.)*
 
 What it does not touch: the harmony (the walk), the leaping bass (it re-reads the new figure through its existing
 authority), the strong-beat snap, the quality-tone weave (both still act on the built bar; the weave may move the

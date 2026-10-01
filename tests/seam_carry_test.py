@@ -1,23 +1,20 @@
-"""realizer.seam_carry: the ONE voice-keyed seam carry (prelude_voices.md S4.7 "One seam carry", S10 S1.5b R0).
+"""realizer.seam_carry: the ONE voice-keyed seam carry (prelude_voices.md S4.7 "One seam carry", S10 S1.5b R0), as
+the pedal seam LOG reads it (docs/Tier3_Design/figure_memory.md S6 "Kept, outside M1").
 
 What it owns, each pinned so breaking it fails here (E005):
 
-- the carry is a companion semantic, not runner elaboration (S10 S1.1b): every spun span's close reaches the next spun
-  span through `spun_prior`, `elaborate` or not. Must-reject (E007, both kept from S1.1b's spun_carry_companion_test):
-  a span with no spun cell (a pedal block) hands a spun span NOTHING, and a non-elaborate spun span's close is never
-  the empty one;
-- where production applies that rule: `realize_span` hands the spun engine a pedal close as EMPTY and a spun close
-  whole, and the spun engine (`spun_span_notes`) REFUSES a pedal close handed on raw (must-reject), so a caller that
-  skips `spun_prior` fails loudly rather than moving notes;
+- every span closes (`span_close`), and the close records whether its span carries a spun cell: a spun span's close,
+  `elaborate` or not, is a spun one and a pedal span's is not;
 - the pedal seam LOG (`seam_faults`) reads only a pedal close: nothing for the piece's start or a spun close, the
   parallel for a pedal close;
+- a spun span reads no carry: `realize_span` emits it from its line plan whatever close it is handed, and the
+  delegate and the render take none (a structural read);
 - a tail is the last notes in ATTACK order, never list order (must-reject: the list-order reading);
-- the carry spans the piece's voices (N=3 answers voice 2, refuses voice 3), and a window close carries the spun pair
-  only, wherever the layout seats it;
-- the refusals: a span whose spun cell and family disagree, a spun pair sharing a voice, a note outside the voices;
+- the carry spans the piece's voices (N=3 answers voice 2, refuses voice 3);
+- the refusals: a span whose spun cell and family disagree, a note outside the voices;
 - the pure seam check finds similar motion into an octave across the seam and not oblique motion;
-- L031: no family renderer, no `render_spun_span`, no `spun_span_notes` and no `realize_span` defaults its `carry`
-  (a structural read, with a must-reject for a defaulted signature).
+- L031: `realize_span`, the one carry taker, does not default its `carry` (a structural read, with a must-reject
+  for a defaulted signature).
 """
 import inspect
 from dataclasses import replace
@@ -30,21 +27,12 @@ import realizer.realize_span as realize_span_module
 from common.constants import FIGURE_FAMILY_PEDAL
 from common.domain import FigurationSpec, GestureCell, Note
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_note, a_scoring
-from realizer import realize_spun_delegate
-from realizer.companion_state import EMPTY_COMPANION_STATE, NO_SEED, CompanionState
 from realizer.realize_plan import build_resolved_plan
 from realizer.realize_span import realize_span
 from realizer.realize_spun_delegate import spun_span_notes
-from realizer.seam_carry import (
-    SeamCarry,
-    empty_carry,
-    seam_faults,
-    seam_parallels,
-    span_close,
-    spun_prior,
-    window_close,
-)
+from realizer.seam_carry import SeamCarry, empty_carry, seam_faults, seam_parallels, span_close
 from realizer.spun_gesture import render_spun_span
+from realizer.spun_request import SpunEmit
 
 _Q: Fraction = Fraction(1, 4)
 _CELL = GestureCell(intervals=(2, 2), durations=(Fraction(1, 16),) * 3)
@@ -57,47 +45,39 @@ def _spun(*, elaborate: bool = False) -> FigurationSpec:
     return replace(a_figuration_spec(), figure_family="spun_dialogue", spun_cell=_CELL, elaborate=elaborate)
 
 
-# ---- the spun read (S1.1b's two must-rejects) ----------------------------------------------------------------------
+# ---- the close ---------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("elaborate", [True, False], ids=["elaborate", "not elaborate"])
-def check_every_spun_span_hands_its_close_to_the_next_spun_span(elaborate: bool) -> None:
-    carry = spun_prior(carry=span_close(notes=_NOTES, spec=_spun(elaborate=elaborate), voice_count=2))
+def check_a_spun_spans_close_is_a_spun_one_with_each_voices_tail(elaborate: bool) -> None:
+    carry = span_close(notes=_NOTES, spec=_spun(elaborate=elaborate), voice_count=2)
     assert carry.spun
     assert [n.pitch for n in carry.tail(voice=0)] == [72, 74]
     assert [n.pitch for n in carry.tail(voice=1)] == [48, 50]
 
 
-def check_a_span_with_no_spun_cell_hands_a_spun_span_nothing() -> None:
+def check_a_pedal_spans_close_is_no_spun_one() -> None:
     close = span_close(notes=_NOTES, spec=_PEDAL, voice_count=2)
-    assert close.tail(voice=0), "the pedal span closes like every span -- only the spun read discards it"
-    assert spun_prior(carry=close) == empty_carry(voice_count=2)
+    assert not close.spun and close.tail(voice=0), "the pedal span closes like every span"
 
 
-def check_realize_span_hands_the_spun_engine_its_carry_through_the_spun_read(monkeypatch) -> None:
-    """The rule where production applies it (the loop hands `realize_span` every close raw): the spun engine is
-    handed a pedal close as EMPTY and a spun close whole. The engine is a recorder, so this is the wiring alone."""
-    handed: list[SeamCarry] = []
+def check_a_spun_span_reads_no_carry(monkeypatch) -> None:
+    """`realize_span` emits a spun span from its line plan whatever close it is handed: the delegate is called with
+    no carry at all (it takes none), so a pedal close and a spun close reach the same call. The delegate is a
+    recorder, so this is the wiring alone."""
+    handed: list[dict[str, object]] = []
 
-    def engine(*, carry: SeamCarry, **_kwargs: object) -> tuple[list[Note], CompanionState]:
-        handed.append(carry)
-        return [], EMPTY_COMPANION_STATE
+    def delegate(**kwargs: object) -> SpunEmit:
+        handed.append(kwargs)
+        return SpunEmit(notes=(), lines=())
 
-    monkeypatch.setattr(realize_span_module, "spun_span_notes", engine)
+    monkeypatch.setattr(realize_span_module, "spun_span_notes", delegate)
     spec = _spun()
     resolved = build_resolved_plan(figurations=(spec,), recipes={}, base_subdivision=16)
-    spun = span_close(notes=_NOTES, spec=_spun(), voice_count=2)
-    for carry in (span_close(notes=_NOTES, spec=_PEDAL, voice_count=2), spun):
+    for carry in (span_close(notes=_NOTES, spec=_PEDAL, voice_count=2), span_close(notes=_NOTES, spec=spec,
+                                                                                   voice_count=2)):
         realize_span(spec=spec, resolved=resolved, scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
-                     harmonic_grid=a_grid(), carry=carry, seed=NO_SEED)
-    assert handed == [empty_carry(voice_count=2), spun]
-
-
-def check_the_spun_engine_refuses_a_close_handed_on_raw() -> None:
-    """Must-reject: a pedal close reaching the spun engine without the spun read."""
-    pedal = span_close(notes=_NOTES, spec=_PEDAL, voice_count=2)
-    with pytest.raises(AssertionError, match="read the carry through realizer.seam_carry.spun_prior"):
-        spun_span_notes(spec=_spun(), scoring=a_scoring(), bar_length=Fraction(1), metre=(4, 4),
-                        harmonic_grid=a_grid(), carry=pedal, seed=NO_SEED)
+                     harmonic_grid=a_grid(), carry=carry)
+    assert len(handed) == 2 and handed[0] == handed[1] and "carry" not in handed[0]
 
 
 # ---- the pedal seam log --------------------------------------------------------------------------------------------
@@ -151,16 +131,6 @@ def check_a_three_voice_carry_answers_voice_two_and_refuses_voice_three() -> Non
         close.tail(voice=3)
 
 
-def check_a_window_close_carries_the_spun_pair_wherever_the_layout_seats_it() -> None:
-    """At N=3 the spun pair is the outer voices (0 over 2, the planned texture's runner and principal): each carries
-    its window's last notes in natural MIDI, the inner voice nothing, and the close is a spun one."""
-    raw = [(Fraction(0), _Q, 72, 1), (_Q, _Q, 74, 2)]
-    close = window_close(fig_notes=raw, fig_voice=0, sup_notes=raw[:1], sup_voice=2, voice_count=3)
-    assert close.spun
-    assert [n.pitch for n in close.tail(voice=0)] == [72, 74]
-    assert (close.tail(voice=1), [n.voice for n in close.tail(voice=2)]) == ((), [2])
-
-
 # ---- the refusals --------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("spec", [
@@ -177,31 +147,25 @@ def check_a_note_outside_the_voices_is_refused() -> None:
         span_close(notes=[*_NOTES, a_note(voice=2)], spec=_PEDAL, voice_count=2)
 
 
-def check_a_spun_pair_sharing_a_voice_is_refused() -> None:
-    raw = [(Fraction(0), _Q, 72, 1)]
-    with pytest.raises(AssertionError, match="share voice index 1"):
-        window_close(fig_notes=raw, fig_voice=1, sup_notes=raw, sup_voice=1, voice_count=2)
-    with pytest.raises(AssertionError, match="lies outside the piece's 2 voices"):
-        window_close(fig_notes=raw, fig_voice=0, sup_notes=raw, sup_voice=2, voice_count=2)
+# ---- L031: the carry is never defaulted, and only realize_span takes one -------------------------------------------
 
-
-# ---- L031: the carry is never defaulted ----------------------------------------------------------------------------
-
-_CARRY_TAKERS: tuple[Callable, ...] = (
-    realize_span, spun_span_notes, render_spun_span, *realize_spun_delegate._SPUN_FAMILIES.values())
+_CARRY_TAKERS: tuple[Callable, ...] = (realize_span,)
+_NO_CARRY: tuple[Callable, ...] = (spun_span_notes, render_spun_span)
 
 
 def _defaulted_carry(fn: Callable) -> bool:
     """Whether *fn* takes a `carry` with a default (a missing one fails the structural read itself)."""
     param = inspect.signature(fn).parameters.get("carry")
-    assert param is not None, f"{fn.__qualname__} takes no `carry`: the seam carry reaches every span renderer"
+    assert param is not None, f"{fn.__qualname__} takes no `carry`: the pedal seam log reads it through realize_span"
     return param.default is not inspect.Parameter.empty
 
 
 def check_no_span_renderer_defaults_its_carry() -> None:
-    """L031: an EMPTY carry is the disabling value (the seam veto sees no predecessor), so no caller may get it by
-    silence. Must-reject: the read refuses a signature that defaults it."""
+    """L031: an EMPTY carry is the disabling value (the seam log sees no predecessor), so no caller may get it by
+    silence. Must-reject: the read refuses a signature that defaults it. The spun delegate and the render read the
+    plan and take no carry at all."""
     assert [fn.__qualname__ for fn in _CARRY_TAKERS if _defaulted_carry(fn)] == []
+    assert [fn.__qualname__ for fn in _NO_CARRY if "carry" in inspect.signature(fn).parameters] == []
 
     def defaulted(*, carry: SeamCarry = empty_carry(voice_count=2)) -> None:
         return None

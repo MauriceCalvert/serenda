@@ -30,7 +30,7 @@ def change_rank(
     tier: int, in_window: int, states_want: int, approach: int, persist: int, contrary: int,
 ) -> tuple[int, ...]:
     """The sort key of candidate *pos* for the peer's first onset in a chord window that starts inside
-    the bar (module docstring). The other terms are `spun_peer._ranked_peer_positions`'s own."""
+    the bar (module docstring). The other terms are `spun_peer_rank.ranked_peer_positions`'s own."""
     leap: int = abs(pos_midi(pos) - pos_midi(prev))
     tritone: int = 1 if leap % _OCTAVE == _TRITONE else 0  # lawcheck: L028 a semitone interval folded to its pitch-class size, one unit
     chord: int = 0 if pos_midi(pos) % _OCTAVE in chord_pcs else 1  # lawcheck: L028 midi -> pitch class

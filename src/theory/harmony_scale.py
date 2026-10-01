@@ -43,7 +43,7 @@ def diatonic_pos_of_midi(*, midi: int, root_pc: int, scale: tuple[int, ...]) -> 
     """The diatonic position of *midi*: the EXACT inverse of `diatonic_pos_to_midi` on the same origin, or None
     where its pitch class is no degree of *scale* on *root_pc* -- a chromatic pitch has no position, and is never
     snapped to the nearest one (L025). Stated once for every reader that turns a natural pitch back into a
-    position (the solo line's `solo_line_pitch.to_pos`, the N-voice companion thread across a key seam)."""
+    position (the solo line's `solo_line_pitch.to_pos`)."""
     rel = (midi - root_pc) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
     if rel not in scale:
         return None

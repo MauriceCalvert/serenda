@@ -23,10 +23,8 @@ Deterministic (A005): integer costs, ties to the earlier candidate in the caller
 from dataclasses import dataclass
 
 from checker.repetition import find_loops_in_notes
-from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain_figure_entry import FIGURE_ENTRY_SHIFTS, FigureEntry
+from common.domain_figure_entry import FigureEntry
 from common.domain_note import Note
-from planner.figure_register_trajectory import REGISTER_LEASH, BarSeat
 
 # The member an upper figure opens on unless the plan chooses otherwise (`realizer.spun_cell`'s third); every other
 # member pays the member tie-break.
@@ -54,15 +52,6 @@ class EntryBar:
         assert self.candidates and all(notes for _e, notes in self.candidates), (
             f"bar {self.bar}: the entry plan was handed no candidate, or a candidate with no note -- the caller "
             f"admits the trajectory's own octave, whose figure the render builds; fix the candidate geometry")
-
-
-def admitted_shifts(*, seat: BarSeat) -> tuple[int, ...]:
-    """The octave shifts an entry may take on the bar *seat* decided: the trajectory's own root, and each whole
-    octave off it that is a compass seat within `REGISTER_LEASH` of the bar's register home -- the leash the
-    trajectory itself obeys, so a shifted entry never moves the register's home."""
-    return tuple(s for s in FIGURE_ENTRY_SHIFTS if not s or (
-        seat.chosen + PIECE_OCTAVE_SEMITONES * s in seat.seats
-        and abs(seat.chosen + PIECE_OCTAVE_SEMITONES * s - seat.home) <= REGISTER_LEASH))
 
 
 def plan_figure_entries(*, bars: list[EntryBar], metre: tuple[int, int]) -> dict[int, FigureEntry]:

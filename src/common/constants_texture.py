@@ -69,11 +69,26 @@ PRE_CADENCE_GATHERS: frozenset[str] = frozenset({PRE_CADENCE_GATHER_HELD_FOUNDAT
 # How a preset's running figure ENTERS each bar (docs/Tier3_Design/praeludium_figure_entry.md): `rotation` -- every
 # bar opens on its rotation's member at the register trajectory's octave, as every texture did before 2026-09-29;
 # `voice_led` -- the planner chooses each whole bar's opening member and leash-admitted octave so the figure
-# crosses the barline by the smallest move (composition_model.device_schedule_entry). A texture fact: the figure
+# crosses the barline by the smallest move (fill 1's entry, planner.spun_runner_entry). A texture fact: the figure
 # of a pattern prelude arpeggiates a voice-led chord line, where a figure that restates one cell per chord rotates.
 FIGURE_ENTRY_ROTATION: str = "rotation"
 FIGURE_ENTRY_VOICE_LED: str = "voice_led"
 FIGURE_ENTRIES: frozenset[str] = frozenset({FIGURE_ENTRY_ROTATION, FIGURE_ENTRY_VOICE_LED})
+# The principal line's SOLVER (figure_memory.md S4.1): G stands (`greedy`: the suspension and the shadow) or L plans
+# it (`planned`). Read by `common.domain_line_plan.LinePlan` and fill 2 (`planner.spun_lines`).
+LINE_SOLVERS: frozenset[str] = frozenset({"greedy", "planned"})
+# The PROTECTIONS L keeps, in S4.3's order, the hard D013 first: the names a protection key (the line kernel's
+# `Mark`) carries (`planner.line_kernel_types`).
+LINE_PROTECTIONS: tuple[str, ...] = (
+    "d013", "attack", "held", "prefix", "lane", "root", "quality", "apex", "near", "direct", "xyxy", "circle",
+    "seventh")
+# What a residual's `blocked_by` names (`common.domain_line_plan.Residual`), in the order a cure is excluded
+# (`planner.line_kernel_probe`, `planner.line_kernel_cures`): the member's line notes cannot move (`fixed`: a
+# suspension or shadow note, or the note a shadow's octave joins), or no candidate the family's hard filters admit
+# removes it (`compass`), or every cure is a move the speller could re-spell around (`spelling`: no departure, A.0
+# R33b); then S4.3's protections; then the domain D_d (A.0 R23); and last `trade`, where a cure passes every
+# protection and L's objective declines it (it costs a member elsewhere).
+LINE_BLOCKS: tuple[str, ...] = ("fixed", "compass", "spelling", *LINE_PROTECTIONS, "domain", "trade")
 
 # What a preset REFERENCES instead of restating (RQ2, ruled 2026-09-23; L017: one home per number).
 # At N=2 every value a preset needs already has a home the engine reads, so the preset names the home
@@ -121,7 +136,7 @@ SEAT_MATERIALS: frozenset[str] = frozenset({
 })
 
 # The PRINCIPAL companion's row per span FAMILY (prelude_voices.md S4.6; E, C2): its role, its material and
-# the id of the strike rule its family computes at render against the frozen runner -- restated exactly
+# the id of the strike rule its family computes at plan time (fill 2) against the fixed runner -- restated exactly
 # from HEAD's families, which keep computing the rules; the plan RECORDS which one each span runs. Kept
 # apart from `planner.root_pin`'s window table, which answers a different question (where the root is
 # stated). A span whose family is not a row is refused by name (L021).

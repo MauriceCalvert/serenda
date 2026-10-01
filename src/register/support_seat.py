@@ -1,10 +1,12 @@
 """Where a spun chord window's two lines SIT: the figure root near its planned register target and
-the support root among the octaves that CLEAR it, seated as a PAIR (#0264).
+the support root among the octaves that CLEAR it (#0264).
 
-The one seat rule, shared (A007): the renderer seats every chord window whose walk SOUNDS through ``pair_seats``
-(``realizer.spun_gesture._seat``; a window whose walk is TACET, a D.solo's since S1.4 B1, seats its figure alone
-through ``figure_seat``, the pair's figure half), and the census tools read the SAME function rather than a
-restatement of it, as the planner's register script is to (S1.0 C12). That is why it moved out of
+The one seat rule, shared (A007): fill 1 seats every runner window's figure through ``figure_seat`` (plus its bar's
+octave shift, on the line-plan door: ``planned_runner_root`` reads it back, docs/Tier3_Design/figure_memory.md
+S3.4), fill 2 seats every chord window whose walk SOUNDS through ``planned_support_seat`` against that PLANNED root
+(``realizer.spun_window.window_support_seat``; a TACET walk, a D.solo's since S1.4 B1, is not seated), and the
+census tools read the SAME functions rather than a restatement of them, as the planner's register script is to
+(S1.0 C12). That is why it moved out of
 ``realizer.spun_seat`` (prelude_voices.md S10, S1.0 C10): a plan-side reader may not import the
 realizer. Its non-throwing twin, the draw-time prediction, is
 ``realizer.spun_seat.cell_seats_spans``; the two share one budget function (``fig_seat_window``),
@@ -21,9 +23,9 @@ pair is born clear rather than repaired after the fact (D008). Only the SUPPORT 
 figure's octave is the planner's (L025, #0229).
 
 Since S1.3 (prelude_voices.md S10) the clearance is PLAN-hard: the walk DP refuses a seat that does not clear its
-runner (A1, ``planner.register_principal_clearance``), so the render's pick is the plan's lane itself and
-``pair_seats`` asserts it; the pick rule survives for the plan's derivation of a split bar's later window
-(``pair_seats_at``), and a window whose compass holds no clearing seat is refused, never relaxed.
+runner (A1, ``planner.register_principal_clearance``), so the seat rule's pick is the plan's lane itself and
+``planned_support_seat`` asserts it; the pick rule survives for the plan's derivation of a split bar's later window
+(``planned_support_seat_at``), and a window whose compass holds no clearing seat is refused, never relaxed.
 
 Determinism (A005): integer arithmetic over the drawn cell, the grid and the scoring.
 """
@@ -116,9 +118,9 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key
                 fig_inst: Instrument, up: int, down: int) -> int:
     """The figure root's seat (a diatonic position in *frame_key*) for the window's chord: the octave nearest the
     planner's per-bar target (`fig_register_target`) whose cell fits the figure's seat window -- EXACT where a
-    trajectory is stamped (L025: the planner owns the figure's octave). The figure half of `pair_seats`, and on
-    its own the seat of a runner-alone window (a D.solo's walk TACET, S1.4 B1) and of the plan's A1 runner roots
-    (`planner.register_principal_clearance.runner_roots`)."""
+    trajectory is stamped (L025: the planner owns the figure's octave). Fill 1's seat of every runner window
+    (`planner.spun_runner_geometry`), which adds its bar's octave shift and writes the PLANNED root on the line-plan
+    door (`planned_runner_root`)."""
     assert spec.spun_develop is None or (
         spec.gait_variant is not None and spec.gait_variant.register_targets), (
         f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
@@ -133,52 +135,30 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high)
 
 
-def pair_seats(
-    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, w: int, frame_key: str,
-    fig_inst: Instrument, sup_inst: Instrument, up: int, down: int,
-) -> tuple[int, int]:
-    """Seat the figure root and the support root for one chord window AS A PAIR (#0264) --
-    the figure near its register role's target (finding #0072), the support near its own
-    among the octaves that CLEAR the figure. The figure seat only reserves the ROOT
-    anchor's own cell -- its up-reach above and, via a raised floor, its down-reach below,
-    each plus the snap cushion -- so the seating window stays wide; the OTHER rotation
-    anchors are kept in compass by rotation_anchors itself, not the seat. WHICH chord tones
-    those are is the bar chord's own business and no longer a fixed third and fifth
-    (`spun_cell.chord_snap_offsets`), which is why the seat may not name them.
-
-    The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
-    constant, so every bar of every piece was seated at one fixed height and the seat had no
-    memory of where the previous bar went. `fig_register_target` is the shared accessor its
-    four sibling families already use (`figuration_arpeggio`, `_chromatic`, `_bariolage`,
-    `_scalar`); the spun family alone kept a private answer, which is a straight A007 fork.
-    Reading it here makes the planner's trajectory authoritative where the renderer actually
-    seats (the one arrangement of the three cuts #0229 measured that did not get silently
-    overruled), and it is continuous ACROSS span boundaries by construction, because
-    `register_targets` is indexed by ABSOLUTE bar over the whole piece.
-
-    Where a trajectory is stamped the target is EXACT -- the planner names the root MIDI of
-    the octave it chose, so ``voice_base_pos``'s argmin has a zero-distance winner and no
-    decision left to make. That is L025's "the caller owns the octave" honoured at the one
-    place the octave is actually decided. It is also why only the SUPPORT yields to the
-    clearance: the figure's octave is authored and the support's is not.
+def planned_support_seat(
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, w: int, frame_key: str, sup_inst: Instrument,
+) -> int:
+    """The support root's seat (a diatonic position in *frame_key*) for chord window *w* of *bar*: among the octaves
+    that CLEAR the window's PLANNED figure root (`planned_runner_root`, its bar's octave shift included;
+    docs/Tier3_Design/figure_memory.md S3.4), the one nearest the support's target (#0264). The figure's own seat is
+    fill 1's (`figure_seat` plus the bar's shift, on the line-plan door), so only the SUPPORT is seated here: the
+    figure's octave is authored and the support's is not.
 
     The support's target is `support_target`'s: the plan's lane for this chord window (*w*, its index
     in the bar), which every spun span carries since S1.1a -- and since S1.3 the support SEATS on it: the lane
     is a root seat the walk DP chose clear of the figure (A1), on which the pick is idempotent, so a pick
     that differs means the lane is not such a seat and the plan did not prove it (asserted, never re-seated).
-    The support is the span's planned texture's principal and its side the texture's (`span_frame.texture_of`).
-    Returns the (figure, support) root seats as diatonic positions in *frame_key*.
-    """
+    The support is the span's planned texture's principal and its side the texture's (`span_frame.texture_of`)."""
     lane = support_target(spec=spec, bar=bar, w=w)
-    fig_base, sup_base = pair_seats_at(slot=slot, spec=spec, bar=bar, frame_key=frame_key,
-                                       fig_inst=fig_inst, sup_inst=sup_inst, up=up, down=down, sup_target=lane)
+    sup_base = planned_support_seat_at(slot=slot, spec=spec, bar=bar, w=w, frame_key=frame_key, sup_inst=sup_inst,
+                                       sup_target=lane)
     midi = key_pos_midi(frame_key)
     assert midi(sup_base) == lane, (
-        f"bar {bar} window {w}: the plan's lane {lane} is not the support seat the render picks ({midi(sup_base)}) "
-        f"against the figure's root {midi(fig_base)}. A lane is one of the window's root seats clearing the figure "
-        f"by {FIGURATION_SUPPORT_CLEARANCE} on its own side -- the walk DP's A1 row proves it (S1.3); fix the plan "
-        f"that stamped this lane, never re-seat the support here")
-    return fig_base, sup_base
+        f"bar {bar} window {w}: the plan's lane {lane} is not the support seat the seat rule picks ({midi(sup_base)}) "
+        f"against the figure's planned root {planned_runner_root(spec=spec, bar=bar, w=w)}. A lane is one of the "
+        f"window's root seats clearing the figure by {FIGURATION_SUPPORT_CLEARANCE} on its own side -- the walk DP's "
+        f"A1 row proves it (S1.3); fix the plan that stamped this lane, never re-seat the support here")
+    return sup_base
 
 
 def support_target(*, spec: FigurationSpec, bar: int, w: int) -> int:
@@ -190,7 +170,7 @@ def support_target(*, spec: FigurationSpec, bar: int, w: int) -> int:
     derived.
 
     There is ONE path (prelude_voices.md S10 S1.1a): every SOUNDING walk window of a spun span is seated off
-    the plan (a TACET walk, a D.solo's, is not seated at all since S1.4 B1 -- `realizer.spun_gesture._seat` --
+    the plan (a TACET walk, a D.solo's, is not seated at all since S1.4 B1 -- fill 2 plans no window for it --
     and since B3 the plan neither scripts it nor stamps it a lane), so a span carrying no gait variant or no
     lane door, and a door without this window's lane, are refused. The plan-less target -- the role target plus the bass-led lift, read where no lanes were stamped -- was
     prelude_arch's until S1.1a and is deleted; a genre reaching here without lanes declares no
@@ -211,19 +191,35 @@ def support_target(*, spec: FigurationSpec, bar: int, w: int) -> int:
     return lane.target
 
 
-def pair_seats_at(
-    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key: str,
-    fig_inst: Instrument, sup_inst: Instrument, up: int, down: int, sup_target: int,
-) -> tuple[int, int]:
-    """`pair_seats` with the support aimed at *sup_target* (MIDI) rather than at `support_target`'s --
+def planned_support_seat_at(
+    *, slot: HarmonicSlot, spec: FigurationSpec, bar: int, w: int, frame_key: str, sup_inst: Instrument,
+    sup_target: int,
+) -> int:
+    """`planned_support_seat` with the support aimed at *sup_target* (MIDI) rather than at `support_target`'s --
     the one seat arithmetic, for a caller that states the target itself: the planner deriving a split
     bar's later-window seat from the bar's own walk seat before any lane is stamped
-    (`planner.register_later_windows`, prelude_voices.md S10 C12)."""
-    fig_base: int = figure_seat(slot=slot, spec=spec, bar=bar, frame_key=frame_key,
-                                fig_inst=fig_inst, up=up, down=down)
+    (`planner.register_later_windows`, prelude_voices.md S10 C12). The support clears the PLANNED figure root of
+    chord window *w* (`planned_runner_root`, its bar's octave shift included; figure_memory.md S3.4)."""
     sup_octave: int = support_octave(
         seats=support_seats(slot=slot, frame_key=frame_key, sup_inst=sup_inst, bar=bar), target_midi=sup_target,
-        fig_root_midi=key_pos_midi(frame_key)(fig_base),
+        fig_root_midi=planned_runner_root(spec=spec, bar=bar, w=w),
         fig_is_upper=texture_of(spec=spec).runner_above, bar=bar,
     )
-    return fig_base, sup_octave * 7 + (root_degree_in_frame(slot=slot, frame_key=frame_key) - 1)
+    return sup_octave * 7 + (root_degree_in_frame(slot=slot, frame_key=frame_key) - 1)
+
+
+def planned_runner_root(*, spec: FigurationSpec, bar: int, w: int) -> int:
+    """The PLANNED figure root (MIDI) of chord window *w* of *bar* (figure_memory.md S3.4): `RunnerPlan.seat_midi` of
+    the span's runner window on the line-plan door -- the window's trajectory seat plus 12 x its bar's shift. The one
+    accessor every reader of the figure seat reads (A.0 R14). A door-less span, or a door without the window, is a
+    planner-order defect (fill 1 precedes the register plan), refused (L031)."""
+    gv = spec.gait_variant
+    assert gv is not None and gv.line_plan is not None, (
+        f"bar {bar} window {w}: the spun span at bar {spec.start_bar} carries no line-plan door, so its planned "
+        f"figure root is unknown -- fill 1 (planner.spun_runner_plan) runs in build_spans before the register plan")
+    runner: int = texture_of(spec=spec).runner
+    window = gv.line_plan.get(runner, {}).get((bar, w))
+    assert window is not None and window.runner is not None, (
+        f"bar {bar} window {w}: the line-plan door holds no runner window of v{runner} here -- fill 1's completeness "
+        f"names every runner window of every spun span (planner.spun_line_door.assert_filled); fix the plan order")
+    return window.runner.seat_midi

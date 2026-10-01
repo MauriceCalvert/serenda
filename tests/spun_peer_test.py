@@ -7,7 +7,9 @@ peer never out-moves the melody) and floored by the strong-beat figure onsets it
 re-articulate (R015). Each note SUSTAINS to its next onset; sustaining creates the intervening
 common offsets the checker sees, so every peer candidate is parallel-vetoed by the checker's OWN
 D013 authority (find_pair_parallels) -- the single source of truth every generator uses (L017),
-NOT a hand-rolled attack-sampled copy (finding 0163).
+NOT a hand-rolled attack-sampled copy (finding 0163). The peer's line is G: the line kernel's greedy walk over the
+peer's per-onset functions (`planner.spun_line_families`, docs/Tier3_Design/figure_memory.md S6), run here one window
+at a time (`tests.spun_window_fixture.g_window`).
 """
 from fractions import Fraction
 
@@ -18,10 +20,12 @@ from common.constants import (
     ROOT_PIN_WINDOW_NONE,
 )
 from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS, TWO_VOICE_UPPER_LOWER_RATIO
+from common.constants_figuration import FIGURE_FAMILY_DIALOGUE
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
-from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
-from realizer.spun_request import window_root_pin
+from realizer.spun_peer import peer_onsets_in_bar
+from realizer.spun_request import PeerWindow, window_root_pin
 from realizer.spun_vertical import _first_parallel_free
+from tests.spun_window_fixture import a_spun_window, g_window, rank_peer
 
 # A representative 4/4 slot-weight profile (the mined shape: downbeat highest, strong beats next,
 # 8th-offbeats, then 16th-offbeats) -- kept only for the executor's cap priority.
@@ -46,16 +50,15 @@ def _pm(p: int) -> int:
 
 
 def _run_peer(fig_raw, fig_is_upper, base_pos, bar_start, bar_end, pattern=_FULL_44):
-    """One bar of peer, with the ROOT PIN the planner stamps for a bar-starting window whose peer
-    is the register bass (#0381) -- i.e. exactly where the figure leads above it. A bass-led figure
-    leaves the peer above, so the plan pins it nothing and `root_pin` stays None."""
-    onsets = peer_onsets_in_bar(
-        bar_start=bar_start, bar_end=bar_end, metre=(4, 4), fig_notes=fig_raw,
-        pattern=pattern, rates=_RATES_44)
-    notes, _ = spin_bar_peer(
-        fig_notes=fig_raw, peer_base_pos=base_pos, fig_is_upper=fig_is_upper, peer_onsets=onsets,
-        bar_end=bar_end, metre=(4, 4), inst_low=0, inst_high=127, prev_pos=None, pos_midi=_pm,
-        root_pin=RootPin(voice=1, onset=bar_start, root_pc=0) if fig_is_upper else None, window=_ANY_WINDOW)
+    """One bar of peer (G over the window, from no previous note), with the ROOT PIN the planner stamps for a
+    bar-starting window whose peer is the register bass (#0381) -- i.e. exactly where the figure leads above it. A
+    bass-led figure leaves the peer above, so the plan pins it nothing and `root_pin` stays None."""
+    window = a_spun_window(
+        runner_notes=fig_raw, base_pos=base_pos, runner_above=fig_is_upper, compass=(0, 127), pos_midi=_pm,
+        lane=_ANY_WINDOW, bounds=(bar_start, bar_end),
+        root_pin=RootPin(voice=1, onset=bar_start, root_pc=0) if fig_is_upper else None,
+        peer=PeerWindow(pattern=pattern, rates=_RATES_44, approach=None))
+    notes, _ = g_window(family=FIGURE_FAMILY_DIALOGUE, window=window, prev_pos=None)
     return notes
 
 
@@ -205,11 +208,10 @@ def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
 
     Falsifiable: ranking roots by `step` returns 7, which is the measured regression (bars whose
     lower voice sits at G3 or above went 4.1% -> 23.9%). Ranking by `seat` returns 0."""
-    from realizer.spun_peer import _ranked_peer_positions
     from realizer.spun_vertical import _consonance_rank
     assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
         "the fixture must make the two roots equally consonant, or it tests consonance")
-    ranked = _ranked_peer_positions(
+    ranked = rank_peer(
         fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
         prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
@@ -232,7 +234,6 @@ def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
 
     Falsifiable: the old key `(tier, cons, clear, root, ...)` returns the near non-root (pos 6);
     the fix `(cons, clear, root, tier, ...)` returns the clean root (pos 0)."""
-    from realizer.spun_peer import _ranked_peer_positions
     from realizer.spun_vertical import _consonance_rank, clears_the_figure
     # Self-checks: the fixture must set up the intended (consonance, clear) structure or it tests
     # something else.
@@ -242,7 +243,7 @@ def check_the_downbeat_bass_leaps_to_a_clean_root_over_a_near_non_root():
     assert clears_the_figure(midi=_pm(6), clear_midi=74, fig_is_upper=True), "the near non-root must clear"
     assert not clears_the_figure(midi=_pm(7), clear_midi=74, fig_is_upper=True), (
         "the near root octave (7) must be figure-blocked, else a clean near root defeats the test")
-    ranked = _ranked_peer_positions(
+    ranked = rank_peer(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
         prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
@@ -268,10 +269,9 @@ def check_the_root_preference_never_admits_a_strong_beat_clash():
     """The root term sits UNDER consonance, so it can never buy a bass note by admitting a
     dissonance the texture rule forbids. Falsifiable: ranking root ABOVE consonance would return
     a root that is a 2nd/7th against this figure rather than the consonant alternative."""
-    from realizer.spun_peer import _ranked_peer_positions
     from realizer.spun_vertical import _consonance_rank
     fig_midi = _pm(0)                                        # figure on the root, one octave up
-    ranked = _ranked_peer_positions(
+    ranked = rank_peer(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=-7, fig_is_upper=True,
         prev_pos=None, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
@@ -282,7 +282,7 @@ def check_the_root_preference_never_admits_a_strong_beat_clash():
 
 def check_the_peer_is_not_pinned_when_it_is_the_upper_voice():
     """The rule is about the BASS, and since #0381 that test lives ONCE, in the plan's pin resolve
-    -- `_ranked_peer_positions` is handed the answer, it does not re-derive it. When the figure is
+    -- `ranked_peer_positions` is handed the answer, it does not re-derive it. When the figure is
     bass-led the peer is the upper voice, is not the rule's `voice`, and gets no pin at all.
 
     Falsifiable: resolving the pin without the voice test returns a pin here, which is exactly the
@@ -366,16 +366,15 @@ def check_approach_leans_the_close_toward_the_planned_entry():
     87): with `approach_midi=None` the bass takes the seat-nearest 0 (byte-identical to before the
     term); with the entry at pos 7 it takes 7, and at pos 0 it keeps 0. MUST REJECT the seat-nearest
     0 when the entry is at 7."""
-    from realizer.spun_peer import _ranked_peer_positions
     from realizer.spun_vertical import _consonance_rank
     assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
         "the fixture must make the two roots equally consonant, or it tests consonance")
     common = dict(fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
                   prev_pos=4, fig_dir=0, is_strong=True, states_root=True,
                   inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)
-    plain = _ranked_peer_positions(**common)
-    to_high = _ranked_peer_positions(**common, approach_midi=_pm(7))
-    to_low = _ranked_peer_positions(**common, approach_midi=_pm(0))
+    plain = rank_peer(**common)
+    to_high = rank_peer(**common, approach_midi=_pm(7))
+    to_low = rank_peer(**common, approach_midi=_pm(0))
     assert 0 in plain and 7 in plain, f"both root octaves must be candidates; got {plain[:6]}"
     assert plain[0] == 0, (
         f"with no approach the bass takes the seat-nearest root 0 (byte-identical); got {plain[0]}")
@@ -390,12 +389,11 @@ def check_approach_never_beats_the_safety_keys():
     figure-BLOCKED (clear_midi=74) and the near non-root 6 is clear; the only clean root is the far
     0. Even with the entry pointed AT the blocked 7, the bass must take the clear root 0. MUST
     REJECT both 7 (blocked) and 6 (non-root) when the approach points at 7."""
-    from realizer.spun_peer import _ranked_peer_positions
     from realizer.spun_vertical import clears_the_figure
     assert not clears_the_figure(midi=_pm(7), clear_midi=74, fig_is_upper=True), (
         "the near octave 7 must be figure-blocked, or the term is not tested against clearance")
     assert clears_the_figure(midi=_pm(0), clear_midi=74, fig_is_upper=True), "the far root must clear"
-    ranked = _ranked_peer_positions(
+    ranked = rank_peer(
         fig_midi=87, clear_midi=74, base_pos=0, fig_is_upper=True,
         prev_pos=7, fig_dir=0, is_strong=True, states_root=True,
         inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW, approach_midi=_pm(7))
@@ -405,7 +403,7 @@ def check_approach_never_beats_the_safety_keys():
 
 
 def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
-    """The #0278 widening at its source: `_ranked_peer_positions` no longer HARD-caps candidates to a
+    """The #0278 widening at its source: `ranked_peer_positions` no longer HARD-caps candidates to a
     6th (`_PEER_MAX_STEP`) of the previous note -- it generates the whole register band (`_PEER_BAND`,
     an octave either side of the seat) so `_first_parallel_free`'s set cannot empty, with the near-a-
     6th window kept as a ranked TIER (near candidates first).
@@ -413,8 +411,8 @@ def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
     Falsifiable: the old hard window capped every candidate at `_PEER_MAX_STEP` from prev; with the
     figure high and still and a wide compass, the returned set must now reach a full `_PEER_BAND` from
     the seat, and its leading candidates must all be within the near tier."""
-    from realizer.spun_peer import _ranked_peer_positions, _PEER_MAX_STEP, _PEER_BAND
-    ranked = _ranked_peer_positions(
+    from realizer.spun_peer_rank import _PEER_MAX_STEP, _PEER_BAND
+    ranked = rank_peer(
         fig_midi=_pm(20), clear_midi=_pm(20), base_pos=0, fig_is_upper=True,
         prev_pos=0, fig_dir=0, is_strong=True, states_root=False,
         inst_low=0, inst_high=127, pos_midi=_pm, window=_ANY_WINDOW)

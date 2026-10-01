@@ -8,7 +8,8 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    and carried onto the peer grammar for the seam-approach gesture (`span_frame.handover_bars`);
 2. the per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure sits in,
    against the FINAL cell and the real grid, since the seat window is a function of the cell's
-   reach and the chord roots are the grid's. It also carries the develop opening lift;
+   reach and the chord roots are the grid's. It also carries the develop opening lift, and hands
+   its per-bar decision (`BarSeat`) on to fill 1 (figure_memory.md S3.5, C5);
 3. WHICH bars the figure BREATHES on (P1a), drawn off the measured slice population, replacing
    `spun_elaboration`'s authored `bar % 3`. The ONE pass here that consumes ``content_rng``, and
    the second consumer of that stream after the phrased body (`plan_phrased_body`, inside
@@ -22,25 +23,25 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
    Dist walk by Locus index. It seats each D.solo span's non-runner T (C7; `(T, rest)`, not rendered
    since S1.4 B1) off the owner schedule's `solo` turns (C21), the one statement of which bars are solo;
-6. the figure ENTRY (`composition_model.device_schedule_entry`, praeludium_figure_entry.md), for a preset whose
-   `figure_entry` is `voice_led` alone: each whole bar's opening member and octave for a runner above its second
-   voice, chosen over the raw figures the planned texture and the drawn relief build, so it runs last. It consumes
-   no stream.
+6. FILL 1 of the line plan, the RUNNER (`planner.spun_runner_plan`, figure_memory.md S3.5), on the spans every
+   stamp above produced and the register decision of stamp 2: the last planning pass, consuming no stream. The
+   echo stamp that reads its statements runs in the model, after the gather (`planner.echo_stamp`, S5).
 
 `prelude_arch` does NOT run this chain: it stamps the register trajectory, the peer grammar and the
-texture only (`prelude_arch.build_spans`); its preset's entry is the rotation. The hand-over, relief and seam-lift stamps would move its
-notes (they are read by `spun_dialogue`), and its seam behaviour is ear-approved as it stands.
+texture only (`prelude_arch.build_spans`), and fill 1 after them. The hand-over, relief and seam-lift
+stamps would move its notes (they are read by `spun_dialogue`), and its seam behaviour is ear-approved as it
+stands.
 """
 from __future__ import annotations
 
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
-from composition_model.device_schedule_entry import stamp_figure_entries
 from planner.break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.relief_schedule import stamp_relief_bars
+from planner.spun_runner_plan import plan_spun_runners
 from planner.texture_plan import plan_texture
 from planner.texture_preset_load import texture_seat_targets
 from register.span_frame import handover_bars
@@ -52,11 +53,11 @@ def stamp_spans(
     brief: ResolvedBrief, total_bars: int, content_rng: RngSource, break_plan: BreakPlan,
     blocks: list[tuple[int, int, str]], owners: OwnerSchedule,
 ) -> list[FigurationSpec]:
-    """Stamp the hand-over, register, relief, peer, texture and figure-entry passes onto *figurations*, in that
-    order."""
+    """Stamp the hand-over, register, relief, peer and texture passes onto *figurations*, in that order, and fill 1
+    of the line plan last."""
     handover: frozenset[int] = handover_bars(figurations=figurations)
     seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
-    spans: list[FigurationSpec] = stamp_figure_register(
+    spans, bar_seats = stamp_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
         metre=brief.metre, total_bars=total_bars, seat_targets=seats,
     )
@@ -68,5 +69,5 @@ def stamp_spans(
     )
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
                          seat_targets=seats)
-    return stamp_figure_entries(figurations=spans, pre_stamp=figurations, harmonic_grid=harmonic_grid,
-                                scoring=scoring, brief=brief, total_bars=total_bars, seat_targets=seats)
+    return plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
+                             seats=bar_seats)

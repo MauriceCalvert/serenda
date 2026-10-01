@@ -109,7 +109,9 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   spin, pedal, phase). A **turn** is a maximal run of bars with one owner and one cause. A
   **hand-off** is an owner change; its **marks** (`entry`, `yield`, `echo`) are what the ear hears
   change hands. A **co-owner** is the second part running in a co-run turn. The **rotation** is the
-  preset's ordered owner selectors a tenure law alternates; an **owner selector** (`first_in_order`,
+  preset's ordered owner selectors a tenure law alternates (the preset's `figure_entry: rotation`
+  is a different thing: the figure's per-bar opening on its rotation's member, `definitions.md`
+  § *Figure Entry*); an **owner selector** (`first_in_order`,
   `foundation`) names a part through the formation, never by name. *Carrier* is the same idea under its older names -- the "carrier swap"
   (`D.trade`, `CARRIER_SWAP_COPRIME_BARS`) and the W6 episode texture's `carriers` -- and those names
   stand; a plan object says **owner** (settled 2026-09-23, S1.0).
@@ -210,7 +212,42 @@ notes. **Two standing exceptions on the spun figure**, both ear-approved: the st
 snap on `elaborate` spans (a note on a strong beat and at least a sixteenth long is snapped
 to the chord; the one clause of the passing-tone rule the operator kept on 2026-07-13,
 `realizer/spun_cell.py`), and the quality-tone weave, which states an owed quality tone on
-a weak onset (`realizer/spun_weave.py`).
+a weak onset (`realizer/spun_weave.py`). A third, **CHORALE** (the cell voiced as a shape, his
+2026-09-30 "both, by texture", item 169), is designed, not built: stage M1c (`figure_memory.md`
+S3.3); until it lands every spun preset keeps the literal cell.
+
+**The runner plan** (`figure_memory.md` S3.5; the parts core's M1) -- fill 1's terms:
+- **Statement** — one tiling of the spun cell from the barline (the relief rhythm scales its
+  durations; no statement crosses a barline). It belongs to the chord window it STARTS in.
+- **One-statement / multi-statement / tail window** — a spun chord window in which exactly one,
+  two or more, or no statement starts. A tail window's notes are the B3 refit of the statement begun
+  earlier in its bar; it carries no choice.
+- **Runner opening** — the first note of a window's first statement; the **barline opening** is
+  that of a bar's first window.
+- **Opening member** — the chord member (a diatonic offset over the seated root) a window's first
+  statement opens on: the rotation's (the third for an upper figure, the root on the foundation or
+  under the #0329 shadow) or, on a `figure_entry: voice_led` preset, the planned entry's (the third
+  or the fifth); recorded on the window's `RunnerPlan`.
+
+**Designed, not built: M1c** (`figure_memory.md` S3.1-S3.3, the carried statement; his answer
+2026-10-01, "Land without the carry"). These terms name the design of record and no running code:
+- **Carry** (`figure_carry`) — how the runner would carry its statement from bar to bar, one mode
+  per preset, with its rows of opening members by runner role (`opening_members`).
+- **LINE** — the carry mode that keeps the cell literal and carries its statements across the
+  part's line: the bar's octave, the window's opening member and each later statement's anchor,
+  chosen over every statement seam of the part (gaps included); it generalises the ear-approved
+  praeludium entry programme.
+- **CHORALE** — the carry mode that reads the cell as a **shape** and voices each statement over a
+  voice-led chorale of the window's chords.
+- **Shape** — a cell read as (onset, duration, class, strand rank, ornament offset) per note,
+  against its home statement over a root-position triad.
+- **Strand** — a shape note on a chord tone of the home; each distinct strand level is a strand,
+  ranked by pitch. A voicing places the strands on chord tones of the window's chord.
+- **Ornament** — a shape note off the home's chord tones, held as a diatonic offset from its
+  nearest strand; a voicing never lands it on a chord tone (the class is kept).
+
+"Regime" (a piece's one- or multi-statement **statement regime**) is M1p's selector, not a term of
+the running code.
 
 **"verb" is DROPPED** — do not reintroduce it as a term. The action that makes notes is
 a **figure** (from harmony) or a **transform** (on material). A **treatment** is a

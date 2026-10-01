@@ -288,6 +288,13 @@ def check_a009_rejects_executor_importing_planner() -> None:
     assert [v.law for v in vs] == ["A009"], vs
 
 
+def check_a009_rejects_realizer_importing_planner() -> None:
+    """The realizer is executor-layer (figure_memory.md S6): the planner calls its geometry, never the reverse."""
+    src = "from planner.line_kernel import greedy_line\ndef go():\n    return greedy_line\n"
+    vs = check_a009.check(path="realizer/spun_gesture.py", source=src)
+    assert [v.law for v in vs] == ["A009"], vs
+
+
 def check_a009_passes_infra_import() -> None:
     src = "from common import constants\ndef go():\n    return constants.X\n"
     assert check_a009.check(path="entry/entry_renderer.py", source=src) == []

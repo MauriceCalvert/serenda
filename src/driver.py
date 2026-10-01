@@ -47,6 +47,7 @@ from exordium.exordium_writer import (
 from planner import formal_planner
 from planner.cadence_final_draw import appended_close_bars
 from planner.register_driver_step import attach_register_plan
+from planner.spun_lines import plan_spun_lines
 from scorer.evaluation_scorer import PieceScores
 from theory.metre import bar_length
 from tracer import Tracer
@@ -163,6 +164,24 @@ class ComposeResult:
     # weave substitution -- which the .brief records as `drawn_subject`. None when no library row
     # produced the subject: a Form that states none, or a subject composed on demand.
     drawn_subject: str | None = None
+
+
+def _scheduled(*, brief: ResolvedBrief, model: CompositionModel, scoring: Scoring,
+               total_bars: int | None) -> ResolvedBrief:
+    """*brief* with its body request (`schedule_bars`): the `--bars` total less the appended final close, refused below
+    MIN_BODY_BARS, or None where no total was asked (the Form schedules its own)."""
+    if total_bars is None:
+        return dataclasses.replace(brief, schedule_bars=None)
+    close_span: int = appended_close_bars(
+        request=model.final_cadence_request(brief=brief, scoring=scoring),
+        templates_path=CADENCE_TEMPLATES_PATH)
+    body_request: int = total_bars - close_span
+    assert body_request >= MIN_BODY_BARS, (
+        f"--bars {total_bars} leaves a body of {body_request} once the "
+        f"{close_span}-bar final close is taken off, below MIN_BODY_BARS "
+        f"({MIN_BODY_BARS})"
+    )
+    return dataclasses.replace(brief, schedule_bars=body_request)
 
 
 @writes_trace_on_refusal
@@ -283,19 +302,7 @@ def compose(
     # length-targeted walk is deterministic (A005); None -> the length is the model's
     # own, derived or drawn. Only the device_schedule model walks to the target; the
     # other models ignore `schedule_bars`.
-    if total_bars is not None:
-        close_span: int = appended_close_bars(
-            request=model.final_cadence_request(brief=brief, scoring=scoring),
-            templates_path=CADENCE_TEMPLATES_PATH)
-        body_request: int = total_bars - close_span
-        assert body_request >= MIN_BODY_BARS, (
-            f"--bars {total_bars} leaves a body of {body_request} once the "
-            f"{close_span}-bar final close is taken off, below MIN_BODY_BARS "
-            f"({MIN_BODY_BARS})"
-        )
-        brief = dataclasses.replace(brief, schedule_bars=body_request)
-    else:
-        brief = dataclasses.replace(brief, schedule_bars=None)
+    brief = _scheduled(brief=brief, model=model, scoring=scoring, total_bars=total_bars)
 
     # The draw record (D003, #0377): the .brief names the subject this seed drew BEFORE planning
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.
@@ -331,6 +338,9 @@ def compose(
     plan = attach_register_plan(
         plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
         final_request=model.final_cadence_request(brief=brief, scoring=scoring))
+    # Fill 2 (figure_memory.md S3.5, S4.1): every spun span's principal planned into the line-plan door, right after
+    # the register plan -- the identity on a plan with no spun span.
+    plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
 
     all_notes: list[Note] = []
     spans: list[PieceSpan] = _plan_spans(plan=plan)

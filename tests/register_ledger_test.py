@@ -25,6 +25,7 @@ from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_ledger_build import build_seam_ledger
+from tests.runner_door_fixture import with_runner_door
 
 _BL = Fraction(1, 2)
 _M4 = {"continuation": 13, "entry": 24, "sequence_walk": 10, "exchange": 13, "gather": 14}
@@ -293,18 +294,21 @@ _SPLIT = HarmonicGrid(slots=(replace(_TONIC, end=Fraction(1, 2)), a_slot(
     start=Fraction(1, 2), function="D", numeral="V", root_pc=7, chord_pcs=frozenset({7, 11, 2}))))   # C | G
 
 
-def _spun(fig_target: int, scoring: Scoring = _KEYBOARD) -> FigurationSpec:
+def _spun(fig_target: int, scoring: Scoring = _KEYBOARD, grid: HarmonicGrid = _WHOLE) -> FigurationSpec:
     """One soprano-led spun bar (the figure on v0, the walk on v1), the figure planned at *fig_target*, seated as the
     texture planner stamps it: the ledger reads the runner, the walk and their side off the planned texture
-    (`span_frame.texture_of`)."""
-    return a_textured(spec=replace(
+    (`span_frame.texture_of`), and each window's runner root off fill 1's door, planned here at the trajectory seat
+    over *grid*'s windows (`tests.runner_door_fixture`; figure_memory.md S3.4)."""
+    spec = a_textured(spec=replace(
         a_figuration_spec(start_bar=1, bars=1, gait_variant=a_variant(register_targets=(fig_target,))),
         spun_cell=_CELL, figure_family="spun_gesture"), scoring=scoring)
+    (doored,) = with_runner_door(figurations=[spec], grid=grid, bar_length=Fraction(1), scoring=scoring)
+    return doored
 
 
 def _runner_ledger(script: RegisterScript, grid: HarmonicGrid, fig_target: int,
                    scoring: Scoring = _KEYBOARD) -> tuple[SeamRow, ...]:
-    return build_seam_ledger(figurations=[_spun(fig_target, scoring)], grid=grid, script=script, events=(),
+    return build_seam_ledger(figurations=[_spun(fig_target, scoring, grid)], grid=grid, script=script, events=(),
                              frame=_frame(), scoring=scoring, m4_bounds=_M4, bar_length=Fraction(1))
 
 

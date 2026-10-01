@@ -7,8 +7,34 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 - `formal_planner.py` — the assembler: brief + subject pair in, validated plan out (the piece's register
   frame drawn before the spans, `FormalPlan.register_frame`, S1.0 C8);
-- `register_later_windows.py` — a split spun bar's later principal windows, derived by the render's own seat
-  rule (S1.0 C12); `register_lanes.py` — the LANE DOOR: the solved script's walk seat per chord window,
+- The LINE PLAN (docs/Tier3_Design/figure_memory.md, the parts core's M1): every note of every spun chord window
+  is planned here, into the door `GaitVariant.line_plan` (`common.domain_line_plan`), and the render emits it.
+  - `spun_runner_plan.py` — FILL 1, the runner (`plan_spun_runners`), the last planning pass of the device
+    schedule's `stamp_spans` and, on the arch, after `plan_texture`: every runner window of every spun span, per
+    part, in TODAY's figure -- the rotation opening on the 2026-08-05 member, or on a `figure_entry: voice_led`
+    preset the approved voice-led entry, planned here by `spun_runner_entry.py` (the rows and candidates, over the
+    programme `figure_entry_plan.py` below, on each bar's `BarSeat`) -- each window's notes built by today's figure
+    builder (`realizer.spun_bar`) through `spun_runner_geometry.py` (a window's facts, its seat and kept rungs at
+    the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each starting statement's
+    anchor). Carrying the statement from bar to bar (LINE / CHORALE) is figure memory's stage M1c, designed and
+    not built (figure_memory.md S3.1-S3.3).
+  - `spun_lines.py` — FILL 2, the principal (`plan_spun_lines`), called by `driver.compose` right after
+    `attach_register_plan`, by the plan mirror's `lines` stage and by the figure-memory reporter: G, today's
+    ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
+    `spun_line_families.py`), then L, an exact solve that departs from G only to cure metric-parallel members
+    (`spun_line_solve.py`, judging the sounding surface with `spun_line_spelling.py`'s facts). It refuses a spun
+    span with no `root_pin` or no `spun_cell` (#0381's guard).
+  - `spun_line_door.py` — the door's stamp and completeness, stated once for both fills.
+  - The LINE KERNEL, part-agnostic (no `FigurationSpec`, no `realizer.spun_*` import; M3 reuses it):
+    `line_kernel.py` (the family contract, G and the ordinal), `line_kernel_types.py` (the closed protection set,
+    `Place`, `Spelling`), `line_kernel_solve.py` (L's Viterbi) over its segment (`line_kernel_segment.py`,
+    `line_kernel_windows.py`, `line_kernel_view.py`, `line_kernel_edge.py`), the new predicates
+    (`line_kernel_predicates.py`), the members and provenance (`line_kernel_members.py`, `line_kernel_cures.py`,
+    `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
+  - `echo_stamp.py` — the reported `echo` hand-off mark, by cell identity (S5), run where each model hands its
+    owner schedule to `PlanSpans`, after fill 1.
+- `register_later_windows.py` — a split spun bar's later principal windows, derived by the one seat rule
+  against the window's PLANNED runner root (S1.0 C12; figure_memory.md S3.4); `register_lanes.py` — the LANE DOOR: the solved script's walk seat per chord window,
   stamped on `GaitVariant.lanes` for the render (S1.0 C14); `register_principal_clearance.py` — A1, the walk's
   plan-hard clearance from its runner over HEAD's own candidates: the runner roots, the `admissible` hook on
   every chord window and the hook composition (prelude_voices.md §10 S1.3; wired at B1 into `_figuration_bars`,
@@ -100,11 +126,14 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   this one read the span's runner, principal and side through its texture (`register.span_frame.texture_of`),
   never re-deriving them from the formation. It
   does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
-  withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4).
+  withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4). Its
+  `turn_line` is the one writer of the turn lines, in tree and flat modes, each printing its turn's hand-off
+  marks after the cause (figure_memory.md S5).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, `assert_tenure_law`, the Form's side of the law contract, and
   `texture_seat_targets`, the seat targets the preset names (`data/seat_targets/`) resolved on the piece's
-  formation (K4).
+  formation (K4). Its hand-off key, `handoffs`, with its must-rejects and the realisability table, is parsed by
+  `texture_preset_handoffs.py` (figure_memory.md S5, the parts core's M1).
 - `device_schedule_owner.py` — WHICH PART carries the running figure in every body bar of a spun-path
   Form, and why (the `OwnerSchedule`, prelude_voices.md S4.4, nvoice_parts.md S4.1): the `period_pair`
   law for the device walk (the carrier swap over the preset's rotation, its halving, the break plan's
@@ -142,7 +171,6 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   entries alike in `(key, treatment, lead)` used to render note-for-note identical bars; among
   EQUALLY clean candidates the grid now prefers an unspent seat. Never at the price of a fault --
   a piece with no clean alternative repeats its seat and logs the bar (#0466 is why it can happen).
-- `figuration_variety.py` — the per-piece figuration variety draw.
 - `figure_register_trajectory.py` — the per-bar figure register: which OCTAVE each bar's figure
   sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar
   indexed over the whole piece, so the line is continuous across span boundaries by construction;
@@ -152,12 +180,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   develop lift, per-bar pick (`seated_root`), seat window (`span_seat`) and entry classification
   (`bar_marches`) are public since S2.2, so the S0 seat census and the S2 reporter read HEAD's rule, never a copy.
   Each spun bar's decision -- the home it was seated against, the compass seats, the root chosen -- is one
-  statement, `plan_bar_seats` / `BarSeat`, which the trajectory and the figure entry plan both read.
+  statement, `plan_bar_seats` / `BarSeat`, which the trajectory and fill 1 of the line plan both read; the
+  octave shifts the leash admits on it are `admitted_shifts` (moved here from the entry programme at the parts
+  core's M1, beside `REGISTER_LEASH`).
 - `figure_entry_plan.py` — the figure ENTRY programme (`praeludium_figure_entry.md`): for a voice-led texture,
-  each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's leash admits
-  (`admitted_shifts`), chosen over the piece by a dynamic programme on the bars' raw figures so an upper figure
-  crosses the barline by the smallest move; a fifth never follows a fifth, and no entry closes a hard literal loop.
-  Its rows are built and stamped by `composition_model/device_schedule_entry.py`.
+  each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's leash admits,
+  chosen over the piece by a dynamic programme on the bars' raw figures so an upper figure crosses the barline by
+  the smallest move; a fifth never follows a fifth, and no entry closes a hard literal loop. Its rows are built by
+  fill 1, `spun_runner_entry.py` (since the parts core's M1; `composition_model/device_schedule_entry.py` until
+  then).
 
 ## Outputs
 

@@ -4,7 +4,12 @@
     .venv\\Scripts\\python.exe tools\\probe_bar_repeats.py <dir> [<dir> ...]
 
 Read-then-report over a `prelude`-family compose directory (`.note` + `.trace` + `.brief`, stem
-by stem). Three statistics, each the one #0415's 2026-09-22 anchor ruling is judged on:
+by stem). Two trace modes are read (figure_memory.md S7.2): the device schedule's TREE (its per-bar
+`bN F.x soprano-led K:R fn -> family` leaves and its `FAULTS` line) and the arch's FLAT trace (its
+`Faults:` line; bars, leads and families from `L2p Phase`; each bar's root from its downbeat
+`L2h Harmony bar` slot through the canonical numeral reader, `anticopy_gate.trace_roots`). A trace
+holding both, or neither, is refused. Four statistics, the first three the ones #0415's 2026-09-22
+anchor ruling is judged on:
 
 1. **LITERAL BAR REPEATS, both voices.** A bar's content in one voice is the set of its notes as
    (onset from the barline, MIDI, duration). Two DIFFERENT bars of one voice whose content is
@@ -26,6 +31,12 @@ by stem). Three statistics, each the one #0415's 2026-09-22 anchor ruling is jud
    1.7% before that ruling, 83.3% after). Per traced bar, the lowest MIDI with an onset on the
    downbeat, against the trace's planned root.
 
+4. **THE RUNNER'S BARLINE MOVE** (figure_memory.md S7.2, S7.4 item 8; M1.0 F1's `running line`):
+   |the figure's first pitch in bar b+1 - its last pitch in bar b|, the highest pitch per onset
+   (F1's convention), read only across a seam where the SAME voice carries the figure on both sides
+   (a hand-off barline is no barline move). Counted <= 2 st (F1's `STEP`) and >= 8 st (F1's
+   `large` class), with F1's own definitions.
+
 Error and warning counts are read from the trace's FAULTS line (E010 gates on the first).
 
 Reports only; writes no artefact. A005: deterministic, no RNG. A010: argv parsed here, outside
@@ -45,7 +56,9 @@ from statistics import mean, median
 
 import yaml
 
+from analysis.anticopy.anticopy_gate import trace_roots
 from common.constants import NATURAL_PC
+from figure_memory_f1_pairs import STEP, klass
 
 # One traced bar: `b12  F.subject  bass-led  Em:F# PD  -> spun_dialogue`, or with the half-bar
 # clock's second chord, `b1  F.subject  soprano-led  C:C T | E T  -> spun_dialogue`.
@@ -53,6 +66,15 @@ _BAR_LINE: re.Pattern[str] = re.compile(
     r"\bb(\d+)\s+F\.\S+\s+(soprano|bass)-led\s+([A-G][#b]?m?):([A-G][#b]?)\s+\S+"
     r"(?:\s+\|\s+([A-G][#b]?)\s+\S+)?\s+->\s+(\w+)")
 _FAULTS: re.Pattern[str] = re.compile(r"^FAULTS\s+(\d+) error\D+(\d+) warning")
+# The arch's flat trace (prelude_arch.py): `L2p Phase SPIN: bars 8-10 in F roots [6, 2, 4] (spun_dialogue,
+# bass-led)`, its downbeat harmony `L2h Harmony bar 8 F vi T` (a `bar 34+3/8` sub-bar slot never matches) and
+# `Faults: 0 error(s), 4 warning(s) (...)`.
+_PHASE_HEAD: str = "L2p Phase "
+_PHASE: re.Pattern[str] = re.compile(
+    r"^L2p Phase \w+: bars (\d+)-(\d+) in \S+ roots \[[^\]]*\] \((\w+), (soprano|bass)-led\)$")
+_HARMONY: re.Pattern[str] = re.compile(r"^L2h Harmony bar (\d+) (\S+) (\S+) ")
+_ARCH_FAULTS: re.Pattern[str] = re.compile(r"^Faults: (\d+) error\(s\), (\d+) warning\(s\)")
+_LARGE: str = "large"   # F1's class of a move of 8 semitones or more (figure_memory_f1_pairs.klass)
 _LED_VOICE: dict[str, int] = {"soprano": 0, "bass": 1}
 _NATURAL_PC: dict[str, int] = NATURAL_PC
 _ACCIDENTAL: dict[str, int] = {"": 0, "#": 1, "b": -1}
@@ -114,24 +136,61 @@ def _content(*, note: Path, bar_len: Fraction) -> tuple[dict[int, dict[int, Cont
     return {v: {b: tuple(sorted(ns)) for b, ns in bars.items()} for v, bars in raw.items()}, last
 
 
-def _traced(*, trace: Path) -> tuple[dict[int, TracedBar], int, int]:
-    """The trace's per-bar figure lines, and its error / warning counts."""
+def _tree_bars(lines: list[str]) -> dict[int, TracedBar]:
+    """The device-schedule tree's per-bar figure leaves."""
     bars: dict[int, TracedBar] = {}
-    faults: tuple[int, int] | None = None
-    for line in trace.read_text(encoding="utf-8").splitlines():
+    for line in lines:
         found = _BAR_LINE.search(line)
-        if found is not None:
-            bar = int(found.group(1))
-            second: str = f"|{found.group(5)}" if found.group(5) else ""
-            bars[bar] = TracedBar(
-                bar=bar, fig_voice=_LED_VOICE[found.group(2)],
-                chord=f"{found.group(3)}:{found.group(4)}{second}", root_pc=_pc(found.group(4)),
-                family=found.group(6))
-        counted = _FAULTS.match(line)
-        if counted is not None:
-            faults = (int(counted.group(1)), int(counted.group(2)))
-    assert faults is not None, f"{trace}: no FAULTS line -- not a compose trace"
-    return bars, faults[0], faults[1]
+        if found is None:
+            continue
+        bar = int(found.group(1))
+        second: str = f"|{found.group(5)}" if found.group(5) else ""
+        bars[bar] = TracedBar(
+            bar=bar, fig_voice=_LED_VOICE[found.group(2)],
+            chord=f"{found.group(3)}:{found.group(4)}{second}", root_pc=_pc(found.group(4)),
+            family=found.group(6))
+    return bars
+
+
+def _arch_bars(lines: list[str], *, trace: Path) -> dict[int, TracedBar]:
+    """The arch's bars: each `L2p Phase`'s bars, family and lead, the phases tiling the body from bar 1; each bar's
+    root from its downbeat `L2h Harmony bar` slot through the canonical numeral reader, which refuses a bar it has no
+    slot for and a numeral it cannot read."""
+    unread = [line for line in lines if line.startswith(_PHASE_HEAD) and _PHASE.match(line) is None]
+    assert not unread, f"{trace}: L2p Phase lines this probe cannot read: {unread} -- teach it the new format"
+    phases = [m for m in (_PHASE.match(line) for line in lines) if m is not None]
+    if not phases:
+        return {}
+    spans = [(int(m.group(1)), int(m.group(2))) for m in phases]
+    assert spans[0][0] == 1 and all(a <= b for a, b in spans) and all(
+        nxt[0] == prev[1] + 1 for prev, nxt in zip(spans, spans[1:])), (
+        f"{trace}: the L2p Phase bars {spans} do not tile the body from bar 1 in order -- not an arch trace this "
+        f"probe can read; teach it the new phase layout")
+    roots = trace_roots("\n".join(lines), bars=spans[-1][1])
+    chords = {int(m.group(1)): f"{m.group(2)}:{m.group(3)}" for m in map(_HARMONY.match, lines) if m is not None}
+    return {bar: TracedBar(bar=bar, fig_voice=_LED_VOICE[m.group(4)], chord=chords[bar], root_pc=roots[bar - 1],
+                           family=m.group(3))
+            for m in phases for bar in range(int(m.group(1)), int(m.group(2)) + 1)}
+
+
+def _fault_counts(lines: list[str], *, trace: Path) -> tuple[int, int]:
+    """The (errors, warnings) of the trace's ONE fault-count line, in either mode."""
+    counted = [m for line in lines for m in (_FAULTS.match(line), _ARCH_FAULTS.match(line)) if m is not None]
+    assert len(counted) == 1, (
+        f"{trace}: {len(counted)} fault-count lines (`FAULTS ...` or `Faults: ...`); a compose trace has exactly "
+        f"one -- this is not a compose trace")
+    return int(counted[0].group(1)), int(counted[0].group(2))
+
+
+def _traced(*, trace: Path) -> tuple[dict[int, TracedBar], int, int]:
+    """The trace's per-bar figure facts, from the tree or the arch's flat lines, and its error / warning counts."""
+    lines: list[str] = trace.read_text(encoding="utf-8").splitlines()
+    tree, arch = _tree_bars(lines), _arch_bars(lines, trace=trace)
+    assert bool(tree) != bool(arch), (
+        f"{trace}: {len(tree)} device-schedule bar leaves and {len(arch)} arch phase bars; a compose trace is one "
+        f"mode or the other -- this probe reads no third")
+    errors, warnings = _fault_counts(lines, trace=trace)
+    return tree or arch, errors, warnings
 
 
 def read_piece(*, note: Path) -> Piece:
@@ -181,6 +240,32 @@ def figure_moves(piece: Piece) -> tuple[list[float], list[tuple[int, int]]]:
     return centres, openings
 
 
+def _edge(content: Content, *, last: bool) -> int:
+    """The highest pitch at the bar's first (or last) onset: F1's line keeps the highest pitch per onset."""
+    onset: Fraction = content[-1][0] if last else content[0][0]
+    return max(m for o, m, _d in content if o == onset)
+
+
+def barline_moves(piece: Piece) -> list[int]:
+    """Statistic 4: |the figure's first pitch in bar b - its last in bar b-1| at every barline the SAME voice
+    figures on both sides (a hand-off barline is no barline move), F1's `running line` barline."""
+    moves: list[int] = []
+    for bar in sorted(piece.traced):
+        prev: TracedBar | None = piece.traced.get(bar - 1)
+        voice: int = piece.traced[bar].fig_voice
+        a: Content = piece.content[voice].get(bar - 1, ())
+        b: Content = piece.content[voice].get(bar, ())
+        if prev is None or prev.fig_voice != voice or not a or not b:
+            continue
+        moves.append(abs(_edge(b, last=False) - _edge(a, last=True)))
+    return moves
+
+
+def barline_counts(moves: list[int]) -> tuple[int, int, int]:
+    """(moves read, moves <= F1's STEP, moves in F1's large class), statistic 4's columns."""
+    return len(moves), sum(1 for d in moves if d <= STEP), sum(1 for d in moves if klass(d) == _LARGE)
+
+
 def bass_on_root(piece: Piece) -> tuple[int, int]:
     """(traced bars whose lowest downbeat onset is the planned root, traced bars read)."""
     hit: int = 0
@@ -206,16 +291,20 @@ def report(pieces: list[Piece]) -> None:
     all_pairs: list[tuple[Piece, int, int, int]] = []
     centres: list[float] = []
     openings: list[tuple[int, int]] = []
+    barlines: list[int] = []
     hit_all: int = 0
     read_all: int = 0
     print(f"{'piece':18} {'bars':>4} {'err':>3} {'warn':>4} {'pairs':>5} {'v0':>3} {'v1':>3} "
-          f"{'adj':>3} {'cross':>5} {'med_ctr':>7} {'med_open':>8} {'root':>9}")
+          f"{'adj':>3} {'cross':>5} {'med_ctr':>7} {'med_open':>8} {'root':>9} {'bl<=2':>5} {'bl>=8':>5}")
     for piece in pieces:
         pairs = literal_pairs(piece)
         all_pairs.extend((piece, v, a, b) for v, a, b in pairs)
         c, o = figure_moves(piece)
         centres.extend(c)
         openings.extend(o)
+        moves = barline_moves(piece)
+        barlines.extend(moves)
+        bl_read, bl_step, bl_large = barline_counts(moves)
         hit, read = bass_on_root(piece)
         hit_all += hit
         read_all += read
@@ -225,7 +314,7 @@ def report(pieces: list[Piece]) -> None:
               f"{sum(1 for _v, a, b in pairs if b - a == 1):3} {cross:5} "
               f"{median(c) if c else float('nan'):7.2f} "
               f"{median(m for _v, m in o) if o else float('nan'):8.2f} "
-              f"{hit:>4}/{read:<4}")
+              f"{hit:>4}/{read:<4} {bl_step:>2}/{bl_read:<2} {bl_large:>5}")
         for v, a, b in pairs:
             print(_pair_line(piece, v, a, b))
     bars: int = sum(p.bars for p in pieces)
@@ -248,6 +337,9 @@ def report(pieces: list[Piece]) -> None:
               f"{mean(moves):.2f} over {len(moves)} seams")
     print(f"  lowest downbeat voice on the planned root: {hit_all}/{read_all} = "
           f"{hit_all / read_all:.3f}")
+    bl_read, bl_step, bl_large = barline_counts(barlines)
+    print(f"  figure BARLINE move (same voice both sides): <= {STEP} st {bl_step}, >= 8 st {bl_large}, of "
+          f"{bl_read} barlines")
 
 
 def main(argv: list[str]) -> int:

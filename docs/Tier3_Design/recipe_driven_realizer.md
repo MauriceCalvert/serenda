@@ -212,10 +212,12 @@ Each parked item carries an escalation reference.
 *As built since `prelude_voices.md` §10 S1.5b R0 (the seam carry):* the role-keyed `SpanCarry` drawn here is
 retired. ONE voice-keyed carry, `realizer.seam_carry.SeamCarry`, holds every span's close, one tail per voice
 index; the shared span-render loop (`realizer.span_render_loop`) builds it from the notes each span RENDERED
-(`span_close`) and hands it to the next span, and `realize_span` returns only the notes and the companion state.
-A spun span reads only a spun close (`spun_prior`) and threads it chord window to chord window (`window_close`);
-a pedal span's opening is checked against a pedal close only and a parallel there is LOGGED (`seam_faults`),
-never vetoed -- the checker's `parallel_perfect` warning is the backstop.
+(`span_close`) and hands it to the next span. A pedal span's opening is checked against a pedal close only and a
+parallel there is LOGGED (`seam_faults`), never vetoed -- the checker's `parallel_perfect` warning is the backstop.
+*Since the parts core's M1 (`figure_memory.md` S6):* a spun span reads NO carry -- its notes are planned, and each
+part's seam context is its own previous planned notes (`SpunWindow.prev_runner` / `prev_second`, S4.2) -- so
+`spun_prior`, `window_close` and the companion state are deleted, and `realize_span` returns the span's
+`SpunEmit(notes, lines)` (a pedal span's with no lines).
 
 The realizer makes **only** the middle: which notes, at which values, in which shape. Harmony,
 spelling, register resolution, parallel vetoing, subject drawing, and the close are the existing
@@ -462,7 +464,9 @@ def realize_span(*, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scori
 ```
 
 *(As built since S1.5b R0: `carry: SeamCarry` is required and voice-keyed, the return is `(notes,
-CompanionState)`, and the pedal path LOGS its seam rather than vetoing it -- §3's as-built note.)*
+CompanionState)`, and the pedal path LOGS its seam rather than vetoing it -- §3's as-built note. Since the parts
+core's M1 the return is `SpunEmit(notes, lines)` -- a spun span's planned notes and its line plan's trace lines, a
+pedal span's notes with no lines -- and the CompanionState is deleted, `figure_memory.md` S6.)*
 
 ### 4.7 The bar-budget run-packing contract (`realize_pack.py`) — §5.0, the actual rhythm
 
@@ -513,7 +517,7 @@ def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: Harmonic
 | pitch | `Note(pitch, onset, duration, voice, degree)` frozen | emitted only by `spell_and_emit` |
 | parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:74` |
 | ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `register/skeleton.py` (was `figuration/_skeleton.py`) |
-| whole subject span | `render_spun_span(..., second_voice, seed_pos, label)` (returns a **`SpunSpanRender`**: the spelled Notes, and each sounding voice's close -- its last natural pitch, prelude_voices.md §10 S1.5a) | `realizer/spun_gesture.py:80` (was `figuration/figuration_spun_gesture.py`) |
+| whole subject span | `render_spun_span(*, spec, scoring, harmonic_grid, label, tracer)` (since the parts core's M1 it EMITS the span's planned windows from the line plan's door and returns a **`SpunEmit`**: the spelled Notes and the plan's trace lines, `figure_memory.md` S6) | `realizer/spun_gesture.py` (was `figuration/figuration_spun_gesture.py`) |
 | subject cell | `GestureCell(intervals, durations)` frozen | `common/domain_subject.py:10` |
 
 ---
@@ -635,7 +639,8 @@ session 2026-08-19).
   2026-08-15, see `prelude_subject_spine.md`). Because a v1 span is
   **uniform-figure**, `realize_span` detects an all-`F.subject` span and **delegates the whole span**
   to `render_spun_span(spec, ..., second_voice=_moving_peer, label="body")`, which returns spelled
-  Notes merged directly in `render_body` — byte-unchanged from today. The realizer unifies the
+  Notes merged directly in `render_body` — byte-unchanged from today (*since the parts core's M1 the
+  spun notes are planned and the render only emits them: `figure_memory.md` S6*). The realizer unifies the
   dispatch and the emit tail; it does **not** re-realize the subject. (`render_spun_span` returns
   Notes, not RawNotes, so it cannot compose into the RawVoices accumulator — hence whole-span
   delegation, not bar-level adaptation.) If bar-level subject realization is ever needed (a
@@ -1197,10 +1202,12 @@ numbers are the design-session reads and may have drifted.)
 - `device_schedule/device_schedule_device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
   `_FIFTHS_CYCLE` (asserts against a `cadence` policy; carries a `_trade` path).
 - `register/skeleton.py` (was `figuration/_skeleton.py`) — `key_pos_midi` `:173` and its exact mirror `key_midi_pos`
-  `:183`, `voice_base_pos` `:223`, `pedal_midi` `:193`, `PosMidi` `:69`.
-- `realizer/spun_gesture.py:80` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns a `SpunSpanRender`: the
-  spelled Notes and each sounding voice's close, the companion thread's state, prelude_voices.md §10 S1.5a; carries the
-  private seating/arch/develop-lift tuning — §5.6).
+  `:183` (deleted with the companion thread at the parts core's M1), `voice_base_pos` `:223`, `pedal_midi` `:193`,
+  `PosMidi` `:69`.
+- `realizer/spun_gesture.py` (was `figuration/figuration_spun_gesture.py`) — `render_spun_span` (returns a `SpunEmit`: the
+  spelled Notes and the line plan's trace lines; since the parts core's M1 it emits the planned windows and the
+  seating, the families and the develop lift run at plan time through `realizer.spun_window` and the line plan's
+  fills, `figure_memory.md` S6 -- §5.6).
 - `realizer/spun_cell.py` (was `figuration/figuration_spun_cell.py`) — `rotation_anchors` `:144`,
   `spin_bar_figure` `:280` (un-snapped
   `_cell_positions`), the `RawNote` tuple.

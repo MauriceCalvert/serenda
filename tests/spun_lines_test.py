@@ -1,0 +1,176 @@
+"""Fill 2, the principal line plan (planner/spun_lines.py, planner/spun_line_span.py;
+docs/Tier3_Design/figure_memory.md S3.5 "Fill 2", S4.1-S4.3).
+
+- The IDENTITY on a plan with no spun span (none at all, or a pedal span alone): the same object back.
+- On a real plan (a prelude whose spans run the peer, the held support, the suspension and the shadow): every spun
+  span whose principal sounds gets exactly one principal window per (bar, w) -- the door's own completeness assert --
+  beside fill 1's runner windows, one read-only door on every span. The adapter families' windows are PLANNED (L
+  priced), the fixed families' (the suspension, the shadow) GREEDY with neither departure nor residual; fill 2
+  refuses to run twice on its own output.
+- The span seam: an adjacent spun span's close, per part, in natural pitches; EMPTY at the piece's start, after a
+  pedal span and across a gap.
+- The driver plans the lines right after the register plan, nothing but comments between.
+- MUST-REJECT (#0381, P7): a spun span with no root-pin rule, or no cell, is refused; and a plan whose spans carry
+  no fill-1 door is refused as a planner-order defect.
+"""
+import dataclasses
+from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from brief.brief_resolver import resolve
+from common.constants import ROOT_PIN_WINDOW_EVERY
+from common.constants_figuration import (FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_PARALLEL, FIGURE_FAMILY_PEDAL,
+                                         FIGURE_FAMILY_SUSPENSION, SPUN_FIGURE_FAMILIES)
+from common.domain import FigurationSpec, FormalPlan, GestureCell, RootPinRule
+from common.domain_span_texture import seated_texture
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_grid, a_plan, a_slot, a_variant
+from common.testing.scoring_builders import a_keyboard_scoring
+from composition_model import get_model
+from driver_pipeline import _draw_pair
+from driver_resolve import _resolve_scoring
+from driver_scoring import AFFECTS_DIR, GENRES_DIR, resolve_tension_curve
+from planner import formal_planner
+from planner.register_driver_step import attach_register_plan
+from planner.spun_line_span import span_seeds
+from planner.spun_lines import plan_spun_lines
+from register.span_frame import texture_of
+from tracer import NullTracer
+
+_CELL: GestureCell = GestureCell(intervals=(1, 1), durations=(Fraction(1, 16),) * 3)
+_PIN: RootPinRule = RootPinRule(voice=1, windows=ROOT_PIN_WINDOW_EVERY)
+
+
+def _spun(start: int, bars: int = 1, *, runner: int = 0, pin: bool = True, cell: bool = True) -> FigurationSpec:
+    texture = seated_texture(runner=runner, principal=1 - runner, family=FIGURE_FAMILY_GESTURE, cause="spin",
+                             principal_tacet=False, runner_target=72, principal_target=48, runner_above=runner == 0)
+    return replace(a_figuration_spec(start_bar=start, bars=bars, gait_variant=a_variant()),
+                   figure_family=FIGURE_FAMILY_GESTURE, texture=texture, root_pin=_PIN if pin else None,
+                   spun_cell=_CELL if cell else None)
+
+
+def _pedal(start: int) -> FigurationSpec:
+    return replace(a_figuration_spec(start_bar=start, bars=1), figure_family=FIGURE_FAMILY_PEDAL)
+
+
+def _lines(plan: FormalPlan) -> FormalPlan:
+    return plan_spun_lines(plan=plan, scoring=a_keyboard_scoring(), brief=a_brief())
+
+
+@pytest.mark.parametrize("figurations", [[], [_pedal(1)]], ids=["none", "pedal"])
+def check_a_plan_with_no_spun_span_is_returned_unchanged(figurations: list[FigurationSpec]) -> None:
+    plan = a_plan(figurations=figurations)
+    assert _lines(plan) is plan
+
+
+@pytest.mark.parametrize("span, match", [
+    (_spun(1, pin=False), r"bar\(s\) \[1\] carry no root-pin rule or no cell.*#0381"),
+    (_spun(1, cell=False), r"bar\(s\) \[1\] carry no root-pin rule or no cell.*#0381"),
+    (_spun(1), "fill 1 \\(planner.spun_runner_plan\\) runs in the model's build_spans")], ids=["pin", "cell", "door"])
+def check_fill_2_refuses(span: FigurationSpec, match: str) -> None:
+    with pytest.raises(AssertionError, match=match):
+        _lines(a_plan(figurations=[span]))
+
+
+# ---- the span seam -----------------------------------------------------------------------------------------------
+
+_Q: Fraction = Fraction(1, 4)
+
+
+def _sounded() -> dict:
+    """Bar 1: the runner (part 0) five eighths up the scale, the principal (part 1) one held C."""
+    return {0: {(1, 0): tuple((i * _Q / 2, _Q / 2, m, 1) for i, m in enumerate((72, 74, 76, 77, 79)))},
+            1: {(1, 0): ((Fraction(0), Fraction(1), 48, 1),)}}
+
+
+@pytest.mark.parametrize("before", [None, _pedal(1), _spun(1)], ids=["start", "pedal", "gap"])
+def check_the_seam_reads_empty_at_the_start_after_a_pedal_and_across_a_gap(before: FigurationSpec | None) -> None:
+    spec = _spun(3 if before is not None and before.figure_family != FIGURE_FAMILY_PEDAL else 2)
+    seeds = span_seeds(before=before, spec=spec, sounded=_sounded(), plan=a_plan())
+    assert seeds.voices == ((), ())
+
+
+def check_the_seam_reads_each_part_s_planned_close() -> None:
+    """Each part's last planned notes of the adjacent span before, in NATURAL pitches (the planned MIDI, never a
+    spelling): the runner's tail of four, the principal's one held C."""
+    plan = a_plan(harmonic_grid=a_grid(slots=(a_slot(end=Fraction(3)),)))
+    seeds = span_seeds(before=_spun(1), spec=_spun(2), sounded=_sounded(), plan=plan)
+    assert [(n.pitch, n.voice) for n in seeds.tail(voice=0)] == [(74, 0), (76, 0), (77, 0), (79, 0)]
+    assert [(n.pitch, n.voice) for n in seeds.tail(voice=1)] == [(48, 1)]
+
+
+# ---- a real plan -------------------------------------------------------------------------------------------------
+
+def _real_plan(*, genre: str, seed: int) -> tuple[FormalPlan, object, object]:
+    """compose's plan prefix (the plan mirror's chain): fill 1 runs in build_spans, then the register plan."""
+    request: dict[str, object] = {"genre": genre, "seed": seed}
+    brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=request)
+    scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
+    model = get_model(brief.composition_model)
+    pair = _draw_pair(model=model, brief=brief, tracer=NullTracer())
+    brief = dataclasses.replace(brief, schedule_bars=None)
+    plan = formal_planner.plan(brief=brief, pair=pair, scoring=scoring, tracer=NullTracer(), model=model,
+                               tension_curve=resolve_tension_curve(brief_dict=request, affect=brief.affect))
+    return attach_register_plan(plan=plan, scoring=scoring, brief=brief, tracer=NullTracer(), pair=pair,
+                                final_request=model.final_cadence_request(brief=brief, scoring=scoring)), scoring, brief
+
+
+_FIXED: frozenset[str] = frozenset({FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL})
+
+
+@pytest.fixture(scope="module")
+def prelude_8() -> tuple[FormalPlan, FormalPlan, object, object]:
+    plan, scoring, brief = _real_plan(genre="prelude", seed=8)
+    return plan, plan_spun_lines(plan=plan, scoring=scoring, brief=brief), scoring, brief
+
+
+def check_fill_2_plans_every_sounding_principal_once(prelude_8: tuple) -> None:
+    _plan, planned, _scoring, _brief = prelude_8
+    door = planned.figurations[0].gait_variant.line_plan
+    assert all(fg.gait_variant.line_plan is door for fg in planned.figurations)
+    spans = [fg for fg in planned.figurations if fg.figure_family in SPUN_FIGURE_FAMILIES]
+    sounding = {fg.figure_family for fg in spans if not texture_of(spec=fg).runner_alone}
+    principal = [(part, key, w) for part, windows in door.items() for key, w in windows.items()
+                 if w.klass == "principal"]
+    assert {w.line.family for _p, _k, w in principal} == sounding and len(sounding) == 4, sounding
+    assert all(w.line.solver == ("greedy" if w.line.family in _FIXED else "planned") for _p, _k, w in principal)
+    assert all(not w.line.departures and not w.line.residuals for _p, _k, w in principal if w.line.solver == "greedy")
+    for fg in (fg for fg in spans if not texture_of(spec=fg).runner_alone):
+        part = texture_of(spec=fg).principal
+        bars = {bar for _p, (bar, _w), _win in principal if _p == part and fg.start_bar <= bar < fg.start_bar + fg.bars}
+        assert bars == set(range(fg.start_bar, fg.start_bar + fg.bars))
+
+
+def check_fill_2_runs_once(prelude_8: tuple) -> None:
+    _plan, planned, scoring, brief = prelude_8
+    with pytest.raises(AssertionError, match="fill 2 runs once, on fill 1's runner door"):
+        plan_spun_lines(plan=planned, scoring=scoring, brief=brief)
+
+
+def _between(source: str) -> list[str]:
+    """The lines between the driver's register plan and its fill-2 call, which must be one, unconditional."""
+    attach = source.index("plan = attach_register_plan(")
+    fill = source.index("    plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)\n")
+    assert attach < fill and source.count("plan_spun_lines(") == 1
+    return source[source.index("scoring=scoring))\n", attach) + len("scoring=scoring))\n"):fill].splitlines()
+
+
+def _comments_only(lines: list[str]) -> bool:
+    return all(line.strip().startswith("#") or not line.strip() for line in lines)
+
+
+def check_the_driver_plans_the_lines_right_after_the_register_plan() -> None:
+    """Must-reject: a gate (or any statement) between the register plan and fill 2."""
+    source = (Path(__file__).resolve().parents[1] / "src" / "driver.py").read_text(encoding="utf-8")
+    assert _comments_only(_between(source)), "only comments may stand between the register plan and fill 2"
+    gated = ("    plan = attach_register_plan(plan=plan, scoring=scoring))\n    # fill 2\n    if planned:\n"
+             "    plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)\n")
+    assert not _comments_only(_between(gated))
+
+
+def check_the_door_note_is_natural(prelude_8: tuple) -> None:
+    _plan, planned, _scoring, _brief = prelude_8
+    door = planned.figurations[0].gait_variant.line_plan
+    assert all(type(m) is int for windows in door.values() for w in windows.values() for _o, _d, m, _g in w.notes)

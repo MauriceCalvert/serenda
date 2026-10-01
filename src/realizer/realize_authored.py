@@ -25,7 +25,6 @@ from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.domain_span_texture import seated_texture
 from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
 from common.seat_targets_load import piece_seat_targets
-from realizer.companion_state import NO_SEED
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_dist import make_dist
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan, span_locus
@@ -92,11 +91,9 @@ def render_authored_arpeggio_span(
     would trip the runner's chord-tone contract (#0294), the same limit every VM span has.
     """
     claimed, resolved = authored_plan(spec=spec, scoring=scoring)
-    # NO_SEED and the EMPTY carry: the probe's one-span plan has no span before it, so nothing threads into it
-    # (S1.5a) and it closes against nothing (S1.5b).
-    notes, _state = realize_span(
+    # The EMPTY carry: the probe's one-span plan has no span before it, so its pedal seam closes against nothing.
+    emit = realize_span(
         spec=claimed, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
-        harmonic_grid=harmonic_grid, seed=NO_SEED, tracer=tracer,
-        carry=empty_carry(voice_count=len(scoring.assignments)),
+        harmonic_grid=harmonic_grid, tracer=tracer, carry=empty_carry(voice_count=len(scoring.assignments)),
     )
-    return notes
+    return list(emit.notes)

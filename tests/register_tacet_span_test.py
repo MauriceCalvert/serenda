@@ -23,6 +23,7 @@ from planner.register_frame_draw import draw_frame
 from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
 from register.span_frame import seat_target
 from tests.formed_scoring import formed
+from tests.runner_door_fixture import with_runner_door
 
 _BL = Fraction(1, 2)
 _BARS = 4
@@ -47,15 +48,22 @@ def _frame() -> RegisterFrame:
 
 
 def _spec(*, start_bar: int, runner: int = _FIG) -> FigurationSpec:
-    """A two-bar spun span, its figure register trajectory stamped flat at *runner*'s seat target (the plan seats
-    the runner's roots off it, `runner_roots` -> `figure_seat`, which refuses a span with none since K4)."""
+    """A two-bar spun span, its figure register trajectory stamped flat at *runner*'s seat target (fill 1 seats the
+    runner off it, `figure_seat`, which refuses a span with none since K4)."""
     target = seat_target(seats=a_seat_targets(), part=runner, above_runner=False)
     return FigurationSpec(start_bar=start_bar, bars=2, from_key="C", progression=(1, 4),
                           spun_cell=_CELL, gait_variant=a_variant(register_targets=(target,) * _BARS))
 
 
 def _spans(*, figurations: list[FigurationSpec]) -> tuple[DPSpan, ...]:
-    return build_dp_spans(frame=_frame(), figurations=figurations, entries=[], episodes=[], grid=_grid(),
+    """The walk spans, every textured span carrying fill 1's door (the builder reads the runner's planned roots off
+    it, `runner_roots`; figure_memory.md S3.4); a span with no texture reaches the builder as it is."""
+    textured = with_runner_door(figurations=[fg for fg in figurations if fg.texture is not None], grid=_grid(),
+                                bar_length=_BL, scoring=a_scoring())
+    door = textured[0].gait_variant.line_plan if textured else None
+    stamped = [fg if fg.texture is None else replace(fg, gait_variant=replace(fg.gait_variant, line_plan=door))
+               for fg in figurations]
+    return build_dp_spans(frame=_frame(), figurations=stamped, entries=[], episodes=[], grid=_grid(),
                           scoring=a_scoring(), bar_length=_BL)
 
 

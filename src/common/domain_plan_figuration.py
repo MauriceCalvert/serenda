@@ -160,11 +160,11 @@ class FigurationSpec:
     summit_headroom: int = 0
     # The span's PLANNED ROOT-STATEMENT rule (#0381, operator ruling 2026-09-21): which of this
     # span's chord windows pin the slot root, and to which voice. Stamped on EVERY spun span by
-    # `planner.root_pin.stamp_root_pins` and read by the span renderer, which resolves it into the
+    # `planner.root_pin.stamp_root_pins` and read by fill 2 of the line plan, which resolves it into the
     # window's concrete `RootPin` -- plain domain data so the executor never imports the planner
     # (A009), exactly like `peer_grammar`. None (the default) for every non-spun span, which owes
-    # no root statement and is byte-identical; `render_spun_span` REFUSES a spun span without one,
-    # because an absent stamp is a planner fault and must never read as "no root obligation" (A005).
+    # no root statement and is byte-identical; `planner.spun_lines.plan_spun_lines` REFUSES a spun span without
+    # one, because an absent stamp is a planner fault and must never read as "no root obligation" (A005).
     root_pin:     "RootPinRule | None" = None
     # The span's PLANNED TEXTURE (prelude_voices.md S4.3; S1.0 C5): each seat's role, class, material
     # and cause, the principal's family and its strike rule, stamped by `planner.texture_plan` on every

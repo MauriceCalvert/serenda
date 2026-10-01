@@ -11,8 +11,9 @@ render's own compass set was measured as the alternative and REJECTED -- it move
 approved seeds, where the migration is to change mechanism only (S5 (C)); `tools/nvoice_s1_3_reporter.py` keeps it
 as a diagnostic. Stated here once, each over the engine's own seat functions (A007), never a restatement of them:
 
-  runner_roots           the runner's (the figure's) root MIDI per spun (bar, window): `figure_seat` over the bar's
-                         chord windows, the root `pair_seats` seats -- so the plan and the render judge one figure;
+  runner_roots           the runner's (the figure's) PLANNED root MIDI per spun (bar, window), read from the line-plan
+                         door (`support_seat.planned_runner_root`, the bar's shift included; figure_memory.md S3.4) --
+                         the root the support seats against, so the plan and the render judge one figure;
   principal_runner_hook  the A1 hook of one walk bar. At w=0 the node's seat must clear the runner's root; at each
                          later window the seat the render derives from it -- `support_octave` over that window's
                          `support_seats`, aimed at the node's seat, as `register_later_windows` derives it -- must clear
@@ -34,28 +35,22 @@ from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
 from register.chord_window import bar_windows
-from register.seat_window import cell_reach
-from register.skeleton import key_pos_midi
 from register.span_frame import texture_of
-from register.support_seat import clearance_gap, figure_seat, support_seats
+from register.support_seat import clearance_gap, planned_runner_root, support_seats
 
 Hook = Callable[[Mapping[int, int]], tuple[str, ...]]   # a DPSpan `admissible` hook: seats -> the rows it fails
 
 
-def runner_roots(*, spec: FigurationSpec, scoring: Scoring, grid: HarmonicGrid,
-                 bar_length: Fraction) -> dict[tuple[int, int], int]:
-    """The runner's root MIDI per (bar, window) of spun span *spec*: `figure_seat` over each bar's chord windows,
-    the root `pair_seats` seats -- EXACT where the trajectory is stamped (L025: the planner owns the figure's
-    octave). The runner is the span's planned texture's (`span_frame.texture_of`)."""
+def runner_roots(*, spec: FigurationSpec, grid: HarmonicGrid, bar_length: Fraction) -> dict[tuple[int, int], int]:
+    """The runner's PLANNED root MIDI per (bar, window) of spun span *spec*: the line-plan door's runner seat
+    (`support_seat.planned_runner_root`; figure_memory.md S3.4, A.0 R1/R14) over each bar's chord windows -- the
+    window's trajectory seat (EXACT, L025: the planner owns the figure's octave) plus its bar's octave shift."""
     assert spec.spun_cell is not None, (
         f"runner_roots: the span at bar {spec.start_bar} has no spun cell, so no runner is seated against its walk -- "
         f"A1 binds a spun span's walk alone (S1.3); pass the spun spans only")
-    up, down = cell_reach(spec.spun_cell.intervals)
-    midi, fig_inst = key_pos_midi(spec.from_key), scoring.assignments[texture_of(spec=spec).runner]
-    return {(bar, w): midi(figure_seat(slot=window.slot, spec=spec, bar=bar, frame_key=spec.from_key,
-                                       fig_inst=fig_inst, up=up, down=down))
+    return {(bar, w): planned_runner_root(spec=spec, bar=bar, w=w)
             for bar in range(spec.start_bar, spec.start_bar + spec.bars)
-            for w, window in enumerate(bar_windows(bar=bar, bar_length=bar_length, grid=grid))}
+            for w in range(len(bar_windows(bar=bar, bar_length=bar_length, grid=grid)))}
 
 
 def principal_runner_hook(*, spec: FigurationSpec, scoring: Scoring, bar: int, grid: HarmonicGrid,

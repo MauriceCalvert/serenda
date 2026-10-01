@@ -17,9 +17,9 @@ PER BAR (`bar_rows`: every HEAD/SPIN/GATHER/PEDAL bar, labelled by `plan_census_
   dp_seat          the walk's seat in the plan's script, after the ladder (`plan.register_script`).
 A SPUN bar (HEAD, SPIN) adds the render's seats (`seat_columns`):
   legacy_target    `support_target` on the LEGACY spec (no lane): 52 soprano-led, 76 bass-led;
-  legacy_seat      `pair_seats_at` aimed at it, in MIDI -- the seat HEAD renders today;
+  legacy_seat      `planned_support_seat_at` aimed at it, in MIDI -- the seat the legacy aim would seat;
   lane_lo/hi       the stamped lane's bounds (its target is `dp_seat`, asserted);
-  new_seat         `pair_seats` on the overlay spec: the seat the render reads off the lane;
+  new_seat         `planned_support_seat` on the overlay spec: the seat fill 2 reads off the lane;
   seat_moved, move_class (`move_class`), census_vi_moves (`plan_census_arch.bass_seat_row`, bass-led SPIN only).
 A PEDAL-family bar (GATHER, PEDAL) is `rendered: false`: the DP seats its walk, but no lane is stamped and no render
 reads it, so its seat columns are null. Nothing here restates an engine rule: every seat is the engine's function.
@@ -49,10 +49,9 @@ from planner.register_events import classify_events
 from planner.register_script_costs import DPSpan, build_dp_spans
 from planner.register_script_solve import solve_register_script
 from planner.texture_preset_load import texture_seat_targets
-from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi, root_degree_in_frame
 from register.span_frame import texture_of
-from register.support_seat import pair_seats, pair_seats_at, support_target
+from register.support_seat import planned_support_seat, planned_support_seat_at, support_target
 
 FINAL = "final"   # the phase of a bar past the body: the terminal cadence's
 CLEARANCE, LADDER, CONTINUITY, OCTAVE_TO_HOME = "clearance", "ladder", "continuity", "octave_to_home"
@@ -174,12 +173,11 @@ def seat_columns(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: Figur
     assert lane is not None and lane.target == dp_row["dp_seat"], (
         f"S1.1a reporter: spun bar {bar}'s walk v{texture.principal} has lane {lane} against the script seat "
         f"{dp_row['dp_seat']} -- register_lanes stamps every spun bar's w=0 lane off the script")
-    up, down = cell_reach(spec.spun_cell.intervals)
-    seat = dict(slot=slot, spec=spec, bar=bar, frame_key=spec.from_key, up=up, down=down,
-                fig_inst=dp.scoring.assignments[texture.runner], sup_inst=dp.scoring.assignments[texture.principal])
+    seat = dict(slot=slot, spec=spec, bar=bar, frame_key=spec.from_key,
+                sup_inst=dp.scoring.assignments[texture.principal])
     midi = key_pos_midi(spec.from_key)
     aim = support_target(spec=legacy, bar=bar, w=0)
-    old, new = midi(pair_seats_at(**seat, sup_target=aim)[1]), midi(pair_seats(**seat, w=0)[1])
+    old, new = midi(planned_support_seat_at(**seat, w=0, sup_target=aim)), midi(planned_support_seat(**seat, w=0))
     census = (arch.bass_seat_row(spec=spec, bar=bar, slot=slot, scoring=dp.scoring,
                                  seats=texture_seat_targets(texture=dp.brief.texture, scoring=dp.scoring))["moves"]
               if label == arch.SPIN and not texture.runner_above else None)

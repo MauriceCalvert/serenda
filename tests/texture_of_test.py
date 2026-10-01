@@ -29,9 +29,8 @@ from common.testing.dto_builders import (a_figuration_spec, a_grid, a_seat_targe
                                          a_variant)
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.root_pin import stamp_root_pins
-from realizer.seam_carry import empty_carry
-from realizer.spun_gesture import _render_spun_gesture_span
 from register.span_frame import seat_target, texture_of
+from tests.spun_plan_fixture import plan_and_emit
 
 _TABLE = load_seat_target_table(name="ear_approved_2v")
 _TOP_TARGET: int = dict(_TABLE.targets)["first_in_order"]      # the first part's seat target
@@ -115,10 +114,9 @@ def _bass_run(*, lead_part: int | None) -> FigurationSpec:
 
 
 def _rendered(spec: FigurationSpec) -> list[Note]:
-    return _render_spun_gesture_span(
-        spec=spec, scoring=a_keyboard_scoring(), bar_length=Fraction(1), metre=(4, 4),
-        harmonic_grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),)), seed_pos=None,
-        carry=empty_carry(voice_count=2)).notes
+    """The span planned (fill 1, fill 2) and emitted (`tests.spun_plan_fixture`)."""
+    return plan_and_emit(spec, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(1)),)),
+                         scoring=a_keyboard_scoring())
 
 
 def check_s2_14_a_texture_runner_off_the_lead_parts_seat_is_the_one_read() -> None:
@@ -131,9 +129,9 @@ def check_s2_14_a_texture_runner_off_the_lead_parts_seat_is_the_one_read() -> No
 
 
 def check_s2_14_a_spun_render_places_the_figure_on_the_textures_runner() -> None:
-    """The render: the figure spins on v1 (the cell tiled, more notes than v0's held strong-beat support), note for
-    note the render of the same span led by part 1, where the lead part and the texture agree. Falsifiable against a
-    render that read the lead part's seat: it spins the figure on v0."""
+    """Plan then render: the figure spins on v1 (the cell tiled, more notes than v0's held strong-beat support), note
+    for note the same span led by part 1, where the lead part and the texture agree. Falsifiable against a plan that
+    read the lead part's seat: it spins the figure on v0."""
     notes = _rendered(_bass_run(lead_part=None))
     count = {voice: sum(1 for n in notes if n.voice == voice) for voice in (0, 1)}
     assert count[1] > count[0] > 0, count

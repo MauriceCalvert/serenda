@@ -2,7 +2,7 @@
 
 `spun_vertical.semitone_rub_pcs` names the pitch classes a semitone off every figure note sounding while a peer
 note sounds -- struck with it, or struck UNDER it while it is held, which `_fig_sounding` (the figure note at the
-attack) never read -- and `_ranked_peer_positions` ranks a note on one of them below every note that is not, under
+attack) never read -- and `spun_peer_rank.ranked_peer_positions` ranks a note on one of them below every note that is not, under
 the safety keys and over the scripted window. Must-reject (E007): a bar whose peer, held a beat under a moving
 figure, rubbed four times with the key removed rubs no more; an empty span is refused.
 """
@@ -10,9 +10,10 @@ from fractions import Fraction
 
 import pytest
 
-import realizer.spun_peer as spun_peer
+import realizer.spun_vertical as spun_vertical
 from realizer.spun_vertical import semitone_rub_pcs
 from tests.spun_peer_test import _ANY_WINDOW, _run_peer
+from tests.spun_window_fixture import rank_peer
 
 _Q = Fraction(1, 16)
 _BEATS: tuple[int, ...] = (0, 4, 8, 12)   # a peer note a beat long, over four figure 16ths
@@ -55,14 +56,14 @@ def check_a_held_peer_note_no_longer_rubs_a_figure_note_struck_under_it(monkeypa
     run = lambda: _run_peer(_ARP_B, True, -8, Fraction(0), Fraction(1), pattern=_BEATS)
     kept = run()
     assert _rubs(_ARP_B, kept) == [], _rubs(_ARP_B, kept)
-    monkeypatch.setattr(spun_peer, "semitone_rub_pcs", lambda **_k: frozenset())
+    monkeypatch.setattr(spun_vertical, "semitone_rub_pcs", lambda **_k: frozenset())
     assert len(_rubs(_ARP_B, run())) == 4, "the fixture must rub without the key"
 
 
 def check_the_rub_key_never_outranks_the_safety_keys() -> None:
     """A rub on every candidate is a constant key: the ranking is unchanged, so no strong-beat consonance or
     clearance is ever traded to avoid one."""
-    rank = lambda rub: spun_peer._ranked_peer_positions(
+    rank = lambda rub: rank_peer(
         fig_midi=_ARP_B[0][2], clear_midi=71, base_pos=-8, fig_is_upper=True, prev_pos=-8, fig_dir=0,
         is_strong=True, states_root=False, inst_low=0, inst_high=127, pos_midi=lambda p: 60 + p,
         window=_ANY_WINDOW, rub_pcs=rub)

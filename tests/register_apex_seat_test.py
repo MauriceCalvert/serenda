@@ -20,6 +20,7 @@ from planner.register_frame_draw import draw_frame
 from planner.register_script_solve import solve_register_script
 from register.span_frame import seat_target
 from tests.formed_scoring import formed
+from tests.runner_door_fixture import with_runner_door
 
 _BL = Fraction(1, 2)
 _BARS = 8
@@ -58,13 +59,12 @@ def _grid() -> HarmonicGrid:
 
 
 def _solve(frame: RegisterFrame) -> RegisterScript:
-    # The figure's register trajectory, flat at the runner's (v0's) seat target: the plan seats the runner off it
-    # (`runner_roots` -> `figure_seat`, which refuses a span with none since K4).
+    # The figure's register trajectory, flat at the runner's (v0's) seat target, and fill 1's door planning the runner
+    # there: the plan seats the walk against the door's planned root (`runner_roots`, figure_memory.md S3.4).
     planned = a_variant(register_targets=(seat_target(seats=a_seat_targets(), part=0, above_runner=False),) * _BARS)
-    figs = [a_textured(spec=FigurationSpec(start_bar=start, bars=4, from_key="C",
-                                           progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=planned),
-                       scoring=a_scoring())
-            for start in (1, 5)]       # the planned texture the walk span builder reads (S1.4 B3, L021)
+    figs = with_runner_door(figurations=[a_textured(spec=FigurationSpec(
+        start_bar=start, bars=4, from_key="C", progression=(1, 4, 5, 1), spun_cell=_CELL, gait_variant=planned),
+        scoring=a_scoring()) for start in (1, 5)], grid=_grid(), bar_length=_BL, scoring=a_scoring())
     return solve_register_script(frame=frame, events=(), figurations=figs, entries=[], episodes=[], grid=_grid(),
                                  scoring=a_scoring(), total_bars=_BARS, bar_length=_BL)
 

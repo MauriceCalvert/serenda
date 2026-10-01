@@ -1,6 +1,6 @@
 """The peer counter-line holds a LINE instead of alternating between two pitches.
 
-Every objective in `_ranked_peer_positions` used to be local to one onset, and `step` was
+Every objective in `spun_peer_rank.ranked_peer_positions` used to be local to one onset, and `step` was
 MINIMISED -- with `prev` itself a candidate, a consonant clear previous note took step 0, the weak
 8th stepped one away, and the next strong beat minimised straight back. Two pitches, forever. The
 `prev_dir` term makes continuing the peer's own direction a tie-break.
@@ -11,7 +11,8 @@ consonance still dominates outright -- persistence must never buy a line at the 
 strong-beat dissonance -- so the checks below assert exactly that asymmetry rather than a
 uniform "it always continues", which would be the wrong contract.
 """
-from realizer.spun_peer import _PEER_BAND, _ranked_peer_positions
+from realizer.spun_peer_rank import _PEER_BAND
+from tests.spun_window_fixture import rank_peer
 
 _LOW, _HIGH = 21, 108
 # The peer's lane bounds, now REQUIRED (S1.1a): the whole MIDI range, so `in_window` is the constant 0
@@ -35,7 +36,7 @@ def _ranked(*, prev_pos: int, prev_dir: int, is_strong: bool) -> list[int]:
     (campaign 5.15, #0381),
     where persistence is deliberately absent. These check the free counter-line that owns the
     rest of the bar."""
-    return _ranked_peer_positions(
+    return rank_peer(
         fig_midi=_FIG_MIDI, clear_midi=_FIG_MIDI - 9, base_pos=_SEAT, fig_is_upper=True,
         prev_pos=prev_pos, fig_dir=0, is_strong=is_strong, states_root=False,
         inst_low=_LOW, inst_high=_HIGH, pos_midi=_pos_midi, window=_ANY_WINDOW, prev_dir=prev_dir)

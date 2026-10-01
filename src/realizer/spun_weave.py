@@ -17,9 +17,9 @@ the third for any other), and moves the nearest eligible note by the least displ
 Stage-3 attempts (the 2026-08-25 handoff) both rewrote STRONG beats and broke the
 figure<->second-voice contract; this is the complement they left untouched.
 
-Co-design by ordering: `_bar_fig_notes` weaves BEFORE the second voice seats, so every
-consonance/clearance/parallel choice the support/peer/shadow makes is against the figure
-that actually sounds. The bar's register envelope may widen only on the figure's free side
+Co-design by ordering: fill 1 weaves the runner (`realizer.spun_bar.bar_fig_notes`, read by
+`planner.spun_runner_geometry`) BEFORE fill 2 plans the second voice, so every consonance/clearance/parallel
+choice the support/peer/shadow makes is against the figure that actually sounds. The bar's register envelope may widen only on the figure's free side
 (away from the second voice) or by a tone toward it, so the second voice's room survives.
 
 Honest ceiling: a bar with no eligible candidate (no weak onset in the slot's window, or
@@ -33,7 +33,8 @@ Determinism (A005): a pure function of the drawn cell's notes and the slot; no R
 from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import HarmonicSlot
 from register.skeleton import PosMidi
-from realizer.spun_cell import _DIATONIC_DEGREES, RawNote, _sounding_pc
+from common.domain_line_plan import RawNote
+from realizer.spun_cell import _DIATONIC_DEGREES, _sounding_pc
 from theory.chord_spelling import quality_tone_pcs
 from theory.metre import is_strong_beat_onset
 

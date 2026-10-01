@@ -1,10 +1,10 @@
 """One spun bar's planned figure ENTRY (docs/Tier3_Design/praeludium_figure_entry.md): the chord member its figure
 opens on and the whole octaves its figure seat moves from the register trajectory's root.
 
-Planned by `composition_model.device_schedule_entry` (the programme is `planner.figure_entry_plan`) for a texture whose
-preset declares `figure_entry: voice_led`, carried per ABSOLUTE bar on the register carrier
-(`GaitVariant.figure_entries`) and read by the span renderer (`realizer.spun_gesture`) for the FIGURE alone: the
-second voice's seat stays the trajectory's. A bar the plan does not name opens as every other genre's does.
+Planned by fill 1 of the line plan (`planner.spun_runner_entry`; the programme is `planner.figure_entry_plan`) for a
+texture whose preset declares `figure_entry: voice_led`, and recorded on that bar's runner window
+(`common.domain_line_plan.RunnerPlan`: its opening member and shift) for the FIGURE alone: the second voice's seat
+stays the trajectory's. A bar the plan does not name opens as every other genre's does.
 """
 from dataclasses import dataclass
 
@@ -13,7 +13,8 @@ from dataclasses import dataclass
 # (`realizer.spun_cell._UPPER_FIGURE_OPENING`'s reason).
 FIGURE_ENTRY_MEMBERS: tuple[int, ...] = (2, 4)
 # The octave shifts an entry may take, in whole octaves; the planner admits one only where the shifted root is a
-# compass seat within `REGISTER_LEASH` of the bar's register home.
+# compass seat within `REGISTER_LEASH` of the bar's register home (`planner.figure_register_trajectory.
+# admitted_shifts`).
 FIGURE_ENTRY_SHIFTS: tuple[int, ...] = (-1, 0, 1)
 
 

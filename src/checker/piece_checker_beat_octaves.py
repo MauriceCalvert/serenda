@@ -40,7 +40,7 @@ from common.domain import Note
 from theory.metre import beat_length
 from theory.metre_beats import grid_onsets_in_range, subdivision_length
 
-from checker.piece_checker_applicator import _all_voice_pairs, _verticals_for_pair
+from checker.piece_checker_applicator import _all_voice_pairs, verticals_for_pair
 from checker.piece_checker_faults import PieceFault, VerticalPair
 from checker.piece_checker_parallels import _pair_parallels_from_verticals, is_parallel_perfect_pair
 from checker.piece_checker_render import midi
@@ -85,9 +85,9 @@ def is_metric_parallel_pair(*, a1: int, b1: int, a2: int, b2: int) -> bool:
                           and motion_name(a1=a1, b1=b1, a2=a2, b2=b2) == "contrary"))
 
 
-def _grid_verticals_for_pair(*, va: int, vb: int, a_notes: list[Note], b_notes: list[Note],
+def grid_verticals_for_pair(*, va: int, vb: int, a_notes: list[Note], b_notes: list[Note],
                              metre: tuple[int, int], step: Fraction) -> list[VerticalPair]:
-    """The grid-sampled sibling of the applicator's common-offset walk (`_verticals_for_pair`): every
+    """The grid-sampled sibling of the applicator's common-offset walk (`verticals_for_pair`): every
     grid point *step* apart from the earlier first onset to the latest note end -- phased on the
     piece's bar lines, so a fragment starting off the grid is read on the piece's grid, not its own
     -- one `_sounding_walk` per voice over them, and a VerticalPair only where BOTH voices sound.
@@ -136,7 +136,7 @@ def find_pair_beat_octaves(a_notes: list[Note], b_notes: list[Note], *, metre: t
         return []
     a_sorted, b_sorted = _sorted_pair(a_notes, b_notes, who="find_pair_beat_octaves")
     beat: Fraction = beat_length(metre=metre)
-    return _pair_beat_octaves(_grid_verticals_for_pair(
+    return _pair_beat_octaves(grid_verticals_for_pair(
         va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted, metre=metre, step=beat), beat=beat)
 
 
@@ -162,10 +162,10 @@ def _members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int]
     if not a_notes or not b_notes:
         return []
     a_sorted, b_sorted = _sorted_pair(a_notes, b_notes, who="find_pair_metric_parallels")
-    common: list[VerticalPair] = _verticals_for_pair(va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted)
+    common: list[VerticalPair] = verticals_for_pair(va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted)
     grids: dict[str, Fraction] = {"beat": beat_length(metre=metre),
                                   "subdivision": subdivision_length(metre=metre)}
-    walks: dict[str, list[VerticalPair]] = {name: _grid_verticals_for_pair(
+    walks: dict[str, list[VerticalPair]] = {name: grid_verticals_for_pair(
         va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted, metre=metre, step=step)
         for name, step in grids.items()}
     # The notes sounding at a time are one pair whichever walk sampled it, so one map serves both.

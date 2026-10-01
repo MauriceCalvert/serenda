@@ -1,6 +1,6 @@
 """The PLANNER's per-bar figure register trajectory: which OCTAVE each bar's figure sits in.
 
-The seat (``support_seat.pair_seats`` -> ``voice_base_pos``) chooses the octave whose
+The seat (``support_seat.figure_seat`` -> ``voice_base_pos``) chooses the octave whose
 chord root lands nearest a register target. With a CONSTANT target that is a per-bar argmin to
 a constant: every bar quantises to the octave grid independently, so the DIFFERENCE between two
 bars can be twice the quantisation error, and every step is undone by the next. Measured over
@@ -115,7 +115,9 @@ seam to Bach's compactness -- is #0333 Part 2, a separate ear-gated realize chan
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
+from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
+from common.domain_figure_entry import FIGURE_ENTRY_SHIFTS
 from common.domain_seat_targets import SeatTargets
 from register.skeleton import root_degree_in_frame, octave_seats
 from register.span_frame import seat_target
@@ -284,7 +286,8 @@ def _filled(rough: list[int | None]) -> tuple[int, ...]:
 class BarSeat:
     """One spun bar's register DECISION: the home it was seated against (the lifted home, or the plain target where a
     swap-opening develop span suppresses the lift), every root seat the compass offers (concert MIDI), and the root
-    chosen. The figure entry plan reads which octaves the leash admits off it (praeludium_figure_entry.md)."""
+    chosen. The runner plan's voice-led entry reads which octaves the leash admits off it (`admitted_shifts`;
+    praeludium_figure_entry.md)."""
     home: int
     seats: tuple[int, ...]
     chosen: int
@@ -306,9 +309,13 @@ def plan_figure_register(
     Deterministic (A005): integer arithmetic over the drawn cell, the grid and the scoring.
     No RNG -- the seed's variety is already in the cell, the harmony and the span layout; this
     decides where that material SITS, which is a consequence of them and not a fresh draw."""
-    seated: dict[int, BarSeat] = plan_bar_seats(
+    return _targets(seated=plan_bar_seats(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, bar_length=bar_length,
-        total_bars=total_bars, seat_targets=seat_targets)
+        total_bars=total_bars, seat_targets=seat_targets), total_bars=total_bars)
+
+
+def _targets(*, seated: dict[int, BarSeat], total_bars: int) -> tuple[int, ...]:
+    """The trajectory from the per-bar decisions: each spun bar's chosen root, forward-filled (`_filled`)."""
     return _filled([seated[bar].chosen if bar in seated else None for bar in range(1, total_bars + 1)])
 
 
@@ -321,8 +328,8 @@ def plan_bar_seats(
     total_bars: int,
     seat_targets: SeatTargets,
 ) -> dict[int, BarSeat]:
-    """Every spun bar's register decision (`BarSeat`), by absolute bar: the one statement of it both the trajectory
-    (`plan_figure_register`) and the figure entry plan read."""
+    """Every spun bar's register decision (`BarSeat`), by absolute bar: the one statement of it the trajectory
+    (`plan_figure_register`) and the runner plan read (`stamp_figure_register` hands it to fill 1)."""
     by_bar: dict[int, FigurationSpec] = {
         b: fg for fg in figurations if fg.spun_cell is not None
         for b in range(fg.start_bar, fg.start_bar + fg.bars)
@@ -383,6 +390,15 @@ def plan_bar_seats(
     return seated
 
 
+def admitted_shifts(*, seat: BarSeat) -> tuple[int, ...]:
+    """The octave shifts a bar's runner may take on the bar *seat* decided: the trajectory's own root, and each whole
+    octave off it that is a compass seat within `REGISTER_LEASH` of the bar's register home -- the leash the
+    trajectory itself obeys, so a shifted bar never moves the register's home."""
+    return tuple(s for s in FIGURE_ENTRY_SHIFTS if not s or (
+        seat.chosen + PIECE_OCTAVE_SEMITONES * s in seat.seats
+        and abs(seat.chosen + PIECE_OCTAVE_SEMITONES * s - seat.home) <= REGISTER_LEASH))
+
+
 def stamp_figure_register(
     *,
     figurations: list[FigurationSpec],
@@ -391,13 +407,17 @@ def stamp_figure_register(
     metre: tuple[int, int],
     total_bars: int,
     seat_targets: SeatTargets,
-) -> list[FigurationSpec]:
+) -> tuple[list[FigurationSpec], dict[int, BarSeat]]:
     """Plan the trajectory and carry it on EVERY span -- the one call both spun models make
     (A007), so neither owns a private copy of the stamp. Call it AFTER the final cell is
     chosen and the grid is planned: the seat window is a function of the cell's reach, and a
-    trajectory planned against a probe cell would name octaves the real cell cannot use."""
-    carrier: GaitVariant = register_carrier(targets=plan_figure_register(
+    trajectory planned against a probe cell would name octaves the real cell cannot use.
+
+    Returns the stamped spans (`plan_figure_register`'s targets) and the per-bar decision they were planned from
+    (`plan_bar_seats`), which fill 1 reads to shift each bar on its own decision and never re-runs
+    (figure_memory.md S3.5, C5)."""
+    seated: dict[int, BarSeat] = plan_bar_seats(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
-        bar_length=bar_length(metre=metre), total_bars=total_bars, seat_targets=seat_targets,
-    ))
-    return [replace(fg, gait_variant=carrier) for fg in figurations]
+        bar_length=bar_length(metre=metre), total_bars=total_bars, seat_targets=seat_targets)
+    carrier: GaitVariant = register_carrier(targets=_targets(seated=seated, total_bars=total_bars))
+    return [replace(fg, gait_variant=carrier) for fg in figurations], seated

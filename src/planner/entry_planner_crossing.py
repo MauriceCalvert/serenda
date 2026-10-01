@@ -13,7 +13,7 @@ Which of the two is the UPPER-role voice is the formation's (`_upper_lower`: the
 order across bodies; nvoice_parts.md S10.6 item 121), never the lower voice index.
 """
 
-from checker.piece_checker_applicator import _verticals_for_pair
+from checker.piece_checker_applicator import verticals_for_pair
 from common.constants_formation import SIDE_ABOVE
 from common.domain import Note
 from common.domain_formation import Formation
@@ -41,7 +41,7 @@ def muddy_crossing_count(
     interval is inside the open band (-octave, minor-third): a smear or a sub-octave
     inversion, never a clean third or a clean octave crossing."""
     upper, lower = _upper_lower(formation, lead_voice, cs_voice)
-    verticals = _verticals_for_pair(
+    verticals = verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],
         b_notes=[n for n in notes if n.voice == lower],
@@ -80,7 +80,7 @@ def deep_inversion_count(
     cross, it may not turn upside down -- and Bach's own inventions score 0 on it by construction, so
     it cannot penalise idiomatic writing."""
     upper, lower = _upper_lower(formation, lead_voice, cs_voice)
-    verticals = _verticals_for_pair(
+    verticals = verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],
         b_notes=[n for n in notes if n.voice == lower],
@@ -102,7 +102,7 @@ def crossing_vertical_count(
     NOT excuse a clean octave crossing -- for a NON-exempt entry (its caller's guard) an octave
     crossing is still an unplanned crossing the ruling forbids."""
     upper, lower = _upper_lower(formation, lead_voice, cs_voice)
-    verticals = _verticals_for_pair(
+    verticals = verticals_for_pair(
         va=upper, vb=lower,
         a_notes=[n for n in notes if n.voice == upper],
         b_notes=[n for n in notes if n.voice == lower],

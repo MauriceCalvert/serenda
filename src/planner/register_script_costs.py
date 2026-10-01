@@ -160,7 +160,7 @@ def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scori
     if texture.runner_alone:
         return tacet_nodes(fg=fg)
     walk_home = walk_home_centre(spec=fg)
-    runners = (runner_roots(spec=fg, scoring=scoring, grid=grid, bar_length=bar_length)
+    runners = (runner_roots(spec=fg, grid=grid, bar_length=bar_length)
                if fg.spun_cell is not None else None)
     out: list[DPSpan] = []
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):

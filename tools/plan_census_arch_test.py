@@ -4,8 +4,9 @@ No compose: the plan is hand-built (dto_builders) over the phase layout HEAD's o
 body in C (HEAD 1-4, SPIN 5-6 soprano-led, SPIN 7-8 bass-led, GATHER 9-11, PEDAL 12-13, final 14-15). Every seat
 below is hand-computed from the default harpsichord scoring (RH 53-89 carries the bass-led walk, LH 29-65 the
 figure), a cell of reach (1, 0), and each span's figure planned flat at its runner's seat target (the plan the
-register trajectory stamps; the bass-led figure at the foundation's target, the walk's home the first part's target
-lifted above it, 76 -- data/seat_targets/, K4):
+register trajectory stamps, and fill 1's door planning the runner there, `tests.runner_door_fixture` --
+docs/Tier3_Design/figure_memory.md S3.4; the bass-led figure at the foundation's target, the walk's home the first
+part's target lifted above it, 76 -- data/seat_targets/, K4):
   bar 7, F major: figure root F3 53; render seats 53/65/77/89, of which 65/77/89 clear 53 by 8, and the
     at-or-below-76 pick is 65 (legacy); the DP set at reach (2, 2) is 65/77, so the seat nearest 76 is 77 in
     both sets and the bar MOVES -- the roots straddle 76;
@@ -34,10 +35,10 @@ from common.formation_load import load_formation  # noqa: E402
 from composition_model import get_model  # noqa: E402
 from composition_model.prelude_arch import _phase_spans, _phase_turns  # noqa: E402
 from planner.owner_clock import OwnerParts  # noqa: E402
-from register.seat_window import cell_reach  # noqa: E402
 from register.skeleton import key_pos_midi  # noqa: E402
 from register.span_frame import seat_target, texture_of  # noqa: E402
-from register.support_seat import pair_seats  # noqa: E402
+from register.support_seat import planned_support_seat  # noqa: E402
+from tests.runner_door_fixture import with_runner_door  # noqa: E402
 
 BODY_END, TOTAL = 13, 15
 # The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it.
@@ -66,17 +67,20 @@ def _planned(fg: FigurationSpec) -> FigurationSpec:
     return replace(textured, gait_variant=a_variant(register_targets=(target,) * TOTAL))
 
 
-def _figurations() -> list[FigurationSpec]:
-    return [_planned(replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg)
-            for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
-                                          turns=_phase_turns(body_end=BODY_END, parts=PARTS))]
+def _figurations(grid: HarmonicGrid | None = None) -> list[FigurationSpec]:
+    """The phase layout's spans, planned, carrying fill 1's door over *grid* (the census grid by default)."""
+    spans = [_planned(replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg)
+             for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
+                                           turns=_phase_turns(body_end=BODY_END, parts=PARTS))]
+    return with_runner_door(figurations=spans, grid=_grid(CHORDS) if grid is None else grid, bar_length=Fraction(1),
+                            scoring=replace(a_scoring(), formation=FORMATION))
 
 
 def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid | None = None,
           model: str = "prelude_arch", stage: str = DONE, seed: int = 1000) -> PlanRead:
     plan = a_plan(genre="prelude_arch", total_bars=TOTAL, entries=[], cadences=[a_cadence_spec(bar=14, bars=2)],
                   harmonic_grid=_grid(CHORDS) if grid is None else grid,
-                  figurations=_figurations() if figurations is None else figurations)
+                  figurations=_figurations(grid) if figurations is None else figurations)
     # The arch's own texture preset and the scoring's formation (K2): what the phase layout's owner parts are
     # resolved from, as `PreludeArchModel.build_spans` resolves them.
     return PlanRead(genre="prelude_arch", seed=seed, home_key=None, stage_reached=stage, refusal=None,
@@ -131,8 +135,8 @@ def check_a_phase_layout_that_disagrees_with_the_plan_is_refused() -> None:
 def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
     """The legacy column is aimed at the home explicitly, so a stamped lane never moves it. Falsifiable: the lane
     here seats the walk on each bar's top root -- 89 on bar 7's F, 84 on bar 8's C -- where the lane-reading
-    `pair_seats` seats it (on its lane since S1.3); a legacy column that read the lane would report those instead
-    of 65 and 72."""
+    `planned_support_seat` seats it (on its lane since S1.3); a legacy column that read the lane would report those
+    instead of 65 and 72."""
     lanes = {0: {(bar, 0): WindowLane(target=84 if bar == 8 else 89, lo=0, hi=127, derived=False)
                  for bar in range(1, TOTAL + 1)}}
     stamped = [replace(fg, gait_variant=replace(fg.gait_variant, lanes=lanes)) if fg.start_bar == 7 else fg
@@ -140,11 +144,9 @@ def check_a_stamped_lane_leaves_the_legacy_column_unchanged() -> None:
     assert arch.measure(_read(figurations=stamped)) == arch.measure(_read())
     (spec,) = [fg for fg in stamped if fg.start_bar == 7]
     texture = texture_of(spec=spec)
-    up, down = cell_reach(CELL.intervals)
-    lane_read = [key_pos_midi("C")(pair_seats(
+    lane_read = [key_pos_midi("C")(planned_support_seat(
         slot=a_slot(root_pc=CHORDS[bar][0], chord_pcs=CHORDS[bar][1]), spec=spec, bar=bar, w=0,
-        frame_key="C", fig_inst=a_scoring().assignments[texture.runner],
-        sup_inst=a_scoring().assignments[texture.principal], up=up, down=down)[1]) for bar in (7, 8)]
+        frame_key="C", sup_inst=a_scoring().assignments[texture.principal])) for bar in (7, 8)]
     assert lane_read == [89, 84], "the lane-reading seat differs, so the unchanged column is not vacuous"
 
 

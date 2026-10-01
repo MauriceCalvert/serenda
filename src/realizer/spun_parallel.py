@@ -18,21 +18,27 @@ form parallel 6ths with NO parallel perfects by construction -- parallel-clean l
 family's root+third, needing no veto (D013/L017). Each shadow note is co-incident with its figure
 note (its own short duration, no sustain), so the lines never cross whatever the figure does between
 the strikes. Everything else (seating, cell tiling,
-rotation, carrier-swap, spelling, range guard) is shared with spun_gesture/spun_dialogue via
-``render_spun_span`` (A007); only the second voice differs. Determinism (A005): a pure function of
-the figure and the grid; no render-time RNG.
+carrier-swap, spelling, range guard) is shared with the other spun families (A007); only the second voice differs.
+The lead figure OPENS ON THE ROOT (the span frame's `opens_on_root`, which fill 1 sets), not the third an
+ordinary upper figure opens on: shadowed a 6th below, a root-opening lead spells a FIRST-INVERSION 6th so the ROOT
+sounds -- the {3rd,5th} pair a third-opening lead+shadow spells leaves it unstated (#0329). Determinism (A005): a pure
+function of the figure and the grid; no RNG.
+
+The family as per-onset functions (docs/Tier3_Design/figure_memory.md S6): ``shadow_onsets``, ``shadow_onset``,
+``shadow_candidates`` (the locked sixth: one), ``shadow_ordered``, ``ShadowState`` with ``shadow_start`` /
+``shadow_advance``, and the window step over them, ``spin_bar_parallel``, which fill 2 takes as the shadow's FIXED
+layer (`planner.spun_line_families`): G is the whole line, never vetoed (S4.2, S4.3).
 """
+from collections.abc import Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import CHROMATIC_RAISE_SEMITONES
-from common.domain import FigurationSpec, HarmonicGrid, Scoring
+from common.constants import CHROMATIC_RAISE_SEMITONES, DIATONIC_DEGREE_COUNT
+from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
-from realizer.seam_carry import SeamCarry
-from realizer.spun_cell import RawNote
-from realizer.spun_gesture import render_spun_span
 from realizer.spun_weave import figure_position
-from realizer.spun_request import SecondVoiceRequest, SpunSpanRender
-from tracer import NULL_TRACER, Tracer
+from realizer.spun_request import SpunOnset, SpunWindow
+from realizer.spun_vertical import spun_onset
 
 # A diatonic 6th = 5 diatonic steps between the parallel voices. A diatonic 6th is always a minor or
 # major 6th (never a perfect), so a figure shadowed a diatonic 6th away moves in parallel IMPERFECT
@@ -124,96 +130,107 @@ def _seat_shadow(
     return pos
 
 
-def spin_bar_parallel(
-    *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
-    inst_low: int, inst_high: int, prev_pos: "int | None", pos_midi: PosMidi,
-    prev_midi: "int | None" = None, raised_pcs: frozenset[int] = frozenset(),
-) -> tuple[list[RawNote], int]:
-    """One bar's parallel-6ths shadow: every-other figure note (half the figure's grain) partnered a
-    diatonic 6th on the SUPPORT's side (the off-grid figure notes run un-shadowed, so the parallel is
-    lighter). Below the figure
-    when it leads high, above when it leads low, so the lines never cross (L004); each shadow note is
-    co-incident with its figure note (its own duration) so a held shadow can never be crossed by the
-    running figure; the shadow re-octaves (still a 6th-class interval, still imperfect) only to stay
-    born in the support compass. Returns the notes + the last shadow position.
+@dataclass(frozen=True)
+class ShadowState:
+    """The shadow's state: its previous position (None at a span start) and the window's SEAM SHIFT, whole diatonic
+    octaves (in positions) chosen once at the window's start (`_seam_shift`) and applied to every note in it."""
+    prev_pos: "int | None"
+    shift: int
 
-    ``raised_pcs`` are the slot's raised-natural pitch classes: a shadow note whose pc is one of them
-    is raised a semitone at emission, so its ceiling is lowered by that semitone here (default empty
-    -- byte-identical -- so a shadow that lands on the compass top and is then raised re-octaves down
-    instead of overshooting it)."""
-    sign: int = -1 if fig_is_upper else 1
+
+def _struck(window: SpunWindow) -> list[RawNote]:
+    """The figure notes the shadow partners: every other one, half the figure's own grain (`_shadow_period`), on a
+    grid phased from the window's first figure onset; the off-grid notes run un-shadowed, so the parallel is
+    lighter."""
+    notes = window.runner_notes
+    period: Fraction = _shadow_period(list(notes))
+    base: Fraction = min((n[0] for n in notes), default=Fraction(0))
+    return [n for n in notes if _on_shadow_grid(n[0], base, period)]
+
+
+def shadow_onsets(window: SpunWindow) -> list[Fraction]:
+    """The shadow's onsets: one per struck figure note, at its attack."""
+    return [n[0] for n in _struck(window)]
+
+
+def shadow_onset(window: SpunWindow, j: int, onsets: Sequence[Fraction]) -> SpunOnset:
+    """Struck note *j*'s onset context: the shadow note is co-incident with its figure note, its own duration."""
+    return spun_onset(window=window, j=j, onsets=onsets, end=onsets[j] + _struck(window)[j][1])
+
+
+def shadow_candidates(onset: SpunOnset) -> list[int]:
+    """The locked sixth of struck note *j*: its diatonic position a 6th on the shadow's side, before the window's seam
+    shift and the compass/side seat -- one candidate, so the shadow has no choice to rank and nothing to veto."""
+    window = onset.window
+    _o, _d, midi, degree = _struck(window)[onset.j]
+    sign: int = -1 if window.runner_above else 1
+    return [figure_position(midi=midi, degree=degree, pos_midi=window.seat.pos_midi) + sign * _SIXTH]
+
+
+def shadow_ordered(onset: SpunOnset, state: ShadowState) -> list[int]:
+    """The shadow's one note at *onset*: the locked sixth shifted by the window's seam shift, then seated into the
+    compass and onto its own side of its figure note (`_seat_shadow`). A diatonic octave (+-7 positions) preserves
+    the pc, so whether emission will raise the note is fixed here: a raised pc's ceiling reserves the raise's
+    semitone, so a shadow seated on the compass top re-octaves down instead of overshooting it. It is therefore no
+    ranking of `shadow_candidates` (the seam shift is state, the candidate state-free), which is why the line plan
+    holds the shadow as a FIXED layer, never a kernel adapter (planner.spun_line_families; figure_memory.md S4.3)."""
+    window, seat = onset.window, onset.window.seat
+    pos: int = shadow_candidates(onset)[0] + state.shift
+    ceiling: int = seat.compass[1] - (
+        CHROMATIC_RAISE_SEMITONES if (seat.pos_midi(pos) % 12) in window.chord.raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
+    return [_seat_shadow(
+        pos=pos, fig_midi=_struck(window)[onset.j][2], fig_is_upper=window.runner_above, inst_low=seat.compass[0],
+        ceiling=ceiling, pos_midi=seat.pos_midi)]
+
+
+def shadow_start(window: SpunWindow, prev_pos: "int | None") -> ShadowState:
+    """The shadow's state at *window*'s start: *prev_pos* (None at a span start) and the window's seam shift, which
+    joins the first struck note's sixth to the line it continues -- the previous shadow note within the span, else
+    the second voice's own last note across the seam (``prev_second``, the part's seed; figure_memory.md A.0 R22).
+    The shadow strikes the figure's own grain, so its window carries no peer's rhythm (`SpunWindow.peer` None, S6)."""
+    assert window.peer is None, (
+        f"window {window.key}: the parallel shadow was handed the moving peer's rhythm ({window.peer}) -- only the "
+        f"dialogue binds one (spun_dialogue.peer_window), so this window was built for another family")
+    struck: list[RawNote] = _struck(window)
+    assert struck, f"window {window.key}: a parallel-shadow window has no on-grid figure note to shadow"
+    sign: int = -1 if window.runner_above else 1
+    seat = window.seat
+    shift: int = DIATONIC_DEGREE_COUNT * _seam_shift(
+        first_pos=figure_position(midi=struck[0][2], degree=struck[0][3], pos_midi=seat.pos_midi) + sign * _SIXTH,
+        prev_pos=prev_pos, prev_midi=window.prev_second[-1].pitch if window.prev_second else None,
+        inst_low=seat.compass[0], inst_high=seat.compass[1], pos_midi=seat.pos_midi)
+    return ShadowState(prev_pos=prev_pos, shift=shift)
+
+
+def shadow_advance(state: ShadowState, onset: SpunOnset, pos: int) -> ShadowState:
+    """The state after the shadow sounds *pos*: the position threads on, the window's shift stands."""
+    return ShadowState(prev_pos=pos, shift=state.shift)
+
+
+def spin_bar_parallel(window: SpunWindow, prev_pos: "int | None") -> tuple[list[RawNote], int]:
+    """One chord window's parallel-6ths shadow: every-other figure note (half the figure's grain) partnered a
+    diatonic 6th on the SUPPORT's side. Below the figure when it leads high, above when it leads low, so the lines
+    never cross (L004); each shadow note is co-incident with its figure note (its own duration) so a held shadow can
+    never be crossed by the running figure; the shadow re-octaves (still a 6th-class interval, still imperfect) only
+    to stay born in the support compass. Returns the notes + the last shadow position.
+
+    Most of the window goes unread, and each omission is a property of this texture rather than an oversight: the
+    shadow follows the figure's own rhythm, note for note, so it needs no beat grid; the raised pcs are read only to
+    RESERVE CEILING HEADROOM (`shadow_ordered`); and a diatonic 6th is always IMPERFECT, so this family is
+    parallel-clean by construction and has nothing for a veto to decide (`prev_runner` unread). ``prev_second`` IS
+    consumed, for its closing pitch only: the shadow has no voice-leading state of its own, so at a span seam it
+    needs the part's previous note to know which octave it is joining (`_seam_shift`). Without it four of eighteen
+    sweep pieces opened a `spun_parallel` span with a jagged 25-26 semitone register jump.
+
+    The walk over the shadow's per-onset functions: its one candidate per onset, never vetoed."""
+    onsets: list[Fraction] = shadow_onsets(window)
+    state: ShadowState = shadow_start(window, prev_pos)
+    pos_midi: PosMidi = window.seat.pos_midi
     notes: list[RawNote] = []
-    prev: "int | None" = prev_pos
-    period: Fraction = _shadow_period(fig_notes)
-    base: Fraction = min((n[0] for n in fig_notes), default=Fraction(0))
-    struck: list[RawNote] = [n for n in fig_notes if _on_shadow_grid(n[0], base, period)]
-    shift: int = 0
-    if struck:
-        shift = 7 * _seam_shift(
-            first_pos=figure_position(midi=struck[0][2], degree=struck[0][3],
-                                    pos_midi=pos_midi) + sign * _SIXTH,
-            prev_pos=prev_pos, prev_midi=prev_midi,
-            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
-    for onset, dur, midi, degree in fig_notes:
-        if not _on_shadow_grid(onset, base, period):   # a lighter parallel: half the figure's grain
-            continue
-        fig_pos: int = figure_position(midi=midi, degree=degree, pos_midi=pos_midi)
-        pos: int = fig_pos + sign * _SIXTH + shift
-        # A diatonic octave (+-7 positions) preserves the pc, so whether emission will raise this
-        # note is fixed here: reserve the raise's semitone in the ceiling for a raised pc.
-        ceiling: int = inst_high - (
-            CHROMATIC_RAISE_SEMITONES if (pos_midi(pos) % 12) in raised_pcs else 0)  # lawcheck: L028 pitch-class wrap
-        pos = _seat_shadow(
-            pos=pos, fig_midi=midi, fig_is_upper=fig_is_upper, inst_low=inst_low,
-            ceiling=ceiling, pos_midi=pos_midi)
-        notes.append((onset, dur, pos_midi(pos), (pos % 7) + 1))
-        prev = pos
-    assert prev is not None, "a parallel-shadow bar has no on-grid figure note to shadow"
-    return notes, prev
-
-
-def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
-    """The spun_parallel second voice: a locked parallel-6ths shadow of the figure. Most of the
-    request goes unread here, and each omission is a property of this texture rather than an
-    oversight. ``metre`` / ``bar_start`` / ``bar_end``: the shadow follows the figure's own rhythm,
-    note for note, so it needs no beat grid. ``raised_pcs`` is read only to RESERVE CEILING HEADROOM:
-    the shadow never independently drones a leading tone, but its own note is still raised a semitone
-    at emission if its pc is a raised natural, so a shadow seated on the compass ceiling must reserve
-    that semitone or it overshoots when raised (the spun_parallel crash).
-    ``prev_fig``: a diatonic 6th is always IMPERFECT, so this family is parallel-clean by
-    construction and has nothing for a seam veto to decide.
-
-    ``prev_sup`` IS consumed, and only for its closing pitch: the shadow has no voice-leading state
-    of its own, so at a span seam it needs the previous span's close to know which octave it is
-    joining (`_seam_shift`). Without it four of eighteen sweep pieces opened a `spun_parallel` span
-    with a jagged 25-26 semitone register jump."""
-    return spin_bar_parallel(
-        fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        inst_low=req.inst_low, inst_high=req.inst_high, prev_pos=req.prev_pos,
-        pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
-        prev_midi=req.prev_sup[-1].pitch if req.prev_sup else None)
-
-
-def _render_spun_parallel_span(
-    *,
-    spec: FigurationSpec,
-    scoring: Scoring,
-    bar_length: Fraction,
-    metre: tuple[int, int],
-    harmonic_grid: HarmonicGrid,
-    seed_pos: int | None,
-    carry: SeamCarry,
-    tracer: Tracer = NULL_TRACER,
-) -> SpunSpanRender:
-    """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths).
-
-    The lead figure OPENS ON THE ROOT (``opens_on_root=True``), not the third an ordinary upper
-    figure opens on: shadowed a 6th below, a root-opening lead spells a FIRST-INVERSION 6th (root
-    on top, third below) so the ROOT sounds -- the {3rd,5th} pair a third-opening lead+shadow spells
-    leaves the root unstated (#0329). The bare octave the third-opening guards against cannot arise
-    here (a 6th below the root is the third, never a doubled root), so the override is safe for this
-    family alone."""
-    return render_spun_span(
-        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_parallel_shadow, seed_pos=seed_pos, label="SpunParallel", tracer=tracer,
-        carry=carry, opens_on_root=True)
+    for j in range(len(onsets)):
+        here: SpunOnset = shadow_onset(window, j, onsets)
+        (pos,) = shadow_ordered(here, state)
+        notes.append((here.onset, here.end - here.onset, pos_midi(pos), (pos % DIATONIC_DEGREE_COUNT) + 1))
+        state = shadow_advance(state, here, pos)
+    assert state.prev_pos is not None, "a parallel-shadow window has no on-grid figure note to shadow"
+    return notes, state.prev_pos

@@ -15,27 +15,27 @@ This is the sustaining-texture enrichment: it enriches the spun_gesture (melody+
 NOT the running parallel/dialogue textures (a suspension needs a voice with something to hold). When
 the held pitch would not be dissonant, or cannot resolve to a chord tone, the bar falls back to the
 plain held support (no forced fallback dissonance, L021). Shares the whole spin engine with the other
-spun families via ``render_spun_span`` (A007); only the second voice differs. Deterministic (A005).
+spun families (A007); only the second voice differs, and fill 2 takes its window step as a FIXED layer
+(`planner.spun_line_families`; docs/Tier3_Design/figure_memory.md S4.3). Deterministic (A005).
 """
+from collections.abc import Sequence
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, Note, RootPin, Scoring
+from common.constants import DIATONIC_DEGREE_COUNT
+from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
-from realizer.seam_carry import SeamCarry
-from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
-from realizer.spun_gesture import render_spun_span
-from realizer.spun_request import SecondVoiceRequest, SpunSpanRender, owes_root, window_strikes
+from realizer.spun_cell import _SUPPORT_OFFSETS
+from realizer.spun_request import SpunOnset, SpunWindow, window_strikes
 from checker.piece_checker_parallels import is_parallel_perfect_pair
-from realizer.spun_support import _ranked_support_positions
+from realizer.spun_support import HeldState, _ranked_support_positions
 from realizer.spun_vertical import (
-    _FIG_V,
     _consonance_rank,
     _fig_sounding,
     _first_parallel_free,
     clears_the_figure,
-    figure_clear_midi,
+    sustained_onset,
+    veto_lines,
 )
-from tracer import NULL_TRACER, Tracer
 
 # A dissonance rank of 2 is a true dissonance (a 2nd/4th/7th/tritone) -- the only interval a real
 # suspension leans on; a 6th/3rd (rank 0) or an octave/5th (rank 1) is no ache. The resolution must
@@ -50,7 +50,7 @@ def _is_chord_tone(*, pos: int, base_pos: int) -> bool:
 
 
 def _resolution_planes_a_parallel(
-    *, suspended: "tuple[list[RawNote], int]", fig_notes: list[RawNote],
+    *, suspended: "tuple[list[RawNote], int]", fig_notes: Sequence[RawNote],
 ) -> bool:
     """True if the suspension's RESOLUTION planes a D013 parallel against the figure. The support
     moves lean -> resolution at the resolution onset; the figure moves across the same onset from
@@ -109,105 +109,64 @@ def _suspension(
     )
 
 
-def spin_bar_suspension(
-    *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
-    strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi, root_pin: "RootPin | None",
-    prev_fig: tuple[Note, ...], prev_sup: tuple[Note, ...],
-    raised_pcs: frozenset[int] = frozenset(),
-    quality_pcs: frozenset[int] = frozenset(),
-) -> tuple[list[RawNote], int]:
-    """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
-    pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
-    plain parallel-vetoed held chord tone (exactly spin_bar_support). ``raised_pcs`` keeps the plain
-    held support off the applied-dominant leading tone (see _ranked_support_positions; the
-    suspension path itself needs it not -- it re-strikes a carried pitch and resolves one step, so
-    it neither leaps nor chooses a new chord tone). Returns notes + last position.
+def _leaned(*, onset: SpunOnset, prev: int) -> "tuple[list[RawNote], int] | None":
+    """The suspension at *onset* from the carried position *prev* (`_suspension`), or None where it does not fire --
+    or where its RESOLUTION would plane a parallel: the resolution MOVES the support down a step (the lean only
+    re-strikes a held pitch), and if the figure descends WITH it into a perfect, the resolution planes a parallel the
+    plain-support path would have vetoed. Decline to that parallel-checked path (C/17 b18: bass A2->G2 under soprano
+    A5->G5). Routed through the ONE D013 detector (L017)."""
+    window, seat = onset.window, onset.window.seat
+    suspended = _suspension(
+        onset=onset.onset, end=onset.end, prev=prev, fig_midi=onset.fig_midi, base_pos=seat.base_pos,
+        fig_is_upper=window.runner_above, clear_midi=window.clear_midi, inst_low=seat.compass[0],
+        inst_high=seat.compass[1], pos_midi=seat.pos_midi)
+    if suspended is None or _resolution_planes_a_parallel(suspended=suspended, fig_notes=window.runner_notes):
+        return None
+    return suspended
 
-    ``root_pin`` is the PLAN's root statement for this window's support voice, or None where it
-    owes none (#0381) -- the same stamped rule the plain held support reads, since the fall-through
-    path here IS that support.
 
-    ``prev_fig`` / ``prev_sup`` (the seam carry) seed the D013 detector with the previous bar's / span's
-    closing pair, so the PLAIN-support path cannot plane into a parallel across the bar line -- where
-    every live parallel_perfect of finding 0177 sits. The suspension path needs no seeding: it
-    RE-STRIKES the carried pitch, so the support does not move at the boundary and D013 (which
-    requires both voices to move) cannot fire there."""
+def spin_bar_suspension(window: SpunWindow, state: HeldState) -> tuple[list[RawNote], HeldState]:
+    """One chord window's support voice, leaning into a suspension at the window's start: the threaded previous
+    pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a plain
+    parallel-vetoed held chord tone (exactly the held support's order and its strikes, `window_strikes`). The
+    window's raised pcs keep the plain held support off the applied-dominant leading tone (`support_candidates`; the
+    suspension path itself needs it not -- it re-strikes a carried pitch and resolves one step, so it neither leaps
+    nor chooses a new chord tone). The window's first strike states the PLAN's pinned root (#0381) on a PLAIN start:
+    a suspension owns that onset when it fires (the first strike with a carried pitch), but a suspension span's first
+    window has no carried pitch, falls through, and owes the root like any held support.
+
+    The window's two tails (`prev_runner` / `prev_second`) seed the D013 detector, so the PLAIN-support path cannot
+    plane into a parallel across the bar line -- where every live parallel_perfect of finding 0177 sits. The
+    suspension path needs no seeding: it RE-STRIKES the carried pitch, so the support does not move at the boundary
+    and D013 (which requires both voices to move) cannot fire there.
+
+    The suspension keeps ONE window step (figure_memory.md S6), (window, state) -> (notes, state): its lean makes its
+    onsets pitch-dependent (S4.2), so it is no per-onset walk. A held voice, it carries no peer's rhythm
+    (`SpunWindow.peer` None, asserted per family, S6)."""
+    assert window.peer is None, (
+        f"window {window.key}: the suspension support was handed the moving peer's rhythm ({window.peer}) -- only the "
+        f"dialogue binds one (spun_dialogue.peer_window), so this window was built for another family")
+    onsets: list[Fraction] = window_strikes(window)
+    pos_midi: PosMidi = window.seat.pos_midi
+    fig_objs, seed = veto_lines(window=window, seeded=True)
     notes: list[RawNote] = []
-    prev: "int | None" = prev_pos
-    clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
-    fig_objs: list[Note] = list(prev_fig) + [
-        Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
-    # The mandatory quality tones (a dim/aug 5th or 7th) the FIGURE did not sound this bar: the held
+    prev: "int | None" = state.prev_pos
+    # The mandatory quality tones (a dim/aug 5th or 7th) the FIGURE did not sound this window: the held
     # support completes a diminished/altered chord the two moving voices left stated only in root +
     # third (#0329 sub-case 3). Shrinks as the support states them, so a tone is grabbed once.
-    want: set[int] = set(quality_pcs) - {m % 12 for _o, _d, m, _g in fig_notes}  # lawcheck: L028 midi -> pitch class
-    for j, onset in enumerate(strong_onsets):
-        end: Fraction = strong_onsets[j + 1] if j + 1 < len(strong_onsets) else bar_end
-        fig_midi: int = _fig_sounding(fig_notes=fig_notes, onset=onset)
-        suspended: "tuple[list[RawNote], int] | None" = (
-            _suspension(
-                onset=onset, end=end, prev=prev, fig_midi=fig_midi, base_pos=sup_base_pos,
-                fig_is_upper=fig_is_upper, clear_midi=clear_midi, inst_low=inst_low,
-                inst_high=inst_high, pos_midi=pos_midi)
-            if (j == 0 and prev is not None) else None)
-        if suspended is not None and _resolution_planes_a_parallel(
-                suspended=suspended, fig_notes=fig_notes):
-            # The resolution MOVES the support down a step (the lean only re-strikes a held pitch);
-            # if the figure descends WITH it into a perfect, the resolution planes a parallel the
-            # plain-support path would have vetoed. Decline to that parallel-checked path (C/17 b18:
-            # bass A2->G2 under soprano A5->G5). Routed through the ONE D013 detector (L017).
-            suspended = None
+    want: set[int] = set(window.chord.quality_pcs) - {m % 12 for _o, _d, m, _g in window.runner_notes}  # lawcheck: L028 midi -> pitch class
+    for j in range(len(onsets)):
+        here: SpunOnset = sustained_onset(window, j, onsets)
+        suspended = _leaned(onset=here, prev=prev) if (j == 0 and prev is not None) else None
         if suspended is not None:
             notes.extend(suspended[0])
             prev = suspended[1]
             continue
-        ranked: list[int] = _ranked_support_positions(
-            fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
-            fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
-            inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
-            want=frozenset(want),
-            # Honour the planned RootPin on a PLAIN window start (spun_support): a suspension owns
-            # that onset when it fires (j==0 with a carried pitch, handled above), but a
-            # suspension-span's first bar has no carried pitch, falls through here, and owes the
-            # root like any held support. Which windows and which voice is the planner's (#0381).
-            state_root=owes_root(pin=root_pin, onset_index=j))
         pos: int = _first_parallel_free(
-            ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
-            fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
-        notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+            ranked=_ranked_support_positions(onset=here, prev_pos=prev, want=frozenset(want)), onset=here.onset,
+            dur=here.end - here.onset, prev_notes=notes, fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=seed)
+        notes.append((here.onset, here.end - here.onset, pos_midi(pos), (pos % DIATONIC_DEGREE_COUNT) + 1))
         want.discard(pos_midi(pos) % 12)   # a quality tone now stated -- do not chase it again
         prev = pos
-    assert prev is not None, "a spun-suspension bar has no strong beat to support"
-    return notes, prev
-
-
-def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
-    """The spun_suspension second voice: the held support that leans into a downbeat suspension.
-    The suspension path re-strikes the carried pitch and resolves it one diatonic step. It strikes
-    each strong beat of the request's chord window and the window's own start (`window_strikes`)."""
-    return spin_bar_suspension(
-        fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        strong_onsets=window_strikes(req),
-        bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
-        prev_pos=req.prev_pos, pos_midi=req.pos_midi, root_pin=req.root_pin,
-        raised_pcs=req.raised_pcs, prev_fig=req.prev_fig, prev_sup=req.prev_sup,
-        quality_pcs=req.quality_pcs)
-
-
-def _render_spun_suspension_span(
-    *,
-    spec: FigurationSpec,
-    scoring: Scoring,
-    bar_length: Fraction,
-    metre: tuple[int, int],
-    harmonic_grid: HarmonicGrid,
-    seed_pos: int | None,
-    carry: SeamCarry,
-    tracer: Tracer = NULL_TRACER,
-) -> SpunSpanRender:
-    """Render one suspension span: the cell-tiled lead over a support that leans into 4-3/7-6 aches."""
-    return render_spun_span(
-        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-        second_voice=_suspension_support, seed_pos=seed_pos, label="SpunSuspension", tracer=tracer,
-        carry=carry)
+    assert prev is not None, "a spun-suspension window has no strong beat to support"
+    return notes, HeldState(prev_pos=prev)

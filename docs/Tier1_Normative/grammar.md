@@ -402,9 +402,19 @@ texture_preset  ::= schema: "texture_preset"
                     owners: owners_block                  # who leads, by selector (K2)
                     pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
                     figure_entry: "rotation" | "voice_led"   # how the running figure enters each bar
-                                                          # (praeludium_figure_entry.md)
+                                                          # (praeludium_figure_entry.md; fill 1 reads it)
+                    handoffs: handoffs_block              # the hand-off marks the plan may stamp (figure_memory.md
+                                                          # S5; parsed by planner.texture_preset_handoffs)
                     seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
                                                           # checked) with the preset (K4)
+                    provenance: STRING                    # non-empty
+
+handoffs_block  ::= palette: [MARK+]                      # distinct
+                    marks: marks_block
+MARK            ::= "echo" | "entry" | "yield"            # entry, yield: refused on a spun preset (no
+                                                          # producer yet); echo: under "report" only
+marks_block     ::= mode: "report" | "hard"               # "report" at N=2
+                    formations: [STRING+]                 # distinct formation names the policy covers
                     provenance: STRING                    # non-empty
 
 owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure law alternates them

@@ -11,7 +11,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import HarmonicSlot
-from realizer.spun_cell import RawNote
+from common.domain_line_plan import RawNote
 from realizer.spun_weave import _envelope_class, weave_quality_tones
 from register.skeleton import key_pos_midi
 

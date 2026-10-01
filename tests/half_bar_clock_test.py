@@ -40,14 +40,15 @@ from planner.harmonic_planner_clock import apply_half_bar_clock, proto_root_pc, 
 from planner.harmonic_planner_proto import Proto
 from realizer.spun_cell import spin_bar_figure
 from realizer.spun_dialogue import _window_onsets
-from realizer.spun_peer import _ranked_peer_positions, peer_onsets_in_bar
+from realizer.spun_peer import peer_onsets_in_bar
 from realizer.spun_refit import _strand_shift, cell_strands, refit_tail, spanning_statement
-from realizer.spun_request import SecondVoiceRequest, window_strikes
+from realizer.spun_request import PeerWindow, SpunWindow, window_strikes
 from realizer.spun_rosalia import spin_bar_descend
 from theory.cell_attack import attacks_at as _attacks_at
 from register.skeleton import key_pos_midi
 from theory.grid_harmony import triad_pcs
 from theory.metre import has_half_bar
+from tests.spun_window_fixture import a_spun_window, rank_peer
 
 _S: Fraction = Fraction(1, 16)
 # BWV 855's two-half 16th cell and BWV 846's half-bar cell, from the promoted prelude pool.
@@ -353,13 +354,9 @@ def check_a_tied_strand_moves_inward_and_never_out_of_the_compass() -> None:
 # --- the second voices -----------------------------------------------------------------------------
 
 def _request(*, window: tuple[Fraction, Fraction], bar: tuple[Fraction, Fraction],
-             metre: tuple[int, int], fig: list) -> SecondVoiceRequest:
-    return SecondVoiceRequest(
-        fig_notes=fig, base_pos=24, fig_is_upper=True, bar_start=window[0], bar_end=window[1],
-        bar_span=bar, window_index=0 if window[0] == bar[0] else 1, metre=metre, inst_low=29, inst_high=89,
-        prev_pos=None,
-        pos_midi=key_pos_midi("C"), raised_pcs=frozenset(), quality_pcs=frozenset(),
-        chord_pcs=frozenset(), root_pin=None, prev_fig=(), prev_sup=())
+             metre: tuple[int, int], fig: list, peer: PeerWindow | None = None) -> SpunWindow:
+    return a_spun_window(runner_notes=fig, bounds=window, bar_span=bar, metre=metre, peer=peer,
+                         key=(1, 0 if window[0] == bar[0] else 1))
 
 
 def check_a_held_support_strikes_a_window_start_even_on_a_weak_beat() -> None:
@@ -375,15 +372,16 @@ def check_the_peer_attacks_a_window_start_and_reads_nothing_outside_it() -> None
     rates = tuple([0.5] * 16)
     pattern = tuple(range(16))
     fig = [(k * _S, _S, 60 + k, 1) for k in range(16)]
+    drawn = PeerWindow(pattern=pattern, rates=rates, approach=None)
     whole = _request(window=(Fraction(0), Fraction(1)), bar=(Fraction(0), Fraction(1)),
-                     metre=(4, 4), fig=fig)
-    assert _window_onsets(req=whole, pattern=pattern, rates=rates) == peer_onsets_in_bar(
+                     metre=(4, 4), fig=fig, peer=drawn)
+    assert _window_onsets(whole) == peer_onsets_in_bar(
         bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4), fig_notes=fig,
         pattern=pattern, rates=rates)
     tail = [n for n in fig if n[0] >= Fraction(1, 2)]
     half = _request(window=(Fraction(1, 2), Fraction(1)), bar=(Fraction(0), Fraction(1)),
-                    metre=(4, 4), fig=tail)
-    onsets = _window_onsets(req=half, pattern=pattern, rates=rates)
+                    metre=(4, 4), fig=tail, peer=drawn)
+    onsets = _window_onsets(half)
     assert onsets[0] == Fraction(1, 2) and all(Fraction(1, 2) <= o < 1 for o in onsets)
 
 
@@ -394,7 +392,7 @@ _ANY_WINDOW: tuple[int, int] = (0, 127)
 
 def _ranked(*, prev_pos: int, fig_midi: int, change_pcs: frozenset[int], states_root: bool) -> list[int]:
     # C major; the peer is the bass (the figure above it), seated on G2 (position 18).
-    return _ranked_peer_positions(
+    return rank_peer(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=18, fig_is_upper=True, prev_pos=prev_pos,
         fig_dir=0, is_strong=True, states_root=states_root, inst_low=29, inst_high=89,
         pos_midi=key_pos_midi("C"), window=_ANY_WINDOW, change_pcs=change_pcs)

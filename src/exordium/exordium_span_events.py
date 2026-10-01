@@ -15,7 +15,7 @@ from common.note_event import NoteEvent as _Event
 from theory.harmony import degrees_to_midi_with_octave
 from midi.subject_writer import VOICE_VELOCITIES
 
-RawNote = tuple[Fraction, Fraction, int, int]
+from common.domain_line_plan import RawNote as RawNote
 
 
 def event_notes(

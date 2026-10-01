@@ -1,8 +1,8 @@
 """The draw-time gate that predicts a spun span's seat without throwing (#0163).
 
 Split out of spun_gesture (M008). Seating is one responsibility with two faces that must never
-drift apart (A007): ``register.support_seat.pair_seats`` is the THROWING seat the renderer takes
-each chord window (moved there at prelude_voices.md S10, S1.0 C10, so the planner reads the same
+drift apart (A007): ``register.support_seat.figure_seat`` is the THROWING seat fill 1 takes
+each runner window (moved there at prelude_voices.md S10, S1.0 C10, so the planner reads the same
 rule), and ``cell_seats_spans`` is the NON-throwing prediction the planner's draw asks first --
 so a cell whose reach cannot fit the figure voice's compass in some key/degree is rejected at the
 DRAW (L021) rather than aborting at render. They share one budget function (``fig_seat_window``),
@@ -29,7 +29,7 @@ def cell_seats_spans(
     bar_length: Fraction,
 ) -> bool:
     """True iff *cell*'s figure seat is born in compass for EVERY chord window of every bar of
-    every spun span -- the exact, NON-throwing prediction of the render seat (``pair_seats`` ->
+    every spun span -- the exact, NON-throwing prediction of the figure seat (``figure_seat`` ->
     ``voice_base_pos``), over the real grid and scoring, the figure on each span's lead part (its owner part,
     the runner the texture plan will seat; the parts core's K5). The draw-time gate (#0163): the
     device_schedule model picks the top-ranked kopfmotiv whose cell passes this, so a cell whose

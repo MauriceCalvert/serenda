@@ -68,11 +68,13 @@ and removed before the stage's commit. A witness firing on any keyboard formatio
    Then Chaz. The operator hears renders only for what Bob cannot read (timbre, pan, same-family following), as
    an asynchronous veto. E011's 2% screen binds no ruled or listener-named move (design §10.2, §10.6). **The M1
    exception (ruling item 3, 2026-09-28):** after Bob and Chaz, the operator RE-AUDITIONS figure memory's moved N2
-   pieces and 006 himself (B alone, the WIP condition), an asynchronous veto; so do M1h and M1p.
+   pieces and 006 himself (B alone, the WIP condition), an asynchronous veto; so do M1h, M1w, M1c and M1p.
 7. **Log** (`.venv\Scripts\python.exe workflow\tools\log.py "title"`, body on stdin).
 8. **Commit, then ff master per `git_sop.md`.** Since 2026-09-30 the operator delegates this for every remaining
    stage of the lane ("Build, commit and ff each stage"; /goal "unlimited permissions, including to commit, merge,
-   ff, prune"); he still runs Q1 himself (§1.2), and rulings only he can make still stop the stage.
+   ff, prune"); he still runs Q1 himself (§1.2), and rulings only he can make still stop the stage. *(Under his
+   /goal of 2026-10-01 -- "continue unattended as far as possible ... if you need musical opinion, ask Bob. Make
+   sensible decisions yourself." -- the session runs Q1 itself while the delegation holds: design §10.6 item 199.)*
 
 ### 1.5 Doc drift
 
@@ -548,7 +550,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   identical, 007's 3 refusal logs differing only by the checkout path, as predicted; the published `.note`s
   identical. **K12c is complete.**
 
-### M1 Figure memory (ruled note-move; designed in `figure_memory.md`, critiqued twice)
+### M1 Figure memory (ruled note-move; designed in `figure_memory.md`, critiqued twice; landed as M1-S, without the carry, item 197)
 - **Design:** `docs/Tier3_Design/figure_memory.md` (FM), decisions design S10.6 items 169-196, FM Appendix A. The
   design commit carries FM, this card, the design's M1/M1h/M1p rows and items, and two drift fixes that describe
   today's behaviour (`vocabulary.md`'s snap and weave exceptions; `planner_authority_rejected.md`'s pedal
@@ -571,11 +573,42 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   read (the command in FM S8.2); the diff and `published`; the plan mirror (its new `lines` line) and the chromatic
   probe; targeted tests; lawcheck with M008 on the M1.2 tree; `validate.py`; E010; Bob, 13 pieces and 28 reads
   (FM S8.5); Chaz by the layers; his re-audition (§1.4 step 6); log; commit; ff.
+- **M1.1 and M1.2 as built** (`output/nvoice_parts/STATUS.md`; FM status line, S3.5 module map, S6 "As built", S7.6
+  "As built"): M1.1 ran in three waves behind a layer switch (`common/m1_switch.py`, scaffolding). Wave A
+  (`wf_cfac6fed-b3a`) built the types, the door, the presets and the kernel, and factored the families IN PLACE
+  over their per-onset functions, byte-inert (112 of 112), instead of keeping the old loops beside them. Wave B
+  (`wf_8af66a21-6aa`) built both fills, echo, the trace and the mirror: (a0) reproduced every spun `.note`.
+  Wave C (`wf_6c94e6ab-16b`) built the reporter and walked the layers to (c). Decided on its measurements: A.0 R31
+  and R32 (the carry's, M1c's now) and R33/R33b (L judges the sounding surface; departures spelling-neutral). M1.2's
+  first tree (attempt 1) deleted the switch with layer (c)'s features always on; Bob REFUSED its carried statement
+  (FM S12.1), and his answer "Land without the carry" (design item 197) made the commit **M1-S**.
+- **M1-S, the commit** (FM header, S0, S6 "As built", S8; `output/nvoice_parts/m1/m1s/spec.md`): every feature of
+  layer (c) but the carry -- exactly the reporter's side layer a3l. Fill 1 plans TODAY's figure (the rotation, or
+  the voice-led entry planned inside fill 1 by `planner/spun_runner_entry.py` over `planner/figure_entry_plan.py`),
+  its notes built by `realizer/spun_bar.py` (restored whole) through `planner/spun_runner_geometry.py`; the preset
+  key `figure_entry` stands, `handoffs` is parsed by `planner/texture_preset_handoffs.py`. LINE, CHORALE and their
+  solver, the keys `figure_carry` / `opening_members` and `RunnerPlan.carry` are deleted from the tree and kept in
+  `refs/snapshots/m1-carry-attempt1` (`7ce224cc`). Proof: the 57 spun composes byte-identical (`.note`, `.mid`) to
+  a3l (`m1/m1_1/r33b_a3l`), `.trace` identical after the deleted `LINE` word; the non-spun composes identical to the
+  base. Moves 8 of 55 spun `.note` against the base: D_7 (A1's planned seat), F_1007, Bb_1010, F_1014, F_1015,
+  Eb_1016, C_1018, Bb_1021 (L's cures). Gate (FM S8.7, as run): E010 on every moved piece; Bob on the 8 beside their
+  BEFORE, blind, same prompt (16 reads); Chaz; targeted tests; lawcheck with M008 measured directly; `validate.py`;
+  rebase onto master; Q1 run by the session under his /goal delegation (item 199); the diff; log; commit; ff.
+- **The lane after M1** (item 197): M1h -> M2 -> M1w -> M1c -> M1p, then M3.
 - **M1h -- the held support's quality want** (item 188), its own stage right after M1: its prediction is made at its
   start from the plan mirror; its own Q1 read (BEFORE = M1's AFTER); Bob beside M1's pieces; commit.
-- **M1p -- the one-statement preludes read as a shape** (item 191, his D1), its own stage after M1h: designed at its
-  start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's `perfect_fifth` are asked
-  there); gated like M1.
+- **M2** follows M1h (item 198: "Forbid (09-28 stands)"); its card is below.
+- **M1w -- the second voice's weak-beat choices** (item 197, his option (a); beyond item 190), its own stage after
+  M2: DESIGN-FIRST -- designed and critiqued at its start from Bob's refusal of attempt 1 and FM S12's analysis (L's
+  weak row, A.0 R37); fill 2 only, the runner untouched; its own Q1 read (BEFORE = M2's AFTER); Bob beside the
+  BEFORE; commit.
+- **M1c -- figure memory, the carried statement** (item 197), its own stage after M1w: LINE / CHORALE on top of M1w's
+  second voice, re-designed at its start from FM S3.1-S3.3 (its design record), S12's analysis and the preserved
+  attempt `refs/snapshots/m1-carry-attempt1` (`7ce224cc`); critiqued before build; the reporter's carry layers
+  re-run on M1w's AFTER; gated like M1 (FM S8), with his re-audition (ruling item 3).
+- **M1p -- the one-statement preludes read as a shape** (item 191, his D1), its own stage after M1c, whose CHORALE it
+  needs: designed at its start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's
+  `perfect_fifth` are asked there); gated like M1.
 
 ### M2 · M3 · A3b · M4 (the ruled note-moves)
 - Each is designed at its start where the design says so (E001), with its own prediction and its dark reporter

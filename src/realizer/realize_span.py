@@ -14,7 +14,7 @@ import logging
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Scoring
 from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi
 from common.domain_span_texture import SpanTexture
@@ -28,22 +28,23 @@ from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_draw import HOLDER_DRONE, HOLDER_WALK
 from realizer.realize_companion_table import companion_of
-from realizer.companion_state import EMPTY_COMPANION_STATE, NONE, CompanionSeed, CompanionState
 from realizer.realize_roles import LineRoles
 
 # Each holder class's declared intensity (the closed set in realize_companion_ctx): the walk TILES
 # its window with a moving chord tone, the drone re-strikes a fixed pitch. These are the classes a plan
 # can name (`planned_holders`); `root_kick` and `tacet` lost their one producer, the pin, at S1.0 C6.
 _COMPANION_INTENSITY: dict[str, str] = {HOLDER_WALK: "moving", HOLDER_DRONE: "drone"}
-from realizer.realize_context import Locus, RawNote, RealizeCtx, RealizeRoles
+from common.domain_line_plan import RawNote
+from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
 from realizer.realize_pack import pack_runs
 from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan, SpanRecipe, span_locus
 from realizer.realize_recipe import MinedFigureRecipe
 from realizer.realize_spun_delegate import spun_span_notes
+from realizer.spun_request import SpunEmit
 from realizer.realize_table import realize_figure
-from realizer.seam_carry import SeamCarry, seam_faults, spun_prior
+from realizer.seam_carry import SeamCarry, seam_faults
 
 _LOG = logging.getLogger(__name__)
 
@@ -175,35 +176,20 @@ def _companion_ctx(
 
 def realize_span(
     *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
-    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SeamCarry, seed: CompanionSeed,
-    tracer: Tracer = NULL_TRACER,
-) -> tuple[list[Note], CompanionState]:
-    """Realize one VM span; return its spelled Notes + the companion state it hands the next span. *carry* is
-    REQUIRED (L031): the previous span's close (`realizer.seam_carry.span_close`, which the span-render loop builds
-    from the notes that span rendered) or `empty_carry` at the piece's start -- a spun span reads it through
-    `spun_prior`, a pedal span logs its seam against it. *seed* is REQUIRED (L031): the principal's companion seed,
-    which the span-render loop computed (`realizer.companion_state.companion_seed`, prelude_voices.md S10 S1.5a) --
-    `NO_SEED` where nothing threads."""
-    # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the
-    # VM owns the DISPATCH rather than the note-making: the ear-tuned spun engine renders it
-    # unchanged. Re-deriving that surface would risk the one thing the operator has approved
-    # by ear, and D2 rules it moves intact.
-    #
-    # It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit tail -- which
-    # is what "whole-span" means here and why it sits before the bar loop. It reads only a spun close
-    # (`spun_prior`): a pedal close hands a spun span nothing (S10 S1.1b).
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SeamCarry, tracer: Tracer = NULL_TRACER,
+) -> SpunEmit:
+    """Realize one VM span; return its emit -- the spelled Notes and the S7.5 trace lines a spun span's line plan
+    writes (`realizer.spun_plan_trace`; a pedal span writes none). *carry* is REQUIRED (L031): the previous span's
+    close (`realizer.seam_carry.span_close`, which the span-render loop builds from the notes that span rendered) or
+    `empty_carry` at the piece's start. Only a PEDAL span reads it, to LOG its seam (`seam_faults`); a spun span
+    emits its line plan and reads no carry (figure_memory.md S6)."""
+    # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the VM owns the DISPATCH
+    # rather than the note-making: the spun span is emitted from the line plan its fills wrote at plan time
+    # (realizer.realize_spun_delegate). It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit
+    # tail -- which is what "whole-span" means here and why it sits before the bar loop.
     figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
     if figure_bars and figure_bars[0] == STATE_SUBJECT:
-        return spun_span_notes(
-            spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=harmonic_grid, carry=spun_prior(carry=carry), seed=seed, tracer=tracer,
-        )
-    # A PEDAL span neither takes a companion seed nor leaves a companion close: the thread runs spun span to spun
-    # span only (prelude_voices.md S10 S1.5a) -- `companion_seed` declines a span with no spun cell, and the span
-    # after this one starts unseeded. Whether a spun principal after it is ever seeded is the operator's question.
-    assert seed.decision == NONE, (
-        f"the pedal span at bar {spec.start_bar} was handed a companion seed ({seed.decision!r}): the companion "
-        f"thread runs spun span to spun span only (S1.5a) -- companion_seed declines a span with no spun cell")
+        return spun_span_notes(spec=spec, scoring=scoring, metre=metre, harmonic_grid=harmonic_grid, tracer=tracer)
     sc = _build_span_ctx(
         spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid,
@@ -240,4 +226,4 @@ def realize_span(
         f"{spec.from_key}: F.arpeggio (v{sc.texture.runner}) over held pedal degree "
         f"{spec.pedal_degree} (v{sc.texture.principal})"
     )
-    return notes, EMPTY_COMPANION_STATE
+    return SpunEmit(notes=tuple(notes), lines=())

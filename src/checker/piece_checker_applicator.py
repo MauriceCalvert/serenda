@@ -23,7 +23,7 @@ def _all_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
     ]
 
 
-def _verticals_for_pair(
+def verticals_for_pair(
     va: int,
     vb: int,
     a_notes: list[Note],
@@ -71,7 +71,7 @@ def for_simultaneous_pairs(
     voices: list[int] = sorted(by_voice.keys())
     faults: list[PieceFault] = []
     for va, vb in pair_selector(voices):
-        verticals: list[VerticalPair] = _verticals_for_pair(
+        verticals: list[VerticalPair] = verticals_for_pair(
             va=va, vb=vb, a_notes=by_voice[va], b_notes=by_voice[vb],
         )
         faults.extend(rule(verticals))

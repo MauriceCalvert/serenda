@@ -39,6 +39,18 @@ pre_cadence_gather: held_foundation
 # How the running figure enters each bar: on its rotation's member at the register trajectory's octave
 # (praeludium_figure_entry.md; the texture every genre ran before 2026-09-29).
 figure_entry: rotation
+# The hand-off marks this preset's plan may stamp (figure_memory.md S5): `echo`, marked by cell identity and
+# REPORTED, never forced; `entry` and `yield` wait for their producers. At N=2 the policy is `report` over the
+# preset's own formations.
+handoffs:
+  palette: [echo]
+  marks:
+    mode: report
+    formations: [keyboard_2, duo_2, one_player_2]
+    provenance: >-
+      N=2 hand-off marks are report (nvoice_parts.md S4.3): the approved preludes are not re-planned for a mark.
+      echo is stamped from the plan by cell identity and reported beside the census's semitone echo
+      (figure_memory.md S5, A.0 R27).
 # WHERE each part's chord root is seated (nvoice_parts.md S3.3; the parts core's K4): the root-anchor seat targets,
 # by owner selector, and the principal lift -- named here, stated once in data/seat_targets/.
 seat_targets: ear_approved_2v

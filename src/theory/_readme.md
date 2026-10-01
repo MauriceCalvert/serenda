@@ -9,7 +9,7 @@ decisions are made here, only computations.
 - `harmony.py` — the facade: interval, consonance and diatonic-degree helpers.
 - `harmony_degrees.py` — degree arithmetic and pitch levels.
 - `harmony_intervals.py` — invertible-counterpoint consonance.
-- `harmony_scale.py` — key parsing and diatonic position → MIDI, and its exact inverse `diatonic_pos_of_midi` (None for a chromatic pitch, never the nearest degree; read by the solo line's `to_pos` and, through `register.skeleton.key_midi_pos`, the N-voice companion thread, prelude_voices.md §10 S1.5a).
+- `harmony_scale.py` — key parsing and diatonic position → MIDI, and its exact inverse `diatonic_pos_of_midi` (None for a chromatic pitch, never the nearest degree; read by the solo line's `to_pos`; stated at prelude_voices.md §10 S1.5a R0 for the N-voice companion thread, whose reader `register.skeleton.key_midi_pos` was deleted with the thread at the parts core's M1).
 - `root_motion.py` — the class of a move from one chord root to the next (falling fifth, rising step,
   ...; a key's own diminished fifth reads as a fifth): ONE definition, shared by the cello-prelude
   mines and the solo line's walk.
@@ -104,9 +104,8 @@ decisions are made here, only computations.
 - `sg_constants.py`, `sg_constants_tables.py` — the subject generator's constants and static
   reference tables.
 - `relaxation.py` — the relaxation hierarchy, held as data.
-- `subject_yaml.py` — save and load a generated subject pair as `.subject.yaml`.
 
 ## Outputs
 
-None — a pure library. `subject_yaml.py` is the one exception, reading and writing
-`.subject.yaml` files.
+None — a pure library. (`subject_yaml.py`, which read and wrote `.subject.yaml` files, was deleted at
+`85636c91a`.)

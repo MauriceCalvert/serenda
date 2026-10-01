@@ -99,7 +99,10 @@ from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE,
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
-from planner.texture_preset_load import assert_tenure_law
+from planner.texture_preset_load import assert_tenure_law, load_texture_preset
+from planner.echo_stamp import stamp_echo
+from planner.spun_runner_plan import plan_spun_runners
+from theory.metre import bar_length
 from common.domain_formation import Formation
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 from planner.device_schedule_owner import even_split
@@ -292,10 +295,6 @@ class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
     tenure_law = TENURE_LAW_EVEN_SPLIT
     device_table = DEVICE_TABLE_PHASE_BANK
-    # Whether the body loop threads the N-voice companion state (realizer.span_render_loop): False in production
-    # until S1.5a's thread is wired (prelude_voices.md S10 S1.5a, commit B deletes it); S1.5a's dark reporter
-    # composes through a subclass that sets it True.
-    thread_companions: bool = False
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the other non-imitative Forms
@@ -383,7 +382,7 @@ class PreludeArchModel(CompositionModel):
         # hands the figure between soprano and bass, so the register HOME moves with it and the
         # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
         seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
-        spans = stamp_figure_register(
+        spans, bar_seats = stamp_figure_register(
             figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars, seat_targets=seats,
         )
@@ -397,6 +396,12 @@ class PreludeArchModel(CompositionModel):
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
+        # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
+        # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
+        spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
+                                  seats=bar_seats)
+        owners = stamp_echo(owners=owners, figurations=spans, bar_length=bar_length(metre=brief.metre),
+                            palette=load_texture_preset(name=brief.texture).handoffs.palette)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
@@ -416,6 +421,6 @@ class PreludeArchModel(CompositionModel):
         the plan stamped."""
         notes, _counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
-            bar_length=bar_length, metre=brief.metre, tracer=tracer, thread_companions=self.thread_companions,
+            bar_length=bar_length, metre=brief.metre, tracer=tracer,
         )
         return notes

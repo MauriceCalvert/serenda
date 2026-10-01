@@ -1,11 +1,37 @@
-# Figure memory -- the parts core's M1 (design, 2026-09-30; folded 2026-10-01)
+# Figure memory -- the parts core's M1 (design, 2026-09-30; folded 2026-10-01; landed as M1-S, without the carry, 2026-10-01)
 
-**Status: DESIGN, critiqued TWICE and folded twice (lane practice).** Round 1: panel `wf_a56a8b32-3f9` (2026-09-30:
+**Status: M1 LANDED AS M1-S (2026-10-01), WITHOUT THE CARRY.** Bob refused attempt 1's carried statement (S12.1).
+Asked the fork, he answered the same day "Land without the carry (Recommended)" (S10, `nvoice_parts.md` S10.6 item
+197).
+- **What landed** (the M1-S commit; `output/nvoice_parts/m1/m1s/spec.md`): the line plan object and its door (S3.5);
+  fill 1, the RUNNER, planning TODAY's figure -- the rotation on the 2026-08-05 member, or on a `figure_entry:
+  voice_led` preset (the praeludium) the ear-approved entry programme, now planned INSIDE fill 1
+  (`planner/spun_runner_entry.py` over `planner/figure_entry_plan.py`) and recorded on the window's `RunnerPlan`,
+  its notes built by today's figure builder `realizer/spun_bar.py`; the planned seat and its one accessor (S3.4);
+  fill 2, G with its three declared changes and L with the class cure on the sounding surface (S4; A.0 R33, R33b);
+  the render EMITTING the plan, the plan trace, the echo marks, the plan mirror and the reporter (S5-S7); the
+  deletions of today's render path, the companion thread and S1.5a/S1.5b (S6). It is exactly the reporter's side
+  layer a3l (S7.3's (a''), (a'3) plus L): every feature of layer (c) but `runner_carries`.
+- **What did NOT land: the carried statement.** S3.1-S3.3 and S3.6, LINE and CHORALE, the preset keys `figure_carry`
+  and `opening_members`, `RunnerPlan.carry`, A.0 R2 and R13-R19 where they bind the carry, R31 and R32. They stay below as
+  the DESIGN RECORD of stage **M1c** (figure memory on top of M1w's second voice; `nvoice_parts.md` S10.2), whose
+  code is preserved as `refs/snapshots/m1-carry-attempt1` (`7ce224cc`). Attempt 2 (S12) is CLOSED, not built: his
+  answer superseded its premise (repair the carry), and its analysis is M1c's input.
+- **The record of the build.** M1.0 is on master (`a5e871daa`, `24de3ac8b`). M1.1 built the planners and the dark
+  reporter in the worktree behind a layer switch and walked the attribution chain (S7.3) to layer (c), with A.0
+  R31-R33 decided on its measurements (`output/nvoice_parts/m1/m1_1/`; the final (c) is `r33b.md`). M1.2's first tree
+  (attempt 1) shipped (c) and Bob refused it; M1-S is (c) without the carry, composed byte-identical to a3l (S8 "As
+  run"). Where the build departed from the text, the text below is the build's (the module map, S3.5; the
+  factoring, S6 "As built"; the reporter, S7.6; the gate, S8.7). A section that describes the carry states,
+  at its head, that it is M1c's design and not the running code.
+
+The design history: critiqued TWICE and folded twice (lane practice). Round 1: panel `wf_a56a8b32-3f9` (2026-09-30:
 3 fatal, 19 major), folded by writers `wf_1ded676c-b82`. Round 2: critics `wf_3a85dd32-0d7` (2026-10-01: 1 fatal,
 about 35 major), folded by writers `wf_6e91ee3e-e1c` under the coordinator's binding decisions (Appendix A.0 R1-R30).
-Owner: the N-voice parts lane (`nvoice_parts.md` S10.2, rows M1, M1h and M1p; decisions S10.6 items 169-196; build
-card `nvoice_parts_build.md` `### M1`). Evidence: `output/nvoice_parts/m1/` (`understand/`, `panel/`, `fold/`,
-`critique2/`, `fold2/` and their probes; gitignored). M1.0 commits every Bach number the prediction reads (S2.1).
+Owner: the N-voice parts lane (`nvoice_parts.md` S10.2, rows M1, M1h, M1w, M1c and M1p; decisions S10.6 items 169-199;
+build card `nvoice_parts_build.md` `### M1`). Evidence: `output/nvoice_parts/m1/` (`understand/`, `panel/`, `fold/`,
+`critique2/`, `fold2/`, `m1_1/`, `m1s/` and their probes; gitignored). M1.0 commits every Bach number the prediction
+reads (S2.1).
 
 ## 0 · Verdict
 
@@ -16,42 +42,52 @@ card `nvoice_parts_build.md` `### M1`). Evidence: `output/nvoice_parts/m1/` (`un
      walk's within-span `low_seat` (`realize_span.py:216, 224-225`) is kept, outside M1, by ruling item 2.
    - Nothing renders twice to judge a choice. Each plan evaluates its candidates with the pure geometry the render
      used to run, and that geometry now runs only there (L017).
-2. **The runner carries its statement from bar to bar in one of two ways, by texture** (his ruling 2026-09-30,
-   item 169), as far as the figure leaves it a choice (S3.2 "One-statement windows").
-   - **LINE** (the praeludium; the prelude until M1p) GENERALISES the ear-approved praeludium entry programme
-     (`planner/figure_entry_plan.py`) rather than replacing it (A.0 R13). Each window's first statement is chosen
-     among exactly the approved programme's candidates (a member of its row at a leash-admitted octave, built by the
-     render's own builder), by the approved programme's own cost, now over every statement seam of the part, gaps
-     included. Where two or more statements start in one window, the later ones take the kept rung that continues
-     the line. Where one statement fills the window, the plan chooses only the bar's octave (and on the praeludium
-     its approved member). So **M1 carries the line only where the figure leaves a choice**: one statement starts in
-     every statement-bearing window of seven N2 preludes, in 25 of Bb_3's 33 and 36 of 006's 43, where M1 moves at most the
-     octave. The praeludium's approved rows are reproduced bar for bar (layer b0). The cell's intervals stay literal
-     (the 2026-07-13 ruling binds LINE).
-   - **CHORALE** (the arch). The cell is read once as a SHAPE: which notes are strands (chord tones) and which are
-     ornaments (not), with its rhythm and rank order. It is voiced per statement over a planned, voice-led chorale,
-     and a voicing keeps every note's class (A.0 R16). A bar's first statement opens on the 08-05 member; S3.3
-     states per cell and role what freedom that leaves, the octave only where one voicing remains.
-   - **M1p**, right after M1 and M1h (his answer D1, 2026-09-30): the one-statement preludes read as CHORALE and
-     may open on a perfect fifth under #0415's owed conditions. It is designed at its own start (S3.6).
+2. **The runner is planned in TODAY's figure (M1-S).** Fill 1 plans every runner window before any note is
+   rendered, with today's builder (`realizer/spun_bar.py`) and today's choice: the rotation on the 08-05 member, or on
+   the praeludium the ear-approved voice-led entry programme (`planner/figure_entry_plan.py`, ear-approved
+   2026-09-29), now planned inside fill 1 (`planner/spun_runner_entry.py`). Each window records its planned seat,
+   the bar's shift, its opening member and each starting statement's anchor (a develop window: its first;
+   `RunnerPlan`, S3.5). The runner's notes
+   are today's. The cell stays literal (the 2026-07-13 ruling). Every reader of the figure seat reads the planned seat,
+   shift included, through one accessor (S3.4), so the support is seated against the root the figure sounds on.
 3. **The second voice is planned over the span, in layers:** the runner first, then the principal against it (the
    2026-06-23 "sequential layering" shape, S4.1).
    - **G** restates today's greedy line at plan time, with three declared changes in M1, one reporter layer each
      (S4.2; A.0 R20).
    - **L** is an exact Viterbi that departs from G only to cure metric-parallel members, and never adds a fault
-     instance G lacks, so its worst outcome is G (S4.3).
+     instance G lacks, so its worst outcome is G (S4.3). It judges the sounding surface (A.0 R33).
    - This is ratified decision 5 ("priced, tiered under the safety prefix") restated at span scale. It closes both of
      C2 attempt 1's refused mechanisms.
 4. **`echo` enters the spun palettes as a reported mark.** The plan marks each owner turn whose first full statement
    is the same drawn cell as the outgoing turn's last, whatever the role or voicing (A.0 R27). It records the plan and
    cures nothing (S5). Marks stay `report` at N=2.
-5. **The build.**
-   - **M1.0** (its own commit, no `src/` change) measures Bach and commits the numbers (S2.1).
-   - **M1.1** (never committed) builds the planners and the dark reporter. Its fidelity layer reproduces today's
-     surface from the plan note for note, then walks one declared change per layer (S7).
-   - **M1.2** is the ruled move and the stage's one commit: his Q1 read, Bob on 13 pieces beside same-prompt controls
-     (28 reads), his re-audition (S8).
-   - **M1h**, then **M1p**, each follow as its own stage (S8.6).
+5. **The carried statement is M1c's: designed, NOT built** (his answer 2026-10-01; S12 closed). The design of record,
+   kept for M1c (which re-designs it at its start on top of M1w):
+   - *The runner carries its statement from bar to bar in one of two ways, by texture* (his ruling 2026-09-30, item
+     169), as far as the figure leaves it a choice (S3.2 "One-statement windows").
+   - *LINE* (the praeludium; the prelude until M1p) GENERALISES the ear-approved praeludium entry programme rather
+     than replacing it (A.0 R13). Each window's first statement is chosen among exactly the approved programme's
+     candidates (a member of its row at a leash-admitted octave, built by the render's own builder), by the approved
+     programme's own cost, over every statement seam of the part, gaps included. Where two or more statements start
+     in one window, the later ones take the kept rung that continues the line. Where one statement fills the window,
+     the plan chooses only the bar's octave (and on the praeludium its approved member): one statement starts in
+     every statement-bearing window of seven N2 preludes, in 25 of Bb_3's 33 and 36 of 006's 43. The approved rows
+     are reproduced bar for bar (layer b0). The cell's intervals stay literal (07-13 binds LINE).
+   - *CHORALE* (the arch). The cell is read once as a SHAPE (strands and ornaments, with its rhythm and rank order)
+     and voiced per statement over a planned, voice-led chorale; a voicing keeps every note's class (A.0 R16). A bar's
+     first statement opens on the 08-05 member; S3.3 states per cell and role what freedom that leaves.
+   - *M1p* (his answer D1, 2026-09-30): the one-statement preludes read as CHORALE and may open on a perfect fifth
+     under #0415's owed conditions. It follows M1c, whose CHORALE it needs, and is designed at its own start (S3.6).
+6. **The build.**
+   - **M1.0** (its own commit, no `src/` change) measured Bach and committed the numbers (S2.1).
+   - **M1.1** (never committed) built the planners and the dark reporter. Its fidelity layer reproduced today's
+     surface from the plan note for note, then walked one declared change per layer (S7).
+   - **M1-S** is the ruled move and the stage's one commit: every layer of (c) but the carry (a3l). It moves 8 of the
+     55 spun `.note`: D_7 (A1's planned seat) and F_1007, Bb_1010, F_1014, F_1015, Eb_1016, C_1018, Bb_1021 (L's
+     cures). Bob reads those 8 beside their BEFORE (16 reads); the session runs Q1 under his /goal delegation (S8
+     "As run").
+   - The lane after it (`nvoice_parts.md` S10.2): **M1h**, **M2**, **M1w** (the second voice's weak-beat choices,
+     design-first), **M1c** (the carry, on top of M1w), **M1p** (after M1c), each its own stage (S8.6).
 
 ## 1 · What binds it
 
@@ -63,6 +99,8 @@ card `nvoice_parts_build.md` `### M1`). Evidence: `output/nvoice_parts/m1/` (`un
     does not bind.
 - **His 2026-09-30 answers** (S10): the carry by texture (item 169), parallels only (item 190), M1h (item 188), Bob's
   subset (item 184, revised), and D1 "Stage it as M1p" (item 191).
+- **His 2026-10-01 answers** (S10): "Land without the carry" (item 197: M1 lands as M1-S; the carry is M1c's, after
+  M1w), "Forbid (09-28 stands)" for M2 (item 198), and the /goal delegation (item 199).
 - 2026-07-13: the cell's literal contour sounds, and weak notes are never snapped (`spun_cell.py:10-28`). **It binds
   LINE.** CHORALE supersedes it on the arch (item 169) and on the one-statement preludes at M1p (item 191). The
   strong-beat snap on elaborate spans and the quality-tone weave are the standing, ear-approved exceptions to
@@ -292,7 +330,14 @@ archive.)
   context and F2's unconditional mix beside them.
 - F1's pilot and F4's archive reproductions are stops at M1.0 itself.
 - M1p's design stop reads F2. M1h needs none.
+
 ## 3 · The runner's carried statement (M1-C)
+
+**Status (M1-S, 2026-10-01): S3.1-S3.3 and S3.6 are NOT BUILT -- they are the design record of stage M1c** (his
+answer "Land without the carry", S10; the attempt's code is `refs/snapshots/m1-carry-attempt1`, `7ce224cc`). What M1
+built of fill 1 is TODAY's figure planned (S0 item 2; S3.5 "As built (M1-S)"): its statements, tail windows and
+statement anchors are S3.1's facts, recorded with no carry choice among them. S3.4 (who reads the planned seat) and
+S3.5 (the plan object) are BUILT; where they name LINE, CHORALE or a carried anchor, that clause is M1c's.
 
 ### 3.1 · One plan per part, over all its running windows
 
@@ -427,7 +472,9 @@ archive.)
   - It reads each bar's `BarSeat` as carried from `stamp_figure_register`, the one decision. The entry stamp's
     re-run and its equality assert (`device_schedule_entry.py:57-59, 101-104`) are deleted (C5).
   - `stamp_figure_entries`, `planner/figure_entry_plan.py`, `FigureEntry` and `GaitVariant.figure_entries` are
-    SUBSUMED and deleted at M1.2 (item 172). Until then the reporter's layer (a0) runs them.
+    SUBSUMED and deleted at M1.2 (item 172). Until then the reporter's layer (a0) runs them. *(As built at M1-S,
+    without the carry: only `stamp_figure_entries` (with `device_schedule_entry.py`) and `GaitVariant.figure_entries`
+    are deleted; the programme and `FigureEntry` stay, planned inside fill 1, S3.5 "As built (M1-S)".)*
 
 ### 3.2 · LINE mode (the praeludium; the prelude until M1p)
 
@@ -493,6 +540,10 @@ not replace its geometry** (A.0 R13). On the praeludium's approved rows it IS th
   after the part's previous window-first statement did, where the two are JOINED (the same bar or consecutive bars).
   Across a gap there is no fifth rule. On the praeludium this is "a fifth never follows a fifth across a barline"
   verbatim.
+- **no NEW altered-fifth opening** (A.0 R32): a window-first statement on a fifth member that sounds a diminished or
+  augmented fifth over the window's root (`planner_authority.md` S12.6's refusal) is a candidate only where the
+  approved objective's own optimum, (b0), opens that bar on it at that shift: the praeludium's ear-approved openings
+  (C_2 b2, G_8 b26) stay, and the full objective never adds one (the G_4 bar 4 stop at layer b).
   - **The guard** (L030): fill 1 refuses a `fifth` candidate on a window the pin table does not pin at every window
     (`root_pin.py:69-75`, read through a public accessor). On M1's presets only the praeludium's leaping bass meets a
     fifth row. The peer's and the suspension's fifth conditions are M1p's (S3.6).
@@ -648,7 +699,8 @@ M1p's, designed and built there (S3.6); none reaches master inert.
     three close voicings open on the root, the third and the fifth, one each; a ban at every statement would leave
     two voicings for three statements, and the restatement rule would then refuse every vii° bar of Bb_1021, C_1023
     and Eb_1012.
-- among any three consecutive statements of one window, no two share a voicing;
+- no two CONSECUTIVE statements of one window share a voicing (A.0 R31: on the 9/8 arches the extreme filter leaves
+  two later voicings for three statements, so A-B-A is admitted; it is no hard loop, which needs three copies);
 - no hard literal loop in the raw notes of three consecutive statements; the three bars are asserted (S3.1);
 - **the extreme:** the window's planned extreme toward the second voice lies within S3.2's envelope extreme at the
   same seat. It is a FILTER here: the chorale never reaches further toward the second voice than today's rotation
@@ -810,34 +862,39 @@ they live in `common/`.
   - `runner: RunnerPlan | None`: set iff the class is runner.
   - `line: LinePlan | None`: set iff the class is principal.
   - `__post_init__` asserts each of these.
-- `RunnerPlan`, the runner's provenance:
-  - `carry`: LINE or CHORALE, the preset's one `figure_carry` value (S3.1; A.0 R19).
+- `RunnerPlan(seat_midi, shift, opening, statements)`, the runner's provenance (as built at M1-S; the design's
+  `carry` field, LINE or CHORALE, is M1c's and is not built):
   - `seat_midi`: the window's planned root, shift included (S3.4). Every reader of the figure seat reads it.
-  - `shift`: the BAR's whole-octave shift, admitted by the leash on the bar's `BarSeat` (`admitted_shifts`), in
-    either mode (A.0 R2, R14). Every window of one bar holds the same shift; the door asserts it.
-  - `opening: int | None`: the window's first statement's member, a diatonic offset over the root. It is None
-    exactly when `statements == ()`.
-  - `statements: tuple[tuple[int, ...], ...]`: the plan's choice for each statement that STARTS in the window.
-    - LINE: the anchor it opens on, one diatonic position. A window's first statement's anchor is the one the raw
-      builder opens its member on; a later statement's is a kept rung (S3.2; A.0 R13). A develop window records
-      its first statement only; the rosalia marches the rest.
-    - CHORALE: the voicing, K strand positions from low to high.
+  - `shift`: the BAR's whole-octave shift. At M1-S it is the voice-led entry's (admitted by the leash on the bar's
+    `BarSeat`, `admitted_shifts`), and 0 on every rotation window. Every window of one bar holds the same shift; the
+    door asserts it.
+  - `opening: int | None`: the window's first statement's member, a diatonic offset over the root (the rotation's,
+    or the voice-led entry's). It is None exactly when `statements == ()`.
+  - `statements: tuple[int, ...]`: the anchor (one diatonic position) each statement that STARTS in the window
+    opens on, today's kept rungs in rotation order from the opening. A develop window records its first statement
+    only; the rosalia marches the rest.
     - A TAIL window (no statement starts in it) holds `()`. Its notes are the refit of the statement begun earlier
       in the bar, at the bar's shift.
+    - *M1c's design (not built):* under LINE a later statement's anchor is a CHOSEN kept rung (S3.2; A.0 R13); under
+      CHORALE each statement holds a voicing, K strand positions from low to high, so the field becomes
+      `tuple[tuple[int, ...], ...]`.
 - `LinePlan`, the principal's provenance:
   - `family`: whose ranker G is.
   - `solver`: `greedy` (G stands: suspension and shadow) or `planned` (L).
   - `departures: tuple[Departure, ...]`, each `Departure(onset, reference_midi, planned_midi, cures)`, where
     `cures: tuple[MemberRef, ...]`.
   - `residuals: tuple[Residual, ...]`, each `Residual(member: MemberRef, blocked_by: str)`. `blocked_by` names the
-    first protection in S4.3's order that excludes every cure, one of the kernel's closed set of names (asserted).
+    first block that excludes every cure, one of `LINE_BLOCKS` (asserted; built in `common/constants_texture.py`, the cross-module home): `fixed` (no line
+    note may move), `compass`, `spelling` (every cure needs a departure that is not spelling-neutral, A.0 R33), the 13
+    protections of S4.3 in their order, `domain` (outside D_d), and `trade` (a cure passing every test, which would
+    not lower L's objective; asserted never to lower it).
   - `MemberRef(onset, voices, pitches)`: one `metric_parallels` member as plain data. It holds the checker's own
-    address (the onset the fault is reported at, as `PieceFault.onset`, and the voice pair) and its four natural
-    pitches `(a1, b1, a2, b2)`, the arguments of `is_metric_parallel_pair`. The trace spells them (S7.5).
+    address (the onset the fault is reported at, as `PieceFault.onset`, and the voice pair) and its four SOUNDING
+    pitches `(a1, b1, a2, b2)` (A.0 R33), the arguments of `is_metric_parallel_pair`; the trace prints them (S7.5).
   - A departure or residual is charged to the window of its latest onset (S4.3's instance rule).
   - A `greedy` window has neither.
 - `LinePlanDoor = Mapping[int, Mapping[tuple[int, int], PlannedWindow]]`: part -> (bar, w) -> window.
-- **Field counts.** `PlannedWindow` 7, `RunnerPlan` 5, `LinePlan` 4, `Departure` 4, `Residual` 2 and `MemberRef` 3,
+- **Field counts.** `PlannedWindow` 7, `RunnerPlan` 4 (5 with M1c's `carry`), `LinePlan` 4, `Departure` 4, `Residual` 2 and `MemberRef` 3,
   all within M001(d)'s 15.
 
 **Keying: by part, then (bar, w), with the role riding the entry.** This is the `LaneDoor` shape (`domain_lane.py:29`).
@@ -850,7 +907,9 @@ they live in `common/`.
   the key.
 
 **The carrier: a door on `GaitVariant`, `line_plan: LinePlanDoor | None = None`.**
-- It REPLACES `figure_entries` (`domain_plan.py:317`), which is deleted with `FigureEntry` (item 172).
+- It REPLACES `figure_entries` (`domain_plan.py:317`), which is deleted (item 172). *(As built at M1-S:
+  `FigureEntry` itself stays, `common/domain_figure_entry.py`, the voice-led entry's value; fill 1 records it on the
+  bar's runner windows, `RunnerPlan.opening` and `shift`.)*
 - Chosen over the alternatives:
   - **GaitVariant** has 13 fields and keeps 13. `domain_plan.py` is 80/80 and NEW, so M008 binds (measured); the
     swap keeps it at 80 and no split is needed. The render already holds `spec.gait_variant`. The precedent is the
@@ -868,7 +927,8 @@ they live in `common/`.
 - **Placement.**
   - Device schedule: fill 1 replaces `stamp_figure_entries` as the last planning pass of
     `device_schedule_stamps.stamp_spans` (`:71-72`). The echo stamp (S5) follows it, because it reads fill 1's
-    statements. `stamp_spans` then returns the spans and the marked owner schedule.
+    statements. *(As built: the echo stamp runs in the model, after the gather, where it hands its owner schedule
+    to `PlanSpans`; `stamp_spans` keeps its return type.)*
   - Arch: in `prelude_arch.build_spans`, fill 1 runs after `plan_texture` (`:397`), then the echo stamp, then
     `_trace_turns` (`:400`).
   - So fill 1 runs before `stamp_root_pins` (`formal_planner.py:282`) and before `attach_register_plan`
@@ -881,9 +941,19 @@ they live in `common/`.
   - `stamp_figure_register` returns `(spans, seats)`: the `plan_bar_seats` decision it already makes
     (`figure_register_trajectory.py:309`), one `BarSeat` per spun bar. Both models hand `seats` to fill 1.
   - `admitted_shifts(seat)` tests the bar's chosen root against its home (`figure_entry_plan.py:59-65`). It and its
-    shift tuple move beside `REGISTER_LEASH` (`figure_register_trajectory.py:134`).
+    shift tuple move beside `REGISTER_LEASH` (`figure_register_trajectory.py:134`). *(As built: the function
+    moved; the shift tuple stays `common.domain_figure_entry.FIGURE_ENTRY_SHIFTS`, its one home, which the
+    function reads.)*
   - Every window of the bar takes the bar's shift. Each window's seat is its own `figure_seat` plus 12 x that shift.
   - The entry stamp's re-run and its equality assert go with `device_schedule_entry.py` (`:57-59`, `:102-104`).
+- **As built (M1-S): the entry programme is planned INSIDE fill 1.** On a `figure_entry: voice_led` preset,
+  `planner/spun_runner_entry.plan_entries` builds HEAD's rows and candidates (the rows/candidates half of the deleted
+  `device_schedule_entry.py`: every whole runner-above bar, each leash-admitted member and octave built by
+  `realizer.spun_bar.bar_raw_figure`) on the `BarSeat`s fill 1 is handed, and HEAD's programme
+  (`planner.figure_entry_plan.plan_figure_entries`) chooses. Every other window opens on the rotation's member
+  (`realizer.spun_bar.entry_opening`). `planner/spun_runner_geometry.today_notes` builds each window's sounding notes
+  with today's `realizer.spun_bar.bar_fig_notes` at the bar's shift, the B3 refit of a statement begun in an
+  earlier window included.
 - **Completeness assert.**
   - For every spun span and every runner-class seat of its texture: exactly one window per (bar, w) of
     `bar_windows`, and no runner-class window anywhere else.
@@ -954,91 +1024,151 @@ they live in `common/`.
   - the planners, the door, the kernel and the per-onset family functions, in their M1.2 modules.
 
   (a0) compares the new per-onset G with the untouched render, window by window. Nothing on the old path is edited
-  in M1.1.
+  in M1.1. *(As built, wave A factored the families' window loops in place over their per-onset functions,
+  byte-inert, rather than keeping the old loops beside them: S6 "As built".)*
 - **M1.2** lands them wired in one commit, together with the render conversion and every deletion in S6.
 - **M1.0** commits measurement data and docs only.
 
 **The module map.**
 - Counts are lawcheck's own: "now" is master `5234e80e6`, measured by `fold2/probes/plan_module_map.py`. Every module
   is NEW under `gitdate` unless marked, so the 80/30 caps bind.
-- **M008 is measured on the M1.2 commit tree** (A.0 R26): every new or edited module below, directly
+- **M008 is measured on the commit tree** (A.0 R26): every new or edited module below, directly
   (`check_m008._statement_lines`).
   - The M1.1 tree holds both paths, so an edited module may exceed its budget there. New modules are measured as
     they are written.
-  - On the M1.2 tree, any module over 80 or any function over 30 is a stop (S11).
+  - On the commit tree, any module over 80 or any function over 30 is a stop (S11).
 - **The map is complete.** It lists every module this design names as edited, new or deleted: the result of a grep
   of every section for the modules it edits (A.0 R26). "Budget" is a ceiling.
+- **As built (the map below is the M1-S tree's, measured 2026-10-01).** "Before" is master `5234e80e6` as the design
+  measured it (equal at `24de3ac8b`, M1-S's base); "Built" is the M1-S tree, measured directly with
+  `check_m008._statement_lines` (`, marker`: an analysis tool under the `# lawcheck: M008` marker). M008 split the
+  design's modules further: the kernel is TWELVE modules (the design named two) and fill 2 five (two). Fill 1 is
+  three at M1-S (`spun_runner_plan`, `spun_runner_geometry`, `spun_runner_entry`); attempt 1's five held LINE,
+  CHORALE and their solver, deleted for M1-S and kept in `refs/snapshots/m1-carry-attempt1` (`7ce224cc`) for M1c. The
+  design's budgets were ceilings for its own cut; three new modules came in above theirs and every one under the cap:
+  `domain_line_plan` (budget 50), `spun_line_families` (30) and `spun_peer_rank` (40).
+  `realizer/spun_bar.py` is HEAD's, restored whole (attempt 1 deleted it): today's figure builder, its one caller
+  now fill 1.
 
-| Module | Now | After M1 | Change |
+| Module | Before | Built (M1-S) | Change |
 |---|---|---|---|
-| `common/domain_line_plan.py` | -- | budget 50 | NEW: the six types above and `RawNote` |
-| `planner/spun_runner_plan.py` | -- | budget 60 | NEW: fill 1. Its helpers `spun_runner_line.py` and `spun_runner_chorale.py` (budget 80 each) are S3.2's and S3.3's |
-| `planner/spun_line_door.py` | -- | budget 25 | NEW: stamp and completeness (one shift per bar included), shared by both fills |
-| `planner/spun_lines.py` | -- | budget 60 | NEW: fill 2, with #0381's guard |
-| `planner/spun_line_families.py` | -- | budget 30 | NEW: family -> adapter, each handing the kernel its family's veto. Key set asserted equal to `SPUN_FIGURE_FAMILIES` (the coupling `realize_spun_delegate._SPUN_FAMILIES` held, `:69-78`) |
-| `planner/line_kernel.py` | -- | budget 60 | NEW: the part-agnostic contract, G and the ordinal (S4.5) |
-| `planner/line_kernel_solve.py` | -- | budget 80 | NEW: L (S4.3) |
-| `planner/echo_stamp.py` | -- | budget 25 | NEW: the echo stamp (S5), run where each model hands its owner schedule to `PlanSpans`, after fill 1; `stamp_spans` is untouched |
-| `planner/texture_preset_carry.py` | -- | budget 40 | NEW: the `figure_carry`, `opening_members` and `handoffs` parsers and their must-rejects (S3.1, S5). Split up front: in the loader they would take it past 70 (G2-16) |
-| `realizer/spun_window.py` | -- | budget 36 | NEW: `SpanFrame`, the seats, one window's figure. Moved from `spun_gesture` (`_SpanFrame` 12, `_span_frame` 6, `_seat` 4, the figure half of `_spin_window` 13) |
-| `realizer/spun_peer_rank.py` | -- | budget 40 | NEW, the split: `_band_candidates` 10, and `_ranked_peer_positions` 27, which becomes public and takes `(onset, state)` |
-| `realizer/spun_plan_trace.py` | -- | budget 30 | NEW: the S7.5 formatter, called by `render_spun_span` after `spell_and_emit` |
+| `common/domain_line_plan.py` | -- | 57 | NEW: the six types and `RawNote`'s one home; their closed sets live in `constants_texture` (design budget 50); `RunnerPlan` without `carry` |
+| `planner/spun_line_door.py` | -- | 25 | NEW: the door's stamp and completeness (one shift per bar included), shared by both fills |
+| `planner/spun_runner_plan.py` | -- | 26 | NEW: fill 1, `plan_spun_runners`: the runner windows of every spun span in TODAY's figure (the rotation, or the voice-led entry), the door |
+| `planner/spun_runner_geometry.py` | -- | 38 | NEW, a split the design did not name: a runner window's facts, its seat at the bar's shift, today's kept rungs (`rotation`, `first_anchor`) and its sounding notes from today's builder (`today_notes`) |
+| `planner/spun_runner_entry.py` | -- | 16 | NEW at M1-S: the voice-led entry planned inside fill 1, `plan_entries` (the rows and candidates of HEAD's `device_schedule_entry`) |
+| `planner/spun_lines.py` | -- | 47 | NEW: fill 2, `plan_spun_lines`, with #0381's guard |
+| `planner/spun_line_families.py` | -- | 76 | NEW: family -> adapter, each handing the kernel its family's veto and protection keys; key set asserted equal to `SPUN_FIGURE_FAMILIES` (design budget 30: the four adapters grew with the protections) |
+| `planner/spun_line_span.py` | -- | 68 | NEW, a split the design did not name: G over one span's windows, the seeds and the span start |
+| `planner/spun_line_solve.py` | -- | 63 | NEW, a split the design did not name: the chain cut into segments, L per segment, the sounding assert |
+| `planner/spun_line_spelling.py` | -- | 20 | NEW (A.0 R33b): what the speller can re-spell around each G onset |
+| `planner/line_kernel.py` | -- | 52 | NEW, the kernel: the contract, G and the ordinal |
+| `planner/line_kernel_types.py` | -- | 33 | NEW, the kernel: the protection set, `Mark`, `Place`, `Spelling` and `spelling_neutral` |
+| `planner/line_kernel_solve.py` | -- | 61 | NEW, the kernel: L's exact Viterbi (S4.3) |
+| `planner/line_kernel_segment.py` | -- | 78 | NEW, the kernel: the segment prepared once before the solve |
+| `planner/line_kernel_windows.py` | -- | 23 | NEW, the kernel: the segment's windows, apex and quality tones |
+| `planner/line_kernel_view.py` | -- | 76 | NEW, the kernel: the units the protections, CLASS and the assert read |
+| `planner/line_kernel_edge.py` | -- | 62 | NEW, the kernel: L's transitions and node keys |
+| `planner/line_kernel_predicates.py` | -- | 27 | NEW, the kernel: items 7 and 9-12, one home each |
+| `planner/line_kernel_members.py` | -- | 19 | NEW, the kernel: the class members as `MemberRef` data |
+| `planner/line_kernel_cures.py` | -- | 51 | NEW, the kernel: the provenance (cures and residuals) |
+| `planner/line_kernel_probe.py` | -- | 73 | NEW, the kernel: one move judged as the solve judges it (a residual's `blocked_by`) |
+| `planner/line_kernel_assert.py` | -- | 15 | NEW, the kernel: the final assert on the sounding line |
+| `planner/echo_stamp.py` | -- | 23 | NEW: the echo stamp (S5; the A.3 table's `spun_echo_marks.py`), run where each model hands its owner schedule to `PlanSpans` |
+| `planner/texture_preset_handoffs.py` | -- | 18 | NEW: the `handoffs` parser and its must-rejects, the realisability table (S5); attempt 1's `texture_preset_carry.py` less the carry keys |
+| `realizer/spun_window.py` | -- | 33 | NEW: `SpanFrame`, the seats, the lane, one window's figure and its `SpunWindow` (design budget 36) |
+| `realizer/spun_peer_rank.py` | -- | 45 | NEW, the split: the peer's candidates and order at one onset (design budget 40) |
+| `realizer/spun_plan_trace.py` | -- | 24 | NEW: the S7.5 formatter |
 | `common/domain_plan.py` | 80 | 80 | `figure_entries` -> `line_plan` |
-| `common/domain_texture_preset.py` | 45 | ~58 | `figure_entry` (`:86`, `:107-108`) -> `figure_carry`, `opening_members`, `handoffs`; 11 -> 13 fields |
-| `common/constants_texture.py` | 50 | ~50 | `FIGURE_ENTRY_*` out (`:74-76`); the carry and member tokens in (S3.1) |
-| `planner/texture_preset_load.py` | 46 | ~48 | `_TOP_KEYS` (`:24-25`) and the `figure_entry` read (`:73`) -> the three keys, through `texture_preset_carry` |
-| `planner/texture_plan.py` | 44 (`turn_line` 20) | ~46 | `turn_line` prints the marks (S5) |
-| `planner/figure_register_trajectory.py` | 65 | ~69 | returns the seats; `admitted_shifts` in |
-| `planner/register_principal_clearance.py` | 25 | 24 | `runner_roots` reads the door; `scoring` out |
-| `planner/register_later_windows.py` | 24 | 24 | the later-window lane from `planned_support_seat_at` (S3.4) |
-| `planner/register_script_costs.py` | 79 | 79 | `runner_roots` without `scoring` (`:163`) |
-| `planner/register_ledger_build.py` | 64 | 64 | `runner_roots` without `scoring` (`:127`) |
-| `planner/root_pin.py` | 11 | 12 | a public accessor of `_FAMILY_WINDOW_RULE` (S3.2's fifth rule); the coupling comment (`:66-68`) |
-| `register/support_seat.py` | 35 | ~37 | `planned_runner_root` in; `pair_seats` / `pair_seats_at` -> `planned_support_seat` / `planned_support_seat_at` (S3.4) |
-| `composition_model/device_schedule_stamps.py` | 8 | 10 | fill 1 and the echo stamp last; seats from `stamp_figure_register`; returns the spans and the marked schedule |
-| `composition_model/prelude_arch.py` | 72 | ~74 | fill 1 and the echo stamp after `plan_texture`; `thread_companions` out (`:298`, `:419`) |
-| `composition_model/device_schedule_model.py` | 68 (`build_spans` 26) | ~68 | `thread_companions` out (`:118`, `:390`); the marked owner schedule from `stamp_spans` (`:361-365`) |
-| `realizer/spun_gesture.py` | 75 (`render_spun_span` 25, 11 params) | ~25 | emit only, 5 params, returns `SpunEmit` (S6) |
-| `realizer/spun_request.py` | 39 | ~62 | out: `SecondVoiceRequest`, `SpunSpanRender`, `SecondVoice` (23). In: `SpunWindow`, `SpunOnset`, `WindowSeat`, `WindowChord`, `PeerWindow`, `SpunEmit` (S6). Kept: `window_root_pin`, `owes_root` |
-| `realizer/spun_peer.py` | 76 | ~43 | per-onset functions; ranking split out |
-| `realizer/spun_dialogue.py` | 31 | ~22 | `_make_moving_peer`, `_walk_lanes` and the span renderer out; `_window_onsets` reads `SpunWindow.peer` |
-| `realizer/spun_support.py` | 35 | ~31 | `spin_bar_support` -> per-onset |
-| `realizer/spun_leapbass.py` | 34 | ~26 | `_leaping_bass` -> per-onset |
-| `realizer/spun_parallel.py` | 57 | ~46 | `spin_bar_parallel` -> per-onset; `opens_on_root` out |
-| `realizer/spun_suspension.py` | 59 | ~55 | span renderer out; its window step stays (S6) |
-| `realizer/spun_vertical.py` | 35 | ~37 | the veto as one per-candidate predicate, seeded (S6) |
-| `realizer/span_render_loop.py` | 31 | ~22 | the companion thread out; `SpanTally(voices, lines)`; the lines traced flat (S6) |
-| `realizer/seam_carry.py` | 38 | ~25 | `window_close`, `spun_prior` and `RawNote` out |
-| `realizer/realize_spun_delegate.py` | 16 | ~10 | one emit call and a label table; returns `SpunEmit` |
-| `realizer/realize_span.py` | 69 | ~66 | `seed` out; returns `SpunEmit` (a pedal span: no lines) |
-| `realizer/realize_authored.py` | 18 | 17 | `NO_SEED` out |
-| `realizer/spun_cell.py` | 78 | <= 78 | S3.2: `rotation_anchors`' rotation and the opening constants (`:90-112`) out before anything is added; `spin_bar_figure` takes the planned anchors; `RawNote` re-points |
-| `realizer/spun_bar.py` | 42 | ~40 | `entry_opening` (`:64-72`) out; `_refitted_tail` reads the planned anchor (S3.2) |
-| `realizer/spun_rosalia.py` | 36 | 36 | `start_anchor` is the planned first anchor (S3.2) |
-| `realizer/realize_context.py`, `surface/surface_types.py`, `exordium/exordium_span_assembly.py`, `exordium/exordium_span_events.py` | 41, 13, 11, 17 | same | `RawNote` re-points, one import line each |
-| `checker/piece_checker_applicator.py`, `checker/piece_checker_beat_octaves.py` | 19, 71 | same | `_verticals_for_pair` and `_grid_verticals_for_pair` get public names (S4.3); their importers `piece_checker.py:44` (37, grandfathered), `piece_checker_parallels.py:25` (26) and `planner/entry_planner_crossing.py:16` (19) re-name |
-| `device_schedule/device_schedule_plan_tree_block.py` | 37 | ~37 | the seed text out (`:95`); the tally's lines as the realise leaf's children (S6, S7.5) |
-| `tools/nvoice_plan_read.py` | 75 (`_chain` 14) | 77 (`_chain` 16) | stage `lines` |
-| `tools/nvoice_plan_mirror.py` | -- | budget 25 | NEW: the mirror printer brought under the repo (above) |
-| `tools/figure_memory_report.py` | -- | M008 marker | NEW: the reporter (S7.2), one module per concern |
-| `tools/probe_bar_repeats.py` | 147, M008 marker | marker | extended (S7.2) |
-| `tools/nvoice_s1_1a_plan.py`, `tools/nvoice_s1_3_plan.py`, `tools/plan_census_arch.py` | 80, 156 (marker), 68 | same | the renamed seat functions and `w`; `runner_roots` without `scoring` |
-| `tools/nvoice_reporter_shell.py` | 44 | ~30 | `spun_models`, `spun_population`, `provenance_record` (`:73-90`, `:114-136`) deleted with their tests; docstring (`:2-3`) |
+| `common/domain_texture_preset.py` | 45 | 51 | `handoffs` (`HandoffPolicy`) in; `figure_entry` kept |
+| `common/domain_figure_entry.py` | 7 | 7 | kept (attempt 1 deleted it): `FigureEntry`, the voice-led entry's value; `FIGURE_ENTRY_SHIFTS`, the leash's shifts, one home |
+| `common/constants_texture.py` | 50 | 53 | the hand-off marks and the line plan's closed sets (`LINE_SOLVERS`, `LINE_PROTECTIONS`, `LINE_BLOCKS`); `FIGURE_ENTRIES` kept |
+| `planner/texture_preset_load.py` | 46 | 46 | `handoffs` through `texture_preset_handoffs` |
+| `planner/texture_plan.py` | 44 | 45 | `turn_line` prints the marks (S5) |
+| `planner/figure_register_trajectory.py` | 65 | 69 | `stamp_figure_register` returns the seats; `admitted_shifts` in |
+| `planner/figure_entry_plan.py` | 48 | 46 | kept (attempt 1 deleted it): the programme, its rows now built by fill 1; `admitted_shifts` out |
+| `planner/register_principal_clearance.py` | 25 | 23 | `runner_roots` reads the door; `scoring` out |
+| `planner/register_later_windows.py` | 24 | 22 | the later-window lane against the planned root (S3.4) |
+| `planner/register_script_costs.py` | 79 | 79 | `runner_roots` without `scoring` |
+| `planner/register_ledger_build.py` | 64 | 64 | `runner_roots` without `scoring` |
+| `planner/root_pin.py` | 11 | 11 | the pin table's public accessor; the coupling comment |
+| `register/support_seat.py` | 35 | 41 | `planned_runner_root`; the pair seats -> `planned_support_seat` / `planned_support_seat_at` (S3.4) |
+| `composition_model/device_schedule_stamps.py` | 8 | 8 | fill 1 last; the seats from `stamp_figure_register` |
+| `composition_model/prelude_arch.py` | 72 | 73 | fill 1 and the echo stamp after `plan_texture`; `thread_companions` out |
+| `composition_model/device_schedule_model.py` | 68 | 68 | the echo stamp; `thread_companions` out |
+| `realizer/spun_gesture.py` | 75 | 19 | emit only: `render_spun_span`, 5 params, returns `SpunEmit` (S6) |
+| `realizer/spun_request.py` | 39 | 64 | out: `SecondVoiceRequest`, `SpunSpanRender`, `SecondVoice`; in: `SpunWindow`, `SpunOnset`, `WindowSeat`, `WindowChord`, `PeerWindow`, `SpunEmit`; kept: `window_root_pin`, `owes_root` |
+| `realizer/spun_peer.py` | 76 | 21 | per-onset functions; ranking split out |
+| `realizer/spun_dialogue.py` | 31 | 17 | `peer_window`; `_window_onsets` reads `SpunWindow.peer` |
+| `realizer/spun_support.py` | 35 | 39 | per-onset (the held support's `want` restated empty, M1h) |
+| `realizer/spun_leapbass.py` | 34 | 25 | per-onset |
+| `realizer/spun_parallel.py` | 57 | 76 | per-onset parts and the FIXED layer's window step `spin_bar_parallel` (S6 "As built") |
+| `realizer/spun_suspension.py` | 59 | 59 | span renderer out; its window step stays |
+| `realizer/spun_vertical.py` | 35 | 55 | the per-onset context; the veto as one per-candidate predicate, seeded |
+| `realizer/span_render_loop.py` | 31 | 28 | the companion thread out; `SpanTally(voices, lines)` |
+| `realizer/seam_carry.py` | 38 | 26 | `window_close`, `spun_prior` and `RawNote` out |
+| `realizer/realize_spun_delegate.py` | 16 | 11 | one emit call and a label table |
+| `realizer/realize_span.py` | 69 | 68 | `seed` out; returns `SpunEmit` |
+| `realizer/realize_authored.py` | 18 | 18 | `NO_SEED` out |
+| `realizer/spun_cell.py` | 78 | 77 | `RawNote` re-points; the opening constants and `figure_opening_offset` KEPT (today's opening rule) |
+| `realizer/spun_bar.py` | 42 | 42 | HEAD's, restored whole: `bar_fig_notes` public (was `_bar_fig_notes`), `bar_raw_figure` gains an optional `window`; its one caller is fill 1 |
+| `realizer/spun_rosalia.py` | 36 | 36 | `RawNote` re-points |
+| `register/skeleton.py` | 45 | 41 | `key_midi_pos` out (the companion thread's mirror, item 179) |
+| `realizer/realize_context.py` | 41 | 40 | `RawNote` re-points |
+| `surface/surface_types.py` | 13 | 12 | `RawNote` re-points |
+| `exordium/exordium_span_assembly.py` | 11 | 10 | `RawNote` re-points |
+| `exordium/exordium_span_events.py` | 17 | 16 | `RawNote` re-points |
+| `checker/piece_checker_applicator.py` | 19 | 19 | `verticals_for_pair` public |
+| `checker/piece_checker_beat_octaves.py` | 71 | 71 | `grid_verticals_for_pair` public |
+| `checker/piece_checker_parallels.py` | 26 | 26 | the rename |
+| `planner/entry_planner_crossing.py` | 19 | 19 | the rename |
+| `device_schedule/device_schedule_plan_tree_block.py` | 37 | 37 | the seed text out; the tally's lines |
+| `driver.py` | 66, grandfathered | 68 | fill 2's one call |
+| `tools/nvoice_plan_read.py` | 75 | 77 | stage `lines` |
+| `tools/nvoice_plan_mirror.py` | -- | 25, marker | NEW: the mirror printer brought under the repo (M008 marker) |
+| `tools/figure_memory_report.py` | -- | 57, marker | NEW: the reporter's CLI (M008 marker), with its eight column modules below (S7.6) |
+| `tools/figure_memory_report_read.py` | -- | 59 | NEW: one compose read |
+| `tools/figure_memory_report_plan.py` | -- | 34 | NEW: the plan rebuilt by the mirror and proved the compose's own |
+| `tools/figure_memory_report_vertical.py` | -- | 35 | NEW: D013, the class, the named sites, the pedal seams |
+| `tools/figure_memory_report_open.py` | -- | 26 | NEW: the openings and the barline perfects |
+| `tools/figure_memory_report_surface.py` | -- | 12 | NEW: weak attacks, root rate, replays, the barline move |
+| `tools/figure_memory_report_runner.py` | -- | 34 | NEW: the runner columns (no `free`: the carry's, M1c's) |
+| `tools/figure_memory_report_marks.py` | -- | 22 | NEW: hand-over, echo, L's provenance |
+| `tools/figure_memory_report_out.py` | -- | 48 | NEW: the pooled row, the table, the compare |
+| `tools/nvoice_reporter_shell.py` | 44 | 29 | `spun_models`, `spun_population` and `provenance_record` deleted |
+| `tools/nvoice_s1_1a_plan.py` | 80 | 79 | `planned_support_seat` / `_at` (S3.4) |
+| `tools/nvoice_s1_3_plan.py` | 156, marker | 156, marker | `planned_runner_root` and `planned_support_seat` / `_at` (S3.4) |
+| `tools/plan_census_arch.py` | 68 | 67 | `planned_support_seat` / `_at` (S3.4) |
+| `tools/plan_census_seats.py` | 67 | 75 | the planned root read from the door (S8.1) |
+| `tools/plan_census_ladder.py` | 75 | 76 | the register stage named, not `STAGES[-1]` (`lines` follows it) |
+| `tools/nvoice_plan_blocks.py` | 80 | 80 | the owner comparison reads the turns without their echo marks (S5) |
+| `tools/probe_bar_repeats.py` | 147, marker | 191, marker | the arch's flat trace read, and the runner's barline move (S7.2, S7.4 item 8) |
 | `workflow/tools/lawcheck/check_a009.py` | 40 | 40 | `LAYER_MAP` gains `realizer` |
-| `src/driver.py` | 66, grandfathered | 67 | one call |
-| `common/domain_figure_entry.py` | 7 | DELETED | item 172 |
-| `planner/figure_entry_plan.py` | 48 | DELETED | subsumed by fill 1 |
-| `composition_model/device_schedule_entry.py` | 51 | DELETED | subsumed by fill 1 |
-| `realizer/companion_state.py` | 50 | DELETED | item 179 |
+| `composition_model/device_schedule_entry.py` | 51 | DELETED | DELETED: its rows and candidates are fill 1's `planner/spun_runner_entry.py`; its stamp and `GaitVariant.figure_entries` go (item 172) |
+| `realizer/companion_state.py` | 50 | DELETED | DELETED (item 179) |
+| `tools/nvoice_s1_5a_{render,rows,reporter}.py`, `tools/nvoice_s1_5b_{reporter,seams}.py` | -- | DELETED | DELETED with their tests and staged data (item 179, S6) |
+| `planner/spun_runner_line.py`, `spun_runner_chorale.py`, `spun_runner_solve.py` | -- | not built | attempt 1's LINE (70), CHORALE (64) and their Viterbi (41); deleted for M1-S, kept in `7ce224cc` for M1c |
+| `planner/texture_preset_carry.py` | -- | not built | attempt 1's parser of `figure_carry`, `opening_members` and `handoffs` (39); M1-S keeps the hand-off half as `texture_preset_handoffs.py` |
+| `common/m1_switch.py` | -- | 11 | M1.1 scaffolding, DELETED at M1.2 (never committed) |
+| `planner/spun_runner_b0.py` | -- | DELETED | M1.1 scaffolding, (b0)'s assert against the entry programme, DELETED at M1.2 (never committed) |
 
 The runner's own geometry is S3.2's and S3.3's to edit, measured here: `spun_cell` 78, `spun_weave` 77 (its largest
 function, `weave_quality_tones`, 25), `spun_refit` 48, `spun_bar` 42, `spun_rosalia` 36. `spun_cell` must shed
 `rotation_anchors`' rotation and its two opening constants (`:90-91`, which move to preset data, C1) before it gains
 anything. `spun_weave` and `spun_refit` are not edited in M1 (CHORALE's tail branch is M1p's, A.0 R17).
+*(As built at M1-S: the runner's geometry is TODAY's, so `spun_cell` keeps its rotation and its opening constants
+(they move to preset data only with M1c), `spun_bar` is restored, and fill 1 reads the builders through
+`planner/spun_runner_geometry.py` and `planner/spun_runner_entry.py`. `spun_weave` and `spun_refit` are edited only
+to import `RawNote` from its one home (and `spun_weave`'s docstring); the other modules the tree edits for a docstring, a comment,
+an import or a renamed call alone -- `spun_seat`, `spun_peer_change`, `register/seat_window`, `common/domain_harmony`,
+`common/domain_plan_figuration`, `device_schedule_seat`, `theory/harmony_scale`, `checker/piece_checker` (the
+re-export's rename), `tools/nvoice_cells`, `tools/plan_census_candidates`, `tools/plan_census_solo`,
+`tools/probe_lower_chordtone` and `tools/probe_notes_moved` -- keep their statement counts and are not rowed above.)*
 
-### 3.6 · M1p: the one-statement preludes read as a shape (after M1)
+### 3.6 · M1p: the one-statement preludes read as a shape (after M1c)
 
-**Verdict.** Right after M1 and M1h (his answer D1, 2026-09-30), the one-statement preludes run CHORALE and may
+**Verdict.** After M1c, whose CHORALE it needs (his answer 2026-10-01, item 197; D1 2026-09-30 placed it right after
+M1 and M1h), the one-statement preludes run CHORALE and may
 open on a perfect fifth, beside one second-voice change, the peer's root-first key (S4.2 change 5, its one
 specification). M1p is designed at its own start (E001; A.0 R18). This section holds only its scope, its ruled
 conditions and the open issues its design stop must answer. No M1p layer, prediction or Bob set is fixed here.
@@ -1223,14 +1353,17 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
      - **The shadow's joint reads the plan's previous note of the SAME PART** (A.0 R22), as today's voice-keyed carry
        does (`spun_gesture.py:283`; `seam_carry.py:19-23`). Without a carrier swap that is the principal's last
        note; after one, it is the part's own last runner note (fill 1).
-     - **Exposed: 22 distinct span starts (40 set-items).** Of the 250 set-items whose start reads a spelled close,
+     - **Exposed: 21 distinct span starts** (the probe counted 22 and 40 set-items, a non-existent "Bb_1 b22"
+       included; below). Of the 250 set-items whose start reads a spelled close,
        these hold an off-scale pitch in the close tail, over every spun set of `D:\q1\k12c`
        (`critique2/probes/seam_probe_all_spans.py`, which also reads one-span device blocks and sharp keys; A.0 R21):
        - leaping bass (11): praeludia C_2 b8, b14, b19 (N2, P); F_5 b10, b16 (N2, T5); G_4 b17 (N2, T5); G_1 b15
          (P); G_8 b10, b24, b29 (L, T); SD D/1 b15;
        - suspension (3): preludes Bb_8 b18 (N2, P), F_2 b19 (N2, P), C_17 b17 (L);
        - held support (3): preludes F_14 b19 (L, S), Bb_21 b20 (K), F_19 b24 (S);
-       - shadow (5): preludes Bb_1 b22 (N2, P, P13), Bb_8 b24 (N2, P), Eb_23 b25 (N2, P), Eb_5 b16 and b17 (N2, P).
+       - shadow (4): preludes Bb_8 b24 (N2, P), Eb_23 b25 (N2, P), Eb_5 b16 and b17 (N2, P). (Integration measured:
+         "Bb_1 b22" does not exist -- Bb_1's shadow starts at b24 and its close is diatonic -- so the exposure is 21
+         starts, not 22.)
      - **Predicted, per start.**
        - A seeded family may move only from one of its 17 starts. A move begins at the start and may run to that
          span's end, never into another span (A.0 R28).
@@ -1457,7 +1590,7 @@ therefore have equal history, so the representation is exact.
 **The predicates: one home each (CON-5; S7.2 says the same).**
 - **The checker's own, for D013 and the class.** The common offsets and the grid points are pitch-independent. They
   are computed once per segment, with the runner's pitches fixed, by the checker's own walks, promoted to public
-  names (a rename that moves nothing):
+  names (a rename that moves nothing; built: `verticals_for_pair`, `grid_verticals_for_pair`):
   - `_verticals_for_pair` (`piece_checker_applicator.py:26-52`);
   - `_grid_verticals_for_pair` (`piece_checker_beat_octaves.py:88-101`).
 
@@ -1465,13 +1598,39 @@ therefore have equal history, so the representation is exact.
   (`piece_checker_parallels.py:32-57`), `is_metric_parallel_pair` and `motion_name`
   (`piece_checker_beat_octaves.py:55-85`). Item 8 is `is_metric_parallel_pair` (L017, #0163).
 - **c1 and c2** read `spun_vertical`'s consonance rank (`_consonance_rank`, `spun_vertical.py:126-132`).
-- **Items 7 and 9-12 are NEW predicates** with one home, the line-plan kernel, written from the definitions above.
-  The reporter imports them from there.
+- **Items 7 and 9-12 are NEW predicates** with one home, the line-plan kernel, written from the definitions above
+  (`planner/line_kernel_predicates.py`). The reporter imports them from there. *(As built, no reporter column reads
+  them: the c1-c6 counts were not built, S7.6 "As built".)*
 - **The archive's functions are references only, never ported:** `broad_pairs`, `hidden_octaves`, `hidden_metric`,
   `walk_diss_bad` and `osc_set` (`_archive\beat-parallels\c2r\variant_seat.py:65-123`, `patch_c2r_v12.py:34-48`).
-  The archive's screens (`c2r/screens/osc.py`, `wide_screen.py`) stay independent checks in the reporter.
+  The archive's screens (`c2r/screens/osc.py`, `wide_screen.py`) stay independent checks in the reporter. *(Not built:
+  S7.6 "As built".)*
 
-**The final assert.** Before it is stored, the finished segment (natural pitches) is checked three ways:
+**The sounding surface (A.0 R33).** L judges what SOUNDS, as the checker does. Fill 2 spells each span's G surface
+(runner and principal) with the pure `spell_lines`, exactly as the render's `spell_and_emit` would, and every fixed
+note and every note where L keeps G is read at its G-spelled pitch. A departure must be SPELLING-NEUTRAL. With R(s)
+the slot's `raised_natural_pcs` (`spell_line` pass 1) and G2(s) the pitch classes G's own first-pass spelling (passes
+1-2 over every line of the span) raises in slot s, let X(s) = R(s) | G2(s). At onset t in slot s:
+1. L's candidate's pitch class is not in X(s);
+2. G's note's pitch class is not in X(s);
+3. G's previous note in the SAME span is not in R of its own slot (pass 1's stepwise-descent exception reads the NEXT
+   note); not applied across a span start or a carrier swap, where the previous note belongs to another spelling;
+4. where G's first-pass spelling actually raises G's next note in the same span, neither G's note nor the candidate lies exactly
+   two semitones below that note's natural form (pass 2 and the augmented-second reverts read neighbour pairs, and a
+   span is spelled as one line across its windows, so the neighbour may sit in the next slot).
+
+One candidate filter states all four (the caller supplies X(s) and the neighbour facts per onset). Then the departure
+sounds its natural pitch, re-spells no neighbour, and can neither trigger nor lift a suppression (`spell_lines`
+suppresses a raise wherever the natural form of that pitch class sounds in the slot window, in any voice). A candidate
+that is not spelling-neutral is no departure (its residual block is `spelling`). Measured cause: at layer (c) L moved
+two notes of 006 bar 29 to "cure" a natural fifth that sounds as an augmented fifth (A#4), a member the checker never
+counted. Two shorter rules were tried and refuted on paper and by `spell_lines` on two-slot grids (R alone: pass 2
+within the slot; R plus a slot-local sixth: pass 2 and the reverts across a slot boundary, holes H1-H4); each hole is
+a must-reject fixture.
+
+**The final assert.** Before it is stored, the finished segment is checked four ways:
+- re-spelled with L's line, every non-departure note keeps its G-spelled pitch and every departure sounds natural
+  (R33; a failure is L030, never a fallback);
 - `find_pair_parallels` (`piece_checker_parallels.py:94-120`) finds no parallel beyond the seeds' own;
 - `find_pair_metric_parallels` counts exactly the plan's CLASS total;
 - every relational instance set, recomputed on the whole line, is contained in G's.
@@ -1659,12 +1818,15 @@ cell, the mark is absent and nothing bends to make it.
 - **Must-reject fixtures:**
   - a preset without `handoffs`, or a `handoffs` key missing or extra;
   - a `marks.mode` other than `report` at N=2, and `echo` under `hard`;
-  - a `report` without provenance, or bound to a formation outside the preset's own;
+  - a `report` without provenance, or bound to a formation outside the preset's own *(as built: outside the
+    formations the pre-core genres hold today, `texture_preset_handoffs._REPORT_FORMATIONS`, since a new formation's
+    marks are `hard`; the preset's own formations are not cross-checked)*;
   - `entry` or `yield` in a spun palette;
   - an unknown mark.
 - **Where it is written down** (M1.2, with the behaviour; S6's list): `definitions.md` gains the `handoffs` section,
   `grammar.md`'s `texture_preset` rule its production, and `data/grammars/device_schedule/_readme.md:199-206` names
-  `figure_carry`, `opening_members` and `handoffs` in place of `figure_entry`.
+  `figure_carry`, `opening_members` and `handoffs` in place of `figure_entry`. *(As built at M1-S: it names
+  `figure_entry` and `handoffs`; the carry keys are M1c's, S6 "As built".)*
 
 **The trace.** Every turn line prints its marks after the cause, for example
 `turn b8-10  runner v1 (phase) mark echo | v0 peer principal`. `texture_plan.turn_line` (`planner/texture_plan.py:107`)
@@ -1772,6 +1934,17 @@ phases, device blocks and relief bars):
 - **G is `line_kernel.greedy_line` over exactly those functions.** At M1.2 the window loops are deleted:
   `spin_bar_peer`, `spin_bar_support`, `_leaping_bass` and `spin_bar_parallel`. The M1.1 tree keeps them beside
   the new functions, and (a0) compares the two (A.0 R26).
+  - **As built: the families were factored IN PLACE, not kept beside** (M1.1 wave A, `wf_cfac6fed-b3a`). Each window
+    loop was rewritten, byte-inert, as a walk over its family's own new per-onset functions (112 of 112 files
+    identical to the base batch), so from wave A on today's render ran through those functions and no second copy
+    of the old loop existed. (a0) then compared the plan-time restatement (G over the kernel, fed by the door) with
+    that render, and reproduced every spun window of all 55 composes (`m1_1/integrate_b.md`). The comparison still
+    had two independent paths -- the render's window walk and the kernel's G over the door -- but not two copies of
+    each family's ranker; the one ranker is the property M1 keeps (L017). M1.2 deleted the loops with the render,
+    but one: the SHADOW, like the suspension, is a FIXED layer, so G runs its window step `spin_bar_parallel` and no
+    adapter (its `shadow_ordered` seats the one locked sixth by the window's seam shift, an octave its state-free
+    candidates do not list; the wave-A review's item, `planner/spun_line_families.py`). The shadow's per-onset
+    functions stay as that step's parts.
 - **The suspension alone keeps one window step,** `spin_bar_suspension`, which becomes (window, state) -> (notes,
   state). Its lean makes its onsets pitch-dependent (S4.2), and only G calls it, so it states nothing twice.
 - **The `spun_peer` split (M008).** `spun_peer.py` keeps the onsets, the per-onset context, `start` and `advance`
@@ -1787,6 +1960,10 @@ phases, device blocks and relief bars):
 - `check_a009.LAYER_MAP` (`:51-61`) gains `"realizer": "executor"`, so a realizer -> planner import now fails
   statically. Today there are 0 such imports (grep). The must-reject fixture is
   `check_a009_rejects_realizer_importing_planner` in `lawcheck_test.py`.
+- *As built (M1-S):* `spun_bar` is among them, HEAD's, restored whole. Attempt 1 deleted it, because its carried
+  statement composed each window from the builders under it; M1-S plans today's figure, so fill 1 calls `spun_bar`
+  itself (`planner/spun_runner_geometry.py`, `planner/spun_runner_entry.py`). The precedent import moved with the
+  entry: `device_schedule_entry.py` is deleted and `planner/spun_runner_entry.py` imports `realizer.spun_bar`.
 - Why not move the geometry to `planner/`:
   - `window_root_pin` serves the imitative executor (`episode/render_root_pin.py:18`);
   - moving 17 modules re-stamps nothing (`gitdate` follows renames) but churns every import for no behaviour;
@@ -1809,7 +1986,9 @@ phases, device blocks and relief bars):
   `.trace`), so the change is byte-identical.
 - `thread_companions` on both models, and `companion_state.py` whole (item 179).
 - `device_schedule_entry.py`, `figure_entry_plan.py`, `domain_figure_entry.py` and `GaitVariant.figure_entries`
-  (item 172).
+  (item 172). *(As built at M1-S: only `device_schedule_entry.py` and `GaitVariant.figure_entries` are deleted. The
+  entry programme is planned inside fill 1, so `figure_entry_plan.py` and `domain_figure_entry.py` are KEPT, and the
+  stamp's rows and candidates moved to `planner/spun_runner_entry.py`. The `figure_entry` key stands.)*
 
 **Kept, outside M1:**
 - `SeamCarry`, `empty_carry`, `span_close`, `seam_faults` and `seam_parallels`. They are the pedal seam LOG
@@ -1838,7 +2017,7 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
 **Tests.**
 - **Deleted with their code:**
   - `companion_state_test.py`;
-  - `figure_entry_plan_test.py`;
+  - `figure_entry_plan_test.py` *(KEPT at M1-S: the programme stands)*;
   - `spun_seed_test.py`;
   - the three shell helpers' cases in `tools/nvoice_reporter_shell_test.py`;
   - `spun_second_voice_contract_test.py`, replaced by a new contract test: every `SpunWindow` / `SpunOnset` field
@@ -1909,6 +2088,29 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
     (the window classes fill 1 plans). "Regime" is M1p's term, not M1's (A.0 R19).
   - `vocabulary.md:203-209` gains the CHORALE exception (item 169; M1p extends it by D1).
   - `vocabulary.md:111-112`, **rotation**: the owner rotation only (the figure's `figure_entry: rotation` retires).
+- **As built (M1-S, the commit):** attempt 1's tree made every item above, `praeludium_figure_entry.md` marked
+  SUBSUMED by S3.2. M1-S reverts what the carry made true and keeps the rest:
+  - `definitions.md` keeps § *Figure Entry* (`figure_entry`, read by fill 1 on both spun Forms; the entry recorded
+    on the runner window's `RunnerPlan`) and § *Handoffs* (parsed by `planner.texture_preset_handoffs`); § *Figure
+    Carry* and § *Opening Members* are gone, a note there naming them M1c's;
+  - `grammar.md`'s `texture_preset` rule keeps `figure_entry: "rotation" | "voice_led"` and gains `handoffs_block`;
+  - `vocabulary.md` keeps the runner plan's terms that the running code uses (**statement**, **one-statement /
+    multi-statement / tail window**, **runner / barline opening**, **opening member**) and lists **carry**, **LINE**,
+    **CHORALE**, **shape**, **strand** and **ornament** as "designed, not built: M1c"; **rotation** keeps both senses
+    (the owner rotation; the preset's `figure_entry: rotation`);
+  - `praeludium_figure_entry.md` is LIVE, planned inside fill 1; `data/grammars/device_schedule/_readme.md` names
+    `figure_entry` and `handoffs`; the `src/common`, `src/planner`, `src/realizer` and `src/composition_model`
+    readmes name `spun_runner_entry.py`, `figure_entry_plan.py`, `domain_figure_entry.py`, `spun_bar.py` and
+    `texture_preset_handoffs.py`;
+  - `nvoice_parts.md` S10.2 (rows M1, M2, M1w, M1c, M1p), S10.3 and S10.6 items 197-199; `nvoice_parts_build.md`'s
+    `### M1` card; `prelude_voices.md` S9 (2026-09-28 item 4 STANDS).
+
+  The deleted and renamed names were swept from the docs that state current behaviour, each mention marked with the
+  stage that deleted it (`planner_authority.md`, `root_pin.md`, `register_authority.md`,
+  `register_authority_specs.md`, `piece_checker.md`, `prelude_voices.md` §4.3/§4.7/§10, `prelude_break_plan.md`,
+  `nvoice_parts.md` rows M1 and M1h and item 55, the `src/register`, `src/theory` and `data/mined` readmes). Design
+  and measurement RECORDS that name the code of their day (`harmonic_grammar_campaign.md`, `vm_migration.md`,
+  `voice_layout_unify.md`, `device_schedule_executor.md`, `dialogue_texture_grounding.md`, the stage specs) keep it.
 
 **The DESIGN commit** carries FM and these edits:
 - `nvoice_parts.md`: S4.3's `echo` row (M1 reports echo and never produces it), the S10.2 rows M1, M1h and M1p, and
@@ -1974,6 +2176,9 @@ stays beside the new planners until M1.2's conversion, so the fidelity layer com
 - **The screens** `c2r/screens/osc.py` and `wide_screen.py`, kept as independent checks in the reporter. They share no
   code with L's predicates, so they check them without circularity.
 - **The Bach weak-attack measure** (`c2b_bach/`), which becomes M1.0 F4.
+
+*(As built: only the weak-attack measure was harvested, as M1.0 F4, whose module the reporter's `weak` column runs on
+our surfaces. The `evaluate` columns and the two screens were not: S7.6 "As built".)*
 
 **Not ported; references only:** the archive's c1-c6 instance predicates (`c2r`: `broad_pairs`, `hidden_metric`,
 `walk_diss_bad`, `osc_set`). L's protections have one home each (S4.3):
@@ -2042,9 +2247,10 @@ it. A note that moves in the Q1 compose but in no layer is a stop.
   2. **(a'2) The seam context comes from the plan, in natural pitches:** the span seam and the shadow's octave joint,
      one cause (S4.2; item 178). The joint reads the plan's previous note of the SAME part, which at a carrier swap
      is its own last runner note (A.0 R22).
-     - Listed onsets: the 22 span starts whose spelled close tail holds an off-scale pitch, 40 set items of the 250
-       starts that read a spelled close (`critique2/probes/seam_probe_all_spans.py`; A.0 R21):
-       - preludes: Bb_1 b22, Bb_8 b24, Eb_5 b16, Eb_5 b17 and Eb_23 b25 (shadow); Bb_8 b18, C_17 b17 and F_2 b19
+     - Listed onsets: the 21 span starts whose spelled close tail holds an off-scale pitch (the probe's 22 and 40 set
+       items, "Bb_1 b22" included, of the 250
+       starts that read a spelled close; `critique2/probes/seam_probe_all_spans.py`; A.0 R21):
+       - preludes: Bb_8 b24, Eb_5 b16, Eb_5 b17 and Eb_23 b25 (shadow; "Bb_1 b22" does not exist, 21 starts); Bb_8 b18, C_17 b17 and F_2 b19
          (suspension); Bb_21 b20, F_14 b19 and F_19 b24 (gesture);
        - praeludia (leaping bass): C_2 b8, b14 and b19; F_5 b10 and b16; G_1 b15; G_4 b17; G_8 b10, b24 and b29;
          SD D/1 b15.
@@ -2056,7 +2262,7 @@ it. A note that moves in the Q1 compose but in no layer is a stop.
      - Predicted ZERO moves. The traces carry no spun->spun `parallel_perfect`. The three present, C_1002 and C_1008
        b32 (pedal->pedal, AA and K) and G_1 b28 (spun->close, P), are beyond a seeded veto's reach.
      - A move could begin only at a seam whose previous notes hold an off-scale pitch, which can hide a natural perfect
-       from the spelled checker. For the seeded families and the shadow those are (a'2)'s 22 starts. The peer
+       from the spelled checker. For the seeded families and the shadow those are (a'2)'s 21 starts. The peer
        (unseeded today, and the arches' whole second voice) was read by no probe, so the reporter lists its exposed
        seams from the plan before (a'3) runs. Any move is a stop.
 - **(a'') A SIDE layer, not on the chain:** (a'3) plus L. It answers C2's question on today's figure: for each named
@@ -2087,13 +2293,15 @@ opening of a bar's first window.
 
 1. **D013 residuals:** every `parallel_perfect` whose first vertical lies in a spun span, the spun->close seam
    included.
-   - Predicted: no piece above its (a'3) count, which is 1 on G_1 (b28) and 0 on every other piece. Stop: any above.
+   - Predicted: no piece above its (a'3) count. Stop: any above. (Measured at M1.1: the (a'3) counts are G_1 1, to
+     the close, and C_1002 and C_1008 1 each, a spun->pedal seam by the checker's own walk -- not pedal->pedal as S4.2
+     first said; the reporter splits within / spun seam / to the close / to a pedal.)
 2. **A diminished or augmented fifth over the root at a runner opening** (A.0 R3).
    - Predicted 0 outside the praeludium. On the praeludium, none beyond (a0)'s: the approved entry opens on any fifth
      (C_2 bar 2, vii's diminished fifth, approved by his ear). Stop: any beyond those.
-   - Beside it, a column for a LATER statement's first note: CHORALE 0 by S3.3's rule (asserted); LINE reported per
-     piece with no prediction, since today's rotation already opens later statements on the fifth rung
-     (`spun_cell.py:205-210, 335`).
+   - Beside it, a column for a LATER statement's first note, reported per piece with no prediction in both modes:
+     today's rotation already opens later statements on the fifth rung (`spun_cell.py:205-210, 335`), and S3.3 admits
+     vii's fifth on a CHORALE later statement (A.1, CON-10). Measured at M1.1: 47 at (a'3), 55 -> 70 at (b).
 3. **Barline perfects:** bars whose barline opening forms a P5 or P8, compound included, over the lowest downbeat note.
    - Predicted: no piece above its (a'3) count. Stop: any piece above.
    - Reason: this is what #0415's refused builds added.
@@ -2122,8 +2330,10 @@ opening of a bar's first window.
    Predicted before the runner plan runs, per class (S3.1's one-/multi-statement definition, stated per piece in the
    prediction file):
    - **one-statement LINE** (27 composes: 20 of Q1's 22 prelude pieces, Bb_3 and 006 included, and the praeludia
-     C_2, F_5, G_3, G_1, D_7, G_8 and SD D/1): the barline ≤ 2 st share moves by at most 5 points per piece. The
-     praeludium measured exactly this variant at 25% -> 28% (`praeludium_figure_entry.md:137-138`);
+     C_2, F_5, G_3, G_1, D_7, G_8 and SD D/1): the barline ≤ 2 st share moves by at most 5 points POOLED over the
+     class. The praeludium measured exactly this variant at 25% -> 28% (`praeludium_figure_entry.md:137-138`), a
+     pooled number; read per piece (9-20 barlines each) one octave choice moves 5-22 points, so the per-piece reading
+     registered at M1.1 was ill-posed (ruled pooled after the fact, recorded in `prediction.md`; measured .332 -> .347);
    - **multi-statement LINE** (G_4, F_14, Bb_22): the summed SEAM is at most (a0)'s wherever (a0)'s own path passes
      LINE's hard rules, because that path is then a candidate of the approved cost (A.0 R13); where it does not, the
      rule it breaks is listed. Their shares are reported, with no prediction;
@@ -2169,6 +2379,10 @@ span's lines are empty); `span_render_loop` puts the lines on `SpanTally` and wr
   - CHORALE: `plan b{bar} w{w} CHORALE s1 [{strands}] · s2 [...]`
 
   Every statement's anchor or voicing is stated. The separator is built from `\u00b7` (code stays ASCII, L026).
+  *As built (M1-S):* the runner's line names no mode -- `plan b{bar} w{w} {member}{shift:+d} s1 {anchor} \u00b7 s2
+  {anchor} ...`, `{member}` the opening member's word (`third`, `root`, `fifth`), each anchor a diatonic position (a
+  develop window: its first); a tail window `plan b{bar} w{w} tail{shift:+d}`. The `LINE` / `CHORALE` words return
+  with M1c. That word is the only `.trace` difference from attempt 1's side layer a3l (S8.7).
 - **per departure:** `line {at} v{part} G {g} -> L {l} cures {member}`.
 - **per uncured member:** `line {member} uncured: {protection}`. The protection named is the first, in S4.3's order,
   that excludes every cure.
@@ -2207,7 +2421,33 @@ span's lines are empty); `span_render_loop` puts the lines on `SpanTally` and wr
 
 M1h and M1p run the tool on their own before and after surfaces.
 
+**As built at M1.2.**
+- **Deleted with the switch** (`common/m1_switch.py`, the layer chain's one home): every layer below (c), the side
+  layer (a3l), the fidelity comparison, the reporter's `--layer` and its plan proof's layer check, and (b0)'s
+  equality assert (`planner/spun_runner_b0.py`, which compared LINE's approved objective with the entry
+  programme). *(At M1-S the tree IS a3l's features, always on, with no switch; LINE, its approved objective and R32's
+  guard, `spun_runner_line.approved_line`, are not in the tree: `7ce224cc`, for M1c.)*
+- **Kept: `tools/figure_memory_report.py`** (`measure` over a folder of composes, `compare` of two reports), built to
+  the columns S7.4's registered predictions and stops and S8.3's named sites read, each from the module that owns
+  its definition: D013 by place (within a span, at a spun seam, to the close, to a pedal); runner, barline and
+  later-statement openings on an altered fifth, and the barline perfects; the downbeat-root rate, replays and the
+  barline move (`probe_bar_repeats`); weak attacks held and not resolved (M1.0 F4's own module); the metric class,
+  per piece and at each named site; the runner columns (opening members, the barline move, the within-bar monotone
+  opening runs; the `free` column, the free-anchor share read off the carry's candidate nodes, is DROPPED with the
+  carry at M1-S and returns with M1c, `tools/figure_memory_report_runner.py`); the hand-over approach column; echo; the pedal-seam count; L's departures,
+  cures and residuals; E010.
+- **Not built**, though S7.2 and the list above name them: the RUB column (A.0 R13 dropped RUB as a cost; Bach's
+  rate is M1.0 F8's, committed as context), the c1-c6 instance counts, the archive's independent screens
+  (`osc`, `wide_screen`) and its `evaluate` columns. No registered prediction or stop read them, and L's final assert
+  reads every finished segment with the checker's own detectors (S4.3). The runtime batch stayed a scratch script
+  (`output/nvoice_parts/m1/runtime/baseline_batch.py`, gitignored), whose folder layout the reporter reads. **The
+  screens and `evaluate` exist only in the archive:** deleting it (above) loses them, which is a decision, not a
+  side effect.
+
 ## 8 · Declared moves and the gate (M1.2)
+
+**S8.1-S8.5 are the gate as designed for attempt 1 (the carry); M1-S's gate, as run, is S8.7.** M1c re-reads S8.1-S8.5
+as its own gate's starting point.
 
 ### 8.1 Declared moves
 
@@ -2355,28 +2595,99 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
 - **An introduced fault ENDS the stage.** Inherited faults are reported and do not end it.
 - **The other 42 moved composes** are not read by Bob.
 
-### 8.6 M1h and M1p: each its own stage, after M1, in this order
+### 8.6 The stages after M1, each its own stage, in this order: M1h, M2, M1w, M1c, M1p
+
+*(His answer of 2026-10-01, item 197, put M1w and M1c between M1h and M1p, and M2 after M1h, item 198; the Q1 reads
+below are the session's while his /goal delegation holds, item 199.)*
 
 **M1h** (item 188). The held support receives its quality want. Today `_strong_beat_support` forwards none
-(`spun_gesture.py:318-326`).
+(`spun_gesture.py:318-326`; since M1 its ranker is `spun_support.support_ordered`, under the line kernel, with the
+want restated empty).
 - **Prediction:** made at M1h's start, from the plan mirror, before any note moves (A.0 R30). It names the composes and
   windows that can move: the held-support windows whose want is non-empty and whose pick the want key changes (the key
   ranks under `owe_root`, `cons` and `clear`, and is empty on a triad, `spun_support.py:140-150`), plus L's re-solve of
   those windows' segments. Each moved note's one cause is the want.
-- **Q1,** run by him: AFTER `D:\q1\m1h`, BEFORE `D:\q1\m1` (M1's AFTER, while M1h's base is M1's commit).
+- **Q1:** AFTER `D:\q1\m1h`, BEFORE `D:\q1\m1` (M1's AFTER, while M1h's base is M1's commit).
 - **Then:** E010; Bob, blind, reading each moved N2 piece (and 006, if it moves) beside its M1 piece; Chaz; his
   re-audition; log; commit.
 
-**M1p** (D1, 2026-09-30). Its own stage, designed at its start (A.0 R18): S3.6 holds its scope, its ruled conditions
-and the open issues its design stop must answer. It is gated like M1: its own prediction and dark layers, its own Q1
-read run by him (AFTER `D:\q1\m1p`, BEFORE `D:\q1\m1h`), E010, Bob beside same-prompt controls from M1h's AFTER, Chaz,
-his re-audition, log, commit.
+**M2** (item 198): as its `nvoice_parts.md` S10.2 row and build card state.
+
+**M1w** (item 197, his option (a)). The second voice's weak-beat choices, redesigned beyond "Parallels only" (item 190):
+designed and critiqued at its start (E001), from Bob's refusal of attempt 1 (S12.1) and S12's analysis (S12.6, L's weak
+row, A.0 R37; S12.11 Q1's (a): the peer's weak-eighth order, the leaping bass's order, the hand-over join). Fill 2
+only; the runner is untouched. Its own prediction, Q1 read (BEFORE = M2's AFTER), E010, Bob beside the BEFORE, Chaz,
+log, commit.
+
+**M1c** (item 197). Figure memory's carried statement, on top of M1w's second voice: S3.1-S3.3 are its design record,
+S12 its analysis, `refs/snapshots/m1-carry-attempt1` (`7ce224cc`) its preserved attempt. Re-designed and critiqued at
+its start, then gated like M1: its own prediction from the reporter's carry layers re-run on M1w's AFTER, its Q1 read
+(BEFORE = M1w's AFTER), E010, Bob beside same-prompt controls, Chaz, his re-audition (ruling item 3), log, commit.
+
+**M1p** (D1, 2026-09-30). Its own stage after M1c, whose CHORALE it needs, designed at its start (A.0 R18): S3.6 holds
+its scope, its ruled conditions and the open issues its design stop must answer. It is gated like M1: its own
+prediction and dark layers, its own Q1 read (AFTER `D:\q1\m1p`, BEFORE M1c's AFTER), E010, Bob beside same-prompt
+controls from M1c's AFTER, Chaz, his re-audition, log, commit.
+
+### 8.7 As run: the M1-S gate (2026-10-01)
+
+S8.1-S8.5 are the gate as designed for attempt 1, whose carry moved every spun compose; attempt 1 ran it to Bob's read
+(S12.1). M1-S lands without the carry (S10, item 197), so its declared moves are a3l's and its gate is this one
+(`output/nvoice_parts/m1/m1s/spec.md`).
+
+**The proof** (`output/nvoice_parts/m1/m1s/compare_a3l.py`, `proof*`): the M1-S tree composes every spun compose
+byte-identical to the reporter's side layer a3l (`output/nvoice_parts/m1/m1_1/r33b_a3l`) in `.note` and `.mid`, and its
+`.trace` is identical after the deleted `LINE` word (S7.5 "As built"); the non-spun composes are identical to the base.
+
+**Declared moves** (against the BEFORE, `output/nvoice_parts/m1/runtime/base2`):
+- **8 of the 55 spun `.note` move:** D_7 (A1's planned seat, S3.4) and F_1007, Bb_1010, F_1014, F_1015, Eb_1016,
+  C_1018 and Bb_1021 (L's cures, S4.3), each with its `.mid`, `.human.mid`, `.ly`, `.mxl` and `.artefacts`.
+- **Every spun `.trace`** gains the plan lines (S7.5), whether or not a note moved; the set summaries and logs move
+  through their count lines.
+- **The plan mirror** gains its `lines` line (S8.1's mirror prediction, with no `shifted` row outside the voice-led
+  praeludia: on today's figure only the entry shifts).
+- **Identical:** every other `.note`, and S8.1's "Identical" list, except that, unlike attempt 1's, 006's notes do not
+  move.
+
+**The gate, in order:**
+1. E010: `error_count` 0 on every moved piece.
+2. Bob on the 8 moved pieces, each beside its BEFORE, blind, same prompt and the FORMATION line: 16 reads. S8.5's
+   rules decide what is introduced; a fault Bach writes, shown from the corpus, does not end the stage
+   (`way_of_working.md` item 4).
+3. Chaz, by the layers (a3l's features: the planned seat, the natural seam, the seeded veto, L).
+4. Targeted tests; lawcheck; M008 measured directly on every new or edited module (S3.5's map); `validate.py`.
+5. Rebase onto master.
+6. **Q1, run by the session under his /goal delegation** (S10, item 199), its memory watched: AFTER `D:\q1\m1s`, BEFORE
+   `D:\q1\m1s_before` (master `fa3099e6e`, the rebase base, composed by the session); `q1.py diff` and `q1.py published`; the plan mirror and the chromatic probe.
+7. Log; commit; ff; rebase `maurice`.
+
+S8.4's runtime batch and his re-audition are not steps of this gate (the spec's list).
+
+**Results** (2026-10-01, session 127f4ebd):
+- **Proof:** 167/167 files identical to a3l (`.note`, `.mid`; `.trace` after the `LINE` word); SD's C/1 and G/1000
+  refuse with a3l's messages; the 13 non-spun composes identical to the base (25 files).
+- **E010:** 0 errors on all 8 moved pieces.
+- **Bob + Chaz** (`output/nvoice_parts/m1/m1s/bob/chaz.md`): PASS -- 0 introduced, 0 noise, 0 Bach-precedent; every
+  AFTER fault inherited; FIT 0/8 on each side (the NOT FIT causes are S9 items 1 and 3's classes). 10 notes moved,
+  no onset or duration. Cures he named in the BEFORE and no longer names: C_1018's b22 octaves; Bb_1021's b9 and
+  b22 octaves and repeated notes; Bb_1010's b4 lower-voice repeated note; F_1014's b3 bare parallel fifths; F_1015's
+  b3-4 bass seventh leap; F_1007's b21 octaves (named in 2 of its 4 BEFORE reads).
+- **Tests:** 92 targeted files, 1578 passed; `validate.py` OK; lawcheck clean on the changed files bar
+  `prelude_arch`'s pre-existing M009; M008 measured directly, every new or edited module within 80 / 30.
+- **Q1** (`output/nvoice_parts/m1/m1s/q1_diff.txt`): exactly the declared moves -- 18 `.note` (the 8 pieces in
+  every set that holds them: A, AA, K, N2, T), each byte-identical to the proof compose, with their `.mid`,
+  `.human.mid`, `.ly`, `.mxl`, `.artefacts` and set logs; every other spun piece `.trace` only (006 included); 007's
+  refusal logs by checkout path only; nothing else. `q1.py published`: 006 IDENTICAL; 004 and 005 MOVE on the
+  BEFORE too (the subject lane's `fa3099e6e`), 003 and 007 refuse as before. The plan mirror's 82 plan lines
+  identical to the base's `mirror_run.py` (0 refusals at `lines`); the chromatic probe identical.
+
 ## 9 · What the goal requires that this design does not address
 
 1. **The second voice's line quality beyond the class.** Bob named the peer rocking in its lane, the stuck and
    re-struck upper voice, the bare fourths and the "different chord". L keeps G's line wherever no class member is
    cured, so these stay inherited: his answer 2026-09-30, "Parallels only" (item 190). A follow-on on the same line
-   plan cures them once a Bach second-voice census exists (`understand/corpus.md` S4.3).
+   plan cures them once a Bach second-voice census exists (`understand/corpus.md` S4.3). *(Since 2026-10-01 that
+   follow-on is a ruled stage, M1w, the second voice's weak-beat choices, before M1c: item 197, S8.6.)*
 2. **The shadowing Bob heard** in preludes Eb_5, Eb_23, Bb_3 and F_14. It is the D.sequence device's locked sixth
    (`spun_parallel`, #0329), a device choice, not a ranking (`understand/critic.md` C4).
 3. **Chaz's root 2** (a harmony with no destination and no resolution contract) has NO owner. The arch's replays
@@ -2416,7 +2727,7 @@ his re-audition, log, commit.
   - **Held want: "Right after M1"** (item 188). Step M1h.
 - **2026-09-30, at the fold (session 2f58626d):**
   - **D1: "Stage it as M1p"** (item 191). M1 ships the one-statement preludes with the octave choice and the parallels
-    cure only; right after M1 and M1h, M1p gives them the arch's CHORALE reading, opening on the third or a PERFECT
+    cure only; right after M1 and M1h (since 2026-10-01: after M1c, item 197), M1p gives them the arch's CHORALE reading, opening on the third or a PERFECT
     fifth under #0415's owed conditions. It revises item 169 for those pieces and bends 07-13 there. Asked with the
     synthesis's count ("7 of 8"); measured, Bb_3 is one-statement too, so all eight N2 preludes and 006 are in (he is
     told).
@@ -2427,6 +2738,17 @@ his re-audition, log, commit.
 - **Queued for M1p's design stop:** D2 (fifth openings in the arch's chorale), asked only if M1p's design wants them;
   whether the praeludium's approved `fifth` becomes `perfect_fifth` (C_2 opens bar 2 on vii's diminished fifth, which
   his ear approved on 2026-09-29).
+- **2026-10-01, after Bob refused attempt 1 (session 127f4ebd):**
+  - **The M1 fork: "Land without the carry (Recommended)"** (`nvoice_parts.md` S10.6 item 197). M1 lands as M1-S, the
+    planning architecture and L's parallels cure on TODAY's figure (S0); then a stage that redesigns the second
+    voice's weak-beat choices beyond "Parallels only" (M1w); then figure memory, the carry, on top of it (M1c); M1p
+    after M1c. Attempt 2 (S12) is closed, not built.
+  - **M2: "Forbid (09-28 stands)"** (item 198). Migration stays forbidden in the praeludium (`prelude_voices.md` S9,
+    2026-09-28 item 4); the "Keep migration" answer at the leaping-bass session's start (2026-09-29) is superseded,
+    scoped to that session.
+  - **/goal** (item 199): "continue unattended as far as possible ... unlimited permissions, including to commit,
+    merge, ff, prune. if you need musical opinion, ask Bob. Make sensible decisions yourself." Under it the session
+    runs M1's Q1 itself (S8.7).
 
 ## 11 · Risks and hard stops
 
@@ -2461,6 +2783,9 @@ his re-audition, log, commit.
     with its realisability table: 25-30 statements more before R19's cut (`critique2/probes/m008_extra.py`). Its split
     is planned: `planner/texture_preset_carry.py` (NEW) parses the three keys, and the loader calls it.
   - Any module over 80 or function over 30: split before continuing, measured directly.
+  - *As built:* the commit tree's counts are S3.5's map. The preset loader's split was built as planned
+    (`texture_preset_carry`, attempt 1); at M1-S, without the carry keys, it is `texture_preset_handoffs` (18), and
+    M008 split the kernel and fill 2 further than the design named.
 - **Walk seats or lanes move under A1's planned seat** -> declared per piece ((a'1), (b)). A lane refusal on a piece
   that composes today is a stop.
 - **The runner plan or the line plan refuses (L030) a piece that composes today** -> stop. Predicted: 0 refusals.
@@ -2468,6 +2793,631 @@ his re-audition, log, commit.
 - **The archive is deleted before `weak_attacks.yaml` reproduces its report** -> not allowed (S7.6).
 - **Few cures** -> reported, not a stop. E011 does not bind; Bob's sentence is the spec.
 - **Any other failed prediction, or a surprise** -> stop (`way_of_working.md`).
+
+## 12 · Attempt 2 (after Bob's refusal of attempt 1)
+
+**Status: CLOSED, NOT BUILT (2026-10-01).** His answer to the fork, "Land without the carry (Recommended)" (S10),
+superseded attempt 2's premise -- repair the carried statement inside M1 -- so nothing below was built or composed. M1
+landed as M1-S (header, S0, S8.7). This section stays as the ANALYSIS M1c restarts from: Chaz's attribution of
+the refusal, the four causes, R34-R40 and the predicted outcome are M1c's input, never its decisions (M1c re-designs
+on top of M1w's second voice, and R37, L's weak row, is M1w's input too). Attempt 1's code is
+`refs/snapshots/m1-carry-attempt1` (`7ce224cc`).
+
+*(The text as written at the design stop:)* This is the coordinator's revision of the carried statement after Bob
+refused attempt 1. It decides four rules (A.0 R34-R37) and moves the class into the gate per arrival (R38). It then
+shows that the fourth cause lies outside the ruled layering (R39), and stops at his question Q1 (S12.11). Nothing is
+built or composed before his answer.
+
+The tree in `D:\projects\serenda-wt\nvoice-parts` was then attempt 1: layer (c), converted, uncommitted, with no layer
+switch (since M1-S, the tree is a3l; attempt 1 is the snapshot ref above). Its compose path was the M1 path; the old
+path is `output/nvoice_parts/m1/runtime/base2`.
+
+Evidence:
+- Chaz's attribution, `output/nvoice_parts/m1/bob/chaz.md`;
+- the four analyses in `output/nvoice_parts/m1/attempt2/` (`chorale_bass.md`, `register.md`, `replay.md`, `class.md`),
+  with their probes in `scratch/`;
+- the coordinator's two probes beside them: `scratch/coord_inst_chords.py`, and `scratch/coord_replay_chord_sim.py`
+  with its `.out`.
+
+### 12.1 · The refusal
+
+Bob read attempt 1 blind (S8.5): 13 moved pieces, each beside its BEFORE under the same prompt, plus two variance reads
+of the pre-stage F_1007, 28 reads in all. FIT / NOT FIT moved on no piece: G_4 alone is FIT, on both sides. Chaz
+(`chaz.md`, log `workflow/completed/20261001-065026401895_*`) traced every INTRODUCED fault to layer (b), the carried
+statement. L (layer c) and a1 introduced none. The introduced faults:
+- **C_1000.** Fault 6: CHORALE's bass-led second statements put a seventh in the bass, strike minor ninths (b8, b13,
+  b27), rise a seventh at the barline, stack fourths (b7, b9, b14, b19) and set a suspension against its own
+  resolution. This is S11's registered stop, "the chorale reads a cell badly". Fault 8 is the gap between the hands.
+  Fault 4 is the bass tritone B2-F2 at b24>25.
+- **Bb_1010:** parallels at b12, b13, b20, b22, new members that L left residual.
+- **G_4:** octaves at b16; a bounce at b18 (weak).
+- **Eb_5:** the bass at G1/F1 in b18.
+- **D_7:** "bars 30 and 21 = bar 6".
+- **Bb_22:** "bars 5-6 repeat bars 2-3".
+
+The carry also cured faults Bob had named in the BEFORE:
+- Bb_1021's nine parallels and its opening restart;
+- F_1007's b2, b3 and b21 parallels;
+- F_1019 b8 and F_1024 b7, octaves and left-hand replays;
+- C_1000's unsupported 6/4 at b1/b4;
+- 006's b19>20 maj7 leap;
+- D_7's b29>30 maj7 leap and its C#6 ninth over B2.
+
+The stage ended there.
+
+### 12.2 · Verdict
+
+- **Chaz's four causes, re-analysed:** three are faults of fill 1 and get one rule each; the fourth is not a fill-1
+  fault.
+  1. **C_1000 (Chaz cause 1).** R16's class rule is the wrong invariant for a LEAPT ornament. **R34** gives a leapt
+     ornament its licence instead of its class. 117 bass-led bars of the nine cell-C arches return to base2, note for
+     note. Nothing else moves.
+  2. **Eb_5 b18 (Chaz cause 4), re-attributed.** The low notes are the parallel SHADOW's, not the runner's tail. The
+     shadow is the one second voice whose octave nothing plans. **R35:** a shadow-principal bar admits shift 0 only.
+     Eb_5 b18-19, Bb_15 b21-24 and C_17 b16 return to base2.
+  3. **D_7 b30 and Bb_22 b6 (Chaz cause 3).** Fill 1 remembers one window, so a returning chord replays its
+     statement. **R36** adds a relative replay rule over the SAME chord, judged on the sounding statement and made
+     exact by branch-and-bound in fill 1's solver. Seven bars in four LINE pieces return to their pre-stage
+     statement. D_7's leap cure is given up (decided); 006's is kept.
+  4. **The class (Chaz cause 2: Bb_1010, G_4 b16).** The carry re-ranks G, and G's own fault classes land at new
+     arrivals. L is exact, so these members are proven uncurable under Bob-grounded protections, and fill 1 may not
+     read fill 2. C_1000's fault 4 and G_4's fault 5 come from the same mechanism. **R39.**
+- **One L change on its own grounds (R37).** L's weak row stops protecting the LEAP half of `melodic`, and the window
+  apex is guarded. It reaches S8.3's listener-named C_1004 b8 and b21 and F_1007 b8, which attempt 1 left residual and
+  Bob named again.
+- **The class enters the gate per arrival, at plan level (R38).** Attempt 1 pooled it, 117 -> 107, and that hid
+  Bb_1010 6 -> 8.
+- **Predicted outcome.** With R34-R37 built, three Bob-named introduced faults stay: Bb_1010's parallels, G_4 b16 (and
+  b18), and C_1000 b24>25. R38 fires on 10 pieces.
+  - By `way_of_working.md`, a named fault that is neither Bach's nor inherited ends the change. Bach writes the class
+    at 0.66 per 100 bars and the arches redraw it at 11.89, so no precedent can be shown.
+  - Attempt 2 as designed is therefore refused before it is built: a design stop, and his Q1.
+- **Not re-proposed (#0415):**
+  - no bare ban on replaying a bar: R36 is decline-only against an in-process reference;
+  - no seat move: R35 only withholds a shift;
+  - no cell bent outside the ruled CHORALE: R34 un-bends cell C, whose bass-led statement 2 sounds its literal +2 +3.
+
+### 12.3 · Cause 1: CHORALE's bass-led statements (C_1000) -- A.0 R34
+
+**Root** (`chorale_bass.md`).
+- CHORALE keeps every ornament off the chord in every voicing (`spun_runner_chorale.py:90`, `_admits`; R16).
+- Cell C [2,3,-5,2,3] read from the root has two strands, root and third, and one ornament, the sixth. The sixth is
+  LEAPT: in by +3, out by -5.
+- In a bass-led window the lowest strand is the texture's bass. Every later voicing that `_voicings` admits, other
+  than the home voicing and the 1-5-8 that R16 refuses, puts the sixth a m7, M9, m9 or P4 over that bass. The one
+  consonant respacing is (third, fifth), with the leapt note on the root. That is today's statement, and R16 refuses it.
+- R31 then refuses s2 = s1, and VL takes the cheapest illegitimate voicing left: the bass a fourth down. Every
+  fault-6 event follows from that, and so do fault 8's gaps.
+- The s1 pin is not a cause. The rising seventh is the lowered s2 bass returning to the pinned root.
+
+**The rule** (refines S3.3's "the class" and R16).
+- Each ornament note of the SHAPE is STEPPED or LEAPT. It is leapt when the motion into it AND the motion out of it
+  each exceed one diatonic step, read cyclically as the tie rule reads it. One step is the corpus boundary,
+  `LEAP_OR_STEP_SEMITONES = 2`.
+- In every voicing:
+  - **a stepped ornament** lands on a non-chord tone of the window's chord, as built;
+  - **a leapt ornament** lands on a chord tone of the window's chord. Off the chord, it lies a third or a sixth (3, 4,
+    8 or 9 semitones, by class) above the voicing's lowest strand, or at the interval class the home voicing gives it
+    over the home's lowest strand;
+  - **doubling** is counted over the SOUNDING positions: the strands, plus every ornament that lands on a chord tone.
+    So the 1-5-8 bass reading of [2,3,-5,2,3] is still refused, because its leapt +3 doubles the root.
+- Completeness, spacing, the tritone, the runner opening, R31 and the extreme filter are unchanged.
+- **Home:** `planner/spun_runner_chorale.py`. `Shape` gains a per-note leapt flag; `_admits` gets the licence clause
+  and doubling over sounding positions. The consonance set {3rd, 6th} is module-private.
+
+**Grounding.**
+- **Leapt notes are chord tones.** In Bach's preludes a note leapt into and out of is a chord tone in 15662 of 16585
+  cases (.944). A step-bounded note is one in 15799 of 23312 (.678) (`realizer/spun_cell.py:24-26`, #0404).
+- **Inside one harmony the bass holds.** This was read from canonical.db read-only, because data/mined holds no
+  within-window statistic:
+  - BWV 846 keeps one bass in 25 of 25 harmony windows of two or more statement slots, and restates the half-bar
+    literally in 32 of 32 one-harmony bars;
+  - BWV 847 keeps one bass in 24 of 24, and is literal in 23 of 24;
+  - Bach never puts a six-four, or any new bass, under a harmony's second statement.
+- **Across the barline,** on the cell-C bass-led barlines (79):
+
+  | | (b) | R34 |
+  |---|---|---|
+  | sixths and sevenths | 49 | 8 (octave-displaced steps on the Eb arches, inherited from base2) |
+  | steps | 16 | 52 |
+  | thirds | 14 | - |
+  | same-pitch-class octaves (ii to IV) | - | 14 |
+  | holds | - | 5 |
+
+  Bach holds same-root strands across the barline .89 in the pilot and .91 in CARRY (F1, statistic 12).
+
+**Prediction.** Confirmed at plan level on all 25 arches (`scratch/cb_probe.py`, which reproduces r33b_c's runner in
+base mode, 9 of 9 pieces) and by one compose of C_1000 (`scratch/c1000_f1/`).
+- **Every bass-led later statement of a cell-C arch becomes the one licensed voicing:** (third, fifth) with the root,
+  base2's own, a 6/3. Both hands return to base2 note for note in these bars:
+
+  | Arch | Bass-led bars | Count |
+  |---|---|---|
+  | C_1000 | 7-9, 13-15, 19-21, 25-27 | 12 |
+  | C_1002, C_1005, C_1008, C_1017 | 8-10, 14-16, 20-22, 26-28 | 12 each |
+  | C_1003, Eb_1011 | 8-10, 14-16, 20-22, 26-29 | 13 each |
+  | C_1013 | 7-9, 13-15, 19-21, 25-27, 31-33 | 15 |
+  | Eb_1006 | 8-10, 14-16, 20-22, 26-28, 32-35 | 16 |
+
+- **Nothing else moves:** the other 16 arches stay put, F_1019's (root, fifth) included (it is admitted, at a
+  sixth), and so do every upper bar and every prelude and praeludium.
+- **The C_1000 compose:**
+  - It equals base2 in those 12 bars and attempt 1 in the other 18.
+  - The checker gives 0 errors and attempt 1's 3 warnings.
+  - Faults 6 and 8 are gone. Fault 4 stays: it is not this cause (S12.7).
+- **The class:**
+  - C_1002 goes 2 -> 1: the b22 member that (b) made is gone.
+  - C_1003 goes 0 -> 1: its b28 member G4/C3 -> B4/E3 is base2's own, inherited.
+
+**What it keeps.**
+- Every cure in S12.1, since none lies in a cell-C bass-led bar: C_1000's 6/4 and its b12, b18, b22 and b23 cures
+  stay.
+- The rules: R17 and R28 (the s1 pin) are unchanged. R31 still binds, and s2 never equals s1 on any of the 25 arches,
+  with no plan refused. R1's extreme filter stays, and R13, R32 and R33 are untouched.
+
+**Build owes:**
+- **Must-reject fixtures:** the m9 (fifth, third), the seventh (fifth, root), the ninth (third, root) and the 1-5-8.
+  Must-admit: (third, fifth) with the root, and F_1019's (root, fifth).
+- **Test rename:** `check_the_class_rule_refuses_the_one_five_eight_bass_reading` becomes the doubling clause.
+- **Docs:**
+  - S3.3: the class rule; row "C foundation", whose later voicings become (2,4) only; and the "Declared, new" bullet,
+    which loses cell C's (4,7) and (4,9);
+  - `vocabulary.md:243-244`, "Ornament".
+
+### 12.4 · Cause 4: Eb_5 bar 18, the shadow -- A.0 R35
+
+**Root** (`register.md`). **Chaz misread the trace.**
+- `plan b18 w1 LINE tail-1` is the right hand's own tail: D4-F4, MIDI 62-65, inside [53, 84].
+- The left hand's 38 31 29 31 is the SHADOW, from fill 2's G layer.
+- The shadow (`realizer/spun_parallel.py`) takes a diatonic sixth below each struck runner note. `_seam_shift`
+  (l.65-91) picks the octave within -2..+2 of the runner, nearest its OWN previous note. `_seat_shadow` (l.112-130)
+  clamps the result into the hard compass [29, 65]. It reads neither `seat.base_pos` nor `seat.lane`.
+- Every other second voice sits on a lane that the register plan re-solves against the planned, shifted runner root
+  (A1; `spun_support.py:98,122`, `spun_suspension.py:120`, `spun_peer_rank.py:56,163`, `spun_leapbass.py:98`).
+- **So in a shadow span the bar's shift is an unplanned octave move of the second voice.**
+  - In the base at b18, the shadow wanted D2, the end of b17, but the window stopped at D3.
+  - The -1 shift moved the window an octave down, and the shadow continued its falling line: D2 G1 F1 G1, then A#1 at
+    b19.
+  - The b18 lanes are [43, 49].
+- **The same mechanism elsewhere:**
+  - Bb_15 b21 (-1): the left hand sits at 36-43 over b21-24, against 48-55 in the base;
+  - C_17 b16 (+1): 60 57 64, against a [42, 48] lane.
+
+**The rule** (refines S3.2 "The shift is the BAR's" and R14).
+- **A bar's shift is admitted only where the register plan seats every voice the shift moves.**
+- The shadow's octave follows the runner and reads no lane. So a bar of a span whose principal material is `shadow`
+  (`PRINCIPAL_BY_FAMILY[family][1] == "shadow"`, the test `runner_windows` already makes) admits shift 0 only.
+- **Home:** `planner/figure_register_trajectory.admitted_shifts`, the one statement (A007). `BarSeat` carries the fact
+  from `plan_bar_seats`, which reads `spec.figure_family`.
+- The shadow span stays planned and its seams stay priced (A-M10); its later statements keep their anchors.
+
+**Chaz's tessitura floor is refused.**
+- It never touches Eb_5 b18, whose tail is in the right hand.
+- As a rule on runner notes, it would refuse 13 chosen arch -1 windows and G_4 b12, F_1024 b7 among them, and F_1024 b7
+  is a cure that must stay.
+- It is #0244's planning-floor seat, twice refused, reached by another route.
+
+**Grounding.** The population is canonical.db read-only: the preferred prelude movements of BWV 846-893, 924-943 and
+999, 69 movements and 3,002 bars.
+- **A visit below F2 is common.** The bar's lowest bass note is below F2 in 11.3% of bars, and never below B1 (35).
+- **Living below F2 is rare.** The bar MEAN is below F2 in 5 bars (0.2%), and never in two bars running.
+- Ours has no precedent: Eb_5 b18 reaches F1 (29) with a bar mean of 32, and Bb_15 b21-22 have bar means of 36 and 39.
+  The ruling #v1_5 OD-C applies: "lines visit below F2, they do not live there".
+
+**Prediction** (plan level, confirmed by the analyst's probe, which patches `line_nodes` in one process and edits no
+`src/`):
+- **Eb_5:** v0 b18 returns to A#5 F5 D#5 F5 D5 F5 D#5 F5, v1 b18 to D3 G2 F2 G2, and v1 b19's beat 1 to A#2. The trace
+  reads `plan b18 w0 LINE root+0`, `w1 tail+0`. Eb_5 then differs from base2 only at v0 b23 (`third-1`).
+- **Bb_15:** v0 b21 returns to 81 79 81 75 81 84, and v1 b21-24 to 48, 51, 53, 55.
+- **C_17:** b16 returns in both hands, so the piece equals base2.
+- **F_10:** b16 admits -1 but chose 0, so nothing moves.
+- **Every other Q1 compose is unchanged:** only 4 of the 1,456 runner bars are shadow bars that admit a shift.
+- **What it gives up:** the carry's right-hand seam smoothing in shadow spans (Eb_5 b17>18 +10 and b18>19 -10; Bb_15
+  b21>22 -12; C_17 b16>17 +12). Each is base behaviour, and Bob named none of them.
+
+**What it keeps.**
+- **The cures.** Every one sits on an arch, dialogue or leaping-bass bar, never on a shadow bar.
+- **The rules:**
+  - R13 and R14 hold: candidates at each admitted shift, the shift per bar;
+  - R15 holds: no praeludium shadow bar admits a shift;
+  - R17 holds: CHORALE has no shadow;
+  - R31-R33 are untouched.
+- **Must-reject fixture:** a shadow bar on two leash seats gives `(0,)`; a dialogue bar on the same seat gives
+  `(-1, 0)`.
+- **Docs owed:** S3.2 ("The shift is the BAR's", "The shadow") and the `admitted_shifts` docstring.
+
+**Registered stop (decided; the analyst's Q2).** The ascend lift's leash admits three bass candidates a whole bar
+under F2: F_2 v1 b10 and b11 at -1 (33-40, 34-41), and C_12 v1 b12 at -1 (35-45). None is chosen today.
+- If attempt 2 chooses any of them, that is a surprise and a stop.
+- No rule is added now: none binds, and a floor there is the refused seat.
+
+### 12.5 · Cause 3: the carry's new replays (D_7 b30, Bb_22 b6) -- A.0 R36
+
+**Root** (`replay.md` S1).
+- A runner bar is a function of its chord, seat and shift, member and anchors. Two bars on one chord and one seat
+  therefore share one candidate set.
+- LINE's SEAM and CHORALE's VL choose inside that set with a memory of one window (`spun_runner_line.py:56`; the
+  Viterbi state holds two statements). Where the approach repeats, the argmin repeats.
+- The carry only chooses WHICH bars coincide (#0415's finding).
+- **The census, base2 -> attempt 1, sounding, per statement at its position:**
+  - instances went 1411 -> 1371: 65 gone, 25 new;
+  - all 25 new are in LINE pieces: 006 1, G_4 1, D_7 2, Bb_1 4, F_14 3, Bb_15 6, Bb_21 1, Bb_22 7;
+  - the arches have none.
+- **A count cannot see either named fault:**
+  - D_7 holds 26 -> 26 pairs;
+  - Bb_22 goes 2 -> 1;
+  - so an instance has to be the statement at its position, judged one at a time.
+
+**The coordinator's finding: the named replays are the same-chord ones.** Of the 25 new instances, 9 start in windows
+over the SAME chord in both bars (`scratch/coord_inst_chords.py`, read from attempt 1's traces):
+- D_7 b6/b30 and b21/b30, B minor (b21 sits in A, b30 in D);
+- Bb_1 b5/b17 (Bb), b13/b23, and v1 b9/b11;
+- Bb_15 b2/b4 and b2/b7;
+- Bb_22 v1 b3/b6 (Eb).
+
+Both of Bob's introduced replays are among them. 006's b17/b19 is not: b17's second window is F#m and b19's is A, and
+Chaz classed that replay as inherited.
+
+**Grounding.**
+- **Bach replays a runner across chords:** CARRY has 71 runner literal pairs in 1393 bars, the pilot 6 in 201.
+- **He never replays it on a returning chord.** #0415's census (`workflow/findings/archive/0415-*.md:105-111`) took bar
+  pairs whose downbeat chord agrees in root and quality: 5 of 161 are replayed note for note, all 5 in BWV 846, whose
+  replays are planned. The other 19 motion preludes are **0 of 120**.
+- **The same-chord replay is the one that replays the whole texture.** G follows an identical runner on an identical
+  chord, so D_7 b30 = b6 = b21 in both hands. Across chords the bass differs.
+
+**The rule (R36).**
+- **The instance.** An INSTANCE of a runner part is (X, Y, p): two bars X and Y whose statements at position p
+  (counted from the barline; a statement belongs to the window it starts in) satisfy two conditions:
+  1. they SOUND the same notes: the same onset from the statement start, MIDI and duration, as fill 1's
+     `window_notes(..., sounding=True)` builds them (raw, snap, weave);
+  2. they start in windows over the same chord: the slot's `root_pc` and `chord_pcs`.
+- **The constraint.** A part's finished line holds no instance that its REFERENCE line lacks.
+- **The reference** is the pre-stage statement per window, built in-process by fill 1's own geometry (`rotation`,
+  `first_anchor`, `node_raw`, `window_notes`):
+  - on a praeludium row, (b0)'s (member, shift);
+  - elsewhere, row[0] at shift 0;
+  - later statements in today's rotation order, and develop windows marching.
+- **It is decline-only.** It forbids none of the reference's own instances and forces no pre-stage bar to change. It is
+  therefore not #0415's bare ban.
+- **It is judged on the SOUNDING statement** (R33's lesson):
+  - Bb_22's v1 b3/b6 exists only in the sounding notes: the raw frontier on that part is 0;
+  - a raw judge reverts C_24 b18 for a collision that does not sound.
+
+**Exactness: a branch-and-bound in fill 1's solver.** The relation is global; partners lie up to 24 bars apart.
+- **What fails:**
+  - no Viterbi state holds it affordably: the frontier reaches 10^8.1 on Bb_22 v0;
+  - a state-free filter against the fixed reference is inexact, because the partner is itself a choice. In the
+    any-chord form it refused chosen voicings on Bb_1021, C_1023 and Eb_1012 and left their v0 with no path;
+  - a post-solve assert only refuses.
+- **Home:** `planner/spun_runner_solve.py` gains a best-first search over `solve`. The relation and the reference live
+  in one new module, `planner/spun_runner_replay.py`, called from `spun_runner_plan._part`.
+- **The search:**
+  1. Solve.
+  2. Build the finished line's sounding statements.
+  3. If an instance is new against the reference, take the earliest (by Y, then X, then p). Branch on the choices
+     that make its two windows' sounding notes. The disjunction is expanded node by node: Y's window's nodes first,
+     then X's.
+  4. Re-solve each child with `solve` over its restricted nodes, and pop the cheapest child (ties go to the earlier
+     branch).
+- **Why it is exact:** the first child whose line holds no new instance is the exact optimum of the unchanged
+  objective under the rule.
+- **Why it is not a repair layer:** it is an exact search over a stated constraint inside one part's plan. It edits
+  nothing after the solve and reads no other part.
+- **The assert (L030):** wherever the search branches, the reference must be a path of the mode's own domain.
+  Predicted: the search branches only on LINE parts, where the reference is the shift-0 candidate in today's order.
+
+**The D_7 b30 trade, decided.** At D_7 b30 fill 1 has two sounding candidates (`replay.md` S3):
+- third+0, attempt 1's choice, which equals b6 and b21;
+- fifth+0, base2's, which carries the b29>30 maj7 G4->F#5 and the C#6 ninth over B2.
+
+The cure and the introduced fault are one choice. **The replay goes, and the leap returns:**
+1. **The gate.** The replay is introduced (Bob's AFTER) and the leap is inherited (Bob's BEFORE). Only an introduced
+   fault ends a stage.
+2. **Bach.** Same-chord runner replays are 0 of 120. Barline moves of 8 st or more are 133 of 1338.
+3. **The approved programme.** fifth+0 at b30 is (b0)'s own opening, on R13's list of develop-bar fifth openings
+   (D_7 b30), which his ear approved on 2026-09-29.
+
+A third candidate there needs opening-member freedom (M1p) or #0415's cell variation, not M1.
+
+**006 b19 keeps its cure.** Its new instance is cross-chord, so the rule does not see it.
+
+**Prediction vs attempt 1.**
+- **The method:** `scratch/coord_replay_chord_sim.py` on all 55 Q1 plans, RAW, in the filter form. That form is exact
+  here, because every partner is unmoved. For Bb_22, the sounding census plus `replay.md` S3: only two orders exist.
+- **Every move reverts to the pre-stage statement:**
+  - **D_7:** v0 b30 to fifth+0, and the leaping bass follows. b30 = b1 = b4 = b32 again, the reference's own
+    cross-chord instances; Bob's BEFORE control named b4 = b1 alone.
+  - **Bb_1:** v0 b1 (+1 -> 0), b5 (-1 -> 0) and b23 (-1 -> 0), and v1 b9 (+1 -> 0). The second voice follows, the b24
+    shadow included, so Bb_1 is predicted identical to base2.
+  - **Bb_15:** v0 b2 (-1 -> 0). With R35, Bb_15 is identical to base2.
+  - **Bb_22:** v1 b6's s2/s3 return to base2's order, [G2, A#1]. b6 then matches b3 on 4 of 13 onset-pitch pairs, as
+    before, and Bob's "b5-6 = b2-3" is gone.
+- **After the rule:** 0 new same-chord instances on any part.
+- **Unchanged vs attempt 1:**
+  - 006 b19, where the leap cure is kept;
+  - G_4 b9, F_14 b25 and Bb_21 b2;
+  - Bb_22 v0 b15-16, where the cure stands: D6 is used twice, not three times;
+  - every arch: the frontier is 0 on every arch part;
+  - every other piece.
+- **Cures lost, each inherited (Bob's BEFORE):**
+  - D_7's b29>30 maj7 and its C#6 ninth;
+  - Bb_1's b23 octave displacement (control item 4);
+  - Bb_1's single apex moves back to b5 (letter-only).
+
+**What it keeps.**
+- **R13:** the candidates are unchanged; only paths are refused.
+- **R14:** whole-bar reverts keep one shift per bar.
+- **R15:** (b0) = (a0) is untouched, and D_7 b30 returns to (b0)'s own choice.
+- **R31:** no arch part branches.
+- **R32:** D_7 b30's fifth is (b0)'s, a perfect fifth over B.
+- **R33:** L re-plans on the reverted runner.
+
+**Docs owed:** S3.1 "Solver" and S3.2 "Hard rules".
+
+### 12.6 · L's weak row: the leap half of `melodic` -- A.0 R37
+
+**Root** (`class.md` S2).
+- The peer's weak key is `(tier, melodic, clear, rub, ...)` (`spun_peer_rank.py:179`). `melodic` is 0 for a 2nd or a
+  3rd and 1 for a repeat or a 4th or more (`:31`).
+- The adapter protects the weak row's `tier` and `melodic` as edge keys and `clear` and `rub` as state-free keys
+  (`spun_line_families.py:59-62`).
+- `melodic` sits in the prefix only because `metric_parallels.md` S2.3's lexicographic same-safety scan needed a TUPLE
+  prefix to reach `clear` (#0264) and `rub` (C30). S4.3 item 3 now compares key by key, so that need is gone.
+- c9 (`understand/c2.md:427-428`; S4.3 "Registered, not guarded") lists leaps beyond a fourth and re-strikes as
+  registered, not guarded. Item 3 contradicts c9 on both.
+
+**The rule.** On the peer's weak row, L protects `melodic`'s REPEAT half: L's note repeats only where G's does. It no
+longer protects the leap half. `tier`, `clear` and `rub` stay.
+- **Exception:** at the onset that follows G's window apex (item 7's note), `melodic` stays whole.
+- The exception rests on c10: "do not make the apex fall away" (`understand/c2.md:429`; Bob, F_1019 b9, "the Bb5 apex
+  now falls away at once", `_archive/beat-parallels/chaz_c2.md:526`). Item 7 keeps the apex note itself. A leap away
+  from it at the next onset is the fault Bob named.
+- **Home:** the weak row's protection list in `spun_line_families.py`. The kernel's closed protection names
+  (`common/domain_line_plan.LINE_BLOCKS`) gain the repeat half's name.
+
+**Grounding.**
+- **Bach** (prel2fig, 716 bars, M1.0 F4's reader). The configuration: the slower voice's previous attack is a perfect,
+  and the faster voice steps before its next attack (n = 110).
+
+  | Next motion | Share |
+  |---|---|
+  | contrary step | .527 |
+  | leap of a 4th or more | .173 |
+  | same-direction third | .118 |
+  | same-direction step into the same perfect | .109 |
+  | repeat | 0 of 110 |
+
+- **Ours** (the arches): no leaps at any layer. A same-direction step into the same perfect runs .267 at (a'3), .474 at
+  (b) and .404 at (c).
+- So Bach leaps where ours steps in parallel. The repeat half stays protected: Bach does not repeat there, and Bob
+  names re-strikes in the Bb_1010, F_1007 and Bb_22 controls.
+
+**Prediction.** The base is the single-note cures on attempt 1's plans (`class_cure_probe.py`). L is exact, so its
+optimum cures at least these. The exact list is registered from `plan_read` before any compose (S12.9).
+- **The cures:**
+  - the analyst's 12 leap cures, less 3 that leave the window apex and are now refused by the exception (Bb_1010 b20,
+    F_1007 b10, C_1023 b10), give **9**;
+  - they are prelude Eb_7 b15, and arches C_1004 b8 and b21, F_1007 b8, Eb_1012 b16, F_1015 b8 and b33, F_1019 b9, and
+    F_1020 b21;
+  - C_1004 b8 and b21 and F_1007 b8 are S8.3's listener-named sites, and Bob named them again in attempt 1's AFTER.
+- **Per piece:**
+  - C_1004 2 -> 0;
+  - F_1007 5 -> 4 (b27's cascade may make it 3);
+  - Eb_1012 4 -> 3;
+  - F_1020 7 -> 6;
+  - F_1015, F_1019 and Eb_7 lose their listed members.
+- **The moved notes:** a treble peer dropping a fourth at a weak eighth in a bass-led window.
+
+**What it keeps.**
+- **The cures:** L moves no runner note. An instance G lacks is L-only and refused by item 8, so no cured member
+  returns.
+- **The closed mechanisms:**
+  - c1 and c2 keep consonance on every row, independent of the prefix, so C2's mechanism 1 stays closed;
+  - item 8 keeps the relocations out, so mechanism 2 stays closed.
+- **R33:** the spelling-neutrality filter is unchanged. On these single-key major arches X = {}.
+
+**Risk for Bob.** The peer's new fourth-leaps could be heard as the "upper line wriggling", F_1007's stable class. They
+are listed beside the read.
+
+**Docs owed:** S4.3 item 3's table row "peer, weak" and the "Registered, not guarded" bullet, plus
+`metric_parallels.md` S2.3's note on the tuple prefix.
+
+### 12.7 · Cause 2: the class, and why attempt 2 stops -- A.0 R39
+
+**Root** (`class.md` S1, S3). The carry is blind to the class by construction, so it REDRAWS the class rather than
+raising it.
+- On the arches, (b) made 36 new members and removed 36: 88 -> 88, and 77 at (c). On LINE it made 1 (G_4).
+- The per-piece risers and the fallers are one coin:
+  - risers: Bb_1010 6 -> 8, F_1007 3 -> 5, C_1023 4 -> 7, C_1017 2 -> 4, Eb_1011 1 -> 3, C_1002 1 -> 2, G_4 0 -> 1;
+  - fallers: Bb_1021 10 -> 4, and 11 others.
+  - Bb_1021's cure is the other side of that same coin.
+- **The shape.** 22 of the 28 new residual members have one shape: both voices step the same way between consecutive
+  subdivision points, from a perfect.
+  - The runner's step is the cell's own: in (2,-4,4,-5,4) every group's last eighth steps down.
+  - The peer's step is G's weak-eighth order (`spun_peer_rank.py:179`), where `persist` ranks ahead of contrary and
+    `cons`.
+  - The carry changes only the pitch at t1.
+- **Both notes are G's.** 35 of the 37 new members arrive off the downbeat, with both notes chosen by G.
+- **L cannot cure them.** L is exact, so a residual is proven uncurable under its protections:
+  - 17 of the 28 have no single-protection cure at all;
+  - Bob's Bb_1010 b12 and b13 survive every principled L change; b12 is blocked only by item 8's reach (S12.11 Q4);
+  - G_4 b16 survives too: its cure, D2, fails the leaping bass's `move`/`floor` and its apex.
+
+**Not a fill-1 fault.**
+- Fill 1 runs inside the planner (`prelude_arch.py:401`, `device_schedule_stamps.py:72`), before
+  `attach_register_plan` (`driver.py:338`).
+- It holds the root pins and the peer's rhythm, but no lane and no second-voice pitch. The lane's A1 row reads fill 1's
+  own seat.
+- To price the class in fill 1 it would have to simulate G and L. Re-planning fill 1 from fill 2 is refused by the
+  layering contract (A.3; the 2026-06-23 ruling). A cap in generation would only add L030 refusals.
+
+**The same mechanism outside the class.**
+- **C_1000 fault 4.** b24 is an upper bar, which R34 leaves alone.
+  - Under the carried b23 (third-1) and b24 statements, G's peer re-ranks from b23 on (b23 A2 G2 A2 C3, against
+    base2's A2 B2 C3 D3). At b24 it runs D3 E3 F3 D3 C3 B2 into its own runner's pinned F2 at b25; base2 ran D2 E2 F2
+    G2 B2 C3 into it.
+  - This is a hand-over join, S9 item 10's inherited gap (`chorale_bass.md`: "it is not this cause").
+- **G_4 fault 5.** Under the b17-18 octave move, the leaping bass at b18 plays A3 A2 A3 A2, against base A3 E3 A2 E3.
+  - That is x-y-x-y. L guards it only relative to G, and G made it.
+
+**So attempt 2 stops at design.** With R34-R37 built, these introduced faults remain, all Bob-named:
+- Bb_1010: b12, b13, b20 and b22;
+- G_4: b16, and b18 (weak);
+- C_1000: b24>25.
+
+R38 fires on about 24 members in L's view, plus 2 at spun->pedal seams, in 10 pieces:
+
+| Piece | Members (bars) |
+|---|---|
+| G_4 | b16 |
+| C_1002 | b11 |
+| F_1007 | b10, b13, b27 |
+| Bb_1010 | b12, b13, b20, b22 |
+| Eb_1011 | b18, plus the b30 seam |
+| Eb_1012 | b15, b23 |
+| C_1017 | b11, b13 |
+| F_1020 | b7, b25, b29, b32 |
+| Bb_1021 | b25, b27, b29 |
+| C_1023 | b10, b24, b25, plus the b26 seam |
+
+The list is `class.md` S1's table less R34's and R37's cures. It is re-read per arrival against the BEFORE at
+registration.
+
+No Bach precedent can be shown: Bach writes the class at 0.66 per 100 bars. Under `way_of_working.md`, each named fault
+ends the change. The revision therefore ends here, with his Q1 (S12.11).
+
+### 12.8 · The combined prediction (the 57 spun composes)
+
+This holds if his Q1 keeps the carry (answer (a) or (b)). The 57 are the 55 composes plus SD's C/1 and G/1000.
+
+| Composes | vs attempt 1 | vs base |
+|---|---|---|
+| arches C_1000, C_1002, C_1003, C_1005, C_1008, C_1013, C_1017, Eb_1006, Eb_1011 | the bass-led bars of S12.3 return to base2, both hands (R34) | moved: the upper bars |
+| prelude Eb_5 | v0 b18, v1 b18, v1 b19 beat 1 (R35) | moved: v0 b23 |
+| prelude C_17 | b16 (R35) | IDENTICAL |
+| prelude Bb_15 | v0 b2 (R36); v0 b21, v1 b21-24 (R35) | IDENTICAL |
+| prelude Bb_1 | v0 b1, b5, b23; v1 b9; the second voice and the b24 shadow that followed them (R36) | IDENTICAL |
+| praeludium D_7 | v0 b30 and its leaping bass (R36) | moved: v1 b17 (a1) |
+| prelude Bb_22 | v1 b6, the s2/s3 order (R36) | moved: v0 b15, b16 |
+| prelude Eb_7 | the peer at b15 (R37) | moved (NEW) |
+| arches C_1004, F_1007, Eb_1012, F_1015, F_1019, F_1020 | L at C_1004 b8 and b21; F_1007 b8; Eb_1012 b16; F_1015 b8 and b33; F_1019 b9; F_1020 b21 (R37), each with its segment re-solved | moved |
+| 006, G_4, F_14, Bb_21, C_24; arches F_1001, Bb_1009, Bb_1010, F_1014, Eb_1016, C_1018, Bb_1021, Bb_1022, C_1023, F_1024 | identical | moved, as attempt 1 |
+| praeludia C_2, F_5, G_3, G_8, G_1, SD D/1; preludes F_2, Bb_3, Bb_4, Bb_8, C_9, F_10, C_12, Eb_13, Eb_16, F_19, Bb_20, Eb_23 | identical | IDENTICAL |
+| SD C/1, G/1000 | the same refusal | the same refusal |
+
+The counts:
+- **vs attempt 1:** 22 composes move and 33 are identical;
+- **vs base:** 34 move and 21 are identical;
+- **R37's exact list** also covers any further cure it finds on the cell-C arches' new runner. It is registered at plan
+  level before any compose.
+
+**If his answer is (c)** (no carry), this table is void. Fill 1 becomes the reference, and R34-R36 have no work. R37
+and R38 apply over today's runner, and the prediction is re-registered from the plan mirror.
+
+### 12.9 · The gate
+
+1. **Plan level, before any compose.** One process per plan (`tools/nvoice_plan_read.plan_read`), registered in a
+   prediction file first:
+   - **Fill 1's moves vs attempt 1 per piece**, exactly S12.8. Every moved bar is a revert to the pre-stage
+     statement, except R37's second-voice notes.
+   - **R36's sounding, same-chord census:** 0 new instances on every part. The search branches on exactly D_7 v0, Bb_1
+     v0 and v1, Bb_15 v0 and Bb_22 v1, and every other part solves once.
+   - **R37's departures and cures** per piece.
+   - **R38** per piece.
+   - **Any difference is a stop.**
+2. **R38, the class gate: a stop before Bob.** On every moved piece, per arrival, a residual member is INTRODUCED when
+   all of these hold:
+   - it is fill 2's `Residual.member` (sounding pitches; the checker's address);
+   - its arrival onset holds a note the stage moved;
+   - the BEFORE's Q1 `.note`, read by the checker's own `find_pair_metric_parallels`, has no member at the same arrival
+     and voice pair.
+
+   This is Chaz's revert test per instance. It moves no note. It is predicted to FIRE on S12.7's 10 pieces, which is
+   why S12.11's Q1 comes first.
+3. **Runtime** (R23): every compose stays under twice its baseline, R36's search included.
+4. **Checks:** targeted tests and their must-reject fixtures (S12.3-S12.6); lawcheck; M008 measured directly on every
+   edited or new module (`spun_runner_solve`, `spun_runner_replay`, `spun_runner_chorale`,
+   `figure_register_trajectory`, `spun_line_families`); `validate.py`.
+5. **His Q1 run** (S8.2): `q1.py diff` against the BEFORE, `q1.py published`, the plan mirror, and the chromatic
+   probe.
+6. **E010:** `error_count` is 0 on every moved piece.
+7. **Measured beside the gate:**
+   - R36's census on the Q1 `.note`: 0 new same-chord instances;
+   - the class per piece and per arrival;
+   - S8.3's named sites;
+   - no shadow bar whose mean lies below F2 two bars running.
+8. **Bob,** blind, each AFTER beside its BEFORE under the same prompt (R40): 24 pieces, 48 reads.
+   - **The 13 of attempt 1, less Bb_1,** which is identical to its BEFORE: C_1004, Bb_22, F_1019, 006, F_1024, Eb_5,
+     G_4, D_7, Bb_1021, C_1000, Bb_1010, F_1007.
+   - **Every piece attempt 2 newly moves that Bob has not read:**
+     - R34's C_1002, C_1003, C_1005, C_1008, C_1013, C_1017, Eb_1006 and Eb_1011;
+     - R37's Eb_7, Eb_1012, F_1015 and F_1020.
+   - Bb_15 and C_17 return to base and are not read. F_1007's two attempt-1 variance reads stand.
+   - **Chaz** then attributes each fault by cause (R34-R37, the redraw) with the revert test (S8.5, `chaz.md`
+     "Method"). An introduced fault ENDS the stage; an inherited one is reported. A Bach precedent, SHOWN, overrides.
+9. **The end of the gate:** his re-audition (S8.4 item 8), the log, then commit and ff under his standing
+   instruction.
+
+### 12.10 · Hard stops
+
+- A fill-1 move outside S12.8, or a predicted revert that does not equal the pre-stage statement.
+- **R36:**
+  - the search branches on a part outside the five, or refuses (L030);
+  - the reference is not a path where the search branches;
+  - a new same-chord instance appears in the Q1 `.note` census (a collision that spelling makes and fill 1 cannot
+    see).
+- **R35:** a shadow bar admits a shift; a shadow bar's mean lies below F2 two bars running; one of the three latent
+  ascend-bass seats is chosen.
+- **R34:** an arch plan refuses; an upper bar of a cell-C arch moves; an arch other than the nine moves.
+- **R37:** a departure falls outside the registered list, or a leap leaves G's window apex.
+- **R38** fires on a piece or member outside S12.7's list.
+- SD's C/1 or G/1000 ends otherwise than in its refusal.
+- E010 above 0 on any moved piece.
+- The second recompose, or any surprise (`way_of_working.md`).
+
+### 12.11 · His questions
+
+**Q1 (gates attempt 2): the redraw.**
+- **The problem.** The carry moves runner notes. The second voice is today's ranker line (R20; his "Parallels only",
+  item 190), re-ranked under those notes, so its own faults land in new places:
+  - about 24 metric-parallel members in 10 pieces, which L provably cannot cure;
+  - C_1000's b24>25 bass tritone and G_4's b18 bounce.
+- Bob names these as introduced, so the carry cannot pass while the second voice is today's. Which does he want?
+- **(a) Fix the second voice first, at source,** as its own stage before the carry composes:
+  - the peer's weak-eighth order: Bach steps into the same perfect .11, ours .40-.47, and it is the shape of 22 of the
+    28;
+  - the leaping bass's order (G_4 b16 and b18);
+  - the hand-over join (C_1000; S9 item 10).
+
+  It moves the second voice in every piece that has one, under its own Bob gate. R34-R37 are then built with the carry
+  on the new G.
+- **(b) Count a redraw as inherited.** A new instance of a fault class that the same piece's BEFORE already carries
+  would not end the stage, and Chaz would report each piece's net.
+  - R38 then reads per class.
+  - It clears Bb_1010 and the unread arches.
+  - It does not clear G_4 b16, because G_4's BEFORE has no member, nor C_1000's tritone unless its BEFORE has one.
+- **(c) Land M1 without the carry.** M1 would be the plan object, G's three declared changes and L with R37, over
+  today's runner (layer a3l: class 109, 9 departures, unread by Bob). The carry waits for (a).
+  - It gives up the carry's cures: Bb_1021's nine, F_1007's, F_1019 b8, F_1024 b7 and 006's leap.
+- Only (c) unblocks M1 on its own. (a) needs its stage to find the cures; (b) leaves G_4 and C_1000.
+- **The coordinator recommends (a).** The carry exposed these faults, it did not make them. (a) is Bach-grounded and
+  improves every piece's class whether or not the carry lands. (b) ships a coin flip, and (c) defers his item 169.
+- **His answer (2026-10-01, at the fork as put to him): "Land without the carry (Recommended)"** (S10; `nvoice_parts.md`
+  S10.6 item 197). It joins (c) and (a) in sequence: M1 lands now over today's runner (as built, layer a3l WITHOUT
+  R37, which was attempt 2's and is not built: M1-S), then (a)'s second-voice stage, M1w, then the carry on its new
+  line, M1c. (b) is not taken. Q2-Q4 below stay recorded for M1c and M1w.
+
+**Not gating; recorded for his convenience:**
+- **Q2 (`chorale_bass.md`).** R34 restores today's bass-led statement 2, a 6/3 with the bass moving a third. Bach's
+  pattern holds the bass and restates literally (846 32 of 32; 847 23 of 24). That would need R31 to yield where a
+  window's first voicing is its only licensed one. Does he want the 846 hold, as a later declared move?
+- **Q3 (`register.md` Q1).** Should the shadow be seated on its lane, with its octave priced against |m - lane| +
+  |m - prev| (#0331)? It moves today's notes in every piece with a shadow, so it would be its own stage. It would then
+  let the carry shift a shadow span again.
+- **Q4 (`class.md` Q2).** In compound metre, item 8's "two beats" is a whole 6/8 bar, while Bob's evidence is at most
+  one compound beat. Narrowing that reach frees only Bb_1010 b12. It is a reach decision, not analysis.
+
 ## Appendix A · The fold's decisions
 
 The four writers' decision tables follow (A.1 runner, A.2 second voice, A.3 plan object, A.4 gate), after the
@@ -2476,6 +3426,12 @@ coordinator's decisions (A.0): R1-R12 reconcile the first fold's writers, R13-R3
 these tables.
 
 ### A.0 · The coordinator's decisions
+
+**Status at M1-S (2026-10-01).** R2, R13, R15, R16, R17, R19's `figure_carry` half, R31 and R32 bind the carried
+statement: NOT BUILT, the design record of M1c. R14 is built in its seat half (the shift per bar on the bar's
+`BarSeat`, and every reader of the figure seat on the door's planned seat) over today's figure, where only the voice-led
+entry shifts. R34-R40 are attempt 2's: CLOSED, not built, M1c's input (R37 is M1w's input too). R4, R5, R10 and R18
+are M1p's. Every other decision is built as written. A.1's rows on LINE and CHORALE are M1c's in the same way.
 
 | # | Point | Decision, with its reason |
 |---|---|---|
@@ -2499,7 +3455,7 @@ these tables.
 | R18 | M1p's detail | **Designed at its own start** (E001): FM S3.6 holds its scope, ruled conditions and the open issues its design stop must answer |
 | R19 | M1p scaffolding | **None in M1**: `figure_carry` is one value per preset; the regime split, `perfect_fifth` and the side layer are M1p's |
 | R20 | G's change 4 (the hand-over approach retarget) | **Dropped**: on today's figure it moved today's ranker line, against item 190. A registered column instead. G has three declared changes in M1, matching (a'1)-(a'3) |
-| R21 | The natural-seam exposure | **22 exposed starts** (round 2's probe over single-span blocks), listed in S4.2 |
+| R21 | The natural-seam exposure | **22 exposed starts** (round 2's probe over single-span blocks), listed in S4.2. M1.1 measured 21: "Bb_1 b22" does not exist (Bb_1's shadow starts at b24, its close diatonic) |
 | R22 | The shadow's octave joint at a carrier swap | Reads the plan's previous note of the SAME PART (its own last runner note at a swap) |
 | R23 | Runtime | All 55 spun composes timed once on the base tree (a baseline batch, not Q1); stop above twice a compose's own baseline; L's forward pass first on the deepest histories (Bb_1010, F_1020, Eb_1006) plus Bb_8, Bb_1021, 006 |
 | R24 | The trace route | One route from `render_spun_span` to `SpanTally`, verified against the code (S6, S7.5) |
@@ -2509,6 +3465,17 @@ these tables.
 | R28 | Registered stops | Held-unresolved: any pooled rise; (a') moves begin only at listed onsets and may cascade to the span's end; D013 covers spun->close seams; "runner opening" and "barline opening" defined |
 | R29 | M1.0 | F1 reproduces the pilot on `m1_pilot`; F6 and F8 are context; F3's rule reads Bach alone; "ours" is the M1.1 reporter's |
 | R30 | Decided at M1.1's or M1h's start | SD C/1 and G/1000's outcome (composed at M1.1, stated before Q1); M1h's prediction (from the mirror). The archive's five-window diagnosis is dropped: (a0) must reproduce every `D:\q1\k12c` window |
+| R31 | M1.1's design stop at layer b: on the 9/8 arches (Bb_1021, C_1023, Eb_1012) CHORALE's extreme filter leaves two admissible later voicings for three statements, so "no two of three share a voicing" refuses | **CHORALE's rule is "no two CONSECUTIVE statements share a voicing"** (A-B-A admitted); the hard-literal-loop ban stays. Grounds: 846, the pattern regime's reference, restates its pattern inside the bar; the checker's hard loop needs three copies; Bob's "circles in place" named identical consecutive statements. The extreme filter stays (relaxing it breaks A1's seat-to-root proof, R1). LINE keeps the three-statement rule (its kept rungs give three). Bob reads Bb_1021 |
+| R32 | M1.1's registered stop at layer b: LINE opened praeludium G_4 bar 4 (vii, a develop window) on its DIMINISHED fifth, where (a0) and (b0) open on the third; the full objective's inner march seams broke the tie the approved barline-only objective gave to the third | **No NEW altered-fifth opening**: a window-first fifth that sounds a diminished or augmented fifth over the root is a LINE candidate only where (b0) opens that bar on it at that shift (S3.2). Grounds: `planner_authority.md` S12.6 refuses the flattened fifth as an opening; his ear approved the praeludium's own (C_2 b2), so those stay; S7.4 item 2 registered exactly this. A blanket `perfect_fifth` would strike the approved openings ((b0) != (a0)); pricing a develop window's barline seams only would revise S3.2's continuity measure for one bar's sake |
+| R33 | M1.1 layer (c): L judged NATURAL pitches while the checker judges the SPELLED surface; it moved two notes of 006 bar 29 to "cure" a natural fifth that sounds as an augmented fifth, and a natural diminished fifth with a raised upper note (a sounding perfect) would be invisible to it | **L judges the sounding surface** (S4.3 "The sounding surface"): fixed notes and kept G notes at their G-spelled pitches (`spell_lines` over the planned span); a departure only where it is spelling-neutral (S4.3's four clauses: candidate and G's note outside X(s) = the slot's raised set plus what G's own spelling raises there; G's previous note outside R; no whole-step-below a raisable next note), so it sounds natural and re-spells nothing (two shorter rules were refuted by fixtures before any Q1 piece met them); a post-solve re-spelling assert (L030). `MemberRef` holds sounding pitches, and the trace prints them (S7.5). Spelling is joint and context-dependent (suppression across voices, augmented-second reverts, a fixpoint), so it cannot be a per-candidate function; the neutrality rule makes the per-candidate view exact and the assert proves it |
+| R34 | Attempt 2, Chaz cause 1 (Bob, C_1000 faults 6 and 8; S11's "the chorale reads a cell badly"): under R16 every bass-led later voicing of cell C puts its leapt sixth a m7/M9/m9/P4 over the bass, and R31 then takes the bass a fourth down | **A leapt ornament keeps its licence, not its class** (S12.3; refines R16). A stepped ornament stays off the chord. A leapt one lands on a chord tone, or off the chord a third or sixth over the voicing's lowest strand (or at the home's own interval class). Doubling is counted over sounding positions, so the 1-5-8 stays refused. Grounds: leapt notes are chord tones .944 against stepped .678 (#0404); 846 and 847 keep one bass inside a harmony (25/25, 24/24). Home: `spun_runner_chorale._admits` plus a leapt flag on `Shape`. 117 bass-led bars of the nine cell-C arches return to base2, confirmed on 25 arches and one compose; nothing else moves. C_1000 fault 4 is not this cause (R39) |
+| R35 | Attempt 2, Chaz cause 4 (Bob, Eb_5 b18 "G1 and F1"), attributed by Chaz to LINE's tail | **Re-attributed to the parallel SHADOW** (S12.4). Its octave reads no seat or lane, so a runner shift moves it unplanned. **A bar admits a shift only where the register plan seats every voice the shift moves:** a shadow-principal bar admits 0 (`admitted_shifts`; the fact rides on `BarSeat`; refines R14). Chaz's tessitura floor is refused: it misses b18 (the tail is the right hand's), refuses F_1024 b7's cure, and is #0244's seat. Bach: a bar mean below F2 in 0.2% of bars, never two running. Eb_5 b18-19, Bb_15 b21-24 and C_17 b16 return to base. The latent ascend-bass seats (F_2 v1 b10-11, C_12 v1 b12) are a registered stop, not a rule |
+| R36 | Attempt 2, Chaz cause 3 (Bob, D_7 "bars 30 and 21 = bar 6", Bb_22 "bars 5-6 repeat bars 2-3"); `replay.md` advised against a relative replay rule, because at D_7 b30 and 006 b19 the replay and the leap cure are one choice | **The relative SAME-CHORD replay rule, exact by branch-and-bound in fill 1's solver** (S12.5). It refuses any instance the in-process pre-stage reference lacks. An instance is the same SOUNDING statement at the same position over the same chord (slot root and chord pcs). Grounds: Bach replays a runner across chords (71/1393) but never on a returning chord outside 846 (0/120, #0415). Both named replays are same-chord; 006's is cross-chord and was judged inherited, so 006 keeps its cure. **D_7 b30's trade, decided:** the replay goes and the inherited maj7 leap returns. Reasons: only the introduced fault ends the stage; Bach; fifth+0 is (b0)'s ear-approved opening. It moves D_7 b30, Bb_1 v0 b1/b5/b23 and v1 b9, Bb_15 b2, and Bb_22 v1 b6, each back to its pre-stage statement. It is decline-only, so not #0415's bare ban. Homes: `spun_runner_solve` (the search) and `spun_runner_replay` (NEW: the relation and the reference) |
+| R37 | Attempt 2, the class's one principled L change (`class.md` (c)) | **L's weak row protects `melodic`'s REPEAT half only, except at the onset after G's window apex, where it stays whole** (S12.6). Reasons for releasing the leap half: it entered the prefix as a tuple artifact of `metric_parallels.md` S2.3; c9 registers leaps and does not guard them; Bach leaps .173 in that configuration and ours never does. The repeat half stays: Bach 0/110, and Bob names restrikes. The apex exception is c10, Bob's F_1019 b9 "the apex now falls away at once"; it withdraws 3 of the analyst's 12 cures. Reaches S8.3's C_1004 b8 and b21 and F_1007 b8. Home: `spun_line_families.py`'s weak row |
+| R38 | How the class enters the gate. Attempt 1 registered it pooled (117 -> 107), which hid Bb_1010 6 -> 8 and G_4 0 -> 1 | **Per arrival, at plan level, a stop before Bob** (S12.9 step 2). A residual member at an arrival the stage moved, with no BEFORE member at that arrival and voice pair (the checker's own detector on the BEFORE's `.note`), is INTRODUCED. This is Chaz's revert test per instance, and it moves no note. Chosen over a per-piece count, which lets a redraw trade a new fault for an old cure. Under Q1 (b) it would read per class |
+| R39 | Attempt 2, Chaz cause 2 (Bob, Bb_1010 b12/13/20/22, G_4 b16) and its siblings (C_1000 fault 4, G_4 fault 5) | **Not a fill-1 fault, and not curable inside the ruled layering** (S12.7). The carry re-ranks G, and G's classes land at new arrivals (arches: 36 new and 36 gone). L is exact, so these members are proven uncurable under its protections. Fill 1 cannot price the class without reading fill 2, which the layering contract refuses. With R34-R37 built, Bob-named introduced faults remain and R38 fires on 10 pieces. **Design stop:** nothing is built or composed before his Q1 (S12.11: (a) fix G at source first, recommended; (b) count a redraw as inherited; (c) land M1 without the carry) |
+| R40 | Bob's set for attempt 2 | The 13 attempt-1 pieces again, less Bb_1 (identical to its BEFORE), plus every piece attempt 2 newly moves that Bob has not read: R34's eight other cell-C arches and R37's Eb_7, Eb_1012, F_1015 and F_1020. That makes 24 pieces and 48 same-prompt paired reads. F_1007's attempt-1 variance reads stand. Chaz attributes by cause with the revert test (S8.5, `chaz.md` "Method"); Bb_15 and C_17 return to base and are not read |
+
 ### A.1 · The runner (S3.1-S3.3, S3.6)
 
 | Question | Disposition, with its reason |
@@ -2591,7 +3558,7 @@ these tables.
 | 25 | Is L a repair layer? (B3) | No: one plan-time exact solve over a stated domain; reads no realised note |
 | 26 | Peer off-side fallback | L takes it only as G's note (one-candidate set); the reporter counts firings |
 | 27 | G's declared changes (A.0 R20) | Three, one per sub-layer: (a'1) A1 on the planned seat; (a'2) the natural seam context, the span seam and the shadow joint as one cause; (a'3) the seeded veto |
-| 28 | The natural-seam exposure (A.0 R21) | 22 distinct starts, 40 set-items, listed in S4.2 change 2: the 17 seeded-family starts may move; the 5 shadow starts are predicted unmoved, Eb_5 b17 per start (A2 is nearest to 40 and 39) |
+| 28 | The natural-seam exposure (A.0 R21) | 22 distinct starts, 40 set-items, listed in S4.2 change 2: the 17 seeded-family starts may move; the 4 shadow starts (5 with the non-existent "Bb_1 b22") are predicted unmoved, Eb_5 b17 per start (A2 is nearest to 40 and 39) |
 | 29 | Shadow starts after a carrier swap (A.0 R22) | Four on Q1 (C_17, Eb_13, F_10, C_9, each at b16): unmoved in (a'2); layer (b)'s exposure, since the runner's planned last note sets the octave |
 | 30 | The "approach" to a planned pedal (item 180) | The old M1 row's word, not the ruling's: nothing is bent toward or away from a pedal; the stricter freeze of the spun close is refused |
 | 31 | The peer's `rub` key | Today's ranker key (S1.0 C30), kept in the prefix; not the runner's RUB cost, which A.0 R13 drops |
@@ -2620,7 +3587,7 @@ these tables.
 | Kernel placement (C8) | `planner/line_kernel.py` (the contract, G, the ordinal) and `line_kernel_solve.py` (L). Part-agnostic, with a test-enforced import ban on spun modules. The spun adapter is `spun_line_families.py` plus `spun_lines.py` |
 | Layering contract (C8) | Layers are fixed once planned. An exhausted layer refuses (L030). S4.7's re-request is superseded for planned principals. Reason: the 2026-06-23 "sequential layering" ruling and FM S1 "the plan IS the line" |
 | When S4.7's supersession is recorded (plan P11, CON-14) | In the DESIGN commit. S4.7 states a design, not behaviour (KB3 is not built), so FM and S4.7 would disagree from the commit that makes FM the design of record |
-| Provenance types (plan P10) | `Departure.cures` and `Residual.member` are `MemberRef`: the checker's address (reported onset, voice pair) and four natural pitches, plain frozen data. `blocked_by` is a protection name from the kernel's closed set. Reason: a `PieceFault` field would import the checker into `common` and close a cycle |
+| Provenance types (plan P10) | `Departure.cures` and `Residual.member` are `MemberRef`: the checker's address (reported onset, voice pair) and four SOUNDING pitches (A.0 R33), plain frozen data. `blocked_by` is a protection name from the kernel's closed set. Reason: a `PieceFault` field would import the checker into `common` and close a cycle |
 | #0381's unstamped-pin guard (plan P7) | Moves from the deleted render to fill 2: a spun span with no `root_pin` or no `spun_cell` is refused (L030), with a must-reject fixture; `root_pin.py:66-68` names the new coupling |
 | A3b's co-runner | A principal family planned in fill 2 by its own adapter (a per-onset family) |
 | M3 | Reuses the kernel and provenance types, not the door (imitative spans have no FigurationSpec) |

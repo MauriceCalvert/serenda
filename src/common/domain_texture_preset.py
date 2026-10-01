@@ -5,7 +5,8 @@ A preset states its voice count, its contract, its CLOCK (the tenure law and whe
 lives), and where its device table and holder weights live. At N=2 every value already has a home the
 engine reads, so a preset REFERENCES the home and restates nothing (RQ2); S2's N=3 presets list measured
 population rows, held to the hull floor. Split from `common.domain_span_texture` (M008), which holds what
-the law PLANS -- the owner schedule and the span textures.
+the law PLANS -- the owner schedule and the span textures. The line plan (figure_memory.md S5) adds the hand-off
+palette (`HandoffPolicy`).
 """
 from dataclasses import dataclass
 
@@ -72,9 +73,21 @@ class OwnerSelectors:
 
 
 @dataclass(frozen=True)
+class HandoffPolicy:
+    """The marks a preset's plan may stamp on a hand-off (`palette`, HANDOFF_MARKS) and their policy (`mode`, hard or
+    report; a report names the `formations` it covers and its `provenance`): figure_memory.md S5. Parsed and refused,
+    the realisability table included, by `planner.texture_preset_handoffs`."""
+    palette: tuple[str, ...]
+    mode: str
+    formations: tuple[str, ...]
+    provenance: str
+
+
+@dataclass(frozen=True)
 class TexturePreset:
     """A genre's texture at one voice count (prelude_voices.md S4.3). The resolver asserts its
-    `voice_count` and `contract` against the brief's; each Form asserts it can run `clock.law`."""
+    `voice_count` and `contract` against the brief's; each Form asserts it can run `clock.law`. The hand-off key
+    (`handoffs`, figure_memory.md S5) is validated by its parser (`planner.texture_preset_handoffs`)."""
     name: str
     voice_count: int
     contract: str
@@ -86,6 +99,7 @@ class TexturePreset:
     figure_entry: str       # how the running figure enters each bar (FIGURE_ENTRIES)
     seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
+    handoffs: HandoffPolicy  # the hand-off marks the plan may stamp, and their policy
 
     def __post_init__(self) -> None:
         assert self.name and self.provenance and self.seat_targets, (

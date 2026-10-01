@@ -48,12 +48,9 @@ from fractions import Fraction
 
 from common.constants import PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell, HarmonicSlot
+from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset
-
-# The pre-spelling tuple shape shared with the other emitters (emission.emit.RawVoices):
-# (onset, duration, natural-midi, degree).
-RawNote = tuple[Fraction, Fraction, int, int]
 
 # The chord tones the SECOND voice draws from, as diatonic offsets above its root base
 # (root, third, fifth).
@@ -187,7 +184,7 @@ def rotation_anchors(
     at distance 6 and `_MAX_ROTATION_ANCHORS` keeps distances 0/1/2, so it can never be kept. On a
     TRIAD the derivation returns exactly {0, 2, 4} and the ladder is byte-identical; only a
     four-note chord gains a rung. The opening is unaffected by construction -- it targets a VALUE
-    (`base_pos + _UPPER_FIGURE_OPENING`), not an index, so a new candidate cannot displace it."""
+    (`base_pos + opening_offset`), not an index, so a new candidate cannot displace it."""
     rungs: frozenset[int] = chord_snap_offsets(
         slot=slot, base_pos=base_pos, pos_midi=pos_midi)
     cands: list[int] = []

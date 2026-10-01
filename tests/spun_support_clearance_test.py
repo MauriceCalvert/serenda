@@ -15,7 +15,7 @@ see ``check_a_soprano_led_support_clears_too``. The predicate itself now lives i
 """
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from register.skeleton import key_pos_midi
-from realizer.spun_support import _ranked_support_positions
+from tests.spun_window_fixture import rank_support
 from realizer.spun_vertical import clears_the_figure
 
 _POS_MIDI = key_pos_midi("C")
@@ -27,7 +27,7 @@ _BASE, _EXTREME, _FIG = 28, 60, 60
 
 
 def _ranked(*, fig_is_upper: bool) -> list[int]:
-    return _ranked_support_positions(
+    return rank_support(
         fig_midi=_FIG, clear_midi=_EXTREME, base_pos=_BASE, fig_is_upper=fig_is_upper,
         prev_pos=None, inst_low=_RH_LOW, inst_high=_RH_HIGH, pos_midi=_POS_MIDI,
     )
@@ -51,7 +51,7 @@ def check_the_support_states_the_missed_dim_fifth_over_the_root():
     assert clears_the_figure(midi=71, clear_midi=86, fig_is_upper=True), "B must clear the figure"
 
     def ranked(want):
-        return _ranked_support_positions(
+        return rank_support(
             fig_midi=86, clear_midi=86, base_pos=34, fig_is_upper=True, prev_pos=None,
             inst_low=_RH_LOW, inst_high=_RH_HIGH, pos_midi=_POS_MIDI, want=want)
     assert _POS_MIDI(ranked(frozenset({5}))[0]) % 12 == 5, (
@@ -101,7 +101,7 @@ def check_a_soprano_led_support_clears_too():
     does cost a fifteenth, because the constructed compass leaves nothing between. It does not
     happen in a piece. Falsifiable both ways -- restoring the bass-led scoping returns 57 and
     reopens G bar 15."""
-    ranked: list[int] = _ranked_support_positions(
+    ranked: list[int] = rank_support(
         fig_midi=_FIG, clear_midi=_EXTREME, base_pos=26, fig_is_upper=True,
         prev_pos=None, inst_low=29, inst_high=65, pos_midi=_POS_MIDI,
     )

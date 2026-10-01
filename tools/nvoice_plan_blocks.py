@@ -220,8 +220,10 @@ def verify_schedule(*, derived: OwnerSchedule, carried: OwnerSchedule | None,
     assert carried is not None, (
         "verify_schedule (c): the plan carries no owner schedule; a device_schedule plan plans one "
         "(FormalPlan.owner_schedule)")
-    differ = [(i, got, want) for i, (got, want) in enumerate(zip_longest(derived.turns, carried.turns))
-              if got != want]
+    # The plan's turns carry the echo marks the runner plan stamps after the schedule (figure_memory.md S5); the
+    # blocks alone cannot re-derive them, so ownership is compared without the mark.
+    differ = [(i, got, want) for i, (got, want) in enumerate(zip_longest(
+        derived.turns, [dataclasses.replace(t, mark=frozenset()) for t in carried.turns])) if got != want]
     assert not differ, f"verify_schedule (c): turn index -> (re-derived, the plan's): {differ}"
     block_bars = {b for s, n, _d in blocks for b in range(s, s + n)}
     owned = set(owner_roles(derived))

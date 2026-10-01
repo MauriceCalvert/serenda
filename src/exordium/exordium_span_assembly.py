@@ -13,7 +13,7 @@ from common.domain import HarmonicGrid, Note
 from theory.grid_harmony import spell_lines
 from theory.harmony import tie_suspensions
 
-RawNote = tuple[Fraction, Fraction, int, int]
+from common.domain_line_plan import RawNote as RawNote
 
 
 def assemble_notes(

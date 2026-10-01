@@ -1,26 +1,26 @@
-"""A D.solo span renders its RUNNER ALONE (prelude_voices.md S10 S1.4 B1): `realize_spun_delegate` reads the
-span's planned texture and, where the principal is seated T, calls `render_spun_span(second_voice=None)` before
-the family table -- no second voice is built, no walk lane is read, nothing is rendered and then dropped.
+"""A D.solo span sounds its RUNNER ALONE (prelude_voices.md S10 S1.4 B1), planned then emitted
+(docs/Tier3_Design/figure_memory.md S6): fill 1 plans the span's runner, fill 2 plans no principal for a span whose
+texture seats it T (no second voice is planned, no walk lane is read), and the render emits the runner's windows --
+nothing is rendered and then dropped.
 
-Pinned here on hand-built two-bar spans in C major (dto_builders; no compose), every expected value by hand:
+Pinned here on hand-built two-bar spans in C major (dto_builders; no compose; `tests.spun_plan_fixture` runs the two
+fills and the delegate), every expected value by hand:
 
 - a T span sounds only its runner, soprano- and bass-led dialogue and the leaping bass alike;
-- the runner's notes ARE the paired render's runner notes on the same span with its lanes stamped: the figure
-  reads nothing of its second voice (raw pitch), and the empty walk line changes no SPELLING -- pinned on two
+- the runner's notes ARE the paired render's runner notes on the same span with its lanes stamped: fill 1 plans the
+  figure reading nothing of its second voice (raw pitch), and the empty walk line changes no SPELLING -- pinned on two
   tonic bars, and on the one grid where the joint spelling could couple them: V/V -> V (D major raising F to
   F#, then G), where `spell_lines` would suppress the figure's F# had the second voice sounded an F natural in
   the slot. None of these families' second voices does (the peer, the drone and the leaping bass exclude
   the slot's raised pitch class), so the pair's F# stands and the runner alone is note-identical;
-- a T dialogue span renders with no lane for its walk voice (an empty lane door, or none) -- the eager lane read
-  (`spun_dialogue._walk_lanes`) is never reached -- while the SAME span sounding is refused by that read
-  (must-reject);
-- refusals (E007): a span with no planned texture; a develop span with no register trajectory at `figure_seat`
-  (the seat's own subject, moved there from `pair_seats_at`), and since the parts core's K4 ANY span with none,
-  at `figure_seat` and at `span_frame.fig_register_target` (the seat-target fallback it once took is gone: the
-  planner owns the figure's octave); a T `spun_parallel` span, whose figure opens on
-  the root for its shadow's sake, which the runner-alone render does not reproduce; and a companion seed into a T
-  span (prelude_voices.md S10 S1.5a: nothing threads into a T span), at `render_spun_span` and at the delegate --
-  while the same span unseeded renders, closing its runner alone.
+- a T dialogue span plans and renders with no lane for its walk voice (an empty lane door, or none) -- the walk's
+  lane read (the seat's, `register.support_seat.support_target`) is never reached -- while the SAME span sounding is
+  refused by that read when fill 2 plans its principal (must-reject);
+- refusals (E007): a span with no planned texture, at the render; a develop span with no register trajectory at
+  `figure_seat` (the seat's own subject), and since the parts core's K4 ANY span with none, at `figure_seat` and at
+  `span_frame.fig_register_target` (the seat-target fallback it once took is gone: the planner owns the figure's
+  octave); and a T `spun_parallel` span, whose figure opens on the root for its shadow's sake and whose runner-alone
+  option is unstated -- refused at plan (fill 1).
 """
 import re
 from dataclasses import replace
@@ -34,14 +34,12 @@ from common.peer_grammar import PeerBarGrammar
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.root_pin import stamp_root_pins
-from realizer.companion_state import NO_SEED, SEEDED, CompanionSeed
 from realizer.realize_spun_delegate import spun_span_notes
-from realizer.seam_carry import empty_carry
-from realizer.spun_gesture import render_spun_span
 from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import fig_register_target
 from register.support_seat import figure_seat
+from tests.spun_plan_fixture import LEAPING_BASS, RUNNER_COMPANIONS, plan_and_emit, planned
 
 _BAR: Fraction = Fraction(1)
 # The two-part keyboard (the default binding; a rendered spun span names its figure's part by the formation):
@@ -102,10 +100,11 @@ def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DO
     return a_textured(spec=pinned, scoring=_SCORING, tacet=tacet)
 
 
-def _notes(spec: FigurationSpec, *, grid: str = _TONIC, seed: CompanionSeed = NO_SEED) -> list[Note]:
-    notes, _state = spun_span_notes(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4),
-                                    harmonic_grid=_GRIDS[grid], carry=empty_carry(voice_count=2), seed=seed)
-    return notes
+def _notes(spec: FigurationSpec, *, grid: str = _TONIC) -> list[Note]:
+    """The span planned (fill 1, fill 2) and emitted -- the leaping bass under the praeludium's preset, whose rows its
+    every-window pin admits, every other family under the prelude's."""
+    texture = LEAPING_BASS if spec.figure_family == "spun_leapbass" else RUNNER_COMPANIONS
+    return plan_and_emit(spec, grid=_GRIDS[grid], scoring=_SCORING, texture=texture)
 
 
 @pytest.mark.parametrize("family, lead_part", [
@@ -151,31 +150,36 @@ def check_the_v_of_v_raise_stands_in_the_pair_and_alone(family: str, lead_part: 
 
 @pytest.mark.parametrize("door", [_EMPTY_DOOR, _NO_DOOR])
 def check_a_tacet_dialogue_span_renders_with_no_lane_for_its_walk(door: str) -> None:
-    """No lane is read on a T span: the runner-alone branch precedes the family, whose peer reads its lanes
-    eagerly."""
+    """No lane is read on a T span: fill 1 seats its figure alone (`figure_seat`), fill 2 plans no principal, and only
+    a sounding walk's seat reads its lane."""
     notes = _notes(_span(family="spun_dialogue", tacet=True, door=door))
     assert notes and {n.voice for n in notes} == {0}
 
 
 @pytest.mark.parametrize("door, match", [
-    (_EMPTY_DOOR, re.escape("the lane door holds voices [] but not its walk voice v1")),
-    (_NO_DOOR, "its moving peer has no planned window")])
+    (_EMPTY_DOOR, re.escape("the register plan gave this spun window's walk voice v1 no lane")),
+    (_NO_DOOR, re.escape("carries no lane door (lanes None), so its walk voice has no planned seat"))])
 def check_the_same_span_sounding_with_no_lane_for_its_walk_is_refused(door: str, match: str) -> None:
-    """Must-reject: sounding, the dialogue's peer needs its walk lanes, and `_walk_lanes` refuses the span."""
+    """Must-reject: sounding, fill 2 seats the walk on its lane, and the seat (`support_target`) refuses the span."""
     with pytest.raises(AssertionError, match=match):
         _notes(_span(family="spun_dialogue", tacet=False, door=door))
 
 
 def check_a_span_with_no_planned_texture_is_refused() -> None:
-    """Must-reject: the render reads the texture to know whether the walk sounds (L021)."""
+    """Must-reject: the render reads the texture to know whether the walk sounds (L021) -- a planned span stripped of
+    its texture is refused at the delegate; with it, the same span renders (the accept half)."""
+    (spec,) = planned(figurations=[_span(family="spun_dialogue", tacet=False)], grid=_GRIDS[_TONIC], scoring=_SCORING,
+                      texture=RUNNER_COMPANIONS)
+    assert spun_span_notes(spec=spec, scoring=_SCORING, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC]).notes
     with pytest.raises(AssertionError, match="span at bar 1 carries no planned texture"):
-        _notes(replace(_span(family="spun_dialogue", tacet=False), texture=None))
+        spun_span_notes(spec=replace(spec, texture=None), scoring=_SCORING, metre=(4, 4),
+                        harmonic_grid=_GRIDS[_TONIC])
 
 
 def check_figure_seat_refuses_a_develop_span_with_no_trajectory() -> None:
-    """Must-reject: the develop lift is planned (`DEVELOP_HOME_LIFT`), so `figure_seat` -- the runner-alone
-    window's seat, as it is the pair's figure half -- refuses a develop span carrying no register trajectory; the
-    same span with its trajectory seats (the accept half)."""
+    """Must-reject: the develop lift is planned (`DEVELOP_HOME_LIFT`), so `figure_seat` -- every runner window's
+    trajectory seat, solo or paired, as fill 1 reads it -- refuses a develop span carrying no register trajectory;
+    the same span with its trajectory seats (the accept half)."""
     spec = _span(family="spun_dialogue", tacet=True)
     assert key_pos_midi("C")(figure_seat(spec=replace(spec, spun_develop="descend"), **_seat_args())) == 72, (
         "a develop span with its trajectory seats the figure's root at the planned 72")
@@ -219,23 +223,8 @@ def check_fig_register_target_reads_the_plan_and_refuses_a_span_without_one() ->
         fig_register_target(spec=spec, bar=3)
 
 
-def check_a_seed_into_a_tacet_span_is_refused() -> None:
-    """Must-reject (S1.5a): nothing threads into a T span. `render_spun_span` refuses a seed position where it builds
-    no second voice, and the delegate refuses a seeded decision on a runner-alone span; the same span unseeded
-    renders, and closes its runner alone (the accept half)."""
-    spec = _span(family="spun_dialogue", tacet=True)
-    render = dict(spec=spec, scoring=_SCORING, bar_length=_BAR, metre=(4, 4), harmonic_grid=_GRIDS[_TONIC],
-                  second_voice=None, label="SpunRunnerAlone", carry=empty_carry(voice_count=2))
-    with pytest.raises(AssertionError, match="nothing threads into a T span"):
-        render_spun_span(**render, seed_pos=40)
-    with pytest.raises(AssertionError, match="span at bar 1 was handed a companion seed"):
-        _notes(spec, seed=CompanionSeed(decision=SEEDED, pos=40))
-    alone = render_spun_span(**render, seed_pos=None)
-    assert alone.notes and set(alone.closes) == {_S}
-
-
-def check_a_tacet_parallel_span_is_refused() -> None:
-    """Must-reject: a `spun_parallel` span opens its figure on the root for its shadow's sake, and the runner-alone
-    render opens it ordinarily -- a D.solo may not draw the family until that figure option is stated."""
-    with pytest.raises(AssertionError, match="a spun_parallel span opens its figure on the root"):
+def check_a_tacet_parallel_span_is_refused_at_plan() -> None:
+    """Must-reject: a `spun_parallel` span opens its figure on the root for its shadow's sake, and its runner-alone
+    option is unstated -- a D.solo may not draw the family until it is, and fill 1 refuses it before any render."""
+    with pytest.raises(AssertionError, match="runner-alone option is unstated -- refused at plan"):
         _notes(_span(family="spun_parallel", tacet=True))

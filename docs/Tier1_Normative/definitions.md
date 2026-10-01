@@ -886,13 +886,45 @@ read by `composition_model.device_schedule_gather`).
 
 ### Figure Entry
 
-`figure_entry`: how the running figure ENTERS each bar (`FIGURE_ENTRIES`, `docs/Tier3_Design/praeludium_figure_entry.md`;
-read by `composition_model.device_schedule_entry`).
+`figure_entry`: how the running figure ENTERS each bar (`FIGURE_ENTRIES`, `docs/Tier3_Design/praeludium_figure_entry.md`).
+Read by fill 1 of the line plan (`planner.spun_runner_plan`) on both spun Forms, which plans every runner window at
+plan time and records the entry on the window's `RunnerPlan` (its opening member and the bar's shift); the render
+emits the plan (`docs/Tier3_Design/figure_memory.md` S3.5, S6; the parts core's M1).
 
 | Value | Meaning | Named by | Status |
 |---|---|---|---|
 | `rotation` | Every bar opens on its rotation's member (the third for an upper figure, the root on the foundation) at the register trajectory's octave | `arch_2v`, `runner_companions_2v` | [live] |
-| `voice_led` | The planner chooses each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move (`planner.figure_entry_plan`); carried per bar as `GaitVariant.figure_entries` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29) |
+| `voice_led` | The planner chooses each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move (the programme `planner.figure_entry_plan`, its rows and candidates `planner.spun_runner_entry`); recorded per bar on the runner window's `RunnerPlan` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29) |
+
+The carried statement that would replace this key -- `figure_carry` (`line` | `chorale`) with its `opening_members`
+rows -- is DESIGNED, NOT BUILT: stage M1c (`figure_memory.md` S3.1-S3.3; his answer 2026-10-01, "Land without the
+carry").
+
+### Handoffs
+
+`handoffs`: the hand-off MARKS a spun preset's plan may stamp on an owner turn, and their policy (`figure_memory.md`
+S5; `nvoice_parts.md` §4.3; the parts core's M1). Required, no default (L031); parsed by
+`planner.texture_preset_handoffs`, the palette read by `planner.echo_stamp` (each model hands it over).
+
+```yaml
+handoffs:
+  palette: [echo]        # distinct marks of HANDOFF_MARKS
+  marks:
+    mode: report         # report | hard; `report` at N=2 (hard from N=3)
+    formations: [...]    # the formations the policy covers
+    provenance: "..."    # why
+```
+
+The realisability table (the marks a spun plan can honour, and under which policy):
+
+| Mark | Admitted under | Why |
+|---|---|---|
+| `echo` | `report` only | Stamped by CELL IDENTITY (the incoming turn's first full statement is the same drawn cell and durations as the outgoing turn's last), never forced; a `hard` policy cannot guarantee it |
+| `entry` | refused | No spun producer plans the rest before an entry until T1's `PresenceRest` |
+| `yield` | refused | No texture plan guarantees the outgoing hold yet |
+
+All three spun presets name `palette: [echo]`, `mode: report`. The turn lines print the marks after the cause
+(`texture_plan.turn_line`).
 
 ### Seat Targets
 
@@ -922,7 +954,8 @@ and a bass target for every bar.
 Read today: `clock.law` (the resolver and each Form check it), `devices` (the resolver checks it against the
 Form's device table, `brief_resolver_texture`), `owners` (the owner planner; the arch
 reads `rotation` and `pedal` only), `pre_cadence_gather` (the device walk's gather; the arch never
-reaches it), `figure_entry` (the device schedule's entry stamp; the arch never reaches it) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner, gather and entry keys, are
+reaches it), `figure_entry` (fill 1 of the line plan, on both spun Forms; only `leaping_bass_2v`'s `voice_led` plans
+an entry), `handoffs` (the echo stamp's palette, both spun Forms) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner and gather keys, are
 validated and read by nothing yet: the N=2 laws read their homes directly (`two_voice_clock` the device
 vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan (S1.0 C5) reads the device table.
 The `.brief` records only the preset's name.

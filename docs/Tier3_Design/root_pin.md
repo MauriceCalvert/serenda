@@ -78,7 +78,9 @@ shipped formation it is the voice this section calls the lower one.)* Two refine
 - **Upper-led figure spans** where the *figure* should sound the root (a lead on the root): use the
   #0329 **6th-below shadow** (`spun_parallel.opens_on_root`) so the figure opens on the root
   parallel-clean, not a bare octave. This is a per-span texture commitment the planner makes, not a
-  per-bar realizer gamble.
+  per-bar realizer gamble. *(Since the N-voice parts core's M1 the opening is planned at plan time by fill 1
+  of the line plan: the span frame's `opens_on_root` (`realizer.spun_window.span_frame`), set for the parallel
+  family, opens the figure on the root through `spun_cell.figure_opening_offset`: `figure_memory.md` S3.5.)*
 
 ### Who honors the pin — the second voice, across families (corrected 2026-08-25)
 

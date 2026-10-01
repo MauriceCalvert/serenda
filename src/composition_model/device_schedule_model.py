@@ -67,7 +67,7 @@ from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
 from planner.owner_clock import owner_parts
-from planner.texture_preset_load import assert_tenure_law
+from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
@@ -81,6 +81,8 @@ from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
 from composition_model.device_schedule_stamps import stamp_spans
+from planner.echo_stamp import stamp_echo
+from theory.metre import bar_length as metre_bar_length
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.span_render_loop import render_spans
 from rng import RngSource
@@ -112,10 +114,6 @@ class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
     tenure_law = TENURE_LAW_PERIOD_PAIR
     device_table = DEVICE_TABLE_BASE_RECIPES
-    # Whether the body loop threads the N-voice companion state (realizer.span_render_loop): False in production
-    # until S1.5a's thread is wired (prelude_voices.md S10 S1.5a, commit B deletes it); S1.5a's dark reporter
-    # composes through a subclass that sets it True.
-    thread_companions: bool = False
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
@@ -355,9 +353,9 @@ class DeviceScheduleModel(CompositionModel):
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
             blocks=blocks, climax=climax, liquidation=liquidation,
         )
-        # The hand-over, register, relief and peer stamps over the FINAL span set, in their one
-        # order (device_schedule_stamps): relief is content_rng's second consumer, after the
-        # phrased body above.
+        # The hand-over, register, relief, peer and texture stamps over the FINAL span set, in their one
+        # order, then fill 1 of the line plan (device_schedule_stamps): relief is content_rng's second
+        # consumer, after the phrased body above.
         figurations = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=body.break_plan, blocks=blocks,
@@ -373,6 +371,11 @@ class DeviceScheduleModel(CompositionModel):
         assert_body_sounds_as_planned(
             grid=harmonic_grid, body=body, key_journey=key_journey,
             metre=brief.metre, max_root_run=brief.body_max_root_run)
+        # The ECHO marks (figure_memory.md S5), read off fill 1's statements on the final spans (fill 1 ran as
+        # stamp_spans' last pass).
+        owners = stamp_echo(
+            owners=owners, figurations=figurations, palette=load_texture_preset(name=brief.texture).handoffs.palette,
+            bar_length=metre_bar_length(metre=brief.metre))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
                          owner_schedule=owners)
 
@@ -387,7 +390,7 @@ class DeviceScheduleModel(CompositionModel):
         # S1.4 B1, realizer.realize_spun_delegate), and the tally feeds the trace tree.
         notes, counts = render_spans(
             plan=plan, resolved=resolved_plan(brief=brief, plan=plan), scoring=scoring,
-            bar_length=bar_length, metre=brief.metre, tracer=tracer, thread_companions=self.thread_companions,
+            bar_length=bar_length, metre=brief.metre, tracer=tracer,
         )
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             emit_plan_tree(

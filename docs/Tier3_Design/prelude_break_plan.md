@@ -1089,7 +1089,10 @@ and cleared F/10's block jumps, but the fifth opening brought four new faults Bo
 marginal; both his reads point at the figure's generative model -- a cell transposed per chord, where a pattern
 prelude arpeggiates a voice-led chorale. *The operator then heard the five prototype pieces and ruled "toccatas are
 all approved" (2026-09-29), overruling Bob: the entry was BUILT the same day, reproducing the prototype note for note
-(`praeludium_figure_entry.md` §7; the texture preset key `figure_entry: voice_led`).*
+(`praeludium_figure_entry.md` §7; the texture preset key `figure_entry: voice_led`).* *(The N-voice parts core's M1
+plans it inside fill 1 of the line plan, `planner.spun_runner_entry`, and records each bar's entry on its runner
+window; the key and the programme stand, `figure_memory.md` S3.5. Its generalisation to every statement seam, LINE,
+is designed, not built: stage M1c, S3.2.)*
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's

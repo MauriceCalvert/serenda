@@ -22,7 +22,7 @@ from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
 from common.domain import Note
 
 from checker.piece_checker_applicator import (
-    _verticals_for_pair,
+    verticals_for_pair,
     for_simultaneous_pairs,
 )
 from checker.piece_checker_faults import PieceFault, VerticalPair
@@ -134,6 +134,6 @@ def _check_pair_parallels(
     a_notes: list[Note],
     b_notes: list[Note],
 ) -> list[PieceFault]:
-    return _pair_parallels_from_verticals(_verticals_for_pair(
+    return _pair_parallels_from_verticals(verticals_for_pair(
         va=va, vb=vb, a_notes=a_notes, b_notes=b_notes,
     ))

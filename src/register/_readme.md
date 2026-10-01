@@ -4,20 +4,22 @@ Pure seat and frame arithmetic: nothing here makes notes, and nothing here impor
 so the planner reads the same rules the renderer seats by (A007), never a restatement.
 
 - `skeleton.py` — the per-bar base-position skeleton: a key's `pos -> midi` mapper
-  (`key_pos_midi`) and its exact mirror `midi -> pos` (`key_midi_pos`, None for a pitch that is no
-  degree of the key; the N-voice companion thread's key-seam re-expression, prelude_voices.md §10
-  S1.5a), both over one key -> scale selection, a chord root's degree in the frame
+  (`key_pos_midi`, over the one key -> scale selection; its mirror `key_midi_pos` served the N-voice
+  companion thread alone and was deleted with it at the parts core's M1), a chord root's degree in the frame
   (`root_degree_in_frame`), the octaves that seat it (`octave_seats`) and the throwing /
   non-throwing voice seats (`voice_base_pos`, `voice_base_fits`).
 - `seat_window.py` — how much compass a tiled cell needs (`cell_reach`) and the born-in-compass
   budget the spun figure seat reserves (`fig_seat_window`).
-- `support_seat.py` — the spun chord window's PAIR seat (#0264): `pair_seats` (the figure near
-  its planned target, the support among the octaves that clear it), `pair_seats_at` (the same aimed
-  at a given support target -- the planner's derived later window, S1.0 C12), `support_target` (the
-  window's planned walk seat off the lane door, C14) and `support_octave`. The
-  render seats every spun window whose walk sounds through it, and a D.solo's runner-alone window
-  through `figure_seat`, the pair's figure half (S1.4 B1); the draw-time prediction is
-  `realizer/spun_seat.cell_seats_spans`. Moved out of the realizer at S1.0 C10.
+- `support_seat.py` — where a spun chord window's two lines SIT (#0264): `figure_seat` (the runner's
+  trajectory seat over the window's chord, which fill 1 of the line plan seats the figure by),
+  `planned_runner_root` (the ONE read of the runner's PLANNED seat root, shift included, off the line plan's
+  door -- A1, the support seat and the later-window lane all read it; figure_memory.md S3.4),
+  `planned_support_seat` (the support among the octaves that clear that planned root, on its lane),
+  `planned_support_seat_at` (the same aimed at a given support target -- the planner's derived later window,
+  S1.0 C12), `support_target` (the window's planned walk seat off the lane door, C14) and `support_octave`.
+  Fill 2 (`planner.spun_lines`) seats every principal window through them; the draw-time prediction is
+  `realizer/spun_seat.cell_seats_spans` (the unshifted seat; shift 0 is always admitted). Moved out of the
+  realizer at S1.0 C10; the pair seats' figure half was deleted at the parts core's M1.
 - `chord_window.py` — the sub-bar chord window (`bar_windows`, `ChordWindow`): the harmonic
   grain a bar is seated against, one window per bar on a bar clock, two where the half-bar clock
   splits it. Moved from `realizer/realize_window.py` at S1.0 C10 (RQ11).

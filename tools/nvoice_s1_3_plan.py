@@ -20,11 +20,13 @@ AssertionError is caught: a refusal (the solver's empty-admissible L030 assert) 
 leave empty and the rows its nodes fail (`refusal_record`); anything else re-raises as a defect.
 
 PER SPUN CHORD WINDOW (`window_row`; every window `register.chord_window.bar_windows` yields):
-  runner_root         `runner_roots` (the figure root A1 judges against); fig_parity: it equals `pair_seats`' figure
-                      seat on HEAD's plan at this window (design sec 4.7's parity (a), w>=1 included);
+  runner_root         `runner_roots` (the figure root A1 judges against); fig_parity: it equals the PLANNED root the
+                      support seat clears at this window (`planned_runner_root`, the line-plan door's; design sec 4.7's
+                      parity (a), w>=1 included -- one accessor since figure memory's M1.2, figure_memory.md S3.4);
   head_seat/lo/hi     the plan's own lane (`plan.register_script`, w>=1 from `later`); render_seat: the support HEAD
-                      renders there (`pair_seats`, the re-octave census (i) counts);
-  s13_seat/lo/hi, s13_render_seat   S13's lane and the support the render would seat aimed at it (`pair_seats_at`);
+                      seats there (`planned_support_seat`, the re-octave census (i) counts);
+  s13_seat/lo/hi, s13_render_seat   S13's lane and the support the seat rule would seat aimed at it
+                      (`planned_support_seat_at`);
                       render_pick_is_lane: that pick IS the lane (parity (b));
   head_passes_a1      HEAD's seat, judged by the A1 hook on HEAD's own w=0 seat, passes this window's row;
   s13_moved (the lane moved), s13_sounding_moved (the render seat moved), lane_only (the lane moved, the sound did not);
@@ -72,10 +74,9 @@ from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, _apex_hook, b
                                            seat_windows, walk_home_centre)
 from planner.register_script_solve import assemble_script, solve_placements
 from register.chord_window import bar_windows
-from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import texture_of
-from register.support_seat import pair_seats, pair_seats_at, support_seats
+from register.support_seat import planned_runner_root, planned_support_seat, planned_support_seat_at, support_seats
 from theory.grid_harmony import slot_at
 
 HEAD, S13, SET, SET13 = "head", "s13", "set", "set13"
@@ -122,7 +123,7 @@ def walk_bars(plan: FormalPlan, scoring: Scoring) -> dict[int, WalkBar]:
     out: dict[int, WalkBar] = {}
     for spec in (spec for spec in plan.figurations if spec.spun_cell is not None):
         texture = texture_of(spec=spec)
-        runners = runner_roots(spec=spec, scoring=scoring, grid=plan.harmonic_grid, bar_length=plan.bar_length)
+        runners = runner_roots(spec=spec, grid=plan.harmonic_grid, bar_length=plan.bar_length)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             windows = bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)
             slot = slot_at(grid=plan.harmonic_grid, onset=(bar - 1) * plan.bar_length)
@@ -318,13 +319,12 @@ def window_row(got: Solves, *, bar: int, w: int) -> dict[str, object]:
     assert plan is not None and scoring is not None and scoring.formation is not None
     assert plan.register_script is not None
     texture, spec, voice = walk.texture, walk.spec, walk.texture.principal
-    (up, down), midi = cell_reach(spec.spun_cell.intervals), key_pos_midi(spec.from_key)
+    midi = key_pos_midi(spec.from_key)
     seat = dict(slot=bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)[w].slot, spec=spec,
-                bar=bar, frame_key=spec.from_key, up=up, down=down,
-                fig_inst=scoring.assignments[texture.runner], sup_inst=scoring.assignments[voice])
-    fig, render = (midi(pos) for pos in pair_seats(**seat, w=w))
+                bar=bar, frame_key=spec.from_key, sup_inst=scoring.assignments[voice])
+    fig, render = planned_runner_root(spec=spec, bar=bar, w=w), midi(planned_support_seat(**seat, w=w))
     lanes = {name: lane(solved.script, voice=voice, bar=bar, w=w, plan=plan) for name, solved in got.by_name.items()}
-    picks = {name: None if got_lane is None else midi(pair_seats_at(**seat, sup_target=got_lane.target)[1])
+    picks = {name: None if got_lane is None else midi(planned_support_seat_at(**seat, w=w, sup_target=got_lane.target))
              for name, got_lane in lanes.items()}
     head, s13 = lanes[HEAD], lanes[S13]
     assert head is not None

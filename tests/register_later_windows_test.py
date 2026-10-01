@@ -1,10 +1,12 @@
 """The register script keyed (voice, bar, window) (prelude_voices.md S4.3, S10 C12).
 
-A split bar's later window carries the principal's seat, derived by the render's own seat rule from the
-bar's first window: it equals the support root the render seats there once the walk seat is stamped. The
-validators, the ledger and the R2 trace read w=0 only, so a later window changes none of them; the ladder
-attaches later windows exactly as the solve does. Must-rejects (E007): a window the bar does not have, a
-later window on a TACET first window, a w=0 or a skipped window in `later`, an unscripted voice.
+A split bar's later window carries the principal's seat, derived by the one seat rule from the bar's first
+window: it equals the support root fill 2 seats there once the walk seat is stamped, clear of the window's PLANNED
+runner root (the line-plan door's, docs/Tier3_Design/figure_memory.md S3.4; the fixture carries fill 1's door at
+the trajectory seat, `tests.runner_door_fixture`). The validators, the ledger and the R2 trace read w=0 only, so a
+later window changes none of them; the ladder attaches later windows exactly as the solve does. Must-rejects (E007):
+a window the bar does not have, a later window on a TACET first window, a w=0 or a skipped window in `later`, an
+unscripted voice.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -28,10 +30,10 @@ from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import register_plan_lines
 from register.chord_window import bar_windows
-from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import seat_target
-from register.support_seat import pair_seats_at, support_target
+from register.support_seat import planned_support_seat_at, support_target
+from tests.runner_door_fixture import with_runner_door
 
 _BL = Fraction(1)
 _TOTAL = 4
@@ -66,9 +68,10 @@ def _planned(lead_part: int) -> GaitVariant:
 def _setup(*, lead_part: int = 0) -> Setup:
     scoring = a_keyboard_scoring()      # the formation states the ledger's order pair (keyboard_2's one)
     # S1.4 B3: the walk is the texture's principal.
-    figs = [a_textured(spec=FigurationSpec(start_bar=1, bars=_TOTAL, from_key="C",
-                                           progression=(1, 4, 5, 1), spun_cell=_CELL,
-                                           gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)]
+    figs = with_runner_door(figurations=[a_textured(spec=FigurationSpec(
+        start_bar=1, bars=_TOTAL, from_key="C", progression=(1, 4, 5, 1), spun_cell=_CELL,
+        gait_variant=_planned(lead_part), lead_part=lead_part), scoring=scoring)], grid=_grid(), bar_length=_BL,
+        scoring=scoring)
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=_TOTAL, seed=3)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=_grid(),
                              total_bars=_TOTAL, bar_length=_BL)
@@ -84,23 +87,21 @@ def _solve(setup: Setup) -> RegisterScript:
 def _render_picks(*, script: RegisterScript, setup: Setup) -> dict[tuple[int, int, int], BarWindow]:
     """The ORACLE, independent of the derivation: stamp the bars' FIRST-window walk seats exactly as production
     does (`register_lanes`, with the later windows left out -- they are what is under test), then seat every
-    later chord window of every split bar exactly as the render did before lanes carried it: aimed at the bar's
-    walk seat (`pair_seats_at` on `support_target` of window 0), bounded by the bar's first window."""
+    later chord window of every split bar by the seat rule itself: aimed at the bar's walk seat
+    (`planned_support_seat_at` on `support_target` of window 0), bounded by the bar's first window."""
     scoring, figs, _frame, _events = setup
     lanes = plan_lanes(script=replace(script, later={}), figurations=figs, scoring=scoring, total_bars=_TOTAL,
                        bar_length=_BL)
     picks: dict[tuple[int, int, int], BarWindow] = {}
     for spec in figs:
         stamped = replace(spec, gait_variant=stamp_lanes(gv=spec.gait_variant, lanes=lanes))
-        runner, walk = spec.texture.runner, spec.texture.principal
-        up, down = cell_reach(_CELL.intervals)
+        walk = spec.texture.principal
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             first = script.bars[walk][bar - 1]
             for w, win in list(enumerate(bar_windows(bar=bar, bar_length=_BL, grid=_grid())))[1:]:
-                _fig, sup = pair_seats_at(slot=win.slot, spec=stamped, bar=bar, frame_key="C",
-                                          fig_inst=scoring.assignments[runner],
-                                          sup_inst=scoring.assignments[walk], up=up, down=down,
-                                          sup_target=support_target(spec=stamped, bar=bar, w=0))
+                sup = planned_support_seat_at(slot=win.slot, spec=stamped, bar=bar, w=w, frame_key="C",
+                                              sup_inst=scoring.assignments[walk],
+                                              sup_target=support_target(spec=stamped, bar=bar, w=0))
                 picks[(walk, bar, w)] = BarWindow(target=key_pos_midi("C")(sup), lo=first.lo, hi=first.hi)
     return picks
 

@@ -22,7 +22,8 @@ from fractions import Fraction
 
 from common.constants import CHROMATIC_RAISE_SEMITONES, PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell
-from realizer.spun_cell import _DIATONIC_DEGREES, RawNote, _snap_to_chord_tone
+from common.domain_line_plan import RawNote
+from realizer.spun_cell import _DIATONIC_DEGREES, _snap_to_chord_tone
 from realizer.spun_weave import figure_position
 from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset

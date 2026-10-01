@@ -1,29 +1,29 @@
-"""The SECOND-VOICE CONTRACT shared by every spun figuration family: one frozen request
-object carrying everything ``render_spun_span`` hands a family's second voice for one bar.
+"""The SECOND-VOICE CONTRACT shared by every spun figuration family (docs/Tier3_Design/figure_memory.md S6): one
+per-window object, ``SpunWindow``, and one per-onset object over it, ``SpunOnset``.
 
-Why an object rather than a keyword list. The span orchestrator (A007) drives five second
-voices -- the held strong-beat support (spun_gesture), the suspension support
-(spun_suspension), the parallel-6ths shadow (spun_parallel), the moving peer (spun_dialogue)
-and the leaping bass (spun_leapbass) -- and each consumes a DIFFERENT subset of what the
-orchestrator knows. The contract used to be a bare ``Callable[..., ...]`` with the arguments
-spelled out once per implementation, and an ellipsis erases the parameter list, so nothing
-could compare the spellings against the one call site: a widened call site could reach an
-implementation that was not widened, and no checker in the tree could see it.
+Why objects rather than keyword lists. Five second voices -- the held strong-beat support (spun_support), the
+suspension support (spun_suspension), the parallel-6ths shadow (spun_parallel), the moving peer (spun_peer, bound by
+spun_dialogue) and the leaping bass (spun_leapbass) -- each consume a DIFFERENT subset of what their caller knows.
+The contract used to be a bare ``Callable[..., ...]`` with the arguments spelled out once per implementation, and an
+ellipsis erases the parameter list, so a widened call site could reach an implementation that was not widened.
 
-One request object removes the failure mode rather than detecting it. The orchestrator
-constructs it once per bar; widening the contract means adding a FIELD, which every
-implementation keeps compiling against because it reads only the fields it needs. Every field
-is required -- the orchestrator knows all of them, so a default here would only hide a caller
-that forgot one.
+One window object removes that failure mode rather than detecting it. It is built once per chord window by the
+plan's fill 2 (`spun_window.second_window`, called from `planner.spun_line_span`), and widening the contract means
+adding a FIELD, which every family keeps compiling against because it reads only the fields it needs. Every field is
+required: the builder knows all of them, so a default here would only hide a caller that forgot one. Every field is
+pitch-independent of the second voice, so a planner builds the objects before it chooses a pitch.
 
-The orchestrator's own RETURN is stated here too, beside the request its second voice is handed:
-``SpunSpanRender``, the span's notes and each sounding voice's close (prelude_voices.md S10 S1.5a).
+Each family exposes the same per-onset functions over these objects -- its onsets, ``onset(window, j, onsets) ->
+SpunOnset``, ``candidates(onset)``, ``ordered(onset, state)``, ``start(window, prev_pos)`` and ``advance(state,
+onset, pos)`` -- and G is the line kernel's greedy walk over exactly them (`planner.line_kernel.greedy_line`, through
+the adapters of `planner.spun_line_families`).
+
+The render's own RETURN is stated here too: ``SpunEmit``, the span's spelled notes and the S7.5 trace lines its line
+plan states (figure_memory.md S6).
 """
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Callable
 
 from common.constants import (
     ROOT_PIN_WINDOW_BAR_START,
@@ -32,8 +32,8 @@ from common.constants import (
     ROOT_PIN_WINDOW_TONIC,
 )
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
+from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
-from realizer.spun_cell import RawNote
 from theory.harmony import parse_key
 from theory.metre import is_strong_beat_onset, strong_beat_onsets_in_range
 
@@ -42,64 +42,108 @@ _TONIC_FUNCTION: str = "T"
 
 
 @dataclass(frozen=True)
-class SecondVoiceRequest:
-    """One CHORD WINDOW's worth of span context for a family's second voice -- the whole bar, or
-    one half of it on a half-bar-clock piece (prelude_break_plan.md S5.3 B3). ``prev_pos`` is the
-    threaded voice-leading state -- the previous window's, and at a span's first window the span's
-    companion seed (``render_spun_span``'s ``seed_pos``), None at every unseeded span start -- and ``prev_fig`` /
-    ``prev_sup`` the previous window's / span's closing pair (the seam carry, `seam_carry.SeamCarry`, finding 0177);
-    ``raised_pcs`` is empty on a diatonic slot."""
-    fig_notes:    list[RawNote]        # this window's figure notes, already seated and spelled
-    base_pos:     int                  # the second voice's diatonic base position for the window
-    fig_is_upper: bool                 # True: the figure sounds ABOVE the second voice
-    bar_start:    Fraction             # the WINDOW's bounds, in whole notes from the piece's start --
-    bar_end:      Fraction             # the bar's own bounds wherever the harmony holds the bar
-    bar_span:     tuple[Fraction, Fraction]  # the BAR's bounds, for what is drawn per bar (a peer rhythm)
-    window_index: int                  # the chord window's index in its bar (0 = the first): the key of the
-                                       # plan's lane for it, (bar, window_index) (S1.0 C14)
-    metre:        tuple[int, int]      # (numerator, denominator)
-    inst_low:     int                  # the second voice's instrument compass, sounding MIDI
-    inst_high:    int
-    prev_pos:     int | None           # the second voice's previous diatonic position
-    pos_midi:     PosMidi              # diatonic position -> sounding MIDI, in the span's key
-    raised_pcs:   frozenset[int]       # applied-dominant leading tones a drone must avoid
-    quality_pcs:  frozenset[int]       # the slot's mandatory quality tones (7th, dim/aug 5th) a
-                                       # moving voice should reach for; empty on plain triads,
-                                       # so the quality bias is then inert
-    chord_pcs:    frozenset[int]       # the window's chord: what a moving voice sounds where a chord
-                                       # changes INSIDE the bar (the B3 refit's line onset)
-    prev_fig:     tuple[Note, ...]     # the seam carry (SeamCarry): previous close, figure voice
-    prev_sup:     tuple[Note, ...]     # the seam carry (SeamCarry): previous close, second voice
-    root_pin:     "RootPin | None"    # the plan's ROOT PIN for this window's second voice
-                                       # (#0381), or None where it owes no root statement:
-                                       # the family reads it, never re-derives it
+class WindowSeat:
+    """Where the second voice sits in one chord window: its diatonic SEAT against the window's planned root (the
+    support seat, `register.support_seat.planned_support_seat`), its instrument compass (sounding low, high), the
+    position -> sounding MIDI map of the span's key, and its planned LANE (lo, hi), which the moving peer ranks toward
+    (S1.0 C14)."""
+    base_pos: int
+    compass: tuple[int, int]
+    pos_midi: PosMidi
+    lane: tuple[int, int]
 
 
 @dataclass(frozen=True)
-class SpunSpanRender:
-    """What ``render_spun_span`` returns for one span: its spelled notes and, per SOUNDING voice, its CLOSE -- the
-    voice's last NATURAL pitch (MIDI): the figure's last raw note, and the second voice's threaded position read
-    through the span's key, never a spelled or shadow-raised pitch. The N-voice companion thread carries the closes
-    into the next span (``realizer.companion_state``, prelude_voices.md S10 S1.5a). A runner-alone render (a
-    D.solo, S1.4 B1) closes its runner only."""
-    notes:  list[Note]
-    closes: Mapping[int, int]          # voice -> its last natural pitch
+class WindowChord:
+    """The window's harmony as the second voice reads it: the applied-dominant leading tones it must avoid (empty
+    on a diatonic slot), the mandatory quality tones (7th, dim/aug 5th; empty on a plain triad), the chord's pitch
+    classes, and the plan's ROOT PIN for this voice (`window_root_pin`; None where it owes no root, #0381)."""
+    raised_pcs: frozenset[int]
+    quality_pcs: frozenset[int]
+    chord_pcs: frozenset[int]
+    root_pin: "RootPin | None"
 
 
-# A second-voice builder: given the bar's request, produce the second voice's notes and its
-# last diatonic position (threaded back for voice-leading). The spun_gesture family passes the
-# strong-beat HELD support; the spun_dialogue family passes a MOVING peer -- the one axis the
-# textures differ on (the rest of the span is shared).
-SecondVoice = Callable[[SecondVoiceRequest], tuple[list[RawNote], int]]
+@dataclass(frozen=True)
+class PeerWindow:
+    """The moving peer's planned rhythm in this window: its bar's DRAWN 16th slots, the metre's slot rates (the
+    cap's priority), and today's hand-over APPROACH target (MIDI) on a window that ends a hand-over bar, else None
+    (#0333 Part 2; figure_memory.md A.0 R20)."""
+    pattern: tuple[int, ...]
+    rates: tuple[float, ...]
+    approach: int | None
 
 
-def window_strikes(req: SecondVoiceRequest) -> list[Fraction]:
-    """The onsets a HELD second voice strikes in the request's window: its strong beats, and the
-    window's own start -- a new chord is struck where it begins even on a weak beat (the second half
-    of a 2/4 bar), or the support would sustain the previous chord's tone under it. A whole bar
-    starts on its downbeat, which is already strong, so a bar-clock bar strikes exactly as before."""
-    return sorted(set(strong_beat_onsets_in_range(
-        start=req.bar_start, end=req.bar_end, metre=req.metre)) | {req.bar_start})
+@dataclass(frozen=True)
+class SpunWindow:
+    """One CHORD WINDOW of a spun span as its second voice sees it -- the whole bar, or one half of it on a
+    half-bar-clock piece (prelude_break_plan.md S5.3 B3). ``part`` / ``runner`` are the second voice's part and the
+    runner's; ``key`` is (bar, window index); ``bounds`` the window's, ``bar_span`` the bar's (what is drawn per
+    bar). ``runner_notes`` are the window's runner notes and ``clear_midi`` their extreme on the second voice's side
+    (`spun_vertical.figure_clear_midi`). ``peer`` is None exactly on a non-dialogue family. ``prev_runner`` /
+    ``prev_second`` are the two SEEDS, keyed by part: each part's last notes before the window (EMPTY at the piece's
+    start, after a pedal span, and for a part that did not sound there)."""
+    part: int
+    runner: int
+    key: tuple[int, int]
+    bounds: tuple[Fraction, Fraction]
+    bar_span: tuple[Fraction, Fraction]
+    metre: tuple[int, int]
+    runner_notes: tuple[RawNote, ...]
+    runner_above: bool
+    clear_midi: int
+    seat: WindowSeat
+    chord: WindowChord
+    peer: PeerWindow | None
+    prev_runner: tuple[Note, ...]
+    prev_second: tuple[Note, ...]
+
+    def __post_init__(self) -> None:
+        assert self.part != self.runner, (
+            f"window {self.key}: the second voice and the runner share part {self.part} -- the span's planned texture "
+            f"seats its runner and principal on different parts (L004)")
+        assert self.bar_span[0] <= self.bounds[0] < self.bounds[1] <= self.bar_span[1], (
+            f"window {self.key}: bounds {self.bounds} do not lie inside the bar {self.bar_span} -- a chord window is "
+            f"its slot clipped to the bar (register.chord_window.bar_windows)")
+
+
+@dataclass(frozen=True)
+class SpunOnset:
+    """One second-voice onset of a window, with every per-onset value a family reads (`spun_vertical.spun_onset`
+    builds it): its index ``j``, attack and sounding ``end``; whether it is a strong beat; the figure note sounding
+    at the attack and the figure's direction into it; the pitch classes a semitone off every figure note sounding
+    under it (`semitone_rub_pcs`); whether it states the window's pinned root (`owes_root`); the window's chord where
+    it is the first onset of a window that opens inside its bar (else empty); and the peer's approach target at its
+    last onset (else None)."""
+    window: SpunWindow
+    j: int
+    onset: Fraction
+    end: Fraction
+    strong: bool
+    fig_midi: int
+    fig_dir: int
+    rub_pcs: frozenset[int]
+    states_root: bool
+    change_pcs: frozenset[int]
+    approach: int | None
+
+
+@dataclass(frozen=True)
+class SpunEmit:
+    """What the render returns for one span (`spun_gesture.render_spun_span`, figure_memory.md S6): its spelled
+    notes and its S7.5 trace lines (`realizer.spun_plan_trace`), which the span loop writes. A pedal span's emit
+    carries no line (`realize_span`)."""
+    notes: tuple[Note, ...]
+    lines: tuple[str, ...]
+
+
+def window_strikes(window: SpunWindow) -> list[Fraction]:
+    """The onsets a HELD second voice strikes in *window*: its strong beats, and the window's own start -- a new
+    chord is struck where it begins even on a weak beat (the second half of a 2/4 bar), or the support would sustain
+    the previous chord's tone under it. A whole bar starts on its downbeat, which is already strong, so a bar-clock
+    bar strikes exactly as before."""
+    start, end = window.bounds
+    return sorted(set(strong_beat_onsets_in_range(start=start, end=end, metre=window.metre)) | {start})
 
 
 def window_root_pin(

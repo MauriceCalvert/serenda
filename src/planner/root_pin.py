@@ -33,7 +33,7 @@ warning.
 The wire runs PLANNER -> plan object -> realizer: A009 forbids the executor importing the planner,
 so the realizer can never call into this module, and consolidating the other way is illegal rather
 than merely undone. The rule therefore travels on the ``FigurationSpec`` as plain domain data (the
-``peer_grammar`` precedent) and the span renderer resolves it per window.
+``peer_grammar`` precedent) and fill 2 of the line plan resolves it per window (``realizer.spun_window.window_chord``).
 """
 from __future__ import annotations
 
@@ -63,9 +63,9 @@ from common.domain import EpisodeSpec, FigurationSpec, RootPinRule, Scoring
 #   * moving peer -- only a window that STARTS its bar, because a mid-bar window's first onset is a
 #     LINE onset onto the new chord (prelude_break_plan.md S5.3, the B3 refit (f));
 #   * parallel 6ths -- none: the shadow is locked to the figure and has no root term to key.
-# A spun family absent from this table gets no stamp, and `render_spun_span` then REFUSES the span
-# by name -- which is the coupling that keeps this table and `realize_spun_delegate._SPUN_FAMILIES`
-# honest without a second copy of the family names.
+# A spun family absent from this table gets no stamp, and fill 2 (`planner.spun_lines.plan_spun_lines`) then
+# REFUSES the span by its bar (#0381) -- which, with `planner.spun_line_families.families`' key set asserted equal to
+# SPUN_FIGURE_FAMILIES, is the coupling that keeps this table honest without a second copy of the family names.
 _FAMILY_WINDOW_RULE: dict[str, str] = {
     FIGURE_FAMILY_GESTURE:    ROOT_PIN_WINDOW_EVERY,
     FIGURE_FAMILY_SUSPENSION: ROOT_PIN_WINDOW_EVERY,

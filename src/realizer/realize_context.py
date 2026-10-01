@@ -16,7 +16,7 @@ from common.domain import GestureCell, HarmonicSlot
 from register.skeleton import PosMidi
 from realizer.realize_recipe import MinedFigureRecipe
 
-RawNote = tuple[Fraction, Fraction, int, int]     # (onset, duration, natural_midi, degree_1based)
+from common.domain_line_plan import RawNote as RawNote  # (onset, duration, natural_midi, degree_1based)
 Realizer = Callable[["RealizeCtx"], list[RawNote]]  # each PURE, per-run
 
 # Per-field phase salts (S4.5): distinct offsets so the fields decorrelate.

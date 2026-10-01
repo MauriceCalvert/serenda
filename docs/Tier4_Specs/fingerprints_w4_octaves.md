@@ -194,7 +194,7 @@ onset of the two voices (not `Fraction(0)`, so an absolute-onset fragment is pha
 its `end` the latest note end. `_check_beat_octaves` calls `find_pair_beat_octaves` per voice pair, so
 the checker walk and the seats share one authority, and the walk uses `_sounding_walk` by name, which
 `piece_checker_walk_test.py`'s equivalence test covers.] [2026-09-25, metric parallels C1: the walk is
-renamed `_grid_verticals_for_pair(..., step)` and reads `theory.metre_beats.grid_onsets_in_range`;
+renamed `_grid_verticals_for_pair(..., step)` (public, `grid_verticals_for_pair`, since the parts core's M1, which the line kernel reads) and reads `theory.metre_beats.grid_onsets_in_range`;
 W4 passes the beat, so its verticals are identical. The same module now also holds the metric class
 (`is_metric_parallel_pair`, `find_pair_metric_parallels`, `_check_metric_parallels`), which walks the
 beat grid and its first subdivision; `check_piece`'s one D013/W4 statement gains it as a third term.

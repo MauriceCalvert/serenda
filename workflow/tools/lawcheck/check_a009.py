@@ -55,6 +55,7 @@ LAYER_MAP = {
     "entry": "executor",
     "cadence": "executor",
     "episode": "executor",
+    "realizer": "executor",
     "common": "infra",
     "composition_model": "infra",
     "exordium": "infra",

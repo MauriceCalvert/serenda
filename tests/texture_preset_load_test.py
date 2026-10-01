@@ -24,7 +24,7 @@ from common.constants_texture import (
     TENURE_LAWS,
 )
 from common.constants_two_voice_contract import CONTRACTS, CONTRACTS_BUILT
-from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
+from common.domain_texture_preset import HandoffPolicy, OwnerSelectors, TextureClock, TexturePreset
 from planner import texture_preset_load
 from common.seat_targets_load import load_seat_target_table
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
@@ -34,7 +34,7 @@ _FORM: str = "probe"
 _RULING: str = "operator ruling: under-floor rows accepted for this texture"
 _TOP_KEYS: frozenset[str] = frozenset(
     {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners", "pre_cadence_gather",
-     "figure_entry", "seat_targets", "provenance"})
+     "figure_entry", "seat_targets", "provenance", "handoffs"})
 _OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
 _SEATS: str = "ear_approved_2v"     # the spun presets' seat-target file (data/seat_targets/), read from disk
@@ -62,7 +62,14 @@ def _preset(*, name: str = _NAME) -> dict:
         "figure_entry": "rotation",
         "seat_targets": _SEATS,
         "provenance": "a synthetic fixture",
+        "handoffs": {"palette": ["echo"], "marks": {"mode": "report", "formations": ["keyboard_2"],
+                                                    "provenance": "a synthetic report"}},
     }
+
+
+# The hand-off policy as the domain type holds it, for the checks that build a TexturePreset directly (its parser's
+# own refusals are texture_preset_handoffs_test's).
+_HANDOFFS = HandoffPolicy(palette=("echo",), mode="report", formations=("keyboard_2",), provenance="a synthetic report")
 
 
 def _selectors() -> OwnerSelectors:
@@ -109,6 +116,7 @@ def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
     assert {*owners.rotation, owners.pedal, owners.develop, owners.spin, owners.migration} <= OWNER_SELECTORS
     assert len(owners.rotation) >= 2 and preset.pre_cadence_gather in PRE_CADENCE_GATHERS, preset
     assert preset.figure_entry in FIGURE_ENTRIES, preset
+    assert preset.handoffs.palette and preset.handoffs.formations and preset.handoffs.provenance, preset
     assert load_seat_target_table(name=preset.seat_targets).name == preset.seat_targets, preset
 
 
@@ -136,6 +144,7 @@ def check_the_base_fixture_loads(textures: Path) -> None:
     assert preset.pre_cadence_gather == "held_foundation"
     assert preset.figure_entry == "rotation"
     assert preset.seat_targets == _SEATS
+    assert preset.handoffs == _HANDOFFS
 
 
 def check_a_voice_led_figure_entry_loads(textures: Path) -> None:
@@ -345,6 +354,20 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
     ("unknown figure_entry", _set("figure_entry", "voice-led"),
      f"figure_entry 'voice-led' is not one of {sorted(FIGURE_ENTRIES)}"),
     ("figure_entry a bool", _set("figure_entry", True), "`figure_entry` must be text, got True"),
+    # The carry's keys did not land (M1 without the carry, his answer 2026-10-01): a preset naming either is refused
+    # as an unknown key, never read.
+    ("the carry's figure_carry", _set("figure_carry", "line"),
+     f"keys {sorted(_TOP_KEYS | {'figure_carry'})} != required {sorted(_TOP_KEYS)}"),
+    ("the carry's opening_members", _set("opening_members", {"upper": ["third"], "foundation": ["root"]}),
+     f"keys {sorted(_TOP_KEYS | {'opening_members'})} != required {sorted(_TOP_KEYS)}"),
+    # The hand-off key (figure_memory.md S5): REQUIRED, no default (L031); its values are refused by
+    # planner.texture_preset_handoffs (texture_preset_handoffs_test), reached here only through the loader's wiring --
+    # the voice count selects the policy, and the refusal names the preset's file.
+    ("missing handoffs", _drop("handoffs"),
+     f"keys {sorted(_TOP_KEYS - {'handoffs'})} != required {sorted(_TOP_KEYS)}"),
+    ("a hard policy at N=2", _set("handoffs", {"palette": ["echo"], "marks": {
+        "mode": "hard", "formations": ["keyboard_2"], "provenance": "a synthetic report"}}),
+     "handoffs: marks mode 'hard' must be 'report' at N=2"),
     # The Form's seat targets (nvoice_parts.md S3.3, K4): a required key naming ONE seat-target file on disk,
     # as text; the file itself is refused by its own loader (seat_targets_load_test).
     ("missing seat_targets", _drop("seat_targets"),
@@ -430,7 +453,8 @@ def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str)
     with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
         TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture",
+                      handoffs=_HANDOFFS)
 
 
 def check_preset_rejects_an_empty_name() -> None:
@@ -440,7 +464,8 @@ def check_preset_rejects_an_empty_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture",
+                      handoffs=_HANDOFFS)
 
 
 def check_preset_rejects_an_empty_seat_target_name() -> None:
@@ -451,4 +476,5 @@ def check_preset_rejects_an_empty_seat_target_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="probe_2v", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets="", provenance="a synthetic fixture")
+                      figure_entry="rotation", seat_targets="", provenance="a synthetic fixture",
+                      handoffs=_HANDOFFS)

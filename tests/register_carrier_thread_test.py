@@ -4,7 +4,7 @@
 The campaign's sole render seam -- the planner stamps the WALK/support voice's seat per chord window
 onto each figuration spec's DEDICATED `GaitVariant.lanes` (`attach_register_plan`: `plan_lanes`
 reads the solved script, `stamp_lanes` writes the door; before C14 the per-bar `walk_targets` /
-`walk_window` pair), and the spun seat (`register.support_seat.pair_seats`) reads it -- was verified
+`walk_window` pair), and the spun seat (`register.support_seat.planned_support_seat`) reads it -- was verified
 only by the unrepeatable manual Bb battery, which E008 bars as a golden replay. These pin BOTH halves
 as deterministic units:
 
@@ -13,24 +13,26 @@ as deterministic units:
   writes the door and leaves the figure trajectory (`register_targets`) and the gait `bass_targets`
   UNTOUCHED -- the exact overload the Chaz S2 review vetoed -- and refuses a spec with no
   gait_variant (L021).
-- READ: `pair_seats` seats the SUPPORT off its window's lane (a higher walk seat lifts the support
-  octave; the FIGURE base is independent -- it keeps its own trajectory), and a scripted window with
-  no lane is refused rather than seated at 0.
+- READ: `planned_support_seat` seats the SUPPORT off its window's lane (a higher walk seat lifts the support
+  octave), clear of the runner's PLANNED root on the line-plan door (fill 1's, which the lane never moves:
+  docs/Tier3_Design/figure_memory.md S3.4), and a scripted window with no lane is refused rather than seated at 0.
 """
 from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
-from common.domain import FigurationSpec, GestureCell, HarmonicSlot
+from common.constants import FIGURATION_SUPPORT_CLEARANCE
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_lane import WindowLane
 from common.domain_plan import GaitVariant
 from common.domain_register import BarWindow, RegisterScript
 from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured
 from planner.register_lanes import plan_lanes, stamp_lanes
-from register.support_seat import pair_seats
-from register.seat_window import cell_reach
+from register.skeleton import key_pos_midi
 from register.span_frame import seat_target
+from register.support_seat import clearance_gap, planned_runner_root, planned_support_seat
+from tests.runner_door_fixture import with_runner_door
 
 _BL = Fraction(1)
 _Q = Fraction(1, 8)
@@ -108,7 +110,7 @@ def check_stamp_lanes_refuses_a_spec_with_no_gait_variant() -> None:
         stamp_lanes(gv=None, lanes={})
 
 
-# ---- READ side (`pair_seats` seats the support off its window's lane) -------------------------
+# ---- READ side (`planned_support_seat` seats the support off its window's lane) -------------
 
 def _slot_C_tonic() -> HarmonicSlot:
     return HarmonicSlot(start=Fraction(0), end=_BL, local_key="C", function="T", numeral="I",
@@ -116,12 +118,12 @@ def _slot_C_tonic() -> HarmonicSlot:
                         raised_natural_pcs=frozenset(), is_dominant_prep=False)
 
 
-def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
-    """Call `pair_seats` for a single scripted spun bar whose walk voice's only lane is *walk_seat*
-    (None: the door holds a lane for ANOTHER bar only, so the rendered window has none).
-    The figure's trajectory is stamped flat at its runner's seat target (K4: the planner owns the
-    figure's octave, so a span with none is refused), so the figure keeps its planned target and only
-    the SUPPORT can respond to the walk seat -- the point under test."""
+def _support_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
+    """Call `planned_support_seat` for a single scripted spun bar whose walk voice's only lane is *walk_seat*
+    (None: the door holds a lane for ANOTHER bar only, so the seated window has none): the support's seat and the
+    runner's planned root (MIDI). The figure's trajectory is stamped flat at its runner's seat target (K4: the
+    planner owns the figure's octave, so a span with none is refused) and fill 1's door plans the runner there, so
+    only the SUPPORT can respond to the walk seat -- the point under test."""
     scoring = a_scoring()
     bare = a_textured(spec=FigurationSpec(
         start_bar=1, bars=1, from_key="C", progression=(1,), spun_cell=_CELL,
@@ -131,29 +133,32 @@ def _pair_seats_with_walk_seat(walk_seat: int | None) -> tuple[int, int]:
     key = (1, 0) if walk_seat is not None else (2, 0)
     lanes = {walk: {key: WindowLane(target=48 if walk_seat is None else walk_seat, lo=0, hi=127, derived=False)}}
     fig_target = seat_target(seats=a_seat_targets(), part=runner, above_runner=False)
-    spec = replace(bare, gait_variant=replace(stamp_lanes(gv=bare.gait_variant, lanes=lanes),
-                                              register_targets=(fig_target,)))
-    up, down = cell_reach(_CELL.intervals)
-    return pair_seats(slot=_slot_C_tonic(), spec=spec, bar=1, w=0, frame_key="C",
-                      fig_inst=scoring.assignments[runner], sup_inst=scoring.assignments[walk], up=up, down=down)
+    laned = replace(bare, gait_variant=replace(stamp_lanes(gv=bare.gait_variant, lanes=lanes),
+                                               register_targets=(fig_target,)))
+    (spec,) = with_runner_door(figurations=[laned], grid=HarmonicGrid(slots=(_slot_C_tonic(),)), bar_length=_BL,
+                               scoring=scoring)
+    sup = planned_support_seat(slot=_slot_C_tonic(), spec=spec, bar=1, w=0, frame_key="C",
+                               sup_inst=scoring.assignments[walk])
+    return sup, planned_runner_root(spec=spec, bar=1, w=0)
 
 
-def check_pair_seats_seats_the_support_from_its_lane_and_leaves_the_figure() -> None:
-    """The scripted read: `pair_seats` seats the SUPPORT off its window's lane -- a walk seat an
-    octave lower drops the support to a lower octave -- while the FIGURE base is unchanged (the
-    figure keeps its own trajectory; only the walk/support voice is scripted at S2, S13.7). Each lane is a C
-    root seat clearing the figure, as the walk DP's lanes are since S1.3 (the support seats on it).
-    Falsifiable: a seat that ignored the lane (the legacy role target plus the lift) would
-    return the SAME support base for both walk seats."""
-    fig_low, sup_low = _pair_seats_with_walk_seat(36)
-    fig_high, sup_high = _pair_seats_with_walk_seat(48)
+def check_the_support_seats_from_its_lane_against_the_planned_root() -> None:
+    """The scripted read: `planned_support_seat` seats the SUPPORT off its window's lane -- a walk seat an
+    octave lower drops the support to a lower octave -- clear of the runner's planned root, which the lane never
+    moves (only the walk/support voice is scripted at S2, S13.7). Each lane is a C root seat clearing the figure, as
+    the walk DP's lanes are since S1.3 (the support seats on it). Falsifiable: a seat that ignored the lane (the
+    legacy role target plus the lift) would return the SAME support base for both walk seats."""
+    sup_low, root_low = _support_with_walk_seat(36)
+    sup_high, root_high = _support_with_walk_seat(48)
     assert sup_low < sup_high, (sup_low, sup_high)      # the support octave tracks the walk seat
-    assert fig_low == fig_high                          # the figure base is independent of the walk
+    assert root_low == root_high                        # the planned root is independent of the walk
+    assert all(clearance_gap(seat_midi=key_pos_midi("C")(sup), fig_root_midi=root_low, fig_is_upper=True)
+               >= FIGURATION_SUPPORT_CLEARANCE for sup in (sup_low, sup_high))
 
 
-def check_pair_seats_refuses_a_scripted_window_with_no_lane() -> None:
-    """Chaz S2 review must-reject: on the scripted path (lanes stamped) a rendered window with no lane
-    means the DP declined to seat this spun bar -- `pair_seats` throws rather than seating at MIDI 0.
+def check_the_support_seat_refuses_a_scripted_window_with_no_lane() -> None:
+    """Chaz S2 review must-reject: on the scripted path (lanes stamped) a seated window with no lane
+    means the DP declined to seat this spun bar -- `planned_support_seat` throws rather than seating at MIDI 0.
     The fault is in attach_register_plan / build_dp_spans / register_lanes, never a render fallback."""
     with pytest.raises(AssertionError, match="bar 1 window 0: .* no lane .*never seat at 0"):
-        _pair_seats_with_walk_seat(None)
+        _support_with_walk_seat(None)

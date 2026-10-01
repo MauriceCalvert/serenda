@@ -13,14 +13,13 @@ What the loop owns, each pinned so breaking it fails here (E005):
 - refusals: a span with no VM SpanRecipe, a span with no planned texture, a span whose texture seats a sounding
   SECONDARY (no render voices one before S3a; refused before its render), a span that renders a note in a
   voice its texture seats T (never render-and-drop), and a brief without `realizer: vm`;
-- the companion thread (S10 S1.5a, R): the loop computes each span's seed from the state the span before it left
-  and hands THAT seed to `realize_span` (the recorder captures it); `thread_companions=True` hands span k the state
-  span k-1 returned, False the EMPTY state every time; a decision other than NONE is traced flat (`L2c companion`)
-  and rides the span's tally for the tree's realise leaf, NONE traces nothing.
+- the line plan's lines (docs/Tier3_Design/figure_memory.md S6, S7.5): each span's emitted lines are traced flat
+  under the `L2s` tag and ride its tally (`SpanTally(voices, lines)`), which the tree's realise leaf prints as its
+  children. No companion thread runs: the loop hands `realize_span` the carry alone (a structural read, with a
+  must-reject).
 
-`realize_span`, `span_close` and `companion_seed` are replaced by recorders, so the wiring is what is tested,
-not the spun engine (which its own suites cover; the runner-alone render is spun_runner_alone_test's, the seed rule
-companion_state_test's).
+`realize_span` and `span_close` are replaced by recorders, so the wiring is what is tested, not the spun engine
+(which its own suites cover; the emitted render is spun_emit_test's, the runner-alone plan spun_runner_alone_test's).
 """
 import ast
 import inspect
@@ -38,10 +37,10 @@ from common.domain_span_texture import SeatRole, SpanTexture
 from common.testing.dto_builders import (a_brief, a_figuration_spec, a_note, a_plan, a_scoring, a_seat_targets,
                                          a_textured)
 from composition_model.device_schedule_vm_route import resolved_plan
-from realizer.companion_state import (EMPTY_COMPANION_STATE, NO_SEED, OUT_OF_LANE, CompanionClose, CompanionSeed,
-                                      CompanionState)
+from device_schedule.device_schedule_plan_tree_block import _realise_leaf
 from realizer.realize_plan import ResolvedPlan
 from realizer.seam_carry import empty_carry
+from realizer.spun_request import SpunEmit
 from register.span_frame import seat_target
 from tracer import NULL_TRACER, NullTracer
 
@@ -81,41 +80,32 @@ def check_the_structural_probe_rejects_a_private_loop() -> None:
 
 
 class _Recorder:
-    """Stands in for `realize_span` / `span_close` / `companion_seed`: a note per bar in each voice the span's
-    texture does not seat T (voice 0 above voice 1) -- a T span its runner alone, as `realize_spun_delegate` renders
-    it; *leaky*, every voice whatever the texture, the render-and-drop S1.4 B1 retired -- the close naming the span
-    that produced it, the voice count it was built over and the voices it saw, and a companion state closing the
-    span's principal at its last bar. The seed is the one *seeds* names for the span's start (NONE elsewhere),
-    whatever the state it is handed, which it records."""
+    """Stands in for `realize_span` / `span_close`: a note per bar in each voice the span's texture does not seat T
+    (voice 0 above voice 1) -- a T span its runner alone, as `realize_spun_delegate` renders it; *leaky*, every voice
+    whatever the texture, the render-and-drop S1.4 B1 retired -- with the lines *lines* names for the span's start,
+    and the close naming the span that produced it, the voice count it was built over and the voices it saw. It
+    records the carry and every other argument each span was handed."""
 
-    def __init__(self, *, leaky: bool = False, seeds: dict[int, CompanionSeed] | None = None) -> None:
+    def __init__(self, *, leaky: bool = False, lines: dict[int, tuple[str, ...]] | None = None) -> None:
         self.leaky = leaky
-        self.seeds = seeds or {}
+        self.lines = lines or {}
         self.rendered: list[int] = []
         self.carry_in: dict[int, object] = {}
-        self.state_in: dict[int, CompanionState] = {}
-        self.seed_in: dict[int, CompanionSeed] = {}
-        self.state_out: dict[int, CompanionState] = {}
+        self.kwargs_in: dict[int, frozenset[str]] = {}
 
-    def realize_span(self, *, spec, carry, seed, **_kwargs):
+    def realize_span(self, *, spec, carry, **kwargs):
         self.rendered.append(spec.start_bar)
         self.carry_in[spec.start_bar] = carry
-        self.seed_in[spec.start_bar] = seed
+        self.kwargs_in[spec.start_bar] = frozenset(kwargs)
         resting = frozenset() if self.leaky else spec.texture.tacet_parts
         notes = [a_note(pitch=pitch, onset=(bar - 1) * _BAR, voice=voice)
                  for bar in range(spec.start_bar, spec.start_bar + spec.bars)
                  for voice, pitch in ((0, 72), (1, 48)) if voice not in resting]
-        self.state_out[spec.start_bar] = CompanionState(closes=(CompanionClose(
-            voice=spec.texture.principal, klass="principal", bar=spec.start_bar + spec.bars - 1, midi=48),))
-        return notes, self.state_out[spec.start_bar]
+        return SpunEmit(notes=tuple(notes), lines=self.lines.get(spec.start_bar, ()))
 
     @staticmethod
     def span_close(*, notes, spec, voice_count):
         return ("close", spec.start_bar, voice_count, tuple(sorted({n.voice for n in notes})))
-
-    def companion_seed(self, *, state, spec, scoring):
-        self.state_in[spec.start_bar] = state
-        return self.seeds.get(spec.start_bar, NO_SEED)
 
 
 class _Lines(NullTracer):
@@ -136,17 +126,15 @@ def _span(*, start: int, bars: int, lead_part: int = 0, solo: bool = False) -> F
     return a_textured(spec=spec, scoring=a_scoring(), tacet=solo)
 
 
-def _render(monkeypatch, *, figurations, leaky: bool = False, thread: bool = False,
-            seeds: dict[int, CompanionSeed] | None = None, tracer=NULL_TRACER, voice_count: int = 2):
-    rec = _Recorder(leaky=leaky, seeds=seeds)
+def _render(monkeypatch, *, figurations, leaky: bool = False, tracer=NULL_TRACER, voice_count: int = 2,
+            lines: dict[int, tuple[str, ...]] | None = None):
+    rec = _Recorder(leaky=leaky, lines=lines)
     monkeypatch.setattr(loop, "realize_span", rec.realize_span)
     monkeypatch.setattr(loop, "span_close", rec.span_close)
-    monkeypatch.setattr(loop, "companion_seed", rec.companion_seed)
     plan = a_plan(figurations=figurations, total_bars=10, voice_count=voice_count)
     resolved = ResolvedPlan(span_recipes={f.start_bar: None for f in figurations}, recipes={})
     notes, counts = loop.render_spans(
-        plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), tracer=tracer,
-        thread_companions=thread)
+        plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR, metre=(4, 4), tracer=tracer)
     return rec, notes, counts
 
 
@@ -171,8 +159,8 @@ def check_a_solo_span_sounds_its_figure_voice_alone_and_a_sounding_span_is_whole
 @pytest.mark.parametrize("voice_count", [2, 3])
 def check_the_seam_carry_threads_span_to_span_from_the_rendered_notes(monkeypatch, voice_count: int) -> None:
     """The first span is handed the EMPTY carry over the PLAN's voices; span k the close of what span k-1 RENDERED,
-    built over the plan's voices -- one carry, whatever each span's family reads of it (`seam_carry.spun_prior`,
-    seam_carry_test). Must-reject (the 3-voice plan): a loop that builds the carry over a fixed two voices."""
+    built over the plan's voices -- one carry, which only a pedal span reads (its seam log, seam_carry_test).
+    Must-reject (the 3-voice plan): a loop that builds the carry over a fixed two voices."""
     figurations = [_span(start=1, bars=2), _span(start=3, bars=2, lead_part=1, solo=True), _span(start=5, bars=2)]
     rec, _notes, _counts = _render(monkeypatch, figurations=figurations, voice_count=voice_count)
     assert rec.carry_in[1] == empty_carry(voice_count=voice_count)
@@ -204,7 +192,7 @@ def check_a_span_with_no_span_recipe_is_refused(monkeypatch) -> None:
     resolved = ResolvedPlan(span_recipes={1: None}, recipes={})
     with pytest.raises(AssertionError, match="bar 3 .* has no VM SpanRecipe"):
         loop.render_spans(plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR,
-                          metre=(4, 4), tracer=NULL_TRACER, thread_companions=False)
+                          metre=(4, 4), tracer=NULL_TRACER)
 
 
 def check_a_span_with_no_planned_texture_is_refused(monkeypatch) -> None:
@@ -215,7 +203,7 @@ def check_a_span_with_no_planned_texture_is_refused(monkeypatch) -> None:
     resolved = ResolvedPlan(span_recipes={1: None, 3: None}, recipes={})
     with pytest.raises(AssertionError, match="span at bar 3 carries no planned texture"):
         loop.render_spans(plan=plan, resolved=resolved, scoring=a_scoring(), bar_length=_BAR,
-                          metre=(4, 4), tracer=NULL_TRACER, thread_companions=False)
+                          metre=(4, 4), tracer=NULL_TRACER)
 
 
 def _with_secondary(*, start: int, role: str, material: str) -> FigurationSpec:
@@ -241,45 +229,64 @@ def check_a_span_seating_a_sounding_secondary_is_refused_before_it_renders(monke
     rec = _Recorder()
     monkeypatch.setattr(loop, "realize_span", rec.realize_span)
     monkeypatch.setattr(loop, "span_close", rec.span_close)
-    monkeypatch.setattr(loop, "companion_seed", rec.companion_seed)
     with pytest.raises(AssertionError, match=re.escape(
             "the span at bar 3 seats sounding secondaries [1]: secondaries are planned from T1 and rendered from S3a")):
         loop.render_spans(plan=a_plan(figurations=figurations, total_bars=10, voice_count=3),
                           resolved=ResolvedPlan(span_recipes={1: None, 3: None}, recipes={}), scoring=a_scoring(),
-                          bar_length=_BAR, metre=(4, 4), tracer=NULL_TRACER, thread_companions=False)
-    assert rec.rendered == [1] and 3 not in rec.state_in, "the refused span reached neither its seed nor its render"
+                          bar_length=_BAR, metre=(4, 4), tracer=NULL_TRACER)
+    assert rec.rendered == [1], "the refused span never reached its render"
     resting = [_span(start=1, bars=2), _with_secondary(start=3, role="T", material="rest")]
     accepted, _notes, _counts = _render(monkeypatch, figurations=resting, voice_count=3)
     assert accepted.rendered == [1, 3]
 
 
-@pytest.mark.parametrize("thread", [True, False])
-def check_the_companion_state_threads_only_behind_the_gate(monkeypatch, thread: bool) -> None:
-    """thread_companions=True hands span k the state span k-1's render returned; False hands every span the EMPTY
-    state (production until S1.5a's B). The first span always starts from the EMPTY state."""
-    figurations = [_span(start=1, bars=2), _span(start=3, bars=2), _span(start=5, bars=2)]
-    rec, _notes, _counts = _render(monkeypatch, figurations=figurations, thread=thread)
-    assert rec.state_out[1] != EMPTY_COMPANION_STATE, "the recorder's state must differ from EMPTY, or this is vacuous"
-    assert rec.state_in[1] == EMPTY_COMPANION_STATE
-    expected = ({3: rec.state_out[1], 5: rec.state_out[3]} if thread
-                else {3: EMPTY_COMPANION_STATE, 5: EMPTY_COMPANION_STATE})
-    assert {start: rec.state_in[start] for start in (3, 5)} == expected
-
-
-def check_realize_span_is_handed_the_seed_the_loop_computed_and_the_decision_is_traced(monkeypatch) -> None:
-    """The seed companion_seed returns is the one realize_span receives; a decision other than NONE prints one flat
-    `L2c companion` line and rides the span's tally (the tree's realise leaf); NONE prints nothing."""
-    declined = CompanionSeed(decision=OUT_OF_LANE, pos=None)
+def check_the_loop_hands_each_span_the_carry_and_no_seed(monkeypatch) -> None:
+    """No companion thread runs (figure_memory.md S6 deletes it): every span is handed the carry and the render's
+    own arguments, never a seed or a companion state, and a span emitting no line traces nothing flat."""
     tracer = _Lines()
-    rec, _notes, counts = _render(monkeypatch, figurations=[_span(start=1, bars=2), _span(start=3, bars=2)],
-                                  seeds={3: declined}, tracer=tracer)
-    assert rec.seed_in == {1: NO_SEED, 3: declined}
-    assert tracer.lines == ["L2c companion b3 v1 unseeded (out_of_lane)"]
-    assert (counts[1].seed, counts[1].companion_label) == (NO_SEED, "")
-    assert (counts[3].seed, counts[3].companion_label) == (declined, "v1 unseeded (out_of_lane)")
+    rec, _notes, _counts = _render(monkeypatch, figurations=[_span(start=1, bars=2), _span(start=3, bars=2)],
+                                   tracer=tracer)
+    handed = rec.kwargs_in[1] | rec.kwargs_in[3]
+    assert handed == {"resolved", "scoring", "bar_length", "metre", "harmonic_grid", "tracer"}, sorted(handed)
+    assert tracer.lines == [], "a span emitting no line traces nothing flat"
+
+
+def check_the_loop_threads_no_companion_seed_into_its_source() -> None:
+    """Structural: the loop's source names no companion thread. Must-reject: the same probe on a loop that seeds."""
+    def seeds(source: str) -> bool:
+        return any(name in source for name in ("companion_seed", "thread_companions", "CompanionState"))
+
+    assert not seeds(inspect.getsource(loop))
+    assert seeds("seed = companion_seed(state=companion, spec=fg, scoring=scoring)")
 
 
 def check_a_brief_without_the_vm_realizer_is_refused() -> None:
     brief = replace(a_brief(), realizer="legacy")
     with pytest.raises(AssertionError, match="composes only under `realizer: vm`"):
         resolved_plan(brief=brief, plan=a_plan())
+
+
+# ---- the line plan's trace lines (docs/Tier3_Design/figure_memory.md S6, S7.5) -------------------------------------
+
+_PLAN_LINES: dict[int, tuple[str, ...]] = {1: ("plan b1 w0 third+0 s1 9", "plan b2 w0 tail+0"), 3: ()}
+
+
+def check_a_spans_plan_lines_are_traced_flat_and_ride_its_tally(monkeypatch) -> None:
+    """Each span's emitted lines are written flat under the `L2s` tag, in order (the arch's only route: it discards
+    the tallies), and kept on its tally (the tree's); a span that emits none writes none and keeps none."""
+    tracer = _Lines()
+    _rec, _notes, counts = _render(monkeypatch, figurations=[_span(start=1, bars=2), _span(start=3, bars=2)],
+                                   tracer=tracer, lines=_PLAN_LINES)
+    assert tracer.lines == ["L2s plan b1 w0 third+0 s1 9", "L2s plan b2 w0 tail+0"]
+    assert {start: tally.lines for start, tally in counts.items()} == _PLAN_LINES
+
+
+def check_the_realise_leaf_prints_the_tallys_lines_as_its_children() -> None:
+    """Tree mode's route (it replaces the flat dump): the realise leaf's children are its span's lines, in order;
+    a tally with none leaves the leaf as it was, childless."""
+    spec = _span(start=1, bars=2)
+    tally = loop.SpanTally(voices=(4, 2), lines=_PLAN_LINES[1])
+    leaf = _realise_leaf(spec=spec, counts={1: tally}, multi=False, voice_count=2)
+    assert [child.label for child in leaf.children] == list(_PLAN_LINES[1])
+    bare = _realise_leaf(spec=spec, counts={1: replace(tally, lines=())}, multi=False, voice_count=2)
+    assert bare.children == () and bare.label == leaf.label

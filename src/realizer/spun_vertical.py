@@ -19,9 +19,15 @@ and named the cause: "whatever chooses the octave is not looking at what the oth
 doing that bar." ``figure_clear_midi`` / ``on_own_side`` / ``clears_the_figure`` are that one
 question, asked once.
 
+The per-onset context every family reads (``spun_onset``, figure_memory.md S6) is built here too: it is these same
+readings of the figure taken at one second-voice onset. G, the greedy walk over a family's per-onset functions (the
+first candidate in the family's order that this veto lets through), is the line kernel's (`planner.line_kernel`);
+the suspension's own window step walks with ``_first_parallel_free``.
+
 Determinism (A005): pure functions of the notes handed in; no RNG.
 """
 
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
@@ -33,7 +39,9 @@ from common.constants import (
 )
 from common.domain import Note
 from register.skeleton import PosMidi
-from realizer.spun_cell import RawNote
+from common.domain_line_plan import RawNote
+from realizer.spun_request import SpunOnset, SpunWindow, owes_root
+from theory.metre import is_strong_beat_onset
 
 # The two-voice pair the peer's parallel veto checks: the figure and the peer. Any distinct pair of
 # indices works (find_pair_parallels reads pitches from the two lists, not the Note.voice field);
@@ -48,7 +56,9 @@ _PEER_V: int = 1
 _IMPERFECT_CONSONANCES: frozenset[int] = (
     PIECE_CONSONANT_SEMITONE_CLASSES - PIECE_PERFECT_SEMITONE_CLASSES
 )
-def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
+
+
+def _fig_sounding(*, fig_notes: Sequence[RawNote], onset: Fraction) -> int:
     """The figure MIDI sounding at *onset* -- the last figure note attacking no later
     (the bar opens on its first note, so a strong beat always has one)."""
     cur: int = fig_notes[0][2]
@@ -59,7 +69,17 @@ def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
     return cur
 
 
-def semitone_rub_pcs(*, fig_notes: list[RawNote], onset: Fraction, end: Fraction) -> frozenset[int]:
+def fig_dir_at(*, fig_notes: Sequence[RawNote], onset: Fraction, prev_onset: "Fraction | None") -> int:
+    """The figure's melodic DIRECTION across [prev_onset, onset]: +1 rising, -1 falling,
+    0 level/unknown -- the sign the peer is asked to move OPPOSITE to (contrary motion)."""
+    if prev_onset is None:
+        return 0
+    then: int = _fig_sounding(fig_notes=fig_notes, onset=prev_onset)
+    now: int = _fig_sounding(fig_notes=fig_notes, onset=onset)
+    return (now > then) - (now < then)
+
+
+def semitone_rub_pcs(*, fig_notes: Sequence[RawNote], onset: Fraction, end: Fraction) -> frozenset[int]:
     """The pitch classes a SEMITONE off every figure note sounding in [onset, end): a note held over
     that span on one of them rubs a minor 2nd, major 7th or minor 9th against the figure -- struck with
     it, or struck UNDER it while it is held. `_fig_sounding` reads only the figure note at the attack,
@@ -70,7 +90,7 @@ def semitone_rub_pcs(*, fig_notes: list[RawNote], onset: Fraction, end: Fraction
                      for ic in PIECE_RUB_SEMITONE_CLASSES)
 
 
-def figure_clear_midi(*, fig_notes: list[RawNote], fig_is_upper: bool) -> int:
+def figure_clear_midi(*, fig_notes: Sequence[RawNote], fig_is_upper: bool) -> int:
     """The figure's whole-bar EXTREME -- its lowest note when it leads high, its highest when
     it leads low. The second voice must stay on its own side of this, not merely of the figure
     note sounding with it, or a held note is crossed the moment the figure's rotation sweeps
@@ -132,38 +152,78 @@ def _consonance_rank(interval: int) -> int:
     return 1 if ic in PIECE_PERFECT_SEMITONE_CLASSES else 2
 
 
+def spun_onset(*, window: SpunWindow, j: int, onsets: Sequence[Fraction], end: Fraction) -> SpunOnset:
+    """Onset *j* of *window*'s second voice, sounding to *end* (the family's own: the next onset, a strike's share
+    of its beat, the shadowed figure note's), with every per-onset value a family reads (figure_memory.md S6). Each
+    is a reading of the figure and the plan, never of the second voice's own pitch."""
+    onset: Fraction = onsets[j]
+    notes = window.runner_notes
+    opens_inside: bool = j == 0 and window.bounds[0] != window.bar_span[0]
+    return SpunOnset(
+        window=window, j=j, onset=onset, end=end, strong=is_strong_beat_onset(onset, window.metre),
+        fig_midi=_fig_sounding(fig_notes=notes, onset=onset),
+        fig_dir=fig_dir_at(fig_notes=notes, onset=onset, prev_onset=onsets[j - 1] if j > 0 else None),
+        rub_pcs=semitone_rub_pcs(fig_notes=notes, onset=onset, end=end),
+        states_root=owes_root(pin=window.chord.root_pin, onset_index=j),
+        change_pcs=window.chord.chord_pcs if opens_inside else frozenset(),
+        approach=window.peer.approach if window.peer is not None and j == len(onsets) - 1 else None)
+
+
+def sustained_onset(window: SpunWindow, j: int, onsets: Sequence[Fraction]) -> SpunOnset:
+    """Onset *j* of a second voice whose every note SUSTAINS to its next onset, the last to the window's end: the
+    moving peer's, the held support's and the suspension's."""
+    end: Fraction = onsets[j + 1] if j + 1 < len(onsets) else window.bounds[1]
+    return spun_onset(window=window, j=j, onsets=onsets, end=end)
+
+
+def veto_lines(*, window: SpunWindow, seeded: bool) -> tuple[list[Note], tuple[Note, ...]]:
+    """The two lines the D013 veto reads at *window*'s first onset: the window's figure, and the second voice's own
+    notes before it. *seeded*, each line starts with its part's tail across the seam (``prev_runner``,
+    ``prev_second``: finding 0177), so the pair STRADDLING the boundary is vetoed too; unseeded (the moving peer
+    today), both start at the window."""
+    figure: list[Note] = [
+        Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in window.runner_notes]
+    if not seeded:
+        return figure, ()
+    return list(window.prev_runner) + figure, window.prev_second
+
+
+def parallel_veto(*, runner: list[Note], second: list[Note]) -> Callable[[Note], bool]:
+    """THE D013 veto at one onset, as ONE per-candidate predicate: True where a candidate note, appended to
+    *second*, adds a parallel perfect against *runner* -- the checker's OWN authority (find_pair_parallels, L017),
+    which walks EVERY common offset, the 16ths a sustained note holds over the moving figure included, so no
+    parallel the checker would flag slips through (the leak the hand-rolled attack-sampled veto could not see).
+    What already parallels before the candidate is counted once and never charged to it."""
+    base: int = len(find_pair_parallels(runner, second, _FIG_V, _PEER_V))
+    return lambda cand: len(find_pair_parallels(runner, second + [cand], _FIG_V, _PEER_V)) > base
+
+
 def _first_parallel_free(
     *, ranked: list[int], onset: Fraction, dur: Fraction, prev_notes: list[RawNote],
     fig_objs: list[Note], pos_midi: PosMidi, seed_objs: tuple[Note, ...] = (),
 ) -> int:
-    """The first ranked peer position whose realised (SUSTAINED) note adds no D013 parallel against
-    the figure. The check is the checker's OWN authority (find_pair_parallels), which walks EVERY
-    common offset -- including the intervening 16ths where the peer sustains over the moving figure
-    -- so no parallel the checker would flag can slip through (the leak the hand-rolled attack-
-    sampled veto could not see).
+    """The first ranked position whose realised (SUSTAINED) note the D013 veto (``parallel_veto``) lets through.
 
     There is no fallback (#0278). Returning the best-ranked position when every candidate parallels
     was an illegal degrade (L021 "fallback is a sin", D008/D010): it emitted a note this function had
     just PROVED makes a parallel perfect and deferred the fault to the checker. The candidate
-    generators (``spun_peer._ranked_peer_positions`` widened to the whole register band,
-    ``spun_support._ranked_support_positions`` searching every chord-tone octave) now offer a set the
+    generators (``spun_peer_rank.peer_candidates``, the whole register band, and
+    ``spun_support.support_candidates``, every chord-tone octave) now offer a set the
     D013 veto cannot exhaust in any real bar, so the first parallel-free choice is always a real one.
     If none exists the bar is genuinely infeasible and this HARD-STOPS (assert) with an actionable
     message rather than emitting a known parallel.
 
     ``seed_objs`` is the PREVIOUS bar's (or span's) closing second-voice notes, and *fig_objs* is
-    seeded with the matching figure tail by the caller, so the detector is shown the vertical pair
+    seeded with the matching figure tail by the caller (``veto_lines``), so the detector is shown the vertical pair
     that STRADDLES the boundary (finding 0177). Empty (the default) is the old within-bar reading."""
-    prev_objs: list[Note] = list(seed_objs) + [
-        Note(pitch=m, onset=o, duration=d, voice=_PEER_V, degree=0) for o, d, m, _g in prev_notes]
-    base: int = len(find_pair_parallels(fig_objs, prev_objs, _FIG_V, _PEER_V))
+    vetoes: Callable[[Note], bool] = parallel_veto(runner=fig_objs, second=list(seed_objs) + [
+        Note(pitch=m, onset=o, duration=d, voice=_PEER_V, degree=0) for o, d, m, _g in prev_notes])
     for pos in ranked:
-        cand = Note(pitch=pos_midi(pos), onset=onset, duration=dur, voice=_PEER_V, degree=0)
-        if len(find_pair_parallels(fig_objs, prev_objs + [cand], _FIG_V, _PEER_V)) <= base:
+        if not vetoes(Note(pitch=pos_midi(pos), onset=onset, duration=dur, voice=_PEER_V, degree=0)):
             return pos
     assert False, (
         f"every one of the {len(ranked)} ranked second-voice candidates adds a D013 parallel "
         f"perfect against the figure at onset {onset}: the bar has no parallel-free choice on the "
         f"voice's own side, so it is genuinely infeasible. Widen the candidate generator "
-        f"(spun_peer._ranked_peer_positions band / spun_support._ranked_support_positions octaves) "
+        f"(spun_peer_rank.peer_candidates band / spun_support.support_candidates octaves) "
         f"or re-seat the bar -- never emit a note already proved to parallel (L021, #0278).")

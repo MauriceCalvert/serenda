@@ -1,6 +1,6 @@
 # Spec: metric parallels — one class on two metric grids, a warning kind, priced tiered at the spun seat
 
-**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured*) and it moved no note. C2 (the seat's price) ANALYSED and NOT BUILT (2026-09-25): attempt 1 was refused by Bob, and every variant a greedy seat can make either buys a fault Bob names or needs the render loop this lane may not touch (see *C2 status* at the end).
+**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured*) and it moved no note. C2 (the seat's price) ANALYSED and NOT BUILT (2026-09-25): attempt 1 was refused by Bob, and every variant a greedy seat can make either buys a fault Bob names or needs the render loop this lane may not touch (see *C2 status* at the end). **The cure is BUILT at span scale by the N-voice parts core's M1 (landed as M1-S, 2026-10-01, his answer "Land without the carry"): the runner is TODAY's figure, planned unchanged at plan time, and the second voice is planned over the span against it (`docs/Tier3_Design/figure_memory.md` S4); its layer L departs from the ranker's line only to cure a `metric_parallels` member -- decision 5 at span scale, priced under the safety prefix, never vetoed -- with every uncured member traced beside the protection that blocks it.**
 
 **Ruling:** no new ruling from the operator. The lane follows W4's precedent (2026-09-18, approved:
 W4's `beat_octaves` is a WARNING kind, and the seats PRICE its class and never veto it). Everything this
@@ -39,7 +39,7 @@ before C2 is committed. `spun_dialogue` is not touched.
 
 **Depends on:** `checker.piece_checker_beat_octaves` (the home), `checker.piece_checker_parallels`
 (`is_parallel_perfect_pair`, `find_pair_parallels`), `checker.piece_checker_applicator`
-(`_verticals_for_pair`, `_all_voice_pairs`), `checker.piece_checker_timeline._sounding_walk`,
+(`verticals_for_pair`, `_all_voice_pairs`), `checker.piece_checker_timeline._sounding_walk`,
 `checker.piece_checker` (`check_piece`), `common.constants_piece`, `theory.metre` (`beat_length`,
 `bar_length`, `is_compound_metre`), `theory.metre_beats`, `realizer.spun_vertical`
 (`_first_parallel_free`), the four rankers (`realizer.spun_peer._ranked_peer_positions`,
@@ -114,7 +114,7 @@ pair, t2).)
 emitted for a member unless a sibling already names its arrival:
 
 - **D013 already reports it.** `parallel_perfect` names the arrival: a pair of consecutive
-  verticals on D013's own common-offset walk (`_verticals_for_pair`) ends on it and satisfies
+  verticals on D013's own common-offset walk (`verticals_for_pair`) ends on it and satisfies
   `is_parallel_perfect_pair`, whatever vertical it starts from. That covers a member whose own two
   verticals are consecutive on the walk (no intervening note, so D013 sees the pair itself), and
   also one whose last step D013 sees from an intervening re-struck or off-grid note into the same
@@ -294,7 +294,7 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
 - **`src/checker/piece_checker_beat_octaves.py`**, D013's metric arm (38 statements at base; a new
   module, so the 80 cap applies), holds:
   - `is_metric_parallel_pair`;
-  - the grid walk generalised by step (`_grid_verticals_for_pair`; W4 passes the beat, so W4 is
+  - the grid walk generalised by step (`grid_verticals_for_pair`; W4 passes the beat, so W4 is
     identical);
   - `find_pair_metric_parallels(a_notes, b_notes, *, metre, va=0, vb=1)`, the class. The seat reads
     it. `metre` is required, an empty voice gives `[]`, and it asserts that every duration is
@@ -441,7 +441,7 @@ log, and goes on his list.
    contrary fifths and pitch-class-static pairs are excluded, and both pitch classes must move.
    *Delegated under `/goal`, 2026-09-25.*
 4. **Warning tier**, after the 2026-09-18 precedent. *Delegated under `/goal`, 2026-09-25.*
-5. [2026-09-25: NOT BUILT -- see *C2 status*.] **Priced, never vetoed, and TIERED under each ranker's safety prefix.** This supersedes W4 §4.3's
+5. [2026-09-25: NOT BUILT at the seat -- see *C2 status*. BUILT at span scale by the parts core's M1 (`figure_memory.md` S4.3): L prices the class with the span in view, lexicographically under G's safety, and never vetoes it.] **Priced, never vetoed, and TIERED under each ranker's safety prefix.** This supersedes W4 §4.3's
    placement above every key. The seat prices the metric class, not all of `beat_octaves`: oblique
    and pitch-class-static re-voicings are Bach's, and they are not priced.
    *Delegated under `/goal`, 2026-09-25.*
@@ -533,6 +533,7 @@ and no finding is filed without asking the operator.
      straddle, inside the tail). The C2 redesign found the larger seam: prelude Bb_1 bars 12 and 13 and
      Bb_3 bar 2 have a clean cure a seat could take only with the NEXT span in view, which renders after
      this one (*C2 status*). S2 (Continue S2) and the operator are told.]
+   - [The parts core's M1, 2026-10-01: SEEDED. Every family's D013 veto, the peer's included, is seeded with the window's two planned tails at every spun window seam and every spun->spun span seam (`figure_memory.md` S4.2 change 3); `spin_bar_peer` is deleted with the window loops, the peer now a per-onset family under the line kernel.]
 2. **Off-phase one-beat perfects.** Bach writes them (§1.2), so they are outside the class. C_1004
    bar 8's half-beat octave is one of them. [2026-09-25: a listener has now named this shape: in both
    of his C2 reads of prelude Bb_1 (the AFTER and its control, blind), Bob named the fifths at bars 17
@@ -696,5 +697,15 @@ render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_
   the note-identical N=2 restatement; that stage is where this simulator is harvested, and the archive is
   deleted when it lands. The 14 delegated decisions of §4 were RATIFIED the same day and are now the
   operator's rulings.
+- **[2026-10-01, BUILT: the parts core's M1, landed as M1-S.]** The second voice is PLANNED over the span at plan
+  time against TODAY's runner figure (`docs/Tier3_Design/figure_memory.md` S4; the carried statement is M1c's, not
+  built): G restates the ranker's line with every family's veto seeded at
+  every spun seam, and L, one exact solve per segment of the span chain with the runner fixed, departs from G only
+  where a departure cures a `metric_parallels` member and adds no fault instance G lacks (its relational
+  protections are the faults Bob refused in attempt 1). L judges the SOUNDING surface, so a departure re-spells
+  nothing (A.0 R33). Each uncured member is traced with the first protection that blocks every cure
+  (`line {member} uncured: {protection}`). The archive's Bach weak-attack measure was reproduced and committed as
+  M1.0 F4 (`data/mined/nvoice/figure_memory/weak_attacks.yaml`), the class and its named sites are columns of the
+  figure-memory reporter (`tools/figure_memory_report.py`), and the archive is deleted with M1's landing (S7.6).
 - **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
   instances Bob hears; the named sites stay residual, as they were before this lane.

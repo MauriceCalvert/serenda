@@ -18,7 +18,8 @@ from fractions import Fraction
 
 from common.domain import GestureCell
 from register.skeleton import PosMidi
-from realizer.spun_cell import RawNote, _cell_positions, _statement_notes
+from common.domain_line_plan import RawNote
+from realizer.spun_cell import _cell_positions, _statement_notes
 
 # Each rosalia restatement steps one diatonic degree in the develop direction (a 2nd).
 _ROSALIA_STEP: dict[str, int] = {"descend": -1, "ascend": 1}

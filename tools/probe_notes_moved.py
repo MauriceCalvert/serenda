@@ -58,8 +58,8 @@ from collections import Counter
 from pathlib import Path
 
 PERCENT: int = 100
-# The law's threshold, in PERCENT of the notes. Stated here, the E011 screen, and read by one other tool: S1.5b's
-# seam reporter (`nvoice_s1_5b_reporter`) sets its move ceiling against it.
+# The law's threshold, in PERCENT of the notes. Stated here, the E011 screen. (S1.5b's seam reporter set its move
+# ceiling against it until figure memory's M1.2 deleted that reporter, C9.)
 E011_MIN_SHARE: float = 2.0
 
 

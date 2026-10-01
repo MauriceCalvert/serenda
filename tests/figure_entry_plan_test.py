@@ -1,11 +1,13 @@
-"""The planned figure ENTRY (docs/Tier3_Design/praeludium_figure_entry.md): the programme's choices, the leash its
-octaves obey, the one opening rule the render and the plan share, and the stamp's gate.
+"""The planned figure ENTRY (docs/Tier3_Design/praeludium_figure_entry.md): the programme's choices, the one opening
+rule the runner plan and the entry's candidates share, and fill 1's entry (`planner.spun_runner_entry`).
 
 Each programme check hands `plan_figure_entries` rows whose raw figures are written out, so the barline moves and
 the loops are legible in the fixture, and names the choice it MUST REJECT: the cheaper barline a fifth after a
-fifth would buy, and the cheaper barline a literal loop would buy. The stamp's checks run the real register
-trajectory and a planned texture over a two-part keyboard: the soprano-led bars are planned, the bass-led bars are
-not, and a rotation preset leaves the spans untouched.
+fifth would buy, and the cheaper barline a literal loop would buy. Fill 1's checks run the real register
+trajectory and a planned texture over a two-part keyboard: the soprano-led whole bars are rows, the bass-led bars and
+a bar the harmony splits are not; the runner plan records each chosen entry on its bar's window (`RunnerPlan`'s
+opening and shift), a rotation preset plans no entry, and a voice-led texture refuses the parallel family. The leash
+the entry's octaves obey is `admitted_shifts_test`'s.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -13,14 +15,16 @@ from fractions import Fraction
 import pytest
 
 from common.constants import FIGURE_FAMILY_PARALLEL
-from common.domain import FigurationSpec, GestureCell
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid
 from common.domain_figure_entry import FigureEntry
+from common.domain_line_plan import RunnerPlan
 from common.domain_note import Note
 from common.testing.dto_builders import a_brief, a_seat_targets, a_textured
 from common.testing.scoring_builders import a_keyboard_scoring
-from composition_model.device_schedule_entry import stamp_figure_entries
-from planner.figure_entry_plan import EntryBar, admitted_shifts, plan_figure_entries
+from planner.figure_entry_plan import EntryBar, plan_figure_entries
 from planner.figure_register_trajectory import BarSeat, stamp_figure_register
+from planner.spun_runner_entry import plan_entries
+from planner.spun_runner_plan import plan_spun_runners, runner_windows
 from realizer.spun_bar import entry_opening
 from tests.surface_fixtures import am_grid
 
@@ -109,21 +113,7 @@ def check_a_row_refuses_no_candidate_and_an_empty_figure() -> None:
         EntryBar(bar=1, candidates=((FigureEntry(_THIRD, 0), ()),))
 
 
-# ---- the leash, the opening and the entry ---------------------------------------------------------------------
-
-@pytest.mark.parametrize("seat, shifts", [
-    # Both neighbouring octaves are seats but 12 from home: the leash (7) admits neither.
-    (BarSeat(home=64, seats=(52, 64, 76), chosen=64), (0,)),
-    # The octave above is a seat 4 from home: admitted; the octave below is no seat.
-    (BarSeat(home=70, seats=(62, 74), chosen=62), (0, 1)),
-    # The octave below sits within the leash of home but the compass offers no seat there: refused.
-    (BarSeat(home=54, seats=(62, 74), chosen=62), (0,)),
-    # The trajectory's own root is admitted even where it sits outside the leash.
-    (BarSeat(home=50, seats=(62, 74), chosen=62), (0,)),
-], ids=["both-too-far", "above-within", "below-no-seat", "own-root-always"])
-def check_admitted_shifts_obey_the_trajectorys_leash(seat: BarSeat, shifts: tuple[int, ...]) -> None:
-    assert admitted_shifts(seat=seat) == shifts
-
+# ---- the opening and the entry --------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("foundation, on_root, member, opening", [
     (False, False, None, 2),         # no planned entry: an upper figure opens on its third
@@ -142,11 +132,13 @@ def check_a_figure_entry_refuses_a_member_or_shift_outside_its_sets(member: int,
         FigureEntry(member=member, shift=shift)
 
 
-# ---- the stamp ------------------------------------------------------------------------------------------------
+# ---- fill 1's entry -------------------------------------------------------------------------------------------
 
 _SCORING = a_keyboard_scoring()
 _SOPRANO, _BASS = 0, 1
 _BARS: int = 5
+_SPLIT_BAR: int = 2
+_VOICE_LED, _ROTATION = "leaping_bass_2v", "runner_companions_2v"
 
 
 def _spun(start: int, bars: int, part: int) -> FigurationSpec:
@@ -154,36 +146,74 @@ def _spun(start: int, bars: int, part: int) -> FigurationSpec:
                           lead_part=part, spun_cell=GestureCell(intervals=(2, 2), durations=(Fraction(1, 8),) * 3))
 
 
-def _stamped(*, texture: str, figurations: list[FigurationSpec]) -> tuple[list[FigurationSpec], list]:
-    grid = am_grid(bars=_BARS, bl=Fraction(1))
-    registered = stamp_figure_register(figurations=figurations, harmonic_grid=grid, scoring=_SCORING, metre=_METRE,
-                                       total_bars=_BARS, seat_targets=a_seat_targets())
-    textured = [a_textured(spec=s, scoring=_SCORING) for s in registered]
-    return textured, stamp_figure_entries(
-        figurations=textured, pre_stamp=figurations, harmonic_grid=grid, scoring=_SCORING,
-        brief=replace(a_brief(metre=_METRE), texture=texture), total_bars=_BARS, seat_targets=a_seat_targets())
+def _led() -> list[FigurationSpec]:
+    """Soprano-led bars 1-3 over the bass, then bass-led bars 4-5 under the soprano."""
+    return [_spun(1, 3, _SOPRANO), _spun(4, 2, _BASS)]
 
 
-def check_a_voice_led_texture_plans_the_bars_its_runner_leads_from_above() -> None:
-    """Soprano-led bars 1-3 over the bass, then bass-led bars 4-5 under the soprano: the plan names bars 1-3 and
-    carries the same absolute tuple on every span. MUST REJECT an entry on bars 4-5 (a figure below keeps the
-    rotation's entry)."""
-    _plain, out = _stamped(texture="leaping_bass_2v", figurations=[_spun(1, 3, _SOPRANO), _spun(4, 2, _BASS)])
-    entries = out[0].gait_variant.figure_entries
-    assert len(entries) == _BARS and all(fg.gait_variant.figure_entries == entries for fg in out), entries
-    assert all(isinstance(e, FigureEntry) for e in entries[:3]) and entries[3:] == (None, None), entries
+def _grid() -> HarmonicGrid:
+    """`am_grid` with bar 2's iv entering at its half-bar: the harmony splits bar 2 into two chord windows."""
+    slots = am_grid(bars=_BARS, bl=Fraction(1)).slots
+    half: Fraction = Fraction(_SPLIT_BAR - 1) + Fraction(1, 2)
+    before, split = slots[_SPLIT_BAR - 2], slots[_SPLIT_BAR - 1]
+    return HarmonicGrid(slots=(*slots[:_SPLIT_BAR - 2], replace(before, end=half), replace(split, start=half),
+                               *slots[_SPLIT_BAR:]))
 
 
-def check_a_rotation_texture_leaves_the_spans_untouched() -> None:
-    plain, out = _stamped(texture="runner_companions_2v", figurations=[_spun(1, 3, _SOPRANO), _spun(4, 2, _BASS)])
-    assert out is plain
+def _seated(figurations: list[FigurationSpec]) -> tuple[list[FigurationSpec], dict[int, BarSeat]]:
+    """*figurations* on the real register trajectory and a planned texture, with each bar's register decision."""
+    registered, seats = stamp_figure_register(figurations=figurations, harmonic_grid=_grid(), scoring=_SCORING,
+                                              metre=_METRE, total_bars=_BARS, seat_targets=a_seat_targets())
+    return [a_textured(spec=s, scoring=_SCORING) for s in registered], seats
+
+
+def _entries(figurations: list[FigurationSpec]) -> dict[int, FigureEntry]:
+    spans, seats = _seated(figurations)
+    parts = runner_windows(figurations=spans, grid=_grid(), scoring=_SCORING, metre=_METRE)
+    return plan_entries(parts=parts, seats=seats, metre=_METRE)
+
+
+def _runners(*, texture: str, figurations: list[FigurationSpec]) -> dict[tuple[int, int, int], RunnerPlan]:
+    """Fill 1 on *texture*: every runner window's plan, keyed (part, bar, w)."""
+    spans, seats = _seated(figurations)
+    out = plan_spun_runners(figurations=spans, harmonic_grid=_grid(), scoring=_SCORING,
+                            brief=replace(a_brief(metre=_METRE), texture=texture), seats=seats)
+    door = out[0].gait_variant.line_plan
+    return {(part, bar, w): window.runner for part, held in door.items() for (bar, w), window in held.items()
+            if window.runner is not None}
+
+
+def check_the_rows_are_the_whole_bars_a_runner_leads_from_above() -> None:
+    """Soprano-led bars 1 and 3 are rows. MUST REJECT an entry on bar 2 (the harmony splits it: the rotation's entry
+    stands) and on bars 4-5 (a figure below keeps the rotation's entry)."""
+    assert set(_entries(_led())) == {1, 3}
+
+
+def check_the_runner_plan_records_each_entry_on_its_bars_window() -> None:
+    """On the voice-led preset each chosen entry is its bar's runner window's opening member and shift. MUST REJECT
+    a shift on any bar the plan does not name."""
+    entries = _entries(_led())
+    runners = _runners(texture=_VOICE_LED, figurations=_led())
+    for bar, entry in entries.items():
+        assert (runners[(_SOPRANO, bar, 0)].opening, runners[(_SOPRANO, bar, 0)].shift) == (
+            entry.member, entry.shift), (bar, entry, runners[(_SOPRANO, bar, 0)])
+    assert {bar for (_p, bar, _w), plan in runners.items() if plan.shift} <= set(entries), runners
+
+
+def check_a_rotation_texture_plans_no_entry() -> None:
+    """The rotation preset: every window at the trajectory's octave, each opening its rotation's own member (the
+    third above, the foundation's root below)."""
+    runners = _runners(texture=_ROTATION, figurations=_led())
+    assert runners and all(plan.shift == 0 for plan in runners.values()), runners
+    rule = {_SOPRANO: entry_opening(runner_is_foundation=False, opens_on_root=False, member=None),
+            _BASS: entry_opening(runner_is_foundation=True, opens_on_root=False, member=None)}
+    assert all(plan.opening in (None, rule[part]) for (part, _b, _w), plan in runners.items()), runners
 
 
 def check_a_voice_led_texture_refuses_the_parallel_family() -> None:
-    """The parallel family opens on the root for its shadow (#0329): a voice-led entry over it is refused."""
-    spec = replace(_spun(1, 2, _SOPRANO), figure_family=FIGURE_FAMILY_PARALLEL)
-    with pytest.raises(AssertionError, match="parallel family"):
-        stamp_figure_entries(
-            figurations=[spec], pre_stamp=[], harmonic_grid=am_grid(bars=2, bl=Fraction(1)), scoring=_SCORING,
-            brief=replace(a_brief(metre=_METRE), texture="leaping_bass_2v"), total_bars=2,
-            seat_targets=a_seat_targets())
+    """The parallel family opens on the root for its shadow (#0329): the rotation texture plans it, a voice-led
+    entry over it is refused (must-reject)."""
+    parallel = [replace(_spun(1, 3, _SOPRANO), figure_family=FIGURE_FAMILY_PARALLEL)]
+    assert _runners(texture=_ROTATION, figurations=parallel)
+    with pytest.raises(AssertionError, match="a voice_led texture cannot wear it"):
+        _runners(texture=_VOICE_LED, figurations=parallel)

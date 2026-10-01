@@ -41,7 +41,8 @@ ARTEFACT = "ladder.yaml"
 REGIME_SCRIPT, REGIME_LEGACY, REGIME_NONE = "script", "legacy", "none"   # the S4.6 tags, and no register plan
 GATE_PASSED, GATE_REFUSED, GATE_REPORT_ONLY = "passed", "refused", "report_only"
 GATE_REFUSAL = "register plan is not provable (gating)"   # the head of the gate assert's message
-REGISTER_STAGE = STAGES[-1]                               # the stage `attach_register_plan` runs in
+REGISTER_STAGE = "register"                               # the stage `attach_register_plan` runs in, by name
+assert REGISTER_STAGE in STAGES, f"plan_census_ladder: nvoice_plan_read.STAGES {STAGES} names no {REGISTER_STAGE!r}"
 _ENTRY_HEAD, _RUNG_HEAD, _FRAME_HEAD = "R4 Ladder entry", "R4 Ladder rung", "R1 Register frame"
 _ENTRY = re.compile(r"R4 Ladder entry: (\d+) violations(?: -- (.*))?")
 _ENTRY_SEPARATOR = "; "   # register_driver_step joins the entry line's violations with it

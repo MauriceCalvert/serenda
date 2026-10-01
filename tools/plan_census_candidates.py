@@ -21,8 +21,8 @@ S1.5b  A span with no `spun_cell` whose bar start-1 is spun: the first pedal bar
        The pin `FigurationSpec.companion` retired with no producer (RQ7), and with it the `pinned` column.
        prelude_arch's GATHER entry bar is such a bar, so the rule lists it; no phase is named here.
        Beside it, `seam_class` classes ANY two consecutive spans by family -- spun or pedal on each side, so
-       spun_spun, spun_pedal, pedal_pedal, pedal_spun -- for S1.5b's seam reporter (`nvoice_s1_5b_seams`), which
-       reads every seam and checks its spun_pedal seams against this list.
+       spun_spun, spun_pedal, pedal_pedal, pedal_spun -- for S1.5b's seam reporter (deleted at figure memory's
+       M1.2, C9: its census lives on as the figure-memory reporter's pedal-seam column, which reads `seam_class`).
 
 One Item writes both lists: every row carries `kind` (s1_5a | s1_5b), the artefact's rows ARE the two lists, and
 `summarise` counts them. A plan the engine refused composes nothing, so it has no candidates ([]).

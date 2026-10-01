@@ -24,6 +24,7 @@ from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_frame_load import load_register_frame
 from planner.register_script_costs import DPSpan, tacet_nodes
 from planner.register_script_solve import solve_register_script
+from tests.runner_door_fixture import with_runner_door
 from planner.plan_invariants_register import validate_register_plan
 from tracer import NULL_TRACER
 
@@ -70,14 +71,16 @@ def _fig(start_bar, develop=None):
 
 def _figs(*, grid, scoring, total_bars):
     """A plain span and a DEVELOP span, each carrying the figure's register trajectory as the model's
-    build_spans stamps it before the register plan (`stamp_figure_register`): the plan seats the runner
-    off it (`register_principal_clearance.runner_roots` -> `figure_seat`), and a develop span without one
-    is refused there (its lift is planned, `DEVELOP_HOME_LIFT`). Both carry the planned texture too
+    build_spans stamps it before the register plan (`stamp_figure_register`), and fill 1's door planning the
+    runner at it (`tests.runner_door_fixture`): the plan seats the walk against the door's planned root
+    (`register_principal_clearance.runner_roots`; figure_memory.md S3.4), and a develop span without a trajectory
+    is refused at the seat (its lift is planned, `DEVELOP_HOME_LIFT`). Both carry the planned texture too
     (`a_textured`): the events read it where the two spans meet (S1.4 B2)."""
-    return stamp_figure_register(figurations=[a_textured(spec=f, scoring=scoring)
-                                              for f in (_fig(1), _fig(5, develop="descend"))],
-                                 harmonic_grid=grid, scoring=scoring, metre=_METRE, total_bars=total_bars,
-                                 seat_targets=a_seat_targets())
+    spans, _seats = stamp_figure_register(figurations=[a_textured(spec=f, scoring=scoring)
+                                                       for f in (_fig(1), _fig(5, develop="descend"))],
+                                          harmonic_grid=grid, scoring=scoring, metre=_METRE, total_bars=total_bars,
+                                          seat_targets=a_seat_targets())
+    return with_runner_door(figurations=spans, grid=grid, bar_length=_BL, scoring=scoring)
 
 
 def _setup(seed, total_bars):

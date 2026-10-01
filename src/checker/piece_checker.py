@@ -41,7 +41,7 @@ from common.domain import HarmonicGrid, Note
 from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import (
     _all_voice_pairs,
-    _verticals_for_pair,
+    verticals_for_pair,
     for_simultaneous_pairs,
 )
 from checker.piece_checker_beat_octaves import _check_beat_octaves, _check_metric_parallels

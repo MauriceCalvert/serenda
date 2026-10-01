@@ -10,7 +10,7 @@ replaced by the linear scan, and the fault lists must be equal.
 REJECT halves (E007): a walk that names the wrong note must change the faults (the equality can fail),
 and the surfaces must raise all four refactored kinds, W4's `beat_octaves` and the metric class's
 `metric_parallels` (an equality over fault-free surfaces proves nothing). The grid walk
-(`_grid_verticals_for_pair`) is the walk's newest consumer: it samples each pair on the metre's BEATS
+(`grid_verticals_for_pair`) is the walk's newest consumer: it samples each pair on the metre's BEATS
 and their first SUBDIVISIONS rather than its attacks, and authored shapes below make both of its
 kinds fire, so the linear-scan equality covers it too. A beat where one voice rests yields no vertical.
 """
@@ -22,7 +22,7 @@ from tests.scoring_free_faults import scoring_free_faults
 # The checker on the scoring-free pair input (checker.pair_scope): these fixtures carry no scoring. Aliased:
 # pytest collects check_* names.
 _check_piece = scoring_free_faults
-from checker.piece_checker_beat_octaves import _grid_verticals_for_pair
+from checker.piece_checker_beat_octaves import grid_verticals_for_pair
 from checker.piece_checker_timeline import (
     _note_index_at,
     _pair_vertical_indices,
@@ -145,6 +145,6 @@ def check_the_beat_walk_skips_a_beat_where_one_voice_rests() -> None:
     on it."""
     upper: list[Note] = [_n(72, Fraction(0), _Q, 0), _n(74, _H, _Q, 0), _n(76, _Q * 3, _Q, 0)]
     lower: list[Note] = [_n(60, Fraction(0), Fraction(1), 1)]
-    got = _grid_verticals_for_pair(va=0, vb=1, a_notes=upper, b_notes=lower, metre=_METRE, step=_Q)
+    got = grid_verticals_for_pair(va=0, vb=1, a_notes=upper, b_notes=lower, metre=_METRE, step=_Q)
     assert [(v.t, v.na.pitch, v.nb.pitch) for v in got] == [
         (Fraction(0), 72, 60), (_H, 74, 60), (_Q * 3, 76, 60)]

@@ -38,9 +38,12 @@ branch in the pipeline.
   sibling `device_schedule_*.py` modules — `device_schedule_geometry.py` the walk / tiling /
   key-journey re-derivation every seam shares, `device_schedule_texture.py` the
   harmonic-necessity texture choice, `device_schedule_seat.py` its seatable spun-cell
-  selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer / texture /
-  figure-entry stamps over the final span set (the last, `device_schedule_entry.py`, plans a voice-led texture's
-  figure entry on the realizer's own raw geometry, `praeludium_figure_entry.md`), `device_schedule_solo.py` the per-piece solo register draw,
+  selection, `device_schedule_stamps.py` the ordered hand-over / register / relief / peer / texture stamps over
+  the final span set, the last of which is fill 1 of the line plan (`planner.spun_runner_plan`: the runner's
+  every spun window, figure_memory.md S3.5; it plans a voice-led texture's figure entry inside it,
+  `planner.spun_runner_entry`, `praeludium_figure_entry.md`, so the entry stamp `device_schedule_entry.py` was
+  deleted at the parts core's M1),
+  after which `build_spans` stamps the reported echo marks (`planner.echo_stamp`), `device_schedule_solo.py` the per-piece solo register draw,
   `device_schedule_vm_route.py` the routing seam into the recipe-driven realizer (the VM plan
   both spun-path Forms render through), `device_schedule_tree.py` the run's single indented
   `.trace` explanation, and the `cells / climax / currency / gather / gather_harmony / spine`
@@ -52,7 +55,9 @@ branch in the pipeline.
 - `prelude_arch.py` — `PreludeArchModel`: the WTC 846 phase-bank grammar (HEAD → SPIN,
   carrier-swapped descending fifths with tonic withheld → GATHER, dominant pedal → PEDAL,
   tonic pedal → terminal cadence). Renders through the VM (the shared span-render loop); draws
-  an arpeggio-contour cell.
+  an arpeggio-contour cell. After its texture plan, `build_spans` runs fill 1 of the line plan (the runner's
+  rotation, its `figure_entry`, figure_memory.md S3.5) and the echo stamp, and only then traces the turns, so the turn lines
+  print their marks.
 - `solo_line.py` — `SoloLineModel`: the solo line, the one Form whose piece has no second voice at all —
   ONE line carrying its own harmony, a chord per bar. **The Form dispatches; a LINE ENGINE plans.** The hooks
   that decide a piece (metre and key itinerary at resolve time, length, spine, spans) are forwarded to the
