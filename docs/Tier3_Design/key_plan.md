@@ -388,6 +388,20 @@ the criterion, by much less.** Lane files `output/key_plan/`: `design_PK.md` (de
   or B (the duetto owes fewer exchanges), or D. Either way the span distortion and the breath risk above stand
   against PK as built here.
 
+**PAUSED -- D, decided 2026-10-02 night** (by the summary session under his delegation, "make sensible decisions in
+my place"). Three designs (A, A', PK) failed his criterion; the next step, the walk inside the packing, would deepen
+a design whose own result predicts the fault he has refused (short areas that never breathe) and skews the spans
+from Bach's. Nothing of A, A', PK or Root 1/Q2 is in the engine; the ruler (`tools/key_stays_ruler.py`) is.
+**The starting point for any redesign is the corpus finding, not the packer:** at Bach's lengths a key area is NOT
+"a statement plus devices". His run length is independent of his area's length (3-bar mode at every length); his
+short areas (2-4 bars) hold a run only one time in four or five and are otherwise entries and free material; and
+over a third of his runs (25 of 70) cross into the next key -- the sequence is often the modulating agent, where our
+engine keeps every panel inside one area (the crossing panel was refused). Our planner fills each area with owed
+devices at fixed costs; Bach's short areas are mostly free continuation. A future design starts from WHAT A SHORT
+AREA HOLDS in Bach (`output/key_plan/bach_runs_in_areas.py`, with S8 F1's caution that `tTheme` rows include head
+motifs), and from where the owed exchanges sit relative to his arrivals, before any layout arithmetic. KB4 (lane B)
+is unblocked by the pause.
+
 ## 8 . FOLD of critique round 1 (2026-10-02)
 
 - **F1 FATAL (entry-led evidence = head motifs):** accepted. `tTheme` subject rows average ~0.31 whole notes and fall
