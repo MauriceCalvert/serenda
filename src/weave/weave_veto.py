@@ -17,15 +17,28 @@ for it twice ("the flutes collide on the downbeat, over and over"); the collisio
 beat or less. Bach's trio trebles (BWV 1039, 1079; `tools/t2_treble_strikes.py`) strike onto each other's pitch on a
 strong beat 0-2.1 times per 10 bars (median about 0.5), ours 1.8-8.8: rare enough to forbid outright, so it is
 a hard veto with no bound to tune.
+
+A fourth (T1d.2c, output/nvoice_parts/t2/T2.md), on EVERY pair of sounding parts, not only the vetoed ones: an
+OCTAVE SHADOW -- `_SHADOW_LINKS` consecutive links of the checker's W4 beat-octave class
+(`checker.piece_checker_beat_octaves.find_pair_beat_octaves`, one predicate, L017): one part doubling another at the
+octave through three beats while moving. Bob named it ("both pauses lose a whole part to doubling": a flute shadowing
+the cello two octaves up through bars 19-20 of trio seed 5); Bach's trio sonatas (BWV 1039, 1079: 789 bars) never
+chain two links in any pair. It reads every pair because the doubling a treble pair's seating leaves lands on the
+bass; it runs only where the veto runs (a formation with a shared home), so every shipped formation stays
+byte-identical. The flutes' HUDDLE Bob also names (a unison or a second at three consecutive subdivisions) is NOT a
+hit here: as a veto it refused whole subjects, because the rub is in the trio's material -- two lines of an
+octave-invertible complex seated around one shared home -- and its cure is the trio's seating design (T2.md).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import combinations
 
 from checker.part_collision_ruler import collision_report
 from checker.part_fusion_ruler import fusion_hits
 from checker.part_slices import slice_table
+from checker.piece_checker_beat_octaves import find_pair_beat_octaves
 from common.domain import Note, Scoring
 from common.pair_relations_load import load_pair_relations
 from theory.metre import bar_length, beat_length
@@ -67,7 +80,7 @@ def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | 
     report = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
                               veto.collision_max_beats, ())
     return (*fusion_hits(table, pairs, relations, veto.fusion_max_bars), *report.hits,
-            *strong_strikes(notes=notes, metre=metre, pairs=pairs))
+            *strong_strikes(notes=notes, metre=metre, pairs=pairs), *octave_shadows(notes=notes, metre=metre))
 
 
 def strong_strikes(*, notes: list[Note], metre: tuple[int, int], pairs: list[tuple[int, int]]) -> tuple:
@@ -82,4 +95,28 @@ def strong_strikes(*, notes: list[Note], metre: tuple[int, int], pairs: list[tup
                      if n.voice == striker and n.onset % bar in strong
                      and any(m.voice == other and m.pitch == n.pitch and m.onset <= n.onset < m.onset + m.duration
                              for m in notes)]
+    return tuple(hits)
+
+
+# An octave shadow (module docstring): this many consecutive W4 links (three beats in moving octaves; Bach never).
+_SHADOW_LINKS: int = 2
+
+
+def _by_voice(notes: list[Note], voice: int) -> list[Note]:
+    return sorted((n for n in notes if n.voice == voice), key=lambda n: n.onset)
+
+
+def octave_shadows(*, notes: list[Note], metre: tuple[int, int]) -> tuple:
+    """(chain start, part, part) for every chain of `_SHADOW_LINKS` consecutive W4 beat-octave links on any pair of
+    the parts present (module docstring)."""
+    beat = beat_length(metre=metre)
+    hits: list[tuple] = []
+    for a, b in combinations(sorted({n.voice for n in notes}), 2):
+        onsets = sorted(f.onset for f in find_pair_beat_octaves(_by_voice(notes, a), _by_voice(notes, b),
+                                                                metre=metre, va=a, vb=b))
+        chain: list[Fraction] = []
+        for t in onsets:
+            chain = chain + [t] if chain and t - chain[-1] == beat else [t]
+            if len(chain) == _SHADOW_LINKS:
+                hits.append((chain[0] - beat, a, b))
     return tuple(hits)

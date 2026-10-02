@@ -1128,6 +1128,14 @@ the veto sits, per path, in the component that places one line against the other
   identity (two strike-rule ids do not prove different onsets; the shadow shares every onset with the figure).
 - **Collision:** at a common onset, equal pitch is vetoed unless it is a cadence arrival or a single passing
   slice; a held unison is vetoed past `collision_max_beats` = 1 beat.
+- **The woven path's two further hits** (`weave/weave_veto.py`, Bob-named on the trio sonata, record
+  `output/nvoice_parts/t2/T2.md`): a STRONG-BEAT STRIKE on a shared-home pair -- one part attacking, on the bar or
+  the half bar, the pitch the other sounds (T1d.2b; Bach's trio trebles 0-2.1 per 10 bars, ours 1.8-8.8) -- and an
+  OCTAVE SHADOW on ANY pair wherever the veto runs -- two consecutive links of the checker's W4 beat-octave class,
+  one part doubling another through three beats while moving (T1d.2c; Bach's 789 trio bars never chain two). The
+  flutes' HUDDLE (a unison or a second at three consecutive subdivisions; Bach 0.13 per 10 bars) was built as a hit
+  and WITHDRAWN: it refused whole subjects, because it is two lines of an octave-invertible complex seated round
+  one shared home; its cure is the shared home's seating (T1d.2), never a veto.
 - **Where they are recorded:** the host writes each veto to the `.trace` (a render-side report), never into the
   register ledger, which is a pre-render plan object built from seat windows (and absent on the woven path).
 - **The cadence-arrival exemption, operationally** (it must hold on scoring-free and corpus input too): a common

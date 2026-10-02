@@ -10,7 +10,7 @@ from common.domain import Note
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_instrument, a_scoring
 from tests.formed_scoring import formed
-from weave.weave_veto import WeaveVeto, strong_strikes, veto_faults, weave_veto
+from weave.weave_veto import WeaveVeto, octave_shadows, strong_strikes, veto_faults, weave_veto
 
 _Q = Fraction(1, 4)
 _VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1)
@@ -67,3 +67,13 @@ def check_an_odd_metre_has_one_strong_beat() -> None:
                               metre=(3, 4), pairs=[(0, 1)])
     assert strong_strikes(notes=held + [Note(pitch=76, onset=Fraction(0), duration=_Q, voice=1, degree=1)],
                           metre=(3, 4), pairs=[(0, 1)])
+
+
+def check_an_octave_shadow_on_any_pair_is_refused() -> None:
+    """T1d.2c: a treble doubling the bass two octaves up through three beats while moving (seed 5 bars 19-20) --
+    REJECT on a pair the veto was never given; two beats of moving octaves (one W4 link, Bach's maximum) pass."""
+    bass = [58, 60, 57, 58]
+    shadow = _line(1, [p + 24 for p in bass]) + _line(2, bass)
+    assert octave_shadows(notes=shadow, metre=(4, 4))
+    assert veto_faults(notes=shadow + _line(0, [79, 81, 77, 76]), metre=(4, 4), veto=_VETO)
+    assert not octave_shadows(notes=_line(1, [82, 84, 79, 77]) + _line(2, bass), metre=(4, 4))
