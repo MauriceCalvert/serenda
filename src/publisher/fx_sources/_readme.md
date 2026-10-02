@@ -18,7 +18,10 @@ authoring procedure.
   The other strings and the viols load VPO `-KS` patches (`viol_tenor` and `viol_bass` the VPO
   cello's, as stand-ins).
 - **Winds** — `flute_concert.rpp`, `oboe.rpp`, `bassoon.rpp`, and the recorder consort
-  (soprano, alto, tenor, bass).
+  (soprano, alto, tenor, bass, and `recorder_great_bass.rpp`: VCSL has no great bass, so it is
+  `recorder_bass.rpp` repointed by `tools/fix_rpp_sample_paths.py` at the generated
+  `Baroque Bass Recorder - Sustain (down to key 48).sfz` copy, whose keys 48-52 play the F3 sample
+  transposed down (`tools/extend_sfz_compass.py`; R4, 2026-10-02 night)).
 - **Brass** — `trumpet_natural.rpp`, `horn_natural.rpp` (valveless: the harmonic-series lock in
   `playability/` exists for these).
 - `reverb_bus.rpp` — the shared convolution room, on by default.

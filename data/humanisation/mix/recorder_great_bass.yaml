@@ -1,0 +1,9 @@
+# VCSL Baroque bass recorder extended down to key 48 (Sforzando) -- the GREAT BASS in C, the
+# recorder_quartet's floor (data/instruments/recorder_great_bass.yaml). Edge-blown: pure, warm,
+# vibrato-free. The fills are the bass recorder's (recorder_bass.yaml): the same patch.
+# The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
+target: vcsl
+articulation:
+  legato:   {fill: 0.60}
+  staccato: {fill: 0.20, velocity_boost: 20}
+default_fill:   0.40

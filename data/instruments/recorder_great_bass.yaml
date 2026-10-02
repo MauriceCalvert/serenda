@@ -1,0 +1,30 @@
+# Great bass recorder in C (German Grossbass) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The recorder_quartet's floor (nvoice_parts.md S2.4 ex. 5, stage R4). The quartet's bass floor
+# was owed (S10.6 item 6): Bob wanted it near MIDI 43-50, and recorder_bass bottoms at F3 = 53.
+# DECIDED UNDER THE OPERATOR'S DELEGATION (2026-10-02 night, relayed by the summary session): a
+# great bass recorder in C, a real Baroque size (Praetorius's Grossbass), whose bottom C3 = 48 sits
+# inside Bob's window. The compass steps from the tenor's exactly as the tenor steps from the
+# soprano: the tenor in C an octave down, [60, 83] -> [48, 71].
+#
+# VCSL has no great bass. It sounds from VCSL's Baroque Bass Recorder, its patch extended down to
+# key 48 (tools/extend_sfz_compass.py: keys 48-52 play the bass recorder's lowest sample,
+# transposed down at most five semitones -- the operator-ruled route of the English harpsichord's
+# F1-A1 and the Renaissance Organ's keys 90-96), fx_source recorder_great_bass.rpp.
+
+name: recorder_great_bass
+label: great bass recorder          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
+
+# General MIDI program 74 (Recorder) for a truthful rendered
+# audition -- the consort no longer plays back as a harpsichord (TV-3).
+gm_program: 74
+
+actuators:
+  - name: breath
+    range: [48, 71]
+    max_simultaneous: 1
+    requires_rest: true
+    breath_unit: "2"
+    reach:
+      method: monophonic

@@ -1,0 +1,6 @@
+# Great bass recorder in C -- the quartet's floor (recorder_quartet, R4); the bass recorder's feel,
+# the bigger instrument speaking a touch later (the agogic peak and melodic lead step as the trio's
+# alto -> tenor -> bass do).
+dynamics: {velocity_min: 46, velocity_max: 90, contour_range: 10, harmonic_tension_boost: 10, voice_balance_melody: 9}
+timing:   {melodic_lead_ms: 24.0, agogic_peak_ms: 40.0, motor_interval_coef: 8.0}
+enabled_models: [timing, dynamics, articulation]

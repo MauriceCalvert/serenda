@@ -1,6 +1,7 @@
 # VCSL (Versilian Community Sample Library) patches in Sforzando -- every keyboard, the harp and
 # the recorders: harpsichord, harpsichord_lute, clavichord, organ, piano, harp, recorder_soprano,
-# recorder_alto, recorder_tenor, recorder_bass (each data/humanisation/mix/<stem>.yaml names this
+# recorder_alto, recorder_tenor, recorder_bass, recorder_great_bass (the bass recorder's patch
+# extended down to key 48) (each data/humanisation/mix/<stem>.yaml names this
 # target; it was `vcsl_recorder` until 2026-09-29). Those SFZ are bare velocity-mapped sample
 # sets: NO CC mapping (no gain, amplitude or crossfade on any CC; the piano's locc64/hicc64 is a
 # pedal condition, not loudness), NO LFO/vibrato, NO keyswitch range (verified by reading the

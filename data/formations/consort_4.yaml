@@ -1,0 +1,36 @@
+# FOUR single-line players, the last the foundation: the four-part consort (docs/Tier3_Design/nvoice_parts.md S2.4
+# ex. 5, stage R4) -- recorder_quartet's formation, the four-voice woven Form off the keyboard (genre `fugue4`).
+schema: formation
+name: consort_4
+why: >-
+  Four players, each its own body, the last the foundation; the four-voice sibling of trio_3. Centre homes (the
+  weave's band midpoint): each instrument's own compass separates the parts, as in trio_3 -- the woven fugue4
+  reads band_centre homes and no home group (lane D2's requirement for the four-part weave, 2026-10-02 night), so
+  S2.4 ex. 5's bound homes and one home group of all four (G authored by simulation) are not stated here; see R4's
+  record. Bach has no four-part consort evidence beyond doubtful BWV 1070: every value is authored and ear-judged.
+parts:
+  - {name: line_1, body: player_1, function: line, band: own, label: "voice 1",
+     home: {kind: band_centre, half_width: 5}}
+  - {name: line_2, body: player_2, function: line, band: own, label: "voice 2",
+     home: {kind: band_centre, half_width: 5}}
+  - {name: line_3, body: player_3, function: line, band: own, label: "voice 3",
+     home: {kind: band_centre, half_width: 5}}
+  - {name: line_4, body: player_4, function: foundation, band: own, label: "voice 4",
+     home: {kind: band_centre, half_width: 5}}
+# Labels are neutral (S2.4 ex. 5): a recorder part is not "the soprano" once it crosses.
+bodies:
+  player_1: {order: [line_1], hand_span: null, staves: one, staff_of: {}}
+  player_2: {order: [line_2], hand_span: null, staves: one, staff_of: {}}
+  player_3: {order: [line_3], hand_span: null, staves: one, staff_of: {}}
+  player_4: {order: [line_4], hand_span: null, staves: one, staff_of: {}}
+home_groups: []
+eligible: [line_1, line_2, line_3, line_4]
+# `entry` is the PresenceRest the woven path plans before an incoming lead (the trio's, T1b); `breath` waits for a
+# producer (the winds breathe through playability.breath.apply_breaths, as the trio's do).
+presence: {tacet_causes: [solo, entry], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1
+# The trio sonata's ruled hand-off shares (RULED (B) 2026-10-02, Bach's own trio census), carried to the quartet
+# under the operator's delegation (2026-10-02 night): the woven path's only ruled marks; no four-part census exists.
+handoff_marks: {entry: 0.05, yield: 0.14, echo: 0.15}
+tenure: [2, 6]              # the woven path's turn lengths, the trio's authored [2, 6]

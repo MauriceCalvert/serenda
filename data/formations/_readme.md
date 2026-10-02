@@ -32,6 +32,7 @@ presence still later).
 | `keyboard_3` | one player, three parts (the middle hand-free) | nothing yet: KB3.0, dark |
 | `trio_sonata` | three single-line players; the two trebles one home group (`bound` homes) | nothing yet: T1b, dark until T2 |
 | `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | organ_trio (O, dark: no genre binds it until O.1) |
+| `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
 are the new formations, below). The three
@@ -45,7 +46,7 @@ corpus's, restating the draw a frame-drawing genre makes on them today (the SD s
 `trio_sonata` (T1b; `bound` homes, compass positions authored from Bach's eight movements) and `organ_trio` (O.0;
 `mined` homes and gap, `data/mined/nvoice/part_homes/two_manual.yaml`, promoted by `tools/promote_part_homes.py`
 from Bach's 22 organ trios on `data/instruments/organ_two_manual.yaml`). The drawn homes (`bound`, `mined`) are
-drawn once per piece by `src/planner/part_home_draw.py`. Keyboard N=4 and the four-recorder consort arrive later. The labels are today's voice names for
+drawn once per piece by `src/planner/part_home_draw.py`. Keyboard N=4 arrives later; the four-recorder consort arrived at R4 as `consort_4` (centre homes, as `trio_3`: the woven `fugue4` reads no drawn home). The labels are today's voice names for
 the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the
 header gloss, the D.solo trace leaf and the generated trace legend; nvoice_parts.md §10.6 items 87, 94).
 

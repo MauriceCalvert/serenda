@@ -1,0 +1,67 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: recorder_quartet
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
+  voices:
+  - index: 0
+    mix: recorder_soprano
+    compass: [72, 95]
+    fx_source: src/publisher/fx_sources/recorder_soprano.rpp
+    fx_source_sha256: afb5df81961bb5a5f1926ef24b28d065f370ce862f97da19e7ff54e4ae538d5f
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (werck3
+        on C).sfz', sha256: f493b6f72dfc646b8cb7692a7dec81e6bb3e5d756ff05c989607a3f57a3675cb}
+  - index: 1
+    mix: recorder_alto
+    compass: [65, 91]
+    fx_source: src/publisher/fx_sources/recorder_alto.rpp
+    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (werck3
+        on C).sfz', sha256: eb37ae3db8c576da0a49ff2eddb70e4dced63bad8e2880b434fe2a7db76802e1}
+  - index: 2
+    mix: recorder_tenor
+    compass: [60, 83]
+    fx_source: src/publisher/fx_sources/recorder_tenor.rpp
+    fx_source_sha256: 8a12ddb854a43367a77aac48db1befcfaab59d140bfcd7ad23fd2d1963e5b760
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain (werck3
+        on C).sfz', sha256: 48baf707b12dbdfa9e241acdcbec6a1df71dd84cca3479c0a9e6eb2cfad79e76}
+  - index: 3
+    mix: recorder_great_bass
+    compass: [48, 71]
+    fx_source: src/publisher/fx_sources/recorder_great_bass.rpp
+    fx_source_sha256: edc30a06557a9a4b8c00a9045c5fa65f44f19771a339e29847857d6a15d8a60e
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (down
+        to key 48) (werck3 on C).sfz', sha256: 71a0aeb7704b3e2cb006e3fb4789fe86f86a17fe3c350b17698d5b3128247b95}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 415.844
+  bands:
+  - {low: 72, slope: 1.00182, slope_se: 1.0e-05, fit_rms_cents: 0.0191, pairs: 480}
+  - {low: 84, slope: 1.00128, slope_se: 1.0e-05, fit_rms_cents: 0.0141, pairs: 480}
+- index: 1
+  a4_hz: 415.47
+  bands:
+  - {low: 65, slope: 1.00694, slope_se: 1.0e-05, fit_rms_cents: 0.0446, pairs: 480}
+  - {low: 77, slope: 1.00149, slope_se: 0.0, fit_rms_cents: 0.0148, pairs: 480}
+  - {low: 80, slope: 1.00167, slope_se: 0.0, fit_rms_cents: 0.0126, pairs: 480}
+- index: 2
+  a4_hz: 414.31
+  bands:
+  - {low: 60, slope: 1.00818, slope_se: 0.0, fit_rms_cents: 0.0753, pairs: 480}
+  - {low: 72, slope: 1.00095, slope_se: 0.0, fit_rms_cents: 0.0053, pairs: 480}
+- index: 3
+  a4_hz: 414.448
+  bands:
+  - {low: 48, slope: 1.00202, slope_se: 1.0e-05, fit_rms_cents: 0.0213, pairs: 480}
+  - {low: 60, slope: 1.00294, slope_se: 1.0e-05, fit_rms_cents: 0.0265, pairs: 480}

@@ -231,6 +231,17 @@ def check_load_splits_into_two_surfaces() -> None:
     assert mix.reverb_room is None
 
 
+def check_the_recorder_quartet_seats_four_bodies_over_a_great_bass() -> None:
+    """R4 (nvoice_parts.md S2.4 ex. 5): four players on consort_4, the great bass in C the foundation at C3 = 48
+    (the bass floor decided under the delegation), the four-body pan alternating sides outside in."""
+    binding, mix = load_consort("recorder_quartet", voice_count=4)
+    assert binding.formation.name == "consort_4"
+    assert binding.instruments == ("recorder_soprano", "recorder_alto", "recorder_tenor", "recorder_great_bass")
+    assert binding.formation.parts[-1].function == "foundation"
+    assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
+    assert mix.levels == (0.0, 0.0, 0.0, 0.0)
+
+
 # --- the per-consort reverb room (finding 0323) -----------------------------
 
 

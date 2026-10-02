@@ -53,7 +53,7 @@ _BOWED_VIOLIN_FAMILY = ("violin", "viola", "cello")  # curved bridge: double sto
 _VIOL_CONSORT = ("viol_treble", "viol_tenor", "viol_bass", "violone")  # flat, fretted
 _MONOPHONIC_WINDS = (
     "recorder_soprano", "recorder_alto",
-    "recorder_tenor", "recorder_bass",
+    "recorder_tenor", "recorder_bass", "recorder_great_bass",
     "flute_concert", "oboe",
     "bassoon",
     "trumpet_natural", "horn_natural",
@@ -74,6 +74,13 @@ def check_full_baroque_library_is_present() -> None:
     on_disk = {p.stem for p in INSTRUMENTS_DIR.glob("*.yaml")}
     missing = expected - on_disk
     assert not missing, f"instrument library missing files: {sorted(missing)}"
+
+
+def check_the_great_bass_recorder_steps_an_octave_under_the_tenor() -> None:
+    """R4's bass floor (nvoice_parts.md S10.6 item 6): the great bass in C bottoms at C3 = 48, inside Bob's 43-50,
+    its compass the tenor's an octave down. Falsifiable: the bass recorder's F3 = 53 floor fails it."""
+    great, tenor = _reach("recorder_great_bass").actuators[0], _reach("recorder_tenor").actuators[0]
+    assert (great.lo, great.hi) == (48, 71) and (great.lo + 12, great.hi + 12) == (tenor.lo, tenor.hi)
 
 
 def check_monophonic_winds_are_single_breath_monophonic() -> None:

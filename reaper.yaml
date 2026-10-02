@@ -77,6 +77,7 @@ fx_sources:
   recorder_alto:    "src/publisher/fx_sources/recorder_alto.rpp"    # VCSL Baroque Alto Recorder - Sustain
   recorder_tenor:   "src/publisher/fx_sources/recorder_tenor.rpp"   # VCSL Baroque Tenor Recorder - Sustain
   recorder_bass:    "src/publisher/fx_sources/recorder_bass.rpp"    # VCSL Baroque Bass Recorder - Sustain
+  recorder_great_bass: "src/publisher/fx_sources/recorder_great_bass.rpp" # VCSL "Baroque Bass Recorder - Sustain (down to key 48).sfz" -- the GREAT BASS in C (recorder_quartet's floor, R4; decided under the operator's delegation 2026-10-02 night). VCSL has no great bass: the library patch samples keys 53-79 and the fx_source loads a generated copy, written beside it by tools/extend_sfz_compass.py (keys 48-52 play the F3 sample transposed down, the harpsichord/organ route)
   flute_concert:    "src/publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF-KS-C2
   oboe:             "src/publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF-KS-C2
   bassoon:          "src/publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF-KS-C6

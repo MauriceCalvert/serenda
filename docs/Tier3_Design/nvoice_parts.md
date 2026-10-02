@@ -430,6 +430,14 @@ formation, no code.
   octave). Every value here is authored and ear-judged. Telemann's four violins are evidence only.
 - Consort `recorder_quartet.yaml` binds soprano, alto, tenor and bass recorder. Owed before it composes (§10.6):
   the four-body pan, the bass floor, and a genre that carries four parts off the keyboard.
+- *(Built at R4, 2026-10-02 night, under the operator's delegation.)* The bass is a GREAT BASS recorder in C
+  ([48, 71], the tenor an octave down; §10.6 item 6), so the quartet is soprano / alto / tenor / great bass, its
+  bottom step an octave (as BWV 1070's). The genre is lane D2's woven `fugue4`, which reads `band_centre` homes and
+  no home group, so `consort_4` states centre homes (`trio_3`'s shape) plus `entry` presence, the trio's hand-off
+  marks and tenure [2, 6]. The bound homes and the one home group above are NOT built; for the record, on the
+  built compasses the draw's exact enumeration puts the first G meeting the stated criterion (no member losing more
+  than a third of its bound on average) at **13**: G = 12 cuts the great bass's bound by 0.42 on average (the tenor
+  home 72 leaves it 60 alone), G = 13 by 0.28; the upper pairs are never cut at G >= 11.
 
 **(6) Organ trio: two manuals and pedal, three players**, `organ_trio.yaml`
 - Parts `manual_1`, `manual_2` (lines), `pedal` (foundation). Each is its own body. The manuals are ruled. The
@@ -1935,7 +1943,7 @@ Read at P1 (§10.1); the rescan may find more.
 | **T3** Trio sonata, audible | the woven trio's pieces, error-clean, rendered to `d:\downloads\serenda\` | — | Bob with `formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)`, asked the rubric's questions (every part a real turn; each line out of each crossing still itself; nothing noodling). Then the render to him for timbre (two same-family flutes), an asynchronous veto. **HARD STOP** if Bob refuses on noodling or material (§7.1) |
 | **KB3** Keyboard N=3 | `keyboard_3.yaml` + consort `harpsichord3_free`; the prelude genre's `voice_counts: [2, 3]` and per-formation texture; `axes.md` §6/§8 and `vocabulary.md` §4 amended (§2.5); hand-free middle; `hand_of` and `body_reach` live; R7(b) floors re-derived (§6.3); the S2.10 / S2.12-node harvest and the S2.8/S2.9/S2.11/S2.13 re-keyings | all sets (the canons on `harpsichord3` untouched) | dark plan check on seeds 1-24 (turns per part, marks), then Bob ("does every part take a real turn?") |
 | **O** Organ trio | `organ_trio.yaml`; an instrument with `manual_1`, `manual_2`, `pedal` (a pedal compass authored); two_manual frames promoted after the position re-read (As built, O.0 dark 2026-10-02: the instrument `organ_two_manual` -- manuals C..c''' [36, 84], planning floor 48; pedal C..d' [36, 62], monophonic -- the census re-read, the strict scope as data, the promote tool and `part_homes/two_manual.yaml`, the `mined` branch of `part_home_draw` (homes and gap), `organ_trio.yaml` loaded by name only; Q1 byte-identical. O.1, the audible trio, waits on T2: `output/nvoice_parts/o/design.md`) | all sets | the ruler beside two_manual; Bob; the render to him (three pans on one organ), an asynchronous veto |
-| **R4** Four-recorder consort | `consort_4.yaml`, `recorder_quartet.yaml` + certificate; the four-body pan; a genre that carries four parts off the keyboard | all sets | BLOCKED on a genre that carries four parts off the keyboard (§12 item 10) and the bass floor (§10.6 item 6). Then Bob, and the render to him |
+| **R4** Four-recorder consort | `consort_4.yaml`, `recorder_quartet.yaml` + certificate; the four-body pan; a genre that carries four parts off the keyboard | all sets | **BUILT 2026-10-02 night** (under the delegation): the four-body pan (S4, `mix.consort_stereo`), `consort_4` (centre homes, for lane D2's woven `fugue4`), `recorder_quartet` over a great bass in C (§10.6 item 6) and its certificate (CERTIFIED, the great bass's extended keys 48-59 included). Composes with `--consort recorder_quartet` once `fugue4` lands; then Bob, and the render to him |
 | **KB4** Keyboard N=4 | `keyboard_4.yaml` + `harpsichord4_free`; the `keyboard_4v` frame promoted from trusted4; PV §6's N=4 code | all sets | as KB3 |
 
 ### 10.3 Why this order
@@ -2015,7 +2023,7 @@ or left for him because only his ear or his ruling can settle it.
 | 3 | Convert the keyboard homes and seat targets to compass positions (the M011 swap test on keyboards)? | **Decided: no.** It moves organ, piano and clavichord pieces, published 006 among them, with no ruling and no fault named; the keyboards stay on the swap test's allow-list, with the reason (§3.3) |
 | 4 | The dances: rotate their lead? | **Moot:** the dances are shelved |
 | 5 | The four-body pan | **Decided:** -0.6, +0.6, -0.2, +0.2 in formation order (§8.1), delivered at R4 for his asynchronous veto (pan is outside Bob) *(Built at R4, 2026-10-02 night: `mix.consort_stereo`, S4)* |
-| 6 | The recorder bass floor (Bob wants about MIDI 43-50; `recorder_bass` bottoms at 53) | **Open, R4:** an instrument choice (a great bass recorder, or accept 53); taken at R4 with Bob's read of the first quartet |
+| 6 | The recorder bass floor (Bob wants about MIDI 43-50; `recorder_bass` bottoms at 53) | **Decided at R4 (2026-10-02 night, under the operator's delegation, relayed by the summary session):** a great bass recorder in C, bottom C3 = 48, compass [48, 71] (`data/instruments/recorder_great_bass.yaml`), sounding from VCSL's bass recorder extended down to key 48 (the harpsichord/organ route); Bob reads the first quartet |
 | 7 | The organ pedal as its own body | **Decided: yes** (§2.4 ex. 6): the manuals were ruled separate players because the ear hears separate lines, which the pedal is too; nothing audible depends on it (manual~pedal inverted 0.0% / 1.5%) |
 | 8 | If Bob refuses the woven trio on noodling or material | **Stop at T3** and design the woven material (§12 item 4); no carrier held in reserve |
 | 9 | A new genre file `trio_sonata.yaml` in the curated roster | **Decided: yes** (T2): the trio needs the `rotation` law and a hard guarantee, which are genre data, and the sinfonia's policy is `report` on its own formation (the loader refuses `sinfonia --consort flute_pair_cello`, §4.2). A per-formation `lead:` block on the sinfonia could replace it; the owed invention + sinfonia merge (§12 item 17) weighs that |

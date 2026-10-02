@@ -19,6 +19,8 @@ certificate covers its whole compass, keys 36-96, on the Renaissance Organ (oper
 every sample is also set to one loudness (`tools/regulate_sfz.py`, from the committed trims
 in [`../regulation/`](../regulation/_readme.md)).
 
+`recorder_quartet` (R4, 2026-10-02 night) is certified with its great bass in C, whose keys 48-52 sound from the bass recorder's generated `(down to key 48)` patch (`tools/extend_sfz_compass.py`): every band certifies, the great bass reading A4 414.45 Hz with slopes 1.002-1.003 and 0.02-0.03 cents of fit.
+
 ## Why a certificate, not a reading of the piece
 
 A piece is too thin to read a voice whose samples tune themselves: the VPO strings and flute set
