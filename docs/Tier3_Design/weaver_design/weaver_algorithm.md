@@ -195,7 +195,10 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
     soprano+tenor 10.6%, soprano+alto 8.4% (`data/mined/nvoice/weave_support_4v/`,
     `tools/mine_weave_support_4v.py`, whose read reproduces the sinfonia shares above as a stop). The
     pair's two dwells are drawn by `weave_dwell.dwell_pair` (the upper first, the lower against the
-    attacks plus the upper, so the pair fills the chord).
+    attacks plus the upper, so the pair fills the chord), both held CLEAR of the cells moving past them
+    (`weave_dwell.held_clear`, the free part's W-4 rule: no unison, no second against a note longer than a
+    semiquaver); where no clear lower exists the second support rests and the copy holds one (Bob on fugue4:
+    "the falling figure runs into held notes"; struck unisons 1.9-2.0% -> 0.3-0.5% of notes on C 1-2).
     A copy offers the role down that order and takes the **first voice whose dwell is lawful and
     gate-clean**, exactly as `dwell_candidates` takes the first lawful tone: a candidate walk, not a
     sec 9.10 fallback, since the mined premise is that one voice supports while two weave and the

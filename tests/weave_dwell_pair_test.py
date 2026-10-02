@@ -12,6 +12,10 @@ admits a fourth against every sounding pitch but the lowest, so over C/C the sup
 REJECT halves (E007): a fourth over the BASS stays refused under "over_bass", for a tone above the bass and for a
 tone that would itself be the lowest; lanes that leave the lower support no lawful tone under any lawful upper (the pair refuses:
 None, never one support alone), and two supports seated on one pitch (never a unison pair).
+
+CLEAR mode (``clear=True``, the four-part march; W-4's rule, `held_clear`): both held tones keep clear of the notes
+moving past them, and where no clear lower exists the SECOND support rests -- [upper] alone. REJECT half: no clear
+upper is still None (the first support keeps the dwell law's refusal).
 """
 from fractions import Fraction
 
@@ -68,3 +72,28 @@ def check_over_bass_never_admits_a_fourth_over_the_bass() -> None:
     # G3 under G4/C4: an octave under G4, but a fourth under C4 -- and G3 would be the bass.
     under = dwell_candidates(key="C", lane=(50, 59), harmony=[67, 60], prev=None, fourths="over_bass")
     assert 55 not in under, "G3 under C4 would be the bass a fourth under it"
+
+
+def _run(pitch: int) -> Placed:
+    """A quaver moving past the hold in a fifth part (onset a crotchet in), clear of nothing it seconds."""
+    return Placed(pitch=pitch, onset=Fraction(1, 4), duration=Fraction(1, 8), voice=5, degree=4, role="CS1",
+                  prov="t", local_key="C")
+
+
+def _clear_pair(lanes: tuple[tuple[int, int], tuple[int, int]], run: Placed, clear: bool) -> list[Placed] | None:
+    return dwell_pair(key="C", metre=(4, 4), surface=_attacks() + [run], lanes=lanes, harmony=[72, 48],
+                      prevs=(None, None), onset=Fraction(0), duration=_HALF, voices=(1, 2), prov="pair",
+                      fourths="over_bass", clear=clear)
+
+
+def check_clear_mode_rests_the_second_support_where_no_clear_lower_exists() -> None:
+    # the lower lane holds only E 52, a second under the moving F 53: it rests, the upper holds A 57 alone
+    lanes = ((55, 72), (48, 53))
+    assert _clear_pair(lanes, _run(53), clear=False) is None
+    alone = _clear_pair(lanes, _run(53), clear=True)
+    assert alone is not None and [(p.voice, p.pitch) for p in alone] == [(1, 57)]
+
+
+def check_clear_mode_still_refuses_without_a_clear_upper() -> None:
+    # the upper lane holds only A 57, a second under the moving B 59 quaver: no clear upper, so None
+    assert _clear_pair(((56, 58), (48, 53)), _run(59), clear=True) is None

@@ -62,6 +62,12 @@ _FOURTH: int = 5
 _POS_RANGE: tuple[int, int] = (0, 78)  # diatonic positions spanning the MIDI keyboard
 # An octave: the widest move into a held inner tone in Bach's 15 sinfonias (303 holds, median a step).
 _REACH_SEMITONES: int = 12
+# A held tone stays CLEAR of the lines moving past it (W-4, lane d; Bob on fugue4: "the part holding long notes sits on,
+# or a half-step from, the moving lines' turning notes"): no unison with any note sounding during the hold, no second
+# (one or two semitones) against one longer than a passing semiquaver, which still passes it as Bach's lines pass his
+# held voices.
+_SECOND: int = 2
+_PASSING_LONGEST: Fraction = Fraction(1, 16)
 
 
 def _scale_pitches(key: str, band: Band) -> list[int]:
@@ -170,10 +176,17 @@ def dwell_note(
                                                          fourths=fourths)), None)
 
 
+def held_clear(pitch: int, moving: list[Placed]) -> bool:
+    """Whether a tone held at *pitch* stays clear of the *moving* notes sounding during its hold: no unison with any,
+    no second against one longer than a passing semiquaver (W-4)."""
+    return not any(p.pitch == pitch or (abs(p.pitch - pitch) <= _SECOND and p.duration > _PASSING_LONGEST)
+                   for p in moving)
+
+
 def dwell_pair(
     *, key: str, metre: tuple[int, int], surface: list[Placed], lanes: tuple[Band, Band], harmony: list[int],
     prevs: tuple[int | None, int | None], onset: Fraction, duration: Fraction, voices: tuple[int, int], prov: str,
-    fourths: Fourths = "never",
+    fourths: Fourths = "never", clear: bool = False,
 ) -> list[Placed] | None:
     """TWO supports holding at once -- a four-part weave, where two parts move and two hold. ``voices``, ``lanes``
     and ``prevs`` are (upper support, lower support) in the parts' vertical order; the result is [upper, lower].
@@ -182,17 +195,28 @@ def dwell_pair(
     supports on opposite sides of the moving pair), a pitch class the chord does not yet sound first, so the pair
     FILLS the chord. ``fourths`` is the fourth rule (``Fourths``; a four-part weave passes "over_bass"). Every lawful
     upper is tried before refusing. None when no pair holds -- the device's refusal,
-    as ``dwell_note``'s."""
+    as ``dwell_note``'s.
+
+    With ``clear`` (the four-part march, lane d's W-4 for its episode dwells) both held tones also keep CLEAR of the
+    notes moving past them (``held_clear``), and where no upper admits a clear lower the SECOND support rests: the
+    result is [upper] alone, the first lawful clear upper. The first support keeps the dwell law's refusal: no clear
+    upper is still None."""
+    moving: list[Placed] = [p for p in surface if p.voice not in voices and p.onset < onset + duration
+                            and p.off > onset] if clear else []
+    alone: Placed | None = None
     for upper in _lawful(key=key, metre=metre, surface=surface, onset=onset, duration=duration, voice=voices[0],
-                         prov=f"{prov}.0", pitches=dwell_candidates(key=key, lane=lanes[0], harmony=harmony,
-                                                                     prev=prevs[0], fourths=fourths)):
+                         prov=f"{prov}.0", pitches=[m for m in dwell_candidates(
+                             key=key, lane=lanes[0], harmony=harmony, prev=prevs[0], fourths=fourths)
+                             if held_clear(m, moving)]):
+        alone = alone or upper
         chord: list[int] = harmony + [upper.pitch]
         sounding: set[int] = {h % 12 for h in chord}  # lawcheck: L028 pitch-class arithmetic mod 12, one unit
         lane: Band = (lanes[1][0], min(lanes[1][1], upper.pitch - 1))
-        pitches: list[int] = sorted(dwell_candidates(key=key, lane=lane, harmony=chord, prev=prevs[1], fourths=fourths),
+        pitches: list[int] = sorted((m for m in dwell_candidates(key=key, lane=lane, harmony=chord, prev=prevs[1],
+                                                                 fourths=fourths) if held_clear(m, moving)),
                                     key=lambda m: m % 12 in sounding)  # lawcheck: L028 pitch class, one unit
         lower: Placed | None = next(_lawful(key=key, metre=metre, surface=surface + [upper], onset=onset,
                                             duration=duration, voice=voices[1], prov=f"{prov}.1", pitches=pitches), None)
         if lower is not None:
             return [upper, lower]
-    return None
+    return [alone] if clear and alone is not None else None

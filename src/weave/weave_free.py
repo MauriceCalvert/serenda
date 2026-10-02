@@ -29,14 +29,10 @@ from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import SupportSide, degree_of, dwell_candidates, dwell_lane
+from weave.weave_dwell import SupportSide, degree_of, dwell_candidates, dwell_lane, held_clear
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 
-# A held tone stays clear of a second (one or two semitones) against any other part's note of a quaver or longer
-# sounding during the hold; a shorter note passes it (W-4).
-_SECOND: int = 2
-_PASSING_LONGEST: Fraction = Fraction(1, 16)
 
 
 def _lane_ends(*, cx: WeaveComplex, voice: int, sounding: list[Placed]) -> tuple[int, int, SupportSide]:
@@ -50,13 +46,6 @@ def _lane_ends(*, cx: WeaveComplex, voice: int, sounding: list[Placed]) -> tuple
     if below:
         return max(below), max(below), "above"
     return min(above), min(above), "below"
-
-
-def _clear(pitch: int, moving: list[Placed]) -> bool:
-    """Whether a tone held at *pitch* stays clear of the *moving* notes sounding during its hold: no unison with any,
-    no second against one longer than a passing semiquaver (module docstring)."""
-    return not any(p.pitch == pitch or (abs(p.pitch - pitch) <= _SECOND and p.duration > _PASSING_LONGEST)
-                   for p in moving)
 
 
 def _held(*, cx: WeaveComplex, surface: list[Placed], pitches: list[int], onset: Fraction, duration: Fraction,
@@ -91,7 +80,7 @@ def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fr
                 key=cx.key, harmony=[p.pitch for p in sounding], prev=prev, fourths="over_bass",
                 lane=dwell_lane(band=cx.bands[voice], apex=apex, upper=upper, lower=lower, side=side))
             note: Placed | None = _held(cx=cx, surface=block + out, onset=at, duration=length, voice=voice,
-                                        prov=f"{prov}/free", pitches=[m for m in lawful if _clear(m, moving)])
+                                        prov=f"{prov}/free", pitches=[m for m in lawful if held_clear(m, moving)])
             if note is not None and out and out[-1].off == at and out[-1].pitch == note.pitch:
                 out[-1] = replace(out[-1], duration=out[-1].duration + length)
             elif note is not None:

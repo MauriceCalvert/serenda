@@ -8,7 +8,8 @@ complex's real seats and gives each copy its supporting voice.
 
 Two loops share one copy realisation (``copy_notes``), and the difference between them is who holds. A copy has
 one supporting part at three parts and TWO at four (the N=4 fold: two weave, two hold, `weave_dwell.dwell_pair`
-drawing the pair so it fills the chord); the weaving pair is always the two parts the supports leave.
+drawing the pair so it fills the chord, both held CLEAR of the moving cells -- W-4's rule -- the second resting where
+no clear tone exists); the weaving pair is always the two parts the supports leave.
 
 - ``episode_notes`` -- roles GIVEN. The certification tables' and the demonstrations' path
   (`weave_plan`), where the caller names the weaving pair and the dwell voice.
@@ -93,7 +94,7 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int
         key=cx.key, metre=cx.metre, surface=surface + hi + lo,
         lanes=(_lane(cx, sups[0], hi[0], lo[0], (v_hi, v_lo)), _lane(cx, sups[1], hi[0], lo[0], (v_hi, v_lo))),
         harmony=[hi[0].pitch, lo[0].pitch], prevs=(prevs[0], prevs[1]), onset=base, duration=top.total,
-        voices=(sups[0], sups[1]), prov=f"{prov}.c{c}.dwell", fourths="over_bass")
+        voices=(sups[0], sups[1]), prov=f"{prov}.c{c}.dwell", fourths="over_bass", clear=True)
     return None if held is None else hi + lo + held
 
 
