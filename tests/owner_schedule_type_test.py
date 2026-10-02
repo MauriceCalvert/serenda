@@ -40,10 +40,11 @@ def _schedule() -> OwnerSchedule:
 
 
 def check_the_cause_vocabulary_is_the_closed_set_the_design_names() -> None:
-    """The seven causes with a producer (S4.3). `gather` and `opening` were in the design's first
-    list and have none, so they are OUT until a planner that needs one adds it with its producer."""
+    """The ten causes with a producer (S4.3; `entry`/`episode` since T1a, `swell` since A3b, the co-run).
+    `gather` and `opening` were in the design's first list and have none, so they are OUT until a planner that
+    needs one adds it with its producer."""
     assert OWNER_CAUSES == frozenset(
-        {"swap_turn", "migration", "solo", "develop", "spin", "pedal", "phase", "entry", "episode"}), (
+        {"swap_turn", "migration", "solo", "develop", "spin", "pedal", "phase", "entry", "episode", "swell"}), (
         sorted(OWNER_CAUSES))
 
 
@@ -82,13 +83,18 @@ def check_a_turn_carries_no_co_owner_and_no_mark_by_default() -> None:
 
 
 def check_a_co_owner_and_marks_on_a_handing_over_turn_are_accepted() -> None:
-    """A co-run turn names a second part, and a turn that takes over from another owner may carry any of the
-    marks: the must-pass beside the refusals below."""
+    """A co-run turn (cause `swell`, A3b) names a second part, and a turn that takes over from another owner may
+    carry any of the marks: the must-pass beside the refusals below. MUST REJECT (A3b design S5): a swell turn with
+    no co-owner, and a co-owner under a cause that runs no co-run."""
     s = OwnerSchedule(turns=(
         OwnerTurn(start=1, bars=2, owner=_S, cause=_SWAP),
-        OwnerTurn(start=3, bars=2, owner=_B, cause=_SWAP, co_owner=_S, mark=HANDOFF_MARKS),
+        OwnerTurn(start=3, bars=2, owner=_B, cause="swell", co_owner=_S, mark=HANDOFF_MARKS),
     ))
     assert s.turns[1].co_owner == _S and s.turns[1].mark == HANDOFF_MARKS, s.turns[1]
+    with pytest.raises(AssertionError, match="a turn has a co-owner exactly under a co-run cause"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_B, cause="swell"),))
+    with pytest.raises(AssertionError, match="a turn has a co-owner exactly under a co-run cause"):
+        OwnerSchedule(turns=(OwnerTurn(start=1, bars=2, owner=_B, cause=_SWAP, co_owner=_S),))
 
 
 def check_of_bars_compresses_runs_into_maximal_turns() -> None:
@@ -234,10 +240,12 @@ def check_reading_owners_outside_the_schedule_is_refused() -> None:
 
 def check_of_bars_refuses_lists_that_do_not_pair_bar_for_bar() -> None:
     """One owner and one cause per bar: a short cause list, and no bars at all."""
-    with pytest.raises(AssertionError, match="one owner and one cause per bar"):
+    with pytest.raises(AssertionError, match="one owner, one cause and one co-owner per bar"):
         of_bars(first_bar=1, owners=[_S, _S, _B], causes=[_SWAP, _SWAP])
-    with pytest.raises(AssertionError, match="one owner and one cause per bar"):
+    with pytest.raises(AssertionError, match="one owner, one cause and one co-owner per bar"):
         of_bars(first_bar=1, owners=[], causes=[])
+    with pytest.raises(AssertionError, match="one owner, one cause and one co-owner per bar"):
+        of_bars(first_bar=1, owners=[_S, _S], causes=[_SWAP, _SWAP], co_owners=[None])
 
 
 def check_of_bars_refuses_a_role_name_for_an_owner() -> None:

@@ -659,7 +659,9 @@ trajectory's (no planned apex; `figure_register_trajectory` optimises continuity
 home); bar 12b is the half-bar clock's second chord against the figure seat (the B3 refit's recorded
 follow-on class). None of them runs through `transform_block_cell` or the break plan.
 
-*The swell's density event, next -- A3b, not built.* What the corpus asks, measured above: over the
+*A3b BUILT (2026-10-02, `output/nvoice_parts/a3b/design.md` rev 3.4).* Over a realised swell panel the formation's principal becomes the CO-RUNNER, the fixed spun family `spun_corun`: its rhythm per bar one of B (both run), F (the figure runs, the co-runner walks) or C (the co-runner runs, the figure walks), centre-sampled from the member's own mined classes (`data/mined/motion_preludes/swell_corun.yaml`, `planner.swell_corun_pace`); its octave the register plan's, chosen over the turn with a directed home and turn prices (`planner.register_corun_turns`); its material, since A3b.3, its member's mined second SHAPE -- a stepwise `line` or a chord `outline`, in the head's rhythm -- SOLVED by fill 2 over the whole turn, the checker's D013 a veto and the metric class priced (`planner.spun_corun_plan`; A3b's head derivations `inv`/`run+`/`run-` are retired: Bach's co-run seconds are never a mirror, `output/nvoice_parts/a3b/design_r5.md` S0). The swell's placement: under a preset that lists the `swell` co-run cause and a member whose swell is a co-run, the eligible block nearest the crest whose second voice sounds (never a pedal or a solo), with no probe gate; otherwise the LEGACY placement stands, unrealised (865's swell is a figure fill, 899's an ornament: S9 Q1, Q2). The comma's precedence: a panel of n bars whose last bar closes a phrase V -> I or vii -> I yields where n - 1 < `CORUN_MIN_BARS` (2) -- the 2-bar panels, F_2 and Eb_5 -- traced. The corrected corpus numbers (the 3-8 semitones below were the FIGURE's travels) are the design's S0.2. What follows is the spec as written before the build.
+
+*The swell's density event, next -- A3b (the spec).* What the corpus asks, measured above: over the
 swell panel the second voice runs at the figure's note value a FIGURE OF ITS OWN -- a derived cell
 (the head's `run+`/`run-` step run, or its inversion, `planner/cell_derivations.py`) tiled per chord
 and sequenced so its bar centre TRAVELS 3-8 semitones across the panel -- in EITHER relation to the
@@ -1244,7 +1246,8 @@ bar 2 alternates F minor and D diminished every quarter); a bar with an unnamed 
   mined landing Y→Z, each pooled to motion class and direction (the finest fold grain has an empty
   cell at 144 bars). It HOLDS a bar whose root falls a fifth into the next downbeat (item 2), a bar that
   already carries an authored whole-bar function (the final dominant prep, an applied V/V, a seam
-  pivot), a pedal bar and a bar with no next downbeat. The bar-level walk, the phrase plan, the break
+  pivot), a pedal bar, a bar with no next downbeat, and (A3b) a co-run's C bar, where the figure walks: the breath
+  slows the harmony with it, its ticket still thrown. The bar-level walk, the phrase plan, the break
   plan and every earlier draw are untouched. A half-bar slot draws a triad through the existing
   `MIN_SEVENTH_SPAN` gate; a held bar keeps its bar-long draw.
 - **(c) The figure (realiser).** The spun orchestrator reads every chord window of a bar

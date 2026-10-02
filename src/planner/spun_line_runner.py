@@ -4,7 +4,7 @@ D013's pair reads, as the walk's seeded veto does -- and as they SOUND in the re
 class reads (A.0 R33: a natural F5 sounding F#5 in an applied-dominant window is a different class)."""
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from fractions import Fraction
 
@@ -12,6 +12,9 @@ from common.domain import FigurationSpec, HarmonicGrid
 from common.domain_line_plan import RawNote
 from emission.emit import spell_and_emit
 from planner.spun_line_span import Sounded
+
+# A passing or neighbour note moves into and out of itself by at most this (a step: a semitone or a tone; A3b.3).
+_STEP_SEMITONES: int = 2
 
 
 class RunnerLine:
@@ -33,6 +36,16 @@ class RunnerLine:
         """The pitch of the last note attacked at or before *when*."""
         i: int = bisect_right(self.offs, when)
         return self.notes[i - 1][2] if i else None
+
+    def treated(self, when: Fraction) -> bool:
+        """Whether the note attacked at *when* is approached AND left by step (one or two semitones) from the part's
+        neighbouring attacks: a passing or neighbour note (A3b.3)."""
+        i: int = bisect_left(self.offs, when)
+        assert i < len(self.offs) and self.offs[i] == when, f"no attack at {when}: `treated` reads an attacked note"
+        if i == 0 or i + 1 == len(self.offs):
+            return False
+        before, here, after = self.notes[i - 1][2], self.notes[i][2], self.notes[i + 1][2]
+        return 1 <= abs(here - before) <= _STEP_SEMITONES and 1 <= abs(after - here) <= _STEP_SEMITONES
 
     def attacks_between(self, lo: Fraction, hi: Fraction) -> list[Fraction]:
         """The attacks strictly inside (lo, hi)."""

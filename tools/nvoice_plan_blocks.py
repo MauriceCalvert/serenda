@@ -144,7 +144,8 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
         body.blocks, body.roots, body.climax, body.liquidation, body.break_plan)
     schedule = plan_owner_schedule(
         blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=plan.total_bars,
-        migration=break_plan.migration, seed=brief.seed, parts=owner_parts(texture=brief.texture, scoring=read.scoring),
+        migration=break_plan.migration, seed=brief.seed, corun=break_plan.corun, principal_of=read.scoring.formation.principal_of,
+        parts=owner_parts(texture=brief.texture, scoring=read.scoring),
         solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation))
     checked = verify_blocks(blocks=blocks, figurations=plan.figurations, planned=owner_roles(schedule))
     by_cause = verify_schedule(derived=schedule, carried=plan.owner_schedule, blocks=blocks)

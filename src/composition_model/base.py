@@ -42,6 +42,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_break_plan import BreakPlan
 from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
 from planner.cadence_final_draw import FinalCadenceRequest
@@ -106,6 +107,9 @@ class PlanSpans:
     # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
     # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
     breath_plan: BreathPlan | None = None
+    # The BREAK PLAN (prelude_break_plan.md S5.1, its swell's co-run outcome since A3b), handed to
+    # `FormalPlan.break_plan` so the trace reads the plan that composed. None for every Form that draws none.
+    break_plan: BreakPlan | None = None
 
 
 class CompositionModel(ABC):

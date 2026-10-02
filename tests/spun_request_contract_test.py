@@ -14,8 +14,8 @@ from fractions import Fraction
 
 import pytest
 
-from common.constants_figuration import (FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS,
-                                         SPUN_FIGURE_FAMILIES)
+from common.constants_figuration import (FIGURE_FAMILY_CORUN, FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE,
+                                         FIGURE_FAMILY_LEAPBASS, SPUN_FIGURE_FAMILIES)
 from common.domain import HarmonicGrid
 from common.testing.dto_builders import a_slot
 from planner.line_kernel import greedy_line
@@ -86,6 +86,11 @@ def check_every_family_accepts_the_window_fill_2_builds() -> None:
         if isinstance(walk, SpunAdapter):
             layers = greedy_line(adapter=_From(base=walk), windows=[window])
             assert layers and all(isinstance(lay.onset, SpunOnset) for lay in layers), family
+            continue
+        if family == FIGURE_FAMILY_CORUN:
+            # The co-run is a SOLVED turn (A3b.2): its families entry refuses; a co-run span reads its turn's line.
+            with pytest.raises(AssertionError, match="unplanned"):
+                walk(window, _PREV_POS)
             continue
         notes, last = walk(window, _PREV_POS)
         assert notes, f"{family}'s window step sounded nothing for a fully-figured bar"

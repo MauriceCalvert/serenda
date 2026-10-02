@@ -35,7 +35,7 @@ design disagrees on that list's source, :1902 vs :1408).
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
-`planner.register_script_costs._DEFAULT_REACH` (`register.support_seat.planned_support_seat_at` and
+`planner.register_script_costs_spans._DEFAULT_REACH` (`register.support_seat.planned_support_seat_at` and
 `register.skeleton.root_degree_in_frame` were promoted at S1.0 C10). Each IS the engine's own rule; restating one would be the worse
 defect.
 """
@@ -50,7 +50,8 @@ from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phas
 from nvoice_plan_read import DONE, Item, PlanRead
 from planner.owner_clock import owner_parts
 from nvoice_preregistration import integer
-from planner.register_script_costs import _DEFAULT_REACH, voice_candidates
+from planner.register_script_costs import voice_candidates
+from planner.register_script_costs_spans import _DEFAULT_REACH
 from planner.texture_preset_load import texture_seat_targets
 from register.chord_window import bar_windows
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame

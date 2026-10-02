@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants_figuration import DIATONIC_DEGREE_COUNT, SPUN_FIGURE_FAMILIES
+from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_CORUN, SPUN_FIGURE_FAMILIES
 from common.constants_piece import MIDI_DATA_MAX, MIDI_DATA_MIN
 from common.domain_breath import BreathTouch
 from common.constants_texture import (
@@ -83,11 +83,15 @@ class Departure:
 
 @dataclass(frozen=True)
 class LinePlan:
-    """The principal's provenance: whose ranker G is, which solver, and L's departures and residuals."""
+    """The principal's provenance: whose ranker G is, which solver, and L's departures and residuals; on a CO-RUN
+    window (A3b, design S3.8) its `statement` (its statements at the register seat, as a runner window records its own)
+    and `corun` (the bar's class and the turn's choice: its derivation, any tie drawn among, every veto)."""
     family: str
     solver: str
     departures: tuple[Departure, ...]
     residuals: tuple[Residual, ...]
+    statement: "RunnerPlan | None" = None
+    corun: str | None = None
 
     def __post_init__(self) -> None:
         assert self.family in SPUN_FIGURE_FAMILIES and self.solver in LINE_SOLVERS, (
@@ -95,6 +99,8 @@ class LinePlan:
             f"{sorted(LINE_SOLVERS)}")
         assert self.solver == "planned" or not (self.departures or self.residuals), (
             f"a greedy {self.family} window is G's own line: it has no departure and no residual")
+        assert (self.statement is None) == (self.corun is None) == (self.family != FIGURE_FAMILY_CORUN), (
+            f"line plan ({self.family}): a co-run window carries its statement and its choice, and no other does")
 
 
 @dataclass(frozen=True)

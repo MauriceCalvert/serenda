@@ -8,6 +8,7 @@ them, one ruled number: R8's keyboard hand span, here until KB3 moves it into th
 `hand_span` (nvoice_parts.md S9.1 S47).
 """
 from common.constants_figuration import (
+    FIGURE_FAMILY_CORUN,
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
     FIGURE_FAMILY_LEAPBASS,
@@ -35,10 +36,19 @@ OWNER_CAUSE_PHASE: str = "phase"           # a prelude_arch phase (even_split)
 # `planner.entry_rotation_turns` -- a part stating the subject or answer, and an episode's sequence leader.
 OWNER_CAUSE_ENTRY: str = "entry"           # the part stating the subject or answer at the latest entry
 OWNER_CAUSE_EPISODE: str = "episode"       # an episode's sequence leader (`EpisodeSpec.lead_voice`)
+OWNER_CAUSE_SWELL: str = "swell"           # a realised swell panel: the owner held, its principal the CO-RUNNER (A3b)
 OWNER_CAUSES: frozenset[str] = frozenset({
     OWNER_CAUSE_SWAP_TURN, OWNER_CAUSE_MIGRATION, OWNER_CAUSE_SOLO, OWNER_CAUSE_DEVELOP,
     OWNER_CAUSE_SPIN, OWNER_CAUSE_PEDAL, OWNER_CAUSE_PHASE, OWNER_CAUSE_ENTRY, OWNER_CAUSE_EPISODE,
+    OWNER_CAUSE_SWELL,
 })
+# The causes whose turn runs TWO parts at once (nvoice_parts.md S4.6): a turn carries a co-owner exactly under one of
+# these (`common.domain_owner_schedule`), and a texture preset may list them (`TexturePreset.co_run_causes`).
+CO_RUN_CAUSES: frozenset[str] = frozenset({OWNER_CAUSE_SWELL})
+# Bach's shortest co-run is two bars (863 b22-23, output/nvoice_parts/a3b/design.md S0.2): a shorter swell panel is
+# no event (`planner.swell_corun`), and a phrase end on a co-run's last bar must leave this many bars running
+# (`planner.phrase_breath_suit`).
+CORUN_MIN_BARS: int = 2
 
 # The TENURE LAWS a texture preset's clock may name (prelude_voices.md S4.4), each Form running
 # exactly one at N=2: `period_pair` (device_schedule: the carrier swap's per-piece period) and
@@ -143,10 +153,10 @@ SEAT_CLASSES: frozenset[str] = frozenset({SEAT_CLASS_RUNNER, SEAT_CLASS_PRINCIPA
 SEAT_MATERIAL_FIGURE: str = "figure"
 # A seat that RESTS, the one material of a T seat (a D.solo span's non-runner, `(T, rest)`): not rendered
 # since S1.4 B1 -- the solo renders its runner alone (realizer.realize_spun_delegate) -- and not scripted
-# since B3 (planner.register_script_costs.tacet_nodes).
+# since B3 (planner.register_script_costs_spans.tacet_nodes).
 SEAT_MATERIAL_REST: str = "rest"
 SEAT_MATERIALS: frozenset[str] = frozenset({
-    SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line",
+    SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "corun",
     SEAT_MATERIAL_REST,
 })
 
@@ -165,7 +175,11 @@ STRIKE_PEER: str = "runner_strong_onsets_and_drawn_slots"
 STRIKE_LEAP: str = "every_beat"
 STRIKE_SHADOW: str = "locked_to_runner"
 STRIKE_PEDAL_HOLDER: str = "holder_class_per_bar"
+# - the co-runner: its planned derivation at the turn's pace (output/nvoice_parts/a3b/design.md S3.2-S3.4), a
+#   RUNNER's role -- the second part running at once (A3b).
+STRIKE_CORUN: str = "planned_corun_pace"
 PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
+    FIGURE_FAMILY_CORUN:      (SEAT_ROLE_RUNNER, "corun", STRIKE_CORUN),
     FIGURE_FAMILY_DIALOGUE:   (SEAT_ROLE_COMPANION, "peer", STRIKE_PEER),
     FIGURE_FAMILY_GESTURE:    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
     FIGURE_FAMILY_SUSPENSION: (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),

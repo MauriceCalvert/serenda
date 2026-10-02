@@ -20,6 +20,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from fractions import Fraction
 
 from common.constants import SPUN_FIGURE_FAMILIES
+from common.constants_figuration import FIGURE_FAMILY_CORUN
 from common.constants_breath import (
     BREATH_KIND_BLOCK_KEY,
     BREATH_KIND_BLOCK_TURN,
@@ -81,8 +82,12 @@ def _turns(runners: Mapping[int, int]) -> frozenset[int]:
 
 
 def _breathing(*, ends: Mapping[int, set[str]], figurations: Sequence[FigurationSpec]) -> dict[int, frozenset[str]]:
-    """*ends* less every bar that is no phrase end: outside a spun span, in a runner-alone span, the body's last."""
+    """*ends* less every bar that is no phrase end: outside a spun span, in a runner-alone span, the body's last, and
+    one strictly inside a co-run turn (A3b, output/nvoice_parts/a3b/design.md S4.1: a breath never falls inside two
+    parts running at once; its last bar stays a candidate, judged by the suit)."""
     spans = {bar: f for f in figurations for bar in range(f.start_bar, f.start_bar + f.bars)}
     return {bar: frozenset(kinds) for bar, kinds in sorted(ends.items())
             if bar in spans and bar < max(spans) and spans[bar].figure_family in SPUN_FIGURE_FAMILIES
-            and not texture_of(spec=spans[bar]).runner_alone}
+            and not texture_of(spec=spans[bar]).runner_alone
+            and not (spans[bar].figure_family == FIGURE_FAMILY_CORUN and bar + 1 in spans
+                     and spans[bar + 1].figure_family == FIGURE_FAMILY_CORUN)}

@@ -3,7 +3,7 @@ under the total lexicographic tie-break, the tie-break must be total, and the gl
 not lock to a greedy prev-domination chain (the seed-23 rosalia class). The S1.0 hooks
 (prelude_voices.md S10 C11: `admissible`, `edge_admissible`, `free_voices`) are honoured and
 still optimal against a brute force that applies them itself, and a span they leave empty is an
-L030 refusal by name (RQ12). A TACET node (`register_script_costs.tacet_nodes`, prelude_voices.md
+L030 refusal by name (RQ12). A TACET node (`register_script_costs_spans.tacet_nodes`, prelude_voices.md
 S10 S1.4: voiceless, one empty state at cost 0) is held to the same brute force mid-chain and at
 the tail, and it UNCOUPLES the walk either side (S1.4 B3): each side seats at its own home, where
 the same two spans joined without it are dragged together by the seam edge.
@@ -14,7 +14,8 @@ from dataclasses import replace
 import pytest
 
 from common.testing.dto_builders import a_figuration_spec, a_scoring
-from planner.register_script_costs import DPSpan, tacet_nodes, voice_candidates
+from planner.register_script_costs import DPSpan, voice_candidates
+from planner.register_script_costs_spans import tacet_nodes
 from planner.register_script_solve import (_edge_cost, _seats, _span_value, _states,
                                            solve_placements)
 

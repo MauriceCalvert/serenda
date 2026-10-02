@@ -30,6 +30,8 @@ _OWNER_KEYS = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _CLOCK_KEYS = frozenset({"law", "population"})
 _REFERENCE_KEYS = frozenset({"reference"})
 _ROWS_KEYS = frozenset({"rows"})
+# The OPTIONAL key: the owner causes whose turn runs two parts at once (A3b); absent, the preset plans no co-run.
+_CO_RUN_KEY: str = "co_run_causes"
 _CACHE: dict[str, TexturePreset] = {}
 
 
@@ -63,6 +65,7 @@ def _load(*, name: str) -> TexturePreset:
         f"{sorted(p.stem for p in _TEXTURES_DIR.glob('*.yaml'))}")
     src: str = str(path)
     raw: dict = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=src), keys=_TOP_KEYS,
+                           optional=frozenset({_CO_RUN_KEY}),
                            source=src)
     assert raw["schema"] == _SCHEMA and raw["name"] == name, (
         f"{src}: schema {raw['schema']!r} / name {raw['name']!r} must be {_SCHEMA!r} / {name!r} (the file's own name)")
@@ -77,7 +80,8 @@ def _load(*, name: str) -> TexturePreset:
         figure_carry=_text(raw=raw, key="figure_carry", source=src),
         seat_targets=load_seat_target_table(name=_text(raw=raw, key="seat_targets", source=src)).name,
         provenance=_text(raw=raw, key="provenance", source=src).strip(),
-        handoffs=handoffs(raw=raw["handoffs"], voice_count=raw["voice_count"], source=f"{src} handoffs"))
+        handoffs=handoffs(raw=raw["handoffs"], voice_count=raw["voice_count"], source=f"{src} handoffs"),
+        co_run_causes=_co_run_causes(raw=raw.get(_CO_RUN_KEY, []), source=src))
 
 
 def _owners(*, raw: object, source: str) -> OwnerSelectors:
@@ -89,6 +93,13 @@ def _owners(*, raw: object, source: str) -> OwnerSelectors:
                           develop=_text(raw=owners, key="develop", source=source),
                           spin=_text(raw=owners, key="spin", source=source),
                           migration=_text(raw=owners, key="migration", source=source), source=source)
+
+
+def _co_run_causes(*, raw: object, source: str) -> frozenset[str]:
+    """The preset's co-run causes: a list of distinct names (refused otherwise); the domain type checks each."""
+    assert isinstance(raw, list) and all(isinstance(c, str) for c in raw) and len(set(raw)) == len(raw), (
+        f"{source}: `{_CO_RUN_KEY}` must be a list of distinct owner-cause names, got {raw!r}")
+    return frozenset(raw)
 
 
 def _text(*, raw: dict, key: str, source: str) -> str:

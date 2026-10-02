@@ -36,7 +36,7 @@ index-sum) -- all three additive, so Viterbi keeps optimal substructure and the 
 brute-force exactly (E005 property test). Deterministic, integer, RNG-free (A005). A tacet gap
 (a voice absent between two spans) has NO seam edge -- re-entry is an entry event, not a
 continuation (design S4.3). A bar whose walk the texture seats T (a D.solo's, prelude_voices.md
-S10 S1.4 B3) keeps that promise as a VOICELESS node (`register_script_costs.tacet_nodes`): its one
+S10 S1.4 B3) keeps that promise as a VOICELESS node (`register_script_costs_spans.tacet_nodes`): its one
 empty state shares no voice with either neighbour, so no edge crosses it wherever it sits in the
 chain. The assembly fills each span's bars with the seated window; voices and bars no span covers
 stay None (TACET, never forward-filled).
@@ -57,7 +57,8 @@ from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubj
                            HarmonicGrid, Scoring)
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from planner.register_later_windows import with_later_windows
-from planner.register_script_costs import DPSpan, build_dp_spans
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans
 
 
 def _seats(span: DPSpan, state: tuple[int, ...]) -> dict[int, int]:

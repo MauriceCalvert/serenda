@@ -204,7 +204,8 @@ its running figure enters each bar (`figure_entry`: `rotation`, or `voice_led` o
 praeludium, `rotation` on the arch -- CHORALE was refused there, `figure_memory.md` S3.0), which hand-off marks its plan may stamp (`handoffs`: `palette: [echo]` under a
 `report` policy on all three, `figure_memory.md` S5, the parts core's M1), and its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
 -- 64 / 52 and the principal lift 12 for all three, `ear_approved_2v`; `nvoice_parts.md` §3.3, the parts
-core's K4). Keys are exact, `schema` is
+core's K4). An OPTIONAL `co_run_causes` (A3b) lists the owner causes whose turn runs two parts at once --
+`[swell]` on `runner_companions_2v`, absent (none) on the other two. Keys are exact, `schema` is
 `texture_preset` and `name` is the file stem; the grammar is `grammar.md` §
 *data/grammars/device_schedule/textures/\*.yaml*, the values `definitions.md` § *Texture Presets*.
 Read today: `clock.law` (the resolver and each Form's `assert_tenure_law`), `owners` (the owner

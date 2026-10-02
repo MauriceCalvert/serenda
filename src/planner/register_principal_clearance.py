@@ -1,12 +1,12 @@
 """A1, plan-hard seat clearance between the figuration walk (the principal) and its runner -- wired at S1.3's B1
-into `register_script_costs._figuration_bars` on every spun walk bar (prelude_voices.md S10 S1.3 and S4.5
+into `register_script_costs_spans.figuration_bars` on every spun walk bar (prelude_voices.md S10 S1.3 and S4.5
 `admissible`; #0264).
 
 The render seats every spun chord window's support among `register.support_seat.support_seats` and re-octaves it
 wherever the plan's walk seat does not clear the figure's root by FIGURATION_SUPPORT_CLEARANCE (census (i)'s
 `reoctave`). S1.3 moves that decision into the plan: a walk seat that does not clear its runner is INADMISSIBLE where
 it is chosen (the C11 `DPSpan.admissible` hook), on EVERY chord window of the bar. The walk's CANDIDATES stay HEAD's
-reach-window set (`register_script_costs.voice_candidates`, the span exactly as `_figuration_bars` builds it): the
+reach-window set (`register_script_costs.voice_candidates`, the span exactly as `figuration_bars` builds it): the
 render's own compass set was measured as the alternative and REJECTED -- it moved walks with no clearance reason on
 approved seeds, where the migration is to change mechanism only (S5 (C)); `tools/nvoice_s1_3_reporter.py` keeps it
 as a diagnostic. Stated here once, each over the engine's own seat functions (A007), never a restatement of them:
@@ -25,7 +25,7 @@ as a diagnostic. Stated here once, each over the engine's own seat functions (A0
 
 A failed row is named `principal_runner v{walk}/v{runner} bar {b} w{w}` (the ledger's pair class,
 `PAIR_CLASS_PRINCIPAL_RUNNER`): no per-node numbers, so the solver's empty-span message stays one line per row.
-The module imports nothing from `register_script_costs` -- whose `_figuration_bars` is its B1 caller -- so the call
+The module imports nothing from `register_script_costs` -- whose `figuration_bars` is its B1 caller -- so the call
 cannot close an import cycle; the hook needs only the node's seat, never the span's candidates.
 """
 from collections.abc import Callable, Mapping

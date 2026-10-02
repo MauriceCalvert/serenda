@@ -21,7 +21,6 @@ from composition_model.device_schedule_geometry import (
     recipes,
     tiled_blocks,
 )
-from composition_model.device_schedule_break import planned_break
 from composition_model.device_schedule_spine import has_journey_spine, spine_required_boundaries
 from device_schedule import device_schedule_plan_tree as plan_tree
 from realizer.span_render_loop import SpanTally
@@ -38,6 +37,7 @@ def emit_plan_tree(
     legend name the parts by *formation*'s words (nvoice_parts.md S10.6 items 37, 87). The phrase
     breaths are read off the plan (`FormalPlan.breath_plan`, stage BR): tree mode drops the flat
     `L2br` lines `stamp_spans` traced, so the tree states them."""
+    assert plan.break_plan is not None, "a device-schedule plan carries its break plan (build_spans draws it)"
     assert plan.breath_plan is not None, (
         "a device-schedule plan carries its phrase-breath plan (stamp_spans plans it before fill 1); the tree has "
         "none to state")
@@ -53,7 +53,7 @@ def emit_plan_tree(
         harmonic_grid=plan.harmonic_grid,
         cadence=max(plan.cadences, key=lambda c: c.bar), counts=counts,
         voice_count=plan.voice_count, bar_length=bar_length,
-        break_plan=planned_break(brief=brief, total_bars=total_bars, blocks=blocks),
+        break_plan=plan.break_plan,
         owner_schedule=plan.owner_schedule, formation=formation, breath_plan=plan.breath_plan,
     )
     text: str = legend(labels=tuple(formation.label_of(i) for i in range(len(formation.parts))))
@@ -63,8 +63,7 @@ def emit_plan_tree(
 def piece_tiling(*, brief: ResolvedBrief, plan: FormalPlan) -> tuple[int, list[tuple[int, int, str]]]:
     """The piece's length and the SAME tiling build_spans used, re-derived from the frozen plan: the spine's
     phase seams forced (they were not, so the trace's blocks disagreed with the plan's on every prelude). The
-    break plan is re-drawn from the seed on these blocks (`planned_break`; A005: deterministic, so it is the
-    plan that composed)."""
+    break plan is the plan's own (`FormalPlan.break_plan`, A3b), never re-drawn."""
     total_bars: int = piece_total_bars(plan=plan)
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     blocks = tiled_blocks(

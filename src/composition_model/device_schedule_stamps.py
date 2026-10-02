@@ -21,7 +21,8 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    drawn BASS (`planner.leapbass_rhythm.stamp_leapbass_grammar`, design C, `output/nvoice_parts/bass/
    design_c.md`): one Bach model per run of leaping-bass bars, its rhythm restated at the model's own rate, on its
    three own streams (a 6/8 praeludium, under the hull floor, keeps BWV 850's every-beat bass);
-5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
+5. the planned TEXTURE (planner.texture_plan, S1.0 C5), after the CO-RUN stamp (planner.texture_corun, A3b: a
+   realised swell panel's spans become the co-run -- family, relief, material): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
    Dist walk by Locus index. It seats each D.solo span's non-runner T (C7; `(T, rest)`, not rendered
@@ -46,7 +47,7 @@ from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
-from planner.break_plan import BreakPlan
+from common.domain_break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.leapbass_rhythm import stamp_leapbass_grammar
 from planner.peer_rhythm_source import stamp_peer_grammar
@@ -56,6 +57,7 @@ from planner.spun_runner_entry import texture_is_voice_led
 from planner.phrase_plan import Phrase
 from planner.relief_schedule import stamp_relief_bars
 from planner.spun_runner_plan import plan_spun_runners
+from planner.texture_corun import stamp_corun
 from planner.texture_plan import plan_texture
 from planner.texture_preset_load import texture_seat_targets
 from register.span_frame import handover_bars
@@ -85,8 +87,10 @@ def stamp_spans(
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
     spans = stamp_leapbass_grammar(spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars)
+    spans, corun = stamp_corun(spans=spans, break_plan=break_plan, bar_seats=bar_seats, grid=harmonic_grid,
+                               metre=brief.metre, schedule_type=brief.schedule_type)
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
-                         seat_targets=seats)
+                         seat_targets=seats, corun=corun)
     breaths = plan_breaths(
         ends=device_phrase_ends(figurations=spans, harmonic_grid=harmonic_grid, phrases=phrases, blocks=blocks,
                                 bar_length=bar_length(metre=brief.metre)),

@@ -54,7 +54,7 @@ _MEASURED_RELIEF_PERCENT: tuple[int, ...] = (
 _PERCENT: int = 100
 
 
-def _relieved_bar_statable(*, span: FigurationSpec, bar: int, grid: HarmonicGrid,
+def relieved_bar_statable(*, span: FigurationSpec, bar: int, grid: HarmonicGrid,
                            metre: tuple[int, int]) -> bool:
     """Whether *bar*, breathed (its cell augmented by `FIGURE_RELIEF_AUGMENT`), still ATTACKS at
     the start of every chord window in it (`theory.cell_attack`, the half-bar clock's re-seat rule),
@@ -129,7 +129,7 @@ def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
     (`FigurationSpec.elaborate`), so a relief bar drawn on one would be read by nothing.
 
     A drawn bar the breath would STARVE -- a quality-bearing slot left without the weak onsets
-    to state its quality tones (`_relieved_bar_statable`, measurements S10.4) -- is dropped
+    to state its quality tones (`relieved_bar_statable`, measurements S10.4) -- is dropped
     AFTER the draw, so the rng stream is consumed exactly as before and every other bar's
     schedule is byte-identical."""
     assert spans, "draw_relief_bars: no spans to schedule; the model must plan the body first"
@@ -149,7 +149,7 @@ def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
     ]
     return frozenset(
         bar for sp, bar in drawn
-        if _relieved_bar_statable(span=sp, bar=bar, grid=harmonic_grid, metre=metre))
+        if relieved_bar_statable(span=sp, bar=bar, grid=harmonic_grid, metre=metre))
 
 
 def stamp_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,

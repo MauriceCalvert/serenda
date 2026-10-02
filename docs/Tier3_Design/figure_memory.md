@@ -949,7 +949,13 @@ they live in `common/`.
   stays the one decision; the precedent is `FigurationSpec`'s `principal_family` assert
   (`domain_plan_figuration.py:187`).
 - KB3 adds `secondary` entries, and A3b adds its co-runner through its own principal family (S4.5). Neither changes
-  the key.
+  the key. **Built (A3b, 2026-10-02; A3b.2):** the co-runner is fill 2's third SOLVED family -- its derivation of the
+  head gives the rhythm and a `contour` preference, M1w's solve the pitches against the runner
+  (`planner.spun_line_corun`, `planner.spun_corun_fill`: every derivation solved over the turn, the cheapest kept);
+  each span is L-fixed (every layer held); its octave band and its barline seams are the register's
+  (`planner.register_corun_turns`), and a solved peer closing into it reads its first note -- the bar's root at the
+  seat, the pin -- as a known successor (`spun_corun_known.corun_known`). (A3b.1 built it as a TURN-planned FIXED
+  family emitting the derivation literally; Bob refused the vertical, `output/nvoice_parts/a3b/STOP.md`.)
 
 **The carrier: a door on `GaitVariant`, `line_plan: LinePlanDoor | None = None`.**
 - It REPLACES `figure_entries` (`domain_plan.py:317`), which is deleted (item 172). *(As built at M1-S:
@@ -1479,13 +1485,19 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
 **M1w: G is a solve per span** (stage M1w, `output/nvoice_parts/m1w/design_c3.md` S2-S6 over `design_c.md` S2-S5).
 For the moving peer G is no longer ranked onset by onset (LIVE). The same solve serves the leaping bass under a
 drawn Bach bar (the last item): built but not enabled 2026-10-01, LIVE since design C (2026-10-02) on every 2/4,
-3/4 and 4/4 praeludium; a 6/8 praeludium keeps BWV 850's greedy bass.
+3/4 and 4/4 praeludium; a 6/8 praeludium keeps BWV 850's greedy bass. Since A3b.2 it also solves the swell's
+CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a LINE PROFILE
+(`planner.spun_line_profile`) in place of the one `bass` flag (the bass's rock and see-saw ride its `rocks`).
 - **The solve.** Each span is solved ONCE, exactly and lexicographically, before G walks it
   (`planner/spun_line_skeleton.py`, assembled by `spun_line_problem.py`): one part against the fixed runner, the
   shape of L itself, never the joint DP. The tiers are `spun_line_tiers.TIERS`, most significant first: `pinned`,
-  `role`, `clear`, `rub`, `tritone`, `class`, `compound`, `sits`, `hidden`, `repeat`, `floor`, `seesaw`, `contour`,
-  `tier`, `persist`, `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`tritone`, `compound` and
-  `lane` the peer's only, `floor`, `seesaw` and `contour` the bass's only). `persist` (a reversal) sits ABOVE the consonance
+  `role`, `clear`, `rub`, `tritone`, `class`, `compound`, `sits`, `attack`, `hidden`, `repeat`, `floor`, `seesaw`,
+  `contour`, `tier`, `persist`, `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`lane` the
+  peer's only; `floor`, `seesaw` and `contour` the bass's only; `attack` -- a dissonance against a runner note struck
+  at the same onset, at EVERY common attack (A3b.3) -- the co-run's only; `tritone` the peer's into a change onset
+  and the co-run's on every move; `compound` the peer's and the co-run's; `persist` read through each family's TURN
+  rule, A3b.3: every reversal for the peer and the bass, a reversal by leap for the co-run's line, none for its
+  outline). `persist` (a reversal) sits ABOVE the consonance
   preferences and `class` above `sits` because Bob refused the first build's line as churning: the consonance tiers
   chose among a window's few chord tones and turned them over (design_c3.md S17). `compound` (M1w.3: a LINE move
   beyond an octave, `spun_line_tiers.leap_cost`) sits under `class` and over `sits` and `repeat` because Bob named

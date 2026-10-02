@@ -68,6 +68,7 @@ from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
 from planner.device_schedule_owner import plan_owner_schedule
 from planner.owner_clock import owner_parts
+from planner.texture_corun import planned_walk_bars
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
 from common.constants import FIGURE_FAMILY_DIALOGUE
@@ -265,7 +266,8 @@ class DeviceScheduleModel(CompositionModel):
         assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
         owners = plan_owner_schedule(
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
-            migration=body.break_plan.migration, seed=brief.seed,
+            migration=body.break_plan.migration, seed=brief.seed, corun=body.break_plan.corun,
+            principal_of=scoring.formation.principal_of,
             parts=owner_parts(texture=brief.texture, scoring=scoring),
             solo_part=solo_lead_part(brief=brief, formation=scoring.formation))
         for i, (start, bars, dev) in enumerate(blocks):
@@ -338,6 +340,9 @@ class DeviceScheduleModel(CompositionModel):
             # The gather writes its own arc over these bars (apply_gather, below): no prep stamps them
             # and no pivot arrives on them, so no pass reads a chord that is never heard (#0527).
             authored=body.authored,
+            # A realised co-run's C bars, where the figure walks (A3b): the clock holds each on one chord, as
+            # Bach's breath slows the harmony with it (planner.texture_corun.planned_walk_bars).
+            walked=planned_walk_bars(break_plan=body.break_plan, schedule_type=brief.schedule_type),
         )
         # Auto-texture: a parallel-sixth sequence span that carries a V/V upgrades to a held support
         # (the locked shadow cannot spin the raised leading tone); a V/V-free span keeps parallel 6ths.
@@ -378,7 +383,7 @@ class DeviceScheduleModel(CompositionModel):
             owners=owners, figurations=figurations, palette=load_texture_preset(name=brief.texture).handoffs.palette,
             bar_length=metre_bar_length(metre=brief.metre))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
-                         owner_schedule=owners, breath_plan=breath_plan)
+                         owner_schedule=owners, breath_plan=breath_plan, break_plan=body.break_plan)
 
     # --- Seam 3b: render (shared engine; a solo sounds its FIGURE alone; emit the trace tree) ---
 

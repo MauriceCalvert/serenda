@@ -26,6 +26,8 @@ from fractions import Fraction
 
 from common.constants import HARMONIC_FUNCTION_TONIC, PIECE_THIRD_SEMITONE_CLASSES, SPUN_FIGURE_FAMILIES
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
+from common.constants_figuration import FIGURE_FAMILY_CORUN
+from common.constants_texture import CORUN_MIN_BARS
 from common.constants_breath import (
     BREATH_SPAN_CAP_SECONDS,
     BREATH_TIER_COMMA,
@@ -85,12 +87,28 @@ def assess(*, bar: int, kinds: frozenset[str], spans: Mapping[int, FigurationSpe
     in_last = tier == BREATH_TIER_PLAIN and geometry[0] > last.win_start
     if not (in_last or before_bar == bar or same_runner):
         return chord, None, _NO_APPROACH, None
+    crowded = _corun_crowded(bar=bar, approach_bar=bar if in_last else before_bar, spans=spans)
+    if crowded is not None:
+        return chord, None, crowded, None
     release = release_of(span=geometry[2], tempo_bpm=tempo_bpm)
     if release is None:
         return chord, None, _NO_RELEASE, None
     return chord, _site(bar=bar, kinds=kinds, tier=tier, last=last, approach_window=last if in_last else before,
                         geometry=(*geometry, release), felt=felt, tempo_bpm=tempo_bpm,
                         dominant_root_pc=None if tier == BREATH_TIER_PLAIN else before.slot.root_pc), None, comma_why
+
+
+def _corun_crowded(*, bar: int, approach_bar: int, spans: Mapping[int, FigurationSpec]) -> str | None:
+    """Why a phrase end on a CO-RUN turn's last bar is unsuitable (A3b, design S4.1): its approach, from
+    *approach_bar*, leaves fewer than `CORUN_MIN_BARS` of the turn running before it. None off a co-run."""
+    if spans[bar].figure_family != FIGURE_FAMILY_CORUN:
+        return None
+    first = bar
+    while first - 1 in spans and spans[first - 1].figure_family == FIGURE_FAMILY_CORUN:
+        first -= 1
+    return None if approach_bar - first >= CORUN_MIN_BARS else (
+        f"inside the co-run b{first}-{bar}: its approach leaves {approach_bar - first} running bar(s), under "
+        f"{CORUN_MIN_BARS}")
 
 
 def _unstable(*, last: ChordWindow, felt: Fraction) -> str | None:

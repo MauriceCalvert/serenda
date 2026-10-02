@@ -11,7 +11,8 @@ from fractions import Fraction
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from common.testing.dto_builders import a_entry_spec, a_pair, a_scoring
 from planner.entry_planner_octaves import _degree_octave_midi
-from planner.register_script_costs import DPSpan, build_dp_spans
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans
 from planner.register_script_solve import solve_placements
 
 _BL = Fraction(1)

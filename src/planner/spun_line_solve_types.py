@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from planner.spun_line_facts import SpanFacts
 from planner.spun_line_memo import Memo
+from planner.spun_line_profile import LineProfile
 from planner.spun_line_rock import Rock
 
 
@@ -52,12 +53,13 @@ class Problem:
     first_ok: frozenset[int]
     hard_class: tuple[bool, ...]
     close: Close
-    bass: bool
+    profile: LineProfile
     part: int
     bar: int
     rock: Rock = ()
 
     def __post_init__(self) -> None:
-        assert bool(self.rock) == self.bass, (
-            f"v{self.part}'s span at bar {self.bar}: a bass solve carries a rock and a peer's none (bass={self.bass}, "
+        assert bool(self.rock) == self.profile.rocks, (
+            f"v{self.part}'s span at bar {self.bar}: a rocking family (the drawn bass) carries a rock and every other "
+            f"none (rocks={self.profile.rocks}, "
             f"rock={self.rock!r}) -- seed the bass's with `spun_line_ahead.rock_seed`")

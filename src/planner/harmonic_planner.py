@@ -266,6 +266,7 @@ def plan_harmonic_grid(
     secondaries: dict[int, tuple[str, str]] | None = None,
     seam_grades: SeamGrades | None = None,
     authored: frozenset[int] = frozenset(),
+    walked: frozenset[int] = frozenset(),
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -320,7 +321,11 @@ def plan_harmonic_grid(
     bars whose harmony the composition model writes itself after the grid. The dominant prep does not
     stamp them and no seam pivot arrives on them, so no pass reads a chord that is never heard (the
     half-bar clock read the prep's dead V/V as the next downbeat, prelude C/12 b15). Without it every
-    bar takes the passes as before."""
+    bar takes the passes as before.
+
+    `walked` (opt-in, default empty; the device schedule passes a realised co-run's C bars, A3b): bars the
+    figure is planned to walk. The half-bar clock holds them on one chord (`harmonic_planner_clock`), its
+    ticket still thrown. Without it every plain bar takes the clock as before."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -352,7 +357,7 @@ def plan_harmonic_grid(
     )
 
     if clock is not None:
-        protos = apply_half_bar_clock(protos=protos, owner=owner, metre=metre, clock=clock)
+        protos = apply_half_bar_clock(protos=protos, owner=owner, metre=metre, clock=clock, walked=walked)
     slots: list[HarmonicSlot] = resolve_protos(protos=protos, quality=quality)
     _validate(slots=slots, total_bars=total_bars, bl=bl)
     grid = HarmonicGrid(slots=tuple(slots))

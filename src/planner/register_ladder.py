@@ -30,7 +30,8 @@ from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger
-from planner.register_script_costs import DPSpan, build_dp_spans
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans
 from planner.register_script_solve import assemble_script, solve_placements
 from tracer import NULL_TRACER
 

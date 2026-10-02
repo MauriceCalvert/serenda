@@ -265,7 +265,8 @@ _CELL: GestureCell = GestureCell(intervals=(2, -1, 2, -1), durations=(Fraction(1
 
 def _l2b(*, schedule_type: str, contract: str, seed: int) -> tuple[str, BreakPlan]:
     """`plan_break`'s one L2b line and its plan, for a brief on *schedule_type*'s grammar."""
-    brief = dataclasses.replace(a_brief(contract=contract, seed=seed), schedule_type=schedule_type)
+    brief = dataclasses.replace(a_brief(contract=contract, seed=seed), schedule_type=schedule_type,
+                                texture="leaping_bass_2v")   # the banning contract's own preset (it lists no co-run cause)
     recorder = _Decisions()
     *_rest, plan = plan_break(blocks=list(_PLACE_BLOCKS), probe=_CELL, key_journey=[(1, "C")], home="C",
                               total_bars=24, brief=brief, tracer=recorder)

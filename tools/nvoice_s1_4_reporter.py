@@ -1,6 +1,6 @@
 # lawcheck: M008 analysis tool -- S1.4's dark reporter CLI: per plan of the S0 census population it runs the plan layer's three solves, totals the moves per class, the presence faults, violations, re-entries, ladder entries and close floors, cross-checks the blocks against census (iii) and the T windows against census (i), and stages the table, the summaries and the provenance
 """nvoice_s1_4_reporter -- S1.4's DARK reporter: a D.solo span's T walk voided in the walk DP (production's tacet node,
-`planner.register_script_costs.tacet_nodes`), solved beside HEAD's over the S0 census population, before any src
+`planner.register_script_costs_spans.tacet_nodes`), solved beside HEAD's over the S0 census population, before any src
 reads it (prelude_voices.md sec 10 S1.4; the S1.4 build plan's commit R).
 
     .venv\\Scripts\\python.exe tools\\nvoice_s1_4_reporter.py --approved <genre>:<seeds> ...

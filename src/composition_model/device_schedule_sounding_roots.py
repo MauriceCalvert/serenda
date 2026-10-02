@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from common.domain import CadenceSpec, GestureCell, ResolvedBrief
-from composition_model.device_schedule_break import plan_break
+from composition_model.device_schedule_break import plan_break, realise_break
 from composition_model.device_schedule_climax import sequence_climax_panel
 from composition_model.device_schedule_gather import gather_block_range
 from composition_model.device_schedule_geometry import recipes
@@ -65,7 +65,8 @@ def plan_body_roots(
     tracer: Tracer = NULL_TRACER,
 ) -> BodyRoots:
     """Settle the tiling under the break plan (no root is read there), state the fixed roots off it,
-    then walk the body against them -- the phrased body is `content_rng`'s first consumer."""
+    walk the body against them -- the phrased body is `content_rng`'s first consumer -- and then decide the
+    swell's co-run against the phrase plan (`realise_break`: the comma's precedence, A3b N2)."""
     blocks, climax, liquidation, break_plan = plan_break(
         blocks=blocks, probe=probe, key_journey=key_journey, home=brief.home_key,
         total_bars=total_bars, brief=brief, tracer=tracer)
@@ -83,6 +84,7 @@ def plan_body_roots(
         start_bar=blocks[0][0], bars=body_bars, key_journey=key_journey, rng=content_rng,
         terminal_close=OPEN_CLOSE, max_root_run=brief.body_max_root_run, fixed=fixed)
     roots = sequence_climax_panel(body_roots=roots, blocks=blocks, climax=climax)
+    break_plan = realise_break(plan=break_plan, phrases=phrases, tracer=tracer)
     return BodyRoots(blocks, climax, liquidation, break_plan, roots, phrases, fixed, authored)
 
 

@@ -29,12 +29,13 @@ ranker's own key too (`spun_support.support_key`), cut at its first three keys.
 (asserted), the coupling `realize_spun_delegate._LABELS` holds for the render.
 """
 from collections.abc import Callable, Hashable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any
 
 from common.constants_figuration import (
     DIATONIC_DEGREE_COUNT,
+    FIGURE_FAMILY_CORUN,
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
     FIGURE_FAMILY_LEAPBASS,
@@ -46,6 +47,7 @@ from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import HarmonicGrid, Note
 from common.domain_line_plan import RawNote
 from planner.line_kernel_types import Mark, Place
+from planner.spun_line_profile import LineProfile
 from realizer.spun_leapbass import _move_class, leap_onset, leap_onsets, leap_ordered
 from realizer.spun_parallel import spin_bar_parallel
 from realizer.spun_peer_rank import PeerState, _peer_key
@@ -128,7 +130,7 @@ class SpunAdapter:
     """One spun family as the line kernel reads it (`planner.line_kernel.LineAdapter`). Its fields are the family's
     per-onset functions; `neutral` is a state the state-free keys are read under (they read none of it); `seeded`
     is whether its veto reads the window's two tails (every family's does, S4.2 change 3); `grid` names each window
-    chord's seventh."""
+    chord's seventh; `profile` a SOLVED family's line profile (None for a family the solve never reads)."""
     onsets_of: Callable[[SpunWindow], list[Fraction]]
     onset_at: Callable[[SpunWindow, int, Sequence[Fraction]], SpunOnset]
     cands: Callable[[SpunOnset], list[int]]
@@ -139,6 +141,7 @@ class SpunAdapter:
     neutral: Hashable
     seeded: bool
     grid: HarmonicGrid
+    profile: LineProfile | None = field(default=None, kw_only=True)
 
     def onsets(self, *, window: SpunWindow) -> tuple[Fraction, ...]:
         return tuple(self.onsets_of(window))
@@ -197,6 +200,13 @@ def _suspension(window: SpunWindow, prev_pos: int | None) -> tuple[list[RawNote]
     return notes, state.prev_pos
 
 
+def _unbound_corun(window: SpunWindow, prev_pos: int | None) -> tuple[list[RawNote], int]:
+    """The families table's co-run entry: never walked -- a co-run span reads its turn's solved line (A3b.2,
+    `planner.spun_lines._corun_line`)."""
+    raise AssertionError(f"window {window.key}: a co-run span reached fill 2's family table unplanned; its turn is "
+                         f"solved by planner.spun_corun_fill.plan_turn (prev {prev_pos})")
+
+
 def families(*, grid: HarmonicGrid, peer: SpunAdapter,
              drawn_bass: SpunAdapter | None) -> dict[str, SpunAdapter | FixedStep]:
     """Every spun family's G: an adapter, or a fixed window step, every adapter's veto seeded (S4.2 change 3). The
@@ -217,6 +227,7 @@ def families(*, grid: HarmonicGrid, peer: SpunAdapter,
             grid=grid),
         FIGURE_FAMILY_SUSPENSION: _suspension,
         FIGURE_FAMILY_PARALLEL: spin_bar_parallel,
+        FIGURE_FAMILY_CORUN: _unbound_corun,
     }
     assert set(table) == SPUN_FIGURE_FAMILIES, (
         f"fill 2 plans {sorted(table)} but the spun families are {sorted(SPUN_FIGURE_FAMILIES)}: give the new family "

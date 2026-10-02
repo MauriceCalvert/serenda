@@ -11,7 +11,12 @@ first half and a second chord Y, drawn here, takes the second. Four corpus facts
     held into its resolution, one chord in 0.60 of such bars against 0.21 of every other bar. And a
     bar that already carries an AUTHORED whole-bar function keeps it: the cadence's dominant prep,
     an applied V/V, a seam pivot, a Picardy tonic -- those passes run first and this one only reads
-    their marks. A pedal bar holds too (the VM's pedal render is bar-based).
+    their marks. A pedal bar holds too (the VM's pedal render is bar-based). And a bar the figure is
+    planned to WALK -- a co-run's C bar (A3b, `planner.texture_corun.planned_walk_bars`) -- holds: Bach's
+    breath slows the harmony with it (his 218 relief bars carry 217 chord windows, against about two a
+    running bar; `relief_schedule`, measurements S10.4), and the walk's doubled cell cannot attack a
+    second chord at the half (prelude 1022 b20: a 2/4 dotted cell walked strikes only 0 and 1/8). Its
+    ticket is still thrown, so every later bar draws exactly the chord it drew before.
   * WHAT Y is: drawn among the local key's diatonic degrees, never one whose ROOT SET meets X's (no
     change) or the next downbeat's Z's (a chord held over the barline re-seats the figure onto the
     chord it just left) -- the set, not the natural pc, because the quality draw may raise a minor 6
@@ -144,9 +149,10 @@ def _collection(*, key: str) -> frozenset[int]:
 
 def apply_half_bar_clock(
     *, protos: list[Proto], owner: dict[int, tuple[str, object]], metre: tuple[int, int],
-    clock: ClockContext,
+    clock: ClockContext, walked: frozenset[int] = frozenset(),
 ) -> list[Proto]:
-    """The protos with every plain figuration bar split at its half (module docstring)."""
+    """The protos with every plain figuration bar split at its half, but the *walked* bars, which draw their
+    ticket and hold (module docstring)."""
     assert has_half_bar(metre=metre), (
         f"a half_bar clock reached a {metre[0]}/{metre[1]} grid, whose bar has no half beat; the "
         f"brief resolver narrows such a metre to `bar` (theory.metre.has_half_bar) -- fix the brief")
@@ -166,7 +172,7 @@ def apply_half_bar_clock(
             continue
         degree: "int | None" = second_degree(
             proto=proto, landing=protos[i + 1], clock=clock, before=before)
-        if degree is None:
+        if degree is None or bar in walked:
             out.append(proto)
             before = None
             continue

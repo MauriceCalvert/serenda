@@ -1,5 +1,5 @@
 """The walk span builder reads the planned texture (prelude_voices.md S4.3 DPSpan, S4.5 "Script and presence"; S10 S1.4
-B3): `register_script_costs._figuration_bars` scripts the span's texture PRINCIPAL, read with its runner off the
+B3): `register_script_costs_spans.figuration_bars` scripts the span's texture PRINCIPAL, read with its runner off the
 texture (`span_frame.texture_of`, K3b, K5), and a span whose principal the texture seats T (a D.solo's) is production's
 voiceless `tacet_nodes` -- exactly, no apex hook and no A1 hook -- so the script leaves that walk None and
 `register_presence` holds it.
@@ -20,7 +20,8 @@ from common.domain_register import RegisterFrame
 from common.domain_span_texture import seated_texture
 from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
 from planner.register_frame_draw import draw_frame
-from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans, tacet_nodes
 from register.span_frame import seat_target
 from tests.formed_scoring import formed
 from tests.runner_door_fixture import with_runner_door

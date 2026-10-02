@@ -13,7 +13,7 @@ and two chains that differ from it only at the T bars:
   head     HEAD's spans unchanged -- asserted to reproduce the plan's own script (`plan.register_script`) where no
            ladder rung fired, and its ladder entry line, or this solve is not `run_register_plan`'s;
   s14      S1.4 AS IT IS TO BE BUILT: each T bar's one-bar walk span replaced by production's tacet node for that
-           bar (`register_script_costs.tacet_nodes`, A007) -- voiceless, so no seam edge crosses the solo;
+           bar (`register_script_costs_spans.tacet_nodes`, A007) -- voiceless, so no seam edge crosses the solo;
   gapless  DIAGNOSTIC: those spans deleted -- "no DPSpan for a non-runner" read literally, which joins the spans
            either side of a solo that is not the chain's tail (the build plan withdrew it, Q2; kept to show where
            it would differ, `gapless_equal`).
@@ -78,7 +78,8 @@ from planner.register_frame_load import load_register_frame
 from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_presence import PresenceFault, presence_faults
-from planner.register_script_costs import DPSpan, build_dp_spans, tacet_nodes
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans, tacet_nodes
 from planner.register_script_solve import assemble_script, solve_placements
 
 HEAD, S14, GAPLESS = "head", "s14", "gapless"
@@ -166,7 +167,7 @@ def _t_bar(*, span: DPSpan, tacet: Mapping[int, int]) -> int | None:
         return None
     assert span.bars == (hit[0],) and span.voices == (tacet[hit[0]],), (
         f"S1.4 reporter: the chain shape moved -- HEAD's span over bars {span.bars} seats {span.voices} on the T bar "
-        f"{hit[0]}, not the one-bar walk of its T voice v{tacet[hit[0]]} (register_script_costs._figuration_bars)")
+        f"{hit[0]}, not the one-bar walk of its T voice v{tacet[hit[0]]} (register_script_costs_spans.figuration_bars)")
     return hit[0]
 
 
@@ -257,7 +258,8 @@ def solves(*, read: PlanRead) -> Solves:
     chain = dict(figurations=plan.figurations, entries=plan.entries, episodes=plan.episodes, grid=plan.harmonic_grid,
                  scoring=scoring, bar_length=plan.bar_length)
     events = classify_events(total_bars=plan.total_bars, **{k: v for k, v in chain.items() if k != "scoring"})
-    head, tacet = build_dp_spans(frame=plan.register_frame, pair=read.pair, **chain), tacet_bars(plan=plan)
+    head = build_dp_spans(frame=plan.register_frame, pair=read.pair, metre=brief.metre, **chain)
+    tacet = tacet_bars(plan=plan)
     run = functools.partial(solve, read=read, events=events,
                             m4=reach_bounds(artefact=load_register_frame(slice_name=brief.register_slice)))
     by_name: dict[str, Solved] = {}

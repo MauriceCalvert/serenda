@@ -73,7 +73,11 @@ _ROWS: dict[str, tuple[str, str, str]] = {
     "spun_parallel":   ("C", "shadow", "locked_to_runner"),
     "spun_leapbass":   ("C", "leap", "every_beat"),
     "pedal":           ("H", "pedal_holder", "holder_class_per_bar"),
+    "spun_corun":      ("R", "corun", "planned_corun_pace"),
 }
+# The co-run seats only under the swell cause with its material (A3b, `planner.texture_corun`; span_texture_test's
+# co-run checks), never on a plain spin span.
+_PLAIN_ROWS = {family: row for family, row in _ROWS.items() if family != "spun_corun"}
 
 
 def _scoring() -> Scoring:
@@ -161,7 +165,7 @@ def check_each_family_seats_its_own_principal_row() -> None:
     The hand table must cover every family the constants name."""
     assert set(_ROWS) == set(PRINCIPAL_BY_FAMILY), sorted(set(_ROWS) ^ set(PRINCIPAL_BY_FAMILY))
     owners = of_bars(first_bar=1, owners=[_S, _S], causes=[_SPIN, _SPIN])
-    for family, (role, material, strike) in _ROWS.items():
+    for family, (role, material, strike) in _PLAIN_ROWS.items():
         spec = _span(start=1, bars=2, lead=_S, family=family)
         texture = plan_texture(figurations=[spec], owners=owners, scoring=_scoring(), base_subdivision=_SUBDIVISION,
                                seat_targets=_SEATS)[0].texture
@@ -178,7 +182,7 @@ def check_plan_texture_takes_no_stream() -> None:
     -- no rng, no seed, and no second statement of the solo bars (the schedule's `solo` turns are the one, S1.0
     C21)."""
     parameters = inspect.signature(plan_texture).parameters
-    assert list(parameters) == ["figurations", "owners", "scoring", "base_subdivision", "seat_targets"], (
+    assert list(parameters) == ["figurations", "owners", "scoring", "base_subdivision", "seat_targets", "corun"], (
         list(parameters))
     assert {p.kind for p in parameters.values()} == {inspect.Parameter.KEYWORD_ONLY}
 

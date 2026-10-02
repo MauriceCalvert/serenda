@@ -417,7 +417,7 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   unified. The residual 1-semitone breaches stand; the ceiling-or-target ruling they need is
   S7's and is recorded there (§8).
 - **The figuration walk's apex is a ROW, not a price** (prelude_voices.md S1.0 C29, 2026-09-24).
-  Each per-bar walk DPSpan (`_figuration_bars`) carries an `admissible` hook refusing a seat whose
+  Each per-bar walk DPSpan (`register_script_costs_spans.figuration_bars`) carries an `admissible` hook refusing a seat whose
   window passes the apex by `RegisterFrame.breaks_apex` -- the rule's one statement, which the
   validator's `apex_supremacy` row (§4.5) reads too. The script regime gates that row already
   (§4.4b: the ladder, then the step's gate), so this moves WHERE the rule is decided, not whether
@@ -1447,7 +1447,7 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    on the plan -- prelude_arch declares `register_slice: preludes` -- so the plan-less regime is
    RETIRED: a spun span with no lane door is refused by the seat and the peer, never seated on
    `walk_target` + lift.)*
-2. **The DP places ONLY the walk voice** (`register_script_costs._figuration_bars`), per bar, at the
+2. **The DP places ONLY the walk voice** (`register_script_costs_spans.figuration_bars`), per bar, at the
    walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
    home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
    unused figure thread edge-couples its seat into the walk's, dragging the bass-led walk off its

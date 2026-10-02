@@ -9,9 +9,10 @@ from checker.piece_checker_parallels import is_parallel_perfect_pair
 from common.constants_figuration import DIATONIC_DEGREE_COUNT
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.spun_line_facts import LEVEL_SKELETON
+from planner.spun_line_profile import LineProfile
 from planner.spun_line_memo import class_member
 from planner.spun_line_solve_types import Problem, State
-from planner.spun_line_tiers import BARE_FOURTH, W, leap_cost, move_cost, octave_move, resolve, sign
+from planner.spun_line_tiers import BARE_FOURTH, W, leap_cost, move_cost, octave_move, resolve, reversal, sign
 
 
 def transition(problem: Problem, i: int, pp: int, q: int,
@@ -24,7 +25,7 @@ def transition(problem: Problem, i: int, pp: int, q: int,
     if (pair is not None and is_parallel_perfect_pair(mp, pair[0], mq, pair[1])) or refused(i, pp, q):
         return None
     member: bool = any(class_member(a1=mp, b1=r1, a2=mq, b2=r2, on_beat=beat) for r1, r2, beat in facts.grid[i])
-    return move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=mp, midi=mq, bass=problem.bass), member
+    return move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=mp, midi=mq, profile=problem.profile), member
 
 
 def fill_flag(problem: Problem, i: int, q: int, move: int) -> tuple[int, int]:
@@ -43,15 +44,15 @@ def fill_flag(problem: Problem, i: int, q: int, move: int) -> tuple[int, int]:
 _TRITONE: int = 6
 
 
-def entry_charge(*, lead_in: int | None, midi: int, bass: bool) -> int:
+def entry_charge(*, lead_in: int | None, midi: int, profile: LineProfile) -> int:
     """M1w.1, the hand-over join (faults.md W7): a span's FIRST note charged against its part's last planned note
     before the span (`spun_line_ahead.lead_in`) on `tritone` (the peer's), `tier` and `compound` (`leap_cost`, a hand-over) --
     a successor solved first at a carrier swap otherwise never reads the part's own last runner note."""
     if lead_in is None:
         return 0
     dist: int = round(abs(midi - lead_in) * DIATONIC_DEGREE_COUNT / PIECE_OCTAVE_SEMITONES)
-    tritone: bool = not bass and abs(midi - lead_in) % PIECE_OCTAVE_SEMITONES == _TRITONE  # lawcheck: L028 interval class
-    return int(tritone) * W["tritone"] + leap_cost(steps=dist, bass=bass, hand_over=True)
+    tritone: bool = profile.tritone_seam and abs(midi - lead_in) % PIECE_OCTAVE_SEMITONES == _TRITONE  # lawcheck: L028 interval class
+    return int(tritone) * W["tritone"] + leap_cost(steps=dist, profile=profile, hand_over=True)
 
 
 def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int | None:
@@ -67,11 +68,11 @@ def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int 
     else:
         dist: int = round(abs(term - mp) * DIATONIC_DEGREE_COUNT / PIECE_OCTAVE_SEMITONES)
         nd: int = sign(term - mp)
-        cost = (int(term == mp) * W["repeat"] + leap_cost(steps=dist, bass=problem.bass, hand_over=close.hand_over)
+        cost = (int(term == mp) * W["repeat"] + leap_cost(steps=dist, profile=problem.profile, hand_over=close.hand_over)
                 + dist * W["step"]
-                + int(not problem.bass and abs(term - mp) % PIECE_OCTAVE_SEMITONES == _TRITONE) * W["tritone"]  # lawcheck: L028 interval class
-                + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"]
-                + octave_move(direction=direction, prev_midi=mp, midi=term, bass=problem.bass)[0]
+                + int(problem.profile.tritone_seam and abs(term - mp) % PIECE_OCTAVE_SEMITONES == _TRITONE) * W["tritone"]  # lawcheck: L028 interval class
+                + reversal(direction=direction, move=nd, steps=dist, profile=problem.profile)
+                + octave_move(direction=direction, prev_midi=mp, midi=term, carry=problem.profile.octave_carry)[0]
                 + resolve(flag=flag, move=nd if dist == 1 and term != mp else 0))
     seam = close.seam
     if seam is None or seam.other_next is None:

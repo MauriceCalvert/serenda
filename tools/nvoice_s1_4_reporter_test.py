@@ -57,7 +57,8 @@ from common.testing.dto_builders import (a_brief, a_cadence_spec, a_figuration_s
 from register.span_frame import seat_target  # noqa: E402
 from tests.formed_scoring import formed  # noqa: E402
 from planner.register_presence import PresenceFault, presence_faults  # noqa: E402
-from planner.register_script_costs import DPSpan, tacet_nodes  # noqa: E402
+from planner.register_script_costs import DPSpan  # noqa: E402
+from planner.register_script_costs_spans import tacet_nodes  # noqa: E402
 
 GENRE = "fixture_genre"
 SLICE = "fixture_slice"

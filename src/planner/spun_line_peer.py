@@ -27,6 +27,7 @@ from common.domain_register import RegisterFrame
 from planner.spun_line_facts import ROW_CHANGE, ROW_PINNED, ROW_WEAK, row_of
 from planner.spun_line_families import Prefix, SpunAdapter, _peer_prefix
 from planner.spun_line_gates import capped_candidates
+from planner.spun_line_profile import TURN_EVERY, LineProfile, no_contour
 from planner.spun_line_tiers import PEER_MAX_STEP, sign
 from realizer.spun_dialogue import _window_onsets
 from realizer.spun_peer_rank import PeerState, _peer_key
@@ -113,7 +114,16 @@ def peer_adapter(*, grid: HarmonicGrid, frame: RegisterFrame) -> SpunAdapter:
     """The moving peer's adapter before its span is solved: its order is bound per span (`with_picks`)."""
     return SpunAdapter(onsets_of=_window_onsets, onset_at=sustained_onset,
                        cands=partial(capped_candidates, frame=frame), order=_unsolved, begin=line_start,
-                       step=line_advance, prefix=solved_prefix, neutral=LineState(prev_pos=None), seeded=True, grid=grid)
+                       step=line_advance, prefix=solved_prefix, neutral=LineState(prev_pos=None), seeded=True, grid=grid,
+                       profile=peer_profile(frame=frame))
+
+
+def peer_profile(*, frame: RegisterFrame) -> LineProfile:
+    """The solved peer's line profile: M1w's non-bass branch, restated (`planner.spun_line_profile`)."""
+    return LineProfile(name="peer", pinned=partial(pinned_pick, frame=frame), drawn=no_contour,
+                       binder=partial(solved_order, frame=frame), max_step=PEER_MAX_STEP, compound=True, octave_carry=True, turn=TURN_EVERY,
+                       tritone_change=True, tritone_every=False, tritone_seam=True, floor=False, lane=True, attack=False,
+                       rocks=False, chordal_free=False)
 
 
 def _unsolved(onset: SpunOnset, state: LineState) -> list[int]:

@@ -234,7 +234,8 @@ _HOLD: tuple[tuple[Fraction, Fraction, int, int], ...] = (
 
 def _written(*, line: SpanLine, key: tuple[int, int], notes: tuple, kind: str = COMMA,
              mode: str = BREATH_MODE_APPROACH) -> PlannedWindow:
-    return _window(line=line, key=key, notes=notes, departures=(), residuals=(), breath=a_touch(kind=kind, mode=mode))
+    return _window(line=line, key=key, notes=notes, departures=(), residuals=(), breath=a_touch(kind=kind, mode=mode),
+                   mark=None)
 
 
 def check_the_window_writer_copies_the_breath_and_continues_a_commas_lower_hold() -> None:

@@ -35,10 +35,14 @@ direction the layering law enforces.
   `domain_owner_schedule.py` holds the `OwnerSchedule`: which PART owns the figure in every body bar, and
   why (`FormalPlan.owner_schedule`; its turns' co-owner and hand-off marks, `lead_by_bar()`); a span names
   its owner as `FigurationSpec.lead_part`, the same part (nvoice_parts.md S4.1, K3).
+  `domain_corun.py` holds the CO-RUN's plan types (A3b): `CoRunMaterial` (member, B/F/C pace, direction,
+  candidates; `SpanTexture.corun`) and `CoRunTurn` (fill 2's derivation over a turn). `domain_break_plan.py` holds
+  the break plan's types (`BreakPlan`, `PlannedEvent`, `DroppedEvent`, re-exported by `planner.break_plan`) and the
+  swell's `SwellOutcome` (`BreakPlan.swell`, `FormalPlan.break_plan`).
   `domain_span_texture.py` holds a spun-path Form's planned texture: each span's `SpanTexture`
   (its seats' roles and materials -- `FigurationSpec.texture`; a pedal span's holder per bar and a D.solo
   span's tacet voices, which the render reads -- a T seat rests, `(T, rest)`, and is never rendered, S1.4
-  B1, nor scripted, S1.4 B3 (`planner.register_script_costs.tacet_nodes`); `runner_alone`, a T principal,
+  B1, nor scripted, S1.4 B3 (`planner.register_script_costs_spans.tacet_nodes`); `runner_alone`, a T principal,
   is the one test of a solo span; each seat's root-anchor seat target, `SeatRole.target`, read as
   `runner_target` / `principal_target`, K4; and `runner_above`, whether the runner sits above its principal,
   the side `Formation.partner_side` gives, K5), built by `seated_texture`. The render and every planner step

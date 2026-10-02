@@ -24,69 +24,31 @@ Deterministic in the seed (A005); the draw is the only RNG here.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
 
 from common.constants_planner_axes import SEED_AXIS_BREAK_SALT
+from common.domain_break_plan import (  # noqa: F401 -- re-exported for the plan's readers
+    DROPPED_BY_CONTRACT, DROPPED_UNBUILT, NO_BREAK_PLAN, BreakPlan, DroppedEvent, PlannedEvent,
+)
 from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from device_schedule.device_schedule_contract import admits_migration
 from planner.break_grammar_vocabulary import BreakGrammar, BreakMember
 from planner.climax_placement import CLIMAX_LATEST_END, CLIMAX_MAX_BARS
 
 # The event kinds the engine places today: the swell places the climax panel and never diminishes it
-# (A3 REVISED -- its density event, a second voice running a figure of its own, is not built), the
+# (A3 REVISED; its density event, a second voice running a figure of its own, is the co-run: planner.swell_corun), the
 # migration a bass-led run of the trade ground (device_isa) where the contract admits one, the seam the
 # peer lifted to the figure's onset cap before the close (peer_rhythm_source). Loosening is measured,
 # not built (B5); the staircase is step B4. A drawn member's other kinds are dropped, and the plan keeps
 # them with why, which the trace prints. It is also the swap dialogue's POOL authority (`_realisable`).
 REALISABLE_KINDS: frozenset[str] = frozenset({"swell", "migration", "seam"})
 
-# Why a drawn event is dropped (`DroppedEvent.why`), and the trace's words for each: ONE home for both
-# (`dropped_clause` is the only reader of the words).
-DROPPED_UNBUILT: str = "unbuilt"
-DROPPED_BY_CONTRACT: str = "contract"
+# The trace's words for each drop reason (`dropped_clause` is their one reader); the reasons, and the plan's types,
+# live in `common.domain_break_plan` (moved there at A3b so `FormalPlan` carries the plan) and are re-exported here.
 _DROPPED_SAYS: dict[str, str] = {
     DROPPED_UNBUILT: "not built",
     DROPPED_BY_CONTRACT: "forbidden by the {contract} contract",
 }
 _MIGRATION: str = "migration"
-
-
-@dataclass(frozen=True)
-class PlannedEvent:
-    kind: str
-    bar: int      # the crest, snapped to a block seam of THIS piece (1-based)
-    run: int      # the event's width in bars: its source window's
-
-
-@dataclass(frozen=True)
-class DroppedEvent:
-    """A drawn event the plan does not keep: its crest as DRAWN (a dropped run is never placed) and why."""
-    event: PlannedEvent
-    why: str      # DROPPED_UNBUILT or DROPPED_BY_CONTRACT
-
-    def __post_init__(self) -> None:
-        assert self.why in _DROPPED_SAYS, (
-            f"DroppedEvent {self.event.kind}@b{self.event.bar}: why {self.why!r} is not one of "
-            f"{sorted(_DROPPED_SAYS)} (planner.break_plan); name a drop reason the trace can print")
-
-
-@dataclass(frozen=True)
-class BreakPlan:
-    member: str                          # the source piece the set was drawn from; "" for no plan
-    events: tuple[PlannedEvent, ...]     # KEPT: what the engine places and every reader sees
-    dropped: tuple[DroppedEvent, ...] = ()   # drawn and not kept, each with why: read by the trace alone
-
-    def event(self, kind: str) -> "PlannedEvent | None":
-        return next((e for e in self.events if e.kind == kind), None)
-
-    @property
-    def migration(self) -> "tuple[int, int] | None":
-        """(first bar, run) of the KEPT migration, or None (a dropped one is never a run)."""
-        e = self.event(_MIGRATION)
-        return None if e is None else (e.bar, e.run)
-
-
-NO_BREAK_PLAN: BreakPlan = BreakPlan(member="", events=())
 
 
 def _realisable(member: BreakMember) -> bool:

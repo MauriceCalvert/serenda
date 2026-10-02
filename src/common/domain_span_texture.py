@@ -18,9 +18,10 @@ episode-texture work, and M006 requires it unique (operator ruling 2026-09-23).
 """
 from dataclasses import dataclass
 
-from common.constants_figuration import FIGURE_FAMILY_PEDAL
+from common.constants_figuration import FIGURE_FAMILY_CORUN, FIGURE_FAMILY_PEDAL
 from common.constants_texture import (
     OWNER_CAUSE_SOLO,
+    OWNER_CAUSE_SWELL,
     OWNER_CAUSES,
     PRINCIPAL_BY_FAMILY,
     SEAT_CLASS_PRINCIPAL,
@@ -34,6 +35,7 @@ from common.constants_texture import (
     SEAT_ROLE_TACET,
     SEAT_ROLES,
 )
+from common.domain_corun import CoRunMaterial
 
 _MIDI_TOP: int = 127
 
@@ -82,6 +84,9 @@ class SpanTexture:
     holder_by_bar: tuple[str, ...] = ()
     phrase_index: int | None = None
     drawn_at_bar: int | None = None
+    # A CO-RUN span's material (A3b, `common.domain_corun.CoRunMaterial`: the member, the pace, the direction, the
+    # member's second shape), stamped by `planner.texture_corun`; None on every other span.
+    corun: CoRunMaterial | None = None
 
     def __post_init__(self) -> None:
         assert (self.principal_family == FIGURE_FAMILY_PEDAL) == bool(self.holder_by_bar) == (
@@ -114,6 +119,11 @@ class SpanTexture:
                 if self.principal_family == FIGURE_FAMILY_PEDAL else
                 f"a non-runner sounds beside the T principal v{principal_seat.part}: seats "
                 f"{[(s.part, s.role) for s in self.seats]} with runner v{runner.part}"))
+        assert (self.principal_family == FIGURE_FAMILY_CORUN) == (self.corun is not None) == (
+            principal_seat.cause == OWNER_CAUSE_SWELL) == (principal_seat.role == SEAT_ROLE_RUNNER), (
+            f"a co-run span (family {FIGURE_FAMILY_CORUN!r}) carries its material, runs under the swell cause and seats "
+            f"a RUNNER principal, and no other span does: family {self.principal_family!r}, material "
+            f"{self.corun is not None}, cause {principal_seat.cause!r}, principal role {principal_seat.role!r} (A3b)")
         assert self.strike_rule == PRINCIPAL_BY_FAMILY[self.principal_family][2], (
             f"span texture family {self.principal_family!r} runs strike rule "
             f"{PRINCIPAL_BY_FAMILY[self.principal_family][2]!r}, not {self.strike_rule!r}")
@@ -140,7 +150,7 @@ class SpanTexture:
     def tacet_parts(self) -> frozenset[int]:
         """The parts the span seats T (a D.solo span's non-runners, S1.0 C7): none is rendered -- the solo
         renders its runner alone (`realizer.realize_spun_delegate`, S1.4 B1) -- and, since S1.4 B3, none is
-        scripted (`planner.register_script_costs.tacet_nodes`)."""
+        scripted (`planner.register_script_costs_spans.tacet_nodes`)."""
         return frozenset(s.part for s in self.seats if s.role == SEAT_ROLE_TACET)
 
     @property
@@ -154,7 +164,7 @@ class SpanTexture:
         """Whether the span sounds its runner ALONE: its principal is T, which only a D.solo seats, every other
         non-runner T beside it (S4.4, asserted above). The one test of a solo span -- the render reads it to
         render the runner alone (`realizer.realize_spun_delegate`, S1.4 B1), the register plan's walk span
-        builder to script the walk as tacet nodes (`planner.register_script_costs._figuration_bars`, S1.4 B3),
+        builder to script the walk as tacet nodes (`planner.register_script_costs_spans.figuration_bars`, S1.4 B3),
         and the solo trace line and the census read it too. A T SECONDARY beside a sounding principal, a
         structural rest, is no solo: the type admits one and no planner seats it yet."""
         return self.principal in self.tacet_parts
@@ -163,7 +173,7 @@ class SpanTexture:
 def seated_texture(
     *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool, runner_target: int,
     principal_target: int, runner_above: bool, holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None,
-    drawn_at_bar: int | None = None,
+    drawn_at_bar: int | None = None, corun: CoRunMaterial | None = None,
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
     (`PRINCIPAL_BY_FAMILY`: role, material, strike rule), both under the owner *cause* of the turn the span
@@ -183,4 +193,4 @@ def seated_texture(
                  cause=cause, target=principal_target))
     return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.part)), principal_family=family,
                        strike_rule=strike, runner_above=runner_above, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
-                       drawn_at_bar=drawn_at_bar)
+                       drawn_at_bar=drawn_at_bar, corun=corun)

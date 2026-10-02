@@ -26,11 +26,13 @@ S1.4 B2 built it and the operator withdrew it (2026-09-24) -- it refused a plan 
 `preludes` grammar's prelude 1000 in C), so it is owed to the owner schedule itself when it goes N-voice (S2), never
 a refusal of its output here.
 """
+from collections.abc import Mapping
 from dataclasses import replace
 
 from common.constants import FIGURE_FAMILY_PEDAL
 from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
 from common.domain import FigurationSpec, Scoring
+from common.domain_corun import CoRunMaterial
 from common.domain_span_texture import SpanTexture, seated_texture
 from common.domain_formation import Formation
 from common.constants_formation import SIDE_ABOVE, SIDE_BELOW
@@ -43,10 +45,11 @@ from realizer.realize_plan import phrase_indices, span_locus
 
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
-    seat_targets: SeatTargets,
+    seat_targets: SeatTargets, corun: Mapping[int, CoRunMaterial] | None = None,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
-    schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1)."""
+    schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1); a co-run
+    span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -59,7 +62,8 @@ def plan_texture(
         "formation binding (driver_scoring.scoring_from_formation)")
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
-        formation=scoring.formation, seat_targets=seat_targets)) for spec in figurations]
+        formation=scoring.formation, seat_targets=seat_targets, corun=(corun or {}).get(spec.start_bar)))
+        for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
                            if tuple(sorted(s.part for s in f.texture.seats)) != parts]
     assert not unseated, (
@@ -70,7 +74,7 @@ def plan_texture(
 
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, phrase_index: int, base_subdivision: int, formation: Formation,
-    seat_targets: SeatTargets,
+    seat_targets: SeatTargets, corun: CoRunMaterial | None = None,
 ) -> SpanTexture:
     """One span's texture over the formation's parts (nvoice_parts.md S26): the runner is the span's owner part and
     the principal the formation's principal beside it (`Formation.principal_of`, S4.5); a pedal span
@@ -101,7 +105,7 @@ def span_texture(
         holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
                                                        base_subdivision=base_subdivision), bars=spec.bars)
         if pedal else (),
-        phrase_index=phrase_index if pedal else None, drawn_at_bar=spec.start_bar if pedal else None)
+        phrase_index=phrase_index if pedal else None, drawn_at_bar=spec.start_bar if pedal else None, corun=corun)
 
 
 def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
@@ -112,7 +116,8 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
     adjacent spans of one material stated once, and `turn b9-10  runner v1 (swap_turn) | v0 peer principal`
     when one material holds throughout. The marks of the hand-off INTO the turn follow its cause, sorted
     (figure_memory.md S5, S7.5): `turn b8-10  runner v1 (phase) mark echo | v0 peer principal`; an unmarked
-    turn states none."""
+    turn states none. A co-run turn names its co-owner (A3b): `turn b20-22  runner v0 (swell) co v1 | v1 corun
+    principal`."""
     end: int = turn.start + turn.bars
     parts: list[tuple[int, int, str]] = []
     runner: int = -1
@@ -134,4 +139,6 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
     materials: str = (parts[0][2] if len(parts) == 1
                       else ", ".join(f"{m} b{a}" + (f"-{b}" if b > a else "") for a, b, m in parts))
     marks: str = f" mark {' '.join(sorted(turn.mark))}" if turn.mark else ""
-    return f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}){marks} | v{principal} {materials} principal"
+    co: str = "" if turn.co_owner is None else f" co v{turn.co_owner}"
+    return (f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}){marks}{co} | v{principal} {materials} "
+            f"principal")

@@ -41,6 +41,9 @@ pre_cadence_gather: held_foundation
 figure_entry: rotation
 # How fill 1 carries its statements (M1c, figure_memory.md S3.2-S3.3): every statement chosen over the part (LINE).
 figure_carry: line
+# The owner causes whose turn runs two parts at once (A3b, output/nvoice_parts/a3b/design.md S2.2): a realised
+# swell panel holds its owner and its principal becomes the CO-RUNNER. Absent on a preset that plans no co-run.
+co_run_causes: [swell]
 # The hand-off marks this preset's plan may stamp (figure_memory.md S5): `echo`, marked by cell identity and
 # REPORTED, never forced; `entry` and `yield` wait for their producers. At N=2 the policy is `report` over the
 # preset's own formations.

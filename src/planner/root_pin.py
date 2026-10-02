@@ -52,6 +52,7 @@ from common.constants import (
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
 )
+from common.constants_figuration import FIGURE_FAMILY_CORUN
 from common.domain import EpisodeSpec, FigurationSpec, RootPinRule, Scoring
 
 # The PER-FAMILY onset rule, as data (#0381). Each spun family's second voice owes the slot root
@@ -62,7 +63,8 @@ from common.domain import EpisodeSpec, FigurationSpec, RootPinRule, Scoring
 #   * leaping bass -- every window's first beat;
 #   * moving peer -- only a window that STARTS its bar, because a mid-bar window's first onset is a
 #     LINE onset onto the new chord (prelude_break_plan.md S5.3, the B3 refit (f));
-#   * parallel 6ths -- none: the shadow is locked to the figure and has no root term to key.
+#   * parallel 6ths -- none: the shadow is locked to the figure and has no root term to key;
+#   * the co-runner -- a window that STARTS its bar: every statement opens on its window's root (A3b S3.3).
 # A spun family absent from this table gets no stamp, and fill 2 (`planner.spun_lines.plan_spun_lines`) then
 # REFUSES the span by its bar (#0381) -- which, with `planner.spun_line_families.families`' key set asserted equal to
 # SPUN_FIGURE_FAMILIES, is the coupling that keeps this table honest without a second copy of the family names.
@@ -72,6 +74,7 @@ _FAMILY_WINDOW_RULE: dict[str, str] = {
     FIGURE_FAMILY_LEAPBASS:   ROOT_PIN_WINDOW_EVERY,
     FIGURE_FAMILY_DIALOGUE:   ROOT_PIN_WINDOW_BAR_START,
     FIGURE_FAMILY_PARALLEL:   ROOT_PIN_WINDOW_NONE,
+    FIGURE_FAMILY_CORUN:      ROOT_PIN_WINDOW_BAR_START,
 }
 
 

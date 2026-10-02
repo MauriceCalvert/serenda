@@ -11,7 +11,7 @@ A fault is a `PresenceFault` -- the seat (voice, bar) it names and why -- so a r
 never out of its text.
 
 Stated once for `register_driver_step.run_register_plan`, which asserts it right after the solve since S1.4 B3 (where
-a T seat's walk stopped being scripted: `register_script_costs._figuration_bars` builds it as voiceless tacet nodes),
+a T seat's walk stopped being scripted: `register_script_costs_spans.figuration_bars` builds it as voiceless tacet nodes),
 and for the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`), which read HEAD's faults -- one per T walk bar, the
 walk S1.4 voids -- before any src did, and refuses to run now that B3 has landed.
 """

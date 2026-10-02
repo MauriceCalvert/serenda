@@ -1,13 +1,13 @@
 """A1, plan-hard seat clearance (`planner.register_principal_clearance`; prelude_voices.md S10 S1.3, S4.5; #0264).
 
-Wired at B1 into `register_script_costs._figuration_bars` on every spun walk bar, composed after C29's apex hook; the
+Wired at B1 into `register_script_costs_spans.figuration_bars` on every spun walk bar, composed after C29's apex hook; the
 last section solves through it. The walk keeps
 HEAD's own candidates (the render's compass set was measured and rejected, S1.3); the runner roots are the runner's
 PLANNED roots, read from the line-plan door fill 1 stamps (`support_seat.planned_runner_root`, its bar's octave shift
 included; docs/Tier3_Design/figure_memory.md S3.4), and the A1 hook refuses a seat that does not clear its runner by
 FIGURATION_SUPPORT_CLEARANCE on the bar's first window AND on each later window, where the seat judged is the one fill
 2 derives from the node's (the `register_later_windows` arithmetic, `planned_support_seat_at` here as the oracle). B1
-calls the module from `register_script_costs._figuration_bars`, so it may import nothing from there. Every fixture
+calls the module from `register_script_costs_spans.figuration_bars`, so it may import nothing from there. Every fixture
 carries its runner door (`tests.runner_door_fixture`): at the trajectory seat, or stated outright where it plans a
 shifted root. Must-rejects (E007): a seat inside the clearance at w0, a later window with no clearing seat, a crossing,
 a pedal span's runner, a span with no door, runner roots that miss the bar, an empty composition, a hook returning a
@@ -87,7 +87,7 @@ def _hook(spec: FigurationSpec, scoring: Scoring, grid: HarmonicGrid) -> tuple[H
 # ---- the import edge and the runner roots ---------------------------------------------------------------------
 
 def check_the_module_imports_nothing_from_the_span_builder() -> None:
-    """Must-reject in effect: B1's caller is `register_script_costs._figuration_bars`, so an import from it here would
+    """Must-reject in effect: B1's caller is `register_script_costs_spans.figuration_bars`, so an import from it here would
     close a cycle the moment B1 lands. The hook needs only the node's seat, never the span's candidates."""
     tree = ast.parse(open(clearance_module.__file__, encoding="utf-8").read())
     imported = {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)} | {

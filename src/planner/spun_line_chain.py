@@ -7,7 +7,9 @@ the chain's last span first, each predecessor's close then reading its successor
 first span reads its own seeds (`span_seeds`); every later span is solved unseeded (S13.8's reset, general inside a
 chain). G then walks every span in time order with its real seeds, the solved note first (`bind_solved`).
 
-A leaping-bass span under a drawn bar is solved alone (no chain: its close is open).
+A leaping-bass span under a drawn bar is solved alone (no chain: its close is open). A chain's LAST span closing into a
+co-run turn reads the co-run's first note as its known successor (`spun_corun_known.corun_known`, A3b; BR overnight
+ruling, scope of the seam veto, 2026-10-02): the solved peer alone -- a held support reads none.
 """
 from __future__ import annotations
 
@@ -21,9 +23,8 @@ from common.domain import FigurationSpec, FormalPlan, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_ahead import CHAIN_LINKS, successor_kind
 from planner.line_kernel_predicates import apex
-from planner.spun_line_bass import bass_order
+from planner.spun_corun_known import corun_known
 from planner.spun_line_facts import ROW_WEAK, row_of
-from planner.spun_line_peer import solved_order
 from planner.spun_line_problem import Known, Solved, solve
 from planner.spun_line_span import SpanLine, Sounded
 from realizer.seam_carry import SeamCarry, empty_carry
@@ -53,6 +54,8 @@ def solve_chain(*, ordered: Sequence[FigurationSpec], k: int, plan: FormalPlan, 
         known: Known | None = None
         if after is not None:
             known = Known(kind=successor_kind(spec=spec, nxt=nxt, **ctx), first=after.first)
+        if after is None:
+            known = corun_known(spec=spec, nxt=nxt, plan=plan, scoring=scoring, metre=metre)
         after = solve(spec=spec, nxt=nxt, seeds=seeds if ci == k else empty_carry(voice_count=plan.voice_count),
                       known=known, seeded=ci == k, planned_next=planned.get(spec.start_bar), **ctx)
         out[spec.start_bar] = after
@@ -66,11 +69,12 @@ def solve_alone(*, spec: FigurationSpec, plan: FormalPlan, scoring: Scoring, met
                  walk=walk, known=None, seeded=True, planned_next=None)
 
 
-def bind_solved(*, walk: BreathAdapter, spec: FigurationSpec, solved: Solved, plan: FormalPlan) -> BreathAdapter:
-    """*walk* with its order the solved note first: the peer's (`solved_order`) or the drawn bass's (`bass_order`)."""
-    if spec.figure_family == FIGURE_FAMILY_DIALOGUE:
-        return replace(walk, order=partial(solved_order, picks=solved.picks, frame=plan.register_frame))
-    return replace(walk, order=partial(bass_order, picks=solved.picks))
+def bind_solved(*, walk: BreathAdapter, solved: Solved) -> BreathAdapter:
+    """*walk* with its order the solved note first, by its line profile's binder: the peer's `solved_order`, the drawn
+    bass's `bass_order`, the co-run's `corun_order` (`planner.spun_line_profile`)."""
+    profile = walk.profile
+    assert profile is not None, f"the {walk.family} walk carries no line profile, so no solve bound it (L030)"
+    return replace(walk, order=partial(profile.binder, picks=solved.picks))
 
 
 def _apexes(line: SpanLine) -> frozenset[Fraction]:

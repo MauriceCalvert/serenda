@@ -55,7 +55,9 @@ def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow, met
             "" if window.breath is None else _breath_marks(window.breath, window))]
     line = window.line
     assert line is not None, f"v{part} window {key}: a principal window carries its line plan (PlannedWindow)"
-    return _carry_mark(key=key, part=part, window=window) + [
+    corun: list[str] = [] if line.statement is None else [
+        f"corun b{key[0]} w{key[1]} v{part} {line.corun} seat {midi(line.statement.seat_midi)}"]
+    return corun + _carry_mark(key=key, part=part, window=window) + [
         f"line {at(onset=d.onset, metre=metre)} v{part} G {midi(d.reference_midi)} -> L {midi(d.planned_midi)} "
             f"cures {_DOT.join(_member(m, metre=metre) for m in d.cures) or 'nothing'}" for d in line.departures] + [
         f"line {_member(r.member, metre=metre)} uncured: {r.blocked_by}" for r in line.residuals]

@@ -15,6 +15,8 @@ import pytest
 
 from checker.piece_checker_beat_octaves import is_metric_parallel_pair
 from checker.piece_checker_parallels import is_parallel_perfect_pair
+from planner.spun_line_bass import BASS_PROFILE as _BASS
+from planner.spun_line_peer import peer_profile
 from planner.spun_line_facts import LEVEL_BEAT, LEVEL_SKELETON, LEVEL_SUBDIVISION, ROW_STRONG, ROW_WEAK, SpanFacts
 from planner.spun_line_facts import _refs
 from planner.spun_line_memo import class_member
@@ -23,6 +25,9 @@ from planner.spun_line_skeleton import solve_span
 from planner.spun_line_solve_types import Close, Problem, SeamCheck
 from planner.spun_line_rock import ROCK_START, drawn_rocks, rock_step
 from planner.spun_line_tiers import W, move_cost, resolve, sign
+
+# The solved peer's profile (its frame is read only by its pin and binder, which these tests never call).
+_PEER = peer_profile(frame=None)
 
 _CHORD = frozenset({0, 4, 7})
 
@@ -50,14 +55,14 @@ def _problem(*, n: int, cands: tuple[int, ...], far: dict[int, tuple] | None = N
     free = tuple({q: (q % 3) * W["seat"] + int(q % 12 not in _CHORD) * W["sits"] for q in cs[i]} for i in range(n))
     return Problem(facts=facts, cands=cs, midis=tuple({q: q for q in c} for c in cs), free=free,
                    lead=tuple({q: (0, 0, 0) for q in c} for c in cs), first_ok=frozenset(cands),
-                   hard_class=(False,) * n, close=close or Close(term=None, freed=False, seam=None), bass=bass,
-                   part=1, bar=1, rock=ROCK_START if bass else ())
+                   hard_class=(False,) * n, close=close or Close(term=None, freed=False, seam=None),
+                   profile=_BASS if bass else _PEER, part=1, bar=1, rock=ROCK_START if bass else ())
 
 
 def _rocking(problem: Problem, path: tuple[int, ...]) -> int:
     """The path's `seesaw` total read off the whole history: a note returning to the pitch class two back where the
     note before returned too, or the note two back did -- unless the drawn contour rocks there itself."""
-    if not problem.bass:
+    if not problem.profile.rocks:
         return 0
     pcs = [q % 12 for q in path]
     ret = [i >= 2 and pcs[i] == pcs[i - 2] and pcs[i] != pcs[i - 1] for i in range(len(pcs))]
@@ -85,7 +90,7 @@ def _brute(problem: Problem) -> int | None:
                 class_member(a1=path[j], b1=r1, a2=q, b2=r2, on_beat=bt) for j, r1, r2, bt in facts.far[i])
             flag2, fill = fill_flag(problem, i, q, q - pp)
             nd = sign(q - pp)
-            total += (move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=pp, midi=q, bass=problem.bass)
+            total += (move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=pp, midi=q, profile=problem.profile)
                       + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=q - pp)
                       + int(direction != 0 and nd != 0 and nd != direction) * W["persist"])
             flag, direction = flag2, nd

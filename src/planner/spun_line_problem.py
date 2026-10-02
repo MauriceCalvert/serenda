@@ -22,11 +22,11 @@ from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, rock_seed,
                                      span_onsets, successor_kind, successor_window)
-from planner.spun_line_bass import bass_pinned
 from planner.spun_line_facts import ROW_PINNED, SpanFacts, span_facts
 from planner.spun_line_memo import seam_grid
-from planner.spun_line_peer import pinned_pick
 from planner.spun_line_moves import entry_charge
+from planner.spun_line_peer import pinned_pick
+from planner.spun_line_profile import LineProfile
 from planner.spun_line_runner import RunnerLine, runner_lines
 from planner.spun_line_skeleton import solve_span
 from planner.spun_line_solve_types import Close, Problem, SeamCheck
@@ -35,7 +35,6 @@ from planner.spun_line_gates import breath_refused
 from planner.spun_line_tiers import free_cost, midis_of
 from realizer.seam_carry import SeamCarry
 from realizer.spun_breath_veto import breath_vetoed
-from realizer.spun_leapbass import drawn_move
 from realizer.spun_request import SpunOnset, SpunWindow
 from realizer.spun_vertical import clears_the_figure, parallel_veto, veto_lines
 from register.span_frame import texture_of
@@ -52,9 +51,11 @@ class Known:
 
 @dataclass(frozen=True)
 class Solved:
-    """One span's solved second voice: its notes by onset, and its first note (MIDI) a predecessor's close reads."""
+    """One span's solved second voice: its notes by onset, its first note (MIDI) a predecessor's close reads, and the
+    solve's encoded cost (a co-run turn sums its spans' to choose its derivation, A3b.2)."""
     picks: Mapping[Fraction, int]
     first: int
+    cost: int
 
 
 def _freed(window: SpunWindow) -> bool:
@@ -118,19 +119,23 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
     ctx: dict[str, Any] = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded, "walk": walk}
     ahead = ahead_windows(spec=spec, tails=(seeds.tail(voice=texture.runner), seeds.tail(voice=texture.principal)), **ctx)
     onsets: tuple[SpunOnset, ...] = span_onsets(ahead=ahead, walk=walk)
-    bass: bool = spec.figure_family == FIGURE_FAMILY_LEAPBASS
+    profile: LineProfile | None = walk.profile
+    assert profile is not None, (
+        f"{spec.figure_family} span at bar {spec.start_bar}: a SOLVED family's adapter carries its line profile "
+        f"(planner.spun_line_profile); the peer, the drawn bass and the co-run set one")
     runs = runner_lines(spec=spec, sounded=sounded, runner=texture.runner, grid=plan.harmonic_grid)
     facts: SpanFacts = span_facts(onsets=onsets, run=runs[0], hear=runs[1], metre=metre,
-                                  drawn=[drawn_move(n) if bass else None for n in onsets])
+                                  drawn=[profile.drawn(n) for n in onsets])
+    struck = _struck(onsets=onsets, run=runs[0])
     cands = tuple(tuple(walk.candidates(onset=n)) for n in onsets)
     midis = midis_of(onsets=onsets, cands=cands)
     entry: int | None = lead_in(sounded=sounded, part=texture.principal, bar=spec.start_bar)
-    pins = [(bass_pinned(n) if bass else pinned_pick(n, frame=plan.register_frame)) if row == ROW_PINNED else None
-            for n, row in zip(onsets, facts.rows)]
+    pins = [profile.pinned(n) if row == ROW_PINNED else None for n, row in zip(onsets, facts.rows)]
     problem = Problem(
         facts=facts, cands=cands, midis=tuple(midis),
-        free=tuple({q: free_cost(facts=facts, i=i, pos=q, midi=midis[i][q], pin=pins[i], walk=walk, bass=bass)
-                    + (entry_charge(lead_in=entry, midi=midis[i][q], bass=bass) if i == 0 else 0)
+        free=tuple({q: free_cost(facts=facts, i=i, pos=q, midi=midis[i][q], pin=pins[i], walk=walk, profile=profile,
+                                 struck=struck[i])
+                    + (entry_charge(lead_in=entry, midi=midis[i][q], profile=profile) if i == 0 else 0)
                     for q in cands[i]} for i in range(len(onsets))),
         lead=tuple({q: _lead(onset=n, pos=q, midi=midis[i][q], pin=pins[i]) for q in cands[i]}
                    for i, n in enumerate(onsets)),
@@ -138,14 +143,23 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
         hard_class=tuple(_carried(walk=walk, onset=n) for n in onsets),
         close=_close(spec=spec, nxt=nxt, ctx=ctx, onsets=onsets, runs=runs, known=known, last=ahead[-1][0],
                      planned_next=planned_next),
-        bass=bass, part=texture.principal, bar=spec.start_bar,
-        rock=rock_seed(sounded=sounded, part=texture.principal, bar=spec.start_bar) if bass else ())
+        profile=profile, part=texture.principal, bar=spec.start_bar,
+        rock=rock_seed(sounded=sounded, part=texture.principal, bar=spec.start_bar) if profile.rocks else ())
 
     def refused(i: int, pp: int, q: int) -> bool:
         return breath_refused(walk=walk, prev=onsets[i - 1], onset=onsets[i], prev_midi=midis[i - 1][pp],
                               prev_pos=pp, pos=q)
-    path, _cost = solve_span(problem, refused)
-    return Solved(picks={n.onset: p for n, p in zip(onsets, path)}, first=midis[0][path[0]])
+    path, cost = solve_span(problem, refused)
+    return Solved(picks={n.onset: p for n, p in zip(onsets, path)}, first=midis[0][path[0]], cost=cost)
+
+
+def _struck(*, onsets: tuple[SpunOnset, ...], run: RunnerLine) -> list[tuple[int, bool] | None]:
+    """Each onset's runner note ATTACKED at the same instant (as written, the pitches every candidate is read in) and
+    whether the runner TREATS it -- approached and left by step, its own passing or neighbour note (A3b.3; Bach's
+    co-runs, design revision 5 S0 item 3) -- else None: the co-run's `attack` and `diss` read it
+    (`spun_line_tiers.free_cost`)."""
+    attacked: frozenset[Fraction] = frozenset(run.offs)
+    return [(run.at(n.onset), run.treated(n.onset)) if n.onset in attacked else None for n in onsets]
 
 
 def _lead(*, onset: SpunOnset, pos: int, midi: int, pin: int | None) -> tuple[int, int, int]:

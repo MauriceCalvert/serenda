@@ -8,7 +8,11 @@ from __future__ import annotations
 
 from common.figure_currency import cell_currency
 from composition_model.device_schedule_shape import cell_shape
-from planner.break_plan import PlannedEvent, dropped_clause, swell_block
+from common.constants_figuration import FIGURE_FAMILY_CORUN
+from common.domain_break_plan import SWELL_WHY_MEMBER, SWELL_WHY_REALISED
+from planner.break_plan import PlannedEvent, dropped_clause
+from planner.swell_corun import swell_clause
+from planner.swell_corun_grammar import load_swell_corun, swell_corun_path
 from planner.half_bar_clock import HALF_BAR
 from register.chord_window import bar_windows
 from tracer_tree import TraceNode
@@ -43,24 +47,30 @@ def break_node(i) -> TraceNode:
     """The drawn BREAK PLAN: the source piece and each KEPT event's crest bar and run (its
     realisation shows on the per-bar leaves -- a bass-led run -- and the peer), then every DROPPED
     event with its drawn crest and why (`dropped_clause`: a kind not built, or a migration the
-    piece's contract forbids). A swell states that it makes no density event: it never diminishes,
-    and its realisation is not built (A3 REVISED)."""
+    piece's contract forbids). A swell states its co-run outcome (A3b, `swell_corun.swell_clause`): the co-run's
+    turn, part, pace and direction, or why it is unrealised."""
     p = i.break_plan
-    events: str = "  ".join(f"{e.kind}@b{e.bar} x{e.run}{_unrealised(i, e)}" for e in p.events)
+    events: str = "  ".join(_swell(i, e) if e.kind == "swell" else f"{e.kind}@b{e.bar} x{e.run}{_unrealised(i, e)}"
+                            for e in p.events)
     dropped: str = dropped_clause(plan=p, contract=i.brief.contract)
     return TraceNode(label=(f"BREAK    from {p.member}: {events or 'flat'}{dropped}" if p.member
                             else "BREAK    none (no break grammar for this schedule_type)"))
 
 
+def _swell(i, e: PlannedEvent) -> str:
+    """The kept swell by its outcome (D003): realised, its co-run's part, pace and direction off the co-run spans'
+    texture; unrealised, why. The member's co-run row is read only where the outcome names it."""
+    p = i.break_plan
+    corun = next((f.texture for f in i.figurations if f.figure_family == FIGURE_FAMILY_CORUN), None)
+    member = (load_swell_corun(swell_corun_path(schedule_type=i.brief.schedule_type)).member(p.member)
+              if p.swell.why in (SWELL_WHY_MEMBER, SWELL_WHY_REALISED) else None)
+    return swell_clause(swell=e, outcome=p.swell, member=member, voice=None if corun is None else corun.principal,
+                        material=None if corun is None else corun.corun)
+
+
 def _unrealised(i, e: PlannedEvent) -> str:
-    """Why a drawn event left no mark (D003): a swell with no climax-eligible block after the
-    ground (a short piece: every tail block ends past the closing bound) -- and every other swell,
-    which places its panel but makes no density event (A3 REVISED) -- or a migration whose bar lies
-    in no swap ground. Re-derived from the same blocks the plan was placed on."""
-    if e.kind == "swell" and swell_block(blocks=list(i.blocks), crest_bar=e.bar, total_bars=i.total_bars) is None:
-        return " (unrealised: no eligible block)"
-    if e.kind == "swell":
-        return " (no density event: the diminution is retired, its second running voice not built)"
+    """Why a drawn event left no mark (D003): a migration whose bar lies in no swap ground. Re-derived from the
+    same blocks the plan was placed on. (A swell states its outcome, `_swell`.)"""
     if e.kind == "migration" and not any(
             s <= e.bar < s + b and i.recipes.device(d).swap_period_bars is not None for s, b, d in i.blocks):
         return " (unrealised: no swap ground)"

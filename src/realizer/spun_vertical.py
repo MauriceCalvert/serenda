@@ -100,7 +100,7 @@ def figure_clear_midi(*, fig_notes: Sequence[RawNote], fig_is_upper: bool) -> in
     A chord window the figure never attacks has no extreme, and is refused: the planner prevents it,
     holding every cell a bar plays to attack each chord window's start (`theory.cell_attack`) -- the
     drawn head (`spun_seat.cell_seats_spans`), a panel's transform (`device_schedule_seat._rederive_cell`)
-    and a relief breath (`relief_schedule._relieved_bar_statable`)."""
+    and a relief breath (`relief_schedule.relieved_bar_statable`)."""
     pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
     assert pitches, (
         "a chord window reached a second voice with NO figure note in it: the figure holds a note "

@@ -177,6 +177,19 @@ def check_authored_whole_bar_functions_and_pedal_bars_hold() -> None:
         protos=protos, owner=_owner(2, family="pedal"), metre=(4, 4), clock=_clock())) == 2
 
 
+def check_a_walked_bar_holds_and_throws_its_ticket() -> None:
+    # IV -> V -> vi -> iii: no bar falls a fifth, so bars 1-3 split (bar 4 is the last). Walking bar 2 holds it
+    # on one chord and leaves bar 1 untouched; its ticket is still thrown (the module docstring), so bar 3 draws
+    # off the same point of the stream.
+    protos = [_proto(1, 4), _proto(2, 5), _proto(3, 6), _proto(4, 3)]
+    plain = apply_half_bar_clock(protos=protos, owner=_owner(4), metre=(4, 4), clock=_clock())
+    walked = apply_half_bar_clock(protos=protos, owner=_owner(4), metre=(4, 4), clock=_clock(),
+                                  walked=frozenset({2}))
+    assert len(plain) == 7 and len(walked) == 6, "bar 2 splits unwalked and holds walked"
+    assert [p for p in walked if p.start < 1] == [p for p in plain if p.start < 1], "bar 1 is untouched"
+    assert [(p.start, p.end) for p in walked if 1 <= p.start < 2] == [(1, 2)], "the walked bar holds one chord"
+
+
 def check_a_triple_metre_grid_is_refused() -> None:
     protos = [_proto(1, 2), _proto(2, 3)]
     with pytest.raises(AssertionError, match="no half beat"):

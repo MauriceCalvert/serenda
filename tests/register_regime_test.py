@@ -54,7 +54,7 @@ def _plan(*, figurations: list, frame: RegisterFrame) -> SimpleNamespace:
 
 
 def _run(tracer) -> object:
-    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture",
+    brief = SimpleNamespace(canon=None, register_slice=_a_register_slice(), seed=1000, genre="fixture", metre=(4, 4),
                             draws_register_frame=True)
     scoring = a_keyboard_scoring()      # the ledger's order rows are the formation's (keyboard_2's one pair)
     frame = draw_frame(scoring=scoring, slice_name=brief.register_slice, total_bars=8, seed=brief.seed)
@@ -97,7 +97,7 @@ def check_a_violating_dark_plan_names_what_it_could_not_prove() -> None:
                           shape={0: "early_corridor", 1: "early_corridor"},
                           opening={0: 0, 1: 0}, apex=ApexSpan(1, 8, {0: 30, 1: 30}),
                           gather=GatherSpec(3, {0: 70, 1: 47}), home_shift=None)
-    from planner.register_script_costs import build_dp_spans
+    from planner.register_script_costs_spans import build_dp_spans
     from planner.register_script_solve import assemble_script, solve_placements
     spans = build_dp_spans(frame=frame, figurations=[],
                            entries=[a_entry_spec(octaves={0: [4], 1: [3]})], episodes=[],

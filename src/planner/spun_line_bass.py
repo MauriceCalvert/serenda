@@ -25,8 +25,9 @@ from common.domain import HarmonicGrid
 from planner.spun_line_facts import ROW_WEAK, row_of
 from planner.spun_line_families import Prefix, SpunAdapter, _held_prefix
 from planner.spun_line_peer import LineState, local_key, skeleton_prefix
+from planner.spun_line_profile import TURN_EVERY, LineProfile
 from planner.spun_line_tiers import BASS_MAX_STEP
-from realizer.spun_leapbass import drawn_onset, drawn_onsets, leap_ordered
+from realizer.spun_leapbass import drawn_move, drawn_onset, drawn_onsets, leap_ordered
 from realizer.spun_peer_rank import peer_candidates
 from realizer.spun_request import SpunOnset
 from realizer.spun_support import HeldState, held_advance, held_start, support_candidates
@@ -68,7 +69,13 @@ def bass_adapter(*, grid: HarmonicGrid) -> SpunAdapter:
     """The drawn bass's adapter before its span is solved: its order is bound per span."""
     return SpunAdapter(onsets_of=drawn_onsets, onset_at=drawn_onset, cands=bass_candidates, order=_unsolved,
                        begin=held_start, step=held_advance, prefix=bass_prefix, neutral=HeldState(prev_pos=None),
-                       seeded=True, grid=grid)
+                       seeded=True, grid=grid, profile=BASS_PROFILE)
+
+
+# The drawn bass's line profile: M1w's bass branch, restated (`planner.spun_line_profile`).
+BASS_PROFILE: LineProfile = LineProfile(
+    name="drawn_bass", pinned=bass_pinned, drawn=drawn_move, binder=bass_order, max_step=BASS_MAX_STEP, compound=False,
+    octave_carry=False, turn=TURN_EVERY, tritone_change=False, tritone_every=False, tritone_seam=False, floor=True, lane=False, attack=False, rocks=True, chordal_free=False)
 
 
 def _unsolved(onset: SpunOnset, state: HeldState) -> list[int]:

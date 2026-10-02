@@ -98,6 +98,9 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   candidate filters per role, an empty filter an L030 refusal; the leading tone's admission) and
   `spun_breath_veto.py` (G's breath veto, the checker's own metric-class predicate read). The adapters read it
   through `planner.phrase_breath_line`; the suspension (`spun_suspension_breath.py`: no lean at a breath onset) and
+  the co-runner (A3b: `spun_corun.py`, its derivation's literal build, whose rhythm and contour the solve reads --
+  since A3b.2 the co-run is a solved adapter, its breath rows BR's like every adapter's; `spun_seat_member.py`, the
+  fixed families' one member selection at a hold or landing),
   the shadow (`spun_parallel_breath.py`: a hold's or landing's member at its own seat, never its locked sixth; no
   carry) read it inside their own window steps.
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from common.constants_figuration import FIGURE_FAMILY_CORUN
 from common.constants import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
@@ -40,6 +41,7 @@ _LABELS: dict[str, str] = {
     FIGURE_FAMILY_PARALLEL: "SpunParallel",
     FIGURE_FAMILY_SUSPENSION: "SpunSuspension",
     FIGURE_FAMILY_LEAPBASS: "SpunLeapbass",
+    FIGURE_FAMILY_CORUN: "SpunCoRun",
 }
 assert set(_LABELS) == SPUN_FIGURE_FAMILIES, (
     f"the spun labels name {sorted(_LABELS)} but the VM claims {sorted(SPUN_FIGURE_FAMILIES)}: label every family, "

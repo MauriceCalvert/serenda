@@ -20,6 +20,11 @@ THE RULES, stated before the first run:
   else the part with more attacks runs -- `C` the second, `F` the figure (a tie to the figure).
 - TRAVEL is a stream's mean MIDI in the window's last bar minus its first. RELATION is `with` where the figure's
   travel is at least `HOLD_SEMITONES` in magnitude and of the second's sign, else `against`; SIGN is the second's.
+- SECOND SHAPE (A3b.3, design revision 5 S1 item 1; co_run only): `second_steps` is the second's share of moves of
+  one or two semitones between its consecutive window attacks (top notes); `line` where it is at least
+  `LINE_STEP_SHARE`, else `outline` (the second arpeggiates the bar's chord). Measured before the cut was set:
+  821 .76, 863 .53, 868 .75 against 860 .20 on these windows and streams (the hand-read windows give .93, .61, .75,
+  .20: `output/nvoice_parts/a3b/scratch/bach_corun_relation.out`).
 """
 from __future__ import annotations
 
@@ -35,7 +40,9 @@ REPO = Path(__file__).resolve().parents[1]
 GRAMMAR = REPO / "data" / "mined" / "motion_preludes" / "break_grammar.yaml"
 OUT = REPO / "data" / "mined" / "motion_preludes" / "swell_corun.yaml"
 ORNAMENT_SHARE, B_SHARE, HOLD_SEMITONES, CORUN_MIN_BARS, BEFORE_BARS = Fraction(1, 4), 0.75, 2.0, 2, 4
-GRID_LCM = 48      # a 16th (1/16) and a triplet 16th (1/24) both divide 1/48
+# GRID_LCM: a 16th (1/16) and a triplet 16th (1/24) both divide 1/48. LINE_STEP_SHARE: the second shape's cut (module
+# docstring; authored, mid-gap between Bach's .20 and .53). STEP_SEMITONES: a step's largest size.
+GRID_LCM, LINE_STEP_SHARE, STEP_SEMITONES = 48, 0.35, 2
 Bars = dict[int, dict[int, list[tuple[Fraction, int]]]]     # bar -> stream -> [(offset in the bar, midi)]
 
 
@@ -109,6 +116,13 @@ def bar_class(bars: Bars, bar: int, figure: int, second: int) -> tuple[str, floa
     return ("B" if share >= B_SHARE else "C" if len(s) > len(f) else "F"), round(share, 2)
 
 
+def second_steps(bars: Bars, window: range, second: int) -> float:
+    """The second's step share over the window's consecutive attacks (module docstring, SECOND SHAPE)."""
+    tops = [m for bar in window for _o, m in attacks(bars[bar][second])]
+    assert len(tops) > 1, f"the second stream {second} attacks fewer than twice in bars {window[0]}-{window[-1]}"
+    return round(sum(1 <= abs(b - a) <= STEP_SEMITONES for a, b in zip(tops, tops[1:])) / (len(tops) - 1), 2)
+
+
 def member(conn: sqlite3.Connection, catalog: str, first: int, last: int) -> dict[str, object]:
     mov, bar_len, bars = read_bars(conn, catalog)
     window = range(first, last + 1)
@@ -125,6 +139,8 @@ def member(conn: sqlite3.Connection, catalog: str, first: int, last: int) -> dic
     row.update(bar_classes="".join(c for c, _s in classes), shared_union=[s for _c, s in classes],
                relation="against" if holds or (travel[figure] > 0) != (travel[second] > 0) else "with",
                sign=1 if travel[second] > 0 else -1, second_travel=travel[second], figure_travel=travel[figure])
+    row.update(second_steps=(steps := second_steps(bars, window, second)),
+               second_shape="line" if steps >= LINE_STEP_SHARE else "outline")
     return row
 
 

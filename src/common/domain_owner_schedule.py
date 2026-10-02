@@ -14,7 +14,7 @@ span names its owner as `FigurationSpec.lead_part` (K3), the same part.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from common.constants_texture import HANDOFF_MARKS, OWNER_CAUSES
+from common.constants_texture import CO_RUN_CAUSES, HANDOFF_MARKS, OWNER_CAUSES
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class OwnerTurn:
     bars: int
     owner: int      # the PART carrying the running figure (formation part index)
     cause: str      # why (OWNER_CAUSES)
-    co_owner: int | None = None             # the second running part of a co-run turn (S4.6); none before A3b
+    co_owner: int | None = None             # the second running part of a co-run turn (S4.6, A3b): the co-runner
     mark: frozenset[str] = frozenset()      # the marks of the hand-off INTO this turn (S4.3)
 
 
@@ -48,6 +48,8 @@ class OwnerSchedule:
                 f"owner turn {t} names a cause outside {sorted(OWNER_CAUSES)} (constants_texture)")
             assert t.co_owner != t.owner and t.mark <= HANDOFF_MARKS, (
                 f"owner turn {t}: a co-owner is a second part, and a mark is one of {sorted(HANDOFF_MARKS)}")
+            assert (t.co_owner is not None) == (t.cause in CO_RUN_CAUSES), (
+                f"owner turn {t}: a turn has a co-owner exactly under a co-run cause {sorted(CO_RUN_CAUSES)}")
         for a, b in zip(self.turns, self.turns[1:]):
             assert a.start + a.bars == b.start, (
                 f"owner turns {a} and {b} leave a gap or overlap: the turns must tile the body "
@@ -85,18 +87,20 @@ class OwnerSchedule:
         return self.owners(start=self.first_bar, bars=self.end_bar - self.first_bar)
 
 
-def of_bars(*, first_bar: int, owners: Sequence[int], causes: Sequence[str]) -> OwnerSchedule:
-    """The schedule of per-bar owner *owners* (parts) and *causes* from *first_bar*, compressed to maximal
-    turns."""
-    assert owners and len(owners) == len(causes), (
-        f"an owner schedule needs one owner and one cause per bar, got {len(owners)} owners and "
-        f"{len(causes)} causes")
+def of_bars(*, first_bar: int, owners: Sequence[int], causes: Sequence[str],
+            co_owners: Sequence[int | None] | None = None) -> OwnerSchedule:
+    """The schedule of per-bar owner *owners* (parts), *causes* and *co_owners* (None: no bar has one) from
+    *first_bar*, compressed to maximal turns by (owner, cause, co-owner)."""
+    co: Sequence[int | None] = co_owners if co_owners is not None else [None] * len(owners)
+    assert owners and len(owners) == len(causes) == len(co), (
+        f"an owner schedule needs one owner, one cause and one co-owner per bar, got {len(owners)} owners, "
+        f"{len(causes)} causes and {len(co)} co-owners")
     turns: list[OwnerTurn] = []
-    for i, (owner, cause) in enumerate(zip(owners, causes)):
-        if turns and (turns[-1].owner, turns[-1].cause) == (owner, cause):
+    for i, (owner, cause, partner) in enumerate(zip(owners, causes, co)):
+        if turns and (turns[-1].owner, turns[-1].cause, turns[-1].co_owner) == (owner, cause, partner):
             last = turns[-1]
-            turns[-1] = OwnerTurn(start=last.start, bars=last.bars + 1, owner=owner, cause=cause)
+            turns[-1] = OwnerTurn(start=last.start, bars=last.bars + 1, owner=owner, cause=cause, co_owner=partner)
             continue
-        turns.append(OwnerTurn(start=first_bar + i, bars=1, owner=owner, cause=cause))
+        turns.append(OwnerTurn(start=first_bar + i, bars=1, owner=owner, cause=cause, co_owner=partner))
     return OwnerSchedule(turns=tuple(turns))
 

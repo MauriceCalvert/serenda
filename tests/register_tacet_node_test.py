@@ -1,4 +1,4 @@
-"""The TACET node (`register_script_costs.tacet_nodes`; prelude_voices.md S10 S1.4): one voiceless DPSpan per bar of
+"""The TACET node (`register_script_costs_spans.tacet_nodes`; prelude_voices.md S10 S1.4): one voiceless DPSpan per bar of
 a span whose walk voice is tacet -- one empty state at cost 0, sharing no voice with a neighbour, so no seam edge
 crosses it (register_script_solve's tacet promise), and the assembly leaves its bars None. Built by the walk span
 builder since S1.4 B3 (`register_tacet_span_test`); the S1.4 dark reporter read it first.
@@ -7,7 +7,8 @@ The node's SHAPE and its ASSEMBLY are held here. The solve across it is held to 
 owns (its `_instances` carry a tacet node mid-chain and at the tail), never to a second oracle written here (A007).
 """
 from common.testing.dto_builders import a_figuration_spec, a_scoring
-from planner.register_script_costs import DPSpan, tacet_nodes
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import tacet_nodes
 from planner.register_script_solve import _states, assemble_script, solve_placements
 
 

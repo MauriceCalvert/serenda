@@ -14,6 +14,7 @@ from common.artefact_gates import assert_population_floor
 from common.constants_texture import (
     DEVICE_TABLE_REFERENCES,
     FIGURE_CARRIES,
+    CO_RUN_CAUSES,
     FIGURE_ENTRIES,
     HOLDER_REFERENCES,
     LAW_POPULATION_REFERENCE,
@@ -102,6 +103,7 @@ class TexturePreset:
     seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
     handoffs: HandoffPolicy  # the hand-off marks the plan may stamp, and their policy
+    co_run_causes: frozenset[str] = frozenset()  # the owner causes whose turn runs two parts at once (A3b)
 
     def __post_init__(self) -> None:
         assert self.name and self.provenance and self.seat_targets, (
@@ -124,3 +126,6 @@ class TexturePreset:
             f"texture preset {self.name!r}: figure_entry {self.figure_entry!r} is not one of {sorted(FIGURE_ENTRIES)}")
         assert self.figure_carry in FIGURE_CARRIES, (
             f"texture preset {self.name!r}: figure_carry {self.figure_carry!r} is not one of {sorted(FIGURE_CARRIES)}")
+        assert self.co_run_causes <= CO_RUN_CAUSES, (
+            f"texture preset {self.name!r}: co_run_causes {sorted(self.co_run_causes)} name a cause outside the co-run "
+            f"causes {sorted(CO_RUN_CAUSES)} (constants_texture)")

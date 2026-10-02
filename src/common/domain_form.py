@@ -6,6 +6,7 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from common.domain_break_plan import BreakPlan
 from common.domain_breath_plan import BreathPlan
 from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
@@ -101,6 +102,9 @@ class FormalPlan:
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.
     breath_plan:        BreathPlan | None = None
+    # The BREAK PLAN (A3b), carried from `PlanSpans.break_plan`: the device schedule's trace tree reads it -- the
+    # swell's co-run outcome included -- rather than re-drawing it. None for every Form that draws none.
+    break_plan:         BreakPlan | None = None
     # The EPISODES realised at plan time (M3a, output/nvoice_parts/m3/design.md S3.5), one door per episode in time
     # order, written by `planner.episode_lines` on the imitative block path and emitted by the compose's renderer.
     # Empty for every plan with no episode and for a woven plan, whose weave lays its episodes itself.

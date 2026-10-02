@@ -1129,6 +1129,16 @@ S0 build detail (`quality_draw`'s per-movement profiles are a live second preced
 
 ---
 
+## 8.9 · The co-run turn (A3b, 2026-10-02)
+
+A co-run turn's walk voice is the CO-RUNNER, whose octave is this plan's (L025). Its per-bar nodes keep the
+default seat set but claim WINDOWS of its head's reach (A3b.3: the co-run states its member's shape in the head's
+rhythm, solved inside that reach); the turn's seat path is chosen whole (`planner.register_corun`: a directed home,
+one diatonic step a bar the event's way; turn prices -- the net sign wrong above all, a second reversal, a repeated
+seat) and pinned on the nodes (`planner.register_corun_turns`), so the DP threads it and the ladder never trims it.
+The solved surface -- its entry and barlines -- is judged by fill 2's turn veto (A3b.3 retired the seam veto here: a
+solved line has no barline notes to judge in advance). A bar with no admissible seat: refused by name.
+
 ## 9 · Staging — additive, each stage gated
 
 Per the standing constraints: additive (nothing deleted before its replacement carries its

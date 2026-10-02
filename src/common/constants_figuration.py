@@ -125,10 +125,13 @@ FIGURE_FAMILY_SUSPENSION: str = "spun_suspension"   # held support that suspends
 FIGURE_FAMILY_PARALLEL: str = "spun_parallel"       # the parallel-6th shadow
 FIGURE_FAMILY_LEAPBASS: str = "spun_leapbass"       # a drawn Bach bass bar (design C); 850's leaping strike a beat in 6/8
 FIGURE_FAMILY_PEDAL: str = "pedal"                  # the gather: F.arpeggio over a per-bar holder
-# The families the spun engine renders (realize_spun_delegate) and a spin device may name.
+FIGURE_FAMILY_CORUN: str = "spun_corun"             # the co-runner: a second part running at a swell (A3b)
+# The families the spun engine renders (realize_spun_delegate). The co-run is stamped by the texture plan alone
+# (planner.texture_corun), never by a device: a spin device may name every other one (SPIN_DEVICE_FAMILIES).
 SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
     FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL,
-    FIGURE_FAMILY_LEAPBASS})
+    FIGURE_FAMILY_LEAPBASS, FIGURE_FAMILY_CORUN})
+SPIN_DEVICE_FAMILIES: frozenset[str] = SPUN_FIGURE_FAMILIES - {FIGURE_FAMILY_CORUN}
 
 # The arpeggio-family SHAPE machinery -- FIGURATION_CHORD_TONE_LADDER, the melody peak/trough
 # indices, the role wave, the `_FigureShape` record, FIGURATION_FIGURE_SHAPES + its variant count
@@ -360,7 +363,7 @@ ORNAMENT_HEADROOM_ST: int = 2
 # breathes with about half a running bar's notes (a 16th figure breathes in 8ths;
 # planner_authority_measurements.md S10). Cross-module by necessity, not preference: the
 # realizer APPLIES it (spun_elaboration.bar_rhythm_cell) and the planner must PREDICT it
-# (relief_schedule._relieved_bar_statable gates a drawn relief bar on the onsets the
+# (relief_schedule.relieved_bar_statable gates a drawn relief bar on the onsets the
 # augmented cell leaves for the slot's quality tones, S10.4), and neither may import the
 # other, so the one number lives here.
 FIGURE_RELIEF_AUGMENT: int = 2

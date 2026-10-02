@@ -30,7 +30,7 @@ from planner.spun_line_memo import Memo, advance, far_member
 from planner.spun_line_moves import close_cost, fill_flag, transition
 from planner.spun_line_solve_types import Layer, Problem, State
 from planner.spun_line_rock import drawn_rocks, rock_step
-from planner.spun_line_tiers import W, assert_encodable, octave_move, resolve, sign
+from planner.spun_line_tiers import W, assert_encodable, octave_move, resolve, reversal, sign
 
 
 def _first(problem: Problem, cands: Sequence[int], seam_at: frozenset[int]) -> Layer:
@@ -64,11 +64,11 @@ def _step(problem: Problem, i: int, layer: Layer, cands: Sequence[int], seam_at:
             move: int = q - pp
             nd: int = sign(move)
             carried, nd_state = octave_move(direction=direction, prev_midi=problem.midis[i - 1][pp],
-                                            midi=problem.midis[i][q], bass=problem.bass)
+                                            midi=problem.midis[i][q], carry=problem.profile.octave_carry)
             flag2, fill = fill_flag(problem, i, q, move)
             rocking, rock2 = rock_step(rock=rock, midi=problem.midis[i][q], model_saw=saw, model_pivot=pivot)
             total: int = (cost + step_cost + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=move)
-                          + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"] + carried
+                          + reversal(direction=direction, move=nd, steps=abs(move), profile=problem.profile) + carried
                           + rocking)
             nxt: State = (q, nd_state, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
                           advance(facts=facts, midi=problem.midis[i], memo=memo, i=i, pos=q), rock2)

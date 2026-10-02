@@ -114,7 +114,10 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   *owner*, a part index, never a rank -- and why (its *cause*: swap turn, migration, solo, develop,
   spin, pedal, phase). A **turn** is a maximal run of bars with one owner and one cause. A
   **hand-off** is an owner change; its **marks** (`entry`, `yield`, `echo`) are what the ear hears
-  change hands. A **co-owner** is the second part running in a co-run turn. The **rotation** is the
+  change hands. A **co-owner** is the second part running in a co-run turn; a **co-run** is such a turn (since A3b
+  the realised swell's, cause `swell`), and its **co-runner** the co-owner's line, the fixed spun family
+  `spun_corun`. A co-run bar is **B** (both parts run), **F** (the figure runs, the co-runner walks) or **C** (the
+  co-runner runs, the figure walks); "walk" is the engine's relief rhythm, every duration doubled. The **rotation** is the
   preset's ordered owner selectors a tenure law alternates (the preset's `figure_entry: rotation`
   is a different thing: the figure's per-bar opening on its rotation's member, `definitions.md`
   § *Figure Entry*); an **owner selector** (`first_in_order`,

@@ -24,6 +24,8 @@ members:
     sign: 1
     second_travel: 8.3
     figure_travel: 4.0
+    second_steps: 0.76
+    second_shape: line
   BWV 860:
     movement: 1124
     window:
@@ -43,6 +45,8 @@ members:
     sign: 1
     second_travel: 5.3
     figure_travel: 5.3
+    second_steps: 0.2
+    second_shape: outline
   BWV 863:
     movement: 1133
     window:
@@ -62,6 +66,8 @@ members:
     sign: 1
     second_travel: 2.3
     figure_travel: -1.8
+    second_steps: 0.53
+    second_shape: line
   BWV 865:
     movement: 1142
     window:
@@ -90,6 +96,8 @@ members:
     sign: -1
     second_travel: -5.3
     figure_travel: 1.0
+    second_steps: 0.75
+    second_shape: line
   BWV 899:
     movement: 851
     window:

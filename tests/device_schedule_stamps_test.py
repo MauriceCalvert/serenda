@@ -35,6 +35,7 @@ _LAST: str = "plan_spun_runners"
 _BREATHS: str = "plan_breaths"
 _TEXTURE: str = "plan_texture"
 _BASS: str = "stamp_leapbass_grammar"
+_CORUN: str = "stamp_corun"
 _REGISTER: str = "stamp_figure_register"
 _SPANS_INPUT: str = "figurations"
 _SEATS_INPUT: str = "seats"
@@ -184,8 +185,11 @@ def check_fill_1_is_last_and_its_spans_are_returned() -> None:
     assert _returned_call(inspect.getsource(device_schedule_stamps)) == _LAST
 
 
-def check_the_texture_reads_the_drawn_bass_stamps_spans() -> None:
-    assert _input_writer(inspect.getsource(device_schedule_stamps), _TEXTURE) == _BASS
+def check_the_texture_reads_the_corun_stamps_spans_and_it_the_drawn_bass_stamps() -> None:
+    """A3b: the co-run stamp re-stamps the swell panel's spans after the drawn bass's stamp (design C), and the
+    texture seats ITS spans."""
+    source = inspect.getsource(device_schedule_stamps)
+    assert _input_writer(source, _TEXTURE) == _CORUN and _writer(source, _CORUN, "spans")[0] == _BASS
 
 
 def check_fill_1_reads_the_texture_stamps_spans() -> None:

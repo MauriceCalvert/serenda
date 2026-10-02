@@ -409,7 +409,9 @@ texture_preset  ::= schema: "texture_preset"
                                                           # S5; parsed by planner.texture_preset_handoffs)
                     seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
                                                           # checked) with the preset (K4)
+                    [co_run_causes: [CO_RUN_CAUSE*]]      # OPTIONAL, distinct; absent = none (A3b)
                     provenance: STRING                    # non-empty
+CO_RUN_CAUSE    ::= "swell"                               # constants_texture.CO_RUN_CAUSES
 
 handoffs_block  ::= palette: [MARK+]                      # distinct
                     marks: marks_block

@@ -47,6 +47,7 @@ _N2_RUNNER_PRINCIPAL: dict[int, tuple[int, int]] = {_S: (0, 1), _B: (1, 0)}
 _REST: str = "rest"
 # The principal's material per span family (S4.6), written out by hand.
 _MATERIAL_OF_FAMILY: dict[str, str] = {
+    "spun_corun": "corun",
     "spun_dialogue": "peer", "spun_gesture": "held", "spun_suspension": "suspension",
     "spun_parallel": "shadow", "spun_leapbass": "leap", "pedal": "pedal_holder",
 }
@@ -330,6 +331,7 @@ def _expected_lines(plan: FormalPlan) -> list[str]:
         materials = (runs[0][2] if len(runs) == 1
                      else ", ".join(f"{m} b{a}" + (f"-{z}" if z > a else "") for a, z, m in runs))
         marks = f" mark {' '.join(sorted(t.mark))}" if t.mark else ""
+        marks += "" if t.co_owner is None else f" co v{t.co_owner}"   # a co-run turn names its co-owner (A3b)
         lines.append(f"turn b{t.start}-{t.start + t.bars - 1}  runner v{runner} ({t.cause}){marks} | "
                      f"v{principal} {materials} principal")
     return lines

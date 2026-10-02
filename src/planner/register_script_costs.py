@@ -12,35 +12,26 @@ cost `|seat-home|` + edge cost `|seat-prev_bar|` IS the state joint cost the ren
 zero-distance winner; the imitative chain yields per-span entry/episode DPSpans over a moderate
 default reach (tonic-anchored, unchanged -- the exact material reach is an S3/S4 concern).
 
-A bar whose walk voice is TACET (a D.solo span's non-runner, prelude_voices.md S10 S1.4) is one
-VOICELESS node (`tacet_nodes`): one empty state at cost 0, sharing no voice with either neighbour, so
-no seam edge crosses it and the assembly leaves its bars None. Stated at S1.4 R for the dark reporter;
-`_figuration_bars` builds it since S1.4 B3, reading the T seat off the span's planned texture.
+The figuration walk's per-bar nodes, the TACET node and the chain assembler (`build_dp_spans`) live in
+`planner.register_script_costs_spans` since A3b (M008, critique 2's n5); this module keeps the candidate core and
+the imitative span builders (`entry_span`, `episode_span`), which the assembler reads.
 """
 from collections.abc import Callable, Mapping
-from fractions import Fraction
 
 from dataclasses import dataclass, field
 
 from common.constants import CHROMATIC_RAISE_SEMITONES, DIATONIC_DEGREE_COUNT, ORNAMENT_HEADROOM_ST
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
-                           HarmonicGrid, Instrument, Scoring)
+                           Instrument, Scoring)
 from common.domain_register import RegisterFrame
 from planner.entry_line_seats import line_home_seat, line_seats, voice_compass
 from planner.entry_material_line import entry_line
 from planner.episode_band_seats import episode_bands
-from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from register.seat_window import fig_seat_window
-from register.skeleton import root_degree_in_frame, octave_seats
-from register.span_frame import texture_of
-from theory.grid_harmony import slot_at
+from register.skeleton import octave_seats
 
 _SEMITONES_PER_OCTAVE: int = 12
 _LATE_SINGLETON: str = "late_singleton"
-# The reach a FIGURATION span's walk voice claims. Both imitative span kinds read their own
-# bound now -- the entry its line's extent, the episode the band its renderers seat into -- so
-# this authored default no longer stands in for a line anywhere.
-_DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-figuration voice
 
 
 @dataclass(frozen=True)
@@ -112,7 +103,7 @@ def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tupl
 def walk_home_centre(*, spec: FigurationSpec) -> float:
     """The figuration WALK's home in sounding-centre space: its planned texture's PRINCIPAL seat target, the
     Form's target lifted by the principal lift when the walk is the upper line (`register.span_frame.seat_target`,
-    S3.3) -- the ear-tuned, known-clear register (operator ruling 2026-08-27, `_figuration_bars`). Stated once for
+    S3.3) -- the ear-tuned, known-clear register (operator ruling 2026-08-27, `register_script_costs_spans.figuration_bars`). Stated once for
     every reader of a walk span's home (the S1.3 reporter's render-set diagnostic too)."""
     assert spec.texture is not None, (
         f"the span at bar {spec.start_bar} carries no planned texture, so its walk has no seat target; every span "
@@ -131,71 +122,7 @@ def seat_windows(*, candidates: tuple[int, ...], reach: tuple[int, int],
     return {seat: (max(seat - down_st, inst.sounding_low), min(seat + up_st, ceiling)) for seat in candidates}
 
 
-def _figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring,
-                     grid: HarmonicGrid, bar_length: Fraction) -> list[DPSpan]:
-    """One DPSpan PER BAR for the WALK voice ONLY (S2 S13.7): the figure keeps its trajectory, so
-    only the walk/support voice is scripted. Placing ONLY the walk is load-bearing -- the DP's
-    continuity edge couples consecutive bars that share the walk's voice INDEX, so WITHIN a
-    carrier-tenure the walk is continuous (the owed-ears seam fix) and AT a carrier swap the walk
-    changes index, the edge DROPS, and the incoming walk seats at its own ear-tuned home (the
-    deliberate swap register event, clear of the migrated figure). Placing the unused figure thread
-    too would edge-couple its seat into the walk's and drag the bass-led walk off its home. Each
-    bar's candidates come from ITS OWN chord root (render seats a zero-distance winner); the walk is
-    anchored at its EAR-TUNED home -- `walk_target` + the bass-led lift, the known-clear register
-    (operator ruling 2026-08-27: the frame's per-voice home is the FIGURE home and sits the bass-led
-    walk too low to clear the figure). A seat whose window passes the frame's apex is INADMISSIBLE where it is
-    chosen (`_apex_hook`, S1.0 C29): the ladder's rung 1, which trimmed every bar's top seat when one bar
-    broke the apex, never has to. On a SPUN span a seat that does not clear its runner by the ruled gap, on every
-    chord window of the bar, is inadmissible too (A1, `planner.register_principal_clearance`, prelude_voices.md
-    S10 S1.3: seat clearance is plan-hard, where the render used to re-octave the seat after the fact); a pedal
-    span seats no runner against its walk and keeps the apex row alone.
-
-    The walk is the span's planned texture's PRINCIPAL (`planner.texture_plan`, L021), read with its runner
-    off the texture (`span_frame.texture_of`). A span whose principal the texture seats TACET (a D.solo's, S1.4 B3) is one voiceless
-    `tacet_nodes` node per bar -- no candidate, no apex hook, no A1 hook -- so the script leaves its walk None
-    there and `register_presence` holds it to the texture. The T decision is the texture's own one test of a solo
-    span (`SpanTexture.runner_alone`: the principal is T), never the owner cause's."""
-    texture = texture_of(spec=fg)
-    walk = texture.principal
-    if texture.runner_alone:
-        return tacet_nodes(fg=fg)
-    walk_home = walk_home_centre(spec=fg)
-    runners = (runner_roots(spec=fg, grid=grid, bar_length=bar_length)
-               if fg.spun_cell is not None else None)
-    out: list[DPSpan] = []
-    for bar in range(fg.start_bar, fg.start_bar + fg.bars):
-        slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
-        root_degree = root_degree_in_frame(slot=slot, frame_key=fg.from_key)
-        c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,
-                                   frame_key=fg.from_key, root_degree=root_degree, scoring=scoring)
-        apex = _apex_hook(frame=frame, voice=walk, bar=bar, window=w)
-        out.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: c},
-                          home_seat={walk: h}, window={walk: w},
-                          admissible=apex if runners is None else compose_admissible(apex, principal_runner_hook(
-                              spec=fg, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
-                              runners=runners))))
-    return out
-
-
-def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
-    """One VOICELESS node per bar of a span whose walk voice is tacet (prelude_voices.md S10 S1.4): one empty
-    state at cost 0 that shares no voice with a neighbour, so no seam edge crosses it (the solver's tacet
-    promise, register_script_solve's module docstring) and `assemble_script` leaves its bars None. A node, not
-    a gap: deleting the bars would join the spans either side of a solo that is not the chain's tail. Stated
-    once for `_figuration_bars` (since S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
-    return [DPSpan(bars=(bar,), voices=(), candidates={}, home_seat={}, window={})
-            for bar in range(fg.start_bar, fg.start_bar + fg.bars)]
-
-
-def _apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
-               window: Mapping[int, tuple[int, int]]) -> Callable[[Mapping[int, int]], tuple[str, ...]]:
-    """The walk span's `admissible`: the apex-supremacy row a seat fails, by the frame's own rule."""
-    return lambda seats: (
-        (f"apex_supremacy v{voice} bar {bar}",)
-        if frame.breaks_apex(voice=voice, bar=bar, hi=window[seats[voice]][1]) else ())
-
-
-def _episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scoring) -> DPSpan:
+def episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scoring) -> DPSpan:
     """One episode's DPSpan, its window the width of the band its renderers seat into.
 
     The authored `_DEFAULT_REACH` claimed a 6-semitone window against a 9-semitone realised span
@@ -229,7 +156,7 @@ def _episode_span(*, episode: EpisodeSpec, frame: RegisterFrame, scoring: Scorin
         ceiling=_corridor_ceilings(frame=frame, voices=cands))
 
 
-def _entry_span(*, entry: EntrySpec, pair: GeneratedSubjectPair, frame: RegisterFrame,
+def entry_span(*, entry: EntrySpec, pair: GeneratedSubjectPair, frame: RegisterFrame,
                 scoring: Scoring) -> DPSpan:
     """One entry's DPSpan: EVERY voice the entry sounds, each seated on its OWN LINE.
 
@@ -271,31 +198,3 @@ def _corridor_ceilings(*, frame: RegisterFrame, voices) -> dict[int, int]:
     shape exists for. Its own rule is range-dependent and stays with the invariant."""
     return {v: frame.apex.midi_by_voice[v] for v in voices
             if frame.shape[v] != _LATE_SINGLETON}
-
-
-def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
-                   entries: list[EntrySpec], episodes: list[EpisodeSpec],
-                   grid: HarmonicGrid | None, scoring: Scoring, bar_length: Fraction,
-                   pair: GeneratedSubjectPair | None = None) -> tuple[DPSpan, ...]:
-    """The DP problem for the piece, ordered by first bar: figuration spans are tiled per BAR
-    (S2), the imitative chain per span -- each entry carrying the PAIR at its lines' own reach
-    (S4), each episode the whole texture at the authored default (S3's concern).
-
-    `grid` is read on the figuration branch only (each bar's chord root) and may be None for an
-    imitative chain, whose spans are tonic-anchored; `pair` is the imitative chain's material and
-    is required there. Stating both as the branch requires is what lets the entry seat solve this
-    chain BEFORE the harmonic grid exists -- the grid is built from the notes the seated entries
-    sound, so a seat that waited for it could never be a seat input."""
-    if figurations:
-        assert grid is not None, "build_dp_spans: a figuration chain seats off the bar's chord root"
-        spans = [dps for fg in figurations
-                 for dps in _figuration_bars(fg=fg, frame=frame, scoring=scoring,
-                                              grid=grid, bar_length=bar_length)]
-    else:
-        assert pair is not None or not entries, (
-            "build_dp_spans: an imitative chain needs the pair whose lines its entries sound "
-            "-- without it the span would claim the authored default reach and the plan would "
-            "hold one root octave per voice per key (entry_line_seats)")
-        spans = [_entry_span(entry=e, pair=pair, frame=frame, scoring=scoring) for e in entries]
-        spans += [_episode_span(episode=ep, frame=frame, scoring=scoring) for ep in episodes]
-    return tuple(sorted(spans, key=lambda s: s.bars[0]))

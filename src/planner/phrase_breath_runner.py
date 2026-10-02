@@ -36,6 +36,7 @@ from common.constants_breath import (
 )
 from common.constants_figuration import (
     DIATONIC_DEGREE_COUNT,
+    FIGURE_FAMILY_CORUN,
     FIGURE_FAMILY_GESTURE,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
@@ -51,8 +52,10 @@ from planner.phrase_breath_thinning import thinning_comma
 from planner.spun_runner_geometry import RunnerWindow, seat
 
 # The principal families that cannot carry the approach over P for a runner landing at P: the held support and the
-# suspension hold, and the parallel shadow has no figure to shadow over a held note (S4.3).
-_CANNOT_CARRY: frozenset[str] = frozenset({FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL})
+# suspension hold, the parallel shadow has no figure to shadow over a held note (S4.3), and the co-runner has no
+# ranking to carry it (A3b, output/nvoice_parts/a3b/design.md S4.1).
+_CANNOT_CARRY: frozenset[str] = frozenset({FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL,
+                                         FIGURE_FAMILY_CORUN})
 
 
 @dataclass(frozen=True)

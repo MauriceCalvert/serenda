@@ -85,6 +85,7 @@ into larger units, and that organisation depends on boundaries.
 
 ## 5 · How Serenda applies it
 
+- **The co-run (A3b, 2026-10-02).** No breath falls strictly inside a co-run turn (two parts running at once): a phrase end there is no candidate (`planner.phrase_breath_ends`), and one on the turn's last bar is suitable only where its approach leaves two bars of the turn running (`planner.phrase_breath_suit`). A short swell panel ending on a V -> I or vii -> I close yields to the comma instead (the swell is unrealised; the comma wins). At a breath the co-runner holds or lands on the role's member at its own seat (`realizer.spun_corun_breath`).
 - **The spun genres** (prelude, praeludium; prelude_arch states none, below): stage BR of the N-voice parts lane
   (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205, his rulings R-1..R-8 there) plans breaths at phrase ends by
   S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and

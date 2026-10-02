@@ -7,7 +7,7 @@ three chains that differ only in the spun walk bars (`dataclasses.replace`; ever
 span is HEAD's own object):
   head   HEAD's spans unchanged -- asserted to reproduce the plan's own script (`plan.register_script`) where no ladder
          rung fired, and its ladder entry line, or this solve is not `run_register_plan`'s;
-  s13    S1.3 AS IT IS TO BE BUILT: each spun walk span exactly as `_figuration_bars` builds it (HEAD's reach-window
+  s13    S1.3 AS IT IS TO BE BUILT: each spun walk span exactly as `figuration_bars` builds it (HEAD's reach-window
          candidates, home and windows), its own C29 apex hook composed with A1 (`compose_admissible(span.admissible,
          principal_runner_hook)`) -- the migration changes mechanism only (S5 (C));
   set    DIAGNOSTIC: the walk re-seated on the render's compass set (`render_set_walk`), the apex hook rebuilt over the
@@ -40,7 +40,7 @@ PER PLAN (`plan_summary`): HEAD's refusal if the plan did not build; per solve i
 script regime's ladder entry on them, and `_body_floor` (the close's floor) beside the one HEAD stamped; the window
 counts; the P4-approved flag the reporter passes.
 
-PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_costs._DEFAULT_REACH` and `._apex_hook`
+PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_costs_spans._DEFAULT_REACH` and `.apex_hook`
 (the walk's reach and C29's hook, rebuilt over the diagnostics' windows), `register_driver_step._body_floor` (the
 close handover's floor).
 
@@ -56,7 +56,7 @@ from types import MappingProxyType
 from typing import Mapping, Sequence
 
 import plan_census_ladder as ladder
-import planner.register_script_costs as span_builder
+import planner.register_script_costs_spans as span_builder
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterEvent, RegisterScript
 from common.domain_register_ledger import PAIR_CLASS_PRINCIPAL_RUNNER
@@ -70,8 +70,9 @@ from planner.register_frame_load import load_register_frame
 from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
-from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, _apex_hook, build_dp_spans, clamped_home,
-                                           seat_windows, walk_home_centre)
+from planner.register_script_costs import DPSpan, clamped_home, seat_windows, walk_home_centre
+from planner.register_script_costs_spans import _DEFAULT_REACH, build_dp_spans
+from planner.register_script_costs_spans import apex_hook as _apex_hook
 from planner.register_script_solve import assemble_script, solve_placements
 from register.chord_window import bar_windows
 from register.skeleton import key_pos_midi
@@ -129,7 +130,7 @@ def walk_bars(plan: FormalPlan, scoring: Scoring) -> dict[int, WalkBar]:
             slot = slot_at(grid=plan.harmonic_grid, onset=(bar - 1) * plan.bar_length)
             assert bar not in out and slot == windows[0].slot, (
                 f"S1.3 reporter: spun bar {bar} is claimed twice, or its first chord window is not the slot "
-                f"_figuration_bars reads -- the walk bars are not one chain")
+                f"figuration_bars reads -- the walk bars are not one chain")
             out[bar] = WalkBar(spec=spec, texture=texture, slot=slot, runners=runners, n_windows=len(windows))
     return out
 
@@ -154,7 +155,7 @@ def _walk_of(span: DPSpan, walk: WalkBar) -> tuple[int, int]:
     bar, voice = span.bars[0], walk.texture.principal
     assert span.bars == (bar,) and span.voices == (voice,) and span.admissible is not None, (
         f"S1.3 reporter: HEAD's span at bar {bar} seats {span.voices} over {span.bars} with hook {span.admissible}, "
-        f"not the walk v{voice} of one bar under C29's apex hook -- register_script_costs._figuration_bars moved")
+        f"not the walk v{voice} of one bar under C29's apex hook -- register_script_costs_spans.figuration_bars moved")
     return bar, voice
 
 
@@ -184,7 +185,7 @@ def variant(name: str, spans: Sequence[DPSpan], walks: Mapping[int, WalkBar], *,
 
 
 def assert_not_landed() -> None:
-    """S1.3 has landed when the span builder wires A1: `_figuration_bars` reads `principal_runner_hook`, so its module
+    """S1.3 has landed when the span builder wires A1: `figuration_bars` reads `principal_runner_hook`, so its module
     binds the name. Then HEAD is the S13 chain and there is no move left to measure. The check is STRUCTURAL, never a
     probe of a span's hook: C29's apex hook runs first and reads the seat's window, so a probe seat must be one of the
     span's own candidates -- and on a plan whose candidates all clear the runner (the referent plan's do) no candidate

@@ -29,8 +29,8 @@ from common.domain import GestureCell, Instrument, Scoring  # noqa: E402
 from common.testing.dto_builders import (a_figuration_spec, a_grid, a_instrument, a_plan, a_scoring, a_slot,  # noqa: E402
                                          a_textured, a_variant)
 from planner.register_principal_clearance import principal_runner_hook, runner_roots  # noqa: E402
-from planner.register_script_costs import (_DEFAULT_REACH, DPSpan, seat_windows, voice_candidates,  # noqa: E402
-                                           walk_home_centre)
+from planner.register_script_costs import DPSpan, seat_windows, voice_candidates, walk_home_centre  # noqa: E402
+from planner.register_script_costs_spans import _DEFAULT_REACH  # noqa: E402
 from planner.register_script_solve import solve_placements  # noqa: E402
 from register.span_frame import texture_of  # noqa: E402
 from tests.runner_door_fixture import with_runner_door  # noqa: E402
@@ -89,7 +89,7 @@ def check_the_s13_span_is_heads_own_with_a1_composed_after_the_apex() -> None:
 
 
 def check_a_walk_span_without_the_apex_hook_is_refused() -> None:
-    """Must-reject: HEAD's walk span always carries C29's hook; one without it is not `_figuration_bars`' shape."""
+    """Must-reject: HEAD's walk span always carries C29's hook; one without it is not `figuration_bars`' shape."""
     walk, scoring = _walk(fig_target=60)
     bare = dataclasses.replace(_span((48, 60)), admissible=None)
     with pytest.raises(AssertionError, match="under C29's apex hook"):

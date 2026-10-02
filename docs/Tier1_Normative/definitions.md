@@ -826,6 +826,11 @@ figure to another part (`admits_migration`). `swap_dialogue` swaps and admits th
 does neither (the migration ban, ruled 2026-09-28: the break plan drops the drawn run and traces it). A D.solo
 drawn onto the foundation is not a migration: it still seats the figure there, alone.
 
+A preset's optional `co_run_causes` (A3b) lists the owner causes whose turn runs TWO parts at once
+(`CO_RUN_CAUSES`: `swell`): `runner_companions_2v` lists `[swell]` -- a realised swell panel holds its owner and its
+principal becomes the co-runner (`output/nvoice_parts/a3b/design.md`) -- and the other two list none, so their swells
+keep the legacy placement, unrealised.
+
 ### Tenure Laws
 
 `clock.law`: how the body's bars are dealt to OWNERS (the register carrying the running figure).

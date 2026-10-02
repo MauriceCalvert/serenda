@@ -52,6 +52,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     - `spun_line_peer.py` — the solved peer's adapter: the solved order, L's per-row prefix, the pinned pick.
     - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (LIVE,
       below).
+    - `spun_line_profile.py` — the LINE PROFILE each solved family hands the solve (the peer, the drawn bass, the
+      co-run, A3b.2/A3b.3): pin, contour, step cap, tritone scopes, floor or lane, `attack`, the turn rule, the
+      rock (the bass's `rocks`), the solved-order binder.
   - `leapbass_table.py` / `leapbass_population.py` / `leapbass_rhythm.py` — the praeludium's drawn bass (M1w,
     design_c3.md S6; LIVE since design C, `output/nvoice_parts/bass/design_c.md`): the mined artefact
     `data/mined/_corpus/leapbass_bar_rhythm.yaml` loaded and validated; its population (every model's SLOWER units)
@@ -117,13 +120,13 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   against the window's PLANNED runner root (S1.0 C12; figure_memory.md S3.4); `register_lanes.py` — the LANE DOOR: the solved script's walk seat per chord window,
   stamped on `GaitVariant.lanes` for the render (S1.0 C14); `register_principal_clearance.py` — A1, the walk's
   plan-hard clearance from its runner over HEAD's own candidates: the runner roots, the `admissible` hook on
-  every chord window and the hook composition (prelude_voices.md §10 S1.3; wired at B1 into `_figuration_bars`,
+  every chord window and the hook composition (prelude_voices.md §10 S1.3; wired at B1 into `figuration_bars`,
   after C29's apex hook, which is why it imports nothing from `register_script_costs`; measured first by
   `tools/nvoice_s1_3_reporter.py`); `register_presence.py` — the PRESENCE rule, T iff None: the texture's seats
   are the authority for R/C/H/T, so the runner is never scripted and a non-runner is None in the script exactly
   where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
   and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
-  became a voiceless `register_script_costs.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
+  became a voiceless `register_script_costs_spans.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
 - `part_home_draw.py` — the PART HOME draw (nvoice_parts.md S3.1; T1c, O.0): once per piece, each `bound` or
   `mined` part home, in one pass over the formation's home groups (each member within G of the previous), on its own
   per-part stream; `bound_end_homes` gives the seed-blind subject register gate both ends. `part_homes_load.py` —
@@ -199,11 +202,22 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   draw the spine builds the final from and `--bars` / the mined length route narrow a piece by
   (#0346), plus the plan-time gate that the two agree.
 - `tempo.py` — affect-sourced tempo: term → bpm, plus the engraved marking.
+- The CO-RUN (A3b, `output/nvoice_parts/a3b/design.md`): `swell_corun.py` (the swell's placement, the comma's
+  precedence, the direction, the trace clause), `swell_corun_grammar.py` (the mined `swell_corun.yaml`),
+  `swell_corun_pace.py` (B/F/C per bar), `texture_corun.py` (stamp 5's co-run spans and material),
+  `register_corun.py` + `register_corun_turns.py` (the register's reach -- the head's --, homes, prices and pin),
+  `spun_corun_plan.py` + `spun_corun_tiers.py` (the member's shape over the turn: the vetoes, the marks; A3b.3),
+  `spun_corun_fill.py` (fill 2's turn: the shape SOLVED over the turn),
+  `spun_line_corun.py` (the co-run as fill 2's third solved family: the head's rhythm, no drawn contour, the
+  register's reach band -- an outline's the chord tones --, the root pin, the exit filter, the turn rule), `spun_corun_known.py` (its first note, a peer's known
+  successor) and `spun_corun_successor.py` (the following shadow's landing and exit probes).
+  `register_script_costs_spans.py` holds the figuration walk's nodes and `build_dp_spans` (split from
+  `register_script_costs.py`, which keeps the candidate core).
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
   pick (C6), and a D.solo span's non-runner seated T, `(T, rest)` (C7; not rendered since S1.4 B1; not
-  scripted since S1.4 B3, `register_script_costs.tacet_nodes`), and each seat's root-anchor seat target
+  scripted since S1.4 B3, `register_script_costs_spans.tacet_nodes`), and each seat's root-anchor seat target
   (`register.span_frame.seat_target` over the Form's seat-target file; nvoice_parts.md §3.3, K4), which the
   register DP's walk home (`register_script_costs.walk_home_centre`, the principal's) and the pedal render read,
   and the side between the runner and its principal (`SpanTexture.runner_above`, from `Formation.partner_side`;

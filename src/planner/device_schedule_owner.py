@@ -29,7 +29,7 @@ from their homes (`constants_two_voice_texture`, RQ2) rather than globals the ar
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from math import gcd
 
 from axis_draw.axis_streams import axis_rng
@@ -43,6 +43,7 @@ from common.constants_texture import (
     OWNER_CAUSE_SOLO,
     OWNER_CAUSE_SPIN,
     OWNER_CAUSE_SWAP_TURN,
+    OWNER_CAUSE_SWELL,
 )
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 from device_schedule.device_schedule_contract import admits_migration, swap_period
@@ -129,10 +130,13 @@ def migrated(*, bar: int, migration: tuple[int, int] | None) -> bool:
 def plan_owner_schedule(
     *, blocks: Sequence[tuple[int, int, str]], devices: Mapping[str, DeviceRecipe], contract: str,
     total_bars: int, migration: tuple[int, int] | None, solo_part: int, parts: OwnerParts, seed: int,
+    corun: tuple[int, int] | None = None, principal_of: Callable[[int], int] | None = None,
 ) -> OwnerSchedule:
     """The `period_pair` owner schedule over the device walk's *blocks* -- plan_break's OUTPUT
     blocks, `(start, bars, device)`, contiguous -- as the device ISA realises them, its owners the
-    preset's *parts* and the per-piece *solo_part*."""
+    preset's *parts* and the per-piece *solo_part*. Over a REALISED swell panel *corun* `(first bar, bars)` the
+    owner the law gives its first bar is HELD, the cause `swell`, the co-owner the formation's principal of it
+    (*principal_of*; A3b, output/nvoice_parts/a3b/design.md S2.2)."""
     assert blocks and all(a[0] + a[1] == b[0] for a, b in zip(blocks, blocks[1:])), (
         f"the owner schedule is planned over contiguous body blocks, got {list(blocks)}")
     assert migration is None or admits_migration(contract=contract), (
@@ -148,7 +152,24 @@ def plan_owner_schedule(
         for pair in _block_owners(recipe=devices[device], start=start, bars=bars, period=period, clock=clock,
                                   contract=contract, total_bars=total_bars, migration=migration,
                                   solo_part=solo_part, parts=parts)]
-    return of_bars(first_bar=blocks[0][0], owners=[o for o, _c in bars_of], causes=[c for _o, c in bars_of])
+    bars_of, co_owners = _held_corun(bars_of=bars_of, first_bar=blocks[0][0], corun=corun, principal_of=principal_of)
+    return of_bars(first_bar=blocks[0][0], owners=[o for o, _c in bars_of], causes=[c for _o, c in bars_of],
+                   co_owners=co_owners)
+
+
+def _held_corun(*, bars_of: list[tuple[int, str]], first_bar: int, corun: tuple[int, int] | None,
+                principal_of: Callable[[int], int] | None) -> tuple[list[tuple[int, str]], list[int | None]]:
+    """*bars_of* with the co-run panel's bars held on its first bar's owner, cause `swell`, and the per-bar co-owners
+    (None outside the panel)."""
+    if corun is None:
+        return bars_of, [None] * len(bars_of)
+    lo, hi = corun[0] - first_bar, corun[0] + corun[1] - first_bar
+    assert principal_of is not None and 0 <= lo and hi <= len(bars_of), (
+        f"the co-run panel {corun} lies outside the body bars {first_bar}..{first_bar + len(bars_of) - 1}, or no "
+        f"formation names its co-owner (principal_of)")
+    owner: int = bars_of[lo][0]
+    held = [(owner, OWNER_CAUSE_SWELL) if lo <= i < hi else pair for i, pair in enumerate(bars_of)]
+    return held, [principal_of(owner) if lo <= i < hi else None for i in range(len(bars_of))]
 
 
 def _block_owners(

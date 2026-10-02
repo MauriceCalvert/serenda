@@ -22,6 +22,7 @@ from common.constants_texture import (
     SEAT_MATERIALS,
     SEAT_ROLES,
 )
+from common.domain_corun import CoRunMaterial
 from common.domain_span_texture import SeatRole, SpanTexture, seated_texture
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn, of_bars
 
@@ -51,12 +52,12 @@ def _peer(voice: int) -> SeatRole:
 # ---- SeatRole: the closed vocabularies --------------------------------------------------------
 
 def check_the_seat_vocabularies_are_the_closed_sets_the_design_names() -> None:
-    """R/C/H/T; runner/principal/secondary; the nine materials, `quote` gone (Q3) and
-    `dropped_after_render` retired at S1.4 B1 (a T seat rests: it is not rendered)."""
+    """R/C/H/T; runner/principal/secondary; the ten materials, `quote` gone (Q3), `dropped_after_render` retired at
+    S1.4 B1 (a T seat rests: it is not rendered) and `corun` the co-runner's (A3b)."""
     assert SEAT_ROLES == frozenset({"R", "C", "H", "T"}), sorted(SEAT_ROLES)
     assert SEAT_CLASSES == frozenset({"runner", "principal", "secondary"}), sorted(SEAT_CLASSES)
     assert SEAT_MATERIALS == frozenset({
-        "figure", "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "rest"}), (
+        "figure", "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "corun", "rest"}), (
         sorted(SEAT_MATERIALS))
 
 
@@ -140,15 +141,39 @@ def check_every_principal_row_builds_a_valid_texture() -> None:
     type demands -- a row that could not seat a principal would refuse every span of its family.
     The family set is pinned by hand, so a new row must be added here too."""
     assert set(PRINCIPAL_BY_FAMILY) == {
-        "spun_dialogue", "spun_gesture", "spun_suspension", "spun_parallel", "spun_leapbass", "pedal"}
+        "spun_dialogue", "spun_gesture", "spun_suspension", "spun_parallel", "spun_leapbass", "pedal", "spun_corun"}
     for family, (role, material, strike) in PRINCIPAL_BY_FAMILY.items():
-        principal = SeatRole(part=1, role=role, klass="principal", material=material, cause="spin", target=_TARGET)
+        corun = family == "spun_corun"
+        principal = SeatRole(part=1, role=role, klass="principal", material=material,
+                             cause="swell" if corun else "spin", target=_TARGET)
         pedal = family == "pedal"
         texture = SpanTexture(runner_above=True, seats=(_runner(0), principal), principal_family=family,
                               strike_rule=strike, holder_by_bar=("walk",) if pedal else (),
                               phrase_index=0 if pedal else None,
-                              drawn_at_bar=1 if pedal else None)
+                              drawn_at_bar=1 if pedal else None, corun=_MATERIAL if corun else None)
         assert (texture.runner, texture.principal, texture.principal_family) == (0, 1, family)
+
+
+_MATERIAL = CoRunMaterial(member="BWV 821", pace=("B", "F", "C"), direction=1, shape="line")
+
+
+def check_a_corun_texture_is_refused_off_its_shape() -> None:
+    """MUST REJECT (A3b design S5): a role-R principal under a non-corun family; a corun span under `swap_turn`; a
+    corun texture with no material."""
+    _role, material, strike = PRINCIPAL_BY_FAMILY["spun_corun"]
+
+    def texture(*, family: str, role: str, cause: str, corun: CoRunMaterial | None) -> SpanTexture:
+        principal = SeatRole(part=1, role=role, klass="principal", material=material, cause=cause, target=_TARGET)
+        return SpanTexture(runner_above=True, seats=(_runner(0), principal), principal_family=family,
+                           strike_rule=PRINCIPAL_BY_FAMILY[family][2], corun=corun)
+    assert texture(family="spun_corun", role="R", cause="swell", corun=_MATERIAL).corun == _MATERIAL
+    with pytest.raises(AssertionError, match="a co-run span"):
+        texture(family="spun_dialogue", role="R", cause="spin", corun=None)
+    with pytest.raises(AssertionError, match="a co-run span"):
+        texture(family="spun_corun", role="R", cause="swap_turn", corun=_MATERIAL)
+    with pytest.raises(AssertionError, match="a co-run span"):
+        texture(family="spun_corun", role="R", cause="swell", corun=None)
+    assert strike == "planned_corun_pace"
 
 
 def check_seated_texture_seats_the_runner_and_the_familys_principal_in_voice_order() -> None:

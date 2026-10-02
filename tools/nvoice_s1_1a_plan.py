@@ -46,7 +46,8 @@ from common.domain_register import RegisterScript
 from common.domain_span_texture import SpanTexture
 from nvoice_plan_read import DONE, PlanRead
 from planner.register_events import classify_events
-from planner.register_script_costs import DPSpan, build_dp_spans
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import build_dp_spans
 from planner.register_script_solve import solve_register_script
 from planner.texture_preset_load import texture_seat_targets
 from register.skeleton import key_pos_midi, root_degree_in_frame
@@ -152,7 +153,7 @@ def solved(overlay: PlanRead) -> _Solved:
     spans = build_dp_spans(frame=plan.register_frame, **chain)
     by_bar = {span.bars[0]: span for span in spans}
     assert all(len(span.bars) == 1 for span in spans) and len(by_bar) == len(spans), (
-        "S1.1a reporter: a figuration chain's DP spans are one per bar (register_script_costs._figuration_bars)")
+        "S1.1a reporter: a figuration chain's DP spans are one per bar (register_script_costs_spans.figuration_bars)")
     raw = solve_register_script(frame=plan.register_frame, events=classify_events(
         total_bars=plan.total_bars, **{k: v for k, v in chain.items() if k != "scoring"}),
                                 total_bars=plan.total_bars, **chain)

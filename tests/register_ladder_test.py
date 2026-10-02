@@ -22,7 +22,8 @@ from planner.register_events import classify_events
 from planner.register_ladder import _rung_breath, apply_ladder
 from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_frame_load import load_register_frame
-from planner.register_script_costs import DPSpan, tacet_nodes
+from planner.register_script_costs import DPSpan
+from planner.register_script_costs_spans import tacet_nodes
 from planner.register_script_solve import solve_register_script
 from tests.runner_door_fixture import with_runner_door
 from planner.plan_invariants_register import validate_register_plan
