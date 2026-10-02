@@ -1,4 +1,5 @@
-> **Record note (2026-10-02):** this is the key-plan design as it stood at its STOP (S9). Its measurement scripts and outputs live in the lane's gitignored `output/key_plan/` folder; the core readings are reproduced by the committed ruler, `tools/key_stays_ruler.py` (`bach --works 772-786`, `plan <.trace>`, `sound <.note>`).
+> **Record note (2026-10-02):** this is the key-plan design as it stood at its STOP (S9). **ABANDONED for good
+> 2026-10-02 late** after the FX dry-run failed its criterion (S9 end). Its measurement scripts and outputs live in the lane's gitignored `output/key_plan/` folder; the core readings are reproduced by the committed ruler, `tools/key_stays_ruler.py` (`bach --works 772-786`, `plan <.trace>`, `sound <.note>`).
 
 # The key plan -- more, closer key changes (fingerprints charter item 33; design v1, 2026-10-02, lane D)
 
@@ -401,6 +402,29 @@ devices at fixed costs; Bach's short areas are mostly free continuation. A futur
 AREA HOLDS in Bach (`output/key_plan/bach_runs_in_areas.py`, with S8 F1's caution that `tTheme` rows include head
 motifs), and from where the owed exchanges sit relative to his arrivals, before any layout arithmetic. KB4 (lane B)
 is unblocked by the pause.
+
+**ABANDONED FOR GOOD -- FX (2026-10-02 late), the one attempt the standing rule allows (`way_of_working.md` Hard
+stops, master `9f371df2c`).** Design, prediction and the Bach measurement: the lane's `output/key_plan/design_FX.md`;
+harness `dryrun_FX.py`; output `D:\q1\kp_fx\FX.tsv`.
+- **The ruling it tested (#0496 axis 1, "fewer", relayed 2026-10-02 evening):** the duetto owes fewer exchanges and
+  the invention's owed exchange may be dropped where its areas cannot seat it, on the PK packer with Bach-length
+  journeys. **The Bach number (design_FX.md S1):** all 92 mined exchange events in his 4 duetti and 15 inventions are
+  at the OCTAVE, and 7 of the 15 inventions have none. The mined detector is blind to diatonic exchanges (it needs
+  exact semitone shapes); a diatonic scan with a must-find fixture (`bach_exchanges_diatonic.py`) re-counts duetti
+  93 octave / 1 tenth / 0 twelfth and inventions 40 / 2 / 6. So the number was one exchange, at the octave.
+- **His correction before the run, "showcase wins":** the duetto keeps its full showcase -- `deploy_exchange:
+  [8, 10, 12]` plus the stretto -- and its long key areas; the key plan does not apply to duetti. **#0496's "fewer"
+  is withdrawn for the duetto.** FX was scoped to the inventions (owe [8], drop it only when the development draw
+  refuses), with the criterion: all 59 inventions of the PK population compose. Predicted 58-59/59.
+- **Result: 54/59, 0 pieces dropped the exchange; the criterion fails.** All 54 composed are error-clean (E010). The
+  5 that refuse all compose on master: Am/1001, C/1001, Dm/1001 and G/1001 ("the key areas cannot seat this walk" x60,
+  "no ground block" x4) and G/1022 ("cannot seat this walk" x30, "a W1 run above the bound" x31, "no ground block"
+  x3). Each was re-composed owing NO exchange and still refused, so the wall is not the exchange: it is the walk
+  packed into Bach-length areas itself -- PK's own residue (the walk drawn before the packing), which FX left alone.
+- **Disposition:** the key plan is abandoned, not paused. Nothing of Root 1, Q2, A, A', PK or FX is in the engine;
+  the ruler (`tools/key_stays_ruler.py`) stays. The length gap (our development areas p50 10 / 13 bars against
+  Bach's 4) is the recorded residue; the corpus finding above (what a short Bach area holds) is where any future
+  design would have to start, on a new basis only.
 
 ## 8 . FOLD of critique round 1 (2026-10-02)
 

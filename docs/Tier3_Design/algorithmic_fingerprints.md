@@ -2622,6 +2622,10 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
   before the packing, has no feasible partition; and the fit draw inflates the 4-5-bar spans (37:27:11 against
   Bach's 17:2:2). Bach's run length does not vary with his area's length. **PAUSED (D) 2026-10-02 night** under
   his delegation; a redesign starts from what Bach's short areas hold (key_plan.md S9 end). KB4 unblocked.
+- **ABANDONED FOR GOOD 2026-10-02 late** (key_plan.md S9 end; the one-attempt rule, `way_of_working.md` Hard
+  stops): FX, inventions only after his "showcase wins" correction (the duetto keeps [8, 10, 12] and its long areas;
+  #0496's "fewer" withdrawn for it), composed 54/59 inventions against a criterion of 59; the 5 refuse even owing no
+  exchange, so the wall is the walk packed into Bach-length areas. Item 33 has no live design.
 
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
