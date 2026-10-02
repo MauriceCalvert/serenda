@@ -5,8 +5,7 @@ Absolutely defensive (it is external data): every level is checked by exact key-
 refused (`unique_yaml`), the corpus stamp's shape is checked (`parse_corpus_stamp`), every model is named
 `<GROUP>:<BWV>.<ordinal>` with its group as the prefix, and every unit's onsets ascend, distinct, inside the unit's
 own metre. `floor_exceptions` maps a metre to an operator ruling admitting it under the hull floor (S6.2 Q1); the
-draw (`planner.leapbass_rhythm`) reads it. Split from the draw for M008. BUILT, NOT ENABLED with the draw (stage M1w:
-Bob refused the drawn bass; no compose stamps it).
+draw (`planner.leapbass_rhythm`) reads it. Split from the draw for M008. LIVE with the draw since design C.
 """
 from __future__ import annotations
 

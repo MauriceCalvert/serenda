@@ -132,8 +132,7 @@ def _tail(*, raw: list[RawNote], voice: int) -> tuple[Note, ...]:
 def bind_window(*, window: SpunWindow, spec: FigurationSpec) -> SpunWindow:
     """The moving peer's planned rhythm on a dialogue window (`spun_dialogue.peer_window`), as the dialogue binds
     it today; the leaping bass's DRAWN bar on a leaping-bass window whose span carries one (stage M1w, C3 S6.4:
-    `planner.leapbass_rhythm` would stamp it at plan time -- BUILT, NOT ENABLED: nothing stamps it since Bob refused
-    the drawn bass, so this branch is never taken in a compose); every other window keeps `peer` and `bass` None."""
+    `planner.leapbass_rhythm` stamps it at plan time, design C); every other window keeps `peer` and `bass` None."""
     if spec.figure_family == FIGURE_FAMILY_LEAPBASS and spec.leapbass_grammar is not None:
         return replace(window, bass=spec.leapbass_grammar.bar_unit(window.key[0]))
     if spec.figure_family != FIGURE_FAMILY_DIALOGUE:

@@ -6,9 +6,9 @@ ranker under its state, its `start` and `advance`), handing the kernel its own D
 window's two tails at every spun window and span seam (S4.2 change 3), and its protection keys for L: the moving PEER
 (`spun_dialogue`, `spun_peer`), the HELD support (`spun_support`) and the LEAPING bass (`spun_leapbass`). Since stage
 M1w (S4.2 "M1w") the peer's adapter is the SOLVED peer, built in `planner.spun_line_peer` and passed in (`families`'
-*peer*). The leaping bass is BWV 850's every-beat adapter here on every praeludium; *drawn_bass*
-(`planner.spun_line_bass`, the bass under a drawn Bach bar) is BUILT, NOT ENABLED: nothing stamps a drawn bar since
-Bob refused it, so `spun_lines._lines` passes None.
+*peer*). The leaping bass is *drawn_bass* (`planner.spun_line_bass`, the bass under a drawn Bach bar) where the
+piece's leaping-bass spans carry one -- every 2/4, 3/4 and 4/4 praeludium since design C -- else BWV 850's every-beat
+adapter here (a 6/8 praeludium, under the hull floor: `spun_lines._lines` passes None).
 
 Two families are FIXED layers (S4.3 "Fixed layers"): G is their whole line and L never recomputes it, so they are no
 adapter. Each is its own window step over the same windows: the SUSPENSION, whose lean makes its onsets
@@ -202,8 +202,8 @@ def families(*, grid: HarmonicGrid, peer: SpunAdapter,
     """Every spun family's G: an adapter, or a fixed window step, every adapter's veto seeded (S4.2 change 3). The
     moving *peer* is the SOLVED peer (stage M1w: `planner.spun_line_peer.peer_adapter`, its order bound per span); the
     leaping bass is *drawn_bass* where the piece's leaping-bass spans carry a drawn Bach bar
-    (`planner.spun_line_bass.bass_adapter`), else BWV 850's every-beat strike below -- today always the latter: the
-    drawn bass is built but not enabled (no span is stamped; Bob refused it, figure_memory.md S4.2 "M1w")."""
+    (`planner.spun_line_bass.bass_adapter`), else BWV 850's every-beat strike below (a 6/8 praeludium: the drawn
+    bass's metre is under the hull floor, figure_memory.md S4.2 "M1w")."""
     table: dict[str, SpunAdapter | FixedStep] = {
         FIGURE_FAMILY_DIALOGUE: peer,
         FIGURE_FAMILY_GESTURE: SpunAdapter(

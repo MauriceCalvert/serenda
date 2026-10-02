@@ -56,7 +56,7 @@ def entry_charge(*, lead_in: int | None, midi: int, bass: bool) -> int:
 
 def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int | None:
     """The close's charge on a last state, None where the seam refuses it (C3 S3: never forced)."""
-    pp, direction, flag, seam_memo, _memo = state
+    pp, direction, flag, seam_memo, _memo, _rock = state
     close = problem.close
     if close.term is None:
         return resolve(flag=flag, move=0)

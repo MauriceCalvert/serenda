@@ -805,13 +805,13 @@ vocabulary only -- per file, *would you develop it as a subject; where does it g
 
 ---
 
-## 6a4b. The leaping-bass bar mine (the praeludium's drawn bass -- BUILT, NOT ENABLED)
+## 6a4b. The leaping-bass bar mine (the praeludium's drawn bass, LIVE since design C)
 
 `output\nvoice_parts\m1w\design_c3.md` S6.1 (stage M1w). Re-mines Bach's bass bars under a running figure into
 `data\mined\_corpus\leapbass_bar_rhythm.yaml` (its keys: `data\mined\_corpus\_readme.md`), which
-`planner.leapbass_rhythm` would draw the praeludium's bass from. That draw is NOT enabled: Bob refused both blind
-reads (2026-10-01: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so no compose
-stamps it and every praeludium keeps BWV 850's every-beat bass until its redesign. Run it from a WORKTREE against the main checkout's
+`planner.leapbass_rhythm` draws every 2/4, 3/4 and 4/4 praeludium's bass from (design C,
+`output\nvoice_parts\bass\design_c.md`: one model per run, its slower bars, its rhythm restated at its own rate; a
+6/8 praeludium keeps BWV 850's every-beat bass, under the hull floor). Run it from a WORKTREE against the main checkout's
 corpus, which it opens read-only; about 16 s:
 
 ```
@@ -821,8 +821,8 @@ corpus, which it opens read-only; about 16 s:
 It reads the table back through the planner's loader (`planner.leapbass_table`) and prints the census (bars kept,
 bars refused off the 16th grid, doubtful-length onsets) and the population per metre. Two runs are byte-identical.
 `--floor-exception 6/8=<ruling>` stamps an operator ruling admitting a metre under `HULL_MIN_POPULATION` -- his
-call only (S6.2 Q1). A re-mine moves no compose today (nothing stamps the grammar); once the drawn bass is enabled,
-`realizer.spun_leapbass.drawn_onsets` reads it and a re-mine that moves the table moves every drawn praeludium's bass.
+call only (S6.2 Q1). The drawn bass is LIVE (design C): `realizer.spun_leapbass.drawn_onsets` reads the table, so a
+re-mine that moves it moves every drawn praeludium's bass (2/4, 3/4, 4/4; a 6/8 one keeps BWV 850's).
 
 ---
 

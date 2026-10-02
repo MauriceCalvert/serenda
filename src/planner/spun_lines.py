@@ -65,8 +65,8 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
            planned: Mapping[int, Mapping[int, int]]) -> dict[int, SpanLine]:
     """G over every span whose principal sounds, in time order, by start bar; *sounded* grows by each span's G. A
     dialogue span's peer, and a leaping bass under a drawn bar, is SOLVED first (stage M1w: `spun_line_chain`, a
-    chain of known successors last-first) and G walks it the solved note first. The drawn bar is BUILT, NOT ENABLED
-    (no compose stamps one since Bob refused the drawn bass), so today only the peer is solved."""
+    chain of known successors last-first) and G walks it the solved note first. The drawn bass is solved span by
+    span, its close open (`solve_alone`), opening on the rock its earlier notes leave (`spun_line_ahead.rock_seed`)."""
     grid = plan.harmonic_grid
     drawn: bool = any(f.leapbass_grammar is not None for f in plan.figurations)
     walks = breathing(table=families(grid=grid, peer=peer_adapter(grid=grid, frame=plan.register_frame),

@@ -20,8 +20,8 @@ from common.constants_figuration import FIGURE_FAMILY_LEAPBASS
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
-from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, span_onsets,
-                                     successor_kind, successor_window)
+from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, rock_seed,
+                                     span_onsets, successor_kind, successor_window)
 from planner.spun_line_bass import bass_pinned
 from planner.spun_line_facts import ROW_PINNED, SpanFacts, span_facts
 from planner.spun_line_memo import seam_grid
@@ -138,7 +138,8 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
         hard_class=tuple(_carried(walk=walk, onset=n) for n in onsets),
         close=_close(spec=spec, nxt=nxt, ctx=ctx, onsets=onsets, runs=runs, known=known, last=ahead[-1][0],
                      planned_next=planned_next),
-        bass=bass, part=texture.principal, bar=spec.start_bar)
+        bass=bass, part=texture.principal, bar=spec.start_bar,
+        rock=rock_seed(sounded=sounded, part=texture.principal, bar=spec.start_bar) if bass else ())
 
     def refused(i: int, pp: int, q: int) -> bool:
         return breath_refused(walk=walk, prev=onsets[i - 1], onset=onsets[i], prev_midi=midis[i - 1][pp],

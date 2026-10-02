@@ -14,6 +14,7 @@ S4.2): lexicographic, most significant first, each a count summed over the span.
 | `hidden` | a perfect entered by similar motion at the attack |
 | `repeat` | a note on the previous note's pitch |
 | `floor` | the BASS only: a note under its planned low root (the plan's register fact for the family) |
+| `seesaw` | the BASS only: a ROCKING note -- a pitch-class see-saw (x-y-x-y) or pivot (x-y-x-z-x) -- unless its model rocks there (`spun_line_rock.rock_step`) |
 | `contour` | the BASS only: a move off its drawn move's class or direction |
 | `tier` | a move wider than a sixth (the bass: beyond an octave) |
 | `persist` | a move reversing the previous move |
@@ -54,8 +55,8 @@ from realizer.spun_request import SpunOnset, unstated_quality
 from realizer.spun_vertical import _consonance_rank, clears_the_figure
 
 TIERS: tuple[str, ...] = ("pinned", "role", "clear", "rub", "tritone", "class", "compound", "sits", "hidden", "repeat",
-                          "floor", "contour", "tier", "persist", "shape", "diss", "perf", "want", "lane", "step",
-                          "contrary", "seat")
+                          "floor", "seesaw", "contour", "tier", "persist", "shape", "diss", "perf", "want", "lane",
+                          "step", "contrary", "seat")
 # One tier's digit in the encoded cost (module docstring).
 TIER_BASE: int = 1 << 16
 W: dict[str, int] = {name: TIER_BASE ** (len(TIERS) - 1 - k) for k, name in enumerate(TIERS)}
@@ -177,5 +178,3 @@ def tier_totals(cost: int) -> Mapping[str, int]:
 def midis_of(*, onsets: Sequence[SpunOnset], cands: Sequence[Sequence[int]]) -> list[dict[int, int]]:
     """Each onset's candidates' MIDI pitches."""
     return [{p: n.window.seat.pos_midi(p) for p in c} for n, c in zip(onsets, cands)]
-
-

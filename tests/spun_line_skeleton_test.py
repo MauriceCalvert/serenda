@@ -3,7 +3,9 @@
 Exactness: on small hand-built spans the solve's optimum equals a brute-force enumeration that carries the whole
 history (no state compression, every earlier note read directly) -- so the class memo's compression and the
 pending-NCT flag are exact. Must-rejects: an infeasible span refuses (L030) rather than forcing a note; a seam-bad
-close is never chosen; the pruning re-runs unpruned when the pruned set is D013-infeasible.
+close is never chosen; the pruning re-runs unpruned when the pruned set is D013-infeasible. The BASS's rock (design C S3) is exact
+too: the brute force reads every earlier pitch class, the solve two and their returns; a bass that could rock
+cheaply on `step` does not.
 """
 from fractions import Fraction
 from itertools import product
@@ -19,6 +21,7 @@ from planner.spun_line_memo import class_member
 from planner.spun_line_moves import fill_flag
 from planner.spun_line_skeleton import solve_span
 from planner.spun_line_solve_types import Close, Problem, SeamCheck
+from planner.spun_line_rock import ROCK_START, drawn_rocks, rock_step
 from planner.spun_line_tiers import W, move_cost, resolve, sign
 
 _CHORD = frozenset({0, 4, 7})
@@ -30,7 +33,8 @@ def _onset(i: int, fig: int) -> SimpleNamespace:
 
 
 def _problem(*, n: int, cands: tuple[int, ...], far: dict[int, tuple] | None = None, d013: dict[int, tuple] | None = None,
-             close: Close | None = None, levels: tuple[int, ...] | None = None) -> Problem:
+             close: Close | None = None, levels: tuple[int, ...] | None = None, bass: bool = False,
+             drawn: tuple[int | None, ...] | None = None) -> Problem:
     """A span of *n* onsets over positions *cands* (position == MIDI here), figure at C5."""
     far = far or {}
     levels = levels or tuple(LEVEL_SKELETON if i % 2 == 0 else LEVEL_SUBDIVISION for i in range(n))
@@ -40,13 +44,28 @@ def _problem(*, n: int, cands: tuple[int, ...], far: dict[int, tuple] | None = N
         onsets=tuple(_onset(i, 72) for i in range(n)), rows=rows, level=levels,
         lone=tuple(lv == LEVEL_SUBDIVISION for lv in levels), figdir=tuple((-1) ** i for i in range(n)),
         d013=tuple((d013 or {}).get(i) for i in range(n)), attack=(None,) * n,
-        grid=tuple(((72, 76, True),) if i % 3 == 1 else () for i in range(n)), far=far_t, refs=_refs(far_t), drawn=(None,) * n)
+        grid=tuple(((72, 76, True),) if i % 3 == 1 else () for i in range(n)), far=far_t, refs=_refs(far_t),
+        drawn=drawn or (None,) * n)
     cs = tuple(cands for _ in range(n))
     free = tuple({q: (q % 3) * W["seat"] + int(q % 12 not in _CHORD) * W["sits"] for q in cs[i]} for i in range(n))
     return Problem(facts=facts, cands=cs, midis=tuple({q: q for q in c} for c in cs), free=free,
                    lead=tuple({q: (0, 0, 0) for q in c} for c in cs), first_ok=frozenset(cands),
-                   hard_class=(False,) * n, close=close or Close(term=None, freed=False, seam=None), bass=False,
-                   part=1, bar=1)
+                   hard_class=(False,) * n, close=close or Close(term=None, freed=False, seam=None), bass=bass,
+                   part=1, bar=1, rock=ROCK_START if bass else ())
+
+
+def _rocking(problem: Problem, path: tuple[int, ...]) -> int:
+    """The path's `seesaw` total read off the whole history: a note returning to the pitch class two back where the
+    note before returned too, or the note two back did -- unless the drawn contour rocks there itself."""
+    if not problem.bass:
+        return 0
+    pcs = [q % 12 for q in path]
+    ret = [i >= 2 and pcs[i] == pcs[i - 2] and pcs[i] != pcs[i - 1] for i in range(len(pcs))]
+    total = 0
+    for i in range(len(pcs)):
+        saw, pivot = drawn_rocks(problem.facts.drawn, i)
+        total += int(ret[i] and ((i >= 1 and ret[i - 1] and not saw) or (i >= 2 and ret[i - 2] and not pivot)))
+    return total * W["seesaw"]
 
 
 def _brute(problem: Problem) -> int | None:
@@ -55,7 +74,7 @@ def _brute(problem: Problem) -> int | None:
     for path in product(*problem.cands):
         if path[0] not in problem.first_ok:
             continue
-        total, flag, direction, ok = problem.free[0][path[0]], 0, 0, True
+        total, flag, direction, ok = problem.free[0][path[0]] + _rocking(problem, path), 0, 0, True
         for i in range(1, len(path)):
             pp, q = path[i - 1], path[i]
             pair = facts.d013[i]
@@ -66,7 +85,7 @@ def _brute(problem: Problem) -> int | None:
                 class_member(a1=path[j], b1=r1, a2=q, b2=r2, on_beat=bt) for j, r1, r2, bt in facts.far[i])
             flag2, fill = fill_flag(problem, i, q, q - pp)
             nd = sign(q - pp)
-            total += (move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=pp, midi=q, bass=False)
+            total += (move_cost(facts=facts, i=i, prev_pos=pp, pos=q, prev_midi=pp, midi=q, bass=problem.bass)
                       + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=q - pp)
                       + int(direction != 0 and nd != 0 and nd != direction) * W["persist"])
             flag, direction = flag2, nd
@@ -88,6 +107,27 @@ def check_the_solve_equals_brute_force(n: int, far: dict) -> None:
     problem = _problem(n=n, cands=(60, 62, 64, 65, 67), far=far)
     _path, cost = solve_span(problem, _NEVER)
     assert cost == _brute(problem)
+
+
+@pytest.mark.parametrize("n, drawn", [
+    (5, None),
+    (6, None),
+    (6, (None, 7, -7, 7, -7, 7)),                         # the model rocks itself: its see-saw is free
+    (6, (None, 12, -12, 12, -12, 12)),                    # an octave model rocks nothing: realised fifths still pay
+])
+def check_the_bass_rock_is_exact(n: int, drawn: tuple | None) -> None:
+    problem = _problem(n=n, cands=(48, 55, 60, 67), bass=True, drawn=drawn)
+    _path, cost = solve_span(problem, _NEVER)
+    assert cost == _brute(problem)
+
+
+def check_a_bass_does_not_rock_where_a_step_would_buy_it() -> None:
+    """Must-reject: C3-G3 alternating is the nearest chord-tone pair (cheapest on `step`); the seesaw tier refuses it."""
+    problem = _problem(n=5, cands=(48, 55, 60), bass=True, levels=(LEVEL_SKELETON,) * 5)
+    path, _cost = solve_span(problem, _NEVER)
+    assert _rocking(problem, tuple(path)) == 0, path
+    peer = _problem(n=5, cands=(48, 55, 60), levels=(LEVEL_SKELETON,) * 5)
+    assert _rocking(problem, tuple(solve_span(peer, _NEVER)[0])) > 0      # the same span unpriced rocks
 
 
 def check_the_memo_is_what_finds_a_far_member() -> None:

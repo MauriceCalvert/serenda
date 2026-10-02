@@ -87,8 +87,8 @@ class SpunWindow:
     `planner.spun_line_span`), None elsewhere: every family reads its part of the breath off it through the role
     table (`realizer.spun_breath`). ``bass`` is the leaping bass's DRAWN bar (stage M1w, a Bach model bar
     stamped on the span, `common.domain_leapbass`), bound by `planner.spun_line_span.bind_window`; None on every other
-    family, and today on every leaping bass too: the drawn bass is BUILT, NOT ENABLED (Bob refused it; no compose
-    stamps a drawn bar), so the leaping bass keeps BWV 850's every-beat strike."""
+    family, and on a 6/8 praeludium's leaping bass (its metre under the hull floor), which keeps BWV 850's every-beat
+    strike."""
     part: int
     runner: int
     key: tuple[int, int]

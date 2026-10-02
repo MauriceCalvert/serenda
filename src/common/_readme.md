@@ -69,9 +69,9 @@ direction the layering law enforces.
   `PresenceRest` (`vocabulary.md`, "phrase breath").
   `domain_leapbass.py` holds the praeludium's DRAWN BASS (stage M1w, `figure_memory.md` S4.2 "M1w"): `BassOnset`
   (a 16th slot, `detached`, the model's contour move) and the per-piece `LeapBassGrammar` (the hull's models and
-  weights, one drawn unit per bar), drawn by `planner.leapbass_rhythm` for the leaping-bass `FigurationSpec`, read by
-  the realizer as plain data (A009). BUILT, NOT ENABLED: no compose stamps it (Bob refused the drawn bass), so every
-  praeludium keeps BWV 850's every-beat bass.
+  weights, one drawn unit per bar, the `BassRun`s that drew them), drawn by `planner.leapbass_rhythm` for the
+  leaping-bass `FigurationSpec`, read by the realizer as plain data (A009). LIVE since design C on every 2/4, 3/4 and
+  4/4 praeludium; a 6/8 one keeps BWV 850's every-beat bass.
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
   where each value's home is, its seat-target file, `seat_targets`, its figure entry, `figure_entry`, and its
   hand-off palette, `HandoffPolicy`, among them), loaded by `planner/texture_preset_load.py` (the hand-off key

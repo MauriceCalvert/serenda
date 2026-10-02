@@ -16,7 +16,8 @@ composer draws its heads from it) and `subject_spin` (its spin census, `endings`
 by `counterpoint.spin_table` and `counterpoint.subject_endings`, which the library subject composer reads
 since 2026-09-30: subject_quality_first.md P5/P6 and addendum). A ninth, `leapbass_bar_rhythm` (M1w,
 design_c3.md S6), is loaded by `planner.leapbass_table` and drawn from by `planner.leapbass_rhythm` for the
-praeludium's drawn bass -- BUILT, NOT ENABLED (no compose stamps it; below). Two
+praeludium's drawn bass -- built but not enabled 2026-10-01, LIVE since design C (2026-10-02) on every 2/4,
+3/4 and 4/4 praeludium (below). Two
 (`close_shape`, `genre_length`) have their live loader pointed at `data/grammars/`, and the
 `_corpus` copy is the **staged** mine output awaiting a separate, considered promotion. One
 (`tonal_answer`) is **evidence**: no code loads it, and the rule it grounds is written in
@@ -641,10 +642,14 @@ on sharp spellings, a flat-side note reads a letter low: (-2, -2), (2, 2) and th
 Bach's BASS BARS under a running figure — the units the fixed-division praeludium's drawn bass draws from
 (design_c3.md S6, stage M1w). Loaded by **`planner/leapbass_table.py`** (`LEAPBASS_RHYTHM_PATH`) and drawn from by
 **`planner/leapbass_rhythm.py`** (a hull of `HULL_BLEND_K` models per piece, then one unit per bar, as
-`FigurationSpec.leapbass_grammar`). **BUILT, NOT ENABLED:** Bob refused both blind preview reads (D_7, G_4,
-2026-10-01: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so
-`device_schedule_stamps` does not stamp it and every praeludium keeps BWV 850's every-beat bass; the artefact and its
-loader stay, tested, for the bass's redesign (one model per span with its consecutive bars). Read from `canonical.db` (read-only) by
+`FigurationSpec.leapbass_grammar`). Built but not enabled 2026-10-01: Bob refused both blind preview reads (D_7, G_4:
+a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so every praeludium kept BWV
+850's every-beat bass pending the bass's redesign. **LIVE since design C (2026-10-02,
+`output/nvoice_parts/bass/design_c.md`):** read by the live draw, which `device_schedule_stamps` stamps on every 2/4,
+3/4 and 4/4 praeludium (6/8, 9 models, is under the floor and keeps 850's). `planner/leapbass_population.py` keeps
+each model's SLOWER units only (a unit striking under half the bar's 16ths: 2/4 54, 3/4 21, 4/4 51 models) and
+measures each model's restatement rate over them in stored order (the artefact carries no bar index, so a pair may
+straddle a skipped bar: stated, not cured); the draw takes ONE hull model per run of leaping-bass bars. Read from `canonical.db` (read-only) by
 `tools/mine_leapbass_bar_rhythm.py`, the transcription of `output/nvoice_parts/m1w/scratch_c3/bass_bars_c3.py` with
 each movement counted once; it reproduces that reading's deduplicated output (`bass_bars_c3_dedup.json`) exactly. Regenerable: `python tools/mine_leapbass_bar_rhythm.py --db <canonical.db>`.
 

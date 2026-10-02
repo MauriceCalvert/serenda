@@ -14,11 +14,12 @@ import pytest
 from common.constants_figuration import FIGURE_FAMILY_LEAPBASS
 from common.domain import RootPin
 from common.domain_line_plan import RawNote
-from realizer.spun_leapbass import _STRIKE_SHARE
+from common.domain_leapbass import BassOnset
+from realizer.spun_leapbass import _STRIKE_SHARE, drawn_move, drawn_onset, drawn_onsets
 from realizer.spun_request import SpunWindow
 from register.skeleton import key_pos_midi
 from theory.metre_beats import beat_onsets_in_range
-from tests.spun_window_fixture import a_spun_window, g_window
+from tests.spun_window_fixture import a_spun_window, an_onset, g_window
 
 _S: Fraction = Fraction(1, 16)
 _LOW: int = 29
@@ -101,3 +102,15 @@ def check_leaping_bass_leaps_from_the_threaded_position():
 def check_leaping_bass_in_three_four_strikes_three_times():
     notes, _last = _leaping_bass(_request(metre=(3, 4)), None)
     assert len(notes) == 3
+
+
+def check_an_empty_drawn_unit_has_no_drawn_move_and_strikes_the_window_start() -> None:
+    """Must-reject (design C S4): Bach's bass may hold through a bar -- an EMPTY mined unit (7.7% of 2/4 units). The
+    window still strikes its start (its root pin) and the move into it is free (None), never an IndexError."""
+    window = a_spun_window(runner_notes=_FIG, base_pos=_BASE_POS, bass=())
+    assert drawn_onsets(window) == [window.bounds[0]]
+    assert drawn_move(an_onset(window=window, fig_midi=88)) is None
+    held = a_spun_window(runner_notes=_FIG, base_pos=_BASE_POS,
+                         bass=(BassOnset(slot=0, detached=False, move=5), BassOnset(slot=8, detached=False, move=-3)))
+    onsets = drawn_onsets(held)
+    assert drawn_move(drawn_onset(held, 1, onsets)) == -3 and drawn_move(drawn_onset(held, 0, onsets)) is None

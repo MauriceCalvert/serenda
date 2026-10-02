@@ -7,11 +7,12 @@ from dataclasses import dataclass
 
 from planner.spun_line_facts import SpanFacts
 from planner.spun_line_memo import Memo
+from planner.spun_line_rock import Rock
 
 
 # A solve state: (position, previous direction -- its sign, times `spun_line_tiers.OCTAVE_MOVE` for an exact-octave
-# move --, NCT flag, seam memo positions, class memo).
-State = tuple[int, int, int, tuple[int, ...], Memo]
+# move --, NCT flag, seam memo positions, class memo, the bass's rock -- `()` for the peer, `spun_line_rock.Rock`).
+State = tuple[int, int, int, tuple[int, ...], Memo, Rock]
 
 
 Layer = dict[State, tuple[int, State | None]]
@@ -40,7 +41,9 @@ class Close:
 class Problem:
     """One span's solve: its facts, each onset's candidates and their MIDI pitches, the state-free costs, the first
     onset's admitted positions, the transition rule (None where hard-refused, else (cost, adjacent class member)),
-    the onsets whose class member is hard (a carried breath principal's on-beat note), and the close."""
+    the onsets whose class member is hard (a carried breath principal's on-beat note), the close, and the rock the
+    span opens on (the BASS's, seeded from its last notes before the span: `spun_line_ahead.rock_seed`; the peer's
+    `()`, and a bass never `()`)."""
     facts: SpanFacts
     cands: tuple[tuple[int, ...], ...]
     midis: tuple[Mapping[int, int], ...]
@@ -52,3 +55,9 @@ class Problem:
     bass: bool
     part: int
     bar: int
+    rock: Rock = ()
+
+    def __post_init__(self) -> None:
+        assert bool(self.rock) == self.bass, (
+            f"v{self.part}'s span at bar {self.bar}: a bass solve carries a rock and a peer's none (bass={self.bass}, "
+            f"rock={self.rock!r}) -- seed the bass's with `spun_line_ahead.rock_seed`")

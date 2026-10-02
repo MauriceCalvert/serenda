@@ -6,7 +6,8 @@ the joint DP (`planner_authority_rejected.md` S4) nor a whole-surface solve (S8)
 solved note first (`planner.spun_line_peer`, `planner.spun_line_bass`).
 
 - **State**: (position, the previous move's direction -- its sign, doubled for an exact-octave move
-  (`spun_line_tiers.octave_move`) --, a pending-NCT flag, the seam memo, the class memo). The flag is
+  (`spun_line_tiers.octave_move`) --, a pending-NCT flag, the seam memo, the class memo, and the BASS's rock -- the
+  two previous pitch classes and their returns, `spun_line_rock.rock_step`; the peer's is `()`). The flag is
   0, or +-1 for a fill NCT stepped into that must be stepped out of, or +-2 for a LONE subdivision NCT, which must
   also continue its own way (a passing note). The seam memo holds the notes a known successor's class reads; the
   class memo (`planner.spun_line_memo`) the earlier notes a later grid pair reads. Every tier reads at most these, so
@@ -28,17 +29,20 @@ from collections.abc import Callable, Sequence
 from planner.spun_line_memo import Memo, advance, far_member
 from planner.spun_line_moves import close_cost, fill_flag, transition
 from planner.spun_line_solve_types import Layer, Problem, State
+from planner.spun_line_rock import drawn_rocks, rock_step
 from planner.spun_line_tiers import W, assert_encodable, octave_move, resolve, sign
 
 
 def _first(problem: Problem, cands: Sequence[int], seam_at: frozenset[int]) -> Layer:
     facts = problem.facts
     layer: Layer = {}
+    saw, pivot = drawn_rocks(facts.drawn, 0)
     for q in cands:
         if q not in problem.first_ok:
             continue
         memo: Memo = advance(facts=facts, midi=problem.midis[0], memo=(), i=0, pos=q)
-        layer[(q, 0, 0, (q,) if 0 in seam_at else (), memo)] = (problem.free[0][q], None)
+        rocking, rock = rock_step(rock=problem.rock, midi=problem.midis[0][q], model_saw=saw, model_pivot=pivot)
+        layer[(q, 0, 0, (q,) if 0 in seam_at else (), memo, rock)] = (problem.free[0][q] + rocking, None)
     return layer
 
 
@@ -46,8 +50,9 @@ def _step(problem: Problem, i: int, layer: Layer, cands: Sequence[int], seam_at:
           moves: Callable[[int, int, int], tuple[int, bool] | None]) -> Layer:
     facts = problem.facts
     out: Layer = {}
+    saw, pivot = drawn_rocks(facts.drawn, i)
     for state, (cost, _back) in layer.items():
-        pp, direction, flag, seam_memo, memo = state
+        pp, direction, flag, seam_memo, memo, rock = state
         for q in cands:
             got = moves(i, pp, q)
             if got is None:
@@ -61,10 +66,12 @@ def _step(problem: Problem, i: int, layer: Layer, cands: Sequence[int], seam_at:
             carried, nd_state = octave_move(direction=direction, prev_midi=problem.midis[i - 1][pp],
                                             midi=problem.midis[i][q], bass=problem.bass)
             flag2, fill = fill_flag(problem, i, q, move)
+            rocking, rock2 = rock_step(rock=rock, midi=problem.midis[i][q], model_saw=saw, model_pivot=pivot)
             total: int = (cost + step_cost + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=move)
-                          + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"] + carried)
+                          + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"] + carried
+                          + rocking)
             nxt: State = (q, nd_state, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
-                          advance(facts=facts, midi=problem.midis[i], memo=memo, i=i, pos=q))
+                          advance(facts=facts, midi=problem.midis[i], memo=memo, i=i, pos=q), rock2)
             if nxt not in out or total < out[nxt][0]:
                 out[nxt] = (total, state)
     return out

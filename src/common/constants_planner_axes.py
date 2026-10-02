@@ -60,12 +60,14 @@ SEED_AXIS_SEAM_GRADE_SALT:      int = 733
 SEED_AXIS_OWNER_PERIOD_SALT:    int = 739
 # The PRAELUDIUM'S BASS (design_c3.md S6.4, `planner.leapbass_rhythm`): a fixed-division piece's
 # bass draws a hull of k mined Bach bass models ONCE per piece on the hull stream, then ONE
-# sequential stream over every bar picks each bar's model and unit -- two streams, so the number of
+# sequential stream picks each run's model and each bar's unit -- two streams, so the number of
 # bars never re-rolls the hull, and neither re-rolls anything that existed. 743 and 751 are prime
-# and clear of every window above (the register frame's +2*voice windows end at 715). BUILT, NOT ENABLED
-# (stage M1w: Bob refused the drawn bass; no compose stamps it, so neither stream is drawn in a compose).
+# and clear of every window above (the register frame's +2*voice windows end at 715). The THIRD, the
+# restatement coins (design C, output/nvoice_parts/bass/design_c.md: one coin per bar, drawn before any
+# run reads them), so a run's length never shifts another run's coins; 757 is prime and clear likewise.
 SEED_AXIS_LEAPBASS_HULL_SALT:   int = 743
 SEED_AXIS_LEAPBASS_BAR_SALT:    int = 751
+SEED_AXIS_LEAPBASS_UNIT_SALT:   int = 757
 # --- Register-authority frame salts (register_authority_specs.md S4.2 / S12.2 B.6) ---
 # The register FRAME draws one field per stream, each stream salted PER FIELD then offset
 # PER VOICE by +2*voice (register_frame_draw). Because axis_rng is Random(seed + salt),
@@ -93,6 +95,7 @@ SEED_PART_HOME_SALT:   int = 769
 AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_BREAK_SALT, SEED_AXIS_HALF_BAR_CLOCK_SALT, SEED_AXIS_SEAM_GRADE_SALT,
     SEED_AXIS_OWNER_PERIOD_SALT, SEED_AXIS_LEAPBASS_HULL_SALT, SEED_AXIS_LEAPBASS_BAR_SALT,
+    SEED_AXIS_LEAPBASS_UNIT_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
     SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,

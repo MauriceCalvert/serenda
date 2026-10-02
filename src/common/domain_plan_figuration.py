@@ -71,9 +71,9 @@ class FigurationSpec:
     # bass models, its weights and each bar's drawn unit (onset slots, detached flags, contour), resolved in
     # the planner (`planner.leapbass_rhythm.stamp_leapbass_grammar`) beside `peer_grammar`, for the leaping
     # bass (`realizer.spun_leapbass.drawn_onsets`) to read through the window -- plain domain data, so the executor
-    # never imports the planner (A009). BUILT, NOT ENABLED: Bob refused the drawn bass (2026-10-01: a patchwork of
-    # models' rhythms; contours re-fitted into see-saws), so no compose stamps it and this field is None on every
-    # span -- every praeludium keeps BWV 850's every-beat bass -- until the bass is redesigned.
+    # never imports the planner (A009). LIVE since design C (one Bach model per run, its rhythm restated at the
+    # model's own rate; output/nvoice_parts/bass/design_c.md); None on a 6/8 praeludium (under the hull floor), which
+    # keeps BWV 850's every-beat bass, and on every other family.
     leapbass_grammar: "LeapBassGrammar | None" = None
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,

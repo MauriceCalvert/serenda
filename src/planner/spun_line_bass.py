@@ -1,7 +1,8 @@
 """The LEAPING BASS under a drawn Bach bar, as fill 2 reads it once its span is SOLVED (stage M1w, the design C3's
-S6.3, S8). BUILT, NOT ENABLED: no compose stamps a drawn bar since Bob refused the drawn bass (2026-10-01: a
-patchwork of models' rhythms; contours re-fitted into see-saws), so `spun_lines._lines` never builds this adapter
-and every praeludium walks BWV 850's (`spun_line_families`); kept, tested, for the bass's redesign.
+S6.3, S8). LIVE since design C (`output/nvoice_parts/bass/design_c.md`, 2026-10-02): every 2/4, 3/4 and 4/4 praeludium's leaping-bass spans carry a drawn bar (one Bach model per
+run, its rhythm restated at the model's own rate), so `spun_lines._lines` builds this adapter for them; a 6/8
+praeludium (under the hull floor) walks BWV 850's (`spun_line_families`). The solve prices a ROCKING bass -- a
+pitch-class see-saw or pivot, Bob's 2026-10-01 fault -- on its `seesaw` tier (`spun_line_rock.rock_step`).
 
 Where the span carries a drawn bar (`common.domain_leapbass`, stamped by `planner.leapbass_rhythm`), the bass's
 gesture is its Bach model bar's: the bar's onsets (`realizer.spun_leapbass.drawn_onsets`), each with its model's

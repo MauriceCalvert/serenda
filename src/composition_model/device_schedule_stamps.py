@@ -17,11 +17,10 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    draw;
 4. the moving peer's per-bar RHYTHM (peer_rhythm_grammar.md): a per-piece density off the mined
    population tilts the metre's slot rates, then each bar's peer slots are drawn on the peer's
-   own stream and carried on every dialogue span; the seam lift is the break plan's. The praeludium's drawn
-   BASS (`planner.leapbass_rhythm.stamp_leapbass_grammar`, design_c3.md S6.4) is built but NOT stamped here:
-   Bob refused both of its blind reads (2026-10-01: a bar-by-bar patchwork of three models' rhythms, and model
-   contours re-fitted into see-saws), so under the design's separability rule (S14) the praeludia keep BWV
-   850's every-beat bass until the bass is redesigned (`output/nvoice_parts/m1w/design_c3.md` S17);
+   own stream and carried on every dialogue span; the seam lift is the break plan's. Then the praeludium's
+   drawn BASS (`planner.leapbass_rhythm.stamp_leapbass_grammar`, design C, `output/nvoice_parts/bass/
+   design_c.md`): one Bach model per run of leaping-bass bars, its rhythm restated at the model's own rate, on its
+   three own streams (a 6/8 praeludium, under the hull floor, keeps BWV 850's every-beat bass);
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
@@ -49,6 +48,7 @@ from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
 from planner.break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
+from planner.leapbass_rhythm import stamp_leapbass_grammar
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.phrase_breath_ends import device_phrase_ends
 from planner.phrase_breath_plan import plan_breaths
@@ -84,6 +84,7 @@ def stamp_spans(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
+    spans = stamp_leapbass_grammar(spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars)
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
                          seat_targets=seats)
     breaths = plan_breaths(

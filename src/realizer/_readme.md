@@ -82,11 +82,11 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   window's two planned tails. The shadow's seat geometry (its window's seam shift, the per-note seat into compass and
   onto its side) is `spun_parallel_seat.py`. Since stage M1w the peer's order is the planner's SOLVED line
   (`planner.spun_line_peer`). The leaping bass is BWV 850's every-beat strike (`leap_onsets` / `leap_ordered`) on
-  every praeludium. BUILT, NOT ENABLED: the bass under a drawn Bach bar -- `spun_leapbass.drawn_onsets` /
-  `drawn_onset` / `drawn_move` read off `SpunWindow.bass`, its order `planner.spun_line_bass`'s solved line; Bob
-  refused it, so no window carries a drawn bar.
+  6/8 praeludium. LIVE since design C on every other: the bass under a drawn Bach bar -- `spun_leapbass.drawn_onsets`
+  / `drawn_onset` / `drawn_move` read off `SpunWindow.bass` (an empty unit: Bach's bass holds), its order
+  `planner.spun_line_bass`'s solved line.
 - `spun_approach_grid.py` — over a phrase breath's approach, no second-voice onset finer than the approach rhythm
-  (stage M1w): read by the peer's onsets (`spun_dialogue._window_onsets`), and by the drawn bass's (not enabled).
+  (stage M1w): read by the peer's onsets (`spun_dialogue._window_onsets`), and by the drawn bass's.
 - `spun_peer_grid.py` — the moving peer on its figure's grid: no onset finer than the figure, no off-beat note
   tied over the next beat or (off the subdivision, outside a figure-speed run) the next subdivision (stage M1w,
   design_c3.md S17: Bob's W3).

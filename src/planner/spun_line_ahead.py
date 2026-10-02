@@ -23,6 +23,7 @@ from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PA
 from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_span import Sounded, bind_window
+from planner.spun_line_rock import ROCK_SEED_NOTES, ROCK_START, Rock, rock_step
 from realizer.spun_request import SpunOnset, SpunWindow
 from realizer.spun_window import second_window, span_frame, window_support_seat
 from register.chord_window import bar_windows
@@ -97,6 +98,19 @@ def lead_in(*, sounded: Sounded, part: int, bar: int) -> int | None:
     a span's entry reads it (M1w.1, `spun_line_moves.entry_charge`)."""
     earlier = [n for (b, _w), notes in sounded.get(part, {}).items() if b < bar for n in notes]
     return max(earlier, key=lambda note: note[0])[2] if earlier else None
+
+
+def rock_seed(*, sounded: Sounded, part: int, bar: int) -> Rock:
+    """The rock a drawn BASS's span opens on (design C S3, S8): `spun_line_rock.rock_step` folded over *part*'s last
+    `ROCK_SEED_NOTES` planned notes attacked before *bar*, in time order (none: `ROCK_START`), so a see-saw straddling
+    a span seam is priced. It reads G's surface: a run's earlier span is walked before this one (`spun_lines._lines`,
+    time order); L's later departures do not reach it, and L prices no rock."""
+    earlier = sorted((n for (b, _w), notes in sounded.get(part, {}).items() if b < bar for n in notes),
+                     key=lambda note: note[0])
+    rock: Rock = ROCK_START
+    for note in earlier[-ROCK_SEED_NOTES:]:
+        rock = rock_step(rock=rock, midi=note[2], model_saw=False, model_pivot=False)[1]
+    return rock
 
 
 def first_runner_note(*, sounded: Sounded, part: int, bar: int) -> int | None:

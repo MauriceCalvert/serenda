@@ -30,8 +30,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `spun_line_families.py`), then L, an exact solve that departs from G only to cure metric-parallel members
     (`spun_line_solve.py`, judging the sounding surface with `spun_line_spelling.py`'s facts). It refuses a spun
     span with no `root_pin` or no `spun_cell` (#0381's guard). Since stage M1w (figure_memory.md S4.2 "M1w") a
-    dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (a leaping-bass span
-    under a drawn Bach bar would be too; the drawn bass is built but not enabled, below):
+    dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (so is a leaping-bass
+    span under a drawn Bach bar, design C, its `seesaw` tier pricing a rocking bass):
     - `spun_line_chain.py` — the chains of known successors, solved last-first; G's order bound per span
       (`bind_solved`) and the layers marked for L's solved-line units (`mark_solved`).
     - `spun_line_problem.py` — one span's solve assembled: onsets, facts, candidates, pinned picks, the close.
@@ -45,17 +45,21 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     - `spun_line_runner.py` — the runner's planned notes as the solve reads them, written and sounding.
     - `spun_line_memo.py` — the class memo: the earlier notes a later grid pair reads, compressed exactly.
     - `spun_line_tiers.py` — `TIERS`, their per-note costs and the exact integer encoding (`assert_encodable`).
+    - `spun_line_rock.py` — the drawn BASS's rock (design C): the state that prices a pitch-class see-saw or pivot
+      on the `seesaw` tier, unless the model rocks there itself; seeded across a seam by `spun_line_ahead.rock_seed`.
     - `spun_line_gates.py` — the apex cap, BR's role preference and BR's veto as a hard transition.
     - `spun_line_moves.py` — what one move and the close cost.
     - `spun_line_peer.py` — the solved peer's adapter: the solved order, L's per-row prefix, the pinned pick.
-    - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (NOT
-      enabled, below).
-  - `leapbass_table.py` / `leapbass_rhythm.py` — the praeludium's drawn bass (M1w, design_c3.md S6), BUILT, NOT
-    ENABLED: the mined artefact `data/mined/_corpus/leapbass_bar_rhythm.yaml` loaded and validated, then per piece
-    the hull of `HULL_BLEND_K` Bach bass models and per bar one model bar, as a `LeapBassGrammar`
-    (`stamp_leapbass_grammar`; a metre under the hull floor, 6/8, draws nothing). Nothing calls the stamp: Bob
-    refused both blind reads (a patchwork of models' rhythms; contours re-fitted into see-saws), so every
-    praeludium keeps BWV 850's every-beat bass until the bass is redesigned.
+    - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (LIVE,
+      below).
+  - `leapbass_table.py` / `leapbass_population.py` / `leapbass_rhythm.py` — the praeludium's drawn bass (M1w,
+    design_c3.md S6; LIVE since design C, `output/nvoice_parts/bass/design_c.md`): the mined artefact
+    `data/mined/_corpus/leapbass_bar_rhythm.yaml` loaded and validated; its population (every model's SLOWER units)
+    and the hull of `HULL_BLEND_K` Bach bass models; then per RUN of leaping-bass bars one model (hull weight times
+    coverage), each bar one of its units, the previous bar's rhythm restated at the model's own rate, as a
+    `LeapBassGrammar` (`stamp_leapbass_grammar`, called by `device_schedule_stamps`; a metre under the hull floor,
+    6/8, draws nothing and keeps BWV 850's every-beat bass). Bob refused the first draw (2026-10-01) and preferred
+    design C to 850's strike on D_7, G_4 and D_1 (2026-10-02).
   - `episode_lines.py` / `episode_cascades.py` — the imitative EPISODES realised at plan time (M3a,
     `output/nvoice_parts/m3/design.md` S3), called by `driver.compose` right after `plan_spun_lines` and by the
     plan mirror's `episode_lines` stage. `episode_cascades` renders the stamps once (`driver_pipeline.stamp_notes`)

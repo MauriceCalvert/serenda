@@ -3,7 +3,8 @@
 Must-rejects: an upper second-voice candidate above the planned apex; an apex filter that empties an onset answered by
 the unfiltered set instead of a refusal; a summed ordinal where one dissonant attack equals two perfect ones; a tier
 that carries into the next digit; a melodic tritone into a change onset left unpriced (today's peer rule, S17);
-one pitch class carried a second octave by two same-way octave moves left unpriced (B_006 bar 28).
+one pitch class carried a second octave by two same-way octave moves left unpriced (B_006 bar 28); a bass see-saw
+or pivot left unpriced, an octave alternation priced, a model's own rocking priced, the peer rocking (design C S3).
 """
 from fractions import Fraction
 from types import SimpleNamespace
@@ -11,11 +12,51 @@ from types import SimpleNamespace
 import pytest
 
 from planner.spun_line_facts import ROW_CHANGE, ROW_STRONG
+from planner.spun_line_ahead import rock_seed
 from planner.spun_line_gates import capped_candidates, role_rank
+from planner.spun_line_rock import ROCK_START, drawn_rocks, rock_step
 from planner.spun_line_tiers import (
     OCTAVE_MOVE, TIER_BASE, TIERS, W, assert_encodable, move_cost, octave_move,
 )
 from tests.spun_window_fixture import a_spun_window, an_onset
+
+
+def _rock(midis: tuple[int, ...], *, saw: bool = False, pivot: bool = False) -> int:
+    """The `seesaw` total of a bass line *midis* opening on `ROCK_START`."""
+    rock, total = ROCK_START, 0
+    for midi in midis:
+        charge, rock = rock_step(rock=rock, midi=midi, model_saw=saw, model_pivot=pivot)
+        total += charge
+    return total // W["seesaw"]
+
+
+def check_a_bass_see_saw_and_pivot_pay_seesaw() -> None:
+    """Bob 2026-10-01: D_7 b11 D3-A3-D3-A3; G_4 b13 B2-F3 x5; a pivot D-A-D-F#-D; octave-displaced D-A-D'-A."""
+    assert _rock((50, 57, 50, 57)) == 1
+    assert _rock((47, 53, 47, 53, 47, 53, 47, 53, 47, 53)) == 7
+    assert _rock((50, 57, 50, 54, 50)) == 1
+    assert _rock((50, 57, 62, 57)) == 1
+
+
+def check_free_bass_lines_pay_no_seesaw() -> None:
+    """BWV 850's octave alternation, a leap and return, a walk, a repeat: none rocks."""
+    assert _rock((50, 62, 50, 62, 50)) == 0
+    assert _rock((50, 57, 50, 52)) == 0
+    assert _rock((50, 52, 54, 55, 57)) == 0
+    assert _rock((50, 50, 50, 50)) == 0
+
+
+def check_the_models_own_rocking_is_free_and_only_its_own() -> None:
+    assert _rock((50, 57, 50, 57), saw=True) == 0
+    assert _rock((50, 57, 50, 54, 50), saw=True) == 1           # a see-saw licence does not license a pivot
+    assert _rock((50, 57, 50, 54, 50), pivot=True) == 0
+    assert drawn_rocks((None, 7, -7, 7), 3) == (True, False)
+    assert drawn_rocks((None, 12, -12, 12), 3) == (False, False)   # octaves return to no other pitch class
+    assert drawn_rocks((None, 7, -3, 3), 3) == (False, False)
+
+
+def check_the_peer_carries_no_rock() -> None:
+    assert rock_step(rock=(), midi=57, model_saw=False, model_pivot=False) == (0, ())
 
 
 class _Frame:
@@ -144,3 +185,25 @@ def check_one_pitch_class_carried_a_second_octave_pays_compound_for_the_peer_onl
     assert octave_move(direction=up, prev_midi=49, midi=61, bass=True)[0] == 0, "the bass family keeps its octave leaps"
     assert octave_move(direction=1, prev_midi=49, midi=61, bass=False) == (0, OCTAVE_MOVE), "after a plain rise"
     assert octave_move(direction=OCTAVE_MOVE, prev_midi=49, midi=52, bass=False) == (0, 1), "a plain move"
+
+
+def _sounded(notes: dict[int, tuple[int, ...]]) -> dict:
+    """Part 1's planned notes by bar: each bar's MIDI pitches as quarter notes."""
+    return {1: {(bar, 0): tuple((Fraction(bar - 1) + Fraction(k, 4), Fraction(1, 4), m, 1) for k, m in enumerate(ms))
+                for bar, ms in notes.items()}}
+
+
+def check_the_rock_seed_prices_a_see_saw_straddling_the_span_seam() -> None:
+    """Must-reject: D3-A3-D3 before the seam and A3 as the span's first note is one see-saw; a fresh rock misses it."""
+    seed = rock_seed(sounded=_sounded({3: (50, 57, 50)}), part=1, bar=4)
+    assert rock_step(rock=seed, midi=57, model_saw=False, model_pivot=False)[0] == W["seesaw"]
+    assert rock_step(rock=ROCK_START, midi=57, model_saw=False, model_pivot=False)[0] == 0
+
+
+def check_the_rock_seed_reads_the_last_four_notes_across_sparse_bars() -> None:
+    """Two notes in bar 1, one in bar 3: the seed reads all three, whatever bar they fall in; another part never."""
+    sounded = _sounded({1: (50, 57), 3: (50,)})
+    seed = rock_seed(sounded=sounded, part=1, bar=5)
+    assert rock_step(rock=seed, midi=57, model_saw=False, model_pivot=False)[0] == W["seesaw"]
+    assert rock_seed(sounded=sounded, part=0, bar=5) == ROCK_START
+    assert rock_seed(sounded=sounded, part=1, bar=1) == ROCK_START

@@ -6,8 +6,9 @@
 
 The fixed-division praeludium's bass strikes BWV 850's one leap a beat. design_c3.md S6 designed its replacement,
 a hull draw over every Bach keyboard prelude-type movement whose bass runs slower than a running figure; this is the
-measurement it draws from. That draw is BUILT, NOT ENABLED (stage M1w: Bob refused it, so no compose stamps it and
-850's bass stays on every praeludium); the mine and its artefact stay for the bass's redesign. No mined artefact held a bass's sub-bar rhythm, so it reads `canonical.db`
+measurement it draws from. That draw is LIVE since design C (`output/nvoice_parts/bass/design_c.md`: one model per
+run, its rhythm restated at the model's own rate), so a re-mine that moves the table moves every drawn praeludium's
+bass. No mined artefact held a bass's sub-bar rhythm, so it reads `canonical.db`
 (read-only) directly. It is the transcription of `output/nvoice_parts/m1w/scratch_c3/bass_bars_c3.py`, with one
 change: a movement counts once (below).
 

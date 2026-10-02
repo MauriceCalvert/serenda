@@ -123,7 +123,7 @@ FIGURE_FAMILY_DIALOGUE: str = "spun_dialogue"       # a moving peer counter-line
 FIGURE_FAMILY_GESTURE: str = "spun_gesture"         # held strong-beat support
 FIGURE_FAMILY_SUSPENSION: str = "spun_suspension"   # held support that suspends into the V/V
 FIGURE_FAMILY_PARALLEL: str = "spun_parallel"       # the parallel-6th shadow
-FIGURE_FAMILY_LEAPBASS: str = "spun_leapbass"       # one leaping chord-tone strike per beat (850; M1w's drawn bar not enabled)
+FIGURE_FAMILY_LEAPBASS: str = "spun_leapbass"       # a drawn Bach bass bar (design C); 850's leaping strike a beat in 6/8
 FIGURE_FAMILY_PEDAL: str = "pedal"                  # the gather: F.arpeggio over a per-bar holder
 # The families the spun engine renders (realize_spun_delegate) and a spin device may name.
 SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
