@@ -1,0 +1,7 @@
+## 2026-10-02 (18:56) — O.1d: the organ trio's hand-off marks; O.1 composes FIT on seed 3 (dark)
+
+O.1d, dark: the organ trio's hand-off marks, from its own class's Bach shares (two_manual strict scope, 807 hand-offs: entry .061, yield .16, echo .265) by his trio ruling (B)'s principle, decided under the delegation; entry (the one mark the woven Form draws) agrees with the trio's .05, echo nearly double (reported only). Design o/design.md S12.
+
+Composed seeds 1-6 C on master 176512df8 (with lane C's T1d.2e entry rest and T1d.2f march owner rule): 6/6, 0 errors; 4 entry rests across 6 pieces (predicted 0-1 per piece); pedal 16th share .05, 8th .72; manuals 16th .41 (Bach .53); manual crossings 3.1-3.7 / 10 bars in five seeds (Bach 4.4), 7.6 in seed 4; the pedal leads one rotating entry per piece. The paced pedal keeps its pace when it owns a march turn (Bach's pedal semiquavers: median .04 a movement).
+
+Bob, blind, chosen for risk: seed 3 FIT 6/10 (idiomatic pedal -- octave leaps, a walking sequence, a dominant pedal point to close; its lead recognisable; no ping-pong); seed 4 NOT FIT 5/10 (the retrieved close's flourish, recycled bars 7-16 and 21-24, a pedal circling within a third, manual collisions bars 3/29/32). Organ-specific items for O's list: seed 4's pedal circles a third (bars 7-8, 14-15, 19-28); seed 3 manual II sinks to C3 and shadows the pedal (bars 17-20). Seed 3 rendered for his asynchronous veto on timbre and pans.
