@@ -5,7 +5,8 @@ One part against a fixed runner, one exact lexicographic solve per span -- the s
 the joint DP (`planner_authority_rejected.md` S4) nor a whole-surface solve (S8); no repair: the walk G takes the
 solved note first (`planner.spun_line_peer`, `planner.spun_line_bass`).
 
-- **State**: (position, the previous move's direction, a pending-NCT flag, the seam memo, the class memo). The flag is
+- **State**: (position, the previous move's direction -- its sign, doubled for an exact-octave move
+  (`spun_line_tiers.octave_move`) --, a pending-NCT flag, the seam memo, the class memo). The flag is
   0, or +-1 for a fill NCT stepped into that must be stepped out of, or +-2 for a LONE subdivision NCT, which must
   also continue its own way (a passing note). The seam memo holds the notes a known successor's class reads; the
   class memo (`planner.spun_line_memo`) the earlier notes a later grid pair reads. Every tier reads at most these, so
@@ -27,7 +28,7 @@ from collections.abc import Callable, Sequence
 from planner.spun_line_memo import Memo, advance, far_member
 from planner.spun_line_moves import close_cost, fill_flag, transition
 from planner.spun_line_solve_types import Layer, Problem, State
-from planner.spun_line_tiers import W, assert_encodable, resolve, sign
+from planner.spun_line_tiers import W, assert_encodable, octave_move, resolve, sign
 
 
 def _first(problem: Problem, cands: Sequence[int], seam_at: frozenset[int]) -> Layer:
@@ -57,10 +58,12 @@ def _step(problem: Problem, i: int, layer: Layer, cands: Sequence[int], seam_at:
                 continue
             move: int = q - pp
             nd: int = sign(move)
+            carried, nd_state = octave_move(direction=direction, prev_midi=problem.midis[i - 1][pp],
+                                            midi=problem.midis[i][q], bass=problem.bass)
             flag2, fill = fill_flag(problem, i, q, move)
             total: int = (cost + step_cost + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=move)
-                          + int(direction != 0 and nd != 0 and nd != direction) * W["persist"])
-            nxt: State = (q, nd, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
+                          + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"] + carried)
+            nxt: State = (q, nd_state, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
                           advance(facts=facts, midi=problem.midis[i], memo=memo, i=i, pos=q))
             if nxt not in out or total < out[nxt][0]:
                 out[nxt] = (total, state)

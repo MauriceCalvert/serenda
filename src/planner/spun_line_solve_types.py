@@ -9,7 +9,8 @@ from planner.spun_line_facts import SpanFacts
 from planner.spun_line_memo import Memo
 
 
-# A solve state: (position, previous direction, NCT flag, seam memo positions, class memo).
+# A solve state: (position, previous direction -- its sign, times `spun_line_tiers.OCTAVE_MOVE` for an exact-octave
+# move --, NCT flag, seam memo positions, class memo).
 State = tuple[int, int, int, tuple[int, ...], Memo]
 
 

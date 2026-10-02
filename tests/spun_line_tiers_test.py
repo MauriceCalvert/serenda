@@ -2,7 +2,8 @@
 
 Must-rejects: an upper second-voice candidate above the planned apex; an apex filter that empties an onset answered by
 the unfiltered set instead of a refusal; a summed ordinal where one dissonant attack equals two perfect ones; a tier
-that carries into the next digit; a melodic tritone into a change onset left unpriced (today's peer rule, S17).
+that carries into the next digit; a melodic tritone into a change onset left unpriced (today's peer rule, S17);
+one pitch class carried a second octave by two same-way octave moves left unpriced (B_006 bar 28).
 """
 from fractions import Fraction
 from types import SimpleNamespace
@@ -11,7 +12,9 @@ import pytest
 
 from planner.spun_line_facts import ROW_CHANGE, ROW_STRONG
 from planner.spun_line_gates import capped_candidates, role_rank
-from planner.spun_line_tiers import TIER_BASE, TIERS, W, assert_encodable, move_cost
+from planner.spun_line_tiers import (
+    OCTAVE_MOVE, TIER_BASE, TIERS, W, assert_encodable, move_cost, octave_move,
+)
 from tests.spun_window_fixture import a_spun_window, an_onset
 
 
@@ -127,3 +130,17 @@ def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:
     assert lead_in(sounded=sounded, part=1, bar=5) == 62
     assert lead_in(sounded=sounded, part=1, bar=3) is None
     assert lead_in(sounded=sounded, part=0, bar=5) is None
+
+
+def check_one_pitch_class_carried_a_second_octave_pays_compound_for_the_peer_only() -> None:
+    """B_006 bar 28: C#3-C#2-C#3-C#4. Bach's one-pitch-class octave bars turn back (12 of 12), so the third move -- a
+    second octave the same way -- pays `compound`; the turn back, a plain move and the bass family never do."""
+    _, down = octave_move(direction=0, prev_midi=49, midi=37, bass=False)
+    assert down == -OCTAVE_MOVE
+    back, up = octave_move(direction=down, prev_midi=37, midi=49, bass=False)
+    assert (back, up) == (0, OCTAVE_MOVE)
+    carried, _ = octave_move(direction=up, prev_midi=49, midi=61, bass=False)
+    assert carried == W["compound"]
+    assert octave_move(direction=up, prev_midi=49, midi=61, bass=True)[0] == 0, "the bass family keeps its octave leaps"
+    assert octave_move(direction=1, prev_midi=49, midi=61, bass=False) == (0, OCTAVE_MOVE), "after a plain rise"
+    assert octave_move(direction=OCTAVE_MOVE, prev_midi=49, midi=52, bass=False) == (0, 1), "a plain move"

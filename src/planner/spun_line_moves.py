@@ -11,7 +11,7 @@ from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.spun_line_facts import LEVEL_SKELETON
 from planner.spun_line_memo import class_member
 from planner.spun_line_solve_types import Problem, State
-from planner.spun_line_tiers import BARE_FOURTH, W, leap_cost, move_cost, resolve, sign
+from planner.spun_line_tiers import BARE_FOURTH, W, leap_cost, move_cost, octave_move, resolve, sign
 
 
 def transition(problem: Problem, i: int, pp: int, q: int,
@@ -70,7 +70,8 @@ def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int 
         cost = (int(term == mp) * W["repeat"] + leap_cost(steps=dist, bass=problem.bass, hand_over=close.hand_over)
                 + dist * W["step"]
                 + int(not problem.bass and abs(term - mp) % PIECE_OCTAVE_SEMITONES == _TRITONE) * W["tritone"]  # lawcheck: L028 interval class
-                + int(direction != 0 and nd != 0 and nd != direction) * W["persist"]
+                + int(direction != 0 and nd != 0 and nd != sign(direction)) * W["persist"]
+                + octave_move(direction=direction, prev_midi=mp, midi=term, bass=problem.bass)[0]
                 + resolve(flag=flag, move=nd if dist == 1 and term != mp else 0))
     seam = close.seam
     if seam is None or seam.other_next is None:

@@ -9,7 +9,7 @@ S4.2): lexicographic, most significant first, each a count summed over the span.
 | `rub` | a semitone off a figure note under its sustain |
 | `tritone` | the PEER only: a melodic tritone INTO a change onset (`spun_peer_change`'s first key, Bach 0 of 106; C3 S17) |
 | `class` | a metric-class member arriving on this note, from ANY grid point (the memo) |
-| `compound` | the PEER only: a line move beyond an octave, a hand-over beyond an eleventh (M1w.3) |
+| `compound` | the PEER only: a line move beyond an octave, a hand-over beyond an eleventh (M1w.3), one pitch class carried a second octave |
 | `sits` | a skeleton note off its chord; a fill NCT not stepped into and out of, or its own bare fourth |
 | `hidden` | a perfect entered by similar motion at the attack |
 | `repeat` | a note on the previous note's pitch |
@@ -64,6 +64,9 @@ PEER_MAX_STEP: int = 5
 BASS_MAX_STEP: int = 7
 # `compound` at a hand-over: beyond an eleventh (a line move: beyond an octave, `DIATONIC_DEGREE_COUNT`).
 HAND_OVER_MAX_STEP: int = 10
+# The solve state's direction marks an exact-octave move (one pitch class re-struck an octave away) by this
+# multiple of its sign, so the next move can tell an octave carried on from one turned back (`octave_move`).
+OCTAVE_MOVE: int = 2
 # `_consonance_rank`'s ranks.
 _DISSONANT: int = 2
 _PERFECT: int = 1
@@ -93,6 +96,17 @@ def leap_cost(*, steps: int, bass: bool, hand_over: bool) -> int:
     cap: int = HAND_OVER_MAX_STEP if hand_over else DIATONIC_DEGREE_COUNT
     return (int(steps > (BASS_MAX_STEP if bass else PEER_MAX_STEP)) * W["tier"]
             + int(not bass and steps > cap) * W["compound"])
+
+
+def octave_move(*, direction: int, prev_midi: int, midi: int, bass: bool) -> tuple[int, int]:
+    """(the `compound` charge, the next state direction) of a move *prev_midi* -> *midi* after a move of state
+    *direction*: an exact-octave move in the same way as an exact-octave move before it carries one pitch class a
+    second octave -- `compound` for the PEER (Bach's one-pitch-class octave bars turn back, 12 of 12; B_006 b28's
+    C#3-C#2-C#3-C#4 does not). The direction state is the move's sign, times `OCTAVE_MOVE` for an exact octave."""
+    nd: int = sign(midi - prev_midi)
+    octave: bool = nd != 0 and (midi - prev_midi) % PIECE_OCTAVE_SEMITONES == 0  # lawcheck: L028 interval class
+    carried: bool = not bass and octave and direction == OCTAVE_MOVE * nd
+    return int(carried) * W["compound"], nd * (OCTAVE_MOVE if octave else 1)
 
 
 def sign(x: int) -> int:
