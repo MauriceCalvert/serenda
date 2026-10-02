@@ -775,6 +775,11 @@ stage needing a second count; the `cross` mechanism -> T1's design; published 00
 
 ## 7. Decisions, and what is left for the operator
 
+**Ruled 2026-10-02: the duetto's showcase holds at every voice count.** *"duetto must behave
+similarly in 3 and 4 voices"*: an imitative display genre at N=3/4 owes every certified device the
+voice count admits (invertible counterpoint among every pair, stretto, mirror stretto). Any stage
+that builds one carries it as a requirement (`bicinium_genre.md`, top).
+
 The design's §10.6 lists every owed question with its disposition under the operator's 2026-09-28 delegation.
 Left for him: the recorder bass floor (R4, with Bob's read). The three texts adopted under the delegation -- M011's
 wording (with its `src/` lint scope and the swap test's scope, the keyboards exempted by name), the perceptual

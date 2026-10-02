@@ -6,6 +6,17 @@ here** (non-goal, prompt §Non-goals). This is analysis-first per `workflow/way_
 the design IS the deliverable; one confirming compose comes only after the operator rules and
 the engine is built.
 
+**Operator rulings 2026-10-02:**
+- *"duetto is a counterpoint showcase, with every possible trick"*: the duetto keeps every owed
+  device (invertible at the 8th, 10th and 12th, self-stretto, mirror stretto, the pseudo-third voice)
+  even where that keeps its key areas long. The key plan's shorter areas apply to inventions only
+  (`key_plan.md` S9).
+- *"duetto must behave similarly in 3 and 4 voices"*: the showcase dramaturgy is not a two-voice
+  property. Its N=3 and N=4 forms (an imitative display genre on a 3- or 4-part formation) owe the
+  same exhibition of every certified capability the voice count admits: invertible counterpoint
+  among every pair, stretto, and mirror stretto. N-voice stages that build an imitative genre at
+  N>=3 (`nvoice_parts_build.md`, T and KB stages) carry this as a requirement, not an option.
+
 ---
 
 ## Verdict (read first)
