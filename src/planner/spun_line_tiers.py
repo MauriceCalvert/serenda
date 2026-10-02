@@ -9,7 +9,7 @@ S4.2): lexicographic, most significant first, each a count summed over the span.
 | `rub` | a semitone off a figure note under its sustain |
 | `tritone` | the PEER only: a melodic tritone INTO a change onset (`spun_peer_change`'s first key, Bach 0 of 106; C3 S17) |
 | `class` | a metric-class member arriving on this note, from ANY grid point (the memo) |
-| `compound` | the PEER only: a move beyond an octave (M1w.3) |
+| `compound` | the PEER only: a line move beyond an octave, a hand-over beyond an eleventh (M1w.3) |
 | `sits` | a skeleton note off its chord; a fill NCT not stepped into and out of, or its own bare fourth |
 | `hidden` | a perfect entered by similar motion at the attack |
 | `repeat` | a note on the previous note's pitch |
@@ -62,6 +62,8 @@ W: dict[str, int] = {name: TIER_BASE ** (len(TIERS) - 1 - k) for k, name in enum
 # `tier`: a peer move wider than a sixth (diatonic positions), #0278's near tier; the bass: beyond an octave.
 PEER_MAX_STEP: int = 5
 BASS_MAX_STEP: int = 7
+# `compound` at a hand-over: beyond an eleventh (a line move: beyond an octave, `DIATONIC_DEGREE_COUNT`).
+HAND_OVER_MAX_STEP: int = 10
 # `_consonance_rank`'s ranks.
 _DISSONANT: int = 2
 _PERFECT: int = 1
@@ -80,12 +82,17 @@ def assert_encodable(*, onsets: int) -> None:
         f"{TIER_BASE}: widen TIER_BASE (spun_line_tiers) -- never let a tier carry into the next")
 
 
-def leap_cost(*, steps: int, bass: bool) -> int:
+def leap_cost(*, steps: int, bass: bool, hand_over: bool) -> int:
     """A move of *steps* diatonic positions: `tier` past the part's step cap, and for the PEER `compound` past the
-    octave (M1w.3: Bob's B_006 b29-30, a 20-semitone leap into the cadence, which `tier` alone priced as a sixth and
-    below a repeated note; `compound` ranks under `class`, over `sits`)."""
+    octave in a line, past an eleventh at a *hand_over* (M1w.3; `compound` ranks under `class`, over `sits`). Bob's
+    verdicts set both lines: in a line a thirteenth and a ninth into B_006's cadence were faults (`tier` alone priced
+    them as a sixth, below a repeated note); at a hand-over -- the part taking up the figure at a carrier swap, or
+    entering from it, a hand moving to a new role -- a ninth was better than Bb_1010 b25's two tritones against the
+    figure bought to shorten it, and an eleventh better than prelude_Bb_8 b12's rocking struck ninth, while two
+    octaves (prelude_Bb_3 b10-11) were NOT FIT."""
+    cap: int = HAND_OVER_MAX_STEP if hand_over else DIATONIC_DEGREE_COUNT
     return (int(steps > (BASS_MAX_STEP if bass else PEER_MAX_STEP)) * W["tier"]
-            + int(not bass and steps > DIATONIC_DEGREE_COUNT) * W["compound"])
+            + int(not bass and steps > cap) * W["compound"])
 
 
 def sign(x: int) -> int:
@@ -129,7 +136,7 @@ def move_cost(*, facts: SpanFacts, i: int, prev_pos: int, pos: int, prev_midi: i
                                        or sign(midi - prev_midi) != sign(drawn))
     contrary: bool = facts.figdir[i] == 0 or sign(move) != -facts.figdir[i]
     return (int(hidden) * W["hidden"] + int(tritone) * W["tritone"] + int(move == 0) * W["repeat"]
-            + int(off) * W["contour"] + leap_cost(steps=abs(move), bass=bass) + abs(move) * W["step"]
+            + int(off) * W["contour"] + leap_cost(steps=abs(move), bass=bass, hand_over=False) + abs(move) * W["step"]
             + int(contrary) * W["contrary"])
 
 

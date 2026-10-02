@@ -32,6 +32,7 @@ class Close:
     term: int | None
     freed: bool
     seam: SeamCheck | None
+    hand_over: bool = False  # the term is the part's own next RUNNER note (a carrier swap): `leap_cost`'s hand-over
 
 
 @dataclass(frozen=True)

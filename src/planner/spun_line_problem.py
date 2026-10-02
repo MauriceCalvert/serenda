@@ -85,7 +85,8 @@ def _close(*, spec: FigurationSpec, nxt: FigurationSpec | None, ctx: dict[str, A
         theirs: int | None = first_runner_note(sounded=sounded, part=texture.runner, bar=nxt.start_bar)
         term, other = (mine, known.first) if known.kind == SEAM_SWAP else (known.first, theirs)
         return Close(term=term, freed=_freed(last), seam=_seam_check(onsets=onsets, runs=runs, other=other,
-                                                                      metre=ctx["metre"]))
+                                                                      metre=ctx["metre"]),
+                     hand_over=known.kind == SEAM_SWAP)
     if planned_next is not None and texture.principal in planned_next:
         return Close(term=planned_next[texture.principal], freed=_freed(last), seam=_seam_check(
             onsets=onsets, runs=runs, other=planned_next.get(texture.runner), metre=ctx["metre"]))

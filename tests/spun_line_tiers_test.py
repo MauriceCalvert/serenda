@@ -103,17 +103,21 @@ def check_a_tritone_entry_is_priced_for_the_peer() -> None:
 
 
 def check_a_compound_leap_is_priced_for_the_peer_above_sits() -> None:
-    """M1w.3: the peer's move beyond an octave pays `compound` (ranked under `class`, over `sits` and `repeat`) as well
-    as `tier`; an octave is no compound leap; the bass pays `tier` only, past its octave cap."""
+    """M1w.3: the peer's line move beyond an octave pays `compound` (ranked under `class`, over `sits` and `repeat`)
+    as well as `tier`; an octave is no compound leap; a hand-over (a span's entry, a carrier-swap close) pays
+    `compound` only beyond an eleventh; the bass pays `tier` only, past its octave cap."""
     from planner.spun_line_moves import entry_charge
     from planner.spun_line_tiers import leap_cost
     assert TIERS.index("class") < TIERS.index("compound") < TIERS.index("sits") < TIERS.index("repeat")
-    assert leap_cost(steps=8, bass=False) == W["tier"] + W["compound"]
-    assert leap_cost(steps=7, bass=False) == W["tier"]
-    assert leap_cost(steps=5, bass=False) == 0
-    assert leap_cost(steps=8, bass=True) == W["tier"]
-    assert leap_cost(steps=7, bass=True) == 0
-    assert entry_charge(lead_in=60, midi=74, bass=False) == W["tier"] + W["compound"]
+    assert leap_cost(steps=8, bass=False, hand_over=False) == W["tier"] + W["compound"]
+    assert leap_cost(steps=10, bass=False, hand_over=True) == W["tier"]
+    assert leap_cost(steps=11, bass=False, hand_over=True) == W["tier"] + W["compound"]
+    assert leap_cost(steps=7, bass=False, hand_over=False) == W["tier"]
+    assert leap_cost(steps=5, bass=False, hand_over=False) == 0
+    assert leap_cost(steps=8, bass=True, hand_over=False) == W["tier"]
+    assert leap_cost(steps=7, bass=True, hand_over=False) == 0
+    assert entry_charge(lead_in=60, midi=77, bass=False) == W["tier"]
+    assert entry_charge(lead_in=60, midi=84, bass=False) == W["tier"] + W["compound"]
 
 
 def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:

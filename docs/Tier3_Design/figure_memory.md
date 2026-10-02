@@ -1452,9 +1452,13 @@ drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium
   `persist`, `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`tritone`, `compound` and `lane`
   the peer's only, `floor` and `contour` the bass's only). `persist` (a reversal) sits ABOVE the consonance
   preferences and `class` above `sits` because Bob refused the first build's line as churning: the consonance tiers
-  chose among a window's few chord tones and turned them over (design_c3.md S17). `compound` (M1w.3: a move beyond an
-  octave, `spun_line_tiers.leap_cost`) sits under `class` and over `sits` and `repeat` because Bob named B_006's
-  20-semitone leap into its cadence, which `tier` alone priced as a sixth and below a repeated note. Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
+  chose among a window's few chord tones and turned them over (design_c3.md S17). `compound` (M1w.3: a LINE move
+  beyond an octave, `spun_line_tiers.leap_cost`) sits under `class` and over `sits` and `repeat` because Bob named
+  B_006's 20-semitone leap into its cadence, which `tier` alone priced as a sixth and below a repeated note. A
+  HAND-OVER -- a carrier-swap close into the part's own next runner note, or a span's entry -- pays `compound` only
+  beyond an eleventh: a hand moving to a new role is not a leap in a line, and Bob heard Bb_1010 b25's two tritones
+  against the figure, bought to shorten such a join, as worse than the ninth (and prelude_Bb_8 b12's rocking struck
+  ninth as worse than an eleventh), while two octaves at one (prelude_Bb_3 b10-11) were NOT FIT. Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
   onset by the real seeded veto) and BR's breath veto (`spun_breath_veto`, a transition it refuses is no transition).
   An onset with no path re-runs unpruned, then refuses (L030).
 - **The skeleton and its fill.** The SKELETON is the pinned, change and strong onsets (`spun_line_facts.row_of`);
