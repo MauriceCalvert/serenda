@@ -26,6 +26,7 @@ from typing import Sequence
 
 import yaml
 
+from common.constants_texture import OWNER_CAUSE_ENTRY, OWNER_CAUSE_EPISODE
 from common.domain_owner_schedule import OwnerSchedule
 from nvoice_formation import CensusParams
 from nvoice_formation_load import FORMATIONS_FILE, load_formations
@@ -41,6 +42,8 @@ from nvoice_stream_read import TickNote
 PPQ = 480
 WHOLE = 4 * PPQ
 _TURN_LINE = re.compile(r"turn b(\d+)-(\d+)\s+runner v(\d+) \((\w+)\)")
+# An imitative plan's entries as its `.trace` states them (`tracer_plan_lines`): bar and lead voice.
+_ENTRY_LINE = re.compile(r"L2 Entry\s+bar (\d+) \S+ \S+ voice=(\d+)")
 
 
 def _piece(note: Path, metre: tuple[int, int]) -> PartsPiece:
@@ -60,6 +63,17 @@ def _piece(note: Path, metre: tuple[int, int]) -> PartsPiece:
 def traced_turns(trace: str) -> list[tuple[int, int, int, str]]:
     """The composed plan's owner turns as its `.trace` states them: (start, end, runner part, cause)."""
     return [(int(a), int(b), int(v), c) for a, b, v, c in _TURN_LINE.findall(trace)]
+
+
+def proved_against_trace(schedule: OwnerSchedule, trace: str) -> bool:
+    """The plan mirror's turns are the composed piece's. A spun Form prints its turns; an imitative plan's turns are
+    emitted from its entries (T1a), so each `entry` turn must open on a traced entry of the same lead voice, and its
+    `episode` turns are LABELS the trace cannot prove (`L2 Episode` prints no lead voice)."""
+    imitative: bool = any(t.cause in (OWNER_CAUSE_ENTRY, OWNER_CAUSE_EPISODE) for t in schedule.turns)
+    if not imitative:
+        return [(t.start, t.start + t.bars - 1, t.owner, t.cause) for t in schedule.turns] == traced_turns(trace)
+    entries = {(int(b), int(v)) for b, v in _ENTRY_LINE.findall(trace)}
+    return {(t.start, t.owner) for t in schedule.turns if t.cause == OWNER_CAUSE_ENTRY} <= entries
 
 
 def _plan(note: Path, brief: dict) -> PlanRead:
@@ -103,8 +117,7 @@ def measure(note: Path, p: CensusParams) -> dict[str, object]:
     schedule = read.plan.owner_schedule
     if schedule is None:
         return {"piece": note.stem, "owner_schedule": "none: the Form plans no owner schedule before T1 / W"}
-    planned = [(t.start, t.start + t.bars - 1, t.owner, t.cause) for t in schedule.turns]
-    assert planned == traced_turns(note.with_suffix(".trace").read_text(encoding="utf-8")), (
+    assert proved_against_trace(schedule, note.with_suffix(".trace").read_text(encoding="utf-8")), (
         f"{note.name}: the plan mirror's owner turns are not the composed .trace's; the report would measure "
         f"another plan")
     parts = len(read.scoring.formation.parts)

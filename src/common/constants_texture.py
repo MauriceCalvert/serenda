@@ -31,9 +31,13 @@ OWNER_CAUSE_DEVELOP: str = "develop"       # a develop rosalia, on the preset's 
 OWNER_CAUSE_SPIN: str = "spin"             # a plain state spin (or a trade with no swap)
 OWNER_CAUSE_PEDAL: str = "pedal"           # a pedal device: the figure arpeggiates above the held degree
 OWNER_CAUSE_PHASE: str = "phase"           # a prelude_arch phase (even_split)
+# The imitative and woven Forms' turns (T1a, nvoice_parts.md S10.6 item 117): emitted from the entry plan by
+# `planner.entry_rotation_turns` -- a part stating the subject or answer, and an episode's sequence leader.
+OWNER_CAUSE_ENTRY: str = "entry"           # the part stating the subject or answer at the latest entry
+OWNER_CAUSE_EPISODE: str = "episode"       # an episode's sequence leader (`EpisodeSpec.lead_voice`)
 OWNER_CAUSES: frozenset[str] = frozenset({
     OWNER_CAUSE_SWAP_TURN, OWNER_CAUSE_MIGRATION, OWNER_CAUSE_SOLO, OWNER_CAUSE_DEVELOP,
-    OWNER_CAUSE_SPIN, OWNER_CAUSE_PEDAL, OWNER_CAUSE_PHASE,
+    OWNER_CAUSE_SPIN, OWNER_CAUSE_PEDAL, OWNER_CAUSE_PHASE, OWNER_CAUSE_ENTRY, OWNER_CAUSE_EPISODE,
 })
 
 # The TENURE LAWS a texture preset's clock may name (prelude_voices.md S4.4), each Form running

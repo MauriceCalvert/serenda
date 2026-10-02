@@ -43,7 +43,8 @@ def check_the_cause_vocabulary_is_the_closed_set_the_design_names() -> None:
     """The seven causes with a producer (S4.3). `gather` and `opening` were in the design's first
     list and have none, so they are OUT until a planner that needs one adds it with its producer."""
     assert OWNER_CAUSES == frozenset(
-        {"swap_turn", "migration", "solo", "develop", "spin", "pedal", "phase"}), sorted(OWNER_CAUSES)
+        {"swap_turn", "migration", "solo", "develop", "spin", "pedal", "phase", "entry", "episode"}), (
+        sorted(OWNER_CAUSES))
 
 
 def check_the_mark_vocabulary_is_the_closed_set_the_design_names() -> None:

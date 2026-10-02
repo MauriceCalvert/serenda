@@ -70,29 +70,3 @@ def assert_coverage(
             f"{overlap_label} overlaps (invariantno_cross_overlap): "
             + "; ".join(overlaps)
         )
-
-
-def assert_voice_coverage(
-    *,
-    entries: list[EntrySpec],
-    episodes: list[EpisodeSpec],
-    voice_count: int,
-) -> None:
-    """Voice coverage and lead-voice index validity (imitative plan only)."""
-    leads: set[int] = {e.lead_voice for e in entries}
-    for v in range(voice_count):
-        if v not in leads:
-            raise ValueError(
-                f"voice {v} never leads an entry (invariantAllVoicesCovered)"
-            )
-    for e in entries:
-        if not 0 <= e.lead_voice < voice_count:
-            raise ValueError(f"entry lead_voice {e.lead_voice} out of range")
-    for ep in episodes:
-        if not 0 <= ep.lead_voice < voice_count:
-            raise ValueError(f"episode lead_voice {ep.lead_voice} out of range")
-    if len(entries) < voice_count:
-        raise ValueError(
-            f"{len(entries)} entries < {voice_count} voices "
-            f"(invariantEntryCountAtLeastVoices)"
-        )

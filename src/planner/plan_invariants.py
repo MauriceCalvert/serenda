@@ -32,7 +32,6 @@ from common.domain import (
 )
 from planner.plan_invariants_checks import (
     assert_coverage,
-    assert_voice_coverage,
     build_plan_owners,
 )
 from planner.plan_invariants_development import validate_development
@@ -141,8 +140,8 @@ def validate_plan_invariants(
 
     validate_cadence_invariants(cadences=cadences)
 
-    # Voice coverage and index validity.
-    assert_voice_coverage(entries=entries, episodes=episodes, voice_count=voice_count)
+    # Voice coverage and lead-index validity moved into the owner-turn emitter's post-condition (T1a,
+    # `planner.entry_rotation_turns`, nvoice_parts.md S10.6 item 118), which the imitative model calls next.
 
 
 def validate_figuration_invariants(

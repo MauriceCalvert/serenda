@@ -53,6 +53,7 @@ from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
+from planner.entry_rotation_turns import entry_rotation_turns
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
 from brief.brief_slice import slice_name
@@ -355,6 +356,10 @@ class ImitativeModel(CompositionModel):
             development=development,
             ledger=ledger,
         )
+        # The plan's owner turns, emitted from the entries and episodes; its post-condition is the voice
+        # coverage (T1a, nvoice_parts.md S10.6 items 117-118), refused here, before the grid, as it always was.
+        owners = entry_rotation_turns(entries=entries, episodes=episodes, total_bars=total_bars,
+                                      voice_count=brief.voice_count)
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
             cadences=cadences,
@@ -393,6 +398,7 @@ class ImitativeModel(CompositionModel):
             episodes=episodes,
             figurations=[],
             harmonic_grid=harmonic_grid,
+            owner_schedule=owners,
         )
 
     # --- Seam 3b: render -----------------------------------------------------

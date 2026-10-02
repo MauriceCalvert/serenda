@@ -97,17 +97,17 @@ def _timeline(
     phrase_grid: list[tuple[Fraction, Fraction, bool]], bar_length: Fraction, total: Fraction, voice_count: int,
     first_part: int,
 ) -> list[tuple[Fraction, Fraction, int]]:
-    """Who leads, from whichever record the model publishes: subject ENTRIES (the imitative model), else the
-    spun Forms' OWNER SCHEDULE (S80), else the figuration spans' CARRIER roles (#0483 -- a figuration model
-    publishes no entries, and reading only entries left the whole prelude line leading with voice 0), a span
-    naming no lead part carried by *first_part*, the piece formation's first part. A plan
-    publishing entries AND an owner schedule is refused: which record leads is not yet decided."""
-    assert owners is None or not entries, (
-        "the plan publishes subject entries AND an owner schedule, but the mix's lead timeline reads one record; "
-        "decide which leads (nvoice_parts.md S80) before a Form plans both")
+    """Who leads, from whichever record the model publishes, in precedence order (T1a, nvoice_parts.md S10.6
+    item 39): subject ENTRIES first (the imitative model, whose owner schedule is emitted FROM its entries, so the
+    entries stay the finer record -- a stretto's sounding parts, the exact entry onset), else the spun Forms'
+    OWNER SCHEDULE (S80), else the figuration spans' CARRIER roles (#0483 -- a figuration model publishes no
+    entries, and reading only entries left the whole prelude line leading with voice 0), a span naming no lead
+    part carried by *first_part*, the piece formation's first part."""
+    if entries:
+        return lead_timeline(entries, phrase_grid, bar_length)
     if owners is not None:
         return owner_timeline(owners, bar_length=bar_length, total=total)
-    if figurations and not entries:
+    if figurations:
         return carrier_timeline(figurations, bar_length=bar_length, total=total, voice_count=voice_count,
                                 first_part=first_part)
     return lead_timeline(entries, phrase_grid, bar_length)

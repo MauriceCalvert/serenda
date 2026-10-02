@@ -106,13 +106,15 @@ def check_an_owner_schedule_wholly_outside_the_piece_is_refused() -> None:
         owner_timeline(_turns((9, 2, 1)), bar_length=Fraction(1), total=Fraction(4))
 
 
-def check_a_plan_publishing_entries_and_an_owner_schedule_is_refused() -> None:
-    # MUST-REJECT: the lead timeline reads ONE record; which leads when a Form plans both is undecided.
-    with pytest.raises(AssertionError, match="publishes subject entries AND an owner schedule"):
-        resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[_entry(bar=1, lead_voice=0, entry_bars=1)],
-                         figurations=[], owners=_turns((1, 3, 0)),
-                         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3),
-                         first_part=_BINDING.formation.first_in_order())
+def check_a_plan_publishing_entries_and_an_owner_schedule_reads_the_entries() -> None:
+    # T1a (nvoice_parts.md S10.6 item 39): the imitative model emits its owner schedule FROM its entries, so the
+    # entries lead the timeline and the schedule is not read -- the mix is the one the entries alone give. REJECT
+    # the other reading: an owner schedule naming another part must not move the lead.
+    def mix(owners):
+        return resolve_mix_plan(_EM, phrase_grid=_grid(3), entries=[_entry(bar=1, lead_voice=0, entry_bars=1)],
+                                figurations=[], owners=owners, bar_length=Fraction(1), tempo_bpm=100,
+                                total=Fraction(3), first_part=_BINDING.formation.first_in_order())
+    assert mix(_turns((1, 3, 1))) == mix(None), "an owner schedule beside the entries moved the mix"
 
 
 # --- row 7: the stretto subject-statement exemption ------------------------
