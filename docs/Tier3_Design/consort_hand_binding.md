@@ -21,7 +21,9 @@ on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it l
 
 - **Data.** Every consort names its `formation:` and every row its `part:`; a row on a multi-actuator
   instrument names its `actuator:` -- one hand (`{index: 1, part: rh, instrument: harpsichord, actuator:
-  right_hand, ...}`). `ConsortVoice.actuator` carries it and the `FormationBinding` (`PartBinding.actuators`,
+  right_hand, ...}`); a HAND-FREE part (KB3.1, a `band: body` part only) names two or more as `actuators:
+  [right_hand, left_hand]` and rides their union. `ConsortVoice.actuators` carries it and the `FormationBinding`
+  (`PartBinding.actuators`,
   `common.domain_formation_binding`) hands it to the planner. It is compose data (which hand = which compass), so the
   A005 split still holds: the binding carries no render field.
 - **Refused at load** (`mix.consort_actuators.validate_consort_actuators`), each naming the fix: an actuator
@@ -30,7 +32,9 @@ on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it l
   keyboard consorts seat the foundation part on `left_hand` and every other part on `right_hand`); one hand
   held by two `band: own` parts (a hand held for the whole piece plays one line). `band: body` parts -- a
   keyboard's wandering hands -- share their seating hand. An explicit `actuator: null` is refused too: omit
-  the key.
+  the key. A hand LIST (KB3.1) is refused with both keys set, with fewer than two names, null or empty, with a
+  repeated or undeclared name, on a single-actuator instrument, on a `band: own` part (a held hand is one hand), and
+  where its hands' capability fields differ (`driver_capability._union_block`).
 - **Scoring** (`driver_scoring.scoring_from_formation`, the one builder since K1). Each part is
   `driver_capability.part_instrument(stem, actuators, body, planning_body)`: the actuator its row names (name
   `<stem>_rh`/`_lh`, or the stem for a single-actuator instrument), `body` = the formation's body id

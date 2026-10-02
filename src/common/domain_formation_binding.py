@@ -10,7 +10,8 @@ from common.domain_formation import Formation
 class PartBinding:
     """One consort row, planner-facing: the part it binds, the instrument stem (`data/instruments/<stem>.yaml`)
     and the actuators the part is seated on -- empty when the instrument has one actuator, one name for a held or
-    seated hand (nvoice_parts.md S2.3). A list of two or more is a hand-free keyboard part (KB3); refused before."""
+    seated hand (nvoice_parts.md S2.3). A list of two or more is a HAND-FREE keyboard part (built at KB3.1, a
+    `band: body` part only: `mix.consort_actuators`)."""
     part: str
     instrument: str
     actuators: tuple[str, ...]

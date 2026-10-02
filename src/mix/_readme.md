@@ -9,7 +9,8 @@ render.
 - `consort.py` — the single named selection of who plays what and how the voices sit.
 - `consort_loader.py` — load `data/consorts/<name>.yaml` and split it into its parts.
 - `consort_descriptor.py` — the parsed descriptor dataclasses.
-- `consort_actuators.py` — refuse a voice binding a keyboard hand its instrument cannot give.
+- `consort_actuators.py` — refuse a voice binding a keyboard hand its instrument cannot give (one hand, or a
+  hand-free part's list of two or more, `band: body` only: KB3.1).
 - `consort_balance.py` — the dynamic part of a consort.
 - `consort_stereo.py` — the global stereo rule: every voice's pan, derived from the formation's bodies
   (`PartSpec.body`, never the instrument) in formation order and each body's `order` (the parts core's K9b).

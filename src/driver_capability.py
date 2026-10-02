@@ -55,6 +55,29 @@ def _actuator_tag(actuator: str) -> str:
     return "".join(word[:1] for word in actuator.split("_"))
 
 
+# The actuator-block keys a hand-free part's UNION recomputes; every other key (the capability port) must agree.
+_UNION_KEYS: frozenset[str] = frozenset({"name", "range", "tessitura_low", "tessitura_high"})
+
+
+def _union_block(chosen: list[dict]) -> dict:
+    """One actuator's block, or the UNION of a hand-free part's (KB3.1): the widest range, and each tessitura bound
+    the widest EFFECTIVE bound of any hand (a hand declaring none plans to its range edge, `Instrument.planning_low`
+    / `planning_high`). Every capability field must be the same on every hand, or the union refuses naming it: a
+    hand-free part cannot take one hand's simultaneity or breath and silently drop the other's."""
+    if len(chosen) == 1:
+        return chosen[0]
+    first: dict = chosen[0]
+    for block in chosen[1:]:
+        differ = sorted(k for k in (set(first) | set(block)) - _UNION_KEYS if first.get(k) != block.get(k))
+        assert not differ, (
+            f"a hand-free part rides {[b['name'] for b in chosen]}, whose capability fields {differ} differ; a part "
+            f"on both hands needs one capability -- make the hands agree in the instrument file, or bind one hand")
+    lows = [b.get("tessitura_low", b["range"][0]) for b in chosen]
+    highs = [b.get("tessitura_high", b["range"][1]) for b in chosen]
+    return {**first, "range": [min(b["range"][0] for b in chosen), max(b["range"][1] for b in chosen)],
+            "tessitura_low": min(lows), "tessitura_high": max(highs)}
+
+
 def part_instrument(
     *, stem: str, actuators: tuple[str, ...], body: str, planning_body: str,
 ) -> Instrument:
@@ -68,20 +91,20 @@ def part_instrument(
     A row naming no actuator rides the instrument's ONE actuator (a recorder, a violin):
     its name is the stem. A row naming one rides that actuator: its name is the stem and
     the actuator's tag (`harpsichord_rh`). A multi-actuator instrument's part must name its
-    actuator; two or more (a hand-free part) arrive with KB3."""
+    actuator. A HAND-FREE part names two or more (KB3): it rides their UNION (`_union_block`), named by
+    every tag (`harpsichord_rh_lh`); which hand plays a given chord window is `hand_of`'s, never this
+    Instrument's."""
     data: dict = load_instrument_data(INSTRUMENTS_DIR / f"{stem}.yaml")
     blocks: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
-    assert len(actuators) <= 1, (
-        f"{stem!r}: a part rides one actuator until the hand-free keyboard (KB3), got {list(actuators)}")
     assert actuators or len(blocks) == 1, (
         f"{stem!r} declares {len(blocks)} actuators {sorted(blocks)}; a part on it names the one it "
         f"rides in its consort row (`actuator: <one of {sorted(blocks)}>`)")
     assert all(a in blocks for a in actuators), (
         f"{stem!r} actuator {list(actuators)}: the instrument declares {sorted(blocks)}; bind a declared one")
-    block: dict = blocks[actuators[0]] if actuators else next(iter(blocks.values()))
+    block: dict = _union_block([blocks[a] for a in actuators]) if actuators else next(iter(blocks.values()))
     rng: list[int] = block["range"]
     return Instrument(
-        name=f"{stem}_{_actuator_tag(actuators[0])}" if actuators else stem,
+        name="_".join((stem, *(_actuator_tag(a) for a in actuators))),
         sounding_low=int(rng[0]),
         sounding_high=int(rng[1]),
         written_low=int(rng[0]),

@@ -294,8 +294,11 @@ Each refusal ships a must-reject fixture (E007).
   single-line player's group is its own body.
 - **A hand-free keyboard part** (KB3 on) binds an actuator LIST: the binding types it `actuators: tuple[str,
   ...]`. Its `Instrument` is the union of those actuators' ranges, with per-window capability read through
-  `hand_of` (§6.1). Until KB3 every keyboard part binds exactly one actuator.
-- **The one-line-per-hand refusal** (`mix/consort_actuators.py:72-76`) is scoped to `band: own` parts (a hand held
+  `hand_of` (§6.1). Until KB3 every keyboard part binds exactly one actuator. (Built at KB3.1, 2026-10-02, dark:
+  `ConsortVoice.actuators`, YAML `actuators: [..]` beside the one-hand `actuator:`, a `band: body` part only;
+  `driver_capability.part_instrument` rides the union (`harpsichord_rh_lh`); consort `harpsichord3_free`, bound by no
+  genre until KB3.4. Stages: `output/nvoice_parts/kb3/design.md`.)
+- **The one-line-per-hand refusal** (`mix.consort_actuators.validate_consort_actuators`) is scoped to `band: own` parts (a hand held
   for the whole piece). `band: body` parts may share a seating actuator, as `keyboard_scoring` seats every
   non-foundation part on the right hand today; otherwise K1 could not load `harpsichord3`, which the canons bind.
 - The planner never builds a `VoiceLayout`. It asks the formation. `common/voice_layout.py` loses readers stage by

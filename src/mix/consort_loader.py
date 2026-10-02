@@ -137,8 +137,7 @@ def _binding_of(consort: Consort, formation: Formation) -> FormationBinding:
     """The planner-facing half: the formation and each row's part, instrument and actuator
     (``FormationBinding`` refuses rows that do not bind the parts in order)."""
     return FormationBinding(formation=formation, rows=tuple(
-        PartBinding(part=v.part, instrument=v.instrument,
-                    actuators=() if v.actuator is None else (v.actuator,))
+        PartBinding(part=v.part, instrument=v.instrument, actuators=v.actuators)
         for v in consort.voices))
 
 

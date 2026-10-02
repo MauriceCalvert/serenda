@@ -10,7 +10,9 @@ and with the fix named, reading each instrument's declared actuators through the
 - a multi-actuator instrument with NO ``actuator`` (every part on a keyboard names its hand);
 - one actuator of one player held by two ``band: own`` parts (a hand held for the whole piece plays one line).
   A ``band: body`` part SHARES its seating actuator: a keyboard's non-foundation parts all sit on the right hand
-  and wander (``harpsichord3``, the canons).
+  and wander (``harpsichord3``, the canons);
+- an actuator LIST (a HAND-FREE part, KB3: its hand chosen per chord window) on a ``band: own`` part -- a held hand
+  is one hand.
 
 Split from ``mix.consort_loader`` (M008); the loader calls it after the library-file check, with the formation
 the consort names.
@@ -36,27 +38,32 @@ def validate_consort_actuators(consort: Consort, formation: Formation) -> None:
     for voice in consort.voices:
         _check_voice(name=consort.name, voice=voice, declared=instrument_actuator_names(voice.instrument))
         part = formation.parts[voice.index]
-        if voice.actuator is None or part.band != PART_BAND_OWN:
+        if not voice.actuators or part.band != PART_BAND_OWN:
             continue
-        hand: tuple[str, str] = (part.body, voice.actuator)
+        assert len(voice.actuators) == 1, (
+            f"consort {consort.name!r}: row {voice.index} holds {list(voice.actuators)} for the piece, but part "
+            f"{part.name!r} is `band: own` (a hand held for the whole piece is ONE hand); a hand-free part is "
+            f"`band: body` in its formation -- name one actuator, or make the part hand-free there")
+        hand: tuple[str, str] = (part.body, voice.actuators[0])
         assert hand not in held, (
             f"consort {consort.name!r}: rows {held.get(hand)} and {voice.index} both hold {voice.instrument!r} "
-            f"{voice.actuator!r} for the piece (`band: own` on body {part.body!r}); one held hand plays one "
+            f"{voice.actuators[0]!r} for the piece (`band: own` on body {part.body!r}); one held hand plays one "
             f"line -- bind the other hand, or give the extra part its own player")
         held[hand] = voice.index
 
 
 def _check_voice(*, name: str, voice: ConsortVoice, declared: tuple[str, ...]) -> None:
-    """One row's actuator against its instrument's declared actuators."""
-    if voice.actuator is None:
+    """One row's actuator(s) against its instrument's declared actuators."""
+    if not voice.actuators:
         assert len(declared) == 1, (
             f"consort {name!r}: row {voice.index} names {voice.instrument!r}, which has {len(declared)} actuators "
             f"{list(declared)}, but no `actuator`: a part on it plays one of them -- add "
             f"`actuator: <one of {list(declared)}>`")
         return
     assert len(declared) > 1, (
-        f"consort {name!r}: row {voice.index} gives `actuator: {voice.actuator}` to {voice.instrument!r}, a "
+        f"consort {name!r}: row {voice.index} gives `actuator: {list(voice.actuators)}` to {voice.instrument!r}, a "
         f"single-actuator instrument -- the part already is its one line; drop the `actuator` key")
-    assert voice.actuator in declared, (
-        f"consort {name!r}: row {voice.index} binds actuator {voice.actuator!r}, but {voice.instrument!r} "
+    undeclared: list[str] = [a for a in voice.actuators if a not in declared]
+    assert not undeclared, (
+        f"consort {name!r}: row {voice.index} binds actuator {undeclared}, but {voice.instrument!r} "
         f"declares only {list(declared)}; name one of those")

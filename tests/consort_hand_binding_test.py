@@ -2,7 +2,8 @@
 
 docs/Tier3_Design/consort_hand_binding.md and docs/Tier3_Design/nvoice_parts.md S2.3. Every load refusal ships a
 fixture it must reject; the shipped `flute_harpsichord` consort (formation `obbligato_1`, both hands held for the
-piece) and `harpsichord3` (formation `keyboard_3_rh`, two parts sharing the right hand) are the hold fixtures.
+piece), `harpsichord3` (formation `keyboard_3_rh`, two parts sharing the right hand) and `harpsichord3_free`
+(formation `keyboard_3`, the middle HAND-FREE on both hands, KB3.1) are the hold fixtures.
 """
 import dataclasses
 
@@ -12,6 +13,7 @@ from common.domain import Scoring
 from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 from common.testing.scoring_builders import a_consort_scoring, a_keyboard_scoring
+from driver_capability import _union_block
 from mix.consort import (
     ConsortVoice,
     build_consort,
@@ -81,7 +83,7 @@ def check_refuses_an_explicit_null_actuator() -> None:
 def check_refuses_a_non_string_actuator() -> None:
     with pytest.raises(AssertionError, match="actuator must be"):
         ConsortVoice(index=0, part="upper", instrument="harpsichord", profile="harpsichord",
-                     mix="harpsichord", actuator=3)
+                     mix="harpsichord", actuators=(3,))
 
 
 def check_refuses_rows_that_do_not_bind_the_parts_in_order() -> None:
@@ -100,7 +102,78 @@ def check_band_body_parts_share_their_seating_hand() -> None:
               _voice(2, "lower", "harpsichord", actuator="left_hand"))
 
 
+# --- the hand-free part's refusals (KB3.1) ----------------------------------------------------------
+
+_FREE: str = "keyboard_3"            # upper, middle, lower on one keyboard (band: body), the middle hand-free
+
+
+def _free(middle: dict) -> None:
+    _validate(_FREE, _voice(0, "upper", "harpsichord", actuator="right_hand"), _voice(1, "middle", "harpsichord", **middle),
+              _voice(2, "lower", "harpsichord", actuator="left_hand"))
+
+
+def check_refuses_a_hand_list_on_a_held_hand() -> None:
+    with pytest.raises(AssertionError, match="ONE hand"):
+        _obbligato({}, {"actuators": ["right_hand", "left_hand"]}, {"actuator": "left_hand"})
+
+
+def check_refuses_a_hand_list_of_one() -> None:
+    with pytest.raises(AssertionError, match="two or more"):
+        _free({"actuators": ["right_hand"]})
+
+
+def check_refuses_both_actuator_keys() -> None:
+    with pytest.raises(AssertionError, match="both `actuator` and `actuators`"):
+        _free({"actuator": "right_hand", "actuators": ["right_hand", "left_hand"]})
+
+
+def check_refuses_an_undeclared_hand_in_a_list() -> None:
+    with pytest.raises(AssertionError, match="declares only"):
+        _free({"actuators": ["right_hand", "pedals"]})
+
+
+def check_refuses_a_hand_list_on_a_single_actuator_instrument() -> None:
+    with pytest.raises(AssertionError, match="single-actuator"):
+        _obbligato({"actuators": ["breath", "bow"]}, {"actuator": "right_hand"}, {"actuator": "left_hand"})
+
+
+def check_refuses_a_null_or_empty_hand_list() -> None:
+    for listed in (None, []):
+        with pytest.raises(AssertionError, match="two or more"):
+            _free({"actuators": listed})
+
+
+def check_refuses_a_union_of_hands_whose_capability_differs() -> None:
+    """Must-reject (Chaz, KB3.1): two hands that do not agree on a capability field cannot be one hand-free part --
+    the union never keeps one hand's value and drops the other's."""
+    rh = {"name": "right_hand", "range": [53, 89], "max_simultaneous": 3}
+    lh = {"name": "left_hand", "range": [29, 65], "max_simultaneous": 2}
+    with pytest.raises(AssertionError, match="max_simultaneous"):
+        _union_block([rh, lh])
+    assert _union_block([rh, dict(lh, max_simultaneous=3)])["range"] == [29, 89]
+
+
+def check_refuses_one_hand_twice_in_a_list() -> None:
+    with pytest.raises(AssertionError, match="twice"):
+        _free({"actuators": ["right_hand", "right_hand"]})
+
+
 # --- the hold fixtures -------------------------------------------------------------------------------
+
+
+def check_the_hand_free_middle_rides_both_hands() -> None:
+    """KB3.1: harpsichord3_free's middle binds both hands and rides their UNION; the outer parts keep one hand."""
+    binding, _mix = load_consort("harpsichord3_free", voice_count=3)
+    assert [r.actuators for r in binding.rows] == [("right_hand",), ("right_hand", "left_hand"), ("left_hand",)]
+    scoring: Scoring = a_consort_scoring(consort="harpsichord3_free")
+    assert [scoring.assignments[v].name for v in (0, 1, 2)] == ["harpsichord_rh", "harpsichord_rh_lh",
+                                                                 "harpsichord_lh"]
+    rh, free, lh = (scoring.assignments[v] for v in (0, 1, 2))
+    assert (free.sounding_low, free.sounding_high) == (lh.sounding_low, rh.sounding_high)
+    assert (free.tessitura_low, free.tessitura_high) == (lh.tessitura_low, rh.tessitura_high) == (41, 84)
+    assert free.max_simultaneous == rh.max_simultaneous == 3
+    assert free.planning_body == "" and len(set(scoring.voice_bodies().values())) == 1
+
 
 
 def check_flute_harpsichord_scores_the_obbligato_topology() -> None:

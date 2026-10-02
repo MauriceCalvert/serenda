@@ -54,13 +54,15 @@ class ConsortVoice:
     line that must recede less (or more) than the rest of its body: the operator's
     2026-09-18 ruling that ducking be "adjustable for each instrument and voice".
 
-    ``actuator`` names the actuator of a multi-actuator instrument the row seats its part on
+    ``actuators`` names the actuator(s) of a multi-actuator instrument the row seats its part on
     (``right_hand`` of the harpsichord), and every row on a keyboard names one: the keyboard
     consorts seat the foundation part on ``left_hand`` and every other part on ``right_hand``
-    (docs/Tier3_Design/consort_hand_binding.md). ``None`` is a single-actuator instrument; the
-    retired one-keyboard form (a keyboard consort naming no hand) is refused. Which names the
-    instrument declares is checked against its file at load (``mix.consort_actuators``); here
-    only the shape."""
+    (docs/Tier3_Design/consort_hand_binding.md). A HAND-FREE part (KB3, nvoice_parts.md S2.4 (2))
+    names two or more -- the keyboard's middle part, its hand chosen per chord window -- written
+    ``actuators: [right_hand, left_hand]``; one is written ``actuator: right_hand``. Empty is a
+    single-actuator instrument; the retired one-keyboard form (a keyboard consort naming no hand) is
+    refused. Which names the instrument declares, and which part may name a list, are checked against
+    its file and the formation at load (``mix.consort_actuators``); here only the shape."""
 
     index: int
     part: str
@@ -69,7 +71,7 @@ class ConsortVoice:
     mix: str
     send: float = 0.0
     level_db: float | None = None
-    actuator: str | None = None
+    actuators: tuple[str, ...] = ()
     placeholder: bool = False
     duck_depth_db: float | None = None
 
@@ -100,11 +102,14 @@ class ConsortVoice:
         assert isinstance(self.placeholder, bool), (
             f"consort voice {self.index}: placeholder must be true or false, got {self.placeholder!r}"
         )
-        assert self.actuator is None or (
-            isinstance(self.actuator, str) and self.actuator
+        assert isinstance(self.actuators, tuple) and all(
+            isinstance(a, str) and a for a in self.actuators
         ), (
             f"consort voice {self.index}: actuator must be a non-empty actuator name of "
-            f"its instrument (e.g. right_hand), got {self.actuator!r}"
+            f"its instrument (e.g. right_hand), got {self.actuators!r}"
+        )
+        assert len(set(self.actuators)) == len(self.actuators), (
+            f"consort voice {self.index}: actuators {list(self.actuators)} name one hand twice"
         )
 
     def _check_level_db(self) -> None:
@@ -186,6 +191,25 @@ class ConsortMix:
     reverb_room: str | None = None
 
 
+def _row_actuators(*, rv: dict, name: str, i: int) -> tuple[str, ...]:
+    """A row's actuators: `actuator: <name>` (one), `actuators: [<name>, <name>, ...]` (a hand-free part, two or
+    more), or neither (a single-actuator instrument)."""
+    assert not ("actuator" in rv and "actuators" in rv), (
+        f"consort {name!r}: voice entry {i} sets both `actuator` and `actuators`; a part held on one hand names "
+        f"`actuator`, a hand-free part `actuators` (two or more)")
+    if "actuators" in rv:
+        listed: Any = rv["actuators"]
+        assert isinstance(listed, list) and len(listed) >= 2, (
+            f"consort {name!r}: voice entry {i} sets `actuators: {listed!r}`; a hand-free part names two or more "
+            f"hands as a list -- one hand is `actuator: <name>`")
+        return tuple(listed)
+    assert rv.get("actuator", "") is not None, (
+        f"consort {name!r}: voice entry {i} sets `actuator: null`; omit the key for a "
+        f"single-line instrument, or name the hand it binds (e.g. right_hand)"
+    )
+    return (rv["actuator"],) if "actuator" in rv else ()
+
+
 def build_consort(data: dict, name: str) -> Consort:
     """Parse the descriptor form into a validated ``Consort`` (structural
     invariants only; the voice-count match and file existence are
@@ -215,10 +239,7 @@ def build_consort(data: dict, name: str) -> Consort:
                 f"consort {name!r}: voice entry {i} authors `{key}`, but every consort's {key} is "
                 f"derived by a global rule ({rule}); delete the key"
             )
-        assert rv.get("actuator", "") is not None, (
-            f"consort {name!r}: voice entry {i} sets `actuator: null`; omit the key for a "
-            f"single-line instrument, or name the hand it binds (e.g. right_hand)"
-        )
+        actuators: tuple[str, ...] = _row_actuators(rv=rv, name=name, i=i)
         voices.append(ConsortVoice(
             index=rv["index"],
             part=str(rv["part"]),
@@ -227,7 +248,7 @@ def build_consort(data: dict, name: str) -> Consort:
             mix=str(rv["mix"]),
             send=float(rv.get("send", 0.0)),
             level_db=None if "level_db" not in rv else float(rv["level_db"]),
-            actuator=rv.get("actuator"),
+            actuators=actuators,
             placeholder=rv.get("placeholder", False),
             duck_depth_db=None if "duck_depth_db" not in rv else float(rv["duck_depth_db"]),
         ))
