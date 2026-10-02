@@ -2592,6 +2592,27 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
   resolution's; it is never commanded. The other is republishing 003 under another Form. The bundle stays as the
   record of the pre-#0496 piece until item 33 lands, and republishing it then is the operator's call.
 
+**Cross-reference, 2026-10-02 -- item 33's key plan designed, measured and STOPPED for his decision** (lane D,
+`docs/Tier3_Design/key_plan.md`, two critique rounds; no engine code changed; the ruler is
+`tools/key_stays_ruler.py`).
+- **The fault, on a stated ruler.** Our PLANNED development keys (`.trace` `L1 KeyJourney`, 12 inventions and 12
+  duetti, seeds 1000-1011): interior areas p50 10 / 13 bars, max 14 / 19, two per piece. Bach's held key areas
+  (`tKeyArea` read as `panel_layout` reads it) in his 4/4 inventions: p50 4, p90 8, three per movement. The
+  "41/41 within 6 bars" figure above is not reproduced by this ruler (his 4/4 interior areas reach 9 bars; other
+  metres 17); its source is not in the docs.
+- **Root 1 (the duetto):** the exposition ends on V and `draw_route` puts V, the highest-dwell token, first in the
+  development, so `merged_keys` fuses them: 9 of 12 duetti hold one dominant area of 14-19 bars (Bob's G/1001
+  "A-minor loop bars 23-40" is this class). **Root 2:** 2-3 development areas split evenly.
+- **The simulation** (briefs pinning `key_journey` on the unchanged engine): a Bach-length route lands its areas on
+  Bach's (p50 5, p90 8, max 9) where it composes, but composes only 4/12 inventions and 2/12 duetti -- the owed
+  exchange panels (#0496 axis 1), each area's slice and the far point's pile do not seat in 4-5-bar areas. Root 1
+  alone composes 7/9 (max 19 -> 14). So the key plan cannot land without changing how the owed devices sit, and the
+  cheap way (the panel departs from its area's opening statement) does not exist in the code (round 2's FATAL).
+- **His decision** (key_plan.md S9): A) the exchange opens an area (a layout design, dry-run first); B) rethink the
+  owed exchanges (#0496 axis 1, the duetto's [8, 10, 12]); C) Root 1 only, now; D) pause until W1/W6's episode
+  layout is redesigned with it. And Q2 before A or B: thin the invention's cadence at every arrival to Bach's ~1 in
+  4-5 (he closes 6 of 27 interior 4/4 areas with a cadence in their key)?
+
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
 the evidence for each, in `docs/Tier4_Specs/metric_parallels.md` §4, and on the operator's list: fifths enter a metric
