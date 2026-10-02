@@ -321,3 +321,26 @@ are follower-transform values; the rest are voice-configuration presets.
   piece) is a **span**, never a "section" (operator ruling 2026-07-22; the code uses
   `build_spans` / `PieceSpan` / `span_boundary`). See `definitions.md` §17.
 - **range** — avoid in normative text; say compass / ambitus / tessitura (§6).
+
+## 9 · Build states — dark · audible  [canonical]
+
+How far a change reaches the music. Defined at the operator's request (2026-10-02); the
+design docs, stage cards and commit messages use both words in exactly this sense.
+
+- **dark** — built, tested and committed, but read by **no composed piece**. A dark
+  change moves no note and nothing in it is audible. It is **proven** dark, not asserted:
+  a Q1 run over the stage's sets is byte-identical to its BEFORE (e.g. "KB3.0 lands dark,
+  Q1 byte-identical"). Data loaded by name only (a formation no consort binds, an
+  instrument no genre composes on) is dark. A **dark reporter**, **dark census**,
+  **dark plan check** or **dark count** is a measurement tool that reads a plan or a
+  surface without changing it; a **dark render** is a piece a measurement harness
+  composes off the production path for diagnosis, never auditioned and never shipped.
+  The sense dies with the code it describes: "dark code" left unconnected past its stage
+  is a defect (a dead path), not a state.
+- **audible** — the stage that wires dark machinery into composition, so notes move. An
+  audible stage is **ear-gated**: E010 error-clean, then Bob, then the render to the
+  operator where Bob cannot take the measurement (timbre, pan, felt tempo). Example: the
+  trio sonata lands T2 dark, T3 audible.
+
+*Not this sense:* reading **"in the dark"** (`workflow/bob.md`) means BLIND — Bob reads
+the notes and nothing else. It is an idiom about the reader, not a build state.
