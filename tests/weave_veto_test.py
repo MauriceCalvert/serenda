@@ -10,7 +10,7 @@ from common.domain import Note
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_instrument, a_scoring
 from tests.formed_scoring import formed
-from weave.weave_veto import WeaveVeto, veto_faults, weave_veto
+from weave.weave_veto import WeaveVeto, strong_strikes, veto_faults, weave_veto
 
 _Q = Fraction(1, 4)
 _VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1)
@@ -46,3 +46,24 @@ def check_no_shipped_formation_vetoes_a_woven_pair() -> None:
                      formation="trio_3")
     veto = weave_veto(scoring)
     assert veto is not None and veto.pairs == ()
+
+def check_a_strong_beat_strike_onto_the_held_pitch_is_refused() -> None:
+    """T1d.2b, Bob's trio fault: part 0 holds E5 across the half bar; part 1 strikes E5 ON the half bar -- REJECT.
+    The same strike off the strong beats (beat 2) and a strike of a different pitch both pass."""
+    held = [Note(pitch=76, onset=Fraction(1, 4), duration=Fraction(1, 2), voice=0, degree=1)]
+    on_half = [Note(pitch=76, onset=Fraction(1, 2), duration=_Q, voice=1, degree=1)]
+    assert strong_strikes(notes=held + on_half, metre=(4, 4), pairs=[(0, 1)]) == ((Fraction(1, 2), 1, 0, 76),)
+    off_beat = [Note(pitch=76, onset=Fraction(5, 8), duration=Fraction(1, 8), voice=1, degree=1)]
+    assert not strong_strikes(notes=held + off_beat, metre=(4, 4), pairs=[(0, 1)])
+    other_pitch = [Note(pitch=74, onset=Fraction(1, 2), duration=_Q, voice=1, degree=1)]
+    assert not strong_strikes(notes=held + other_pitch, metre=(4, 4), pairs=[(0, 1)])
+    assert veto_faults(notes=held + on_half + _line(2, [48]), metre=(4, 4), veto=_VETO)
+
+
+def check_an_odd_metre_has_one_strong_beat() -> None:
+    """In 3/4 only the bar is strong: a strike at 3/8 (the second beat's half) is not vetoed, one on the bar is."""
+    held = [Note(pitch=76, onset=Fraction(0), duration=Fraction(3, 4), voice=0, degree=1)]
+    assert not strong_strikes(notes=held + [Note(pitch=76, onset=Fraction(3, 8), duration=_Q, voice=1, degree=1)],
+                              metre=(3, 4), pairs=[(0, 1)])
+    assert strong_strikes(notes=held + [Note(pitch=76, onset=Fraction(0), duration=_Q, voice=1, degree=1)],
+                          metre=(3, 4), pairs=[(0, 1)])

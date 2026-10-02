@@ -10,10 +10,18 @@ The PAIR SELECTOR is the formation's shared-home pairs (`Formation.shared_home_p
 in one home are the planned crossers. Every shipped formation has no home group, so the veto is inert on every shipped
 piece; T1d widens the selector (the planned co-run pair) without touching the host or the predicate. Kept beside the
 pair gate (`weave.weave_gate`), never inside it: that gate is the canons' too, and they must stay byte-identical.
+
+A third hit on the same pairs (T1d.2b, output/nvoice_parts/t2/T2.md): a STRONG-BEAT STRIKE -- one part attacks, on
+the bar or (in an even metre) the half bar, the exact pitch the other part is sounding. Bob refused the trio sonata
+for it twice ("the flutes collide on the downbeat, over and over"); the collision ruler admits it as a unison of a
+beat or less. Bach's trio trebles (BWV 1039, 1079; `tools/t2_treble_strikes.py`) strike onto each other's pitch on a
+strong beat 0-2.1 times per 10 bars (median about 0.5), ours 1.8-8.8: rare enough to forbid outright, so it is
+a hard veto with no bound to tune.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from checker.part_collision_ruler import collision_report
 from checker.part_fusion_ruler import fusion_hits
@@ -58,4 +66,20 @@ def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | 
     relations = load_pair_relations()
     report = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
                               veto.collision_max_beats, ())
-    return (*fusion_hits(table, pairs, relations, veto.fusion_max_bars), *report.hits)
+    return (*fusion_hits(table, pairs, relations, veto.fusion_max_bars), *report.hits,
+            *strong_strikes(notes=notes, metre=metre, pairs=pairs))
+
+
+def strong_strikes(*, notes: list[Note], metre: tuple[int, int], pairs: list[tuple[int, int]]) -> tuple:
+    """(onset, striking part, sounding part, pitch) for every attack on a strong beat -- the bar, or the half bar in
+    an even metre -- of the exact pitch the pair's other part is sounding at that moment (module docstring)."""
+    bar = bar_length(metre=metre)
+    strong = (Fraction(0), bar / 2) if metre[0] % 2 == 0 else (Fraction(0),)  # lawcheck: L028 the half bar is the bar halved
+    hits: list[tuple] = []
+    for a, b in pairs:
+        for striker, other in ((a, b), (b, a)):
+            hits += [(n.onset, striker, other, n.pitch) for n in notes
+                     if n.voice == striker and n.onset % bar in strong
+                     and any(m.voice == other and m.pitch == n.pitch and m.onset <= n.onset < m.onset + m.duration
+                             for m in notes)]
+    return tuple(hits)
