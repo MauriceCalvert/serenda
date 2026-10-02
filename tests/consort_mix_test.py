@@ -244,12 +244,12 @@ def check_the_recorder_quartet_seats_four_bodies_over_a_great_bass() -> None:
     assert mix.levels == (0.0, 0.0, 0.0, 0.0)
 
 
-def check_the_quadro_steps_four_timbres_on_the_same_formation() -> None:
-    """The mixed four-part consort on consort_4: one family per treble, the compass centres stepping, so the centre
-    homes never seat two parts on one band. Falsifiable: a flute or violin on voice 1 (centre 75.5) sits within 3.5
+def check_the_quadro_steps_four_timbres_on_drawn_homes() -> None:
+    """The mixed four-part consort on consort_4_drawn: one family per treble, the compass centres stepping, so the
+    drawn homes never seat two parts on one band. Falsifiable: a flute or violin on voice 1 (centre 75.5) sits within 3.5
     of the oboe's 72 and fails the step."""
     binding, mix = load_consort("quadro", voice_count=4)
-    assert binding.formation.name == "consort_4"
+    assert binding.formation.name == "consort_4_drawn"
     assert binding.instruments == ("recorder_soprano", "oboe", "viola", "cello")
     reaches = [load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators[0] for stem in binding.instruments]
     centres = [(a.lo + a.hi) / 2 for a in reaches]

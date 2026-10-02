@@ -1,4 +1,4 @@
-# QUADRO -- a MIXED four-part consort: soprano recorder / oboe / viola / cello, four players on consort_4 (stage
+# QUADRO -- a MIXED four-part consort: soprano recorder / oboe / viola / cello, four players on consort_4_drawn (stage
 # R4, nvoice_parts.md S2.4 ex. 5's formation; the Baroque name for a four-part chamber piece, as Telemann's Quadri).
 # The four-voice woven Form (genre `fugue4`) off the keyboard with a DIFFERENT timbre on every part.
 #
@@ -10,7 +10,9 @@
 # the treble: an edge-blown wind, a double reed, then the two bowed strings in different registers.
 #
 # Index is top to bottom, one instrument per voice, each in its own compass (sounding MIDI). The centres STEP, so
-# consort_4's centre homes (band_centre) never put two parts on one band:
+# the drawn homes (consort_4_drawn: bound positions [0.30, 0.50] on each compass, the apex capped 7 above the home)
+# never put two parts on one band, and the cello stays a bass (Bob, blind, refused the centre-home Dm/2 for the
+# cello climbing into the tenor; the drawn homes took its median from 53 to 47-48):
 #   voice 0 = recorder_soprano [72,95] centre 83.5   VCSL Baroque soprano recorder
 #   voice 1 = oboe             [60,84] centre 72.0   VPO oboe
 #   voice 2 = viola            [48,81] centre 64.5   VPO viola
@@ -27,7 +29,7 @@
 # delivered for his asynchronous veto, as pan and timbre are outside Bob). Each voice's mix names its own MIDI
 # dialect (vcsl / vpo_ks / philharmonia), exactly as wind_trio mixes vcsl and vpo_ks. The four profiles agree on the
 # tempo terms as the loader requires (all enable timing, none declares a `rubato_*` field).
-formation: consort_4     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+formation: consort_4_drawn     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
   - {index: 0, part: line_1, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15}
   - {index: 1, part: line_2, instrument: oboe,             profile: oboe,             mix: oboe,             send: 0.17}

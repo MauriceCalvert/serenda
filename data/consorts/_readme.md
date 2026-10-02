@@ -105,7 +105,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `harpsichord4_woven` (keyboard_4_woven: four one-part bodies on one harpsichord, the inner two on either hand, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `organ4_woven` (organ_4_woven: four one-part bodies on one two-manual organ with pedal, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
-| `quadro` (consort_4: soprano recorder, oboe, viola, cello -- the mixed four-part consort, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `quadro` (consort_4_drawn: soprano recorder, oboe, viola, cello -- the mixed four-part consort, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys
