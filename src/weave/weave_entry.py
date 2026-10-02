@@ -54,7 +54,7 @@ def entry_notes(
         # late and opens a leading general pause (the same discipline the stretto follower takes).
         tail = max(tail, breathe_tail(line, shift)) if shift else tail
         out += realize_line(
-            line=line, key=cx.key, seat_octave=where, level=level, voice=voice,
+            line=line, key=cx.key, seat_octave=where, level=level, voice=voice, pace=cx.pace_for(voice, line.name),
             onset=onset + shift,
             role=line.name, prov=f"{prov}/v{voice}", ficta=(ficta_by_line or {}).get(line_id),
             drop_head=head, drop_tail=tail)

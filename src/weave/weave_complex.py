@@ -11,7 +11,7 @@ of weave_problem_for_fable.md Example A (the demonstration input this session); 
 adapts a cs2-source triple (a ``GeneratedSubjectPair``, design S8) into the same shape so the
 production loader is a drop-in once the dep-a library lands.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
 
 from common.constants import FULL_MIDI_RANGE
@@ -44,6 +44,9 @@ class WeaveComplex:
     # The woven FUSION / COLLISION veto (stage M4, `weave.weave_veto`): the pairs of players it binds and the
     # formation's bounds. None on a scoring-free complex (the certified examples, a test).
     veto: WeaveVeto | None = None
+    # Each paced part's PACE (stage O.1b, the formation's `pace`): `weave_place.realize_line` seats every line in that
+    # part on its grid. Empty: every part plays its lines' own rhythm (every complex but the organ trio's).
+    pace: dict[int, F] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
@@ -53,6 +56,13 @@ class WeaveComplex:
         assert set(self.parts.order) == set(self.compass), (
             f"the complex's parts {self.parts.order} must be its voices (its compass keys "
             f"{sorted(self.compass)}): resolve them from the scoring that seats those voices (weave_parts)")
+
+    def pace_for(self, part: int, role: str) -> F | None:
+        """The pace *part* sounds a line of *role* on: its own (`pace`), except a full SUBJECT statement, which a
+        paced part states in the subject's own rhythm -- Bach's pedal walks in quavers and states his subject as
+        written (O.1b: its semiquaver share, median .04 a movement, is its subject statements; Bob heard the paced
+        subject as a skeleton, never an entry). A cell of the subject (an episode's `S[a:b]`) keeps the pace."""
+        return None if role == _NAMES[0] else self.pace.get(part)
 
     @property
     def roles(self) -> tuple[str, ...]:
@@ -78,9 +88,9 @@ def certified_seating(cx: WeaveComplex) -> tuple:
     """Everything a table's answer depends on BESIDES the material: the seating centres, which
     `certify_complex` deliberately keeps. A table memo keys on this beside the material, so one
     process weaving the same lines under two consorts cannot reuse the first consort's answer
-    (finding #0379, point 3). The compass and the apex are NOT here -- `certify_complex` clears
+    (finding #0379, point 3); and the parts' PACE, which changes every paced line's surface (O.1b). The compass and the apex are NOT here -- `certify_complex` clears
     them, which is precisely why they may not key the memo."""
-    return tuple(sorted(cx.centres.items()))
+    return tuple(sorted(cx.centres.items())), tuple(sorted(cx.pace.items()))
 
 
 # Example-A register plan (part 0 = treble, 1 = inner, 2 = bass, top to bottom), from the problem doc.
@@ -166,10 +176,12 @@ def pair_material(pair: GeneratedSubjectPair) -> tuple:
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
     centres: dict[int, int], parts: WeaveParts, veto: WeaveVeto | None = None,
+    pace: dict[int, F] | None = None,
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
     weave material (``pair_material``) and its parts, and nothing else."""
     lines, key, metre = pair_material(pair)
     return WeaveComplex(
         lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
-        key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto)
+        key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto,
+        pace=dict(pace or {}))

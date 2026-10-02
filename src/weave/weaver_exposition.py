@@ -47,7 +47,7 @@ def _exp_step(cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fractio
             return None
         where: int = seat(cx=cx, line=line, voice=voice, level=0)
         head, tail = breaths.get(voice, (0, 0))
-        out += realize_line(line=line, key=cx.key, seat_octave=where, level=0, voice=voice,
+        out += realize_line(line=line, key=cx.key, seat_octave=where, level=0, voice=voice, pace=cx.pace_for(voice, line.name),
                             onset=onset, role=line.name, prov=f"exp.b{entries[k].bar}/v{voice}",
                             drop_head=head, drop_tail=tail)
     return out

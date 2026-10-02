@@ -68,7 +68,7 @@ def check_bad_line_is_rejected():
 def check_placement_matches_realise_statement_voices():
     from theory.harmony_realise import realise_statement_voices
     line = _CX.lines[0]
-    mine = realize_line(line=line, key=_CX.key, seat_octave=4, level=0, voice=0,
+    mine = realize_line(line=line, key=_CX.key, seat_octave=4, level=0, voice=0, pace=None,
                         onset=Fraction(0), role="S", prov="p")
     theirs = realise_statement_voices(
         voices=[(list(line.degrees), list(line.durations), list(line.pitch_levels), 4)],
@@ -163,7 +163,7 @@ def check_an_entry_sounds_its_lines_own_onset_grid_verbatim():
     merges a repeat into one longer note."""
     repeated = WeaveLine((1, 1, 1, 2), (Fraction(1, 16),) * 3 + (Fraction(13, 16),),
                          (0, 0, 0, 1), "R")
-    placed = realize_line(line=repeated, key="C", seat_octave=5, level=0, voice=0,
+    placed = realize_line(line=repeated, key="C", seat_octave=5, level=0, voice=0, pace=None,
                           onset=Fraction(0), role="R", prov="p")
     assert [p.onset for p in placed] == [Fraction(0), Fraction(1, 16), Fraction(1, 8),
                                          Fraction(3, 16)]

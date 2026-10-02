@@ -28,7 +28,7 @@ def _sounds(placed):
 def check_identity_image_equals_realize_line():
     img = images(line=_LINE, key="C", seat_octave=5, m=_m(), voice=0, span=_LINE.total,
                  role="S", body_end=None)
-    ref = realize_line(line=_LINE, key="C", seat_octave=5, level=0, voice=0,
+    ref = realize_line(line=_LINE, key="C", seat_octave=5, level=0, voice=0, pace=None,
                        onset=Fraction(0), role="S", prov="S")
     assert _sounds(img) == _sounds(ref)
 

@@ -77,7 +77,9 @@ exemption is; and the plan header names `instrument` as a consort-less piece's i
 Changing the first row's instrument or actuator therefore moves every keyboard and one-player-pair exposition.
 
 **Keys** (every one required unless marked): `schema: formation`, `name` (= the file stem), `why`, `parts`
-(each `{name, body, function: line | foundation, band: body | own, label, home}`), `bodies` (each `{order,
+(each `{name, body, function: line | foundation, band: body | own, label, home}`, plus an optional `pace: [num,
+den]` -- the shortest inter-onset the part plays, at most a crotchet; the weave sounds every line but a full subject
+statement on that grid, `WeaveComplex.pace_for`, O.1b; only `organ_trio`'s pedal states one), `bodies` (each `{order,
 hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_gap: {kind: mined | bound, ...}}`),
 `eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling), `presence:
 {tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`. A home is `{kind: artefact_row,

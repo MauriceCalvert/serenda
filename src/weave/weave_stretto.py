@@ -58,9 +58,9 @@ def stretto_notes(
     fol_seat: int = seat_octave_for(line=subject, key=cx.key, level=level,
                                     band=cx.bands[follow_voice], centre=cx.centres[follow_voice])
     lead = realize_line(line=subject, key=cx.key, seat_octave=lead_seat, level=level,
-                        voice=lead_voice, onset=onset, role="S", prov=f"{prov}.lead")
+                        voice=lead_voice, pace=cx.pace_for(lead_voice, "S"), onset=onset, role="S", prov=f"{prov}.lead")
     fol = realize_line(line=subject, key=cx.key, seat_octave=fol_seat, level=level,
-                       voice=follow_voice, onset=onset + delta, role="S", prov=f"{prov}.fol",
+                       voice=follow_voice, pace=cx.pace_for(follow_voice, "S"), onset=onset + delta, role="S", prov=f"{prov}.fol",
                        drop_tail=breathe_tail(subject, delta))
     upper, lower = ((lead[0].pitch, fol[0].pitch) if cx.parts.above(lead_voice, follow_voice)
                     else (fol[0].pitch, lead[0].pitch))

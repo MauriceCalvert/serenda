@@ -10,6 +10,7 @@ below are the one statement of pair topology in the tree.
 Read from K1 by the scoring (`driver_scoring.scoring_from_formation`): each part's body and band.
 """
 from dataclasses import dataclass
+from fractions import Fraction
 
 from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION, SIDE_ABOVE, SIDE_BELOW
 from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION
@@ -42,6 +43,10 @@ class PartSpec:
     band: str
     home: HomeSource
     label: str
+    # The part's PACE (stage O.1b): the shortest inter-onset it plays, in whole notes; the weave realises every line
+    # in the part on that grid (`weave_place.realize_line`). None: the line's own rhythm (every part but the organ
+    # pedal, whose Bach pedal walks in quavers: output/nvoice_parts/o/design.md S11).
+    pace: Fraction | None = None
 
 
 @dataclass(frozen=True)

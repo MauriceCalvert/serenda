@@ -31,7 +31,7 @@ def _voice_line(
     seat: int = seat_octave_for(
         line=line, key=cx.key, level=level, band=cx.bands[voice], centre=cx.centres[voice])
     return realize_line(
-        line=line, key=cx.key, seat_octave=seat, level=level, voice=voice, onset=onset,
+        line=line, key=cx.key, seat_octave=seat, level=level, voice=voice, pace=cx.pace_for(voice, line.name), onset=onset,
         role=line.name, prov=prov, drop_head=breaths[0], drop_tail=breaths[1])
 
 

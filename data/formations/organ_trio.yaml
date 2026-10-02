@@ -15,7 +15,9 @@ parts:
   - {name: manual_2, body: player_2, function: line, band: own, label: "manual II",
      home: {kind: mined, artefact: two_manual/manual_2, half_width: 5}}     # Bach homes 55-70, median 67
   - {name: pedal, body: player_3, function: foundation, band: own, label: pedal,
-     home: {kind: mined, artefact: two_manual/pedal, half_width: 5}}        # Bach homes 48-52, median 50
+     home: {kind: mined, artefact: two_manual/pedal, half_width: 5},        # Bach homes 48-52, median 50
+     pace: [1, 8]}   # Bach's pedal walks in quavers: 16th share .10 vs the manuals' .53; a full subject
+                     # statement keeps its own rhythm (WeaveComplex.pace_for; o/design.md S11)
 # half_width 5 on every part: the trio sonata's authored window, a fourth each side (D018 audit list).
 bodies:
   player_1: {order: [manual_1], hand_span: null, staves: one, staff_of: {}}

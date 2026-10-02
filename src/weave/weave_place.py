@@ -16,6 +16,7 @@ from theory.harmony_scale import (
 
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
+from weave.weave_pace import paced_notes
 from weave.weave_note import Placed
 
 Band = tuple[int, int]
@@ -40,27 +41,25 @@ def realized_midis(line: WeaveLine, key: str, seat_octave: int, level: int) -> l
 
 def realize_line(
     *, line: WeaveLine, key: str, seat_octave: int, level: int, voice: int,
-    onset: Fraction, role: str, prov: str,
+    onset: Fraction, role: str, prov: str, pace: Fraction | None,
     ficta: dict[int, int] | None = None, drop_head: int = 0, drop_tail: int = 0,
 ) -> list[Placed]:
     """Seat ``line`` transposed ``level`` steps with its pl=0 reference in ``seat_octave``, at
     absolute ``onset`` in ``voice``. ``drop_head``/``drop_tail`` rest that many notes off the
-    ends (their time stays silent). ``ficta[i]`` adds +/-1 semitone to kept note ``i``."""
-    assert drop_head >= 0 and drop_tail >= 0, (drop_head, drop_tail)
+    ends (their time stays silent). ``ficta[i]`` adds +/-1 semitone to kept note ``i``. ``pace`` is
+    the part's (``WeaveComplex.pace``; REQUIRED, so no call site can omit it silently): the line is
+    sounded on its pace grid (``paced_notes``); an absorbed note does not sound, so its ficta has
+    nothing to colour."""
     root_pc, scale = _scale(key)
     base: int = seat_octave * 7 + (line.degrees[0] - 1) + level
     out: list[Placed] = []
-    local: Fraction = Fraction(0)
-    n: int = len(line.degrees)
-    for i in range(n):
-        if drop_head <= i < n - drop_tail:
-            pos: int = base + line.pitch_levels[i]
-            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-            out.append(Placed(
-                pitch=midi + (ficta or {}).get(i, 0), onset=onset + local,
-                duration=line.durations[i], voice=voice, degree=(pos % 7) + 1,
-                role=role, prov=f"{prov}.n{i}", local_key=key))
-        local += line.durations[i]
+    for i, local, length in paced_notes(line=line, pace=pace, drop_head=drop_head, drop_tail=drop_tail):
+        pos: int = base + line.pitch_levels[i]
+        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        out.append(Placed(
+            pitch=midi + (ficta or {}).get(i, 0), onset=onset + local,
+            duration=length, voice=voice, degree=(pos % 7) + 1,
+            role=role, prov=f"{prov}.n{i}", local_key=key))
     return out
 
 

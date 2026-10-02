@@ -73,5 +73,7 @@ def complex_from_scoring(
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass, bands, centres = register_dicts(scoring=scoring, voices=voices, homes=homes)
     parts: WeaveParts = weave_parts(scoring)
+    paced = {} if scoring.formation is None else {
+        i: p.pace for i, p in enumerate(scoring.formation.parts) if p.pace is not None and i in voices}
     return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts,
-                     veto=weave_veto(scoring))
+                     veto=weave_veto(scoring), pace=paced)

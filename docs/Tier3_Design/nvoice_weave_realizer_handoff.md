@@ -76,7 +76,8 @@ Everything below §1 remains accurate as the settled design.
   `to_notes(placed, key)` (-> `common.domain.Note`) + `surface_sorted` (asserts a voice is
   monophonic). Correct.
 - **`weave_place.py`** -- `realize_line(line, key, seat_octave, level, voice, onset, role, prov,
-  ficta, drop_head, drop_tail)`. **VERIFIED byte-identical** to
+  pace, ficta, drop_head, drop_tail)` (`pace` REQUIRED since O.1b, 2026-10-02: the part's pace for this role, `WeaveComplex.pace_for`;
+  None = the line note for note, `paced_notes`). **VERIFIED byte-identical** to
   `theory.harmony_realise.realise_statement_voices` (pitch parity test passes). This is the
   placement primitive the reproduction rides. Also `seat_octave_for` (seat search -- only for the
   future derived path) and `place_stack` (seat_triple wrapper). (`place_stack` was deleted at the

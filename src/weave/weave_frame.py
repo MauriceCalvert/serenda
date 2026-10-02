@@ -134,13 +134,16 @@ def realize_frame(*, cx: WeaveComplex, frame: Frame) -> list[Placed]:
     """Realise ``frame`` against ``cx`` into a canonically-ordered woven surface. Deterministic:
     each op maps to placed notes with no search and no gate feedback, then the clips shorten their
     tails. The result is exactly the piece the plan describes, byte-stable across runs (A005)."""
+    assert not cx.pace, (
+        f"a frame is authored note for note (Example A), and its Tones and clips name notes a paced part would "
+        f"absorb: realise a paced complex ({cx.pace}) through the weaver, never a frame")
     placed: list[Placed] = []
     for op in frame.ops:
         if isinstance(op, Statement):
             line: WeaveLine = resolve_line(cx, op.line)
             placed += realize_line(
                 line=line, key=cx.key, seat_octave=op.seat_octave, level=op.level,
-                voice=op.voice, onset=op.onset, role=op.line,
+                voice=op.voice, pace=cx.pace_for(op.voice, op.line), onset=op.onset, role=op.line,
                 prov=f"{op.line}@{op.level:+d}", ficta=dict(op.ficta) or None,
                 drop_head=op.drop_head, drop_tail=op.drop_tail)
             continue

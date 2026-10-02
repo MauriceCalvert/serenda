@@ -51,9 +51,9 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, int, int], c
                for cell, v in ((hi_cell, v_hi), (lo_cell, v_lo))):
         return None   # this pairing cannot carry these cells; ``march_notes`` offers the next
     hi = realize_line(line=hi_cell, key=cx.key, seat_octave=cell_seat(cx, hi_cell, v_hi), level=level,
-                      voice=v_hi, onset=base, role=hi_cell.name, prov=f"{prov}.c{c}.hi")
+                      voice=v_hi, pace=cx.pace_for(v_hi, hi_cell.name), onset=base, role=hi_cell.name, prov=f"{prov}.c{c}.hi")
     lo = realize_line(line=lo_cell, key=cx.key, seat_octave=cell_seat(cx, lo_cell, v_lo), level=level,
-                      voice=v_lo, onset=base, role=lo_cell.name, prov=f"{prov}.c{c}.lo")
+                      voice=v_lo, pace=cx.pace_for(v_lo, lo_cell.name), onset=base, role=lo_cell.name, prov=f"{prov}.c{c}.lo")
     dwell: Placed | None = dwell_note(
         key=cx.key, metre=cx.metre, surface=surface + hi + lo,
         harmony=[hi[0].pitch, lo[0].pitch], prev=prev,

@@ -72,7 +72,7 @@ def _find_seat(cx, spec: str, level: int, voice: int, ficta: dict, dh: int, dt: 
     line = resolve_line(cx, spec)
     for seat in _SEAT_OCTAVES:
         got = realize_line(
-            line=line, key=cx.key, seat_octave=seat, level=level, voice=voice,
+            line=line, key=cx.key, seat_octave=seat, level=level, voice=voice, pace=cx.pace_for(voice, line.name),
             onset=Fraction(0), role=spec, prov="probe", ficta=ficta or None,
             drop_head=dh, drop_tail=dt)
         if [p.pitch for p in got] == target:

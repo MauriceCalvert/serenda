@@ -4,6 +4,7 @@ Exact keys at every level (the `common.artefact_gates` pattern: a missing key an
 naming the file), typed values, then `common.formation_rules.validate`. In `common/`, beside `artefact_gates`,
 so the planner, the checker and the mix may all read it (A009). The file names no instrument (M011).
 """
+from fractions import Fraction
 from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
@@ -43,10 +44,21 @@ def _home(raw: object, where: str) -> HomeSource:
                       half_width=None if "half_width" not in d else _int(d["half_width"], where))
 
 
+def _pace(raw: object, where: str) -> Fraction:
+    """A part's `pace: [num, den]`: a positive fraction of a whole note no longer than a crotchet (a pace sets the
+    shortest inter-onset; a longer one would strip the beat itself)."""
+    assert isinstance(raw, list) and len(raw) == 2 and all(isinstance(x, int) and x > 0 for x in raw), (
+        f"{where}: `pace` must be [num, den] of positive integers (a fraction of a whole note), got {raw!r}")
+    pace = Fraction(raw[0], raw[1])
+    assert pace <= Fraction(1, 4), f"{where}: `pace` {raw!r} is longer than a crotchet; a pace is a floor, not a beat"
+    return pace
+
+
 def _part(raw: object, where: str) -> PartSpec:
-    d = exact_keys(raw=raw, keys=_PART, source=where)
+    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace"}))
     return PartSpec(name=str(d["name"]), body=str(d["body"]), function=str(d["function"]), band=str(d["band"]),
-                    home=_home(d["home"], f"{where} home"), label=str(d["label"]))
+                    home=_home(d["home"], f"{where} home"), label=str(d["label"]),
+                    pace=None if "pace" not in d else _pace(d["pace"], f"{where} pace"))
 
 
 def _body(name: str, raw: object, where: str) -> BodySpec:

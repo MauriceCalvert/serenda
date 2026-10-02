@@ -62,10 +62,10 @@ def _march(cx: WeaveComplex, top: WeaveLine, bot: WeaveLine, direction: int,
     for c in range(copies):
         level: int = direction * c
         base: Fraction = onset + c * stride
-        out += realize_line(line=top, key=cx.key, seat_octave=seat_top, level=level, voice=top_part,
+        out += realize_line(line=top, key=cx.key, seat_octave=seat_top, level=level, voice=top_part, pace=cx.pace_for(top_part, top.name),
                             onset=base, role=top.name, prov=f"seq.c{c}.top")
         out += realize_line(line=bot, key=cx.key, seat_octave=seat_bot, level=level,
-                            voice=bottom_part, onset=base, role=bot.name, prov=f"seq.c{c}.bot")
+                            voice=bottom_part, pace=cx.pace_for(bottom_part, bot.name), onset=base, role=bot.name, prov=f"seq.c{c}.bot")
     return out
 
 
