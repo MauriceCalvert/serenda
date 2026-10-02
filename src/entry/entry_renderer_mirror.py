@@ -8,7 +8,8 @@ from fractions import Fraction
 
 from common.domain import EntrySpec, GeneratedSubjectPair
 from theory.harmony_degrees import melodic_inversion
-from counterpoint.stretto_tail import lead_line_with_continuation
+from counterpoint.stretto_tail import lead_line_alteration, lead_line_with_continuation
+from entry.entry_alteration import in_mode_alteration
 from entry.entry_renderer_treatments import RawByVoice, _add, _emit_line
 
 
@@ -34,11 +35,15 @@ def _emit_mirror_stretto(
     # inversion -- so the mirror stretto certifier judges that whole window on this line.
     lead_degrees, lead_durations = lead_line_with_continuation(
         pair=pair, delay=spec.delay, carry=spec.carry)
+    # The lead sounds the row's own steps (the subject, then cs1's tail), so it carries their stored alterations in
+    # the row's mode, as the mirror certifier judged it (M3c.3); the inverted follower keeps the local degrees.
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=lead_degrees,
         durations=lead_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
+        alteration=in_mode_alteration(home_key=pair.home_key, local_key=key,
+                                      alteration=lead_line_alteration(pair=pair, delay=spec.delay)),
     ))
     if cs_voice is not None:
         # The certified MELODIC inversion (pitch-level based -- the SAME transform the planner seated

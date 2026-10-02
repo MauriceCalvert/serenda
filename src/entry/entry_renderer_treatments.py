@@ -2,8 +2,8 @@
 
 Split out of entry_renderer.py (M008 size): holds the pitch-realisation
 primitives (_emit_line, _inverted_degrees), the treatment emitters
-(statement / inversion / stretto / fragmentation, and mirror_stretto through
-entry_renderer_mirror), and the _emit_treatment
+(statement / inversion / stretto, fragmentation through entry_renderer_fragment and
+mirror_stretto through entry_renderer_mirror), and the _emit_treatment
 dispatcher that render_entry calls. Pitch realisation stays L025-explicit:
 MIDI comes from (degree, octave) arithmetic only.
 """
@@ -15,7 +15,8 @@ from common.domain import (
     EntrySpec,
     GeneratedSubjectPair,
 )
-from counterpoint.stretto_tail import lead_line_with_continuation
+from counterpoint.stretto_tail import lead_line_alteration, lead_line_with_continuation
+from entry.entry_alteration import in_mode_alteration
 from counterpoint.inversion_counter import CounterLine, inversion_counter, inverted_subject_degrees
 from common.treatment_table import (
     fragment_follower_delay,
@@ -47,26 +48,33 @@ def _emit_line(
     start: Fraction,
     end: Fraction,
     pos_shift: int = 0,
+    alteration: list[int] | None = None,
 ) -> list[tuple[Fraction, Fraction, int, int]]:
     """Emit one voice line as raw (onset, duration, degree,
     natural_midi) tuples, R016-truncated to [start, end). Chromatic
     spelling happens at render_entry level across ALL voices
     (spell_lines, v1_3_plan item 4) so the voices agree on one mode
-    per slot."""
+    per slot. *alteration* (None: diatonic) is the row line's stored
+    per-note semitones, added to each step's natural pitch as the
+    exposition adds it (M3c.3, `entry.entry_alteration`)."""
     assert len(degrees) == len(durations) == len(octaves), (
         f"line lengths differ: {len(degrees)} degrees, {len(durations)} "
         f"durations, {len(octaves)} octaves"
+    )
+    assert alteration is None or len(alteration) == len(degrees), (
+        f"alteration length {len(alteration or [])} != {len(degrees)} degrees: a stored alteration is per note "
+        f"of the row line it colours"
     )
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     emitted: list[tuple[Fraction, Fraction, int, int]] = []
     onset: Fraction = start
-    for degree, dur, octave in zip(degrees, durations, octaves):
+    for i, (degree, dur, octave) in enumerate(zip(degrees, durations, octaves)):
         if onset >= end:
             onset += dur
             continue  # R016: dropped entirely
         pos: int = octave * 7 + (degree - 1) + pos_shift
-        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale) + (alteration[i] if alteration else 0)
         actual_degree: int = (pos % 7) + 1
         actual_dur: Fraction = min(dur, end - onset)  # R016: truncate
         emitted.append((onset, actual_dur, actual_degree, midi))
@@ -89,13 +97,15 @@ def _emit_statement(
     start: Fraction,
     end: Fraction,
 ) -> RawByVoice:
-    """statement: lead states the subject; the CS voice (if any) plays cs1."""
+    """statement: lead states the subject; the CS voice (if any) plays cs1 -- each with the row's stored
+    alterations where the local key has the row's mode (M3c.3)."""
     raw_by_voice: RawByVoice = {}
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=pair.subject_degrees,
         durations=pair.subject_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
+        alteration=in_mode_alteration(home_key=pair.home_key, local_key=key, alteration=pair.subject_alteration),
     ))
     if cs_voice is not None:
         _add(raw_by_voice=raw_by_voice, voice=cs_voice, line=_emit_line(
@@ -103,6 +113,7 @@ def _emit_statement(
             durations=pair.cs1_durations,
             octaves=spec.octaves[cs_voice],
             key=key, start=start, end=end,
+            alteration=in_mode_alteration(home_key=pair.home_key, local_key=key, alteration=pair.cs1_alteration),
         ))
     return raw_by_voice
 
@@ -152,11 +163,13 @@ def _emit_stretto(
     raw_by_voice: RawByVoice = {}
     lead_degrees, lead_durations = lead_line_with_continuation(
         pair=pair, delay=spec.delay, carry=spec.carry)
+    lead_alteration = lead_line_alteration(pair=pair, delay=spec.delay)
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=lead_degrees,
         durations=lead_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
+        alteration=in_mode_alteration(home_key=pair.home_key, local_key=key, alteration=lead_alteration),
     ))
     if cs_voice is not None:
         # The imitating voice plays the subject at the stretto delay
@@ -166,56 +179,8 @@ def _emit_stretto(
             durations=pair.subject_durations,
             octaves=spec.octaves[cs_voice],
             key=key, start=start + spec.delay, end=end,
+            alteration=in_mode_alteration(home_key=pair.home_key, local_key=key, alteration=pair.subject_alteration),
         ))
-    return raw_by_voice
-
-
-def _emit_fragmentation(
-    *,
-    spec: EntrySpec,
-    pair: GeneratedSubjectPair,
-    lead: int,
-    cs_voice: int | None,
-    key: str,
-    start: Fraction,
-    end: Fraction,
-) -> RawByVoice:
-    """fragmentation: head cells sequenced downward until the window is full
-    (treatments.yaml: head size 4, follower delayed 1/8)."""
-    raw_by_voice: RawByVoice = {}
-    head_deg: list[int] = pair.subject_degrees[:FRAGMENT_NOTES]
-    head_dur: list[Fraction] = pair.subject_durations[:FRAGMENT_NOTES]
-    head_oct: list[int] = spec.octaves[lead][:FRAGMENT_NOTES]
-    cs_head_deg: list[int] = pair.cs1_degrees[:FRAGMENT_NOTES]
-    cs_head_dur: list[Fraction] = pair.cs1_durations[:FRAGMENT_NOTES]
-    head_span: Fraction = sum(head_dur, Fraction(0))
-    assert head_span > Fraction(0), "empty fragmentation head"
-    rep: int = 0
-    rep_start: Fraction = start
-    while rep_start < end:
-        # Finding #0010: both lines are truncated to the repetition
-        # window, not the entry window -- a CS head longer than
-        # head_span - delay otherwise bleeds into the next
-        # repetition and breaks per-voice monophony.
-        rep_end: Fraction = min(rep_start + head_span, end)
-        _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
-            degrees=head_deg,
-            durations=head_dur,
-            octaves=head_oct,
-            key=key, start=rep_start, end=rep_end,
-            pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
-        ))
-        if cs_voice is not None:
-            _add(raw_by_voice=raw_by_voice, voice=cs_voice, line=_emit_line(
-                degrees=cs_head_deg,
-                durations=cs_head_dur,
-                octaves=spec.octaves[cs_voice][:FRAGMENT_NOTES],
-                key=key,
-                start=rep_start + FRAGMENT_FOLLOWER_DELAY, end=rep_end,
-                pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
-            ))
-        rep += 1
-        rep_start = start + head_span * rep
     return raw_by_voice
 
 
@@ -265,6 +230,7 @@ def _emit_treatment(
             key=key, start=start, end=end,
         )
     if spec.treatment == "fragmentation":
+        from entry.entry_renderer_fragment import _emit_fragmentation
         return _emit_fragmentation(
             spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
             key=key, start=start, end=end,

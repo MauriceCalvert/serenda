@@ -51,6 +51,14 @@ which hands every note to `plan_harmonic_grid(sounding=...)`. The planner used t
 > Refuted by the blind Bob read (§8): baked stored spellings false-relate between the two lines at every
 > restatement. Restatements stay diatonic and grid-spelled, one mode per slot, exactly as on master. Kept below as
 > the record of what was tried.
+>
+> **REINSTATED for same-mode entries by M3c.3 (2026-10-02, his rulings: "fix and land", then (A) "widen the gate";
+> `output/nvoice_parts/m3/m3c3/design_v2.md`):** an IN-MODE development entry restates its row's stored spelling
+> (`entry/entry_alteration.py`), while the episodes keep planning from the unaltered frame. What refuted §3.2 --
+> stored spellings false-relating between the lines -- is now removed at the LIBRARY: a row whose raised leading note
+> meets its natural within a beat, at the home statement, the answer or any invertible distance, is refused or loses
+> that distance (`counterpoint.false_relation.leading_note_relations`). A raised 6th against its natural, which Bach
+> writes freely, is not refused.
 
 
 A development or peroration statement bakes its lines' alterations exactly as the exposition does. The alteration is

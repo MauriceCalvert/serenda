@@ -39,6 +39,7 @@ from common.domain import (
     Scoring,
 )
 from common.entry_window import entry_window
+from entry.entry_alteration import unaltered
 from common.imitative_parts import entry_parts
 from entry.entry_renderer_register import (
     seat_into_compass,
@@ -96,7 +97,9 @@ def entry_raw(
     """What a development/peroration entry SOUNDS before the grid spells it: the per-voice raw
     (onset, duration, degree, natural midi) lines, seated into compass. The one statement of it --
     `render_entry` spells these, and the harmonic planner reads them to choose each window's chord
-    (#0462). A restatement carries no accidental of its own: the grid spells it, one mode per slot."""
+    (#0462). A restatement sounds the row's stored alterations where its key has the row's mode, as the
+    exposition does (M3c.3, `entry.entry_alteration`) -- inside the bars the entry OWNS; what it sounds past them
+    (the #0500 overhang) is the bare degree (rev 3) -- and the grid spells the rest, one mode per slot."""
     # The entry is ENTERED LATE by `start_offset` when the entry before it overhangs this bar (#0526),
     # and its material outlives its CLAIMED bars by `overhang` when a follower opens at `delay` and
     # still owes the whole subject (#0500): the entry's window, stated once (common.entry_window). Zero
@@ -109,6 +112,12 @@ def entry_raw(
         spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
         key=spec.local_key, start=start, end=end,
     )
+    owned_end: Fraction = (spec.bar - 1 + spec.entry_bars) * bar_length
+    if end > owned_end:
+        raw_by_voice = _row_spelling_owned(
+            altered=raw_by_voice, owned_end=owned_end,
+            bare=_emit_treatment(spec=spec, pair=unaltered(pair), lead=lead, cs_voice=cs_voice,
+                                 key=spec.local_key, start=start, end=end))
 
     # No key-straddle re-fit here: an entry is harmonised in its own key across
     # its whole span (harmonic_planner._bar_protos keys entry bars by
@@ -118,6 +127,16 @@ def entry_raw(
 
     seat_into_compass(raw_by_voice=raw_by_voice, scoring=scoring)
     return raw_by_voice
+
+
+def _row_spelling_owned(*, altered: RawByVoice, bare: RawByVoice, owned_end: Fraction) -> RawByVoice:
+    """The row's stored alterations inside the bars the entry OWNS; past them (the #0500 overhang, under the NEXT
+    span's harmony) the bare degree, which the grid spells (M3c.3 rev 3, output/nvoice_parts/m3/m3c3/design_v2.md
+    S7). The two renders differ in pitch only, so they align note for note."""
+    assert altered.keys() == bare.keys() and all(
+        [n[:3] for n in altered[v]] == [n[:3] for n in bare[v]] for v in altered), (
+        "the altered and bare renders of one entry must align note for note (an alteration moves a pitch only)")
+    return {v: [a if a[0] < owned_end else b for a, b in zip(altered[v], bare[v])] for v in altered}
 
 
 def render_entry(

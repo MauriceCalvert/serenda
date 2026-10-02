@@ -27,9 +27,10 @@ from fractions import Fraction
 from itertools import permutations
 
 from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
-from counterpoint.false_relation import simultaneous_false_relations
+from counterpoint.false_relation import leading_note_relations, simultaneous_false_relations
 from common.domain import GeneratedSubjectPair
 from theory.stack_seat import seat_triple
+from theory.metre import beat_length
 
 # The three inversion distances of classical double counterpoint, in diatonic
 # STEPS: octave, tenth, twelfth. The engine counts distance in steps (7/9/11);
@@ -108,13 +109,15 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
     dropped. A pair with no alteration (majors, the 1-bar frames) realises byte-identically. A letter sounded in
     two spellings at once is NOT judged here (#0463): a derivative is a restatement, which the piece
     spells from its grid, one mode per slot, and dropping the shifted alteration would invent clashes that
-    never sound. The statement gate and `answer_profile` judge it where the stored spellings sound."""
+    never sound. The statement gate and `answer_profile` judge it where the stored spellings sound. A raised leading
+    note against its natural within a beat (M3c.3 (A), `false_relation.leading_note_relations`) IS judged here: the
+    development entries restate the stored spelling, so a distance whose pairing sounds it is not deployed."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     notes = derived_notes(pair=pair, shift=shift)
     return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
                                    pairs=PAIR_DEFAULT)
-            if f.kind in PAIR_GATE_HARD_KINDS]
+            if f.kind in PAIR_GATE_HARD_KINDS] + leading_note_relations(notes, beat_length(metre=pair.metre))
 
 
 def derived_notes(*, pair: GeneratedSubjectPair, shift: int) -> list:
@@ -175,13 +178,15 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
     realised, a real answer included: the second entry is its own seat, and the distance kinds
     (masked resolution, the exposed second) are seat-dependent, so the statement's certification does
     not carry over. A letter the answer and the countersubject sound in two spellings at once refuses it
-    (#0463): the exposition sounds exactly this pair."""
+    (#0463), and so does a raised leading note against its natural within a beat (M3c.3 (A)):
+    the exposition sounds exactly this pair."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
     notes = second_entry_notes(pair)
     return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
                                    pairs=PAIR_DEFAULT)
-                 if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes))
+                 if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes)
+                or leading_note_relations(notes, beat_length(metre=pair.metre)))
 
 
 def second_entry_notes(pair: GeneratedSubjectPair) -> list:

@@ -16,7 +16,8 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from counterpoint.false_relation import simultaneous_false_relations
+from counterpoint.false_relation import leading_note_relations, simultaneous_false_relations
+from theory.metre import beat_length
 
 
 # The hard faults the statement walk rejects on: the shared DCP pair gate
@@ -262,6 +263,8 @@ def statement_pair_faults(
     )
     faults.extend(_crossed_minor_seconds(notes=home_notes))
     # A letter sounding in two spellings at once (#0463): the stored alterations are the minor
-    # home key's, so it is judged there too; a major pair carries none and cannot sound one.
+    # home key's, so it is judged there too; a major pair carries none and cannot sound one. And the
+    # raised leading note against its natural within a beat, resolving or not (M3c.3 (A): Bach 15 in 19 movements).
     faults.extend(simultaneous_false_relations(home_notes))
+    faults.extend(leading_note_relations(home_notes, beat_length(metre=metre)))
     return faults

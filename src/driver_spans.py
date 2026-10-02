@@ -201,8 +201,10 @@ def planned_stamp_pitches(
       entry through `entry_raw`, R016-truncated exactly as it will be rendered, so a stretto
       follower cut off at its entry bar states the note it really ends on rather than the one its
       full line would have reached (measured: the three duetto seams where those differ are the
-      only ones `EntrySpec.octaves` alone gets wrong). The pitches are UNSPELLED natural MIDI: an
-      accidental is the harmonic grid's decision, and a register is not a spelling.
+      only ones `EntrySpec.octaves` alone gets wrong). The pitches are UNSPELLED: a development entry
+      on the row's bare degrees -- the unaltered frame the episodes are planned from (M3c.3 (b)), though
+      it SOUNDS the row's stored alterations -- every other accidental the harmonic grid's decision, and a
+      register is not a spelling.
     * each CADENCE through the stamp `render_cadence` makes of its own spec -- template close and
       retrieved Bach final alike. That is the close stating its own opening register, which is the
       half #0518's first build had no way to state: it gave the 39% of episodes that run into a
@@ -217,6 +219,7 @@ def planned_stamp_pitches(
     rows: list[tuple[int, Fraction, int]] = [
         (n.voice, n.onset, n.pitch)
         for n in entries_sounding(entries=plan.entries, pair=pair, brief=brief, scoring=scoring,
+                                  development_alterations=False,
                                   bar_length=plan.bar_length)
     ] if plan.entries else []
     for c in plan.cadences:

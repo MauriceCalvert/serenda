@@ -23,11 +23,9 @@ answer:
   alternative: tonal
 
 harmonic_skeleton: ['i']
-invertible_at: [8, 10, 12]
+invertible_at: [8]
 inversion_shifts:
   - {distance: 8, diatonic_shift: 14}
-  - {distance: 10, diatonic_shift: 16}
-  - {distance: 12, diatonic_shift: 18}
 stretto_offsets: []
 inversion_stretto_offsets:
   - {offset: '3/8', quality: 0.75}

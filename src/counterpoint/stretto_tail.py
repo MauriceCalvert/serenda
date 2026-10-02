@@ -272,3 +272,10 @@ def lead_line_with_continuation(
     durations: list[Fraction] = list(line.durations)
     durations[-1] += carry
     return list(line.degrees), durations
+
+
+def lead_line_alteration(pair: GeneratedSubjectPair, delay: Fraction) -> tuple[int, ...] | None:
+    """The stored per-note alteration of the LEAD's line under a delayed treatment (`lead_line`: the subject's, then
+    cs1's tail's), aligned with `lead_line_with_continuation`'s notes; None where both lines are diatonic. The entry
+    renderer sounds it in the row's own mode (M3c.3, `entry.entry_alteration`)."""
+    return lead_line(subject=subject_line(pair), companion=companion_line(pair), delay=delay).alteration

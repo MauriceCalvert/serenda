@@ -45,6 +45,7 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.imitative_reservation import imitative_journey_bounds
 from composition_model.imitative_sounding import entries_sounding, split_exposition
+from entry.entry_alteration import unaltered
 from composition_model.woven import is_woven
 from common.entry_window import entry_window
 from common.imitative_parts import lead_cycle
@@ -300,7 +301,9 @@ class ImitativeModel(CompositionModel):
             key_journey=key_journey,
             cadences=cadences,
             arc=arc,
-            pair=pair,
+            # The plan's seat search renders its candidates: from the UNALTERED row, so a development entry's
+            # stored alterations never re-seat it (M3c.3 (b), `entry.entry_alteration.unaltered`).
+            pair=unaltered(pair),
             voice_count=brief.voice_count,
             total_bars=total_bars,
             scoring=scoring,
@@ -381,7 +384,7 @@ class ImitativeModel(CompositionModel):
             # lays its surface after planning, so its grid is read from the subject pair instead.
             sounding=None if is_woven(brief=brief, pair=pair) else entries_sounding(
                 entries=entries, pair=pair, brief=brief, scoring=scoring,
-                bar_length=metre_bar_length(metre=brief.metre),
+                bar_length=metre_bar_length(metre=brief.metre), development_alterations=True,
             ),
             pair=pair if is_woven(brief=brief, pair=pair) else None,
             tracer=tracer,
