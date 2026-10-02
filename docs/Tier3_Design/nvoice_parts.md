@@ -1527,8 +1527,9 @@ The same functions, different data. No function branches on N, except the justif
   - **4 or more bodies:** alternate sides in formation order, outside in: -0.6, +0.6, -0.2, +0.2, so in the
     recorder quartet every adjacent (crossing) pair sits on opposite sides. Pan is a render measurement Bob cannot
     take, so it is decided under the operator's delegation (§10.6 item 5) and delivered at R4 for his asynchronous
-    veto. `derive_pans`' refusal ("Ask the operator", `:70-75`) is replaced at R4. *(Still the refusal after
-    K9b.)*
+    veto. `derive_pans`' refusal ("Ask the operator", `:70-75`) is replaced at R4. *(Built at R4,
+    2026-10-02 night: exactly four bodies take the four positions; five or more stay refused, since the ruling
+    names four.)*
 - **Placeholder parts** (`violin_solo`'s cello) are skipped by the render, as `consort_bodies` skips them today
   (`:41-43`).
 - **The keyboard's left-hand seat** (`mix/consort_keyboard_seat.py:21-33`) is "the body's last seat". It becomes
@@ -2013,7 +2014,7 @@ or left for him because only his ear or his ruling can settle it.
 | 2 | Does the guarantee bind the toccata after M2? | **Decided: no, report.** Its contract (a fixed leaping bass) is its identity; the migration ruling's own principle is that the contract wins. After M2 its lower part takes the figure only in a foundation D.solo (seeds 75 and 86 of 1-90; item 201) |
 | 3 | Convert the keyboard homes and seat targets to compass positions (the M011 swap test on keyboards)? | **Decided: no.** It moves organ, piano and clavichord pieces, published 006 among them, with no ruling and no fault named; the keyboards stay on the swap test's allow-list, with the reason (§3.3) |
 | 4 | The dances: rotate their lead? | **Moot:** the dances are shelved |
-| 5 | The four-body pan | **Decided:** -0.6, +0.6, -0.2, +0.2 in formation order (§8.1), delivered at R4 for his asynchronous veto (pan is outside Bob) |
+| 5 | The four-body pan | **Decided:** -0.6, +0.6, -0.2, +0.2 in formation order (§8.1), delivered at R4 for his asynchronous veto (pan is outside Bob) *(Built at R4, 2026-10-02 night: `mix.consort_stereo`, S4)* |
 | 6 | The recorder bass floor (Bob wants about MIDI 43-50; `recorder_bass` bottoms at 53) | **Open, R4:** an instrument choice (a great bass recorder, or accept 53); taken at R4 with Bob's read of the first quartet |
 | 7 | The organ pedal as its own body | **Decided: yes** (§2.4 ex. 6): the manuals were ruled separate players because the ear hears separate lines, which the pedal is too; nothing audible depends on it (manual~pedal inverted 0.0% / 1.5%) |
 | 8 | If Bob refuses the woven trio on noodling or material | **Stop at T3** and design the woven material (§12 item 4); no carrier held in reserve |

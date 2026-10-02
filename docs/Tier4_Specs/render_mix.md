@@ -789,7 +789,8 @@ nothing -- a render without `--voice` still sounds the placeholder.
 | S1, one body with one actuator | every voice `0.0` |
 | S2, two | the first body in formation order `-0.5` (left), the second `+0.5` (right) |
 | S3, three | the first two `-0.5` / `+0.5`, the third -- the last part's body, the foundation's -- `0.0` |
-| four or more | refused: no rule defined yet (`nvoice_parts.md` §8.1 designs one, owed at R4) |
+| S4, four | alternate sides in formation order, outside in: `-0.6`, `+0.6`, `-0.2`, `+0.2` -- every adjacent (crossing) pair on opposite sides (`nvoice_parts.md` §8.1; decided under the operator's delegation at R4, §10.6 item 5, for his asynchronous veto) |
+| five or more | refused: no rule defined yet |
 
 The pans are the same values the pre-K9b register-and-instrument grouping gave every shipped consort: a
 keyboard body's order is its register order, and each shipped consort's bodies run top to bottom in formation

@@ -5,7 +5,7 @@ the parts core's K9b), never its instruments.
 
 Each fixture places its rows on a formation: a shipped one by name, or one built past the loader (`_formation`)
 for a shape no shipped formation has -- four bodies, and bodies that share an instrument stem, which the old
-by-instrument grouping merged. Must-reject fixtures: four or more bodies; two keyboards beside a solo instrument;
+by-instrument grouping merged. Must-reject fixtures: five or more bodies; two keyboards beside a solo instrument;
 a registration chain; a derived seat below the mix floor; a registration naming itself; an authored level_db on a
 keyboard's bass or upper hand (0.0 included); a consort of placeholders only; a non-bool placeholder. A body's parts
 out of part order is the formation loader's refusal now (`common.formation_rules`, the must-reject below and in
@@ -145,11 +145,30 @@ def check_three_bodies_seat_the_foundations_body_centre() -> None:
                          ("bassoon", "bassoon", None, 0.0))) == (-0.5, 0.5, 0.0)
 
 
-def check_refuses_four_bodies() -> None:
+def check_four_bodies_alternate_sides_outside_in() -> None:
+    """S4 (R4): every adjacent pair on opposite sides, the outer pair widest -- in formation order, never by
+    instrument (the two flutes are two bodies, each its own position)."""
     placed: _Placed = _placed(_formation("a", "b", "c", "d"), ("flute_concert", "flute_concert", None, 0.0),
-                              ("oboe", "oboe", None, 0.0), ("recorder_bass", "recorder_bass", None, 0.0),
+                              ("flute_concert", "flute_concert", None, 0.0),
+                              ("recorder_bass", "recorder_bass", None, 0.0), ("bassoon", "bassoon", None, 0.0))
+    assert _pans(placed) == (-0.6, 0.6, -0.2, 0.2)
+
+
+def check_four_bodies_place_a_body_once_whatever_its_part_count() -> None:
+    """A keyboard body beside three single-line bodies is still ONE of four positions: its hands share it."""
+    placed: _Placed = _placed(_formation("k", "k", "b", "c", "d"),
+                              ("harpsichord", "harpsichord", "right_hand", None),
+                              ("harpsichord", "harpsichord", "left_hand", None),
+                              ("flute_concert", "flute_concert", None, 0.0), ("oboe", "oboe", None, 0.0),
                               ("bassoon", "bassoon", None, 0.0))
-    with pytest.raises(AssertionError, match="no stereo rule is defined yet"):
+    assert _pans(placed) == (-0.6, -0.6, 0.6, -0.2, 0.2)
+
+
+def check_refuses_five_bodies() -> None:
+    placed: _Placed = _placed(_formation("a", "b", "c", "d", "e"), ("flute_concert", "flute_concert", None, 0.0),
+                              ("oboe", "oboe", None, 0.0), ("recorder_alto", "recorder_alto", None, 0.0),
+                              ("recorder_bass", "recorder_bass", None, 0.0), ("bassoon", "bassoon", None, 0.0))
+    with pytest.raises(AssertionError, match="no stereo rule is defined yet for five or more bodies"):
         _pans(placed)
 
 

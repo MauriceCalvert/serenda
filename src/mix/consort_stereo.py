@@ -18,7 +18,11 @@ nothing, and sits centre.
   between evenly spaced. With one actuator (one violin) every voice sits centre.
 - S2, two bodies: the first left, the second right, each ``_BODY_SIDE`` out.
 - S3, three bodies: the first two left and right, the third -- the foundation's, the last part's body -- centre.
-- Four or more bodies: refused; no rule is defined yet.
+- S4, four bodies: alternate sides in formation order, outside in -- ``-_FOUR_OUTER``, ``+_FOUR_OUTER``,
+  ``-_FOUR_INNER``, ``+_FOUR_INNER`` -- so every adjacent (crossing) pair sits on opposite sides
+  (nvoice_parts.md S8.1; decided under the operator's delegation, S10.6 item 5, stage R4, for his
+  asynchronous veto: pan is a render measurement Bob cannot take).
+- Five or more bodies: refused; no rule is defined yet (the ruling names four positions).
 
 In a consort of several bodies every voice of a body shares its position: the hands are not spread.
 """
@@ -29,10 +33,13 @@ from mix.consort_descriptor import Consort
 _KEYBOARD_SPREAD: float = 0.35
 _BODY_SIDE: float = 0.5
 _CENTRE: float = 0.0
-# Each body's position by the consort's body count, in formation order (S2, S3).
+_FOUR_OUTER: float = 0.6
+_FOUR_INNER: float = 0.2
+# Each body's position by the consort's body count, in formation order (S2, S3, S4).
 _BODY_POSITIONS: dict[int, tuple[float, ...]] = {
     2: (-_BODY_SIDE, _BODY_SIDE),
     3: (-_BODY_SIDE, _BODY_SIDE, _CENTRE),
+    4: (-_FOUR_OUTER, _FOUR_OUTER, -_FOUR_INNER, _FOUR_INNER),
 }
 
 
@@ -69,8 +76,8 @@ def derive_pans(consort: Consort, formation: Formation) -> tuple[float, ...]:
     assert len(bodies) in _BODY_POSITIONS, (
         f"consort {consort.name!r} has {len(bodies)} bodies on formation {formation.name!r} "
         f"{[consort.voices[body[0]].instrument for body in bodies]}; no stereo rule is defined yet for "
-        f"four or more bodies (render_mix.md section 5.3 rules one, two and three). Ask the operator "
-        f"for one before binding this consort")
+        f"five or more bodies (render_mix.md section 5.3 rules one to four). Ask the operator for one "
+        f"before binding this consort")
     for body, position in zip(bodies, _BODY_POSITIONS[len(bodies)]):
         for seat in body:
             pans[seat] = position
