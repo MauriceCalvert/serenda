@@ -1,0 +1,3 @@
+## 2026-10-03 (00:59) — Lane C T3 hard stop: the trio refused on material and noodling
+
+Lane C T3 (the trio sonata audible) HARD STOP at Bob, nothing delivered: trio_sonata seeds 1-6 on master 7ae9df7dc (flute_pair_cello, keys G/C/F) all error-clean, but Bob refused one per key -- AL C 2, AM F 5, AN G 3 -- on the row's stop grounds: MATERIAL (the flutes collide on the subject/countersubject pairing: the huddle dropped at T1d.2d) and NOODLING (AM bars 31-34), with no interior cadence in all three. No Bach override. Recorded in m3 output/nvoice_parts/t2/T2.md (T3). The trio's ear blockers are design work: close-position treble material, interior cadences, episode variety.
