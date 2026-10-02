@@ -1,0 +1,78 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: organ4_woven
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
+  voices:
+  - index: 0
+    mix: organ
+    compass: [36, 84]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (regulated) (werck3 on C).sfz', sha256: 7055ee5009d8d340c7abca52b1ed16fac62c6907181f97ea6b0ec9de1f4a2c30}
+  - index: 1
+    mix: organ
+    compass: [36, 84]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (regulated) (werck3 on C).sfz', sha256: 7055ee5009d8d340c7abca52b1ed16fac62c6907181f97ea6b0ec9de1f4a2c30}
+  - index: 2
+    mix: organ
+    compass: [36, 84]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (regulated) (werck3 on C).sfz', sha256: 7055ee5009d8d340c7abca52b1ed16fac62c6907181f97ea6b0ec9de1f4a2c30}
+  - index: 3
+    mix: organ
+    compass: [36, 84]
+    fx_source: src/publisher/fx_sources/organ.rpp
+    fx_source_sha256: d0d64d5ef759743dc05d99ea64f849f9b0749245f1166bd582b95c81b79c356d
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Renaissance Organ - Full (up to key 96)
+        (regulated) (werck3 on C).sfz', sha256: 7055ee5009d8d340c7abca52b1ed16fac62c6907181f97ea6b0ec9de1f4a2c30}
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 414.94
+  bands:
+  - {low: 36, slope: 0.99865, slope_se: 1.0e-05, fit_rms_cents: 0.0162, pairs: 480}
+  - {low: 48, slope: 1.00056, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
+  - {low: 60, slope: 1.00014, slope_se: 0.0, fit_rms_cents: 0.0021, pairs: 480}
+  - {low: 72, slope: 1.00119, slope_se: 0.0, fit_rms_cents: 0.0065, pairs: 480}
+  - {low: 73, slope: 1.00172, slope_se: 0.0, fit_rms_cents: 0.0078, pairs: 480}
+- index: 1
+  a4_hz: 415.025
+  bands:
+  - {low: 36, slope: 0.99798, slope_se: 1.0e-05, fit_rms_cents: 0.0132, pairs: 480}
+  - {low: 48, slope: 1.00064, slope_se: 0.0, fit_rms_cents: 0.0038, pairs: 480}
+  - {low: 60, slope: 1.00008, slope_se: 0.0, fit_rms_cents: 0.0023, pairs: 480}
+  - {low: 72, slope: 1.00099, slope_se: 0.0, fit_rms_cents: 0.0072, pairs: 480}
+  - {low: 73, slope: 1.00131, slope_se: 0.0, fit_rms_cents: 0.0076, pairs: 480}
+- index: 2
+  a4_hz: 414.92
+  bands:
+  - {low: 36, slope: 0.99846, slope_se: 1.0e-05, fit_rms_cents: 0.0155, pairs: 480}
+  - {low: 48, slope: 1.00058, slope_se: 0.0, fit_rms_cents: 0.0035, pairs: 480}
+  - {low: 60, slope: 1.00011, slope_se: 0.0, fit_rms_cents: 0.0022, pairs: 480}
+  - {low: 72, slope: 1.00114, slope_se: 0.0, fit_rms_cents: 0.0072, pairs: 480}
+  - {low: 73, slope: 1.00154, slope_se: 0.0, fit_rms_cents: 0.0078, pairs: 480}
+- index: 3
+  a4_hz: 414.907
+  bands:
+  - {low: 36, slope: 0.99829, slope_se: 1.0e-05, fit_rms_cents: 0.0147, pairs: 480}
+  - {low: 48, slope: 1.00061, slope_se: 0.0, fit_rms_cents: 0.0036, pairs: 480}
+  - {low: 60, slope: 1.00009, slope_se: 0.0, fit_rms_cents: 0.0023, pairs: 480}
+  - {low: 72, slope: 1.00108, slope_se: 0.0, fit_rms_cents: 0.0074, pairs: 480}
+  - {low: 73, slope: 1.0016, slope_se: 0.0, fit_rms_cents: 0.0085, pairs: 480}
