@@ -10,7 +10,7 @@ original single-list construction and evaluation order exactly.
 import logging
 from fractions import Fraction
 
-from common.constants import LEAD_STRATEGY_DEFAULT
+from common.constants import LEAD_STRATEGY_DEFAULT, LEAD_STRATEGY_ROTATION
 from common.domain import (
     CadenceSpec,
     DevelopmentPlan,
@@ -28,7 +28,10 @@ from planner.entry_planner_spans import (
     _append_exposition_entries,
     _append_peroration_entry,
     _entry_bars,
+    _recap_bar,
+    exposition_slots,
 )
+from planner.lead_rotation_plan import rotation_schedule
 from rng import RngSource
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -123,17 +126,23 @@ def plan_entries(
         f"each (the subject and CS1, plus CS2 for a third part): an N=4 imitative waits for a 4-line library")
     entry_voice_order: list[int] = list(cycle)
 
+    entry_bars: int = _entry_bars(pair)
+    assert entry_bars >= 1, f"entry_bars {entry_bars} < 1"
+
     # The lead-rotation schedule (Phase 4): which voice leads each rotating
     # (development/peroration) entry. round_robin reproduces the old fixed
-    # alternation exactly; woven is seed-varied.
-    lead_schedule: LeadSchedule = plan_lead_schedule(
+    # alternation exactly; woven is seed-varied; rotation (T1b.2) is the longest-waiting
+    # law over the development's caused bars and the recap, fixed before any lead.
+    lead_schedule: LeadSchedule = rotation_schedule(
+        exposition=exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars),
+        events=[c.bar for c in development.causes] + [
+            _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)],
+        formation=scoring.formation, rng=lead_rng,
+    ) if lead_strategy == LEAD_STRATEGY_ROTATION else plan_lead_schedule(
         entry_voice_order=entry_voice_order,
         strategy=lead_strategy,
         rng=lead_rng,
     )
-
-    entry_bars: int = _entry_bars(pair)
-    assert entry_bars >= 1, f"entry_bars {entry_bars} < 1"
 
     cadence_bars: set[int] = set()
     for c in cadences:

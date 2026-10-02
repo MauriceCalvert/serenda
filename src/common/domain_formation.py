@@ -75,6 +75,9 @@ class Formation:
     presence: PresenceSpec
     fusion_max_bars: int
     collision_max_beats: int
+    # The TENURE bound (bars, lo..hi) the `rotation` lead law draws each owner turn's wanted length from (nvoice_parts.md
+    # S4.2: per formation; the trio [2, 6] authored from Bach's spread). None: the formation runs no `rotation` law.
+    tenure: tuple[int, int] | None = None
 
     def index(self, part: str) -> int:
         """The part's index (= its track, = the engine's voice)."""

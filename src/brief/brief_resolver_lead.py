@@ -2,7 +2,8 @@
 overrides (docs/Tier3_Design/nvoice_parts.md S10.6 item 119; the parts core's K10).
 
 The block is the home of the imitative Form's lead policy. At K10 it carries only what is read:
-`lead: {strategy: round_robin | woven}`, exact-keyed. The law, `turns.every_part`, the marks and the rest of
+`lead: {strategy: round_robin | woven | rotation}`, exact-keyed (`rotation` since T1b.2: the longest-waiting law,
+`planner.lead_rotation_plan`, its tenure bound read off the FORMATION). `turns.every_part`, the marks and the rest of
 S4.1's policy join it at T1, each with its reader (#0380). It is OPTIONAL and validated on EVERY genre, the
 `duetto:` block's precedent: the legality matrix composes a preset on another Form, so a block required on one
 Form or refused on another would break a legal route; an absent block is today's `round_robin`. A block that is

@@ -92,8 +92,7 @@ def _append_exposition_entries(
     one: 27 of the 29 measured imitative movements open with it (S0's entry spacing, the
     `exposition` station). The development's own pile is a separate, OPTIONAL event, which is why
     nothing here reads the exhibition ledger."""
-    for i, voice in enumerate(entry_voice_order):
-        bar: int = 1 + i * entry_bars
+    for i, (bar, voice) in enumerate(exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars)):
         local_key, key_windows = exposition_key(
             home=key_at_bar(key_journey=key_journey, bar=bar), index=i, voice=voice,
             answer_type=pair.answer_type, answer_voices=answer_voices, answer_runs=answer_runs)
@@ -126,6 +125,12 @@ def _append_exposition_entries(
             key_windows=key_windows,
             cause="exposition",
         ))
+
+
+def exposition_slots(*, entry_voice_order: list[int], entry_bars: int) -> list[tuple[int, int]]:
+    """The exposition's (bar, lead) slots: one entry per voice of the lead cycle, back to back from bar 1 -- the one
+    home of where an exposition entry stands, read by its placement and by the `rotation` law (T1b.2)."""
+    return [(1 + i * entry_bars, voice) for i, voice in enumerate(entry_voice_order)]
 
 
 def _recap_bar(

@@ -18,11 +18,13 @@ the check used to state it -- and, beside it, every voice OWNS an `entry` turn. 
 from common.constants_texture import OWNER_CAUSE_ENTRY, OWNER_CAUSE_EPISODE
 from common.domain import EntrySpec, EpisodeSpec
 from common.domain_owner_schedule import OwnerSchedule, of_bars
+from planner.lead_guarantee import assert_every_part_turn
 
 
 def entry_rotation_turns(*, entries: list[EntrySpec], episodes: list[EpisodeSpec], total_bars: int,
-                         voice_count: int) -> OwnerSchedule:
-    """The owner schedule of an imitative plan's body bars (module docstring)."""
+                         voice_count: int, guarantee: bool) -> OwnerSchedule:
+    """The owner schedule of an imitative plan's body bars (module docstring). *guarantee* (the `rotation` law's
+    hard `every_part_turn`, S4.2) also refuses a part that holds no single-owner turn of two bars or more."""
     leads: set[int] = {e.lead_voice for e in entries}
     assert all(v in leads for v in range(voice_count)), (
         f"voices {[v for v in range(voice_count) if v not in leads]} never lead an entry "
@@ -51,4 +53,7 @@ def entry_rotation_turns(*, entries: list[EntrySpec], episodes: list[EpisodeSpec
     assert entered == set(range(voice_count)), (
         f"voices {sorted(set(range(voice_count)) - entered)} lead an entry but own no entry turn: a newer entry "
         f"starting in the same bar supersedes it -- the lead schedule must give every part a turn of its own")
+    if guarantee:
+        assert_every_part_turn(turns=[(t.start, t.owner) for t in schedule.turns], eligible=range(voice_count),
+                               body_end=schedule.end_bar)
     return schedule

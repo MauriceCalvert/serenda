@@ -68,13 +68,21 @@ def _group(raw: object, where: str) -> HomeGroup:
                                        semitones=None if "semitones" not in g else _int(g["semitones"], where)))
 
 
+def _tenure(raw: object, where: str) -> tuple[int, int]:
+    """A `tenure: [lo, hi]` bound in whole bars, 2 <= lo <= hi (S4.2: a planned owner turn is never one bar long)."""
+    assert isinstance(raw, list) and len(raw) == 2, f"{where}: `tenure` is a [lo, hi] pair of bar counts, got {raw!r}"
+    lo, hi = _int(raw[0], where), _int(raw[1], where)
+    assert 2 <= lo <= hi, f"{where}: `tenure` {raw!r} must satisfy 2 <= lo <= hi (a planned turn is never one bar)"
+    return lo, hi
+
+
 def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     """The formation `<directory>/<name>.yaml`, parsed and validated, or a refusal naming the fix."""
     assert_stem(name=name, what="formation")
     path = directory / f"{name}.yaml"
     assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
     d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
-                   source=str(path), optional=frozenset({"eligible_ruling"}))
+                   source=str(path), optional=frozenset({"eligible_ruling", "tenure"}))
     assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
         f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
     assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
@@ -89,7 +97,8 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
                               silent_bar_share=None if presence["silent_bar_share"] is None
                               else _pair(presence["silent_bar_share"], str(path))),
         fusion_max_bars=_int(d["fusion_max_bars"], str(path)),
-        collision_max_beats=_int(d["collision_max_beats"], str(path)))
+        collision_max_beats=_int(d["collision_max_beats"], str(path)),
+        tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)))
     assert set(f.eligible) == {p.name for p in f.parts} or str(d.get("eligible_ruling", "")).strip(), (
         f"{path}: every part is eligible to lead (the parts ruling); a shorter `eligible` needs an "
         f"`eligible_ruling` naming the operator's ruling")

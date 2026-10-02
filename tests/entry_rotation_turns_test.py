@@ -19,7 +19,7 @@ def check_entries_and_episodes_become_turns_and_a_cadence_keeps_the_span_before(
     """Exposition 1 (v0), 2 (v1); episode 3-4 (v1 leads); bar 5 is a cadence; entry 6 (v0) to the body's end, 7."""
     entries = [a_entry_spec(bar=1, lead_voice=0), a_entry_spec(bar=2, lead_voice=1), a_entry_spec(bar=6, lead_voice=0)]
     schedule = entry_rotation_turns(entries=entries, episodes=[a_episode_spec(start_bar=3, bars=2, lead_voice=1)],
-                                    total_bars=7, voice_count=2)
+                                    total_bars=7, voice_count=2, guarantee=False)
     assert _turns(schedule) == [(1, 1, 0, "entry"), (2, 1, 1, "entry"), (3, 3, 1, "episode"), (6, 2, 0, "entry")]
 
 
@@ -27,7 +27,7 @@ def check_the_newest_entry_in_an_overlap_owns_its_bar() -> None:
     """Two entries in one bar (a pile): the later one in plan order owns it."""
     entries = [a_entry_spec(bar=1, lead_voice=0), a_entry_spec(bar=2, lead_voice=0), a_entry_spec(bar=2, lead_voice=1),
                a_entry_spec(bar=3, lead_voice=0)]
-    schedule = entry_rotation_turns(entries=entries, episodes=[], total_bars=3, voice_count=2)
+    schedule = entry_rotation_turns(entries=entries, episodes=[], total_bars=3, voice_count=2, guarantee=False)
     assert _turns(schedule) == [(1, 1, 0, "entry"), (2, 1, 1, "entry"), (3, 1, 0, "entry")]
 
 
@@ -41,7 +41,7 @@ def check_the_newest_entry_in_an_overlap_owns_its_bar() -> None:
 def check_the_voice_coverage_post_condition_refuses(entries, voices, why) -> None:
     """REJECT each coverage failure by name (item 118: hard, the emitter's own post-condition)."""
     with pytest.raises(AssertionError, match=why):
-        entry_rotation_turns(entries=entries, episodes=[], total_bars=4, voice_count=voices)
+        entry_rotation_turns(entries=entries, episodes=[], total_bars=4, voice_count=voices, guarantee=False)
 
 
 def check_an_episode_lead_outside_the_parts_is_refused() -> None:
@@ -49,4 +49,4 @@ def check_an_episode_lead_outside_the_parts_is_refused() -> None:
     entries = [a_entry_spec(bar=1, lead_voice=0), a_entry_spec(bar=2, lead_voice=1)]
     with pytest.raises(AssertionError, match="not a part index"):
         entry_rotation_turns(entries=entries, episodes=[a_episode_spec(start_bar=3, lead_voice=4)], total_bars=4,
-                             voice_count=2)
+                             voice_count=2, guarantee=False)

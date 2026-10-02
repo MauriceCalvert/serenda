@@ -723,6 +723,15 @@ formation. The solo owner keeps its per-piece choice (`solo_lead_role`,
 
 ### 4.2 WHEN, WHO, HOW LONG: the `rotation` law and the every-part guarantee
 
+*(As built at T1b.2, 2026-10-02, imitative Forms: the law is `planner/rotation_law.py` behind
+`plan_lead_schedule`'s `rotation` strategy (`planner/lead_rotation_plan.py`, called in `plan_entries`): its events are
+the development plan's caused bars and the recap, fixed before any lead is chosen; the tie permutation and the tenure
+draws run on the Form's own seeded lead stream (`SEED_FORM_LEAD_SALT`); the tenure bound is the FORMATION's
+`tenure: [lo, hi]` (trio_sonata [2, 6]), so no `.brief` moves; the guarantee (`planner/lead_guarantee.py`) refuses a
+starved part at the owner-turn emitter -- rung 3 only, rungs 1-2 and the marked-entry clause land with their inputs
+(T1c/T1d); every part is seatable at every event until the seat probe lands. Design: `output/nvoice_parts/t1/
+design.md` S15.)*
+
 **When: only at an event the Form already makes.** `planner/lead_events.py: lead_events(plan)` lists the bars at
 which the Form already changes something a listener hears, with the material each offers:
 

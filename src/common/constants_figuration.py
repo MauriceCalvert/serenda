@@ -152,7 +152,10 @@ SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
 # block, which a brief's `lead_strategy` overrides (brief.brief_resolver_lead,
 # the parts core's K10) -- drawn in the planner and replayed in the executor
 # (A005), defaulting to round_robin so every existing genre is byte-identical.
-VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven"})
+# `rotation` (T1b.2, nvoice_parts.md S4.2): the longest-waiting part leads at the Form's own events, turns drawn from
+# the formation's `tenure`; refused on a formation that states none (`planner.lead_rotation_plan`).
+LEAD_STRATEGY_ROTATION: str = "rotation"
+VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven", LEAD_STRATEGY_ROTATION})
 LEAD_STRATEGY_DEFAULT: str = "round_robin"
 
 # Imitative-model knob vocabularies (the subject/answer geometry the

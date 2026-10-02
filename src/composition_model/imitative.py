@@ -18,6 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import (
+    LEAD_STRATEGY_ROTATION,
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_LEAD_SALT,
     TRIPLE_INVERSION_WARNING,
@@ -359,7 +360,8 @@ class ImitativeModel(CompositionModel):
         # The plan's owner turns, emitted from the entries and episodes; its post-condition is the voice
         # coverage (T1a, nvoice_parts.md S10.6 items 117-118), refused here, before the grid, as it always was.
         owners = entry_rotation_turns(entries=entries, episodes=episodes, total_bars=total_bars,
-                                      voice_count=brief.voice_count)
+                                      voice_count=brief.voice_count,
+                                      guarantee=brief.lead_strategy == LEAD_STRATEGY_ROTATION)
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
             cadences=cadences,

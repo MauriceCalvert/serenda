@@ -176,9 +176,12 @@ genre may omit them.
   Never loaded on a Form that opens cold.
 - `subject_modulates` — `true` builds a reversed answer key-path. Default `false`.
 - `lead` — optional: the imitative lead policy's home (`docs/Tier3_Design/nvoice_parts.md` S4.1, S10.6 item
-  119), the mapping `{strategy: round_robin | woven}`, exactly that key (`brief/brief_resolver_lead.py`):
+  119), the mapping `{strategy: round_robin | woven | rotation}`, exactly that key (`brief/brief_resolver_lead.py`):
   how the lead hands off across the rotating entries (`round_robin`: the lead cycle in order; `woven`: a
-  seed-drawn order). Every imitative genre states `lead: {strategy: round_robin}`. The block is legal and
+  seed-drawn order; `rotation`, since T1b.2: the longest-waiting part leads at each rotating entry, turns drawn
+  from the FORMATION's `tenure` bound and every part guaranteed a two-bar turn -- refused on a formation that
+  states no `tenure`, i.e. every shipped one but `trio_sonata`). Every imitative genre states
+  `lead: {strategy: round_robin}`. The block is legal and
   validated on EVERY genre, never required on one Form or refused on another (the legality matrix composes a
   preset on another Form); absent, the strategy is `round_robin`. A brief's `lead_strategy` overrides it. The
   law, `turns.every_part`, the marks and the rest of the lead policy join the block at T1, with their readers.
