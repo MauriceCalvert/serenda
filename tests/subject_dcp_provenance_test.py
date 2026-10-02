@@ -39,9 +39,11 @@ _LIBRARY: dict[str, str] = {"head_source": "voice_faithful", "spin": "operator_c
 
 
 def check_a_sweep_stamps_its_class_quota_rhythm_table_composer_and_cap() -> None:
+    """An invertible sweep also records that its solved countersubjects price the metric class (M3c.2)."""
     assert sweep_subject_source(brief=_brief(), restrike_max=LIBRARY_LINE_RESTRIKE_MAX) == {
         "product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
-        "head_rhythms": "corpus", **_LIBRARY, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX}
+        "head_rhythms": "corpus", **_LIBRARY, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX,
+        "class_price": "lexicographic"}
 
 
 def check_the_cap_is_required_and_recorded_as_given() -> None:
@@ -68,8 +70,9 @@ def check_only_the_cap_may_be_a_count() -> None:
 
 
 def check_a_line_sweep_stamps_its_constructed_countersubject() -> None:
-    """A LINE frame's header says its countersubjects are constructed (sg_engaging_subjects_solution.md 4.7); the
-    invertible frame's stamp above carries no such key."""
+    """A LINE frame's header says its countersubjects are constructed (sg_engaging_subjects_solution.md 4.7) and
+    carries no class price (its countersubjects are not solved); the invertible frame's stamp above has no
+    `countersubject` key."""
     line_brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
                                     invertible=False)
     assert sweep_subject_source(brief=line_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) == {

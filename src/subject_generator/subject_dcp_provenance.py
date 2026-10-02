@@ -38,6 +38,9 @@ PRODUCT_IMPORTED: str = "imported"
 _PRODUCTS: tuple[str, ...] = (PRODUCT_COMPLEX, PRODUCT_UNRECORDED, PRODUCT_IMPORTED)
 _SOURCE_KEY: str = "subject_source"
 _CONSTRUCTED: str = "constructed"
+# An INVERTIBLE sweep's countersubjects are solved with the metric class priced LEXICOGRAPHICALLY (M3c.2, operator
+# ruling 2026-10-02; counterpoint.solve_class): a frame swept before it carries no such key.
+_CLASS_PRICE: tuple[str, str] = ("class_price", "lexicographic")
 # The stamp's one count-valued key: the countersubject re-strike cap the sweep's makers and gates ran under.
 _RESTRIKE_KEY: str = "restrike_max"
 # How the LIBRARY composer builds its subjects (addendum A10): each value a plain word the stamp records.
@@ -57,7 +60,8 @@ def sweep_subject_source(*, brief: ResolvedBrief, restrike_max: int) -> dict[str
     *restrike_max* notes (REQUIRED: the sweep binds the cap once, for this stamp and its gates): the product,
     what decides its subjects -- the class-quota archetype, the rhythm table, the head-rhythm policy and the
     library composer's construction -- and the cap. A LINE frame's stamp adds `countersubject: constructed`
-    (sg_engaging_subjects_solution.md 4.7): its countersubjects are built from the figure mine, not solved."""
+    (sg_engaging_subjects_solution.md 4.7): its countersubjects are built from the figure mine, not solved. An
+    INVERTIBLE frame's adds `class_price: lexicographic` (M3c.2): its solved countersubjects price the metric class."""
     from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
     stamp: dict[str, str | int] = {
         "product": PRODUCT_COMPLEX, "archetype": brief.archetype, "rhythm_source": brief.subject_rhythm_source,
@@ -65,6 +69,8 @@ def sweep_subject_source(*, brief: ResolvedBrief, restrike_max: int) -> dict[str
         _RESTRIKE_KEY: restrike_max}
     if not brief.invertible:
         stamp["countersubject"] = _CONSTRUCTED
+    else:
+        stamp[_CLASS_PRICE[0]] = _CLASS_PRICE[1]
     return _validated(stamp)
 
 

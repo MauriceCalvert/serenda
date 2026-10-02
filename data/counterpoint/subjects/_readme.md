@@ -135,6 +135,13 @@ sweep frame (2-voice invertible, 2-voice line, 3-voice layered):
    No subject moves in the order. Promoted for the 1-bar and 2-bar line frames and the 1-bar invertible frame; the
    2-bar invertible frame (drawn by the CLOSED canons, which must not move) and the 3-voice frames still hold the
    pre-M3c choice.
+   **Since M3c.2 (2026-10-02, operator ruling "re-draw the duetti") an INVERTIBLE sweep also SOLVES each
+   countersubject with the class priced lexicographically** (`counterpoint.solve_class`, `law_metric_class`): the
+   plain solve first, kept where it carries no member; else the class minimised, then the preference objective
+   under that minimum -- never a weight, never a veto. The header stamps `class_price: lexicographic`. Re-swept and
+   promoted for `4-4_1bar_bar_2v` only: class-carrying rows 89 -> 40 of 579, CS life median unchanged; the listing
+   changed, so every seed-drawn duetto re-draws. The 2-bar invertible frame (the closed canons') is NOT re-swept and
+   takes the price at its next re-sweep; an imported subject's fill does not price it (the operator picks by ear).
 2. **Quality, outermost, one boolean:** every subject whose line carries no listener-named fault
    (`subject_generator.subject_faults`: `restruck`, more than one re-struck note; `within_a_third`, an ambitus of
    two steps or less; `one_pitch_half`, one pitch on at least half the notes; `sequenced_thrice`, a 2-4-interval

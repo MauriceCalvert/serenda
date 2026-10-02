@@ -47,6 +47,7 @@ def fill_library(
     per_mode_limit: int,
     rng: random.Random,
     restrike_max: int | None,
+    price_class: bool,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
 ) -> list[GeneratedSubjectPair]:
     """Fill the library for one composed *subject*: FROZEN to voice 0, its countersubject is
@@ -58,7 +59,8 @@ def fill_library(
     contributes *per_mode_limit* rhythm draws, each solved to the objective's best pitches. The
     answer type is DERIVED per pair inside to_generated_pair (tonal for a dominant-emphasising
     head, else real). *restrike_max* caps each countersubject's re-strikes (R1, the library sweep's
-    LIBRARY_LINE_RESTRIKE_MAX; counterpoint.law_restrike); an imported subject's fill passes None."""
+    LIBRARY_LINE_RESTRIKE_MAX; counterpoint.law_restrike); an imported subject's fill passes None. *price_class* prices
+    the metric class in each solve (M3c.2: the library sweep True, an imported subject's fill False)."""
     seen: dict[tuple, GeneratedSubjectPair] = {}
     frozen: FrozenVoice = FrozenVoice(
         degrees=list(subject.degrees), durations=list(subject.durations),
@@ -70,7 +72,7 @@ def fill_library(
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
         for solved in solve_frozen_subject(frame=frame, subject=frozen, rng=rng, limit=per_mode_limit,
-                                           restrike_max=restrike_max):
+                                           restrike_max=restrike_max, price_class=price_class):
             pair: GeneratedSubjectPair = to_generated_pair(solved=solved, subject=subject)
             seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())

@@ -71,12 +71,19 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
 - `solve_layered.py` — the third invertible line: S and CS1 frozen, CS2 solved against both, each
   new sounding pair carrying the subject-hard laws (`beat_octaves` among them) and invertibility.
 - `solve_complex.py` — a countersubject grown against a frozen COMPOSED subject.
+- `solve_class.py`, `law_metric_class.py` — the metric class PRICED in that fill (M3c.2): the plain solve first,
+  kept where it carries no member; else the class minimised, then the preference objective under that minimum
+  (lexicographic, never a weight, never a veto). `law_metric_class` is the class for a frozen subject over its
+  countersubject on the beat and first-subdivision grids (home and octave-inverted), as a CP-SAT lower-bound term
+  and its exact Python mirror.
 - `rhythm_draw.py` — the corpus-mix rhythm draws for the countersubject fills.
 - `library.py` — the offline subject-library fill; `pair_export.py` maps a solved pair to the
   engine's `GeneratedSubjectPair`; `extract.py` reads a solved grid back into realised material.
 - The re-strike cap is threaded, never defaulted (L031): `solve_complex.solve_frozen_subject`,
   `solve_layered.solve_layered` and `library.fill_library` each take a REQUIRED `restrike_max`; the
   library sweep passes `LIBRARY_LINE_RESTRIKE_MAX`, an imported subject's countersubjects pass `None`.
+  The class price is threaded the same way: `solve_frozen_subject` and `fill_library` take a REQUIRED
+  `price_class`, the library sweep True, an imported subject's fill False.
 
 **Composing, not solving**
 

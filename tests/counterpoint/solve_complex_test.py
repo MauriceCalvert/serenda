@@ -61,7 +61,8 @@ def check_frozen_subject_is_never_altered() -> None:
     composed subject's degrees, contour and rhythm byte-for-byte, and voice 1 is a real, distinct CS."""
     subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
-                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+                                  price_class=False)
     assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
     s = solved[0]
     assert s.voices[0].degrees == frozen.degrees, "the CS solve ALTERED the frozen subject's degrees"
@@ -80,7 +81,8 @@ def check_octave_mode_pairs_certify_at_the_octave() -> None:
     (8 in its stamped profile) -- the mode stratifies the complex library (solver == checker)."""
     _subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen,
-                                  rng=random.Random(42), limit=8, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                                  rng=random.Random(42), limit=8, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+                                  price_class=False)
     for s in solved:
         pair = to_generated_pair(s)
         assert 8 in pair.invertible_at, (
@@ -95,7 +97,8 @@ def check_fill_library_carries_the_composed_subject_onto_every_pair() -> None:
     assert subject.zones != subject_zones(len(subject.degrees), head_notes=None), (
         "fixture: this subject's truthful zones equal the heuristic, so the zone check cannot bite")
     pairs = fill_library(frame_for_mode=_frame, per_mode_limit=6, rng=random.Random(42),
-                         modes=(MODE_PLAIN,), subject=subject, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                         modes=(MODE_PLAIN,), subject=subject, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+                         price_class=False)
     assert pairs, "the complex fill produced no pair in 6 plain draws"
     for pair in pairs:
         assert pair.zones == subject.zones
@@ -109,7 +112,7 @@ def check_fill_library_stamps_a_consistent_profile_and_keeps_content_once() -> N
     per-mode budget over every mode: the claim is the profile + dedup, not depth."""
     subject, _frozen = _frozen_subject()
     pairs = fill_library(frame_for_mode=_frame, per_mode_limit=3, rng=random.Random(0), subject=subject,
-                         restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                         restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_class=False)
     assert pairs, "the library fill produced nothing"
     seen: set[tuple] = set()
     for p in pairs:
@@ -129,7 +132,8 @@ def check_export_refuses_a_subject_the_solve_did_not_pin() -> None:
     zones and gesture."""
     subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen,
-                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                                  rng=random.Random(42), limit=6, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+                                  price_class=False)
     assert solved, "the frozen-subject solve produced no feasible pair in 6 plain draws"
     last: int = subject.pitch_levels[-1] + 1
     other = dataclasses.replace(
@@ -144,7 +148,7 @@ def check_every_countersubject_closes_with_its_subject() -> None:
     the end, and the two final notes are two different notes of the home chord or IV (law_close)."""
     _subject, frozen = _frozen_subject()
     solved = solve_frozen_subject(frame=_frame(MODE_PLAIN), subject=frozen, rng=random.Random(7), limit=8,
-                                  restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                                  restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_class=False)
     assert solved, "the frozen-subject solve produced no feasible pair in 8 plain draws"
     for s in solved:
         assert s.voices[1].durations[-1] == frozen.durations[-1], "CS1 does not close with its subject"

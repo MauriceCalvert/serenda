@@ -338,7 +338,8 @@ def check_the_makers_hand_their_cap_down_to_the_solve_and_the_walk(monkeypatch: 
     solve_caps: list = []
     monkeypatch.setattr(library, "solve_frozen_subject", _capture(solve_caps, []))
     library.fill_library(frame_for_mode=lambda _mode: frame, subject=_subject(), per_mode_limit=1,
-                         rng=random.Random(1), restrike_max=_SENTINEL, modes=(MODE_PLAIN,))
+                         rng=random.Random(1), restrike_max=_SENTINEL, price_class=False,
+                         modes=(MODE_PLAIN,))
     assert solve_caps == [_SENTINEL]
     walk_caps: list = []
     monkeypatch.setattr(compose, "walk", _capture(walk_caps, None))

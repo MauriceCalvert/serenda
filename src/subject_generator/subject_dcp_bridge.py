@@ -162,7 +162,9 @@ def frozen_subject_pairs(
             rng=rng, restrike_max=None)
     return fill_library(
         frame_for_mode=frame_for_mode, per_mode_limit=per_mode_limit,
-        rng=rng, modes=modes, subject=subject, restrike_max=None)
+        rng=rng, modes=modes, subject=subject, restrike_max=None,
+        # An imported subject's countersubjects are the operator's to pick by ear (M3c.1 m6): no class price.
+        price_class=False)
 
 
 def layer_cs2_on_survivor(

@@ -26,6 +26,11 @@ own composed spelling, and re-raising a pinned midi could conflict where the mel
 The library sweep caps CS1's re-strikes (R1, operator ruling 2026-09-29; law_restrike): *restrike_max* is
 REQUIRED, the sweep passing common.constants.LIBRARY_LINE_RESTRIKE_MAX and an imported subject's fill None.
 
+The library sweep also PRICES the metric class (M3c.2, operator ruling 2026-10-02): *price_class* is REQUIRED, the
+sweep passing True and an imported subject's fill False; priced, each draw is solved lexicographically -- the class
+minimised first, the preference objective under it -- and a draw whose plain solve carries no member is today's,
+byte for byte (counterpoint.solve_class).
+
 An infeasible draw yields nothing (reject-on-infeasible, #0076): a subject admitting no clean CS at
 this mode is simply not a row at this rung -- the design's intent (yield per subject falls, the sweep
 compensates with more subjects). Per-seed determinism is NOT required (an offline library fill)."""
@@ -34,10 +39,8 @@ import random
 from dataclasses import replace
 from fractions import Fraction
 
-from ortools.sat.python import cp_model
-
 from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
-from counterpoint.extract import SolvedPair, extract_pair
+from counterpoint.extract import SolvedPair
 from counterpoint.frame import SolveFrame, VOICE_COUNTERSUBJECT
 from counterpoint.law_close import add_final_chord
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top
@@ -45,21 +48,24 @@ from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
 from counterpoint.law_span import add_line_span
 from counterpoint.laws import build_legal_model
-from counterpoint.objective import add_objective
+from counterpoint.melodic_types import Melodic
+from counterpoint.model_grid import GridModel
 from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
+from counterpoint.solve_class import solve_priced
 from counterpoint.solve_layered import FrozenVoice
-from counterpoint.solve_pref import max_solver
 from counterpoint.solve_register import shared_domain, stack_ranges
+from counterpoint.vertical import Verticals
 from counterpoint.span_draw import draw_span_bound
 
 
 def solve_frozen_subject(
     *, frame: SolveFrame, subject: FrozenVoice, rng: random.Random, limit: int, restrike_max: int | None,
+    price_class: bool,
 ) -> list[SolvedPair]:
     """*limit* draws of the CS1 fill against the FROZEN subject. Returns the feasible SolvedPairs
     (voices 0=S frozen, 1=CS1 solved); an infeasible draw is skipped. The frame's invertibility
     mode governs the (0,1) double counterpoint (plain adds none). CS1 re-strikes at most *restrike_max*
-    notes (law_restrike); None caps nothing."""
+    notes (law_restrike); None caps nothing. *price_class* solves each draw lexicographically (module docstring)."""
     assert frame.n_voices == 2, "the frozen-subject complex solve needs a 2-voice frame"
     cs_longest: Fraction = max(CS_NOTE_VALUE_SHARE)
     cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
@@ -77,15 +83,20 @@ def solve_frozen_subject(
             rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE,
             close=subject.durations[-1])
         bound: int = draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
-        gm, vt, md = build_legal_model(replace(cs_frame, voice_ranges=stack_ranges(
-            frozen=[seat], bound=bound, domain=shared_domain(frame))), leading_tone_voices=(VOICE_COUNTERSUBJECT,))
-        add_final_chord(gm)
-        add_frozen_voice(gm, 0, durations=subject.durations, seat=seat)
-        add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
-        add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=bound)
-        add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
-        add_objective(gm=gm, vt=vt, md=md)
-        solver = max_solver()
-        if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            out.append(extract_pair(gm=gm, value=solver.value))
+
+        def build(durations: list[Fraction] = durations, bound: int = bound
+                  ) -> tuple[GridModel, Verticals, Melodic]:
+            """This draw's model (its drawn rhythm and span bound), every law on it, no objective."""
+            gm, vt, md = build_legal_model(replace(cs_frame, voice_ranges=stack_ranges(
+                frozen=[seat], bound=bound, domain=shared_domain(frame))), leading_tone_voices=(VOICE_COUNTERSUBJECT,))
+            add_final_chord(gm)
+            add_frozen_voice(gm, 0, durations=subject.durations, seat=seat)
+            add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
+            add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=bound)
+            add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
+            return gm, vt, md
+
+        solved: SolvedPair | None = solve_priced(build=build, price_class=price_class)
+        if solved is not None:
+            out.append(solved)
     return out

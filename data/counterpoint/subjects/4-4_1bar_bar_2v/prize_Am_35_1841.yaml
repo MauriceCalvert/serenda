@@ -10,10 +10,10 @@ subject:
   kopfmotiv_notes: 3
   fortspinnung_notes: 7
 counter_subject:
-  degrees: [1, 7, 1, 2, 3, 4, 1]
+  degrees: [1, 7, 7, 2, 3, 4, 1]
   durations: ['1/16', '1/8', '1/4', '1/16', '1/8', '1/4', '1/8']
-  pitch_levels: [0, -1, 0, 1, 2, 3, 0]
-  alteration: [0, 1, 0, 0, 0, 0, 0]
+  pitch_levels: [0, -1, -1, 1, 2, 3, 0]
+  alteration: [0, 1, 1, 0, 0, 0, 0]
   rhythm: {changes: 6, dovetail: 6}
 
 answer:

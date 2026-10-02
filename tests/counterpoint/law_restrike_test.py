@@ -101,7 +101,8 @@ def check_every_solved_countersubject_keeps_the_cap() -> None:
     frame = SolveFrame(metre=(4, 4), window=default_window(),
                        slots=resolve_slots(home_key="C", skeleton=["I"], n_bars=1, metre=(4, 4)),
                        voice_ranges=_solver_ranges(brief=_Brief()), n_bars=1, invertibility=MODE_PLAIN)
-    solved = solve_frozen_subject(frame=frame, subject=_SUBJECT, rng=random.Random(7), limit=6, restrike_max=0)
+    solved = solve_frozen_subject(frame=frame, subject=_SUBJECT, rng=random.Random(7), limit=6, restrike_max=0,
+                                  price_class=False)
     assert solved, "no draw solved under a cap of 0: the fixture proves nothing"
     for pair in solved:
         cs1 = pair.voices[1]

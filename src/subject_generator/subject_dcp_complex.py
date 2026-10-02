@@ -75,7 +75,9 @@ def collect_complex_pairs(
     for subj in subjects:
         pairs.extend(fill_library(
             frame_for_mode=frame_for_mode, per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE,
-            rng=rng, modes=modes, subject=subj, restrike_max=restrike_max))
+            rng=rng, modes=modes, subject=subj, restrike_max=restrike_max,
+            # The LIBRARY sweep prices the metric class in the invertible fill (M3c.2, operator ruling 2026-10-02).
+            price_class=True))
     return pairs
 
 
