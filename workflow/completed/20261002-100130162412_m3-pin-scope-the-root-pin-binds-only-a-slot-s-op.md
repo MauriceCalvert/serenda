@@ -1,0 +1,11 @@
+## 2026-10-02 (10:01) — M3 pin scope -- the root pin binds only a slot's opening; a joint inside its slot never re-strikes
+
+M3 lane C, stage (2) of his 2026-10-02 order: the episode carrier's home-chord root pin binds only a slot's OPENING (his Q2 ruling), and a rep joint INSIDE its slot never re-strikes.
+
+- `episode.render_root_pin.carrier_root_owed` is asked with the onset where the carrier's line meets a slot (`counterpoint.arpeggiate._arpeggio_line` passes it); off the slot's start it owes nothing.
+- Attempt 1 (pin scope alone): Bob, two blind paired reads, refused nothing but named the same new fault in both -- every freed rep re-struck the previous close at its joint (D/37 bar 5, Am/1003 bars 5 and 8); D/37 preferred BEFORE. Hard stop, re-analysed: a joint inside its slot is still on the previous rep's chord, so the #0414 anchor's nearest member IS the close (gap 0). The same stammer ran at every unpinned mid-slot joint already (C/1000 bar 19).
+- Fix at source: `arpeggio_anchor.anchor_shift(inside=True)` skips the member that re-strikes the close; chord-change joints unchanged.
+- Screen (Q1 N2,I,X,DA,CN,B, same checkout, D:/q1/m3pin_base vs D:/q1/m3pin2): 7 pieces move, all E010-clean, warnings down (B_005 22->18, D/37 19->14, Am/1003 12->10): B_005 9.8%, D/37 10.4%, Am/1003 18.0%, C/1000 7.6% (bars 19-20, 30-32), Eb/1084 9.2%, duetto G/1000 2.1%. No canon, spun, cello, violin or sinfonia moved; the 4 failing composes fail identically on the base (pre-existing).
+- Bob, blind paired, attempt 2: AFTER preferred in all three (C/1000 clearly at 19-20, his named site, BEFORE refused there; D/37 all three passages, BEFORE refused at bars 9-12; Am/1003 narrowly, BEFORE refused at bars 26-28). No AFTER passage refused. His remaining flags (weak-sixteenth leapt minor ninths, C/1000 bar 30 b4.5, Am bars 19/30) are a class the BEFORE pieces carry too (Am BEFORE bar 28) -- the seat's support fragment, inherited, recorded in the M3 STATUS.
+- D/37 moves (his ruling 3: Bob gates, then he hears it): Bob prefers the new version; render delivered for his ear.
+- Record: serenda-wt/m3/output/nvoice_parts/m3/pin/ (predictions, patch, Bob sheets and keys). Docs: root_pin.md, register_authority.md.

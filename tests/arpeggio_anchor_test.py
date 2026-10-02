@@ -24,6 +24,16 @@ def check_a_drifted_frame_takes_the_nearest_member_not_an_octave() -> None:
     assert rotated(0, shift) == 2, f"expected the third, got member {rotated(0, shift)}"
 
 
+def check_a_joint_inside_its_slot_never_restrikes() -> None:
+    """REJECT the stammer (D/37 bar 5, Am/1003 bars 5 and 8): a rep entering its slot mid-slot, whose previous
+    close (pl 0) IS the chord's root, opens on another member -- the nearer of third (pl +2) and fifth (pl -3,
+    the fifth below), the third -- never the root at the close."""
+    shift = anchor_shift(first_offset=0, root_deg=1, near=0,
+                         reachable_pls=lambda deg: _reachable_pls(deg, 1), inside=True)
+    assert rotated(0, shift) != 0, "a joint inside its slot re-struck the close"
+    assert rotated(0, shift) == 2, f"expected the nearer member, the third; got member {rotated(0, shift)}"
+
+
 def check_a_smooth_joint_is_left_as_drawn() -> None:
     """REJECT a gratuitous re-voicing: when the root already lies at the previous close, the figure
     keeps its root anchor (ties keep shift 0)."""

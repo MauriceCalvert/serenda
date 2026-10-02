@@ -190,7 +190,8 @@ planned line, not a root dump. When this was written the spun figure had no such
 its anchor was the root. (Not "in every family": the Device E compound carrier's shapes always
 opened on the third or fifth too, and since 2026-09-22 the episode's broken-chord carrier re-voices
 its anchor at every rep joint to the member nearest the voice's previous close --
-`counterpoint.arpeggio_anchor`, #0414, operator ruling S5.1 item 12 of `algorithmic_fingerprints.md`.)
+`counterpoint.arpeggio_anchor`, #0414, operator ruling S5.1 item 12 of `algorithmic_fingerprints.md`;
+at a joint inside its slot, the nearest member other than the close itself, never a re-strike, 2026-10-02.)
 §4.3 makes the anchor a planned decision; that — not more octave logic — is what makes Bach's
 numbers reachable at all.
 

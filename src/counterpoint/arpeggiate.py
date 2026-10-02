@@ -218,8 +218,9 @@ def _arpeggio_line(
         previous close in this frame's pitch levels, None when it has none -- at the rep's first slot
         and with its own previous note after, so the subject fragment is sequenced across the chain
         in register without an octave hop at a rep seam.
-    *root_owed* (carrier only; slot start -> bool) names the slots whose ROOT the plan pins on this
-    voice: such a slot opens on its root, outranking the #0414 joint anchor (`arpeggio_anchor`)."""
+    *root_owed* (carrier only; the onset where the line meets a slot -> bool) names the slots whose
+    ROOT the plan pins on this voice and whose opening this line sounds: such a slot opens on its
+    root, outranking the #0414 joint anchor (`arpeggio_anchor`)."""
     frame_deg: int = frame[1]
     durs: list[Fraction] = _draw_fill(span, window, mix, token)
     pls: list[int] = []
@@ -242,7 +243,8 @@ def _arpeggio_line(
             shift = 0 if cell else slot_shift(
                 first_offset=pattern[0], root_deg=slot_root, near=None if pls else near,
                 reachable_pls=lambda deg: _reachable_pls(deg, frame_deg),
-                root_owed=root_owed is not None and root_owed(slot_start))
+                root_owed=root_owed is not None and root_owed(start_onset + rel),
+                inside=start_onset + rel != slot_start)
             cur_slot, root_deg, pat_i = slot_start, slot_root, 0
         offset: int = rotated(pattern[pat_i % len(pattern)], shift)
         pls.append(root_pl + offset)

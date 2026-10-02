@@ -431,6 +431,16 @@ slot on its root (`arpeggio_anchor.slot_shift`), which OUTRANKS the #0414 joint 
 continuity the anchor bought by inversion is bought by the member voicing's octave instead. A
 SUPPORTING bass already opens every slot on its root, so it needs nothing.
 
+**The pin binds only the slot's OPENING** (operator ruling 2026-10-02). A carrier line that meets
+a pinned slot after its start -- a one-beat rep entering on beat 2, C/1000 bar 20 -- owes nothing
+there: the slot's root was owed where the slot began, and the entering rep's joint takes the #0414
+anchor like any unpinned one. `episode.render_root_pin.carrier_root_owed` is asked with the onset
+where the line meets the slot, and answers False off the slot's start. A joint INSIDE its slot
+(pinned or not) is still on its previous rep's chord, so the anchor's nearest member there is the
+close itself; the anchor skips it (`arpeggio_anchor.anchor_shift(inside=True)`), so the freed rep
+moves to another member instead of re-striking -- the stammer Bob named at every such joint (blind
+paired reads 2026-10-02: AFTER preferred at C/1000, D/37 and Am/1003, BEFORE refused at each).
+
 **What it cannot reach.** Entry bars (the bass is the pair's frozen line), certified-exchange reps
 (frozen subject/countersubject), the transform and knot re-derivation paths, and whether the
 episode's harmony walk puts a tonic chord on a strong beat at all.

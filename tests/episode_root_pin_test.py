@@ -11,7 +11,9 @@ Four layers, each with the fixture it must reject (CLAUDE.md Testing):
   * the rotation -- `slot_shift` turns a figure opening on its 3rd or 5th onto its root, and leaves
     the figure alone where no root is owed;
   * the carrier -- a compound figure that opens a home chord on its 3rd opens it on its ROOT once
-    the slot is pinned.
+    the slot is pinned;
+  * the scope (operator ruling 2026-10-02) -- the pin binds only the slot's OPENING: a carrier line
+    that meets a pinned slot after its start (a one-beat rep entering on beat 2) owes nothing there.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -21,10 +23,11 @@ import pytest
 from common.constants import ROOT_PIN_WINDOW_TONIC
 from common.domain import RootPinRule
 from common.formation_load import load_formation
-from common.testing.dto_builders import a_episode_spec, a_scoring, a_slot
+from common.testing.dto_builders import a_episode_spec, a_grid, a_scoring, a_slot
 from counterpoint.arpeggiate import _arpeggio_line
 from counterpoint.arpeggio_anchor import rotated, slot_shift
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
+from episode.render_root_pin import carrier_root_owed
 from planner.root_pin import stamp_episode_root_pins
 from realizer.spun_request import window_root_pin
 from tests.formed_scoring import formed, with_foundation
@@ -119,3 +122,40 @@ def check_the_carrier_opens_a_pinned_home_chord_on_its_root() -> None:
     duetto's bar-11 bass) and, once the plan pins the slot, on its ROOT."""
     assert _first_degree(None) == 3, "unpinned, the shape opens on the chord's 3rd"
     assert _first_degree(lambda start: True) == 1, "pinned, the home chord opens on its root"
+
+
+def _pinned_bar_owed():
+    """The carrier's owed-test over one E-minor tonic slot filling a 4/4 bar (pinned on its downbeat)."""
+    grid = a_grid(slots=(replace(_E_MINOR_TONIC, start=Fraction(0), end=Fraction(1)),))
+    owed = carrier_root_owed(rule=_RULE, grid=grid, voice=_BASS, metre=(4, 4))
+    assert owed is not None
+    return owed
+
+
+def check_the_pin_binds_the_slot_opening() -> None:
+    """HOLD: a line that opens the pinned slot owes its root."""
+    assert _pinned_bar_owed()(Fraction(0)), "the slot's opening owes its root"
+
+
+def check_a_rep_entering_a_pinned_slot_mid_slot_is_free() -> None:
+    """REJECT the pre-ruling reading: a rep that enters the pinned slot on beat 2 (C/1000 bar 20) or on
+    the strong beat 3 does not open the slot, so it owes nothing -- the slot's root was owed at its start."""
+    owed = _pinned_bar_owed()
+    assert not owed(Fraction(1, 4)), "a beat-2 entry into a pinned slot is free"
+    assert not owed(Fraction(1, 2)), "a mid-slot entry is free even on a strong beat"
+
+
+def _first_degree_from(start: Fraction, root_owed) -> int:
+    def chord_at(onset: Fraction) -> tuple[int, Fraction]:
+        return 1, Fraction(0)
+    degs, _durs, _pls, _anchor = _arpeggio_line(
+        frame=(3, 1), span=Fraction(1, 4), window=default_window(), mix=CORPUS_NOTE_VALUE_SHARE,
+        token="t", chord_at=chord_at, start_onset=start, pattern=(2, 4, 0, 4), root_owed=root_owed)
+    return degs[0]
+
+
+def check_the_carrier_asks_with_its_entry_onset() -> None:
+    """The carrier line asks the owed-test with the onset where it MEETS the slot, not the slot's start:
+    entering the bar's slot on beat 2 it keeps the figure's 3rd (REJECT: re-rooted), opening it, the root."""
+    assert _first_degree_from(Fraction(1, 4), _pinned_bar_owed()) == 3, "a beat-2 entry is not re-rooted"
+    assert _first_degree_from(Fraction(0), _pinned_bar_owed()) == 1, "the slot's opening is re-rooted"
