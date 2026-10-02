@@ -56,6 +56,14 @@ out, the ff is a cheap ref update: on a race (another session advanced `master` 
 re-read its tip and retry — never hold the merge window open. Run any slow check (e.g. the
 full `runtests.cmd`) on your branch FIRST, then do the atomic ff.
 
+**Committing in a worktree: rebase first, stage only named paths.** In a worktree, rebase onto
+`master` immediately before committing, and stage only the paths you changed, by name (`git add
+<path> ...`; never `git add --all` / `-A` / `.`). A stale tree committed whole silently reverts
+other sessions' work: the ff carries the stale copies of their files as deletions or rollbacks,
+and nothing fails (`9a2167eba` deleted lane D2's O.1d hand-off marks and its log entry,
+2026-10-02, restored in `7e560ed45`). `ship`'s blanket stage below is the MAIN checkout's, where
+the tree is the operator's own; it does not license a blanket stage in a worktree.
+
 ## `maurice` is auto-published to `master`
 
 Operator ruling 2026-09-02, superseding the earlier "commit on `maurice`, then a session
