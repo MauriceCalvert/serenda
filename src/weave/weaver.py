@@ -27,6 +27,7 @@ from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
+from weave.weave_stamp import WovenStamp
 from weave.weaver_search import weave_itinerary
 
 _MUDDY_FLOOR_MIDI: int = 40   # below E2 a bass note is muddy (a composed low-leap landing in the sub-
@@ -61,7 +62,7 @@ def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
                    owners=dict(plan.rotation_owners))
 
 
-def weave(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
+def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | None:
     """The woven body for ``plan`` against ``cx``: the staggered exposition, the development
     entries at their key-journey STATIONS, the gaps woven by alternating voice-exchanged episodes, no
     final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes its
@@ -78,7 +79,7 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
         f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
     body: WovenBody | None = weave_itinerary(
         cx=_register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
-        grid=plan.harmonic_grid)
+        grid=plan.harmonic_grid, stamps=stamps)
     if body is None:
         return None
     return replace(body, surface=_demud(body.surface, cx))

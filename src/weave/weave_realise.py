@@ -29,18 +29,19 @@ from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
 from weave.weave_register_check import apex_perforations
 from weave.weave_rest_pass import grammar_rest_pass
+from weave.weave_stamp import WovenStamp
 from weave.weaver import weave
 from weave.weave_veto import veto_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
-def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
+def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | None:
     """Lay the raw (pre-fragmentation) woven body for ``plan`` against ``cx``: the plan-driven
     ``weaver.weave`` itinerary (weaver_implementation_plan.md) -- its surface, and the strettos the
     search deployed in it. The fragmentation and gate below then breathe and certify the surface.
     ``None`` on the honest refuse (the complex does not admit the itinerary)."""
-    return weave(cx=cx, plan=plan)
+    return weave(cx=cx, plan=plan, stamps=stamps)
 
 
 def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
@@ -57,6 +58,7 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
 
 def realise_notes(
     *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan, homes: PartHomes,
+    stamps: tuple[WovenStamp, ...] = (),
 ) -> tuple[list[Note], tuple[DeployedStretto, ...]] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
     grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
@@ -65,12 +67,15 @@ def realise_notes(
     rest pass breathes notes and moves no part's role). Returns ``None`` when the weaver honestly
     refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
     itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
-    plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL)."""
+    plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL). ````stamps`` are the plan's interior
+    cadences (``weave_stamp``), placed by the weave and returned in the surface."""
     cx = complex_from_scoring(pair=pair, scoring=scoring, homes=homes)
     _warn_perforations(cx=cx, plan=plan)
-    body: WovenBody | None = _raw_surface(cx=cx, plan=plan)
+    body: WovenBody | None = _raw_surface(cx=cx, plan=plan, stamps=stamps)
     if body is None:
         return None
+    # The placed interior cadences ride in the surface, never clipped (weave_rest_pass): the breaths and the gate judge
+    # the texture that sounds, and the cadence stage stamps only the final.
     woven = grammar_rest_pass(cx=cx, placed=body.surface)
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
     assert not faults, (

@@ -15,12 +15,13 @@ from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, Res
 from common.domain_part_homes import PartHomes
 from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from composition_model.base import CompositionModel
-from driver_pipeline import _draw_pair
+from driver_pipeline import _draw_pair, cadence_notes
 from planner.part_home_draw import draw_part_homes
 from tracer import Tracer
 from weave import weave_realise
 from weave.weave_complex import pair_material
 from weave.weave_deployed import DeployedStretto
+from weave.weave_stamp import WovenStamp, woven_stamp
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -91,6 +92,7 @@ def _weave_body_substituting(
     # re-draws the material (`draw_offset`), never the homes. Empty -- and untraced -- on every formation that
     # draws none.
     homes: PartHomes = draw_part_homes(scoring=scoring, seed=brief.seed)
+    stamps: tuple[WovenStamp, ...] = interior_stamps(plan=plan, brief=brief, scoring=scoring)
     for home in homes.homes:
         tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
     refused: set[tuple] = set()
@@ -102,7 +104,8 @@ def _weave_body_substituting(
                 "weave: the subject at draw_offset %d repeats one that already refused the "
                 "itinerary; not woven again (the weave is deterministic)", attempt)
         woven: tuple[list[Note], tuple[DeployedStretto, ...]] | None = (
-            None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan, homes=homes))
+            None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan, homes=homes,
+                                                            stamps=stamps))
         if woven is None:
             refused.add(material)
             pair = _draw_pair(
@@ -124,6 +127,20 @@ def _weave_body_substituting(
         f"weave: no subject in the frame's pool admits the itinerary for seed {brief.seed} within "
         f"{_WEAVE_SUBSTITUTION_CAP} substitutions -- the frame needs weave-admissible subjects, or "
         f"choose another seed")
+
+
+def interior_stamps(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> tuple[WovenStamp, ...]:
+    """The plan's INTERIOR cadences -- every planned cadence inside the body, the final lying past it -- each rendered
+    once by the cadence stage's own sound (``cadence_notes``) as the weave's fixed block (``weave.weave_stamp``): the
+    search marches into it and supports the parts it leaves free; the cadence stage then stamps the same notes. Empty
+    on a continuous genre, which plans none."""
+    interior = [c for c in plan.cadences if c.bar <= plan.body_bars]
+    exposition_end: int = plan.entries[plan.voice_count - 1].bar
+    assert all(c.bar - c.bars >= exposition_end for c in interior), (
+        f"an interior cadence (bars {[c.bar for c in interior]}) falls inside the exposition (to bar {exposition_end}): the "
+        f"key journey keeps arrivals out of it (journey_bounds), so the plan and the weave disagree")
+    return tuple(woven_stamp(bar=c.bar, bars=c.bars, notes=cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring),
+                             metre=brief.metre, key=c.local_key) for c in interior)
 
 
 def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) -> FormalPlan:

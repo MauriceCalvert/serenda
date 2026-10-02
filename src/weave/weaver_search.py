@@ -27,12 +27,11 @@ from fractions import Fraction
 from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
-from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
-from weave.weave_presence import silenced
+from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
@@ -94,7 +93,7 @@ def _window_faults(cx: WeaveComplex, window: list[Placed]) -> frozenset[tuple]:
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
               k: int, used: frozenset, budget: list[int],
-              grid: HarmonicGrid | None) -> WovenBody | Unplaceable | None:
+              grid: HarmonicGrid | None, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
     """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
     place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
     with a MARCH (its whole certified model table, novelty-guarded), else place the ENTRY (its whole
@@ -128,18 +127,22 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
                                        last=last_pitches(prefix))
         fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
             exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset(), last={}))
-        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
+        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps)
     cursor: Fraction = _end(prefix)
     last: dict[int, int] = last_pitches(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
-    chunk = _next_chunk(cursor, target, half)
+    stamp: WovenStamp | None = pending_stamp(stamps, prefix, before=target)   # an interior cadence before it
+    chunk = _next_chunk(cursor, target if stamp is None else stamp.start, half)
     if chunk is not None:
         onset, copies = chunk
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
         stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
                                   copies=copies, direction=direction, seed=int(onset / half),
                                   used=used, last=last)
-        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid)
+        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps)
+    if stamp is not None:
+        return _try(cx, entries, body_bars, prefix, k, used, budget,
+                    stamp_candidates(cx=cx, stamp=stamp, cursor=cursor, last=last, grid=grid), None, grid, stamps)
     if k >= len(entries):
         return WovenBody(surface=prefix, strettos=())
     entry: EntrySpec = entries[k]
@@ -148,12 +151,13 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
              f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
                                             used=frozenset(), last={}))
-    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
+    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps)
 
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
          next_k: int, used: frozenset, budget: list[int], stream: Candidates,
-         fixed: Fixed | None, grid: HarmonicGrid | None) -> WovenBody | Unplaceable | None:
+         fixed: Fixed | None, grid: HarmonicGrid | None,
+         stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
     """Take the first candidate ``(block, coord)`` from ``stream`` that keeps the surface clean and
     lets the rest assemble; else advance. Records the coordinate so the novelty rule holds. A result
     that is not ``None`` -- the woven body, or an ``Unplaceable`` from deeper in -- returns at once,
@@ -178,11 +182,11 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         budget[0] -= 1
         if budget[0] < 0:
             return None
-        heard: list[Placed] = silenced(block=sounded(block=block, grid=grid), rests=cx.rests)
+        heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
         if not _clean_with(cx, prefix, heard, known):
             continue
         done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
-                         grid)
+                         grid, stamps)
         if done is not None:
             return recorded(done, coord, entries=entries, next_k=next_k)
     if drawn or fixed is None:
@@ -193,7 +197,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
 
 def weave_itinerary(
     *, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int,
-    grid: HarmonicGrid | None = None,
+    grid: HarmonicGrid | None = None, stamps: tuple[WovenStamp, ...] = (),
 ) -> WovenBody | None:
     """The woven body for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
     assembled by the Step-3 global gate-repair: a ``WovenBody`` whose surface is in onset order and
@@ -207,11 +211,15 @@ def weave_itinerary(
     ``grid`` is the plan's harmonic grid -- the carrier of the key journey, which decides each
     block's STATION key AND, per note, the raise each slot warrants (#0411, ``weave_station_key``
     and ``weave_alteration``). Omitting it weaves every block in ``cx.key`` with no alteration, the
-    pre-station behaviour the grid-free frame/prototype path keeps."""
+    pre-station behaviour the grid-free frame/prototype path keeps.
+
+    ``stamps`` are the plan's INTERIOR cadences (``weave_stamp``), in bar order: the search marches into each, places
+    it as a fixed block, each of its parts at the octave nearest its own line, the chord filled in the parts it leaves
+    free; the body carries the placed stamps (the cadence stage stamps only the final)."""
     n: int = len(cx.parts.order)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
     budget: list[int] = [_NODE_CAP]
-    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid)
+    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid, stamps)
     if isinstance(body, Unplaceable):
         _logger.info(
             "weave: %s has no candidate for this complex (%s) under any earlier choice -- the "

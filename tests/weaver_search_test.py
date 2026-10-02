@@ -158,7 +158,7 @@ def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_de
 
     def deeper(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
                k: int, used: frozenset, budget: list[int],
-               grid: HarmonicGrid | None) -> WovenBody | None:
+               grid: HarmonicGrid | None, stamps: tuple = ()) -> WovenBody | None:
         calls.append(_STRETTO_COORD in used)
         if calls[-1] and stretto_fails_deeper:
             return None

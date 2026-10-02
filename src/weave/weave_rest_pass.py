@@ -12,7 +12,8 @@ so the median lands on the target rather than overshooting. The cell-length GRAM
 breath and CLEANLINESS disposes -- the gate AND the woven veto (``weave_veto``: a clip that leaves a vetoed pair
 fused, colliding, struck or in moving octaves is refused, as the search refuses such a block; organ_trio G seed 1
 bar 14 raised in ``weave_realise`` before this); a clip is never made because a fault named a note, and it only
-ever shortens a tail.
+ever shortens a tail. An interior cadence's own notes (``weave_stamp``, role "stamp") are context, never clipped: the
+cadence stage sounds them as planned.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -20,6 +21,7 @@ from fractions import Fraction
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_stamp import STAMP_ROLE
 from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles
 from weave.weave_veto import veto_faults
 
@@ -65,7 +67,7 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
         pieces: int = round(length / target_wn)
         if pieces <= 1:
             continue
-        clippable = [n for n in notes if n.off < stop and n.duration >= _MIN_TAIL + _MIN_TAIL]
+        clippable = [n for n in notes if n.off < stop and n.duration >= _MIN_TAIL + _MIN_TAIL and n.role != STAMP_ROLE]
         for i in range(1, pieces):
             point: Fraction = start + length * i / pieces
             nearest = min(clippable, key=lambda n: abs(n.off - point), default=None)

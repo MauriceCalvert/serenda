@@ -20,7 +20,13 @@ opening_degree:      1
 harmonic_rhythm:     bar
 scope:               medium
 subject_modulates:   false
-continuous_flow:     true
+# Interior cadences (lane C, 2026-10-03; Bob: "no interior cadence" on every read; his ruling for the spun
+# pieces: "must breathe -- subtle interior cadences, as our inventions"). The invention's own setting: NOT
+# continuous, each surviving key arrival drawn as the RUNNING comma (#0490, "thin, not halt"), the budget
+# body_bars // 14 (Bach: trio sonatas 0.57, organ trios 0.72 interior PACs per 10 bars). The weave marches into
+# each stamp and supports the parts it leaves free (weave.weave_stamp).
+continuous_flow:     false
+carry_interior_cadence: true
 confirm_key_seams:   true
 cadence_vocabulary:  sinfonias
 opening_octave:      4

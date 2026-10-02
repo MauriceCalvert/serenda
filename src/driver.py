@@ -128,7 +128,10 @@ def _render_body_stages(
         # it. The close engine (close_append, at plan time) already placed the plan's final cadence
         # past the body, so this stamps it in the appended bars. Episodes are woven into the body, so
         # only the cadence stage runs on the woven path (no adaptive episode render).
-        _render_cadences(plan=plan, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
+        # The weave PLACED every interior cadence (weave.weave_stamp: each part seated on its own line, the chord filled),
+        # so the stage stamps only the final, past the body.
+        final_only = dataclasses.replace(plan, cadences=[c for c in plan.cadences if c.bar > plan.body_bars])
+        _render_cadences(plan=final_only, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
         return (), played, plan
     all_notes.extend(stamp_notes(
         plan=plan, brief=brief, pair=pair, scoring=scoring, model=model, bar_length=bl, tracer=tracer))
