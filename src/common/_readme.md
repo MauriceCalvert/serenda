@@ -115,8 +115,7 @@ direction the layering law enforces.
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
   vocabularies: why a bar has its owner, the hand-off marks, the figure entries `FIGURE_ENTRIES`; the line plan's:
   the solvers `LINE_SOLVERS`, L's protections `LINE_PROTECTIONS` and a residual's blocks
-  `LINE_BLOCKS`, figure_memory.md S3.5, S4.3; and R8's ruled keyboard hand span, `R8_HAND_SPAN`, which the kept census
-  tools hand to `playability_body_reach.body_reach` until KB3 moves it into `keyboard_3.yaml`'s `hand_span`), `constants_formation.py` (the formation file vocabularies: part functions and bands,
+  `LINE_BLOCKS`, figure_memory.md S3.5, S4.3; R8's ruled keyboard hand span moved into `keyboard_3.yaml`'s `hand_span` at KB3.0), `constants_formation.py` (the formation file vocabularies: part functions and bands,
   home and gap kinds, staves, tacet causes; the pair relation, shared or distinct, and the partner side,
   above or below), `constants_subject_library.py` (the subject library's mined-head vocabulary, split
   from `constants_figuration` at its M008 cap on 2026-09-29: `HEAD_START_DOWNBEAT` / `_BEAT` /

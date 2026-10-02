@@ -5,7 +5,7 @@ Falsifiers first (E007). Every instrument file is read: a keyboard (two or more 
 hand -- the keyboard test `mix.consort_stereo.is_keyboard` reads) gets its own reach with only the span changed --
 derived from the file, never a literal (L017) -- and every other instrument is refused by name, the harp's lone
 `span` actuator (its two hands' whole spread) among them, and a one-hand keyboard built as a fixture. The span is
-shown load-bearing at R8's ruled value (`R8_HAND_SPAN`, the span the kept census tools pass): a stretch R8 admits
+shown load-bearing at R8's ruled value (`keyboard_3`'s body span, the one the kept census tools pass): a stretch R8 admits
 and the file's own span refuses, so a reach that kept the file's span (or any span but the stated one) fails. A
 span that is not a positive semitone count is refused.
 """
@@ -16,12 +16,13 @@ import pytest
 import yaml
 
 from common.constants import INSTRUMENTS_DIR
-from common.constants_texture import R8_HAND_SPAN
+from common.formation_load import load_formation
 from playability import playability_body_reach
-from playability.playability_body_reach import body_reach
+from playability.playability_body_reach import body_reach, hand_span_of, ruled_hand_span
 from playability.playability_schema_loader import load_instrument_reach
 
 _HAND = "span"
+R8_HAND_SPAN: int = ruled_hand_span()   # R8(b), read off keyboard_3's body (KB3.0)
 _INSTRUMENTS = sorted(p.stem for p in INSTRUMENTS_DIR.glob("*.yaml"))
 _REACHES = {name: load_instrument_reach(INSTRUMENTS_DIR / f"{name}.yaml") for name in _INSTRUMENTS}
 _KEYBOARDS = [name for name, reach in _REACHES.items()
@@ -83,3 +84,13 @@ def check_a_hand_holds_the_r8_stretch_its_file_span_refuses(instrument: str) -> 
         assert stretch[1] <= file_hand.hi, f"{instrument} {file_hand.name}: the stretch leaves the hand's range"
         assert r8_hand.can_hold(stretch)
         assert file_hand.span is not None and file_hand.can_hold(stretch) == (file_hand.span >= R8_HAND_SPAN)
+
+
+
+def check_the_ruled_span_is_keyboard_3s_body_and_a_body_without_one_refuses() -> None:
+    """KB3.0: R8's ruled 12 lives on `keyboard_3`'s keyboard body (its one home); a body that states no span (the
+    two-voice keyboard, the canons' `keyboard_3_rh`) is refused by name, never defaulted (must reject)."""
+    assert R8_HAND_SPAN == 12 == load_formation("keyboard_3").body("keyboard").hand_span
+    for stem in ("keyboard_2", "keyboard_3_rh"):
+        with pytest.raises(AssertionError, match="states no hand_span"):
+            hand_span_of(formation=stem, body="keyboard")

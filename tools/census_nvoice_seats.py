@@ -40,9 +40,8 @@ in that runner state (a piece whose phi in the state is unmeasured, under 3 bars
   middle         member seats: pitch class in chord_pcs, raised pcs excluded (A3), strictly between the
                  outer seats, inside the keyboard-union compass (R14(b), Scoring.voice_compass), A2 against
                  the principal (frame companion_companion floor), A4 playability.body_can_hold at the R8(b)
-                 hand span (`playability.playability_body_reach.body_reach` at `common.constants_texture.
-                 R8_HAND_SPAN` = 12, the ruling's one home until KB3 moves it into the keyboard formation's
-                 `hand_span`), and (the design's candidate set) within the middle rank's reach of its phi home:
+                 hand span (`playability.playability_body_reach.body_reach` at 12, read off `keyboard_3`'s
+                 body by `ruled_hand_span`, its one home since KB3.0), and (the design's candidate set) within the middle rank's reach of its phi home:
                  lower active home + phi x (upper - lower), the runner's lane centre and the principal's home
                  being the active outer homes.
 THE FRAME is the promoted 3-row artefact, `data/mined/preludes_3v/register_frame.yaml`, read through
@@ -96,7 +95,6 @@ from analysis.io.corpus_provenance import require_current_interpret, stamp_of, t
 from common.constants import FIGURATION_SUPPORT_CLEARANCE, PITCH_CLASS_NAMES_MIXED
 from common.constants_formation import SIDE_BELOW
 from common.constants_rank import RANK_NAMES, ROW_OF_RANK
-from common.constants_texture import R8_HAND_SPAN
 from common.domain import HarmonicSlot, Instrument, Scoring
 from common.domain_seat_targets import SeatTargets
 from composition_model.device_schedule_cells import _load_vocab
@@ -109,7 +107,9 @@ from planner.register_rank_rows import RegisterMovement
 from planner.register_script_costs import voice_candidates
 from planner.texture_preset_load import texture_seat_targets
 from playability.playability_reach_model import InstrumentReach
-from playability.playability_body_reach import body_can_hold, body_reach
+from playability.playability_body_reach import body_can_hold, body_reach, ruled_hand_span
+
+R8_HAND_SPAN: int = ruled_hand_span()   # R8(b), read off keyboard_3's body (KB3.0)
 from realizer.realize_broken_chord import arpeggio_summit_offset
 from register.seat_window import cell_reach, fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, pedal_midi, root_degree_in_frame, voice_base_pos
@@ -867,7 +867,7 @@ def main(argv: Sequence[str]) -> int:
                    "hand_span": R8_HAND_SPAN,
                    "hand_span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not "
                                         "harpsichord.yaml's own span of 10; stated once, in production, as "
-                                        "common.constants_texture.R8_HAND_SPAN, and read through "
+                                        "keyboard_3.yaml's keyboard hand_span (KB3.0), and read through "
                                         "playability.playability_body_reach.body_reach -- the reach "
                                         "the plan's A4 row reads, and the finals census's span too"),
                    "pedal_degree": ctx.pedal_degree, "keys": len(keys()),

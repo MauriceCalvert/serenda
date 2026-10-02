@@ -15,8 +15,8 @@ data and validated on load.
 - `playability_natural_brass.py` — the harmonic-series lock: a valveless trumpet or horn only
   has the notes it has.
 - `playability_body_reach.py` — a body's reach: `body_reach` (a keyboard's own reach with every hand at a
-  span the caller states -- the kept S0 census tools pass R8's ruled `common.constants_texture.R8_HAND_SPAN`,
-  12, until KB3 moves it into the keyboard formation's `hand_span`; the instrument file's own span stays the
+  span the caller states -- the kept S0 census tools pass R8's ruled 12, read off `keyboard_3`'s body by
+  `ruled_hand_span` (its one home since KB3.0); the instrument file's own span stays the
   general one, prelude_voices.md S9 R8; anything but a keyboard, two or more actuators each a `span` hand, is
   refused by name, the harp's lone `span` actuator among them), `body_can_hold` (can one player's actuators
   hold a vertical) and `voice_compasses` (the consort voices' compasses the canon's seat test reads). The

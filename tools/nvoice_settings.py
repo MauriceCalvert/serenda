@@ -65,8 +65,9 @@ OCTAVE = PITCH_CLASSES         # the same number read as an INTERVAL -- an octav
 COMPOUND_BEAT_UNITS = 3        # a compound beat is a DOTTED note: three of the metre denominator's units.
 
 # (The ruled R8 hand span the S0 tools shared lived here as R8_HAND_SPAN until S2.2 gave it its production home,
-# common.constants_texture.R8_HAND_SPAN, which the tools hand to playability.playability_body_reach.body_reach since
-# the parts core's K8; KB3 moves it into keyboard_3.yaml's hand_span.)
+# common.constants_texture.R8_HAND_SPAN -- since KB3.0 keyboard_3.yaml's keyboard hand_span, read by
+# playability.playability_body_reach.ruled_hand_span -- which the tools hand to body_reach since
+# the parts core's K8.)
 
 # --- staging ---------------------------------------------------------------------------------------
 # The Q4 waiver stamped into every 3-voice artefact that falls under HULL_MIN_POPULATION. It was

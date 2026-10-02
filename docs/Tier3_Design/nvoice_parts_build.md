@@ -715,7 +715,9 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   move, the one named exception to T1's revert clause: published 010's bar 20 at W's reading); S48's gather seats
   and S74's home group with the drawn homes. **KB3**
   writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
-  `keyboard_3.yaml`. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
+  `keyboard_3.yaml` -- **KB3.0 DONE (lane B, 2026-10-02, dark, Q1 byte-identical): `keyboard_3.yaml` lands unbound
+  with `hand_span: 12`; `R8_HAND_SPAN` deleted, the census tools read `playability_body_reach.ruled_hand_span`.**
+  The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
   at its strict 79, preregistration and topic) before promoting `keyboard_4v`.
 
 ---

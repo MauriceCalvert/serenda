@@ -151,13 +151,12 @@ from mix.consort_loader import load_consort_binding
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from axis_draw.axis_artefact import CorpusStampFields
 from common.constants_rank import RANK_BASS, RANK_NAMES, RANK_ORDERS, RANK_TOP, ROW_OF_RANK
-from common.constants_texture import R8_HAND_SPAN
 from mine_register_frame_ranks import SLICE_3V, promoted_artefact
 from planner.register_frame_load import REGISTER_FRAME_FILE, RegisterArtefact, load_register_frame
 from planner.register_rank_rows import VoiceParams
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
-from playability.playability_body_reach import body_can_hold, body_reach
+from playability.playability_body_reach import body_can_hold, body_reach, ruled_hand_span
 from register_frame_ranks_load import FrameRanks, load_frame_ranks
 
 SCHEMA = "nvoice_finals_census/3"
@@ -198,8 +197,9 @@ UPPER_HAND = "right_hand"
 MAX_PER_HAND = 3
 SPAN_METHOD = "span"
 MIDI_LO, MIDI_HI = FULL_MIDI_RANGE   # L002/#0373: one home for the full MIDI range, never restated
-# The ruled hand span is common.constants_texture.R8_HAND_SPAN -- the operator's R8(b), stated once, in
-# production. These two labels are ARTEFACT KEYS that spell it, so they are built from it rather than typed.
+# The ruled hand span is the operator's R8(b), stated once, in production: `keyboard_3`'s keyboard hand_span
+# (KB3.0). These two labels are ARTEFACT KEYS that spell it, so they are built from it rather than typed.
+R8_HAND_SPAN: int = ruled_hand_span()
 HOLD_R8 = f"r8_span{R8_HAND_SPAN}"
 HOLD_UNRANGED = f"span{R8_HAND_SPAN}_unranged"
 HOLD_FILE = "instrument_file_span"

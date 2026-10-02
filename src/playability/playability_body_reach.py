@@ -6,9 +6,9 @@ What is left of the former vertical veto after the parts core's K1 (nvoice_parts
 itself, its body-name reach loader (a body is a formation id now, not an instrument-file stem) and the
 narrowest-compass reader had no production caller and were deleted. `body_reach` is the reach machinery of the
 S2 `playability_inner_seat.inner_seat_reach`, moved here at the parts core's K8 without its "inner seat" framing
-(S9.1 S46): it judges a keyboard's hands at a SPAN THE CALLER STATES. The kept S0 census tools pass R8's ruled
-span, `common.constants_texture.R8_HAND_SPAN`, its one home until KB3 moves it into the keyboard formation's
-`hand_span` (S47), when the reach is read off the formation's body.
+(S9.1 S46): it judges a keyboard's hands at a SPAN THE CALLER STATES. R8's ruled span lives in the keyboard
+formation's body since KB3.0 (`keyboard_3.yaml`'s `hand_span`, S47); the kept S0 census tools read it there
+through `ruled_hand_span`.
 """
 from __future__ import annotations
 
@@ -16,11 +16,30 @@ import dataclasses
 import itertools
 
 from common.constants import INSTRUMENTS_DIR
+from common.formation_load import load_formation
 from playability.playability_reach_model import ActuatorReach, InstrumentReach
 from playability.playability_schema_loader import load_instrument_reach
 
 _HAND_METHOD: str = "span"   # the reach method of a keyboard hand (playability_reach_model.VALID_REACH_METHODS)
 _KEYBOARD_HANDS_MIN: int = 2   # a keyboard declares two or more actuators, its hands (mix.consort_stereo.is_keyboard)
+
+# The formation body that states R8's ruled span (KB3.0).
+_R8_FORMATION, _R8_BODY = "keyboard_3", "keyboard"
+
+
+def hand_span_of(*, formation: str, body: str) -> int:
+    """The hand span *formation*'s *body* states -- a body that states none is refused: a hand span is a ruling,
+    never a default."""
+    span: int | None = load_formation(formation).body(body).hand_span
+    assert span is not None, (
+        f"formation {formation!r} body {body!r} states no hand_span: only a body whose one player holds more than one "
+        f"part per hand states one (formation_rules: three or more parts) -- read it off such a body")
+    return span
+
+
+def ruled_hand_span() -> int:
+    """R8(b)'s ruled keyboard hand span, 12 (prelude_voices.md S9 R8): stated once, on `keyboard_3`'s keyboard body."""
+    return hand_span_of(formation=_R8_FORMATION, body=_R8_BODY)
 
 
 def body_reach(*, instrument: str, hand_span: int) -> InstrumentReach:
