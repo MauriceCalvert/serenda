@@ -133,7 +133,8 @@ sweep frame (2-voice invertible, 2-voice line, 3-voice layered):
    countersubjects of the same unit, rung, prize status and certified distances, with no less CS life, the one
    sounding the fewest class arrivals (`subject_dcp_class.pair_class_count`) is kept, the old choice winning ties.
    No subject moves in the order. Promoted for the 1-bar and 2-bar line frames and the 1-bar invertible frame; the
-   2-bar invertible frame (and the 3-voice frames) still hold the pre-M3c choice.
+   2-bar invertible frame (drawn by the CLOSED canons, which must not move) and the 3-voice frames still hold the
+   pre-M3c choice.
 2. **Quality, outermost, one boolean:** every subject whose line carries no listener-named fault
    (`subject_generator.subject_faults`: `restruck`, more than one re-struck note; `within_a_third`, an ambitus of
    two steps or less; `one_pitch_half`, one pitch on at least half the notes; `sequenced_thrice`, a 2-4-interval
