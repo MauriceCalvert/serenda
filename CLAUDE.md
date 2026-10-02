@@ -161,6 +161,12 @@ Logging, for instance (body on stdin):
 workflow/tools/log.py`.) The `.cmd` wrappers stay the **operator's** interactive convenience — when
 handing HIM one to run in PowerShell, prefix it `.\` (`.\log.cmd "…"`, `.\todo.cmd`).
 
+**NEVER `rm -rf` A PATH BUILT FROM A BARE VARIABLE** (operator 2026-10-02, after an unattended lane stalled on
+it). Claude Code's built-in check prompts for `rm -rf $O/*/out_*` **even under bypass permissions** (an empty `$O`
+would make it `rm -rf /*/out_*`), and the prompt halts an unattended session until he answers. Write
+`rm -rf "${O:?}"/*/out_*` (aborts if unset or empty) or a literal path. The same applies to `rm -r`, `find ...
+-delete` and the PowerShell `Remove-Item -Recurse` on a variable.
+
 **NEVER USE A HEREDOC FROM A TOOL SHELL** (operator 2026-09-30: *"heredoc fails regularly, stop using it"*).
 Write the script to a file with the Write tool (the session scratchpad) and run the file. The failure modes
 below are why; a quoted `<<'PY'` also died on a bash parse error the same day.
