@@ -1,0 +1,29 @@
+# The ORGAN TRIO -- two manuals and pedal of one organ, three players (docs/Tier3_Design/nvoice_parts.md S2.4 ex. 6;
+# stage O, output/nvoice_parts/o/design.md). Bound by no genre until O.1.
+#
+# One instrument, `organ_two_manual` (data/instruments/): each row seats its part on its own actuator -- manual I,
+# manual II, the pedalboard -- and the formation `organ_trio` makes each a separate body, so the global stereo
+# rule's three-body case places them (render_mix.md section 5.3): manual I left, manual II right, the pedal (the
+# foundation) centre -- "three pans on one organ", derived, never authored.
+#
+# The SOUND is the two-hand organ's, unchanged: every row renders through `mix: organ` (the VCSL "Renaissance Organ
+# - Full (up to key 96) (regulated)" fx source, Werckmeister III / A4 = 415) in the Lady Chapel room
+# (`reverb_room: organ`, finding 0323), with the same uniform send. Pipes are velocity-flat, so the balance levers
+# are the static seat and the duck ride, as organ.yaml's. The one-registration render is a known limit: Bach's trio
+# asks for contrasting registrations on the two manuals and a 16' pedal; the operator judges the timbre by ear.
+reverb_room: organ
+formation: organ_trio     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (6))
+voices:
+  - {index: 0, part: manual_1, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 1, part: manual_2, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedal, profile: organ_two_manual, mix: organ, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    default_fill: 0.7
+    articulation:
+      staccato: {fill: 0.45}

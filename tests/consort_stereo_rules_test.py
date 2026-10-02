@@ -11,7 +11,8 @@ keyboard's bass or upper hand (0.0 included); a consort of placeholders only; a 
 out of part order is the formation loader's refusal now (`common.formation_rules`, the must-reject below and in
 tests/formation_load_test.py), not this rule's. The holds pin each rule's values and the shipped consorts the rules
 were ruled from: flute_harpsichord (the ear's A/B), harpsichord4 (the seat on the real bass), violin_solo
-(centred), harp (its authored seat kept).
+(centred), harp (its authored seat kept), organ_trio (three one-part bodies on one three-actuator organ: three pans, no keyboard; S6.1's
+keyboard is two or more parts on a multi-actuator instrument, so one hand alone is a single-line player).
 """
 import pytest
 
@@ -327,18 +328,43 @@ def check_solo_instruments_alone_keep_their_duck() -> None:
 
 
 def check_refuses_two_keyboards_beside_each_other() -> None:
-    placed: _Placed = _placed("duo_2", ("harpsichord", "harpsichord", "right_hand", 0.0),
-                              ("organ", "organ", "left_hand", 0.0))
+    """Two bodies, each a keyboard's two hands (a harpsichord's and an organ's): the rule names no accompanist."""
+    placed: _Placed = _placed(_formation("k1", "k1", "k2", "k2"),
+                              ("harpsichord", "harpsichord", "right_hand", None),
+                              ("harpsichord", "harpsichord", "left_hand", None),
+                              ("organ", "organ", "right_hand", None), ("organ", "organ", "left_hand", None))
     with pytest.raises(AssertionError, match="binds 2 keyboards"):
         _balance(placed)
 
 
-def check_refuses_a_seat_the_step_pushes_below_the_mix_floor() -> None:
-    # one hand of a keyboard is a one-voice body: no left-hand seat, so its authored level stands
-    one_hand: _Placed = _placed("duo_2", ("flute_concert", "flute_concert", None, None),
-                                ("harpsichord", "harpsichord", "left_hand", -20.0))
+def check_one_part_on_a_keyboard_instrument_is_a_single_line_player() -> None:
+    """S6.1: a keyboard is two or more actuators AND two or more parts. One hand alone on its own body is a
+    single-line player: two such bodies beside each other are two players, never two keyboards."""
+    balance: DerivedBalance = _balance(_placed("duo_2", ("harpsichord", "harpsichord", "right_hand", 0.0),
+                                               ("organ", "organ", "left_hand", 0.0)))
+    assert balance.ducks == (True, True) and balance.levels == (0.0, 0.0)
+
+
+def check_the_organ_trio_is_three_players_on_one_organ() -> None:
+    """Stage O: manual I, manual II and the pedal of one three-actuator organ are three bodies, none a keyboard --
+    three pans (manual I left, manual II right, the pedal centre), every voice at its seat, every voice ducking."""
+    binding, mix = load_consort("organ_trio", voice_count=3)
+    assert binding.formation.name == "organ_trio" and mix.pans == (-0.5, 0.5, 0.0)
+    assert mix.levels == (0.0, 0.0, 0.0) and mix.ducks == (True, True, True)
+
+
+def check_refuses_a_seat_the_step_pushes_below_the_mix_floor(monkeypatch: pytest.MonkeyPatch) -> None:
+    # An accompanying keyboard is a two-hand body (S6.1), whose seats are derived, never authored: house numbers
+    # each inside their own bound, the bass seat and the accompaniment step together, land under the mix floor.
+    house = HouseBalance(duck_depth_db=load_house_balance().duck_depth_db, keyboard_bass_seat_db=-20.0,
+                         accompanying_keyboard_db=-20.0)
+    monkeypatch.setattr(consort_keyboard_seat, "load_house_balance", lambda: house)
+    monkeypatch.setattr(consort_accompaniment, "load_house_balance", lambda: house)
+    accompanied: _Placed = _placed("obbligato_1", ("flute_concert", "flute_concert", None, None),
+                                   ("harpsichord", "harpsichord", "right_hand", None),
+                                   ("harpsichord", "harpsichord", "left_hand", None))
     with pytest.raises(AssertionError, match="below the mix floor"):
-        _balance(one_hand)
+        _balance(accompanied)
 
 
 def check_refuses_a_registration_chain(monkeypatch: pytest.MonkeyPatch) -> None:

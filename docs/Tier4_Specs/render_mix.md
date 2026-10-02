@@ -771,8 +771,10 @@ A **body** here is one performer: the formation's `PartSpec.body` (L004), never 
 reads the bodies in FORMATION order (the order their parts first appear; part index = track) and each body's
 parts in its `BodySpec.order` (top to bottom); the formation loader already holds a body's parts contiguous in
 part order (`common.formation_rules`), so the rules re-check no adjacency. A **keyboard** is a body whose
-instrument file declares two or more actuators (the keyboard test stays on the instrument, `nvoice_parts.md`
-§6.1). The foundation (the part a keyboard consort's row seats on `left_hand`) is always the formation's last
+instrument file declares two or more actuators and which carries two or more sounding parts (the keyboard test
+stays on the instrument, `nvoice_parts.md` §6.1; the part-count half since stage O: the organ trio seats three
+single-line players -- manual I, manual II, pedal -- on one three-actuator instrument, three bodies and three pans,
+none a keyboard). The foundation (the part a keyboard consort's row seats on `left_hand`) is always the formation's last
 part and the last of its body's order -- the formation loader refuses anything else -- so a keyboard body's
 last part is its bass. Only SOUNDING parts form bodies: a voice declaring
 `placeholder: true` (a compose-time partner the consort is not auditioned with, `violin_solo`'s cello)

@@ -97,3 +97,4 @@ shipped:
   cello_solo: "formation: track 0 cello"
   violin_solo: "formation: track 0 violin (player 1) · track 1 cello (player 2) (placeholder)"
   wind_trio: "formation: track 0 flute (player 1) · track 1 bass recorder (player 2) · track 2 bassoon (player 3)"
+  organ_trio: "formation: track 0 organ manual 1 (player 1) · track 1 organ manual 2 (player 2) · track 2 organ pedal (player 3)"

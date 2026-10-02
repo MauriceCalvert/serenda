@@ -31,7 +31,7 @@ presence still later).
 | `solo_1` | one single-line player | cello_solo, violin_unaccompanied |
 | `keyboard_3` | one player, three parts (the middle hand-free) | nothing yet: KB3.0, dark |
 | `trio_sonata` | three single-line players; the two trebles one home group (`bound` homes) | nothing yet: T1b, dark until T2 |
-| `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | nothing yet: O.0, dark until O.1 |
+| `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | organ_trio (O, dark: no genre binds it until O.1) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
 are the new formations, below). The three

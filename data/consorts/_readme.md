@@ -29,7 +29,10 @@ A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument t
 one polyphonic player -- and seats each part on a hand: the foundation on `left_hand`, every other
 part on `right_hand` (its formation's parts are `band: body`, so the hands wander and plan in the
 keyboard's union band). A duo/consort (`violin_cello`, `florence`) binds one instrument per part,
-each its own player in its own compass. The sound a part plays is its row's `mix` stem's fx_source
+each its own player in its own compass. The ORGAN TRIO (`organ_trio`, stage O) binds ONE instrument,
+`organ_two_manual`, to three players: each row seats its part on its own actuator (manual I, manual II, the
+pedal), and the formation makes each a separate body -- three single-line players on one organ, none a keyboard
+(a keyboard is a body of two or more parts on a multi-actuator instrument, nvoice_parts.md S6.1). The sound a part plays is its row's `mix` stem's fx_source
 (`reaper.yaml` `fx_sources`), so every row with `mix: cello` -- `cello_solo`, the duos
 `violin_cello` (bound by `canon_fifth` and `canon_third`) and `flute_cello`, and `violin_solo`'s
 placeholder -- plays the one generated Philharmonia cello since 2026-09-28 (the VPO cello before).
@@ -97,6 +100,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
 | every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
+| `organ_trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys

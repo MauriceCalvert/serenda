@@ -7,8 +7,9 @@ the parts core's K9b), never the instrument -- two flutes are two bodies and two
 one. The bodies are read in FORMATION order (the order their parts first appear, part index = track), each
 body's parts in its `BodySpec.order` (top to bottom); the loader already holds a body's parts contiguous
 (`common.formation_rules`), so no adjacency is re-checked here. A KEYBOARD is a body whose instrument declares
-two or more actuators (``is_keyboard``, the one test every consort rule reads: the keyboard test stays on the
-instrument, nvoice_parts.md S6.1). Only a SOUNDING part belongs to a body: a ``placeholder`` voice (a
+two or more actuators and which carries two or more sounding parts (``is_keyboard``, the one test every consort
+rule reads: the keyboard test stays on the instrument, nvoice_parts.md S6.1; its part-count half since stage O,
+whose organ trio seats three single-line players on one three-actuator instrument). Only a SOUNDING part belongs to a body: a ``placeholder`` voice (a
 compose-time partner the consort is not auditioned with, ``violin_solo``'s cello) belongs to none, places
 nothing, and sits centre.
 
@@ -51,8 +52,10 @@ def consort_bodies(consort: Consort, formation: Formation) -> tuple[tuple[int, .
 
 
 def is_keyboard(consort: Consort, body: tuple[int, ...]) -> bool:
-    """Whether the body's instrument declares two or more actuators (a keyboard's hands)."""
-    return len(instrument_actuator_names(consort.voices[body[0]].instrument)) > 1
+    """Whether the body is a keyboard's hands: its instrument declares two or more actuators AND it carries two or
+    more sounding parts (nvoice_parts.md S6.1). One manual of the organ trio is a single-line player on a
+    three-actuator instrument, not a keyboard; a violin's two parts are one actuator's, not a keyboard either."""
+    return len(body) > 1 and len(instrument_actuator_names(consort.voices[body[0]].instrument)) > 1
 
 
 def derive_pans(consort: Consort, formation: Formation) -> tuple[float, ...]:
